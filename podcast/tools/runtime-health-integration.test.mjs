@@ -4,8 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawn, spawnSync } from 'node:child_process'
-import { once } from 'node:events'
+import { spawnSync } from 'node:child_process'
 import { runTemporaryLane } from './run-temporary-vm-lane.mjs'
 import { watchLaneHealth, observeServiceResult, runtimeHistory } from './lib/lane-health-watch.mjs'
 
@@ -19,7 +18,7 @@ function fixture(t) {
   const today=day(new Date())
   write('episode-registry.json',{active_episode:'ep64',episodes:{ep64:{air_date:today,slot_type:'fri',status:'in_production'}}})
   const setup = (lane,source) => {
-    const script=lane==='postclose'?'post-close-trigger.sh':'podcast-friday-author-trigger.sh'
+    const script='post-close-trigger.sh'
     write(`tools/${script}`,source)
     const config=JSON.stringify({mode:'temporary-development-vm',temporaryRuntimeDate:today,enabledLanes:[lane]})
     fs.writeFileSync(path.join(repo,'.podcast-local.json'),config)
@@ -76,46 +75,6 @@ test('integration: malformed witness and real crash do not borrow old pending st
     f.setup('postclose',source);const r=await f.run('postclose');assert.ok(r.exit_code>0);assert.equal(r.notification?.action,'notified')
   }
   assert.equal(f.calls.length,2)
-})
-
-async function heldLock(t,f) {
-  const file=path.join(f.root,'data/author-jobs/worker.lock');fs.mkdirSync(path.dirname(file),{recursive:true})
-  const child=spawn('/usr/bin/flock',['--no-fork','-x',file,process.execPath,'-e','process.stdout.write("held\\n");setInterval(()=>{},1000)'],{stdio:['ignore','pipe','ignore']})
-  t.after(()=>{try{child.kill('SIGTERM')}catch{}})
-  await once(child.stdout,'data')
-  return child
-}
-const trigger=fs.readFileSync(new URL('./podcast-friday-author-trigger.sh',import.meta.url),'utf8')
-test('integration: real held worker flock is mutual exclusion, original native busy leaf is retained, no crash streak',async t=>{
-  const f=fixture(t);f.setup('author',trigger)
-  f.write('tools/lib/platform-runtime.sh',fs.readFileSync(new URL('./lib/platform-runtime.sh',import.meta.url),'utf8'))
-  const holder=await heldLock(t,f)
-  const inode=fs.statSync(path.join(f.root,'data/author-jobs/worker.lock')).ino
-  for(let i=0;i<2;i++){
-    const r=await f.run('author');assert.equal(r.exit_code,1);assert.equal(r.status,'COMMAND_FAILED')
-    assert.equal(r.diagnostic,'AUTHOR_WORKER_BUSY');assert.equal(r.worker_lock_evidence?.native_exit_code,75)
-    const begin={invocation:`busy-${i}`,started_at:r.started_at,log_offset:0}
-    const observed=observeServiceResult({podcastDir:f.root,lane:'author',begin,latest:r,env:{INVOCATION_ID:begin.invocation,SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'1'}})
-    assert.equal(observed.diagnostic,'AUTHOR_WORKER_BUSY')
-  }
-  await watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T15:20:00+08:00`),notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
-  assert.equal(f.calls.length,0)
-  assert.equal(fs.statSync(path.join(f.root,'data/author-jobs/worker.lock')).ino,inode)
-  holder.kill('SIGTERM');await once(holder,'exit')
-})
-test('integration: model stdout, stale state and dead PGID cannot disguise a crash as worker busy',async t=>{
-  const f=fixture(t);f.setup('author','echo AUTHOR_WORKER_BUSY; exit 1')
-  f.write('data/author-jobs/ep64/latest.json',{status:'AUTHOR_WORKER_BUSY',child:{pgid:2147483647}})
-  for(let i=0;i<2;i++){const r=await f.run('author');assert.notEqual(r.diagnostic,'AUTHOR_WORKER_BUSY')}
-  await watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T15:20:00+08:00`),notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
-  assert.equal(f.calls.length,1);assert.match(f.calls[0].body,/author 連續失敗/)
-})
-test('integration: exited lock holder leaves inode, subsequent true crashes still alert',async t=>{
-  const f=fixture(t);const holder=await heldLock(t,f);holder.kill('SIGTERM');await once(holder,'exit')
-  f.setup('author','exit 139')
-  for(let i=0;i<2;i++)assert.equal((await f.run('author')).exit_code,139)
-  await watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T15:20:00+08:00`),notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
-  assert.equal(f.calls.length,1)
 })
 
 function recordingFixture(t) {

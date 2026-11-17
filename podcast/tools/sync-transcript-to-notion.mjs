@@ -27,6 +27,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { isCanonicalTranscriptHeading } from './lib/transcript-reading-heading.mjs'
 
@@ -1286,10 +1287,12 @@ async function appendChildren({
   initialAfter,
   created,
   knownIds,
+  beforeChunk,
 }) {
   let after = initialAfter
   for (let offset = 0; offset < children.length; offset += 100) {
     const chunk = children.slice(offset, offset + 100)
+    if (beforeChunk) await beforeChunk(offset)
     const body = { children: chunk }
     if (after) body.after = after
     await notionRequest(
@@ -1726,6 +1729,19 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
         children: expectedBlocks,
         created: createdBlocks,
         knownIds: new Set(fresh.blocks.map((block) => block.id)),
+        beforeChunk: async (offset) => {
+          // Check before every batch, including nested original blocks. Notion has no atomic CAS.
+          const page = await fetchPage(auth.headers, options.pageId)
+          const blocks = await fetchAllChildren(auth.headers, options.pageId)
+          const entries = appendPrefixEntries(await blockTrees(auth.headers, blocks.slice(0, binding.snapshot.prefix_count)))
+          if (pageTitle(page) !== binding.snapshot.page_title || orderedJson(entries) !== orderedJson(binding.snapshot.blocks)) {
+            throw Error('APPEND_PREFIX_CHANGED: 前綴在追加途中變動')
+          }
+          if (orderedJson(blocks.slice(binding.snapshot.prefix_count).map(blockDescriptor)) !==
+              orderedJson(expectedBlocks.slice(0, offset).map(blockDescriptor))) {
+            throw Error('APPEND_UNKNOWN_TAIL: 追加途中頁尾變動')
+          }
+        },
       })
     }
     const after = await inspect()
@@ -2923,7 +2939,42 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   console.error(`ERROR: ${error.message}`)
   process.exitCode = Number.isInteger(error.exitCode) ? error.exitCode : 1
 })
+
+// Postrecord discovery shares this client's auth/request implementation. No workspace search.
+export const POSTRECORD_DATABASE = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
+export async function resolvePostrecordPage({ episode, config, request = notionRequest }) {
+  if (!/^ep[1-9]\d*$/u.test(episode)) throw Error('POSTRECORD_EPISODE_INVALID')
+  const prefix = `EP.${episode.slice(2)}｜`
+  const { headers } = loadNotionHeaders(config)
+  const database = await request(headers, 'GET', `/databases/${POSTRECORD_DATABASE}`)
+  const titleProperties = Object.entries(database.properties ?? {}).filter(([, value]) => value.type === 'title')
+  if (titleProperties.length !== 1) throw Error('POSTRECORD_DATABASE_TITLE_INVALID')
+  const matches = []
+  const cursors = new Set()
+  let cursor
+  do {
+    const page = await request(headers, 'POST', `/databases/${POSTRECORD_DATABASE}/query`, {
+      page_size: 100, filter: { property: titleProperties[0][0], title: { starts_with: prefix } },
+      ...(cursor ? { start_cursor: cursor } : {}),
+    })
+    for (const candidate of page.results ?? []) {
+      const parent = candidate.parent
+      if (parent?.type !== 'database_id' || parent.database_id?.replaceAll('-', '') !== POSTRECORD_DATABASE.replaceAll('-', '')) {
+        throw Error('POSTRECORD_PAGE_PARENT_MISMATCH')
+      }
+      if (!candidate.archived && !candidate.in_trash && pageTitle(candidate).startsWith(prefix)) matches.push(candidate)
+    }
+    if (!page.has_more) break
+    cursor = page.next_cursor
+    if (!cursor || cursors.has(cursor)) throw Error('POSTRECORD_QUERY_CURSOR_INVALID')
+    cursors.add(cursor)
+  } while (true)
+  if (matches.length !== 1) throw Error(`POSTRECORD_PAGE_MATCHES_${matches.length}`)
+  const page = matches[0]
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(page.id)) throw Error('POSTRECORD_PAGE_ID_INVALID')
+  return { page_id: page.id, title_prefix: prefix, page_title: pageTitle(page), database_id: POSTRECORD_DATABASE }
+}

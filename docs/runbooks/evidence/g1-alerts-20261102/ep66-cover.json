@@ -1,0 +1,26 @@
+{
+  "verified_at": "2026-11-02(Mon) 02:44:57 +0800",
+  "png": {
+    "path": ".tmp/codex70/r2/ep66-cover.png",
+    "bytes": 81419,
+    "sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+    "dimensions": {
+      "width": 1080,
+      "height": 1080,
+      "unit": "px",
+      "method": "PNG IHDR big-endian uint32, bytes 16..23"
+    }
+  },
+  "archive": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-圖卡審稿包-v3.zip",
+    "exists": true,
+    "bytes": 2758004,
+    "sha256": "eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea"
+  },
+  "entry": {
+    "path": "下週族群風向/EP66-下週族群風向-01-封面.png",
+    "bytes": 81419,
+    "sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+    "equals_extracted_png": true
+  }
+}

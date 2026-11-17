@@ -6,8 +6,14 @@ from pathlib import Path
 import argparse, datetime, hashlib, json, os, selectors, subprocess, time
 
 class AppServer:
-    def __init__(self):
+    def __init__(self, apps_only=False):
         self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
+        if apps_only:
+            # This Drive client needs built-in Apps only. Auxiliary MCP startup
+            # otherwise exhausts the poll service's 128-task cap on this host.
+            # Overrides affect this child, not config.toml, units, or launchers.
+            for name in ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi'):
+                self.argv += ['-c', 'mcp_servers.'+name+'.enabled=false']
         self.process = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')

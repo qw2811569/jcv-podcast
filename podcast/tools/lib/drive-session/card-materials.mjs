@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { APP_ROUTE, validateRoute } from '../friday-release-route.mjs'
 import { resolvePriorFriday } from '../previous-friday.mjs'
 
 export const FONT_FAMILIES = [
@@ -137,6 +138,43 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     if (result.ambiguous) throw Error('CARD_PREDECESSOR_AMBIGUOUS')
     previous = result.prior?.episodeArg
   } else if (current?.episode !== undefined) previous = previousWednesday(registry.episodes, current)
+  const owner = ep => {
+    const value = json(`${ep}/published-calls.json`)
+    if (value?.source !== 'owner-ruled-card') return null
+    if (value.episode !== ep.toUpperCase() || value.owner_ruling_id !== 'R075'
+      || !['recorded', 'contract'].includes(value.verdict_source) || !value.source_refs?.length) throw Error('OWNER_CARD_SNAPSHOT_INVALID')
+    const seen = new Set()
+    for (const ref of value.source_refs) {
+      safeRelative(ref.path)
+      if (!ref.path.startsWith(`${ep}/owner-ruled-card/`) || ref.path.split('/').length !== 3
+        || seen.has(ref.path) || !/^[a-f0-9]{64}$/u.test(ref.sha256 ?? '')) throw Error('OWNER_CARD_REFERENCE_INVALID')
+      seen.add(ref.path)
+      const row = originals.get(ref.path)
+      if (row && (row.sha256 !== ref.sha256 || (ref.bytes !== undefined && row.bytes !== ref.bytes))) throw Error('CARD_REFERENCE_BINDING_MISMATCH: ' + ref.path)
+    }
+    if (!seen.has(value.card_source) || value.source_refs.find(r => r.path === value.card_source)?.sha256 !== value.card_sha256) throw Error('OWNER_CARD_PIN_INVALID')
+    if (value.verdict_source === 'contract') for (const name of ['frozen-calls.json', 'forecast-contracts.json']) {
+      const ref = value.source_refs.find(r => r.path === `${ep}/owner-ruled-card/${name}`)
+      if (!ref) throw Error('OWNER_CONTRACT_PIN_MISSING')
+      const row = originals.get(`${ep}/${name}`)
+      if (row && row.sha256 !== ref.sha256) throw Error('OWNER_CONTRACT_PIN_MISMATCH')
+    }
+    return value
+  }
+  const app = ep => {
+    const value = json(`${ep}/friday-release-route.json`)
+    if (!value) return false
+    validateRoute(value, { episode: ep, entry: registry.episodes[ep] })
+    return value.route === APP_ROUTE
+  }
+  const fridayOriginals = ep => {
+    const value = owner(ep), delegated = app(ep)
+    let names = [...SLOT_ORIGINALS.fri]
+    if (value || delegated) names = names.filter(name => !['selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'].includes(name))
+    if (value?.verdict_source === 'recorded' || (delegated && !value)) names = names.filter(name => !['frozen-calls.json', 'forecast-contracts.json'].includes(name))
+    if (delegated) names.push('friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
+    return names
+  }
   const gaps = [], selected = new Map(), requirements = [], resourceWarnings = [], referenceNotes = []
   const excludedPriorTemplates = new Set()
   const gap = message => { if (!gaps.includes(message)) gaps.push(message) }
@@ -219,9 +257,30 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   take(`${episode}/recording-binding.json`, 'current')
   const wording = ['broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
   for (const name of wording) take(`${episode}/${name}`, 'current')
-  for (const name of SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
+  for (const name of slot === 'fri' ? fridayOriginals(episode) : SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
   if (slot === 'fri') {
-    if (previous) for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'event-forward-register.json']) take(`${previous}/${name}`, 'prior_episode_reference')
+    if (previous) for (const name of ['published-calls.json', 'event-forward-register.json',
+      ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference', name !== 'event-forward-register.json' || !originals.has(`${previous}/每週台股大小事/card-data.json`))
+    for (const ep of [episode, previous].filter(Boolean)) {
+      const value = owner(ep)
+      for (const ref of value?.source_refs ?? []) take(ref.path, ep === previous ? 'prior_episode_reference' : 'current')
+      if (app(ep)) {
+        const routeRef = originals.get(`${ep}/friday-release-route.json`)
+        const scan = json(`${ep}/biaotai-raw-scan.json`)
+        if (scan && (scan.schema !== 'biaotai-app-raw/v1' || scan.episode !== Number(ep.slice(2))
+          || scan.authority !== 'raw_material_only' || scan.selection_slot_date !== registry.episodes[ep].air_date
+          || scan.route_ref?.path !== routeRef.path || scan.route_ref.sha256 !== routeRef.sha256 || scan.route_ref.bytes !== routeRef.bytes
+          || scan.validation?.official_date_gate !== 'PASS')) throw Error('FRIDAY_RAW_SCAN_BINDING_INVALID')
+        const completion = json(`${ep}/biaotai-raw-scan.complete.json`)
+        if (completion) {
+          const matches = (ref, name) => { const row = originals.get(name); return row && ref?.path === name && ref.sha256 === row.sha256 && ref.bytes === row.bytes }
+          if (completion.schema !== 'biaotai-app-raw-complete/v1' || completion.episode !== ep
+            || !matches(completion.scan_ref, `${ep}/biaotai-raw-scan.json`)
+            || !matches(completion.route_ref, `${ep}/friday-release-route.json`)
+            || !matches(completion.calendar_ref, `${ep}/research-mainline-trading-calendar-${registry.episodes[ep].air_date}.json`)) throw Error('FRIDAY_RAW_COMPLETION_BINDING_INVALID')
+        }
+      }
+    }
   } else {
     take('holdings-disclosure-ledger.json', 'current')
     const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end

@@ -42,14 +42,38 @@ export function legacyPublishedCardRegistrySha(file, episode, receiptSha) {
   return reconstructed === receiptSha ? reconstructed : null
 }
 
+// Strict raw-registry rule for a live Friday brief. The standalone Python
+// reader runs the same shared fixture contract; it cannot import this module.
+export function compatibleFridayPublishOnlyRegistrySha(raw, episode, receiptSha, receiptBytes = null) {
+  const number = numberOf(episode)
+  if (!Number.isSafeInteger(number) || number < 60 || episode !== `ep${number}`) return null
+  const registry = JSON.parse(raw.toString('utf8'))
+  const own = registry.episodes?.[episode], previous = registry.episodes?.[`ep${number - 1}`]
+  if (registry.active_episode !== episode || own?.slot_type !== 'fri'
+    || previous?.slot_type !== 'wed' || previous.status !== 'published') return null
+  const dates = [own.air_date, previous.air_date].map(day => {
+    if (typeof day !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(day)) return null
+    const date = new Date(`${day}T00:00:00Z`)
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day ? date : null
+  })
+  if (!dates[0] || !dates[1] || dates[0].getUTCDay() !== 5 || dates[1].getUTCDay() !== 3
+    || dates[0] - dates[1] !== 2 * 86400000 || !Buffer.from(canonical(registry)).equals(raw)) return null
+  previous.status = 'in_production'
+  const bytes = Buffer.from(canonical(registry))
+  return (receiptBytes === null || bytes.length === receiptBytes) && sha(bytes) === receiptSha ? receiptSha : null
+}
+
 // A consumed research brief binds the raw registry SHA, not the card-scoped
 // projection.  Permit only the exact predecessor-Wednesday publish flip when
 // reconstructing that SHA; a different date, holding, episode or source still
 // fails the byte comparison.  This is for EP60+ Friday post-deadline review.
 export function compatibleFridayBriefRegistrySha(file, episode, receiptSha, receiptBytes = null) {
+  const raw = fs.readFileSync(file)
+  const publishOnly = compatibleFridayPublishOnlyRegistrySha(raw, episode, receiptSha, receiptBytes)
+  if (publishOnly) return publishOnly
   const number = numberOf(episode)
   if (!Number.isSafeInteger(number) || number < 60) return null
-  const registry = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const registry = JSON.parse(raw.toString('utf8'))
   const previous = `ep${number - 1}`
   if (registry.episodes?.[episode]?.slot_type !== 'fri'
     || registry.episodes?.[previous]?.slot_type !== 'wed'

@@ -1,0 +1,48 @@
+{
+  "asset_id": 689643898,
+  "inventory_check": "ALL_SELECTED_SIZE_SHA_EXACT",
+  "selected": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/architecture-depth-framing-20261029/delivery.json",
+      "saved_as": "architecture-depth-framing-20261029-delivery.json",
+      "bytes": 1131,
+      "sha256": "b8db7e49f644b6e42c0160ceb1580cc6ce4d63069a3ba7b38130e8b5d4e3cfe0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/claude-same-skill-architecture-20261028/delivery.json",
+      "saved_as": "claude-same-skill-architecture-20261028-delivery.json",
+      "bytes": 1361,
+      "sha256": "75318d2ded7eec4b8bc44894e68dc2c08980c5e0234f49d80f0dec7df61300db"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/native-artifact/claude-native-v3-live-read.html",
+      "saved_as": "claude-native-v3-live-read.html",
+      "bytes": 34368,
+      "sha256": "f4f02fb564996a5f64eb2e27e4f848eb0d40f2b873204e851394939219d3ed9e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/native-artifact/root-native-v3-readback.json",
+      "saved_as": "root-native-v3-readback.json",
+      "bytes": 481,
+      "sha256": "44a8eaca286b38dc10bf5339288d007b4f471778499187b6777ab107f5a60bde"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/native-readback-continuation-20261028/report.md",
+      "saved_as": "report.md",
+      "bytes": 2000,
+      "sha256": "9d76fa568e3654db2aec651b75be6d4dab161986a29e12d646a9ca299d511082"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/root-first-pilot-review-delivery.json",
+      "saved_as": "root-first-pilot-review-delivery.json",
+      "bytes": 2294,
+      "sha256": "9dfd8bc916e0af1933a7331faf681284b1c96a70a9a9ff65e6130f8a6bdb2c4c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/native-architecture-review-20261028/delivery.json",
+      "saved_as": "native-architecture-review-20261028-delivery.json",
+      "bytes": 1151,
+      "sha256": "a25cb7cb32e94864d535ac49f65eda79f4dd4063d0fdb8b5095bdf2b1716dd9f"
+    }
+  ]
+}

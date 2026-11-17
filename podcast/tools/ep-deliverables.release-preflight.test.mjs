@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { installFridayCopyFixture } from './testlib/friday-copy-fixture.mjs'
 
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -39,6 +40,7 @@ function makeFixture(t, { waiver = 'valid', secondFailure = false, weeklyFailure
   const epDir = path.join(podcastDir, 'ep44')
   const weeklyCallLog = path.join(podcastDir, 'weekly-calls.jsonl')
   fs.mkdirSync(libDir, { recursive: true })
+  installFridayCopyFixture(toolsDir)
   fs.mkdirSync(epDir, { recursive: true })
   fs.writeFileSync(weeklyCallLog, '')
 
@@ -48,8 +50,6 @@ function makeFixture(t, { waiver = 'valid', secondFailure = false, weeklyFailure
     'episode-types.json',
     'lib/episode-contract.mjs',
     'lib/production-receipt.mjs',
-    'lib/friday-copy-amendment.mjs',
-    'lib/friday-release-markers.mjs',
   ]) {
     fs.copyFileSync(path.join(sourceTools, rel), path.join(toolsDir, rel))
   }

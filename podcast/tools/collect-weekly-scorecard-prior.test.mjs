@@ -9,7 +9,7 @@ import path from 'node:path'
 import test from 'node:test'
 
 const TOOLS = import.meta.dirname
-const LIBS = ['episode-artifacts.mjs', 'disclosure-ledger.mjs', 'scorecard-sources.mjs', 'weekly-scorecard-dividend.mjs', 'official-capital-events.mjs']
+const LIBS = ['workspace-roots.mjs', 'episode-artifacts.mjs', 'disclosure-ledger.mjs', 'scorecard-sources.mjs', 'weekly-scorecard-dividend.mjs', 'official-capital-events.mjs']
 
 function fixture(t) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-scorecard-prior-'))
@@ -37,7 +37,11 @@ function fixture(t) {
     episode: episode.toUpperCase(), window: { week_start: weekStart, end }, generated_at_asia_taipei: `${end}T19:00:00+08:00`,
   }))
   const run = () => spawnSync(process.execPath, [path.join(podcast, 'tools/collect-weekly-scorecard.mjs'), '--episode', 'ep61'],
-    { encoding: 'utf8', timeout: 20_000 })
+    { encoding: 'utf8', timeout: 20_000, env: {
+      ...process.env,
+      PODCAST_WORKSPACE_ROOT: path.join(base, 'repo'),
+      PODCAST_ENV_FILE: path.join(base, 'repo/.env.local'),
+    } })
   return { podcast, write, data, run, remove: relative => fs.rmSync(path.join(podcast, relative)) }
 }
 

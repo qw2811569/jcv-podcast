@@ -2,6 +2,7 @@
   "schema": "podcast-runtime-external-inputs/v1",
   "reason": "Existing mutable content, state, generated projections and historical research are owned by runtime producers; never overwrite them during source installation.",
   "paths": [
+    "podcast/每週對帳單.html",
     "podcast/episode-registry.json",
     "podcast/holdings-disclosure-ledger.json",
     "podcast/publication-channels.json",
@@ -29,6 +30,12 @@
     "podcast/產業地圖/data/valuation.json",
     "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md"
   ],
+  "generated_code_exceptions": {
+    "podcast/產業地圖/assets/industry-data.generated.js": {
+      "producer": "podcast/產業地圖/build-data.mjs",
+      "reason": "Generated browser data projection; build-data.mjs:43 writes this file from runtime-owned JSON inputs."
+    }
+  },
   "non_source_references": {
     "podcast/data/scanner-sources/scan_biaotai-pre-r065.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Preserved scanner provenance label, not an invoked path.",
     "podcast/tools/scan_biaotai.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Legacy provenance label, not an invoked path.",

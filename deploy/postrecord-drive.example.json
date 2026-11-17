@@ -1,0 +1,17 @@
+{
+  "postrecord_drive": {
+    "enabled": false,
+    "first_auto_episode": 71,
+    "cache_folder_id": "1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ",
+    "state_root": "/home/chenkuichen/.local/state/jcv-podcast/transcript-drive",
+    "python": "/home/chenkuichen/app/jcv-podcast/.venv/bin/python3",
+    "model": "<read back formal local large-v3 snapshot absolute path>",
+    "model_files": {
+      "config.json": "<formal SHA256>",
+      "model.bin": "<formal SHA256>",
+      "tokenizer.json": "<formal SHA256>",
+      "vocabulary.json": "<formal SHA256 if present>"
+    },
+    "max_audio_bytes": 268435456
+  }
+}

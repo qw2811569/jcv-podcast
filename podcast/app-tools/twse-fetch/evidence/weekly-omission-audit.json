@@ -1,0 +1,360 @@
+{
+  "official_raw_single_source": true,
+  "days": [
+    {
+      "data_date": "2026-10-27",
+      "date_label": "2026-10-27(Tue)",
+      "T86_four_digit_count": 1091,
+      "MI_four_digit_count": 1099,
+      "zero_foreign_and_trust_rows": 1,
+      "missing_t86_codes": [
+        {
+          "code": "1213",
+          "name": "大飲",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1538",
+          "name": "正峰",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "2321",
+          "name": "東訊",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "3593",
+          "name": "力銘",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "4943",
+          "name": "康控-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8101",
+          "name": "華冠",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "9110",
+          "name": "越南控-DR",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "9928",
+          "name": "中視",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        }
+      ]
+    },
+    {
+      "data_date": "2026-10-28",
+      "date_label": "2026-10-28(Wed)",
+      "T86_four_digit_count": 1090,
+      "MI_four_digit_count": 1099,
+      "zero_foreign_and_trust_rows": 8,
+      "missing_t86_codes": [
+        {
+          "code": "1213",
+          "name": "大飲",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1538",
+          "name": "正峰",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "2321",
+          "name": "東訊",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "2424",
+          "name": "隴華",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "3593",
+          "name": "力銘",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "4943",
+          "name": "康控-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8101",
+          "name": "華冠",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "9110",
+          "name": "越南控-DR",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        },
+        {
+          "code": "9928",
+          "name": "中視",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        }
+      ]
+    },
+    {
+      "data_date": "2026-10-29",
+      "date_label": "2026-10-29(Thu)",
+      "T86_four_digit_count": 1085,
+      "MI_four_digit_count": 1099,
+      "zero_foreign_and_trust_rows": 30,
+      "missing_t86_codes": [
+        {
+          "code": "1213",
+          "name": "大飲",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        },
+        {
+          "code": "1413",
+          "name": "宏洲",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1441",
+          "name": "大東",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "2321",
+          "name": "東訊",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "2424",
+          "name": "隴華",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "4148",
+          "name": "全宇生技-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "4943",
+          "name": "康控-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "7732",
+          "name": "金興精密",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8367",
+          "name": "建新國際",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8481",
+          "name": "政伸",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        },
+        {
+          "code": "8487",
+          "name": "愛爾達-創",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8940",
+          "name": "新天地",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "9110",
+          "name": "越南控-DR",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        },
+        {
+          "code": "9918",
+          "name": "欣天然",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        }
+      ]
+    },
+    {
+      "data_date": "2026-10-30",
+      "date_label": "2026-10-30(Fri)",
+      "T86_four_digit_count": 1087,
+      "MI_four_digit_count": 1100,
+      "zero_foreign_and_trust_rows": 28,
+      "missing_t86_codes": [
+        {
+          "code": "1213",
+          "name": "大飲",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1233",
+          "name": "天仁",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1341",
+          "name": "富林-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1413",
+          "name": "宏洲",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "1470",
+          "name": "大統新創",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        },
+        {
+          "code": "2321",
+          "name": "東訊",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "3593",
+          "name": "力銘",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "4943",
+          "name": "康控-KY",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "6921",
+          "name": "嘉雨思-創",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "7835",
+          "name": "永悅健康-創",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "7867",
+          "name": "特力屋",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "8101",
+          "name": "華冠",
+          "close_present": true,
+          "volume_present": true,
+          "zero_volume": false
+        },
+        {
+          "code": "9110",
+          "name": "越南控-DR",
+          "close_present": false,
+          "volume_present": true,
+          "zero_volume": true
+        }
+      ]
+    }
+  ],
+  "official_notes": [
+    "自營商表示證券自營商專戶。",
+    "投信表示本國投資信託基金。",
+    "外資及陸資表示依「華僑及外國人投資證券管理辦法」及「大陸地區投資人來臺從事證券投資及期貨交易管理辦法」辦理登記等投資人。",
+    "本統計資訊含一般、零股、盤後定價、鉅額，不含拍賣、標購。",
+    "本資訊以當日原始成交情形統計，不以證券商申報錯帳、更正帳號等調整後資料統計。",
+    "ETF證券代號第六碼為K、M、S、C者，表示該ETF以外幣交易。"
+  ],
+  "notes_source": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261030&selectType=ALLBUT0999&response=json",
+  "conclusion": "官方notes未說缺列等於零；真資料有雙法人淨額0的列，也有MI有成交但T86缺列。未獲官方省略規則，保留整股排除與missing_day_count，不能補0。",
+  "search_evidence": "Moli four queries across Brave, DuckDuckGo, Yahoo; official T86 page fetched; Brave empty, DDG/Yahoo yielded official page but no omission rule."
+}

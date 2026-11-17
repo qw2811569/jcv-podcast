@@ -1150,3 +1150,18 @@ test('revision 升級：舊版 complete 後新版 rollback，原 block 順序還
   assert.deepEqual(live.slice(-3).map(b => b.id), ['old-heading', 'old-first', 'old-last'])
   assert.deepEqual(fs.readFileSync(f.snapshot), snapBytes)
 })
+
+test('append-only: prefix changes during a multi-batch append, second PATCH is refused', (t) => {
+  const f = fixture(t)
+  fs.writeFileSync(f.source, `# ${heading}\n\n` + Array.from({ length: 104 }, (_, i) => `[00:00] 第${i}句本人原話。\n` + '字'.repeat(1900)).join('\n\n') + '\n')
+  const snapshotHash = check(f)
+  assert.ok(read(path.join(f.out, 'notion-append-only-check-summary.json')).append_blocks > 100)
+  mutateLive(f, state => { state.controls.mutatePrefixAfterAppend = true })
+  const result = apply(f, snapshotHash)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /APPEND_PREFIX_CHANGED/u)
+  assert.equal(mutations(f).length, 1)
+  const applied = read(f.live).blocks
+  assert.equal(applied.length, 103, 'keep first batch and all original blocks; never delete partial append')
+  assert.ok(applied[0].paragraph.rich_text[0].text.content.includes('改'))
+})

@@ -1,3 +1,4 @@
+import { installFridayCopyFixture } from './testlib/friday-copy-fixture.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import crypto from 'node:crypto'
@@ -21,7 +22,7 @@ function makeFixture(t, episode = 46) {
   const epDir = path.join(podcastDir, `ep${episode}`)
   const cardDir = path.join(epDir, 'cards')
   fs.mkdirSync(libDir, { recursive: true })
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+  installFridayCopyFixture(toolsDir)
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(path.join(sourceTools, 'check-card-process.mjs'), path.join(toolsDir, 'check-card-process.mjs'))
   fs.copyFileSync(

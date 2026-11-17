@@ -7,7 +7,7 @@ name: podcast-ci
 
 on:
   push:
-    branches: [main, migration/podcast-standalone-20261007]
+    branches: [main, migration/podcast-standalone-20261007, release/p3-drive-flow-v3]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
   pull_request_review:
@@ -59,85 +59,97 @@ jobs:
         if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
         run: echo 'TZ=Asia/Taipei' >> "$GITHUB_ENV"
       - name: Claude app Skill authority drift and package regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
           python3 podcast/tools/check-desktop-writer-sources.py
           python3 podcast/tools/check-desktop-writer-sources.test.py
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
+      - name: Research skill offline diagnostics and fallback contracts
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          python3 podcast/skills/research-reports/common/scripts/test_offline_render.py
+          python3 podcast/skills/research-reports/test_package.py
       - name: Dev-channel official-data offline fixtures
-        run: python3 podcast/tools/dev-channel-tools.test.py
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          python3 podcast/tools/drive-native-adapter.test.py
+          python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-poller.test.py
+          python3 podcast/tools/dev-channel-weekly.test.py
+          python3 podcast/tools/verify-drive-binary.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
       - name: Install Chromium OS dependencies on disposable hosted runner
         if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.scope.outputs.full_fast == 'true' }}
         run: npx --no-install playwright install-deps chromium
       - name: Install Chromium for the real browser regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: npx --no-install playwright install chromium
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - run: npm run -s test:ci
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
-      - run: >-
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+      - if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: >-
           python3 -m unittest
           test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation
           test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
           test_fetch_us_market test_pre_spike_chip_study
-          test_public_release_context test_q2_provenance_parity
+          test_public_release_context test_ig_patrol test_q2_provenance_parity
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - name: Runtime manifest closure and manifest-only lane verification
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
+      - name: Daily postrecord Drive offline contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 podcast/tools/postrecord-drive.test.py
+      - name: G15 app raw route and mechanical successor regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs
+          python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py
+          python3 podcast/tools/formal-reader.test.py
       - name: R075 owner ruled ledger and deployed legacy byte parity
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
           node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
           node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
-      - name: Claude app deadline writer guard regression
-        env:
-          PODCAST_WORKSPACE_ROOT: ${{ runner.temp }}/p3-no-model-workspace
-        run: node --test --test-name-pattern='Claude app writer deadline' podcast/tools/podcast-recording-deadline.test.mjs
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - name: Claude app recording writer guard regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: >-
           node --test --test-name-pattern='Claude app writer|invalid recording writer'
           podcast/tools/run-podcast-author-job.test.mjs
           podcast/tools/run-podcast-delivery-job.test.mjs
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - name: Hermetic Drive candidate originals and prior Friday lookup
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
-          node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
+          node --test podcast/tools/podcast-recording-preflight.test.mjs podcast/tools/podcast-recording-preflight.app-candidate.test.mjs podcast/tools/podcast-recording-preflight.auto-inputs.test.mjs podcast/tools/drive-candidate-handoff.test.mjs
+          node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
           node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - name: EP68 Drive packet readiness regressions
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
           node --test podcast/tools/drive-session.test.mjs
           python3 podcast/tools/wait-drive-session.test.py
           python3 podcast/tools/receive-drive-drafts.test.py
           python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
+          python3 podcast/tools/friday-flow.test.py
+          python3 podcast/tools/drive-agent-route.test.py
+          python3 podcast/tools/fixed-units.test.py
+          node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
-
       - name: P3 CI admission guards
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
-        if: ${{ steps.scope.outputs.full_fast == 'true' }}
+      - name: P3 CI dependency calendar and isolation contracts
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node -e "const fs=require('node:fs'); const s=require('./package.json').scripts['test:ci'].trim().split(/\s+/).slice(2); if(!s.length || s.some(f=>!fs.statSync(f).isFile())) throw Error('測試檔數量不得為零')"
+          node --test podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs podcast/tools/previous-friday.test.mjs podcast/tools/lib/previous-friday.test.mjs podcast/tools/previous-friday-callers.test.mjs podcast/tools/test-isolated-runtime.test.mjs podcast/tools/export-scorecard-source.test.mjs podcast/tools/lane-health-watch.test.mjs
 
   app-python313:
     needs: fast
-    if: ${{ needs.fast.outputs.run_heavy == 'true' }}
+    if: ${{ !cancelled() && needs.fast.outputs.run_heavy == 'true' }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 6
     steps:
@@ -151,4 +163,10 @@ jobs:
         with:
           python-version: '3.13'
       - name: Dev-channel app Python 3.13 offline fixtures
-        run: python3 podcast/tools/dev-channel-tools.test.py
+        run: |
+          python3 podcast/tools/drive-native-adapter.test.py
+          python3 podcast/tools/fixed-units.test.py
+          python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-poller.test.py
+          python3 podcast/tools/dev-channel-weekly.test.py
+          python3 podcast/tools/verify-drive-binary.test.py

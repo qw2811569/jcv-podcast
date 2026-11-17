@@ -59,15 +59,24 @@ def folder_matches(drive, row, title, parent):
             and meta.get('mime_type') == FOLDER and parent in (meta.get('parent_ids') or []))
 
 
-def preserve(path, raw):
+def preserve(path, raw, *, conflict_only=False):
     safe_path(path)
-    if path.exists():
-        if path.read_bytes() == raw: return True
+    if path.exists() or conflict_only:
+        if path.exists() and path.read_bytes() == raw: return True
         conflict = path.with_name(path.stem+'-conflict-'+hashlib.sha256(raw).hexdigest()+path.suffix)
+        safe_path(conflict)
         if not conflict.exists(): conflict.write_bytes(raw)
         return False
     with path.open('xb') as stream: stream.write(raw)
     return True
+
+
+def warning_reason(error):
+    return str(error) if isinstance(error, ValueError) and re.fullmatch(r'[A-Z_]+', str(error)) else type(error).__name__
+
+
+def reject_json_constant(value):
+    raise ValueError('CARD_DATA_JSON_INVALID')
 
 
 def declaration_valid(value, episode, revision):
@@ -82,6 +91,90 @@ def declaration_valid(value, episode, revision):
     try: datetime.date.fromisoformat(date)
     except ValueError: return False
     return True
+
+
+def collect_card_revision(episode, revision, folder, output_root, drive):
+    """Retain the two card originals independently of draft manifests and PNGs."""
+    target = safe_path(Path(output_root)/episode/'cards'/('r'+str(revision)))
+    target.mkdir(parents=True, exist_ok=True)
+    receipt = dict(schema='drive-card-receive/v1', episode=episode, revision=revision,
+                   folder_id=folder['id'], files=[], warnings=[], complete=False, json_valid=None,
+                   at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   platform_source='CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED',
+                   canonicalWrites=0, registryWrites=0, notionWrites=0)
+    receipt_path = safe_path(target/'receipt.json')
+    previous = json.loads(receipt_path.read_bytes()) if receipt_path.exists() else {}
+    if previous and (previous.get('episode'), previous.get('revision'), previous.get('folder_id')) != (episode, revision, folder['id']):
+        raise ValueError('CARD_RECEIPT_IDENTITY_CONFLICT')
+    prior = {r['name']: r for r in previous.get('originals', previous.get('files', []))}
+    receipt['originals'] = list(prior.values())
+    listing = all_items(drive, folder['id'])
+    receipt['listing_completeness'] = listing['completeness']
+    receipt['listing'] = [{'id': row.get('id'), 'name': row.get('title')} for row in listing['files']]
+    for name in ('README.md', 'card-data.json'):
+        rows = [r for r in listing['files'] if r.get('title') == name]
+        if len(rows) != 1:
+            receipt['warnings'].append(name+': MISSING_OR_AMBIGUOUS_CARD_ORIGINAL'); continue
+        try:
+            ident = rows[0]['id']
+            if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FILE_ID')
+            meta = drive.metadata(ident)
+            if (meta.get('id') != ident or meta.get('title') != name
+                or folder['id'] not in (meta.get('parent_ids') or [])
+                or meta.get('mime_type', '').startswith('application/vnd.google-apps.')):
+                raise ValueError('CARD_ORIGINAL_METADATA_MISMATCH')
+            path = safe_path(target/name)
+            old = prior.get(name)
+            saved = path.read_bytes() if path.exists() else None
+            local_match = old is not None and saved is not None and len(saved) == old['bytes'] and hashlib.sha256(saved).hexdigest() == old['sha256']
+            if old and old['driveId'] == ident and local_match and old.get('modifiedTime') == meta.get('modified_time'):
+                raw = saved
+                row = old
+            else:
+                raw = drive.raw(meta)
+                digest = hashlib.sha256(raw).hexdigest()
+                if old and (old['driveId'] != ident or old['sha256'] != digest or not local_match):
+                    preserve(path, raw, conflict_only=True)
+                    raise ValueError('CARD_IMMUTABLE_ORIGINAL_CHANGED_OR_MISSING')
+                if not preserve(path, raw, conflict_only=old is not None):
+                    raise ValueError('CARD_IMMUTABLE_ORIGINAL_CHANGED_OR_MISSING')
+                row = dict(name=name, driveId=ident, sha256=digest, bytes=len(raw), path=str(path),
+                           mime=meta.get('mime_type'), parent_ids=meta.get('parent_ids'), modifiedTime=meta.get('modified_time'))
+            receipt['files'].append(row)
+            prior[name] = receipt['files'][-1]
+            receipt['originals'] = list(prior.values())
+            if name == 'card-data.json':
+                try: json.loads(raw.decode('utf-8'), parse_constant=reject_json_constant); receipt['json_valid'] = True
+                except (ValueError, UnicodeError):
+                    receipt['json_valid'] = False
+                    receipt['warnings'].append('CARD_DATA_JSON_INVALID')
+            receiver.save_json(receipt_path, receipt)
+        except Exception as error:
+            receipt['warnings'].append(name+': '+warning_reason(error))
+    receipt['complete'] = len(receipt['files']) == 2 and len({r['driveId'] for r in receipt['files']}) == 2 and receipt['json_valid'] is True
+    receipt['missing'] = [n for n in ('README.md', 'card-data.json') if n not in {r['name'] for r in receipt['files']}]
+    receiver.save_json(receipt_path, receipt)
+    return dict(revision=revision, complete=receipt['complete'], receipt=str(receipt_path), warnings=receipt['warnings'])
+
+
+def discover_cards(episode, episode_folder, output_root, drive):
+    result = dict(revisions=[], warnings=[])
+    cards = [r for r in all_items(drive, episode_folder)['files'] if r.get('title') == 'cards']
+    if not cards: return result
+    if len(cards) != 1 or not folder_matches(drive, cards[0], 'cards', episode_folder):
+        raise ValueError('CARD_FOLDER_AMBIGUOUS_OR_WRONG_PARENT')
+    revisions = {}
+    for row in all_items(drive, cards[0]['id'])['files']:
+        match = re.fullmatch(r'r(0|[1-9]\d*)', row.get('title', ''))
+        if match: revisions.setdefault(int(match[1]), []).append(row)
+    for revision, folders in sorted(revisions.items()):
+        try:
+            if len(folders) != 1 or not folder_matches(drive, folders[0], 'r'+str(revision), cards[0]['id']):
+                raise ValueError('CARD_REVISION_AMBIGUOUS_OR_WRONG_PARENT')
+            result['revisions'].append(collect_card_revision(episode, revision, folders[0], output_root, drive))
+        except Exception as error:
+            result['warnings'].append('r'+str(revision)+': '+warning_reason(error))
+    return result
 
 
 def collect_revision(episode, revision, folder, output_root, drive):
@@ -133,12 +226,14 @@ def _discover(episode, output_root, state_root, drive):
     result = dict(episode=episode,output_root=str(output_root),revisions=[],warnings=[],latest_seen_revision=None,
                   latest_complete_revision=None,selected_revision=None,selected_is_latest_seen=False,
                   ready_receipts=[],notionWrites=0,canonicalWrites=0,registryWrites=0)
+    episode_anchored = False
     episodes = [r for r in all_items(drive,OUTBOX_ID)['files'] if r.get('title') == episode]
     if len(episodes) != 1:
         result['warnings'].append('EPISODE_FOLDER_MISSING_OR_AMBIGUOUS')
     elif not folder_matches(drive,episodes[0],episode,OUTBOX_ID):
         result['warnings'].append('EPISODE_FOLDER_NOT_ANCHORED_TO_FIXED_OUTBOX')
     else:
+        episode_anchored = True
         revisions = {}
         for row in all_items(drive,episodes[0]['id'])['files']:
             match = re.fullmatch(r'r(0|[1-9]\d*)',row.get('title',''))
@@ -167,6 +262,15 @@ def _discover(episode, output_root, state_root, drive):
         if signature in emitted: result['ready_receipts'] = []
         else: emitted.append(signature)
     result['emitted_signatures'] = emitted
+    # Persist the three-draft acknowledgement before any card I/O. Even SIGKILL
+    # or KeyboardInterrupt during cards cannot cause ready_receipts to re-emit.
+    receiver.save_json(state_path, result)
+    # Card rounds have their own path and receipt. Missing, invalid or unreadable
+    # cards must never invalidate or replace the complete three-draft selection.
+    result['cards'] = dict(revisions=[], warnings=[])
+    if episode_anchored:
+        try: result['cards'] = discover_cards(episode, episodes[0]['id'], output_root, drive)
+        except Exception as error: result['cards']['warnings'].append('CARD_DISCOVERY_FAILED:'+warning_reason(error))
     receiver.save_json(state_path,result)
     return result
 
