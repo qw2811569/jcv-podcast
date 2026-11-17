@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-FILES = ('podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
+FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
          'podcast/tools/lib/market-closure.mjs','podcast/tools/lib/workspace-roots.mjs','deploy/briefs/podcast-blocked-data-upload.md',

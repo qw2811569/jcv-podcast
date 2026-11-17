@@ -271,7 +271,7 @@ def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', s
     source = Path(ready['manifest'])
     final = json.loads(source.read_text())
     if not with_cards:
-        final.pop('card_materials'); final.pop('card_materials_gaps')
+        final.pop('card_materials', None); final.pop('card_materials_gaps', None)
         source.write_text(json.dumps(final))
     note = next(row for row in final['files'] if row['source'] == 'generated routing note')
     note_path = source.parent / 'START-HERE-final.md'

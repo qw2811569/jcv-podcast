@@ -1,18 +1,11 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import dns from 'node:dns/promises'
-import WebSocket from '/home/chenkuichen/app/test/node_modules/ws/wrapper.mjs'
+import { fileURLToPath } from 'node:url'
+import { loadBridgeDependencies } from './bridge-local-config.mjs'
 const directory = new URL('.', import.meta.url)
 const read = name => fs.readFileSync(new URL(name, directory), 'utf8')
-const values = {}
-for (const line of fs.readFileSync(new URL('file:///home/chenkuichen/app/test/.env.local'), 'utf8').split('\n')) {
-  const match = line.match(/^(AGENT_BRIDGE_REMOTE_[A-Z_]+|AGENT_BRIDGE_DASHBOARD_PIN)=(.*)$/)
-  if (!match) continue
-  let value = match[2].trim()
-  if (value.startsWith("'")) value = value.slice(1, value.lastIndexOf("'"))
-  else if (value.startsWith('"')) value = JSON.parse(value)
-  values[match[1]] = value
-}
+const { WebSocket, values } = loadBridgeDependencies(fileURLToPath(new URL('../../../', import.meta.url)))
 let base = values.AGENT_BRIDGE_REMOTE_URL.replace(/\/$/, '')
 const prefix = values.AGENT_BRIDGE_REMOTE_PREFIX || '/agent-bridge'
 if (!base.endsWith(prefix)) base += prefix

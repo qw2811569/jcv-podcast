@@ -31,7 +31,7 @@ def dependency_closure(root, seeds):
     # Resolve basename argv fragments against the caller, podcast/tools, and lib.
     def resolve(source, token, required=False):
         if token.startswith(('node:', 'http:', 'https:')):return None
-        if '/app/test/' in token or 'scripts/launch-' in token:
+        if 'scripts/launch-' in token or token=='scripts/lib/provider-identity-from-output.mjs':
             external.add(token);return None
         token=token.removeprefix('/home/chenkuichen/app/jcv-podcast/')
         if token.startswith(('/tools/', '/lib/', '/deploy/')):token=token.lstrip('/')
@@ -92,7 +92,7 @@ def dependency_closure(root, seeds):
             target=resolve(source,token)
             if not target and Path(token).suffix in CODE:
                 reference=source+' -> '+token
-                if reference in exceptions or token in external or token.startswith(('/home/chenkuichen/app/test/', 'scripts/launch-', 'launch-', 'api/_lib/', 'ajv/')) or token=='scripts/publish-shared-research.mjs':external.add(reference)
+                if reference in exceptions or token in external or token.startswith(('scripts/launch-', 'launch-', 'api/_lib/', 'ajv/')) or token=='scripts/publish-shared-research.mjs':external.add(reference)
                 else:unresolved.add(reference)
             if target:
                 if target=='deploy/vm-runtime-manifest.json' or target in managed or re.match(r'podcast/(?:ep[0-9]+/|review/)',target) or ((source.endswith('/formal-reader.py') or material_planner) and Path(target).suffix not in CODE):external.add(target)

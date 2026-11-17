@@ -85,6 +85,8 @@ seed 只採認 DONE／VERIFIED_RAW_SHA／RAW_SHA_BYTES_PARENT_MIME_VERIFIED，�
 
 PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA 身分，同公司同日同名兩場各自結案；若仍碰撞，保留既有檔、記 gap、保持 pending，其他事件繼續處理。list_sha256 仍只屬成功 provenance，不進失敗身分。首次跨過48h的槽先再試一次，失敗才 final；結案後不反覆抓或產生版本。
 
+外部路徑沿用 `PODCAST_WORKSPACE_ROOT` 與 `PODCAST_ENV_FILE`。候選 unit 的 `env -i` 只保留這兩個路徑設定，部署者用 systemd 的 `Environment=` 明確提供絕對路徑；不把憑證內容放進 unit。不提供 workspace 時會明確報錯，不回退舊 P1 位置。本次只修改 repo 範本，不改已安裝 unit 或主機設定。
+
 
 ## G2：R05–R09（覆蓋上面舊版相容／主題接線說明）
 

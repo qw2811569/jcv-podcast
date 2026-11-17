@@ -37,9 +37,15 @@ test('101 MiB initial snapshot exceeds the old limit; actual Bridge client recei
     }
     // Execute the whole shipped client, replacing only I/O dependencies. Its
     // constructor, initial-message queue, event filtering and receipt stay real.
-    const code = bridge.replace(/^import .*\n/gmu, '').replace("const directory = new URL('.', import.meta.url)", "const directory = new URL('file:///isolated/')")
+    const code = bridge.replace(/^import .*\n/gmu, '').replaceAll('import.meta.url', "'file:///isolated/bridge-exec.mjs'")
     await vm.runInNewContext(`(async () => { ${code}\n})()`, {
       URL, Buffer, WebSocket: LocalSocket, setTimeout,
+      fileURLToPath: url => url.pathname,
+      loadBridgeDependencies: () => ({ WebSocket: LocalSocket, values: {
+        AGENT_BRIDGE_REMOTE_URL: 'https://bridge.invalid',
+        AGENT_BRIDGE_REMOTE_TOKEN: 'fixture',
+        AGENT_BRIDGE_REMOTE_PIN: 'fixture',
+      } }),
       process: { argv: ['node', 'bridge-exec', 'local', 'reader.py'] },
       crypto: { randomUUID: () => 'local-id', createHash: require('node:crypto').createHash },
       dns: { lookup: async () => [{ address: '34.80.207.76' }] },

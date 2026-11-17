@@ -1,0 +1,23 @@
+{
+  "schema": "finmind-workspace-fixture/v1",
+  "source_commit": "0957bef0db0134fea5f07f5701cd874eae8fee71",
+  "scope": "Exact governor, abort and error sources. Synthetic price-only registry and no-op diagnostic log; no storage, production quota or live FinMind proof.",
+  "files": [
+    {
+      "path": "api/_lib/finmind-governor.js",
+      "bytes": 15874,
+      "sha256": "a2e4370076cd5812b66cf96198f656c43900256c63f35c81557dfc06ab7bf75f"
+    },
+    {
+      "path": "api/_lib/abort-signals.js",
+      "bytes": 1747,
+      "sha256": "1df3df0953c9f778833ce1dff1828bc3b616c479a8df19ec2bcc2acd98cdb78a"
+    },
+    {
+      "path": "api/_lib/finmind-errors.js",
+      "bytes": 2076,
+      "sha256": "229b00a2ac0300f38841fbb5ad7c3cd22b66260867eec0d46a646f2307660ce6"
+    }
+  ],
+  "source_project": "P1"
+}
