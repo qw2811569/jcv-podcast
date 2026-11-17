@@ -28,3 +28,5 @@ release 的 method 已是 0.8.10，指定「交易所倍數未必還原」段落
 本 context 依 ce-code-review 逐項讀取實作、caller、diff 與正負測試，未發現需阻擋本候選的具體缺陷。這是同作者自查，沒有獨立 reviewer／正式環境／app 原生驗收。本單沒有新的可泛用教訓，因此不另寫持久學習提案。
 
 分工頁的原 bytes 保存在 `writing-rules-roles-source-20261113.md`；候選 `分工界定-20261113.md` 只改第一節，其餘原 bytes 不動。遠端原 ID 與 app 寫稿殼更新須由已具寫入權限的 owner 接手；本輪不以外部單據擴張遠端寫入範圍。
+
+最終程式測試版本 `f0395777c52fa50832854167e89160d13f3b989e`：Node 178 項全過、Python 30 項全過；negative fixture #47 擋住錯星期並於修正後回綠。後續只補本頁驗收紀錄與精確 byte 數，程式內容不再變動。
