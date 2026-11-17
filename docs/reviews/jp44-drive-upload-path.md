@@ -1,6 +1,8 @@
 # JP-44 上傳路調查與停工原因
 
-現有 drive-feed 上傳入口不能直接用在正式機，所以本票依 brief 的停工條款保留調查結果，尚未修改 #139 上傳程式。本人只需決定下一步走 agent 上傳，或等待可由固定程式使用的檔案轉換入口；目前不需操作正式機。
+目前未找到可由固定程式呼叫的本機檔案轉換入口，所以 #139 上傳尚未修復。Assistant 已選擇保留無模型上傳；本人目前不需操作正式機，待 Assistant 依下列憑證依賴與選項轉交決定。
+
+2026-11-17 續令：正式機除持倉看板外不使用 AI，不採單次模型上傳。後續調查只讀、離線，不寫 Drive、不碰正式機；本報告不再把 agent 上傳列為待選方案。
 
 ## 兩條路的差別
 
@@ -38,14 +40,60 @@ RPC 是程式呼叫工具的訊息；agent 是由模型執行一輪任務、再�
 
 **尚未證明**：正式機能否經既有 launcher 使用 agent 上傳。現有 feed 主程式一定拒絕正式 host，但這不等於 Codex agent 上傳技術在正式機永遠不可用；本輪沒有查正式機 launcher、認證或模型能力。現有文件未提供已驗可用的無模型 file-reference RPC，本輪亦未證明所有 API 方案都不可行。
 
-## 為什麼停下與可行選項
+## 為什麼停下
 
 brief 明定「若查下來發現 drive-feed 那條路在正式機也一定用不了（例如需要只有開發機有的東西），停下，寫清楚原因和可行選項，不要硬改」。目前能直接呼叫的 feed 主程式確實受上述 host guard 限制，且上傳是 agent 工作，沒有可直接換入 `TranscriptDrive` 的 Python 傳 bytes 函式。
 
 因此沒有移除 host guard、複製開發機依賴、改用新的 Drive REST client，或把 agent 成功當作無模型程式已可用。這份停工結論限於**無法直接重用現有入口**，不宣稱正式機上的 agent 路線必然失敗。
 
-- **沿既有 agent 路線續作**：重用現有 launcher 與 agent 工具處理器，把逐字稿寫入限制為指定資料夾、同 ID 更新、單次 mutation、獨立 raw 核回，補完整去秘密錯誤收據。需明確納入模型用量、正式機 launcher 接線與套件依賴；不得直接呼叫會準備其他 feed 原料的整個 `drive-cycle.main()`。本輪未實作或啟動模型。
-- **保留無模型路線**：先取得受支援且實測可用的「本機 bytes → connector 檔案參照」入口，再讓 #139 沿原 `NativeDrive` 讀回。這是缺少的實際依賴，不能再靠 `file_uri` schema 的文字放行；本輪沒有另寫轉換或認證實作。
+## 無模型入口的離線續查
+
+本輪從開發機已安裝的 `codex-cli 0.167.2` 匯出協定，沒有啟動 app-server、thread 或模型：
+
+```text
+TMPDIR=/var/tmp/jp44 /home/chenkuichen/.local/bin/codex app-server generate-json-schema --experimental --out .tmp/jp44/app-server-schema-0.167.2
+exit 0
+```
+
+470 份 JSON schema 中，`ClientRequest.json` 完整列出 180 個 client RPC（包含實驗方法）。逐一核對方法清單，另核相關候選的參數後，**沒有找到宣告為本機檔案上傳／connector 參照轉換的方法**。唯一名稱含 upload 的是 `feedback/upload`，用途是提交診斷回報，回應沒有可交給 Drive 的檔案參照，不是本流程的上傳入口。
+
+| 候選入口／欄位 | 本輪實際讀到的契約 | 判斷界線 |
+| --- | --- | --- |
+| `mcpServer/tool/call` | 只有 `threadId`、`server`、`tool`、任意 JSON `arguments` 與 `_meta` | 沒有宣告本機轉換欄位；任意 JSON 不代表任意自訂轉換開關會生效，不猜旗標或物件格式 |
+| `fs/readFile` | 輸入本機 path，輸出僅有 `dataBase64` | 能讀 bytes，沒有上傳或產生遠端參照的契約；不能把 base64 當成 file-reference |
+| `thread/attachment/add` | 輸入 type／key／任意 payload，回存 thread 關聯 | JP-42 官方文件收據明說這是資源關聯，例如 pull request；沒有轉換檔案的契約 |
+| connector `_meta["openai/fileParams"]` | 11/11 原生工具 schema 對 upload／update 都標示 `["file_uri"]` | 這是工具 schema 的 metadata，指出檔案參數的位置；與舊 runbook 的 host 轉換描述相符，但本輪尚未核原碼或確認 direct RPC 如何處理它 |
+| 設定中的 `uploads` | `BrowserUseOriginPolicyConfig` 的 allow／deny 權限設定 | 管瀏覽器上傳權限，不是產生 connector 檔案參照的方法 |
+
+JP-42 的官方 app-server 文件原件是 `.tmp/jp42/receipts/docs-fetch-openai-appserver.json`，SHA `957e6d9a0c8dd9d8f4b672167e2c0bdd0c3ef7eaffc0ce78ae87e694d5267d05`；本輪讀的是該收據，沒有重新上網。文件也沒有 `file_uri` 轉換的敘述。這與本輪 schema 的結果一致，但**沒有宣告不等於所有未文件化實作都不存在**。
+
+11/13 原生 agent log 中 61 次 upload 加 4 次 update，共 65 次呼叫的 `file_uri` 全是絕對路徑字串。例如第一筆實際參數如下，沒有把它改寫為推測的物件：
+
+```json
+{"file_uri":"/home/chenkuichen/.local/state/jcv-podcast/drive-feed/runs/2026-11-13-fri-1/20261113T073501096718Z/06-packet/cards/card-materials/ep72/originals/ep70/deliverables.json"}
+```
+
+這是 agent 工具層的原始參數，**轉換後送給 connector 的網路 payload 未被該 log 捕捉**，因此無法從它取得物件欄位或可重用 file-reference。也沒有把成功結果中的 `accepted_input: file_uri` 誤認為上傳參照本身。
+
+本機安裝包只有 native binary 與資源，沒有 `mcp_openai_file.rs`。已按續令寫 Herdr status 請 Assistant 代抓同版 `codex-rs/core/src/mcp_openai_file.rs` 及 `codex-rs/core/src/tools/handlers/mcp.rs`；tag 若不存在需保留失敗、另抓 main 並標版差。本輪尚未收到原碼，所以未將舊 runbook 對內部 rewrite 的描述冒稱本輪原碼驗證。正式機在 JP-42 的歷史版本是 0.161.0，本輪也沒有以開發機 0.167.2 代證正式機相同能力。
+
+## 不使用模型的選項與缺少的憑證
+
+下表是供 Assistant 轉交的選項，沒有實作、新增憑證或登入。既有 Google upload 官方文件收據 `.tmp/jp42/receipts/docs-fetch-google-uploads.json`（SHA `646bcb36c7293bbbcf7e0793ae29d2936004e6f55eb314d7babc50ed973ff6ef`）說明可用 Drive API multipart `POST` create、`PATCH` update 傳 raw bytes；這證明 API 的用法，**不證明目前帳號已授權**。
+
+| 選項 | 需要的憑證與權限，只列名字 | 目前是否具備／待驗 |
+| --- | --- | --- |
+| 由正式機直接呼叫 Google Drive API，使用使用者 OAuth | 可寫入指定資料夾與既有 ID 的 OAuth grant；若用 refresh-token 模式，建議秘密名 `JP44_DRIVE_OAUTH_CLIENT_ID`、`JP44_DRIVE_OAUTH_CLIENT_SECRET`、`JP44_DRIVE_OAUTH_REFRESH_TOKEN`，這些是候選名字 | 本票已提供秘密中沒有 Drive 憑證；正式機的 OAuth grant／scope／token 入口未知。需先由正式 owner 查現有授權可否重用；不把 GCP 登入或 connector 登入當作已足夠 |
+| 由正式機直接呼叫 Drive API，使用該 VM 的 Google service account | 已附掛 service account 身分及取 token 能力，Drive API scope、目標資料夾／既有檔案權限，並驗 shared-drive／檔案 ownership 與儲存條件；若可用 metadata／ADC 取 token，無需新增長期 key | 本輪未連正式機，身分、scope、Drive grant、ownership 條件全部未知。這是權限／環境接線選項，不是本票已證可用的修法 |
+| 保留現有 connector，等待受支援的無模型檔案轉換入口 | 既有 Codex／Drive connector 授權，加上明確可呼叫的轉換 RPC／SDK 契約與同版正例 | 既有 connector 的讀取與 agent 上傳有歷史原件；本輪未找到供固定程式使用的轉換契約。需先補此依賴，不自造 file-reference 或擷取 connector 憑證 |
+
+開發機只查名稱／存在性，沒有開啟任何憑證內容：
+
+- `~/.config/gcloud/credentials.db` 存在；只能證明有該檔，不能證明有 Drive scope 或目標資料夾權限。
+- `~/.config/gcloud/application_default_credentials.json`、`~/.config/rclone/rclone.conf` 不存在；`GOOGLE_APPLICATION_CREDENTIALS` 未設定。
+- `herdr-secret list` 沒有列出 Drive 憑證。以上均是開發機／本票所見，不是正式機盤點，**正式機有沒有可重用 Google Drive 憑證仍是未知**。
+
+若選直接 API，#139 才能進入下一個實作階段：保留現有檔名白名單、同 ID 更新與獨立 raw 核回，替換最小傳輸層，離線 fake transport 驗 create→同 ID update→raw bytes，以及錯誤不重試、不換名、去秘密後保留完整錯誤。要用哪個認證入口與授權哪個 scope 仍需決策，本輪沒有以假的 API 正例當作已有憑證或正式成功。
 
 目前只有本調查文件進 commit；產品程式、runtime manifest、deploy package、unit、state、鎖、Drive、Notion、`podcast/data`、`podcast/ep*` 與 registry 均未修改。未完成上傳替換、修正版正反例測試、CI、review 或 Ready；不以報告提交代稱 JP-44 修復完成。
 
@@ -61,6 +109,8 @@ drive_cycle_rejects_formal_host_before_uploader: PASS
 transcript_direct_rpc_repro_and_partial_error_loss: REPRODUCED
 production_commands=0, live_drive_calls=0, model_launches=0
 ```
+
+續查另執行 `TMPDIR=/var/tmp/jp44 PYTHONDONTWRITEBYTECODE=1 python3 .tmp/jp44/audit-no-model-interface.py`，exit 0。六項靜態原件核對通過，包含完整方法列舉、tool-call／fs-read／attachment 契約、connector 檔案參數 metadata、65 筆 native 路徑字串。輸出與逐來源 SHA 在 `.tmp/jp44/no-model-audit.json`，這些是介面核對，不是轉換功能已通過的測試。
 
 這些是調查核對與現況重現，沒有「修前失敗、修後通過」的修復正例。後續實作必須另補 fake transport 的 create→同 ID update→raw bytes 比對，以及錯誤不重試、不改檔名、完整去秘密 envelope 留存的反例。
 
@@ -79,6 +129,7 @@ production_commands=0, live_drive_calls=0, model_launches=0
 
 - #139 的修正版上傳、完整錯誤收據及所要求的正反例測試。
 - 正式機真寫入、同 ID 更新與 raw bytes 核回。
-- 正式機 agent／launcher 依賴與模型使用可行性。
+- 同版 `mcp_openai_file.rs` 原碼及 direct RPC 是否有未文件化的轉換行為；Assistant 代抓原件尚待。
+- 正式機可重用的 Google 憑證、Drive scope、資料夾權限與直接 API 寫入能力。
 - 新版部署、排程、自然日逐字稿、Notion、通知或本人採用。
 - 最終 head 的 hosted CI；目前沒有修正版最終 head，不啟動 CI。
