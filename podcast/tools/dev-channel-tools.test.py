@@ -405,7 +405,7 @@ class Fixtures(unittest.TestCase):
         self.assertIn("python-version: '3.13'",app)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',fast)
         self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',app)
-        self.assertEqual(workflow.count('timeout-minutes: 6'),2)
+        self.assertEqual(workflow.count('timeout-minutes: 20'),2)
     def test_incremental_meta_version_reused_without_requeue(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);new=[];valid=[]

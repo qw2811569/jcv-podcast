@@ -84,6 +84,12 @@ function assertTriggers(src) {
 }
 
 test('CI 存在：P3 workflow 是 podcast-ci.yml', () => assert.doesNotThrow(readWorkflow))
+for (const name of ['fast', 'app-python313']) {
+  test(`${name} 保留 20 分鐘，容納自架 runner 共用 CPU 與冷啟動安裝`, () => {
+    const header = job(readWorkflow(), name).split('    steps:')[0]
+    assert.match(header, /^    timeout-minutes: 20$/mu, `${name} 時限須為 20 分鐘，不能退回 hosted 時代的 6 分鐘`)
+  })
+}
 test('pull_request 包含 release/stacked PR，契約檔及依賴變動必觸發', () => {
   const src = readWorkflow()
   assertTriggers(src)

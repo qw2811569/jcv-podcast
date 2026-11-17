@@ -35,7 +35,7 @@ jobs:
       run_heavy: ${{ steps.scope.outputs.run_heavy }}
       full_fast: ${{ steps.scope.outputs.full_fast }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -151,7 +151,7 @@ jobs:
     needs: fast
     if: ${{ !cancelled() && needs.fast.outputs.run_heavy == 'true' }}
     runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (contains(fromJSON('["pull_request","pull_request_review"]'), github.event_name) && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
