@@ -10,6 +10,64 @@ import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } fro
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
 const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+test('JP54 Bridge process diagnostics survive failure without a snapshot or retries', () => {
+  for (const failedStage of ['plan', 'batch-1', 'verify']) for (const kind of ['dns', 'login', 'timeout']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-diagnostic-'))
+    try {
+      const target = path.join(dir, 'snapshot.json'), calls = []
+      const original = row('episode-registry.json', Buffer.from('{}'))
+      const brief = row('ep73/cowork/brief.research.json', Buffer.from('{}'))
+      const message = kind === 'dns' ? 'Error: getaddrinfo ENOTFOUND bridge.invalid' : kind === 'login' ? 'Error: Bridge login required' : 'spawnSync node ETIMEDOUT'
+      const run = (_bin, [_heap, _operator, output, source]) => {
+        const stage = output.endsWith('-plan') ? 'plan' : output.endsWith('-verify') ? 'verify' : 'batch-1'
+        calls.push(stage)
+        if (stage === failedStage) {
+          fs.writeFileSync(output + '.json', 'PARTIAL_ORIGINAL_UNCHANGED')
+          return kind === 'timeout' ? { status: null, signal: 'SIGTERM', error: Object.assign(new Error(message), { code: 'ETIMEDOUT' }), stderr: '' }
+            : { status: 1, stderr: message, stdout: 'Bridge diagnostic stdout' }
+        }
+        let value = { episode: 'ep73', files: [original, brief], identity, gaps: [] }
+        if (stage !== 'plan') {
+          const code = fs.readFileSync(source, 'utf8').split('\n').at(-2)
+          const request = JSON.parse(JSON.parse(code.match(/json.loads\(("(?:\\.|[^"\\])*")\)/u)[1]))
+          value = { identity, writes: 0, models: 0, verify_only: request.verify_only === true,
+            verified: request.rows.map(row => row.path), chunks: request.verify_only ? [] : request.rows.map(row => ({ ...row, chunk_sha256: sha(Buffer.from('{}')), base64: Buffer.from('{}').toString('base64') })) }
+        }
+        fs.writeFileSync(output + '.json', JSON.stringify(value))
+        fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 0, closedObserved: true }))
+        return { status: 0 }
+      }
+      assert.throws(() => collectFormal({ bridgeExec: 'offline-fixture', target, request: { slot: 'wed' }, run }), /BRIDGE_TRANSPORT_FAILED/u)
+      const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+      assert.equal(failure.stage, failedStage)
+      assert.equal(failure.closedObserved, false)
+      assert.equal(failure.upstream_gap, null)
+      assert.equal(failure.transient_source_drift, null)
+      assert.match(fs.readFileSync(failure.isolated_output, 'utf8'), new RegExp(message))
+      if (kind === 'timeout') assert.match(fs.readFileSync(failure.isolated_output, 'utf8'), /error_code=ETIMEDOUT/u)
+      else assert.match(fs.readFileSync(failure.isolated_output, 'utf8'), /Bridge diagnostic stdout/u)
+      assert.equal(fs.readFileSync(path.join(dir, 'snapshot-' + failedStage + '.json'), 'utf8'), 'PARTIAL_ORIGINAL_UNCHANGED')
+      assert.equal(fs.existsSync(target), false)
+      assert.equal(fs.existsSync(path.join(dir, 'snapshot-transport.json')), false)
+      assert.equal(calls.length, ['plan', 'batch-1', 'verify'].indexOf(failedStage) + 1)
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+})
+test('JP54 Bridge diagnostic size is bounded and cannot create an upstream retry witness', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-diagnostic-bound-'))
+  try {
+    const target = path.join(dir, 'snapshot.json')
+    const run = () => ({ status: 1, stderr: 'ValueError: REGISTRY_TARGET_MISSING: 2026-11-18 wed; waiting for upstream episode initialization\n' + 'x'.repeat(128 * 1024) })
+    assert.throws(() => collectFormal({ bridgeExec: 'offline', target, request: { slot: 'wed', air_date: '2026-11-18' }, run }), /BRIDGE_TRANSPORT_FAILED/u)
+    const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+    assert.ok(fs.statSync(failure.isolated_output).size <= 64 * 1024)
+    assert.equal(fs.statSync(failure.isolated_output).mode & 0o777, 0o600)
+    assert.equal(failure.diagnostic_truncated, true)
+    assert.equal(failure.closedObserved, false)
+    assert.equal(failure.upstream_gap, null)
+    assert.equal(failure.transient_source_drift, null)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
 for (const relative of ['./lib/drive-session/formal-reader.test.py', './drive-native-adapter.test.py']) {
   test(`Python feed regressions: ${relative}`, () => {
     const result = spawnSync('python3', [fileURLToPath(new URL(relative, import.meta.url))], {

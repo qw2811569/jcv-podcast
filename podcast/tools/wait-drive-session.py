@@ -22,7 +22,8 @@ def collector_error(snapshot, wrapper_output):
         stage = receipt.get('stage')
         if not isinstance(stage, str) or not re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', stage):
             raise ValueError('COLLECTOR_ERROR_STAGE_INVALID')
-        original = snapshot.with_name(snapshot.stem + '-' + stage + '.json')
+        suffix = '-bridge-error.txt' if receipt.get('failure_kind') == 'bridge_process' else '.json'
+        original = snapshot.with_name(snapshot.stem + '-' + stage + suffix)
         if receipt.get('isolated_output') != str(original) or original.is_symlink():
             raise ValueError('COLLECTOR_ERROR_OUTPUT_OUTSIDE_ATTEMPT')
         with original.open('rb') as source:

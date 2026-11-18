@@ -11,6 +11,7 @@ export const BATCH_BYTES = 12 * 1024 * 1024
 export const COLLECTION_TIMEOUT_MS = 900000
 const MAX_FILE = 32 * 1024 * 1024
 const MAX_TOTAL = 224 * 1024 * 1024
+const MAX_BRIDGE_DIAGNOSTIC = 64 * 1024
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 function validPath(value) {
   return typeof value === 'string' && !/[\\\u0000-\u001f]/u.test(value) && !value.startsWith('/')
@@ -74,7 +75,24 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     const result = run(process.execPath, ['--max-old-space-size=3072', path.resolve(bridgeExec), output, source], {
       encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 1024 * 1024,
     })
-    if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: ' + label)
+    if (result.status !== 0) {
+      // A failed Bridge process did not prove a closed remote result. Preserve
+      // bounded diagnostics separately from any partial original; never retry it.
+      const body = Buffer.from(`process error:\n${String(result.error?.stack ?? result.error?.message ?? result.error ?? '')}\nstderr:\n${String(result.stderr ?? '')}\nstdout:\n${String(result.stdout ?? '')}`)
+      const status = Number.isInteger(result.status) ? result.status : null
+      const signal = typeof result.signal === 'string' ? result.signal.slice(0, 64) : null
+      const errorCode = typeof result.error?.code === 'string' ? result.error.code.slice(0, 64) : null
+      const header = truncated => Buffer.from(`Bridge process status=${status} signal=${signal} error_code=${errorCode}; truncated=${truncated}; original_bytes=${body.length}\n`)
+      const truncated = header(false).length + body.length > MAX_BRIDGE_DIAGNOSTIC
+      const prefix = header(truncated)
+      const diagnostic = output + '-bridge-error.txt'
+      fs.writeFileSync(diagnostic, Buffer.concat([prefix, body.subarray(0, MAX_BRIDGE_DIAGNOSTIC - prefix.length)]), { flag: 'wx', mode: 0o600 })
+      fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, failure_kind: 'bridge_process',
+        closedObserved: false, exitCode: status, signal, diagnostic_truncated: truncated,
+        upstream_gap: null, transient_source_drift: null, isolated_output: diagnostic,
+        isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })
+      throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: ' + label)
+    }
     const receipt = JSON.parse(fs.readFileSync(output + '-transport.json'))
     receipts.push(receipt)
     if (receipt.exitCode !== 0 || !receipt.closedObserved) {

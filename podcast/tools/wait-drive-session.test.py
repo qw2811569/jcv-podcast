@@ -8,18 +8,48 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
+    def test_bridge_process_error_is_in_history_and_never_retries(self):
+        reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
+        for kind,message in [('dns','Error: getaddrinfo ENOTFOUND bridge.invalid'),
+                             ('login','Error: Bridge login required'),('timeout','spawnSync node ETIMEDOUT'),
+                             ('upstream-looking','ValueError: REGISTRY_TARGET_MISSING: 2026-11-18 wed; waiting for upstream episode initialization')]:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);calls=[]
+                result=('{status:null,signal:"SIGTERM",error:Object.assign(new Error('+json.dumps(message)+'),{code:"ETIMEDOUT"})}'
+                        if kind=='timeout' else '{status:1,stderr:'+json.dumps(message)+'}')
+                code=f'''import {{collectFormal}} from {json.dumps(reader)};
+try {{collectFormal({{bridgeExec:'offline',target:process.argv[1],request:{{slot:'wed',air_date:'2026-11-18'}},run:()=>({result})}})}}
+catch(error) {{console.error(error.message);process.exitCode=1}}'''
+                def runner(command,**kwargs):
+                    calls.append(command)
+                    return subprocess.run(['node','--input-type=module','-e',code,command[command.index('--out')+1]],**kwargs)
+                args=['--bridge-exec',str(root/'unused'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
+                      '--episode','auto','--air-date','2026-11-18','--slot','wed','--feed-status-root',str(root/'state')]
+                def execute():
+                    return m.main(args,wall_now=datetime.datetime.fromisoformat('2026-11-18T15:35:00+08:00'),
+                                  now=lambda:0,sleep=self.fail,runner=runner)
+                with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
+                    execute()
+                rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+                self.assertIn(message,rows[-1]['error'])
+                self.assertFalse(rows[-1]['unknown_write'])
+                self.assertEqual(len(calls),1)
+                with self.assertRaisesRegex(SystemExit,'READINESS_SLOT_ALREADY_STOPPED'): execute()
+                self.assertEqual(len(calls),1)
+
     def test_error_receipt_cannot_read_outside_the_attempt_or_follow_a_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);run=root/'run';run.mkdir();snapshot=run/'01-snapshot.json'
             outside=root/'outside.json';outside.write_text('OUTSIDE_CONTENT_MUST_NOT_BE_READ')
             witness=run/'01-snapshot-error.json'
-            witness.write_text(json.dumps({'stage':'plan','isolated_output':str(outside)}))
-            text=m.collector_error(snapshot,b'FORMAL_READER_FAILED: plan')
-            self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',text)
-            self.assertIn('OUTSIDE_ATTEMPT',text)
-            original=run/'01-snapshot-plan.json';original.symlink_to(outside)
-            witness.write_text(json.dumps({'stage':'plan','isolated_output':str(original)}))
-            self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',m.collector_error(snapshot,b'failed'))
+            for kind,suffix in [('remote','.json'),('bridge_process','-bridge-error.txt')]:
+                witness.write_text(json.dumps({'stage':'plan','failure_kind':kind,'isolated_output':str(outside)}))
+                text=m.collector_error(snapshot,b'FORMAL_READER_FAILED: plan')
+                self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',text)
+                self.assertIn('OUTSIDE_ATTEMPT',text)
+                original=run/('01-snapshot-plan'+suffix);original.symlink_to(outside)
+                witness.write_text(json.dumps({'stage':'plan','failure_kind':kind,'isolated_output':str(original)}))
+                self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',m.collector_error(snapshot,b'failed'))
 
     def test_real_node_error_envelope_keeps_remote_original_in_attempt_history(self):
         reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
