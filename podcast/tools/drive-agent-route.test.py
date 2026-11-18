@@ -408,18 +408,41 @@ class ExternalEvents(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);ready,receipt,trace=external_replay(root,with_cards=True)
             path=root/'receipt.json';path.write_text(json.dumps(receipt))
+            stale=root/'pre-status-receipt.json';stale.write_bytes(path.read_bytes())
+            uploaded={}
+            def lost(packet):
+                # Build card and status readbacks for the exact upload intent,
+                # rather than the producer manifest from before status was added.
+                uploaded.update(packet)
+                _,current,events=replay_prepared(packet,with_cards=True)
+                receipt.clear();receipt.update(current)
+                trace.clear();trace.update(events)
+                path.write_text(json.dumps(receipt))
+                return {'status':'STOPPED','receipt':str(path)}
             with offline_methods(cycle, ready):
                 cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
-                    lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
+                    lambda:ready,lost)
+            state=root/'state/2026-11-04-wed.json';before=state.read_bytes()
+            lock=root/'state/2026-11-04-wed.lock';inode=lock.stat().st_ino
+            rejected=cycle.recover_readback(root/'state','2026-11-04-wed',stale,sha(stale.read_bytes()))
+            self.assertEqual(rejected['status'],'STOPPED')
+            self.assertIn('UPLOAD_RECEIPT_IDENTITY_MISMATCH',rejected['reason'])
+            self.assertEqual(state.read_bytes(),before)
             recovered=cycle.recover_readback(root/'state','2026-11-04-wed',path,sha(path.read_bytes()))
-            self.assertEqual((recovered['status'],recovered['new_external_mutations'],recovered['models']),('DONE',0,0))
+            self.assertEqual((recovered['status'],recovered['new_external_mutations'],recovered['models']),('DONE',0,0),recovered.get('reason'))
+            self.assertEqual(lock.stat().st_ino,inode)
+            final=json.loads(Path(uploaded['manifest']).read_bytes())
+            status=next(row for row in final['files'] if row.get('source')=='generated feed status')
+            self.assertTrue(any(row['local_path']==status['local_path'] and row['readback_sha256']==status['sha256']
+                                for row in receipt['verified_files']))
+            self.assertTrue(receipt['verified_card_materials'])
             meta=next(e for e in trace['events'] if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==PACKET)
             trace['events'].append(meta)
             trace['events'].append({'tool':'google_drive.update_file','arguments':{'fileId':receipt['verified_methods'][0]['drive_id']},
                                     'result':{'structuredContent':{}}})
             change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK'):
-                cycle.verify_upload_receipt(ready,receipt)
+                cycle.verify_upload_receipt(uploaded,receipt)
 
     def test_card_inventory_destination_and_local_path_must_be_in_originals(self):
         with tempfile.TemporaryDirectory() as tmp:
