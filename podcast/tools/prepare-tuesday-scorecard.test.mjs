@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { resolveWindow, scorecardCodeFiles } from './run-weekly-scorecard.mjs'
 
@@ -66,7 +67,7 @@ function fixture(t) {
   })
   const transport = path.join(base, 'transport.json')
   const routes = {}
-  const dailyDates = [...new Set([...ROSTER.map(r => r[3]), START, END])]
+  const dailyDates = [...new Set([...ROSTER.map(r => r[3]), '2026-11-10', START, END])]
   for (const date of dailyDates) {
     const twse = ROSTER.filter(r => r[0] !== '8086').map(([code, name, , , basis]) => [code, name, '', '', '', basis, '', '', price(basis, date, code)])
     const tpex = ROSTER.filter(r => r[0] === '8086').map(([code, name, , , basis]) => [code, name, price(basis, date, code), '', basis])
@@ -75,6 +76,7 @@ function fixture(t) {
   }
   const twseFields = ['資料日期', '股票代號', '股票名稱', '除權息前收盤價', '除權息參考價', '權值+息值', '權/息']
   const twseEventRows = [
+    ['115年11月12日', '3037', '欣興', 1020, 1018, 2, '息'],
     ['115年11月20日', '3037', '欣興', 1071, 1069, 2, '息'],
     ['115年11月20日', '6669', '緯穎', 5880, 2940, 2940, '權'],
   ]
@@ -91,8 +93,20 @@ globalThis.fetch=async input=>{
   const key=url.searchParams.get('dataset')+':'+url.searchParams.get('data_id');
   body={msg:'success',data:fixture.finmind[key]};
   if(!Array.isArray(body.data)) throw Error('UNKNOWN_FIXTURE '+key);
- } else if(url.pathname.endsWith('/TWT49U')) body=fixture.twseEvents;
- else if(url.pathname.endsWith('/exDailyQ')) body=fixture.tpexEvents;
+  body.data=body.data.filter(row=>row.date>=url.searchParams.get('start_date') && row.date<=url.searchParams.get('end_date'));
+ } else if(url.pathname.endsWith('/TWT49U')) {
+  const from=url.searchParams.get('startDate'), to=url.searchParams.get('endDate');
+  body={...fixture.twseEvents,data:fixture.twseEvents.data.filter(row=>{
+   const date=row[0].replace('115年','2026').replaceAll('月','').replaceAll('日','');
+   return date>=from && date<=to;
+  })};
+ } else if(url.pathname.endsWith('/exDailyQ')) {
+  const from=url.searchParams.get('startDate').replaceAll('/',''), to=url.searchParams.get('endDate').replaceAll('/','');
+  body={tables:fixture.tpexEvents.tables.map(table=>({...table,data:table.data.filter(row=>{
+   const date=row[0].replace('115/','2026').replaceAll('/','');
+   return date>=from && date<=to;
+  })}))};
+ }
  else if(url.pathname.endsWith('/t187ap45_L')) body=fixture.policies;
  else if(url.pathname.endsWith('/t187ap03_L')) body=fixture.profiles;
  else body=fixture.routes[String(url)];
@@ -109,10 +123,14 @@ globalThis.fetch=async input=>{
     }
     finmind[`TaiwanStockPrice:${code}`] = prices
     finmind[`TaiwanStockDividendResult:${code}`] = ['3037', '6669', '8086'].includes(code)
-      ? [{ date: '2026-11-20', stock_id: code, stock_and_cache_dividend: code === '6669' ? 2940 : cash(code) }] : []
+      ? [...(cash(code) ? [{ date: '2026-11-12', stock_id: code, stock_and_cache_dividend: cash(code) }] : []),
+          { date: '2026-11-20', stock_id: code, stock_and_cache_dividend: code === '6669' ? 2940 : cash(code) }] : []
   }
   write(transport, { routes, finmind, twseEvents: { fields: twseFields, data: twseEventRows },
-    tpexEvents: { tables: [{ fields: tpexFields, data: [['115/11/20', '8086', '宏捷科', 176.925, 175.925, 0, 1, 1, '除息', 1, 0, 0]] }] },
+    tpexEvents: { tables: [{ fields: tpexFields, data: [
+      ['115/11/12', '8086', '宏捷科', 168.5, 167.5, 0, 1, 1, '除息', 1, 0, 0],
+      ['115/11/20', '8086', '宏捷科', 176.925, 175.925, 0, 1, 1, '除息', 1, 0, 0],
+    ] }] },
     policies, profiles: [{ '公司代號': '6669', '普通股每股面額': '新台幣 10.0000元' }] })
   const envFile = path.join(base, 'synthetic.env')
   fs.writeFileSync(envFile, 'FINMIND_TOKEN=synthetic-fixture-only\n')
@@ -132,7 +150,87 @@ globalThis.fetch=async input=>{
     const { prepareTuesdayScorecard } = await import('./prepare-tuesday-scorecard.mjs')
     return prepareTuesdayScorecard({ root, workspaceRoot: base, outDir, now: () => NOW, execute, ...options })
   }
-  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, setAfterCollect: fn => { afterCollect = fn } }
+  const preparePreviousWindow = async () => {
+    // 11/10 只作更早的 bootstrap；受驗的前週 11/10→11/17 必須真產製，不能用手填資料代替。
+    fs.mkdirSync(path.join(root, 'ep71'))
+    const seed = read(previous)
+    seed.episode = 'EP71'
+    seed.window = { week_start: '2026-11-03', end: '2026-11-10', completeness: 'full' }
+    for (const row of seed.rows) row.end_close_raw = price(row.start_open_raw, '2026-11-10', row.code)
+    write(path.join(root, 'ep71/weekly-scorecard-2026-11-10-data.json'), seed)
+    fs.unlinkSync(previous)
+    const registryFile = path.join(root, 'episode-registry.json')
+    const registry = read(registryFile)
+    registry.episodes.ep71 = entry(71, '2026-11-11', 'published')
+    registry.active_episode = 'ep73'
+    write(registryFile, registry)
+    const result = await run({ now: () => new Date(`${START}T16:00:00+08:00`) })
+    // 只在隔離 fixture 將本期真正的輸出交給下一期 collector；不重建或手改前窗 JSON。
+    fs.copyFileSync(path.join(result.directory, `weekly-scorecard-${START}-data.json`), previous)
+    registry.active_episode = 'ep75'
+    write(registryFile, registry)
+    return result
+  }
+  return { base, root, outDir, universe, ledger, previous, transport, calls, execute, run, preparePreviousWindow, setAfterCollect: fn => { afterCollect = fn } }
+}
+
+function assertFullBatch(f, end) {
+  const weekStart = end === START ? '2026-11-10' : START
+  const dataFile = path.join(f.outDir, end, `weekly-scorecard-${end}-data.json`)
+  const data = read(dataFile)
+  const csv = fs.readFileSync(dataFile.replace(/\.json$/, '.csv'), 'utf8')
+  // 用不同語言的標準 parser 讀 CSV，逐列驗 endpoint／來源與完整 row_json。
+  const parsed = spawnSync('python3', ['-c', 'import csv,json,sys; print(json.dumps(list(csv.DictReader(sys.stdin))))'], { input: csv, encoding: 'utf8' })
+  assert.equal(parsed.status, 0, parsed.stderr)
+  const csvRows = JSON.parse(parsed.stdout)
+  assert.equal(csvRows.length, 9)
+  assert.deepEqual(data.rows.map(r => r.code), ROSTER.map(r => r[0]))
+  assert.equal(data.window.week_start, weekStart)
+  assert.equal(data.window.end, end)
+  assert.equal(data.window.completeness, 'full')
+  assert.equal(data.official_source_documents.length, 4)
+  assert.ok(data.official_price_documents.length >= 10)
+  for (const [code, name, added, start, basis] of ROSTER) {
+    const row = data.rows.find(r => r.code === code)
+    const csvRow = csvRows.find(r => r.code === code)
+    assert.equal(csvRow.start_open_raw, String(basis))
+    assert.equal(csvRow.entry_basis_kind, 'tracking_first_open')
+    assert.equal(csvRow.week_start_date, weekStart)
+    assert.equal(csvRow.end_date, end)
+    assert.deepEqual(JSON.parse(csvRow.row_json), row)
+    assert.equal(Number(csvRow.weekly_published_return_pct), row.weekly.display_return_pct)
+    assert.equal(Number(csvRow.cumulative_published_return_pct), row.cumulative.display_return_pct)
+    assert.equal(row.name, name)
+    assert.equal(row.start_open_raw, basis)
+    assert.equal(row.entry_basis.kind, 'tracking_first_open')
+    assert.equal(row.entry_basis.date, start)
+    assert.equal(row.entry_basis.added_date, added)
+    assert.equal(row.entry_basis.prior_snapshot.sha256, createHash('sha256').update(fs.readFileSync(row.entry_basis.prior_snapshot.path)).digest('hex'))
+    const id = `${code === '8086' ? 'tpex' : 'twse'}_prices_${start}`
+    assert.equal(row.entry_basis.official_document_id, id)
+    assert.equal(data.official_price_documents.find(doc => doc.id === id).query.date, start)
+    const endFactor = end === START ? 1.05 : 1.06
+    const startFactor = end === START ? 1 : 1.05
+    const cashCount = end === START ? 1 : 2
+    assert.ok(Math.abs(row.weekly.published_return_pct - ((basis * endFactor + cash(code)) / (basis * startFactor) - 1) * 100) < 1e-6, `${end} ${code} weekly`)
+    assert.ok(Math.abs(row.cumulative.published_return_pct - ((basis * endFactor + cash(code) * cashCount) / basis - 1) * 100) < 1e-6, `${end} ${code} cumulative`)
+    assert.equal(row.week_start_date, weekStart)
+    assert.equal(row.end_date, end)
+    assert.equal(row.discipline_marker, code === '8046' ? '持倉' : code === '2356' && end === END ? '已下車' : '追蹤')
+    const weeklyDates = (cash(code) || (code === '6669' && end === END)) ? [end === START ? '2026-11-12' : '2026-11-20'] : []
+    assert.deepEqual(row.weekly.events.map(event => event.date), weeklyDates)
+    assert.equal(row.cumulative.events.length, cash(code) ? cashCount : code === '6669' && end === END ? 1 : 0)
+    assert.equal(row.weekly.cash_dividend_per_share, cash(code))
+    assert.equal(row.cumulative.cash_dividend_per_share, cash(code) * cashCount)
+    assert.equal(row.weekly.stock_dividend_ratio, code === '6669' && end === END ? 1 : 0)
+    assert.ok(row.source_trace.length >= 3)
+    assert.ok(row.source_trace.some(source => source.role === 'crosscheck'))
+  }
+  assert.equal(data.exited_this_week.length, end === START ? 0 : 1)
+  if (end === END) assert.equal(data.exited_this_week[0].code, '3693')
+  assert.ok(data.feed_contract.csv_omits.includes('exited_this_week'))
+  assert.ok(csv.includes('exited_this_week'))
+  return data
 }
 
 test('U1 時間門：11/24 收盤後且 18:30 前可產資料，舊卡門維持', t => {
@@ -146,59 +244,29 @@ test('U1 時間門：11/24 收盤後且 18:30 前可產資料，舊卡門維持'
   assert.throws(() => resolveWindow(f.root, 'auto', NOW), /18:30/)
 })
 
-test('真資料產線：逐九檔重算、官方原件、持倉下車與 JSON/CSV 同窗；不依賴 brief 或 renderer', async t => {
+test('真資料產線：兩期逐九檔重算、官方原件、持倉下車與 JSON/CSV 同窗；不依賴 brief 或 renderer', async t => {
   const f = fixture(t)
   await assert.rejects(f.execute(f.root, 'gen-weekly-scorecard.mjs', []), /renderer failed/)
   assert.equal(fs.existsSync(path.join(f.root, 'ep75/cowork/brief.research.json')), false)
+  const previous = await f.preparePreviousWindow()
+  assert.equal(previous.status, 'TUESDAY_DATA_READY')
+  assert.equal(previous.delivery, 'not_attempted')
+  const previousData = assertFullBatch(f, START)
+  assert.deepEqual(fs.readFileSync(f.previous), fs.readFileSync(path.join(previous.directory, `weekly-scorecard-${START}-data.json`)))
   const result = await f.run()
   assert.equal(result.status, 'TUESDAY_DATA_READY')
   assert.equal(result.delivery, 'not_attempted')
   const dir = path.join(f.outDir, END)
-  const data = read(path.join(dir, `weekly-scorecard-${END}-data.json`))
-  const csv = fs.readFileSync(path.join(dir, `weekly-scorecard-${END}-data.csv`), 'utf8')
-  const parsed = spawnSync('python3', ['-c', 'import csv,json,sys; print(json.dumps(list(csv.DictReader(sys.stdin))))'], { input: csv, encoding: 'utf8' })
-  assert.equal(parsed.status, 0, parsed.stderr)
-  const csvRows = JSON.parse(parsed.stdout)
-  assert.equal(csvRows.length, 9)
-  assert.deepEqual(data.rows.map(r => r.code), ROSTER.map(r => r[0]))
-  for (const [code, name, added, start, basis] of ROSTER) {
-    const row = data.rows.find(r => r.code === code)
-    const csvRow = csvRows.find(r => r.code === code)
-    assert.equal(csvRow.start_open_raw, String(basis))
-    assert.equal(csvRow.entry_basis_kind, 'tracking_first_open')
-    assert.equal(csvRow.week_start_date, START)
-    assert.equal(csvRow.end_date, END)
-    assert.deepEqual(JSON.parse(csvRow.row_json), row)
-    assert.equal(Number(csvRow.weekly_published_return_pct), row.weekly.display_return_pct)
-    assert.equal(Number(csvRow.cumulative_published_return_pct), row.cumulative.display_return_pct)
-    assert.equal(row.name, name)
-    assert.equal(row.start_open_raw, basis)
-    assert.equal(row.entry_basis.kind, 'tracking_first_open')
-    assert.equal(row.entry_basis.date, start)
-    assert.equal(row.entry_basis.added_date, added)
-    assert.match(row.entry_basis.prior_snapshot.sha256, /^[a-f0-9]{64}$/)
-    assert.equal(row.entry_basis.official_document_id, `${code === '8086' ? 'tpex' : 'twse'}_prices_${start}`)
-    assert.ok(Math.abs(row.weekly.published_return_pct - ((basis * 1.06 + cash(code)) / (basis * 1.05) - 1) * 100) < 1e-6)
-    assert.ok(Math.abs(row.cumulative.published_return_pct - ((basis * 1.06 + cash(code)) / basis - 1) * 100) < 1e-6)
-    assert.equal(row.week_start_date, START)
-    assert.equal(row.end_date, END)
-    assert.equal(row.discipline_marker, code === '8046' ? '持倉' : code === '2356' ? '已下車' : '追蹤')
-    assert.equal(row.weekly.events.length, ['3037', '6669', '8086'].includes(code) ? 1 : 0)
-    assert.ok(row.source_trace.length >= 3)
-    assert.ok(csv.includes(code) && csv.includes(start))
-  }
-  assert.equal(data.exited_this_week[0].code, '3693')
-  assert.ok(data.feed_contract.csv_omits.includes('exited_this_week'))
-  assert.ok(csv.includes('exited_this_week'))
-  assert.ok(csv.includes(START) && csv.includes(END))
-  assert.ok(data.official_price_documents.length >= 10)
+  const data = assertFullBatch(f, END)
+  for (const row of data.rows) assert.equal(row.week_start_close_raw, previousData.rows.find(before => before.code === row.code).end_close_raw)
   assert.equal(f.calls.filter(x => x === 'gen-weekly-scorecard.mjs').length, 1, '僅測試預先注入的 renderer 故障')
   assert.equal(fs.existsSync(path.join(f.root, 'ep75', `weekly-scorecard-${END}-data.json`)), false)
   assert.equal(fs.existsSync(path.join(f.root, '.tmp')), false)
   const before = fs.readFileSync(path.join(dir, `weekly-scorecard-${END}-data.json`))
   assert.equal((await f.run()).disposition, 'EXISTING_VERIFIED')
   assert.deepEqual(fs.readFileSync(path.join(dir, `weekly-scorecard-${END}-data.json`)), before)
-  assert.equal(f.calls.filter(x => x === 'collect-weekly-scorecard.mjs').length, 1)
+  assert.equal(f.calls.filter(x => x === 'collect-weekly-scorecard.mjs').length, 2)
+  assert.equal(f.calls.filter(x => x === 'verify-weekly-scorecard.mjs').length, 3, '前窗、本窗及同 bytes 重跑都真驗證')
 })
 
 test('負件：九檔、起算與前窗缺件逐項拒絕，不退回舊窗', async t => {
