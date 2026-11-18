@@ -2,8 +2,11 @@
 """Poll Wednesday 15:35–16:30 / Friday 15:35 first / 18:40 supplement Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, hashlib, json, os, re, subprocess, time
+import argparse, base64, datetime, hashlib, importlib.util, json, os, re, subprocess, time
 from pathlib import Path
+
+status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
+feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 
@@ -43,6 +46,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--slot', choices=['wed', 'fri'], required=True)
     parser.add_argument('--feed-number', type=int, choices=[1, 2], default=1)
     parser.add_argument('--previous-manifest', type=Path)
+    parser.add_argument('--feed-status-root', type=Path)
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     args = parser.parse_args(argv)
     if (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
@@ -65,6 +69,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         raise SystemExit('READINESS_SLOT_ALREADY_STOPPED: ' + str(stop_marker))
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run.mkdir(parents=True, exist_ok=False)
+    history = feed_status.FeedStatus(args.feed_status_root or run, date=args.air_date, slot=args.slot,
+                                    episode=None if args.episode == 'auto' else args.episode)
     last = {}
     pinned_episode = None
     last_snapshot = None
@@ -108,6 +114,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     pinned_episode = current['episode']
                 elif current['episode'] != pinned_episode:
                     raise SystemExit('PINNED_EPISODE_CHANGED')
+                history.episode = pinned_episode
                 data_date = args.air_date
                 for row in current.get('files', []):
                     if row.get('path') == f'{pinned_episode}/cowork/brief.research.json':
@@ -118,6 +125,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             # At cutoff only reuse the last completed snapshot for local partial preparation; no new remote read.
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
+            phase = 'collect' if index == 0 else 'prepare'
+            intent = history.record(phase, 'STARTED', missing=last.get('gaps', []))
             try:
                 timeout = 30
                 if index == 0:
@@ -125,9 +134,23 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     if timeout <= 0: return None
                     command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
                 result = runner(command, capture_output=True, timeout=timeout)
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
+                history.record(phase, 'ERROR', error=str(error), missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
+            except BaseException as error:
+                history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
+                raise
             (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)
+            details = {}
+            if index == 0 and result.returncode == 0:
+                details = json.loads(snapshot.read_text())
+                history.episode = details['episode']
+            elif index == 1 and (output/'readiness.json').is_file():
+                details = json.loads((output/'readiness.json').read_text())
+            history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
+                error=(result.stdout+result.stderr).decode(errors='replace') if result.returncode else '',
+                missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
+                attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'

@@ -216,6 +216,58 @@ class UploadCompatibilityEvents(unittest.TestCase):
 
 
 class CycleTest(unittest.TestCase):
+    def test_status_same_id_update_is_allowed_in_both_feeds_but_originals_stay_immutable(self):
+        helper_spec = importlib.util.spec_from_file_location('status_route_fixture', Path(__file__).with_name('drive-agent-route.test.py'))
+        helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
+        import base64, copy
+        for number in (1,2):
+            with self.subTest(feed=number), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);ready,delivered,_=helper.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+                final=json.loads(Path(delivered['final_manifest_path']).read_text())
+                packet=final['files'][-1];before=Path(packet['local_path']).read_bytes()
+                final['feed_number']=number
+                if number==1: before=(helper.FIXTURES/'ep67-packet.raw.json').read_bytes()
+                if number==2:
+                    final['previous_feed_packet_sha256']=helper.sha(before)
+                    value=json.loads(before);value['feed_number']=2
+                    raw=json.dumps(value).encode();Path(packet['local_path']).write_bytes(raw)
+                    packet.update(bytes=len(raw),sha256=helper.sha(raw))
+                    delivered['verified_files'][-1].update(bytes=len(raw),sha256=helper.sha(raw),readback_sha256=helper.sha(raw))
+                status=root/'projected-status.json';status.write_bytes(b'{"schema":"feed-status/v1","attempts":[]}')
+                row={'source':'generated feed status','local_path':str(status),'file_name':'feed-status.json',
+                     'mime_type':'application/json','folder_id':m.INBOX_FOLDER,'operation':'update_or_create_unique',
+                     'publish_last':False,'bytes':status.stat().st_size,'sha256':helper.sha(status.read_bytes())}
+                final['files'].insert(-1,row)
+                delivered['verified_files'].insert(-1,dict(local_path=str(status),drive_id='fixture-status',
+                    bytes=row['bytes'],sha256=row['sha256'],readback_sha256=row['sha256']))
+                witnesses=delivered['verified_files']+delivered['verified_methods']
+                ids={r['local_path']:w['drive_id'] for r,w in zip(final['files']+final['method_candidates'],witnesses)}
+                rows=final['files'][:-1]+final['method_candidates']+final['files'][-1:]
+                trace=helper.upload_events(ready,rows,ids,before_packet=before)
+                index=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.fetch' and '/fixture-status/' in e['arguments']['url'])
+                fetch=copy.deepcopy(trace['events'][index]);meta=copy.deepcopy(trace['events'][index-1])
+                trace['events'][index-1]['result']['structuredContent']['size']='2'
+                trace['events'][index]['result']['structuredContent'].update(b64_string=base64.b64encode(b'{}').decode(),file_size_bytes=2)
+                trace['events'][index+1:index+1]=[{'tool':'google_drive.update_file',
+                    'arguments':{'fileId':'fixture-status','file_uri':str(status),'mime_type':'application/json'},
+                    'result':{'structuredContent':{'id':'fixture-status'}}},meta,fetch]
+                delivered['external_mutations']=2;helper.change_trace(delivered,trace)
+                m.verify_upload_events(ready,delivered,final)
+                row['source']='ep70/original.json'
+                with self.assertRaisesRegex(ValueError,'EVENT_RAW_BYTES_MISMATCH|IMMUTABLE_SOURCE_UPDATE'):
+                    m.verify_upload_events(ready,delivered,final)
+
+    def test_environment_error_is_durable_before_any_collection_or_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(m, 'require_development_host', side_effect=SystemExit('DEVELOPMENT_HOST_REQUIRED')):
+                with self.assertRaisesRegex(SystemExit, 'DEVELOPMENT_HOST_REQUIRED'):
+                    m.main(['--state-root',str(root/'state'),'--run-root',str(root/'runs')])
+            rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+            self.assertEqual([row['phase'] for row in rows], ['environment','environment'])
+            self.assertEqual(rows[-1]['error'], 'DEVELOPMENT_HOST_REQUIRED')
+            self.assertFalse(rows[-1]['unknown_write'])
+
     def method_fixture(self, root, names):
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
         rows = []

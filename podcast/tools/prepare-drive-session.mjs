@@ -209,26 +209,47 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       .filter(name => name && priorSources.has(name) && files.has(name) && priorSources.get(name) !== sha(files.get(name)))
     if (changedResearch.length) coreGaps.push('首批已有研究來源變更，本次不覆蓋或改名；研究狀態保留缺件：' + changedResearch.join(' | '))
   }
+  const methodGaps = feedNumber === 2 ? structuredClone(previousManifest.method_gaps ?? []) : []
+  const methodOriginals = []
+  if (methodRoot && !dryrun && feedNumber === 1) for (const relative of METHOD_SOURCES) {
+    const name = path.basename(relative), source = path.join(methodRoot, relative)
+    const sourceStat = fs.lstatSync(source, { throwIfNoEntry: false })
+    if (!sourceStat) {
+      methodGaps.push({ file_name: name, reason: '本機 method 原件缺檔：' + relative })
+      continue
+    }
+    if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) throw Error('METHOD_NOT_REGULAR_FILE')
+    const raw = fs.readFileSync(source)
+    if (APP_METHOD_FILES.includes(name)) {
+      const [header] = raw.toString('utf8').split('\n')
+      if (!header.startsWith('<!-- jcv-method-version: ') || !header.endsWith(' -->')) throw Error('METHOD_VERSION_HEADER_MISSING: ' + name)
+      const meta = JSON.parse(header.slice('<!-- jcv-method-version: '.length, -4))
+      const body = raw.subarray(raw.indexOf(10) + 1)
+      if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? '') || !/^[a-f0-9]{40}$/.test(meta.source_commit ?? '')
+        || meta.sha256_scope !== 'body_utf8_after_header_newline' || !body.length || meta.sha256 !== sha(body)) throw Error('METHOD_VERSION_HEADER_INVALID: ' + name)
+    }
+    methodOriginals.push({ name, raw })
+  }
   const gaps = [...coreGaps, ...otherGaps]
   const statusGaps = packet.slot === 'wed' ? [...coreGaps, ...otherGaps.filter(gap => !/^(?:上一個週三預告清單缺件|下週行事曆原件缺件)/u.test(gap))] : gaps
-  const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
+  const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap), ...methodGaps.map(gap => 'method: ' + gap.file_name + '：' + gap.reason)]
   const coreReady = coreGaps.length === 0
   const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
   const ready = packet.slot === 'wed'
-    ? boundCount > 0 && (coreReady || deadlineReached)
+    ? materialCount > 0 && ((coreReady && boundCount > 0) || deadlineReached)
     : materialCount > 0 && (feedNumber === 2 || (coreReady && boundCount > 0) || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
     : ready ? (statusGaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
-    research_ready: coreReady && boundCount > 0, material_originals: materialOriginals, material_count: materialCount,
+    research_ready: coreReady && boundCount > 0 && !cardPlan.gaps.length && !methodGaps.length, material_originals: materialOriginals, material_count: materialCount,
     core_basis: `${episode}/cowork/brief.research.json:required_inputs; material delivery is separate from research readiness`,
-    core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, warnings, snapshot_at_utc: snapshot.at_utc }
+    core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, method_gaps: methodGaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, research_ready: coreReady && boundCount > 0, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, bound_input_count: boundCount, research_ready: readiness.research_ready, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, method_gaps: methodGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   let cards = null
   if (!cardPlanFailed && feedNumber === 1) try {
     cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards') })
@@ -243,6 +264,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     allGaps.push('card-materials: ' + gap)
   }
   manifest.card_materials_gaps = cardPlan.gaps
+  if (cardPlan.gaps.length) manifest.research_ready = readiness.research_ready = false
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   function emit(relative, raw, mime, source, packetFile = false) {
     const target = path.join(out, relative)
@@ -267,16 +289,16 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料 — 第 ${feedNumber} 次放料
+  const note = `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料
 
 播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
 
+## 本次缺件（第一屏）
+研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}；research_ready=${readiness.research_ready}。這是原料交付狀態，缺 brief 不代表研究 READY。
+${allGaps.length ? [...new Set(allGaps)].map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'}
+
 ## 本集固定單元（episode-types.json）
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
-
-## 本次缺件（第一屏）
-研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}。這是原料交付狀態，缺 brief 不代表研究 READY。
-${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無研究缺件'}
 
 ## 固定單元必備原件
 ${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告／行事曆原件未齊，見具名 gap'}
@@ -297,23 +319,11 @@ ${index.join('\n')}
 ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
 三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
 `
-  const cardNote = feedNumber === 2 ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = feedNumber === 2 ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n缺件統一列在第一屏；材料清單與來源見 card-materials manifest。\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   emit(`inbox/START-HERE-${episode.toUpperCase()}${feedNumber === 2 ? '-feed-2' : ''}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []
-  if (methodRoot && !dryrun && feedNumber === 1) for (const relative of METHOD_SOURCES) {
-    const name = path.basename(relative)
-    const source = path.join(methodRoot, relative)
-    if (!fs.lstatSync(source).isFile() || fs.lstatSync(source).isSymbolicLink()) throw Error('METHOD_NOT_REGULAR_FILE')
-    const raw = fs.readFileSync(source)
-    if (APP_METHOD_FILES.includes(name)) {
-      const [header] = raw.toString('utf8').split('\n')
-      if (!header.startsWith('<!-- jcv-method-version: ') || !header.endsWith(' -->')) throw Error('METHOD_VERSION_HEADER_MISSING: ' + name)
-      const meta = JSON.parse(header.slice('<!-- jcv-method-version: '.length, -4))
-      const body = raw.subarray(raw.indexOf(10) + 1)
-      if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? '') || !/^[a-f0-9]{40}$/.test(meta.source_commit ?? '')
-        || meta.sha256_scope !== 'body_utf8_after_header_newline' || !body.length || meta.sha256 !== sha(body)) throw Error('METHOD_VERSION_HEADER_INVALID: ' + name)
-    }
+  for (const { name, raw } of methodOriginals) {
     const target = path.join(out, 'method', name)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, raw, { flag: 'wx', mode: 0o600 })

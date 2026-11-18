@@ -141,7 +141,7 @@ test('a brief appearing after an absence-pinned plan yields only a closed named 
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
 
-test('Wednesday requires the brief anchor; Friday source drift requires exact closed error evidence', () => {
+test('Friday source drift requires exact closed error evidence', () => {
   for (const slot of ['wed', 'fri']) for (const closed of [false, true]) for (const prefix of ['', 'prefix ']) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-source-stable-'))
     try {
@@ -158,15 +158,34 @@ test('Wednesday requires the brief anchor; Friday source drift requires exact cl
       assert.equal(fs.existsSync(target), false)
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-wed-anchor-'))
+})
+
+for (const slot of ['wed', 'fri']) test(`JP54 ${slot} transports missing brief with an absence-pinned anchor`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-absent-anchor-'))
   try {
     const target = path.join(dir, 'snapshot.json')
-    const run = (_bin, [_heap, _operator, output]) => {
-      fs.writeFileSync(output + '.json', JSON.stringify({ episode: 'ep69', files: [row('episode-registry.json', Buffer.from('{}'))], identity }))
+    const originals = [row('episode-registry.json', Buffer.from('{}')), row('ep73/holdings-source.md', Buffer.from('SYNTHETIC_OFFLINE'))]
+    const raw = new Map(originals.map(row => [row.path, Buffer.from(row.base64, 'base64')]))
+    const run = (_bin, [_heap, _operator, output, source]) => {
+      let value
+      if (output.endsWith('-plan')) value = { episode: 'ep73', files: originals.map(({ base64, ...row }) => row), identity, gaps: ['ep73/cowork/brief.research.json:missing'] }
+      else {
+        const code = fs.readFileSync(source, 'utf8').split('\n').at(-2)
+        const literal = code.match(/json.loads\(("(?:\\.|[^"\\])*")\)/u)[1]
+        const request = JSON.parse(JSON.parse(literal))
+        assert.deepEqual(request.anchors[1], { path: 'ep73/cowork/brief.research.json', absent: true })
+        value = { identity, writes: 0, models: 0, verify_only: request.verify_only === true,
+          verified: request.rows.map(row => row.path), chunks: request.verify_only ? [] : request.rows.map(row => {
+            const piece = raw.get(row.path).subarray(row.offset, row.offset + row.length)
+            return { ...row, base64: piece.toString('base64'), chunk_sha256: sha(piece) }
+          }) }
+      }
+      fs.writeFileSync(output + '.json', JSON.stringify(value))
       fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 0, closedObserved: true }))
       return { status: 0 }
     }
-    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot: 'wed' }, run }), /SOURCE_BATCH_ANCHOR_MISSING/u)
-    assert.equal(fs.existsSync(target), false)
+    const result = collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot }, run })
+    assert.equal(result.status, 'READ_ONLY_COLLECTED')
+    assert.deepEqual(JSON.parse(fs.readFileSync(target)).files, originals)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })

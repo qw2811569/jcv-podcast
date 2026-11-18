@@ -100,7 +100,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {
     const row = plan.files.find(row => row.path === name)
     if (!row) {
-      if (name === 'episode-registry.json' || request.slot === 'wed') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      if (name === 'episode-registry.json') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
       absentBriefPath = name
       return { path: name, absent: true }
     }
