@@ -679,8 +679,10 @@ def verify_upload_receipt(ready, delivered):
             note = local.read_text()
             if not (('當週最新週評檔名：' in note and '一句主命題：' in note) or '週評缺件：' in note):
                 raise ValueError('NARRATIVE_SOURCE_OR_GAP_MISSING')
-            if original.get('method_gaps') and ('規則未接線' not in note or any(
-                    gap['file_name'] not in note for gap in original['method_gaps'])):
+            first_screen = note.split('## 本集固定單元', 1)[0]
+            if original.get('method_gaps') and any(
+                    gap['file_name'] not in first_screen or gap['reason'] not in first_screen
+                    for gap in original['method_gaps']):
                 raise ValueError('METHOD_GAPS_ROUTING_NOTE_MISSING')
         if not local.is_file() or hashlib.sha256(local.read_bytes()).hexdigest() != after['sha256'] \
                 or local.stat().st_size != after['bytes']:

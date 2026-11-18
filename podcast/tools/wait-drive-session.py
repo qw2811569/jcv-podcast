@@ -11,6 +11,28 @@ feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.e
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 
 
+def collector_error(snapshot, wrapper_output):
+    """Keep remote diagnostics without giving an error receipt retry authority."""
+    text = wrapper_output.decode(errors='replace')
+    witness = snapshot.with_name(snapshot.stem + '-error.json')
+    if not witness.exists(): return text
+    try:
+        if witness.is_symlink(): raise ValueError('COLLECTOR_ERROR_RECEIPT_SYMLINK')
+        receipt = json.loads(witness.read_bytes())
+        stage = receipt.get('stage')
+        if not isinstance(stage, str) or not re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', stage):
+            raise ValueError('COLLECTOR_ERROR_STAGE_INVALID')
+        original = snapshot.with_name(snapshot.stem + '-' + stage + '.json')
+        if receipt.get('isolated_output') != str(original) or original.is_symlink():
+            raise ValueError('COLLECTOR_ERROR_OUTPUT_OUTSIDE_ATTEMPT')
+        with original.open('rb') as source:
+            raw = source.read(18 * 1024 * 1024 + 1)
+        if len(raw) > 18 * 1024 * 1024: raise ValueError('COLLECTOR_ERROR_OUTPUT_CAPACITY')
+        return text + '\n' + raw.decode(errors='replace')
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        return text + '\nCOLLECTOR_ORIGINAL_ERROR_UNAVAILABLE: ' + str(error)
+
+
 def slot_window(air_date, slot, feed_number=1):
     if slot not in ('wed', 'fri') or feed_number not in (1, 2) or (slot == 'wed' and feed_number != 1):
         raise ValueError('INVALID_FEED_SLOT')
@@ -135,7 +157,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
                 result = runner(command, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired as error:
-                history.record(phase, 'ERROR', error=str(error), missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
+                raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
+                history.record(phase, 'ERROR', error=collector_error(snapshot, raw_error) if index == 0 else raw_error.decode(errors='replace'),
+                               missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             except BaseException as error:
                 history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
@@ -148,7 +172,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             elif index == 1 and (output/'readiness.json').is_file():
                 details = json.loads((output/'readiness.json').read_text())
             history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
-                error=(result.stdout+result.stderr).decode(errors='replace') if result.returncode else '',
+                error=(collector_error(snapshot, result.stdout+result.stderr) if index == 0 else
+                       (result.stdout+result.stderr).decode(errors='replace')) if result.returncode else '',
                 missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
                 attempt_id=intent['attempt_id'])
             if result.returncode != 0:

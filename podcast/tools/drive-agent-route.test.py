@@ -264,13 +264,22 @@ def upload_events(ready, rows, ids, folders=(), card_rows=(), before_packet=None
              'source_manifest_sha256': ready['manifest_sha256'], 'events': events}
 
 
-def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', slot='wed'):
+def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', slot='wed', missing_local_method=None):
     """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
     source_tree(root, episode, date, slot)
+    if missing_local_method:
+        (root/'methods'/missing_local_method).unlink()
     _, ready, _ = run_wait(root, episode, date, slot)
+    return replay_prepared(ready, with_cards)
+
+
+def replay_prepared(ready, with_cards=False):
+    """Replay the exact manifest received by upload, including controller status."""
     source = Path(ready['manifest'])
     final = json.loads(source.read_text())
-    if not with_cards:
+    prepared = 'method_plan' in ready
+    if prepared: with_cards = 'card_materials' in final
+    if not with_cards and not prepared:
         final.pop('card_materials', None); final.pop('card_materials_gaps', None)
         source.write_text(json.dumps(final))
     note = next(row for row in final['files'] if row['source'] == 'generated routing note')
@@ -286,9 +295,14 @@ def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', s
                     mime_type=cycle.FOLDER_MIME) for p in folder_paths]
     card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
     rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
-    ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
-    with offline_methods(cycle, ready, {row['file_name']: ids[row['local_path']] for row in final['method_candidates']}):
-        ready = cycle.preflight_upload(ready)
+    ids = {row['local_path']: row.get('file_id') or (f'projection-{i}' if prepared else f'fixture-{i}') for i, row in enumerate(rows)}
+    if 'method_plan' not in ready:
+        with offline_methods(cycle, ready, {row['file_name']: ids[row['local_path']] for row in final['method_candidates']}):
+            ready = cycle.preflight_upload(ready)
+    else:
+        for row in ready['method_plan']['methods']:
+            candidate=next(r for r in final['method_candidates'] if r['file_name']==row['file_name'])
+            ids[candidate['local_path']]=row['file_id']
     methods = {row['file_name']: row for row in ready['method_plan']['methods']}
     trace = upload_events(ready, rows, ids, folders, card_rows)
     trace_path = source.parent / 'drive-events.json'; trace_path.write_text(json.dumps(trace))
@@ -303,6 +317,8 @@ def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', s
                'packet_id': PACKET, 'packet_raw_sha256': final['files'][-1]['sha256'],
                'verified_files': verified_files, 'verified_methods': verified_methods, 'external_mutations': 1,
                'event_log_path': str(trace_path), 'event_log_sha256': sha(trace_path.read_bytes())}
+    if ready['method_plan']['method_gaps']:
+        receipt['method_gaps'] = ready['method_plan']['method_gaps']
     if with_cards:
         receipt.update(card_materials_manifest_sha256=final['card_materials']['sha256'],
                        card_materials_gaps=final['card_materials_gaps'], card_material_folders=folders,
@@ -549,7 +565,11 @@ class ExternalEvents(unittest.TestCase):
             with offline_methods(cycle, ready):
                 result = cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             self.assertEqual(result['status'], 'STOPPED')
-            self.assertEqual(result.get('preparation'), ready)
+            prepared=result['preparation']
+            self.assertEqual(prepared['episode'], ready['episode'])
+            manifest=json.loads(Path(prepared['manifest']).read_text())
+            self.assertTrue(any(r['file_name']=='feed-status.json' and not r['publish_last'] for r in manifest['files']))
+            self.assertEqual(manifest['files'][-1],json.loads(before)['files'][-1])
             self.assertEqual(Path(ready['manifest']).read_bytes(), before)
 
 
@@ -572,7 +592,10 @@ class RecoveryAndProcesses(unittest.TestCase):
     def test_explicit_readonly_recovery_unknown_then_confirmed_same_intent_and_packet(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, receipt, trace, path = self.setup_replay(root)
-            def lost(_): return {'status': 'STOPPED', 'receipt': str(path)}
+            def lost(packet):
+                _,current,_=replay_prepared(packet)
+                receipt.clear();receipt.update(current);path.write_text(json.dumps(receipt))
+                return {'status': 'STOPPED', 'receipt': str(path)}
             with offline_methods(cycle, ready):
                 cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
@@ -582,7 +605,7 @@ class RecoveryAndProcesses(unittest.TestCase):
             self.assertEqual(state.read_bytes(), before)
             path.write_text(json.dumps(receipt))
             result = self.recover(root, path)
-            self.assertEqual((result['status'], result['new_external_mutations'], result['models']), ('DONE', 0, 0))
+            self.assertEqual((result['status'], result['new_external_mutations'], result['models']), ('DONE', 0, 0), result.get('reason'))
             self.assertEqual((root / 'state/2026-11-04-wed.before-readback.json').read_bytes(), before)
             self.assertEqual(Path(ready['manifest']).read_bytes(), source_before)
             self.assertEqual(self.recover(root, path)['status'], 'ALREADY_DONE')
@@ -684,7 +707,7 @@ class RecoveryAndProcesses(unittest.TestCase):
                 self.assertFalse(list((root / 'state').glob('*.readback-*.json')))
                 (root / 'release').touch(); output, errors = first.communicate(timeout=10)
                 self.assertEqual(first.returncode, 0, errors)
-                self.assertEqual(json.loads(output)['status'], 'DONE')
+                self.assertEqual(json.loads(output)['status'], 'DONE', json.loads(output).get('reason'))
             finally:
                 if first.poll() is None: first.kill(); first.communicate(timeout=10)
 
@@ -708,7 +731,7 @@ class RecoveryAndProcesses(unittest.TestCase):
                 (root / 'release').touch()
                 output, errors = first.communicate(timeout=10)
                 self.assertEqual(first.returncode, 0, errors)
-                self.assertEqual(json.loads(output)['status'], 'DONE')
+                self.assertEqual(json.loads(output)['status'], 'DONE', json.loads(output).get('reason'))
                 third = self.worker(root); output, errors = third.communicate(timeout=10)
                 self.assertEqual(third.returncode, 0, errors)
                 self.assertEqual(json.loads(output)['status'], 'ALREADY_DONE')

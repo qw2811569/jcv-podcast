@@ -8,6 +8,44 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
+    def test_error_receipt_cannot_read_outside_the_attempt_or_follow_a_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);run=root/'run';run.mkdir();snapshot=run/'01-snapshot.json'
+            outside=root/'outside.json';outside.write_text('OUTSIDE_CONTENT_MUST_NOT_BE_READ')
+            witness=run/'01-snapshot-error.json'
+            witness.write_text(json.dumps({'stage':'plan','isolated_output':str(outside)}))
+            text=m.collector_error(snapshot,b'FORMAL_READER_FAILED: plan')
+            self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',text)
+            self.assertIn('OUTSIDE_ATTEMPT',text)
+            original=run/'01-snapshot-plan.json';original.symlink_to(outside)
+            witness.write_text(json.dumps({'stage':'plan','isolated_output':str(original)}))
+            self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',m.collector_error(snapshot,b'failed'))
+
+    def test_real_node_error_envelope_keeps_remote_original_in_attempt_history(self):
+        reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
+        for reason in ['SOURCE_REFERENCE_BINDING_MISMATCH: ep73/raw.json',
+                       'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json']:
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                code=f'''import fs from 'node:fs'; import {{collectFormal}} from {json.dumps(reader)};
+const run=(_bin,[_heap,_operator,output])=>{{
+fs.writeFileSync(output+'.json',{json.dumps('Traceback (most recent call last):\nValueError: '+reason+'\n')});
+fs.writeFileSync(output+'-transport.json',JSON.stringify({{exitCode:1,closedObserved:true}}));return {{status:0}};
+}};
+try {{collectFormal({{bridgeExec:'offline-fixture',target:process.argv[1],request:{{slot:'wed',air_date:'2026-11-18'}},run}})}}
+catch(error) {{console.error(error.message);process.exitCode=1}}'''
+                def runner(command,**kwargs):
+                    self.assertTrue(command[1].endswith('read-drive-formal-inputs.mjs'))
+                    return subprocess.run(['node','--input-type=module','-e',code,command[command.index('--out')+1]],**kwargs)
+                args=['--bridge-exec',str(root/'unused'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
+                      '--episode','auto','--air-date','2026-11-18','--slot','wed','--feed-status-root',str(root/'state')]
+                with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
+                    m.main(args,wall_now=datetime.datetime.fromisoformat('2026-11-18T15:35:00+08:00'),now=lambda:0,runner=runner)
+                rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+                error=next(row for row in rows if row['phase']=='collect' and row['result']=='ERROR')['error']
+                self.assertIn('FORMAL_READER_FAILED: plan',error)
+                self.assertIn('ValueError: '+reason,error)
+
     def test_slot_windows_keep_wednesday_and_limit_friday_first_to_1600(self):
         for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','15:35','16:00')]:
             a,b=m.slot_window(date,slot)

@@ -216,6 +216,27 @@ class UploadCompatibilityEvents(unittest.TestCase):
 
 
 class CycleTest(unittest.TestCase):
+    def test_local_missing_method_reaches_real_receipt_verifier_and_cannot_hide_reason(self):
+        helper_spec=importlib.util.spec_from_file_location('local_method_route',Path(__file__).with_name('drive-agent-route.test.py'))
+        helper=importlib.util.module_from_spec(helper_spec);helper_spec.loader.exec_module(helper)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ready,delivered,_=helper.external_replay(root,missing_local_method='method/app-card-rules.md')
+            self.assertEqual(m.verify_upload_receipt(ready,delivered)['status'],'DONE')
+            final_path=Path(delivered['final_manifest_path']);final=json.loads(final_path.read_text())
+            note=next(row for row in final['files'] if row['source']=='generated routing note')
+            target=Path(note['local_path'])
+            gap=final['method_gaps'][0]
+            self.assertIn('本機 method 原件缺檔',gap['reason'])
+            target.write_text(target.read_text().replace(gap['reason'],'reason hidden'))
+            note.update(bytes=target.stat().st_size,sha256=helper.sha(target.read_bytes()))
+            final_path.write_text(json.dumps(final))
+            delivered['final_manifest_sha256']=helper.sha(final_path.read_bytes())
+            for witness in delivered['verified_files']:
+                if witness['local_path']==str(target): witness.update(bytes=note['bytes'],sha256=note['sha256'],readback_sha256=note['sha256'])
+            with self.assertRaisesRegex(ValueError,'METHOD_GAPS_ROUTING_NOTE_MISSING'):
+                m.verify_upload_receipt(ready,delivered)
+
     def test_status_same_id_update_is_allowed_in_both_feeds_but_originals_stay_immutable(self):
         helper_spec = importlib.util.spec_from_file_location('status_route_fixture', Path(__file__).with_name('drive-agent-route.test.py'))
         helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
