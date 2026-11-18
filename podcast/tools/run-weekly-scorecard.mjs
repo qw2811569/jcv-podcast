@@ -99,7 +99,8 @@ function assertLockStillLinked(fd, file) {
   if (!held.isFile() || !current.isFile() || current.isSymbolicLink() || held.dev !== current.dev || held.ino !== current.ino) throw new Error('執行中鎖檔被替換，停止交付；請勿清除執行中的鎖檔')
 }
 
-export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enforceProductionDate = true } = {}) {
+export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enforceProductionDate = true, productionMode = 'card' } = {}) {
+  if (!['card', 'tuesday-data'].includes(productionMode)) throw new Error('未知的對帳單產製模式')
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
   const registry = json(path.join(root, 'episode-registry.json'))
   if (enforceProductionDate && registry.active_episode !== contract.episodeArg) throw new Error('只准產 active episode；歷史卡維持原件')
@@ -110,7 +111,11 @@ export function resolveWindow(root, episodeArg = 'auto', now = new Date(), { enf
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))
   const minute = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', minute: '2-digit' }).format(now))
   const end = addCalendarDays(contract.registry.air_date, -1)
-  if (enforceProductionDate && (![end, contract.registry.air_date].includes(today) || (today === end && hour * 60 + minute < 18 * 60 + 30))) {
+  if (enforceProductionDate && productionMode === 'tuesday-data' &&
+      (today !== end || new Date(`${end}T12:00:00+08:00`).getUTCDay() !== 2 || hour * 60 + minute < 13 * 60 + 30 || hour * 60 + minute >= 18 * 60 + 30)) {
+    throw new Error('週二資料只准在當日 13:30 收盤後、18:30 前產製完成')
+  }
+  if (enforceProductionDate && productionMode === 'card' && (![end, contract.registry.air_date].includes(today) || (today === end && hour * 60 + minute < 18 * 60 + 30))) {
     throw new Error(`尚未到週二 18:30 或已超出本集產製日：${cardDateLabel(today)}`)
   }
   const weekStart = addCalendarDays(end, -7)

@@ -54,9 +54,9 @@ function fixture(t) {
     '| 3693 | 營邦 | 真重疊 | 2026-05-25 | 2026-11-20 | 100 | 90 | -10% | fixture 結算 | fixture 退出 |', '',
   ].join('\n'))
   const ledger = path.join(root, 'holdings-disclosure-ledger.json')
-  write(ledger, { states: ['持有', '出場'], events: [
-    { code: '8046', state: '持有', effective_date: '2026-05-25', episode: 'EP30', source: 'fixture owner' },
-    { code: '2356', state: '出場', effective_date: '2026-11-20', episode: 'EP75', source: 'fixture owner' },
+  write(ledger, { states: ['持倉', '已下車'], events: [
+    { code: '8046', state: '持倉', effective_date: '2026-05-25', episode: 'EP30', source: 'fixture owner' },
+    { code: '2356', state: '已下車', effective_date: '2026-11-20', episode: 'EP75', source: 'fixture owner' },
   ] })
   const previous = path.join(root, 'ep73', `weekly-scorecard-${START}-data.json`)
   write(previous, {
@@ -78,7 +78,7 @@ function fixture(t) {
     ['115年11月20日', '3037', '欣興', 1071, 1069, 2, '息'],
     ['115年11月20日', '6669', '緯穎', 5880, 2940, 2940, '權'],
   ]
-  const tpexFields = ['除權息日期', '代號', '名稱', '除權息前收盤價', '除權息參考價', '權值', '息值', '權值+息值', '權/息', '現金股利', '每仟股無償配股']
+  const tpexFields = ['除權息日期', '代號', '名稱', '除權息前收盤價', '除權息參考價', '權值', '息值', '權值+息值', '權/息', '現金股利', '每仟股無償配股', '現金增資股數']
   const policies = [{ '公司代號': '6669', '股利年度': '115', '決議（擬議）進度': '股東會確認',
     '股東配發-盈餘轉增資配股(元/股)': '10', '股東配發-法定盈餘公積轉增資配股(元/股)': '0', '股東配發-資本公積轉增資配股(元/股)': '0',
     '股東配發-盈餘分配之現金股利(元/股)': '0', '股東配發-法定盈餘公積發放之現金(元/股)': '0', '股東配發-資本公積發放之現金(元/股)': '0' }]
@@ -112,7 +112,7 @@ globalThis.fetch=async input=>{
       ? [{ date: '2026-11-20', stock_id: code, stock_and_cache_dividend: code === '6669' ? 2940 : cash(code) }] : []
   }
   write(transport, { routes, finmind, twseEvents: { fields: twseFields, data: twseEventRows },
-    tpexEvents: { tables: [{ fields: tpexFields, data: [['115/11/20', '8086', '宏捷科', 176.925, 175.925, 0, 1, 1, '除息', 1, 0]] }] },
+    tpexEvents: { tables: [{ fields: tpexFields, data: [['115/11/20', '8086', '宏捷科', 176.925, 175.925, 0, 1, 1, '除息', 1, 0, 0]] }] },
     policies, profiles: [{ '公司代號': '6669', '普通股每股面額': '新台幣 10.0000元' }] })
   const envFile = path.join(base, 'synthetic.env')
   fs.writeFileSync(envFile, 'FINMIND_TOKEN=synthetic-fixture-only\n')
@@ -156,9 +156,21 @@ test('真資料產線：逐九檔重算、官方原件、持倉下車與 JSON/CS
   const dir = path.join(f.outDir, END)
   const data = read(path.join(dir, `weekly-scorecard-${END}-data.json`))
   const csv = fs.readFileSync(path.join(dir, `weekly-scorecard-${END}-data.csv`), 'utf8')
+  const parsed = spawnSync('python3', ['-c', 'import csv,json,sys; print(json.dumps(list(csv.DictReader(sys.stdin))))'], { input: csv, encoding: 'utf8' })
+  assert.equal(parsed.status, 0, parsed.stderr)
+  const csvRows = JSON.parse(parsed.stdout)
+  assert.equal(csvRows.length, 9)
   assert.deepEqual(data.rows.map(r => r.code), ROSTER.map(r => r[0]))
   for (const [code, name, added, start, basis] of ROSTER) {
     const row = data.rows.find(r => r.code === code)
+    const csvRow = csvRows.find(r => r.code === code)
+    assert.equal(csvRow.start_open_raw, String(basis))
+    assert.equal(csvRow.entry_basis_kind, 'tracking_first_open')
+    assert.equal(csvRow.week_start_date, START)
+    assert.equal(csvRow.end_date, END)
+    assert.deepEqual(JSON.parse(csvRow.row_json), row)
+    assert.equal(Number(csvRow.weekly_published_return_pct), row.weekly.display_return_pct)
+    assert.equal(Number(csvRow.cumulative_published_return_pct), row.cumulative.display_return_pct)
     assert.equal(row.name, name)
     assert.equal(row.start_open_raw, basis)
     assert.equal(row.entry_basis.kind, 'tracking_first_open')
@@ -209,6 +221,27 @@ test('負件：期末行情或原始進場行情缺件，不能退舊日或改�
     d.finmind['TaiwanStockPrice:8046'] = d.finmind['TaiwanStockPrice:8046'].filter(r => r.date !== (fault === 'end' ? END : '2026-05-25'))
     write(f.transport, d)
     await assert.rejects(f.run(), /8046.*(缺|起算|來源|不一致)/)
+    assert.equal(fs.existsSync(path.join(f.outDir, END)), false)
+  }
+})
+
+test('負件：官方行情原件、起算來源或報酬端點被改，不能交付', async t => {
+  for (const fault of ['archive', 'basis', 'endpoint', 'source']) {
+    const f = fixture(t)
+    const execute = async (root, script, args) => {
+      const result = await f.execute(root, script, args)
+      if (script === 'collect-weekly-scorecard.mjs') {
+        const file = path.join(args[args.indexOf('--out-dir') + 1], `weekly-scorecard-${END}-data.json`)
+        const d = read(file)
+        if (fault === 'archive') d.official_price_documents[0].sha256 = '0'.repeat(64)
+        if (fault === 'basis') d.rows[0].entry_basis.universe_sha256 = '0'.repeat(64)
+        if (fault === 'endpoint') d.rows[0].cumulative.close_start += 1
+        if (fault === 'source') d.rows[0].source_trace = []
+        write(file, d)
+      }
+      return result
+    }
+    await assert.rejects(f.run({ execute }), /SHA|sha|起算|端點|來源/)
     assert.equal(fs.existsSync(path.join(f.outDir, END)), false)
   }
 })

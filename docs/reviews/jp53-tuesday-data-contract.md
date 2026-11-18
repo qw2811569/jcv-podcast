@@ -35,7 +35,36 @@
 
 ## 產物與時間窗
 
-入口與完整欄位於實作完成時補於下方。只允許台北週二 13:30 起、18:30 前開始並完成新批次。資料日期必須是同一個週二，前窗完整且連續；不回退舊窗來冒充本期。CLI 要明給外部產物目錄，不以集目錄或 runtime 當輸出。
+只允許台北週二 13:30 起、18:30 前開始並完成新批次，開始及升格前都檢查。資料日期必須是同一個週二，前窗完整且連續；不回退舊窗來冒充本期。CLI 要明給外部產物目錄，不以集目錄或 runtime 當輸出。
+
+```sh
+node podcast/tools/prepare-tuesday-scorecard.mjs --episode auto --out-dir /absolute/output/root
+```
+
+這是供 U2／U3 接線的呼叫方式，本票未對真行情執行。workspace 與既有行情憑證仍沿既有設定；不新增密鑰。
+
+輸出為 `<out-dir>/<週二日期>/weekly-scorecard-YYYY-MM-DD-data.json` 與 `-data.csv`，同目錄保留既有五份 scan／events 資料及 `tuesday-scorecard-ready.json`。先在同一輸出根目錄的 `.pending-*` 產製及驗證，再原子升格整批目錄。失敗 pending 保留，不冒稱可投遞。輸出根的 OS 鎖只防同時施工，程式結束自動釋放，不刪鎖檔。
+
+收據 `TUESDAY_DATA_READY` 只表示本機資料通過驗證。`delivery=not_attempted`、`render=not_required` 明示未投遞且不依賴圖片。重跑核同來源、同檔案清單與 SHA（檔案內容指紋），只讀回既有 bytes；有漂移就停，不覆寫。舊 `CARD_READY` 完全沿圖卡流程。
+
+## JSON／CSV 欄位契約
+
+JSON 保留 collector 的 schema v2，另加 `feed_contract.version=tuesday-scorecard-data/v1`。完整原件以 JSON 為準；CSV 必須與它一起交付，不能單送 CSV 並稱資料齊全。
+
+| 資料 | 完整 JSON | CSV 摘要 |
+| --- | --- | --- |
+| 身分與時間窗 | `episode`、`universe`、`window`、`feed_contract`，九檔 code 逐項核對 | 每列有 `episode`、`week_start_date`、`end_date`、`contract_version` |
+| 起算價與來源 | `rows[].start_open_raw/start_date/added_date`；`entry_basis` 註明 `tracking_first_open`、官方文件 id／欄位、權威名單 SHA、前窗原件 path／SHA | 平面欄 `start_date/start_open_raw/entry_basis_kind`；完整來源在同列 `row_json.entry_basis` |
+| 週報酬／累計 | `rows[].weekly/cumulative`，保留端點、精確報酬、兩位顯示值、權息事件與總報酬口徑 | `weekly_published_return_pct/cumulative_published_return_pct` 是兩位顯示值；精確值與計算細節在 `row_json` |
+| 持倉／已下車 | `rows[].discipline_marker` 依揭露帳核回；`disclosure` 留帳本摘要、更正 | `discipline_marker`，同列 `row_json` 保留該股完整欄位；整體揭露帳摘要回 JSON |
+| 真正退出母體 | `exited_this_week` 完整附表及 `universe.exited_count`，依權威表已記錄數字 | 列在 `omitted_json_sections`，必須回同名 JSON 查閱，不混入九列分母 |
+| 除權息檢查 | 兩窗 events、官方事件原文封存、掃描、逐事件驗證、精確現金／配股還原 | 該股 events、來源及還原細節全部保留於 `row_json`；官方原文回 JSON |
+| 官方行情來源 | `official_price_documents` 封存各端點日期的 TWSE／TPEx 精確回應 bytes、URL、查詢日期、擷取時間與 SHA | `row_json` 帶官方核對與文件 id；原文回 JSON |
+| 完整來源與省略欄位 | `sources`、`official_source_documents`、`official_capital_event_scan`、`feed_contract.inputs` 等 | `full_json_file` 指回同批 JSON；`omitted_json_sections` 列出未平面展開的全域區塊；`row_json` 是逐股完整物件 |
+
+`row_json` 是用 JSON 文字放進 CSV 的一格，方便程式讀取完整逐股資料；CSV 採標準雙引號轉義。JSON 的官方原文以 gzip／base64 壓縮封存，既有 verifier 核指紋後自行重解析權息；本入口另從行情封存重讀起算開盤與兩個截止收盤，逐檔比對前窗固定起算價及前窗期末。CSV 的逐列報酬與揭露標籤再交既有 data-only verifier 核對。
+
+資料入口不讀 research brief，不呼叫 renderer。權威名單／揭露帳、registry、前窗、資料程式與揭露見證的 SHA 均在產製前後核回；不符即拒絕升格。新行情只能證明當次官方回應與資料一致，來源真實性與 11/24 實際價格仍須正式驗收。
 
 ## 尚未證明
 

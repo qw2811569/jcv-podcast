@@ -756,7 +756,7 @@ const forbidden = new RegExp(forbiddenTerms.join('|'))
 // base64 字串去 replaceAll，不是猜一條 regex，換掉哪些是可枚舉的。
 // URL、dataset 名、fetched_at 這些我們寫的欄位照掃；HTML／CSV 兩個公開面完全不受影響。
 let scannableJsonText = jsonText
-for (const doc of data.official_source_documents ?? []) {
+for (const doc of [...(data.official_source_documents ?? []), ...(data.official_price_documents ?? [])]) {
   if (typeof doc?.body_gzip_base64 === 'string' && doc.body_gzip_base64 !== '') {
     scannableJsonText = scannableJsonText.replaceAll(doc.body_gzip_base64, `<archived:${doc.sha256}>`)
   }
