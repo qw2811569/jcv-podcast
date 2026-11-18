@@ -175,7 +175,7 @@ def collect(request):
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
-    add(research_brief, required=entry['slot_type'] == 'wed' or (root / research_brief).exists())
+    add(research_brief, required=(root / research_brief).exists() or (root / research_brief).is_symlink())
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
@@ -186,7 +186,7 @@ def collect(request):
                 # Keep the actual collected registry bytes/SHA for transport and
                 # final drift checks; the brief and its original pin stay intact.
                 continue
-            add(relative, expected=ref, required=entry['slot_type'] == 'wed' or (root / relative).exists())
+            add(relative, expected=ref, required=(root / relative).exists() or (root / relative).is_symlink())
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):

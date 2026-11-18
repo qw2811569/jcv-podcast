@@ -8,6 +8,74 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
+    def test_bridge_process_error_is_in_history_and_never_retries(self):
+        reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
+        for kind,message in [('dns','Error: getaddrinfo ENOTFOUND bridge.invalid'),
+                             ('login','Error: Bridge login required'),('timeout','spawnSync node ETIMEDOUT'),
+                             ('upstream-looking','ValueError: REGISTRY_TARGET_MISSING: 2026-11-18 wed; waiting for upstream episode initialization')]:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);calls=[]
+                result=('{status:null,signal:"SIGTERM",error:Object.assign(new Error('+json.dumps(message)+'),{code:"ETIMEDOUT"})}'
+                        if kind=='timeout' else '{status:1,stderr:'+json.dumps(message)+'}')
+                code=f'''import {{collectFormal}} from {json.dumps(reader)};
+try {{collectFormal({{bridgeExec:'offline',target:process.argv[1],request:{{slot:'wed',air_date:'2026-11-18'}},run:()=>({result})}})}}
+catch(error) {{console.error(error.message);process.exitCode=1}}'''
+                def runner(command,**kwargs):
+                    calls.append(command)
+                    return subprocess.run(['node','--input-type=module','-e',code,command[command.index('--out')+1]],**kwargs)
+                args=['--bridge-exec',str(root/'unused'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
+                      '--episode','auto','--air-date','2026-11-18','--slot','wed','--feed-status-root',str(root/'state')]
+                def execute():
+                    return m.main(args,wall_now=datetime.datetime.fromisoformat('2026-11-18T15:35:00+08:00'),
+                                  now=lambda:0,sleep=self.fail,runner=runner)
+                with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
+                    execute()
+                rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+                self.assertIn(message,rows[-1]['error'])
+                self.assertFalse(rows[-1]['unknown_write'])
+                self.assertEqual(len(calls),1)
+                with self.assertRaisesRegex(SystemExit,'READINESS_SLOT_ALREADY_STOPPED'): execute()
+                self.assertEqual(len(calls),1)
+
+    def test_error_receipt_cannot_read_outside_the_attempt_or_follow_a_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);run=root/'run';run.mkdir();snapshot=run/'01-snapshot.json'
+            outside=root/'outside.json';outside.write_text('OUTSIDE_CONTENT_MUST_NOT_BE_READ')
+            witness=run/'01-snapshot-error.json'
+            for kind,suffix in [('remote','.json'),('bridge_process','-bridge-error.txt')]:
+                witness.write_text(json.dumps({'stage':'plan','failure_kind':kind,'isolated_output':str(outside)}))
+                text=m.collector_error(snapshot,b'FORMAL_READER_FAILED: plan')
+                self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',text)
+                self.assertIn('OUTSIDE_ATTEMPT',text)
+                original=run/('01-snapshot-plan'+suffix);original.symlink_to(outside)
+                witness.write_text(json.dumps({'stage':'plan','failure_kind':kind,'isolated_output':str(original)}))
+                self.assertNotIn('OUTSIDE_CONTENT_MUST_NOT_BE_READ',m.collector_error(snapshot,b'failed'))
+
+    def test_real_node_error_envelope_keeps_remote_original_in_attempt_history(self):
+        reader=(Path(__file__).parent/'read-drive-formal-inputs.mjs').resolve().as_uri()
+        for reason in ['SOURCE_REFERENCE_BINDING_MISMATCH: ep73/raw.json',
+                       'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json']:
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                code=f'''import fs from 'node:fs'; import {{collectFormal}} from {json.dumps(reader)};
+const run=(_bin,[_heap,_operator,output])=>{{
+fs.writeFileSync(output+'.json',{json.dumps('Traceback (most recent call last):\nValueError: '+reason+'\n')});
+fs.writeFileSync(output+'-transport.json',JSON.stringify({{exitCode:1,closedObserved:true}}));return {{status:0}};
+}};
+try {{collectFormal({{bridgeExec:'offline-fixture',target:process.argv[1],request:{{slot:'wed',air_date:'2026-11-18'}},run}})}}
+catch(error) {{console.error(error.message);process.exitCode=1}}'''
+                def runner(command,**kwargs):
+                    self.assertTrue(command[1].endswith('read-drive-formal-inputs.mjs'))
+                    return subprocess.run(['node','--input-type=module','-e',code,command[command.index('--out')+1]],**kwargs)
+                args=['--bridge-exec',str(root/'unused'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
+                      '--episode','auto','--air-date','2026-11-18','--slot','wed','--feed-status-root',str(root/'state')]
+                with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):
+                    m.main(args,wall_now=datetime.datetime.fromisoformat('2026-11-18T15:35:00+08:00'),now=lambda:0,runner=runner)
+                rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
+                error=next(row for row in rows if row['phase']=='collect' and row['result']=='ERROR')['error']
+                self.assertIn('FORMAL_READER_FAILED: plan',error)
+                self.assertIn('ValueError: '+reason,error)
+
     def test_slot_windows_keep_wednesday_and_limit_friday_first_to_1600(self):
         for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','15:35','16:00')]:
             a,b=m.slot_window(date,slot)
@@ -137,7 +205,7 @@ class WaitTest(unittest.TestCase):
 
     def test_wednesday_with_other_originals_still_waits_for_research_until_1630(self):
         rc,pointer,reads,manifests=self.exercise(research=False,other_raw=True,slot='wed',air_date='2026-11-04')
-        self.assertEqual((rc,pointer['status'],len(reads),manifests),(3,'STOPPED',11,0))
+        self.assertEqual((rc,pointer['status'],len(reads),manifests),(0,'READY_PARTIAL',11,1))
         self.assertEqual(reads,list(range(0,3300,300)))
         self.assertFalse(pointer['core_ready'])
         self.assertIn('missing producer brief',' '.join(pointer['core_gaps']))

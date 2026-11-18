@@ -390,7 +390,7 @@ test('Friday packet refuses ambiguous prior Friday even at cutoff', () => {
   assert.throws(() => run(s, { deadlineReached: true }), /上一個週五.*同一天/u)
 })
 
-for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stops before upload manifest exists`, () => {
+for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} is a gap only for absent originals; invalid versions stop`, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-rule-stop-'))
   try {
     for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
@@ -400,8 +400,17 @@ for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stop
     else if (mode === 'body-hash') fs.appendFileSync(target, 'uncommitted rule drift')
     else fs.writeFileSync(target, fs.readFileSync(target, 'utf8').split('\n').slice(1).join('\n'))
     const out = path.join(root, 'out')
-    assert.throws(() => buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of, methodRoot: root }))
-    assert.equal(fs.existsSync(path.join(out, 'upload-manifest.json')), false)
+    if (mode === 'missing') {
+      const result = buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of, methodRoot: root })
+      assert.equal(result.research_ready, false)
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      const first = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8').split('## 本集固定單元')[0]
+      assert.match(first, /app-card-rules.md.*原件缺檔/u)
+      assert.equal(manifest.method_candidates.some(row => row.file_name === 'app-card-rules.md'), false)
+    } else {
+      assert.throws(() => buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of, methodRoot: root }))
+      assert.equal(fs.existsSync(path.join(out, 'upload-manifest.json')), false)
+    }
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -437,7 +446,7 @@ test('Friday first -> supplement exports only new originals, pins episode and pr
     assert.ok(first.material_originals.includes('ep68/每週台股大小事/calendar.json'))
     const note1 = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
     for (const unit of JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url))).types.fri.fixed_units)
-      assert.ok(note1.indexOf(unit.label) < note1.indexOf('## 本次缺件'))
+      assert.ok(note1.indexOf(unit.label) > note1.indexOf('## 本次缺件'))
     addJson(s, 'ep68/new-postclose.json', { source: 'SYNTHETIC', received_at: '2026-10-30T18:40:00+08:00' })
     const old = s.files.find(r => r.path.includes('/research/'))
     const changed = Buffer.from('{"source":"changed but withheld"}')
@@ -495,7 +504,7 @@ test('Wednesday previous preview uses the latest published Wednesday and reports
   }
 })
 
-test('Wednesday keeps base boundCount/core/deadline admission and ignores added material gaps in status', () => {
+test('Wednesday waits for core or cutoff then ships available material even without bound inputs', () => {
   for (const missing of ['none', 'brief', 'raw', 'one-of-two']) for (const deadlineReached of [false, true]) {
     const s = snapshot(), date = '2026-11-04'
     const registry = JSON.parse(Buffer.from(s.files.find(row => row.path === 'episode-registry.json').base64, 'base64'))
@@ -514,9 +523,31 @@ test('Wednesday keeps base boundCount/core/deadline admission and ignores added 
     if (missing === 'brief') s.files = s.files.filter(row => !row.path.endsWith('brief.research.json'))
     if (missing === 'raw') s.files = s.files.filter(row => !row.path.includes('/research/'))
     const result = run(s, { dataAsOf: date, deadlineReached })
-    const ready = result.bound_input_count > 0 && (result.core_ready || deadlineReached)
+    const ready = result.material_count > 0 && ((result.core_ready && result.bound_input_count > 0) || deadlineReached)
     assert.equal(Boolean(result.manifest), ready)
     assert.equal(result.status, ready ? (missing === 'none' ? 'READY' : 'READY_PARTIAL') : deadlineReached ? 'STOPPED' : 'NOT_READY')
     assert.ok(result.other_gaps.some(gap => gap.startsWith('下週行事曆原件缺件')))
   }
+})
+
+test('JP54 EP73 first screen names research and card omissions before fixed units', () => {
+  const s = snapshot(), episode = 'ep73', date = '2026-11-18'
+  s.episode = s.active_episode = episode
+  s.registry_entry = { episode: 73, air_date: date, slot_type: 'wed', status: 'in_production' }
+  s.files = []
+  addJson(s, 'episode-registry.json', { active_episode: episode, episodes: { [episode]: s.registry_entry } })
+  addJson(s, 'ep73/holdings-source.md', { fixture: '測試原件，不含真交易' })
+  assert.equal(run(s, { dataAsOf: date }).status, 'NOT_READY')
+  run(s, { dataAsOf: date, deadlineReached: true, inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL')
+    assert.equal(result.research_ready, false)
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(manifest.files.find(row => row.source === 'generated routing note').local_path, 'utf8')
+    const first = note.split('## 固定單元必備原件')[0]
+    assert.match(first, /brief.research.json/u)
+    for (const gap of result.card_materials_gaps) assert.ok(first.includes(gap), gap)
+    assert.equal(manifest.files.at(-1).publish_last, true)
+  } })
+  s.files = s.files.filter(row => row.path === 'episode-registry.json')
+  assert.equal(run(s, { dataAsOf: date, deadlineReached: true }).status, 'STOPPED')
 })

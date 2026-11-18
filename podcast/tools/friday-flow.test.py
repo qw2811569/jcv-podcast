@@ -57,6 +57,8 @@ class FridayFlow(unittest.TestCase):
                 self.assertEqual(len(calls),2)
                 self.assertEqual(calls[1],{'feed_number':2,'previous_manifest':'/bound/first-manifest.json','expected_episode':'ep72'})
                 self.assertEqual(len(list(root.glob('2026-11-13-fri-*.json'))),2)
+                history=json.loads((root/'inbox/feed-status.json').read_text())['attempts']
+                self.assertEqual(len([a for a in history if a['phase']=='upload' and a['result']=='DONE']),2)
         for stage in [None, 'prepare', 'method_preflight', 'upload', 'unknown']:
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);calls=[]
@@ -80,6 +82,21 @@ class FridayFlow(unittest.TestCase):
                     self.assertIn('FIRST_FEED_UPLOAD_UNKNOWN',result['reason'])
                     self.assertEqual(calls,[])
                 self.assertEqual(file.read_bytes() if file.exists() else None,original)
+
+    def test_history_does_not_bypass_real_preflight_manifest_requirement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            prepare=lambda *a,**kw:{'status':'READY_PARTIAL','episode':'ep72'}
+            result=cycle.execute_slot(clock('2026-11-13',15,35),root,prepare,
+                                      lambda r:self.fail('missing manifest must not reach upload'))
+            self.assertEqual(result['status'],'STOPPED')
+            self.assertEqual(result['stage'],'method_preflight')
+            self.assertIn("KeyError: 'manifest'",result['reason'])
+            history=json.loads((root/'inbox/feed-status.json').read_text())['attempts']
+            self.assertEqual((history[-1]['phase'],history[-1]['result']),('method_preflight','ERROR'))
+            self.assertFalse(any(a['phase']=='upload' for a in history))
+            self.assertEqual(cycle.execute_slot(clock('2026-11-13',15,40),root,None,None)['status'],
+                             'ALREADY_STOPPED')
 
     def test_friday_stop_alert_records_named_coordination_and_uses_existing_notification(self):
         import subprocess

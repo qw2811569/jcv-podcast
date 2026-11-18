@@ -2,10 +2,36 @@
 """Poll Wednesday 15:35–16:30 / Friday 15:35 first / 18:40 supplement Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, hashlib, json, os, re, subprocess, time
+import argparse, base64, datetime, hashlib, importlib.util, json, os, re, subprocess, time
 from pathlib import Path
 
+status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
+feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
+
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def collector_error(snapshot, wrapper_output):
+    """Keep remote diagnostics without giving an error receipt retry authority."""
+    text = wrapper_output.decode(errors='replace')
+    witness = snapshot.with_name(snapshot.stem + '-error.json')
+    if not witness.exists(): return text
+    try:
+        if witness.is_symlink(): raise ValueError('COLLECTOR_ERROR_RECEIPT_SYMLINK')
+        receipt = json.loads(witness.read_bytes())
+        stage = receipt.get('stage')
+        if not isinstance(stage, str) or not re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', stage):
+            raise ValueError('COLLECTOR_ERROR_STAGE_INVALID')
+        suffix = '-bridge-error.txt' if receipt.get('failure_kind') == 'bridge_process' else '.json'
+        original = snapshot.with_name(snapshot.stem + '-' + stage + suffix)
+        if receipt.get('isolated_output') != str(original) or original.is_symlink():
+            raise ValueError('COLLECTOR_ERROR_OUTPUT_OUTSIDE_ATTEMPT')
+        with original.open('rb') as source:
+            raw = source.read(18 * 1024 * 1024 + 1)
+        if len(raw) > 18 * 1024 * 1024: raise ValueError('COLLECTOR_ERROR_OUTPUT_CAPACITY')
+        return text + '\n' + raw.decode(errors='replace')
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        return text + '\nCOLLECTOR_ORIGINAL_ERROR_UNAVAILABLE: ' + str(error)
 
 
 def slot_window(air_date, slot, feed_number=1):
@@ -43,6 +69,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--slot', choices=['wed', 'fri'], required=True)
     parser.add_argument('--feed-number', type=int, choices=[1, 2], default=1)
     parser.add_argument('--previous-manifest', type=Path)
+    parser.add_argument('--feed-status-root', type=Path)
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     args = parser.parse_args(argv)
     if (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
@@ -65,6 +92,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         raise SystemExit('READINESS_SLOT_ALREADY_STOPPED: ' + str(stop_marker))
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run.mkdir(parents=True, exist_ok=False)
+    history = feed_status.FeedStatus(args.feed_status_root or run, date=args.air_date, slot=args.slot,
+                                    episode=None if args.episode == 'auto' else args.episode)
     last = {}
     pinned_episode = None
     last_snapshot = None
@@ -108,6 +137,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     pinned_episode = current['episode']
                 elif current['episode'] != pinned_episode:
                     raise SystemExit('PINNED_EPISODE_CHANGED')
+                history.episode = pinned_episode
                 data_date = args.air_date
                 for row in current.get('files', []):
                     if row.get('path') == f'{pinned_episode}/cowork/brief.research.json':
@@ -118,6 +148,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             # At cutoff only reuse the last completed snapshot for local partial preparation; no new remote read.
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
+            phase = 'collect' if index == 0 else 'prepare'
+            intent = history.record(phase, 'STARTED', missing=last.get('gaps', []))
             try:
                 timeout = 30
                 if index == 0:
@@ -125,9 +157,26 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     if timeout <= 0: return None
                     command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
                 result = runner(command, capture_output=True, timeout=timeout)
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
+                raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
+                history.record(phase, 'ERROR', error=collector_error(snapshot, raw_error) if index == 0 else raw_error.decode(errors='replace'),
+                               missing=last.get('gaps', []), attempt_id=intent['attempt_id'])
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
+            except BaseException as error:
+                history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
+                raise
             (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)
+            details = {}
+            if index == 0 and result.returncode == 0:
+                details = json.loads(snapshot.read_text())
+                history.episode = details['episode']
+            elif index == 1 and (output/'readiness.json').is_file():
+                details = json.loads((output/'readiness.json').read_text())
+            history.record(phase, details.get('status', 'OK' if result.returncode == 0 else 'ERROR'),
+                error=(collector_error(snapshot, result.stdout+result.stderr) if index == 0 else
+                       (result.stdout+result.stderr).decode(errors='replace')) if result.returncode else '',
+                missing=details.get('gaps', []) + (details.get('card_gaps', []) if index == 0 else []),
+                attempt_id=intent['attempt_id'])
             if result.returncode != 0:
                 if index == 0:
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
