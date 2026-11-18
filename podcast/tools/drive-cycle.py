@@ -854,7 +854,11 @@ def run_preparation(identity, prepare, upload, save, history=None):
         stage = 'upload'
         def deliver():
             nonlocal ready
-            if history and not identity.get('replay'): ready = attach_feed_status(ready, history)
+            # The scheduler also accepts non-Drive callbacks with no manifest.
+            # They keep local history; the real preflight still requires and pins
+            # a manifest before any Drive upload can reach this point.
+            if history and 'manifest' in ready and not identity.get('replay'):
+                ready = attach_feed_status(ready, history)
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
         delivered = history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True) if history else deliver()
