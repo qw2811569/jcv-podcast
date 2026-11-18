@@ -328,6 +328,9 @@ class CycleTest(unittest.TestCase):
                 note = Path(manifest['files'][0]['local_path']).read_text()
                 self.assertIn('規則未接線', note)
                 for name in names: self.assertIn(name, note)
+                first_screen = note.split('## 固定單元必備原件')[0]
+                for name in names: self.assertIn(name, first_screen)
+                self.assertFalse(manifest['research_ready'])
                 uploads.append(r)
                 return {'status': 'DONE', 'episode': 'ep69'}
             with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md']), create=True):
@@ -339,6 +342,34 @@ class CycleTest(unittest.TestCase):
             self.assertEqual(json.loads((root / 'state/slot.json').read_text())['method_gaps'], result['method_gaps'])
             self.assertEqual(len(uploads), 1)
             self.assertEqual(Path(ready['manifest']).read_bytes(), original)
+
+    def test_feed_status_retains_prepare_stop_then_records_upload_intent_and_outcome(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root/'state'
+            identity = {'date':'2026-11-18', 'slot':'wed', 'episode':'ep73'}
+            stopped = m.execute_once(state, 'first', identity, lambda: {'status':'STOPPED',
+                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json',
+                'gaps':['ep73/cowork/brief.research.json']}, self.fail)
+            self.assertEqual(stopped['status'], 'STOPPED')
+            ready = self.method_fixture(root, [])
+            ready['episode'] = 'ep73'
+            def upload(packet):
+                manifest = json.loads(Path(packet['manifest']).read_text())
+                row = next(row for row in manifest['files'] if row['file_name']=='feed-status.json')
+                self.assertEqual(row['operation'], 'update_or_create_unique')
+                self.assertFalse(row['publish_last'])
+                value = json.loads(Path(row['local_path']).read_text())
+                self.assertTrue(value['attempts'][-1]['unknown_write'])
+                self.assertEqual(value['attempts'][-1]['phase'], 'upload')
+                return {'status':'DONE','episode':'ep73'}
+            result = m.execute_once(state, 'second', identity, lambda: ready, upload)
+            self.assertEqual(result['status'], 'DONE')
+            ledger = json.loads((state/'inbox/feed-status.json').read_text())
+            self.assertTrue(any(a['result']=='STOPPED' and 'SOURCE_REQUIRED_MISSING' in a['error'] for a in ledger['attempts']))
+            self.assertEqual(ledger['attempts'][-1]['result'], 'DONE')
+            before = (state/'first.json').read_bytes()
+            m.execute_once(state, 'first', identity, self.fail, self.fail)
+            self.assertEqual((state/'first.json').read_bytes(), before)
 
     def test_duplicate_new_rule_still_blocks_upload(self):
         with tempfile.TemporaryDirectory() as tmp:

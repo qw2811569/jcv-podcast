@@ -22,12 +22,22 @@ class ReaderTests(unittest.TestCase):
         p = self.root/path; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(raw)
     def pin(self, path):
         raw = (self.root/path).read_bytes(); return {'path':path,'bytes':len(raw),'sha256':sha(raw)}
-    def test_wednesday_missing_brief_stops_before_snapshot_even_with_other_material(self):
+    def test_jp54_ep73_wednesday_missing_brief_collects_available_originals(self):
+        self.registry = {'active_episode':'ep73','episodes':{'ep73':{'episode':73,'air_date':'2026-11-18','slot_type':'wed','status':'in_production'}}}
+        self.write('episode-registry.json', json.dumps(self.registry).encode())
+        self.write('ep73/holdings-source.md', '測試原件，不含真交易。'.encode())
+        value = m.collect({'episode':'ep73','air_date':'2026-11-18','slot':'wed'})
+        self.assertIn('ep73/cowork/brief.research.json:missing', value['gaps'])
+        row = next(row for row in value['files'] if row['path']=='ep73/holdings-source.md')
+        self.assertEqual(base64.b64decode(row['base64']), (self.root/row['path']).read_bytes())
+
+    def test_wednesday_missing_brief_keeps_other_material(self):
         brief = 'ep69/cowork/brief.research.json'
         (self.root/brief).unlink()
         self.write('ep69/holdings-source.md', '本人持倉原件。'.encode())
-        with self.assertRaisesRegex(ValueError, 'SOURCE_REQUIRED_MISSING: '+brief):
-            m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        value = m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertIn(brief+':missing', value['gaps'])
+        self.assertIn('ep69/holdings-source.md', [r['path'] for r in value['files']])
 
     def test_friday_missing_brief_remains_an_explicit_material_gap(self):
         self.registry['episodes']['ep69'].update(air_date='2026-11-06',slot_type='fri')
@@ -87,8 +97,8 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED_DURING_READ: episode-registry.json'): m.read_source_batch(request)
     def test_missing_required_and_over_limit_are_named_failures(self):
         self.write('ep69/cowork/brief.research.json',json.dumps({'required_inputs':[{'path':'ep69/missing.json','bytes':1,'sha256':sha(b'x')}]}).encode())
-        with self.assertRaisesRegex(ValueError,'SOURCE_REQUIRED_MISSING: ep69/missing.json'):
-            m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        value = m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertIn('ep69/missing.json:missing', value['gaps'])
         self.write('ep69/cowork/brief.research.json',b'{}')
         self.write('ep69/editorial-intake-sources/large.json',b'x'*1025)
         with patch.object(m,'MAX_FILE',1024):

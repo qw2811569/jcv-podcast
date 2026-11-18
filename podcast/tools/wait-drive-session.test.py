@@ -137,7 +137,7 @@ class WaitTest(unittest.TestCase):
 
     def test_wednesday_with_other_originals_still_waits_for_research_until_1630(self):
         rc,pointer,reads,manifests=self.exercise(research=False,other_raw=True,slot='wed',air_date='2026-11-04')
-        self.assertEqual((rc,pointer['status'],len(reads),manifests),(3,'STOPPED',11,0))
+        self.assertEqual((rc,pointer['status'],len(reads),manifests),(0,'READY_PARTIAL',11,1))
         self.assertEqual(reads,list(range(0,3300,300)))
         self.assertFalse(pointer['core_ready'])
         self.assertIn('missing producer brief',' '.join(pointer['core_gaps']))
