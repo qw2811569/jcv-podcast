@@ -107,9 +107,13 @@ timer 的 diff 為空；`systemctl --user cat` 已讀回新 release 路徑與上
 
 ## 回退
 
-回退尚未執行。先核開發 metadata、沒有執行中或排隊的 feed、現用 unit／drop-in 仍等於本次候選，任一不符就停，由 Assistant 讀回現況；不自行修復或覆寫漂移。
+回退尚未執行。先核開發 metadata、沒有執行中或排隊的 feed；再以安裝後 `after/` 快照比對兩個 unit 的完整有效 `DropInPaths` 清單、`FragmentPath`、`systemctl cat` 原文，以及全部 unit／drop-in 檔案清單、類型、inode、mode、symlink target 與內容 SHA。任何新增、移除或改動的附加設定都會在第一個主機寫入指令之前停止，由 Assistant 讀回現況；不自行修復或覆寫漂移。
 
-已備妥 `.tmp/jp55/back.sh`，供 Assistant 讀過後依 runbook 執行。它停用 timer，從上述 `before/raw/` 還原舊 service／timer bytes，移除本票新增的 `jp55-paths.conf`，reload，再恢復原本 enabled／active 的 timer。全程不啟動 service；回退當時的 state／lock 做前後比對，所有 release pin 與 runs 保留。若安裝中途停止而沒有完成 `result.json`，回退腳本會拒絕執行，須先核 `install-stage.txt` 及實際已寫入項目。
+已備妥 `.tmp/jp55/back.sh`，供 Assistant 讀過後依 runbook 執行。它先核原備份 hash，再停用 timer 並確認 `ActiveState=inactive`；在還原任何 unit bytes 之前，重新查核相關 job／process、完整設定與 state。因為停 timer 不會停止剛被觸發的 service，所以只要這時發現執行中、排隊或 state 有變，便停止回退，保留已停用的 timer，不覆寫主檔或附加設定，也不自行重新啟用 timer。
+
+這些門通過後，才從上述 `before/raw/` 還原舊 service／timer bytes，移除本票新增的 `jp55-paths.conf`，reload，再恢復原本 enabled／active 的 timer。全程不啟動 service；回退當時的 state／lock 做前後比對，所有 release pin 與 runs 保留。若安裝中途停止而沒有完成 `result.json`，回退腳本會拒絕執行，須先核 `install-stage.txt` 及實際已寫入項目。
+
+首輪獨立 review 提出的兩項 major 都在上述回退檢查，安裝核對無誤。已修正本機 `.tmp/jp55/rollback.py`，SHA256 為 `8aa51a5c886540b60543ebc3ef1a998df6667f01d58a8ed66f6dab419d55fbda`；語法、完整設定比對欄位，以及「停 timer → 確認 inactive → 再查無 in-flight → 重核設定／state → 還原」的程式順序已做 AST 靜態核對。這不代替真實回退演練；追加獨立覆核由 Assistant 管理。
 
 ```bash
 bash .tmp/jp55/back.sh
