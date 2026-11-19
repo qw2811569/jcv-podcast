@@ -2,7 +2,14 @@
 
 照這頁做完，正式機的服務帳號才有權限把逐字稿寫進共用雲端硬碟。但逐字稿要每天自動送到，還差兩件程式工作：上傳程式改成用服務帳號，以及在正式機裝上逐字稿 timer。停機改權限只是第一步，做完的隔天早上逐字稿還不會自己出現。
 
-本人現在要動手的只有第一段：用 cctech-support.com 公司帳號建一個共用雲端硬碟、加兩個成員、建一個新資料夾，再把資料夾 ID 交給 Assistant，大約 10 分鐘。第二段停機由 OPS 代跑，跑之前 Assistant 會先用選項卡請本人核准。本票只寫準備文件，沒有停機，沒有改 scope、IAM 或分享，也沒有寫 Drive。
+本人現在要動手的只有第一段：用 cctech-support.com 公司帳號建一個共用雲端硬碟、加兩個成員、建一個新資料夾，再把資料夾 ID 交給 Assistant，大約 10 分鐘。第二段由 OPS 代跑，跑之前 Assistant 會先用選項卡請本人核准，核准卡要包含兩件事：
+
+1. **先啟用 Drive API**：本輪實查發現正式機的 GCP project 沒有啟用 Drive API。這一步不用停機。
+2. **再停機改 scope**。
+
+只做第 2 件、不做第 1 件，scope 改好了照樣會被擋。
+
+本票只寫準備文件，沒有停機，沒有改 scope、IAM、API 或分享，也沒有寫 Drive。
 
 名詞先講清楚：
 
@@ -22,7 +29,11 @@
 
 （[Create a shared drive](https://support.google.com/a/users/answer/9310249)）
 
-逐字稿資料夾現在的擁有者是個人 Gmail，那是個人帳號，所以建不了。官方另寫明，Business 和 Enterprise 版預設所有人都能建（[Set up shared drives](https://support.google.com/a/answer/7337469)）。cctech-support.com 是哪個版本，本票沒有查。
+逐字稿資料夾現在的擁有者是個人 Gmail，那是個人帳號，所以建不了。官方另寫明，Business 和 Enterprise 版預設所有人都能建（[Set up shared drives](https://support.google.com/a/answer/7337469)）。
+
+- 請用**本人自己登入的 `@cctech-support.com` 帳號**。
+- 共用頁上還有 `@dev.cctech-support.com` 的帳號。它和主網域是不是同一個 Workspace 組織，本票沒有查，所以建議不要用它來建。
+- cctech-support.com 是哪個 Workspace 版本，本票也沒有查。
 
 ### 2. 建共用雲端硬碟
 
@@ -46,6 +57,8 @@
 3. 角色選「內容管理員」。官方說明新成員的預設角色就是它（[Add members](https://support.google.com/a/users/answer/9310249#shared_drive_create)）。
 4. 取消勾選「通知使用者」，因為服務帳號不收信。
 5. 點「傳送」。
+
+**選不到「內容管理員」就停下來**，把實際狀況告訴 Assistant。官方說，Workspace 版本不含共用雲端硬碟的人只能加成「檢視者」。服務帳號也沒有 Workspace 版本，這條規則可能也套用在它身上。檢視者不能寫入，後面的步驟都沒有意義。
 
 ### 5. 把個人 Gmail 加成成員
 
@@ -95,17 +108,19 @@
 | 開機會自動起的服務 | 系統層有 `nginx`、`pm2-chenkuichen`（會帶起 `agent-bridge`、`jcv-api`、`jcv-deploy-webhook` 三支；`~/.pm2/dump.pm2` 存檔時間 10/22，名單和現在跑的一致）、`invest-class-presenter-sync`、`pen-game`、`stock-game-929`、`stock-game-929-v2`，以及 46 個系統 timer。使用者層有 6 個 podcast timer | `list-unit-files --state=enabled`、`pm2 ls` |
 | 上次開機耗時 | 1 分 48 秒（kernel 1.5 秒＋userspace 1 分 46 秒） | `systemd-analyze` |
 | 逐字稿 timer | 正式機**沒有** `jcv-podcast-transcript-drive.*`，`jcv-podcast-postrecord.timer` 是 `disabled` | `systemctl --user list-unit-files` |
+| Drive API | project `jcv-dev-joyce-20260605` 已啟用的 31 個 API 裡**沒有** `drive.googleapis.com`（有 `compute.googleapis.com`） | `gcloud services list --enabled` |
+
+為什麼 Drive API 沒開也會擋：服務帳號呼叫 Drive 時，用量算在它自己所屬的 project 名下。那個 project 沒啟用 Drive API，呼叫通常會回 403 `accessNotConfigured`。這是依 Google API 的一般行為推論，本輪沒有實際打到這個錯誤。JP-51 的 403 在 scope 那一關就被擋下了，還沒走到檢查 API 有沒有啟用那一步。
 
 原始輸出放在本票 `.tmp/jp56/`（不 commit）。
 
 ### scope 選 `drive`，不選 `drive.file`
 
-- `drive.file` 的官方定義是：只能動「app 自己建的檔，或使用者用 Picker 選給 app 的檔」（[Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)）。服務帳號旁邊沒有人會去按 Picker，本人在網頁上建的資料夾也不是它建的。官方沒有寫明 `drive.file` 能不能把檔案放進這種資料夾。
-- 現有程式每次上傳前，會先把整個資料夾列一遍，用同名檔對帳（`put()` 裡的 `find()`），所以要看得到不是自己建的檔。
+- `drive.file` 的官方定義是：只能動「app 自己建的檔，或使用者用 Picker 選給 app 的檔」（[Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)）。服務帳號旁邊沒有人會去按 Picker，本人在網頁上建的資料夾也不是它建的。官方沒有寫明 `drive.file` 能不能往這種資料夾裡放檔、能不能列出裡面的檔。
 - 改 scope 一次就要停機一次。拿 `drive.file` 去賭，賭輸了得再停一次。
 - `drive` 字面上是「全部雲端硬碟」，但服務帳號自己的雲端硬碟是空的，也沒有儲存空間。它實際碰得到的，只有別人分享給它的地方，也就是這個共用雲端硬碟。**真正的邊界是共用雲端硬碟的成員名單，不是 scope。**
 - 風險要講清楚：scope 是整台 VM 共用的。正式機上任何能拿到 metadata token 的程式或登入的人，都能寫這個共用雲端硬碟。所以不要把服務帳號加進別的雲端硬碟或資料夾。
-- `cloud-platform` 一定要留著。官方說 `--scopes` 要傳逗號分隔的完整清單（[Change the attached service account](https://cloud.google.com/compute/docs/instances/change-service-account)），只寫 Drive 的話會把 `cloud-platform` 拿掉。
+- `cloud-platform` 一定要留著。官方說 `--scopes` 要傳逗號分隔的 scope 清單（[Change the attached service account](https://cloud.google.com/compute/docs/instances/change-service-account)），所以推論傳進去的清單會整個取代原本的設定，只寫 Drive 就會把 `cloud-platform` 拿掉。指令裡兩個都寫，改完再用 describe 核對一次。
 - 另一個推論，沒有查到官方明文：受限 scope 的 OAuth 驗證是給「請使用者按同意」的 app 用的，VM 服務帳號不走同意畫面，應該不用送驗證。
 
 ### 停機窗建議
@@ -123,16 +138,23 @@
   - 每天：00:05／00:15 IMAP 帳本、02:00 主機健康、03:00 每日快照、03:30 持倉價格索引、04:30 benchmark、06:00 估值計算與 FinMind 健康。
   - 平日 07:30 除權息預告、08:30 晨報。
   - 週六 10:00 IMAP。
-  - IMAP 監看每 10 分鐘一次。
+  - IMAP 監看每 10 分鐘一次，IMAP watchdog 每小時 :05 和 :35。
 - **產業地圖 watchdog／publisher**：正式機的使用者 timer、系統 timer 和 crontab 都查不到這兩個名字。開發機上也只查到 IMAP 相關的排程。在正式機上看不到排程，所以無法避開，列在「尚未證明」。
 - **drive-feed、逐字稿、postrecord**：正式機沒裝（見上表）。
 
-建議兩個窗口：
+兩個窗口都逐條核過，都不會撞到排程：
 
-1. **週四 23:10–23:50（首選）**：P1 晚上那一批在 22:40 前就排完了，下一支是 00:05 的 IMAP 帳本；隔天週五的錄音日排程從 09:30 才開始。今天正好是週四，本人如果今晚核准，最快今晚就能做。
-2. **週六 07:00–09:30（備案）**：06:00 那一批跑完以後，到 10:00 IMAP 之前都沒有排程。
+1. **週六 07:00–09:30（建議）**：06:00 那一批跑完以後，到 10:00 IMAP 之前都沒有排程，而且離下一個錄音日最遠。
+2. **週四 23:10–23:50（今晚可做）**：P1 晚上那一批在 22:40 前就排完了，下一支是 00:05 的 IMAP 帳本；週五的錄音日排程從 09:30 才開始。
 
-停機期間錯過的 `Persistent=yes` timer，例如每 10 分鐘的 IMAP 監看，開機後會各補跑一次。這是正常現象，只是監看，沒有影響。**週五整天和週六凌晨不要停**，那是錄音日和收尾時段。
+取捨要講清楚：**今晚做，逐字稿也不會比較早到**，因為程式還沒改。今晚做的好處只有一個：程式改好以後可以直接部署，不用再等停機窗。代價是萬一夜裡出狀況，會撞上週五錄音日 09:30 的預檢。
+
+停機期間錯過的排程分兩種：
+
+- `Persistent=yes` 的（例如每 10 分鐘的 IMAP 監看），開機後會各補跑一次。
+- `Persistent=no` 的會直接跳過、不補，例如週四窗口 23:35 那一次 IMAP watchdog，以及 crontab 每小時 :17 的 `disk-watchdog.sh`（runner 已停用）。
+
+這些都只是監看，沒有影響。**週五整天和週六凌晨不要停**，那是錄音日和收尾時段。
 
 ### 預估停機時間：服務中斷約 5 分鐘，最差約 8 分鐘
 
@@ -140,7 +162,7 @@
 | --- | --- | --- |
 | stop | 同區 jcv-staging 在 11/12 停機兩次，分別花了 26 秒和 2 分 15 秒 | 0.5–2.5 分 |
 | set-service-account | 只改 VM 設定，不碰磁碟；本輪沒有實測 | 估約 10 秒 |
-| start（API 動作） | 同區 jcv-ci-1 開機 13 次，每次 7–9 秒 | 約 10 秒 |
+| start（API 動作） | 同區 jcv-ci-1 開機 16 次，每次 5.6–9.0 秒 | 約 10 秒 |
 | 開機到服務起來 | 正式機上次開機 1 分 48 秒 | 約 2 分 |
 | pm2／nginx 回穩與驗證 | 本輪沒有實測 | 1–3 分 |
 
@@ -157,6 +179,19 @@ gcloud compute instances describe jcv-dev --account=joyce.lee@cctech-support.com
 ```
 
 最後一條的輸出要存成「改前」收據。
+
+**啟用 Drive API**（不用停機，可以比停機窗早做）：
+
+```bash
+# 0a. 唯讀：確認還沒啟用（沒有輸出就是沒啟用）
+gcloud services list --enabled --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605 --filter=config.name=drive.googleapis.com
+# 0b. 要本人核准：啟用 Drive API（不收費、不停機）
+gcloud services enable drive.googleapis.com --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605
+# 0c. 唯讀：再查一次，這次必須列出 drive.googleapis.com
+gcloud services list --enabled --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605 --filter=config.name=drive.googleapis.com
+```
+
+啟用 API 需要 `serviceusage.services.enable` 權限。共用頁說 joyce 帳號是這個 project 的 Owner，但那是快照，實際跑之前沒有重驗。
 
 **下面四步會改變正式機狀態，一定要本人核准後才跑。**
 
@@ -208,22 +243,30 @@ scope 改變算環境變更。照共用頁規則，由做這次變更的 OPS 跑
   ```
 
   如果是 scope 引起的，就照上一點改回原狀。如果是個別服務的問題，照該服務原本的回退流程處理，不在這裡臨時修。
+- **開機指令本身被拒**（例如區域資源不足 `ZONE_RESOURCE_POOL_EXHAUSTED`，機器根本沒開起來）：隔幾分鐘再跑一次第 4 步的 start。停機不會動到磁碟和固定 IP，所以資料不會遺失。一直開不起來，就回報本人，不要自己換區域或換機型。
+- **Drive API**：啟用後就算不用也不收費，不需要回退。真的要關，用 `gcloud services disable drive.googleapis.com --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605`。
 - **共用雲端硬碟那邊**：本人在「管理成員」裡把服務帳號移除，它就立刻失去寫入權限，不用停機。
 
 ## 三、改完後驗收
 
 ### 1. 服務帳號寫一份測試檔，再讀回來
 
-草稿是 `.tmp/jp56/write-probe.py`（SHA256 `d8b5a92538b7fc0eac5a5463869cf1c7b15dd65327409d7a00b328f2ac14db40`，只做過語法檢查，**沒有執行**，也不 commit）。它沿用 JP-51 探測的規矩：
+草稿放在 `/home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-56-scope/.tmp/jp56/write-probe.py`，SHA256 是 `546cfbd4698d7235079b14b401304842d11eb3db9e97d4379c81855124de98be`。
+
+- 只做過語法檢查，**沒有執行**，也不 commit。
+- 這個 worktree 退休後 `.tmp` 會跟著消失，所以全文另外附在本票的 Proof artifact 裡。OPS 要用的時候，以 SHA256 核對是同一份。
+
+它沿用 JP-51 探測的規矩：
 
 - root、錯的主機、錯的專案、錯的服務帳號一律拒絕。
 - token 只放在記憶體。
-- 每個請求只送一次，不重試，最後只印一份 JSON 收據。
+- 每個請求只送一次，不重試。
+- 不論成功、HTTP 錯誤或網路逾時，最後都印一份 JSON 收據。寫入時逾時會標成「結果不明」，不會當成沒寫。
 
 核准後由 OPS 在正式機以 `chenkuichen` 身分跑：
 
 ```bash
-gcloud compute ssh chenkuichen@jcv-dev --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605 --zone=asia-east1-b --command='FOLDER_ID=<新資料夾 ID> python3 -B -' < .tmp/jp56/write-probe.py
+gcloud compute ssh chenkuichen@jcv-dev --account=joyce.lee@cctech-support.com --project=jcv-dev-joyce-20260605 --zone=asia-east1-b --command='FOLDER_ID=<新資料夾 ID> python3 -B -' < /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-56-scope/.tmp/jp56/write-probe.py
 ```
 
 它會依序做這些事，任何一步不對就停下，不往下寫：
@@ -233,8 +276,9 @@ gcloud compute ssh chenkuichen@jcv-dev --account=joyce.lee@cctech-support.com --
 3. 確認資料夾裡沒有同名檔。
 4. 建一份無秘密的小檔 `jp56-write-probe-<UTC>.txt`。
 5. 用同一個 ID 讀回資訊和內容，比對名稱、上層資料夾、`driveId` 和 SHA256。
+6. 用**同一個 ID** 更新內容再讀回。程式更新 `transcript-status.json` 就是這樣做的，也對應 JP-44 驗收的第 5 步。
 
-**通過的條件**：exit 0、`readback_ok: true`、`drive_writes: 1`。
+**通過的條件**：exit 0、`readback_ok: true`、`update_ok: true`、`drive_writes: 2`（加了 `TRASH_AFTER=1` 是 3）。
 
 **清理**：預設保留測試檔和它的 ID，照 JP-42 的慣例，留著當證據。要清的話加上 `TRASH_AFTER=1`，它會把同一個 ID 丟進這個共用雲端硬碟的垃圾桶，30 天後自動永久刪除（內容管理員有權丟垃圾桶）。本人也可以直接在網頁上刪。
 
@@ -252,8 +296,9 @@ gcloud compute ssh chenkuichen@jcv-dev --account=joyce.lee@cctech-support.com --
 
 ### 3. 尚未證明
 
+- 啟用 Drive API 後，服務帳號的呼叫會不會通過。目前只知道 API 沒啟用，`accessNotConfigured` 是推論，沒有實際打到。joyce 帳號這次有沒有權限啟用 API，也還沒重驗。
 - cctech-support.com 是哪個 Workspace 版本、管理員有沒有開放建立共用雲端硬碟、有沒有允許組織外的成員。
-- 個人 Gmail 加進共用雲端硬碟時，能不能選「內容管理員」。
+- 服務帳號和個人 Gmail 加進共用雲端硬碟時，能不能選「內容管理員」。
 - `drive.file` 能不能寫進人工建的共用雲端硬碟資料夾。本頁直接選 `drive`，所以沒有驗。
 - 搬移舊資料夾會不會被拒、搬成功後檔案 ID 會不會變。本頁建議新建，所以沒有驗。
 - 正式機實際停機和開機要多久。本頁用的是測試機數字加正式機上次開機的紀錄。
@@ -264,7 +309,7 @@ gcloud compute ssh chenkuichen@jcv-dev --account=joyce.lee@cctech-support.com --
 
 ## 本票範圍與證據
 
-- 只 commit 這份文件。正式機只跑過唯讀指令：`instances describe`、`addresses list`、`operations list`，以及 ssh 的 `list-timers`、`show` timer 日曆、`ls linger`、`list-unit-files`、`pm2 ls`、pm2 dump 名單（只讀名稱，不讀 env）、遮掉值的 crontab、`systemd-analyze`。
+- 只 commit 這份文件。正式機只跑過唯讀指令：`instances describe`、`addresses list`、`operations list`、`services list --enabled`，以及 ssh 的 `list-timers`、`show` timer 日曆、`ls linger`、`list-unit-files`、`pm2 ls`、pm2 dump 名單（只讀名稱，不讀 env）、遮掉值的 crontab、`systemd-analyze`。
 - 沒有停機，沒有改 scope、IAM 或分享，沒有建共用雲端硬碟，沒有寫 Drive，也沒有改正式機的任何檔案或 timer。
 - 官方文件在 2026-11-19 用 Moli 抓取，原文和 SHA256 存在本票 `.tmp/jp56/fetch/`。
 - 共用頁 revision 139、state SHA `bf7e7fff…daaba`；本輪 `shared-context.py check` 結果是 PASS。
