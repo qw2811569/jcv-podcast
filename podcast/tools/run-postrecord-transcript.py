@@ -481,9 +481,12 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
         tail_dir = safe_path(job, 'tail-' + uuid.uuid4().hex)
         tail_dir.mkdir(mode=0o700)
         tail = inspect_tail(root, binding, settings, fd, tail_dir)
-        if tail['state'] == 'existing':
+        # An unproofread transcript with no local job here was placed by another run of this
+        # program (e.g. the JP-58 sidecar backfill): it is done; never re-run ASR to compare.
+        # With a local job, the normal stages resume/verify (a partial append is never hidden).
+        if tail['state'] == 'existing' or (tail['state'] == 'unproofread' and not (prior or {}).get('stages')):
             kept = dict(prior or {'schema': 'podcast-postrecord/v1', 'episode': episode, 'started_at': stamp()})
-            kept.update(status='EXISTING_TRANSCRIPT_KEPT', page=binding, tail=tail,
+            kept.update(status='EXISTING_TRANSCRIPT_KEPT', page=binding, tail=tail, kept_reason=tail['state'],
                 tail_receipt=str(tail_dir / 'tail.json'), kept_at=stamp())
             durable_json(state_file, kept)
             return kept
@@ -780,7 +783,7 @@ def dry_run(root, episode, settings, rss_bytes):
     held = 'BLOCKED' in (state.get('status'), admission.get('status'))
     plan = ('already-done' if state.get('status') in TERMINAL_STATUSES else 'held' if held
         else 'keep-existing' if tail['state'] == 'existing'
-        else 'verify-or-hold' if tail['state'] == 'unproofread'
+        else ('resume-or-verify' if state.get('stages') else 'keep-existing') if tail['state'] == 'unproofread'
         else 'download-asr-append')
     return {'episode': episode, 'mode': 'dry-run', 'plan': plan, 'page_id': binding['page_id'],
         'page_title': binding.get('page_title'), 'tail_state': tail['state'],

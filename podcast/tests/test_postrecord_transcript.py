@@ -217,6 +217,25 @@ globalThis.fetch=async(input,init={})=>{
         self.assertEqual(notifier.call_count, 0, 'kept: no OVERDUE, no BLOCKED, no success message')
         self.assertEqual(out, [{'status': 'NO_DUE_POSTRECORD_JOB'}])
 
+    def test_jp58_unproofread_from_another_run_is_kept_but_local_partial_job_resumes(self):
+        self.tail_state = 'unproofread'
+        self.assertEqual(self.run_job()['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.assertEqual(self.calls, 0)
+        # Same tree, a job that already started stages: never hidden by the tail check.
+        job = self.root / 'data/postrecord-jobs/ep99'
+        shutil.rmtree(job)
+        self.tail_state = 'none'
+        def lose(argv, *args, **kwargs):
+            value = self.boundary(argv, *args, **kwargs)
+            if '--apply' in argv:
+                raise RuntimeError('response lost')
+            return value
+        with mock.patch.object(MODULE, 'run_command', side_effect=lose):
+            with self.assertRaises(RuntimeError): self.run_job()
+        self.tail_state = 'unproofread'
+        self.assertEqual(self.run_job()['status'], 'NOTION_READBACK_VERIFIED')
+        self.assertEqual(self.calls, 1)
+
     def test_jp58_existing_transcript_appearing_during_asr_is_kept_without_apply(self):
         def existing(argv, *args, **kwargs):
             self.boundary(argv, *args, **kwargs)
@@ -301,7 +320,7 @@ globalThis.fetch=async(input,init={})=>{
         self.assertIn('POSTRECORD_ERROR_LINE_NO_PAGE:ep99', stderr.getvalue())
 
     def test_jp58_dry_run_reads_only_and_reports_plan(self):
-        for tail, plan in (('none', 'download-asr-append'), ('existing', 'keep-existing'), ('unproofread', 'verify-or-hold')):
+        for tail, plan in (('none', 'download-asr-append'), ('existing', 'keep-existing'), ('unproofread', 'keep-existing')):
             self.tail_state = tail
             report = MODULE.dry_run(self.root, 'ep99', self.settings, self.rss())
             self.assertEqual((report['plan'], report['tail_state'], report['notion_writes']), (plan, tail, 0))
