@@ -1639,7 +1639,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "572cb8c704cc0c9ddecf9062557c485b03da3b501e25061887863329a539aadc"
+      "sha256": "8314b3e2d7c97b06c470371536c513fd7677576970a4ac97341eb995f4bbeed3"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1735,7 +1735,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "c6451c075663048a2417f7d539898956fce8054bdfa18ad001aa6d88babfbe79"
+      "sha256": "541e5a7ab1ff18c692a33e12e932dbdeefc4453384ddbac6acd25d19576b4420"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

@@ -186,6 +186,7 @@ def recording_window(now=None):
 
 
 TERMINAL_STATUSES = ('NOTION_READBACK_VERIFIED', 'EXISTING_TRANSCRIPT_KEPT')
+RESUMABLE_HOLDS = ('INTERRUPTED', 'OUTPUT_CHANGED')
 SECRET_PATTERNS = (
     (re.compile(r'Bearer\s+[^\s"\',;]+', re.I), 'Bearer [遮蔽]'),
     (re.compile(r'\b(?:secret|ntn|ya29|ghp|github_pat|sk|xox[abpr])[_.-][A-Za-z0-9_.\-]{6,}'), '[遮蔽]'),
@@ -227,7 +228,7 @@ def inspect_tail(root, binding, settings, fd, directory):
     run_command([settings['node'], str(root / 'tools/postrecord-boundary.mjs'), 'tail', binding['page_id'],
         binding['title_prefix'], settings['notion_config'], str(output)], root, directory / 'tail.log', fd)
     tail = json.loads(output.read_bytes())
-    if tail.get('page_id') != binding['page_id'] or tail.get('state') not in ('none', 'unproofread', 'existing'):
+    if tail.get('page_id') != binding['page_id'] or tail.get('state') not in ('none', 'unproofread', 'existing', 'unknown'):
         raise ValueError('POSTRECORD_TAIL_INVALID')
     return tail
 
@@ -244,16 +245,19 @@ def ensure_page_error_line(root, settings, episode, *, writer=None):
     admission = json.loads(admission_file.read_bytes()) if admission_file.exists() else {}
     if 'BLOCKED' not in (state.get('status'), admission.get('status')):
         return None
+    source = state if state.get('status') == 'BLOCKED' else admission
+    if source.get('hold_reason') in RESUMABLE_HOLDS:
+        # A hold that waits for an explicit resume keeps the page untouched: a note after the
+        # retained prefix snapshot would contradict the transcript that may still follow.
+        return None
     receipt = safe_path(job, 'page-error-line.json')
     try:
         fd = os.open(receipt, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
     except FileExistsError:
         return json.loads(receipt.read_bytes() or b'{}')
     os.close(fd)
-    source = state if state.get('status') == 'BLOCKED' else admission
-    message = mask_secrets(source.get('last_error_raw') or state.get('last_error_raw') or admission.get('last_error_raw')
-        or source.get('hold_reason') or 'BLOCKED')
-    binding = (state.get('inputs') or {}).get('page')
+    message = mask_secrets(source.get('last_error_raw') or source.get('hold_reason') or 'BLOCKED')
+    binding = (state.get('inputs') or {}).get('page') or state.get('page') or admission.get('page')
     record = {'episode': episode, 'hold_reason': source.get('hold_reason'), 'error': message, 'at': stamp()}
     if not binding:
         record.update(status='NO_PAGE')
@@ -302,7 +306,9 @@ def notify_event(root, settings, episode, status, reason='', *, sender=None, now
             return prior
         if prior.get('action') in ('notified', 'deduped'):
             return prior
-        text = f'{episode.upper()} 逐字稿已進 Notion' if status == 'NOTION_READBACK_VERIFIED' else f'{episode.upper()} 逐字稿卡住：{reason}'
+        text = (f'{episode.upper()} 逐字稿已進 Notion' if status == 'NOTION_READBACK_VERIFIED'
+            else f'{episode.upper()} 頁尾已有逐字稿，保留不寫' if status == 'EXISTING_TRANSCRIPT_KEPT'
+            else f'{episode.upper()} 逐字稿卡住：{reason}')
         # Persist intent before network; an interrupted send is unknown, never blindly doubled.
         durable_json(file, {'episode': episode, 'status': status, 'action': 'unknown', 'at': stamp()})
         if sender:
@@ -480,7 +486,26 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
         # without the 未校對 label (e.g. the EP70 proofread version) is kept, never rewritten.
         tail_dir = safe_path(job, 'tail-' + uuid.uuid4().hex)
         tail_dir.mkdir(mode=0o700)
-        tail = inspect_tail(root, binding, settings, fd, tail_dir)
+        try:
+            tail = inspect_tail(root, binding, settings, fd, tail_dir)
+            if tail['state'] == 'unknown':
+                raise ValueError('POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING')
+        except Exception as error:
+            # Same budget as the resolver: the attempt counts, never resets; the page is known,
+            # so a held job can still get its one-line note with the provider's own words.
+            reason = str(error) if isinstance(error, ValueError) else ''
+            deterministic = reason == 'POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING'
+            exhausted = failures + 1 >= MAX_ATTEMPTS
+            blocked = {'episode': episode, 'attempts': failures + 1, 'page': binding,
+                'status': 'BLOCKED' if deterministic or exhausted else 'RETRY_WAIT',
+                'hold_reason': 'TAIL_UNKNOWN_TRANSCRIPT' if deterministic else ('RETRY_EXHAUSTED' if exhausted else 'STAGE_FAILED'),
+                'last_error_raw': raw_error(error), 'held_at': stamp()}
+            durable_json(admission_file, blocked)
+            if prior:
+                prior.update(status=blocked['status'], hold_reason=blocked['hold_reason'],
+                    last_error_raw=blocked['last_error_raw'])
+                durable_json(state_file, prior)
+            raise
         # An unproofread transcript with no local job here was placed by another run of this
         # program (e.g. the JP-58 sidecar backfill): it is done; never re-run ASR to compare.
         # With a local job, the normal stages resume/verify (a partial append is never hidden).
@@ -500,6 +525,8 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
 
         def hold(reason):
             state.update(status='BLOCKED', hold_reason=reason, held_at=stamp())
+            if reason != 'RETRY_EXHAUSTED':
+                state['last_error_raw'] = reason
             durable_json(state_file, state)
 
         if state['generation'] != generation or state['inputs'] != contract:
@@ -657,8 +684,17 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
             elif checked['live_state'] == 'append':
                 apply_dir = directory / 'apply'
                 apply_dir.mkdir(mode=0o700)
-                run_command(verify_argv + ['--out-dir', str(apply_dir), '--apply',
-                    '--expect-prefix-snapshot-sha256', prefix_sha], root, directory / 'apply.log', fd)
+                try:
+                    run_command(verify_argv + ['--out-dir', str(apply_dir), '--apply',
+                        '--expect-prefix-snapshot-sha256', prefix_sha], root, directory / 'apply.log', fd)
+                except ValueError as error:
+                    if str(error) != 'APPEND_EXISTING_TRANSCRIPT_KEPT':
+                        raise
+                    # A proofread transcript appeared between check and apply: keep it, write nothing.
+                    state['kept_existing'] = True
+                    durable_json(directory / 'kept-existing.json', {'at': stamp(), 'page_id': binding['page_id'],
+                        'apply_log': str(directory / 'apply.log')})
+                    return [directory / 'kept-existing.json', snapshot]
             # A separate new invocation traverses all blocks again, never the apply summary.
             fresh_dir = directory / ('readback-' + uuid.uuid4().hex)
             fresh_dir.mkdir(mode=0o700)
@@ -755,7 +791,7 @@ def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, erro
             # One expensive attempt per invocation; preflight holds can continue.
             return results
         results.append(result)
-        if result.get('status') == 'NOTION_READBACK_VERIFIED':
+        if result.get('status') in TERMINAL_STATUSES:
             notifier(root, settings, episode, result['status'])
         return results
     return results + [{'status': 'NO_DUE_POSTRECORD_JOB'}]
@@ -780,8 +816,9 @@ def dry_run(root, episode, settings, rss_bytes):
             tail = inspect_tail(root, binding, settings, fd, directory)
         finally:
             os.close(fd)
-    held = 'BLOCKED' in (state.get('status'), admission.get('status'))
+    held = 'BLOCKED' in (state.get('status'), admission.get('status')) or admission.get('attempts', 0) >= MAX_ATTEMPTS
     plan = ('already-done' if state.get('status') in TERMINAL_STATUSES else 'held' if held
+        else 'block-unknown-heading' if tail['state'] == 'unknown'
         else 'keep-existing' if tail['state'] == 'existing'
         else ('resume-or-verify' if state.get('stages') else 'keep-existing') if tail['state'] == 'unproofread'
         else 'download-asr-append')
@@ -830,7 +867,7 @@ def main(argv=None):
             raise
     if not args.tick:
         for result in results:
-            if result.get('status') == 'NOTION_READBACK_VERIFIED':
+            if result.get('status') in TERMINAL_STATUSES:
                 notify_event(PODCAST_DIR, settings, result['episode'], result['status'])
     for result in results:
         print(json.dumps({key: result.get(key) for key in ('episode', 'status', 'generation')}, ensure_ascii=False))

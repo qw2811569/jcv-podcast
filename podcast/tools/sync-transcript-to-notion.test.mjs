@@ -1253,6 +1253,10 @@ test('JP-58 頁尾判斷：none／existing（校對版）／unproofread；只讀
     [[...prefix(), block('heading_1', heading, 'h')], 'existing'],
     [[...prefix(), block('heading_2', '逐字稿（含短影音標示）', 'legacy')], 'existing'],
     [[...prefix(), block('heading_1', unproofreadHeading, 'u')], 'unproofread'],
+    [[...prefix(), block('heading_1', heading, 'a'), block('heading_1', heading, 'b')], 'existing'],
+    [[block('heading_1', 'EP.30 口播逐字稿', 'script'), ...prefix()], 'unknown'],
+    [[...prefix(), block('heading_1', heading, 'p'), block('heading_1', unproofreadHeading, 'u')], 'unknown'],
+    [[...prefix(), block('heading_3', '逐字稿草稿', 'x')], 'unknown'],
   ]
   for (const [blocks, expected] of cases) {
     const notion = fakeNotion({ blocks })
@@ -1289,4 +1293,23 @@ test('JP-58 失敗回寫本身失敗：一次就停、不重試、錯誤往外�
   const notion = fakeNotion({ failPatch: 'PATCH /blocks/x/children -> HTTP 503: Service Unavailable' })
   await assert.rejects(mod.appendPageErrorLine({ pageId: exactPage, titlePrefix: 'EP.70｜', config, rawError: 'x', request: notion.request }), /HTTP 503/u)
   assert.equal(notion.state.calls.filter((c) => c.method === 'PATCH').length, 1)
+})
+
+test('JP-58 失敗行落在快照前綴之後：之後的追加接在它後面，前綴與失敗行都不動', (t) => {
+  const f = fixture(t)
+  fs.writeFileSync(f.source, unproofreadCanonical)
+  const snapshotHash = check(f)
+  mutateLive(f, (state) => { state.blocks.push(block('paragraph', '逐字稿未寫入（未校對稿） 2026-11-21 08:30：HTTP 503', 'note')) })
+  resetCalls(f)
+  const result = apply(f, snapshotHash)
+  assert.equal(result.status, 0, result.stderr)
+  const actual = read(f.live).blocks
+  assert.deepEqual(actual.slice(0, 3), prefix())
+  assert.equal(actual[3].id, 'note')
+  assert.equal(actual[4].heading_1.rich_text[0].text.content, unproofreadHeading)
+  assert.equal(fs.readFileSync(path.join(f.out, 'notion-append-after.txt'), 'utf8'), unproofreadCanonical)
+  assert.equal(mutations(f).length, 1)
+  resetCalls(f)
+  assert.equal(check(f), snapshotHash)
+  assert.equal(read(path.join(f.out, 'notion-append-only-check-summary.json')).live_state, 'synced')
 })

@@ -35,6 +35,8 @@ const API_BASE = 'https://api.notion.com/v1'
 const DEFAULT_NOTION_VERSION = '2022-06-28'
 const DEFAULT_DESCRIPTION_HEADING = '節目描述'
 const LEGACY_TRANSCRIPT_HEADING = '逐字稿（含短影音標示）'
+// JP-58：失敗時寫在頁尾的那一行固定開頭（頂部宣告，避免模組初始化順序問題）。
+export const PAGE_ERROR_LINE_PREFIX = '逐字稿未寫入（未校對稿）'
 const EXPECTED_LEGACY_SECTION_PREFIXES = [
   '第一段 大盤週報',
   '第二段 追蹤名單深度追蹤＋AI 浪潮專題',
@@ -1627,6 +1629,14 @@ function readAppendSnapshot(options, canonicalSha256) {
   return { snapshot, hash }
 }
 
+// JP-58：程式自己寫的一行失敗紀錄可能落在快照前綴之後；它們不算頁尾內容，逐字稿接在後面。
+function leadingErrorLines(blocks, start) {
+  let count = 0
+  while (blocks[start + count]?.type === 'paragraph' && !blocks[start + count].has_children &&
+      blockText(blocks[start + count]).startsWith(PAGE_ERROR_LINE_PREFIX)) count++
+  return count
+}
+
 function classifyAppendTail(tail, expectedBlocks, canonical, sourceEndsWithNewline) {
   if (!tail.length) return 'append'
   if (tail[0].type !== 'heading_1' || !isCanonicalTranscriptHeading(blockText(tail[0]))) {
@@ -1664,8 +1674,9 @@ async function inspectAppendPage({ headers, options, binding, expectedBlocks, ca
   if (binding && orderedJson(entries) !== orderedJson(binding.snapshot.blocks)) {
     throw new Error('APPEND_PREFIX_CHANGED: 前綴 block id／type／payload／子區塊／順序漂移')
   }
-  const state = classifyAppendTail(blocks.slice(prefixCount), expectedBlocks, canonical, sourceEndsWithNewline)
-  return { page, title, blocks, prefixTrees, entries, prefixCount, state }
+  const lead = leadingErrorLines(blocks, prefixCount)
+  const state = classifyAppendTail(blocks.slice(prefixCount + lead), expectedBlocks, canonical, sourceEndsWithNewline)
+  return { page, title, blocks, prefixTrees, entries, prefixCount, lead, state }
 }
 
 async function runAppendOnly({ options, canonical, canonicalSha256, expectedBlocks, sourceEndsWithNewline, timecodeValidation }) {
@@ -1703,7 +1714,8 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
     preserved_blocks: before.prefixCount,
     append_blocks: before.state === 'append' ? expectedBlocks.length : 0,
     append_type_counts: before.state === 'append' ? blockTypeCounts(expectedBlocks) : {},
-    existing_transcript_blocks: before.blocks.length - before.prefixCount,
+    existing_transcript_blocks: before.blocks.length - before.prefixCount - before.lead,
+    error_lines_after_prefix: before.lead,
     delete_blocks: 0,
     archive_blocks: 0,
     live_state: before.state,
@@ -1743,7 +1755,8 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
           if (pageTitle(page) !== binding.snapshot.page_title || orderedJson(entries) !== orderedJson(binding.snapshot.blocks)) {
             throw Error('APPEND_PREFIX_CHANGED: 前綴在追加途中變動')
           }
-          if (orderedJson(blocks.slice(binding.snapshot.prefix_count).map(blockDescriptor)) !==
+          const lead = leadingErrorLines(blocks, binding.snapshot.prefix_count)
+          if (orderedJson(blocks.slice(binding.snapshot.prefix_count + lead).map(blockDescriptor)) !==
               orderedJson(expectedBlocks.slice(0, offset).map(blockDescriptor))) {
             throw Error('APPEND_UNKNOWN_TAIL: 追加途中頁尾變動')
           }
@@ -1752,10 +1765,10 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
     }
     const after = await inspect()
     const readbackAt = new Date().toISOString()
-    if (after.state !== 'synced' || after.blocks.length !== after.prefixCount + expectedBlocks.length) {
+    if (after.state !== 'synced' || after.blocks.length !== after.prefixCount + after.lead + expectedBlocks.length) {
       throw new Error('APPEND_READBACK_MISMATCH: 新增區塊不完整')
     }
-    const reconstructed = reconstructTranscript(after.blocks.slice(after.prefixCount), sourceEndsWithNewline)
+    const reconstructed = reconstructTranscript(after.blocks.slice(after.prefixCount + after.lead), sourceEndsWithNewline)
     if (reconstructed !== canonical) throw new Error('APPEND_READBACK_BYTES_MISMATCH: canonical bytes 不符')
     writeJson(path.join(options.outDir, 'notion-append-after-page.json'), after.page)
     writeJson(path.join(options.outDir, 'notion-append-after-blocks.json'), after.blocks)
@@ -1771,7 +1784,7 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
       prefix_sha256_match: true,
       total_blocks: after.blocks.length,
       transcript_blocks: expectedBlocks.length,
-      transcript_block_ids: after.blocks.slice(after.prefixCount).map((block) => block.id),
+      transcript_block_ids: after.blocks.slice(after.prefixCount + after.lead).map((block) => block.id),
       created_block_ids: createdBlocks.map((block) => block.id),
       readback_at: readbackAt,
       readback_sha256: sha256(reconstructed),
@@ -2986,7 +2999,6 @@ export async function resolvePostrecordPage({ episode, config, request = notionR
 }
 
 // JP-58：未校對稿前置判斷與失敗回寫。只讀頁尾，或只在頁面最底下追加一個 paragraph；不改任何既有 block。
-export const PAGE_ERROR_LINE_PREFIX = '逐字稿未寫入（未校對稿）'
 const SECRET_PATTERNS = [
   [/Bearer\s+[^\s"',;]+/giu, 'Bearer [遮蔽]'],
   [/\b(?:secret|ntn|ya29|ghp|github_pat|sk|xox[abpr])[_.-][A-Za-z0-9_.\-]{6,}/gu, '[遮蔽]'],
@@ -3033,11 +3045,21 @@ export async function inspectTranscriptTail({ pageId, titlePrefix, config, reque
   const { headers } = loadNotionHeaders(config)
   const page = await exactPostrecordPage(headers, pageId, titlePrefix, request)
   const blocks = await listChildren(headers, pageId, request)
-  const headings = blocks.filter((block) => ['heading_1', 'heading_2'].includes(block.type) && /逐字稿/u.test(blockText(block)))
-    .map((block) => blockText(block))
+  const marked = blocks.filter((block) => /^heading_[1-3]$/u.test(block.type) && /逐字稿/u.test(blockText(block)))
+  const kinds = marked.map((block) => {
+    const text = blockText(block)
+    if (block.type === 'heading_1' && isUnproofreadTranscriptHeading(text)) return 'unproofread'
+    if ((block.type === 'heading_1' && isCanonicalTranscriptHeading(text)) ||
+        (block.type === 'heading_2' && text === LEGACY_TRANSCRIPT_HEADING)) return 'existing'
+    return 'unknown'
+  })
+  const headings = marked.map((block) => blockText(block))
   const errorLines = blocks.filter((block) => block.type === 'paragraph' && blockText(block).startsWith(PAGE_ERROR_LINE_PREFIX)).length
-  const state = !headings.length ? 'none'
-    : headings.length === 1 && isUnproofreadTranscriptHeading(headings[0]) ? 'unproofread' : 'existing'
+  // Only known transcript headings decide; anything else that mentions 逐字稿 is never guessed as done.
+  const state = !kinds.length ? 'none'
+    : kinds.includes('unknown') ? 'unknown'
+    : kinds.every((kind) => kind === 'existing') ? 'existing'
+    : kinds.length === 1 ? 'unproofread' : 'unknown'
   return { page_id: pageId, page_title: pageTitle(page), state, transcript_headings: headings,
     error_lines: errorLines, total_blocks: blocks.length }
 }
