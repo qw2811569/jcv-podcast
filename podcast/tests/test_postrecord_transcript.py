@@ -26,6 +26,7 @@ if MODULE:
     SPEC.loader.exec_module(MODULE)
 REAL_COMMAND = MODULE.run_command
 REAL_RESOLVE = MODULE.resolve_page
+REAL_INSPECT = MODULE.inspect_tail if MODULE and hasattr(MODULE, 'inspect_tail') else None
 
 
 class PostrecordTest(unittest.TestCase):
@@ -68,10 +69,23 @@ class PostrecordTest(unittest.TestCase):
         self.calls = 0
         self.binding = {'page_id': '12345678-1234-1234-1234-123456789abc', 'title_prefix': 'EP.99｜',
             'database_id': '2f241c31-5276-80b9-aacb-dec0a438b0a8'}
-        def resolve(_root, ep, _settings, _fd):
+        def resolve(_root, ep, _settings, _fd, **_kwargs):
             return {**self.binding, 'title_prefix': f'EP.{ep[2:]}｜'}
         resolver = mock.patch.object(MODULE, 'resolve_page', side_effect=resolve)
         resolver.start(); self.addCleanup(resolver.stop)
+        self.tail_state = 'none'
+        self.tail_calls = []
+        def tail(_root, binding, _settings, _fd, directory):
+            self.tail_calls.append(binding['page_id'])
+            return {'page_id': binding['page_id'], 'state': self.tail_state,
+                'transcript_headings': [], 'error_lines': 0, 'total_blocks': 3}
+        tailer = mock.patch.object(MODULE, 'inspect_tail', side_effect=tail)
+        tailer.start(); self.addCleanup(tailer.stop)
+        self.page_notes = []
+        def error_line(root, settings, episode, **_kwargs):
+            return MODULE.ensure_page_error_line(root, settings, episode,
+                writer=lambda binding, message: self.page_notes.append((binding['page_id'], message)) or {'ok': True})
+        self.error_line = error_line
         self.notion_synced = False
         self.notion_calls = []
         command = MODULE.run_command
@@ -157,7 +171,7 @@ globalThis.fetch=async(input,init={})=>{
             try: return REAL_COMMAND(argv,directory,log,fd,**kwargs)
             except Exception:
                 self.fail(log.read_text()[-4000:])
-        with mock.patch.object(MODULE,'resolve_page',side_effect=REAL_RESOLVE), mock.patch.object(MODULE,'run_command',side_effect=actual_command):
+        with mock.patch.object(MODULE,'resolve_page',side_effect=REAL_RESOLVE), mock.patch.object(MODULE,'inspect_tail',side_effect=REAL_INSPECT), mock.patch.object(MODULE,'run_command',side_effect=actual_command):
             def complete_asr(audio,output,**kwargs):
                 self.asr(audio,output,**kwargs)
                 with output.open('a') as stream:
@@ -180,6 +194,247 @@ globalThis.fetch=async(input,init={})=>{
             self.assertEqual(json.loads(live.read_bytes())['calls'],calls)
         self.assertEqual(self.calls,1)
         self.assertEqual((self.ep/'ep99-逐字稿.md').read_text(),'本人已修改，保留原件\n')
+
+    # --- JP-58：未校對稿直接放並標明、既有逐字稿保留、失敗回寫一行 ---
+    def test_jp58_projection_heading_starts_with_unproofread_label(self):
+        result = self.run_job()
+        first = Path(result['handoff']['transcript']).read_text().splitlines()[0]
+        self.assertTrue(first.startswith('# 逐字稿（未校對 · 正式上架音檔，非錄音母帶'), first)
+        self.assertEqual(result['handoff']['review_status'], 'asr_draft')
+
+    def test_jp58_existing_transcript_without_label_is_kept_before_download(self):
+        self.tail_state = 'existing'
+        result = self.run_job()
+        self.assertEqual(result['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.assertEqual((self.calls, self.notion_calls), (0, []))
+        self.assertFalse(any(p.name.startswith('download') for p in (self.root / 'data/postrecord-jobs/ep99').rglob('*')))
+        self.assertEqual(self.run_job()['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.assertEqual(len(self.tail_calls), 1, 'a kept episode never re-reads Notion or re-runs ASR')
+        notifier = mock.Mock()
+        from datetime import datetime
+        out = MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notifier,
+            now=datetime.fromisoformat('2026-11-20T00:00:00+00:00'), error_line=self.error_line)
+        self.assertEqual(notifier.call_count, 0, 'kept: no OVERDUE, no BLOCKED, no success message')
+        self.assertEqual(out, [{'status': 'NO_DUE_POSTRECORD_JOB'}])
+
+    def test_jp58_unproofread_from_another_run_is_kept_but_local_partial_job_resumes(self):
+        self.tail_state = 'unproofread'
+        self.assertEqual(self.run_job()['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.assertEqual(self.calls, 0)
+        # Same tree, a job that already started stages: never hidden by the tail check.
+        job = self.root / 'data/postrecord-jobs/ep99'
+        shutil.rmtree(job)
+        self.tail_state = 'none'
+        def lose(argv, *args, **kwargs):
+            value = self.boundary(argv, *args, **kwargs)
+            if '--apply' in argv:
+                raise RuntimeError('response lost')
+            return value
+        with mock.patch.object(MODULE, 'run_command', side_effect=lose):
+            with self.assertRaises(RuntimeError): self.run_job()
+        self.tail_state = 'unproofread'
+        self.assertEqual(self.run_job()['status'], 'NOTION_READBACK_VERIFIED')
+        self.assertEqual(self.calls, 1)
+
+    def test_jp58_existing_transcript_appearing_during_asr_is_kept_without_apply(self):
+        def existing(argv, *args, **kwargs):
+            self.boundary(argv, *args, **kwargs)
+            if any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                target = Path(argv[argv.index('--out-dir') + 1]) / 'notion-append-only-check-summary.json'
+                summary = json.loads(target.read_bytes()); summary['live_state'] = 'existing'
+                target.write_text(json.dumps(summary))
+        with mock.patch.object(MODULE, 'run_command', side_effect=existing):
+            result = self.run_job()
+        self.assertEqual(result['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.assertFalse(any('--apply' in argv for argv in self.notion_calls))
+        self.assertEqual(len(self.notion_calls), 1)
+
+    def test_jp58_held_job_writes_exactly_one_page_line_with_provider_message(self):
+        provider = 'GET /pages/abc -> HTTP 401: API token is invalid. Authorization: Bearer ntn_SYNTHETIC123456'
+        def fail(argv, directory, log, lock_fd, **kwargs):
+            if any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                with log.open('a') as stream: stream.write('auth_source=x\nERROR: ' + provider + '\n')
+                error = RuntimeError('COMMAND_FAILED:node'); error.raw = MODULE.mask_secrets(provider); raise error
+            return self.boundary(argv, directory, log, lock_fd, **kwargs)
+        with mock.patch.object(MODULE, 'run_command', side_effect=fail):
+            for _ in range(3):
+                with self.assertRaises(RuntimeError): self.run_job()
+        self.assertEqual(self.page_notes, [], 'no page note while retries remain')
+        notifier = mock.Mock()
+        for _ in range(2):
+            MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notifier, error_line=self.error_line)
+        self.assertEqual(len(self.page_notes), 1, 'one line, never repeated by later ticks')
+        page, message = self.page_notes[0]
+        self.assertEqual(page, self.binding['page_id'])
+        self.assertIn('HTTP 401: API token is invalid.', message)
+        self.assertNotIn('ntn_SYNTHETIC123456', message)
+        receipt = json.loads((self.root / 'data/postrecord-jobs/ep99/page-error-line.json').read_bytes())
+        self.assertEqual(receipt['status'], 'WRITTEN')
+        admission = json.loads((self.root / 'data/postrecord-jobs/ep99/admission.json').read_bytes())
+        state = json.loads((self.root / 'data/postrecord-jobs/ep99/state.json').read_bytes())
+        self.assertEqual(state['stages']['notion']['attempts'], 3, 'attempt budget is never reset')
+        self.assertEqual(state['status'], 'BLOCKED')
+
+    def test_jp58_real_run_command_keeps_last_provider_error_line_masked(self):
+        log = self.root / 'raw.log'
+        script = self.root / 'fail.mjs'
+        script.write_text("console.log('auth_source=x');console.error('ERROR: PATCH /blocks/x/children -> HTTP 403: Insufficient permissions token=SYNTH_abc');process.exit(1)\n")
+        fd = os.open(self.root / 'lock', os.O_RDWR | os.O_CREAT)
+        try:
+            with self.assertRaises(RuntimeError) as caught:
+                REAL_COMMAND([shutil.which('node'), str(script)], self.root, log, fd)
+        finally:
+            os.close(fd)
+        self.assertEqual(caught.exception.raw, 'PATCH /blocks/x/children -> HTTP 403: Insufficient permissions token=[遮蔽]')
+
+    def test_jp58_page_line_failure_stays_local_and_is_not_retried(self):
+        def fail(argv, *args, **kwargs):
+            if any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                raise ValueError('APPEND_DIFFERENT_TRANSCRIPT')
+            return self.boundary(argv, *args, **kwargs)
+        with mock.patch.object(MODULE, 'run_command', side_effect=fail):
+            with self.assertRaises(ValueError): self.run_job()
+        attempts = []
+        def broken(binding, message):
+            attempts.append(message); return {'ok': False, 'error': 'POST /v1 -> HTTP 503: Service Unavailable'}
+        stderr = io.StringIO()
+        with mock.patch('sys.stderr', stderr):
+            first = MODULE.ensure_page_error_line(self.root, self.settings, 'ep99', writer=broken)
+            second = MODULE.ensure_page_error_line(self.root, self.settings, 'ep99', writer=broken)
+        self.assertEqual(first['status'], 'FAILED')
+        self.assertEqual(second['status'], 'FAILED')
+        self.assertEqual(len(attempts), 1)
+        self.assertIn('POSTRECORD_ERROR_LINE_FAILED:ep99', stderr.getvalue())
+        self.assertIn('APPEND_DIFFERENT_TRANSCRIPT', attempts[0])
+
+    def test_jp58_no_page_held_job_records_receipt_without_writing(self):
+        MODULE.resolve_page.side_effect = ValueError('POSTRECORD_PAGE_MATCHES_0')
+        with self.assertRaises(ValueError): self.run_job()
+        calls = []
+        stderr = io.StringIO()
+        with mock.patch('sys.stderr', stderr):
+            record = MODULE.ensure_page_error_line(self.root, self.settings, 'ep99',
+                writer=lambda b, m: calls.append(m) or {'ok': True})
+        self.assertEqual((record['status'], calls), ('NO_PAGE', []))
+        self.assertIn('POSTRECORD_PAGE_MATCHES_0', record['error'])
+        self.assertIn('POSTRECORD_ERROR_LINE_NO_PAGE:ep99', stderr.getvalue())
+
+    def test_jp58_dry_run_reads_only_and_reports_plan(self):
+        for tail, plan in (('none', 'download-asr-append'), ('existing', 'keep-existing'), ('unproofread', 'keep-existing')):
+            self.tail_state = tail
+            report = MODULE.dry_run(self.root, 'ep99', self.settings, self.rss())
+            self.assertEqual((report['plan'], report['tail_state'], report['notion_writes']), (plan, tail, 0))
+        self.assertFalse((self.root / 'data/postrecord-jobs').exists(), 'dry-run creates no job state')
+        self.assertEqual((self.calls, self.notion_calls), (0, []))
+
+    def test_jp58_tail_read_failures_count_and_end_with_one_note_even_after_retry_wait(self):
+        def asr_fail(audio, output, **_kwargs):
+            raise RuntimeError('asr crashed')
+        with self.assertRaises(RuntimeError):
+            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=asr_fail, _test_allow_loopback_http=True)
+        state = json.loads((self.root / 'data/postrecord-jobs/ep99/state.json').read_bytes())
+        self.assertEqual(state['status'], 'RETRY_WAIT')
+        provider = 'GET /blocks/x/children -> HTTP 502: Bad Gateway'
+        def tail_fail(*_args):
+            error = RuntimeError('COMMAND_FAILED:node'); error.raw = provider; raise error
+        notifier = mock.Mock()
+        with mock.patch.object(MODULE, 'inspect_tail', side_effect=tail_fail):
+            for _ in range(4):
+                MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notifier, error_line=self.error_line,
+                    transcribe=self.asr, _test_allow_loopback_http=True)
+        admission = json.loads((self.root / 'data/postrecord-jobs/ep99/admission.json').read_bytes())
+        self.assertEqual((admission['status'], admission['attempts']), ('BLOCKED', 3))
+        self.assertEqual(self.page_notes, [(self.binding['page_id'], provider)])
+        with self.assertRaisesRegex(ValueError, 'POSTRECORD_HELD'): self.run_job()
+
+    def test_jp58_unknown_transcript_heading_blocks_first_time_with_note(self):
+        self.tail_state = 'unknown'
+        with self.assertRaisesRegex(ValueError, 'POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING'): self.run_job()
+        admission = json.loads((self.root / 'data/postrecord-jobs/ep99/admission.json').read_bytes())
+        self.assertEqual((admission['status'], admission['hold_reason'], admission['attempts']), ('BLOCKED', 'TAIL_UNKNOWN_TRANSCRIPT', 1))
+        MODULE.run_tick(self.root, self.settings, self.rss(), notifier=mock.Mock(), error_line=self.error_line)
+        self.assertEqual(len(self.page_notes), 1)
+        self.assertIn('POSTRECORD_TAIL_UNKNOWN_TRANSCRIPT_HEADING', self.page_notes[0][1])
+        self.assertEqual(self.calls, 0)
+
+    def test_jp58_resumable_hold_never_gets_a_page_note(self):
+        job = self.root / 'data/postrecord-jobs/ep99'
+        job.mkdir(parents=True)
+        for reason in MODULE.RESUMABLE_HOLDS:
+            (job / 'state.json').write_text(json.dumps({'status': 'BLOCKED', 'hold_reason': reason,
+                'inputs': {'page': self.binding}, 'last_error_raw': 'HTTP 503 earlier'}))
+            self.assertIsNone(self.error_line(self.root, self.settings, 'ep99'))
+        self.assertEqual(self.page_notes, [])
+        self.assertFalse((job / 'page-error-line.json').exists())
+
+    def test_jp58_hold_outside_a_stage_writes_its_own_reason_not_a_stale_provider_message(self):
+        self.run_job()
+        state_file = self.root / 'data/postrecord-jobs/ep99/state.json'
+        state = json.loads(state_file.read_bytes()); state['status'] = 'running'
+        state['last_error_raw'] = 'HTTP 503 from an older attempt'; state_file.write_text(json.dumps(state))
+        (self.ep / 'speakers.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED'): self.run_job()
+        self.error_line(self.root, self.settings, 'ep99')
+        self.assertEqual(self.page_notes, [(self.binding['page_id'], 'SOURCE_CHANGED')])
+
+    def test_jp58_proofread_appearing_between_check_and_apply_is_kept(self):
+        def kept(argv, *args, **kwargs):
+            if '--apply' in argv:
+                raise ValueError('APPEND_EXISTING_TRANSCRIPT_KEPT')
+            return self.boundary(argv, *args, **kwargs)
+        with mock.patch.object(MODULE, 'run_command', side_effect=kept):
+            self.assertEqual(self.run_job()['status'], 'EXISTING_TRANSCRIPT_KEPT')
+        self.error_line(self.root, self.settings, 'ep99')
+        self.assertEqual(self.page_notes, [])
+
+    def test_jp58_tick_notifies_once_when_it_keeps_an_existing_transcript(self):
+        self.tail_state = 'existing'
+        notified = []
+        notify = lambda _r, _s, episode, status, reason='': notified.append((episode, status))
+        from datetime import datetime
+        for _ in range(2):
+            MODULE.run_tick(self.root, self.settings, self.rss(), notifier=notify, error_line=self.error_line,
+                now=datetime.fromisoformat('2026-11-01T13:00:00+00:00'))
+        self.assertEqual(notified, [('ep99', 'EXISTING_TRANSCRIPT_KEPT')])
+
+    def test_jp58_real_boundary_writes_the_page_note_through_fake_notion(self):
+        live = self.root / 'note-notion.json'
+        live.write_text(json.dumps({'blocks': [{'object': 'block', 'id': 'script', 'type': 'paragraph', 'has_children': False,
+            'paragraph': {'rich_text': [{'type': 'text', 'text': {'content': '口播稿'}, 'plain_text': '口播稿'}]}}], 'calls': []}))
+        preload = self.root / 'note-fetch.mjs'
+        preload.write_text("import fs from 'node:fs';\nconst file=" + json.dumps(str(live)) + ";\n" + r"""
+const pageId='12345678-1234-1234-1234-123456789abc';
+globalThis.fetch=async(input,init={})=>{
+ const url=new URL(input),method=init.method||'GET',body=init.body?JSON.parse(init.body):null;
+ if(url.origin!=='https://api.notion.com')throw Error('network is forbidden');
+ const state=JSON.parse(fs.readFileSync(file));state.calls.push({method,path:url.pathname});let payload;
+ if(method==='GET'&&url.pathname==='/v1/pages/'+pageId)payload={properties:{Name:{type:'title',title:[{plain_text:'EP.99｜原頁'}]}}};
+ else if(method==='GET'&&url.pathname==='/v1/blocks/'+pageId+'/children')payload={results:state.blocks,has_more:false};
+ else if(method==='PATCH'&&url.pathname==='/v1/blocks/'+pageId+'/children'){
+  const created=body.children.map((b,i)=>({...b,id:'note-'+i,has_children:false,paragraph:{...b.paragraph,rich_text:b.paragraph.rich_text.map(r=>({...r,plain_text:r.text.content}))}}));
+  state.blocks.push(...created);payload={results:created};
+ }else throw Error('Unexpected request '+method+' '+url.pathname);
+ fs.writeFileSync(file,JSON.stringify(state));return new Response(JSON.stringify(payload),{status:200});
+};
+""")
+        node = self.root / 'node-note'
+        node.write_text('#!/bin/sh\nexec ' + shlex.quote(shutil.which('node')) + ' --import ' + shlex.quote(str(preload)) + ' "$@"\n')
+        node.chmod(0o700)
+        self.settings['node'] = str(node)
+        Path(self.settings['notion_config']).write_text('[mcp_servers.notion.env]\nOPENAPI_MCP_HEADERS = \'{"Authorization":"Bearer SYNTHETIC_TEST_ONLY"}\'\n')
+        job = self.root / 'data/postrecord-jobs/ep99'
+        job.mkdir(parents=True)
+        (job / 'state.json').write_text(json.dumps({'status': 'BLOCKED', 'hold_reason': 'APPEND_DIFFERENT_TRANSCRIPT',
+            'inputs': {'page': self.binding}, 'last_error_raw': 'PATCH /blocks/x/children -> HTTP 409: Conflict token=SYNTH_abc'}))
+        record = MODULE.ensure_page_error_line(self.root, self.settings, 'ep99')
+        self.assertEqual(record['status'], 'WRITTEN', record)
+        state = json.loads(live.read_bytes())
+        self.assertEqual([b['id'] for b in state['blocks']], ['script', 'note-0'])
+        text = state['blocks'][-1]['paragraph']['rich_text'][0]['text']['content']
+        self.assertRegex(text, r'^逐字稿未寫入（未校對稿） \d{4}-\d{2}-\d{2} \d{2}:\d{2}：PATCH /blocks/x/children -> HTTP 409: Conflict token=\[遮蔽\]$')
+        self.assertEqual(sum(c['method'] == 'PATCH' for c in state['calls']), 1)
+        self.assertEqual(MODULE.ensure_page_error_line(self.root, self.settings, 'ep99')['status'], 'WRITTEN')
+        self.assertEqual(sum(c['method'] == 'PATCH' for c in json.loads(live.read_bytes())['calls']), 1)
 
     def test_identify_uses_bounded_reads_instead_of_whole_file(self):
         content = b'audio fixture' * 200_000
