@@ -579,7 +579,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "bee9f364461a9727795804b0f19c75b787e144b9adc40a18f9b3bacfe2f546c4"
+      "sha256": "5949c603fd59ebce570e786d6045cd4e51d0223ec2f93e9786b4a3d9462f18dc"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "3b290ac7a3a23ca9d3d019bc177801bdcec4a730115e26f930de107996e45dcd"
+      "sha256": "768eade7c1e105e250fe3940abd214f1c1bd537c1cfa0cc39ccea330fb22f2ce"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
@@ -1779,7 +1779,7 @@
     },
     {
       "path": "podcast/tools/verify-weekly-scorecard.mjs",
-      "sha256": "984648fb3e8ed08a64548c960d97e9ce489d271dbf58701f2a127ef5a51c6654"
+      "sha256": "b584ee5e3b73e3cff3dc62fadcdd4a98bc62148e36ca50ed1be162a320c03088"
     },
     {
       "path": "podcast/tools/voice-edit-verify.py",
