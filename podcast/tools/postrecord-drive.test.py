@@ -390,6 +390,262 @@ class AdapterTest(unittest.TestCase):
             self.assertTrue(all(e[1]['tool'] in ('google_drive.upload_file', 'google_drive.update_file') for e in events))
 
 
+TOKEN = 'ya29.offline-secret-token-value'
+SHARED = 'SharedFolder_0123456789'
+GOOGLE_ERRORS = {
+    # Bodies follow the shapes Google returned in JP-51 (scope) and the
+    # documented Drive error catalogue; nothing here reaches the network.
+    'scope': (403, {'error': {'code': 403, 'message': 'Request had insufficient authentication scopes.',
+        'errors': [{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}],
+        'status': 'PERMISSION_DENIED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+            'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com'}]}}),
+    'api': (403, {'error': {'code': 403, 'message': 'Google Drive API has not been used in project 226661152097 before or it is disabled.',
+        'errors': [{'message': 'disabled', 'domain': 'usageLimits', 'reason': 'accessNotConfigured'}],
+        'status': 'PERMISSION_DENIED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+            'reason': 'SERVICE_DISABLED', 'domain': 'googleapis.com'}]}}),
+    'missing': (404, {'error': {'code': 404, 'message': 'File not found: ' + SHARED + '.',
+        'errors': [{'message': 'File not found', 'domain': 'global', 'reason': 'notFound', 'location': 'fileId'}]}}),
+    'quota': (403, {'error': {'code': 403, 'message': 'Service Accounts do not have storage quota. Leverage shared drives.',
+        'errors': [{'message': 'Service Accounts do not have storage quota.', 'domain': 'usageLimits', 'reason': 'storageQuotaExceeded'}]}}),
+}
+
+
+class FakeRest:
+    """Offline Drive v3 + metadata server. Records every request it is handed."""
+
+    def __init__(self, drive_id='0AsharedDriveId'):
+        self.calls, self.files, self.fail = [], {}, {}
+        self.folder = {'id': SHARED, 'name': 'transcripts', 'mimeType': 'application/vnd.google-apps.folder',
+            'driveId': drive_id, 'parents': [drive_id]}
+        if drive_id is None:
+            del self.folder['driveId']
+        self.redirect = None
+
+    def __call__(self, method, url, headers, body):
+        from urllib.parse import urlsplit, parse_qs
+        self.calls.append({'method': method, 'url': url, 'headers': dict(headers), 'body': body})
+        parts = urlsplit(url)
+        query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+        path = parts.path
+        if parts.hostname == 'metadata.google.internal':
+            kind = 'token'
+        elif method == 'POST':
+            kind = 'create'
+        elif method == 'PATCH':
+            kind = 'update'
+        elif path == '/drive/v3/files':
+            kind = 'list'
+        elif path == '/drive/v3/files/' + SHARED:
+            kind = 'folder'
+        else:
+            kind = 'media' if query.get('alt') == 'media' else 'get'
+        if self.redirect == kind:
+            return 302, b''
+        if kind in self.fail:
+            status, value = self.fail[kind]
+            return status, json.dumps(value).encode()
+        if kind == 'token':
+            return 200, json.dumps({'access_token': TOKEN, 'expires_in': 3599, 'token_type': 'Bearer'}).encode()
+        if kind == 'folder':
+            return 200, json.dumps(self.folder).encode()
+        if kind == 'list':
+            import re as _re
+            parent = _re.search(r"'([^']+)' in parents", query['q'])[1]
+            rows = [dict(id=i, **{k: f[k] for k in ('name', 'mimeType', 'parents', 'driveId')})
+                for i, f in sorted(self.files.items()) if parent in f['parents']]
+            start = int(query.get('pageToken', 0))
+            page = {'files': rows[start:start + 2]}
+            if start + 2 < len(rows):
+                page['nextPageToken'] = str(start + 2)
+            return 200, json.dumps(page).encode()
+        ident = path.rsplit('/', 1)[1]
+        if kind == 'create':
+            boundary = headers['Content-Type'].split('boundary=')[1].encode()
+            sections = body.split(b'--' + boundary)[1:-1]
+            meta = json.loads(sections[0].split(b'\r\n\r\n', 1)[1].rsplit(b'\r\n', 1)[0])
+            content = sections[1].split(b'\r\n\r\n', 1)[1][:-2]
+            ident = 'file%d' % (len(self.files) + 1)
+            self.files[ident] = {'name': meta['name'], 'parents': meta['parents'], 'mimeType': meta['mimeType'],
+                'driveId': self.folder.get('driveId'), 'content': content}
+        if ident not in self.files:
+            return 404, json.dumps(GOOGLE_ERRORS['missing'][1]).encode()
+        if kind == 'update':
+            self.files[ident]['content'] = body
+        if kind == 'media':
+            return 200, self.files[ident]['content']
+        row = self.files[ident]
+        return 200, json.dumps({'id': ident, **{k: row[k] for k in ('name', 'mimeType', 'parents', 'driveId')}}).encode()
+
+    def by_name(self):
+        return {f['name']: f['content'] for f in self.files.values()}
+
+    def drive_calls(self):
+        return [c for c in self.calls if 'metadata.google.internal' not in c['url']]
+
+
+class ServiceAccountAdapterTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='psa-')
+        self.addCleanup(self.temp.cleanup)
+        self.rest = FakeRest()
+        self.settings = {'backend': 'service_account', 'cache_folder_id': SHARED}
+
+    def drive(self):
+        return w.adapter.TranscriptDrive.from_settings(self.settings, Path(self.temp.name), transport=self.rest)
+
+    def test_create_update_and_listing_carry_shared_drive_parameters_with_one_identity(self):
+        from urllib.parse import urlsplit, parse_qs
+        drive = self.drive()
+        first = drive.put(SHARED, 'ep71-audio.srt', SRT)
+        drive.put(SHARED, 'transcript-status.json', b'{"a":1}')
+        status_id = drive.put(SHARED, 'transcript-status.json', b'{"a":2}')
+        self.assertEqual(self.rest.by_name(), {'ep71-audio.srt': SRT, 'transcript-status.json': b'{"a":2}'})
+        self.assertEqual(drive.put(SHARED, 'ep71-audio.srt', SRT), first)
+        calls = self.rest.drive_calls()
+        methods = [c['method'] for c in calls]
+        self.assertEqual(methods.count('POST'), 2)
+        self.assertEqual(methods.count('PATCH'), 1)
+        for call in calls:
+            query = {k: v[0] for k, v in parse_qs(urlsplit(call['url']).query).items()}
+            self.assertEqual(query.get('supportsAllDrives'), 'true', call['url'])
+            self.assertEqual(call['headers']['Authorization'], 'Bearer ' + TOKEN)
+            self.assertNotIn('Metadata-Flavor', call['headers'])
+            if urlsplit(call['url']).path == '/drive/v3/files':
+                self.assertEqual(query['includeItemsFromAllDrives'], 'true')
+                self.assertEqual((query['corpora'], query['driveId']), ('drive', '0AsharedDriveId'))
+                self.assertIn("'" + SHARED + "' in parents", query['q'])
+            if call['method'] == 'POST':
+                self.assertEqual(urlsplit(call['url']).path, '/upload/drive/v3/files')
+                self.assertEqual(query['uploadType'], 'multipart')
+            if call['method'] == 'PATCH':
+                self.assertEqual(urlsplit(call['url']).path, '/upload/drive/v3/files/' + status_id)
+        token_calls = [c for c in self.rest.calls if 'metadata.google.internal' in c['url']]
+        self.assertEqual(len(token_calls), 1)
+        self.assertEqual(token_calls[0]['headers'], {'Metadata-Flavor': 'Google'})
+
+    def test_listing_follows_every_page(self):
+        drive = self.drive()
+        for n in range(5):
+            self.rest.files['f%d' % n] = {'name': 'x%d' % n, 'parents': [SHARED], 'mimeType': 'text/plain',
+                'driveId': '0AsharedDriveId', 'content': b'x'}
+        self.assertEqual(len(drive.listing(SHARED)), 5)
+
+    def test_each_google_error_is_named_once_without_retry(self):
+        expected = {'scope': 'DRIVE_SCOPE_INSUFFICIENT', 'api': 'DRIVE_API_NOT_ENABLED',
+            'missing': 'DRIVE_FOLDER_NOT_ACCESSIBLE', 'quota': 'DRIVE_STORAGE_QUOTA_EXCEEDED'}
+        for key, code in expected.items():
+            for where in (('folder',) if key in ('scope', 'api', 'missing') else ('create',)):
+                with self.subTest(key=key, where=where):
+                    self.rest = FakeRest()
+                    self.rest.fail[where] = GOOGLE_ERRORS[key]
+                    with self.assertRaises(w.adapter.DriveStop) as caught:
+                        self.drive().put(SHARED, 'ep71-audio.srt', SRT)
+                    self.assertTrue(str(caught.exception).startswith(code + ':'), str(caught.exception))
+                    self.assertEqual(caught.exception.code, code)
+                    self.assertNotIn(TOKEN, str(caught.exception))
+                    failing = [c for c in self.rest.drive_calls() if c['method'] == ('POST' if where == 'create' else 'GET')
+                        and (where == 'create' or c['url'].split('?')[0].endswith(SHARED))]
+                    self.assertEqual(len(failing), 1)
+
+    def test_personal_drive_folder_stops_before_any_write(self):
+        self.rest = FakeRest(drive_id=None)
+        with self.assertRaisesRegex(w.adapter.DriveStop, '^DRIVE_NOT_SHARED_DRIVE:'):
+            self.drive().put(SHARED, 'ep71-audio.srt', SRT)
+        self.assertFalse([c for c in self.rest.calls if c['method'] != 'GET'])
+
+    def test_authorization_never_leaves_googleapis(self):
+        drive = self.drive()
+        drive.connect()
+        for url in ('https://evil.example/drive/v3/files', 'http://www.googleapis.com/drive/v3/files',
+                'https://www.googleapis.com.evil.example/drive/v3/files', 'https://user@www.googleapis.com/drive/v3/files',
+                'https://www.googleapis.com:8443/drive/v3/files', 'https://metadata.google.internal/x'):
+            with self.subTest(url=url), self.assertRaisesRegex(w.adapter.DriveStop, '^DRIVE_AUTH_HOST_DENIED:'):
+                drive.reader.request('GET', url)
+        self.assertFalse(self.rest.calls)
+
+    def test_redirect_is_refused_and_never_followed(self):
+        self.rest.redirect = 'media'
+        self.rest.files['file1'] = {'name': 'ep71-audio.srt', 'parents': [SHARED], 'mimeType': 'text/plain',
+            'driveId': '0AsharedDriveId', 'content': SRT}
+        with self.assertRaisesRegex(w.adapter.DriveStop, '^DRIVE_REDIRECT_REFUSED:'):
+            self.drive().put(SHARED, 'ep71-audio.srt', SRT)
+        handler = w.adapter.NoRedirect()
+        self.assertIsNone(handler.redirect_request(None, None, 302, 'Found', {}, 'https://evil.example/'))
+
+    def test_backend_default_is_unchanged_and_new_backend_needs_a_folder(self):
+        self.assertEqual(w.adapter.drive_settings({'cache_folder_id': w.FOLDER}), ('apps_connector', w.FOLDER))
+        legacy = w.adapter.TranscriptDrive.from_settings({'cache_folder_id': w.FOLDER}, Path(self.temp.name))
+        self.assertEqual((legacy.backend, legacy.folder, legacy.reader), ('apps_connector', w.FOLDER, None))
+        class Reader:
+            @staticmethod
+            def NativeDrive():
+                return 'native'
+        with patch.object(w.adapter, 'load_reader', return_value=Reader):
+            legacy.connect()
+        self.assertEqual(legacy.reader, 'native')
+        for settings, error in (({'cache_folder_id': SHARED}, 'TRANSCRIPT_FOLDER_DENIED'),
+                ({'backend': 'service_account'}, 'TRANSCRIPT_FOLDER_REQUIRED'),
+                ({'backend': 'service_account', 'cache_folder_id': '<本人建好後填入>'}, 'TRANSCRIPT_FOLDER_REQUIRED'),
+                ({'backend': 'oauth', 'cache_folder_id': SHARED}, 'TRANSCRIPT_BACKEND_INVALID')):
+            with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, '^' + error):
+                w.adapter.drive_settings(settings)
+            with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, '^' + error):
+                w.settings_check({'state_root': self.temp.name, **settings})
+
+
+class ServiceAccountTickTest(unittest.TestCase):
+    setUp = DailyDriveTest.setUp
+    rss = DailyDriveTest.rss
+    download = DailyDriveTest.download
+    transcribe = DailyDriveTest.transcribe
+    run_tick = DailyDriveTest.run_tick
+
+    def use_service_account(self, rest):
+        self.settings.update(backend='service_account', cache_folder_id=SHARED)
+        self.rest = rest
+        self.drive = w.adapter.TranscriptDrive.from_settings(self.settings, Path(self.settings['state_root']) / 'spool', transport=rest)
+
+    def secret_free(self, report):
+        texts = [json.dumps(report, ensure_ascii=False)]
+        texts += [p.read_text(errors='replace') for p in Path(self.settings['state_root']).rglob('*') if p.is_file()]
+        texts += [c['body'].decode(errors='replace') for c in self.rest.calls if c['body']]
+        for text in texts:
+            self.assertNotIn(TOKEN, text)
+
+    def test_daily_tick_delivers_bundle_and_status_into_shared_drive(self):
+        self.use_service_account(FakeRest())
+        report = self.run_tick()
+        self.assertEqual(report['status'], 'complete', report)
+        self.assertEqual([r['result'] for r in report['results']], ['新交', '新交'])
+        files = self.rest.by_name()
+        self.assertEqual(set(files), {n for ep in ('ep71', 'ep72') for n in w.file_names(ep)} | {'transcript-status.json'})
+        self.assertEqual(json.loads(files['transcript-status.json'])['status'], 'complete')
+        again = self.run_tick()
+        self.assertEqual([r['result'] for r in again['results']], ['已有', '已有'])
+        self.secret_free(again)
+
+    def test_named_stop_is_receipted_and_attempts_keep_counting(self):
+        self.use_service_account(FakeRest())
+        self.rest.fail['create'] = GOOGLE_ERRORS['quota']
+        first = self.run_tick()
+        self.assertEqual(first['status'], 'failed')
+        self.assertTrue(first['results'][0]['error'].startswith('DRIVE_STORAGE_QUOTA_EXCEEDED:'))
+        self.assertTrue(first['status_upload_error'].startswith('DRIVE_STORAGE_QUOTA_EXCEEDED:'))
+        state_file = Path(self.settings['state_root']) / 'ep71/state.json'
+        upload = json.loads(state_file.read_text())['stages']['upload']
+        self.assertEqual((upload['status'], upload['attempts']), ('failed', 1))
+        self.assertTrue(upload['error'].startswith('DRIVE_STORAGE_QUOTA_EXCEEDED:'))
+        local = json.loads((Path(self.settings['state_root']) / 'transcript-status.json').read_text())
+        self.assertTrue(local['status_upload_error'].startswith('DRIVE_STORAGE_QUOTA_EXCEEDED:'))
+        creates = sum(c['method'] == 'POST' for c in self.rest.calls)
+        self.use_service_account(self.rest)
+        second = self.run_tick()
+        self.assertEqual(json.loads(state_file.read_text())['stages']['upload']['attempts'], 2)
+        # One create per file attempt: ep71 first payload, ep72 first payload, status uploads.
+        self.assertEqual(sum(c['method'] == 'POST' for c in self.rest.calls) - creates, creates)
+        self.secret_free(second)
+
+
 class RuntimeTest(unittest.TestCase):
     def test_drive_has_its_own_enable_and_model_source_pins_without_notion(self):
         with tempfile.TemporaryDirectory(prefix='pr-') as temp:

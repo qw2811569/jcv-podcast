@@ -11,7 +11,7 @@
     },
     {
       "path": "deploy/postrecord-drive.example.json",
-      "sha256": "4788a66ce8a4967f9b032f26e33d05b0dc9a41fbb29ab0ab0ec292ddab575e26"
+      "sha256": "3cb44816c2a995d3dd6f880e29b6f584b38f8676d63a0ae33275ecdb28de7217"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-biaotai-preview.timer",
@@ -1359,7 +1359,7 @@
     },
     {
       "path": "podcast/tools/lib/transcript-drive-adapter.py",
-      "sha256": "22d4aba9fed04d7502c4368fb4faf784601ae3abf7140beb5b1af4f967f0138c"
+      "sha256": "933c1c23bb0e952eaf4bed55d7683d92ef9e9824ef224587862f82d0653e4817"
     },
     {
       "path": "podcast/tools/lib/transcript-reading-heading.mjs",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
-      "sha256": "b55313460ca01aa00c7629e4ce6652e4f4eb5eb9aead733af472a581b25cfcba"
+      "sha256": "a9db3bc6c7f22fd592bb273a523173fef34c74702d7f41cae09d92b5a7c9b5ce"
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",

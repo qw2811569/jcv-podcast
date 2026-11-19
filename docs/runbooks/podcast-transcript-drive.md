@@ -16,7 +16,33 @@ PR #117 仍是獨立 draft：其校對 relay 會建立 request、叫 app、等 p
 
 ## 交件與狀態契約
 
-固定資料夾 `1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ`，每集四件：
+目的地與上傳身分由 `postrecord_drive` 兩個設定決定（JP-57）：
+
+| `backend` | `cache_folder_id` | 讀寫身分 |
+| --- | --- | --- |
+| 不填（預設 `apps_connector`，現狀不變） | 必須是舊固定資料夾 `1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ` | 既有 Apps connector（JP-44 已證明正式機上傳會失敗） |
+| `service_account` | 必填：本人建在共用雲端硬碟裡的資料夾 ID；沒填或填範例佔位字會拒跑（`TRANSCRIPT_FOLDER_REQUIRED`） | VM 服務帳號，經 metadata server 拿 token，直接呼叫 Drive v3 REST |
+
+服務帳號模式為什麼不沿用舊資料夾：舊資料夾在個人 My Drive，服務帳號沒有儲存空間、不能擁有新檔，沿用只會在寫入時才失敗，所以改成沒填就明確報錯。
+
+服務帳號模式的行為：
+
+- token 只存在記憶體，不印、不寫檔，也不進收據或錯誤訊息；`Authorization` 只送 `https://www.googleapis.com/`（其他網域、http、非預設 port 一律拒絕），不跟隨轉址。
+- 每個請求帶 `supportsAllDrives=true`；列檔另帶 `includeItemsFromAllDrives=true`、`corpora=drive`、`driveId`，並走完所有分頁。建檔用 multipart，`transcript-status.json` 同 ID 以 media 更新；讀 metadata、下載原 bytes 與寫入是同一身分。
+- 第一次碰資料夾先讀它的 metadata：不是資料夾、已丟垃圾桶或沒有 `driveId`（代表在 My Drive）就停，不寫任何檔。
+- 錯誤具名停下、不在程式內重試，stage 次數照舊累加不歸零。錯誤原文寫進每集 `state.json`、本機 `transcript-status.json`／`attempts/*.json` 與 `status_upload_error`：
+
+| 停止代碼 | 常見原因 | 誰處理 |
+| --- | --- | --- |
+| `DRIVE_SCOPE_INSUFFICIENT` | VM access scope 沒有 Drive（403 insufficient scopes） | OPS 停機加 `drive` scope，保留 `cloud-platform` |
+| `DRIVE_API_NOT_ENABLED` | VM 所屬 project 沒啟用 Drive API（403 accessNotConfigured） | OPS 啟用 `drive.googleapis.com` |
+| `DRIVE_FOLDER_NOT_ACCESSIBLE` | 資料夾不存在、服務帳號不是成員或權限不足（404／403） | 本人在共用雲端硬碟加成員（內容管理員） |
+| `DRIVE_NOT_SHARED_DRIVE` | 資料夾在 My Drive，沒有 `driveId` | 改填共用雲端硬碟裡的資料夾 ID |
+| `DRIVE_STORAGE_QUOTA_EXCEEDED` | 服務帳號沒儲存空間（403 storageQuotaExceeded） | 同上 |
+
+另有 `DRIVE_TOKEN_UNAVAILABLE`／`DRIVE_TOKEN_REJECTED`／`DRIVE_REDIRECT_REFUSED`／`DRIVE_AUTH_HOST_DENIED`／`DRIVE_TRANSPORT_ERROR`／`DRIVE_HTTP_ERROR` 等，同樣具名停下。
+
+每集四件：
 
 - `ep<NN>-audio.srt`
 - `ep<NN>-correction-input.txt`
@@ -43,7 +69,7 @@ PR #117 仍是獨立 draft：其校對 relay 會建立 request、叫 app、等 p
 ### 安裝與啟用
 
 1. 沿既有 manifest-copy／backup → stage → pin → verify 流程。新增安裝：`run-postrecord-drive.py`、`lib/transcript-drive-adapter.py`、兩個 `jcv-podcast-transcript-drive.*`；更新 `run-postrecord-transcript.py`、manifest。共同依賴 `transcribe.py`／vendor 引擎、prompt、RSS、NativeDrive、readonly Apps client 必須是同 manifest bytes。範例 JSON 與本手冊一併保存，不能拿範例覆蓋整份正式設定。
-2. 將 `deploy/postrecord-drive.example.json` 的 `postrecord_drive` fragment 加進原正式設定，填上本機 Python、large-v3 snapshot、逐檔 model_files、Git tree 外 state_root，`cache_folder_id` 固定、`first_auto_episode=71`、`max_audio_bytes=268435456`。初始 `enabled=false`。保留 `recordingNotionWriter=claude-app` 與原 `postrecord`／relay 設定，不為此開啟 `notion_append_enabled`。
+2. 將 `deploy/postrecord-drive.example.json` 的 `postrecord_drive` fragment 加進原正式設定，填上本機 Python、large-v3 snapshot、逐檔 model_files、Git tree 外 state_root，`backend=service_account`、`cache_folder_id` 填本人建好的共用雲端硬碟資料夾 ID（範例檔是佔位字，不填會拒跑）、`first_auto_episode=71`、`max_audio_bytes=268435456`。初始 `enabled=false`。保留 `recordingNotionWriter=claude-app` 與原 `postrecord`／relay 設定，不為此開啟 `notion_append_enabled`。
 3. 更新所有既有有效 `PODCAST_VM_CONFIG_SHA256`／`PODCAST_VM_MANIFEST_SHA256` consumer；新 service 沿既有 `drive-receive-pins.env`，不新增秘密來源。跑 source closure、manifest-only 檢查；`systemd-analyze calendar` 核 `06:00 Asia/Taipei` 與 `Persistent=false`。新 service 上限 6 小時（比單一 ASR 7200 秒多，容納初次兩集補缺），CPU 400%／Memory 8G；須比較本機真 EP71 測量與正式資源，達不到時停止啟用，不能把開發耗時當正式承諾。
 4. 第 2 段部署 owner 依當次批准將 fragment 改 `enabled=true`、重新 pin、安裝 units、daemon-reload，只 enable 新 timer。讀回 installed bytes／config pins／enabled／next。開發機不安裝、不啟用；原 postrecord timer 與其他 lane 不由此票改動。
 

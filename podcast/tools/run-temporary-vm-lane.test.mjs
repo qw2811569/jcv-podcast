@@ -137,7 +137,11 @@ test('daily Drive transcript unit is separate, pinned to 06:00 Taipei and disabl
   const config = JSON.parse(fs.readFileSync(path.join(dir, '../postrecord-drive.example.json'), 'utf8')).postrecord_drive
   assert.equal(config.enabled, false)
   assert.equal(config.first_auto_episode, 71)
-  assert.equal(config.cache_folder_id, '1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ')
+  // JP-57: formal fragment writes as the VM service account into a shared drive folder the
+  // owner still has to create, so the folder stays a placeholder that the worker refuses.
+  assert.equal(config.backend, 'service_account')
+  assert.equal(config.cache_folder_id, '<本人建好的共用雲端硬碟資料夾 ID>')
+  assert.doesNotMatch(config.cache_folder_id, /^[A-Za-z0-9_-]{10,256}$/u)
 })
 
 // Codex formal-runner review: the unit states the mode it expects, a non-writer host refuses before

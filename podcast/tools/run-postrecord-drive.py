@@ -27,7 +27,7 @@ def load(name, file):
 
 worker = load('drive_postrecord', HERE / 'run-postrecord-transcript.py')
 adapter = load('drive_transcript_adapter', HERE / 'lib/transcript-drive-adapter.py')
-FOLDER = adapter.CACHE_FOLDER
+FOLDER = adapter.CACHE_FOLDER  # legacy apps_connector default
 TIMING = re.compile(r'(\d{2}:[0-5]\d:[0-5]\d,\d{3}) --> (\d{2}:[0-5]\d:[0-5]\d,\d{3})')
 
 
@@ -38,8 +38,7 @@ def settings_check(settings):
         raise ValueError('DRIVE_FIRST_EPISODE_INVALID')
     if type(limit) is not int or not 0 < limit <= 512 * 1024 * 1024:
         raise ValueError('AUDIO_LIMIT_INVALID')
-    if settings.get('cache_folder_id') != FOLDER:
-        raise ValueError('TRANSCRIPT_FOLDER_DENIED')
+    adapter.drive_settings(settings)
     state = Path(settings.get('state_root', ''))
     if not state.is_absolute() or state.resolve() != state or state == Path('/'):
         raise ValueError('TRANSCRIPT_STATE_ROOT_INVALID')
@@ -137,9 +136,13 @@ def file_names(episode):
     return originals + [n + '.meta.json' for n in originals]
 
 
-def read_bundle(drive, episode):
+def folder_of(settings):
+    return adapter.drive_settings(settings)[1]
+
+
+def read_bundle(drive, episode, folder=FOLDER):
     wanted = file_names(episode)
-    rows = drive.listing(FOLDER)
+    rows = drive.listing(folder)
     result = {}
     for name in wanted:
         matches = [r for r in rows if r.get('title') == name]
@@ -149,7 +152,7 @@ def read_bundle(drive, episode):
             continue
         meta = drive.metadata(matches[0]['id'])
         if (meta.get('title') != name or meta.get('id') != matches[0]['id']
-                or FOLDER not in meta.get('parent_ids', [])
+                or folder not in meta.get('parent_ids', [])
                 or meta.get('mime_type', '').startswith('application/vnd.google-apps.')):
             raise ValueError('DRIVE_METADATA_MISMATCH:' + name)
         result[name] = drive.raw(meta)
@@ -202,7 +205,8 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     state_file = worker.safe_path(directory, 'state.json')
     state = json.loads(state_file.read_bytes()) if state_file.exists() else None
-    remote = read_bundle(drive, episode)
+    folder = folder_of(settings)
+    remote = read_bundle(drive, episode, folder)
     if len(remote) == 4:
         summary = verify_bundle(episode, remote)
         if source and (summary['audio_source'] != source
@@ -309,8 +313,8 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
         # are held for the owner, never overwritten or deleted.
         receipts = {}
         for name, raw in bundle.items():
-            receipts[name] = drive.put(FOLDER, name, raw)
-        fresh = read_bundle(drive, episode)
+            receipts[name] = drive.put(folder, name, raw)
+        fresh = read_bundle(drive, episode, folder)
         if fresh != bundle:
             raise ValueError('DRIVE_READBACK_MISMATCH')
         verify_bundle(episode, fresh)
@@ -324,6 +328,7 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
 def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, download=None, probe=None):
     root = Path(root).resolve()
     state_root = settings_check(settings)
+    folder = folder_of(settings)
     state_root.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd = os.open(worker.safe_path(state_root, 'worker.lock'), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
@@ -342,7 +347,7 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
             worker.durable_json(worker.safe_path(state_root, 'attempts/' + attempt + '.json'), report)
             worker.durable_json(worker.safe_path(state_root, 'transcript-status.json'), report)
             try:
-                drive.put(FOLDER, 'transcript-status.json', worker.encoded(report))
+                drive.put(folder, 'transcript-status.json', worker.encoded(report))
             except Exception as error:
                 report['status_upload_error'] = str(error)
                 report.setdefault('status_upload_errors', []).append({'at': worker.stamp(), 'error': str(error)})
@@ -405,7 +410,7 @@ def main():
     if worker.recording_window():
         print(json.dumps({'status': 'DEFERRED_RECORDING_WINDOW'}))
         return 0
-    drive = adapter.TranscriptDrive(state / 'spool')
+    drive = adapter.TranscriptDrive.from_settings(settings, state / 'spool')
     try:
         result = tick(repo / 'podcast', settings, drive)
         print(json.dumps(result, ensure_ascii=False))

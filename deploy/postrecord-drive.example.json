@@ -2,7 +2,8 @@
   "postrecord_drive": {
     "enabled": false,
     "first_auto_episode": 71,
-    "cache_folder_id": "1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ",
+    "backend": "service_account",
+    "cache_folder_id": "<本人建好的共用雲端硬碟資料夾 ID>",
     "state_root": "/home/chenkuichen/.local/state/jcv-podcast/transcript-drive",
     "python": "/home/chenkuichen/app/jcv-podcast/.venv/bin/python3",
     "model": "<read back formal local large-v3 snapshot absolute path>",
