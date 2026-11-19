@@ -1165,3 +1165,128 @@ test('append-only: prefix changes during a multi-batch append, second PATCH is r
   assert.equal(applied.length, 103, 'keep first batch and all original blocks; never delete partial append')
   assert.ok(applied[0].paragraph.rich_text[0].text.content.includes('改'))
 })
+
+// --- JP-58（本人 2026-11-19）：未校對稿直接放並標明；既有逐字稿保留；失敗回寫一行 ---
+const unproofreadHeading = '逐字稿（未校對 · 正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）'
+const unproofreadCanonical = `# ${unproofreadHeading}\n\n[00:00] 本人原話\n[00:02] 第二句\n`
+
+test('JP-58 未校對稿：heading 開頭標明「未校對」原樣寫入頁尾並全文讀回', (t) => {
+  const f = fixture(t)
+  fs.writeFileSync(f.source, unproofreadCanonical)
+  const snapshotHash = check(f)
+  const result = apply(f, snapshotHash)
+  assert.equal(result.status, 0, result.stderr)
+  const actual = read(f.live).blocks
+  assert.deepEqual(actual.slice(0, 3), prefix())
+  assert.equal(actual[3].heading_1.rich_text[0].text.content, unproofreadHeading)
+  assert.ok(actual[3].heading_1.rich_text[0].text.content.startsWith('逐字稿（未校對'))
+  assert.equal(fs.readFileSync(path.join(f.out, 'notion-append-after.txt'), 'utf8'), unproofreadCanonical)
+  resetCalls(f)
+  assert.equal(check(f), snapshotHash)
+  assert.equal(read(path.join(f.out, 'notion-append-only-check-summary.json')).live_state, 'synced')
+  assert.equal(mutations(f).length, 0)
+})
+
+test('JP-58 冪等：頁尾已有不含「未校對」的逐字稿（EP70 校對版形狀）→ existing，零寫入，apply 拒絕', (t) => {
+  const f = fixture(t)
+  fs.writeFileSync(f.source, unproofreadCanonical)
+  mutateLive(f, (state) => { state.blocks.push(block('heading_1', heading, 'proofread-heading'), block('paragraph', '[00:03] 校對過的稿', 'proofread-body')) })
+  const snapshotHash = check(f)
+  const plan = read(path.join(f.out, 'notion-append-only-check-summary.json'))
+  assert.equal(plan.live_state, 'existing')
+  assert.equal(plan.append_blocks, 0)
+  assert.equal(plan.existing_transcript_blocks, 2)
+  resetCalls(f)
+  blocked(f, apply(f, snapshotHash), /APPEND_EXISTING_TRANSCRIPT_KEPT/u)
+  assert.equal(read(f.live).blocks.length, 5)
+})
+
+test('JP-58 冪等：頁尾已有不同的未校對稿 → 仍停，不取代', (t) => {
+  const f = fixture(t)
+  fs.writeFileSync(f.source, unproofreadCanonical)
+  mutateLive(f, (state) => { state.blocks.push(block('heading_1', unproofreadHeading, 'old'), block('paragraph', '[00:00] 不同內容', 'old-body')) })
+  resetCalls(f)
+  blocked(f, f.run(['--append-only']), /APPEND_DIFFERENT_TRANSCRIPT/u)
+})
+
+test('JP-58 校對版 canonical 照舊：既有不同逐字稿仍停（不被 existing 規則放寬）', (t) => {
+  const f = fixture(t)
+  mutateLive(f, (state) => { state.blocks.push(block('heading_1', heading, 'old'), block('paragraph', '[00:00] 不同內容', 'old-body')) })
+  resetCalls(f)
+  blocked(f, f.run(['--append-only']), /APPEND_DIFFERENT_TRANSCRIPT/u)
+})
+
+function fakeNotion({ blocks = prefix(), title = 'EP.70｜測試頁', failPatch = null } = {}) {
+  const state = { blocks: structuredClone(blocks), calls: [] }
+  const request = async (_headers, method, endpoint, body) => {
+    state.calls.push({ method, endpoint, body })
+    if (method === 'GET' && endpoint.startsWith('/pages/')) return { properties: { Name: { type: 'title', title: [{ plain_text: title }] } } }
+    if (method === 'GET' && endpoint.includes('/children')) return { results: state.blocks, has_more: false }
+    if (method === 'PATCH' && endpoint.endsWith('/children')) {
+      if (failPatch) throw new Error(failPatch)
+      const created = body.children.map((child, i) => ({ ...structuredClone(child), id: `note-${state.blocks.length}-${i}`, has_children: false }))
+      for (const child of created) child.paragraph.rich_text = child.paragraph.rich_text.map((run) => ({ ...run, plain_text: run.text.content }))
+      state.blocks.push(...created)
+      return { results: created }
+    }
+    throw new Error(`UNEXPECTED ${method} ${endpoint}`)
+  }
+  return { state, request }
+}
+
+async function syncModule(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'notion-jp58-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(root, 'lib'))
+  fs.copyFileSync(path.join(toolsDir, 'sync-transcript-to-notion.mjs'), path.join(root, 'sync.mjs'))
+  fs.copyFileSync(path.join(toolsDir, 'lib/transcript-reading-heading.mjs'), path.join(root, 'lib/transcript-reading-heading.mjs'))
+  const config = path.join(root, 'notion.toml')
+  fs.writeFileSync(config, '[mcp_servers.notion.env]\nOPENAPI_MCP_HEADERS = \'{"Authorization":"Bearer SYNTHETIC_TEST_ONLY"}\'\n')
+  return { mod: await import(path.join(root, 'sync.mjs')), config }
+}
+const exactPage = '41041c31-5276-8102-9079-c8544de18a94'
+
+test('JP-58 頁尾判斷：none／existing（校對版）／unproofread；只讀', async (t) => {
+  const { mod, config } = await syncModule(t)
+  const cases = [
+    [prefix(), 'none'],
+    [[...prefix(), block('heading_1', heading, 'h')], 'existing'],
+    [[...prefix(), block('heading_2', '逐字稿（含短影音標示）', 'legacy')], 'existing'],
+    [[...prefix(), block('heading_1', unproofreadHeading, 'u')], 'unproofread'],
+  ]
+  for (const [blocks, expected] of cases) {
+    const notion = fakeNotion({ blocks })
+    const tail = await mod.inspectTranscriptTail({ pageId: exactPage, titlePrefix: 'EP.70｜', config, request: notion.request })
+    assert.equal(tail.state, expected)
+    assert.equal(notion.state.calls.filter((c) => c.method !== 'GET').length, 0)
+  }
+  await assert.rejects(mod.inspectTranscriptTail({ pageId: exactPage, titlePrefix: 'EP.71｜', config, request: fakeNotion().request }), /POSTRECORD_TITLE_MISMATCH/u)
+})
+
+test('JP-58 失敗回寫：最底下恰好一行、帶錯誤原文、遮蔽 token、前面 block 一個不動', async (t) => {
+  const { mod, config } = await syncModule(t)
+  const notion = fakeNotion()
+  const before = structuredClone(notion.state.blocks)
+  const raw = 'GET /blocks/x/children -> HTTP 401: API token is invalid. Authorization: Bearer ntn_SYNTHETIC0123456789\nsecond line'
+  const receipt = await mod.appendPageErrorLine({ pageId: exactPage, titlePrefix: 'EP.70｜', config, rawError: raw,
+    at: new Date('2026-11-20T02:30:00Z'), request: notion.request })
+  assert.deepEqual(notion.state.blocks.slice(0, -1), before)
+  const last = notion.state.blocks.at(-1)
+  assert.equal(last.type, 'paragraph')
+  const text = last.paragraph.rich_text.map((r) => r.text.content).join('')
+  assert.equal(text, receipt.text)
+  assert.ok(text.startsWith('逐字稿未寫入（未校對稿） 2026-11-20 10:30：GET /blocks/x/children -> HTTP 401: API token is invalid.'), text)
+  assert.doesNotMatch(text, /ntn_SYNTHETIC|\n/u)
+  assert.equal(notion.state.calls.filter((c) => c.method === 'PATCH').length, 1)
+  assert.equal(notion.state.calls.find((c) => c.method === 'PATCH').body.children.length, 1)
+  const tail = await mod.inspectTranscriptTail({ pageId: exactPage, titlePrefix: 'EP.70｜', config, request: notion.request })
+  assert.equal(tail.error_lines, 1)
+  assert.equal(tail.state, 'none')
+})
+
+test('JP-58 失敗回寫本身失敗：一次就停、不重試、錯誤往外丟', async (t) => {
+  const { mod, config } = await syncModule(t)
+  const notion = fakeNotion({ failPatch: 'PATCH /blocks/x/children -> HTTP 503: Service Unavailable' })
+  await assert.rejects(mod.appendPageErrorLine({ pageId: exactPage, titlePrefix: 'EP.70｜', config, rawError: 'x', request: notion.request }), /HTTP 503/u)
+  assert.equal(notion.state.calls.filter((c) => c.method === 'PATCH').length, 1)
+})

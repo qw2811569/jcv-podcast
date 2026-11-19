@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/build-transcript-reading-projection.mjs",
-      "sha256": "be02154c6258c6466df2232d299932c82d709d88c325d55640556e2351869e00"
+      "sha256": "4c5a34bbd827593bdfa8133fdab0007957e87fdf9f11379e0fd4c9c72dcdcfed"
     },
     {
       "path": "podcast/tools/build-transcript.mjs",
@@ -1363,7 +1363,7 @@
     },
     {
       "path": "podcast/tools/lib/transcript-reading-heading.mjs",
-      "sha256": "d8385f1b3903f672da1108ef880dfe051fd747797f5f08264cd74c75ab8907a5"
+      "sha256": "78c9d9b6b37aa9f4d0b5b4721806f0eb2a29bc380ac1970e6bd3bf1dc7d33be9"
     },
     {
       "path": "podcast/tools/lib/transcript-tiers.mjs",
@@ -1459,7 +1459,7 @@
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
-      "sha256": "1e34be2e911c285aa5d5255b0f4599e9ce142c01662296d8fcd5f1f0e587295e"
+      "sha256": "8e0e4166d18a6b0447c4b9e5a5eeb1dcd3300af96392445fe0f37d54dd6882bf"
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
@@ -1639,7 +1639,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "d3da64adebab921b40084fd4edd2f4c01f04dcd9427d4c1cbca8eb817c1fbba6"
+      "sha256": "df0114b8683b6abcf13ff27d4e35a5070840a5233dc4cbcb74b92a1f332bf2a0"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1735,7 +1735,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "fc225ee6d0a7754eb1ae301d3761ec4021a44a07addb7e8fbb9122317198a101"
+      "sha256": "c6451c075663048a2417f7d539898956fce8054bdfa18ad001aa6d88babfbe79"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

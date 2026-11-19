@@ -29,7 +29,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { isCanonicalTranscriptHeading } from './lib/transcript-reading-heading.mjs'
+import { isCanonicalTranscriptHeading, isUnproofreadTranscriptHeading } from './lib/transcript-reading-heading.mjs'
 
 const API_BASE = 'https://api.notion.com/v1'
 const DEFAULT_NOTION_VERSION = '2022-06-28'
@@ -1632,6 +1632,9 @@ function classifyAppendTail(tail, expectedBlocks, canonical, sourceEndsWithNewli
   if (tail[0].type !== 'heading_1' || !isCanonicalTranscriptHeading(blockText(tail[0]))) {
     throw new Error('APPEND_UNKNOWN_TAIL: 前綴後有不認得的頁尾')
   }
+  // JP-58：未校對稿只補「沒有逐字稿」的頁。既有逐字稿 heading 不含「未校對」＝校對版或人工核可版，保留不重寫。
+  if (isUnproofreadTranscriptHeading(blockText(expectedBlocks[0])) &&
+      !isUnproofreadTranscriptHeading(blockText(tail[0]))) return 'existing'
   if (tail.some((block) => block.has_children) ||
       orderedJson(tail.map(blockDescriptor)) !== orderedJson(expectedBlocks.map(blockDescriptor)) ||
       reconstructTranscript(tail, sourceEndsWithNewline) !== canonical) {
@@ -1698,8 +1701,8 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
     prefix_snapshot_sha256: binding.hash,
     prefix_sha256: binding.snapshot.prefix_sha256,
     preserved_blocks: before.prefixCount,
-    append_blocks: before.state === 'synced' ? 0 : expectedBlocks.length,
-    append_type_counts: before.state === 'synced' ? {} : blockTypeCounts(expectedBlocks),
+    append_blocks: before.state === 'append' ? expectedBlocks.length : 0,
+    append_type_counts: before.state === 'append' ? blockTypeCounts(expectedBlocks) : {},
     existing_transcript_blocks: before.blocks.length - before.prefixCount,
     delete_blocks: 0,
     archive_blocks: 0,
@@ -1717,6 +1720,9 @@ async function runAppendOnly({ options, canonical, canonicalSha256, expectedBloc
 
   // fresh fetch 緊接在 mutation 前；固定快照不會被 apply 重寫。
   const fresh = await inspect()
+  if (before.state === 'existing' || fresh.state === 'existing') {
+    throw new Error('APPEND_EXISTING_TRANSCRIPT_KEPT: 頁尾已有不含「未校對」的逐字稿，保留不寫')
+  }
   if (sha256(fs.readFileSync(options.transcript)) !== canonicalSha256) {
     throw new Error('APPEND_CANONICAL_CHANGED: 寫入前來源檔已變')
   }
@@ -2977,4 +2983,81 @@ export async function resolvePostrecordPage({ episode, config, request = notionR
   const page = matches[0]
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(page.id)) throw Error('POSTRECORD_PAGE_ID_INVALID')
   return { page_id: page.id, title_prefix: prefix, page_title: pageTitle(page), database_id: POSTRECORD_DATABASE }
+}
+
+// JP-58：未校對稿前置判斷與失敗回寫。只讀頁尾，或只在頁面最底下追加一個 paragraph；不改任何既有 block。
+export const PAGE_ERROR_LINE_PREFIX = '逐字稿未寫入（未校對稿）'
+const SECRET_PATTERNS = [
+  [/Bearer\s+[^\s"',;]+/giu, 'Bearer [遮蔽]'],
+  [/\b(?:secret|ntn|ya29|ghp|github_pat|sk|xox[abpr])[_.-][A-Za-z0-9_.\-]{6,}/gu, '[遮蔽]'],
+  [/([?&](?:token|key|access_token|signature|sig|X-Goog-Signature|X-Amz-Signature)=)[^&\s"']+/giu, '$1[遮蔽]'],
+  [/("?(?:authorization|token|api[_-]?key|password)"?\s*[:=]\s*"?)[^\s"',}]+/giu, '$1[遮蔽]'],
+]
+export function maskSecrets(text) {
+  let value = String(text ?? '').replace(/[\r\n\t]+/gu, ' ').trim()
+  for (const [pattern, replacement] of SECRET_PATTERNS) value = value.replace(pattern, replacement)
+  return value
+}
+
+export function pageErrorLineText(rawError, at = new Date()) {
+  const stamp = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(at)
+  const message = maskSecrets(rawError) || '（沒有收到錯誤原文）'
+  const line = `${PAGE_ERROR_LINE_PREFIX} ${stamp}：${message}`
+  return Array.from(line).slice(0, MAX_BLOCK_TEXT_CHARS).join('')
+}
+
+async function exactPostrecordPage(headers, pageId, titlePrefix, request) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(pageId || '')) throw Error('POSTRECORD_PAGE_ID_INVALID')
+  if (!/^EP\.[1-9]\d*｜$/u.test(titlePrefix || '')) throw Error('POSTRECORD_TITLE_PREFIX_INVALID')
+  const page = await request(headers, 'GET', `/pages/${encodeURIComponent(pageId)}`)
+  if (!pageTitle(page).startsWith(titlePrefix)) throw Error('POSTRECORD_TITLE_MISMATCH')
+  return page
+}
+
+async function listChildren(headers, pageId, request) {
+  const blocks = []
+  let cursor
+  do {
+    const params = new URLSearchParams({ page_size: '100' })
+    if (cursor) params.set('start_cursor', cursor)
+    const page = await request(headers, 'GET', `/blocks/${encodeURIComponent(pageId)}/children?${params}`)
+    blocks.push(...(page.results || []))
+    cursor = page.has_more ? page.next_cursor : null
+  } while (cursor)
+  return blocks
+}
+
+// 頁尾狀態：none＝沒有逐字稿；unproofread＝已有程式的未校對稿；existing＝已有其他（校對／人工）逐字稿。
+export async function inspectTranscriptTail({ pageId, titlePrefix, config, request = notionRequest }) {
+  const { headers } = loadNotionHeaders(config)
+  const page = await exactPostrecordPage(headers, pageId, titlePrefix, request)
+  const blocks = await listChildren(headers, pageId, request)
+  const headings = blocks.filter((block) => ['heading_1', 'heading_2'].includes(block.type) && /逐字稿/u.test(blockText(block)))
+    .map((block) => blockText(block))
+  const errorLines = blocks.filter((block) => block.type === 'paragraph' && blockText(block).startsWith(PAGE_ERROR_LINE_PREFIX)).length
+  const state = !headings.length ? 'none'
+    : headings.length === 1 && isUnproofreadTranscriptHeading(headings[0]) ? 'unproofread' : 'existing'
+  return { page_id: pageId, page_title: pageTitle(page), state, transcript_headings: headings,
+    error_lines: errorLines, total_blocks: blocks.length }
+}
+
+// 失敗回寫：在最底下追加恰好一個 paragraph，再整頁讀回確認它是最後一塊。呼叫端只呼叫一次，不重試。
+export async function appendPageErrorLine({ pageId, titlePrefix, config, rawError, at, request = notionRequest }) {
+  const { headers } = loadNotionHeaders(config)
+  await exactPostrecordPage(headers, pageId, titlePrefix, request)
+  const before = await listChildren(headers, pageId, request)
+  const text = pageErrorLineText(rawError, at)
+  const reply = await request(headers, 'PATCH', `/blocks/${encodeURIComponent(pageId)}/children`,
+    { children: [makeParagraph(text.replaceAll('~~', '～～'))] })
+  const createdId = reply?.results?.[0]?.id
+  const after = await listChildren(headers, pageId, request)
+  const last = after.at(-1)
+  if (!createdId || after.length !== before.length + 1 || last?.id !== createdId || last.type !== 'paragraph' ||
+      blockText(last) !== text.replaceAll('~~', '～～') ||
+      orderedJson(after.slice(0, -1).map((block) => block.id)) !== orderedJson(before.map((block) => block.id))) {
+    throw Error('POSTRECORD_ERROR_LINE_READBACK_MISMATCH')
+  }
+  return { page_id: pageId, block_id: createdId, text: blockText(last), blocks_before: before.length,
+    blocks_after: after.length, readback_at: new Date().toISOString() }
 }
