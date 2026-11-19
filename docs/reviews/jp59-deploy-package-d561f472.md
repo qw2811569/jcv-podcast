@@ -16,7 +16,7 @@
 | BASE | `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`／manifest `ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4`／config `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5`（不變） |
 | TARGET | `d561f472fe049b7b918fdd888c7bd19e2088a7dc`／manifest `07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d` |
 | `controller/seal.json` SHA256 | `67f650feed7099a005ff332c6698da01f2bbd4a3d560469bd8a9c975cbc5ab74` |
-| `PACKAGE-SHA256SUMS` SHA256 | `368d37ae749f784335aa0f9d268018bb4e56ac8f5da9ad64232032f2e606b6c9` |
+| `PACKAGE-SHA256SUMS` SHA256 | `d0aa55fb3efbee804856f6912ea5e3db7e9954aa763ccae73c56e5451fabf81f`（審查後修 RUNBOOK 重算；seal 不變） |
 | CONTAINS_JP58 | 通過（操作單 3.1 五支程式指紋） |
 
 ## 控制器為什麼改、改了什麼
