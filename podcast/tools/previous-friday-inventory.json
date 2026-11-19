@@ -241,6 +241,7 @@
     "tools/prepare-industry-map.mjs": "讀 registry 指定集的產業地圖計畫，不選前集",
     "tools/prepare-research-mainline-calendar.mjs": "scan-2026-10-03",
     "tools/prepare-shared-research.mjs": "scan-2026-10-03",
+    "tools/prepare-tuesday-scorecard.mjs": "委派 run-weekly-scorecard.resolveWindow 承接上一個週三完整對帳窗，只核 registry 身分與來源指紋，不自行選前集或推算上一個週五",
     "tools/promote-audience-brief.mjs": "scan-2026-10-03",
     "tools/public-release-context.py": "scan-2026-10-03-r16",
     "tools/read-drive-formal-inputs.mjs": "將具名 episode/date/slot request 交 formal-reader，不自行查前週五",
