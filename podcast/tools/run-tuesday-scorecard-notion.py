@@ -4,8 +4,13 @@
 Every attempt goes into the shared JP-54 feed-status ledger (schema feed-status/v1) as
 slot=None + the Tuesday date, so Wednesday/Friday rows and every existing validator stay
 unchanged.  The Notion work itself lives in sync-tuesday-scorecard-notion.mjs; this wrapper
-adds no transport, retries or schedule.  A missing Wednesday page is recorded as failed with
-the reason, and the same command can be run again later to fill it in.
+adds no transport, retries or schedule.
+
+JP-68: when no page exists the writer first creates a title-only Wednesday page.  The two
+steps get two rows under the same attempt_id: phase `prepare` for the page (PAGE_CREATED /
+PAGE_EXISTS / failed) and phase `upload` for the section, both phases already in the JP-54
+whitelist.  The writer keeps its "already created" records under <work-root>/precreated-pages
+so a rerun never creates a second page.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -18,6 +23,10 @@ feed_status = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(feed_status)
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 SECRET = re.compile(r'(Bearer\s+\S+|\b(?:secret|ntn)_[A-Za-z0-9]{6,})', re.I)
+# JP-68 page step -> feed-status `prepare` row result.
+PAGE_OUTCOMES = {'CREATED': 'PAGE_CREATED', 'EXISTING': 'PAGE_EXISTS', 'CREATE_FAILED': 'failed', 'RESOLVE_FAILED': 'failed'}
+PAGE_REASONS = {'WEDNESDAY_PAGE_CREATE_FAILED': '週三節目頁建立失敗',
+                'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH': '週三節目頁建好後讀回的位置或標題不符'}
 
 
 def batch_identity(batch_dir):
@@ -32,9 +41,10 @@ def batch_identity(batch_dir):
     return date, episode if isinstance(episode, str) and re.fullmatch(r'ep[1-9][0-9]*', episode) else None
 
 
-def node_sync(node, batch_dir, config, run_dir, dry_run=False):
+def node_sync(node, batch_dir, config, run_dir, dry_run=False, precreated_dir=None):
     argv = [node, str(TOOLS / 'sync-tuesday-scorecard-notion.mjs'), '--batch-dir', str(batch_dir),
-            '--config', str(config), '--out-dir', str(run_dir)] + (['--dry-run'] if dry_run else [])
+            '--config', str(config), '--out-dir', str(run_dir), '--precreated-dir', str(precreated_dir)] + \
+        (['--dry-run'] if dry_run else [])
     env = {k: os.environ[k] for k in ('HOME', 'PATH', 'LANG', 'TZ') if k in os.environ}
     completed = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=900)
     result_file = run_dir / 'result.json'
@@ -59,15 +69,25 @@ def deliver(batch_dir, *, feed_root, work_root, config, node, dry_run=False, syn
     history = feed_status.FeedStatus(feed_root, date=date, slot=None, episode=episode)
     run_dir = Path(work_root) / date / uuid.uuid4().hex
     run_dir.parent.mkdir(parents=True, exist_ok=True)
+    precreated_dir = Path(work_root) / 'precreated-pages'
     if dry_run:
-        return sync(node, batch_dir, config, run_dir, True)
+        return sync(node, batch_dir, config, run_dir, True, precreated_dir)
     intent = history.record('upload', 'STARTED')
     try:
-        result = sync(node, batch_dir, config, run_dir, False)
+        result = sync(node, batch_dir, config, run_dir, False, precreated_dir)
     except Exception as error:  # noqa: BLE001 - every crash still closes the attempt in the ledger
         result = {'ok': False, 'status': 'FAILED', 'error_code': 'TUESDAY_NOTION_CRASHED',
                   'reason': '寫入程式異常結束', 'error_original': SECRET.sub('[遮蔽]', f'{type(error).__name__}: {error}'),
                   'missing': []}
+    page = result.get('page') if isinstance(result.get('page'), dict) else {}
+    if page.get('status') in PAGE_OUTCOMES:
+        page_error = '' if page['status'] in ('CREATED', 'EXISTING') else '；'.join(
+            part for part in (PAGE_REASONS.get(page.get('error_code'), result.get('reason')), page.get('error_code'),
+                              page.get('error_original')) if part)
+        if page['status'] == 'EXISTING':
+            page_error = f"title_match={page.get('title_match')}" + (f"；via={page['via']}" if page.get('via') else '')
+        history.record('prepare', PAGE_OUTCOMES[page['status']], error=SECRET.sub('[遮蔽]', page_error),
+                       unknown_write=bool(page.get('unknown_write')), attempt_id=intent['attempt_id'])
     if result.get('ok'):
         outcome, error = result.get('status', 'DONE'), ''
     else:

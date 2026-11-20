@@ -3,27 +3,31 @@
 //
 // 本人 2026-11-21 裁示的第二個程式寫入例外（第一個是 JP-58 逐字稿頁尾）：只在頁尾維護本程式
 // 自己一段有起訖標記的區塊；Claude app、逐字稿或任何人寫的塊都不改、不刪、不搬。
-// - 找頁沿用 JP-58 resolvePostrecordPage（「主題與內容」資料庫、標題 EP.NN｜ 開頭、恰好一頁），
-//   憑證也由它讀（NOTION_TOKEN 或 ~/.codex/config.toml 的 Notion MCP header），本檔不另解析憑證。
-// - 找不到頁不建頁、不改寫到別集；回報「週三節目頁尚未建立」，之後可再跑一次補寫。
+// - 憑證沿用 JP-58 loadNotionHeaders（NOTION_TOKEN 或 ~/.codex/config.toml 的 Notion MCP header），本檔不另解析憑證。
+// - JP-68（本人 2026-11-21 裁示）：在「主題與內容」資料庫找本集頁，標題 EP.NN｜ 開頭（精確）或近似寫法
+//   （EP.NN|、EP NN、補零、全形…）都算「已有」：恰好一頁沿用、兩頁以上停；零頁才建一頁只有標題
+//   `EP.NN｜（週二程式預建，待寫稿）` 的空白頁（只帶 parent＋title），讀回後再寫頁底那段。週三 Claude app 找到這頁接著寫。
+//   建過的頁記在本機預建紀錄，查詢慢半拍也不會建第二頁；集數判定不出或來源互相矛盾就不建。
 // - 內容相同不寫；內容變了只換本程式那段；寫後整頁讀回，逐檔拼回比 sha256。
 // - 失敗在同一頁最底下寫一行錯誤原文（同一錯誤不重複寫）；頁上已有逐字稿時不寫，避免擾動逐字稿頁尾。
-// - HTTP 邊界只放行：讀、在本頁最底下追加、刪除本次判定屬於本程式那段的塊。
+// - HTTP 邊界只放行：讀、查該資料庫、在該資料庫建「這一集這一個標題」的頁（body 逐字吻合）、在本頁最底下追加、
+//   刪除本次判定屬於本程式那段的塊。
 //
 // 用法：
 //   node tools/sync-tuesday-scorecard-notion.mjs --batch-dir /abs/out/2026-11-24 \
-//     --config ~/.codex/config.toml --out-dir /abs/run-dir [--dry-run]
+//     --config ~/.codex/config.toml --out-dir /abs/run-dir --precreated-dir /abs/precreated-pages [--dry-run]
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { maskSecrets, PAGE_ERROR_LINE_PREFIX, resolvePostrecordPage } from './sync-transcript-to-notion.mjs'
+import { loadNotionHeaders, maskSecrets, PAGE_ERROR_LINE_PREFIX, pageTitle, POSTRECORD_DATABASE } from './sync-transcript-to-notion.mjs'
 import { tuesdayCodes } from './prepare-tuesday-scorecard.mjs'
 
 const API_BASE = 'https://api.notion.com/v1'
 export const SECTION_START = '〔週二對帳單·程式區塊·開始〕'
 export const SECTION_END = '〔週二對帳單·程式區塊·結束〕'
 export const ERROR_LINE_PREFIX = '週二對帳單未寫入'
+export const PRECREATED_TITLE_SUFFIX = '（週二程式預建，待寫稿）'
 const FILE_HEADING_PREFIX = '檔案 '
 const RECEIPT = 'tuesday-scorecard-ready.json'
 const SUFFIXES = ['data.json', 'data.csv', 'cumulative-scan.json', 'weekly-scan.json', 'cumulative-events.json',
@@ -37,9 +41,15 @@ const REASONS = {
   TUESDAY_BATCH_DIR_INVALID: '批次目錄名稱不是週二日期',
   TUESDAY_RECEIPT_MISSING: '缺週二資料收據，不知道是哪一集',
   TUESDAY_RECEIPT_EPISODE_INVALID: '週二資料收據的集數不合法',
-  WEDNESDAY_PAGE_NOT_CREATED: '週三節目頁尚未建立',
-  WEDNESDAY_PAGE_AMBIGUOUS: '同一集有不只一個節目頁，不猜',
+  TUESDAY_EPISODE_CONFLICT: '集數來源互相矛盾，不建頁也不寫',
+  TUESDAY_EPISODE_UNCONFIRMED: '集數無法交叉核對，不建頁',
+  WEDNESDAY_PAGE_AMBIGUOUS: '同一集有不只一個節目頁（含近似標題），不猜',
   PAGE_RESOLVE_FAILED: '找週三節目頁失敗',
+  WEDNESDAY_PAGE_CREATE_FAILED: '週三節目頁建立失敗',
+  WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH: '週三節目頁建好後讀回的位置或標題不符',
+  PRECREATED_PAGE_GONE: '本程式預建的頁已被刪除或丟進垃圾桶，不重建',
+  PRECREATED_PAGE_MISMATCH: '本程式預建的頁已不在該資料庫或標題已不是本集，不重建',
+  PRECREATED_DIR_REQUIRED: '建頁前要有本機預建紀錄目錄',
   TRANSCRIPT_ALREADY_ON_PAGE: '頁上已有逐字稿，週二對帳單不插隊',
   CONTENT_AFTER_SECTION: '本程式那段後面已有別的內容（例如逐字稿），不替換',
   SECTION_FOREIGN_BLOCK: '本程式那段裡有不是本程式帳號建立的塊（例如複製來的或別人寫的），不替換',
@@ -105,21 +115,34 @@ export function readBatch(batchDir) {
   }
   add(RECEIPT, receiptBytes)
   let roster = null
+  let dataEpisode = null
   const data = files.find((file) => file.name === expected[0])
   if (!data) {
     missing.push('缺完整 JSON，CSV 不能單獨當資料齊全', '九檔名單無法核對（缺完整 JSON）')
   } else {
     try {
-      roster = JSON.parse(data.text).rows.map((row) => ({ code: String(row.code), name: String(row.name ?? '') }))
+      const parsed = JSON.parse(data.text)
+      dataEpisode = typeof parsed?.episode === 'string' ? parsed.episode : null
+      roster = parsed.rows.map((row) => ({ code: String(row.code), name: String(row.name ?? '') }))
     } catch {
       missing.push('完整 JSON 無法解析，九檔名單無法核對')
     }
   }
+  // JP-68 集數：唯一來源是 U1 收據 episode（U1 由 registry 的 active 週三集決定）；完整 JSON 的 episode 是交叉核對。
+  // 兩者不同＝矛盾（整個停）；收據沒就緒、期末日不對、完整 JSON 缺或被改＝確認不了（有頁照寫，不建頁）。
+  const upper = receipt.episode.toUpperCase()
+  const unconfirmed = []
+  if (receipt.status !== 'TUESDAY_DATA_READY') unconfirmed.push('收據狀態不是 TUESDAY_DATA_READY')
+  if (receipt.window?.end !== date) unconfirmed.push('收據資料期末與目錄日期不符')
+  if (!data || declared.find((item) => item?.name === expected[0])?.sha256 !== data.sha256) unconfirmed.push('完整 JSON 缺或與收據指紋不符')
+  if (dataEpisode === null) unconfirmed.push('完整 JSON 沒有可核對的集數')
+  const episodeCheck = { receipt: receipt.episode, data_json: dataEpisode, unconfirmed,
+    conflict: dataEpisode !== null && dataEpisode !== upper ? `收據集數 ${upper} 與完整 JSON 集數 ${dataEpisode} 不同` : null }
   if (roster) {
     for (const code of tuesdayCodes) if (!roster.some((row) => row.code === code)) missing.push(`九檔缺 ${code}`)
     for (const row of roster) if (!tuesdayCodes.includes(row.code)) missing.push(`九檔外多出 ${row.code}`)
   }
-  return { dir, date, episode: receipt.episode, files, missing, roster }
+  return { dir, date, episode: receipt.episode, files, missing, roster, episodeCheck }
 }
 
 function chunkText(text) {
@@ -221,12 +244,22 @@ async function notionHttp(headers, method, endpoint, body, attempt = 0) {
   return payload
 }
 
-// HTTP 邊界：讀；在本頁最底下追加（不准帶 after 插隊）；刪除本次判定屬於本程式那段的塊。其他一律擋。
-export function guardedRequest(request, pageId, deletable = new Set()) {
-  const pageChildren = `/blocks/${encodeURIComponent(pageId)}/children`
+// JP-68 建頁 body：只有 parent（該資料庫）與標題，不帶其他屬性、icon、正文。
+export function precreateBody(titleProperty, episode) {
+  return { parent: { database_id: POSTRECORD_DATABASE },
+    properties: { [titleProperty]: { title: [{ type: 'text', text: { content: `${exactPrefix(episode)}${PRECREATED_TITLE_SUFFIX}` } }] } } }
+}
+
+// HTTP 邊界：讀；查該資料庫；建頁只放行與 create（precreateBody）逐字相同的 body；在本頁最底下追加（不准帶 after
+// 插隊）；刪除本次判定屬於本程式那段的塊。改標題、改屬性、刪頁、建到別處一律擋。
+export function guardedRequest(request, pageId, deletable = new Set(), create = null) {
+  const pageChildren = pageId ? `/blocks/${encodeURIComponent(pageId)}/children` : null
   return (headers, method, endpoint, body) => {
     const allowed = method === 'GET' ||
-      (method === 'PATCH' && endpoint === pageChildren && Array.isArray(body?.children) && Object.keys(body).join() === 'children') ||
+      (method === 'POST' && endpoint === `/databases/${POSTRECORD_DATABASE}/query`) ||
+      (method === 'POST' && endpoint === '/pages' && create !== null && orderedJson(body) === orderedJson(create)) ||
+      (pageChildren !== null && method === 'PATCH' && endpoint === pageChildren && Array.isArray(body?.children) &&
+        Object.keys(body).join() === 'children') ||
       (method === 'DELETE' && /^\/blocks\/[^/?]+$/u.test(endpoint) && deletable.has(decodeURIComponent(endpoint.slice(8))))
     if (!allowed) return Promise.reject(coded('TUESDAY_NOTION_WRITE_FORBIDDEN', `TUESDAY_NOTION_WRITE_FORBIDDEN: ${method} ${endpoint}`))
     return request(headers, method, endpoint, body)
@@ -244,6 +277,109 @@ async function listChildren(request, headers, pageId) {
     cursor = page.has_more ? page.next_cursor : null
   } while (cursor)
   return blocks
+}
+
+// JP-68 標題規則。精確：以 `EP.NN｜` 開頭（半形點、全形直線、集數不補零）。近似：NFKC 正規化後（全形字母、
+// 全形標點轉半形），開頭可有空白或括號，EP 不分大小寫，接最多一個分隔符（. : # - _ 。 ・ · 或空白），集數可補零，
+// 後面不接數字（EP.741、EP.7 都不是 EP.74）。精確與近似都算「已有」。
+const exactPrefix = (episode) => `EP.${episode.slice(2)}｜`
+const EP_TITLE = /^[\s【「〔\[(]*EP\s*[.:#\-_。・·]?\s*0*([1-9]\d*)(?!\d)/iu
+export function titleEpisode(title) {
+  const match = EP_TITLE.exec(String(title ?? '').normalize('NFKC'))
+  return match ? Number(match[1]) : null
+}
+export function classifyTitle(title, episode) {
+  if (String(title ?? '').startsWith(exactPrefix(episode))) return 'exact'
+  return titleEpisode(title) === Number(episode.slice(2)) ? 'near' : null
+}
+const sameDatabase = (id) => typeof id === 'string' && id.replaceAll('-', '') === POSTRECORD_DATABASE.replaceAll('-', '')
+const PAGE_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u
+const alive = (page) => !page?.archived && !page?.in_trash
+
+// 找本集頁；零頁才建。預建紀錄（<precreatedDir>/<episode>.json）在建頁一回應就寫，查詢沒看到頁但紀錄在時不再建。
+async function resolveWednesdayPage({ request, headers, batch, precreatedDir, dryRun, now }) {
+  const { episode } = batch
+  const reads = guardedRequest(request, null)
+  const database = await reads(headers, 'GET', `/databases/${POSTRECORD_DATABASE}`)
+  const titleProperties = Object.entries(database.properties ?? {}).filter(([, value]) => value.type === 'title')
+  if (titleProperties.length !== 1) throw coded('PAGE_RESOLVE_FAILED', 'POSTRECORD_DATABASE_TITLE_INVALID')
+  const matches = []
+  let newest = 0
+  const cursors = new Set()
+  let cursor
+  do {
+    const page = await reads(headers, 'POST', `/databases/${POSTRECORD_DATABASE}/query`,
+      { page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) })
+    for (const candidate of page.results ?? []) {
+      if (candidate.parent?.type !== 'database_id' || !sameDatabase(candidate.parent.database_id)) {
+        throw coded('PAGE_RESOLVE_FAILED', 'POSTRECORD_PAGE_PARENT_MISMATCH')
+      }
+      if (!alive(candidate)) continue
+      const title = pageTitle(candidate)
+      newest = Math.max(newest, titleEpisode(title) ?? 0)
+      const match = classifyTitle(title, episode)
+      if (match) matches.push({ page_id: candidate.id, page_title: title, title_match: match })
+    }
+    if (!page.has_more) break
+    cursor = page.next_cursor
+    if (!cursor || cursors.has(cursor)) throw coded('PAGE_RESOLVE_FAILED', 'POSTRECORD_QUERY_CURSOR_INVALID')
+    cursors.add(cursor)
+  } while (true)
+  const checkId = (found) => {
+    if (!PAGE_ID.test(found.page_id)) throw coded('PAGE_RESOLVE_FAILED', 'POSTRECORD_PAGE_ID_INVALID')
+    return found
+  }
+  if (matches.length > 1) {
+    throw coded('WEDNESDAY_PAGE_AMBIGUOUS', `本集頁 ${matches.length} 個：${matches.map((item) => `${item.page_title}（${item.page_id}）`).join('、')}`)
+  }
+  if (matches.length === 1) return { ...checkId(matches[0]), status: 'EXISTING' }
+
+  const markerFile = precreatedDir ? path.join(precreatedDir, `${episode}.json`) : null
+  if (markerFile && fs.existsSync(markerFile)) {
+    const marker = JSON.parse(readRegular(markerFile).toString('utf8'))
+    let page = null
+    try {
+      page = await reads(headers, 'GET', `/pages/${encodeURIComponent(marker.page_id)}`)
+    } catch (error) {
+      if (!/HTTP 404/u.test(error.message)) throw coded('PAGE_RESOLVE_FAILED', error.message)
+    }
+    if (!page || !alive(page)) throw coded('PRECREATED_PAGE_GONE', `預建頁 ${marker.page_id} 已不在；紀錄 ${markerFile}`)
+    const title = pageTitle(page)
+    if (page.parent?.type !== 'database_id' || !sameDatabase(page.parent.database_id) || !classifyTitle(title, episode)) {
+      throw coded('PRECREATED_PAGE_MISMATCH', `預建頁 ${marker.page_id} 位置或標題已不符：${title}`)
+    }
+    return { ...checkId({ page_id: page.id, page_title: title, title_match: classifyTitle(title, episode) }),
+      status: 'EXISTING', via: 'precreated_record' }
+  }
+
+  if (batch.episodeCheck.unconfirmed.length) throw coded('TUESDAY_EPISODE_UNCONFIRMED', batch.episodeCheck.unconfirmed.join('；'))
+  const number = Number(episode.slice(2))
+  if (newest > number) throw coded('TUESDAY_EPISODE_CONFLICT', `資料庫已有 EP.${newest}，比收據的 EP.${number} 新`)
+  if (!markerFile) throw coded('PRECREATED_DIR_REQUIRED')
+  const body = precreateBody(titleProperties[0][0], episode)
+  const expectedTitle = body.properties[titleProperties[0][0]].title[0].text.content
+  if (dryRun) return { status: 'WOULD_CREATE', page_title: expectedTitle }
+  let reply
+  try {
+    reply = await guardedRequest(request, null, new Set(), body)(headers, 'POST', '/pages', structuredClone(body))
+  } catch (error) {
+    // 有 4xx 回應＝確定沒建；網路錯或 5xx＝不確定有沒有建（unknown_write），下一輪的查詢會看到。
+    throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_FAILED', error.message), { unknownWrite: !/HTTP 4\d\d/u.test(error.message) })
+  }
+  if (!PAGE_ID.test(reply?.id ?? '')) {
+    throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_FAILED', `建頁回應沒有合法頁 id：${reply?.id}`), { unknownWrite: true })
+  }
+  fs.mkdirSync(precreatedDir, { recursive: true, mode: 0o700 })
+  fs.writeFileSync(markerFile, `${JSON.stringify({ schema: 'tuesday-precreated-page/v1', episode, page_id: reply.id,
+    title: expectedTitle, database_id: POSTRECORD_DATABASE, batch_date: batch.date, created_at: now().toISOString() }, null, 2)}\n`,
+  { flag: 'wx', mode: 0o600 })
+  const readback = await reads(headers, 'GET', `/pages/${encodeURIComponent(reply.id)}`)
+  if (readback?.id !== reply.id || !alive(readback) || readback.parent?.type !== 'database_id' ||
+      !sameDatabase(readback.parent.database_id) || pageTitle(readback) !== expectedTitle) {
+    throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH',
+      `建頁讀回不符：parent=${readback?.parent?.database_id} title=${pageTitle(readback ?? {})}`), { pageId: reply.id })
+  }
+  return { page_id: reply.id, page_title: expectedTitle, title_match: 'exact', status: 'CREATED' }
 }
 
 const startsWith = (block, prefix) => block.type === 'paragraph' && blockText(block).startsWith(prefix)
@@ -353,7 +489,8 @@ async function writeErrorLine({ request, headers, pageId, batch, original, at })
   }
 }
 
-export async function syncTuesdayScorecard({ batchDir, config, outDir, dryRun = false, request = notionHttp, now = () => new Date() }) {
+export async function syncTuesdayScorecard({ batchDir, config, outDir, precreatedDir, dryRun = false, request = notionHttp,
+  now = () => new Date() }) {
   const failure = (base, code, error, extra = {}) => ({ ...base, ok: false, status: 'FAILED', error_code: code,
     reason: REASONS[code] ?? REASONS.NOTION_WRITE_FAILED, error_original: maskSecrets(error?.message ?? error), ...extra })
   let batch
@@ -364,19 +501,28 @@ export async function syncTuesdayScorecard({ batchDir, config, outDir, dryRun = 
   }
   const section = buildSection(batch)
   const base = { episode: batch.episode, date: batch.date, content_sha256: section.contentSha256, missing: batch.missing,
+    episode_check: batch.episodeCheck,
     files: batch.files.map((file) => ({ name: file.name, sha256: file.sha256, bytes: file.bytes.length })) }
+  if (batch.episodeCheck.conflict) return failure(base, 'TUESDAY_EPISODE_CONFLICT', batch.episodeCheck.conflict)
   let headers
   let binding
   try {
-    binding = await resolvePostrecordPage({ episode: batch.episode, config,
-      request: (captured, ...rest) => { headers = captured; return request(captured, ...rest) } })
+    headers = loadNotionHeaders(config).headers
+    binding = await resolveWednesdayPage({ request, headers, batch, precreatedDir, dryRun, now })
   } catch (error) {
-    const matches = /POSTRECORD_PAGE_MATCHES_(\d+)/u.exec(error.message)?.[1]
-    const code = matches === '0' ? 'WEDNESDAY_PAGE_NOT_CREATED' : matches ? 'WEDNESDAY_PAGE_AMBIGUOUS' : 'PAGE_RESOLVE_FAILED'
-    return failure(base, code, error, { error_line: { status: 'SKIPPED_NO_PAGE' } })
+    const code = error.code && REASONS[error.code] ? error.code : 'PAGE_RESOLVE_FAILED'
+    const created = code === 'WEDNESDAY_PAGE_CREATE_FAILED' || code === 'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH'
+    const page = { status: created ? 'CREATE_FAILED' : 'RESOLVE_FAILED', error_code: code,
+      error_original: maskSecrets(error.message), unknown_write: Boolean(error.unknownWrite), ...(error.pageId ? { page_id: error.pageId } : {}) }
+    return failure(base, code, error, { error_line: { status: 'SKIPPED_NO_PAGE' }, page })
+  }
+  if (binding.status === 'WOULD_CREATE') {
+    return { ...base, ok: true, status: 'DRY_RUN', plan: 'create_page_then_append', notion_writes: 0, page_title: binding.page_title,
+      page: { status: 'WOULD_CREATE' } }
   }
   const pageId = binding.page_id
-  const located = { ...base, page_id: pageId, page_title: binding.page_title }
+  const located = { ...base, page_id: pageId, page_title: binding.page_title,
+    page: { status: binding.status, title_match: binding.title_match, page_id: pageId, ...(binding.via ? { via: binding.via } : {}) } }
   try {
     const self = await request(headers, 'GET', '/users/me')
     const before = await listChildren(request, headers, pageId)
@@ -415,17 +561,17 @@ async function main(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     if (flag === '--dry-run') options.dryRun = true
-    else if (['--batch-dir', '--config', '--out-dir'].includes(flag) && argv[index + 1]) options[flag.slice(2)] = argv[++index]
+    else if (['--batch-dir', '--config', '--out-dir', '--precreated-dir'].includes(flag) && argv[index + 1]) options[flag.slice(2)] = argv[++index]
     else throw new Error(`TUESDAY_NOTION_ARGS_INVALID: ${flag}`)
   }
-  for (const key of ['batch-dir', 'config', 'out-dir']) {
+  for (const key of ['batch-dir', 'config', 'out-dir', 'precreated-dir']) {
     if (!options[key] || !path.isAbsolute(options[key])) throw new Error(`TUESDAY_NOTION_ARGS_INVALID: --${key} 要給絕對路徑`)
   }
   fs.mkdirSync(options['out-dir'], { recursive: true, mode: 0o700 })
   // 結果檔在 Notion 寫完後才建；重用舊目錄要在動 Notion 之前就擋下。
   if (fs.existsSync(path.join(options['out-dir'], 'result.json'))) throw new Error('TUESDAY_NOTION_OUT_DIR_REUSED: --out-dir 已有 result.json')
   const result = await syncTuesdayScorecard({ batchDir: options['batch-dir'], config: options.config,
-    outDir: options['out-dir'], dryRun: options.dryRun })
+    outDir: options['out-dir'], precreatedDir: options['precreated-dir'], dryRun: options.dryRun })
   fs.writeFileSync(path.join(options['out-dir'], 'result.json'), `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
   console.log(JSON.stringify({ ok: result.ok, status: result.status, episode: result.episode, date: result.date,
     page_id: result.page_id ?? null, error_code: result.error_code ?? null, missing: result.missing.length }))

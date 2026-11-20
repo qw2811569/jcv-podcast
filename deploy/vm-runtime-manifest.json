@@ -1675,7 +1675,7 @@
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",
-      "sha256": "c3635192fc6dbb0b3740b6a70a3cf091d7d337c5c06e667895193e0cdb23db2c"
+      "sha256": "32a60d9e4a28e93f9af96614aa6d243ae6cb1941dfbc75ce2d05a44cd89729bc"
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-tick.py",
@@ -1759,11 +1759,11 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "541e5a7ab1ff18c692a33e12e932dbdeefc4453384ddbac6acd25d19576b4420"
+      "sha256": "4e025177b632874e4430e434bc0bebf08fa30471c4fbbc9febc481841918fb24"
     },
     {
       "path": "podcast/tools/sync-tuesday-scorecard-notion.mjs",
-      "sha256": "43296e5d66c2580a7d9e007a39dd3a4aa5bb511245937ec9edb784dd5025893c"
+      "sha256": "3f7de7729b14406882f1f0f5e460d088a9e798a049e5c18a75885166761a5b10"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

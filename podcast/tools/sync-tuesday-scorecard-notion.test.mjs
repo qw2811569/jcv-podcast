@@ -7,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import {
-  ERROR_LINE_PREFIX, SECTION_END, SECTION_START, buildSection, guardedRequest, readBatch, reconstructFiles,
+  ERROR_LINE_PREFIX, SECTION_END, SECTION_START, buildSection, classifyTitle, guardedRequest, precreateBody, readBatch, reconstructFiles,
   syncTuesdayScorecard,
 } from './sync-tuesday-scorecard-notion.mjs'
 import { inspectTranscriptTail, PAGE_ERROR_LINE_PREFIX, POSTRECORD_DATABASE } from './sync-transcript-to-notion.mjs'
@@ -29,11 +29,12 @@ function tmp(t) {
   return dir
 }
 
-function makeBatch(root, { date = '2026-11-24', episode = 'ep74', rows = NINE, blob = 'x', omit = [], csvExtra = '' } = {}) {
+function makeBatch(root, { date = '2026-11-24', episode = 'ep74', rows = NINE, blob = 'x', omit = [], csvExtra = '',
+  dataEpisode = episode.toUpperCase() } = {}) {
   const dir = path.join(root, 'out', date)
   fs.mkdirSync(dir, { recursive: true })
   const prefix = `weekly-scorecard-${date}`
-  const data = { episode: episode.toUpperCase(), window: { week_start: '2026-11-17', end: date },
+  const data = { episode: dataEpisode, window: { week_start: '2026-11-17', end: date },
     rows: rows.map(([code, name]) => ({ code, name })), blob }
   const contents = {
     'data.json': `${JSON.stringify(data, null, 2)}\n`,
@@ -68,10 +69,17 @@ function appContent() {
 }
 
 // 只模擬本程式與 JP-58 會用到的 Notion REST 端點。
-function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成七', blocks: appContent() }], fail } = {}) {
+// JP-68：另模擬整庫查詢（不帶 filter、可分頁）、垃圾桶、建頁與讀頁；hideFromQuery 模擬查詢索引慢半拍，
+// onCreate 可改掉 Notion 實際存下的頁（模擬讀回不符）。
+function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成七', blocks: appContent() }], fail, queryPageSize = 100,
+  hideFromQuery = new Set(), onCreate } = {}) {
   const calls = []
   let next = 1
+  let nextPage = 1
   const byId = new Map(pages.map((page) => [page.id, page]))
+  const pageObject = (page) => ({ object: 'page', id: page.id, archived: Boolean(page.trashed), in_trash: Boolean(page.trashed),
+    parent: { type: 'database_id', database_id: page.parent ?? POSTRECORD_DATABASE },
+    properties: { 名稱: { id: 'title', type: 'title', title: [{ plain_text: page.title }] } } })
   const request = async (headers, method, endpoint, body) => {
     assert.match(headers.Authorization, /^Bearer /u)
     calls.push({ method, endpoint, body })
@@ -79,18 +87,31 @@ function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成
     if (failure) throw new Error(failure)
     const [pathname, query = ''] = endpoint.split('?')
     if (method === 'GET' && pathname === '/users/me') return { object: 'user', id: BOT, type: 'bot' }
-    if (method === 'GET' && pathname === `/databases/${POSTRECORD_DATABASE}`) return { properties: { 名稱: { type: 'title' } } }
+    if (method === 'GET' && pathname === `/databases/${POSTRECORD_DATABASE}`) return { properties: { 名稱: { id: 'title', type: 'title' } } }
     if (method === 'POST' && pathname === `/databases/${POSTRECORD_DATABASE}/query`) {
-      const prefix = body.filter.title.starts_with
-      return { results: pages.filter((page) => page.title.startsWith(prefix)).map((page) => ({ id: page.id, archived: false,
-        parent: { type: 'database_id', database_id: POSTRECORD_DATABASE }, properties: { 名稱: { type: 'title', title: [{ plain_text: page.title }] } } })),
-      has_more: false }
+      const prefix = body.filter?.title?.starts_with
+      // 真的 Notion 查資料庫不會回已進垃圾桶的頁，也不會回別的資料庫的頁。
+      const visible = pages.filter((page) => !page.trashed && !hideFromQuery.has(page.id) &&
+        (page.parent ?? POSTRECORD_DATABASE) === POSTRECORD_DATABASE && (!prefix || page.title.startsWith(prefix)))
+      const start = Number(body.start_cursor || 0)
+      const size = Math.min(body.page_size ?? 100, queryPageSize)
+      return { results: visible.slice(start, start + size).map(pageObject), has_more: start + size < visible.length,
+        next_cursor: start + size < visible.length ? String(start + size) : null }
+    }
+    if (method === 'POST' && pathname === '/pages') {
+      const id = `00000000-0000-4000-8000-${String(nextPage++).padStart(12, '0')}`
+      const page = { id, title: body.properties.名稱.title.map((run) => run.text.content).join(''),
+        parent: body.parent.database_id, blocks: [] }
+      onCreate?.(page)
+      pages.push(page)
+      byId.set(id, page)
+      return pageObject(page)
     }
     let match = pathname.match(/^\/pages\/([^/]+)$/u)
     if (method === 'GET' && match) {
       const page = byId.get(decodeURIComponent(match[1]))
       if (!page) throw new Error(`GET ${endpoint} -> HTTP 404: object_not_found: Could not find page`)
-      return { id: page.id, properties: { 名稱: { type: 'title', title: [{ plain_text: page.title }] } } }
+      return pageObject(page)
     }
     match = pathname.match(/^\/blocks\/([^/]+)\/children$/u)
     if (match) {
@@ -132,7 +153,12 @@ function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成
 }
 
 const run = (batchDir, notion, extra = {}) => syncTuesdayScorecard({ batchDir, config: '/nonexistent/config.toml',
-  request: notion.request, now: () => new Date('2026-11-24T10:35:00Z'), ...extra })
+  precreatedDir: path.join(batchDir, '..', '..', 'precreated'), request: notion.request,
+  now: () => new Date('2026-11-24T10:35:00Z'), ...extra })
+const creates = (notion) => notion.calls.filter((call) => call.method === 'POST' && call.endpoint === '/pages')
+const episodePages = (notion, prefix = 'EP.74') => notion.pages.filter((page) => !page.trashed && page.title.startsWith(prefix))
+const EP73 = '41741c31-5276-8169-8ba1-edce53a55c8c'
+const PRECREATED_TITLE = 'EP.74｜（週二程式預建，待寫稿）'
 const texts = (blocks) => blocks.map((item) => (item[item.type]?.rich_text ?? []).map((run) => run.plain_text).join(''))
 
 test('正例：頁尾追加本程式專屬一段，讀回逐檔 sha256 相同，原頁內容不動', async (t) => {
@@ -255,23 +281,202 @@ test('超長檔案切段：每段不超過 Notion 上限、多次請求，讀回
   assert.equal(sha(reconstructFiles(section).get(name)), sha(fs.readFileSync(path.join(batchDir, name))))
 })
 
-test('週三節目頁還沒建：記 failed 與原因，不建頁、不寫別集；之後頁建好再跑就補寫', async (t) => {
+test('JP-68 零頁：先建只有標題的空白頁（只帶 parent＋title），讀回後寫頁底段；別集頁不動', async (t) => {
   const root = tmp(t)
   const batchDir = makeBatch(root)
-  const notion = fakeNotion({ pages: [{ id: '41741c31-5276-8169-8ba1-edce53a55c8c', title: 'EP.73｜上週那集', blocks: appContent() }] })
+  const notion = fakeNotion({ pages: [{ id: EP73, title: 'EP.73｜上週那集', blocks: appContent() }] })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run1') })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(result.status, 'WRITTEN')
+  assert.equal(result.page.status, 'CREATED')
+  assert.equal(creates(notion).length, 1)
+  assert.deepEqual(creates(notion)[0].body, { parent: { database_id: POSTRECORD_DATABASE },
+    properties: { 名稱: { title: [{ type: 'text', text: { content: PRECREATED_TITLE } }] } } })
+  const created = episodePages(notion)
+  assert.equal(created.length, 1)
+  assert.equal(result.page_id, created[0].id)
+  assert.equal(result.page_title, PRECREATED_TITLE)
+  assert.ok(notion.calls.some((call) => call.method === 'GET' && call.endpoint === `/pages/${created[0].id}`), '建頁後要讀回')
+  assert.ok(texts(created[0].blocks)[0].startsWith(`${SECTION_START}EP74`), '新頁正文只有對帳單段')
+  assert.equal(texts(created[0].blocks).at(-1).startsWith(SECTION_END), true)
+  assert.deepEqual(texts(notion.pages[0].blocks), texts(appContent()), 'EP73 頁完全沒被碰')
+  const targets = notion.mutations().map((call) => `${call.method} ${call.endpoint}`)
+  assert.ok(targets.every((target) => target === 'POST /pages' || target === `PATCH /blocks/${created[0].id}/children`), targets.join('\n'))
+  const marker = JSON.parse(fs.readFileSync(path.join(root, 'precreated', 'ep74.json'), 'utf8'))
+  assert.equal(marker.page_id, created[0].id)
+})
+
+test('JP-68 重跑多次只一頁：第二、三次找到預建頁沿用，不再建', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const notion = fakeNotion({ pages: [] })
+  const statuses = []
+  for (const name of ['run1', 'run2', 'run3']) statuses.push((await run(batchDir, notion, { outDir: path.join(root, name) })).status)
+  assert.deepEqual(statuses, ['WRITTEN', 'ALREADY_DONE', 'ALREADY_DONE'])
+  assert.equal(creates(notion).length, 1)
+  assert.equal(episodePages(notion).length, 1)
+})
+
+test('JP-68 查詢慢半拍看不到剛建的頁：靠本機預建紀錄沿用，不建第二頁；預建頁被丟進垃圾桶就停、不重建', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const first = fakeNotion({ pages: [] })
+  await run(batchDir, first, { outDir: path.join(root, 'run1') })
+  const createdId = episodePages(first)[0].id
+  const lagging = fakeNotion({ pages: first.pages, hideFromQuery: new Set([createdId]) })
+  const again = await run(batchDir, lagging, { outDir: path.join(root, 'run2') })
+  assert.equal(again.status, 'ALREADY_DONE', JSON.stringify(again))
+  assert.equal(again.page_id, createdId)
+  assert.equal(creates(lagging).length, 0)
+  first.pages.find((page) => page.id === createdId).trashed = true
+  const trashed = fakeNotion({ pages: first.pages })
+  const stopped = await run(batchDir, trashed, { outDir: path.join(root, 'run3') })
+  assert.equal(stopped.ok, false)
+  assert.equal(stopped.error_code, 'PRECREATED_PAGE_GONE')
+  assert.equal(trashed.mutations().length, 0)
+})
+
+test('JP-68 一頁沿用、兩頁就停：同集兩頁不建不寫', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const one = fakeNotion()
+  const used = await run(batchDir, one, { outDir: path.join(root, 'run1') })
+  assert.equal(used.page.status, 'EXISTING')
+  assert.equal(used.page.title_match, 'exact')
+  assert.equal(creates(one).length, 0)
+  const two = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜甲', blocks: appContent() },
+    { id: '41b41c31-5276-81cd-92db-fd71088b8d2e', title: 'EP.74｜乙', blocks: appContent() }] })
+  const stopped = await run(batchDir, two, { outDir: path.join(root, 'run2') })
+  assert.equal(stopped.ok, false)
+  assert.equal(stopped.error_code, 'WEDNESDAY_PAGE_AMBIGUOUS')
+  assert.equal(stopped.page.status, 'RESOLVE_FAILED')
+  assert.equal(two.mutations().length, 0)
+})
+
+test('JP-68 近似標題當作已有：半形直線、空白、小寫、全形、補零、括號都不建新頁；EP.741／EP.7 不算', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  for (const title of ['EP.74|半形直線', 'EP 74 空白', 'ep74｜小寫', 'ＥＰ．７４｜全形', 'EP.074｜補零', '【EP.74】括號', 'EP#74 井號', 'EP：74｜冒號']) {
+    const notion = fakeNotion({ pages: [{ id: PAGE_ID, title, blocks: appContent() }] })
+    const result = await run(batchDir, notion, { outDir: path.join(root, `near-${crypto.randomUUID()}`) })
+    assert.equal(result.ok, true, `${title}：${JSON.stringify(result)}`)
+    assert.equal(result.page.status, 'EXISTING', title)
+    assert.equal(result.page.title_match, 'near', title)
+    assert.equal(creates(notion).length, 0, title)
+  }
+  const mixed = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜正式', blocks: appContent() },
+    { id: '41b41c31-5276-81cd-92db-fd71088b8d2e', title: 'EP74 草稿', blocks: appContent() }] })
+  const ambiguous = await run(batchDir, mixed, { outDir: path.join(root, 'mixed') })
+  assert.equal(ambiguous.error_code, 'WEDNESDAY_PAGE_AMBIGUOUS', '精確＋近似合計兩頁也要停')
+  assert.equal(mixed.mutations().length, 0)
+  const unrelated = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.73｜上週', blocks: [] },
+    { id: '41b41c31-5276-81cd-92db-fd71088b8d2e', title: 'EP.7｜很早的一集', blocks: [] }, { id: EP73, title: '談 EP74 的想法', blocks: [] }] })
+  const created = await run(batchDir, unrelated, { outDir: path.join(root, 'unrelated') })
+  assert.equal(created.page.status, 'CREATED', JSON.stringify(created))
+  assert.equal(classifyTitle('EP.74｜x', 'ep74'), 'exact')
+  assert.equal(classifyTitle('EP.74|x', 'ep74'), 'near')
+  for (const title of ['EP.741｜別集', 'EP.7｜', 'EP.73｜', '談 EP74', 'EPISODE 74', '']) assert.equal(classifyTitle(title, 'ep74'), null, title)
+  const later = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.741｜別集', blocks: [] }] })
+  const guarded = await run(batchDir, later, { outDir: path.join(root, 'later'), precreatedDir: path.join(root, 'precreated-later') })
+  assert.equal(guarded.error_code, 'TUESDAY_EPISODE_CONFLICT', 'EP.741 不算本集；但它比 EP.74 新，所以也不建')
+  assert.equal(later.mutations().length, 0)
+})
+
+test('JP-68 建頁成功但寫段失敗：留錯誤行；重跑找到這頁不重建、接著補寫', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  let broken = true
+  const notion = fakeNotion({ pages: [], fail: (method, endpoint, body) => broken && method === 'PATCH' &&
+    body.children.length > 1 ? 'PATCH /blocks/x/children -> HTTP 502: bad gateway' : null })
+  const first = await run(batchDir, notion, { outDir: path.join(root, 'run1') })
+  assert.equal(first.ok, false)
+  assert.equal(first.page.status, 'CREATED')
+  assert.equal(first.error_line.status, 'WRITTEN')
+  assert.match(first.error_original, /HTTP 502: bad gateway/u)
+  broken = false
+  const second = await run(batchDir, notion, { outDir: path.join(root, 'run2') })
+  assert.equal(second.status, 'WRITTEN', JSON.stringify(second))
+  assert.equal(second.page.status, 'EXISTING')
+  assert.equal(creates(notion).length, 1)
+  assert.equal(episodePages(notion).length, 1)
+  assert.equal(texts(episodePages(notion)[0].blocks)[0].startsWith(ERROR_LINE_PREFIX), true)
+})
+
+test('JP-68 建頁 API 回錯：錯誤原文進結果（頁不存在，不寫錯誤行），不做其他寫入；之後重跑會建', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  let denied = true
+  const original = 'POST /pages -> HTTP 403: restricted_resource: Insufficient permissions for this endpoint.'
+  const notion = fakeNotion({ pages: [], fail: (method, endpoint) => denied && method === 'POST' && endpoint === '/pages' ? original : null })
   const result = await run(batchDir, notion, { outDir: path.join(root, 'run1') })
   assert.equal(result.ok, false)
-  assert.equal(result.error_code, 'WEDNESDAY_PAGE_NOT_CREATED')
-  assert.equal(result.reason, '週三節目頁尚未建立')
-  assert.match(result.error_original, /POSTRECORD_PAGE_MATCHES_0/u)
+  assert.equal(result.error_code, 'WEDNESDAY_PAGE_CREATE_FAILED')
+  assert.equal(result.reason, '週三節目頁建立失敗')
+  assert.equal(result.error_original, original)
+  assert.equal(result.page.status, 'CREATE_FAILED')
+  assert.equal(result.page.error_original, original)
   assert.equal(result.error_line.status, 'SKIPPED_NO_PAGE')
-  assert.equal(notion.mutations().length, 0)
-  notion.pages.push({ id: PAGE_ID, title: 'EP.74｜週三才建的頁', blocks: appContent() })
-  // fake 的 byId 只認建構時的頁，補一頁要重建。
-  const later = fakeNotion({ pages: notion.pages })
-  const retry = await run(batchDir, later, { outDir: path.join(root, 'run2') })
+  assert.equal(notion.mutations().length, 1, '只有那一次失敗的建頁')
+  assert.equal(fs.existsSync(path.join(root, 'precreated', 'ep74.json')), false)
+  denied = false
+  const retry = await run(batchDir, notion, { outDir: path.join(root, 'run2') })
   assert.equal(retry.status, 'WRITTEN')
-  assert.deepEqual(texts(notion.pages[0].blocks), texts(appContent()), 'EP73 頁完全沒被碰')
+  assert.equal(episodePages(notion).length, 1)
+})
+
+test('JP-68 建頁讀回不符（parent 不是該資料庫）：不寫段；重跑靠預建紀錄停下，不建第二頁', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const notion = fakeNotion({ pages: [], onCreate: (page) => { page.parent = '99999999-5276-80b9-aacb-dec0a438b0a8' } })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run1') })
+  assert.equal(result.ok, false)
+  assert.equal(result.error_code, 'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH')
+  assert.equal(notion.calls.filter((call) => call.method === 'PATCH').length, 0)
+  const again = await run(batchDir, notion, { outDir: path.join(root, 'run2') })
+  assert.equal(again.error_code, 'PRECREATED_PAGE_MISMATCH')
+  assert.equal(creates(notion).length, 1)
+})
+
+test('JP-68 集數判定不出或互相矛盾：不建頁', async (t) => {
+  const root = tmp(t)
+  const bad = makeBatch(path.join(root, 'bad'))
+  const receiptFile = path.join(bad, 'tuesday-scorecard-ready.json')
+  fs.writeFileSync(receiptFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(receiptFile, 'utf8')), episode: 'EP74' }))
+  const n1 = fakeNotion({ pages: [] })
+  assert.equal((await run(bad, n1, { outDir: path.join(root, 'r1') })).error_code, 'TUESDAY_RECEIPT_EPISODE_INVALID')
+  assert.equal(n1.calls.length, 0)
+
+  const conflict = makeBatch(path.join(root, 'conflict'), { dataEpisode: 'EP73' })
+  const n2 = fakeNotion({ pages: [] })
+  const r2 = await run(conflict, n2, { outDir: path.join(root, 'r2') })
+  assert.equal(r2.error_code, 'TUESDAY_EPISODE_CONFLICT')
+  assert.equal(n2.calls.length, 0, '收據與資料集數不同：不連 Notion')
+
+  const noData = makeBatch(path.join(root, 'nodata'), { omit: ['data.json'] })
+  const n3 = fakeNotion({ pages: [] })
+  const r3 = await run(noData, n3, { outDir: path.join(root, 'r3') })
+  assert.equal(r3.error_code, 'TUESDAY_EPISODE_UNCONFIRMED')
+  assert.equal(r3.page.status, 'RESOLVE_FAILED')
+  assert.equal(n3.mutations().length, 0)
+  const n3b = fakeNotion()
+  assert.equal((await run(noData, n3b, { outDir: path.join(root, 'r3b') })).status, 'WRITTEN', '頁已存在時照 JP-65 寫入並列缺件')
+
+  const newer = makeBatch(path.join(root, 'newer'))
+  const n4 = fakeNotion({ pages: [{ id: EP73, title: 'EP.76｜比收據還新的一集', blocks: [] }] })
+  const r4 = await run(newer, n4, { outDir: path.join(root, 'r4') })
+  assert.equal(r4.error_code, 'TUESDAY_EPISODE_CONFLICT')
+  assert.match(r4.error_original, /EP\.76/u)
+  assert.equal(n4.mutations().length, 0)
+})
+
+test('JP-68 資料庫查詢分頁：第二頁以後的同集頁也看得到', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const filler = Array.from({ length: 5 }, (_, index) => ({ id: `41b41c31-5276-81cd-92db-00000000000${index}`, title: `EP.${60 + index}｜舊集`, blocks: [] }))
+  const notion = fakeNotion({ pages: [...filler, { id: PAGE_ID, title: 'EP74 草稿', blocks: appContent() }], queryPageSize: 2 })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run') })
+  assert.equal(result.page.status, 'EXISTING', JSON.stringify(result))
+  assert.equal(creates(notion).length, 0)
 })
 
 test('Notion 回錯：在同一頁最底下寫一行錯誤原文；同一錯誤再跑不重複寫', async (t) => {
@@ -370,6 +575,10 @@ test('只讀試跑：印出計畫，不寫任何東西', async (t) => {
   assert.equal(result.status, 'DRY_RUN')
   assert.equal(result.plan, 'append')
   assert.equal(notion.mutations().length, 0)
+  const empty = fakeNotion({ pages: [] })
+  const planned = await run(makeBatch(path.join(root, 'empty')), empty, { dryRun: true })
+  assert.equal(planned.plan, 'create_page_then_append')
+  assert.equal(empty.mutations().length, 0)
 })
 
 test('JP-66：只讀試跑判斷失敗（別人的段）也不在頁底寫錯誤行', async (t) => {
@@ -399,6 +608,36 @@ test('HTTP 邊界只放行：讀、在本頁最底下追加、刪除本程式自
   await assert.rejects(guarded(h, 'PATCH', '/blocks/other-page/children', { children: [] }), /TUESDAY_NOTION_WRITE_FORBIDDEN/u)
   await assert.rejects(guarded(h, 'POST', '/pages', {}), /TUESDAY_NOTION_WRITE_FORBIDDEN/u)
   assert.equal(seen.length, 3)
+})
+
+test('JP-68 HTTP 邊界只多放行「在這個資料庫建這一頁」：改標題、改屬性、刪頁、建到別處、多帶內容都擋', async () => {
+  const seen = []
+  const create = precreateBody('名稱', 'ep74')
+  const guarded = guardedRequest(async (...args) => { seen.push(args); return {} }, null, new Set(), create)
+  const h = { Authorization: 'Bearer x' }
+  await guarded(h, 'GET', `/databases/${POSTRECORD_DATABASE}`)
+  await guarded(h, 'POST', `/databases/${POSTRECORD_DATABASE}/query`, { page_size: 100 })
+  await guarded(h, 'POST', '/pages', structuredClone(create))
+  const forbidden = [
+    ['POST', '/pages', { ...structuredClone(create), children: [{ type: 'paragraph' }] }],
+    ['POST', '/pages', { ...structuredClone(create), icon: { emoji: '📝' } }],
+    ['POST', '/pages', { parent: { database_id: '99999999-5276-80b9-aacb-dec0a438b0a8' }, properties: create.properties }],
+    ['POST', '/pages', { parent: create.parent, properties: { 名稱: { title: [{ type: 'text', text: { content: 'EP.75｜（週二程式預建，待寫稿）' } }] } } }],
+    ['POST', '/pages', { parent: create.parent, properties: { ...create.properties, 狀態: { select: { name: '待寫' } } } }],
+    ['PATCH', `/pages/${PAGE_ID}`, { properties: create.properties }],
+    ['PATCH', `/pages/${PAGE_ID}`, { archived: true }],
+    ['DELETE', `/blocks/${PAGE_ID}`, undefined],
+    ['POST', '/databases/99999999-5276-80b9-aacb-dec0a438b0a8/query', {}],
+    ['PATCH', `/blocks/${PAGE_ID}/children`, { children: [] }],
+  ]
+  for (const [method, endpoint, body] of forbidden) {
+    await assert.rejects(guarded(h, method, endpoint, body), /TUESDAY_NOTION_WRITE_FORBIDDEN/u, `${method} ${endpoint}`)
+  }
+  assert.equal(seen.length, 3)
+  const noCreate = guardedRequest(async () => ({}), PAGE_ID)
+  await assert.rejects(noCreate(h, 'POST', '/pages', structuredClone(create)), /TUESDAY_NOTION_WRITE_FORBIDDEN/u, '寫段階段不准建頁')
+  assert.deepEqual(create, { parent: { database_id: POSTRECORD_DATABASE },
+    properties: { 名稱: { title: [{ type: 'text', text: { content: PRECREATED_TITLE } }] } } })
 })
 
 test('區塊內容穩定：同一批檔案每次產生的段落完全相同', (t) => {
@@ -438,7 +677,8 @@ test('CLI 重用已有 result.json 的 --out-dir：動 Notion 之前就擋下', 
   fs.mkdirSync(out)
   fs.writeFileSync(path.join(out, 'result.json'), '{}\n')
   const child = spawnSync(process.execPath, [new URL('./sync-tuesday-scorecard-notion.mjs', import.meta.url).pathname,
-    '--batch-dir', makeBatch(root), '--config', '/nonexistent/config.toml', '--out-dir', out], { encoding: 'utf8', env: { PATH: process.env.PATH } })
+    '--batch-dir', makeBatch(root), '--config', '/nonexistent/config.toml', '--out-dir', out,
+    '--precreated-dir', path.join(root, 'precreated')], { encoding: 'utf8', env: { PATH: process.env.PATH } })
   assert.equal(child.status, 1)
   assert.match(child.stderr, /TUESDAY_NOTION_OUT_DIR_REUSED/u)
   assert.equal(fs.readFileSync(path.join(out, 'result.json'), 'utf8'), '{}\n')
