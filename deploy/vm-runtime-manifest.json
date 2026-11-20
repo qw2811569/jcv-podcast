@@ -866,6 +866,10 @@
       "sha256": "1e29da7411f3fd65f4ac6c09d87be2046effeed14c6fe84be4db42b2f6560727"
     },
     {
+      "path": "podcast/tools/lib/feed-status.py",
+      "sha256": "18d34bf09869b5d210db26dd56c405190c0dddd3393d144a982f0cd2007c1c1a"
+    },
+    {
       "path": "podcast/tools/lib/finalization-gap.mjs",
       "sha256": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7"
     },
@@ -1506,6 +1510,10 @@
       "sha256": "a22cc8c99be07c2f94c9a5ec00c33f5b7fecba0e3656e61117c6d38520a9c43a"
     },
     {
+      "path": "podcast/tools/prepare-tuesday-scorecard.mjs",
+      "sha256": "e96355b8e6e6d4734e4485dd5d91ff7baa47077cd6d1a0b2a1d99d9866ae6306"
+    },
+    {
       "path": "podcast/tools/promote-audience-brief.mjs",
       "sha256": "59cc6c8548c15e65b75673e3be412612ad02b9f0825287182d125b4aa0740a70"
     },
@@ -1658,6 +1666,10 @@
       "sha256": "37306fad96c32c675338907a792be64dd452b36cc9d1312991118f6efa3693c2"
     },
     {
+      "path": "podcast/tools/run-tuesday-scorecard-notion.py",
+      "sha256": "5b36c7c2d4fc6b6a19bfa8b5e06a7813557c5094162858e8ed522e9d2744f415"
+    },
+    {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
       "sha256": "768eade7c1e105e250fe3940abd214f1c1bd537c1cfa0cc39ccea330fb22f2ce"
     },
@@ -1736,6 +1748,10 @@
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
       "sha256": "541e5a7ab1ff18c692a33e12e932dbdeefc4453384ddbac6acd25d19576b4420"
+    },
+    {
+      "path": "podcast/tools/sync-tuesday-scorecard-notion.mjs",
+      "sha256": "6ea905ef4105efa97d883ed122b224d1ac7f3a1191784e7e8769be690a198e95"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",
