@@ -372,6 +372,20 @@ test('只讀試跑：印出計畫，不寫任何東西', async (t) => {
   assert.equal(notion.mutations().length, 0)
 })
 
+test('JP-66：只讀試跑判斷失敗（別人的段）也不在頁底寫錯誤行', async (t) => {
+  const root = tmp(t)
+  const notion = fakeNotion()
+  await run(makeBatch(root), notion, { outDir: path.join(root, 'run1') })
+  const copied = notion.pages[0].blocks.map((item) => item.id.startsWith('new-') ? { ...structuredClone(item), id: `copy-${item.id}`, created_by: { object: 'user', id: 'person-1' } } : item)
+  const human = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜x', blocks: copied }] })
+  const result = await run(makeBatch(path.join(root, 'v2'), { csvExtra: '"note","x"\n' }), human, { dryRun: true })
+  assert.equal(result.ok, false)
+  assert.equal(result.error_code, 'SECTION_FOREIGN_BLOCK')
+  assert.equal(result.page_id, PAGE_ID)
+  assert.equal(result.error_line.status, 'SKIPPED_DRY_RUN')
+  assert.equal(human.mutations().length, 0)
+})
+
 test('HTTP 邊界只放行：讀、在本頁最底下追加、刪除本程式自己那段的塊', async () => {
   const seen = []
   const guarded = guardedRequest(async (...args) => { seen.push(args); return {} }, PAGE_ID, new Set(['own-1']))

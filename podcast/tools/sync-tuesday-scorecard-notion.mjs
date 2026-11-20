@@ -404,7 +404,8 @@ export async function syncTuesdayScorecard({ batchDir, config, outDir, dryRun = 
         blocks_before: before.length, blocks_after: after.length, readback_at: now().toISOString() } }
   } catch (error) {
     const original = maskSecrets(error.message)
-    const errorLine = await writeErrorLine({ request, headers, pageId, batch, original, at: now() })
+    // JP-66：只讀試跑一律不寫 Notion，判斷失敗也不寫錯誤行。
+    const errorLine = dryRun ? { status: 'SKIPPED_DRY_RUN' } : await writeErrorLine({ request, headers, pageId, batch, original, at: now() })
     return failure(located, error.code ?? 'NOTION_WRITE_FAILED', error, { error_line: errorLine })
   }
 }
