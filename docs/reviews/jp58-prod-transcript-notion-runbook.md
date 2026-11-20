@@ -196,6 +196,7 @@ python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("status")
 
 2. **部署工具重新封包**（交部署工具原 owner 開票，不是本人）：沿用開發機 `/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261113-v4/` 的 v4 控制器，`BASE` 維持 `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`／manifest `ae2d1ed6…`，`TARGET` 改成 `$SHA`，`runtime.tar.gz` 由 `$SHA` 的 manifest 檔案集合產生，重算 seal、重跑控制器測試，attempt 用新名字（例如 `jp58-<SHA前8碼>-v4`）。`$SHA` 已包含 11/13 原本要部署的 `2ce3ba0c…`，所以這一包取代它，不另部署 `2ce3ba0c`。
    - **11/20 已完成（JP-59）**：封包 `/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v4/`，attempt `jp58-d561f472-v4`；4.1 照封包內 `RUNBOOK.md` 做。目標多 5 個新檔，控制器因此小改成可建立這 5 檔（細節與變更清單見 `jp59-deploy-package-d561f472.md`）。
+   - **11/21 07:00 v4 在 preflight 被擋（正式機未變更），已由 JP-70 修正並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v5/`，attempt `jp58-d561f472-v5`，目標仍 `d561f472`；4.1 改照該封包 `RUNBOOK.md` 做。EP70 兩檔 chown 11/21 已做，不再做。原因與修法見 `jp70-deploy-package-d561f472-v5.md`。
 
 ### 4.1 部署 `$SHA`（窗口：週六 07:00–09:30，或週四 23:10–23:50；JP-56 逐條核過的兩個窗口）
 
