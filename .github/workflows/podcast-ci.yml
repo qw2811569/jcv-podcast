@@ -102,6 +102,11 @@ jobs:
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
+      - name: Tuesday scorecard Notion page-bottom section and attempt ledger offline contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          node --test podcast/tools/sync-tuesday-scorecard-notion.test.mjs
+          python3 podcast/tools/run-tuesday-scorecard-notion.test.py
       - name: G15 app raw route and mechanical successor regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
