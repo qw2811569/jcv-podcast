@@ -815,7 +815,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
-      "sha256": "dab6d4a1c8399924b9dfb01b7f367bc3ec45c928233c5d1045b5480d225adeb9"
+      "sha256": "dbb2b29463e970837b9c250f3b2bb00a791596c96007250bb2f7fdf34eb15c4c"
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
