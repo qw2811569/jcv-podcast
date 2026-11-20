@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import {
   ERROR_LINE_PREFIX, SECTION_END, SECTION_START, buildSection, guardedRequest, readBatch, reconstructFiles,
   syncTuesdayScorecard,
@@ -77,6 +78,7 @@ function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成
     const failure = fail?.(method, endpoint, body, calls)
     if (failure) throw new Error(failure)
     const [pathname, query = ''] = endpoint.split('?')
+    if (method === 'GET' && pathname === '/users/me') return { object: 'user', id: BOT, type: 'bot' }
     if (method === 'GET' && pathname === `/databases/${POSTRECORD_DATABASE}`) return { properties: { 名稱: { type: 'title' } } }
     if (method === 'POST' && pathname === `/databases/${POSTRECORD_DATABASE}/query`) {
       const prefix = body.filter.title.starts_with
@@ -394,4 +396,36 @@ test('區塊內容穩定：同一批檔案每次產生的段落完全相同', (t
   assert.deepEqual(first.blocks, second.blocks)
   assert.ok(first.blocks.every((item) => !['heading_1', 'heading_2', 'heading_3'].includes(item.type) ||
     !/逐字稿/u.test(item[item.type].rich_text.map((run) => run.text.content).join(''))))
+})
+
+test('複製來的段（建立者不是本程式帳號）或別集別週的段：不替換、不刪', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const notion = fakeNotion()
+  await run(batchDir, notion, { outDir: path.join(root, 'run1') })
+  const copied = notion.pages[0].blocks.map((item) => item.id.startsWith('new-') ? { ...structuredClone(item), id: `copy-${item.id}`, created_by: { object: 'user', id: 'person-1' } } : item)
+  const human = fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜x', blocks: copied }] })
+  const changed = makeBatch(path.join(root, 'v2'), { csvExtra: '"note","x"\n' })
+  const refused = await run(changed, human, { outDir: path.join(root, 'run2') })
+  assert.equal(refused.error_code, 'SECTION_FOREIGN_BLOCK')
+  assert.equal(human.mutations().filter((call) => call.method === 'DELETE').length, 0)
+
+  const lastWeek = makeBatch(path.join(root, 'old'), { date: '2026-11-17', episode: 'ep73' })
+  const stale = fakeNotion()
+  await run(lastWeek, fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.73｜x', blocks: stale.pages[0].blocks }] }), { outDir: path.join(root, 'run3') })
+  const other = await run(batchDir, fakeNotion({ pages: [{ id: PAGE_ID, title: 'EP.74｜x', blocks: stale.pages[0].blocks }] }), { outDir: path.join(root, 'run4') })
+  assert.equal(other.error_code, 'SECTION_OTHER_EPISODE')
+  assert.ok(texts(stale.pages[0].blocks).some((line) => line.startsWith(`${SECTION_START}EP73`)), '上週那段原封不動')
+})
+
+test('CLI 重用已有 result.json 的 --out-dir：動 Notion 之前就擋下', (t) => {
+  const root = tmp(t)
+  const out = path.join(root, 'run')
+  fs.mkdirSync(out)
+  fs.writeFileSync(path.join(out, 'result.json'), '{}\n')
+  const child = spawnSync(process.execPath, [new URL('./sync-tuesday-scorecard-notion.mjs', import.meta.url).pathname,
+    '--batch-dir', makeBatch(root), '--config', '/nonexistent/config.toml', '--out-dir', out], { encoding: 'utf8', env: { PATH: process.env.PATH } })
+  assert.equal(child.status, 1)
+  assert.match(child.stderr, /TUESDAY_NOTION_OUT_DIR_REUSED/u)
+  assert.equal(fs.readFileSync(path.join(out, 'result.json'), 'utf8'), '{}\n')
 })

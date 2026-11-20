@@ -42,7 +42,8 @@ const REASONS = {
   PAGE_RESOLVE_FAILED: '找週三節目頁失敗',
   TRANSCRIPT_ALREADY_ON_PAGE: '頁上已有逐字稿，週二對帳單不插隊',
   CONTENT_AFTER_SECTION: '本程式那段後面已有別的內容（例如逐字稿），不替換',
-  SECTION_FOREIGN_BLOCK: '本程式那段裡混進別人寫的塊，不替換',
+  SECTION_FOREIGN_BLOCK: '本程式那段裡有不是本程式帳號建立的塊（例如複製來的或別人寫的），不替換',
+  SECTION_OTHER_EPISODE: '頁上的週二對帳單段是別集或別週的，不替換',
   SECTION_INCOMPLETE: '上次寫到一半的區塊後面混進別人的內容，不清理',
   SECTION_MARKERS_INVALID: '本程式區塊的起訖標記不完整或重複',
   OUT_DIR_REQUIRED: '替換前要有本機目錄放刪除備份',
@@ -255,7 +256,9 @@ function transcriptOnPage(blocks) {
 }
 
 // 決定這次要做什麼：append（頁上還沒有）、done（內容相同）、replace（只換自己那段）；其餘情況拒絕。
-function planSection(blocks, section) {
+// 「自己那段」要同時符合：起訖標記之間、型別是段落／標題／code、沒有子塊、每一塊都由本程式這把憑證的帳號
+// （GET /users/me）建立，而且開始標記是這一集這一週；複製來的段或別集的段都不碰。
+function planSection(blocks, section, selfId) {
   const starts = blocks.flatMap((block, index) => startsWith(block, SECTION_START) ? [index] : [])
   const ends = blocks.flatMap((block, index) => startsWith(block, SECTION_END) ? [index] : [])
   const ids = (list) => list.map((block) => block.id)
@@ -263,19 +266,21 @@ function planSection(blocks, section) {
     if (transcriptOnPage(blocks)) throw coded('TRANSCRIPT_ALREADY_ON_PAGE')
     return { action: 'append', remove: [], prefixIds: ids(blocks) }
   }
+  const mine = (block) => ownShape(block) && Boolean(selfId) && author(block) === selfId
+  const sameWeek = (index) => blockText(blocks[index]) === blockText(section.blocks[0])
   if (starts.length === 1 && ends.length === 1 && starts[0] < ends[0]) {
     const own = blocks.slice(starts[0], ends[0] + 1)
     if (orderedJson(own.map(descriptor)) === orderedJson(section.blocks.map(descriptor))) return { action: 'done', own }
-    if (!own.every((block) => ownShape(block) && author(block) === author(own[0]))) throw coded('SECTION_FOREIGN_BLOCK')
+    if (!sameWeek(starts[0])) throw coded('SECTION_OTHER_EPISODE')
+    if (!own.every(mine)) throw coded('SECTION_FOREIGN_BLOCK')
     const after = blocks.slice(ends[0] + 1)
-    if (!after.every((block) => isOwnErrorLine(block) && author(block) === author(own[0]))) throw coded('CONTENT_AFTER_SECTION')
+    if (!after.every((block) => isOwnErrorLine(block) && author(block) === selfId)) throw coded('CONTENT_AFTER_SECTION')
     return { action: 'replace', remove: own, prefixIds: ids(blocks).filter((id) => !ids(own).includes(id)) }
   }
   if (starts.length === 1 && !ends.length) {
     const partial = blocks.slice(starts[0])
-    if (transcriptOnPage(partial) || !partial.every((block) => ownShape(block) && author(block) === author(partial[0]))) {
-      throw coded('SECTION_INCOMPLETE')
-    }
+    if (!sameWeek(starts[0])) throw coded('SECTION_OTHER_EPISODE')
+    if (transcriptOnPage(partial) || !partial.every(mine)) throw coded('SECTION_INCOMPLETE')
     return { action: 'replace', remove: partial, prefixIds: ids(blocks.slice(0, starts[0])) }
   }
   throw coded('SECTION_MARKERS_INVALID')
@@ -373,8 +378,9 @@ export async function syncTuesdayScorecard({ batchDir, config, outDir, dryRun = 
   const pageId = binding.page_id
   const located = { ...base, page_id: pageId, page_title: binding.page_title }
   try {
+    const self = await request(headers, 'GET', '/users/me')
     const before = await listChildren(request, headers, pageId)
-    const plan = planSection(before, section)
+    const plan = planSection(before, section, self?.id)
     if (dryRun) return { ...located, ok: true, status: 'DRY_RUN', plan: plan.action, notion_writes: 0, blocks_before: before.length }
     if (plan.action === 'done') {
       return { ...located, ok: true, status: 'ALREADY_DONE', readback: { files_verified: verifyFiles(plan.own, batch), blocks: before.length } }
@@ -415,6 +421,8 @@ async function main(argv) {
     if (!options[key] || !path.isAbsolute(options[key])) throw new Error(`TUESDAY_NOTION_ARGS_INVALID: --${key} 要給絕對路徑`)
   }
   fs.mkdirSync(options['out-dir'], { recursive: true, mode: 0o700 })
+  // 結果檔在 Notion 寫完後才建；重用舊目錄要在動 Notion 之前就擋下。
+  if (fs.existsSync(path.join(options['out-dir'], 'result.json'))) throw new Error('TUESDAY_NOTION_OUT_DIR_REUSED: --out-dir 已有 result.json')
   const result = await syncTuesdayScorecard({ batchDir: options['batch-dir'], config: options.config,
     outDir: options['out-dir'], dryRun: options.dryRun })
   fs.writeFileSync(path.join(options['out-dir'], 'result.json'), `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx', mode: 0o600 })

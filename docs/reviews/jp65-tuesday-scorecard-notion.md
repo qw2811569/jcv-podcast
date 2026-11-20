@@ -47,7 +47,7 @@
 
 - **冪等**：頁上已有本程式那段且內容完全相同，就不寫任何東西（`ALREADY_DONE`），只做讀回核對。
 - **內容變了只換自己那段**：先把要刪的塊備份到本機 `removed-section-blocks.json`，由下往上刪、開始標記最後刪（中途斷掉會留下「有開始沒結束」，下次可以安全續清），再在頁底追加新的一段。
-- **不碰別人**：HTTP 邊界只放行三種動作——讀、在這一頁最底下追加（不准帶 `after` 插隊）、刪除這次判定屬於本程式那段的塊。判定屬於本程式要同時符合：在起訖標記之間、型別是段落／標題／code、沒有子塊、建立者和開始標記是同一個整合。段裡混進別人的塊、或段後面已有別人的內容（例如逐字稿），一律不替換。
+- **不碰別人**：HTTP 邊界只放行三種動作——讀、在這一頁最底下追加（不准帶 `after` 插隊）、刪除這次判定屬於本程式那段的塊。判定屬於本程式要同時符合：在起訖標記之間、型別是段落／標題／code、沒有子塊、每一塊的建立者都是本程式這把憑證的帳號（`GET /users/me` 取得），而且開始標記寫的是這一集這一週。段裡有別人建的塊（包括從別頁複製來的段）、段是別集別週的、或段後面已有別人的內容（例如逐字稿），一律不替換。
 - **和逐字稿互不干擾**：本程式的標題都不含「逐字稿」，所以 JP-58 判斷頁尾狀態時照樣得到 `none`／`unproofread`（測試直接呼叫 JP-58 的 `inspectTranscriptTail` 核過）。順序固定是「app 內容 → 週二對帳單 → 逐字稿」：對帳單週二／週三早上寫，逐字稿上架後才接在最底下。頁上已經有逐字稿而沒有對帳單時，對帳單不插隊（`TRANSCRIPT_ALREADY_ON_PAGE`）。
 - **寫後讀回**：整頁重讀，核對前面每一塊的 id 與順序沒變、頁底那段和送出的一模一樣，再把每檔的 code block 拼回來比 sha256。
 - **失敗回寫一行**：照本人逐字稿規則，在同一頁最底下追加一個段落「週二對帳單未寫入（EP75 資料期末 2026-11-24）2026-11-24 17:31：<Notion 回的錯誤原文>」，token 一類會遮掉。同一個錯誤再跑一次不重複寫。頁上已有逐字稿時不寫這行（寫了會落在逐字稿後面）；找不到頁時當然也寫不了，只記 feed-status。
@@ -62,7 +62,7 @@
 ## 先紅後綠與負例
 
 - 修前：`node --test podcast/tools/sync-tuesday-scorecard-notion.test.mjs` 因模組不存在而失敗（`ERR_MODULE_NOT_FOUND`）；Python 測試在外層程式不存在時 `FileNotFoundError`。
-- 修後：Node 16 項、Python 7 項全過。
+- 修後：Node 18 項、Python 8 項全過（含 reviewer 第一輪 minor 修正後補的 3 項）。
 
 | 測試 | 證明什麼 |
 | --- | --- |
@@ -77,9 +77,11 @@
 | 九檔缺件／缺檔／缺 JSON／sha 不符 | 缺件清單照契約列出，現有檔照寫 |
 | 沒有收據 | 不連 Notion，記 failed（Python 測試用真的 node CLI 跑這條，不連網） |
 | 寫到一半中斷 | 只清自己建的塊後重寫；混進別人的塊就停、0 刪除 |
+| 複製來的段／別集別週的段 | 建立者不是本程式帳號就 `SECTION_FOREIGN_BLOCK`、別週就 `SECTION_OTHER_EPISODE`，都 0 刪除 |
+| CLI 重用舊結果目錄 | 動 Notion 之前就擋下 |
 | 只讀試跑 | 0 寫入 |
 | HTTP 邊界 | 刪別人的塊、改塊、帶 `after` 插隊、寫別頁、建頁都被擋 |
-| feed-status | STARTED 與結果同一 attempt_id；頁不存在記 failed；崩潰也會收尾；週三／週五列共用不受影響；試跑不記帳 |
+| feed-status | 批次目錄名稱不對也記一筆 failed；STARTED 與結果同一 attempt_id；頁不存在記 failed；崩潰也會收尾；週三／週五列共用不受影響；試跑不記帳 |
 
 ## 登記與指紋
 
@@ -105,10 +107,12 @@ TZ=Asia/Taipei /usr/bin/python3 tools/run-tuesday-scorecard-notion.py \
 ```
 
   第一次先加 `--dry-run` 只讀試跑，確認找得到頁、計畫是 `append`。補寫輪的 `--batch-dir` 要寫死週二那天的目錄（週三跑時 `date +%F` 會是週三）。
-- 憑證名稱（只寫名字）：正式機 `~/.codex/config.toml` 的 `[mcp_servers.notion.env]` `OPENAPI_MCP_HEADERS`（和 JP-58 逐字稿同一把；也接受環境變數 `NOTION_TOKEN`）。U1 沿用正式設定 `.podcast-local.json` 的 workspace，不需新密鑰。正式機這把 Notion 憑證對週三節目頁的寫入權限要另外當次驗證。
+- 憑證名稱（只寫名字）：正式機 `~/.codex/config.toml` 的 `[mcp_servers.notion.env]` `OPENAPI_MCP_HEADERS`（和 JP-58 逐字稿同一把）。外層只把 `HOME`／`PATH`／`LANG`／`TZ` 傳給寫入程式，所以經外層跑時只認 config 這把，不吃環境變數 `NOTION_TOKEN`。U1 沿用正式設定 `.podcast-local.json` 的 workspace，不需新密鑰。正式機這把 Notion 憑證對週三節目頁的寫入權限要另外當次驗證。
 - 建議時間：U1 的時間窗是週二 13:30–18:30，建議週二 17:30 跑「U1＋寫 Notion」，18:15 再跑一次寫 Notion；補寫輪週三 08:00、11:30（再晚寫稿端就用不上）。但照上面的建頁時間，不改寫稿端建頁時點的話，這四輪大多會記「週三節目頁尚未建立」。
 - timer：建議新開一組週二／週三專用的 service＋timer（不要掛進錄音窗會停的逐字稿 postrecord timer，也不要和 drive-receive 共用）。正式機其他 lane 開跑前會核設定檔與 manifest 的指紋（`PODCAST_VM_CONFIG_SHA256`／`PODCAST_VM_MANIFEST_SHA256`）；本票的外層沒有自己做這個核對，U3 要決定是掛進既有核指紋的入口，還是在外層補上。
 - 還要確認：feed-status 根目錄要不要和其他 lane 共用（共用的話本票已證明不會擋週三／週五）。
+- 排程不能和逐字稿重疊：JP-58 寫逐字稿分「先檢查、再寫入」兩步，若週二對帳單剛好在兩步之間寫進同一頁，JP-58 那次會因頁尾多了不認得的內容而停（`APPEND_UNKNOWN_TAIL`）。照上面的時程（週三最晚 11:30，逐字稿在上架後才跑）不會撞到，U3 寫排程時要維持這個先後。
+- 第一次真寫入後要有人看讀回結果：如果真的 Notion 存 code 內容會改字（例如吃掉檔尾換行），每一輪都會判定內容不同、刪掉重寫、再加一行錯誤；看到 `TUESDAY_READBACK_MISMATCH` 就先停排程。
 
 ## 尚未證明
 

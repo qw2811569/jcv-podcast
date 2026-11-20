@@ -1667,7 +1667,7 @@
     },
     {
       "path": "podcast/tools/run-tuesday-scorecard-notion.py",
-      "sha256": "5b36c7c2d4fc6b6a19bfa8b5e06a7813557c5094162858e8ed522e9d2744f415"
+      "sha256": "c3635192fc6dbb0b3740b6a70a3cf091d7d337c5c06e667895193e0cdb23db2c"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
@@ -1751,7 +1751,7 @@
     },
     {
       "path": "podcast/tools/sync-tuesday-scorecard-notion.mjs",
-      "sha256": "6ea905ef4105efa97d883ed122b224d1ac7f3a1191784e7e8769be690a198e95"
+      "sha256": "448ebb32ff24df5e3b17242be039ce1fc35dab8892a06293a5173d9565515e21"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

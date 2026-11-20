@@ -73,6 +73,15 @@ class TuesdayNotionRunnerTest(unittest.TestCase):
         self.assertEqual([r['slot'] for r in rows], ['wed', None, None, 'fri'])
         self.assertEqual([r['sequence'] for r in rows], [1, 2, 3, 4])
 
+    def test_bad_batch_dir_is_still_recorded_and_nothing_is_sent(self):
+        directory = Path(self.tmp) / 'out' / 'not-a-date'
+        directory.mkdir(parents=True)
+        result = self.deliver(directory, lambda *a: self.fail('不得呼叫寫入程式'))
+        rows = ledger(self.feed)
+        self.assertEqual((result['ok'], result['error_code']), (False, 'TUESDAY_BATCH_DIR_INVALID'))
+        self.assertEqual([(r['phase'], r['result'], r['slot']) for r in rows], [('upload', 'failed', None)])
+        self.assertIn('批次目錄名稱不是週二日期', rows[0]['error'])
+
     def test_dry_run_writes_no_ledger(self):
         result = runner.deliver(batch(self.tmp), feed_root=self.feed, work_root=self.work, config='/x', node='/x', dry_run=True,
                                 sync=lambda *a: {'ok': True, 'status': 'DRY_RUN', 'missing': []})

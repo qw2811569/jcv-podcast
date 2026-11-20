@@ -9,7 +9,7 @@ the reason, and the same command can be run again later to fill it in.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, importlib.util, json, os, re, subprocess, uuid
+import argparse, datetime, importlib.util, json, os, re, subprocess, uuid
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -47,7 +47,15 @@ def node_sync(node, batch_dir, config, run_dir, dry_run=False):
 
 def deliver(batch_dir, *, feed_root, work_root, config, node, dry_run=False, sync=node_sync):
     batch_dir = Path(batch_dir).resolve()
-    date, episode = batch_identity(batch_dir)
+    try:
+        date, episode = batch_identity(batch_dir)
+    except ValueError as error:
+        # The attempt is still kept: under today's Taipei date, with the reason, and nothing is sent.
+        today = datetime.datetime.now(feed_status.TAIPEI).date().isoformat()
+        entry = feed_status.FeedStatus(feed_root, date=today, slot=None).record(
+            'upload', 'failed', error=f'批次目錄名稱不是週二日期；{error}；{batch_dir}')
+        return {'ok': False, 'status': 'FAILED', 'error_code': str(error), 'reason': '批次目錄名稱不是週二日期',
+                'missing': [], 'feed_status_attempt_id': entry['attempt_id']}
     history = feed_status.FeedStatus(feed_root, date=date, slot=None, episode=episode)
     run_dir = Path(work_root) / date / uuid.uuid4().hex
     run_dir.parent.mkdir(parents=True, exist_ok=True)
