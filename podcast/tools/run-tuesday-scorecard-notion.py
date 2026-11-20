@@ -26,7 +26,8 @@ SECRET = re.compile(r'(Bearer\s+\S+|\b(?:secret|ntn)_[A-Za-z0-9]{6,})', re.I)
 # JP-68 page step -> feed-status `prepare` row result.
 PAGE_OUTCOMES = {'CREATED': 'PAGE_CREATED', 'EXISTING': 'PAGE_EXISTS', 'CREATE_FAILED': 'failed', 'RESOLVE_FAILED': 'failed'}
 PAGE_REASONS = {'WEDNESDAY_PAGE_CREATE_FAILED': '週三節目頁建立失敗',
-                'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH': '週三節目頁建好後讀回的位置或標題不符'}
+                'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH': '週三節目頁建好後讀回的位置或標題不符',
+                'PRECREATED_RECORD_FAILED': '本機預建紀錄寫入失敗'}
 
 
 def batch_identity(batch_dir):

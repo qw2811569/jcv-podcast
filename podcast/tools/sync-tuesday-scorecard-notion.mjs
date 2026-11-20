@@ -50,6 +50,8 @@ const REASONS = {
   PRECREATED_PAGE_GONE: '本程式預建的頁已被刪除或丟進垃圾桶，不重建',
   PRECREATED_PAGE_MISMATCH: '本程式預建的頁已不在該資料庫或標題已不是本集，不重建',
   PRECREATED_DIR_REQUIRED: '建頁前要有本機預建紀錄目錄',
+  PRECREATED_CREATE_UNRESOLVED: '上次建頁結果不確定或另一輪正在建，查詢也看不到頁，不再建',
+  PRECREATED_RECORD_FAILED: '本機預建紀錄寫入失敗',
   TRANSCRIPT_ALREADY_ON_PAGE: '頁上已有逐字稿，週二對帳單不插隊',
   CONTENT_AFTER_SECTION: '本程式那段後面已有別的內容（例如逐字稿），不替換',
   SECTION_FOREIGN_BLOCK: '本程式那段裡有不是本程式帳號建立的塊（例如複製來的或別人寫的），不替換',
@@ -334,9 +336,16 @@ async function resolveWednesdayPage({ request, headers, batch, precreatedDir, dr
   }
   if (matches.length === 1) return { ...checkId(matches[0]), status: 'EXISTING' }
 
+  // 本機預建紀錄 <precreatedDir>/<episode>.json：送建頁前先以 wx 寫 state=pending（同時當兩輪之間的互斥），
+  // 建成後原子換成 state=created＋page_id。Notion 有 4xx 回應＝確定沒建，才刪掉 pending 讓下一輪重試；
+  // 網路錯、5xx、回應沒有合法 id＝不確定，pending 留著，之後查詢看不到頁就停、不再建，等人確認（不靠下一輪查詢）。
   const markerFile = precreatedDir ? path.join(precreatedDir, `${episode}.json`) : null
   if (markerFile && fs.existsSync(markerFile)) {
     const marker = JSON.parse(readRegular(markerFile).toString('utf8'))
+    if (!marker.page_id) {
+      throw coded('PRECREATED_CREATE_UNRESOLVED', `上次建頁結果不確定或另一輪正在建（${marker.state ?? '無狀態'}，${marker.started_at ?? ''}），` +
+        `查詢也看不到本集頁；到 Notion 確認沒有這頁後刪掉 ${markerFile} 再跑`)
+    }
     let page = null
     try {
       page = await reads(headers, 'GET', `/pages/${encodeURIComponent(marker.page_id)}`)
@@ -359,20 +368,36 @@ async function resolveWednesdayPage({ request, headers, batch, precreatedDir, dr
   const body = precreateBody(titleProperties[0][0], episode)
   const expectedTitle = body.properties[titleProperties[0][0]].title[0].text.content
   if (dryRun) return { status: 'WOULD_CREATE', page_title: expectedTitle }
+  const record = { schema: 'tuesday-precreated-page/v1', episode, title: expectedTitle, database_id: POSTRECORD_DATABASE,
+    batch_date: batch.date }
+  fs.mkdirSync(precreatedDir, { recursive: true, mode: 0o700 })
+  try {
+    fs.writeFileSync(markerFile, `${JSON.stringify({ ...record, state: 'pending', started_at: now().toISOString() }, null, 2)}\n`,
+      { flag: 'wx', mode: 0o600 })
+  } catch (error) {
+    if (error.code === 'EEXIST') throw coded('PRECREATED_CREATE_UNRESOLVED', `另一輪正在建本集頁；紀錄 ${markerFile}`)
+    throw coded('PRECREATED_RECORD_FAILED', `建頁前寫本機紀錄失敗，沒有送建頁：${error.message}`)
+  }
   let reply
   try {
     reply = await guardedRequest(request, null, new Set(), body)(headers, 'POST', '/pages', structuredClone(body))
   } catch (error) {
-    // 有 4xx 回應＝確定沒建；網路錯或 5xx＝不確定有沒有建（unknown_write），下一輪的查詢會看到。
-    throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_FAILED', error.message), { unknownWrite: !/HTTP 4\d\d/u.test(error.message) })
+    const definite = /HTTP 4\d\d/u.test(error.message)
+    if (definite) fs.rmSync(markerFile, { force: true })
+    throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_FAILED', error.message), { unknownWrite: !definite })
   }
   if (!PAGE_ID.test(reply?.id ?? '')) {
     throw Object.assign(coded('WEDNESDAY_PAGE_CREATE_FAILED', `建頁回應沒有合法頁 id：${reply?.id}`), { unknownWrite: true })
   }
-  fs.mkdirSync(precreatedDir, { recursive: true, mode: 0o700 })
-  fs.writeFileSync(markerFile, `${JSON.stringify({ schema: 'tuesday-precreated-page/v1', episode, page_id: reply.id,
-    title: expectedTitle, database_id: POSTRECORD_DATABASE, batch_date: batch.date, created_at: now().toISOString() }, null, 2)}\n`,
-  { flag: 'wx', mode: 0o600 })
+  try {
+    const temporary = `${markerFile}.${process.pid}.tmp`
+    fs.writeFileSync(temporary, `${JSON.stringify({ ...record, state: 'created', page_id: reply.id, created_at: now().toISOString() },
+      null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+    fs.renameSync(temporary, markerFile)
+  } catch (error) {
+    // 頁已建好；pending 紀錄留著，下一輪查詢找到這頁就沿用，查不到也不會再建。
+    throw Object.assign(coded('PRECREATED_RECORD_FAILED', `頁 ${reply.id} 已建好，但本機紀錄沒更新：${error.message}`), { pageId: reply.id })
+  }
   const readback = await reads(headers, 'GET', `/pages/${encodeURIComponent(reply.id)}`)
   if (readback?.id !== reply.id || !alive(readback) || readback.parent?.type !== 'database_id' ||
       !sameDatabase(readback.parent.database_id) || pageTitle(readback) !== expectedTitle) {
@@ -511,7 +536,8 @@ export async function syncTuesdayScorecard({ batchDir, config, outDir, precreate
     binding = await resolveWednesdayPage({ request, headers, batch, precreatedDir, dryRun, now })
   } catch (error) {
     const code = error.code && REASONS[error.code] ? error.code : 'PAGE_RESOLVE_FAILED'
-    const created = code === 'WEDNESDAY_PAGE_CREATE_FAILED' || code === 'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH'
+    const created = ['WEDNESDAY_PAGE_CREATE_FAILED', 'WEDNESDAY_PAGE_CREATE_READBACK_MISMATCH'].includes(code) ||
+      (code === 'PRECREATED_RECORD_FAILED' && Boolean(error.pageId))
     const page = { status: created ? 'CREATE_FAILED' : 'RESOLVE_FAILED', error_code: code,
       error_original: maskSecrets(error.message), unknown_write: Boolean(error.unknownWrite), ...(error.pageId ? { page_id: error.pageId } : {}) }
     return failure(base, code, error, { error_line: { status: 'SKIPPED_NO_PAGE' }, page })

@@ -72,7 +72,7 @@ function appContent() {
 // JP-68：另模擬整庫查詢（不帶 filter、可分頁）、垃圾桶、建頁與讀頁；hideFromQuery 模擬查詢索引慢半拍，
 // onCreate 可改掉 Notion 實際存下的頁（模擬讀回不符）。
 function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成七', blocks: appContent() }], fail, queryPageSize = 100,
-  hideFromQuery = new Set(), onCreate } = {}) {
+  hideFromQuery = new Set(), onCreate, dropCreateResponse = false, hideCreated = false } = {}) {
   const calls = []
   let next = 1
   let nextPage = 1
@@ -105,6 +105,9 @@ function fakeNotion({ pages = [{ id: PAGE_ID, title: 'EP.74｜一週跌掉一成
       onCreate?.(page)
       pages.push(page)
       byId.set(id, page)
+      if (hideCreated) hideFromQuery.add(id)
+      // Notion 其實建好了，但回應在路上丟了。
+      if (dropCreateResponse) throw new Error('POST /pages -> fetch failed (ECONNRESET)')
       return pageObject(page)
     }
     let match = pathname.match(/^\/pages\/([^/]+)$/u)
@@ -422,6 +425,57 @@ test('JP-68 建頁 API 回錯：錯誤原文進結果（頁不存在，不寫錯
   const retry = await run(batchDir, notion, { outDir: path.join(root, 'run2') })
   assert.equal(retry.status, 'WRITTEN')
   assert.equal(episodePages(notion).length, 1)
+})
+
+test('JP-68 Codex 重現：建頁回應遺失＋查詢看不到新頁，重跑不再送建頁；頁看得到後沿用補寫', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const lost = fakeNotion({ pages: [], dropCreateResponse: true, hideCreated: true })
+  const first = await run(batchDir, lost, { outDir: path.join(root, 'run1') })
+  assert.equal(first.error_code, 'WEDNESDAY_PAGE_CREATE_FAILED')
+  assert.equal(first.page.unknown_write, true)
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'precreated', 'ep74.json'), 'utf8')).state, 'pending')
+  const stillHidden = fakeNotion({ pages: lost.pages, hideFromQuery: new Set(lost.pages.map((page) => page.id)) })
+  const second = await run(batchDir, stillHidden, { outDir: path.join(root, 'run2') })
+  assert.equal(second.error_code, 'PRECREATED_CREATE_UNRESOLVED')
+  assert.equal(second.error_line.status, 'SKIPPED_NO_PAGE')
+  assert.equal(creates(stillHidden).length, 0, '結果不確定時不再送建頁')
+  assert.equal(stillHidden.mutations().length, 0)
+  const visible = fakeNotion({ pages: lost.pages })
+  const third = await run(batchDir, visible, { outDir: path.join(root, 'run3') })
+  assert.equal(third.status, 'WRITTEN', JSON.stringify(third))
+  assert.equal(creates(visible).length, 0)
+  assert.equal(episodePages(visible).length, 1, '全程只有一頁')
+})
+
+test('JP-68 兩輪重疊：另一輪的建頁中紀錄還在、查不到頁時不建、不寫', async (t) => {
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  fs.mkdirSync(path.join(root, 'precreated'))
+  fs.writeFileSync(path.join(root, 'precreated', 'ep74.json'), JSON.stringify({ schema: 'tuesday-precreated-page/v1', episode: 'ep74',
+    state: 'pending', started_at: '2026-11-24T09:30:00.000Z' }))
+  const notion = fakeNotion({ pages: [] })
+  const result = await run(batchDir, notion, { outDir: path.join(root, 'run') })
+  assert.equal(result.error_code, 'PRECREATED_CREATE_UNRESOLVED')
+  assert.match(result.error_original, /ep74\.json/u)
+  assert.equal(notion.mutations().length, 0)
+})
+
+test('JP-68 頁建好但本機紀錄寫不進去：記成建頁階段失敗並帶頁 id；重跑查到這頁沿用，不建第二頁', async (t) => {
+  if (process.getuid?.() === 0) return t.skip('root 不受目錄權限限制')
+  const root = tmp(t)
+  const batchDir = makeBatch(root)
+  const dir = path.join(root, 'precreated')
+  const notion = fakeNotion({ pages: [], onCreate: () => fs.chmodSync(dir, 0o500) })
+  t.after(() => { if (fs.existsSync(dir)) fs.chmodSync(dir, 0o700) })
+  const first = await run(batchDir, notion, { outDir: path.join(root, 'run1') })
+  fs.chmodSync(dir, 0o700)
+  assert.equal(first.error_code, 'PRECREATED_RECORD_FAILED')
+  assert.equal(first.page.status, 'CREATE_FAILED')
+  assert.equal(first.page.page_id, episodePages(notion)[0].id)
+  const second = await run(batchDir, notion, { outDir: path.join(root, 'run2') })
+  assert.equal(second.status, 'WRITTEN', JSON.stringify(second))
+  assert.equal(creates(notion).length, 1)
 })
 
 test('JP-68 建頁讀回不符（parent 不是該資料庫）：不寫段；重跑靠預建紀錄停下，不建第二頁', async (t) => {
