@@ -15,9 +15,9 @@
 
 | 入口 | 跑在哪台 | 需要的認證 | 真實成功收據 | 能不能用在 U2 |
 | --- | --- | --- | --- | --- |
-| JP-44／#139 逐字稿 `TranscriptDrive.put()`（`podcast/tools/lib/transcript-drive-adapter.py:46–100`）：Python 起 `codex app-server`，直接 RPC 呼叫 `google_drive.upload_file`／`update_file`，`file_uri` 傳本機絕對路徑字串（`:76`） | 設計給正式機 | 正式機既有 Codex／Drive connector 登入（代表某個人帳號） | **沒有。** 11/17 正式機真測唯一一次 upload 回工具錯誤，結果 `REQUESTED_UNCONFIRMED`，update 與讀回都沒做（`deploy/transcript-feed-20261114/JP-42-RESULT.md:51,95–109`）。JP-44 查明直接 RPC 不會把本機檔轉成 connector 要的檔案物件，同類負件原文 `INVALID_ARGUMENT: file_uri [type]: Expected type ['object'], got str`（`docs/reviews/jp44-drive-upload-path.md`）。PR #146 標題寫「改走已驗證的上傳路」，實際只加了調查文件，沒改程式 | 不能。已證明在正式機失敗 |
+| JP-44／#139 逐字稿 `TranscriptDrive.put()`（`podcast/tools/lib/transcript-drive-adapter.py:46–100`）：Python 起 `codex app-server`，直接 RPC 呼叫 `google_drive.upload_file`／`update_file`，`file_uri` 傳本機絕對路徑字串（`:76`） | 設計給正式機 | 正式機既有 Codex／Drive connector 登入（代表某個人帳號） | **沒有。** 11/17 正式機真測唯一一次 upload 回工具錯誤，結果 `REQUESTED_UNCONFIRMED`，update 與讀回都沒做（`deploy/transcript-feed-20261114/JP-42-RESULT.md:51,95–109`）。JP-44 查明直接 RPC 不會把本機檔轉成 connector 要的檔案物件，同類負件原文 `INVALID_ARGUMENT: file_uri [type]: Expected type ['object'], got str` 來自開發機 11/11 的 `docs/reviews/vm-wakeup-20261111/native-result.json`（不是正式機 11/17 那次；那次的完整錯誤正文沒保存）。PR #146 標題寫「改走已驗證的上傳路」，實際只加了調查文件，沒改程式 | 不能。已證明在正式機失敗 |
 | `lib/drive-native-adapter.py` 的 `NativeDrive`＋`lib/drive-session/readonly-apps-client.py` | 正式機與開發機都在用（正式 drive-receive 收件） | 同上 connector 登入 | 讀取有：list／metadata／fetch | 不能。工具白名單只有 `list_folder`、`get_file_metadata`、`fetch`、`search`（`drive-native-adapter.py:9–10`），**是唯讀**，沒有寫入能力 |
-| 開發機 drive-feed 上傳（`podcast/tools/drive-cycle.py` 的 upload／attempt） | 只限開發機：metadata 必須是 `jcv-code-dev`／`serious-courage-498515-g0`（`:1290`），透過 P1 `scripts/launch-codex.sh` 啟 Codex agent（`:1411`） | 開發機 Codex 登入＋模型回合 | **有。** 11/13 週五 70 檔逐檔讀回 SHA 相符（JP-44 重核） | 不能。綁開發機（本人 11/20：排程只留正式機），而且每次上傳都要開模型（花錢、正式機不准用 AI） |
+| 開發機 drive-feed 上傳（`podcast/tools/drive-cycle.py` 的 upload／attempt） | 只限開發機：metadata 必須是 `jcv-code-dev`／`serious-courage-498515-g0`（`:1290`），透過 P1 `scripts/launch-codex.sh` 啟 Codex agent（`:1411`），每次上傳都開一個模型回合 | 開發機 Codex 登入＋模型回合 | **有。** 11/13 週五 70 檔逐檔讀回 SHA 相符（JP-44 重核） | 不能。程式只准在開發機跑（本人 11/20：排程只留正式機），而且靠模型回合上傳，正式機不准用 AI（JP-44 時 Assistant 依此裁示不採模型上傳） |
 | `podcast/tools/dev-channel-poller.py` 回覆上傳（`put()`，`:110–130`） | 只限開發機（`:661` 核 jcv-code-dev） | 開發機 connector；實際寫入靠 launcher 開模型（`:26,342–345`） | 有開發機 ACK／ANS 收據 | 不能。同上：開發機＋模型。程式內直接 RPC 那段同樣傳路徑字串，`:345` 自己註明「該舊入口沒有 file-reference 轉換」 |
 | `podcast/tools/blocked-data-mirror.py` | 開發機（檔頭 `Development-only raw mirror…; existing feed launcher uploads`） | 交給 drive-feed launcher 上傳 | 走 drive-feed 那條 | 不能。自己不上傳，靠開發機模型那條 |
 | `podcast/tools/backup-raw.mjs`（rclone） | 本人 Mac（找 `/opt/homebrew/bin/rclone`，`:42`） | rclone remote 的 Google OAuth | Mac 備份用，非 inbox | 不能。正式機有沒有 rclone 與 OAuth 設定未查，就算有也是一把新的 Drive 憑證，不在本票授權 |
@@ -32,7 +32,7 @@ brief 的三個條件——能在正式機跑、不新增密鑰、不花錢—�
 
 - 能在正式機跑的寫入路（逐字稿 put、服務帳號）都已有正式機的**真失敗**原件，不是沒試過。
 - 有真成功收據的路（drive-feed、dev-channel）都綁開發機而且每次開模型。
-- 剩下的辦法都要新東西：新 OAuth 憑證、停機改 scope 加共用雲端硬碟，或等 Codex 出公開的檔案轉換入口。前兩項本人已明確不採（JP-44 時不採模型上傳；11/19 改走 Notion）。
+- 剩下的辦法都要新東西：新 OAuth 憑證、停機改 scope 加共用雲端硬碟，或等 Codex 出公開的檔案轉換入口。其中共用雲端硬碟本人 11/19 已取消（改走 Notion）；OAuth 本人沒有否決過（JP-44 列為候選），但它是新增長期密鑰，本票無權新增，所以也不能由本票直接做。
 
 依 brief「沒有任何一條合法可用就停在這裡」，本票不寫 `feed-delivery.py`／`deliver-tuesday-scorecard.py`，也不寫 fake transport 測試——在沒有真入口時寫投遞程式，只會產出一個 fake 綠、正式機永遠跑不動的東西。
 
@@ -41,15 +41,16 @@ brief 的三個條件——能在正式機跑、不新增密鑰、不花錢—�
 | 缺的東西 | 誰能補 | 補了之後 |
 | --- | --- | --- |
 | 選定週二對帳單的投遞目的地與路線 | 本人（一個選擇） | 依下節開窄票 |
-| 若選 Drive 直傳：共用雲端硬碟＋服務帳號成員＋停機改 scope `cloud-platform,drive`（JP-56 第一、二段） | 本人建共用雲端硬碟（約 10 分鐘），OPS 停機改 scope | 本票的程式設計可直接套用，inbox 改成共用雲端硬碟裡的資料夾；但寫稿端要改讀新資料夾 |
+| 若選 Drive 直傳：共用雲端硬碟＋服務帳號成員＋停機改 scope `cloud-platform,drive`（JP-56 第一、二段） | 本人建共用雲端硬碟（約 10 分鐘）；若加不進服務帳號，要 Workspace 管理員打開「允許組織外身分存取共用雲端硬碟」（JP-56 第一段第 3 步）；OPS 停機改 scope | 還要新寫一支用服務帳號 token 直接打 Drive API 的上傳程式（現有 connector 路線不能用）；inbox 改成共用雲端硬碟裡的資料夾，寫稿端要改讀新資料夾 |
 | 若選 OAuth：本人帳號的 Drive OAuth 憑證（JP-44 列的候選名：`JP44_DRIVE_OAUTH_CLIENT_ID`、`JP44_DRIVE_OAUTH_CLIENT_SECRET`、`JP44_DRIVE_OAUTH_REFRESH_TOKEN`，尚未提供） | 本人或帳號 owner 授權一次 | 可寫原 inbox；但這是新增長期密鑰，本票不准 |
 | 若選 Notion：正式機那把 Notion 憑證對目標頁的寫入權限當次證明；週二對帳單寫到哪一頁 | 本人裁示頁面；部署 owner 驗權限 | 沿 JP-58 的寫法與讀回收據 |
 
 ## 給本人的選項（只需選一個）
 
-1. **比照逐字稿走 Notion（建議）**：正式機把九檔 JSON／CSV 內容寫進當集週三節目的 Notion 頁最底下（或附件），寫稿端自己搬到 Drive。理由：正式機已有 Notion 入口、JP-58 已有同型寫法和讀回收據可抄、不用停機也不用新密鑰，和本人 11/19「搬到 Drive 由寫稿端負責」同一個方向。要本人點頭的是：這是「Notion 只由 Claude app 寫」之外的第二個程式寫入例外（第一個是逐字稿頁尾）。
-2. **改回共用雲端硬碟直傳**：重啟 11/19 取消的 JP-56 路線，本人要建共用雲端硬碟，正式機要停機 5–8 分鐘。好處是真的進 Drive；代價是要停機、寫稿端換資料夾。
-3. **先不做**：週二對帳單維持在正式機本地產出（U1 已能產），11/24 寫稿端拿不到，週三照舊從 brief 讀。
+1. **比照逐字稿走 Notion（建議）**：正式機把九檔 JSON／CSV 內容寫進當集週三節目的 Notion 頁最底下（或附件），寫稿端自己搬到 Drive。理由：正式機已有 Notion 設定、JP-58 已有同型寫法和讀回收據格式可抄（但正式機那把 Notion 憑證的寫入權限還沒當次驗過，要另證一次）、不用停機也不用新密鑰，和本人 11/19「搬到 Drive 由寫稿端負責」同一個方向。要本人點頭的是：這是「Notion 只由 Claude app 寫」之外的第二個程式寫入例外（第一個是逐字稿頁尾）。
+2. **改回共用雲端硬碟直傳**：重啟 11/19 取消的 JP-56 路線，本人要建共用雲端硬碟，正式機要停機 5–8 分鐘。好處是真的進 Drive；代價是要停機、可能要 Workspace 管理員改設定、要新寫服務帳號上傳程式、寫稿端換資料夾。
+3. **本人帳號 OAuth 直接寫原 inbox**：本人或帳號 owner 授權一次，把三個憑證放進 herdr-secret（候選名見上表），正式機程式用它直接打 Drive API 寫原 inbox `1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ`。好處是不停機、寫稿端不用換資料夾；代價是多一把長期密鑰要保管與輪替，且要新寫上傳程式。
+4. **先不做**：週二對帳單維持在正式機本地產出（U1 已能產），11/24 寫稿端拿不到，週三照舊從 brief 讀。
 
 ## 路線定了以後 U2 要怎麼做（已核的可共用件）
 
