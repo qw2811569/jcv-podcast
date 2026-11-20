@@ -30,5 +30,5 @@
 ## 重跑方式
 
 - 測試檔名有點，Python 要直接執行：`python3 podcast/tools/formal-reader.test.py`，不能用 `python3 -m unittest`。
-- worktree 沒有 `node_modules`；本票暫時用捷徑指向主工作樹的（已被 `.gitignore` 忽略，沒有 commit）。瀏覽器測試要加 `PLAYWRIGHT_BROWSERS_PATH=/home/chenkuichen/.cache/ms-playwright`。
+- worktree 沒有 `node_modules`；本票暫時用捷徑指向主工作樹的，用完已刪（`.gitignore` 的 `node_modules/` 不會忽略捷徑，小心別 commit 到）。瀏覽器測試要加 `PLAYWRIGHT_BROWSERS_PATH=/home/chenkuichen/.cache/ms-playwright`。
 - #97 的實測腳本放在本票 `.tmp/triage/probe97/probe.mjs`（不 commit）。
