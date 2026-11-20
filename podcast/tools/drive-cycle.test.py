@@ -650,6 +650,49 @@ class CycleTest(unittest.TestCase):
             replay.change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
 
+    def test_jp60_relist_at_200_after_proven_191_matches_real_fri2_order(self):
+        # 2026-11-20 fri-2 (EVENT_LIST_INCOMPLETE): the inbox held 191 files; the model listed
+        # 100 (full) -> 200 (191, complete), then relisted directly at 200 after every upload
+        # (192..198). A folder already proven complete in this run may restart at the smallest
+        # scan limit above that proven count; everything else stays strict.
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            base=copy.deepcopy(trace['events'])
+            index=next(i for i,e in enumerate(base) if e['tool']=='google_drive.list_folder')
+            first=base[index]
+            self.assertTrue(first['arguments']['url'].endswith(m.INBOX_FOLDER))
+            original=first['result']['structuredContent']['files']
+            grown=original+[{'id':'filler-%03d'%i,'title':'irrelevant-%03d'%i} for i in range(205-len(original))]
+            def scan(top_k,files):
+                event=copy.deepcopy(first);event['arguments']['top_k']=top_k
+                event['result']['structuredContent']={'files':files};return event
+            def verify(head,tail=()):
+                events=copy.deepcopy(base);events[index:index+1]=list(head)
+                at=next(i for i,e in enumerate(events) if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==replay.PACKET)
+                events[at:at]=list(tail);trace['events']=events
+                replay.change_trace(receipt,trace)
+                return m.verify_upload_receipt(ready,receipt)
+            proven=[scan(100,grown[:100]),scan(200,grown[:191])]
+            real=[scan(200,grown[:n]) for n in range(192,199)]
+            self.assertEqual(verify(proven+real[:3],real[3:])['status'],'DONE')
+            # A full relist still has to widen to the next limit before it counts.
+            self.assertEqual(verify(proven,[scan(200,grown[:200]),scan(400,grown[:201])])['status'],'DONE')
+            negatives={
+                'first listing of the folder at 200':([scan(200,grown[:191])],()),
+                'relist dropped an id from the proven listing':(proven,[scan(200,grown[1:193])]),
+                'relist returned fewer rows than proven':(proven,[scan(200,grown[:150])]),
+                'relist jumped past 200 to 400':(proven,[scan(400,grown[:192])]),
+                'relist full at 200 then no widening':(proven,[scan(200,grown[:200])]),
+                'relist above top_k':(proven,[scan(200,grown[:201])]),
+                'relist flagged truncated':(proven,[dict(scan(200,grown[:192]),result={'structuredContent':{'files':grown[:192],'truncated':True}})]),
+            }
+            for name,(head,tail) in negatives.items():
+                with self.subTest(name),self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):
+                    verify(head,tail)
+
     def test_144_new_original_uploads_and_all_raw_readbacks_gate_packet_after_expansion(self):
         import copy,base64
         spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))

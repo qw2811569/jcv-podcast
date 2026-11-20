@@ -321,6 +321,9 @@ def verify_upload_events(ready, delivered, final):
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
     pending_scans = {}
+    # Last complete listing per folder in this trace; unlike `listings` it survives a
+    # relist in progress, so a relist may restart just above that proven count.
+    proven_listings = {}
     created_files, pending_readbacks = set(), set()
     verified_folders, created_folders = set(), set()
     packet_complete = False
@@ -342,11 +345,13 @@ def verify_upload_events(ready, delivered, final):
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             try:
-                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]))
+                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]),
+                                                      proven_listings.get(match[1]))
             except ValueError as error:
                 raise ValueError('EVENT_LIST_INCOMPLETE') from error
             if complete:
                 listings[match[1]] = value['files']
+                proven_listings[match[1]] = value['files']
                 pending_scans.pop(match[1], None)
                 # An early raw read is provisional until a later complete listing
                 # proves the newly uploaded ID is the only file with that name.
@@ -1454,6 +1459,9 @@ def main(argv=None):
 google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_token。
 對每個 folder 先 top_k=100；剛好滿額且無不完整旗標時依序以 200、400、800、1600
 重新列舉同 folder；後次必包含前次全部 ID 且筆數增加。不得合併不完整清單後宣稱完整。
+同一輪已完整列舉過的 folder（例如上傳後重列），新一串可從 100 開始，也可直接從
+「大於上次完整筆數的最小檔位」開始（上次完整 191 筆→直接 200；剛好 200 筆→400），
+不得跳更大；這次必須包含上次完整清單全部 ID。滿額照樣依序往下一檔擴列。
 任何 partial/truncated/incomplete/incompleteSearch/has_more/hasMore/next cursor/token
 或 complete 非 true 一律 STOP。滿 1600、無進展、ID 消失也 STOP。
 只有最後一次筆數小於 top_k、無不完整旗標，才准沿既有同父同名唯一的 reuse/upload/update
