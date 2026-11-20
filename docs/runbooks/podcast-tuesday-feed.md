@@ -1,6 +1,6 @@
 # 週二對帳單 → 週三節目 Notion 頁底（正式排程）
 
-正式機上一組獨立的 service＋timer，把週二的九檔對帳單寫進本週週三那一集 Notion 節目頁的最底下。部署與啟用照 [U3 部署操作單](../reviews/u3-tuesday-scorecard-deploy-runbook.md)；本頁是日常怎麼看、怎麼停。
+正式機上一組獨立的 service＋timer，把週二的對帳單（九檔股票、七個資料檔加一份收據）寫進本週週三那一集 Notion 節目頁的最底下。部署與啟用照 [U3 部署操作單](../reviews/u3-tuesday-scorecard-deploy-runbook.md)；本頁是日常怎麼看、怎麼停。
 
 ## 排程與每一輪做什麼
 
@@ -36,7 +36,7 @@ journalctl --user -u jcv-podcast-tuesday-scorecard.service --since today --no-pa
 python3 -c 'import json; [print(r["time_taipei"], r["date"], r["episode"], r["result"], r.get("error","")[:120]) for r in json.load(open("/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard-feed/inbox/feed-status.json"))["attempts"][-6:]]'
 ```
 
-- 入口最後一行 JSON：`status` 是 `WRITTEN`／`REPLACED`／`ALREADY_DONE` 代表頁底已有正確內容；`FAILED` 看 `notion.error_code`。
+- 入口最後一行 JSON：`status` 是 `WRITTEN`／`REPLACED`／`ALREADY_DONE` 代表頁底已有正確內容；`FAILED` 看 `notion.error_code`。週二那兩輪也要看 `u1.ok`：U1 失敗時入口回 `ok:false`（service 顯示失敗），即使 `status` 是前一輪留下的 `ALREADY_DONE`。
 - service `Result=exit-code`（`ExecMainStatus=2`）代表這輪沒寫成，不是 systemd 壞掉；原因在 journal 那行 JSON 和 feed-status。
 - 常見失敗碼：`WEDNESDAY_PAGE_NOT_CREATED`（週三頁還沒建）、`TRANSCRIPT_ALREADY_ON_PAGE`（逐字稿已在，不插隊）、`TUESDAY_READBACK_MISMATCH`（讀回不符，先停排程查 Notion 是否改了字）、`TUESDAY_TICK_*_PIN_MISMATCH`（指紋不符，部署或設定沒對齊）。
 

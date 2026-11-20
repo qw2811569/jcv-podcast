@@ -145,6 +145,20 @@ class TickBehaviourTest(unittest.TestCase):
         self.assertEqual([c[0] for c in self.calls], ['u1', 'notion'])
         self.assertFalse(result['ok']); self.assertEqual(result['u1']['error'], 'boom')
 
+    def test_tuesday_u1_failure_with_notion_already_done_is_still_a_failed_round(self):
+        result = tick_module.tick(self.args, now=taipei('2026-11-24T18:15:00'), u1=self.u1(False),
+                                  notion=self.notion('ALREADY_DONE'))
+        self.assertFalse(result['ok']); self.assertEqual(result['status'], 'ALREADY_DONE')
+
+    def test_notion_runner_timeout_returns_json_instead_of_a_traceback(self):
+        original = tick_module.subprocess.run
+        def slow(*a, **kw):
+            raise tick_module.subprocess.TimeoutExpired(a[0], kw.get('timeout'))
+        tick_module.subprocess.run = slow
+        self.addCleanup(setattr, tick_module.subprocess, 'run', original)
+        result = tick_module.run_notion(str(self.node), self.tmp / 'out/2026-11-25', self.args)
+        self.assertEqual(result['error_code'], 'TUESDAY_NOTION_RUNNER_TIMEOUT'); self.assertFalse(result['ok'])
+
     def test_wednesday_only_fills_in_yesterdays_batch_and_never_runs_u1(self):
         for clock in ('2026-11-25T08:00:00', '2026-11-25T11:30:00'):
             self.calls.clear()

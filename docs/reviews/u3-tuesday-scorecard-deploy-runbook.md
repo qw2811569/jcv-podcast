@@ -13,7 +13,7 @@
 - **tick（入口）**：`podcast/tools/run-tuesday-scorecard-tick.py`。四個時點同一支，靠台北時間決定做什麼；時窗外啟動直接回 `OUTSIDE_WINDOW`。
 - **指紋（pin）**：正式機每支排程開跑前比對設定檔、manifest 與每個程式檔的 SHA256；對不上就拒跑。新入口沿用同一份 `~/.config/jcv-podcast/drive-receive-pins.env`。
 - **部署控制器 v4**：JP-59 那套只換檔、可回退的工具（`controller.py preflight → backup → quiesce/observe → install → verify → resume`）。它只裝程式，不裝 unit、不 enable timer。
-- **唯讀探針**：用只有一張收據的假批次叫 JP-65 寫入程式 `--dry-run`，它會連真 Notion 查資料庫、找頁、讀頁尾，但 `notion_writes` 恆為 0，也不記帳。
+- **唯讀探針**：用只有一張收據的假批次叫 JP-65 寫入程式 `--dry-run`，它會連真 Notion 查資料庫、找頁、讀頁尾，不寫 Notion、也不記帳。原版 JP-65 在 dry-run「判斷失敗」時仍會在頁底寫一行錯誤；本票已最小修正（`sync-tuesday-scorecard-notion.mjs`，dry-run 失敗回 `error_line.status = SKIPPED_DRY_RUN`，附測試），修正版跟著本包上正式機，所以第 6.2、第 8 節的 dry-run 都是零寫入。
 
 ## 1. 部署前提（缺一就不部署）
 
@@ -32,7 +32,7 @@
 | 新增 | `deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer` | JP-66 | 同上 |
 | 新增 | `podcast/tools/run-tuesday-scorecard-tick.py` | JP-66 | 只被新 service 呼叫；沒 enable timer 就不會跑 |
 | 新增 | `podcast/tools/run-tuesday-scorecard-notion.py` | JP-65（#162） | 只被新入口呼叫 |
-| 新增 | `podcast/tools/sync-tuesday-scorecard-notion.mjs` | JP-65（#162） | 只被上面那支呼叫；唯一會寫 Notion 的新程式 |
+| 新增 | `podcast/tools/sync-tuesday-scorecard-notion.mjs` | JP-65（#162）＋JP-66 一行修正（dry-run 失敗不寫錯誤行） | 只被上面那支呼叫；唯一會寫 Notion 的新程式 |
 | 新增 | `podcast/tools/prepare-tuesday-scorecard.mjs` | 程式來自 JP-53（#152，`9f4aa805`）；JP-65 才登記進 manifest | 只被新入口呼叫；寫正式樹外的批次目錄 |
 | 新增 | `podcast/tools/lib/feed-status.py` | 程式來自 JP-54（`208892cf`）；JP-65 才登記進 manifest | 只被 JP-65 外層呼叫；正式機原本沒有任何程式用它 |
 | 修改 | `podcast/tools/lib/drive-native-adapter.py` | JP-60（#159，`c9c9e52b`） | 正式機 `drive-receive`（週三、週五 13:35 起每 5 分）會載入新版。改動是 `listing_scan()` 多一個 `baseline` 參數；正式機這條路徑（同檔第 130 行 `listing_scan(value, limit, previous)`）不傳 `baseline`，`relist_start_limits(None)` 回原本的 `(DEFAULT_PAGE_LIMIT,)`，行為不變。唯一傳 `baseline` 的是開發機 `drive-cycle.py`，不在正式 manifest。**不新增 unit、不改 unit、不開始新行為** |
@@ -43,7 +43,7 @@
 
 - **誰**：部署工具 owner（Codex worker，另開 Herdr 票），照 JP-59 做法。
 - **何時**：第 1 節前提 1、2 都成立之後、部署窗口之前（建議 11/23 週一上午窗口前完成）。
-- **要改的只有常數**：`ATTEMPT='u3-<TARGET 前 8 碼>-v4'`、`TARGET=<合併後 release HEAD>`、`NEW_FILES=<TARGET manifest 減 d561f472 manifest 的新增檔>`（本票為上表 7 檔，加 JP-68 新增的），BASE 改核路線 B 後的正式機（release `d561f472…`／manifest `07a28ae3…`／config 照當時正式機實值）。控制器 verify 會自動把 `NEW_FILES` 裡的 unit 名稱當成「必須仍未安裝」核對（`controller.py` 第 211 行從 `NEW_FILES` 推出），所以 verify 階段新 timer 還沒裝是對的。
+- **控制器要改的常數**（`controller.py` 第 12–25 行）：`ATTEMPT='u3-<TARGET 前 8 碼>-v4'`；`BASE='d561f472fe049b7b918fdd888c7bd19e2088a7dc'`、`BASE_MANIFEST='07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d'`、`BASE_CONFIG=<封包當時正式機 .podcast-local.json 的實際 SHA256>`（路線 B 4.2 加了 `postrecord` 段就不再是 `5db19995…`）；`TARGET=<合併後 release HEAD>`、`TARGET_MANIFEST=<它的 manifest SHA256>`；`MANIFEST_COUNTS={BASE_MANIFEST:470, TARGET_MANIFEST:<477＋JP-68 新增數>}`；`ARCHIVE_ENTRIES=<TARGET 檔數＋1>`；`NEW_FILES=<TARGET manifest 減 d561f472 manifest 的新增檔>`（本票為上表 7 檔，加 JP-68 新增的）。另外要重建 `runtime.tar.gz`、`baseline-runtime.tar.gz`、`seal.json`，並更新 `test_controller.py` 的預期值後重跑控制器測試。控制器 verify 會自動把 `NEW_FILES` 裡的 unit 名稱當成「必須仍未安裝」核對（`controller.py` 第 211 行從 `NEW_FILES` 推出），所以 verify 階段新 timer 還沒裝是對的。
 - **交件**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-u3-<TARGET 前 8 碼>-v4/`，含 `RUNBOOK.md`、`PACKAGE-SHA256SUMS`、`controller/seal.json`、控制器測試輸出、`evidence/change-list.md`（就是本單第 2 節加 JP-68 的實值）。下面第 4 節的 `$PKG`、`$ATTEMPT`、`$SEAL_SHA` 以該封包的值為準。
 
 ## 4. 換程式檔：控制器 v4（正式機，chenkuichen，不 sudo）
@@ -116,15 +116,20 @@ cd /home/chenkuichen/app/jcv-podcast/podcast && TZ=Asia/Taipei /usr/bin/python3 
 test ! -e $P/feed && echo NO_LEDGER_WRITTEN
 ```
 
-要看到：`"status": "DRY_RUN"`、`"page_id": "41b41c31-5276-81cd-92db-fd71088b8d2d"`、`NO_LEDGER_WRITTEN`；`$P/runs/*/*/result.json` 裡 `"notion_writes": 0`、`plan` 是 `append`（缺件清單會列一堆「缺檔」，探針本來就沒放資料檔，正常）。開發機已用假 Notion 跑過同一條：只發出 `GET /databases/…`、`POST /databases/…/query`（查詢，不寫）、`GET /users/me`、`GET /blocks/…/children` 四種請求。
+要看到 `NO_LEDGER_WRITTEN`，加上下面兩種結果之一（兩種都代表資料庫查詢、找頁、讀頁尾都成功了）：
 
-失敗怎麼讀：`HTTP 401 unauthorized` 是憑證無效；`HTTP 404 object_not_found` 打在 `/databases/2f241c31-…` 是資料庫沒分享給這把憑證的整合；`WEDNESDAY_PAGE_AMBIGUOUS` 是 EP73 有兩頁。任何失敗都不 enable，交 owner。
+- `"status": "DRY_RUN"`、`"page_id": "41b41c31-5276-81cd-92db-fd71088b8d2d"`；`$P/runs/*/*/result.json` 裡 `"notion_writes": 0`、`plan` 是 `append`。
+- `"ok": false`、`"error_code": "TRANSCRIPT_ALREADY_ON_PAGE"`、`"page_id": "41b41c31-5276-81cd-92db-fd71088b8d2d"`：EP73 頁尾已有逐字稿（路線 B 4.3 開了之後就會），程式照規矩不插隊；讀取權限一樣證明到了。`result.json` 裡 `error_line.status` 是 `SKIPPED_DRY_RUN`，沒有寫頁。
+
+缺件清單會列一堆「缺檔」，探針本來就沒放資料檔，正常。開發機已用假 Notion 跑過同一條：只發出 `GET /databases/…`、`POST /databases/…/query`（查詢，不寫）、`GET /users/me`、`GET /blocks/…/children` 四種請求。
+
+其他結果都算失敗。怎麼讀：`HTTP 401 unauthorized` 是憑證無效；`HTTP 404 object_not_found` 打在 `/databases/2f241c31-…` 是資料庫沒分享給這把憑證的整合；`WEDNESDAY_PAGE_AMBIGUOUS` 是 EP73 有兩頁。任何失敗都不 enable，交 owner。
 
 ### 6.3 Notion 憑證：寫入與「建頁」權限
 
 Notion API 沒有「不寫就能問有沒有寫入權」的端點，所以當次驗證分兩層，都不寫真 Notion：
 
-1. **整合設定（唯讀看畫面）**：由本人或 app Assistant 用本人帳號開 Notion「設定 → 連線／整合」，找到這把憑證所屬的整合，截圖確認勾選「讀取內容」「更新內容」「插入內容」三項；再到「主題與內容」資料庫右上「⋯ → 連線」確認列出同一個整合。JP-65 寫頁尾用的是「插入內容」（在頁底加塊）與刪自己建的塊；JP-68 在資料庫裡建 `EP.NN｜` 頁也是「插入內容」。三項缺任何一項就不 enable。
+1. **整合設定（唯讀看畫面）**：由本人或 app Assistant 用本人帳號開 Notion「設定 → 連線／整合」，找到這把憑證所屬的整合，截圖確認勾選「讀取內容」「更新內容」「插入內容」三項；再到「主題與內容」資料庫右上「⋯ → 連線」確認列出同一個整合。JP-65 在頁底加塊要「插入內容」、刪自己那段舊塊要「更新內容」；JP-68 在資料庫裡建 `EP.NN｜` 頁要「插入內容」。三項缺任何一項就不 enable。
 2. **既有寫入紀錄（若已有）**：同一把憑證若已在路線 B 4.3 後自動寫過逐字稿（例如 EP73 頁尾），代表它對節目頁有「插入內容」。這只證明在既有頁加塊，**不證明能在資料庫建頁**；建頁的第一個實證是 11/24 17:30 JP-68 那一輪（第 8 節讀回）。
 
 若本人要在 11/24 前就實證建頁，需要本人另外點頭一次真寫入（在「主題與內容」建一頁測試頁再封存），本單不預設做。
@@ -148,10 +153,10 @@ systemctl --user is-active jcv-podcast-tuesday-scorecard.service
 | 看什麼 | 指令或位置 | 過關條件 |
 | --- | --- | --- |
 | 真的是 timer 觸發 | `systemctl --user show jcv-podcast-tuesday-scorecard.service -p Result,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp` | 開始時間 17:30:0x；不是手動 start |
-| 入口結果 | `journalctl --user -u jcv-podcast-tuesday-scorecard.service --since '2026-11-24 17:29' --no-pager` 最後一行 JSON | `"mode": "tuesday"`、`"batch_date": "2026-11-24"`、`u1.ok` 為 true、`status` 是 `WRITTEN` |
+| 入口結果 | `journalctl --user -u jcv-podcast-tuesday-scorecard.service --since '2026-11-24 17:29' --no-pager` 最後一行 JSON | `"mode": "tuesday"`、`"batch_date": "2026-11-24"`、`u1.ok` 為 true、`status` 是 `WRITTEN`、`ok` 為 true（U1 失敗時即使 Notion 已寫過，入口也回 `ok:false`、service 顯示失敗） |
 | U1 批次 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24/tuesday-scorecard-ready.json` | `status` 為 `TUESDAY_DATA_READY`、`episode` 是本週週三集、七個資料檔都在且 sha256 與收據相同 |
 | 嘗試紀錄 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard-feed/inbox/feed-status.json` | 同一 `attempt_id` 一筆 `STARTED`、一筆 `WRITTEN`；`date` 2026-11-24、`slot` null；18:15 那輪是 `ALREADY_DONE` |
-| **恰好一頁 `EP.NN｜`**（本人 11/21 補充） | 用第 6.2 的指令，但 `--batch-dir` 改成真批次 `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24`、`--work-root` 改成 `$P/runs-acceptance`，加 `--dry-run` | `"status": "DRY_RUN"`、`page_id` 有值、`result.json` 的 `plan` 為 `done`。寫入程式找頁時用資料庫標題前綴查詢，**不是恰好一頁就報錯**：0 頁回 `WEDNESDAY_PAGE_NOT_CREATED`、2 頁以上回 `WEDNESDAY_PAGE_AMBIGUOUS`，所以 `DRY_RUN` 成功本身就是「恰好一頁」的讀回。把 `page_id`、`page_title` 抄進收據 |
+| **恰好一頁 `EP.NN｜`**（本人 11/21 補充） | 新的 shell 先 `P=/home/chenkuichen/app/jcv-podcast/.tmp/u3-acceptance-20261124 && test -d $P && echo ACCEPTANCE_DIR_OK`，再跑第 6.2 第三條指令，但 `--batch-dir` 改成真批次 `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24`、`--feed-status-root` 改成 `$P/feed-dryrun`、`--work-root` 改成 `$P/runs-dryrun`（保留 `--dry-run`） | `"status": "DRY_RUN"`、`page_id` 有值、`result.json` 的 `plan` 為 `done`。寫入程式找頁時用資料庫標題前綴查詢，**不是恰好一頁就報錯**：0 頁回 `WEDNESDAY_PAGE_NOT_CREATED`、2 頁以上回 `WEDNESDAY_PAGE_AMBIGUOUS`，所以 `DRY_RUN` 成功本身就是「恰好一頁」的讀回。把 `page_id`、`page_title` 抄進收據 |
 | 頁底內容 | 同上 `result.json`；或 Notion 打開該頁 | 原 app 內容在上、對帳單段在最底下，開始標記 `〔週二對帳單·程式區塊·開始〕EPNN 資料期末 2026-11-24` |
 | 讀回一致 | journal JSON 與 feed-status | 沒有 `TUESDAY_READBACK_MISMATCH`。**出現就先 `systemctl --user disable --now jcv-podcast-tuesday-scorecard.timer`**，否則每輪都會判定內容不同、刪掉重寫（JP-65 報告已提） |
 | 週三兩輪 | 11/25 08:00、11:30 journal | `"mode": "wednesday"`、`"batch_date": "2026-11-24"`、`status` 為 `ALREADY_DONE`，沒有 U1 紀錄 |
@@ -197,7 +202,8 @@ test ! -e /home/chenkuichen/.config/systemd/user/timers.target.wants/jcv-podcast
 - `systemd-analyze --user verify` 兩個 unit：無輸出（負例：故意寫錯星期會印 `Failed to parse calendar specification`，證明「沒輸出」有意義）。
 - `systemd-analyze calendar` 四個時點下次觸發：見第 7 節。
 - `python3 deploy/check-runtime-closure.py`：`PASS`，無缺件、無未登記、無指紋不符；新 service → 入口 → JP-65 兩支＋U1＋feed-status 都在閉包內。`--isolated`（只用 manifest 檔安裝）：`PASS`，477 檔，五 lane `VERIFIED_ONLY`。
-- `python3 podcast/tools/run-tuesday-scorecard-tick.test.py`：21 項全過，含 manifest-only 樹＋假 Notion 端到端（週三補寫一次寫入、再跑 `ALREADY_DONE`；週二頁未建記 failed、週三補寫成功；U1 失敗沒批次不連 Notion；假 Node 擋所有其他網路）。
+- JP-65 dry-run 缺陷（reviewer 找到）：先紅後綠。修前新測試 `error_line.status` 實得 `WRITTEN`（dry-run 真的寫了一行）；修後 `sync-tuesday-scorecard-notion.test.mjs` 19 項全過。
+- `python3 podcast/tools/run-tuesday-scorecard-tick.test.py`：23 項全過，含 manifest-only 樹＋假 Notion 端到端（週三補寫一次寫入、再跑 `ALREADY_DONE`；週二頁未建記 failed、週三補寫成功；U1 失敗沒批次不連 Notion；假 Node 擋所有其他網路）。
 - 既有相關測試：`run-temporary-vm-lane`／`previous-friday`／`sync-tuesday-scorecard-notion`（node，49 項）、`run-tuesday-scorecard-notion`（8）、`runtime-manifest`（4）、`drive-receive-tick`（14）、`test_postrecord_deployment`（2）全過。
 - 照 ExecStart 參數在開發機（週六）跑入口：`{"status": "OUTSIDE_WINDOW", "ok": true}`，三個資料目錄跑前跑後都不存在。
 - 唯讀探針（第 6.2）用假 Notion 跑過：`DRY_RUN`、`notion_writes: 0`、不記帳。

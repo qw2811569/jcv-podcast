@@ -29,6 +29,7 @@ REQUIRED_PINS = (
 TUESDAY_WINDOW = (datetime.time(13, 30), datetime.time(18, 30))
 WEDNESDAY_WINDOW = (datetime.time(0, 0), datetime.time(12, 0))
 U1_TIMEOUT_SECONDS = 35 * 60
+NOTION_TIMEOUT_SECONDS = 20 * 60
 
 
 def sha(raw):
@@ -104,8 +105,12 @@ def run_notion(node, batch_dir, args):
             str(ROOT / 'podcast/tools/run-tuesday-scorecard-notion.py'), '--batch-dir', str(batch_dir),
             '--notion-config', args.notion_config, '--feed-status-root', args.feed_status_root,
             '--work-root', args.work_root, '--node', node]
-    done = subprocess.run(argv, cwd=ROOT / 'podcast', stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                          timeout=1200, check=False)
+    try:
+        done = subprocess.run(argv, cwd=ROOT / 'podcast', stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              timeout=NOTION_TIMEOUT_SECONDS, check=False)
+    except subprocess.TimeoutExpired:
+        # The JP-65 runner's STARTED row stays open: that is the honest record of an unfinished attempt.
+        return {'ok': False, 'status': 'FAILED', 'error_code': 'TUESDAY_NOTION_RUNNER_TIMEOUT', 'exit': None}
     try:
         summary = json.loads((done.stdout or '').strip().splitlines()[-1])
     except (IndexError, ValueError):
@@ -144,7 +149,9 @@ def tick(args, *, now=None, env=None, hostname=None, u1=run_u1, notion=run_notio
             # batch is still recorded as a failed attempt in feed-status by the JP-65 runner.
             result['u1'] = u1(str(node), out_root)
         result['notion'] = notion(str(node), out_root / slot['batch_date'], args)
-        result['ok'] = bool(result['notion'].get('ok'))
+        # A failed U1 on Tuesday is a failed round even when an earlier batch was already written,
+        # so systemd shows it (e.g. U1 "既有批次來源漂移" at 18:15 while Notion says ALREADY_DONE).
+        result['ok'] = bool(result['notion'].get('ok')) and result.get('u1', {'ok': True}).get('ok') is True
         result['status'] = result['notion'].get('status') or ('DONE' if result['ok'] else 'FAILED')
         return result
 
