@@ -291,6 +291,11 @@ globalThis.fetch = async (url, init = {}) => {
     }
     if (method === 'POST' && pathname === '/pages') {
       if (Object.keys(body).sort().join() !== 'parent,properties' || body.parent.database_id !== DB) return reply(400, { code: 'validation_error', message: 'bad create' })
+      // JP-69：createFailures 依序取出一個狀態碼，讓這一次建頁失敗且「確實沒建」（4xx、5xx 都不留頁）。
+      if (state.createFailures?.length) {
+        const status = state.createFailures.shift()
+        return reply(status, { code: status >= 500 ? 'service_unavailable' : 'restricted_resource', message: `fake create ${status}` })
+      }
       const page = { id: `00000000-0000-4000-8000-${String(state.next++).padStart(12, '0')}`,
         title: body.properties.名稱.title.map((run) => run.text.content).join(''), blocks: [] }
       state.pages.push(page)
@@ -455,6 +460,54 @@ class ManifestOnlyFakeNotionTest(unittest.TestCase):
         self.assertEqual([(r['phase'], r['result']) for r in self.ledger()], [
             ('upload', 'STARTED'), ('prepare', 'PAGE_CREATED'), ('upload', 'WRITTEN'),
             ('upload', 'STARTED'), ('prepare', 'PAGE_EXISTS'), ('upload', 'ALREADY_DONE')])
+
+    def drop_ep74(self, create_failures):
+        state = json.loads(self.state.read_text())
+        state['pages'] = [p for p in state['pages'] if not p['title'].startswith('EP.74')]
+        state['createFailures'] = create_failures
+        self.state.write_text(json.dumps(state))
+        make_batch(self.tmp / 'out')
+
+    def creates(self):
+        return len([c for c in json.loads(self.state.read_text())['calls'] if c['method'] == 'POST' and c['pathname'] == '/pages'])
+
+    def test_tuesday_create_rejected_with_4xx_is_retried_and_written_next_round(self):
+        # JP-69（JP-68 審查 minor 2）：17:30 建頁被 Notion 4xx 拒絕＝確定沒建，本機「建頁中」紀錄刪掉；
+        # 18:15 那輪重新建頁並寫入，全程只有一頁 EP.74，週三再沿用不建。
+        self.drop_ep74([403])
+        ok_u1 = lambda node, out: {'ok': True, 'exit': 0, 'error': ''}
+        first = self.run_at('2026-11-24T17:30:00', u1=ok_u1)
+        self.assertFalse(first['ok'], first)
+        self.assertEqual(first['notion'].get('error_code'), 'WEDNESDAY_PAGE_CREATE_FAILED', first)
+        self.assertEqual(self.creates(), 1)
+        self.assertEqual([p for p in json.loads(self.state.read_text())['pages'] if p['title'].startswith('EP.74')], [])
+        second = self.run_at('2026-11-24T18:15:00', u1=ok_u1)
+        self.assertTrue(second['ok'], second); self.assertEqual(second['status'], 'WRITTEN')
+        self.assertEqual(self.creates(), 2)
+        self.assertEqual(self.page()['title'], 'EP.74｜（週二程式預建，待寫稿）')
+        texts = [''.join(r['plain_text'] for r in b[b['type']].get('rich_text', [])) for b in self.page()['blocks']]
+        self.assertTrue(texts[0].startswith('〔週二對帳單·程式區塊·開始〕EP74 資料期末 2026-11-24'), texts[0])
+        wednesday = self.run_at('2026-11-25T08:00:00')
+        self.assertEqual(wednesday['status'], 'ALREADY_DONE', wednesday)
+        self.assertEqual(self.creates(), 2)
+        self.assertEqual(len([p for p in json.loads(self.state.read_text())['pages'] if p['title'].startswith('EP.74')]), 1)
+        rows = self.ledger()
+        self.assertEqual([(r['phase'], r['result']) for r in rows], [
+            ('upload', 'STARTED'), ('prepare', 'failed'), ('upload', 'failed'),
+            ('upload', 'STARTED'), ('prepare', 'PAGE_CREATED'), ('upload', 'WRITTEN'),
+            ('upload', 'STARTED'), ('prepare', 'PAGE_EXISTS'), ('upload', 'ALREADY_DONE')])
+        self.assertEqual(len({r['attempt_id'] for r in rows}), 3)
+
+    def test_tuesday_create_with_5xx_is_not_retried_next_round(self):
+        # 對照組：5xx＝不確定有沒有建，「建頁中」留著；下一輪查不到頁就停在 PRECREATED_CREATE_UNRESOLVED，不送第二次建頁。
+        self.drop_ep74([502])
+        ok_u1 = lambda node, out: {'ok': True, 'exit': 0, 'error': ''}
+        first = self.run_at('2026-11-24T17:30:00', u1=ok_u1)
+        self.assertEqual(first['notion'].get('error_code'), 'WEDNESDAY_PAGE_CREATE_FAILED', first)
+        second = self.run_at('2026-11-24T18:15:00', u1=ok_u1)
+        self.assertFalse(second['ok'], second)
+        self.assertEqual(second['notion'].get('error_code'), 'PRECREATED_CREATE_UNRESOLVED', second)
+        self.assertEqual(self.creates(), 1)
 
     def test_offline_guard_refuses_any_other_network(self):
         probe = subprocess.run([str(self.node), '--input-type=module', '-e',
