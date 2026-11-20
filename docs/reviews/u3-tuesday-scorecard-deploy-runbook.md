@@ -2,7 +2,7 @@
 
 部署包已在開發機做好並測過：一組新的正式 service＋timer（週二 17:30、18:15 寫入，週三 08:00、11:30 補寫），外層入口會先核正式機指紋再跑，manifest 已把新 unit 與 JP-65 程式都登記進去。**本票沒有部署、沒有連正式機、沒有在開發機啟用任何 timer。**
 
-**本人要不要動手：要點頭一次。** 部署會換正式機程式檔並新開一支 timer，照規定要本人同意才做；點頭後由 app Assistant 照本單代跑。有兩個前提必須先成立（第 1 節），其中「路線 B 驗收」和「JP-68 合併」都不是本票能決定的。
+**本人要不要動手：要點頭一次。** 部署會換正式機程式檔並新開一支 timer，照規定要本人同意才做；點頭後由 app Assistant 照本單代跑。部署前提見第 1 節；JP-68 已合併（PR #164），剩「路線 B 驗收」與重新封包。**目標 SHA＝部署當下 `release/p3-drive-flow-v3` 的 head（JP-69 撰寫時是 `79cb3b4f`），部署前重核**；第 2 節是以這個 head 重產的完整連帶變更清單（JP-69 補上漏列的逐字稿寫頁程式）。
 
 日常怎麼看、怎麼停：[`docs/runbooks/podcast-tuesday-feed.md`](../runbooks/podcast-tuesday-feed.md)。
 
@@ -18,33 +18,44 @@
 ## 1. 部署前提（缺一就不部署）
 
 1. **路線 B（`d561f472`，11/21 07:00 窗口）已驗收**：控制器回 `DEPLOYED_VERIFIED`，且正式機 `~/.config/jcv-podcast/release.json` 的 `release_sha` 是 `d561f472fe049b7b918fdd888c7bd19e2088a7dc`、manifest 是 `07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d`。本包的 BASE 就是它；路線 B 沒過，這包的「新增檔清單」會對不上，控制器 preflight 會擋（`NEW_FILE_SET_MISMATCH`）。
-2. **JP-66（本票）與 JP-68 都已合併進 `release/p3-drive-flow-v3`**。本人 11/21 04:3x 改裁示：週二 17:30 正式機程式先建週三節目頁（只標題 `EP.NN｜`，「主題與內容」資料庫）再寫對帳單段，這段程式由 JP-68 做，也會改 `deploy/vm-runtime-manifest.json`。只部署本票、不帶 JP-68，週二頁照舊不存在，四輪大多只會記「週三節目頁尚未建立」。兩票誰後合誰 rebase、重算指紋，不覆蓋對方條目。
-3. **重新封包**（第 3 節）以合併後的 release HEAD 為 TARGET 做完，封包 SHA 與本單抄寫一致。
+2. **JP-66（本票）與 JP-68 都已合併進 `release/p3-drive-flow-v3`**（JP-69 核對：兩者都在，release head `79cb3b4fb85c348f4a23a1c7c1c93751a89b1950`，PR #164 CI success）。本人 11/21 04:3x 改裁示：週二 17:30 正式機程式先建週三節目頁（只標題 `EP.NN｜`，「主題與內容」資料庫）再寫對帳單段，這段程式由 JP-68 做，也會改 `deploy/vm-runtime-manifest.json`。只部署本票、不帶 JP-68，週二頁照舊不存在，四輪大多只會記「週三節目頁尚未建立」。兩票誰後合誰 rebase、重算指紋，不覆蓋對方條目。
+3. **重新封包**（第 3 節）以**部署當下的 release head** 為 TARGET 做完（目前 `79cb3b4f`；若之後又有合併，TARGET 跟著換），封包 SHA 與本單抄寫一致。部署前在開發機跑 `git fetch origin release/p3-drive-flow-v3` 與 `git rev-parse origin/release/p3-drive-flow-v3`，結果要等於封包的 TARGET；不等就先用第 2 節的指令重產清單、重新封包，不拿舊封包上。
 4. **窗口**：要在週二 17:30 前完成才趕得上 11/24 第一次自然驗收（第 8 節）。JP-56 逐條核過的兩個窗口是週六 07:00–09:30（11/21 已給路線 B）與週四 23:10–23:50（11/26，已晚於 11/24）。所以 11/24 前只剩**非 JP-56 窗口**可用，建議週一 11/23 10:00–12:00：照現有 unit 檔，這段時間只有 `release`（每 5 分）、`lane-health`（每 5 分），以及 JP-58 4.3 若已開的 `postrecord`（每 10 分）會跑，控制器 quiesce 會等它們跑完。這個窗口**沒有經 JP-56 逐條核**，部署前 Assistant 先在正式機 `systemctl --user list-timers --all --no-pager 'jcv-podcast*'` 確認 NEXT 欄沒有別的排程落在窗口內；不行就等下一個 JP-56 窗口，第一次自然驗收順延到 12/01。
 
 ## 2. 這次會連帶帶上正式機的其他變更
 
-以 `d561f472` 為 BASE、本票 HEAD 為準（`git merge-base --is-ancestor d561f472 HEAD` 成立）。manifest：BASE 470 檔 → 本票 477 檔；新增 7、修改 1、刪除 0。JP-68 合併後會再多它自己的條目，重新封包時照實補進本表。
+**目標 SHA：部署當下 release head（JP-69 重產時是 `79cb3b4fb85c348f4a23a1c7c1c93751a89b1950`），部署前重核。** BASE 是路線 B 的 `d561f472`（`git merge-base --is-ancestor d561f472 79cb3b4f` 成立）。中間的提交依序是 JP-59、JP-60、JP-63、JP-64、JP-65、JP-66、JP-68。
 
-| 狀態 | 檔案 | 所屬票 | 會不會新增／改 unit、會不會讓正式機開始新行為 |
+怎麼產生（JP-69，11/21）：取 BASE 與 TARGET 兩份 `deploy/vm-runtime-manifest.json` 的檔案路徑聯集（477 條），跑
+
+```bash
+git diff --name-status d561f472fe049b7b918fdd888c7bd19e2088a7dc origin/release/p3-drive-flow-v3 -- <那 477 條路徑>
+```
+
+得到 7 行：`A` 5 檔、`M` 2 檔。另外比兩份 manifest 的檔案集合：BASE 470 檔 → TARGET 477 檔（manifest SHA256 `b4443b1e5e7ffeca3a30529307d78ee03084a184c20d3cd73980c046ce52f010`），新增 7、刪除 0。新增的 7 檔裡有 2 檔（`prepare-tuesday-scorecard.mjs`、`lib/feed-status.py`）在 BASE 時 git 裡就已經有、內容也沒變，所以 `git diff` 看不到；但 BASE 的 manifest 沒登記它們，正式機上沒有，這次一樣會被放上去。所以實際上正式機會**多 7 檔、改 2 檔**，全部列在下表。JP-68 沒有新增 manifest 檔，只改了已登記的檔。
+
+| 狀態 | 檔案 | 所屬票 | 會不會新增／改 unit、會不會讓正式機既有行為改變 |
 | --- | --- | --- | --- |
 | 新增 | `deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service` | JP-66 | 是新 unit 範本；控制器只放進程式樹，**要第 5 節手動裝、第 7 節 enable 才會跑** |
 | 新增 | `deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer` | JP-66 | 同上 |
 | 新增 | `podcast/tools/run-tuesday-scorecard-tick.py` | JP-66 | 只被新 service 呼叫；沒 enable timer 就不會跑 |
-| 新增 | `podcast/tools/run-tuesday-scorecard-notion.py` | JP-65（#162） | 只被新入口呼叫 |
-| 新增 | `podcast/tools/sync-tuesday-scorecard-notion.mjs` | JP-65（#162）＋JP-66 一行修正（dry-run 失敗不寫錯誤行） | 只被上面那支呼叫；唯一會寫 Notion 的新程式 |
-| 新增 | `podcast/tools/prepare-tuesday-scorecard.mjs` | 程式來自 JP-53（#152，`9f4aa805`）；JP-65 才登記進 manifest | 只被新入口呼叫；寫正式樹外的批次目錄 |
-| 新增 | `podcast/tools/lib/feed-status.py` | 程式來自 JP-54（`208892cf`）；JP-65 才登記進 manifest | 只被 JP-65 外層呼叫；正式機原本沒有任何程式用它 |
-| 修改 | `podcast/tools/lib/drive-native-adapter.py` | JP-60（#159，`c9c9e52b`） | 正式機 `drive-receive`（週三、週五 13:35 起每 5 分）會載入新版。改動是 `listing_scan()` 多一個 `baseline` 參數；正式機這條路徑（同檔第 130 行 `listing_scan(value, limit, previous)`）不傳 `baseline`，`relist_start_limits(None)` 回原本的 `(DEFAULT_PAGE_LIMIT,)`，行為不變。唯一傳 `baseline` 的是開發機 `drive-cycle.py`，不在正式 manifest。**不新增 unit、不改 unit、不開始新行為** |
+| 新增 | `podcast/tools/run-tuesday-scorecard-notion.py` | JP-65（#162）＋JP-68（#164，給寫入程式本機預建紀錄目錄、記 prepare 步驟） | 只被新入口呼叫 |
+| 新增 | `podcast/tools/sync-tuesday-scorecard-notion.mjs` | JP-65（#162）＋JP-66 一行修正（dry-run 失敗不寫錯誤行）＋JP-68（#164，找不到週三頁就建只有標題的頁） | 只被上面那支呼叫；唯一會寫 Notion 的新程式，也是唯一會在「主題與內容」資料庫**建頁**的程式 |
+| 新增（git 未變） | `podcast/tools/prepare-tuesday-scorecard.mjs` | 程式來自 JP-53（#152，`9f4aa805`）；JP-65 才登記進 manifest | 只被新入口呼叫；寫正式樹外的批次目錄 |
+| 新增（git 未變） | `podcast/tools/lib/feed-status.py` | 程式來自 JP-54（`208892cf`）；JP-65 才登記進 manifest | 只被 JP-65 外層呼叫；正式機原本沒有任何程式用它 |
+| 修改 | `podcast/tools/lib/drive-native-adapter.py` | JP-60（#159，`c9c9e52b`） | 正式機 `drive-receive`（週三、週五 13:35 起每 5 分）會載入新版。改動是 `listing_scan()` 多一個 `baseline` 參數；正式機這條路徑（同檔第 130 行 `listing_scan(value, limit, previous)`）不傳 `baseline`，`relist_start_limits(None)` 回原本的 `(DEFAULT_PAGE_LIMIT,)`，行為不變。唯一傳 `baseline` 的是開發機 `drive-cycle.py`，不在正式 manifest。**不新增 unit、不改 unit、不改既有行為** |
+| 修改 | `podcast/tools/sync-transcript-to-notion.mjs` | JP-68（#164，`79cb3b4f`） | **JP-69 補列（JP-68 漏列）。** 這是 JP-58 逐字稿寫 Notion 頁的程式，路線 B 剛把 `d561f472` 版放上正式機，正式機 `postrecord`（JP-58 4.3 開了之後每 10 分）經 `run-postrecord-transcript.py` 呼叫它。改動只有兩個字：`loadNotionHeaders`、`pageTitle` 兩個函式前面加 `export`，讓新的週二寫入程式能 import 同一份讀憑證和讀標題的寫法；函式內容一行沒改，CLI 進入點（檔尾 `if (process.argv[1] && … === fileURLToPath(import.meta.url)) main()`）BASE 就有、也沒改，被 import 時不會自己跑。**逐字稿寫頁的行為不變，不新增 unit、不改 unit。** 對應測試：`sync-transcript-to-notion.test.mjs`（用子程序跑 CLI 本身）、`podcast/tests/test_postrecord_transcript.py`（postrecord 外層呼叫它）都在 JP-69 重跑過全過；`sync-tuesday-scorecard-notion.test.mjs` 證明兩個新匯出能被 import 使用（第 11 節） |
 
-沒有任何既有 unit 檔變更；`jcv-podcast-postclose`、`jcv-podcast-postrecord`、`jcv-podcast-recording-preflight` 等的 unit bytes 不動。JP-63（Drive inbox 投遞）的程式不在正式 manifest，這次不會帶上去。
+沒有任何既有 unit 檔變更；`jcv-podcast-postclose`、`jcv-podcast-postrecord`、`jcv-podcast-recording-preflight` 等的 unit bytes 不動。JP-63（Drive inbox 投遞）、JP-64（GitHub 清理）的改動不在正式 manifest，這次不會帶上去。
+
+**部署當下 head 若已不是 `79cb3b4f`**：照上面的指令用新 head 重產，跟本表逐行比；多出來的檔要先補進本表、標票號與會不會改既有行為，再封包。
 
 ## 3. 重新封包（不在本票做）
 
 - **誰**：部署工具 owner（Codex worker，另開 Herdr 票），照 JP-59 做法。
 - **何時**：第 1 節前提 1、2 都成立之後、部署窗口之前（建議 11/23 週一上午窗口前完成）。
-- **控制器要改的常數**（`controller.py` 第 12–25 行）：`ATTEMPT='u3-<TARGET 前 8 碼>-v4'`；`BASE='d561f472fe049b7b918fdd888c7bd19e2088a7dc'`、`BASE_MANIFEST='07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d'`、`BASE_CONFIG=<封包當時正式機 .podcast-local.json 的實際 SHA256>`（路線 B 4.2 加了 `postrecord` 段就不再是 `5db19995…`）；`TARGET=<合併後 release HEAD>`、`TARGET_MANIFEST=<它的 manifest SHA256>`；`MANIFEST_COUNTS={BASE_MANIFEST:470, TARGET_MANIFEST:<477＋JP-68 新增數>}`；`ARCHIVE_ENTRIES=<TARGET 檔數＋1>`；`NEW_FILES=<TARGET manifest 減 d561f472 manifest 的新增檔>`（本票為上表 7 檔，加 JP-68 新增的）。另外要重建 `runtime.tar.gz`、`baseline-runtime.tar.gz`、`seal.json`，並更新 `test_controller.py` 的預期值後重跑控制器測試。控制器 verify 會自動把 `NEW_FILES` 裡的 unit 名稱當成「必須仍未安裝」核對（`controller.py` 第 211 行從 `NEW_FILES` 推出），所以 verify 階段新 timer 還沒裝是對的。
-- **交件**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-u3-<TARGET 前 8 碼>-v4/`，含 `RUNBOOK.md`、`PACKAGE-SHA256SUMS`、`controller/seal.json`、控制器測試輸出、`evidence/change-list.md`（就是本單第 2 節加 JP-68 的實值）。下面第 4 節的 `$PKG`、`$ATTEMPT`、`$SEAL_SHA` 以該封包的值為準。
+- **控制器要改的常數**（`controller.py` 第 12–25 行）：`ATTEMPT='u3-<TARGET 前 8 碼>-v4'`；`BASE='d561f472fe049b7b918fdd888c7bd19e2088a7dc'`、`BASE_MANIFEST='07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d'`、`BASE_CONFIG=<封包當時正式機 .podcast-local.json 的實際 SHA256>`（路線 B 4.2 加了 `postrecord` 段就不再是 `5db19995…`）；`TARGET=<部署當下 release head，目前 79cb3b4fb85c348f4a23a1c7c1c93751a89b1950>`、`TARGET_MANIFEST=<它的 manifest SHA256，79cb3b4f 時是 b4443b1e5e7ffeca3a30529307d78ee03084a184c20d3cd73980c046ce52f010>`；`MANIFEST_COUNTS={BASE_MANIFEST:470, TARGET_MANIFEST:477}`（`79cb3b4f` 時；JP-68 沒新增 manifest 檔）；`ARCHIVE_ENTRIES=<TARGET 檔數＋1>`；`NEW_FILES=<TARGET manifest 減 d561f472 manifest 的新增檔>`（`79cb3b4f` 時就是第 2 節標「新增」的 7 檔）。另外要重建 `runtime.tar.gz`、`baseline-runtime.tar.gz`、`seal.json`，並更新 `test_controller.py` 的預期值後重跑控制器測試。控制器 verify 會自動把 `NEW_FILES` 裡的 unit 名稱當成「必須仍未安裝」核對（`controller.py` 第 211 行從 `NEW_FILES` 推出），所以 verify 階段新 timer 還沒裝是對的。
+- **交件**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-u3-<TARGET 前 8 碼>-v4/`，含 `RUNBOOK.md`、`PACKAGE-SHA256SUMS`、`controller/seal.json`、控制器測試輸出、`evidence/change-list.md`（就是本單第 2 節，以 TARGET 實值重產）。下面第 4 節的 `$PKG`、`$ATTEMPT`、`$SEAL_SHA` 以該封包的值為準。
 
 ## 4. 換程式檔：控制器 v4（正式機，chenkuichen，不 sudo）
 
@@ -182,7 +193,7 @@ test ! -e /home/chenkuichen/.config/systemd/user/timers.target.wants/jcv-podcast
 
 要看到 `UNIT_LINKS_GONE`。這兩檔是第 5 節從程式樹複製的，刪了可隨時從 `deploy/systemd-user-formal/` 再裝。
 
-要連程式一起回到 `d561f472`：照封包 `RUNBOOK.md` 跑 `/usr/bin/python3 $C rollback`（`ROLLBACK_DRAINING` 就 `observe`→`restore`）。回 `ROLLED_BACK` 時新增的 7 檔（加 JP-68 的）只有內容仍是封包版才刪；`NEW_FILE_CHANGED_KEPT`、`EXTERNAL_DRIFT`、`ROLLBACK_FAILED` 保留現場交 owner。
+要連程式一起回到 `d561f472`：照封包 `RUNBOOK.md` 跑 `/usr/bin/python3 $C rollback`（`ROLLBACK_DRAINING` 就 `observe`→`restore`）。回 `ROLLED_BACK` 時新增的 7 檔（第 2 節標「新增」者）只有內容仍是封包版才刪；`NEW_FILE_CHANGED_KEPT`、`EXTERNAL_DRIFT`、`ROLLBACK_FAILED` 保留現場交 owner。
 
 不刪的東西：`~/.local/state/jcv-podcast/tuesday-scorecard*` 三個資料目錄（批次、嘗試紀錄、刪除備份）與入口鎖檔都留著；Notion 頁底已寫的段落不自動刪，要撤由寫稿端在 Notion 處理。
 
@@ -190,7 +201,7 @@ test ! -e /home/chenkuichen/.config/systemd/user/timers.target.wants/jcv-podcast
 
 - 正式機上任何一步：控制器 preflight／install／verify、6.1 指紋閘、6.2 真 Notion 讀取、unit 安裝與 enable。
 - 正式機憑證的「插入內容」與在「主題與內容」資料庫**建頁**的權限（6.3 只看設定畫面；第一個實證是 11/24 JP-68 那一輪）。
-- JP-68 的建頁程式與本入口的接法：本票只假設 JP-68 在 17:30 那一輪先建頁再寫；JP-68 若改了入口或 service，要以合併後的版本重跑本票測試與第 4–7 節。
+- JP-68 的建頁程式與本入口的接法：JP-68 已合併，開發機端對端（假 Notion）已驗週二建頁＋寫入、建頁被 4xx 拒絕後下一輪重建並寫入、5xx 後下一輪不重建（第 11 節 JP-69）；正式機與真 Notion 上仍未證。
 - 寫稿端（Claude app）自己也建頁時會不會變成兩頁 `EP.NN｜`：程式會回 `WEDNESDAY_PAGE_AMBIGUOUS` 不寫，但會讓那週對帳單送不到；分工由 JP-68／app 端定。
 - 正式機 U1 自然產出 11/24 批次（JP-53 起就列未證：九檔、起算價、行情抓取、正式 workspace 設定）。
 - 真 Notion 對大型 code block 讀回是否逐字保留（JP-65 已列）。
@@ -208,3 +219,10 @@ test ! -e /home/chenkuichen/.config/systemd/user/timers.target.wants/jcv-podcast
 - 照 ExecStart 參數在開發機（週六）跑入口：`{"status": "OUTSIDE_WINDOW", "ok": true}`，三個資料目錄跑前跑後都不存在。
 - 唯讀探針（第 6.2）用假 Notion 跑過：`DRY_RUN`、`notion_writes: 0`、不記帳。
 - 完整 `npm run -s test:ci` 本機缺 `node_modules` 不算數，以 PR 的 GitHub CI 為準。
+
+### JP-69 補驗（開發機，2026-11-21，對 release head `79cb3b4f`）
+
+- 第 2 節清單用 manifest 路徑聯集重產（指令見第 2 節），補上 JP-68 漏列的 `sync-transcript-to-notion.mjs`，並把「git 未變但 manifest 新登記」的 2 檔標清楚。
+- 新增 tick 端對端測試（manifest-only 樹＋假 Notion）：`test_tuesday_create_rejected_with_4xx_is_retried_and_written_next_round`（17:30 建頁被 403 拒絕→失敗、頁不存在；18:15 重建一次並寫入；週三 `ALREADY_DONE`、全程只一頁、建頁請求共 2 次）與對照組 `test_tuesday_create_with_5xx_is_not_retried_next_round`（502 後下一輪停在 `PRECREATED_CREATE_UNRESOLVED`、不送第二次建頁）。現行程式本來就對，所以兩項在 `79cb3b4f` 直接綠；證明測試有效的紅：同一份測試在 JP-68 前的 `86198604` 兩項都紅（回 `WEDNESDAY_PAGE_NOT_CREATED`），在暫時拿掉「4xx 刪建頁中紀錄」那一行的副本上 4xx 那項紅在第二輪（回 `PRECREATED_CREATE_UNRESOLVED`）。副本已刪，程式未改。
+- `run-tuesday-scorecard-tick.test.py` 25 項、`run-tuesday-scorecard-notion.test.py` 13 項、`sync-transcript-to-notion.test.mjs`、`sync-tuesday-scorecard-notion.test.mjs`＋`postrecord-boundary.test.mjs`（39 項）、`podcast/tests/test_postrecord_transcript.py`（63 項）全過。
+- 沒改 manifest 登記的檔（只改測試與本單，都不在 manifest），指紋不用重算；`check-runtime-closure.py` 一般與 `--isolated` 仍 `PASS`（477 檔、五 lane）。
