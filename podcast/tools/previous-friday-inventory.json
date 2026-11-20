@@ -620,6 +620,7 @@
     "tools/run-research-mainline-job.mjs",
     "tools/run-research-mainline-preflight.mjs",
     "tools/run-tuesday-scorecard-notion.py",
+    "tools/run-tuesday-scorecard-notion.test.py",
     "tools/runtime-manifest.test.py",
     "tools/select-prior-transcript.mjs",
     "tools/selection-validation.mjs",
