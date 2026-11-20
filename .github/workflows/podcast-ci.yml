@@ -107,6 +107,7 @@ jobs:
         run: |
           node --test podcast/tools/sync-tuesday-scorecard-notion.test.mjs
           python3 podcast/tools/run-tuesday-scorecard-notion.test.py
+          python3 podcast/tools/run-tuesday-scorecard-tick.test.py
       - name: G15 app raw route and mechanical successor regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
