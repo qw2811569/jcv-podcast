@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.10","source_commit":"fcccf319ddd5cda09c02287bf432fcfb152925c7","sha256":"1a5a556e3c434ffd458807a0e25bae65f0342fa6b48f7d3bf8c541290885db9f","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.11","source_commit":"7fcf971e0c0bcbf9e394148283043c9780716b6e","sha256":"ba3ebb3d01896ac378ecc399c6b579e988936905564be14e314f1eed21e00680","sha256_scope":"body_utf8_after_header_newline"} -->
 # Claude app 寫稿補充（Drive method 現行版）
 
 完整研究、口吻、數字雙證、前集實錄回看與整稿自審仍讀 Drive method 及本檔；既有規則不重抄。本檔補原先只在 Claude Code 記憶、app 讀不到的操作條件。
