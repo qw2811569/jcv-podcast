@@ -271,7 +271,7 @@ function readTomlValue(file, sectionName, keyName) {
   return null
 }
 
-function loadNotionHeaders(configPath) {
+export function loadNotionHeaders(configPath) {
   if (process.env.NOTION_TOKEN) {
     return {
       headers: {
@@ -374,7 +374,7 @@ async function fetchAllChildren(headers, blockId) {
   return blocks
 }
 
-function pageTitle(page) {
+export function pageTitle(page) {
   for (const property of Object.values(page.properties || {})) {
     if (property?.type === 'title') {
       return (property.title || []).map((item) => item.plain_text || item.text?.content || '').join('')

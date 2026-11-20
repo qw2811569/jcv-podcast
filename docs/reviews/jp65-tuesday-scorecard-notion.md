@@ -123,6 +123,8 @@ TZ=Asia/Taipei /usr/bin/python3 tools/run-tuesday-scorecard-notion.py \
 
 ## 要本人決定的一件事
 
+> 2026-11-21 本人已裁示：改由週二程式自己先建週三那一頁（只有標題）再寫段，見 JP-68 `docs/reviews/jp68-tuesday-precreate-page.md`。下方保留當時的選項作紀錄。
+
 週二 18:30 週三節目頁還沒有，這條路照現在的建頁時點幾乎送不到。選項：
 
 1. **請寫稿端週二 18:00 前先建好週三那一頁**（標題 `EP.NN｜` 開頭，放在「主題與內容」資料庫）：程式不用改，週二就寫得進去。要改的是 Claude app 的流程，交 app 端處理。

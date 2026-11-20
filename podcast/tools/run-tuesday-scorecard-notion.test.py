@@ -88,6 +88,48 @@ class TuesdayNotionRunnerTest(unittest.TestCase):
         self.assertEqual(result['status'], 'DRY_RUN')
         self.assertFalse((self.feed / 'inbox/feed-status.json').exists())
 
+    def test_jp68_page_created_then_written_records_prepare_and_upload_under_one_attempt(self):
+        result = self.deliver(batch(self.tmp), lambda *a: {'ok': True, 'status': 'WRITTEN', 'missing': [],
+                                                           'page': {'status': 'CREATED', 'page_id': 'p-1'}})
+        rows = ledger(self.feed)
+        self.assertEqual([(r['phase'], r['result']) for r in rows],
+                         [('upload', 'STARTED'), ('prepare', 'PAGE_CREATED'), ('upload', 'WRITTEN')])
+        self.assertEqual({r['attempt_id'] for r in rows}, {result['feed_status_attempt_id']})
+        FeedStatus.validate({'schema': 'feed-status/v1', 'attempts': rows})
+
+    def test_jp68_existing_page_is_recorded_as_page_exists(self):
+        self.deliver(batch(self.tmp), lambda *a: {'ok': True, 'status': 'ALREADY_DONE', 'missing': [],
+                                                  'page': {'status': 'EXISTING', 'title_match': 'near'}})
+        rows = ledger(self.feed)
+        self.assertEqual([(r['phase'], r['result']) for r in rows][1:], [('prepare', 'PAGE_EXISTS'), ('upload', 'ALREADY_DONE')])
+        self.assertIn('near', rows[1]['error'])
+
+    def test_jp68_create_api_error_original_goes_into_feed_status(self):
+        original = 'POST /pages -> HTTP 403: restricted_resource: Insufficient permissions for this endpoint.'
+        self.deliver(batch(self.tmp), lambda *a: {'ok': False, 'status': 'FAILED', 'error_code': 'WEDNESDAY_PAGE_CREATE_FAILED',
+                                                  'reason': '週三節目頁建立失敗', 'error_original': original, 'missing': [],
+                                                  'page': {'status': 'CREATE_FAILED', 'error_original': original,
+                                                           'unknown_write': False}})
+        rows = ledger(self.feed)
+        self.assertEqual([(r['phase'], r['result']) for r in rows],
+                         [('upload', 'STARTED'), ('prepare', 'failed'), ('upload', 'failed')])
+        self.assertIn(original, rows[1]['error'])
+        self.assertIn('週三節目頁建立失敗', rows[1]['error'])
+        self.assertIn(original, rows[2]['error'])
+        self.assertFalse(rows[1]['unknown_write'])
+
+    def test_jp68_uncertain_create_is_flagged_unknown_write(self):
+        self.deliver(batch(self.tmp), lambda *a: {'ok': False, 'error_code': 'WEDNESDAY_PAGE_CREATE_FAILED', 'missing': [],
+                                                  'error_original': 'POST /pages -> fetch failed (ETIMEDOUT)',
+                                                  'page': {'status': 'CREATE_FAILED', 'unknown_write': True,
+                                                           'error_original': 'POST /pages -> fetch failed (ETIMEDOUT)'}})
+        self.assertTrue(ledger(self.feed)[1]['unknown_write'])
+
+    def test_jp68_wrapper_passes_a_persistent_precreated_dir_to_the_writer(self):
+        seen = []
+        self.deliver(batch(self.tmp), lambda *a: seen.append(a) or {'ok': True, 'status': 'WRITTEN', 'missing': []})
+        self.assertEqual(Path(seen[0][5]), self.work / 'precreated-pages')
+
     @unittest.skipUnless(shutil.which('node'), 'node required')
     def test_real_node_cli_without_receipt_fails_before_network_and_ledger_says_why(self):
         directory = batch(self.tmp)
