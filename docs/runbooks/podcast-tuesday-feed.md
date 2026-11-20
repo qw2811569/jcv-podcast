@@ -38,7 +38,7 @@ python3 -c 'import json; [print(r["time_taipei"], r["date"], r["episode"], r["re
 
 - 入口最後一行 JSON：`status` 是 `WRITTEN`／`REPLACED`／`ALREADY_DONE` 代表頁底已有正確內容；`FAILED` 看 `notion.error_code`。週二那兩輪也要看 `u1.ok`：U1 失敗時入口回 `ok:false`（service 顯示失敗），即使 `status` 是前一輪留下的 `ALREADY_DONE`。
 - service `Result=exit-code`（`ExecMainStatus=2`）代表這輪沒寫成，不是 systemd 壞掉；原因在 journal 那行 JSON 和 feed-status。
-- 常見失敗碼：`WEDNESDAY_PAGE_NOT_CREATED`（週三頁還沒建）、`TRANSCRIPT_ALREADY_ON_PAGE`（逐字稿已在，不插隊）、`TUESDAY_READBACK_MISMATCH`（讀回不符，先停排程查 Notion 是否改了字）、`TUESDAY_TICK_*_PIN_MISMATCH`（指紋不符，部署或設定沒對齊）。
+- 常見失敗碼（JP-68 後找不到週三頁會先建只有標題的頁，不再回 `WEDNESDAY_PAGE_NOT_CREATED`）：`WEDNESDAY_PAGE_AMBIGUOUS`（同集兩頁以上，含近似標題）、`WEDNESDAY_PAGE_CREATE_FAILED`（建頁失敗，看錯誤原文是否 403 權限）、`PRECREATED_CREATE_UNRESOLVED`（上次建頁結果不確定，到 Notion 確認沒有這頁後刪 `<work-root>/precreated-pages/<集數>.json` 再跑）、`TRANSCRIPT_ALREADY_ON_PAGE`（逐字稿已在，不插隊）、`TUESDAY_READBACK_MISMATCH`（讀回不符，先停排程查 Notion 是否改了字）、`TUESDAY_TICK_*_PIN_MISMATCH`（指紋不符，部署或設定沒對齊）。
 
 ## 和其他排程的先後
 

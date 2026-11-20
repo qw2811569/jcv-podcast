@@ -282,15 +282,24 @@ globalThis.fetch = async (url, init = {}) => {
     if (!String(init.headers?.Authorization || '').startsWith('Bearer ')) return reply(401, { code: 'unauthorized', message: 'no token' })
     if (method === 'GET' && pathname === '/users/me') return reply(200, { object: 'user', id: BOT, type: 'bot' })
     if (method === 'GET' && pathname === `/databases/${DB}`) return reply(200, { properties: { 名稱: { type: 'title' } } })
+    // JP-68：寫入程式改成不帶 filter 掃整庫、找不到頁就 POST /pages 建只有標題的頁，建完 GET 讀回 parent。
+    const pageObject = (p) => ({ object: 'page', id: p.id, archived: false, in_trash: false,
+      parent: { type: 'database_id', database_id: DB }, properties: title(p) })
     if (method === 'POST' && pathname === `/databases/${DB}/query`) {
-      const prefix = body.filter.title.starts_with
-      return reply(200, { results: state.pages.filter((p) => p.title.startsWith(prefix)).map((p) => ({ id: p.id, archived: false,
-        parent: { type: 'database_id', database_id: DB }, properties: title(p) })), has_more: false })
+      const prefix = body.filter?.title?.starts_with ?? ''
+      return reply(200, { results: state.pages.filter((p) => p.title.startsWith(prefix)).map(pageObject), has_more: false })
+    }
+    if (method === 'POST' && pathname === '/pages') {
+      if (Object.keys(body).sort().join() !== 'parent,properties' || body.parent.database_id !== DB) return reply(400, { code: 'validation_error', message: 'bad create' })
+      const page = { id: `00000000-0000-4000-8000-${String(state.next++).padStart(12, '0')}`,
+        title: body.properties.名稱.title.map((run) => run.text.content).join(''), blocks: [] }
+      state.pages.push(page)
+      return reply(200, pageObject(page))
     }
     let match = pathname.match(/^\/pages\/([^/]+)$/u)
     if (method === 'GET' && match) {
       const page = state.pages.find((p) => p.id === decodeURIComponent(match[1]))
-      return page ? reply(200, { id: page.id, properties: title(page) }) : reply(404, { code: 'object_not_found', message: 'no page' })
+      return page ? reply(200, pageObject(page)) : reply(404, { code: 'object_not_found', message: 'no page' })
     }
     match = pathname.match(/^\/blocks\/([^/]+)\/children$/u)
     if (match) {
@@ -419,8 +428,8 @@ class ManifestOnlyFakeNotionTest(unittest.TestCase):
         self.assertEqual(second['status'], 'ALREADY_DONE', second)
         self.assertEqual(len(self.page()['blocks']), len(blocks))
         self.assertEqual([(r['result'], r['date'], r['slot'], r['episode']) for r in self.ledger()], [
-            ('STARTED', '2026-11-24', None, 'ep74'), ('WRITTEN', '2026-11-24', None, 'ep74'),
-            ('STARTED', '2026-11-24', None, 'ep74'), ('ALREADY_DONE', '2026-11-24', None, 'ep74')])
+            ('STARTED', '2026-11-24', None, 'ep74'), ('PAGE_EXISTS', '2026-11-24', None, 'ep74'), ('WRITTEN', '2026-11-24', None, 'ep74'),
+            ('STARTED', '2026-11-24', None, 'ep74'), ('PAGE_EXISTS', '2026-11-24', None, 'ep74'), ('ALREADY_DONE', '2026-11-24', None, 'ep74')])
 
     def test_tuesday_with_u1_failed_and_no_batch_records_failed_without_calling_notion(self):
         result = self.run_at('2026-11-24T17:30:00', u1=lambda node, out: {'ok': False, 'exit': 1, 'error': 'U1 失敗'})
@@ -428,20 +437,24 @@ class ManifestOnlyFakeNotionTest(unittest.TestCase):
         self.assertEqual(json.loads(self.state.read_text())['calls'], [])
         self.assertEqual([(r['result'], r['date']) for r in self.ledger()], [('STARTED', '2026-11-24'), ('failed', '2026-11-24')])
 
-    def test_tuesday_page_not_created_yet_is_failed_then_wednesday_fills_it_in(self):
+    def test_tuesday_page_not_created_yet_is_precreated_and_written_then_wednesday_reuses_it(self):
+        # JP-68（本人 11/21 裁示）：週二找不到週三節目頁就先建一頁只有標題的頁再寫；週三補寫輪沿用、不再建。
         state = json.loads(self.state.read_text())
         state['pages'] = [p for p in state['pages'] if not p['title'].startswith('EP.74')]
         self.state.write_text(json.dumps(state))
         make_batch(self.tmp / 'out')
         tuesday = self.run_at('2026-11-24T18:15:00', u1=lambda node, out: {'ok': True, 'exit': 0, 'error': ''})
-        self.assertFalse(tuesday['ok']); self.assertEqual(tuesday['notion']['error_code'], 'WEDNESDAY_PAGE_NOT_CREATED')
+        self.assertTrue(tuesday['ok'], tuesday); self.assertEqual(tuesday['status'], 'WRITTEN')
+        self.assertEqual(self.page()['title'], 'EP.74｜（週二程式預建，待寫稿）')
         self.assertEqual(len(self.page('EP.73')['blocks']), 1)
-        state = json.loads(self.state.read_text())
-        state['pages'].append({'id': '41c41c31-5276-81cd-92db-fd71088b8d2d', 'title': 'EP.74｜週三才建', 'blocks': []})
-        self.state.write_text(json.dumps(state))
         wednesday = self.run_at('2026-11-25T08:00:00')
-        self.assertEqual(wednesday['status'], 'WRITTEN', wednesday)
-        self.assertIn('週三節目頁尚未建立', self.ledger()[1]['error'])
+        self.assertEqual(wednesday['status'], 'ALREADY_DONE', wednesday)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(len([p for p in state['pages'] if p['title'].startswith('EP.74')]), 1)
+        self.assertEqual(len([c for c in state['calls'] if c['method'] == 'POST' and c['pathname'] == '/pages']), 1)
+        self.assertEqual([(r['phase'], r['result']) for r in self.ledger()], [
+            ('upload', 'STARTED'), ('prepare', 'PAGE_CREATED'), ('upload', 'WRITTEN'),
+            ('upload', 'STARTED'), ('prepare', 'PAGE_EXISTS'), ('upload', 'ALREADY_DONE')])
 
     def test_offline_guard_refuses_any_other_network(self):
         probe = subprocess.run([str(self.node), '--input-type=module', '-e',
