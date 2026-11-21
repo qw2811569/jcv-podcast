@@ -1,8 +1,8 @@
 {
   "schema_version": "desktop-writer-sources/2",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "sha256": {
-    "SKILL.md": "268e01c8b0a59f142be16a270cba3e40bde03b4e0d7a7b6e845eabac5ca5a919"
+    "SKILL.md": "370ce2c93ff45976736f68583b9583b49ca348e3b491570b8484df51cdf43e98"
   },
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",
@@ -95,10 +95,10 @@
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.11",
+  "method_version": "0.8.12",
   "method_sha256": {
-    "app-card-rules.md": "076dba32b852169190dc20adc67b0befc175f0f4ff05ae08ae2dfbb0c5492803",
-    "app-writing-rules.md": "3625432f52416db5082597be913e0e5016159b6320d2fe4618cb6786766c660b",
-    "delivery-contract.md": "df08f49c774ce027e6a410f7f5771b1b4d394df5f4f5ef9364f9c1e1a0b03112"
+    "app-card-rules.md": "36170190449af2d75e000961b00553f17340111f4fef79cc65c1bc7be2edb9ae",
+    "app-writing-rules.md": "db5d30f120ec93d951b0f541ad4f46e21064004e3d560e9a704444d4cf428d54",
+    "delivery-contract.md": "99d8d2b08652b469802c5c4c603eedf539b738687ccf1f3292ecfa2f487cf965"
   }
 }
