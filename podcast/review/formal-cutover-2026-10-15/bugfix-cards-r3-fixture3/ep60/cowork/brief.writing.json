@@ -1,0 +1,25 @@
+{
+  "episode": "ep60",
+  "phase": "writing",
+  "required_inputs": [
+    {
+      "role": "staged_research_pack",
+      "path": "ep60/cowork/staged/research-pack.md",
+      "sha256": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+      "bytes": 1454
+    },
+    {
+      "role": "event_review_verdicts",
+      "path": "ep60/event-review-verdicts.json",
+      "sha256": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+      "bytes": 24
+    },
+    {
+      "role": "event_forward_register",
+      "path": "ep60/event-forward-register.json",
+      "sha256": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+      "bytes": 24
+    }
+  ],
+  "optional_inputs": []
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": "podcast-bound-method-snapshots/v1",
+  "episode": "ep60",
+  "brief_sha256": "3a72e24b51baf35bf14aa6975f057b154cc6adfd5f0e3e626ed4c23b64ffe92d",
+  "inputs": [
+    {
+      "role": "audience_and_tone",
+      "source_path": "audience-and-tone.md",
+      "sha256": "5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606",
+      "bytes": 37,
+      "snapshot_path": "ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin"
+    },
+    {
+      "role": "card_format_system",
+      "source_path": "card-format-system.md",
+      "sha256": "efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3",
+      "bytes": 23,
+      "snapshot_path": "ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin"
+    },
+    {
+      "role": "cowork_workflow",
+      "source_path": "cowork-workflow.md",
+      "sha256": "360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2",
+      "bytes": 27,
+      "snapshot_path": "ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin"
+    },
+    {
+      "role": "editorial_method",
+      "source_path": "editorial-method.md",
+      "sha256": "cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83",
+      "bytes": 156,
+      "snapshot_path": "ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin"
+    },
+    {
+      "role": "ep_planning_checklist",
+      "source_path": "ep-planning-checklist.md",
+      "sha256": "b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d",
+      "bytes": 33,
+      "snapshot_path": "ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin"
+    },
+    {
+      "role": "episode_playbook",
+      "source_path": "EPISODE-PLAYBOOK.md",
+      "sha256": "87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9",
+      "bytes": 28,
+      "snapshot_path": "ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin"
+    },
+    {
+      "role": "episode_workflow",
+      "source_path": "episode-workflow.md",
+      "sha256": "78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2",
+      "bytes": 31,
+      "snapshot_path": "ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin"
+    },
+    {
+      "role": "error_ledger",
+      "source_path": "review/error-ledger.jsonl",
+      "sha256": "f87e36736bef96e34781500ff92effb1f2c9399089f440788d966a61f684c62e",
+      "bytes": 18,
+      "snapshot_path": "ep60/cowork/method-snapshots/f87e36736bef96e34781500ff92effb1f2c9399089f440788d966a61f684c62e.bin"
+    },
+    {
+      "role": "handoff_gate",
+      "source_path": "handoff-gate.md",
+      "sha256": "6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0",
+      "bytes": 24,
+      "snapshot_path": "ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin"
+    },
+    {
+      "role": "owner_rulings",
+      "source_path": "decisions/owner-rulings.jsonl",
+      "sha256": "610df913e7a792b085963a478ac54b8b58f8ca8b85044400c66b9a0c64d9458a",
+      "bytes": 73,
+      "snapshot_path": "ep60/cowork/method-snapshots/610df913e7a792b085963a478ac54b8b58f8ca8b85044400c66b9a0c64d9458a.bin"
+    },
+    {
+      "role": "pre_write_transcript_review",
+      "source_path": "pre-write-transcript-review.md",
+      "sha256": "b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023",
+      "bytes": 39,
+      "snapshot_path": "ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin"
+    },
+    {
+      "role": "production_guideline",
+      "source_path": "production-guideline.md",
+      "sha256": "2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e",
+      "bytes": 32,
+      "snapshot_path": "ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin"
+    },
+    {
+      "role": "short_video_tagging",
+      "source_path": "short-video-tagging.md",
+      "sha256": "4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24",
+      "bytes": 31,
+      "snapshot_path": "ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin"
+    },
+    {
+      "role": "voice_lexicon",
+      "source_path": "voice-lexicon-奎叔.md",
+      "sha256": "e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109",
+      "bytes": 32,
+      "snapshot_path": "ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin"
+    },
+    {
+      "role": "voice_profile",
+      "source_path": "voice-profile-奎叔.md",
+      "sha256": "a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771",
+      "bytes": 23,
+      "snapshot_path": "ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin"
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "slot_type": "fri",
+  "exception": null,
+  "expected_roles": [
+    "friday_carousel"
+  ],
+  "sets": [
+    {
+      "role": "friday_carousel",
+      "label": "下週族群表態",
+      "status": "PRESENT_UNVERIFIED",
+      "status_scope": "inventory_only; episode-level verification is the outer status",
+      "images": 4,
+      "required_images": 4,
+      "missing": []
+    }
+  ],
+  "scope": "card-production-only; does not imply recording, Notion or publishing",
+  "input_sha256": "3a72e24b51baf35bf14aa6975f057b154cc6adfd5f0e3e626ed4c23b64ffe92d",
+  "source_sha256": {
+    ".tmp/post-close/latest.json": "1f66ee47882b73e2781b11a1365be07ee8f48b926c9d93087b077cb8b8653dcf",
+    "data/card-jobs/ep60/latest.json": null,
+    "data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt": "275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0",
+    "data/research-card-inputs/ep60/verified.json": "09216dcda33961aa464418c204028faa3c2763abf442fada937fdd47d03a7173",
+    "data/research-card-jobs/ep60/friday-release.jsonl": "f5c8110de787a876df40a2308c69b3db740bfc8c385bd6257d50327547cd11b6",
+    "data/strategy-evaluation/research-mainline-shadow-index.json": "01de038864914ef127fb96a95e2938572379f9cc2773a7babb512a9f9e57b4cd",
+    "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+    "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json": "950e1a3be6d587cb22dbfb004923d8d7dd8478d7ebd36d57bbc0d0eb5ef81f39",
+    "ep40/biaotai-scan.json": "77fd250f8b022d52317e7ecd971db46f9523f4d7a986d1ea62d075979aaa6f20",
+    "ep40/forecast-contracts.json": "a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4",
+    "ep40/published-calls.json": "ac3094270868e9f6773a2c7add413c03a215795baa81fe6d3a06a1609f5e8fc2",
+    "ep42/biaotai-scan.json": "fac64a44875c588eaee617e9acde3b88f3b04b35df0a00508f1bb3b5b0695ab6",
+    "ep42/forecast-contracts.json": "13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa",
+    "ep42/published-calls.json": "384909adb40f1c76862e8ed3c32229ba369584e6b67e58ba438f9ae3d51daa38",
+    "ep42/verdicts.computed.json": "93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1",
+    "ep44/biaotai-scan.json": "825f7f15470950b491fbd083c9db65caf48d9422834a9e97cd003d7354d468ba",
+    "ep44/forecast-contracts.json": "0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758",
+    "ep44/published-calls.json": "5fde5c702229b57c89030891263268df8d1b1343c7275e2ee3728969f1ca2859",
+    "ep44/verdicts.computed.json": "3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4",
+    "ep46/biaotai-scan.json": "dc1c804ad6746a578816dc70f155a1a6648e10c6b6eaf80698707b81f1fa3d74",
+    "ep46/forecast-contracts.json": "3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05",
+    "ep46/published-calls.json": "88f9478e95798d3abd2baab6a2edbb89e0306323b1257b82c125a1e7509874e7",
+    "ep46/verdicts.computed.json": "0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8",
+    "ep48/biaotai-scan.json": "28c051683bbe2f59a409228ef542db43f133f0b9dddbc4fbfed39051ed28cf6c",
+    "ep48/forecast-contracts.json": "7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749",
+    "ep48/published-calls.json": "f69560d95f1259da8ac7e4d59fc3334518075b44b8eed5072beba5355df78272",
+    "ep48/verdicts.computed.json": "2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa",
+    "ep50/biaotai-scan.json": "db0d2146a45fd22acc52d29f0082b7383851ec4cefe1c42d28bb73ac5523439a",
+    "ep50/forecast-contracts.json": "7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918",
+    "ep50/published-calls.json": "99d775b8a08013f05c895071867cf92e3f4607d9eabbf14db0f9c4b0520fad93",
+    "ep50/verdicts.computed.json": "2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba",
+    "ep52/biaotai-scan.json": "4c3242d880886376736677ea71ad1113cc132b34322d6d99a0c3210cf46800e4",
+    "ep52/forecast-contracts.json": "e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db",
+    "ep52/published-calls.json": "9cc8a2a538247a385128f7cf204a2dd53ff903ae7f1d878aa10525503c2c9c21",
+    "ep52/verdicts.computed.json": "29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385",
+    "ep54/biaotai-scan.json": "5a293af53345b9043995c4b03c31f965bb2e6f793b47b08f4743ba02dd09f969",
+    "ep54/forecast-contracts.json": "3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee",
+    "ep54/published-calls.json": "f2342bb547191cf4e617842f385b5cff9f7fb0216ea43758ce05fd6e39abdaec",
+    "ep54/reveal-scan-contract.json": "7ac868cf9b947d4d131171fac9eadfd736925083ecf8cd3fc2fa85c673839149",
+    "ep54/verdicts.computed.json": "54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475",
+    "ep56/biaotai-scan.json": "9bca17d857970f55825eeb34b887d35a99aae0fba1596b3f50a3666f1613ccfb",
+    "ep56/forecast-contracts.json": "4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211",
+    "ep56/published-calls.json": "da23e6940356560d35ee5bbda8affd65db8aa64ae925d69c2b38662f8dd30486",
+    "ep56/reveal-scan-contract.json": "1bdd2ca80cc29f7c2c4aad81fe9e0eedc8de2772cd3eb1f1a999a938883a8792",
+    "ep56/verdicts.computed.json": "0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531",
+    "ep58/biaotai-scan.json": "09b18a955244f6feca7789dec106b9aeb74e294b6900d00d88ba9db4d04108e6",
+    "ep58/forecast-contracts.json": "e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f",
+    "ep58/frozen-calls.json": "cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46",
+    "ep58/published-calls.json": "98fea18b12c648d25f828558e0062fc80fec686f464b8ddcebb13afdc7f8c3c0",
+    "ep58/reveal-scan-contract.json": "20ad3658f540491e13e542cdd105473b15ce93f990516fe9378b79207d092cd7",
+    "ep58/verdicts.computed.json": "ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16",
+    "ep59/EP59.txt": "8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1",
+    "ep60/audience-brief.json": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+    "ep60/biaotai-scan.json": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a",
+    "ep60/cowork/audience-brief-promotion.json": "43ade84c4f3604532a7c982a1eac85f712d3fa07245903c55f4c2ff13f52cbfc",
+    "ep60/cowork/brief.research.json": "3a72e24b51baf35bf14aa6975f057b154cc6adfd5f0e3e626ed4c23b64ffe92d",
+    "ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin": "2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e",
+    "ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin": "360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2",
+    "ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin": "4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24",
+    "ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin": "5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606",
+    "ep60/cowork/method-snapshots/610df913e7a792b085963a478ac54b8b58f8ca8b85044400c66b9a0c64d9458a.bin": "610df913e7a792b085963a478ac54b8b58f8ca8b85044400c66b9a0c64d9458a",
+    "ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin": "6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0",
+    "ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin": "78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2",
+    "ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin": "87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9",
+    "ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin": "a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771",
+    "ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin": "b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023",
+    "ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin": "b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d",
+    "ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin": "cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83",
+    "ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin": "e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109",
+    "ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin": "efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3",
+    "ep60/cowork/method-snapshots/f87e36736bef96e34781500ff92effb1f2c9399089f440788d966a61f684c62e.bin": "f87e36736bef96e34781500ff92effb1f2c9399089f440788d966a61f684c62e",
+    "ep60/cowork/shared-research.json": "dff5d496c4b7ca1b2a5e92bb4fcc0f943149ae32a508012aca8b00d7c98040cb",
+    "ep60/cowork/source-freeze.json": "3a28c79562484f7526f2ef894802f884cc4c32b1879b36d7eb1d0219856a4d75",
+    "ep60/cowork/staged/research-pack.md": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+    "ep60/definition-lock.json": "e79cc6de343bd947208ac76fcfe9fb52f83e7df3e4d9b4f3b91590902d339d84",
+    "ep60/editorial-intake-sources/postclose/market-pack.postclose.json": "a172d29c46cdd1ba61647278c322918464e07409bd742eb65fdd1ef5820b42a5",
+    "ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json": "74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf",
+    "ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json": "fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8",
+    "ep60/editorial-intake-sources/postclose/sector-board.postclose.json": "499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d",
+    "ep60/editorial-intake-sources/preclose/market-pack.provisional.json": "9bd1168be6a6ce1d2cf4f3eb87e288551116ae08967121468aa49fccf188e8ef",
+    "ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json": "74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf",
+    "ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json": "fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8",
+    "ep60/editorial-intake-sources/preclose/sector-board.preclose.json": "499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d",
+    "ep60/editorial-intake-sources/preclose/tracking-universe.snapshot.md": "e783becc260a32f2ab4f9d2bebafa3e95f710a80d833ce3585d8a5a9ef8cec8d",
+    "ep60/editorial-intake-sources/research/research-news.json": "05d7501bf964fa47dff49d1a744c4d64ea8e9f1b009076319568e7529581bf84",
+    "ep60/editorial-intake.late-start.json": null,
+    "ep60/editorial-intake.postclose-delta.json": "595d9be32f1440a29d1986460deac26973ed7bb165d9f0224802bbe0e1e8d695",
+    "ep60/editorial-intake.preclose.json": "63a85e7f2c57cc962b2a8d37d029f34dce43513b591dc12e7c931cfff1ffd882",
+    "ep60/forecast-contracts.json": "f6dcd5b70a68c2c8928d9be880c7a1d8c92a240b6817e95cf1e450c9fdf0b2c4",
+    "ep60/frozen-calls.json": "836cf1c266cedde42673fbfdd898bc49ad81ab6f4eeabc1b3e689dfa085f395c",
+    "ep60/holdings-source.md": "3b87a0d380f5f9ea7bda6e285c3f5d7a8cd368dbd0e6499d8158c39ad560d555",
+    "ep60/market-pack.json": "cd16385d191c8be374bb81984a97703034aee6321fc5b22c11e2da5a1fa9bee1",
+    "ep60/published-calls.json": "a7f45dea75ac9b8e08a0e777d1bffe688b0f92578c87695c0226b10b2064ee9a",
+    "ep60/research-mainline-shadow-issuance.json": null,
+    "ep60/research-mainline-shadow-settlement.json": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c",
+    "ep60/research-mainline-trading-calendar-2026-10-02.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "ep60/reveal-adjudication.json": null,
+    "ep60/reveal-daily.json": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+    "ep60/reveal-scan-contract.json": "033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24",
+    "ep60/scoring-population.json": null,
+    "ep60/selection-finalization.json": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571",
+    "ep60/selection-first-pass.json": "2b073671f6c68deda2dc6da68245c394fa6033a358d1bd55647e55c73f609c12",
+    "ep60/selection-preflight.json": "938d3ebf66cc90052bb9d3df14fa4f8379596084b9ea9a3c74a73b2965e1833e",
+    "ep60/selection-source-correction.json": null,
+    "ep60/selection-validation-report.json": "f3ceb99ff5e3fad8a5a76720ea9eef9a2730a19f9cccf6096cd549603acc275a",
+    "ep60/superseded/selection-finalization-g1.json": null,
+    "ep60/superseded/selection-first-pass-g1.json.gz": null,
+    "ep60/superseded/selection-preflight-g1.json": null,
+    "ep60/verdicts.computed.json": "a923c1e5d6cc2189ac9836e8f49244098dce596d85de4c399ae2c1470dee4738",
+    "ep60/下週族群風向/card-data.json": "5aaafbc70c83c882e62aa90d02cb1ea479b81c077e0a66507ff405c3184512e4",
+    "ep60/下週族群風向/draft-roster-projection.json": "738df0dc5c13a3c9485553d378384070fe634f4be2f69dd411b305e2b8a4a0d0",
+    "episode-registry.json": "a72c49246eb6e79cd85ee270e820a0a1b4443443ada3e422015cddd81396b832",
+    "tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+  },
+  "attempts": 1,
+  "started_at": "2026-10-02T16:35:00.000Z",
+  "status": "RESEARCH_CARD_SCOPE_VERIFIED",
+  "steps": [
+    {
+      "label": "check-card-source-alignment",
+      "code": 0,
+      "error": null,
+      "duration_ms": 1285
+    },
+    {
+      "label": "check-card-process",
+      "code": 0,
+      "error": null,
+      "duration_ms": 134
+    },
+    {
+      "label": "check-visual-signoff",
+      "code": 0,
+      "error": null,
+      "duration_ms": 117
+    },
+    {
+      "label": "check-card-qa",
+      "code": 0,
+      "error": null,
+      "duration_ms": 4363
+    },
+    {
+      "label": "check-forecast-contracts",
+      "code": 0,
+      "error": null,
+      "duration_ms": 169
+    }
+  ],
+  "model_usage_history": [
+    {
+      "attempt": 1,
+      "label": "claude-card-production",
+      "duration_ms": 7611,
+      "usage": null,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 165,
+      "log_offset_end": 214,
+      "log_truncated": false
+    },
+    {
+      "attempt": 1,
+      "label": "codex-card-review",
+      "duration_ms": 22,
+      "usage": null,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 214,
+      "log_offset_end": 263,
+      "log_truncated": false
+    },
+    {
+      "attempt": 1,
+      "label": "claude-release-attestation",
+      "duration_ms": 21,
+      "usage": null,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 1589,
+      "log_offset_end": 1638,
+      "log_truncated": false
+    },
+    {
+      "attempt": 1,
+      "label": "codex-release-attestation",
+      "duration_ms": 20,
+      "usage": null,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 1638,
+      "log_offset_end": 1687,
+      "log_truncated": false
+    }
+  ],
+  "draft_acceptance": "data/research-card-jobs/ep60/draft-acceptance-1.json",
+  "draft_review_paths": [
+    "data/research-card-jobs/ep60/claude-review-1.md",
+    "data/research-card-jobs/ep60/codex-review-1.md"
+  ],
+  "draft_review_provenance": {
+    "data/research-card-jobs/ep60/claude-review-1.md": {
+      "nonce": "9f2e1e1074aa56d77dd7bb566479a0b4",
+      "launcher_code": 0,
+      "review_sha256": "44cc0185e358bb08fd79f9a41db4a7064fcfae8567b1d3e639cda74ab341cc6b"
+    },
+    "data/research-card-jobs/ep60/codex-review-1.md": {
+      "nonce": "65958a70b3fbf77d8f350cd61bd68ffc",
+      "launcher_code": 0,
+      "review_sha256": "c526d5c9b029eb6eb22451587f186599c52424b31914a31e40dbf4ebb780fcde"
+    }
+  },
+  "release_attestation_provenance": {
+    "claude-release-attestation": {
+      "round": 1,
+      "launcher_code": 0,
+      "nonce": "d6121966db2199ff3a5836397ab2c5dc",
+      "review_sha256": "07a8ba8dc104caaab8598ef0a98c0dea0f831fe814a70282bf393f19fe485a5e"
+    },
+    "codex-release-attestation": {
+      "round": 1,
+      "launcher_code": 0,
+      "nonce": "d7bc63b6bd7ed11ff1f353a88127d532",
+      "review_sha256": "8538654b891dad44379a4e3847bf69325fffa6764c4d7292e1c2e5008e5fc53a"
+    }
+  },
+  "release_attestation_launches": {
+    "claude-release-attestation": 1,
+    "codex-release-attestation": 1
+  },
+  "effective_policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "last_verified_source_digest": "efb109e592692397ba8fb0bc21241087a6e3c6a5215511081ca864145cb9a27a",
+  "output_sha256": {
+    "card-qa.config.json": "b4696f662967c09a5e628173b4cc0d3cce8bd148e35cfd5946d42e9099746076",
+    "下週族群風向/EP60-下週族群風向-01-封面.png": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458",
+    "下週族群風向/EP60-下週族群風向-02-上週開獎.png": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259",
+    "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2",
+    "下週族群風向/EP60-下週族群風向-04-排行.png": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0",
+    "下週族群風向/EP60-下週族群風向.html": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6"
+  },
+  "review_paths": [
+    "ep60/reviews/claude-release-attest-1.md",
+    "ep60/reviews/codex-release-attest-1.md"
+  ],
+  "previously_verified_at": "2026-10-16T14:15:36.834Z",
+  "process_settlement": "MISSED_ISSUANCE",
+  "verified_evidence_sha256": {
+    "ep60/card-process-receipt.json": "9c2067eee6b54a75254cca95dd7bd5e8f22de81214ad8e752c6ed4e503e3b908",
+    "ep60/card-render-receipt.json": "31e0f1f04d436236573e6625778c561884faa02c10053a8ab4b5142d726856ec",
+    "ep60/reviews/claude-release-attest-1.md": "07a8ba8dc104caaab8598ef0a98c0dea0f831fe814a70282bf393f19fe485a5e",
+    "ep60/reviews/codex-release-attest-1.md": "8538654b891dad44379a4e3847bf69325fffa6764c4d7292e1c2e5008e5fc53a",
+    "ep60/visual-signoff.json": "55a517438a6772e070d1241acdcafe206616418c36507b06942823154e7d6b79"
+  },
+  "schema_version": "research-card-lane/v1",
+  "role": "friday_carousel"
+}

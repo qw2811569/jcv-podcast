@@ -1,0 +1,23 @@
+{
+  "schema_version": "podcast-author/v1",
+  "episode": "ep60",
+  "phase": "writing",
+  "window": "18:30",
+  "status": "AUTHOR_CHILD_FAILED",
+  "source_sha256": {
+    "writing_brief": "850e11c4a52d70d8de4ff2d3a98ce8f7ebb8ed717157ae39f522f2a0e48f0723"
+  },
+  "child": {
+    "phase": "writing",
+    "group_gone": true,
+    "finished_at": "2026-10-02T22:00:00+08:00"
+  },
+  "steps": [
+    {
+      "label": "author-writing",
+      "code": 1,
+      "group_gone": true,
+      "log": "data/author-jobs/ep60/fixture-research.log"
+    }
+  ]
+}

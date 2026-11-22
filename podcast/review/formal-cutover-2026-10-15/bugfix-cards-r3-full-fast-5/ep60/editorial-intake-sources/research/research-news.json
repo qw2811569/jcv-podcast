@@ -1,0 +1,26 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep60",
+  "as_of_date": "2026-10-02",
+  "retrieved_at": "2026-10-02T07:10:00Z",
+  "retro_collected": false,
+  "coverage": [
+    {
+      "status": "no-results",
+      "kept_count": 0
+    }
+  ],
+  "articles": [],
+  "quarantine": [],
+  "gaps": [],
+  "complete": true,
+  "source_receipts": [
+    {
+      "path": "data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt",
+      "sha256": "275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0",
+      "bytes": 31,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-10-02T07:10:00Z"
+    }
+  ]
+}

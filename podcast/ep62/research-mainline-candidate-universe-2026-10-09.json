@@ -1,0 +1,489 @@
+{
+  "contract_version": "research-mainline-candidate-universe-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep62",
+  "selection_date": "2026-10-09",
+  "evidence_as_of": "2026-10-09",
+  "discovery_window": {
+    "start_date": "2026-10-12",
+    "end_date": "2026-10-16"
+  },
+  "coverage": {
+    "channels": [
+      "MOPS_WINDOW",
+      "SUPPLY_CHAIN_PEERS"
+    ],
+    "markets": [
+      "TWSE",
+      "TPEx"
+    ],
+    "full_market_exhaustiveness_claimed": false,
+    "statement": "本檔只收錄 ep62 兩份獨立 memo（research-mainline-codex-2026-10-09.md、research-mainline-claude-2026-10-09.md）實際走過的候選，任一方深挖或比較過的都保留，不用交集刪除；兩方都獨立選 CASH。提名入口：MOPS 十月法說月表 ep62/editorial-intake-sources/late-start/mops-conferences-sii-202610.json（6e335e59…1949，上市 46 筆）與 mops-conferences-otc-202610.json（38bc8c1e…ed69，上櫃 24 筆），篩 2026-10-12(Mon) 至 2026-10-16(Fri) 有場次者；兩檔抓取時刻 2026-10-09 16:39 晚於 Codex 13:30 截點，只作探索索引，個別場次公告時點須另有截點前證據（Codex 對 2356、2221、2408、2330 已核）。Claude memo 另用自抓 scratch 名冊，筆數相同，未封存。再沿供應鏈補同層 peer：記憶體（華邦電、旺宏、晶豪科）、伺服器 ODM（緯創、緯穎）、廠務／線材（矽科宏晟、巨漢、萬泰科）、晶圓代工龍頭台積電。v3 官方日曆 research-mainline-trading-calendar-2026-10-09.json（7644c1a8…2117）推導 2026-10-12(Mon) 開盤進場、2026-10-16(Fri) 收盤出場，2026-10-09(Fri) 國慶補假休市，最後完整交易日 2026-10-08(Thu)。lane 量尺兩方一致：2026-10-02(Fri) 收盤至 2026-10-08(Thu) 收盤未還原價差；2408、2356、2221、2344、3231、6669 已以 market-history.json（eda8d787…d0eb）回讀相同兩價，其餘個股的 lane 與成交額只來自 Claude 未封存 scratch。保留給互審裁決的分歧：(1) 2356 英業達與 2221 大甲只有 Codex 深挖，Claude 明寫是覆蓋缺口；(2) Claude 的流動性（10-08 成交額 < 0.5 億）與「大型低波動」淘汰是 Claude 自訂判斷，不是 policy 門檻，Codex 未套用；(3) 截點口徑：Codex 用 2026-10-09 13:30，Claude 獨立核對時間 2026-10-09 16:30–16:45，兩方都只引 2026-10-08 以前的行情；(4) 2408 同期財報：Claude 的 MOPS 數字與 Codex 的公司自結新聞稿一致，但 ep62 封存的 candidate-financials.json 不含 2408，Claude 的記憶體同業財報、三星初估、歷史五日窗口頻率皆未封存。已知缺口：未做法人 flow＋stock 交叉、可比估值與市場共識、第四季 DRAM 合約價的事前可驗來源、多數名冊公司的研究與 9 月營收公布時刻；未深挖者的三率與估值是 GAP，不是零。本檔不寫正式 issuance 結果。"
+  },
+  "candidates": [
+    {
+      "stock_id": "2408",
+      "name": "南亞科",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)"
+      ],
+      "supply_chain_role": "DRAM 設計製造；與華邦電、美光、三星、SK 海力士同層。MOPS 公司基本資料只登記到「電子零組件製造業」大類，DDR4／DDR5／LPDDR 細分比重兩方都沒有官方來源",
+      "disposition": "DEEP_DIVE",
+      "reason": "兩份 memo 都完整深挖、都未選。催化：2026-10-12(Mon) 15:00「2026年第3季營運狀況說明」法說，兩方都核到（Codex 另以公司活動頁與 2026-10-05 中央社報導佐證），會後內容可從 2026-10-13(Tue) 起反映，窗口內有四個交易日。事實：合併單季 2026 第二季對 2025 第二季營收 82,549,073 對 10,526,094 仟元，毛利率 79.49% 對 −20.57%，營益率 73.68% 對 −42.76%（Claude 引 MOPS 但來自未封存 scratch；Codex 引兩期公司自結新聞稿，數字一致到四捨五入；ep62 已封存的 candidate-financials.json 不含 2408，此為來源缺口）。7–9 月營收 43,867,609／44,690,268／45,091,089 仟元，第三季合計 1,336.49 億元，兩方各自加總一致；Codex 隔離壹蘋聚合值錯誤後以公司月營收表及中央社、MoneyDJ 核清，Claude 以 FinMind 月營收核（公布時刻未核）。lane：2026-10-02(Fri) 收盤 526 → 2026-10-08(Thu) 收盤 532，+1.14%，安靜（market-history.json 已回讀相同兩價）。共同淘汰理由：第三季營收已在 2026-10-05 公開，法說只剩毛利率與第四季展望，截點前沒有可驗事前證據指出會優於既有預期，未建立週內 >10% 的可驗路徑。理由差異保留給互審：Claude 另提 9 月營收月增僅 +0.9%（弱於華邦電 +3.4%、旺宏 +2.7%）方向偏放緩、三星 2026-10-08 開盤前第三季初估與南亞科當日 +3.5% 已消化部分、2026-08-27 至 2026-10-08 在 465.5–569 區間來回、43 個五日窗口歷史頻率（皆來自未封存 scratch，Codex 未重播）；Codex 另引 2026-10-07 MoneyDJ 報導的第四季續漲價預期是媒體估計、不升格為公司已實現毛利。籌碼（Claude，只做否決）：2026-10-05 至 2026-10-08 外資合計 +18,181 張、投信 −3,629 張，不否決也不加分。"
+    },
+    {
+      "stock_id": "2356",
+      "name": "英業達",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "伺服器與筆電 ODM 系統製造，不是 GPU、記憶體或晶圓代工",
+      "disposition": "DEEP_DIVE",
+      "reason": "分歧保留：Codex 完整深挖並列「REJECT；優先續查」，Claude 未深挖、明寫只是覆蓋缺口而非證偽。催化：2026-10-13(Tue) 15:00 SIG 線上說明會，Codex 核到公告時間 2026-09-10(Thu) 14:00 早於截點；參加會議不等於會提出新財測。事實（Codex，官方 raw aadbb90f… 與 2026-08-11 MoneyDJ 匹配；ep62 candidate-financials.json 亦收錄 2356）：合併單季 2026 第二季對 2025 第二季營收 269,857,095 對 186,577,389 仟元（+44.64%），毛利率 4.23% 對 5.09%，營益率 1.76% 對 1.95%，營收大增但利潤轉化率同比下降。9 月營收 98,635,776 仟元、年增 62.87%，2026-10-08(Thu) 收盤後公布，屬最後交易日之後的新資訊；不能用當日收盤下跌證明已被市場拒絕或尚未反映。lane：2026-10-02(Fri) 59.00 → 2026-10-08(Thu) 57.50，−2.54%，安靜（兩方一致，market-history.json 已回讀）。Codex 正向假說（推論，未證成）：新營收加說明會若量化高附加價值出貨與利潤改善，可能促成補漲；淘汰理由：缺「新出貨組合 → 營利／EPS 上修 → 一週 >10% 重估」中間兩段，且毛利率被零組件成本轉嫁拉低、2026-10-08 中央社報導筆電出貨轉弱。籌碼（Codex，只做反證）：外資仍有賣壓，不作入選或否決因子。"
+    },
+    {
+      "stock_id": "2221",
+      "name": "大甲",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)",
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "潔淨管、管配件、接頭與閥，廠務流體／氣體輸送元件；不等於整套液冷 CDU、冷板或廠務統包",
+      "disposition": "DEEP_DIVE",
+      "reason": "分歧保留：Codex 完整深挖後淘汰（REJECT；觀察），Claude 未深挖、列為覆蓋缺口。催化：2026-10-12(Mon)、2026-10-13(Tue) 14:00 合庫、富邦線上法說，Codex 以 2026-10-07 MoneyDJ 重訊與 MOPS 名冊核對；未取得議程差異，不能預設三場相同，也不能當三個獨立利多。事實（Codex，官方 raw 1849f0b6… 與 2026-08-12 MoneyDJ 匹配）：合併單季 2026 第二季對 2025 第二季營收 434,941 對 352,668 仟元（+23.33%），毛利率 23.84% 對 22.09%，營益率 14.57% 對 13.26%，利潤轉化比英業達完整，但改善早已公開。8 月營收 198,738 仟元、年增 81.32%（candidate-financials.json，出表 2026-09-17）；9 月營收媒體數字未核到公司／MOPS 原公告，不作依據。lane：2026-10-02(Fri) 188 → 2026-10-08(Thu) 192，+2.13%，安靜（market-history.json 已回讀；Codex 註明起點缺當日新聞雙證）。淘汰理由（Codex）：冷卻管件與需求能見度故事在 2026-09-16 已見報，截點前沒有新增訂單金額、交期或利潤貢獻的可驗證據；TPEx 2026-09-30 處置公告區間含 2026-10-01 至 2026-10-12，約兩分鐘撮合並預收價金／券，增加成交與資金摩擦（不是禁止進場；官方頁直接開啟曾回 403，以官方搜尋回傳與第二來源核對）。同產品競爭者同期財務未完成（GAP）。"
+    },
+    {
+      "stock_id": "2344",
+      "name": "華邦電",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "DRAM 與 NOR Flash，南亞科同層，但產品組合不完全相同",
+      "disposition": "PEER_COMPARISON",
+      "reason": "兩方都作南亞科同層比較。Claude（MOPS 合併單季，未封存 scratch）：2026 第二季營收 59,843,265 對 21,017,957 仟元（+184.72%），毛利率 66.25% 對 22.66%，營益率 48.43% 對 −6.16%；9 月營收月增 +3.4%，強於南亞科。lane：2026-10-02(Fri) 179 → 2026-10-08(Thu) 177，−1.12%（market-history.json 已回讀）。窗口內無 MOPS 場次，不能當埋伏股。Codex：DRAM/NOR 混合曝險，不能用題材或不同 TTM PE 判誰較便宜；同期官方財務與產品權重未完成雙證，不宣稱誰較可能大漲。"
+    },
+    {
+      "stock_id": "2330",
+      "name": "台積電",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW",
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [
+        "2026-10-15(Thu)"
+      ],
+      "supply_chain_role": "晶圓代工龍頭，半導體上游資本支出與同週最大事件",
+      "disposition": "PEER_COMPARISON",
+      "reason": "兩方都作比較不提名。2026-10-15(Thu) 14:00 第三季財報及第四季展望法說（Codex 核到官方活動頁 2026-10-02 已列出），會後只剩 2026-10-16(Fri) 一個交易日反映。Claude：lane 2,500 → 2,550（+2.00%），過去 43 個五日窗口最大 +4.0%（scratch），四天內 +10% 不現實；它是南亞科同週共同風險。Codex：資本支出展望不能直接推導大甲的新 PO 或週內獲利，不自動改選龍頭。"
+    },
+    {
+      "stock_id": "3231",
+      "name": "緯創",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "伺服器 ODM，英業達同層比較",
+      "disposition": "PEER_COMPARISON",
+      "reason": "僅 Codex 比較。合併單季 2026 第二季對 2025 第二季毛利率 5.66% 對 4.44%、營益率 3.74% 對 1.96%，利潤轉化同期改善比英業達明確（官方 raw 3433b626… 與 2026-08-07 玉山新聞匹配）。lane：186.5 → 188.5，+1.07%（market-history.json 回讀，非 memo 原列）。未建立自身窗口內催化與 >10% 路徑，不另提名；與緯穎有集團關係，不能當兩個獨立樣本。"
+    },
+    {
+      "stock_id": "6669",
+      "name": "緯穎",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "雲端伺服器 ODM，英業達同層獲利品質比較",
+      "disposition": "PEER_COMPARISON",
+      "reason": "僅 Codex 比較。合併單季 2026 第二季對 2025 第二季毛利率 9.26% 對 8.58%、營益率 7.27% 對 7.20%（官方 raw 1e6e7931… 與 2026-08-07 MoneyDJ 匹配）。lane：2,085 → 2,240，+7.43%（market-history.json 已回讀），超過 3% 屬動能，依 policy 只能叫趨勢股，不得進埋伏股。"
+    },
+    {
+      "stock_id": "2337",
+      "name": "旺宏",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "記憶體同層（Claude 列為記憶體族群比較；細分產品未研究）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "僅 Claude 比較（MOPS 合併單季，未封存 scratch）：2026 第二季營收 19,124,524 對 6,799,341 仟元（+181.27%），營益率 46.89% 對 −15.87%；9 月月增 +2.7%；本週 −4.92%。用來說明記憶體族群在三星初估前後沒有一起上漲。窗口內無 MOPS 場次，未深挖，不提名。"
+    },
+    {
+      "stock_id": "3006",
+      "name": "晶豪科",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "記憶體同層（Claude 列為記憶體族群比較；細分產品未研究）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "僅 Claude 比較（MOPS 合併單季，未封存 scratch）：2026 第二季營收 13,946,218 對 3,288,429 仟元（+324.10%），營益率 51.43% 對 −11.88%；9 月月減 −5.6%；本週 −6.48%。窗口內無 MOPS 場次，未深挖，不提名。"
+    },
+    {
+      "stock_id": "6725",
+      "name": "矽科宏晟",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW",
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "化學供應系統，Codex 列為大甲的廠務上下游替代比較",
+      "disposition": "PEER_COMPARISON",
+      "reason": "分歧保留：Codex 列 FOLLOW_UP（大甲廠務替代比較，公告時點與同期基本面未核），Claude 以 10-08 成交額 0.25 億 < 0.5 億流動性門檻淘汰（此門檻是 Claude 自訂，非 policy）。QIC CEO Week 2026-10-13 至 2026-10-14 場次（名冊探索列）。lane（Claude，scratch）220.5 → 213.5，−3.17%。未深挖，不提名。"
+    },
+    {
+      "stock_id": "6903",
+      "name": "巨漢",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW",
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "工程環節，Codex 列為大甲的上下游替代比較",
+      "disposition": "PEER_COMPARISON",
+      "reason": "分歧保留：Codex 列 FOLLOW_UP；Claude 列「只有 QIC CEO Week、無新財報資訊、未深挖」的覆蓋缺口。QIC CEO Week 2026-10-13 至 2026-10-14（名冊探索列）。lane（Claude，scratch）317 → 326.5，+3.00%，位在 3% 邊界。未深挖，不提名。"
+    },
+    {
+      "stock_id": "6190",
+      "name": "萬泰科",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW",
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "線材，Codex 列為數據中心需求的另一產品層（非大甲同產品）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "Codex 列 FOLLOW_UP（大甲數據中心需求替代比較，非同產品），Claude 以動能淘汰：lane（scratch）70.8 → 76.5，+8.05%，超過 3% 只能叫趨勢股。QIC CEO Week 2026-10-14。不提名。"
+    },
+    {
+      "stock_id": "2308",
+      "name": "台達電",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)",
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "Jefferies 海外場次區間 2026-10-05 至 2026-10-13 21:00，主旨為第二季財報資訊（已公開數字路演）。lane（Claude，scratch）1,885 → 1,965，+4.24%，動能，不得進埋伏股。Codex 只列名冊探索未研究。"
+    },
+    {
+      "stock_id": "2881",
+      "name": "富邦金",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "財務業務資訊場次區間 2026-10-12 至 2026-10-16。Claude 判大型低波動、四天 +10% 不現實（lane +1.66%，scratch）；Codex 只列名冊探索。這是 Claude 的判斷，不是 policy 門檻。"
+    },
+    {
+      "stock_id": "2412",
+      "name": "中華電",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-13(Tue) 12:30 國票主辦。Claude 判大型低波動（lane +0.34%，scratch）；Codex 只列名冊探索。"
+    },
+    {
+      "stock_id": "4934",
+      "name": "太極",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)"
+      ],
+      "supply_chain_role": "場次實為子公司盛新材料興櫃前法說；本公司產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "兩方都指出摘要是子公司活動。lane（Claude，scratch）14.75 → 17.1，+15.93%，動能，不得進埋伏股。"
+    },
+    {
+      "stock_id": "6281",
+      "name": "全國電",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-12(Mon)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-12(Mon) 14:00 凱基線上法說。Claude 以 10-08 成交額 0.03 億淘汰（自訂流動性門檻）；lane +0.20%。Codex 只列名冊探索。未研究，不是證偽。"
+    },
+    {
+      "stock_id": "1598",
+      "name": "岱宇",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week。Claude 以流動性淘汰（0.04 億，lane −1.95%）；Codex 指出名冊摘要有跨年份文字未修正。未研究。"
+    },
+    {
+      "stock_id": "2328",
+      "name": "廣宇",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week。Claude 以流動性淘汰（0.42 億，lane +0.21%）。Codex 只列名冊探索。未研究。"
+    },
+    {
+      "stock_id": "7799",
+      "name": "禾榮科",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊列為 QIC CEO Week 參與公司；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "Claude 列「只有 QIC CEO Week、未深挖」的覆蓋缺口（lane −4.60%，1.44 億）；Codex 只列名冊探索。未研究，不是證偽。"
+    },
+    {
+      "stock_id": "4958",
+      "name": "臻鼎-KY",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "PCB（MOPS 場次主旨為 PCB 展望）",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week 2026-10-13 至 2026-10-14，PCB 展望。lane（Claude，scratch）561 → 592，+5.53%，動能。"
+    },
+    {
+      "stock_id": "7769",
+      "name": "鴻勁",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "元大美國 NDR 2026-10-13 至 2026-10-20。lane（Claude，scratch）5,580 → 5,925，+6.18%，動能。"
+    },
+    {
+      "stock_id": "7786",
+      "name": "東方風能",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week。Claude 以流動性淘汰（0.09 億，lane −1.28%）。未研究。"
+    },
+    {
+      "stock_id": "1725",
+      "name": "元禎",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-13(Tue)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-13(Tue) 14:30 公司簡介。Claude 以流動性淘汰（0.05 億，lane +2.81%）。未研究。"
+    },
+    {
+      "stock_id": "2340",
+      "name": "台亞",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-14(Wed) 14:20 財務業務座談。lane（Claude，scratch）45.75 → 52.9，+15.63%，動能。"
+    },
+    {
+      "stock_id": "4722",
+      "name": "國精化",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week。Claude 列未深挖的覆蓋缺口（lane −6.30%，3.80 億，反轉 lane 但無研究）。未研究，不是證偽。"
+    },
+    {
+      "stock_id": "6414",
+      "name": "樺漢",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)",
+        "2026-10-16(Fri)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "QIC CEO Week 2026-10-14、國泰法說 2026-10-16(Fri) 14:00（出場日收盤後）。Claude 列未深挖覆蓋缺口（lane −0.62%）。未研究。"
+    },
+    {
+      "stock_id": "2402",
+      "name": "毅嘉",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-15(Thu)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-15(Thu) 14:30 兆豐法說，會後只剩一個交易日。lane（Claude，scratch）+3.21%，超過 3%。"
+    },
+    {
+      "stock_id": "1540",
+      "name": "喬福",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-15(Thu)"
+      ],
+      "supply_chain_role": "名冊探索列；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-15(Thu) 14:00。Claude 以流動性淘汰（0.02 億，lane −1.04%）。未研究。"
+    },
+    {
+      "stock_id": "6894",
+      "name": "衛司特",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "名冊列為 QIC CEO Week 參與公司；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "Claude 以流動性淘汰（0.29 億，lane −0.28%）。未研究。"
+    },
+    {
+      "stock_id": "7753",
+      "name": "星亞",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "名冊列為座談公司；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "Claude 以流動性淘汰（0.00 億，lane 0.00%）。未研究。"
+    },
+    {
+      "stock_id": "8354",
+      "name": "冠好",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-14(Wed)"
+      ],
+      "supply_chain_role": "名冊列為營運概況說明公司；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "Claude 以流動性淘汰（0.01 億，lane +1.19%）。未研究。"
+    },
+    {
+      "stock_id": "3531",
+      "name": "先益",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-16(Fri)"
+      ],
+      "supply_chain_role": "名冊列為永豐線上法說公司；產品位置兩方都未研究",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-16(Fri) 14:00，出場日收盤後，股價吃不到。Claude 另列流動性 0.00 億。"
+    }
+  ],
+  "deep_dive_stock_ids": [
+    "2408",
+    "2356",
+    "2221"
+  ]
+}

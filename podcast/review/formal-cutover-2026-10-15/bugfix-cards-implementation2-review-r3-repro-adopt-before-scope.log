@@ -1,0 +1,28 @@
+✔ R3-B control: without adoption, a rejected research round 1 continues to round 2 on the next natural tick (27393.158004ms)
+ℹ {"first":"REVIEW_REQUIRED","second":"RESEARCH_CARD_SCOPE_VERIFIED","attempts":2,"new_launches":["producer-2.md","reviewer-2.md","claude-release-attestation-2.md","codex-release-attestation-2.md"]}
+✖ R3-B legal adoption while the research scope is between rounds must not dead-end both lanes (9054.778ms)
+ℹ {"results":[{"cards":"INPUT_BLOCKED","error":null,"research_lane":"REVIEW_REQUIRED","full_episode_blocker":null,"next_action":null},{"cards":"INPUT_BLOCKED","error":null,"research_lane":"REVIEW_REQUIRED","full_episode_blocker":null,"next_action":null}],"check":{"status":"INPUT_BLOCKED","research_lane":"REVIEW_REQUIRED"},"research_attempts":1,"new_launches":[],"full_dir_exists":false}
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37435.788561
+
+✖ failing tests:
+
+test at podcast/review/formal-cutover-2026-10-15/bugfix-cards-implementation2-review-r3-repro-adopt-before-scope.test.mjs:105:1
+✖ R3-B legal adoption while the research scope is between rounds must not dead-end both lanes (9054.778ms)
+  AssertionError [ERR_ASSERTION]: after legal adoption, either the unfinished research round 2 or the full lane must be able to continue; otherwise all three roles dead-end
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-implementation2-review-r3-repro-adopt-before-scope.test.mjs:122:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

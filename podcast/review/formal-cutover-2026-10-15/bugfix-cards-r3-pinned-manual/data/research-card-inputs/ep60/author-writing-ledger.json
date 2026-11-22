@@ -1,0 +1,50 @@
+{
+  "state": {
+    "schema_version": "podcast-author/v1",
+    "episode": "ep60",
+    "phase": "writing",
+    "window": "18:30",
+    "status": "AUTHOR_CHILD_FAILED",
+    "source_sha256": {
+      "writing_brief": "850e11c4a52d70d8de4ff2d3a98ce8f7ebb8ed717157ae39f522f2a0e48f0723"
+    },
+    "child": {
+      "phase": "writing",
+      "group_gone": true,
+      "finished_at": "2026-10-02T22:00:00+08:00"
+    },
+    "steps": [
+      {
+        "label": "author-writing",
+        "code": 1,
+        "group_gone": true,
+        "log": "data/author-jobs/ep60/fixture-research.log"
+      }
+    ]
+  },
+  "writing_brief": {
+    "episode": "ep60",
+    "phase": "writing",
+    "required_inputs": [
+      {
+        "role": "staged_research_pack",
+        "path": "ep60/cowork/staged/research-pack.md",
+        "sha256": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+        "bytes": 1454
+      },
+      {
+        "role": "event_review_verdicts",
+        "path": "ep60/event-review-verdicts.json",
+        "sha256": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+        "bytes": 24
+      },
+      {
+        "role": "event_forward_register",
+        "path": "ep60/event-forward-register.json",
+        "sha256": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+        "bytes": 24
+      }
+    ]
+  },
+  "writing_brief_raw": "{\n  \"episode\": \"ep60\",\n  \"phase\": \"writing\",\n  \"required_inputs\": [\n    {\n      \"role\": \"staged_research_pack\",\n      \"path\": \"ep60/cowork/staged/research-pack.md\",\n      \"sha256\": \"f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a\",\n      \"bytes\": 1454\n    },\n    {\n      \"role\": \"event_review_verdicts\",\n      \"path\": \"ep60/event-review-verdicts.json\",\n      \"sha256\": \"52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a\",\n      \"bytes\": 24\n    },\n    {\n      \"role\": \"event_forward_register\",\n      \"path\": \"ep60/event-forward-register.json\",\n      \"sha256\": \"52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a\",\n      \"bytes\": 24\n    }\n  ]\n}\n"
+}

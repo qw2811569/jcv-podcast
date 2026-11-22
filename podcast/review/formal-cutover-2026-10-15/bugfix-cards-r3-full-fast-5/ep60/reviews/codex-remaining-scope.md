@@ -1,0 +1,5 @@
+SCOPE_EXTENSION_REVIEW: v1
+REVIEWER: Codex
+REVIEW_SUBJECT_SHA256: 2ae71365ac8402a79d3140e6f9ccf67e65d173d3ebb07bf6214acdd9fbc6e2c8
+DECISION: PASS
+Offline synthetic fixture signatures.

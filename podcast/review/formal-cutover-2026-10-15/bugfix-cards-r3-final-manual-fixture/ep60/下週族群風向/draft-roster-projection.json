@@ -1,0 +1,217 @@
+{
+  "schema_version": "friday-draft-roster-projection-v1",
+  "episode": "EP60",
+  "drafted_at": "2026-10-03T00:30:00+08:00",
+  "draft_roster": {
+    "episode": "EP60",
+    "drafted_at": "2026-10-03T00:30:00+08:00",
+    "canonical_frozen_calls": null,
+    "q1_research_issuance": {
+      "state": "MISSED_ISSUANCE",
+      "release_blocker": null,
+      "research_conclusion": {
+        "kind": "CASH",
+        "mutually_signed": false
+      },
+      "issuance_ref": null,
+      "process_settlement_ref": {
+        "path": "ep60/research-mainline-shadow-settlement.json",
+        "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+      }
+    },
+    "hybrid_selection_authority": {
+      "contract_version": "research-q1-scanner-q234-v2",
+      "copy_bindings": {
+        "cover_kicker": {
+          "metric": "both_markets_advancing_share_pct",
+          "value": 50
+        },
+        "cover_non_q1_count": {
+          "metric": "hybrid_roster_non_q1_count",
+          "value": 2
+        },
+        "cover_q1_count": {
+          "metric": "hybrid_roster_q1_count",
+          "value": 0
+        }
+      },
+      "q1": {
+        "lane": "research_mainline",
+        "capacity": 2,
+        "stock_ids": [],
+        "cash_slots": 2,
+        "issuance_ref": null,
+        "policy_ref": {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "version": "research-mainline-shadow-v3",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "process_settlement_ref": {
+          "path": "ep60/research-mainline-shadow-settlement.json",
+          "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+        }
+      },
+      "q2_q4": {
+        "lane": "formal_scanner",
+        "stock_ids_by_quadrant": {
+          "q2": [],
+          "q3": [
+            "1234"
+          ],
+          "q4": [
+            "5678"
+          ]
+        },
+        "finalization_ref": {
+          "path": "ep60/selection-finalization.json",
+          "sha256": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571"
+        }
+      }
+    },
+    "roster_source": {
+      "path": "ep60/biaotai-scan.json",
+      "sha256": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a"
+    },
+    "calls": [
+      {
+        "call_id": "EP60-1234",
+        "code": "1234",
+        "unit": "stock",
+        "named_constituents": [
+          "1234 甲"
+        ],
+        "direction": "流出要避",
+        "quadrant": 3,
+        "window": {
+          "start": "2026-10-05",
+          "end": "2026-10-08"
+        },
+        "contract_profile": "quadrants-v2.q3-flow-out@1"
+      },
+      {
+        "call_id": "EP60-5678",
+        "code": "5678",
+        "unit": "stock",
+        "named_constituents": [
+          "5678 乙"
+        ],
+        "direction": "看戲別當佈局",
+        "quadrant": 4,
+        "window": {
+          "start": "2026-10-05",
+          "end": "2026-10-08"
+        },
+        "contract_profile": "quadrants-v2.q4-divergence-avoid@3"
+      }
+    ]
+  },
+  "draft_contracts": {
+    "schema_version": "forecast-contracts-v2",
+    "episode": "EP60",
+    "parent_population": "published-calls.json",
+    "drafted_at": "2026-10-03T00:30:00+08:00",
+    "note": "DRAFT：合成測試。",
+    "window": {
+      "start": "2026-10-05",
+      "end": "2026-10-08"
+    },
+    "selection_policy": {
+      "hybrid_selection_authority": {
+        "contract_version": "research-q1-scanner-q234-v2",
+        "copy_bindings": {
+          "cover_kicker": {
+            "metric": "both_markets_advancing_share_pct",
+            "value": 50
+          },
+          "cover_non_q1_count": {
+            "metric": "hybrid_roster_non_q1_count",
+            "value": 2
+          },
+          "cover_q1_count": {
+            "metric": "hybrid_roster_q1_count",
+            "value": 0
+          }
+        },
+        "q1": {
+          "lane": "research_mainline",
+          "capacity": 2,
+          "stock_ids": [],
+          "cash_slots": 2,
+          "issuance_ref": null,
+          "policy_ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+            "version": "research-mainline-shadow-v3",
+            "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+          },
+          "process_settlement_ref": {
+            "path": "ep60/research-mainline-shadow-settlement.json",
+            "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+          }
+        },
+        "q2_q4": {
+          "lane": "formal_scanner",
+          "stock_ids_by_quadrant": {
+            "q2": [],
+            "q3": [
+              "1234"
+            ],
+            "q4": [
+              "5678"
+            ]
+          },
+          "finalization_ref": {
+            "path": "ep60/selection-finalization.json",
+            "sha256": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571"
+          }
+        }
+      }
+    },
+    "benchmark": "profile_specific: research Q1 first-trading-day-open absolute return band; Q2-Q3 excess return; Q4 absolute total-return band",
+    "evaluation_order": [
+      "data_pending",
+      "invalidation",
+      "threshold",
+      "large_hit_upgrade"
+    ],
+    "profile_snapshots": {
+      "quadrants-v2.q3-flow-out@1": {
+        "direction": "underperform",
+        "note": "③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。",
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp",
+          "hit": "excess < -2",
+          "partial": "-2 <= excess <= +2",
+          "miss": "excess > +2"
+        }
+      },
+      "quadrants-v2.q4-divergence-avoid@3": {
+        "direction": "risk_reward_no_position_return_band",
+        "supersedes": "quadrants-v2.q4-divergence-avoid@2",
+        "issued_for_new_calls_from": "EP50",
+        "note": "④看戲別當佈局改按聽眾是否錯過值得進場的個股總報酬評分；公司行動一律採官方事件還原後、保留小數六位的 adj_pct，卡面 published_return_pct／raw return 只作顯示與附註。",
+        "tie_policy": "published_total_return_band",
+        "large_hit_policy": "none",
+        "threshold": {
+          "metric": "individual_total_return_adjusted_pct",
+          "hit_lt": 5,
+          "tie_gte": 5,
+          "tie_lte": 10,
+          "miss_gt": 10
+        },
+        "falsifiability_guard": "用 reveal row 保留小數六位的 adj_pct 判定：個股還原總報酬低於 5% 算中；5% 至 10%（含兩端）算平手；超過 10% 必須判失準。不得改用卡面四位或一位顯示值，也不得再用超額報酬升級大中。"
+      }
+    },
+    "contracts": [
+      {
+        "call_id": "EP60-1234",
+        "contract_profile": "quadrants-v2.q3-flow-out@1",
+        "stance": "流出要避"
+      },
+      {
+        "call_id": "EP60-5678",
+        "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+        "stance": "看戲別當佈局"
+      }
+    ]
+  }
+}

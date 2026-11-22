@@ -1,0 +1,2696 @@
+{
+  "schema_version": "selection-validation-report/v1",
+  "episode": "ep60",
+  "market_outcomes_through": "2026-10-02(Fri)",
+  "policy_ref": {
+    "path": "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json",
+    "sha256": "950e1a3be6d587cb22dbfb004923d8d7dd8478d7ebd36d57bbc0d0eb5ef81f39"
+  },
+  "implementation_sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02",
+  "source_refs": [
+    {
+      "path": "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json",
+      "sha256": "950e1a3be6d587cb22dbfb004923d8d7dd8478d7ebd36d57bbc0d0eb5ef81f39"
+    },
+    {
+      "path": "ep40/biaotai-scan.json",
+      "sha256": "77fd250f8b022d52317e7ecd971db46f9523f4d7a986d1ea62d075979aaa6f20"
+    },
+    {
+      "path": "ep40/forecast-contracts.json",
+      "sha256": "a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4"
+    },
+    {
+      "path": "ep40/published-calls.json",
+      "sha256": "ac3094270868e9f6773a2c7add413c03a215795baa81fe6d3a06a1609f5e8fc2"
+    },
+    {
+      "path": "ep42/biaotai-scan.json",
+      "sha256": "fac64a44875c588eaee617e9acde3b88f3b04b35df0a00508f1bb3b5b0695ab6"
+    },
+    {
+      "path": "ep42/forecast-contracts.json",
+      "sha256": "13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa"
+    },
+    {
+      "path": "ep42/published-calls.json",
+      "sha256": "384909adb40f1c76862e8ed3c32229ba369584e6b67e58ba438f9ae3d51daa38"
+    },
+    {
+      "path": "ep42/verdicts.computed.json",
+      "sha256": "93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1"
+    },
+    {
+      "path": "ep44/biaotai-scan.json",
+      "sha256": "825f7f15470950b491fbd083c9db65caf48d9422834a9e97cd003d7354d468ba"
+    },
+    {
+      "path": "ep44/forecast-contracts.json",
+      "sha256": "0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758"
+    },
+    {
+      "path": "ep44/published-calls.json",
+      "sha256": "5fde5c702229b57c89030891263268df8d1b1343c7275e2ee3728969f1ca2859"
+    },
+    {
+      "path": "ep44/verdicts.computed.json",
+      "sha256": "3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4"
+    },
+    {
+      "path": "ep46/biaotai-scan.json",
+      "sha256": "dc1c804ad6746a578816dc70f155a1a6648e10c6b6eaf80698707b81f1fa3d74"
+    },
+    {
+      "path": "ep46/forecast-contracts.json",
+      "sha256": "3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05"
+    },
+    {
+      "path": "ep46/published-calls.json",
+      "sha256": "88f9478e95798d3abd2baab6a2edbb89e0306323b1257b82c125a1e7509874e7"
+    },
+    {
+      "path": "ep46/verdicts.computed.json",
+      "sha256": "0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8"
+    },
+    {
+      "path": "ep48/biaotai-scan.json",
+      "sha256": "28c051683bbe2f59a409228ef542db43f133f0b9dddbc4fbfed39051ed28cf6c"
+    },
+    {
+      "path": "ep48/forecast-contracts.json",
+      "sha256": "7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749"
+    },
+    {
+      "path": "ep48/published-calls.json",
+      "sha256": "f69560d95f1259da8ac7e4d59fc3334518075b44b8eed5072beba5355df78272"
+    },
+    {
+      "path": "ep48/verdicts.computed.json",
+      "sha256": "2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa"
+    },
+    {
+      "path": "ep50/biaotai-scan.json",
+      "sha256": "db0d2146a45fd22acc52d29f0082b7383851ec4cefe1c42d28bb73ac5523439a"
+    },
+    {
+      "path": "ep50/forecast-contracts.json",
+      "sha256": "7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918"
+    },
+    {
+      "path": "ep50/published-calls.json",
+      "sha256": "99d775b8a08013f05c895071867cf92e3f4607d9eabbf14db0f9c4b0520fad93"
+    },
+    {
+      "path": "ep50/verdicts.computed.json",
+      "sha256": "2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba"
+    },
+    {
+      "path": "ep52/biaotai-scan.json",
+      "sha256": "4c3242d880886376736677ea71ad1113cc132b34322d6d99a0c3210cf46800e4"
+    },
+    {
+      "path": "ep52/forecast-contracts.json",
+      "sha256": "e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db"
+    },
+    {
+      "path": "ep52/published-calls.json",
+      "sha256": "9cc8a2a538247a385128f7cf204a2dd53ff903ae7f1d878aa10525503c2c9c21"
+    },
+    {
+      "path": "ep52/verdicts.computed.json",
+      "sha256": "29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385"
+    },
+    {
+      "path": "ep54/biaotai-scan.json",
+      "sha256": "5a293af53345b9043995c4b03c31f965bb2e6f793b47b08f4743ba02dd09f969"
+    },
+    {
+      "path": "ep54/forecast-contracts.json",
+      "sha256": "3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee"
+    },
+    {
+      "path": "ep54/published-calls.json",
+      "sha256": "f2342bb547191cf4e617842f385b5cff9f7fb0216ea43758ce05fd6e39abdaec"
+    },
+    {
+      "path": "ep54/reveal-scan-contract.json",
+      "sha256": "7ac868cf9b947d4d131171fac9eadfd736925083ecf8cd3fc2fa85c673839149"
+    },
+    {
+      "path": "ep54/verdicts.computed.json",
+      "sha256": "54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475"
+    },
+    {
+      "path": "ep56/biaotai-scan.json",
+      "sha256": "9bca17d857970f55825eeb34b887d35a99aae0fba1596b3f50a3666f1613ccfb"
+    },
+    {
+      "path": "ep56/forecast-contracts.json",
+      "sha256": "4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211"
+    },
+    {
+      "path": "ep56/published-calls.json",
+      "sha256": "da23e6940356560d35ee5bbda8affd65db8aa64ae925d69c2b38662f8dd30486"
+    },
+    {
+      "path": "ep56/reveal-scan-contract.json",
+      "sha256": "1bdd2ca80cc29f7c2c4aad81fe9e0eedc8de2772cd3eb1f1a999a938883a8792"
+    },
+    {
+      "path": "ep56/verdicts.computed.json",
+      "sha256": "0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531"
+    },
+    {
+      "path": "ep58/biaotai-scan.json",
+      "sha256": "09b18a955244f6feca7789dec106b9aeb74e294b6900d00d88ba9db4d04108e6"
+    },
+    {
+      "path": "ep58/forecast-contracts.json",
+      "sha256": "e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f"
+    },
+    {
+      "path": "ep58/published-calls.json",
+      "sha256": "98fea18b12c648d25f828558e0062fc80fec686f464b8ddcebb13afdc7f8c3c0"
+    },
+    {
+      "path": "ep58/reveal-scan-contract.json",
+      "sha256": "20ad3658f540491e13e542cdd105473b15ce93f990516fe9378b79207d092cd7"
+    },
+    {
+      "path": "ep58/verdicts.computed.json",
+      "sha256": "ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16"
+    },
+    {
+      "path": "ep60/reveal-scan-contract.json",
+      "sha256": "033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24"
+    },
+    {
+      "path": "ep60/verdicts.computed.json",
+      "sha256": "a923c1e5d6cc2189ac9836e8f49244098dce596d85de4c399ae2c1470dee4738"
+    }
+  ],
+  "method": {
+    "historical": "RETROSPECTIVE_EXPLORATORY",
+    "candidate_arms_tested": [
+      "B",
+      "C"
+    ],
+    "threshold_search": false,
+    "utility": {
+      "hit": 1,
+      "miss": -1,
+      "tie": 0,
+      "abstain": 0
+    },
+    "denominator": "all comparable originally issued calls, including ties and abstentions; no synthetic empty seats",
+    "benchmark": "Warning classification utility, not a trading simulation. No fills, fees, slippage, short sales or intraday stop assumptions. Predictor price index and outcome original profile total-return index are distinct.",
+    "public_score_changed": false,
+    "original_profiles_preserved": true,
+    "transaction_backtest": false
+  },
+  "weeks": [
+    {
+      "source_episode": "ep40",
+      "outcome_episode": "ep42",
+      "feature_end": "2026-07-24(Fri)",
+      "outcome_start": "2026-07-27(Mon)",
+      "outcome_end": "2026-07-31(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep42",
+      "outcome_episode": "ep44",
+      "feature_end": "2026-07-31(Fri)",
+      "outcome_start": "2026-08-03(Mon)",
+      "outcome_end": "2026-08-07(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep44",
+      "outcome_episode": "ep46",
+      "feature_end": "2026-08-07(Fri)",
+      "outcome_start": "2026-08-10(Mon)",
+      "outcome_end": "2026-08-14(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep46",
+      "outcome_episode": "ep48",
+      "feature_end": "2026-08-14(Fri)",
+      "outcome_start": "2026-08-17(Mon)",
+      "outcome_end": "2026-08-21(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep48",
+      "outcome_episode": "ep50",
+      "feature_end": "2026-08-21(Fri)",
+      "outcome_start": "2026-08-24(Mon)",
+      "outcome_end": "2026-08-28(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep50",
+      "outcome_episode": "ep52",
+      "feature_end": "2026-08-28(Fri)",
+      "outcome_start": "2026-08-31(Mon)",
+      "outcome_end": "2026-09-04(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": 2,
+      "complete_n": 2,
+      "missing_n": 0,
+      "full_market_scope": "fixed_historical_diagnostic",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep52",
+      "outcome_episode": "ep54",
+      "feature_end": "2026-09-04(Fri)",
+      "outcome_start": "2026-09-07(Mon)",
+      "outcome_end": "2026-09-11(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": null,
+      "complete_n": null,
+      "missing_n": null,
+      "full_market_scope": "not_required_for_call_settlement",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep54",
+      "outcome_episode": "ep56",
+      "feature_end": "2026-09-11(Fri)",
+      "outcome_start": "2026-09-14(Mon)",
+      "outcome_end": "2026-09-18(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": null,
+      "complete_n": null,
+      "missing_n": null,
+      "full_market_scope": "not_required_for_call_settlement",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep56",
+      "outcome_episode": "ep58",
+      "feature_end": "2026-09-18(Fri)",
+      "outcome_start": "2026-09-21(Mon)",
+      "outcome_end": "2026-09-24(Thu)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": null,
+      "complete_n": null,
+      "missing_n": null,
+      "full_market_scope": "not_required_for_call_settlement",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "source_episode": "ep58",
+      "outcome_episode": "ep60",
+      "feature_end": "2026-09-25(Fri)",
+      "outcome_start": "2026-09-29(Tue)",
+      "outcome_end": "2026-10-02(Fri)",
+      "rule_version": "fixture-rule-v1",
+      "pre_eligible_n": null,
+      "complete_n": null,
+      "missing_n": null,
+      "full_market_scope": "not_required_for_call_settlement",
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP40-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP40-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep40",
+      "outcome_episode": "ep42",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP40-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP40-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep40",
+      "outcome_episode": "ep42",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP42-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP42-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep42",
+      "outcome_episode": "ep44",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP42-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP42-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep42",
+      "outcome_episode": "ep44",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP44-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP44-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep44",
+      "outcome_episode": "ep46",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP44-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP44-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep44",
+      "outcome_episode": "ep46",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP46-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP46-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep46",
+      "outcome_episode": "ep48",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP46-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP46-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep46",
+      "outcome_episode": "ep48",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP48-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP48-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep48",
+      "outcome_episode": "ep50",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP48-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP48-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep48",
+      "outcome_episode": "ep50",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP50-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP50-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep50",
+      "outcome_episode": "ep52",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP50-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP50-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep50",
+      "outcome_episode": "ep52",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP52-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP52-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep52",
+      "outcome_episode": "ep54",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP52-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP52-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep52",
+      "outcome_episode": "ep54",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP54-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP54-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep54",
+      "outcome_episode": "ep56",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP54-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP54-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep54",
+      "outcome_episode": "ep56",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP56-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP56-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep56",
+      "outcome_episode": "ep58",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP56-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP56-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep56",
+      "outcome_episode": "ep58",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP58-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "issuance_contract": {
+        "call_id": "EP58-1234",
+        "contract_profile": "q3@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp"
+        }
+      },
+      "feature": {
+        "prior_return_pct": -1,
+        "prior_excess_price_index_pp": -2,
+        "market": "上市",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RETAIN",
+        "C": "RETAIN"
+      },
+      "source_episode": "ep58",
+      "outcome_episode": "ep60",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "加權價指數 FMTQIK",
+        "benchmark_basis": "price_index",
+        "market": "上市"
+      },
+      "outcome_axis": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "profile": "q3@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": true,
+      "baseline_verdict": "中",
+      "final_verdict": "中",
+      "result_issuance_profile": "q3@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    },
+    {
+      "call_id": "EP58-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "issuance_contract": {
+        "call_id": "EP58-5678",
+        "contract_profile": "q4@1"
+      },
+      "profile_snapshot": {
+        "threshold": {
+          "metric": "absolute_return"
+        }
+      },
+      "feature": {
+        "prior_return_pct": 1,
+        "prior_excess_price_index_pp": 2,
+        "market": "上櫃",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "return_basis": "raw_no_corporate_action"
+      },
+      "decisions": {
+        "A": "RETAIN",
+        "B": "RESEARCH_NEEDED",
+        "C": "RESEARCH_NEEDED"
+      },
+      "source_episode": "ep58",
+      "outcome_episode": "ep60",
+      "rule_version": "fixture-rule-v1",
+      "predictor_axis": {
+        "B": "prior_individual_event_aware_weekly_return",
+        "C_additional": "prior_same_market_price_index_excess",
+        "benchmark_name": "櫃買價指數 tradingIndex",
+        "benchmark_basis": "price_index",
+        "market": "上櫃"
+      },
+      "outcome_axis": {
+        "metric": "absolute_return",
+        "profile": "q4@1"
+      },
+      "axis_identity": false,
+      "benchmark_market_match": false,
+      "baseline_verdict": "失準",
+      "final_verdict": "平手",
+      "result_issuance_profile": "q4@1",
+      "comparable": true,
+      "exclusion_reason": null,
+      "outcome_total_return_pct": null,
+      "outcome_metric_values": null,
+      "publication_timing": "PUBLICATION_UNVERIFIED"
+    }
+  ],
+  "arms": {
+    "A": {
+      "descriptive_total_q34": {
+        "original_n": 12,
+        "comparable_n": 12,
+        "known_n": 12,
+        "unknown_n": 0,
+        "retained_n": 12,
+        "abstained_n": 0,
+        "baseline_hit": 6,
+        "baseline_miss": 6,
+        "baseline_tie": 0,
+        "retained_hit": 6,
+        "retained_miss": 6,
+        "retained_tie": 0,
+        "removed_hit": 0,
+        "removed_miss": 0,
+        "removed_tie": 0,
+        "coverage": 1,
+        "retained_hit_rate_including_ties": 0.5,
+        "baseline_utility_sum": 0,
+        "candidate_utility_sum": 0,
+        "paired_utility_delta": 0,
+        "delta_per_original_comparable_call": 0,
+        "abstention_cost": 0
+      },
+      "by_quadrant": [
+        {
+          "key": "Q3",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 6,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": -6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        }
+      ],
+      "by_profile": [
+        {
+          "key": "Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 6,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": -6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        }
+      ],
+      "by_rule_and_profile": [
+        {
+          "key": "fixture-rule-v1/Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "fixture-rule-v1/Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 6,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": -6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        }
+      ],
+      "by_week": [
+        {
+          "key": "ep40",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep42",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep44",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep46",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep48",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep50",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 2,
+          "abstained_n": 0,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 1,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        }
+      ],
+      "uncertainty": {
+        "weeks": 6,
+        "mean_delta": 0,
+        "median_delta": 0,
+        "weekly_standard_error": 0,
+        "leave_one_week_out_means": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inference": "descriptive_only; small dependent week clusters, mixed rule/profile versions, no superiority test"
+      },
+      "silence_cost_sensitivity": [
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 12,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 6,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0.25
+        },
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 12,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 6,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 0.5,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0.5
+        }
+      ]
+    },
+    "B": {
+      "descriptive_total_q34": {
+        "original_n": 12,
+        "comparable_n": 12,
+        "known_n": 12,
+        "unknown_n": 0,
+        "retained_n": 6,
+        "abstained_n": 6,
+        "baseline_hit": 6,
+        "baseline_miss": 6,
+        "baseline_tie": 0,
+        "retained_hit": 6,
+        "retained_miss": 0,
+        "retained_tie": 0,
+        "removed_hit": 0,
+        "removed_miss": 6,
+        "removed_tie": 0,
+        "coverage": 0.5,
+        "retained_hit_rate_including_ties": 1,
+        "baseline_utility_sum": 0,
+        "candidate_utility_sum": 6,
+        "paired_utility_delta": 6,
+        "delta_per_original_comparable_call": 0.5,
+        "abstention_cost": 0
+      },
+      "by_quadrant": [
+        {
+          "key": "Q3",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_profile": [
+        {
+          "key": "Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_rule_and_profile": [
+        {
+          "key": "fixture-rule-v1/Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "fixture-rule-v1/Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_week": [
+        {
+          "key": "ep40",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep42",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep44",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep46",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep48",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep50",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        }
+      ],
+      "uncertainty": {
+        "weeks": 6,
+        "mean_delta": 0.5,
+        "median_delta": 0.5,
+        "weekly_standard_error": 0,
+        "leave_one_week_out_means": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "inference": "descriptive_only; small dependent week clusters, mixed rule/profile versions, no superiority test"
+      },
+      "silence_cost_sensitivity": [
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 6,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 4.5,
+          "paired_utility_delta": 4.5,
+          "delta_per_original_comparable_call": 0.375,
+          "abstention_cost": 0.25
+        },
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 6,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 3,
+          "paired_utility_delta": 3,
+          "delta_per_original_comparable_call": 0.25,
+          "abstention_cost": 0.5
+        }
+      ]
+    },
+    "C": {
+      "descriptive_total_q34": {
+        "original_n": 12,
+        "comparable_n": 12,
+        "known_n": 12,
+        "unknown_n": 0,
+        "retained_n": 6,
+        "abstained_n": 6,
+        "baseline_hit": 6,
+        "baseline_miss": 6,
+        "baseline_tie": 0,
+        "retained_hit": 6,
+        "retained_miss": 0,
+        "retained_tie": 0,
+        "removed_hit": 0,
+        "removed_miss": 6,
+        "removed_tie": 0,
+        "coverage": 0.5,
+        "retained_hit_rate_including_ties": 1,
+        "baseline_utility_sum": 0,
+        "candidate_utility_sum": 6,
+        "paired_utility_delta": 6,
+        "delta_per_original_comparable_call": 0.5,
+        "abstention_cost": 0
+      },
+      "by_quadrant": [
+        {
+          "key": "Q3",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_profile": [
+        {
+          "key": "Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_rule_and_profile": [
+        {
+          "key": "fixture-rule-v1/Q3/q3@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 0,
+          "baseline_hit": 6,
+          "baseline_miss": 0,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 0,
+          "removed_tie": 0,
+          "coverage": 1,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 6,
+          "candidate_utility_sum": 6,
+          "paired_utility_delta": 0,
+          "delta_per_original_comparable_call": 0,
+          "abstention_cost": 0
+        },
+        {
+          "key": "fixture-rule-v1/Q4/q4@1",
+          "original_n": 6,
+          "comparable_n": 6,
+          "known_n": 6,
+          "unknown_n": 0,
+          "retained_n": 0,
+          "abstained_n": 6,
+          "baseline_hit": 0,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 0,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0,
+          "retained_hit_rate_including_ties": null,
+          "baseline_utility_sum": -6,
+          "candidate_utility_sum": 0,
+          "paired_utility_delta": 6,
+          "delta_per_original_comparable_call": 1,
+          "abstention_cost": 0
+        }
+      ],
+      "by_week": [
+        {
+          "key": "ep40",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep42",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep44",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep46",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep48",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        },
+        {
+          "key": "ep50",
+          "original_n": 2,
+          "comparable_n": 2,
+          "known_n": 2,
+          "unknown_n": 0,
+          "retained_n": 1,
+          "abstained_n": 1,
+          "baseline_hit": 1,
+          "baseline_miss": 1,
+          "baseline_tie": 0,
+          "retained_hit": 1,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 1,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 1,
+          "paired_utility_delta": 1,
+          "delta_per_original_comparable_call": 0.5,
+          "abstention_cost": 0
+        }
+      ],
+      "uncertainty": {
+        "weeks": 6,
+        "mean_delta": 0.5,
+        "median_delta": 0.5,
+        "weekly_standard_error": 0,
+        "leave_one_week_out_means": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "inference": "descriptive_only; small dependent week clusters, mixed rule/profile versions, no superiority test"
+      },
+      "silence_cost_sensitivity": [
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 6,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 4.5,
+          "paired_utility_delta": 4.5,
+          "delta_per_original_comparable_call": 0.375,
+          "abstention_cost": 0.25
+        },
+        {
+          "original_n": 12,
+          "comparable_n": 12,
+          "known_n": 12,
+          "unknown_n": 0,
+          "retained_n": 6,
+          "abstained_n": 6,
+          "baseline_hit": 6,
+          "baseline_miss": 6,
+          "baseline_tie": 0,
+          "retained_hit": 6,
+          "retained_miss": 0,
+          "retained_tie": 0,
+          "removed_hit": 0,
+          "removed_miss": 6,
+          "removed_tie": 0,
+          "coverage": 0.5,
+          "retained_hit_rate_including_ties": 1,
+          "baseline_utility_sum": 0,
+          "candidate_utility_sum": 3,
+          "paired_utility_delta": 3,
+          "delta_per_original_comparable_call": 0.25,
+          "abstention_cost": 0.5
+        }
+      ]
+    }
+  },
+  "population_diagnostic": {
+    "pre_eligible_n": 12,
+    "complete_n": 12,
+    "unique_stock_n": 2,
+    "missing": [],
+    "groups": [
+      {
+        "key": "divergence/prior_up",
+        "n": 6,
+        "next_gt_10_n": 0,
+        "next_negative_n": 0,
+        "mean_next_return_pct": 1,
+        "median_next_return_pct": 1,
+        "interpretation": "all pre-eligible scanner rows with known outcomes; not a nominated strategy or independent samples"
+      },
+      {
+        "key": "dual_sell/prior_flat_or_down",
+        "n": 6,
+        "next_gt_10_n": 0,
+        "next_negative_n": 6,
+        "mean_next_return_pct": -1,
+        "median_next_return_pct": -1,
+        "interpretation": "all pre-eligible scanner rows with known outcomes; not a nominated strategy or independent samples"
+      }
+    ],
+    "scope": "historical scanner common gates; not a freshly reconstructed full-market ordinary-share universe; no sector taxonomy or winner-picked controls"
+  },
+  "prospective": {
+    "cohorts": [
+      {
+        "episode": "ep52",
+        "status": "PILOT_NOT_CAPTURED",
+        "kind": "PILOT"
+      },
+      {
+        "episode": "ep54",
+        "status": "MISSING_ISSUANCE",
+        "kind": "WEEKLY"
+      },
+      {
+        "episode": "ep56",
+        "status": "MISSING_ISSUANCE",
+        "kind": "WEEKLY"
+      },
+      {
+        "episode": "ep58",
+        "status": "MISSING_ISSUANCE",
+        "kind": "WEEKLY"
+      },
+      {
+        "episode": "ep60",
+        "status": "MISSING_ISSUANCE",
+        "kind": "WEEKLY"
+      }
+    ],
+    "formal_settled_weeks": 0,
+    "formal_divergent_weeks": 0,
+    "arms": {
+      "A": {
+        "by_profile": [],
+        "by_week_and_profile": []
+      },
+      "B": {
+        "by_profile": [],
+        "by_week_and_profile": []
+      },
+      "C": {
+        "by_profile": [],
+        "by_week_and_profile": []
+      }
+    },
+    "performance_claim_allowed": false,
+    "automatic_promotion": false
+  },
+  "decision": {
+    "status": "DO_NOT_PROMOTE",
+    "candidate_dispositions": {
+      "B": "SHADOW_ONLY_NOT_CONFIRMED",
+      "C": "SHADOW_ONLY_NOT_CONFIRMED"
+    },
+    "rationale": "Historical evidence only; examine lost correct warnings, profiles, coverage and week dependence. Future review conditions and independent approval still required.",
+    "next_action": "Use failed warnings and counterexamples in next research; keep four quadrants and frozen calls; do not automatically convert flow labels into a direction claim."
+  },
+  "limitations": [
+    "Outcome labels are archived baseline_verdict/verdict records, not a fresh execution or authority certification of compute-verdicts; legacy adjudication gaps require separate review.",
+    "Historical rules, publication times and Q4 profiles differ; pooled totals are descriptive accounting, not one homogeneous strategy.",
+    "Missing outcomes remain in the coverage ledger; no missing row is assigned zero return.",
+    "Later post-result rulings are shown separately; diagnostics use baseline_verdict when present.",
+    "Predictor relative return uses the original market price index; outcome uses the original issuance profile, possibly a different total-return benchmark.",
+    "Policy was chosen after observing prior failures. No historical week is a clean out-of-sample test.",
+    "Immutable local timestamp and hash are audit aids, not an independent trusted timestamp or proof of public publication."
+  ]
+}

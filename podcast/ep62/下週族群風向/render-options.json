@@ -1,0 +1,16 @@
+{
+  "schema_version": "friday-carousel-render-options-v1",
+  "episode": "EP62",
+  "revealWindows": {
+    "evaluation": {
+      "start": "2026-10-05",
+      "end": "2026-10-08"
+    },
+    "price": {
+      "start": "2026-10-02",
+      "end": "2026-10-08"
+    }
+  },
+  "closedDayNames": {},
+  "revealCorrection": null
+}

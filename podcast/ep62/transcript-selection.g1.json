@@ -1,0 +1,30 @@
+{
+  "schema_version": "podcast-transcript-selection/v1",
+  "episode": "ep62",
+  "generation": 1,
+  "selected": {
+    "path": "ep62/ep62-逐字稿.md",
+    "sha256": "3741cb95659f7d4d35a4f6cd2c10efae02fa3c06b843a14d1c6cd4f5a99f128f",
+    "bytes": 30641
+  },
+  "review_status": "asr_draft",
+  "review_evidence": null,
+  "provenance": {
+    "transcript_receipt": {
+      "path": "ep62/transcript-receipt.json",
+      "sha256": "adb4f06a95129731499316adae8b605a52cd0502563acb2872e4e0f1afbbf762"
+    }
+  },
+  "reason": "Claude 以 build-transcript 由 Firstory 正式上架音檔（RSS item cmv161a1l054z01xn1g3g1axp，原檔 25097517 bytes，SHA-256 ee7a679a…；RSS enclosure length 為 0，以實際 bytes 與 SHA 存證）的 faster-whisper large-v3 SRT 產生；套 tools/asr-fixes.json global＋ep62 段 84 條（Codex 校對提案、Claude 逐條審過）；738 句，開頭即主持人無插播廣告，字幕末句 26:08；未人工聽校，44 句待回聽列於 data/transcript-proofread/ep62/proposed-fixes.json。",
+  "selected_by": "Claude",
+  "candidates_at_selection": [
+    {
+      "sha256": "3741cb95659f7d4d35a4f6cd2c10efae02fa3c06b843a14d1c6cd4f5a99f128f",
+      "bytes": 30641,
+      "paths": [
+        "ep62/ep62-逐字稿.md"
+      ],
+      "review_status": "asr_draft"
+    }
+  ]
+}

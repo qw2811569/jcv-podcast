@@ -1,0 +1,17 @@
+✔ import keeps the exact immutable originals and allows only additive shared evidence (24.90931ms)
+✔ import rejects changed pixels, archived originals and global QA relaxation (14.353741ms)
+✔ render audit extensions cannot rewrite their historical order or source SHA (10.286513ms)
+✔ remaining calls are additional costs, inherited attempts are not new model calls, gaps remain unknown (9.88258ms)
+✔ reports known calls without calling missing historical usage zero (5.364954ms)
+✔ missing episode and malformed episode fail honestly (1.809323ms)
+✔ pre-telemetry attempts stay explicitly unmeasured (1.178607ms)
+✔ a migrated history containing only attempt two cannot erase attempt one (3.107242ms)
+✔ in-flight children and launch failures are not charged as completed calls (1.298175ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.391986

@@ -1,0 +1,198 @@
+{
+  "root": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate",
+  "head": "4dfb7da9e6fffd529f9940cce5b04230d41c19d0",
+  "rescue_commit": "8975c2e",
+  "files": [
+    {
+      "path": "podcast/tools/amend-friday-copy.test.mjs",
+      "sha256": "e2668ee8588ad2a368676bcc1041899a115e77dc6ca1e538b047124a57a2be99"
+    },
+    {
+      "path": "podcast/tools/check-card-process-audience.test.mjs",
+      "sha256": "91154df935b08a2e7f58adadec0b117b711e76cf7d565f5b60e60a6b02ab8478"
+    },
+    {
+      "path": "podcast/tools/check-card-process.mjs",
+      "sha256": "e4f8bc58d84c0c7b915caba12e287dfa9dc1ee002ca34e4e8ae988f76c9bd1d3"
+    },
+    {
+      "path": "podcast/tools/check-card-qa-population.test.mjs",
+      "sha256": "9cee650fb5851b7fc3443a397e6c222615fa007f5d34ed9bde3ef1a178cc94af"
+    },
+    {
+      "path": "podcast/tools/check-card-qa.mjs",
+      "sha256": "3e984dff76d9e61540b2b1cd35ed9e878d71f9390f729dc53ef503da1277f7ea"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "sha256": "167d4d8aec646f7e3a665a898e81ee03e3cc69002e25cf4e13afe2930e3e9901"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "sha256": "d017a7feb758d767c16430fce5c1164cdae36866aa116ddc91b16ca6897b0482"
+    },
+    {
+      "path": "podcast/tools/check-forecast-contracts.mjs",
+      "sha256": "22d096c7ed8a9ef522b6ae45459883b94a393e4bdd2e2b3af0663d7d3b9e78e6"
+    },
+    {
+      "path": "podcast/tools/check-visual-signoff.mjs",
+      "sha256": "d88226253cca72252c1748c32e430a6400241678803f80817a9547e9b6d95d11"
+    },
+    {
+      "path": "podcast/tools/check-visual-signoff.test.mjs",
+      "sha256": "34dc710b89d0e906d8fe3e12a4ddde2d073269b0a9890d9e3b9e345300d01eb0"
+    },
+    {
+      "path": "podcast/tools/forecast-contract-qualifiers.test.mjs",
+      "sha256": "c6ea23afe6941ccbd20034179add9e8cde40ef4a66243ca8a60f335942070e68"
+    },
+    {
+      "path": "podcast/tools/lib/card-writer-lease.mjs",
+      "sha256": "3fe26472a522e03cccf22981c213ed414f8e77348d59c4a11c2c68d235cce1b4"
+    },
+    {
+      "path": "podcast/tools/lib/friday-copy-amendment.mjs",
+      "sha256": "4c2db0585ac5c2740e9c57c513c4d703da7be40cfe75092eaf3effdcb3e9208f"
+    },
+    {
+      "path": "podcast/tools/lib/friday-release-markers.mjs",
+      "sha256": "c95b22cac3c4db6ec799174ef1d3b675d725d55815193afda860f45891b39910"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-completion.mjs",
+      "sha256": "918153ee0fc71617746eae82a87c1b754bc211ee8c7542462fdb48f13bac1c1d"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-full-import.mjs",
+      "sha256": "a752fa9ce3e553067001ec45c0e6415d6b8a55bdf95264ceffbe6934a689030e"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-full-import.test.mjs",
+      "sha256": "3fdbabfe9ea08b629c018a03779703ca1e94eea234bf06d685d1161414ea2ff9"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-lane.mjs",
+      "sha256": "b0ad7092938a410170c172eb1ae046d058845db8c1fd480e9a802d44aad86195"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-lane.test.mjs",
+      "sha256": "242a059f705f2a799676179cd8babe554763b4af47485aeff4d790a498c82a53"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "sha256": "9048a946b41e87be50282cee29699dbd084a9e6ed804dcfa2b1bd39de249109f"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.test.mjs",
+      "sha256": "219a91a20827b0bbcf6d001904e7fb5b0b5e58a2555299a6dc0a16f405f6ff8b"
+    },
+    {
+      "path": "podcast/tools/render-friday-carousel-draft.mjs",
+      "sha256": "ed4d19ef3c503f545e36ce57dc3def4e3ca524db578c93050c6dc4fba8eda7d3"
+    },
+    {
+      "path": "podcast/tools/render-friday-carousel-draft.test.mjs",
+      "sha256": "e9e31a9f82117e40c8a4b152ffc8cc66843f54a4282d2f787f110ef79f24093c"
+    },
+    {
+      "path": "podcast/tools/report-podcast-production-cost.mjs",
+      "sha256": "572f9e330b646a6aa6bcdaf33f6a6492e0e7a59785c96caac450fc0c086dcc72"
+    },
+    {
+      "path": "podcast/tools/report-podcast-production-cost.test.mjs",
+      "sha256": "4598eaf531952faf6d824dcc61ddbbd7a919d28c53cdf8eb388151811a9e2e28"
+    },
+    {
+      "path": "podcast/tools/research-card-admission-r3.test.mjs",
+      "sha256": "d0488c1be5a0a91707732482eae83175d755b29d818b6df28aed3e67ee682fd7"
+    },
+    {
+      "path": "podcast/tools/research-card-boundary.test.mjs",
+      "sha256": "7d91948acb6107817a64b38a42d01b900d98bad9b3219d52574ef62008e71b7f"
+    },
+    {
+      "path": "podcast/tools/research-card-dispatch.test.mjs",
+      "sha256": "e4ebfe345e559fa3ca8e4152109fda5a5465d2dd6ef792ce3a63b6fbff715507"
+    },
+    {
+      "path": "podcast/tools/research-card-gates.test.mjs",
+      "sha256": "d14126f4e66fcec9610647040e6ba1551a2ccbe3985b7c373788b3d13f0c8449"
+    },
+    {
+      "path": "podcast/tools/research-card-integration.test.mjs",
+      "sha256": "d454a0833496951265a91ef5426a54b0b52a39fb9bf8e1aa7da721ed08cfb434"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "sha256": "1268f5f9ea162e945a6d37747c051b7d5fab2f33f8983250603941e5b637bf9c"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "sha256": "5ca75c9206c4c4fedbf56dfba7b0d2c1f9a00a8a433322bb1d301edb41627483"
+    },
+    {
+      "path": "podcast/tools/testlib/card-font-fixture-snapshot.mjs",
+      "sha256": "54da940cd28a8700777fa33942a62216b1a302cef399185ad432f55373dcd142"
+    },
+    {
+      "path": "podcast/tools/testlib/research-card-full-fixture.mjs",
+      "sha256": "2ddd1f5423f823ec192b609aef3f0a6c714e0b6883c60a99ef0dde8c71ad7e86"
+    },
+    {
+      "path": "podcast/tools/testlib/research-card-integration-fixture.mjs",
+      "sha256": "bc4e674ffa8ef6252413d6f7884841af305887a2c8daf17a3f822479834c87b4"
+    },
+    {
+      "path": "podcast/tools/testlib/research-card-model-fixture.mjs",
+      "sha256": "28e70620cfa6fa378ed5c4e32561dd3713ba6340429eda7cbcb741a7ccb29e7c"
+    }
+  ],
+  "protected": [
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "sha256": "a84d0fb67f8c9ca10969f3d7fe26e3ddd04f61689b21be55147a87cf43978f6d",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "sha256": "0dfd3c527145b798d01cc6b7ba1657f747248511cc85b64a5dded798c96d93f6",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/lib/ep64-card-rescue-authority.mjs",
+      "sha256": "3bccb2c931b862d7a5684606871692f9be9be6f27f3ea1de145e1b9db70fe2d6",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/ep64-card-rescue.mjs",
+      "sha256": "5212249a2c85a131cfd6b8e3e90aa6d03d20e9529cfe4338a2a9778f696cba95",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "sha256": "2e70e84de5ea64e4c6ea0f93c4ac582504ff89e554d267f11f954c6f4f47ac2b",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "sha256": "3f6e1658937d030fdf64cd489676773e0bd964619aaa7d55455d4079a2d07ba9",
+      "same_as_HEAD": true
+    },
+    {
+      "path": "podcast/tools/check-friday-events.mjs",
+      "sha256": "21ca3e57f2284aed9c0574a059dcde6d9edcd93c22d85152e72b42f2172fd8c6",
+      "same_as_HEAD": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "episode": 40,
+  "slot": "fri",
+  "friday_carousel_variant": "core4",
+  "artifacts": {
+    "draft": "draft.md",
+    "title_and_description": "title-and-description.md",
+    "research": "research.md",
+    "rundown": "rundown.md",
+    "biaotai_scan": "biaotai-scan.json",
+    "frozen_calls": "frozen-calls.json",
+    "friday_carousel": {
+      "cover": "下週族群風向/EP40-下週族群風向-01-封面.png",
+      "reveal": "下週族群風向/EP40-下週族群風向-02-上週開獎.png",
+      "matrix": "下週族群風向/EP40-下週族群風向-03-籌碼矩陣.png",
+      "ranking": "下週族群風向/EP40-下週族群風向-04-排行.png"
+    }
+  },
+  "segment_contract": [
+    {
+      "n": 1,
+      "must_include": [
+        "大盤週報"
+      ],
+      "note": "大盤週報｜市場劇本與必要行事曆，依內容估時；無三分鐘或900字硬上限，不套週三族群定調LOCK"
+    },
+    {
+      "n": 2,
+      "must_include": [
+        "開獎"
+      ],
+      "note": "上週開獎＋下週可反駁預判（12–18 分鐘，硬上限 20 分鐘）"
+    },
+    {
+      "n": 3,
+      "must_include": [
+        "持倉"
+      ],
+      "note": "持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+    }
+  ]
+}

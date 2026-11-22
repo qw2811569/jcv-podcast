@@ -34,6 +34,9 @@ function makeFixture() {
   // 門檻／原子文法的唯一定義，check-forecast-contracts 匯入它——少了它整支跑不起來
   fs.mkdirSync(path.join(podcastDir, 'tools/lib'), { recursive: true })
   for (const libFile of [
+    'research-card-lane.mjs',
+    'card-writer-lease.mjs',
+    'episode-contract.mjs',
     'threshold-grammar.mjs',
     'strict-number.mjs',
     'evaluation-plan.mjs',

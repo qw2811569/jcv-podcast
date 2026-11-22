@@ -1,0 +1,25 @@
+{
+  "as_of": "2026-10-02",
+  "rows": [
+    {
+      "date": "2026-10-02(Fri)",
+      "market": "twse",
+      "index_close": 100,
+      "index_change_pts": 1,
+      "turnover_ntd": 1000,
+      "advancing": 2,
+      "declining": 1,
+      "institutional_net_ntd": null
+    },
+    {
+      "date": "2026-10-02(Fri)",
+      "market": "tpex",
+      "index_close": 100,
+      "index_change_pts": 1,
+      "turnover_ntd": 1000,
+      "advancing": 2,
+      "declining": 1,
+      "institutional_net_ntd": null
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "episode": "EP58",
+  "window": {
+    "start": "2026-09-29",
+    "end": "2026-10-02"
+  },
+  "published_at": null,
+  "calls": [
+    {
+      "call_id": "EP58-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "scored": true
+    },
+    {
+      "call_id": "EP58-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "scored": true
+    }
+  ]
+}

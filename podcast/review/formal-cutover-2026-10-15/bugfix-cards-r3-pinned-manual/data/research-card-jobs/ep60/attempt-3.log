@@ -1,0 +1,37 @@
+=== 卡圖 ↔ 資料源綁定（EP60）===
+
+資料源 5 份
+   ✅ 與出圖時一致
+卡 HTML 1 份
+   ✅ 與出圖時一致
+renderer 指紋：✅ 未變
+卡圖 4 張（ffmpeg_rgba_pixels）
+   ✅ 與出圖時一致
+
+PASS: 卡圖綁定的資料源、renderer、像素三者皆與出圖時一致
+=== 卡面製程收據（EP60）===
+
+✅ 下週族群風向：1 份卡面 source · Claude offline fixture／Codex offline fixture · audited 4 筆 · 2026-10-03(Sat) 00:30:00 · 升格後當版復核
+
+PASS: 製程收據有效
+=== 視覺簽核（EP60）===
+
+  下週族群風向：4 張 · Offline fixture reviewer · 2026-10-16 22:20:24
+
+✅ 4 張卡圖全部有具名簽核且未再變動
+
+PASS: 視覺簽核有效
+=== 卡面視覺 QA（EP60）===
+
+卡 HTML 1 份｜角色 scopes（未涵蓋 HTML 會 FAIL）
+
+ep60/下週族群風向/EP60-下週族群風向.html
+   scope friday_carousel
+   卡 4 張｜尺寸 1080x1080｜星期戳 15 個
+   ✅ 通用斷言與該集斷言全過
+
+PASS: 所有卡面通過視覺 QA
+PASS: EP60 契約覆蓋完整（2 檔 === 計分母體 2 檔）
+  quadrants-v2.q3-flow-out@1：1 檔
+  quadrants-v2.q4-divergence-avoid@3：1 檔
+  窗口 2026-10-05 → 2026-10-08｜profile_specific: research Q1 first-trading-day-open absolute return band; Q2-Q3 excess return; Q4 absolute total-return band

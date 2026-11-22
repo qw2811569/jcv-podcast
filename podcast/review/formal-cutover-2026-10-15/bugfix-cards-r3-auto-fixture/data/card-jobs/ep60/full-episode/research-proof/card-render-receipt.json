@@ -1,0 +1,240 @@
+{
+  "_purpose": "卡圖 ↔ 資料源的綁定。只 hash PNG／JPEG 檔案的話，用錯資料 render 的圖只要沒人動它就永遠通過。",
+  "_decoded_note": "output hash 用解碼後的像素，不是檔案 bytes——PNG 重壓縮或 JPEG metadata 改寫會換 bytes但畫面可能不變，用檔案 hash 會製造假警報。",
+  "schema_version": 2,
+  "card_roles": {
+    "下週族群風向/EP60-下週族群風向-01-封面.png": "friday_carousel",
+    "下週族群風向/EP60-下週族群風向-02-上週開獎.png": "friday_carousel",
+    "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+    "下週族群風向/EP60-下週族群風向-04-排行.png": "friday_carousel"
+  },
+  "render_fingerprint": {
+    "shared": [
+      "tools/render-card.mjs:absent",
+      "tools/lib/card-render.mjs:absent",
+      "tools/lib/episode-artifacts.mjs:04e45807fbce090c",
+      "tools/lib/stock-display-name.mjs:dae4e5bd8f856740"
+    ],
+    "episode_local": [],
+    "font_files": [
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/Gloock-Regular.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/Gloock-Regular.ttf",
+        "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+        "declared_in": [
+          "下週族群風向/EP60-下週族群風向.html"
+        ]
+      },
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/IBMPlexMono-Bold.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/IBMPlexMono-Bold.ttf",
+        "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+        "declared_in": [
+          "下週族群風向/EP60-下週族群風向.html"
+        ]
+      },
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/IBMPlexMono-Regular.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/IBMPlexMono-Regular.ttf",
+        "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+        "declared_in": [
+          "下週族群風向/EP60-下週族群風向.html"
+        ]
+      },
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+        "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+        "declared_in": [
+          "下週族群風向/EP60-下週族群風向.html"
+        ]
+      },
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/NotoSerifTC-VariableFont_wght.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/vendor/fonts/NotoSerifTC-VariableFont_wght.ttf",
+        "sha256": "0077e18f57c6908f4a000969880940bdb0dad057c0e8d98b49dc364c3d1b09c6",
+        "declared_in": [
+          "下週族群風向/EP60-下週族群風向.html"
+        ]
+      }
+    ],
+    "shared_dependency_paths": [
+      "tools/lib/card-render.mjs",
+      "tools/lib/episode-artifacts.mjs",
+      "tools/lib/stock-display-name.mjs",
+      "tools/render-card.mjs"
+    ]
+  },
+  "episode": "EP60",
+  "recorded_at": "2026-10-16 22:15:30",
+  "source_hashes": {
+    "deliverables.json": "5bd27f8acf4e1252e34898fadb420f06718c6216c3346230f36bcdfd56022f57",
+    "market-pack.json": "cd16385d191c8be374bb81984a97703034aee6321fc5b22c11e2da5a1fa9bee1",
+    "published-calls.json": "a7f45dea75ac9b8e08a0e777d1bffe688b0f92578c87695c0226b10b2064ee9a",
+    "biaotai-scan.json": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a",
+    "下週族群風向/card-data.json": "5aaafbc70c83c882e62aa90d02cb1ea479b81c077e0a66507ff405c3184512e4"
+  },
+  "template_hashes": {
+    "下週族群風向/EP60-下週族群風向.html": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6"
+  },
+  "cards": [
+    {
+      "rel": "下週族群風向/EP60-下週族群風向-01-封面.png",
+      "hash": "18bdae6637f235bbe32817e3ad39d28fb8ba9fb12294cd5b42e5ab3626a30f7d",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP60-下週族群風向-02-上週開獎.png",
+      "hash": "052f2fb9b2b4d829dfc2a1ee886aed5ad0e79526bb6f37a68280b0ff5adbeeda",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png",
+      "hash": "022d529557bb74e6bf7f376dd41e49bff5223efb2159c1b8d34e26c38a578923",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP60-下週族群風向-04-排行.png",
+      "hash": "6cf843b7def00a29729bb245be327c908205bace74a027c8a9a5cb0063e09791",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    }
+  ],
+  "audit_history": [
+    {
+      "action": "scope_extension",
+      "recorded_at": "2026-10-16 22:15:30",
+      "reason": "ep60 週五發行升格:HTML release marker、card-data 升格欄位與未發布 published-calls 快照;兩方當版復核",
+      "subject": {
+        "schema": "scope-extension-subject/v1",
+        "episode": "EP60",
+        "before": {
+          "cards": [
+            "下週族群風向/EP60-下週族群風向-01-封面.png",
+            "下週族群風向/EP60-下週族群風向-02-上週開獎.png",
+            "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png",
+            "下週族群風向/EP60-下週族群風向-04-排行.png"
+          ],
+          "card_roles": {
+            "下週族群風向/EP60-下週族群風向-01-封面.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-02-上週開獎.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-04-排行.png": "friday_carousel"
+          },
+          "renderer": {
+            "shared": [
+              "tools/lib/card-render.mjs:absent",
+              "tools/lib/episode-artifacts.mjs:04e45807fbce090c",
+              "tools/lib/stock-display-name.mjs:dae4e5bd8f856740",
+              "tools/render-card.mjs:absent"
+            ],
+            "episode_local": []
+          }
+        },
+        "after": {
+          "cards": [
+            "下週族群風向/EP60-下週族群風向-01-封面.png",
+            "下週族群風向/EP60-下週族群風向-02-上週開獎.png",
+            "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png",
+            "下週族群風向/EP60-下週族群風向-04-排行.png"
+          ],
+          "card_roles": {
+            "下週族群風向/EP60-下週族群風向-01-封面.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-02-上週開獎.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+            "下週族群風向/EP60-下週族群風向-04-排行.png": "friday_carousel"
+          },
+          "renderer": {
+            "shared": [
+              "tools/lib/card-render.mjs:absent",
+              "tools/lib/episode-artifacts.mjs:04e45807fbce090c",
+              "tools/lib/stock-display-name.mjs:dae4e5bd8f856740",
+              "tools/render-card.mjs:absent"
+            ],
+            "episode_local": []
+          }
+        },
+        "added_cards": [],
+        "added_roles": [],
+        "added_root_sources": [],
+        "derived_snapshots": [
+          {
+            "assets": [
+              {
+                "bytes": 78365,
+                "file": "EP60-下週族群風向-01-封面.png",
+                "sha256": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458"
+              },
+              {
+                "bytes": 80443,
+                "file": "EP60-下週族群風向-02-上週開獎.png",
+                "sha256": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259"
+              },
+              {
+                "bytes": 74410,
+                "file": "EP60-下週族群風向-03-籌碼矩陣.png",
+                "sha256": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2"
+              },
+              {
+                "bytes": 85233,
+                "file": "EP60-下週族群風向-04-排行.png",
+                "sha256": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0"
+              }
+            ],
+            "card_html_sha256": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6",
+            "card_source": "ep60/下週族群風向/EP60-下週族群風向.html",
+            "role": "friday_carousel",
+            "snapshot_sha256": "a7f45dea75ac9b8e08a0e777d1bffe688b0f92578c87695c0226b10b2064ee9a",
+            "source_key": "published-calls.json"
+          }
+        ],
+        "refreshed_scopes": [
+          {
+            "scope": "下週族群風向",
+            "changed_cards": {},
+            "changed_sources": {
+              "下週族群風向/card-data.json": {
+                "before_sha256": "6015ba3d38b0a42cb79f3a68150b62577046e7832c8d369487f78e0370763bed",
+                "after_sha256": "5aaafbc70c83c882e62aa90d02cb1ea479b81c077e0a66507ff405c3184512e4"
+              }
+            },
+            "changed_templates": {
+              "下週族群風向/EP60-下週族群風向.html": {
+                "before_sha256": "b44d53885a0f10871c835cba66ceff4f10fc2c27ec178710d61c6efa1d8da226",
+                "after_sha256": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6"
+              }
+            }
+          }
+        ],
+        "current_state": {
+          "source_hashes_sha256": "277624fe70aa10c1d28224a705128ef27b780b6798e57866cbd230694f9f0d56",
+          "template_hashes_sha256": "f6f9df32e3f6c629fa57ae6ad16daf49f18f20f690f8ab22ba4eb49ff5cbca85",
+          "cards_sha256": "47b08c47ad2e59cb58acbf15f6af22d4864bc65f011247ad50f399dd8405fea9",
+          "card_roles_sha256": "00c134d579278ec0bfc34e40fa43d4188916339d1875913602926eb1defcb425"
+        },
+        "gate_receipts": {
+          "visual_signoff_sha256": "55a517438a6772e070d1241acdcafe206616418c36507b06942823154e7d6b79",
+          "card_process_receipt_sha256": "9c2067eee6b54a75254cca95dd7bd5e8f22de81214ad8e752c6ed4e503e3b908"
+        }
+      },
+      "subject_sha256": "1441db5f165d89bbc22698a56990a78272e80d1418c18202fe62aa8c6818ac0e",
+      "review_evidence": [
+        {
+          "rel": "reviews/claude-release-attest-1.md",
+          "sha256": "07a8ba8dc104caaab8598ef0a98c0dea0f831fe814a70282bf393f19fe485a5e",
+          "reviewer": "Claude",
+          "family": "anthropic/claude"
+        },
+        {
+          "rel": "reviews/codex-release-attest-1.md",
+          "sha256": "8538654b891dad44379a4e3847bf69325fffa6764c4d7292e1c2e5008e5fc53a",
+          "reviewer": "Codex",
+          "family": "openai/codex"
+        }
+      ]
+    }
+  ]
+}

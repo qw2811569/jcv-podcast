@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
+import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-source-alignment.mjs — PNG／JPEG 必須綁到產生它的那一版資料（P0-4 §A）
 //
@@ -55,6 +57,9 @@ if (!/^ep[1-9]\d*$/u.test(epArg)) {
 const episodeNumber = Number.parseInt(epArg.slice(2), 10)
 const strictReceiptSchema = Number.isInteger(episodeNumber) && episodeNumber >= 50
 const epDir = path.join(podcastDir, epArg)
+let researchRole
+try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
+catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 const canonicalPodcastDir = fs.realpathSync(podcastDir)
 const canonicalEpDir = fs.realpathSync(epDir)
@@ -185,7 +190,7 @@ const receiptPath = path.join(epDir, 'card-render-receipt.json')
 // 等於把「沒人對升格版簽過」洗成「驗過了」。升格後唯一入口是具名
 // --scope-extend --refresh-scope <friday 子夾> 加兩份當版復核證據。
 const FRIDAY_RELEASE_SINCE_EPISODE = 60
-const fridayReleaseReceiptRel = `data/card-jobs/${epArg}/friday-release.jsonl`
+const fridayReleaseReceiptRel = resolveFridayCardLifecycle(podcastDir, epArg).receipt
 const fridayReleaseStarted = () => {
   try { return fs.statSync(path.join(podcastDir, fridayReleaseReceiptRel)).size > 0 } catch { return false }
 }
@@ -214,6 +219,7 @@ const SOURCES = [
 ]
 const sources = {}
 for (const s of SOURCES) {
+  if (researchRole && !['deliverables.json', 'market-pack.json', 'published-calls.json', 'biaotai-scan.json', 'correction-display-decisions.json'].includes(s)) continue
   const p = path.join(epDir, s)
   if (fs.existsSync(p)) sources[s] = sha(fs.readFileSync(fridayArtifactFileForPath(p)))
 }
@@ -226,7 +232,7 @@ for (const s of SOURCES) {
     for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const rel = prefix ? `${prefix}/${e.name}` : e.name
       if (e.isDirectory()) walk(path.join(d, e.name), rel)
-      else if (e.name === 'card-data.json' && prefix) sources[rel] = sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name))))
+      else if (e.name === 'card-data.json' && prefix && (!researchRole || prefix === researchRole.scope)) sources[rel] = sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name))))
     }
   }
   walk(epDir)
@@ -235,6 +241,7 @@ for (const s of SOURCES) {
 let population
 try {
   population = inspectCardOutputApplicability(epDir, { receiptNames: ['card-render-receipt.json'] })
+  population = restrictResearchPopulation(population, researchRole)
 } catch (error) {
   console.error(`REFUSE: card artifact discovery 失敗：${error.message}`)
   process.exit(2)
@@ -1707,7 +1714,7 @@ const rendererGateReceipt = (filename, label) => {
 const runRendererEvidenceGate = (scriptName, label) => {
   const script = path.join(podcastDir, 'tools', scriptName)
   if (!fs.existsSync(script)) throw new Error(`缺 ${scriptName}，無法證明 current ${label} PASS`)
-  const result = execFileSync(process.execPath, [script, epArg], {
+  const result = execFileSync(process.execPath, [script, epArg, ...(researchRole ? ['--research-role', researchRole.role] : [])], {
     cwd: podcastDir,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],

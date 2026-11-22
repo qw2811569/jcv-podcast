@@ -1,0 +1,29 @@
+✔ R2-NEW optional author-research seal must not let the research lane bind during a normal, later successful 18:30 author run (1218.289372ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"WAITING_AUTHOR_SETTLED","tick_error":"BUSY：guard 已被持有，未寫入任何內容：/tmp/cowork-brief-fri-X10SmJ/docs/self-media/podcast/ep60/cowork/.session-lock","launches":[],"boundDuringSuccess":false,"after_status":"INCOMPLETE","after_lane":null,"after_blocker":null}
+✔ R2-NEW control: same running/successful author state without the optional seal does not bind (814.648483ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"INPUT_BLOCKED","tick_error":"RESEARCH_COMPLETION_WRITING_LEDGER","launches":[]}
+✔ REPRO-1 normal author success (marker closed, 16:30 window, draft not yet adopted) must not bind the research owner or divert the full three-role lane (2530.428601ms)
+ℹ {"first_status":"REVIEW_REQUIRED","bound":false,"seen":[{"brief":"producer-1.md","same_episode_writer":"ACQUIRED"},{"brief":"reviewer-1.md","same_episode_writer":"ACQUIRED"}],"after_status":"REVIEW_REQUIRED","after_has_research_lane":false}
+✔ REPRO-2 interrupted 18:30 writing (contract case): during the paid card run the per-episode session guard must not be held (1971.56005ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"REVIEW_REQUIRED","seen":[{"brief":"producer-1.md","same_episode_writer":"ACQUIRED"},{"brief":"reviewer-1.md","same_episode_writer":"ACQUIRED"}]}
+✔ REPRO-3 corrupted owner receipt must yield structured INPUT_BLOCKED with all three roles, not a thrown WORKER_ERROR (629.717145ms)
+ℹ {"thrown":null,"status":"INPUT_BLOCKED","roles":["friday_carousel","weekly_taiwan_watch","weekly_event_review"]}
+✔ REPRO-4 an author-producer verified.json that no author code writes must not replace the settled writing ledger (research child failed, never reached writing) (603.058497ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"WAITING_AUTHOR_SETTLED","blockers":["AUTHOR_RESEARCH_SETTLEMENT_REQUIRED"],"launches":[]}
+✔ REPRO-5 (control) dispatcher --check is byte-for-byte read-only and keeps three roles (624.622435ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"WAITING_CARD_INPUT","reason":"research_owner_not_bound"}
+✔ REPRO-6 after a bound research lane, author rescue + adoption (marker closed, draft.md adopted) must not keep reporting the other two roles as waiting for an adopted script (1857.505044ms)
+ℹ {"status":"WAITING_CARD_INPUT","research_lane":"REVIEW_REQUIRED","waiting":[{"role":"weekly_taiwan_watch","label":"每週台股大小事","missing":["full-episode dual review and remaining card production"]},{"role":"weekly_event_review","label":"大小事後來呢","missing":["full-episode dual review and remaining card production"]}]}
+✔ REPRO-7 (drift R2 note) with the guard released, a legitimate same-episode author write during the paid run must not burn the research card round (2042.697507ms)
+ℹ {"wrote":"AUTHOR_WROTE_UNDER_GUARD","lane":"REVIEW_REQUIRED","attempts":1}
+✔ successful author writing with a leftover marker is not a final failed generation (813.735314ms)
+✔ research RUNNING check reads the shared writer owner without changing its receipt (2139.585525ms)
+✔ a caller test hook cannot pretend a real author process group is gone (783.120988ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15742.916103

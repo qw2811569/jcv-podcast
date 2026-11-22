@@ -1,0 +1,12 @@
+✔ import keeps the exact immutable originals and allows only additive shared evidence (25.792393ms)
+✔ import rejects changed pixels, archived originals and global QA relaxation (15.06683ms)
+✔ render audit extensions cannot rewrite their historical order or source SHA (11.348594ms)
+✔ remaining calls are additional costs, inherited attempts are not new model calls, gaps remain unknown (10.359391ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.748551

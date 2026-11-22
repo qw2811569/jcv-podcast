@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"status":"REVIEW_REQUIRED","steps":[{"label":"claude-manual-draft-confirm","code":0,"error":null,"duration_ms":43},{"label":"codex-manual-draft-confirm","code":0,"error":null,"duration_ms":45},{"label":"check-card-source-alignment","code":0,"error":null,"duration_ms":3319},{"label":"check-card-process","code":0,"error":null,"duration_ms":168},{"label":"check-visual-signoff","code":0,"error":null,"duration_ms":122},{"label":"check-card-qa","code":1,"error":null,"duration_ms":7346},{"label":"check-forecast-contracts","code":0,"error":null,"duration_ms":148}]}
++ actual - expected
+
++ 'REVIEW_REQUIRED'
+- 'CARDS_VERIFIED'
+
+    at exerciseFullContinuation (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/testlib/research-card-full-fixture.mjs:128:10)
+    at async file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-full-fast.mjs:7:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'REVIEW_REQUIRED',
+  expected: 'CARDS_VERIFIED',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.13.1

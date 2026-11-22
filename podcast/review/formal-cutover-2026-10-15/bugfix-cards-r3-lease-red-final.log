@@ -1,0 +1,22 @@
+✖ R3 L1 guard lease write failure releases only the acquired session guard (633.304244ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1642.386284
+
+✖ failing tests:
+
+test at podcast/tools/research-card-admission-r3.test.mjs:107:2
+✖ R3 L1 guard lease write failure releases only the acquired session guard (633.304244ms)
+  Error [SessionGuardError]: BUSY：guard 已被持有，未寫入任何內容：/tmp/cowork-brief-fri-u86TDV/docs/self-media/podcast/ep60/cowork/.session-lock
+      at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/cowork-session-guard.mjs:37:9)
+      at acquireGuard (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/cowork-session-guard.mjs:136:34)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/research-card-admission-r3.test.mjs:115:14)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    exitCode: 1
+  }

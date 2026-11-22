@@ -1,0 +1,93 @@
+{
+  "schema_version": "editorial-intake/postclose-delta-v1",
+  "episode": "EP60",
+  "phase": "postclose_delta",
+  "air_date": "2026-10-02(Fri)",
+  "built_at": "2026-10-02T18:47:37+08:00",
+  "preclose": {
+    "path": "ep60/editorial-intake.preclose.json",
+    "sha256": "63a85e7f2c57cc962b2a8d37d029f34dce43513b591dc12e7c931cfff1ffd882"
+  },
+  "current_source_receipts": [
+    {
+      "id": "current_market_pack",
+      "role": "closing_market_delta",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "sha256": "a172d29c46cdd1ba61647278c322918464e07409bd742eb65fdd1ef5820b42a5"
+    },
+    {
+      "id": "current_sector_board",
+      "role": "closing_candidate_delta",
+      "path": "ep60/editorial-intake-sources/postclose/sector-board.postclose.json",
+      "sha256": "499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d"
+    },
+    {
+      "id": "mops_conferences_1",
+      "role": "closing_conference_and_deck_delta",
+      "market": "sii",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json",
+      "sha256": "fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8"
+    },
+    {
+      "id": "mops_conferences_2",
+      "role": "closing_conference_and_deck_delta",
+      "market": "otc",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json",
+      "sha256": "74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf"
+    }
+  ],
+  "market_delta": {
+    "before_as_of": "2026-10-01(Thu)",
+    "after_as_of": "2026-10-02(Fri)",
+    "new_sessions": [
+      "2026-10-02(Fri)"
+    ],
+    "rows": [
+      {
+        "date": "2026-10-02(Fri)",
+        "market": "twse",
+        "index_close": 100,
+        "index_change_pts": 1,
+        "turnover_ntd": 1000,
+        "advancing": 2,
+        "declining": 1,
+        "institutional_net_ntd": null
+      },
+      {
+        "date": "2026-10-02(Fri)",
+        "market": "tpex",
+        "index_close": 100,
+        "index_change_pts": 1,
+        "turnover_ntd": 1000,
+        "advancing": 2,
+        "declining": 1,
+        "institutional_net_ntd": null
+      }
+    ]
+  },
+  "candidate_delta": {
+    "top_entered": [],
+    "top_exited": [],
+    "bottom_entered": [],
+    "bottom_exited": [],
+    "changed_returns": []
+  },
+  "conference_delta": {
+    "mops_ir_as_of": "2026-10-02T18:47:37+08:00",
+    "mainline_relevance": {
+      "basis": "preclose_cross_signal_candidates",
+      "source": {
+        "path": "ep60/editorial-intake.preclose.json",
+        "sha256": "63a85e7f2c57cc962b2a8d37d029f34dce43513b591dc12e7c931cfff1ffd882"
+      },
+      "stock_ids": []
+    },
+    "pending_after_snapshot": [],
+    "added_events": [],
+    "removed_events": [],
+    "presentation_added": []
+  },
+  "required_rechecks": [
+    "MOPS_IR_AFTER_SNAPSHOT_MANUAL_RECHECK：fixture snapshot 之後需重驗"
+  ]
+}

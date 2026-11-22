@@ -1,0 +1,100 @@
+{
+  "_provenance": "2026-10-04(Sun) 核心情境的測試底稿。下行是 EPS 與倍數同降的壓力，上行只改EPS；沒有機率或上下界含義。所有前瞻EPS均來自FactSet 2026-09-21(Mon) FY2027，同业预估批次未核。",
+  "subject": {
+    "ticker": "3661",
+    "name": "世芯-KY",
+    "status": "priced",
+    "ruler": "PE",
+    "price": {
+      "close": 3810,
+      "date": "2026-10-02(Fri)"
+    },
+    "forward": {
+      "period": "FY2027",
+      "per_share": 186.69,
+      "basis": "named_source",
+      "source": "https://gfe-desktop.cnyes.com/news/id/6611574（鉅亨轉述 FactSet：2027 EPS 中位 186.69 元）",
+      "source_date": "2026-09-21(Mon)",
+      "extra_growth_on_source": false
+    },
+    "own_history": {
+      "basis": "forward",
+      "start": "2025-11-07(Fri)",
+      "end": "2026-09-21(Mon)",
+      "low": 18.956501069645828,
+      "median": 21.05542504348164,
+      "high": 27.630517459951598,
+      "source": "近一年內六次公開 FY2027 EPS 與發布後官方收盤快照，非完整每日分布或等距 NTM；.tmp/asic-relative-pe-20261004/recalc/recalculation.json"
+    },
+    "peers": [
+      {
+        "ticker": "3443",
+        "name": "創意",
+        "multiple": 71.03,
+        "period": "FY2027",
+        "as_of": "2026-10-02(Fri)",
+        "source": "ToAlpha FY2027 平均 EPS 111.22 元配當日收盤 7,900 元；預估更新批次未完全查核"
+      },
+      {
+        "ticker": "2454",
+        "name": "聯發科",
+        "multiple": 35.03,
+        "period": "FY2027",
+        "as_of": "2026-10-02(Fri)",
+        "source": "ToAlpha FY2027 平均 EPS 141.32 元配當日收盤 4,950 元；預估更新批次未完全查核"
+      }
+    ],
+    "premium_discount": {
+      "direction": "discount",
+      "reason": "同平台預期 2027 比 2026 的 EPS 成長，世芯約 +32%，創意約 +117%、聯發科約 +106%；成長較低是折價主因，客戶集中是另一個風險，所以不拿創意的倍數直接追平。"
+    },
+    "scenarios": [
+      {
+        "label": "獲利與倍數同降的壓力",
+        "multiple": 18.956501069645828,
+        "multiple_basis": "same_period_forward",
+        "multiple_source": "六次 FY2027 前瞻公開快照之樣本最小或中位，非完整近一年每日分布",
+        "price": 2868.118611837414,
+        "forward": {
+          "period": "FY2027",
+          "per_share": 151.3,
+          "basis": "named_source",
+          "source": "https://gfe-desktop.cnyes.com/news/id/6611574?exp=a（FactSet FY2027 EPS 低151.30／中位186.69／高225.82，本列採151.3）",
+          "source_date": "2026-09-21(Mon)",
+          "extra_growth_on_source": false
+        }
+      },
+      {
+        "label": "共識基準",
+        "multiple": 21.05542504348164,
+        "multiple_basis": "same_period_forward",
+        "multiple_source": "六次 FY2027 前瞻公開快照之樣本最小或中位，非完整近一年每日分布",
+        "price": 3930.8373013675873,
+        "forward": {
+          "period": "FY2027",
+          "per_share": 186.69,
+          "basis": "named_source",
+          "source": "https://gfe-desktop.cnyes.com/news/id/6611574?exp=a（FactSet FY2027 EPS 低151.30／中位186.69／高225.82，本列採186.69）",
+          "source_date": "2026-09-21(Mon)",
+          "extra_growth_on_source": false
+        }
+      },
+      {
+        "label": "獲利樂觀、倍數維持中位",
+        "multiple": 21.05542504348164,
+        "multiple_basis": "same_period_forward",
+        "multiple_source": "六次 FY2027 前瞻公開快照之樣本最小或中位，非完整近一年每日分布",
+        "price": 4754.736083319024,
+        "forward": {
+          "period": "FY2027",
+          "per_share": 225.82,
+          "basis": "named_source",
+          "source": "https://gfe-desktop.cnyes.com/news/id/6611574?exp=a（FactSet FY2027 EPS 低151.30／中位186.69／高225.82，本列採225.82）",
+          "source_date": "2026-09-21(Mon)",
+          "extra_growth_on_source": false
+        }
+      }
+    ],
+    "probability": null
+  }
+}

@@ -1,0 +1,30 @@
+✖ R3 L1 guard lease write failure releases only the acquired session guard (105.242839ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1054.501675
+
+✖ failing tests:
+
+test at podcast/tools/research-card-admission-r3.test.mjs:107:2
+✖ R3 L1 guard lease write failure releases only the acquired session guard (105.242839ms)
+  Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
+      at Object.readFileSync (node:fs:439:20)
+      at read (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-baseline-tools/testlib/research-card-integration-fixture.mjs:328:39)
+      at seedSelection (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-baseline-tools/testlib/research-card-integration-fixture.mjs:329:28)
+      at researchFridayFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-baseline-tools/testlib/research-card-integration-fixture.mjs:316:3)
+      at researchSucceeded (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/research-card-admission-r3.test.mjs:30:13)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/research-card-admission-r3.test.mjs:108:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
+  }

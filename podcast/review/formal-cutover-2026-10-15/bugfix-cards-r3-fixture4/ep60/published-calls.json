@@ -1,0 +1,124 @@
+{
+  "episode": "EP60",
+  "issued_at": "2026-10-03",
+  "card_source": "ep60/下週族群風向/EP60-下週族群風向.html",
+  "card_html_sha256": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。",
+  "benchmark": "profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile",
+  "window": {
+    "start": "2026-10-05",
+    "end": "2026-10-08",
+    "source": "卡④觀察週（文字日期）"
+  },
+  "reveal_episode": null,
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "assets": [
+    {
+      "file": "EP60-下週族群風向-01-封面.png",
+      "sha256": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458",
+      "bytes": 78365
+    },
+    {
+      "file": "EP60-下週族群風向-02-上週開獎.png",
+      "sha256": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259",
+      "bytes": 80443
+    },
+    {
+      "file": "EP60-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2",
+      "bytes": 74410
+    },
+    {
+      "file": "EP60-下週族群風向-04-排行.png",
+      "sha256": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0",
+      "bytes": 85233
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP60-1234",
+      "code": "1234",
+      "name": "甲",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": null,
+        "foreign_lots": -1,
+        "trust_lots": -2,
+        "recent2_foreign": null,
+        "recent2_trust": null,
+        "price_state": null,
+        "raw_return_pct": null,
+        "excess_pct_points": -2,
+        "avg_daily_volume_lots": null,
+        "industry": "合成產業",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP60-5678",
+      "code": "5678",
+      "name": "乙",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": null,
+        "foreign_lots": 1,
+        "trust_lots": -2,
+        "recent2_foreign": null,
+        "recent2_trust": null,
+        "price_state": null,
+        "raw_return_pct": null,
+        "excess_pct_points": 2,
+        "avg_daily_volume_lots": null,
+        "industry": "合成產業",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "1234",
+      "name": null,
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "5678",
+      "name": null,
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    }
+  ]
+}

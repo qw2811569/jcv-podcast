@@ -1,0 +1,182 @@
+{
+  "schema_version": "friday-carousel-draft-render-v1",
+  "episode": "EP60",
+  "status": "DRAFT_VISUAL_QA_PASS",
+  "rendered_at": "2026-10-16T14:15:20.128Z",
+  "drafted_at": "2026-10-03T00:30:00+08:00",
+  "renderer": {
+    "cli": {
+      "path": "../../../../../home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/render-friday-carousel-draft.mjs",
+      "sha256": "ed4d19ef3c503f545e36ce57dc3def4e3ca524db578c93050c6dc4fba8eda7d3"
+    },
+    "presentation": {
+      "path": "../../../../../home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/lib/friday-carousel-presentation.mjs",
+      "sha256": "0927d4ef8e64eb9ed1d55e934662b559222c4794d51b8a6dbf54f321b650e8d2"
+    },
+    "qa_base": {
+      "path": "../../../../../home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/lib/card-qa-base.mjs",
+      "sha256": "1f11d4a90f2d8fb73ef3657497068250278d6ed67f1f0ee62bcc8ab94e36a38e"
+    },
+    "browser": "151.0.7922.34"
+  },
+  "inputs": {
+    "ep60/下週族群風向/card-data.json": "6015ba3d38b0a42cb79f3a68150b62577046e7832c8d369487f78e0370763bed",
+    "ep60/下週族群風向/draft-roster-projection.json": "738df0dc5c13a3c9485553d378384070fe634f4be2f69dd411b305e2b8a4a0d0",
+    "ep60/下週族群風向/render-options.json": "7f18b02d20d965a8b0b8af4d6b9776c3a5ce102eb469f91ffc8539c569db271a",
+    "ep60/definition-lock.json": "e79cc6de343bd947208ac76fcfe9fb52f83e7df3e4d9b4f3b91590902d339d84",
+    "ep60/research-mainline-trading-calendar-2026-10-02.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+  },
+  "generated_from_verified": {
+    "market-pack.json": "cd16385d191c8be374bb81984a97703034aee6321fc5b22c11e2da5a1fa9bee1",
+    "biaotai-scan.json": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a",
+    "selection-finalization.json": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571",
+    "research-mainline-shadow-settlement.json": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c",
+    "definition-lock.json": "e79cc6de343bd947208ac76fcfe9fb52f83e7df3e4d9b4f3b91590902d339d84",
+    "verdicts.computed.json": "a923c1e5d6cc2189ac9836e8f49244098dce596d85de4c399ae2c1470dee4738",
+    "research-mainline-trading-calendar-2026-10-02.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "research-mainline-shadow-policy-v3.json": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "outputs": {
+    "ep60/下週族群風向/EP60-下週族群風向.html": "b44d53885a0f10871c835cba66ceff4f10fc2c27ec178710d61c6efa1d8da226",
+    "ep60/下週族群風向/EP60-下週族群風向-01-封面.png": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458",
+    "ep60/下週族群風向/EP60-下週族群風向-02-上週開獎.png": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259",
+    "ep60/下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2",
+    "ep60/下週族群風向/EP60-下週族群風向-04-排行.png": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0"
+  },
+  "review_thumbnails_240": {
+    "dir": ".tmp/friday-carousel-review/ep60/rendered-20261016T141520128Z-642c47cf",
+    "files": {
+      "EP60-下週族群風向-01-封面-240.png": "abef021dade7ecb561fd4c022c6b372266ad9750d581060f48120741b2b850c2",
+      "EP60-下週族群風向-02-上週開獎-240.png": "c6a47c35410e0802d5958abad209e3d7ff1215d73f141d02b3886f99cee63f59",
+      "EP60-下週族群風向-03-籌碼矩陣-240.png": "c45d1cb0c3907aab3732dad57386b7aad30ff1c38c8653857540df798e0fcc1c",
+      "EP60-下週族群風向-04-排行-240.png": "1aff71616ccd78c99c92c03df7a43ee7069ceedd5bfbc60530ebbc6e003f371b"
+    }
+  },
+  "canonical_absent": [
+    "ep60/frozen-calls.json",
+    "ep60/forecast-contracts.json",
+    "ep60/published-calls.json",
+    "data/research-card-jobs/ep60/friday-release.jsonl"
+  ],
+  "draft_visual_qa": {
+    "status": "PASS",
+    "proves": "這份 card-data 經共用 presentation 畫成 core4：通用 1080 QA（溢出／裁字／安全區／星期／破折號／底色節奏）零錯、五個字型實際載入、卡②③④列出的代號與 card-data 同序、四張 PNG 是對應頁的真圖且各不相同、240 縮圖由同一張 PNG 縮放。",
+    "fonts": {
+      "Noto Serif TC": true,
+      "Noto Sans TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dom": {
+      "roles": [
+        "cover",
+        "opening",
+        "matrix",
+        "quadrants"
+      ],
+      "draft": "true",
+      "releaseReady": "false",
+      "opening": [
+        "1234",
+        "5678"
+      ],
+      "matrix": [
+        "1234",
+        "5678"
+      ],
+      "quadrants": [
+        "1234",
+        "5678"
+      ]
+    },
+    "pngs": [
+      {
+        "file": "EP60-下週族群風向-01-封面.png",
+        "role": "cover",
+        "sha256": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458",
+        "width": 1080,
+        "height": 1080,
+        "colors": 2528,
+        "dominantShare": 0.905241769547325,
+        "thumbnail": {
+          "file": "EP60-下週族群風向-01-封面-240.png",
+          "sha256": "abef021dade7ecb561fd4c022c6b372266ad9750d581060f48120741b2b850c2",
+          "width": 240,
+          "height": 240,
+          "colors": 2201,
+          "dominantShare": 0.8378298611111111
+        }
+      },
+      {
+        "file": "EP60-下週族群風向-02-上週開獎.png",
+        "role": "opening",
+        "sha256": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259",
+        "width": 1080,
+        "height": 1080,
+        "colors": 3950,
+        "dominantShare": 0.9307750342935528,
+        "thumbnail": {
+          "file": "EP60-下週族群風向-02-上週開獎-240.png",
+          "sha256": "c6a47c35410e0802d5958abad209e3d7ff1215d73f141d02b3886f99cee63f59",
+          "width": 240,
+          "height": 240,
+          "colors": 2569,
+          "dominantShare": 0.86015625
+        }
+      },
+      {
+        "file": "EP60-下週族群風向-03-籌碼矩陣.png",
+        "role": "matrix",
+        "sha256": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2",
+        "width": 1080,
+        "height": 1080,
+        "colors": 3477,
+        "dominantShare": 0.9332741769547325,
+        "thumbnail": {
+          "file": "EP60-下週族群風向-03-籌碼矩陣-240.png",
+          "sha256": "c45d1cb0c3907aab3732dad57386b7aad30ff1c38c8653857540df798e0fcc1c",
+          "width": 240,
+          "height": 240,
+          "colors": 2567,
+          "dominantShare": 0.8571875
+        }
+      },
+      {
+        "file": "EP60-下週族群風向-04-排行.png",
+        "role": "quadrants",
+        "sha256": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0",
+        "width": 1080,
+        "height": 1080,
+        "colors": 3885,
+        "dominantShare": 0.9351406035665295,
+        "thumbnail": {
+          "file": "EP60-下週族群風向-04-排行-240.png",
+          "sha256": "1aff71616ccd78c99c92c03df7a43ee7069ceedd5bfbc60530ebbc6e003f371b",
+          "width": 240,
+          "height": 240,
+          "colors": 2438,
+          "dominantShare": 0.8852430555555556
+        }
+      }
+    ]
+  },
+  "unproven": {
+    "card_facts": {
+      "status": "NOT_PROVEN",
+      "by": "check-card-qa（卡②③逐列對 verdicts／scan）與 prepare-friday-release（官方日曆重算預測窗、hybrid authority exact 名單）"
+    },
+    "independent_review": {
+      "status": "NOT_PROVEN",
+      "by": "run-podcast-card-job：Codex 與 Claude 各自實看 1080／240 後對同一 subject 簽 ACCEPT"
+    },
+    "release": {
+      "status": "NOT_PROVEN",
+      "by": "prepare-friday-release（唯一 canonical writer；雙方接受草稿後才升格）"
+    },
+    "publication": {
+      "status": "NOT_PROVEN",
+      "by": "本人發布確認；本 CLI 不發布、不寫 published_at"
+    }
+  }
+}

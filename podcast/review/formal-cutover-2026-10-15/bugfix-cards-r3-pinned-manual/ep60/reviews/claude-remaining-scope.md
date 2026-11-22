@@ -1,0 +1,5 @@
+SCOPE_EXTENSION_REVIEW: v1
+REVIEWER: Claude
+REVIEW_SUBJECT_SHA256: b6f1dfff0d0b70475d3d7678dec4dedd3a4c2f02924026d86b7fe1fd54a7ce0e
+DECISION: PASS
+Offline synthetic fixture signatures.

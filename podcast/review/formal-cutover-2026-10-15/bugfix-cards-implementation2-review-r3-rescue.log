@@ -1,0 +1,31 @@
+✔ ordinary card entry rejects a forged rescue boolean or object before reading inputs (13.361767ms)
+✔ release audit stops before a second subprocess after a forbidden first-child write (108.093153ms)
+✔ normal CLI card path retains the author marker and weekend cutoff (49.422623ms)
+✔ missing market packs can use the original release producer without permitting manuscript writes (5.128313ms)
+✔ final selection must preserve pinned preview Q2-Q4 order and every displayed number (1.257859ms)
+✔ one rescue may use the existing second draft round, while source errors and exhausted budget stop (1.222704ms)
+✔ a killed rescue parent cannot release the producer lease while a detached descendant still writes (1288.1404ms)
+✔ scanner cache is an exact private copy of pinned generation sources and never overwrites originals (3.587639ms)
+✔ supervisor deadline drains its own detached descendants and records timeout with the lease held (294.979235ms)
+✔ renderer may save EP64 240px thumbnails and failure evidence without opening other tmp scopes (1.326192ms)
+✔ a remaining frozen attestation can resume without buying a third production round (0.802965ms)
+✔ wrong identity, pinned bytes or staged script cannot authorize the rescue (76.372209ms)
+✔ weekend exception expires at the actual Taipei Sunday end, with no invalid clock (0.632712ms)
+✔ reservation is append-once and failed first attempt remains consumed (3.54085ms)
+✔ producer flock stays held across awaits and is released only on completion (43.211612ms)
+✔ producer lock symlink is rejected without touching its target (2.32203ms)
+✔ each child stops on protected edit, addition, removal or symlink change (5.609956ms)
+✔ an allowlisted output cannot be replaced by a symlink into protected staged data (1.45573ms)
+✔ missing or mismatched production pins never mint a capability or start a child (2.290169ms)
+✔ an existing card worker lock is never reconciled or removed by the rescue (1.446292ms)
+✔ malformed active_child PGID is busy, never permission to start a new worker (1.364453ms)
+✔ an external existing alias is refused before any child can mutate its target (1.65588ms)
+✔ data parent alias cannot receive a production lock before authority rejection (1.28928ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1982.976433

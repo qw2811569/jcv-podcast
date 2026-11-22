@@ -1,0 +1,212 @@
+diff --cc podcast/tools/run-podcast-card-job.mjs
+index 39dff9c,7cd9bc1..0000000
+--- a/podcast/tools/run-podcast-card-job.mjs
++++ b/podcast/tools/run-podcast-card-job.mjs
+@@@ -783,16 -819,127 +819,131 @@@ function checkStateStatus(jobDir, worke
+      return null
+    } catch { return { status: 'REVIEW_REQUIRED', state: null, state_invalid: true } }
+  }
+- export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
++ const RESEARCH_EXECUTION = Symbol('fixed research card execution')
++ 
++ export async function runCardJob(options = {}) {
++   const root = path.resolve(options.podcastDir ?? DEFAULT_ROOT)
++   const current = loadEpisodeContract({ podcastDir: root, episodeArg: options.episodeArg ?? 'auto' })
++   const ep = current.episodeArg
++   let owner, inventory
++   try {
++     owner = resolveFridayCardLifecycle(root, ep)
++     if (!owner.owner && hasFridayCopy(root, ep)) return runCardJobInternal(options)
++     inventory = inspectCardSets(root, current)
++   } catch (error) {
++     if (/^(?:CARD_ROLE_CONTRACT_DRIFT|UNKNOWN_OR_EMPTY_CARD_ROLES)/u.test(error.message)) throw error
++     const roles = current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
++     return {episode:ep,air_date:current.registry.air_date,slot_type:current.slotType,expected_roles:roles,
++       sets:roles.map(role=>({role,status:'INPUT_BLOCKED',error:error.message})),status:'INPUT_BLOCKED',error:error.message,model_calls:0}
++   }
++   const base = { episode: ep, air_date: current.registry.air_date, slot_type: current.slotType,
++     expected_roles: inventory.map(s => s.role), sets: inventory, model_calls: 0 }
++   const marker = present(root, `${ep}/${AUTHOR_TRANSACTION_RELATIVE}`) ? 'AUTHOR_TRANSACTION_BLOCKED'
++     : present(root, `${ep}/cowork/inbox-transaction.json`) ? 'INBOX_TRANSACTION_BLOCKED' : null
++   const independent = current.slotType === 'fri' && current.episode >= FIRST_GENERIC_RELEASE_EPISODE
++     && (owner.owner || marker)
++   if (!independent) return runCardJobInternal(options)
++   const summary = { schema_version: RESEARCH_CARD_SCHEMA, episode: ep, role: RESEARCH_CARD_ROLE }
++   const required = ['cowork/brief.research.json', 'cowork/source-freeze.json', 'cowork/staged/research-pack.md',
++     'audience-brief.json', 'cowork/audience-brief-promotion.json', 'biaotai-scan.json', 'selection-preflight.json',
++     'selection-first-pass.json', 'selection-finalization.json']
++   const missing = required.filter(p => !regular(root, `${ep}/${p}`))
++   let research
++   const admissionBlockers = []
++   if (marker) {
++     const authorFile = `data/author-jobs/${ep}/latest.json`
++     const author = regular(root, authorFile) ? read(path.join(root,authorFile)) : null
++     if (author?.window === '16:30') admissionBlockers.push('AUTHOR_RETRY_POSSIBLE')
++     if (!owner.owner && regular(root, `data/research-card-inputs/${ep}/verified.json`)) {
++       try { verifyResearchCardCompletion(root,ep) }
++       catch { admissionBlockers.push('AUTHOR_RESEARCH_SETTLEMENT_REQUIRED') }
++     }
++     if (!regular(root, `data/research-card-inputs/${ep}/verified.json`)
++       && (!regular(root, `${ep}/cowork/brief.writing.json`) || author?.phase !== 'writing'
++         || !author?.source_sha256?.writing_brief)) admissionBlockers.push('AUTHOR_RESEARCH_SETTLEMENT_REQUIRED')
++   }
++   if (admissionBlockers.length) research = {...summary,status:'WAITING_AUTHOR_SETTLED',admission_blockers:admissionBlockers,missing,model_calls:0}
++   else if (missing.length) research = { ...summary, status: 'WAITING_CARD_INPUT', missing, model_calls: 0 }
++   else {
++     try {
++       // A live author group is unsafe even when its parent/transaction was interrupted.
++       for (const lane of ['author-jobs', 'card-jobs']) {
++         const f = `data/${lane}/${ep}/latest.json`
++         if (!regular(root, f)) continue
++         const state = read(path.join(root, f))
++         const child = state.active_child ?? (state.child && !state.child.finished_at ? state.child : null)
++         if (child && (!Number.isInteger(child.pgid) || processGroupAlive(child.pgid))) {
++           return { ...base, status: marker ?? 'WAITING_CARD_INPUT', research_lane: { ...summary, status: 'PROCESS_WAITING', active_child: child } }
++         }
++       }
++       const completed = regular(root, `data/research-card-inputs/${ep}/verified.json`)
++       if (completed) verifyResearchCardCompletion(root, ep)
++       else authorWritingResearchProof(root, ep)
++       const author = regular(root, `data/author-jobs/${ep}/latest.json`) ? read(path.join(root, `data/author-jobs/${ep}/latest.json`)) : null
++       if (marker && author?.window !== '18:30') {
++         return { ...base, status: marker, research_lane: {...summary,status:'WAITING_AUTHOR_SETTLED',model_calls:0} }
++       }
++       if (!options.check) owner = bindResearchCardOwner(root, ep)
++       if (!owner.owner) research = { ...summary, status: 'WAITING_CARD_INPUT', reason: 'research_owner_not_bound' }
++       else if (options.check) research = completed ? await runCardJobInternal(options, RESEARCH_EXECUTION) : {...summary,status:'WAITING_CARD_INPUT',reason:'verified_research_not_sealed',model_calls:0}
++       else {
++         const leaseFile = path.join(root, owner.directory, 'guard-lease.json')
++         if (fs.existsSync(leaseFile)) {
++           const lease = read(leaseFile)
++           const priorFile = path.join(root, owner.directory, 'latest.json')
++           const prior = fs.existsSync(priorFile) ? read(priorFile) : null
++           const liveChild = prior?.active_child && (!Number.isInteger(prior.active_child.pgid) || processGroupAlive(prior.active_child.pgid))
++           const cardLock = path.join(root, 'data/card-jobs', ep, '.worker-lock/owner.json')
++           const lockOwner = fs.existsSync(cardLock) ? read(cardLock) : null
++           if (liveChild || (lockOwner && pidAlive(lockOwner.pid)) || (lease.pid !== process.pid && pidAlive(lease.pid))) {
++             return {...base,status:marker ?? 'WAITING_CARD_INPUT',research_lane:{...summary,status:'PROCESS_WAITING',model_calls:0}}
++           }
++           releaseGuard({podcastDirArg:root,episodeArg:ep,token:lease.token})
++           fs.unlinkSync(leaseFile)
++         }
++         let guard
++         try { guard = acquireGuard({podcastDirArg:root,episodeArg:ep,actor:'code'}) }
++         catch (error) { return { ...base, status: marker ?? 'WAITING_CARD_INPUT', research_lane: {...summary,status:'WAITING_AUTHOR_SETTLED',error:error.message,model_calls:0} } }
++         fs.writeFileSync(leaseFile, JSON.stringify({pid:process.pid,token:guard.token})+'\n',{flag:'wx',mode:0o600})
++         try {
++           if (!completed) await sealResearchFromAuthorWriting({podcastDir:root,episode:ep,guardToken:guard.token})
++           verifyResearchCardCompletion(root,ep)
++         } finally {
++           // This short transaction only seals research. The card writer lease
++           // and exact-source checks protect the long model run without blocking
++           // unrelated same-episode author/delivery/recording operations.
++           releaseGuard({podcastDirArg:root,episodeArg:ep,token:guard.token})
++           fs.unlinkSync(leaseFile)
++         }
++         research = await runCardJobInternal(options, RESEARCH_EXECUTION)
++       }
++     } catch (error) { research = { ...summary, status: 'INPUT_BLOCKED', error: error.message, model_calls: 0 } }
++   }
++   return { ...base, model_calls: research.model_calls ?? research.steps?.filter(step => MODEL_STEPS.has(step.label)).length ?? 0, sets: inspectCardSets(root, current), status: marker ?? 'WAITING_CARD_INPUT',
++     research_lane: { ...research, ...summary, status: ['CARDS_VERIFIED', 'ALREADY_VERIFIED'].includes(research.status) ? 'RESEARCH_CARD_SCOPE_VERIFIED' : research.status,
++       receipt: owner.owner ? `${owner.directory}/latest.json` : null },
++     ...(!marker && regular(root,`${ep}/draft.md`) ? {full_episode_blocker:'FULL_EPISODE_IMPORT_REQUIRED'} : {}),
++     waiting_inputs: inventory.filter(s => s.role !== RESEARCH_CARD_ROLE).map(s => ({role:s.role,label:s.label,
++       missing:regular(root,`${ep}/draft.md`) ? ['full-episode dual review and remaining card production'] : ['adopted script and full-episode review']})),
++     next_action: !marker && regular(root,`${ep}/draft.md`)
++       ? 'FULL_EPISODE_IMPORT_REQUIRED：稿件已採用；另兩組仍缺整集雙審及卡片製作，主責須承接受控匯入。保留獨立研究卡收據與額度，不重畫、不 reset，不代表三組完成。'
++       : '研究卡獨立驗收；另兩組仍待採用稿及整集雙審，不代表三組完成、錄音、Notion 或發布。' }
++ }
++ 
++ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
+ -  episodeArg = 'auto', verifyReviewedOnly = false,
+ +  episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null,
+    runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
+-   verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection,
+-   afterChild = () => {} } = {}) {
+ -  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection } = {}, capability = null) {
+++  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {} } = {}, capability = null) {
++   const researchOnly = capability === RESEARCH_EXECUTION
++   const scopedState = value => researchOnly && value ? { ...value, status: value.status === 'RESEARCH_CARD_SCOPE_VERIFIED' ? 'CARDS_VERIFIED' : value.status } : value
++   const persistState = (file, value) => atomic(file, researchOnly ? { ...value, schema_version: RESEARCH_CARD_SCHEMA, role: RESEARCH_CARD_ROLE,
++     status: value.status === 'CARDS_VERIFIED' ? 'RESEARCH_CARD_SCOPE_VERIFIED' : value.status } : value)
++   const inspectSets = (root, contract) => inspectCardSets(root, contract).filter(s => !researchOnly || s.role === RESEARCH_CARD_ROLE)
+    const root = path.resolve(podcastDir)
+ +  const rescue = rescueAuthority === null ? null
+ +    : (await import('./lib/ep64-card-rescue-authority.mjs')).requireEp64CardAuthority(rescueAuthority, root)
+ +  if (rescue && (episodeArg !== 'ep64' || check || verifyReviewedOnly)) throw Error('EP64_RESCUE_CAPABILITY_SCOPE')
+ +  const producerIsBusy = () => rescue ? (rescue.assertCurrent(), false) : producerBusy(root)
+    workspaceRoot ??= resolveWorkspaceRoot(root)
+    if (verifyReviewedOnly && (check || !/^ep\d+$/.test(episodeArg))) throw new Error('verify-reviewed 需要明確 ep<N>，不可與 --check 併用')
+    const diskSpaceCheck = diskSpace ?? (() => diskSpaceSnapshot(
+@@@ -974,11 -1121,11 +1125,11 @@@
+        || (current.registry.air_date === date && hour < 23)))) return { ...base, status: 'NOT_DUE' }
+    if (!verifyReviewedOnly && (current.registry.air_date > date
+      || (current.registry.air_date === date && hour < 15))) return { ...base, status: 'NOT_DUE' }
+ -  if (!verifyReviewedOnly && !lateTerminalWindow && !lateIssuedWindow && !inFlightReleaseResume && (current.registry.air_date < date
+ +  if (!verifyReviewedOnly && !rescue && !lateTerminalWindow && !lateIssuedWindow && !inFlightReleaseResume && (current.registry.air_date < date
+      || (current.registry.air_date === date && hour >= 23))) {
+-     const jobDir = path.join(root, 'data/card-jobs', current.episodeArg)
++     const jobDir = path.join(root, researchOnly ? resolveFridayCardLifecycle(root, current.episodeArg).directory : `data/card-jobs/${current.episodeArg}`)
+      let prior = null
+-     try { prior = read(path.join(jobDir, 'latest.json')) } catch {}
++     try { prior = scopedState(read(path.join(jobDir, 'latest.json'))) } catch {}
+      let stillVerified = false
+      let verifiedSourceChanged = false
+      try {
+@@@ -1016,8 -1163,9 +1167,10 @@@
+    }
+    const ep = current.episodeArg
+    try {
+-     fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
+-     if (!rescue) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+ -    if (!researchOnly) fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
+ -    else throw Object.assign(new Error(), { code: 'ENOENT' })
+ -    return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+++    if (!researchOnly) {
+++      fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
+++      if (!rescue) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+++    }
+    } catch (error) {
+      if (error.code !== 'ENOENT') return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', error: error.message }
+    }
+@@@ -1216,10 -1403,8 +1408,11 @@@
+        throw Error('CARD_CHILD_PROCESS_ALIVE')
+      }
+      delete result.active_child
++     delete result.pending_model_launch
+      persist()
+ +    // Preserve the completed call's usage before an extra integrity gate stops
+ +    // the transaction. A post-child audit must never erase a real paid call.
+ +    await afterChild({ label, response, log, offset })
+      return response.code === 0
+    }
+    const verifyGates = async () => {
+@@@ -1753,7 -1948,13 +1956,13 @@@
+        + `掃描器在播出日 20:00 前拒跑；本機 release 排程每五分鐘重試，20:00 後接住正式發行。若排程失敗，Code 才手動跑 /bin/bash tools/podcast-release-trigger.sh（同一把 producer lock）；產出後下一個 tick 自動接續，不重置額度。`
+      persist(); return result
+    }
++   if (researchOnly) {
++     const mainline = inspectMainline({podcastDir:root,now})
++     if (!['ISSUED_VERIFIED','TERMINAL_VERIFIED'].includes(mainline.status) || mainline.episode !== ep) {
++       result.status = 'INPUT_BLOCKED'; result.input_errors = [mainline.error ?? mainline.status]; persist(); return result
++     }
++   }
+ -  if (current.slotType === 'fri' && producerBusy(root)) {
+ +  if (current.slotType === 'fri' && producerIsBusy()) {
+      result.status = 'WAITING_CARD_INPUT'
+      result.model_calls = 0
+      result.next_action = 'producer lock 仍由盤後或 release 原料交易持有，暫停付費圖卡模型；待交易結束再讀正式掃描與定案，下一個 tick 接續。'
+diff --git a/podcast/production-recovery.md b/podcast/production-recovery.md
+index 755a2ed..32282df 100644
+--- a/podcast/production-recovery.md
++++ b/podcast/production-recovery.md
+@@ -14,7 +14,7 @@
+ node podcast/tools/sync-staged-recording-notion.mjs ep<N> --resync <REQUEST.json 的絕對路徑>
+ ```
+ 
+-REQUEST 必須在本 repo 的 podcast root 內，所有來源與證據路徑都要是 root 內的一般檔案。request 的 `schema_version` 是 `notion-recording-resync/v1`，綁集號、原 page ID、原 receipt bytes SHA、原 projection、保留的舊稿／標題，以及當版 staged 稿／標題／projection SHA。用 `tools/lib/staged-recording-sync.mjs` 匯出的 `resyncSubject` 計算同一版本主體，再附真實重新審查與本人授權的原件引用／SHA；不能用只有集號或自述已審的旗標替代。完整欄位與拒絕案例見同目錄的程式及 `sync-staged-recording-notion.test.mjs`。
++REQUEST 必須在本 repo 的 podcast root 內，所有來源與證據路徑都要是 root 內的一般檔案。request 的 `schema_version` 是 `notion-recording-resync/v1`，綁集號、原 page ID、原 receipt bytes SHA、原 projection、保留的舊稿／標題，以及當版 staged 稿／標題／projection SHA。用 `tools/lib/staged-recording-sync.mjs` 匯出的 `resyncSubject` 計算同一版本主體，再附真實重新審查與本人授權的原件引用／SHA；不能用只有集號或自述已審的旗標替代。完整欄位與拒絕案例見 [staged sync](tools/lib/staged-recording-sync.mjs) 及 [測試](tools/sync-staged-recording-notion.test.mjs)。
+ 
+ 遠端頁的 `製作狀態` 必須明確是 `草稿`；null、待錄音、已錄或已發布不會被自認成草稿。遠端舊段落與可編輯屬性須符合原 receipt，已錄／已發布的本機證據也會阻擋。沒有 `--resync` 的既有路徑在來源改動後仍回 `NOTION_SOURCE_CHANGED_REVIEW_REQUIRED`。
+ 

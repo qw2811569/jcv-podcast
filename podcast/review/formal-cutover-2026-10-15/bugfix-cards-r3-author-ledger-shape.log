@@ -1,0 +1,11 @@
+✔ 受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留 (92.317787ms)
+✔ 補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫 (49.612759ms)
+✔ 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA (4.53529ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 425.099198
