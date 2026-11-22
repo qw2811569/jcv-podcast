@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { researchRoleFromArgs, restrictResearchPopulation, resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-qa.mjs — 視覺 QA gate（P0-4 §B／C1／C2 · R33 三方簽字）
 //
@@ -55,10 +56,14 @@ const readArg = (name) => {
 const podcastDir = path.resolve(readArg('--podcast-dir') ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'))
 if (!epArg) { console.error('用法：node tools/check-card-qa.mjs ep42 [--html <path>] [--podcast-dir <path>]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
+let researchRole
+try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
+catch (error) { console.error(error.message); process.exit(1) }
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 const episode = Number(String(epArg).replace(/\D/g, '')) || 0
+const fridayFacePolicy = episode >= 62 || resolveFridayCardLifecycle(podcastDir,epArg).owner ? 'R068' : null
 const inside = (root, target) => {
   const rel = path.relative(root, target)
   return rel === '' || (!rel.startsWith(`..${path.sep}`) && rel !== '..' && !path.isAbsolute(rel))
@@ -71,6 +76,7 @@ if (!inside(realPodcastDir, realEpDir)) {
 }
 
 const htmlArg = readArg('--html')
+if (researchRole && htmlArg && path.resolve(epDir, htmlArg) !== path.resolve(epDir, researchRole.html)) { console.error('RESEARCH_CARD_HTML_OVERRIDE'); process.exit(1) }
 const findHtml = () => {
   const out = []
   const walk = (d) => {
@@ -86,7 +92,8 @@ const findHtml = () => {
   walk(epDir)
   return out
 }
-const htmls = (htmlArg ? [path.resolve(htmlArg)] : findHtml()).sort()
+let htmls = (htmlArg ? [path.resolve(htmlArg)] : findHtml()).sort()
+if (researchRole) htmls = htmls.filter(html => path.resolve(html) === path.resolve(epDir, researchRole.html))
 for (const html of htmls) {
   if (!fs.existsSync(html) || !fs.statSync(html).isFile()) {
     console.error(`HTML 找不到或不是檔案：${html}`)
@@ -199,7 +206,7 @@ if (scopedMode) {
 // must not turn the episode-wide QA green by silently checking fewer cards.
 if (!htmlArg && scopedMode && !scopeSetupError) {
   const found = new Set(htmls)
-  const missing = Object.keys(cfg.scopes).flatMap((role) => {
+  const missing = Object.keys(cfg.scopes).filter(role => !researchRole || role === researchRole.role).flatMap((role) => {
     const artifact = deliverableArtifacts[role]
     const declared = artifact && typeof artifact === 'object'
       ? [artifact.source_html, artifact.html].filter((value) => typeof value === 'string' && /\.html?$/iu.test(value))
@@ -390,7 +397,9 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
     errors.push(`固定系列封面檔數 ${coverTotalMatch[1]} 與四格 q-stock 總數 ${quadrantTotal} 不一致`)
   }
   const kickerGlyphs = [...String(coverKicker ?? '').replace(/\s+/gu, '')]
-  if (!String(coverKicker ?? '').trim().endsWith('之後') || !/\d/u.test(String(coverKicker ?? '')) || kickerGlyphs.length > 14) {
+  if (fridayFacePolicy === 'R068' && hybridSelection) {
+    if (String(coverKicker ?? '').trim()) errors.push('R068 封面 kicker 不得印盤勢說明')
+  } else if (!String(coverKicker ?? '').trim().endsWith('之後') || !/\d/u.test(String(coverKicker ?? '')) || kickerGlyphs.length > 14) {
     errors.push(`固定系列 kicker 必須句尾「之後」＋含數字＋不超過 14 字：實際=${coverKicker || '(empty)'}`)
   }
   if (hybridSelection) {
@@ -406,7 +415,7 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
     if (unexpectedPublicCopyTextNodes.length) {
       errors.push(`hybrid 公開卡出現未授權文案容器：${unexpectedPublicCopyTextNodes.map((item) => `${item.role}:${item.parent}=${item.text}`).join('｜')}`)
     }
-    const expectedRows=Number(epArg.replace(/^ep/iu,''))>=62?matrixExpectedRows.map((r,i)=>({...r,context:matrixRows[i]?.context===''?'':r.context})):matrixExpectedRows
+    const expectedRows=fridayFacePolicy === 'R068'?matrixExpectedRows.map((r,i)=>({...r,context:matrixRows[i]?.context===''?'':r.context})):matrixExpectedRows
     if (!exactArray(matrixRows, expectedRows)) {
       errors.push(`hybrid 卡③可見位置／籌碼必須 exact 投影 current scan：actual=${JSON.stringify(matrixRows)} expected=${JSON.stringify(matrixExpectedRows)}`)
     }
@@ -439,7 +448,7 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
       if (normalizedRanking.includes(phrase)) errors.push(`hybrid 卡④洩漏四格精確門檻：「${phrase}」`)
     }
     errors.push(...evaluateHybridCarouselCopy({
-      facePolicy: Number(epArg.replace(/^ep/iu,''))>=62?'R068':null,
+      facePolicy: fridayFacePolicy === 'R068'?'R068':null,
       coverKicker,
       coverSub,
       matrixTitle,
@@ -767,7 +776,7 @@ for (const html of htmls) {
             return {
               code: String(code),
               stock: `${evidence.name} ${code}`,
-              context: `${evidence.industry}・${evidence.market}`,
+              context: fridayFacePolicy === 'R068' ? '' : `${evidence.industry}・${evidence.market}`,
               foreign: fmtSignedLots(metrics.foreign_lots),
               trust: fmtSignedLots(metrics.trust_lots),
               returnPct: fmtSignedPct(metrics.adjusted_return_pct),
@@ -904,7 +913,7 @@ for (const html of htmls) {
               excess = '(unresolved-return-basis)'
             }
           }
-          if(Number(epArg.replace(/^ep/iu,''))>=62 && [MONDAY_OPEN_CLOCK_LABEL,FIRST_TRADING_DAY_CLOCK_LABEL,LAST_TRADING_DAY_CLOCK_LABEL].includes(excess))excess=''
+          if(fridayFacePolicy === 'R068' && [MONDAY_OPEN_CLOCK_LABEL,FIRST_TRADING_DAY_CLOCK_LABEL,LAST_TRADING_DAY_CLOCK_LABEL].includes(excess))excess=''
           return {
             code,
             slot: String(item.slot ?? ''),

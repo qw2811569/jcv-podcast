@@ -2325,6 +2325,8 @@ test('EP58／週三不跑通用 producer（EP58 已簽回執不追溯）', async
 // exact draft through the same producer and attestations, never a third round.
 function ep60Natural(t, { freeze = false } = {}) {
   const h = ep60Round(t)
+  // This harness exercises the adopted-script, full inventory legacy lifecycle.
+  fs.writeFileSync(path.join(h.f.root, h.f.ep, 'draft.md'), 'fixture adopted script')
   const { f, runner, signDraft } = h
   const dir = path.join(f.root, f.ep)
   const cardDir = path.dirname(path.join(dir, f.carouselImage()))

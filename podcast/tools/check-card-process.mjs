@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
+import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
 //
@@ -52,6 +54,9 @@ const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname),
 const epArg = process.argv[2]
 if (!epArg || !/^ep\d+$/i.test(epArg)) { console.error('用法：node tools/check-card-process.mjs ep42 [--scope <系列> --init]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
+let researchRole
+try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
+catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
@@ -83,6 +88,7 @@ const scopeSeriesByName = new Map()
 let cardArtifacts
 try {
   cardArtifacts = discoverEpisodeArtifactRels(epDir).filter(isCarouselArtifactRel)
+  if (researchRole) cardArtifacts = cardArtifacts.filter(rel => rel.startsWith(`${researchRole.scope}/`))
 } catch (error) {
   console.error(`REFUSE: card artifact discovery 失敗：${error.message}`)
   process.exit(2)
@@ -305,7 +311,7 @@ function carouselScopeDirectoryErrors(brief) {
   const seriesScopes = [...scopeSeriesByName.values()]
   const actualScopes = [...new Set(seriesScopes.filter(Boolean))]
   const actualSet = new Set(actualScopes)
-  const declarations = brief.carousel_scopes ?? []
+  const declarations = (brief.carousel_scopes ?? []).filter(declaration => !researchRole || declaration.scope === researchRole.scope)
   const declaredSet = new Set(declarations.map((entry) => entry.scope))
 
   if (Object.keys(scopes).length && !plannedCarousel) {
@@ -396,7 +402,7 @@ function currentAudienceSnapshot(scopeName) {
 // 復核原文還沒簽之前，這個 scope 一律 FAIL。
 const RELEASE_TRANSITION_SCHEMA = 'friday-release-rebind/v1'
 const RELEASE_TRANSITION_KEYS = ['from_sha256', 'release_receipt', 'review_evidence', 'schema', 'to_sha256']
-const releaseReceiptRel = `data/card-jobs/${epArg}/${RELEASE_RECEIPT}`
+const releaseReceiptRel = resolveFridayCardLifecycle(podcastDir, epArg).receipt
 const canonicalJsonValue = (value) => {
   if (Array.isArray(value)) return value.map(canonicalJsonValue)
   if (value && typeof value === 'object') {

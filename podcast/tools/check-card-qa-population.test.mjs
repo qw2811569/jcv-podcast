@@ -6,6 +6,24 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
+
+function pinNativeFixtureFonts(podcastDir, episode, htmlPath) {
+  if (process.platform !== 'linux') return
+  // Historical Mac fixtures retain the same real font binaries on this host.
+  // Resolve their test-only URL before measuring; missing files still fail.
+  const html = fs.readFileSync(htmlPath,'utf8')
+  const portable = html.replace(/file:\/\/\/Users\/chenkuichen\/\.claude\/skills\/canvas-design\/canvas-fonts\/([^'"\s)]+)/gu,
+    (_,name)=>`file://${path.join(os.homedir(),'.agents/skills/canvas-design/canvas-fonts',name)}`)
+  if (portable !== html) fs.writeFileSync(htmlPath,portable)
+  const configFile = path.join(podcastDir, episode, 'card-qa.config.json')
+  const config = JSON.parse(fs.readFileSync(configFile, 'utf8'))
+  const measured = spawnSync(process.execPath, [path.join(import.meta.dirname, 'testlib/card-font-fixture-snapshot.mjs'), htmlPath], {encoding:'utf8',timeout:30000})
+  assert.equal(measured.status,0,measured.stdout+measured.stderr)
+  const pin = JSON.parse(measured.stdout)
+  for (const scope of Object.values(config.scopes ?? {})) scope.font_integrity = pin
+  fs.writeFileSync(configFile,JSON.stringify(config,null,2))
+}
+
 const gate = path.join(import.meta.dirname, 'check-card-qa.mjs')
 
 test('宣告的卡 HTML 若搬到 sources，整集 QA 不得只掃剩下的卡就 PASS', t => {
@@ -75,6 +93,7 @@ html, body { margin: 0; padding: 0; }
 </style>
 <div class="card" data-role="hostile"><div class="copy">${copy}</div></div>
 `)
+    pinNativeFixtureFonts(podcastDir, 'ep50', htmlPath)
     const result = spawnSync(process.execPath, [gate, 'ep50', '--podcast-dir', podcastDir], {
       cwd: path.dirname(podcastDir),
       encoding: 'utf8',
@@ -235,6 +254,7 @@ function makeFridayContractFixture(t, { scopeRole = 'friday_carousel', episode =
         named_constituents: [`${code} 測試股`],
       })),
     }, null, 2)}\n`)
+    pinNativeFixtureFonts(podcastDir, episode, path.join(cardDir, 'card.html'))
     const result = spawnSync(process.execPath, [gate, episode, '--podcast-dir', podcastDir], {
       cwd: path.dirname(podcastDir),
       encoding: 'utf8',
@@ -289,6 +309,7 @@ function makeHybridProductionBranchFixture(t) {
   }, null, 2)}\n`)
   const htmlPath = path.join(podcastDir, 'ep50/下週族群風向/EP50-下週族群風向.html')
   const run = () => {
+    pinNativeFixtureFonts(podcastDir, 'ep50', htmlPath)
     const result = spawnSync(process.execPath, [gate, 'ep50', '--podcast-dir', podcastDir], {
       cwd: path.dirname(podcastDir),
       encoding: 'utf8',

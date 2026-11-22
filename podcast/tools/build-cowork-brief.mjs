@@ -37,6 +37,8 @@ import { resolvePriorFriday } from './lib/previous-friday.mjs'
 import { episodeFileNames, PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE, transcriptCandidateTiers } from './lib/transcript-tiers.mjs'
 import { FORWARD_VALUATION_METHOD_HEADING, FORWARD_VALUATION_SINCE_EPISODE } from './lib/forward-valuation-contract.mjs'
 
+import { CHECKPOINT_CALENDAR_SINCE, CHECKPOINT_RULE, checkpointBriefPolicy, loadCheckpointCalendar, checkpointDateLabel } from './lib/trading-checkpoint.mjs'
+
 export { METHOD_CANONICAL_INPUTS, VOICE_CALIBRATION_INPUTS, BOUND_METHOD_ROLES }
 
 export const COWORK_BRIEF_SCHEMA_VERSION = 'cowork-brief/v1'
@@ -1810,6 +1812,7 @@ function makeBriefPayload(
   industry = null,
   marketProjection = null,
   industryMap = null,
+  checkpointPolicy = false,
 ) {
   const episodeArg = contract.episodeArg
   const codeFirst = isCodeFirst(contract)
@@ -1877,6 +1880,7 @@ function makeBriefPayload(
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
       source_policy: [
+        ...(checkpointPolicy ? [CHECKPOINT_RULE] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -2112,6 +2116,14 @@ export function buildCoworkBrief({
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
   receipts.push(...valuationStationReceipts(root, contract, makeReceipt))
 
+  const existingCheckpointPolicy = checkpointBriefPolicy({ podcastDir: root, episodeArg })
+  const checkpointCalendar = existingCheckpointPolicy !== false ? loadCheckpointCalendar({ podcastDir: root, episodeArg,
+    airDate: contract.registry.air_date, required: existingCheckpointPolicy === true || contract.registry.air_date >= CHECKPOINT_CALENDAR_SINCE,
+  }) : null
+  const checkpointPolicy = existingCheckpointPolicy === true || checkpointCalendar !== null
+  if (checkpointCalendar && !receipts.some(input => input.path === checkpointCalendar.ref.path)) {
+    receipts.push(makeReceipt('checkpoint_trading_calendar', checkpointCalendar.ref.path))
+  }
   const roles = receipts.map((receipt) => receipt.role)
   if (new Set(roles).size !== roles.length) fail('required_inputs role 不得重複')
   const paths = receipts.map((receipt) => receipt.path)
@@ -2128,7 +2140,7 @@ export function buildCoworkBrief({
   receipts.sort((a, b) => a.role.localeCompare(b.role, 'en'))
   const forbiddenPaths = CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`)
   const forbiddenPathBaseline = captureForbiddenPathBaseline(root, forbiddenPaths)
-  return makeBriefPayload(
+  const payload = makeBriefPayload(
     contract,
     phase,
     receipts,
@@ -2140,7 +2152,13 @@ export function buildCoworkBrief({
     slotInputs.industry ?? null,
     marketProjection,
     industryMap,
+    checkpointPolicy,
   )
+  if (checkpointCalendar) payload.guardrails.source_policy.push(
+    `checkpoint CALENDAR 原件：${JSON.stringify(checkpointCalendar.ref)}；已驗休市日：${checkpointCalendar.calendar.closed_dates.map(checkpointDateLabel).join('、')}；例外交易日：${checkpointCalendar.calendar.trading_exception_dates.map(checkpointDateLabel).join('、')}。禁止以週末猜休市；觀察窗口須包含 checkpoint 當日。`,
+  )
+  else if (checkpointPolicy) payload.guardrails.source_policy.push('checkpoint CALENDAR 未綁定：不得交未驗交易觀察日期，先由 Code 補同年官方原件；公布事件日期照官方。')
+  return payload
 }
 
 function writeAtomicJson(podcastDir, target, value) {

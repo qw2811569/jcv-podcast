@@ -347,3 +347,15 @@ test('續跑時的漂移／惡意狀態 fail closed，不覆寫', async t => {
     assert.match(result.error, /與 FROZEN 收據不同/u)
   })
 })
+
+test('research owner uses its fixed journal and requires role and live launcher provenance on both draft signatures', async t => {
+ const {bindResearchCardOwner}=await import('./lib/research-card-lane.mjs')
+ const f=fixture(t);const owner=bindResearchCardOwner(f.root,'ep60')
+ const moveAcceptance=(scoped=true)=>{
+  const accepted=f.acceptance({mutate:a=>{const sources={...a.source_sha256};delete sources['data/card-jobs/ep60/friday-release.jsonl'];sources[owner.receipt]=null;return {...a,...(scoped?{lane:'research-card',role:'friday_carousel'}:{}),reviews:a.reviews.map(r=>r.replace('data/card-jobs/ep60',owner.directory)),source_sha256:sources,source_digest:digest(sources)}}})
+  const target=`${owner.directory}/draft-acceptance-1.json`;fs.copyFileSync(path.join(f.root,accepted),path.join(f.root,target));return target
+ }
+ const blocked=f.run({acceptedPath:moveAcceptance(false)});assert.equal(blocked.status,'BLOCKED');assert.match(blocked.error,/scope|role|provenance/u)
+ assert.equal(f.canonicalAbsent(),true)
+ const unlaunched=f.run({acceptedPath:moveAcceptance()});assert.equal(unlaunched.status,'BLOCKED');assert.match(unlaunched.error,/provenance/u)
+})

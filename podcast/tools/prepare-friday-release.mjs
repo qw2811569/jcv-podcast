@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // Generic Friday release producer (EP60+). The card model renders a *draft*
 // projection only; this deterministic step is the single writer of
@@ -9,6 +10,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // read-only attestations of the promoted result. It never publishes and never
 // sets published_at. EP58 keeps its one-time prepare-ep58-friday-release.mjs.
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+import { acquireCardWriter } from './lib/card-writer-lease.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -120,7 +122,7 @@ function releasePaths(root, episodeArg) {
     forecast: path.join(epDir, 'forecast-contracts.json'),
     published: path.join(epDir, 'published-calls.json'),
     issuance: path.join(epDir, 'selection-validation-issuance.json'),
-    receipt: path.join(root, 'data/card-jobs', episodeArg, RELEASE_RECEIPT),
+    receipt: path.join(root, resolveFridayCardLifecycle(root, episodeArg).receipt),
   }
 }
 
@@ -306,6 +308,8 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   const cardDirRel = path.relative(root, path.dirname(paths.card))
   insist(acceptance?.schema_version === DRAFT_ACCEPTANCE_SCHEMA, `draft acceptance schema 須為 ${DRAFT_ACCEPTANCE_SCHEMA}`)
   insist(acceptance.episode === episodeArg, 'draft acceptance 集號不符')
+  const research = resolveFridayCardLifecycle(root, episodeArg).owner
+  if (research) insist(acceptance.lane === 'research-card' && acceptance.role === 'friday_carousel', 'research acceptance scope/role 不符')
   insist(SHA.test(acceptance.subject ?? '') && digestOf(acceptance.output_sha256) === acceptance.subject, 'draft acceptance subject 不是其 output 清單的 digest')
   insist(SHA.test(acceptance.source_digest ?? '') && digestOf(acceptance.source_sha256) === acceptance.source_digest, 'draft acceptance source digest 不是其來源清單的 digest')
   const projectionMap = acceptance.draft_projection ?? {}
@@ -339,7 +343,7 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   const reviews = acceptance.reviews
   insist(Array.isArray(reviews) && reviews.length === 2, 'draft acceptance 須恰好兩份審核原文')
   const names = reviews.map((file) => path.basename(file ?? ''))
-  insist(reviews.every((file) => path.dirname(file) === `data/card-jobs/${episodeArg}`), '審核原文不在本集 card-jobs')
+  insist(reviews.every((file) => path.dirname(file) === resolveFridayCardLifecycle(root, episodeArg).directory), '審核原文不在本集 card-jobs')
   // manual-*-attested files are runner-launched independent confirmations;
   // the user-provided manual-*-review files alone are never producer authority.
   insist(names.filter((name) => /^(?:codex-review-\d+|manual-codex-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1
@@ -365,6 +369,17 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
       `${file} 缺獨立覆核身份或本輪 nonce`)
     }
     reviewSha[file] = shaFile(path.join(root, file))
+    if (research) {
+      const proof = acceptance.review_provenance?.[file]
+      const state = readJson(path.join(root, resolveFridayCardLifecycle(root,episodeArg).directory, 'latest.json'), 'research launcher provenance')
+      const manual = path.basename(file).startsWith('manual-')
+      const provider = path.basename(file).includes('claude') ? 'claude' : 'codex'
+      const recorded = manual ? state.manual_draft_confirm_provenance?.[provider] : state.draft_review_provenance?.[file]
+      if (manual) insist(state.manual_draft_confirm_binding === digestOf([acceptance.subject,acceptance.source_digest,acceptance.draft_projection_digest]), 'research manual confirmation binding 不符')
+      insist(proof?.launcher_code === 0 && /^[a-f0-9]{32}$/u.test(proof.nonce ?? '')
+        && proof.review_sha256 === reviewSha[file] && singleLine(text, 'CARD_REVIEW_RUN_NONCE') === proof.nonce
+        && isDeepStrictEqual(recorded, proof), 'research review launcher provenance 不符')
+    }
   }
   return { reviewSha }
 }
@@ -457,6 +472,8 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
   const root = path.resolve(podcastDir)
   if (!/^ep\d+$/.test(episodeArg ?? '')) throw new Error('需要明確 ep<N>')
   if (!['check', 'promote'].includes(mode)) throw new Error(`未知 mode ${mode}`)
+  const writer = mode === 'promote' ? acquireCardWriter(root, episodeArg) : null
+  if (mode === 'promote' && !writer) return { episode: episodeArg, status: 'BLOCKED', error: 'CARD_WRITER_BUSY' }
   let paths
   try {
     paths = releasePaths(root, episodeArg)
@@ -476,7 +493,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     insist(!published?.published_at, 'published-calls 已標 published_at；公開後只能 append 更正，不走本 producer')
     const loadAcceptance = (relative) => {
       insist(typeof relative === 'string' && !path.isAbsolute(relative) && !relative.split(/[\\/]/u).includes('..')
-        && path.dirname(relative) === `data/card-jobs/${episodeArg}`, 'draft acceptance 須是本集 card-jobs 內的相對路徑')
+        && path.dirname(relative) === resolveFridayCardLifecycle(root, episodeArg).directory, 'draft acceptance 須是本集 card-jobs 內的相對路徑')
       return { relative, value: readJson(path.join(root, relative), relative), sha: shaFile(path.join(root, relative)) }
     }
     let promoted = null
@@ -604,7 +621,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
   } catch (error) {
     if (error instanceof ReleaseBlocked || error.message?.startsWith('COPY_AMENDMENT BLOCK:')) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
     throw error
-  }
+  } finally { writer?.release() }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [episodeArg, flag = '--check', ...rest] = process.argv.slice(2)
