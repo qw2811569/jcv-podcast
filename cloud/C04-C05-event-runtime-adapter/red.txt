@@ -1,0 +1,5 @@
+Behavior RED at exact base 8d95d274297ae1cd16a720796e67f03151aef07b
+$ git show BASE:podcast/tools/build-cowork-brief.mjs | rg "eventRuntime|event_runtime"
+exit=1 (no research brief binding/projection code at base; core module itself was present, so this is not a missing-export load error)
+$ git show BASE:podcast/tools/lib/podcast-author-context.mjs | rg "eventRuntime|event_runtime"
+exit=1 (no author-context projection at base)

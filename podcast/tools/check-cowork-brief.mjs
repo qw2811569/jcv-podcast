@@ -249,6 +249,9 @@ export function checkCoworkBrief({
       // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
       // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
       trackingUniverseAuthority: 'bound',
+      // Recompute against this exact brief. Explicit null prevents a scope
+      // produced after a legacy brief from activating it retroactively.
+      eventRuntimeScopeReceipt: actualRecord.value.required_inputs.find(input => input.role === 'event_runtime_scope') ?? null,
     })
   } catch (error) {
     errors.push(error.message)

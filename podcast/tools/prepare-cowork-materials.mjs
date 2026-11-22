@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
+import { writeEventRuntimeScope } from './lib/event-runtime-scope.mjs'
 
 const DEFAULT_ROOT = path.resolve(import.meta.dirname, '..')
 // 台股財務 collector 只吃四碼上市櫃代號。海外同業（AMKR、MU、000660.KS…）不是髒資料，
@@ -37,6 +38,12 @@ export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, epis
     `SOURCE_FREEZE_BLOCKED ${episodeArg} 已由主筆消費研究 brief（${String(receipt.created_at ?? 'unknown')}）；`
     + '保留現有原料，不重抓、不覆寫，需 Code 明確開新截點',
   )
+}
+
+export function assertEpisodeNotRecorded({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {
+  for (const relative of [`${episodeArg}/recording-binding.json`, `${episodeArg}/cowork/recording-completed.json`]) {
+    if (fs.existsSync(path.join(path.resolve(podcastRoot), relative))) throw new Error(`RECORDED_PROTECTED ${relative}`)
+  }
 }
 
 function readSource(root, relative) {
@@ -267,6 +274,7 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
   // 移除 receipt 才能重建，避免 replay 變成正式原料的繞道。
   assertResearchSourcesWritable({ podcastRoot, episodeArg })
+  assertEpisodeNotRecorded({ podcastRoot, episodeArg })
   const selection = resolveMaterialCandidates({ podcastRoot, episodeArg })
   const producer = collect ?? (await import('./collect-candidate-financials.mjs')).collectCandidateFinancials
   const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
@@ -313,7 +321,19 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
       },
     })
   }
-  return { ...result, selection, documentResult, marketResult, newsResult }
+  const resultPath = candidate => {
+    const relative = candidate?.manifestPath
+    return typeof relative === 'string' && relative.startsWith(`${episodeArg}/`) && fs.existsSync(path.join(podcastRoot, relative)) ? relative : null
+  }
+  const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(fetchedAt))
+  const marketAsOf = marketResult?.manifest?.market_as_of_date ?? marketResult?.manifest?.as_of_date
+    ?? result?.manifest?.market_as_of_date ?? null
+  const eventRuntimeScopeReceipt = writeEventRuntimeScope({
+    podcastRoot, episodeArg, researchCutoff: taipeiDate, marketAsOf,
+    newsPath: resultPath(newsResult), documentsPath: resultPath(documentResult),
+    intakePaths: selection.sourceRefs.map(ref => ref.path).filter(relative => /^ep[1-9][0-9]*\/editorial-intake\.(?:preclose|late-start|postclose-delta)\.json$/u.test(relative)),
+  })
+  return { ...result, selection, documentResult, marketResult, newsResult, eventRuntimeScopeReceipt }
 }
 
 // 供料成功與逐檔財務完整是兩件事；只報 manifest 已記錄的覆蓋，不改凍結來源。
