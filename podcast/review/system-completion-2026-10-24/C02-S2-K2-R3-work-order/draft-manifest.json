@@ -1,0 +1,87 @@
+{
+  "status": "DRAFT_WAIT_ORIGINAL_PI_NATIVE_FINAL_NOT_SEED_RELEASE",
+  "work_order": {
+    "path": "work-order-draft.md",
+    "bytes": 5929,
+    "sha256": "a05d665c070486a8ea45af2810ed0915a589f6b7029a8c9039bb876f9caf0875"
+  },
+  "starting_tree": "6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 27738,
+      "sha256": "3dd559d79eb8ae3e5e16247d5a10a68fee63567e7bdcc0a271533718497e25fe",
+      "git_blob": "c7ab1762b9a3bcce7fd0e242f11bb2b79452b1f3",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 5458,
+      "sha256": "e8165343e41aa2f73f281e12a2077a73659515baf5f686880c83595c5655231c",
+      "git_blob": "83338c0083cb064e9ec7f6da8520b1767070b1b0",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58",
+      "git_blob": "25673cda228e6ee68587fe6aa3fa882abd18d8ab",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true
+    }
+  ],
+  "observed_references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/report.md",
+      "bytes": 12069,
+      "sha256": "31f7855c5237ade06f85f4071e7acae1da3566e1fef16d60d73aa107b7ed7a0b",
+      "status": "OBSERVED_PRE_NATIVE_FINAL_NOT_SEALED_REFERENCE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/harness.mjs",
+      "bytes": 9892,
+      "sha256": "72ae74b723cbbb586c18c02d2fbee93449586e18f04193a5b17956a9a6667f6e",
+      "status": "OBSERVED_PRE_NATIVE_FINAL_NOT_SEALED_REFERENCE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/results.json",
+      "bytes": 210676,
+      "sha256": "2040fca3ad6fcdf09eda058ee757052f50a8900a72440aa5384f9f4f419c62bf",
+      "status": "OBSERVED_PRE_NATIVE_FINAL_NOT_SEALED_REFERENCE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/runtime.json",
+      "bytes": 1361,
+      "sha256": "3638ff1365f1a6ad160aa32cca349c77367eb3d80c2dcf382a607ad9c23c5646",
+      "status": "OBSERVED_PRE_NATIVE_FINAL_NOT_SEALED_REFERENCE"
+    }
+  ],
+  "no_source_or_refs_or_tests_or_Cloud_or_Pi_mutation": true
+}

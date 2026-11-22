@@ -1,0 +1,61 @@
+✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (49.825298ms)
+✔ L2 legacy nonzero, null timeout and real timeout outcomes (124.762305ms)
+✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (6.785437ms)
+✖ L4 inherited fd, surviving descendant result, and pgid protection (3373.616559ms)
+ℹ owned-wrapper-pgid=6282 descendant=6289
+✔ G1 guard encloses actual start and synchronous bookkeeping only (37.073062ms)
+✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (278.337129ms)
+✔ S2 guarded log-fd close failure owns, observes, and drains the real child (253.97862ms)
+✔ S3 guarded cleanup never closes a descriptor reused for a foreign file (253.56297ms)
+✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (61.496013ms)
+✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (506.39083ms)
+✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (758.874842ms)
+✔ G6 swallowed guarded no-child start errors reject with original identity (2.003746ms)
+✔ B1 transparent OS barrier detects drift before guard (42.465276ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5778.910231},{"event":"request","monotonic_ms":5782.067285},{"event":"ack","monotonic_ms":5819.192794},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5819.227414}]
+✔ B2 transparent OS barrier rechecks bytes immediately before actual start (51.182966ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5820.543993},{"event":"request","monotonic_ms":5822.113951},{"event":"ack","monotonic_ms":5858.210282},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5858.254963},{"event":"guard-check","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5858.439657}]
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5898.612955
+
+✖ failing tests:
+
+test at podcast/tools/lib/run-child.test.mjs:177:1
+✖ L4 inherited fd, surviving descendant result, and pgid protection (3373.616559ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at assertGroupGone (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:107:10)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:194:3)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+RUN_CHILD_COORDINATOR {"cause": null, "drained": true, "kill_pgid": [], "owned_reap": [], "term_pgid": [], "timeout": false, "worker_exit": 1}
+✖ podcast/tools/lib/run-child.test.mjs (6177.523866ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6187.74436
+
+✖ failing tests:
+
+test at podcast/tools/lib/run-child.test.mjs:1:1
+✖ podcast/tools/lib/run-child.test.mjs (6177.523866ms)
+  'test failed'

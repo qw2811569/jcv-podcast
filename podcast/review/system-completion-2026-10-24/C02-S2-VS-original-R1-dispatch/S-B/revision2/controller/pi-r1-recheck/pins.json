@@ -1,0 +1,96 @@
+{
+  "schema": "SB-original-R1-recheck-packet-pins/v1",
+  "at_utc": "2026-10-24T18:52:43.775558+00:00",
+  "status": "OVERSIZE_COMPLETE_INPUT_ROOT_RULING_REQUIRED_NOT_SENT",
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/packet-complete-oversize.md",
+      "bytes": 127187,
+      "sha256": "3b2a7bceefc23fc1a4bc3e61f7c1ff184de2b1eefe626bd2c2178127d30214f0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/reading-map.md",
+      "bytes": 3298,
+      "sha256": "65a47e91ce795d073012a09eccf7eff8867f730e07403b301d8448a7d0e16ae7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/context-pins.json",
+      "bytes": 2834,
+      "sha256": "6fe3a92da7ce294b9aee268dec7a185c9e4a98bf709504743325659c0fc9baa3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/code-hunk-pins.json",
+      "bytes": 6024,
+      "sha256": "d84d071abcbab8301b098629f6ccda411d364016ef8d4f775e00ca097ce84b33"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/source-proof-readback.json",
+      "bytes": 10317,
+      "sha256": "7dc1e24d34cd1710d6eb962e066f1ace54f2d997ed2f33979b2b455f2e9c6a02"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/dev-failure-blocks.txt",
+      "bytes": 4838,
+      "sha256": "76d0850930e0bbbf195fa51e32c564732d583ab8d3bc56344c46a97d59fec845"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/4-products-full-hunks.diff",
+      "bytes": 13985,
+      "sha256": "1419e1bb9d4557535fd0a44619a7714d49cc2393bceb6a74d5e3db98321a944a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/3-tests-full-hunks.diff",
+      "bytes": 4217,
+      "sha256": "f4d369806447121314dcae8e0b0acd4dc137720cf389dd396afe50f94398316f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/root-review-candidate.json",
+      "bytes": 2038,
+      "sha256": "7f849ea332d5b011cb0557c533121a3c0251d57cac5ac8d4b627c0bee75c0fc8"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-B-report.md",
+      "bytes": 7391,
+      "sha256": "7baa7806f8b4ed2d39355e4533ac653a44557cbaf57fa3a28537885306b9dcd9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "bytes": 16382,
+      "sha256": "6bb10cfa0f402d9ed146f9b2a7222b84854a7d898f6b812ca95167bf9257f880"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "bytes": 9066,
+      "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-full.stdout",
+      "bytes": 664198,
+      "sha256": "d06081e7e59893b6be430b46d9ef0da28f98fadeda6cec60761133ede00e8b12"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-inventory.json",
+      "bytes": 41174,
+      "sha256": "27ae827fa14db421c8fb4afe89c5cb825f7529e9ac4ca72403e63f797c585536"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/execution.json",
+      "bytes": 546,
+      "sha256": "d3852dff370cd62b068feaece5c7f4249f9d8dfb78bae310493869e07d135088"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/delivery-manifest.json",
+      "bytes": 9915,
+      "sha256": "b8de806e77b7601ce448aedab96889df97b13b2d3928aefecde41e8768a09a33"
+    }
+  ],
+  "source_accepted": false,
+  "Pi_calls": 0
+}

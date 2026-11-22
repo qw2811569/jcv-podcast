@@ -1,0 +1,26 @@
+{
+  "owner": "X",
+  "task_id": "task_e_6add05000eb4832395c9a37137f6daf1",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add05000eb4832395c9a37137f6daf1"
+  ],
+  "pid": 282143,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T19:30:58.121828+00:00",
+  "started_at_ns": 1792870258121809368,
+  "completed_at_utc": "2026-10-24T19:30:58.572641+00:00",
+  "completed_at_ns": 1792870258572464549,
+  "elapsed_ns": 450655181,
+  "exit": 1,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/status-002.stdout",
+  "stdout_bytes": 87,
+  "stdout_sha256": "602b0ec127b50f1c43be1a195c840f385c6cc66f8f1c82461eb683ce0c769aee",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/status-002.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Implement targeted fix for X original R1",
+  "READY": false
+}

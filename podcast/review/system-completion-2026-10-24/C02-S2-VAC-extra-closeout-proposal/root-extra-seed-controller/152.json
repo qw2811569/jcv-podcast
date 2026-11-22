@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "adc3c607bb0ef0c94f1237c7b002696ba7bd2a39",
+    "podcast/review/system-completion-2026-10-24/C02-S2-V-work-order/prompt-draft.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574493,
+  "start_utc": "2026-10-24T20:00:30.444802+00:00",
+  "start_ns": 1792872030444814913,
+  "end_utc": "2026-10-24T20:00:30.464401+00:00",
+  "end_ns": 1792872030464420160,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

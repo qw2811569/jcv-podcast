@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--name-only",
+    "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "180a40a2473928508e1120386d5d4a38150d5a07",
+    "--",
+    "podcast/tools",
+    "scripts",
+    "package.json",
+    "package-lock.json"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:02:05.960252+00:00"
+}

@@ -1,0 +1,16 @@
+[p3/calendar-source-s2-20261024 0cf979c0] docs: seed released C02 S2 year-view source work order
+ 14 files changed, 5306 insertions(+)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/controller-root-decision.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/adopted-yearview-contract.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/protected-and-intersections-draft.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/work-order-draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt

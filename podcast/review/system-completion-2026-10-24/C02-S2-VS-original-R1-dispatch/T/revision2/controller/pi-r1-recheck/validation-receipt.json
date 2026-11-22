@@ -1,0 +1,691 @@
+{
+  "schema": "T-original-R1-Pi-recheck-seal-validation/v1",
+  "at_utc": "2026-10-24T19:44:31.793573+00:00",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "UTF8_bytes": 424669,
+    "Unicode_codepoints": 399369,
+    "UTF16_units": 399369,
+    "sha256": "651229d011b95be3fb4075b5dc6daefa045361173e2aeb0cb5a86000f44b4283"
+  },
+  "packet_section_hashes_exact": 16,
+  "native_full_and_inventory_exact": true,
+  "native53_full_blob_bytes_SHA_exact": true,
+  "all48_evidence_recovered_losslessly_from_dictionary": true,
+  "unique_exact_payloads": 29,
+  "full_FAIL_blocks": 37,
+  "four_unfiltered_stdout_stderr": true,
+  "all_four_full_footers": true,
+  "actual4_NUL_argv_full_values": true,
+  "all3prod3tests_scope": true,
+  "scope_negatives": [],
+  "protected": {
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "RootR2_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "RootR2_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+  },
+  "shared_context_check": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6"
+  },
+  "no_nonowned_refs_freeze_claim": true,
+  "controller_Pi_Cloud_product_tests_source_edits_apply": 0,
+  "normal_twoOS_effects": "PENDING in exact author report; final53PASS does not close them",
+  "timestamp_limit": "start/end have ns UTC; before/executed/after arrays do not contain creation UTC, so equality alone is not an independent proof of snapshot creation chronology",
+  "R1_used": true,
+  "raw_locations": [
+    {
+      "id": "RAW-001",
+      "packet_line": 3233,
+      "bytes": 214,
+      "sha256": "7a7cefd1b49bef89b403fb391cf8423296a299c533b02568b9266372ed047210",
+      "aliases": [
+        "dev-1/argv.nul",
+        "dev-2/argv.nul",
+        "dev-3/argv.nul",
+        "final/argv.nul"
+      ]
+    },
+    {
+      "id": "RAW-002",
+      "packet_line": 3239,
+      "bytes": 31,
+      "sha256": "de7a9eef2e5f4fbd37ebdbb33a7ba26550a9e57af5497e862ee8cdff08e78ee1",
+      "aliases": [
+        "dev-1/end-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-003",
+      "packet_line": 3245,
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "aliases": [
+        "dev-1/exit.txt",
+        "dev-2/exit.txt"
+      ]
+    },
+    {
+      "id": "RAW-004",
+      "packet_line": 3251,
+      "bytes": 5,
+      "sha256": "1cb8d866e9ea0672d204ed9901c5bda8e80a0fd97ce8b0043f0df30cf89442f1",
+      "aliases": [
+        "dev-1/pid.txt"
+      ]
+    },
+    {
+      "id": "RAW-005",
+      "packet_line": 3257,
+      "bytes": 92,
+      "sha256": "3046a1392f062402a3237649beb289f34eb71196c0d789935537dbc253543a07",
+      "aliases": [
+        "dev-1/runtime.txt",
+        "dev-2/runtime.txt",
+        "dev-3/runtime.txt",
+        "final/runtime.txt"
+      ]
+    },
+    {
+      "id": "RAW-006",
+      "packet_line": 3265,
+      "bytes": 8098,
+      "sha256": "06cd790ec0a2de6290354c0d3e939e4295db53a9a05e91f4a292b3ca538632d2",
+      "aliases": [
+        "dev-1/source-after.json",
+        "dev-1/source-before.json",
+        "dev-1/source-executed.json"
+      ]
+    },
+    {
+      "id": "RAW-007",
+      "packet_line": 3512,
+      "bytes": 31,
+      "sha256": "2137a3d96afd5a682f1e3aae75848ff8e3ada00c5c121641209959c71571181a",
+      "aliases": [
+        "dev-1/start-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-008",
+      "packet_line": 3518,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "aliases": [
+        "dev-1/stderr.raw",
+        "dev-2/stderr.raw",
+        "dev-3/stderr.raw",
+        "final/stderr.raw"
+      ]
+    },
+    {
+      "id": "RAW-009",
+      "packet_line": 3523,
+      "bytes": 103253,
+      "sha256": "203b6610b8e907e47c7bfc8f613f17b50c62e94a8787866751168ef30de14fb4",
+      "aliases": [
+        "dev-1/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-010",
+      "packet_line": 5584,
+      "bytes": 31,
+      "sha256": "d33c183abe89facd970d39defda948b31816c5444c5ad1a86ccd33895fd31175",
+      "aliases": [
+        "dev-2/end-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-011",
+      "packet_line": 5590,
+      "bytes": 5,
+      "sha256": "ab4a80f491f1c6e04d86700a4d04ffa84ac6ec221b3ecdd35a3f71d318c0c1e5",
+      "aliases": [
+        "dev-2/pid.txt"
+      ]
+    },
+    {
+      "id": "RAW-012",
+      "packet_line": 5596,
+      "bytes": 8098,
+      "sha256": "d981a767d1c69ef77689f2e38e4e857213a5311fdf4843532cded4b2514cf490",
+      "aliases": [
+        "dev-2/source-after.json",
+        "dev-2/source-before.json",
+        "dev-2/source-executed.json"
+      ]
+    },
+    {
+      "id": "RAW-013",
+      "packet_line": 5843,
+      "bytes": 31,
+      "sha256": "516fdc9f24a4dad53a2b4fc7ce21d89e66209f49c6c364c6c3494ab74a53d725",
+      "aliases": [
+        "dev-2/start-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-014",
+      "packet_line": 5849,
+      "bytes": 14616,
+      "sha256": "6a385c5b0b7b2b341ce9bc7927b39a97236764920c8f9837707c84a096794398",
+      "aliases": [
+        "dev-2/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-015",
+      "packet_line": 6205,
+      "bytes": 31,
+      "sha256": "b5ee1892e24cb6bb890c5ada794151668611173f691d4b5395199157fc8f8c1e",
+      "aliases": [
+        "dev-3/end-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-016",
+      "packet_line": 6211,
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "aliases": [
+        "dev-3/exit.txt",
+        "final/exit.txt"
+      ]
+    },
+    {
+      "id": "RAW-017",
+      "packet_line": 6217,
+      "bytes": 5,
+      "sha256": "eeb6b0b7ce2e086b32756bd9de41124101f71ec18d9fa99f5ce8e707ba55338e",
+      "aliases": [
+        "dev-3/pid.txt"
+      ]
+    },
+    {
+      "id": "RAW-018",
+      "packet_line": 6223,
+      "bytes": 8098,
+      "sha256": "060234d86f83f5e956d02cc1cedeb509cd13026f89c860c7f69fa62aa70c81d2",
+      "aliases": [
+        "dev-3/source-after.json",
+        "dev-3/source-before.json",
+        "dev-3/source-executed.json"
+      ]
+    },
+    {
+      "id": "RAW-019",
+      "packet_line": 6470,
+      "bytes": 31,
+      "sha256": "7cec0069790e14fc52fde401b88924379e35eb48d30eb16570d8b665e126a040",
+      "aliases": [
+        "dev-3/start-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-020",
+      "packet_line": 6476,
+      "bytes": 13765,
+      "sha256": "cb8e6d64b7f14c58f3343cc8c828b74ac89d36f10480ba5cd02a281725c5e78a",
+      "aliases": [
+        "dev-3/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-021",
+      "packet_line": 6814,
+      "bytes": 31,
+      "sha256": "404f8ea5b0516dae9a6aade95fb3b5f9e6b3ffe7bdfe6a8a359a80cf0e29ef98",
+      "aliases": [
+        "final/end-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-022",
+      "packet_line": 6820,
+      "bytes": 5,
+      "sha256": "521b441f939305f68e65037f1ae71a13e77ae61d1ae89645d807bb0c0fa14f38",
+      "aliases": [
+        "final/pid.txt"
+      ]
+    },
+    {
+      "id": "RAW-023",
+      "packet_line": 6826,
+      "bytes": 5752,
+      "sha256": "a0c3e2a0ce31529daaf02ca67d12267d09d8db6f076afd2640fd37db2af7dfbe",
+      "aliases": [
+        "final/post-final-readback.txt"
+      ]
+    },
+    {
+      "id": "RAW-024",
+      "packet_line": 6880,
+      "bytes": 10978,
+      "sha256": "338e196dab3e72377238d9c4afedd810cac35ddefefc8206417f9106a532eab8",
+      "aliases": [
+        "final/source-after.json",
+        "final/source-before.json",
+        "final/source-executed.json"
+      ]
+    },
+    {
+      "id": "RAW-025",
+      "packet_line": 7175,
+      "bytes": 31,
+      "sha256": "8fbe25b822bb11cec6ceb181d5301646d24f1e032f2b1880f8db513414fe7c1a",
+      "aliases": [
+        "final/start-utc.txt"
+      ]
+    },
+    {
+      "id": "RAW-026",
+      "packet_line": 7181,
+      "bytes": 13766,
+      "sha256": "b95da6b10a70bb0c25c4f4be628b7a82314ed2e2b32ae74905d60034b264f5b4",
+      "aliases": [
+        "final/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-027",
+      "packet_line": 7519,
+      "bytes": 2417,
+      "sha256": "62fc1e0cb62769112a6af3dbbb1b0ca4ecc02b48f27abdfb2a8f606dde35b4f8",
+      "aliases": [
+        "input/authority-verification.txt"
+      ]
+    },
+    {
+      "id": "RAW-028",
+      "packet_line": 7535,
+      "bytes": 174,
+      "sha256": "fa3173c39c3bbd8ca658d1848279ccdf11674ed8cdc9cf48077a1f080916975d",
+      "aliases": [
+        "input/environment.txt"
+      ]
+    },
+    {
+      "id": "RAW-029",
+      "packet_line": 7545,
+      "bytes": 2976,
+      "sha256": "d28fe1918e58163bad723c69086bfa844e46d1f1b4a56e2957ef6b8fd6880912",
+      "aliases": [
+        "report.md"
+      ]
+    }
+  ],
+  "FAIL_reading_index": [
+    {
+      "run": "dev-1",
+      "number": 1,
+      "name": "fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失敗",
+      "packet_line": 3528
+    },
+    {
+      "run": "dev-1",
+      "number": 2,
+      "name": "EP46 uses source per-call issuance profiles, then auditable target rulings",
+      "packet_line": 3580
+    },
+    {
+      "run": "dev-1",
+      "number": 3,
+      "name": "Q4 return-band profile is wired through the runner and disables large-hit upgrade",
+      "packet_line": 3630
+    },
+    {
+      "run": "dev-1",
+      "number": 6,
+      "name": "EP49+ missing reveal-adjudication blocks even when target forecast-contracts exists",
+      "packet_line": 3692
+    },
+    {
+      "run": "dev-1",
+      "number": 7,
+      "name": "EP49 valid reveal-adjudication computes without target forecast-contracts",
+      "packet_line": 3752
+    },
+    {
+      "run": "dev-1",
+      "number": 8,
+      "name": "EP49 reveal-adjudication rejects agent authority",
+      "packet_line": 3802
+    },
+    {
+      "run": "dev-1",
+      "number": 9,
+      "name": "EP49 reads owner rulings and target-side profiles only from reveal-adjudication",
+      "packet_line": 3862
+    },
+    {
+      "run": "dev-1",
+      "number": 10,
+      "name": "EP49 reveal-adjudication cannot carry current-episode call contracts",
+      "packet_line": 3912
+    },
+    {
+      "run": "dev-1",
+      "number": 11,
+      "name": "EP48 keeps explicit legacy combined compatibility",
+      "packet_line": 3972
+    },
+    {
+      "run": "dev-1",
+      "number": 12,
+      "name": "quadrant display cannot select a scoring profile",
+      "packet_line": 4022
+    },
+    {
+      "run": "dev-1",
+      "number": 13,
+      "name": "--write is byte-for-byte deterministic across repeated runs",
+      "packet_line": 4072
+    },
+    {
+      "run": "dev-1",
+      "number": 14,
+      "name": "--write creates missing scoring-population only from frozen card-first authority",
+      "packet_line": 4122
+    },
+    {
+      "run": "dev-1",
+      "number": 15,
+      "name": "--sync-scoring-population preserves evidence fields and deterministically aligns verdict fields",
+      "packet_line": 4172
+    },
+    {
+      "run": "dev-1",
+      "number": 16,
+      "name": "decay qualifier without its dedicated owner ruling fails closed",
+      "packet_line": 4222
+    },
+    {
+      "run": "dev-1",
+      "number": 17,
+      "name": "decay qualifier without its dedicated profile fails closed",
+      "packet_line": 4282
+    },
+    {
+      "run": "dev-1",
+      "number": 18,
+      "name": "effect_on_host 與 aggregate favorable disclosure 必須機械重算",
+      "packet_line": 4342
+    },
+    {
+      "run": "dev-1",
+      "number": 19,
+      "name": "aggregate favorable disclosure 單獨漂移也 fail-closed",
+      "packet_line": 4402
+    },
+    {
+      "run": "dev-1",
+      "number": 20,
+      "name": "decay qualifier 數值與 source 必須 grounding",
+      "packet_line": 4462
+    },
+    {
+      "run": "dev-1",
+      "number": 21,
+      "name": "source 與 target mirror 同改仍被 definition-lock authority pin 擋下",
+      "packet_line": 4522
+    },
+    {
+      "run": "dev-1",
+      "number": 22,
+      "name": "evaluation_order 宣告 runner 沒實作的步驟 → BLOCK，不得靜默跳過",
+      "packet_line": 4582
+    },
+    {
+      "run": "dev-1",
+      "number": 23,
+      "name": "invalidation 觸發 → 該檔判失準，不再走 threshold",
+      "packet_line": 4642
+    },
+    {
+      "run": "dev-1",
+      "number": 24,
+      "name": "invalidation 算不出來 → data_pending，且不產出命中率（不得當成沒觸發）",
+      "packet_line": 4692
+    },
+    {
+      "run": "dev-1",
+      "number": 25,
+      "name": "逐日檔整份不見 → BLOCK（那是 producer 沒跑，不是資料還沒到）",
+      "packet_line": 4718
+    },
+    {
+      "run": "dev-1",
+      "number": 26,
+      "name": "official_trading_days 被拿掉 → BLOCK，不得 fallback 成「抓到幾天」",
+      "packet_line": 4778
+    },
+    {
+      "run": "dev-1",
+      "number": 27,
+      "name": "threshold 帶修飾語的散文 → BLOCK，不得只截取裸比較",
+      "packet_line": 4838
+    },
+    {
+      "run": "dev-1",
+      "number": 28,
+      "name": "--verify 也要驗對外印的兩個數字：expected_strip 與 hit_rate_pct",
+      "packet_line": 4898
+    },
+    {
+      "run": "dev-1",
+      "number": 29,
+      "name": "--verify 反向也要掃：現有母體多出來的列不得被忽略",
+      "packet_line": 4948
+    },
+    {
+      "run": "dev-1",
+      "number": 30,
+      "name": "applies_to.call_ids: [] 的 ruling 不得靜默失效（驗證段與消費段必須同一個 predicate）",
+      "packet_line": 5008
+    },
+    {
+      "run": "dev-1",
+      "number": 31,
+      "name": "production 契約缺 verdict_if_fired → BLOCK，runner 不替契約發明觸發後判什麼",
+      "packet_line": 5068
+    },
+    {
+      "run": "dev-1",
+      "number": 32,
+      "name": "invalidation atom 缺 value → 不得當成沒觸發，該檔走 data_pending",
+      "packet_line": 5128
+    },
+    {
+      "run": "dev-1",
+      "number": 33,
+      "name": "evaluation_order 少一步（threshold 被刪）也要 BLOCK，不得照跑",
+      "packet_line": 5154
+    },
+    {
+      "run": "dev-1",
+      "number": 34,
+      "name": "evaluation_order 換順序也要 BLOCK",
+      "packet_line": 5214
+    },
+    {
+      "run": "dev-1",
+      "number": 35,
+      "name": "evaluation_order 重複步驟也要 BLOCK",
+      "packet_line": 5274
+    },
+    {
+      "run": "dev-1",
+      "number": 36,
+      "name": "target 明文作廢 source 的失效線 → 該檔只走期末超額，且作廢有留痕",
+      "packet_line": 5334
+    },
+    {
+      "run": "dev-1",
+      "number": 37,
+      "name": "invalidation_void 缺 authority=owner → BLOCK（作廢不是 runner 能決定的）",
+      "packet_line": 5384
+    },
+    {
+      "run": "dev-1",
+      "number": 38,
+      "name": "invalidation_void 的範圍必須互斥且指到真的存在的 call",
+      "packet_line": 5444
+    },
+    {
+      "run": "dev-2",
+      "number": 40,
+      "name": "bound MISSED rejects source drift before any settlement effect",
+      "packet_line": 6093
+    }
+  ],
+  "packet_sections": [
+    {
+      "number": 1,
+      "name": "REVIEW ROLE AND FACT BOUNDARY",
+      "offset": 52,
+      "bytes": 1803,
+      "sha256": "eb9c402c55d94a13cd69b27ac767d338cb615fff322e932224a19a523564e924",
+      "first_content_line": 3,
+      "last_content_line": 8
+    },
+    {
+      "number": 2,
+      "name": "CURRENT ORIGINAL R1 WORK ORDER FULL",
+      "offset": 1963,
+      "bytes": 13780,
+      "sha256": "fd9610fa7e944abfe15101d465bcb418ea1158fe87ee5d84eabcd1ca227d71cd",
+      "first_content_line": 13,
+      "last_content_line": 92
+    },
+    {
+      "number": 3,
+      "name": "ORIGINAL T SCOPE/DONE WORK ORDER FULL",
+      "offset": 15859,
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05",
+      "first_content_line": 97,
+      "last_content_line": 155
+    },
+    {
+      "number": 4,
+      "name": "ORIGINAL INITIAL PI REPORT FULL",
+      "offset": 22044,
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+      "first_content_line": 160,
+      "last_content_line": 172
+    },
+    {
+      "number": 5,
+      "name": "ROOT COMMON UNSPENT ORIGINAL R1 RULING FULL",
+      "offset": 24569,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "first_content_line": 176,
+      "last_content_line": 202
+    },
+    {
+      "number": 6,
+      "name": "ACTUAL R1 CURRENT EXECUTION PREAMBLE FULL",
+      "offset": 29824,
+      "bytes": 1470,
+      "sha256": "0836ef729a59b4bfc583adef269ea5144421c7290f6276b0d36ea14f11c601ad",
+      "first_content_line": 207,
+      "last_content_line": 209
+    },
+    {
+      "number": 7,
+      "name": "ACTUAL R1 ROOT SOURCE TRANSPORT RECEIPT FULL",
+      "offset": 31423,
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5",
+      "first_content_line": 214,
+      "last_content_line": 251
+    },
+    {
+      "number": 8,
+      "name": "ORIGINAL COMMON CLOSED4/7/LEAF CONTRACT FULL",
+      "offset": 34198,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "first_content_line": 256,
+      "last_content_line": 290
+    },
+    {
+      "number": 9,
+      "name": "ADOPTED COMPANION WIRE CONTRACT FULL",
+      "offset": 40947,
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "first_content_line": 295,
+      "last_content_line": 359
+    },
+    {
+      "number": 10,
+      "name": "ALL FIVE SOURCE/TEST U3 HUNKS FULL",
+      "offset": 44931,
+      "bytes": 22066,
+      "sha256": "013d39e9d61c23a0b16019e6dbfb01f603c06974ef1c4e49983f22f632942fa3",
+      "first_content_line": 364,
+      "last_content_line": 637
+    },
+    {
+      "number": 11,
+      "name": "SIX FILE VERSION AND HUNK RECONSTRUCTION FULL",
+      "offset": 67122,
+      "bytes": 5888,
+      "sha256": "8401ce991d840bd6841b6c259ba4b9e7d5fde609daadcc25b09dde5e0873d7c8",
+      "first_content_line": 642,
+      "last_content_line": 763
+    },
+    {
+      "number": 12,
+      "name": "NECESSARY NATIVE AND FROZEN SOURCE CONTEXT FULL",
+      "offset": 73148,
+      "bytes": 112259,
+      "sha256": "ac43fc2db92ecfc93de72c135993cbd10ba8bd74fc8c61dbfb0badd783241e5b",
+      "first_content_line": 768,
+      "last_content_line": 2735
+    },
+    {
+      "number": 13,
+      "name": "SOURCE CONTEXT PINS FULL",
+      "offset": 185524,
+      "bytes": 5857,
+      "sha256": "460c37af82d97ce58a07f673eba09d0810f8589e9d0573ffd2d88a504da14c61",
+      "first_content_line": 2740,
+      "last_content_line": 2908
+    },
+    {
+      "number": 14,
+      "name": "REAL FOUR-RUN VERSION/ARGV/TIMING/TAP LEDGER FULL",
+      "offset": 191500,
+      "bytes": 12605,
+      "sha256": "1162362a1802af0f85f8680b471d069c0708258bdb383a71e2694b3da400daa5",
+      "first_content_line": 2913,
+      "last_content_line": 3228
+    },
+    {
+      "number": 15,
+      "name": "ALL 48 NATIVE AUTHOR EVIDENCE FULL UNIQUE PAYLOADS WITH EXACT ALIASES",
+      "offset": 204269,
+      "bytes": 219849,
+      "sha256": "2466d56b2931ecc711cfa772e124db83fab4382c2158d49e51f72e0d4c278ead",
+      "first_content_line": 3233,
+      "last_content_line": 7576
+    },
+    {
+      "number": 16,
+      "name": "REVIEW END BOUNDARY",
+      "offset": 424252,
+      "bytes": 376,
+      "sha256": "8c37c2c935139a8009235c8a388da4c75f49858b019018be4567908bf1a2119a",
+      "first_content_line": 7581,
+      "last_content_line": 7581
+    }
+  ]
+}

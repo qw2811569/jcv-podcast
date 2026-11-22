@@ -1,0 +1,466 @@
+{
+  "at": "2026-10-24T01:18:48.007016+00:00",
+  "argv": [
+    "du",
+    "-x",
+    "-B1",
+    "--max-depth=1",
+    "/home/chenkuichen",
+    "/mnt/data"
+  ],
+  "exit": 1,
+  "rows": [
+    {
+      "path": "/mnt/data",
+      "allocated_bytes": 198155599872
+    },
+    {
+      "path": "/home/chenkuichen",
+      "allocated_bytes": 192790781952
+    },
+    {
+      "path": "/home/chenkuichen/app",
+      "allocated_bytes": 138844160000
+    },
+    {
+      "path": "/mnt/data/cold",
+      "allocated_bytes": 56252227584
+    },
+    {
+      "path": "/mnt/data/worktrees",
+      "allocated_bytes": 28033949696
+    },
+    {
+      "path": "/mnt/data/p3-archive-20261018",
+      "allocated_bytes": 23439179776
+    },
+    {
+      "path": "/mnt/data/mac-archives",
+      "allocated_bytes": 19977592832
+    },
+    {
+      "path": "/mnt/data/p1-quarantine-20261022",
+      "allocated_bytes": 16482131968
+    },
+    {
+      "path": "/home/chenkuichen/.local",
+      "allocated_bytes": 16149561344
+    },
+    {
+      "path": "/home/chenkuichen/.cache",
+      "allocated_bytes": 14546931712
+    },
+    {
+      "path": "/mnt/data/archive",
+      "allocated_bytes": 12017340416
+    },
+    {
+      "path": "/home/chenkuichen/.vscode-server",
+      "allocated_bytes": 7585116160
+    },
+    {
+      "path": "/home/chenkuichen/.claude",
+      "allocated_bytes": 3935498240
+    },
+    {
+      "path": "/home/chenkuichen/.codex",
+      "allocated_bytes": 3918348288
+    },
+    {
+      "path": "/mnt/data/ep64-attest-safe-resume",
+      "allocated_bytes": 3812909056
+    },
+    {
+      "path": "/mnt/data/cards-r7-r5-full-entry",
+      "allocated_bytes": 3811708928
+    },
+    {
+      "path": "/home/chenkuichen/mac-archives",
+      "allocated_bytes": 3721547776
+    },
+    {
+      "path": "/mnt/data/jcv-imap-research",
+      "allocated_bytes": 2878291968
+    },
+    {
+      "path": "/mnt/data/conversation-archives",
+      "allocated_bytes": 2487889920
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r11",
+      "allocated_bytes": 2247331840
+    },
+    {
+      "path": "/mnt/data/cards-r7-decoder-lane2",
+      "allocated_bytes": 2188369920
+    },
+    {
+      "path": "/mnt/data/cards-r7-r5b-current10",
+      "allocated_bytes": 1947254784
+    },
+    {
+      "path": "/mnt/data/cards-r7-render-lane-3",
+      "allocated_bytes": 1925758976
+    },
+    {
+      "path": "/mnt/data/ep64-operator-bounded-5i1035z9",
+      "allocated_bytes": 1911382016
+    },
+    {
+      "path": "/mnt/data/cards-r7-native-fresh-entry",
+      "allocated_bytes": 1580429312
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r10",
+      "allocated_bytes": 1471315968
+    },
+    {
+      "path": "/home/chenkuichen/.config",
+      "allocated_bytes": 1228677120
+    },
+    {
+      "path": "/mnt/data/cards-r7-render-fresh-155",
+      "allocated_bytes": 1224302592
+    },
+    {
+      "path": "/home/chenkuichen/worktrees",
+      "allocated_bytes": 1088114688
+    },
+    {
+      "path": "/mnt/data/ep64-operator-bounded-46wbg18u",
+      "allocated_bytes": 1038430208
+    },
+    {
+      "path": "/mnt/data/ep64-operator-bounded-jg341wtw",
+      "allocated_bytes": 1037836288
+    },
+    {
+      "path": "/home/chenkuichen/.agents",
+      "allocated_bytes": 947539968
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r14",
+      "allocated_bytes": 902684672
+    },
+    {
+      "path": "/mnt/data/cards-r7-decoder-lane3-df27c0aa0b",
+      "allocated_bytes": 867213312
+    },
+    {
+      "path": "/mnt/data/cards-r7-decoder-lane1",
+      "allocated_bytes": 771854336
+    },
+    {
+      "path": "/mnt/data/cards-r7-r5-baseline-full-05",
+      "allocated_bytes": 735510528
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r7",
+      "allocated_bytes": 735031296
+    },
+    {
+      "path": "/mnt/data/ep65-r8-b",
+      "allocated_bytes": 734941184
+    },
+    {
+      "path": "/mnt/data/ep65-r7-b2",
+      "allocated_bytes": 734932992
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r8",
+      "allocated_bytes": 734916608
+    },
+    {
+      "path": "/mnt/data/ep65-flow-r9",
+      "allocated_bytes": 734879744
+    },
+    {
+      "path": "/mnt/data/p3-ledger-r14-diagnostic",
+      "allocated_bytes": 734806016
+    },
+    {
+      "path": "/mnt/data/ep65-r9-provider-fix",
+      "allocated_bytes": 734781440
+    },
+    {
+      "path": "/mnt/data/ep65-r8-d",
+      "allocated_bytes": 734752768
+    },
+    {
+      "path": "/mnt/data/ep65-r7-d2",
+      "allocated_bytes": 734736384
+    },
+    {
+      "path": "/mnt/data/cards-r7-recovery-native-validation",
+      "allocated_bytes": 599601152
+    },
+    {
+      "path": "/mnt/data/cards-r7-r4-frozen-native-snapshot",
+      "allocated_bytes": 355979264
+    },
+    {
+      "path": "/home/chenkuichen/.npm",
+      "allocated_bytes": 352722944
+    },
+    {
+      "path": "/mnt/data/cards-r7-native-failed-readonly",
+      "allocated_bytes": 310927360
+    },
+    {
+      "path": "/home/chenkuichen/.pi",
+      "allocated_bytes": 250974208
+    },
+    {
+      "path": "/mnt/data/jcv-podcast-valuation-v1",
+      "allocated_bytes": 229969920
+    },
+    {
+      "path": "/mnt/data/ep65-provider-r9",
+      "allocated_bytes": 117293056
+    },
+    {
+      "path": "/home/chenkuichen/.bun",
+      "allocated_bytes": 113651712
+    },
+    {
+      "path": "/home/chenkuichen/.tmp",
+      "allocated_bytes": 104869888
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-negative-xytAec",
+      "allocated_bytes": 95371264
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-negative-4fNF95",
+      "allocated_bytes": 95367168
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-negative-ePkI18",
+      "allocated_bytes": 95367168
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-negative-L4atRa",
+      "allocated_bytes": 95367168
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-negative-x4jvuS",
+      "allocated_bytes": 95367168
+    },
+    {
+      "path": "/mnt/data/tmp",
+      "allocated_bytes": 94486528
+    },
+    {
+      "path": "/mnt/data/friday-r4-integration-tmp",
+      "allocated_bytes": 71888896
+    },
+    {
+      "path": "/mnt/data/friday-w6-producer-candidate",
+      "allocated_bytes": 59011072
+    },
+    {
+      "path": "/mnt/data/friday-w6-producer-candidate-final",
+      "allocated_bytes": 59011072
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-bug43-evidence",
+      "allocated_bytes": 30720000
+    },
+    {
+      "path": "/mnt/data/ep65-r8-c-a_q7a87l",
+      "allocated_bytes": 18276352
+    },
+    {
+      "path": "/mnt/data/ep65-r8-d-evidence",
+      "allocated_bytes": 17051648
+    },
+    {
+      "path": "/mnt/data/ep65-r11-pi-runs",
+      "allocated_bytes": 14766080
+    },
+    {
+      "path": "/mnt/data/cards-r7-render-lane-2",
+      "allocated_bytes": 7757824
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-b1-evidence",
+      "allocated_bytes": 7319552
+    },
+    {
+      "path": "/mnt/data/cards-r7-r5-baseline-tmp",
+      "allocated_bytes": 6258688
+    },
+    {
+      "path": "/mnt/data/ep65-r6-c-runtime-probe.aJYJz7",
+      "allocated_bytes": 5296128
+    },
+    {
+      "path": "/mnt/data/cards-r7-render-lane-1",
+      "allocated_bytes": 2715648
+    },
+    {
+      "path": "/mnt/data/cards-r7-r4-actual-render-view",
+      "allocated_bytes": 1978368
+    },
+    {
+      "path": "/mnt/data/p3-ledger-r10-render-ab",
+      "allocated_bytes": 1675264
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-claude-probe-1oCJg3",
+      "allocated_bytes": 1376256
+    },
+    {
+      "path": "/mnt/data/cards-r7-render-root-pinned155",
+      "allocated_bytes": 1343488
+    },
+    {
+      "path": "/mnt/data/p3-ledger-r20-decoder-control",
+      "allocated_bytes": 1187840
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-claude-r3-probe-0RMPKR",
+      "allocated_bytes": 1011712
+    },
+    {
+      "path": "/home/chenkuichen/.dotnet",
+      "allocated_bytes": 937984
+    },
+    {
+      "path": "/home/chenkuichen/.nuget",
+      "allocated_bytes": 847872
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-claude-r2-probe-XF7ZGM",
+      "allocated_bytes": 692224
+    },
+    {
+      "path": "/mnt/data/ep65-r7-c-http-wXMw90",
+      "allocated_bytes": 565248
+    },
+    {
+      "path": "/home/chenkuichen/.agent-browser",
+      "allocated_bytes": 327680
+    },
+    {
+      "path": "/home/chenkuichen/.gemini",
+      "allocated_bytes": 311296
+    },
+    {
+      "path": "/mnt/data/ep64-r4-codex-independent",
+      "allocated_bytes": 307200
+    },
+    {
+      "path": "/mnt/data/ep64-r3-codex-independent",
+      "allocated_bytes": 294912
+    },
+    {
+      "path": "/mnt/data/ep65-r8-a-independent-red",
+      "allocated_bytes": 290816
+    },
+    {
+      "path": "/mnt/data/ep65-r8-a-independent-green",
+      "allocated_bytes": 290816
+    },
+    {
+      "path": "/mnt/data/ep65-r7-c-http-JGxqbh",
+      "allocated_bytes": 290816
+    },
+    {
+      "path": "/home/chenkuichen/.opencli",
+      "allocated_bytes": 221184
+    },
+    {
+      "path": "/mnt/data/ep65-r7-c-http-5MxvY9",
+      "allocated_bytes": 192512
+    },
+    {
+      "path": "/mnt/data/p1-worktree-archive",
+      "allocated_bytes": 118784
+    },
+    {
+      "path": "/home/chenkuichen/.copilot",
+      "allocated_bytes": 61440
+    },
+    {
+      "path": "/mnt/data/ep65-r9-e-evidence",
+      "allocated_bytes": 49152
+    },
+    {
+      "path": "/mnt/data/claude-r3-review-2700328",
+      "allocated_bytes": 40960
+    },
+    {
+      "path": "/mnt/data/friday-r5-clock-fixture",
+      "allocated_bytes": 40960
+    },
+    {
+      "path": "/mnt/data/claude-r4-review-2894071",
+      "allocated_bytes": 40960
+    },
+    {
+      "path": "/mnt/data/p3-bug-ledger-r12-ops-stage",
+      "allocated_bytes": 36864
+    },
+    {
+      "path": "/home/chenkuichen/.ssh",
+      "allocated_bytes": 32768
+    },
+    {
+      "path": "/home/chenkuichen/snap",
+      "allocated_bytes": 20480
+    },
+    {
+      "path": "/mnt/data/lost+found",
+      "allocated_bytes": 16384
+    },
+    {
+      "path": "/home/chenkuichen/.gstack",
+      "allocated_bytes": 12288
+    },
+    {
+      "path": "/home/chenkuichen/.gnupg",
+      "allocated_bytes": 12288
+    },
+    {
+      "path": "/mnt/data/claude-r7-abd-review-scratch",
+      "allocated_bytes": 12288
+    },
+    {
+      "path": "/home/chenkuichen/.bash_completion.d",
+      "allocated_bytes": 8192
+    },
+    {
+      "path": "/mnt/data/ep65-r8-cloud-tmpdir-w1zvk5cc",
+      "allocated_bytes": 8192
+    },
+    {
+      "path": "/home/chenkuichen/Downloads",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r8-5evzz3uk",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "/mnt/data/friday-r4-closure-tmp",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "/mnt/data/friday-r5-three-role-tmp",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "/mnt/data/bug-ledger-r24-fd-probe-rmZSZ7",
+      "allocated_bytes": 4096
+    }
+  ],
+  "statvfs": {
+    "/": {
+      "available_bytes": 16720400384
+    },
+    "/mnt/data": {
+      "available_bytes": 12069175296
+    }
+  }
+}

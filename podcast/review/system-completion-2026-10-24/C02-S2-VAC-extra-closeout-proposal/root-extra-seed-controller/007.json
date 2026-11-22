@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/p3/s2-vabc-owner-extra-20261025"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 573997,
+  "start_utc": "2026-10-24T20:00:28.391902+00:00",
+  "start_ns": 1792872028391910875,
+  "end_utc": "2026-10-24T20:00:29.256375+00:00",
+  "end_ns": 1792872029256394794,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

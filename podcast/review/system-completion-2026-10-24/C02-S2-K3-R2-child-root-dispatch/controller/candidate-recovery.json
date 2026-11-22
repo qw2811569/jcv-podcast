@@ -1,0 +1,188 @@
+{
+  "task": "task_e_6adc5459af40832388645b5c68bfa6c4",
+  "seed": "1fb0ca838bc084370de5f5130f000ef8a50c3f59",
+  "candidate_tree": "b85a2cb4f65c9198c05ef1fdec719671210c0ea0",
+  "native_diff": {
+    "bytes": 92320,
+    "sha256": "4a877a5a5a6e719f379ce3cf0e16277c5350a6ce45333a66ae9eff8487f447c5"
+  },
+  "source_accepted": false,
+  "controller_authored_product": false,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/API-CONTRACT.md",
+      "bytes": 896,
+      "sha256": "cc2f422587f2eff45bb8ac81635fd654b3acad46d1f3b7d7d3566a46f84af097",
+      "git_blob": "a2c069f24670d9ccaf375e47433ef800d5bd4ad1",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/REPORT.md",
+      "bytes": 1596,
+      "sha256": "0717d7d06657c2a0361acf21eda6d9ef133dc2a5f9148e2119792671c9255c7c",
+      "git_blob": "adf21d81818135974621b39282c340083ae92c31",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/barrier-transcripts.txt",
+      "bytes": 909,
+      "sha256": "de909f2ed77b749a98ccec8997ac491752da3b99a8d42168536bfd34532d027c",
+      "git_blob": "52a319eab580a2203ecba535fdb9e6299ba1eb8d",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/card-node24.clock.txt",
+      "bytes": 84,
+      "sha256": "2f316055d0e14e2178858e400406c8494b8734f92aa393b7a5823ca283c7716e",
+      "git_blob": "6b81a87651610974b13fed273e4c85dea25aae65",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/card-node24.command.txt",
+      "bytes": 223,
+      "sha256": "b90e2da988d2a3ba2e2e9b03082fdd90cd171f22a10bff8d1ff2505c3f067169",
+      "git_blob": "63bd73c4e069be1981f894777e288383f15e32d1",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/card-node24.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/card-node24.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/card-node24.stdout.txt",
+      "bytes": 413,
+      "sha256": "bca5c02fce21e0316f39250063245f6d36c7ec1d931880589814f90bbe7b770c",
+      "git_blob": "07739d6f655c3886806f4d299d24ab404d9a37bb",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/combined-source-vs-accepted84ee.diff",
+      "bytes": 27614,
+      "sha256": "72b525471053367662c0e4a35f793730588a6d29e4a109c935ecde7f6560cd89",
+      "git_blob": "b584cddfa800c50e04357828ffd9f1b8e329203c",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/commands.txt",
+      "bytes": 482,
+      "sha256": "a1b81aaf12f713c15a36f5c158f686f5057b2f774d3b73c495617c3526ba39fd",
+      "git_blob": "a20675652c282deb311f7c07b91b0106f0495287",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/direct-node24.clock.txt",
+      "bytes": 84,
+      "sha256": "926ad807baa51a64306355c2e75cadb068ef5b095ee6bee7985772e0922e46c8",
+      "git_blob": "6a61f5be74a75cbaa84759dc3633039ce6599df0",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/direct-node24.command.txt",
+      "bytes": 88,
+      "sha256": "81e57e6cad40801426141a9bb42d585770c47de98b28604372b55dca9bf2d69a",
+      "git_blob": "27d0b3f2e93aebbf11daefd5049c26620280c98d",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/direct-node24.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/direct-node24.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/direct-node24.stdout.txt",
+      "bytes": 2312,
+      "sha256": "446d490a1ccf92ab2b32a59d2cad560106334a4a8fa297413f335dc305cef7fc",
+      "git_blob": "7ee951dad14186e413fafc96c368ee33997c4ec6",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/manifest.json",
+      "bytes": 3539,
+      "sha256": "3a3f4d8f207f92e75c734f7c6b1890b13a2a961527c84fcd6dc1187289937f14",
+      "git_blob": "18b5b507eb449b3cbcbd5d7d0b23efb5bc983d11",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/matrix.json",
+      "bytes": 758,
+      "sha256": "3f6bc156751e4b9df73f40e036ccae99c904d8d8847b0686edc2288b0bccc063",
+      "git_blob": "8edff526b47b5cf38492e464c9b7926cc58226c7",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/r2-source-only.diff",
+      "bytes": 13759,
+      "sha256": "aed80e2e8460714aa793a7e1d69f51e82103151c582116d544c56538ce561459",
+      "git_blob": "12e1acbcc999809af6b46b66ffdb16ce16ee1954",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/rescue-node24.clock.txt",
+      "bytes": 84,
+      "sha256": "37461a4fe4cc2eae2818c8977ff2f1e28f37c025168e56cb3dd842797b5cb5d1",
+      "git_blob": "bdcbb6d9471e2c1b7a19447499ba16a19e81cbbe",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/rescue-node24.command.txt",
+      "bytes": 173,
+      "sha256": "8f662d10a15353c52c9d9039c1a55f52b926c74bd0fb673ae41e790a835ce14c",
+      "git_blob": "0cd9267ed75d7d1f1320b961cb5d622fb5f97c2a",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/rescue-node24.exit.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "git_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/rescue-node24.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-source/rescue-node24.stdout.txt",
+      "bytes": 1212,
+      "sha256": "14924d221be0aeceb23b6dda7220b3dee9cd356f92fabc768428122235378f05",
+      "git_blob": "d5d1b8e0582d3a37a2e1e9c7e6b6620ed6babbf3",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 18942,
+      "sha256": "6126ff131ee9497b354a1ddebf134770738d05bfda9eaea841d5b93d19532f79",
+      "git_blob": "70236fa0908cfc3a9e2667b3ad4d25f384216e3b",
+      "index_exact": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "c02-v-prehistory-local-proof-readout/v1",
+  "status": "PASS_LOCAL_SYNTHETIC_PREHISTORY_ONLY",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "product_runs": 1,
+  "producer_write_count": 8,
+  "review_ranges": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      8
+    ]
+  ],
+  "final_actual_checker_targets": 8,
+  "guards": {
+    "original_pins": 59,
+    "v_sources": 5,
+    "unique": 64,
+    "all_unchanged": true
+  },
+  "stdout_bytes": 2585,
+  "stderr_bytes": 0,
+  "exit_code": 0,
+  "seq9_stock_k_api_run": false,
+  "review_roles_synthetic_not_native": true,
+  "fixture_recipe": "README.md",
+  "raw_execution": {
+    "path": "controller/execution.json",
+    "sha256": "c02e4e1fb2a2ab97a5c0bd173b550bf7e46ce7377f87b3f7f0b125697aeb9d3d"
+  },
+  "final": {
+    "path": "receipts/final.json",
+    "sha256": "fd3b47b6b38a1d7339e47b88861c04d4dc8982bbbafa1b40da8270d46dcf3f9e"
+  },
+  "source_gate_red": false,
+  "preseal_metadata_correction_count": 1,
+  "root_head_at_freeze": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458"
+}

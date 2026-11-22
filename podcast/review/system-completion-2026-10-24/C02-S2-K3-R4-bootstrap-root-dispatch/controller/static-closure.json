@@ -1,0 +1,67 @@
+{
+  "status": "INCOMPLETE_RUNTIME_RED_LOCAL_DIRECT_NOT_STARTED",
+  "helper": {
+    "path": "podcast/tools/lib/run-child.mjs",
+    "bytes": 7368,
+    "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+    "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+    "readonly_exact": true
+  },
+  "readonly_regions": [
+    {
+      "name": "prefix",
+      "new_offset": 0,
+      "bytes": 811,
+      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081",
+      "same_old": true
+    },
+    {
+      "name": "suffix",
+      "new_offset": 3782,
+      "bytes": 19755,
+      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9",
+      "same_old": true
+    },
+    {
+      "name": "testbody",
+      "new_offset": 4037,
+      "bytes": 19500,
+      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078",
+      "same_old": true
+    }
+  ],
+  "python_new_region": [
+    811,
+    3782
+  ],
+  "worker_lifecycle_static": {
+    "worker_deadline_ms": 45000,
+    "term_drain_ms": 3000,
+    "kill_drain_ms": 5000,
+    "outer_spawnsync_ms": 60000,
+    "worker_own_session": true,
+    "only_own_proc_children_scan": true,
+    "worker_errors_nonzero": true,
+    "clean_exit_requires_drained": true,
+    "note": "static clauses present, not independent local runtime validation"
+  },
+  "author_side_reported_direct_runs": 2,
+  "each_cloud_stream": {
+    "inner_cases": 14,
+    "pass": 13,
+    "fail": 1,
+    "exit": 1,
+    "L4_original_strict_gone": false,
+    "coordinator_owned_reap": [],
+    "coordinator_drained": true
+  },
+  "provenance_correction": "stream-provenance-correction.json",
+  "author_limit_breach_preserved": true,
+  "local_controller_direct_runs": 0,
+  "local_controller_pid": null,
+  "local_controller_session": null,
+  "extra_probes": 0,
+  "card_rescue_runs": 0,
+  "source_accepted": false,
+  "remaining_gate": "Original same-PGID strictgone failed in both author-side streams. drained=true for coordinator own list does not establish original groupgone. No local cause attribution."
+}

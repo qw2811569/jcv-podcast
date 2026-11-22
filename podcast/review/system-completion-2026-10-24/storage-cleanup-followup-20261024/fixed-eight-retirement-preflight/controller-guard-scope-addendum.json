@@ -1,0 +1,24 @@
+{
+  "schema": "p3-controller-guard-scope-addendum/v1",
+  "authority": "root explicit narrow correction after wide main unique wording",
+  "original_wide_text_preserved": true,
+  "wide_main_observation_only": {
+    "leaf_count": 183141,
+    "logical_bytes": 20786448220,
+    "content_hashing_started": false,
+    "not_claimed_all_main_protected": true
+  },
+  "actual_write_boundary": "Exactly seven released worktrees and sixteen unique leaves; private originals under ignored .tmp only; never follow symlink targets.",
+  "actual_guards": [
+    "main HEAD61be6 and tracked dirty/source metadata",
+    "main EP66 original14155B/SHA643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+    "C09 audio/ASR existing pins",
+    "root accepted25 plus existing64 source guard union",
+    "canonical node_modules physical target inode plus three Ajv runtime anchors",
+    "fixed H HEAD/tree and E ref",
+    "BLOCKED web source/unique pins",
+    "exact16 original identity/hash + complete private preservation + no-force"
+  ],
+  "unrelated_concurrent_cache_runtime_changes_not_attributed_or_blocked": true,
+  "true_identity_preservation_no_force_gates_unchanged": true
+}

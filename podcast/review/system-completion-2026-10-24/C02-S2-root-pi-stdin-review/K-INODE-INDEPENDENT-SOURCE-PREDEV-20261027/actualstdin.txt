@@ -1,0 +1,1739 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi K inode獨立測試 Source-only 靜審與有界窄修方案
+
+只供文0工具/執行/寫入/派工。原K W 5c7f..唯一dev/final各101PASS、785pins/archiveRoot核，您 final Source REJECT writeOnce同bytes foreign inode adoption，JSON3d4/Web24ce窄採；所有原件封且unused3不返。Root已另派獨立新test-owner六case，0Node/import/compile/probe/suite；不是改舊59/9/FULL也不重新洗原K產品額度。
+
+請審full2test Source是否能作真正baseline/after驗收，具名HARNESS/falsepositive/P1與可窄GO條件。新tests6＋原68IDs/FULL33完整107 tests，golden原3+新1，testscope最多2dev+final1且before候選W只讀。Root metadata新785+2 closure正在物化，不能以本答覆冒已有baseline。每一role fault在真observedIO選boundary，非按source/stage或predefined result；actualsamefd回讀後close/identity納正例。全stdio/evidence/case-index完整。
+
+下一W產品仍未開工：若獨立框架goldens/IO/code接受，Root以同一P1範圍新窄修 owner只W writeOnce及必要私有primitive，原JSON/Web/三frozen舊tests/兩new frozen tests只讀；新scope最多4dev+final1，原unused3不返。優先保持O_EXCL fd O_RDWR到同fd full readback＋fstat/pathsameinode/mtime/nlink/privateancestor核、file+dirfsync後再close，不用相同bytes代owninode；typed ownershipUNKNOWN/primarycleanup保原；全107真PASS才封final＋原PiSource。這是新具體P1 sourcefix，非重跑舊票/已修manager。請裁此窄修方向與測試先行方案ADOPT/MODS，不授作者自行launch。
+
+
+## prior Source verdict 2974B SHA256 5b07ccdb0c19101dc0a43f665289780871ce57f8eb2e325958d4a7fcc7a2bd6b
+
+本輪僅供文靜讀，**0工具／執行／寫入／派工**。覆核帳採Root更正：predev1＋本次final1＝2，不重設產品額度。
+
+## 裁定：W SOURCE REJECT；JSON／Web窄採
+
+**不能將三檔整組接受並作accepted K交棒。** 101PASS成立，但供碼仍有一個具體physical readback缺口。
+
+### P1：`writeOnce`可採入建檔後被替換的同bytes新inode
+
+位置：`podcast/tools/lib/podcast-native-writer.mjs` → `writeOnce()`。
+
+實際順序：
+
+1. O_EXCL建檔，保存`created` identity；
+2. 寫入、file fsync，核`written`與當時pathname；
+3. **關閉原寫入fd**；
+4. directory fsync；
+5. `ctx.scope.read(dir,name)`重新open；
+6. 只比`snapshot.raw.equals(body)`，**未將新snapshot identity與`created/written`比較**。
+
+具體反例：在第3步後、第5步前，把該檔換成**相同bytes、nlink=1的新regular inode**。`scope.read()`內部只核此次重新open的前後一致，因此可成功；bytes比較亦成功，函式回傳並採用foreign replacement snapshot。
+
+這不是泛稱pathname TOCTOU：缺的比較確切是：
+
+**本次O_EXCL所建inode ≠ readback採用inode，但程式沒有拒絕。**
+
+global intent也經此函式建立，因此缺口不限一般record。descriptor祖先錨定及NOFOLLOW不能補leaf被替換的身分連續性；同bytes亦不能代own inode。
+
+此為靜態反例，**本輪未執行攻擊**。修復方向應保留原建檔fd完成同fd readback，並核pathname仍指向該inode；不能只補bytes比較或拿observer冷讀代證。
+
+## 其餘source判斷
+
+- **JSON `3d4f…`：ACCEPT_NARROW SOURCE。** grammar先由JSON.parse驗、同文字decoded-key duplicate檢查、BOM／fatal UTF8／nonfinite處理成立。
+- **Web `24ce…`三hunks：ACCEPT_NARROW SOURCE。** 限accepted84上的供示delta：祖先descriptor安全讀、binding單Buffer及Git期限。Linux／nlink=1／unsupported fail-closed邊界保留，不重簽未供全文的其他consumer。
+- W的own primitive snapshots、closed反射檢查、derived chain、terminal先驗後清及flock SIGKILL修復均成立；不復活已修舊finding。它們不抵銷上述新P1。
+
+## proof與正常範圍
+
+依Root核件，接受 **LOCAL Node24同版dev1＋final1，各101/101、68逐ID及FULL33全PASS** 的實跑事實；785pins／archive還原屬Root核定，本人沒有重算或解包。
+
+正常跨process reservation→read→cancel→歷史NOOP已實達；但目前只能稱**已測案例通過**，不能稱K physical/durable契約全部接受。68仍非唯一oracle。
+
+## 下一交棒
+
+- 原產品final後仍停寫停跑，剩3dev不發還。
+- **暫不以accepted K植入P0 baseline或轉交W。**
+- P0獨立test-source-only及CI receiver方案原窄採可保，不執行未接受K。
+- 此P1交Root具名處置、新版本／獨立負例與額度裁定；本答覆不授修碼或重跑。
+
+不涉及舊manager票重開，也不升格P0／grant／STARTED／Desktop／native／正式。
+
+## independent six-case plan 4310B SHA256 5d64073befb17c34d2f5bebf77b08a9721cc99df2c5487a5ab3f947a3e13e941
+
+{
+  "schema": "podcast-k-writer-inode-test-plan/v1",
+  "stage": "SOURCE_ONLY_NOT_EXECUTED",
+  "owner_paths": [
+    "podcast/tools/lib/podcast-native-writer-inode.acceptance.test.mjs",
+    "podcast/tools/testlib/native-writer-inode-worker.mjs"
+  ],
+  "expected_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-writer-inode-expected-cases.json",
+  "expected_schema": "podcast-k-writer-inode-acceptance/v1",
+  "expected_owner": "Root; tests consume cases/source_refs/contract_sources/limits without changing the original 59 or 9 datasets",
+  "proof_schema": "podcast-conformance-case-index/v1",
+  "cases": [
+    { "case_id": "KINO-GOLDEN-PUBLIC", "golden": true, "assertion": "Original genuineEpisode/provision, A reserves and exits, B reads/reuses/cancels, C reserves, A cancelled history NOOP preserves C bytes/inodes." },
+    { "case_id": "KINO-INTENT-SWAP", "golden": false, "role": "INTENT", "assertion": "Same-bytes regular nlink1 replacement of the new global intent is refused; foreign snapshot is never adopted." },
+    { "case_id": "KINO-REQUEST-SWAP", "golden": false, "role": "REQUEST", "assertion": "Independent fresh fixture: same-bytes new request.json inode is refused." },
+    { "case_id": "KINO-RECORD-SWAP", "golden": false, "role": "RECORD", "assertion": "Independent fresh fixture: same-bytes first PREPARING record inode is refused." },
+    { "case_id": "KINO-INTENT-SAMEFD", "golden": false, "assertion": "No fault: public reserve/read/cancel/history works, and the complete intent readback is returned by product IO on its original O_EXCL descriptor before close, with actual identity checks." },
+    { "case_id": "KINO-REQUEST-RECORD-SAMEFD", "golden": false, "assertion": "No fault: public reserve/read/cancel/history works; request and first record each retain their own O_EXCL descriptor through complete readback and identity checks." }
+  ],
+  "fault_schedule": {
+    "before_gap": "After actual created-fd close succeeds, if product has not completed same-fd readback, pause before the next product IO; parent replaces that exact leaf before readback reopen.",
+    "same_fd_implementation": "If product instead retains the created descriptor, pause immediately before its actual first read; replace the named leaf, resume the real read, and require identity-based refusal.",
+    "selection": "Observed actual IO determines the window; no stage, expected outcome, source regex, product version, caller success flag, or frozen baseline hash determines behavior.",
+    "replacement": "Parent preserves original bytes and inode under a unique same-directory name; creates/fsyncs a distinct regular inode with identical bytes and nlink1; atomically renames it over the target; records both identities and SHA. No observer read is counted as a product read.",
+    "successful_rejection": "Exact typed NATIVE_WRITER_OWNERSHIP_UNKNOWN, foreign inode/bytes preserved, and a new request fails closed without a new owner. A before WRITER_RESERVED plus actual foreign-inode read is captured as EXPECTED_RED, never as PASS."
+  },
+  "fixture_closure": {
+    "read_only_base": "Root-selected existing 785-path full runtime; no whole worktree/history copy",
+    "literal_imports": [
+      "podcast/tools/lib/podcast-web-session.test.mjs (genuineEpisode export)",
+      "podcast/tools/lib/podcast-web-session.mjs (original provision/resolve)",
+      "podcast/tools/lib/episode-contract.mjs",
+      "podcast/tools/lib/podcast-native-writer.mjs (worker SUT only)"
+    ],
+    "runtime": ["Original accepted raw Wednesday fixture and registry resources", "Real own local Git init + existing canonical origin string; no network", "Linux /proc identity readback and real Node child process"],
+    "regression": "Root capture keeps all original 101 tests / 68 IDs / FULL33 plus these six IDs; no existing selector is filtered or changed."
+  },
+  "limits_requested": { "worker_ready_ms": 7000, "worker_finish_ms": 30000, "boundary_wait_ms": 30000 },
+  "budget": "Separate named test-only ticket: at most 2 dev + 1 baseline final, only after Root manifest/GO. All prior caps and frozen final receipts unchanged.",
+  "nonclaims": ["No launch/syntax/import/probe yet", "No product fix or product adoption", "No Cloud, provider, Desktop, production or P0 evidence"]
+}
+
+
+## independent test source 36169B SHA256 76581f303eacbed7854dcb4e9928ff894251d01a3bc36e6f2c4994002609d5f3
+
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import test from 'node:test'
+import { spawn, spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { StringDecoder } from 'node:string_decoder'
+
+// Independent inode-continuity supplement. Original six selectors/full suites,
+// datasets and frozen tests remain separate, immutable dependencies. All six
+// cases attempt real public APIs; there is no baseline/stage result switch.
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const PROJECT_ROOT = path.resolve(HERE, '../../..')
+const WORKER = path.resolve(HERE, '../testlib/native-writer-inode-worker.mjs')
+const EXPECTED_FILE = path.resolve(HERE, '../../review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-writer-inode-expected-cases.json')
+const EXPECTED_BYTES = fs.readFileSync(EXPECTED_FILE)
+const EXPECTED = JSON.parse(EXPECTED_BYTES.toString('utf8'))
+const IDS = ['KINO-GOLDEN-PUBLIC', 'KINO-INTENT-SWAP', 'KINO-REQUEST-SWAP',
+  'KINO-RECORD-SWAP', 'KINO-INTENT-SAMEFD', 'KINO-REQUEST-RECORD-SAMEFD']
+const RealDate = Date
+const utc = () => new RealDate().toISOString()
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const jsonBytes = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
+const writeJson = (file, value) => fs.writeFileSync(file, jsonBytes(value))
+const requestId = () => utc().replace(/[-:]/gu, '').slice(0, 15) + 'Z-' + crypto.randomBytes(8).toString('hex')
+const cancelValue = reason => ({ schema: 'podcast-native-writer-cancel/v1', reason })
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+function boundedWait(promise, timeout) {
+  let timer
+  return Promise.race([promise, new Promise(resolve => { timer = setTimeout(() => resolve(null), timeout) })])
+    .finally(() => clearTimeout(timer))
+}
+class HarnessError extends Error {}
+class ProductViolation extends Error {}
+class NotReached extends Error {}
+const errorValue = error => ({ name: error?.name, code: error?.code, message: String(error?.message ?? error),
+  stack: error?.stack, cause: error?.cause ? String(error.cause.message ?? error.cause) : null })
+function metadataRef(file) { const raw = fs.readFileSync(file); return { path: file, bytes: raw.length, sha256: sha(raw) } }
+function inventory(root) {
+  const rows = []
+  function visit(file, relative) {
+    let stat
+    try { stat = fs.lstatSync(file) } catch (error) {
+      if (error.code === 'ENOENT') { rows.push({ path: relative, type: 'absent' }); return }
+      throw error
+    }
+    const row = { path: relative, dev: stat.dev, ino: stat.ino, mode: stat.mode, nlink: stat.nlink,
+      size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs }
+    if (stat.isSymbolicLink()) Object.assign(row, { type: 'symlink', target: fs.readlinkSync(file) })
+    else if (stat.isDirectory()) {
+      rows.push({ ...row, type: 'directory' })
+      for (const name of fs.readdirSync(file).sort()) visit(path.join(file, name), relative === '.' ? name : relative + '/' + name)
+      return
+    } else if (stat.isFile()) Object.assign(row, { type: 'file', ...metadataRef(file) }, { path: relative })
+    else row.type = stat.isFIFO() ? 'fifo' : 'special'
+    rows.push(row)
+  }
+  visit(root, '.'); return rows
+}
+function processIdentity(pid) {
+  try {
+    const start = () => { const raw = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return raw.slice(raw.lastIndexOf(')') + 2).split(' ')[19] }
+    const before = start(); const raw = fs.readFileSync('/proc/' + pid + '/cmdline'); const after = start()
+    if (!before || before !== after) return null
+    return { pid, startTicks: before, argv: raw.toString('utf8').split('\0').filter(Boolean),
+      cmdlineBase64: raw.toString('base64'), observedUtc: utc() }
+  } catch { return null }
+}
+class Worker {
+  constructor(context, payload) {
+    this.context = context; this.number = ++context.workerCount; this.events = []; this.stdout = []; this.stderr = []
+    this.prefix = 'workers/' + String(this.number).padStart(3, '0')
+    const budgetKey = { 'acceptance-owned': 'owned_finish_ms', 'acceptance-frames': 'frames_finish_ms' }[payload.operation] ?? 'worker_finish_ms'
+    this.finishBudget = limit(budgetKey) // Fixed semantic call budget, never a payload timeout override.
+    this.input = path.join(context.directory, this.prefix + '.input.json')
+    context.artifact(this.prefix + '.input.json', payload)
+    this.argv = [process.execPath, WORKER, this.input]; this.startedUtc = utc()
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+    if (payload.testPathPrefix) env.PATH = payload.testPathPrefix + path.delimiter + (env.PATH ?? '')
+    this.child = spawn(process.execPath, [WORKER, this.input], { cwd: PROJECT_ROOT, stdio: ['pipe', 'pipe', 'pipe'], env })
+    context.children.add(this)
+    this.pid = this.child.pid
+    // Register exit/close/error before any fallible readback or await.
+    this.exitPromise = new Promise(resolve => {
+      this.child.once('exit', (code, signal) => { this.exit = { code, signal, at: utc() }; resolve(this.exit) })
+      this.child.once('error', error => { this.spawnError = errorValue(error); resolve({ error: this.spawnError }) })
+    })
+    this.closePromise = new Promise(resolve => this.child.once('close', (code, signal) => {
+      this.closed = { code, signal, at: utc() }; resolve(this.closed)
+    }))
+    this.child.stdin.on('error', error => { this.stdinError = errorValue(error) })
+    const decoder = new StringDecoder('utf8'); let pending = ''
+    const lines = text => {
+      pending += text
+      while (pending.includes('\n')) {
+        const at = pending.indexOf('\n'); const line = pending.slice(0, at); pending = pending.slice(at + 1)
+        try { this.events.push(JSON.parse(line)) } catch { this.events.push({ event: 'NON_JSON_STDOUT', line }) }
+      }
+    }
+    this.child.stdout.on('data', bytes => { this.stdout.push(Buffer.from(bytes)); lines(decoder.write(bytes)) })
+    this.child.stdout.on('end', () => { lines(decoder.end()); if (pending) this.events.push({ event: 'NON_JSON_TAIL', line: pending }) })
+    this.child.stderr.on('data', bytes => this.stderr.push(Buffer.from(bytes)))
+    this.initialIdentity = this.pid ? processIdentity(this.pid) : null
+  }
+  async start() {
+    const deadline = RealDate.now() + limit('worker_ready_ms')
+    while (!this.events.some(row => row.event === 'WORKER_READY') && !this.closed && !this.spawnError && RealDate.now() < deadline) await delay(10)
+    this.ready = this.events.find(row => row.event === 'WORKER_READY')
+    this.passiveIdentity = this.pid ? processIdentity(this.pid) : null
+    if (!this.ready || !this.passiveIdentity?.startTicks) throw new HarnessError('worker READY/passive OS identity missing')
+    this.startTicks = this.passiveIdentity.startTicks
+    if (!this.initialIdentity?.startTicks || this.initialIdentity.startTicks !== this.startTicks ||
+        this.passiveIdentity.argv.length !== this.argv.length || this.passiveIdentity.argv.some((value, at) => value !== this.argv[at]) ||
+        this.ready.pid !== this.pid || String(this.ready.startTicks) !== this.startTicks) throw new HarnessError('worker OS cmdline/startTicks mismatch')
+    this.child.stdin.write('S'); return this
+  }
+  async waitEvent(predicate, timeout) {
+    const deadline = RealDate.now() + timeout
+    while (RealDate.now() < deadline) {
+      const row = this.events.find(predicate)
+      if (row) return row
+      if (this.closed || this.spawnError) return null
+      await delay(10)
+    }
+    return null
+  }
+  async finish(timeout = this.finishBudget) {
+    const closed = await boundedWait(this.closePromise, timeout)
+    const harness = this.events.find(row => row.event === 'HARNESS_ERROR')
+    if (harness || this.spawnError) throw new HarnessError('actual worker harness failure: ' + JSON.stringify(harness ?? this.spawnError))
+    if (!closed) {
+      if (!this.events.some(row => row.event === 'API_ENTER' || typeof row.event === 'string' && row.event.endsWith('_ATTEMPT'))) throw new HarnessError('worker timed out before a true attempt')
+      throw new ProductViolation('actual public attempt did not return before bounded wait')
+    }
+    if (closed.code !== 0 || closed.signal) throw new HarnessError('worker exited without successful protocol footer: ' + JSON.stringify(closed))
+    const result = this.events.findLast(row => row.event === 'RESULT')
+    if (!result) throw new HarnessError('actual RESULT missing')
+    return result
+  }
+  async stop(signal) {
+    this.killAttempts ??= []
+    if (!this.closed && !this.spawnError && this.child.exitCode === null && this.child.signalCode === null) {
+      const current = processIdentity(this.pid)
+      const identity = this.passiveIdentity ?? this.initialIdentity
+      if (!identity?.startTicks || !current || current.startTicks !== identity.startTicks ||
+          current.argv.length !== this.argv.length || current.argv.some((value, at) => value !== this.argv[at])) throw new HarnessError('refuse kill of unverified pid/argv')
+      this.killAttempts.push({ at: utc(), signal, identity: current, sent: this.child.kill(signal) })
+    }
+    if (!await boundedWait(this.closePromise, 2000)) throw new HarnessError('own worker not reaped')
+  }
+  async cleanup() {
+    try {
+      if (!this.closed && !this.spawnError) {
+        try { await this.stop('SIGTERM') } catch (error) { this.cleanupPrimary = errorValue(error); await this.stop('SIGKILL') }
+      }
+    } finally {
+      this.context.bytes(this.prefix + '.stdout.bin', Buffer.concat(this.stdout))
+      this.context.bytes(this.prefix + '.stderr.bin', Buffer.concat(this.stderr))
+      this.context.artifact(this.prefix + '.json', { pid: this.pid, argv: this.argv, startedUtc: this.startedUtc,
+        initialIdentity: this.initialIdentity, passiveIdentity: this.passiveIdentity, ready: this.ready, exit: this.exit,
+        closed: this.closed, spawnError: this.spawnError, stdinError: this.stdinError, cleanupPrimary: this.cleanupPrimary,
+        killAttempts: this.killAttempts, events: this.events })
+    }
+  }
+}
+class Context {
+  constructor(id) {
+    this.id = id; this.children = new Set(); this.fixtures = []; this.artifacts = new Set(); this.trace = []; this.errors = []; this.workerCount = 0; this.startedUtc = utc()
+    const root = process.env.PODCAST_NATIVE_PROOF_ROOT
+    if (!root || !path.isAbsolute(root)) throw new HarnessError('absolute PODCAST_NATIVE_PROOF_ROOT required')
+    this.proofRoot = fs.realpathSync(root); this.directory = path.join(this.proofRoot, id)
+    fs.mkdirSync(this.directory, { mode: 0o700 })
+  }
+  bytes(name, bytes) {
+    if (!name || path.isAbsolute(name) || name.split('/').some(part => !part || part === '.' || part === '..' || part === '.git')) throw new HarnessError('unsafe proof path')
+    const file = path.join(this.directory, name)
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 }); fs.writeFileSync(file, bytes, { mode: 0o600 }); this.artifacts.add(name)
+  }
+  artifact(name, value) { this.bytes(name, jsonBytes(value)) }
+  async worker(payload) {
+    const child = new Worker(this, payload)
+    try { return await child.start() } catch (primary) {
+      try { await child.cleanup() } catch (error) { this.errors.push({ label: 'worker startup cleanup', harness: true, primary: errorValue(primary), error: errorValue(error) }) }
+      throw primary
+    }
+  }
+  async check(label, action) {
+    try { await action() } catch (error) { this.errors.push({ label, harness: error instanceof HarnessError, error: errorValue(error) }) }
+  }
+  async call(payload) {
+    const child = new Worker(this, payload)
+    let primary
+    try { await child.start(); const result = await child.finish(); this.trace.push({ payload, result }); return result }
+    catch (error) { primary = error; throw error }
+    finally {
+      try { await child.cleanup() } catch (error) {
+        this.errors.push({ label: 'call cleanup', harness: true, error: errorValue(error), primary: primary ? errorValue(primary) : null })
+        if (!primary) throw error
+      }
+    }
+  }
+  async fixture(t, { airDate, mode = 'future-prepare' } = {}) {
+    try {
+      const [{ genuineEpisode }, { provisionWebNormalAuthority, resolveLineageAuthority }, { loadEpisodeContract }] = await Promise.all([
+        import('./podcast-web-session.test.mjs'), import('./podcast-web-session.mjs'), import('./episode-contract.mjs'),
+      ])
+      const originalFixture = genuineEpisode(t, 'wed', { stopAt: 'raw', episodeNumber: 58 })
+      const f = { ...originalFixture, workspace: path.resolve(originalFixture.root, '../../..') }
+      this.fixtures.push(f)
+      f.registryFile = path.join(f.root, 'episode-registry.json')
+      const registry = JSON.parse(fs.readFileSync(f.registryFile, 'utf8')); const entry = registry.episodes[f.ep]
+      if (!airDate) {
+        const date = new RealDate(RealDate.now() + 3 * 86400000)
+        while (date.getUTCDay() !== 3) date.setUTCDate(date.getUTCDate() + 1)
+        airDate = date.toISOString().slice(0, 10)
+      }
+      Object.assign(entry, { air_date: airDate, weekday: 'wed', slot_type: 'wed', status: 'planned' })
+      registry.active_episode = f.ep; writeJson(f.registryFile, registry)
+      const repo = path.dirname(f.root); f.repo = repo; const git = []
+      for (const args of [['init', '-q'], ['remote', 'add', 'origin', 'https://github.com/qw2811569/jcv-podcast.git']]) {
+        const start = utc(); const result = spawnSync('/usr/bin/git', ['-C', repo, ...args], {
+          encoding: 'utf8', env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))), timeout: 5000,
+        })
+        git.push({ argv: ['/usr/bin/git', '-C', repo, ...args], pid: result.pid, startedUtc: start, endedUtc: utc(),
+          exit: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr, error: result.error ? errorValue(result.error) : null })
+        if (result.error || result.status !== 0) throw new HarnessError('isolated original-origin git setup failed')
+      }
+      f.provision = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy: 'local-acceptance-fixture', approvedAt: utc() })
+      const authority = resolveLineageAuthority({ podcastDir: f.root })
+      if (f.provision.status !== 'AUTHORITY_PROVISIONED' || authority.status !== 'AUTHORITY_BOUND') throw new HarnessError('original authority provision/read did not succeed')
+      f.authority = authority.root; f.bindingId = authority.binding_id; f.base = path.join(authority.root, 'native-writer')
+      f.contract = loadEpisodeContract({ podcastDir: f.root, episodeArg: 'auto' })
+      f.request = { schema: 'podcast-native-writer-request/v1', request_id: requestId(), episode: f.number, air_date: airDate, slot_type: 'wed', mode }
+      f.subjectId = sha(Buffer.from(`normal-author:${f.ep}:${airDate}:wed`, 'utf8'))
+      this.artifact('fixture-' + this.fixtures.length + '.json', { root: f.root, workspace: f.workspace, git, provision: f.provision,
+        authority, request: f.request, originalFactory: 'genuineEpisode(t, wed, {stopAt: raw, episodeNumber: 58})',
+        contract: { episode: f.contract.episode, registry: f.contract.registry }, initialInventory: inventory(f.workspace) })
+      return f
+    } catch (cause) { throw new HarnessError('genuine/provision fixture failed: ' + cause.message, { cause }) }
+  }
+  async checkpoint(t) {
+    const f = await this.fixture(t)
+    f.reserve = success(await api(this, f, 'request', { request: f.request }), 'WRITER_RESERVED')
+    f.writerRef = f.reserve.writer_ref
+    f.read = success(await api(this, f, 'read', { writerRef: f.writerRef }), 'WRITER_READ')
+    this.artifact('checkpoint-' + this.fixtures.length + '.json', { reserve: f.reserve, read: f.read })
+    return f
+  }
+  snapshot(label, f) { const rows = inventory(f.base); this.artifact(label + '.json', { root: f.base, entries: rows }); return rows }
+  async persist(primary, status, definition) {
+    const secondary = []; const cleanup = []; const entries = []
+    for (const child of this.children) {
+      try { await child.cleanup(); cleanup.push({ pid: child.pid, reaped: Boolean(child.closed || child.spawnError) }) }
+      catch (error) { secondary.push({ phase: 'cleanup', pid: child.pid, error: errorValue(error) }) }
+    }
+    try {
+      for (let at = 0; at < this.fixtures.length; at++) {
+        const f = this.fixtures[at]; const rows = inventory(f.workspace); entries.push({ root: f.workspace, entries: rows })
+        for (const row of rows) {
+          if (row.type !== 'file') continue
+          const absolute = path.join(f.workspace, row.path)
+          if (!(f.authority && absolute.startsWith(f.authority + path.sep)) && absolute !== f.registryFile &&
+              !absolute.endsWith('/.podcast-local.json') && !absolute.endsWith('/.git/config') && !absolute.endsWith('/worker.lock')) continue
+          const name = 'fixture-bytes/' + at + '/' + row.path.split('/').map(part => part === '.git' ? 'git-metadata' : part).join('/')
+          const raw = fs.readFileSync(absolute); this.bytes(name, raw)
+          row.original_path = row.path; row.saved_ref = { path: this.id + '/' + name, bytes: raw.length, sha256: sha(raw) }
+        }
+      }
+    } catch (error) { secondary.push({ phase: 'inventory', error: errorValue(error) }) }
+    this.artifact('inventory.json', { entries: entries.length ? entries : [{ root: this.directory, entries: inventory(this.directory) }] })
+    if (secondary.length || this.errors.some(row => row.harness)) status = 'HARNESS_ERROR'
+    const at = EXPECTED.cases.findIndex(row => row.case_id === this.id)
+    const authority = { expected_file: { path: EXPECTED_FILE, bytes: EXPECTED_BYTES.length, sha256: sha(EXPECTED_BYTES), locator: '/cases/' + at, case_id: this.id },
+      source_refs: definition.source_refs.map(key => {
+        if (!EXPECTED.contract_sources[key]) throw new HarnessError('supplement source ref missing: ' + key)
+        return { key, ...EXPECTED.contract_sources[key] }
+      }) }
+    this.artifact('operation.json', { case_id: this.id, status, authority, startedUtc: this.startedUtc, finishedUtc: utc(),
+      pid: process.pid, argv: process.argv, trace: this.trace, assertions: this.errors, primary: primary ? errorValue(primary) : null, secondary, cleanup })
+    const evidence = [...this.artifacts].sort().map(name => {
+      const raw = fs.readFileSync(path.join(this.directory, name)); return { path: this.id + '/' + name, bytes: raw.length, sha256: sha(raw) }
+    })
+    const indexFile = path.join(this.proofRoot, 'index.json')
+    const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
+    if (index.schema !== 'podcast-conformance-case-index/v1' || !Array.isArray(index.cases) || index.cases.some(row => row.case_id === this.id)) throw new HarnessError('case index schema/duplicate; original rows preserved')
+    index.cases.push({ case_id: this.id, status, evidence })
+    const temporary = path.join(this.proofRoot, 'acceptance-index-' + process.pid + '.tmp')
+    fs.writeFileSync(temporary, jsonBytes(index), { flag: 'wx', mode: 0o600 }); fs.renameSync(temporary, indexFile)
+    return status
+  }
+}
+async function api(context, f, method, args, extra = {}) {
+  return context.call({ operation: 'inode-call', method, podcastDir: f.root, args, ...extra })
+}
+function success(result, status) {
+  if (!result?.ok) throw new ProductViolation('legal public API refused: ' + JSON.stringify(result))
+  if (status) assert.equal(result.value.status, status)
+  return result.value
+}
+function typed(result, code) {
+  assert.equal(result?.ok, false, 'true public invocation must refuse')
+  assert.equal(result.error?.critical, true)
+  assert.match(result.error?.code ?? '', /^NATIVE_WRITER_/u)
+  assert.equal(result.nativeError, true, 'typed NativeWriterError identity')
+  if (code) assert.equal(result.error.code, code)
+}
+function exact(value, keys) { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); assert.deepEqual(Object.keys(value).sort(), [...keys].sort()) }
+function iso(value) { assert.equal(typeof value, 'string'); assert.equal(new RealDate(value).toISOString(), value) }
+function writerRef(value) {
+  exact(value, ['schema', 'owner_id', 'request_id', 'request_sha256', 'authority_binding_id', 'subject_id'])
+  assert.equal(value.schema, 'podcast-native-writer-ref/v1'); assert.match(value.request_id, /^\d{8}T\d{6}Z-[a-z0-9]{6,32}$/u)
+  for (const key of ['owner_id', 'request_sha256', 'authority_binding_id', 'subject_id']) assert.match(value[key], /^[a-f0-9]{64}$/u)
+}
+function fileRef(value) { exact(value, ['path', 'bytes', 'sha256']); assert.ok(path.isAbsolute(value.path)); assert.ok(Number.isSafeInteger(value.bytes) && value.bytes > 0); assert.match(value.sha256, /^[a-f0-9]{64}$/u); assert.deepEqual(metadataRef(value.path), value) }
+function deepFrozen(result) { assert.ok(result.shape?.length); for (const row of result.shape) assert.equal(row.frozen, true, 'deep-frozen output ' + row.path) }
+function response(result, status) {
+  const value = success(result, status); exact(value, ['status', 'writer_ref', 'state', 'observed_at']); writerRef(value.writer_ref)
+  assert.ok(['PREPARING', 'CANCELLED'].includes(value.state)); iso(value.observed_at); deepFrozen(result); return value
+}
+function readFrame(result) {
+  const value = success(result, 'WRITER_READ')
+  exact(value, ['status', 'writer_ref', 'request', 'state', 'sequence', 'request_ref', 'event_ref', 'record_ref', 'observed_at'])
+  writerRef(value.writer_ref); exact(value.request, ['schema', 'request_id', 'episode', 'air_date', 'slot_type', 'mode'])
+  assert.equal(value.request.schema, 'podcast-native-writer-request/v1'); assert.ok(Number.isSafeInteger(value.request.episode) && value.request.episode > 0)
+  assert.match(value.request.air_date, /^\d{4}-\d{2}-\d{2}$/u); assert.ok(['wed', 'fri'].includes(value.request.slot_type)); assert.ok(['normal', 'future-prepare'].includes(value.request.mode))
+  assert.equal(value.request.request_id, value.writer_ref.request_id); iso(value.observed_at)
+  assert.ok(['PREPARING', 'CANCELLED'].includes(value.state)); assert.equal(value.sequence, value.state === 'PREPARING' ? 1 : 2)
+  for (const key of ['request_ref', 'event_ref', 'record_ref']) fileRef(value[key])
+  assert.equal(result.syncRead, true); deepFrozen(result); return value
+}
+
+function limit(name) {
+  const value = EXPECTED.limits?.[name]
+  if (!Number.isSafeInteger(value) || value <= 0) throw new HarnessError('Root must seal positive integer limits.' + name)
+  return value
+}
+function requireHarness(condition, message) { if (!condition) throw new HarnessError(message) }
+function statIdentity(stat) {
+  return { dev: stat.dev, ino: stat.ino, mode: stat.mode, nlink: stat.nlink, size: stat.size,
+    uid: stat.uid, gid: stat.gid, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs, regular: stat.isFile() }
+}
+function sameInode(a, b) { return a.dev === b.dev && a.ino === b.ino }
+
+async function observed(context, f, method, args, extra = {}) {
+  const worker = new Worker(context, { operation: 'inode-call', method, podcastDir: f.root, args, ...extra })
+  let primary
+  try {
+    await worker.start()
+    const result = await worker.finish()
+    context.trace.push({ method, args, result, worker: worker.prefix })
+    return { worker, result }
+  } catch (error) { primary = error; throw error }
+  finally {
+    try { await worker.cleanup() } catch (error) {
+      context.errors.push({ label: 'observed-call cleanup', harness: true, error: errorValue(error), primary: primary ? errorValue(primary) : null })
+      if (!primary) throw error
+    }
+  }
+}
+
+async function finishNormal(context, f, reserved) {
+  const ref = reserved.writer_ref
+  const read = readFrame(await api(context, f, 'read', { writerRef: ref }))
+  assert.equal(read.state, 'PREPARING')
+  const reused = response(await api(context, f, 'request', { request: f.request }), 'WRITER_REUSED')
+  assert.deepEqual(reused.writer_ref, ref)
+  const cancel = cancelValue('inode acceptance legal prestart cancellation')
+  const cancelled = response(await api(context, f, 'cancel', { writerRef: ref, cancel }), 'WRITER_CANCELLED')
+  assert.equal(cancelled.state, 'CANCELLED')
+  const terminal = readFrame(await api(context, f, 'read', { writerRef: ref }))
+  assert.equal(terminal.state, 'CANCELLED'); assert.equal(terminal.sequence, 2)
+  const stable = context.snapshot('terminal-history', f)
+  response(await api(context, f, 'cancel', { writerRef: ref, cancel }), 'WRITER_REUSED')
+  assert.deepEqual(inventory(f.base), stable)
+  context.artifact('normal-control.json', { reserved, read, reused, cancelled, terminal, cancel })
+  return { ref, cancel, terminal }
+}
+
+async function golden(context, t) {
+  const f = await context.fixture(t)
+  const a = response(await api(context, f, 'request', { request: f.request }), 'WRITER_RESERVED')
+  const terminalA = await finishNormal(context, f, a)
+  const cRequest = { ...f.request, request_id: requestId() }
+  const c = response(await api(context, f, 'request', { request: cRequest }), 'WRITER_RESERVED')
+  const foreignBefore = context.snapshot('current-C-before-A-history', f)
+  const history = readFrame(await api(context, f, 'read', { writerRef: terminalA.ref }))
+  assert.equal(history.state, 'CANCELLED')
+  const old = response(await api(context, f, 'request', { request: f.request }), 'WRITER_REUSED')
+  assert.equal(old.state, 'CANCELLED')
+  response(await api(context, f, 'cancel', { writerRef: terminalA.ref, cancel: terminalA.cancel }), 'WRITER_REUSED')
+  const current = readFrame(await api(context, f, 'read', { writerRef: c.writer_ref }))
+  assert.equal(current.state, 'PREPARING'); assert.deepEqual(current.writer_ref, c.writer_ref)
+  assert.deepEqual(inventory(f.base), foreignBefore, 'A historical NOOP must not touch C bytes or inode metadata')
+  response(await api(context, f, 'cancel', { writerRef: c.writer_ref, cancel: cancelValue('golden C prestart cleanup') }), 'WRITER_CANCELLED')
+  const pids = [...context.children].map(worker => worker.pid)
+  assert.ok(new Set(pids).size >= 3, 'true distinct reservation/read/cancel child processes')
+  context.artifact('golden-process-chain.json', { pids, a, c, history, old, current })
+}
+
+function replaceSameBytes(context, f, worker, window) {
+  const expectedPrefix = f.base + path.sep
+  requireHarness(typeof window.path === 'string' && window.path.startsWith(expectedPrefix), 'fault escaped own authority fixture')
+  requireHarness(window.created === true && window.opened?.regular && window.opened.nlink === 1,
+    'fault did not reach original O_EXCL regular nlink1 descriptor')
+  requireHarness(window.complete_product_read_before_window === false, 'window is after completed product readback')
+  const file = window.path
+  const before = fs.lstatSync(file); const raw = fs.readFileSync(file)
+  requireHarness(before.isFile() && before.nlink === 1 && raw.length > 0 && sameInode(before, window.opened),
+    'fault source is not the product-created inode')
+  const write = worker.events.findLast(row => row.event === 'IO_WRITE' && row.open_id === window.open_id)
+  requireHarness(write && write.bytes === raw.length && write.sha256 === sha(raw), 'source bytes differ from observed actual product write')
+  const name = path.basename(file), parent = path.dirname(file), nonce = crypto.randomBytes(8).toString('hex')
+  const originalFile = path.join(parent, '.inode-original-' + nonce + '-' + name)
+  const pendingFile = path.join(parent, '.inode-foreign-' + nonce + '-' + name)
+  let fd
+  try {
+    fd = fs.openSync(pendingFile, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600)
+    fs.writeFileSync(fd, raw); fs.fsyncSync(fd)
+  } finally { if (fd !== undefined) fs.closeSync(fd) }
+  const proposed = fs.lstatSync(pendingFile)
+  requireHarness(proposed.isFile() && proposed.nlink === 1 && !sameInode(proposed, before), 'replacement must be a distinct regular inode')
+  fs.renameSync(file, originalFile); fs.renameSync(pendingFile, file)
+  let parentFd
+  try { parentFd = fs.openSync(parent, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY); fs.fsyncSync(parentFd) }
+  finally { if (parentFd !== undefined) fs.closeSync(parentFd) }
+  const after = fs.lstatSync(file), originalAfter = fs.lstatSync(originalFile), foreignRaw = fs.readFileSync(file)
+  requireHarness(after.isFile() && after.nlink === 1 && sameInode(after, proposed) && !sameInode(after, before) &&
+    sameInode(originalAfter, before) && raw.equals(foreignRaw), 'same-byte replacement did not install exactly')
+  context.bytes('fault/original.bin', raw); context.bytes('fault/foreign.bin', foreignRaw)
+  const fault = { window, write, target: file, originalFile, before: statIdentity(before), after: statIdentity(after),
+    originalAfter: statIdentity(originalAfter), source_sha256: sha(raw), foreign_sha256: sha(foreignRaw), bytes: raw.length,
+    installedUtc: utc(), parentPid: process.pid, parentArgv: process.argv }
+  context.artifact('fault/replacement.json', fault)
+  return fault
+}
+
+async function swapped(context, t, role) {
+  const f = await context.fixture(t)
+  const worker = new Worker(context, { operation: 'inode-call', method: 'request', podcastDir: f.root,
+    args: { request: f.request }, faultRole: role })
+  let primary
+  try {
+    await worker.start()
+    const window = await worker.waitEvent(row => row.event === 'SWAP_WINDOW' && row.role === role, limit('boundary_wait_ms'))
+    if (!window) {
+      const result = await worker.finish()
+      context.artifact('fault/not-reached.json', { actualAttempt: worker.events.filter(row => row.event === 'API_ENTER'), result,
+        observedIO: worker.events.filter(row => row.event.startsWith('IO_')) })
+      if (!result.ok) throw new NotReached('real request failed before the named inode boundary: ' + JSON.stringify(result.error))
+      throw new HarnessError('legal completed request has no supported observable created-fd window: OBSERVER_GAP')
+    }
+    const fault = replaceSameBytes(context, f, worker, window)
+    worker.child.stdin.write('R')
+    const result = await worker.finish()
+    const foreignRead = worker.events.filter(row => row.event === 'IO_READ' && row.path === fault.target &&
+      row.identity && sameInode(row.identity, fault.after) && row.sha256 === fault.foreign_sha256)
+    context.artifact('fault/actual-result.json', { result, foreignRead, acceptedForeign: result.ok === true,
+      exactCreatedIdentity: fault.before, exactForeignIdentity: fault.after })
+    // Both outcomes are kept. In the unfixed implementation this assertion is
+    // genuinely RED only after its real public request accepted the replacement.
+    typed(result, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+    const remaining = fs.lstatSync(fault.target)
+    assert.ok(remaining.isFile() && remaining.nlink === 1 && sameInode(remaining, fault.after), 'foreign target inode must remain untouched')
+    assert.equal(metadataRef(fault.target).sha256, fault.foreign_sha256)
+    const beforeNew = context.snapshot('fault-before-new-request', f)
+    const newRequest = { ...f.request, request_id: requestId() }
+    typed(await api(context, f, 'request', { request: newRequest }), 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+    assert.deepEqual(inventory(f.base), beforeNew, 'partial unknown owner must not admit another reservation')
+  } catch (error) { primary = error; throw error }
+  finally {
+    try { await worker.cleanup() } catch (error) {
+      context.errors.push({ label: 'fault worker cleanup', harness: true, error: errorValue(error), primary: primary ? errorValue(primary) : null })
+      if (!primary) throw error
+    }
+  }
+}
+
+function sameFdWitness(context, worker, role) {
+  const rows = worker.events
+  const opened = rows.find(row => row.event === 'IO_OPEN' && row.role === role && row.created)
+  assert.ok(opened, role + ' original O_EXCL open observed')
+  const written = rows.findLast(row => row.event === 'IO_WRITE' && row.open_id === opened.open_id)
+  assert.ok(written && written.bytes > 0, role + ' actual successful product write observed')
+  const read = rows.find(row => row.event === 'IO_READ' && row.open_id === opened.open_id &&
+    row.evidence_kind === 'product-returned-complete-bytes' && row.sequence > written.sequence &&
+    sameInode(row.identity, opened.opened) && row.bytes === written.bytes && row.sha256 === written.sha256)
+  assert.ok(read, role + ' complete product readback on its ORIGINAL created descriptor before close')
+  const close = rows.find(row => row.event === 'IO_CLOSE' && row.open_id === opened.open_id)
+  assert.ok(close && close.sequence > read.sequence, role + ' original descriptor kept through complete readback')
+  const heldCheck = rows.find(row => row.event === 'IO_FSTAT' && row.open_id === opened.open_id &&
+    row.sequence > read.sequence && row.sequence < close.sequence && row.identity.regular && row.identity.nlink === 1 &&
+    sameInode(row.identity, opened.opened) && row.identity.size === written.bytes)
+  const namedCheck = rows.find(row => row.event === 'IO_NAMED_STAT' && row.path === opened.path &&
+    row.sequence > read.sequence && row.sequence < close.sequence && row.identity.regular && row.identity.nlink === 1 &&
+    sameInode(row.identity, opened.opened) && row.identity.size === written.bytes)
+  assert.ok(heldCheck && namedCheck, role + ' readback followed by actual same inode fd and named-leaf identity observations')
+  context.artifact('same-fd/' + role.toLowerCase() + '.json', { opened, written, read, heldCheck, namedCheck, close,
+    cold_read_is_not_product_read: true, worker: worker.prefix })
+}
+
+async function normalSameFd(context, t, roles) {
+  const f = await context.fixture(t)
+  const { worker, result } = await observed(context, f, 'request', { request: f.request })
+  const reserved = response(result, 'WRITER_RESERVED')
+  // Run the complete legal public control before asserting the new witness; a
+  // missing same-fd witness never becomes a fake assertion that normal ran.
+  await finishNormal(context, f, reserved)
+  for (const role of roles) await context.check(role + ' same-fd continuity', () => sameFdWitness(context, worker, role))
+}
+
+const handlers = {
+  'KINO-GOLDEN-PUBLIC': golden,
+  'KINO-INTENT-SWAP': (context, t) => swapped(context, t, 'INTENT'),
+  'KINO-REQUEST-SWAP': (context, t) => swapped(context, t, 'REQUEST'),
+  'KINO-RECORD-SWAP': (context, t) => swapped(context, t, 'RECORD'),
+  'KINO-INTENT-SAMEFD': (context, t) => normalSameFd(context, t, ['INTENT']),
+  'KINO-REQUEST-RECORD-SAMEFD': (context, t) => normalSameFd(context, t, ['REQUEST', 'RECORD']),
+}
+
+for (const id of IDS) test(id, { concurrency: false }, async t => {
+  requireHarness(EXPECTED.schema === 'podcast-k-writer-inode-acceptance/v1', 'Root inode expected schema missing')
+  const definition = EXPECTED.cases.find(row => row.case_id === id)
+  requireHarness(definition && Array.isArray(definition.source_refs) && definition.source_refs.length,
+    'Root inode expected source_refs missing: ' + id)
+  const context = new Context(id); let primary; let status = 'PASS'
+  try {
+    await handlers[id](context, t)
+    if (context.errors.length) {
+      if (context.errors.some(row => row.harness)) throw new HarnessError('subcase harness/cleanup error')
+      throw new ProductViolation('actual inode-continuity assertion failed; see original subcase errors')
+    }
+  } catch (error) {
+    primary = error
+    status = error instanceof HarnessError || definition.golden ? 'HARNESS_ERROR'
+      : error instanceof NotReached ? 'NOT_REACHED' : 'EXPECTED_RED'
+  } finally {
+    // Preserve original bytes, streams and cleanup before genuineEpisode's own
+    // registered after hook removes the isolated workspace.
+    status = await context.persist(primary, status, definition)
+  }
+  if (status === 'HARNESS_ERROR') throw new HarnessError('inode case evidence/mechanism/cleanup failed', { cause: primary })
+  if (primary) throw primary
+})
+
+
+## independent observer worker 19688B SHA256 f695b62e88f66cf993d0910d3f8fc57feb17d8461a35b796553d73d260f7527b
+
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { syncBuiltinESMExports } from 'node:module'
+
+// Independent test observer. Cold verification is suppressed and labelled; it
+// never stands in for bytes returned by a product read.
+const RealDate = Date
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+const utc = () => new RealDate().toISOString()
+const syncNames = ['openSync', 'closeSync', 'readSync', 'writeSync', 'readFileSync', 'writeFileSync',
+  'fstatSync', 'lstatSync', 'statSync', 'fsyncSync', 'fdatasyncSync', 'readlinkSync', 'realpathSync']
+const native = Object.fromEntries(syncNames.map(name => [name, fs[name].bind(fs)]))
+let depth = 0
+const original = Object.fromEntries(syncNames.map(name => [name, (...args) => {
+  depth++
+  try { return native[name](...args) } finally { depth-- }
+}]))
+let sequence = 0
+const emit = row => original.writeSync(1, JSON.stringify({ ...row, sequence: ++sequence, pid: process.pid, realUtc: utc() }) + '\n')
+const serialize = error => ({ name: error?.name, code: error?.code, critical: error?.critical,
+  message: String(error?.message ?? error), stack: error?.stack,
+  cause: error?.cause ? { name: error.cause.name, message: error.cause.message, code: error.cause.code } : null })
+const identity = stat => ({ dev: stat.dev, ino: stat.ino, mode: stat.mode, nlink: stat.nlink,
+  uid: stat.uid, gid: stat.gid, size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs,
+  regular: stat.isFile(), directory: stat.isDirectory() })
+
+function controlByte() {
+  const buffer = Buffer.alloc(1)
+  const deadline = RealDate.now() + 30000
+  while (RealDate.now() < deadline) {
+    try {
+      const count = original.readSync(0, buffer, 0, 1, null)
+      if (count === 1) return buffer.toString()
+      if (count === 0) throw new Error('parent control pipe closed')
+    } catch (error) { if (!['EAGAIN', 'EWOULDBLOCK', 'EINTR'].includes(error.code)) throw error }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5)
+  }
+  throw new Error('test control byte deadline')
+}
+
+function installObserver(input) {
+  const descriptors = new Map()
+  let openSequence = 0
+  let faultUsed = false
+  function gap(operation, details = {}) {
+    emit({ event: 'HARNESS_ERROR', origin: 'observer-gap', operation, ...details,
+      error: { name: 'ObserverGap', code: 'OBSERVER_GAP', message: 'unsupported legal IO: ' + operation } })
+  }
+  function actualPath(value) {
+    if (value instanceof URL) value = fileURLToPath(value)
+    if (Buffer.isBuffer(value)) value = value.toString('utf8')
+    if (typeof value !== 'string') return String(value)
+    const anchor = /^\/proc\/(?:self|[0-9]+)\/fd\/([0-9]+)(?:\/(.*))?$/u.exec(value)
+    if (anchor) {
+      const prefix = value.slice(0, value.indexOf('/fd/') + 4) + anchor[1]
+      try {
+        const parent = original.readlinkSync(prefix)
+        return anchor[2] === undefined ? parent : path.resolve(parent, anchor[2])
+      } catch (error) { gap('parent-fd-name', { suppliedPath: value, code: error.code }); return value }
+    }
+    const absolute = path.resolve(value)
+    try { return path.join(original.realpathSync(path.dirname(absolute)), path.basename(absolute)) }
+    catch { return absolute }
+  }
+  function roleOf(name) {
+    if (/\/native-writer\/intent\.json$/u.test(name)) return 'INTENT'
+    if (/\/native-writer\/requests\/[^/]+\/request\.json$/u.test(name)) return 'REQUEST'
+    if (/\/native-writer\/requests\/[^/]+\/records\/[0-9]+\.json$/u.test(name)) return 'RECORD'
+    if (/\/native-writer\/requests\/[^/]+\/events\/[0-9]+\.json$/u.test(name)) return 'EVENT'
+    if (/\/native-writer\/active\.json$/u.test(name)) return 'ACTIVE'
+    return null
+  }
+  const publicItem = item => ({ open_id: item.openId, fd: item.fd, path: item.path,
+    suppliedPath: item.suppliedPath, role: item.role, created: item.created, opened: item.opened,
+    descriptor_kind: 'product-open' })
+  function opened(fd, file, flags, via) {
+    let name = actualPath(file)
+    try { name = original.readlinkSync('/proc/self/fd/' + fd) } catch {}
+    const stat = original.fstatSync(fd)
+    const exclusive = typeof flags === 'number' ? Boolean(flags & fs.constants.O_EXCL) && Boolean(flags & fs.constants.O_CREAT)
+      : typeof flags === 'string' && flags.includes('x')
+    const item = { fd, path: name, suppliedPath: String(file), role: roleOf(name), openId: ++openSequence,
+      created: exclusive && stat.isFile(), opened: identity(stat), reads: [], wrote: false,
+      synced: false, completeRead: false, lastWriteSha: null }
+    descriptors.set(fd, item)
+    if (item.role) emit({ event: 'IO_OPEN', ...publicItem(item), flags, via })
+    return item
+  }
+  function itemFor(fd) {
+    if (!descriptors.has(fd)) {
+      try { return opened(fd, '/proc/self/fd/' + fd, 0, 'previously-unobserved-descriptor') }
+      catch { return null }
+    }
+    return descriptors.get(fd)
+  }
+  function readPosition(fd, explicit) {
+    if (explicit !== null && explicit !== undefined) return Number(explicit)
+    const text = original.readFileSync('/proc/self/fdinfo/' + fd, 'utf8')
+    const match = /^pos:\s*([0-9]+)$/mu.exec(text)
+    if (!match) throw new Error('own fd position unavailable')
+    return Number(match[1])
+  }
+  function window(item, point) {
+    if (faultUsed || !input.faultRole || item?.role !== input.faultRole || !item.created || !item.wrote || item.completeRead) return
+    faultUsed = true
+    emit({ event: 'SWAP_WINDOW', ...publicItem(item), point, synced: item.synced,
+      complete_product_read_before_window: item.completeRead })
+    controlByte()
+    emit({ event: 'SWAP_RESUMED', ...publicItem(item), point })
+  }
+  function beforeRead(item) { window(item, 'BEFORE_PRODUCT_SAME_FD_READ') }
+  function coldWrite(item, via) {
+    if (!item?.role || !item.wrote || !item.opened.regular) return
+    try {
+      const before = original.fstatSync(item.fd)
+      const raw = original.readFileSync('/proc/self/fd/' + item.fd)
+      const after = original.fstatSync(item.fd)
+      if (before.dev !== item.opened.dev || before.ino !== item.opened.ino || before.dev !== after.dev ||
+          before.ino !== after.ino || before.size !== after.size || raw.length !== after.size) {
+        gap('cold-write-snapshot-drift', publicItem(item)); return
+      }
+      if (sha(raw) !== item.lastWriteSha) {
+        item.lastWriteSha = sha(raw)
+        emit({ event: 'IO_WRITE', ...publicItem(item), via, identity: identity(after), bytes: raw.length,
+          sha256: sha(raw), rawBase64: raw.toString('base64'), evidence_kind: 'observer-cold-after-real-product-write' })
+      }
+    } catch (error) { gap('cold-write-snapshot', { ...publicItem(item), error: serialize(error) }) }
+  }
+  function wrote(fd, count, via, complete = false) {
+    const item = itemFor(fd)
+    if (!item?.role) return
+    item.wrote ||= count > 0
+    emit({ event: 'IO_WRITE_CHUNK', ...publicItem(item), via, bytesWritten: count })
+    if (complete) coldWrite(item, via)
+  }
+  function bytesOf(value, encoding) {
+    if (Buffer.isBuffer(value)) return value
+    if (ArrayBuffer.isView(value)) return Buffer.from(value.buffer, value.byteOffset, value.byteLength)
+    if (typeof value === 'string') return Buffer.from(value, typeof encoding === 'string' ? encoding : encoding?.encoding ?? 'utf8')
+    return null
+  }
+  function readReturned(item, raw, position, via) {
+    if (!item?.role || !item.opened.regular) return
+    if (!raw || !Number.isSafeInteger(position) || position < 0) { gap('read-buffer-or-position', publicItem(item)); return }
+    const stat = original.fstatSync(item.fd)
+    emit({ event: 'IO_READ_CHUNK', ...publicItem(item), via, position, bytes: raw.length, sha256: sha(raw),
+      identity: identity(stat), evidence_kind: 'product-returned-bytes' })
+    item.reads.push({ position, raw: Buffer.from(raw) })
+    let end = 0
+    const parts = []
+    for (const row of [...item.reads].sort((a, b) => a.position - b.position)) {
+      if (row.position > end) break
+      const skip = end - row.position
+      if (skip < row.raw.length) { const part = row.raw.subarray(skip); parts.push(part); end += part.length }
+    }
+    if (stat.isFile() && stat.dev === item.opened.dev && stat.ino === item.opened.ino && stat.size > 0 && end === stat.size) {
+      const full = Buffer.concat(parts)
+      item.completeRead = true
+      emit({ event: 'IO_READ', ...publicItem(item), via, identity: identity(stat), bytes: full.length,
+        sha256: sha(full), rawBase64: full.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
+      item.reads = []
+    }
+  }
+  function readSpec(args, returnedBuffer) {
+    if (ArrayBuffer.isView(args[0])) {
+      const options = args[1] && typeof args[1] === 'object' ? args[1] : null
+      return { buffer: returnedBuffer ?? args[0], offset: options ? options.offset ?? 0 : args[1] ?? 0,
+        position: options ? options.position : args[3] }
+    }
+    const options = args[0] ?? {}
+    return { buffer: returnedBuffer ?? options.buffer, offset: options.offset ?? 0, position: options.position }
+  }
+  function afterSync(fd, via) {
+    const item = itemFor(fd)
+    if (!item) return
+    if (item.role && item.opened.regular) {
+      item.synced = true; coldWrite(item, via)
+      emit({ event: 'IO_FILE_FSYNC', ...publicItem(item), via, identity: identity(original.fstatSync(fd)) })
+    } else if (item.opened.directory && item.path.includes('/native-writer')) emit({ event: 'IO_DIR_FSYNC', ...publicItem(item), via })
+  }
+  function afterClose(item, via) {
+    if (item?.role) {
+      emit({ event: 'IO_CLOSE', ...publicItem(item), via, complete_product_read: item.completeRead })
+      window(item, 'AFTER_CREATED_FD_CLOSE_BEFORE_READBACK')
+    }
+  }
+  fs.openSync = function(file, flags, ...args) {
+    if (depth) return original.openSync(file, flags, ...args)
+    const fd = original.openSync(file, flags, ...args); opened(fd, file, flags, 'openSync'); return fd
+  }
+  fs.closeSync = function(fd) {
+    if (depth) return original.closeSync(fd)
+    const item = descriptors.get(fd)
+    const result = original.closeSync(fd)
+    descriptors.delete(fd); afterClose(item, 'closeSync'); return result
+  }
+  fs.writeSync = function(fd, ...args) {
+    if (depth) return original.writeSync(fd, ...args)
+    const count = original.writeSync(fd, ...args); wrote(fd, count, 'writeSync'); return count
+  }
+  fs.writeFileSync = function(file, value, ...args) {
+    if (depth) return original.writeFileSync(file, value, ...args)
+    const result = original.writeFileSync(file, value, ...args)
+    if (typeof file === 'number') wrote(file, bytesOf(value, args[0])?.length ?? 0, 'writeFileSync', true)
+    else if (roleOf(actualPath(file))) gap('writeFileSync-path-internal-open', { path: actualPath(file) })
+    return result
+  }
+  fs.readSync = function(fd, ...args) {
+    if (depth) return original.readSync(fd, ...args)
+    const item = itemFor(fd); beforeRead(item)
+    const spec = readSpec(args); const position = readPosition(fd, spec.position)
+    const count = original.readSync(fd, ...args)
+    const raw = bytesOf(spec.buffer)
+    if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + count), position, 'readSync')
+    else if (item?.role) gap('readSync-overload', publicItem(item))
+    return count
+  }
+  function pathnameRead(file, operation, encoding) {
+    const name = actualPath(file), role = roleOf(name)
+    const before = role ? original.lstatSync(file) : null
+    const value = operation(); const raw = bytesOf(value, encoding)
+    if (role) {
+      const after = original.lstatSync(file)
+      if (!raw || !before.isFile() || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
+          before.size !== after.size || raw.length !== after.size) gap('pathname-read-identity', { path: name, role })
+      else emit({ event: 'IO_READ', path: name, suppliedPath: String(file), role, fd: null, open_id: null,
+        created: false, descriptor_kind: 'pathname-return-before-after', via: 'readFile-path', identity: identity(after),
+        bytes: raw.length, sha256: sha(raw), rawBase64: raw.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
+    }
+    return value
+  }
+  fs.readFileSync = function(file, ...args) {
+    if (depth) return original.readFileSync(file, ...args)
+    if (typeof file !== 'number') return pathnameRead(file, () => original.readFileSync(file, ...args), args[0])
+    const item = itemFor(file); beforeRead(item)
+    const position = readPosition(file, null); const value = original.readFileSync(file, ...args)
+    readReturned(item, bytesOf(value, args[0]), position, 'readFileSync'); return value
+  }
+  for (const name of ['fsyncSync', 'fdatasyncSync']) fs[name] = function(fd) {
+    if (depth) return original[name](fd)
+    const result = original[name](fd); afterSync(fd, name); return result
+  }
+  fs.fstatSync = function(fd, ...args) {
+    if (depth) return original.fstatSync(fd, ...args)
+    const result = original.fstatSync(fd, ...args); const item = descriptors.get(fd)
+    if (item?.role) emit({ event: 'IO_FSTAT', ...publicItem(item), identity: identity(result) })
+    return result
+  }
+  for (const name of ['lstatSync', 'statSync']) fs[name] = function(file, ...args) {
+    if (depth) return original[name](file, ...args)
+    const result = original[name](file, ...args); const actual = actualPath(file); const role = roleOf(actual)
+    if (role) emit({ event: 'IO_NAMED_STAT', path: actual, suppliedPath: String(file), role, via: name, identity: identity(result) })
+    return result
+  }
+  const promises = fs.promises
+  const asyncNative = Object.fromEntries(['open', 'readFile', 'writeFile'].map(name => [name, promises[name].bind(promises)]))
+  promises.open = async function(file, flags, ...args) {
+    const handle = await asyncNative.open(file, flags, ...args)
+    const fd = handle.fd; const item = opened(fd, file, flags, 'promises.open')
+    const operations = Object.fromEntries(['close', 'read', 'readFile', 'write', 'writeFile', 'sync', 'datasync', 'stat', 'readv', 'writev']
+      .map(name => [name, handle[name].bind(handle)]))
+    handle.close = async () => {
+      const result = await operations.close(); descriptors.delete(fd); afterClose(item, 'FileHandle.close'); return result
+    }
+    handle.write = async (...values) => { const result = await operations.write(...values); wrote(fd, result.bytesWritten, 'FileHandle.write'); return result }
+    handle.writeFile = async (...values) => { const result = await operations.writeFile(...values); wrote(fd, bytesOf(values[0], values[1])?.length ?? 0, 'FileHandle.writeFile', true); return result }
+    handle.read = async (...values) => {
+      beforeRead(item); const spec = readSpec(values); const position = readPosition(fd, spec.position)
+      const result = await operations.read(...values); const raw = bytesOf(result.buffer)
+      if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + result.bytesRead), position, 'FileHandle.read')
+      else gap('FileHandle.read-buffer', publicItem(item))
+      return result
+    }
+    handle.readFile = async (...values) => {
+      beforeRead(item); const position = readPosition(fd, null); const value = await operations.readFile(...values)
+      readReturned(item, bytesOf(value, values[0]), position, 'FileHandle.readFile'); return value
+    }
+    for (const [name, via] of [['sync', 'FileHandle.sync'], ['datasync', 'FileHandle.datasync']]) handle[name] = async () => {
+      const result = await operations[name](); afterSync(fd, via); return result
+    }
+    handle.stat = async (...values) => { const value = await operations.stat(...values); if (item.role) emit({ event: 'IO_FSTAT', ...publicItem(item), identity: identity(value) }); return value }
+    for (const name of ['readv', 'writev']) handle[name] = async (...values) => {
+      if (item.role) gap('FileHandle.' + name, publicItem(item)); return operations[name](...values)
+    }
+    return handle
+  }
+  promises.readFile = async function(file, ...args) {
+    if (typeof file?.readFile === 'function') return file.readFile(...args)
+    const name = actualPath(file), role = roleOf(name), before = role ? original.lstatSync(file) : null
+    const value = await asyncNative.readFile(file, ...args), raw = bytesOf(value, args[0])
+    if (role) {
+      const after = original.lstatSync(file)
+      if (!raw || !before.isFile() || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino || raw.length !== after.size) gap('promises.readFile-path', { path: name, role })
+      else emit({ event: 'IO_READ', path: name, role, fd: null, open_id: null, created: false,
+        descriptor_kind: 'pathname-return-before-after', identity: identity(after), bytes: raw.length, sha256: sha(raw),
+        rawBase64: raw.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
+    }
+    return value
+  }
+  promises.writeFile = async function(file, ...args) {
+    if (typeof file?.writeFile === 'function') return file.writeFile(...args)
+    const value = await asyncNative.writeFile(file, ...args)
+    if (roleOf(actualPath(file))) gap('promises.writeFile-path-internal-open', { path: actualPath(file) })
+    return value
+  }
+  for (const name of ['open', 'close', 'read', 'write', 'readFile', 'writeFile', 'fsync', 'fdatasync',
+    'readv', 'writev', 'readvSync', 'writevSync', 'createReadStream', 'createWriteStream']) {
+    const operation = fs[name].bind(fs)
+    fs[name] = function(first, ...args) {
+      if (depth) return operation(first, ...args)
+      const item = typeof first === 'number' ? descriptors.get(first) : null
+      if (item?.role || typeof first !== 'number' && roleOf(actualPath(first))) gap(name, item ? publicItem(item) : { path: actualPath(first) })
+      return operation(first, ...args)
+    }
+  }
+  syncBuiltinESMExports()
+}
+
+function shape(value) {
+  const result = []
+  function visit(item, at) {
+    if (!item || typeof item !== 'object') return
+    result.push({ path: at, frozen: Object.isFrozen(item), keys: Reflect.ownKeys(item).map(String).sort() })
+    for (const key of Object.keys(item)) visit(item[key], at + '.' + key)
+  }
+  visit(value, '$'); return result
+}
+
+async function main() {
+  const input = JSON.parse(original.readFileSync(process.argv[2], 'utf8'))
+  if (!['request', 'read', 'cancel'].includes(input.method) ||
+      input.faultRole && !['INTENT', 'REQUEST', 'RECORD'].includes(input.faultRole)) throw new Error('invalid test worker input')
+  const stat = original.readFileSync('/proc/self/stat', 'utf8')
+  const startTicks = stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]
+  emit({ event: 'WORKER_READY', argv: process.argv, ppid: process.ppid, startTicks, observer: 'native-writer-inode-io/v1' })
+  controlByte(); installObserver(input)
+  const api = await import('../lib/podcast-native-writer.mjs')
+  const args = { ...input.args, podcastDir: input.podcastDir }
+  emit({ event: 'API_ENTER', method: input.method, args })
+  try {
+    const value = input.method === 'request' ? await api.requestNativeWriter(args)
+      : input.method === 'read' ? api.readNativeWriter(args) : await api.cancelNativeWriter(args)
+    emit({ event: 'RESULT', ok: true, value, shape: shape(value),
+      syncRead: input.method === 'read' && !(value && typeof value.then === 'function') })
+  } catch (error) {
+    emit({ event: 'RESULT', ok: false, error: serialize(error), nativeError: error instanceof api.NativeWriterError })
+  }
+  emit({ event: 'WORKER_FINISHED' })
+}
+main().catch(error => { emit({ event: 'HARNESS_ERROR', origin: 'worker', error: serialize(error) }); process.exitCode = 2 })
+
+
+## unchanged full W candidate 41788B SHA256 5c7f5c3c3121fa1f670a793749f52dfc2368a2454eb775be0ca4f72633036a3d
+
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { hasExactKeys, parseNativeJson } from './podcast-native-json.mjs'
+import { loadEpisodeContract } from './episode-contract.mjs'
+import {
+  AUTHORITY_ANCHOR_FILE, AUTHORITY_BINDING_FILE,
+  normalSubject, resolveFixedAuthorityRoot, resolveLineageAuthority,
+} from './podcast-web-session.mjs'
+
+const REQUEST_KEYS = ['schema', 'request_id', 'episode', 'air_date', 'slot_type', 'mode']
+const REF_KEYS = ['schema', 'owner_id', 'request_id', 'request_sha256', 'authority_binding_id', 'subject_id']
+const FILE_KEYS = ['path', 'bytes', 'sha256']
+const CANCEL_KEYS = ['schema', 'reason']
+const INTENT_KEYS = ['schema', 'operation', 'writer_ref', 'request', 'observed_at', 'previous_record_ref', 'cancel']
+const RECORD_KEYS = ['schema', 'request_ref', 'writer_ref', 'state', 'sequence', 'event_ref', 'cancel', 'observed_at']
+const EVENT_KEYS = ['schema', 'owner_id', 'request_sha256', 'sequence', 'previous_ref', 'state', 'observed_at', 'transition']
+const ACTIVE_KEYS = ['schema', 'owner_id', 'request_id', 'record_ref']
+const SHA = /^[a-f0-9]{64}$/u
+const REQUEST_ID = /^\d{8}T\d{6}Z-[a-z0-9]{6,32}$/u
+const FILE_IDENTITY = ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink']
+const PERMITS = new WeakMap()
+let generation = 0
+
+export class NativeWriterError extends Error {
+  constructor(code, detail = '', cause) {
+    super(detail ? `${code} ${detail}` : code, { cause })
+    this.name = 'NativeWriterError'
+    this.code = code
+    this.critical = true
+  }
+}
+const fail = (code, detail = '', cause) => { throw new NativeWriterError(code, detail, cause) }
+const unknown = (detail = '', cause) => fail('NATIVE_WRITER_OWNERSHIP_UNKNOWN', detail, cause)
+const critical = (error, code) => error?.critical === true && typeof error.code === 'string'
+  ? error : new NativeWriterError(code, error?.message ?? String(error), error)
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value
+const digest = value => sha(Buffer.from(JSON.stringify(canonical(value)), 'utf8'))
+const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) freeze(child)
+    Object.freeze(value)
+  }
+  return value
+}
+const copy = value => freeze(structuredClone(value))
+const timestamp = () => new Date().toISOString()
+const fdPath = fd => `/proc/self/fd/${fd}`
+const childPath = (dir, name) => `${fdPath(dir.fd)}/${name}`
+const sameIdentity = (a, b) => FILE_IDENTITY.every(key => a[key] === b[key])
+const regular = stat => stat.isFile() && stat.nlink === 1
+
+function closeFd(fd, primary) {
+  try { fs.closeSync(fd) }
+  catch (error) { if (!primary) throw critical(error, 'NATIVE_WRITER_CLOSE_FAILED') }
+}
+
+// Use data properties only: getters, symbols and hidden own keys cannot disappear
+// during cloning and thereby turn an invalid wire object into a valid one.
+function fields(value, required, allowed, code) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) fail(code)
+  const keys = Reflect.ownKeys(value)
+  if (keys.some(key => typeof key !== 'string' || !allowed.includes(key)) ||
+      required.some(key => !keys.includes(key))) fail(code)
+  const entries = keys.map(key => {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) fail(code)
+    return [key, descriptor.value]
+  })
+  return Object.fromEntries(entries)
+}
+function ownWire(value, keys, validate, code) {
+  const result = fields(value, keys, keys, code)
+  validate(result, code)
+  return freeze(result)
+}
+function options(value, required, allowed, code) {
+  return fields(value, required, allowed, code)
+}
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
+  const date = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+function validTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value)) return false
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString() === value
+}
+function validateRequest(value, code = 'NATIVE_WRITER_REQUEST_INVALID') {
+  if (!hasExactKeys(value, REQUEST_KEYS) || value.schema !== 'podcast-native-writer-request/v1' ||
+      typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id) ||
+      !Number.isSafeInteger(value.episode) || value.episode <= 0 || !validDate(value.air_date) ||
+      !['wed', 'fri'].includes(value.slot_type) || !['normal', 'future-prepare'].includes(value.mode)) fail(code)
+}
+function validateRef(value, code = 'NATIVE_WRITER_REF_INVALID') {
+  if (!hasExactKeys(value, REF_KEYS) || value.schema !== 'podcast-native-writer-ref/v1' ||
+      typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id) ||
+      ['owner_id', 'request_sha256', 'authority_binding_id', 'subject_id'].some(key =>
+        typeof value[key] !== 'string' || !SHA.test(value[key]))) fail(code)
+}
+function validateCancel(value, code = 'NATIVE_WRITER_CANCEL_INVALID') {
+  if (!hasExactKeys(value, CANCEL_KEYS) || value.schema !== 'podcast-native-writer-cancel/v1' ||
+      typeof value.reason !== 'string' || !value.reason.trim() || [...value.reason].length > 500) fail(code)
+}
+function validateFileRef(value) {
+  if (!hasExactKeys(value, FILE_KEYS) || typeof value.path !== 'string' ||
+      !path.isAbsolute(value.path) || path.resolve(value.path) !== value.path || value.path.includes('\0') ||
+      !Number.isSafeInteger(value.bytes) || value.bytes <= 0 || typeof value.sha256 !== 'string' || !SHA.test(value.sha256)) unknown('file ref')
+}
+function parse(snapshot) {
+  try { return parseNativeJson(snapshot.raw, { code: 'NATIVE_WRITER_JSON_INVALID' }) }
+  catch (error) { throw critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN') }
+}
+function refMatches(value, snapshot) {
+  validateFileRef(value)
+  if (!equal(value, snapshot.ref)) unknown('derived file ref')
+}
+function assertRoot(input) {
+  if (typeof input !== 'string' || !path.isAbsolute(input) || path.resolve(input) !== input ||
+      input.includes('\0') || path.basename(input) !== 'podcast') fail('NATIVE_WRITER_PODCAST_ROOT_INVALID')
+  return input
+}
+function platform() {
+  if (process.platform !== 'linux' || ['O_NOFOLLOW', 'O_DIRECTORY', 'O_NONBLOCK'].some(key =>
+    typeof fs.constants[key] !== 'number')) fail('NATIVE_WRITER_PLATFORM_UNSUPPORTED')
+}
+
+// Node has no openat binding. Linux's own descriptor namespace gives the same
+// anchored parent lookup; every application ancestor remains open and verified.
+// Absolute names are used only in refs and readback identity checks.
+class FileScope {
+  constructor() { platform(); this.dirs = new Map(); this.resources = [] }
+  verifyDir(dir) {
+    const held = fs.fstatSync(dir.fd)
+    const named = fs.lstatSync(dir.parent ? childPath(dir.parent, dir.name) : '/')
+    if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
+        held.dev !== dir.dev || held.ino !== dir.ino || named.dev !== dir.dev || named.ino !== dir.ino ||
+        fs.readlinkSync(fdPath(dir.fd)) !== dir.path) unknown('directory identity')
+  }
+  verify() { for (const dir of this.dirs.values()) this.verifyDir(dir) }
+  dir(absolute, { create = false, guard = () => {} } = {}) {
+    if (typeof absolute !== 'string' || !path.isAbsolute(absolute) || path.resolve(absolute) !== absolute || absolute.includes('\0')) unknown('directory path')
+    if (this.dirs.has(absolute)) {
+      this.verify()
+      return this.dirs.get(absolute)
+    }
+    const parent = absolute === '/' ? null : this.dir(path.dirname(absolute), { create, guard })
+    const name = absolute === '/' ? '' : path.basename(absolute)
+    const file = parent ? childPath(parent, name) : '/'
+    let named, created = false
+    try { named = fs.lstatSync(file) }
+    catch (error) {
+      if (error.code !== 'ENOENT' || !create) throw error
+      guard(); this.verify()
+      // Never adopt an EEXIST race while creating a journal ancestor.
+      fs.mkdirSync(file, { mode: 0o700 })
+      created = true
+      fs.fsyncSync(parent.fd)
+      named = fs.lstatSync(file)
+    }
+    if (named.isSymbolicLink() || !named.isDirectory() || named.nlink < 1) unknown('directory alias')
+    let fd, primary
+    try {
+      fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const stat = fs.fstatSync(fd), after = fs.lstatSync(file)
+      if (!stat.isDirectory() || stat.dev !== named.dev || stat.ino !== named.ino ||
+          after.dev !== stat.dev || after.ino !== stat.ino || !after.isDirectory() ||
+          fs.readlinkSync(fdPath(fd)) !== absolute) unknown('directory drift')
+      const dir = { fd, path: absolute, name, parent, dev: stat.dev, ino: stat.ino }
+      this.resources.push(fd); this.dirs.set(absolute, dir); fd = undefined
+      if (created) { guard(); this.verify(); fs.fsyncSync(dir.fd); this.verifyDir(dir) }
+      return dir
+    } catch (error) { primary = error; throw error }
+    finally { if (fd !== undefined) closeFd(fd, primary) }
+  }
+  optionalDir(absolute) {
+    try { return this.dir(absolute) }
+    catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  }
+  exists(dir, name) {
+    this.verify()
+    try { fs.lstatSync(childPath(dir, name)); return true }
+    catch (error) { if (error.code === 'ENOENT') return false; throw error }
+  }
+  list(dir) {
+    this.verify()
+    const entries = fs.readdirSync(fdPath(dir.fd)).sort()
+    this.verify()
+    return entries
+  }
+  read(dir, name, { optional = false, keep = false } = {}) {
+    this.verify()
+    const file = childPath(dir, name), absolute = path.join(dir.path, name)
+    let named
+    try { named = fs.lstatSync(file) }
+    catch (error) { if (optional && error.code === 'ENOENT') return null; throw error }
+    if (!regular(named)) unknown('non-regular or aliased file')
+    let fd, primary
+    try {
+      // A FIFO substitution between lstat and open cannot block the process.
+      fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const before = fs.fstatSync(fd)
+      if (!regular(before) || !sameIdentity(named, before) || fs.readlinkSync(fdPath(fd)) !== absolute) unknown('file identity')
+      const raw = fs.readFileSync(fd), after = fs.fstatSync(fd), current = fs.lstatSync(file)
+      if (!regular(after) || !regular(current) || !sameIdentity(before, after) ||
+          !sameIdentity(after, current) || raw.length !== after.size || raw.length === 0) unknown('file drift')
+      this.verify()
+      const snapshot = { dir, name, stat: after, raw, ref: freeze({ path: absolute, bytes: raw.length, sha256: sha(raw) }) }
+      if (keep) { snapshot.fd = fd; this.resources.push(fd); fd = undefined }
+      return snapshot
+    } catch (error) { primary = error; throw error }
+    finally { if (fd !== undefined) closeFd(fd, primary) }
+  }
+  unchanged(snapshot) {
+    this.verify()
+    const stat = fs.lstatSync(childPath(snapshot.dir, snapshot.name))
+    if (!regular(stat) || !sameIdentity(snapshot.stat, stat)) unknown('file changed')
+    if (snapshot.fd !== undefined && !sameIdentity(snapshot.stat, fs.fstatSync(snapshot.fd))) unknown('held file changed')
+  }
+  close(primary) {
+    let cleanup
+    for (const fd of this.resources.reverse()) {
+      try { fs.closeSync(fd) } catch (error) { cleanup ??= error }
+    }
+    this.resources.length = 0; this.dirs.clear()
+    if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
+  }
+}
+
+function checkPermit(root, permit) {
+  const held = permit !== null && typeof permit === 'object' ? PERMITS.get(permit) : null
+  if (!held || !held.active || held.root !== root || held.pid !== process.pid ||
+      !Number.isSafeInteger(held.generation) || held.generation <= 0) fail('NATIVE_WRITER_MUTEX_PERMIT_INVALID')
+  try {
+    held.scope.verify()
+    const stat = fs.fstatSync(held.fd), named = fs.lstatSync(childPath(held.dir, 'worker.lock'))
+    if (!regular(stat) || !regular(named) || stat.dev !== held.dev || stat.ino !== held.ino ||
+        named.dev !== held.dev || named.ino !== held.ino || fs.readlinkSync(fdPath(held.fd)) !== held.lock) fail('NATIVE_WRITER_MUTEX_PERMIT_INVALID')
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_MUTEX_PERMIT_INVALID') }
+  return held
+}
+
+export async function withNativeWriterMutex(input, action) {
+  let scope, fd, primary, held, permit
+  try {
+    const { podcastDir } = options(input, ['podcastDir'], ['podcastDir'], 'NATIVE_WRITER_PODCAST_ROOT_INVALID')
+    const root = assertRoot(podcastDir)
+    if (typeof action !== 'function') fail('NATIVE_WRITER_MUTEX_ACTION_INVALID')
+    scope = new FileScope(); scope.dir(root)
+    const dir = scope.dir(path.join(root, 'data', 'author-jobs'), { create: true })
+    const lock = path.join(dir.path, 'worker.lock'), namedPath = childPath(dir, 'worker.lock')
+    let before
+    try { before = fs.lstatSync(namedPath) }
+    catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (before && !regular(before)) fail('NATIVE_WRITER_MUTEX_INVALID')
+    scope.verify()
+    fd = fs.openSync(namedPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    const stat = fs.fstatSync(fd), named = fs.lstatSync(namedPath)
+    if (!regular(stat) || !regular(named) || stat.dev !== named.dev || stat.ino !== named.ino ||
+        before && (before.dev !== stat.dev || before.ino !== stat.ino) || fs.readlinkSync(fdPath(fd)) !== lock) fail('NATIVE_WRITER_MUTEX_INVALID')
+    const child = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
+      stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
+      killSignal: 'SIGKILL', maxBuffer: 65536,
+    })
+    if (child.error) throw critical(child.error, 'NATIVE_WRITER_MUTEX_FAILED')
+    if (child.status === 75) return freeze({ status: 'AUTHOR_WORKER_BUSY' })
+    if (child.status !== 0) fail('NATIVE_WRITER_MUTEX_FAILED', child.stderr || String(child.status))
+    if (!Number.isSafeInteger(generation + 1)) fail('NATIVE_WRITER_MUTEX_FAILED', 'generation exhausted')
+    permit = Object.freeze({})
+    held = { root, fd, dir, lock, scope, dev: stat.dev, ino: stat.ino, pid: process.pid, generation: ++generation, active: true }
+    PERMITS.set(permit, held)
+    checkPermit(root, permit)
+    return await action(permit)
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_MUTEX_FAILED'); throw primary }
+  finally {
+    if (held) { held.active = false; PERMITS.delete(permit) }
+    let cleanup
+    if (fd !== undefined) { try { fs.closeSync(fd) } catch (error) { cleanup = error } }
+    try { scope?.close(primary || cleanup) } catch (error) { cleanup ??= error }
+    if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
+  }
+}
+
+function withPermit(root, permit, action) {
+  if (permit === undefined) return withNativeWriterMutex({ podcastDir: root }, action)
+  checkPermit(root, permit)
+  return action(permit)
+}
+
+function inContext(root, permit, action) {
+  const scope = new FileScope()
+  let primary
+  try {
+    const rootDir = scope.dir(root)
+    const location = resolveFixedAuthorityRoot({ podcastDir: root })
+    const binding = scope.read(rootDir, AUTHORITY_BINDING_FILE, { optional: true, keep: true })
+    if (!binding) fail('NATIVE_WRITER_AUTHORITY_WAITING')
+    parse(binding)
+    const authorityDir = scope.dir(location.authority_root)
+    const anchor = scope.read(authorityDir, AUTHORITY_ANCHOR_FILE, { keep: true })
+    parse(anchor)
+    const authority = resolveLineageAuthority({ podcastDir: root })
+    scope.unchanged(binding); scope.unchanged(anchor)
+    if (authority.status !== 'AUTHORITY_BOUND' || authority.root !== location.authority_root ||
+        typeof authority.binding_id !== 'string' || !SHA.test(authority.binding_id)) fail('NATIVE_WRITER_AUTHORITY_WAITING', authority.status)
+    const ctx = { root, rootDir, scope, authority, authorityDir, base: path.join(authority.root, 'native-writer'), permit, checks: [] }
+    ctx.guard = () => {
+      if (permit !== undefined) checkPermit(root, permit)
+      scope.unchanged(binding); scope.unchanged(anchor)
+      for (const check of ctx.checks) check()
+    }
+    ctx.guard()
+    return action(ctx)
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
+  finally { scope.close(primary) }
+}
+
+function writeOnce(ctx, dir, name, value) {
+  const body = jsonBytes(value), file = childPath(dir, name)
+  let fd, primary
+  try {
+    ctx.guard()
+    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    const created = fs.fstatSync(fd)
+    if (!regular(created) || fs.readlinkSync(fdPath(fd)) !== path.join(dir.path, name)) unknown('new file identity')
+    ctx.guard(); fs.writeFileSync(fd, body)
+    ctx.guard(); fs.fsyncSync(fd)
+    const written = fs.fstatSync(fd), named = fs.lstatSync(file)
+    if (!regular(written) || !sameIdentity(written, named) || written.dev !== created.dev || written.ino !== created.ino || written.size !== body.length) unknown('write drift')
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
+  finally { if (fd !== undefined) closeFd(fd, primary) }
+  ctx.guard(); fs.fsyncSync(dir.fd)
+  const snapshot = ctx.scope.read(dir, name)
+  if (!snapshot.raw.equals(body)) unknown('write readback')
+  ctx.guard()
+  return snapshot
+}
+function syncExisting(ctx, snapshot) {
+  let current, primary
+  try {
+    ctx.guard(); ctx.scope.unchanged(snapshot)
+    current = ctx.scope.read(snapshot.dir, snapshot.name, { keep: true })
+    if (!equal(snapshot.ref, current.ref) || !sameIdentity(snapshot.stat, current.stat)) unknown('durability readback')
+    ctx.guard(); fs.fsyncSync(current.fd)
+    ctx.guard(); fs.fsyncSync(snapshot.dir.fd)
+    const after = ctx.scope.read(snapshot.dir, snapshot.name)
+    if (!after.raw.equals(snapshot.raw) || !sameIdentity(snapshot.stat, after.stat)) unknown('durability drift')
+  } catch (error) { primary = error; throw error }
+  finally {
+    if (current?.fd !== undefined) {
+      const index = ctx.scope.resources.indexOf(current.fd)
+      if (index >= 0) ctx.scope.resources.splice(index, 1)
+      closeFd(current.fd, primary)
+    }
+  }
+}
+function unlinkChecked(ctx, snapshot, beforeUnlink) {
+  ctx.guard(); beforeUnlink()
+  const current = ctx.scope.read(snapshot.dir, snapshot.name)
+  if (!sameIdentity(snapshot.stat, current.stat) || !snapshot.raw.equals(current.raw)) unknown('unlink target drift')
+  ctx.guard(); beforeUnlink()
+  fs.unlinkSync(childPath(snapshot.dir, snapshot.name))
+  ctx.guard(); fs.fsyncSync(snapshot.dir.fd)
+  if (ctx.scope.exists(snapshot.dir, snapshot.name)) unknown('unlink readback')
+}
+
+function exactNames(actual, expected) {
+  if (!equal(actual, [...expected].sort())) unknown('journal inventory')
+}
+function journal(ctx) {
+  const baseDir = ctx.scope.optionalDir(ctx.base)
+  if (!baseDir) return null
+  const names = ctx.scope.list(baseDir)
+  if (names.some(name => !['requests', 'active.json', 'intent.json'].includes(name))) unknown('namespace contents')
+  return baseDir
+}
+const sequenceName = sequence => `${String(sequence).padStart(8, '0')}.json`
+function ownerDirs(ctx, requestId, create = false) {
+  if (typeof requestId !== 'string' || !REQUEST_ID.test(requestId)) unknown('request directory')
+  const flags = { create, guard: ctx.guard }
+  const requests = ctx.scope.dir(path.join(ctx.base, 'requests'), flags)
+  const owner = ctx.scope.dir(path.join(requests.path, requestId), flags)
+  const events = ctx.scope.dir(path.join(owner.path, 'events'), flags)
+  const records = ctx.scope.dir(path.join(owner.path, 'records'), flags)
+  return { requests, owner, events, records }
+}
+function boundRef(ctx, writerRef, request) {
+  validateRef(writerRef, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  const subject = normalSubject({ episode: `ep${request.episode}`, airDate: request.air_date, slotType: request.slot_type })
+  if (writerRef.request_id !== request.request_id || writerRef.request_sha256 !== digest(request) ||
+      writerRef.authority_binding_id !== ctx.authority.binding_id || writerRef.subject_id !== subject.id) unknown('request / authority / subject binding')
+}
+
+// Load every immutable record and event belonging to this request, deriving each
+// path from its role. No mutable active pointer selects a historical record.
+function loadHistory(ctx, requestId, expectedRef) {
+  const dirs = ownerDirs(ctx, requestId)
+  exactNames(ctx.scope.list(dirs.owner), ['request.json', 'events', 'records'])
+  const recordNames = ctx.scope.list(dirs.records), eventNames = ctx.scope.list(dirs.events)
+  if (![1, 2].includes(recordNames.length)) unknown('record count')
+  const expectedNames = Array.from({ length: recordNames.length }, (_, index) => sequenceName(index + 1))
+  exactNames(recordNames, expectedNames); exactNames(eventNames, expectedNames)
+  const requestSnapshot = ctx.scope.read(dirs.owner, 'request.json'), request = parse(requestSnapshot)
+  validateRequest(request, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  if (request.request_id !== requestId) unknown('request directory identity')
+  let writerRef
+  const records = [], events = []
+  for (let sequence = 1; sequence <= recordNames.length; sequence++) {
+    const recordSnapshot = ctx.scope.read(dirs.records, sequenceName(sequence)), record = parse(recordSnapshot)
+    const eventSnapshot = ctx.scope.read(dirs.events, sequenceName(sequence)), event = parse(eventSnapshot)
+    const state = sequence === 1 ? 'PREPARING' : 'CANCELLED'
+    if (!hasExactKeys(record, RECORD_KEYS) || record.schema !== 'podcast-native-writer-record/v3' ||
+        record.state !== state || record.sequence !== sequence || !validTimestamp(record.observed_at)) unknown('record schema')
+    boundRef(ctx, record.writer_ref, request)
+    if (!writerRef) writerRef = record.writer_ref
+    else if (!equal(writerRef, record.writer_ref)) unknown('writer chain')
+    refMatches(record.request_ref, requestSnapshot); refMatches(record.event_ref, eventSnapshot)
+    if (!hasExactKeys(event, EVENT_KEYS) || event.schema !== 'podcast-native-writer-event/v3' ||
+        event.owner_id !== writerRef.owner_id || event.request_sha256 !== writerRef.request_sha256 ||
+        event.sequence !== sequence || event.state !== state || event.observed_at !== record.observed_at) unknown('event schema / record binding')
+    if (sequence === 1) {
+      if (record.cancel !== null || event.previous_ref !== null ||
+          !hasExactKeys(event.transition, ['request_ref']) || !equal(event.transition.request_ref, requestSnapshot.ref)) unknown('preparing transition')
+    } else {
+      validateCancel(record.cancel, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+      if (!hasExactKeys(event.transition, ['cancel', 'previous_record_ref']) ||
+          !equal(event.transition.cancel, record.cancel) || !equal(event.previous_ref, events[0].snapshot.ref) ||
+          !equal(event.transition.previous_record_ref, records[0].snapshot.ref) || record.observed_at < records[0].value.observed_at) unknown('cancelled transition')
+      refMatches(event.previous_ref, events[0].snapshot)
+      refMatches(event.transition.previous_record_ref, records[0].snapshot)
+    }
+    records.push({ snapshot: recordSnapshot, value: record })
+    events.push({ snapshot: eventSnapshot, value: event })
+  }
+  if (expectedRef && !equal(writerRef, expectedRef)) fail('NATIVE_WRITER_REF_INVALID')
+  exactNames(ctx.scope.list(dirs.owner), ['request.json', 'events', 'records'])
+  exactNames(ctx.scope.list(dirs.records), expectedNames); exactNames(ctx.scope.list(dirs.events), expectedNames)
+  for (const snapshot of [requestSnapshot, ...records.map(item => item.snapshot), ...events.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+  const latest = records.at(-1)
+  return { dirs, request, requestSnapshot, writerRef, records, events, record: latest.value, recordSnapshot: latest.snapshot }
+}
+function readPointer(ctx, baseDir) {
+  const snapshot = ctx.scope.read(baseDir, 'active.json', { optional: true })
+  if (!snapshot) return null
+  const value = parse(snapshot)
+  if (!hasExactKeys(value, ACTIVE_KEYS) || value.schema !== 'podcast-native-writer-active/v3' ||
+      typeof value.owner_id !== 'string' || !SHA.test(value.owner_id) || typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id)) unknown('active schema')
+  validateFileRef(value.record_ref)
+  return { snapshot, value }
+}
+function pointerMatches(pointer, history) {
+  if (!pointer || pointer.value.owner_id !== history.writerRef.owner_id || pointer.value.request_id !== history.request.request_id ||
+      !equal(pointer.value.record_ref, history.records[0].snapshot.ref)) unknown('active preparing pointer')
+}
+function readIntent(ctx, baseDir) {
+  const snapshot = ctx.scope.read(baseDir, 'intent.json', { optional: true })
+  if (!snapshot) return null
+  const value = parse(snapshot)
+  if (!hasExactKeys(value, INTENT_KEYS) || value.schema !== 'podcast-native-writer-intent/v3' ||
+      !['reserve', 'cancel'].includes(value.operation) || !validTimestamp(value.observed_at)) unknown('intent schema')
+  validateRequest(value.request, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  boundRef(ctx, value.writer_ref, value.request)
+  if (value.operation === 'reserve') {
+    if (value.previous_record_ref !== null || value.cancel !== null) unknown('reserve intent')
+  } else {
+    validateFileRef(value.previous_record_ref)
+    validateCancel(value.cancel, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  }
+  return { snapshot, value }
+}
+function intentMatches(intent, history, operation) {
+  if (!intent || intent.value.operation !== operation || !equal(intent.value.writer_ref, history.writerRef) ||
+      !equal(intent.value.request, history.request) || intent.value.observed_at !== history.record.observed_at) unknown('intent history binding')
+  if (operation === 'cancel' && (history.record.state !== 'CANCELLED' ||
+      !equal(intent.value.previous_record_ref, history.records[0].snapshot.ref) || !equal(intent.value.cancel, history.record.cancel))) unknown('cancel intent history binding')
+  if (operation === 'reserve' && history.record.state !== 'PREPARING') unknown('reserve after-state')
+}
+function stableHistory(ctx, history) {
+  for (const snapshot of [history.requestSnapshot, ...history.events.map(item => item.snapshot), ...history.records.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+  exactNames(ctx.scope.list(history.dirs.owner), ['request.json', 'events', 'records'])
+  const expected = history.records.map((_item, index) => sequenceName(index + 1))
+  exactNames(ctx.scope.list(history.dirs.events), expected); exactNames(ctx.scope.list(history.dirs.records), expected)
+}
+function stableFiles(ctx, history) {
+  for (const snapshot of [history.requestSnapshot, ...history.events.map(item => item.snapshot), ...history.records.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+}
+
+// Only a new reservation examines all owners. A completed historical NOOP never
+// follows a newer owner's mutable active pointer or repeats current admission.
+function scanJournal(ctx, baseDir) {
+  if (readIntent(ctx, baseDir)) unknown('pending global intent')
+  const requestsDir = ctx.scope.dir(path.join(ctx.base, 'requests'))
+  const names = ctx.scope.list(requestsDir)
+  if (!names.length || names.some(name => !REQUEST_ID.test(name))) unknown('empty or unknown owners')
+  const histories = names.map(name => loadHistory(ctx, name))
+  const preparing = histories.filter(item => item.record.state === 'PREPARING')
+  const pointer = readPointer(ctx, baseDir)
+  if (preparing.length > 1 || preparing.length !== Number(Boolean(pointer))) unknown('orphan or multiple owners')
+  if (pointer) {
+    const active = histories.find(item => item.request.request_id === pointer.value.request_id)
+    if (!active || active.record.state !== 'PREPARING') unknown('terminal active pointer')
+    pointerMatches(pointer, active)
+    for (const history of histories) stableHistory(ctx, history)
+    return { histories, active, pointer }
+  }
+  for (const history of histories) stableHistory(ctx, history)
+  return { histories, active: null, pointer: null }
+}
+function existingRequest(ctx, requestId) {
+  const requestsDir = ctx.scope.optionalDir(path.join(ctx.base, 'requests'))
+  if (!requestsDir || !ctx.scope.exists(requestsDir, requestId)) return null
+  return loadHistory(ctx, requestId)
+}
+
+function admission(ctx, request) {
+  // Let the original contract helper validate the real registry and type bytes;
+  // its explicit source paths refer to our already verified regular descriptors.
+  const registry = ctx.scope.read(ctx.rootDir, 'episode-registry.json', { keep: true })
+  const tools = ctx.scope.dir(path.join(ctx.root, 'tools'))
+  const types = ctx.scope.read(tools, 'episode-types.json', { keep: true })
+  parse(registry); parse(types)
+  const contract = loadEpisodeContract({ podcastDir: ctx.root, episodeArg: 'auto',
+    episodeRegistryPath: fdPath(registry.fd), episodeTypesPath: fdPath(types.fd) })
+  ctx.scope.unchanged(registry); ctx.scope.unchanged(types)
+  if (contract.sources.episodeRegistry.sha256 !== registry.ref.sha256 || contract.sources.episodeTypes.sha256 !== types.ref.sha256) unknown('contract source drift')
+  if (request.episode !== contract.episode || request.air_date !== contract.registry.air_date ||
+      request.slot_type !== contract.registry.slot_type) fail('NATIVE_WRITER_REQUEST_INVALID')
+  if (!['planned', 'in_production'].includes(contract.registry.status)) fail('NATIVE_WRITER_EPISODE_INACTIVE')
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date())
+  const day = Object.fromEntries(parts.map(item => [item.type, item.value]))
+  const today = `${day.year}-${day.month}-${day.day}`
+  if (request.mode === 'normal' && request.air_date !== today) fail('NATIVE_WRITER_NORMAL_DATE_INVALID')
+  if (request.mode === 'future-prepare' && request.air_date <= today) fail('NATIVE_WRITER_FUTURE_DATE_INVALID')
+  const markers = [['recording-binding.json'], ['cowork', 'recording-completed.json'],
+    ['cowork', 'author-transaction.json'], ['cowork', 'inbox-transaction.json']]
+  const check = () => {
+    ctx.scope.unchanged(registry); ctx.scope.unchanged(types)
+    for (const relative of markers) {
+      const directory = ctx.scope.optionalDir(path.join(ctx.root, `ep${request.episode}`, ...relative.slice(0, -1)))
+      if (directory && ctx.scope.exists(directory, relative.at(-1))) fail('NATIVE_WRITER_ADMISSION_BLOCKED')
+    }
+  }
+  check()
+  ctx.checks.push(check)
+  return contract
+}
+function result(history, status) {
+  return freeze({ status, writer_ref: copy(history.writerRef), state: history.record.state, observed_at: history.record.observed_at })
+}
+
+function finishReservation(ctx, baseDir, history, intent, pointer, resync = false) {
+  intentMatches(intent, history, 'reserve'); pointerMatches(pointer, history)
+  const unchanged = () => {
+    stableHistory(ctx, history)
+    ctx.scope.unchanged(intent.snapshot); ctx.scope.unchanged(pointer.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value) || !equal(readPointer(ctx, baseDir)?.value, pointer.value)) unknown('reserve cleanup binding')
+  }
+  unchanged()
+  if (resync) {
+    for (const snapshot of [history.requestSnapshot, history.events[0].snapshot, history.records[0].snapshot, pointer.snapshot]) syncExisting(ctx, snapshot)
+  }
+  unchanged()
+  unlinkChecked(ctx, intent.snapshot, unchanged)
+}
+function finishCancellation(ctx, baseDir, history, intent, resync = false) {
+  intentMatches(intent, history, 'cancel')
+  const pointer = readPointer(ctx, baseDir)
+  if (pointer) pointerMatches(pointer, history)
+  const unchanged = () => {
+    stableHistory(ctx, history); ctx.scope.unchanged(intent.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value)) unknown('cancel cleanup intent')
+    const current = readPointer(ctx, baseDir)
+    if (pointer) {
+      if (!current || !sameIdentity(pointer.snapshot.stat, current.snapshot.stat) || !equal(pointer.value, current.value)) unknown('cancel cleanup pointer')
+    } else if (current) unknown('foreign pointer during cleanup')
+  }
+  unchanged()
+  if (resync) {
+    // A complete after-state can establish its durability on exact recovery;
+    // partial events/records cannot reach this path and are never reconstructed.
+    syncExisting(ctx, history.events[1].snapshot); syncExisting(ctx, history.records[1].snapshot)
+  }
+  unchanged()
+  if (pointer) unlinkChecked(ctx, pointer.snapshot, unchanged)
+  const released = () => {
+    stableHistory(ctx, history); ctx.scope.unchanged(intent.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value) || readPointer(ctx, baseDir)) unknown('cancel cleanup release')
+  }
+  released()
+  unlinkChecked(ctx, intent.snapshot, released)
+}
+
+export async function requestNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'request'], ['podcastDir', 'request', 'permit'], 'NATIVE_WRITER_REQUEST_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const request = ownWire(args.request, REQUEST_KEYS, validateRequest, 'NATIVE_WRITER_REQUEST_INVALID')
+    const requestSha = digest(request)
+    return await withPermit(root, args.permit, permit => inContext(root, permit, ctx => {
+      let baseDir = journal(ctx)
+      if (baseDir) {
+        const intent = readIntent(ctx, baseDir)
+        const prior = existingRequest(ctx, request.request_id)
+        if (prior) {
+          if (prior.writerRef.request_sha256 !== requestSha) fail('NATIVE_WRITER_REQUEST_CONFLICT')
+          if (intent) {
+            // A reserve is resumable only once its complete own after-state and
+            // active pointer already exist. No missing journal bytes are made up.
+            const pointer = readPointer(ctx, baseDir)
+            finishReservation(ctx, baseDir, prior, intent, pointer, true)
+          } else if (prior.record.state === 'PREPARING') {
+            const scanned = scanJournal(ctx, baseDir)
+            if (!scanned.active || !equal(scanned.active.writerRef, prior.writerRef)) unknown('own preparing owner')
+          }
+          return result(prior, 'WRITER_REUSED')
+        }
+        if (intent) unknown('pending global intent')
+        const scanned = scanJournal(ctx, baseDir)
+        if (scanned.active) return freeze({ status: 'WRITER_BUSY', model_counter: 0 })
+        ctx.checks.push(() => { for (const history of scanned.histories) stableHistory(ctx, history) })
+      }
+      admission(ctx, request)
+      ctx.guard()
+      if (!baseDir) baseDir = ctx.scope.dir(ctx.base, { create: true, guard: ctx.guard })
+      if (readIntent(ctx, baseDir) || readPointer(ctx, baseDir)) unknown('reservation pre-state changed')
+      const subject = normalSubject({ episode: `ep${request.episode}`, airDate: request.air_date, slotType: request.slot_type })
+      const writerRef = freeze({ schema: 'podcast-native-writer-ref/v1', owner_id: crypto.randomBytes(32).toString('hex'),
+        request_id: request.request_id, request_sha256: requestSha, authority_binding_id: ctx.authority.binding_id, subject_id: subject.id })
+      const at = timestamp()
+      const intentSnapshot = writeOnce(ctx, baseDir, 'intent.json', { schema: 'podcast-native-writer-intent/v3', operation: 'reserve',
+        writer_ref: writerRef, request, observed_at: at, previous_record_ref: null, cancel: null })
+      const intentCheck = () => ctx.scope.unchanged(intentSnapshot)
+      ctx.checks.push(intentCheck)
+      // The global intent is durable and read back before any request directory.
+      const dirs = ownerDirs(ctx, request.request_id, true)
+      const requestSnapshot = writeOnce(ctx, dirs.owner, 'request.json', request)
+      const eventSnapshot = writeOnce(ctx, dirs.events, sequenceName(1), { schema: 'podcast-native-writer-event/v3',
+        owner_id: writerRef.owner_id, request_sha256: requestSha, sequence: 1, previous_ref: null,
+        state: 'PREPARING', observed_at: at, transition: { request_ref: requestSnapshot.ref } })
+      const recordSnapshot = writeOnce(ctx, dirs.records, sequenceName(1), { schema: 'podcast-native-writer-record/v3',
+        request_ref: requestSnapshot.ref, writer_ref: writerRef, state: 'PREPARING', sequence: 1, event_ref: eventSnapshot.ref, cancel: null, observed_at: at })
+      const activeSnapshot = writeOnce(ctx, baseDir, 'active.json', { schema: 'podcast-native-writer-active/v3',
+        owner_id: writerRef.owner_id, request_id: request.request_id, record_ref: recordSnapshot.ref })
+      const history = loadHistory(ctx, request.request_id, writerRef)
+      ctx.checks.splice(ctx.checks.indexOf(intentCheck), 1)
+      finishReservation(ctx, baseDir, history, { snapshot: intentSnapshot, value: parse(intentSnapshot) },
+        { snapshot: activeSnapshot, value: parse(activeSnapshot) })
+      return result(history, 'WRITER_RESERVED')
+    }))
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_REQUEST_INVALID') }
+}
+
+export function readNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'writerRef'], ['podcastDir', 'writerRef', 'permit'], 'NATIVE_WRITER_REF_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const writerRef = ownWire(args.writerRef, REF_KEYS, validateRef, 'NATIVE_WRITER_REF_INVALID')
+    if (args.permit !== undefined) checkPermit(root, args.permit)
+    return inContext(root, args.permit, ctx => {
+      const history = loadHistory(ctx, writerRef.request_id, writerRef)
+      if (history.record.state === 'PREPARING') {
+        const baseDir = journal(ctx)
+        if (!baseDir) unknown('missing own active namespace')
+        pointerMatches(readPointer(ctx, baseDir), history)
+        const intent = readIntent(ctx, baseDir)
+        if (intent) intentMatches(intent, history, 'reserve')
+      }
+      ctx.guard()
+      return freeze({ status: 'WRITER_READ', writer_ref: copy(history.writerRef), request: copy(history.request),
+        state: history.record.state, sequence: history.record.sequence, request_ref: copy(history.requestSnapshot.ref),
+        event_ref: copy(history.events.at(-1).snapshot.ref), record_ref: copy(history.recordSnapshot.ref), observed_at: history.record.observed_at })
+    })
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN') }
+}
+
+export async function cancelNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'writerRef', 'cancel'], ['podcastDir', 'writerRef', 'cancel', 'permit'], 'NATIVE_WRITER_CANCEL_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const writerRef = ownWire(args.writerRef, REF_KEYS, validateRef, 'NATIVE_WRITER_REF_INVALID')
+    const cancel = ownWire(args.cancel, CANCEL_KEYS, validateCancel, 'NATIVE_WRITER_CANCEL_INVALID')
+    return await withPermit(root, args.permit, permit => inContext(root, permit, ctx => {
+      const baseDir = journal(ctx)
+      if (!baseDir) unknown('missing journal')
+      const history = loadHistory(ctx, writerRef.request_id, writerRef)
+      if (history.record.state === 'CANCELLED') {
+        if (!equal(history.record.cancel, cancel)) fail('NATIVE_WRITER_CANCEL_CONFLICT')
+        const intent = readIntent(ctx, baseDir)
+        if (intent) finishCancellation(ctx, baseDir, history, intent, true)
+        return result(history, 'WRITER_REUSED')
+      }
+      const scanned = scanJournal(ctx, baseDir)
+      if (!scanned.active || !equal(scanned.active.writerRef, writerRef)) unknown('cancel foreign owner')
+      pointerMatches(scanned.pointer, history)
+      const at = timestamp()
+      const intentSnapshot = writeOnce(ctx, baseDir, 'intent.json', { schema: 'podcast-native-writer-intent/v3', operation: 'cancel',
+        writer_ref: writerRef, request: history.request, observed_at: at, previous_record_ref: history.records[0].snapshot.ref, cancel })
+      const appendCheck = () => {
+        stableFiles(ctx, history)
+        ctx.scope.unchanged(intentSnapshot); ctx.scope.unchanged(scanned.pointer.snapshot)
+      }
+      ctx.checks.push(appendCheck)
+      const eventSnapshot = writeOnce(ctx, history.dirs.events, sequenceName(2), { schema: 'podcast-native-writer-event/v3',
+        owner_id: writerRef.owner_id, request_sha256: writerRef.request_sha256, sequence: 2, previous_ref: history.events[0].snapshot.ref,
+        state: 'CANCELLED', observed_at: at, transition: { cancel, previous_record_ref: history.records[0].snapshot.ref } })
+      writeOnce(ctx, history.dirs.records, sequenceName(2), { schema: 'podcast-native-writer-record/v3', request_ref: history.requestSnapshot.ref,
+        writer_ref: writerRef, state: 'CANCELLED', sequence: 2, event_ref: eventSnapshot.ref, cancel, observed_at: at })
+      const terminal = loadHistory(ctx, writerRef.request_id, writerRef)
+      ctx.checks.splice(ctx.checks.indexOf(appendCheck), 1)
+      finishCancellation(ctx, baseDir, terminal, { snapshot: intentSnapshot, value: parse(intentSnapshot) })
+      return result(terminal, 'WRITER_CANCELLED')
+    }))
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_CANCEL_INVALID') }
+}
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_K-INODE-INDEPENDENT-SOURCE-PREDEV-20261027

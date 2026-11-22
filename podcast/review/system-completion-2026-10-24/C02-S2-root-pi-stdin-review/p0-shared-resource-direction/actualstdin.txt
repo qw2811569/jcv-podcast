@@ -1,0 +1,23 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root具名最小方向：首次讀取至同一native operation的固定資源帳
+沿原05a，0tools/Sourceexec/write/delegation。原A/B2/B3/C負件保留、原P0 dev4+uniqueFinal1仍全0／T100凍，沒有採用或GO。你完整44Source審已完成；Root認C容量問題成立，explorer更核W在A mint之前已經read三個roles，不能只修IMAP whole()。B selection單檔root參數、W/P前次兩P1都有窄修候選；A metadata/content真Cloud44784B8af3721c方向成立但ownrename wholeBytes漏charge、非ownFD開後才count、promotion讀前ns缺一道。全部只候選。Source-only input8f38f2cd690e8cffc854cde3cb9836df0f95dd5a/tree6820d267123dc5127b8eba3e611cc359b010e503：1670/44，僅W/P/A/selection四overlay，其他1666含T exact；不是runtime projection/seal。
+
+實鏈：withNativeWriterMutex先new FileScope再鎖/產permit；inContext另new FileScope，authority binding/anchor/loadHistory先讀；capturePreparationIndustryMap先pinPreparationReadPath→FileScope.read(fs.readFileSync)三role，才captureNativeIndustryMapBinding→BindingReadScope.whole(Buffer.alloc(size))；A context更晚mint。因此「從三role前才建帳」仍漏較早authority/journal的FileScope reads。
+
+Root建議同一有界Source票、既有owner W/A/IMAP（必要P.ReadScope也在原44內，不加新檔）：
+1. 純quota/private opaque resource ledger放既有A module，固定32MiB/content file、256MiB distinct bytes、1024 physical files、256 dirs、原depth32；不是file authority、沒有IO/callback/approval、沒有第二journal或可設定limits。真正shared Writer/Phase class，首次quota錯typed並保原cause/first poison；後續guard不可繞過poison。
+2. 最早W FileScope建構即mint自己budget；withMutex scope的ledger由真opaque permit私有一次綁定，inContext在任何讀前取同一ledger。readonly/無permit scope自行mint有界budget。若要跨module registry，只能由W在公開permit前一次登記、不可caller改綁/重置，ledger不賦予任何路徑／寫入權。W public10 API／原permit權限不改。
+3. W FileScope讀取在open/alloc/read前quota precheck，原fs.readFileSync換有限同FD positional wholebytes+EOF，原named/held/ns/size/hash與primary保留；物理file/dir slots與content bytes分開、同dev:ino content只記一次，metadata無關大WAV不讀內容。scope verify/readback重讀不能重購額。
+4. IMAP只native capture接續W ledger（native standalone capture可自己mint/自己退休，legacy resolver語意不改）；open前reserve、whole allocation/read前precheck，迴圈freeze receipts不能開過bound再拒。active scope/handoff沿原instance，verify共享去重，不先退休重開新額度。
+5. A createNativeReadContext只加私有optional resources handle，W必傳同一，standalone自己mint。所有wholeBytes包含own guard rename都集中charge，不能只ensureContent記帳；metadata slot在open前、promotion讀前比原ns。W original snapshot.raw仍Buffer，A wrapper null/full/lease三狀態保原雙證、typed firsterror、offset、ambient及ownrename舊observed不rebaseline。
+6. 預算同原transaction持有，子scope close只關自有FD、不退款/重置共享counter；最後W mutex/owner scope在A/IMAP等既有close順序後退休。P public ReadScope若仍直接whole Buffer而無prealloc cap，至少用相同ledger規則的standalone有界scope；若在真permit內與W並存則沿該私有ledger，不借其他operation額度。請明指是否必須列第四P owner，不能留同類firstread漏口。
+
+不改B/C業務規則、政策歷史、Q/manifest、provider/grant/raw3/正式環境、frozenT/capture/helper；不增加泛型IO框架。caller reader callback／approved flag／外部注入budget/lower-limit authority禁止。所有code作者Source-only、0AST/syntax/import/probe/suite/模型/再派工。修後Root/原Pi完整Source＋freeze closure才任何SUT；這次不授launch。
+
+請裁ADOPT_MODS/REJECT此最小source方向，給精確必要owner、共享帳生命週期、第一producer錯誤品牌／自有writes不誤算、quota不能當authority之界線；不要擴成全新filesystem manager。真legaldomain仍須同原frozenT正常EP>=63 Wed IMAP證，不能拿cap常數作已通過。
+
+另請判斷後續開發順序：在合作private synthetic fixture、無models/network/formal services、固定原11selectors/100IDs/6goldens的受控SUT環境，已知prealloc caps缺口是否必須全閉才准dev1，或可在保REJECT/SourceReady:false/原cap與全部assertions/固定profile與fullcapture下，給一次DIAGNOSTIC_ONLY dev1先查真正常鏈？Root不會因診斷PASS採Source或跑CI/formal，不改manifest謊稱approved。若你認原gate不准，Root沿joint Source修完再跑，不自行繞過。兩個裁定分開回，無立即launch。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-shared-resource-direction

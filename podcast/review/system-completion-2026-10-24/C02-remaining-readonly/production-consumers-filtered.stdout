@@ -1,0 +1,39 @@
+podcast/tools/check-editorial-intake.mjs:9:import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
+podcast/tools/check-editorial-intake.mjs:440:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/check-editorial-intake.mjs:523:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/run-slot.mjs:36:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/run-slot.mjs:664:        const closure = confirmedDualMarketClosure(asOfDate)
+podcast/tools/collect-market-pack.mjs:37:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/collect-market-pack.mjs:70:candidateDates = candidateDates.filter((date) => !confirmedDualMarketClosure(date))
+podcast/tools/resolve-market-baseline.mjs:3:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/resolve-market-baseline.mjs:17:const closure = confirmedDualMarketClosure(candidate)
+podcast/tools/podcast-biaotai-preview.mjs:12:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/podcast-biaotai-preview.mjs:75:  const closure = confirmedDualMarketClosure(target.airDate)
+podcast/tools/prepare-reveal-inputs.mjs:12:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/prepare-reveal-inputs.mjs:40:  const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
+podcast/tools/lib/wednesday-market-projection.mjs:8:import { confirmedDualMarketClosure } from './market-closure.mjs'
+podcast/tools/lib/wednesday-market-projection.mjs:45:const tradingDay = iso => ![0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay()) && !confirmedDualMarketClosure(iso)
+podcast/tools/lib/wednesday-market-projection.mjs:152:    const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/prepare-cowork-materials.mjs:272:  const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
+podcast/tools/prepare-cowork-materials.mjs:278:    allowSystemicGap: Boolean(confirmedDualMarketClosure(selection.asOfDate)),
+podcast/tools/run-podcast-release-job.mjs:8:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/run-podcast-release-job.mjs:52:  const baselineClosure = confirmedDualMarketClosure(scheduledBaseline)
+podcast/tools/check-research-mainline-strategy.mjs:38:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/check-research-mainline-strategy.mjs:426:  const expectedRevealEnd = confirmedDualMarketClosure(current.air_date)?.last_complete_session
+podcast/tools/lib/editorial-intake.mjs:2:import { confirmedDualMarketClosure, requiredClosureRecheck } from './market-closure.mjs'
+podcast/tools/lib/editorial-intake.mjs:445:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/selection-validation.mjs:10:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/selection-validation.mjs:96:    || confirmedDualMarketClosure(new Date(baselineMs).toISOString().slice(0, 10))) baselineMs -= 86_400_000
+podcast/tools/selection-validation.mjs:109:  if (calendar === undefined && weekdays.some(day => confirmedDualMarketClosure(day))) {
+podcast/tools/selection-validation.mjs:132:      if (row.status === 'CLOSED' && !confirmedDualMarketClosure(day)) {
+podcast/tools/selection-validation.mjs:135:      if (row.status === 'COMPLETE' && confirmedDualMarketClosure(day)) {
+podcast/tools/lib/hybrid-quadrant-selection.mjs:21:import { confirmedDualMarketClosure } from './market-closure.mjs'
+podcast/tools/lib/hybrid-quadrant-selection.mjs:417:    const closure = confirmedDualMarketClosure(slotEnd)
+podcast/tools/lib/closure-witness.mjs:159:export function readClosureBundle({ root, bundlePath, expectedGeneration }) {
+podcast/tools/lib/closure-witness.mjs:161:  if (!hex(expectedGeneration)) throw Error('EXPECTED_GENERATION_INVALID')
+podcast/tools/lib/closure-witness.mjs:163:  if (sha256(source.bytes) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+podcast/tools/lib/closure-witness.mjs:167:  if (sha256(Buffer.from(JSON.stringify(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+podcast/tools/lib/closure-witness.mjs:168:  const result = freezeVerifiedSnapshot({ ...bundle, generation: expectedGeneration })
+podcast/tools/lib/market-closure.mjs:17:export function confirmedDualMarketClosure(airDate, sourceBundle = null) {
+podcast/tools/lib/market-closure.mjs:20:    return Object.freeze({ last_complete_session: null, reason: '官方臨時全日休市', source_generation: sourceBundle.generation })
+podcast/tools/lib/market-closure.mjs:28:  const closure = confirmedDualMarketClosure(airDate)

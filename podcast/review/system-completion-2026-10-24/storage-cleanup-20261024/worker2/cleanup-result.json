@@ -1,0 +1,87 @@
+{
+  "schema": "p3-storage-bounded-cleanup/v1",
+  "started": 1792805215.562544,
+  "status": "REMOVED_EXACT_REBUILDABLE_CACHES",
+  "roots": [
+    "/home/chenkuichen/.vscode-server/cli/servers/Stable-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1",
+    "/home/chenkuichen/.vscode-server/code-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1",
+    "/home/chenkuichen/.vscode-server/extensions/anthropic.claude-code-2.1.307-linux-x64",
+    "/home/chenkuichen/.vscode-server/extensions/openai.codex-audio-26.1007.21434",
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.chatgpt-26.51021.22027-linux-x64",
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/anthropic.claude-code-2.1.309-linux-x64",
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.codex-audio-26.1021.22027",
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/.trash"
+  ],
+  "firstActiveCheck": {
+    "at": 1792805215.4157639,
+    "referenceCount": 1539,
+    "inodeCount": 1656,
+    "targetMatches": []
+  },
+  "before": {
+    "/": {
+      "availableBytes": 17401618432,
+      "freeBytes": 17418395648,
+      "freeInodes": 29664547
+    },
+    "/mnt/data": {
+      "availableBytes": 12074930176,
+      "freeBytes": 12091707392,
+      "freeInodes": 11870838
+    }
+  },
+  "files": 4342,
+  "allocatedByMount": {
+    "/": 1567678464
+  },
+  "removedRegularFiles": 3646,
+  "removedSymlinks": 0,
+  "removedDirectories": 696,
+  "unlinkedAllocatedRegularBytes": 1564819456,
+  "finalActiveCheck": {
+    "at": 1792805215.9543896,
+    "referenceCount": 1549,
+    "inodeCount": 1666,
+    "targetMatches": []
+  },
+  "beforeMutation": {
+    "/": {
+      "availableBytes": 17379905536,
+      "freeBytes": 17396682752,
+      "freeInodes": 29664517
+    },
+    "/mnt/data": {
+      "availableBytes": 12074930176,
+      "freeBytes": 12091707392,
+      "freeInodes": 11870838
+    }
+  },
+  "after": {
+    "/": {
+      "availableBytes": 18963488768,
+      "freeBytes": 18980265984,
+      "freeInodes": 29668860
+    },
+    "/mnt/data": {
+      "availableBytes": 12074930176,
+      "freeBytes": 12091707392,
+      "freeInodes": 11870838
+    }
+  },
+  "availableDeltaBytes": {
+    "/": 1583583232,
+    "/mnt/data": 0
+  },
+  "rootAbsent": {
+    "/home/chenkuichen/.vscode-server/cli/servers/Stable-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1": true,
+    "/home/chenkuichen/.vscode-server/code-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1": true,
+    "/home/chenkuichen/.vscode-server/extensions/anthropic.claude-code-2.1.307-linux-x64": true,
+    "/home/chenkuichen/.vscode-server/extensions/openai.codex-audio-26.1007.21434": true,
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.chatgpt-26.51021.22027-linux-x64": true,
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/anthropic.claude-code-2.1.309-linux-x64": true,
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.codex-audio-26.1021.22027": true,
+    "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/.trash": true
+  },
+  "finished": 1792805216.5608652,
+  "attribution": "Unlinked single-link allocated bytes are measured cache blocks; df/statvfs deltas are contemporaneous and can include other agents writes."
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "k2-u1-r1-native-actual16-readback/v1",
+  "at": "2026-10-24T10:44:52.383292+00:00",
+  "task": "task_e_6adc88ef42188323b1166f255e5b0991",
+  "runtime": {
+    "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "version": "v22.22.2",
+    "pid": 6189,
+    "cwd": "/workspace/jcv-podcast",
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--import",
+      "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "podcast/tools/lib/closure-witness.test.mjs",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    "utc_start": "2026-10-24T10:33:38.532176279Z",
+    "utc_end": "2026-10-24T10:33:44.005064767Z",
+    "elapsed_ns": 5453016956,
+    "stdout": "focused5.stdout",
+    "stderr": "focused5.stderr",
+    "exit_code": 0,
+    "footer": "complete focused5 single attempt"
+  },
+  "raw_stdout_bytes": 9601,
+  "raw_stdout_sha256": "676aafc8c85bdd58741ca299cc2f84f2f6dab3f5ee79ac2127239e233276c363",
+  "stderr_bytes": 0,
+  "footer": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "original16_actual_TAP": [
+    {
+      "finiteID": "O16-P0",
+      "actual_full_subtest_name": "O16-P0-normal-default-clock",
+      "native_TAP_ok_number": 1,
+      "native_stdout_line": 71,
+      "source_ID_declaration_line": 45,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N1",
+      "actual_full_subtest_name": "O16-N1",
+      "native_TAP_ok_number": 2,
+      "native_stdout_line": 77,
+      "source_ID_declaration_line": 48,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N2",
+      "actual_full_subtest_name": "O16-N2",
+      "native_TAP_ok_number": 3,
+      "native_stdout_line": 83,
+      "source_ID_declaration_line": 49,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N3",
+      "actual_full_subtest_name": "O16-N3",
+      "native_TAP_ok_number": 4,
+      "native_stdout_line": 89,
+      "source_ID_declaration_line": 50,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N4",
+      "actual_full_subtest_name": "O16-N4",
+      "native_TAP_ok_number": 5,
+      "native_stdout_line": 95,
+      "source_ID_declaration_line": 51,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N5",
+      "actual_full_subtest_name": "O16-N5",
+      "native_TAP_ok_number": 6,
+      "native_stdout_line": 101,
+      "source_ID_declaration_line": 52,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N6",
+      "actual_full_subtest_name": "O16-N6",
+      "native_TAP_ok_number": 7,
+      "native_stdout_line": 107,
+      "source_ID_declaration_line": 53,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-N7",
+      "actual_full_subtest_name": "O16-N7",
+      "native_TAP_ok_number": 8,
+      "native_stdout_line": 113,
+      "source_ID_declaration_line": 54,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "actual_full_subtest_name": "O16-A-market-census",
+      "native_TAP_ok_number": 9,
+      "native_stdout_line": 119,
+      "source_ID_declaration_line": 58,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "actual_full_subtest_name": "O16-B-status-progress",
+      "native_TAP_ok_number": 10,
+      "native_stdout_line": 125,
+      "source_ID_declaration_line": 59,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "actual_full_subtest_name": "O16-C-sameintent-active-progress",
+      "native_TAP_ok_number": 11,
+      "native_stdout_line": 131,
+      "source_ID_declaration_line": 60,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "actual_full_subtest_name": "O16-D-alternate-binding",
+      "native_TAP_ok_number": 12,
+      "native_stdout_line": 137,
+      "source_ID_declaration_line": 61,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "actual_full_subtest_name": "O16-E-previous-binding",
+      "native_TAP_ok_number": 13,
+      "native_stdout_line": 143,
+      "source_ID_declaration_line": 62,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "actual_full_subtest_name": "O16-F-month13",
+      "native_TAP_ok_number": 14,
+      "native_stdout_line": 149,
+      "source_ID_declaration_line": 63,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-API-data",
+      "actual_full_subtest_name": "O16-API-data",
+      "native_TAP_ok_number": 15,
+      "native_stdout_line": 155,
+      "source_ID_declaration_line": 64,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "actual_full_subtest_name": "O16-RANGE-generic-Friday",
+      "native_TAP_ok_number": 16,
+      "native_stdout_line": 161,
+      "source_ID_declaration_line": 65,
+      "status": "PASS",
+      "mapping_kind": "CONTROLLER_READONLY_NATIVE_RAW_MAPPING_NOT_AUTHOR_RECEIPT"
+    }
+  ],
+  "actual16_all_pass": true,
+  "not_full92_proof": true,
+  "controller_tests": 0
+}

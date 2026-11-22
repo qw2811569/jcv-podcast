@@ -1,0 +1,1549 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# CI Native finalizer 唯一source覆核
+續原05a，0工具/執行/寫入/派工。請依真code與本票契約裁SOURCE；正常parallel native試行是否允一次，請獨立明示YES/NO及exact窄scope，仍0真trial，不能先宣稱account/Node12/required4/native通過。拒收則給實際最小可驗下一步，別泛化OS惡意隔離。
+Task task_e_6adf7adc91f083238c9e5ec34ccc073a；seed4dc8eac5ee03d689671f40be186834f6f529cc3e；候選treea25948f0a95de35076bf10cdc8f247cab40cd7f2；唯一full diff150655B/64files。產品僅2，YAML/原7pins來源不改。舊2票REJECT及cap保原；本票3dev+final已用，19/19 exit0，沒有Node12suite/GitHub/VM/provider/真trial。
+Root已讀2產品全文及原final；共用finalizer/parent identity/raw/primary修法實質改善。唯讀explorer核17原method/assert calls無缺，YAML7pins exact，建議若你source接受可1次正常trial；但明列新matrix的proof限制：release只看到grandchild檔存在，未具體等該grandPID已在provenance且未等setpgrp/setsid後ack，故monitor fault可能在escape前注入。Root不會把19PASS稱嚴格post-escape fault全證，也不自行抬nativeAllowed。請判此限制對SOURCE及一次受控正常trial的實際影響，不能藏掉工作單明示要求。
+原source中exception未reap、parent僅PID兩P1應直接核本新版是否消除；不要僅數tests。若僅可窄採body而proof仍held，列精確可用/不可用，不以narrow借全source/required4。正式deployment0，published feature commit是可審可退；唯一native trial若准，限既有P3一job/同resources/3固定組/全receipt log/readback，無新VM/runner/metadata。
+
+
+## scripts/ci/podcast-desktop-preflight.py
+bytes=26096 sha256=d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64
+
+#!/usr/bin/env python3
+"""Run the three sealed desktop supplemental groups concurrently and retain raw bytes."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import ctypes
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from typing import Any
+
+GROUPS = {
+    "calendar": (
+        "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/lib/prior-debt-context.test.mjs",
+    ),
+    "desktop": (
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/lib/author-resume-authority.test.mjs",
+        "podcast/tools/ep65-writer-cap.test.mjs",
+        "podcast/tools/ep65-writer-stream.test.mjs",
+        "podcast/tools/ep65-writer-recovery.test.mjs",
+    ),
+    "receipts": (
+        "podcast/tools/run-cowork-handoff.test.mjs",
+        "podcast/tools/run-podcast-inbox-job.test.mjs",
+        "podcast/tools/cowork-receipt-freshness.test.mjs",
+        "podcast/tools/lib/cowork-handoff-receipt.test.mjs",
+    ),
+}
+CHUNK_BYTES = 24 * 1024
+TERM_GRACE_SECONDS = 2.0
+PR_SET_CHILD_SUBREAPER = 36
+PROTECTED = (
+    ".github/workflows/podcast-ci.yml",
+    ".github/workflows/friday-operator-ci.yml",
+    "scripts/ci/p3-wake.py",
+    "scripts/ci/p3-guest.py",
+    "scripts/ci/jcv-p3-ci-runner.service",
+    "scripts/ci/p3-runner-readback.py",
+    "podcast/tools/friday-ci-contract.test.mjs",
+    ".github/workflows/podcast-desktop-preflight-native.yml",
+    ".github/workflows/podcast-desktop-preflight.yml",
+    "scripts/ci/podcast-desktop-preflight.py",
+    "scripts/ci/podcast-desktop-preflight.test.py",
+)
+
+
+def utc_now() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def proc_identity(pid: int) -> dict[str, Any] | None:
+    try:
+        raw = Path(f"/proc/{pid}/stat").read_text()
+        close = raw.rfind(")")
+        fields = raw[close + 2 :].split()
+        return {
+            "pid": pid,
+            "state": fields[0],
+            "ppid": int(fields[1]),
+            "pgrp": int(fields[2]),
+            "session": int(fields[3]),
+            "start_ticks": int(fields[19]),
+            "argv": Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace").strip(),
+        }
+    except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError, IndexError):
+        return None
+
+
+def group_members(pgid: int) -> list[dict[str, Any]]:
+    members = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            item = proc_identity(int(entry.name))
+            if item and item["pgrp"] == pgid:
+                members.append(item)
+    return sorted(members, key=lambda item: item["pid"])
+
+
+def process_table() -> dict[int, dict[str, Any]]:
+    table = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit() and (item := proc_identity(int(entry.name))):
+            table[item["pid"]] = item
+    return table
+
+
+def discover_owned(runs: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """Record descendants only while a proven parent edge is observable."""
+    table = process_table()
+    changed = True
+    while changed:
+        changed = False
+        for run in runs:
+            for item in table.values():
+                parent = table.get(item["ppid"])
+                saved_parent = run["owned"].get(item["ppid"])
+                if (item["pid"] not in run["owned"] and parent and saved_parent
+                        and parent["start_ticks"] == saved_parent["start_ticks"]):
+                    run["owned"][item["pid"]] = dict(item)
+                    run["provenance"].append({
+                        "parent": dict(parent), "child": dict(item), "at": utc_now(),
+                    })
+                    changed = True
+    return table
+
+
+def identity_live(identity: dict[str, Any], table: dict[int, dict[str, Any]]) -> bool:
+    current = table.get(identity["pid"])
+    return bool(current and current["start_ticks"] == identity["start_ticks"])
+
+
+def set_subreaper() -> bool:
+    try:
+        return ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0
+    except (AttributeError, OSError):
+        return False
+
+
+def raw_record(path: Path) -> dict[str, Any]:
+    data = path.read_bytes()
+    chunks = []
+    for offset in range(0, len(data), CHUNK_BYTES):
+        chunk = data[offset : offset + CHUNK_BYTES]
+        chunks.append({"offset": offset, "bytes": len(chunk), "base64": base64.b64encode(chunk).decode("ascii")})
+    return {"path": str(path), "bytes": len(data), "sha256": sha256(data), "chunks": chunks}
+
+
+def emit_raw(group: str, stream: str, record: dict[str, Any]) -> None:
+    emit_record("stream", f"{group}.{stream}", record)
+
+
+def emit_record(kind: str, name: str, record: dict[str, Any]) -> None:
+    """Emit a closed, log-only frame which can be independently reconstructed."""
+    common = f"version=1 kind={kind} name={name} bytes={record['bytes']} sha256={record['sha256']}"
+    print(f"JCV_FRAME_BEGIN {common}")
+    for chunk in record["chunks"]:
+        print(f"JCV_FRAME_CHUNK version=1 kind={kind} name={name} offset={chunk['offset']} bytes={chunk['bytes']} base64={chunk['base64']}")
+    print(f"JCV_FRAME_END {common}")
+
+
+def bytes_record(data: bytes) -> dict[str, Any]:
+    chunks = []
+    for offset in range(0, len(data), CHUNK_BYTES):
+        chunk = data[offset : offset + CHUNK_BYTES]
+        chunks.append({"offset": offset, "bytes": len(chunk), "base64": base64.b64encode(chunk).decode("ascii")})
+    return {"bytes": len(data), "sha256": sha256(data), "chunks": chunks}
+
+
+def integrity_failures(
+    groups: list[dict[str, Any]], expected_count: int, overlap: bool,
+    residuals: list[dict[str, Any]], *, require_overlap: bool = True,
+) -> list[dict[str, Any]]:
+    """Fail closed on incomplete process, raw-stream, overlap, or cleanup evidence."""
+    failures = list(residuals)
+    if len(groups) != expected_count:
+        failures.append({"kind": "not_all_groups_spawned", "expected": expected_count, "actual": len(groups)})
+    if require_overlap and not overlap:
+        failures.append({"kind": "overlap_not_proven"})
+    for result in groups:
+        if result.get("exit") is None:
+            failures.append({"kind": "missing_exit", "name": result.get("name")})
+        for stream in ("stdout", "stderr"):
+            raw = result.get(stream)
+            if not isinstance(raw, dict) or not isinstance(raw.get("sha256"), str) or not isinstance(raw.get("bytes"), int):
+                failures.append({"kind": "missing_raw", "name": result.get("name"), "stream": stream})
+    return failures
+
+
+def product_specs(repo: Path) -> list[dict[str, Any]]:
+    specs = []
+    for name, files in GROUPS.items():
+        absolute = [str(repo / relative) for relative in files]
+        specs.append({"name": name, "argv": ["node", "--test", "--test-concurrency=1", *absolute], "cwd": str(repo)})
+    return specs
+
+
+def repository_pins(repo: Path) -> dict[str, str]:
+    paths = list(PROTECTED) + [relative for files in GROUPS.values() for relative in files]
+    return {relative: sha256((repo / relative).read_bytes()) for relative in paths}
+
+
+def repository_census(repo: Path) -> dict[str, Any]:
+    """Byte census every tracked shared-checkout file without requiring history."""
+    names = subprocess.run(["git", "ls-files", "-z"], cwd=repo, check=True, capture_output=True).stdout.split(b"\0")
+    digest = hashlib.sha256()
+    count = total = 0
+    for raw_name in names:
+        if not raw_name:
+            continue
+        name = os.fsdecode(raw_name)
+        path = repo / name
+        data = path.read_bytes()
+        encoded = os.fsencode(name)
+        digest.update(len(encoded).to_bytes(8, "big") + encoded)
+        digest.update(len(data).to_bytes(8, "big") + hashlib.sha256(data).digest())
+        count += 1
+        total += len(data)
+    return {"schema": "tracked-byte-census/v1", "files": count, "bytes": total, "sha256": digest.hexdigest()}
+
+
+def _safe_signal(run: dict[str, Any], sig: int, fault: Any = None) -> dict[str, Any]:
+    fault = fault or (lambda _point: None)
+    table = process_table()
+    members = [table[pid] for pid, identity in run["owned"].items() if identity_live(identity, table)]
+    result = {"signal": signal.Signals(sig).name, "at": utc_now(), "members_before": members, "sent": []}
+    for member in members:
+        try:
+            fault("cleanup_signal")
+            os.kill(member["pid"], sig)
+            result["sent"].append(member["pid"])
+        except ProcessLookupError:
+            pass
+        except BaseException as error:
+            result.setdefault("errors", []).append({"pid": member["pid"], "error": str(error)})
+    return result
+
+
+def finalize_owned(
+    runs: list[dict[str, Any]], baseline_foreign: dict[int, dict[str, Any]], *,
+    deadline_monotonic: float, term_grace_seconds: float, fault: Any = None,
+) -> dict[str, Any]:
+    """Boundedly terminate and reap only children whose identity chain is proven."""
+    fault = fault or (lambda _point: None)
+    result: dict[str, Any] = {
+        "direct_results": [], "adopted_reaps": [], "residual": [],
+        "unknown_adopted": [], "actions": [], "failures": [], "complete": False,
+    }
+
+    def note_failure(kind: str, **detail: Any) -> None:
+        result["failures"].append({"kind": kind, **detail})
+
+    try:
+        discover_owned(runs)
+    except BaseException as error:
+        note_failure("discover", error=repr(error))
+
+    # All still-live proven identities, including descendants that changed group/session,
+    # converge here on the same bounded TERM/KILL path.
+    for sig, phase in ((signal.SIGTERM, "term"), (signal.SIGKILL, "kill")):
+        for run in runs:
+            try:
+                action = {"name": run["name"], "phase": phase, "detail": _safe_signal(run, sig, fault)}
+                if phase == "term" and run["process"].poll() is not None and action["detail"]["members_before"]:
+                    action["reason"] = "post_direct_wait"
+                result["actions"].append(action)
+                if action["detail"].get("errors"):
+                    note_failure("cleanup_signal_error", name=run["name"], phase=phase,
+                                 errors=action["detail"]["errors"])
+            except BaseException as error:
+                note_failure("signal", name=run["name"], phase=phase, error=repr(error))
+        until = min(deadline_monotonic, time.monotonic() + term_grace_seconds)
+        while time.monotonic() < until:
+            table = process_table()
+            if not any(identity_live(identity, table) for run in runs for identity in run["owned"].values()):
+                break
+            time.sleep(.01)
+
+    for run in runs:
+        try:
+            remaining = max(0.0, deadline_monotonic - time.monotonic())
+            run["exit"] = run["process"].wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            run["exit"] = None
+            note_failure("direct_wait_timeout", name=run["name"], pid=run["pid"])
+        except BaseException as error:
+            run["exit"] = None
+            note_failure("direct_wait", name=run["name"], pid=run["pid"], error=repr(error))
+        run["wait_observed_utc"] = utc_now()
+        run["wait_observed_monotonic"] = time.monotonic()
+        result["direct_results"].append({
+            "name": run["name"], "identity": run["identity"], "exit": run["exit"],
+            "waited": run["exit"] is not None,
+        })
+        for key in ("stdout_handle", "stderr_handle"):
+            try:
+                run[key].close()
+            except BaseException as error:
+                note_failure("close", name=run["name"], stream=key, error=repr(error))
+
+    direct_pids = {run["pid"] for run in runs}
+    reaped: set[int] = set()
+    while time.monotonic() <= deadline_monotonic:
+        try:
+            table = discover_owned(runs)
+        except BaseException as error:
+            note_failure("discover", error=repr(error))
+            table = process_table()
+        owned = {pid: identity for run in runs for pid, identity in run["owned"].items() if pid not in direct_pids}
+        progress = False
+        for pid, identity in owned.items():
+            if pid in reaped:
+                continue
+            current = table.get(pid)
+            if current and current["start_ticks"] != identity["start_ticks"]:
+                note_failure("adopted_identity_changed", identity=identity, current=current)
+                reaped.add(pid)
+                continue
+            try:
+                waited, status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                # Absence is acceptable only when the identity is also absent from census.
+                if current is None:
+                    result["adopted_reaps"].append({"identity": identity, "already_reaped": True})
+                    reaped.add(pid); progress = True
+                else:
+                    note_failure("adopted_not_child", identity=identity)
+                    reaped.add(pid)
+            except BaseException as error:
+                note_failure("adopted_wait", identity=identity, error=repr(error)); reaped.add(pid)
+            else:
+                if waited == pid:
+                    result["adopted_reaps"].append({"identity": identity, "waited": waited, "status": status})
+                    reaped.add(pid); progress = True
+        table = process_table()
+        live = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                if identity_live(identity, table)]
+        if not live and all(pid in reaped for pid in owned):
+            break
+        if time.monotonic() >= deadline_monotonic:
+            break
+        if not progress:
+            time.sleep(.01)
+
+    table = process_table()
+    result["residual"] = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                          if identity_live(identity, table)]
+    owned_pids = {pid for run in runs for pid in run["owned"]}
+    for pid, item in table.items():
+        if item["ppid"] != os.getpid() or pid in owned_pids:
+            continue
+        baseline = baseline_foreign.get(pid)
+        if baseline and baseline["start_ticks"] == item["start_ticks"]:
+            continue
+        result["unknown_adopted"].append(item)
+    if result["residual"]:
+        note_failure("residual_processes", residual=result["residual"])
+    if result["unknown_adopted"]:
+        note_failure("unknown_adopted_children", children=result["unknown_adopted"])
+    if any(not item["waited"] for item in result["direct_results"]):
+        note_failure("direct_not_reaped")
+    result["complete"] = not result["failures"]
+    return result
+
+
+def run_supervisor(
+    repo: Path, output: Path, deadline_seconds: float,
+    specs: list[dict[str, Any]] | None = None, *,
+    term_grace_seconds: float = TERM_GRACE_SECONDS, require_overlap: bool = True,
+    fault: Any = None,
+) -> tuple[int, dict[str, Any]]:
+    fault = fault or (lambda _point: None)
+    repo = repo.resolve(strict=True); output = output.resolve()
+    if output.exists():
+        raise ValueError(f"output already exists: {output}")
+    output.mkdir(mode=0o700, parents=True); os.chmod(output, 0o700)
+    specs = product_specs(repo) if specs is None else specs
+    if not specs or len({spec["name"] for spec in specs}) != len(specs):
+        raise ValueError("spec names must be non-empty and unique")
+    pins_before = repository_pins(repo); census_before = repository_census(repo)
+    started = time.monotonic()
+    # Cleanup receives its own bounded reserve after the monitor deadline.
+    final_deadline = started + deadline_seconds + max(1.0, term_grace_seconds * 3)
+    receipt: dict[str, Any] = {
+        "schema": "podcast-desktop-preflight-supervisor/v1", "repo": str(repo),
+        "output": str(output), "started_utc": utc_now(), "started_monotonic": started,
+        "deadline_seconds": deadline_seconds, "subreaper": set_subreaper(), "groups": [],
+        "snapshots": [], "cleanup": [], "repository_pins_before": pins_before,
+        "repository_census_before": census_before,
+    }
+    runs: list[dict[str, Any]] = []
+    baseline = {pid: item for pid, item in process_table().items() if item["ppid"] == os.getpid()}
+    receipt["baseline_foreign_children"] = list(baseline.values())
+    primary: dict[str, Any] | None = None
+    secondary: list[dict[str, Any]] = []
+    requested_signal: int | None = None
+    overlap = timed_out = False
+
+    def fail(kind: str, error: BaseException | None = None, **detail: Any) -> None:
+        nonlocal primary
+        item = {"kind": kind, **detail}
+        if error is not None:
+            item.update({"type": type(error).__name__, "error": str(error), "at": utc_now()})
+        if primary is None:
+            primary = item
+        else:
+            secondary.append(item)
+
+    def notice(sig: int, _frame: Any) -> None:
+        nonlocal requested_signal
+        if requested_signal is None:
+            requested_signal = sig
+
+    old_handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
+    for sig in old_handlers: signal.signal(sig, notice)
+    try:
+        try:
+            for spec in specs:
+                group_dir = output / spec["name"]; work = group_dir / "work"
+                tmp = group_dir / "tmp"; runtime = group_dir / "output"
+                for directory in (group_dir, work, tmp, runtime):
+                    fault(f"mkdir:{spec['name']}:{directory.name}"); directory.mkdir(mode=0o700); os.chmod(directory, 0o700)
+                stdout_path, stderr_path = group_dir / "stdout.bin", group_dir / "stderr.bin"
+                env = os.environ.copy(); env.update({"TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp), "JCV_PREFLIGHT_OUTPUT": str(runtime)})
+                fault(f"open:{spec['name']}"); out_handle, err_handle = stdout_path.open("xb"), stderr_path.open("xb")
+                launched_utc, launched_mono = utc_now(), time.monotonic()
+                try:
+                    child = subprocess.Popen(list(spec["argv"]), cwd=spec.get("cwd", str(work)), env=env,
+                                             stdin=subprocess.DEVNULL, stdout=out_handle, stderr=err_handle,
+                                             start_new_session=True, shell=False)
+                except BaseException as error:
+                    out_handle.close(); err_handle.close(); fail("spawn", error, name=spec["name"]); break
+                identity = proc_identity(child.pid)
+                run = {"name": spec["name"], "argv": list(spec["argv"]), "cwd": spec.get("cwd", str(work)),
+                       "work": str(work), "tmp": str(tmp), "runtime_output": str(runtime), "process": child,
+                       "pid": child.pid, "pgid": child.pid, "sid": child.pid, "identity": identity or {},
+                       "started_utc": launched_utc, "started_monotonic": launched_mono,
+                       "owned": {child.pid: dict(identity)} if identity else {}, "provenance": [],
+                       "stdout_path": stdout_path, "stderr_path": stderr_path,
+                       "stdout_handle": out_handle, "stderr_handle": err_handle, "exit": None}
+                runs.append(run)
+                if not identity or identity["pgrp"] != child.pid or identity["session"] != child.pid:
+                    fail("spawn", None, name=spec["name"], type="IdentityError", error="new session identity unavailable", at=utc_now()); break
+            while runs and any(run["process"].poll() is None for run in runs):
+                fault("monitor"); now = time.monotonic(); discover_owned(runs)
+                fault("after_discover")
+                snapshot = []
+                for run in runs:
+                    item = proc_identity(run["pid"])
+                    if item:
+                        item["name"] = run["name"]; item["start_matches"] = item["start_ticks"] == run["identity"].get("start_ticks"); snapshot.append(item)
+                live = [item for item in snapshot if item["state"] != "Z" and item["start_matches"]]
+                receipt["snapshots"].append({"utc": utc_now(), "monotonic": now, "processes": snapshot})
+                overlap = overlap or len(live) >= 2
+                if requested_signal is not None:
+                    fail("signal", None, signal=signal.Signals(requested_signal).name, exit=128 + requested_signal); break
+                if primary is not None: break
+                if now - started >= deadline_seconds:
+                    timed_out = True; fail("timeout", None, exit=124); break
+                time.sleep(.02)
+        except BaseException as error:
+            fail("exception", error)
+        finally:
+            final = finalize_owned(runs, baseline, deadline_monotonic=final_deadline,
+                                   term_grace_seconds=term_grace_seconds, fault=fault)
+            receipt["finalizer"] = final; receipt["cleanup"] = final["actions"]
+            receipt["adopted_reaps"] = final["adopted_reaps"]
+            receipt["unknown_adopted"] = final["unknown_adopted"]
+
+        # Result and evidence collection is per group and never abandoned by one stream failure.
+        for run in runs:
+            if run["exit"] != 0:
+                fail("group", None, name=run["name"], exit=run["exit"])
+        for run in runs:
+            result = {key: value for key, value in run.items()
+                      if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path", "owned"}}
+            result["signal"] = -run["exit"] if isinstance(run["exit"], int) and run["exit"] < 0 else None
+            for stream in ("stdout", "stderr"):
+                try:
+                    fault(f"raw:{run['name']}")
+                    raw = raw_record(run[f"{stream}_path"]); result[stream] = raw
+                    emit_raw(run["name"], stream, raw)
+                except BaseException as error:
+                    result[stream] = {"missing": True, "error": repr(error)}
+                    fail("exception", error, phase="raw", name=run["name"], stream=stream)
+            receipt["groups"].append(result)
+        try:
+            fault("pins_after"); pins_after = repository_pins(repo); census_after = repository_census(repo)
+            receipt["repository_pins_after"] = pins_after; receipt["repository_pins_unchanged"] = pins_after == pins_before
+            receipt["repository_census_after"] = census_after; receipt["repository_census_unchanged"] = census_after == census_before
+            if pins_after != pins_before: fail("repository_pin_drift", None, before=pins_before, after=pins_after)
+            if census_after != census_before: fail("shared_checkout_write", None, before=census_before, after=census_after)
+        except BaseException as error:
+            fail("exception", error, phase="pins_after")
+    finally:
+        for sig, handler in old_handlers.items(): signal.signal(sig, handler)
+
+    receipt["overlap_proven"] = overlap; receipt["timed_out"] = timed_out
+    receipt["requested_signal"] = signal.Signals(requested_signal).name if requested_signal else None
+    receipt["spawn_failure"] = primary if primary and primary["kind"] == "spawn" else None
+    cleanup_failures = list(receipt["finalizer"]["failures"])
+    cleanup_failures += integrity_failures(receipt["groups"], len(specs), overlap, [], require_overlap=require_overlap)
+    if cleanup_failures and primary is None: secondary.append({"kind": "incomplete_evidence"})
+    receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary
+    receipt["cleanup_failures"] = cleanup_failures
+    if primary and primary.get("kind") in {"signal", "timeout", "group"} and isinstance(primary.get("exit"), int):
+        exit_code = primary["exit"] or 1
+    elif primary or secondary or cleanup_failures: exit_code = 1
+    else: exit_code = 0
+    receipt["exit"] = exit_code; receipt["finished_utc"] = utc_now(); receipt["finished_monotonic"] = time.monotonic()
+    receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        fault("receipt_write"); (output / "receipt.json").write_bytes(receipt_bytes)
+    except BaseException as error:
+        fail("exception", error, phase="receipt_write")
+        if exit_code == 0:
+            exit_code = 1
+        receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary; receipt["exit"] = exit_code
+        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
+    except BaseException:
+        # A broken stdout is itself incomplete; there is no alternate truthful log channel.
+        return 1, receipt
+    return exit_code, receipt
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--deadline-seconds", required=True, type=float)
+    args = parser.parse_args()
+    if args.deadline_seconds <= 0 or args.deadline_seconds > 900:
+        parser.error("--deadline-seconds must be in (0, 900]")
+    return args
+
+
+def main() -> int:
+    args = parse_args()
+    for relative in sum((list(files) for files in GROUPS.values()), []):
+        path = args.repo.resolve() / relative
+        if not path.is_file():
+            print(f"missing sealed test: {path}", file=sys.stderr)
+            return 2
+    try:
+        status, _receipt = run_supervisor(args.repo, args.output, args.deadline_seconds)
+        return status
+    except (OSError, ValueError) as error:
+        print(f"supervisor setup failed: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+## scripts/ci/podcast-desktop-preflight.test.py
+bytes=26735 sha256=8dbf405a66f0fccb376b76a5862da87c607d457ea2654a0c87070b28a63360e1
+
+#!/usr/bin/env python3
+"""Focused synthetic and static contracts for podcast-desktop-preflight.py."""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+REPO = Path(__file__).resolve().parents[2]
+SOURCE = REPO / "scripts/ci/podcast-desktop-preflight.py"
+SPEC = importlib.util.spec_from_file_location("podcast_desktop_preflight", SOURCE)
+assert SPEC and SPEC.loader
+SUP = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SUP)
+
+
+def py(code: str) -> list[str]:
+    return [sys.executable, "-I", "-B", "-c", code]
+
+
+def reconstruct(record: dict) -> bytes:
+    data = bytearray()
+    for chunk in record["chunks"]:
+        if chunk["offset"] != len(data):
+            raise AssertionError({"actual_offset": chunk["offset"], "expected_offset": len(data)})
+        decoded = base64.b64decode(chunk["base64"], validate=True)
+        if len(decoded) != chunk["bytes"]:
+            raise AssertionError({"declared": chunk["bytes"], "actual": len(decoded)})
+        data.extend(decoded)
+    if len(data) != record["bytes"] or hashlib.sha256(data).hexdigest() != record["sha256"]:
+        raise AssertionError({"bytes": len(data), "record": record})
+    return bytes(data)
+
+
+def parse_frames(log: str) -> dict[tuple[str, str], bytes]:
+    frames, active = {}, {}
+    for line in log.splitlines():
+        head, _, tail = line.partition(" ")
+        if not head.startswith("JCV_FRAME_"):
+            continue
+        fields = dict(part.split("=", 1) for part in tail.split())
+        key = (fields["kind"], fields["name"])
+        if head == "JCV_FRAME_BEGIN":
+            if key in active or key in frames:
+                raise AssertionError(f"duplicate frame {key}")
+            active[key] = {"bytes": int(fields["bytes"]), "sha256": fields["sha256"], "data": bytearray()}
+        elif head == "JCV_FRAME_CHUNK":
+            if key not in active or int(fields["offset"]) != len(active[key]["data"]):
+                raise AssertionError(f"missing/out-of-order frame {key}")
+            chunk = base64.b64decode(fields["base64"], validate=True)
+            if len(chunk) != int(fields["bytes"]):
+                raise AssertionError(f"bad chunk length {key}")
+            active[key]["data"].extend(chunk)
+        elif head == "JCV_FRAME_END":
+            item = active.pop(key)
+            data = bytes(item["data"])
+            if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+                raise AssertionError(f"bad frame closure {key}")
+            if int(fields["bytes"]) != item["bytes"] or fields["sha256"] != item["sha256"]:
+                raise AssertionError(f"bad END {key}")
+            frames[key] = data
+    if active:
+        raise AssertionError(f"truncated frames {set(active)}")
+    return frames
+
+
+class TempCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = Path(tempfile.mkdtemp(prefix="desktop-preflight-focused-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.temp, ignore_errors=True)
+
+    def run_sup(self, specs, deadline=5, **kwargs):
+        output = self.temp / f"run-{time.monotonic_ns()}"
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture):
+            status, receipt = SUP.run_supervisor(REPO, output, deadline, specs, **kwargs)
+        return status, receipt, capture.getvalue()
+
+
+class SupervisorContracts(TempCase):
+    def test_finalizer_real_normal_and_monitor_fault(self) -> None:
+        for mode in ("setpgrp", "setsid"):
+            for monitor_fault in (False, True):
+                with self.subTest(mode=mode, monitor_fault=monitor_fault):
+                    fixture = self.temp / f"fixture-{mode}-{monitor_fault}"
+                    fixture.mkdir()
+                    release = fixture / "release"
+                    child_code = f'''import os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); p.joinpath('grandchild').write_text(str(os.getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+os.{mode}(); time.sleep(30)
+'''
+                    parent_code = r'''import pathlib,subprocess,sys,time
+p=pathlib.Path(sys.argv[1]); code=sys.argv[2]
+subprocess.Popen([sys.executable,'-I','-B','-c',code,str(p)])
+p.joinpath('parent').write_text(str(__import__('os').getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+'''
+                    barrier_code = r'''import pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); name=sys.argv[2]; p.joinpath(name).write_text(str(__import__('os').getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+'''
+                    specs = [{"name": "tree", "argv": py(parent_code) + [str(fixture), child_code]}]
+                    specs += [{"name": name, "argv": py(barrier_code) + [str(fixture), name]} for name in ("peer1", "peer2")]
+                    foreign = subprocess.Popen(py("import time;time.sleep(30)"), start_new_session=True)
+                    released = injected = False
+
+                    def fault(point):
+                        nonlocal released, injected
+                        if point == "after_discover" and (fixture / "grandchild").exists() and not released:
+                            release.write_text("go")
+                            released = True
+                            if monitor_fault:
+                                injected = True
+                                raise OSError("narrow monitor fault after provenance handshake")
+                        elif point == "monitor" and monitor_fault and released and not injected:
+                            injected = True
+                            raise OSError("narrow monitor fault after provenance handshake")
+                    try:
+                        status, receipt, log = self.run_sup(specs, require_overlap=True,
+                                                            term_grace_seconds=.05, fault=fault)
+                        self.assertTrue(released, receipt)
+                        self.assertTrue(any(g["provenance"] for g in receipt["groups"]), receipt)
+                        provenance = next(g["provenance"] for g in receipt["groups"] if g["provenance"])
+                        self.assertTrue(all(edge["parent"]["start_ticks"] > 0 for edge in provenance), provenance)
+                        self.assertTrue(receipt["finalizer"]["complete"], receipt)
+                        self.assertEqual(receipt["finalizer"]["residual"], [], receipt)
+                        self.assertEqual(receipt["finalizer"]["unknown_adopted"], [], receipt)
+                        self.assertTrue(all(item["waited"] for item in receipt["finalizer"]["direct_results"]), receipt)
+                        self.assertTrue(receipt["finalizer"]["adopted_reaps"], receipt)
+                        self.assertIsNone(foreign.poll(), receipt)
+                        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")]), receipt)
+                        if monitor_fault:
+                            self.assertNotEqual(status, 0, receipt)
+                            self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                        else:
+                            self.assertEqual(status, 0, receipt)
+                    finally:
+                        if foreign.poll() is None:
+                            os.killpg(foreign.pid, signal.SIGKILL)
+                        foreign.wait()
+
+    def test_parent_edge_identity_pin(self) -> None:
+        parent = {"pid": 41001, "ppid": 1, "pgrp": 41001, "session": 41001,
+                  "state": "S", "start_ticks": 111, "argv": "parent"}
+        child = {"pid": 41002, "ppid": 41001, "pgrp": 41001, "session": 41001,
+                 "state": "S", "start_ticks": 222, "argv": "child"}
+        run = {"owned": {parent["pid"]: dict(parent)}, "provenance": []}
+        original = SUP.process_table
+        try:
+            SUP.process_table = lambda: {41001: {**parent, "start_ticks": 999}, 41002: child}
+            SUP.discover_owned([run])
+            self.assertNotIn(41002, run["owned"])
+            self.assertEqual(run["provenance"], [])
+            SUP.process_table = lambda: {41001: parent, 41002: child}
+            SUP.discover_owned([run])
+            self.assertEqual(run["owned"][41002]["start_ticks"], 222)
+            self.assertEqual(run["provenance"][0]["parent"]["start_ticks"], 111)
+        finally:
+            SUP.process_table = original
+
+    def test_three_child_barrier_overlap_isolation_and_binary_roundtrip(self) -> None:
+        barrier = self.temp / "barrier"
+        barrier.mkdir()
+        code = r'''import os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); n=sys.argv[2]
+(p/n).write_text('ready')
+end=time.monotonic()+3
+while len(list(p.iterdir())) < 3 and time.monotonic() < end: time.sleep(.01)
+pathlib.Path(os.environ['TMPDIR'],'owned').write_text(n)
+pathlib.Path(os.environ['JCV_PREFLIGHT_OUTPUT'],'owned').write_text(n)
+sys.stdout.buffer.write((b'\x00\xff' + n.encode()) * 13000)
+sys.stderr.buffer.write(b'' if n == 'two' else b'err\x00'+n.encode())
+'''
+        specs = [{"name": name, "argv": py(code) + [str(barrier), name]} for name in ("one", "two", "three")]
+        status, receipt, log = self.run_sup(specs)
+        self.assertEqual(status, 0, {"receipt": receipt, "log": log[-2000:]})
+        self.assertTrue(receipt["overlap_proven"], receipt["snapshots"])
+        self.assertEqual({Path(g["tmp"]).parent for g in receipt["groups"]}.__len__(), 3)
+        for group in receipt["groups"]:
+            out, err = reconstruct(group["stdout"]), reconstruct(group["stderr"])
+            self.assertEqual(hashlib.sha256(out).hexdigest(), group["stdout"]["sha256"])
+            self.assertEqual(len(err), group["stderr"]["bytes"])
+        empty = next(g for g in receipt["groups"] if g["name"] == "two")["stderr"]
+        self.assertEqual(empty["bytes"], 0, empty)
+        self.assertEqual(empty["chunks"], [], empty)
+        frames = parse_frames(log)
+        self.assertEqual(json.loads(frames[("receipt", "supervisor")]), receipt)
+        for group in receipt["groups"]:
+            self.assertEqual(frames[("stream", group["name"] + ".stdout")], reconstruct(group["stdout"]))
+            self.assertEqual(frames[("stream", group["name"] + ".stderr")], reconstruct(group["stderr"]))
+
+    def test_log_frames_reject_corruption(self) -> None:
+        record = SUP.bytes_record(b"binary\x00\xff" * 5000)
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture):
+            SUP.emit_record("stream", "x.stdout", record)
+        log = capture.getvalue()
+        self.assertEqual(parse_frames(log)[("stream", "x.stdout")], b"binary\x00\xff" * 5000)
+        mutations = [
+            log.replace("offset=0", "offset=1", 1),
+            log.replace(" bytes=", " bytes=999", 1),
+            log.replace("JCV_FRAME_END", "JCV_FRAME_NOEND", 1),
+            log + log,
+        ]
+        for bad in mutations:
+            with self.subTest(bad=bad[:80]):
+                with self.assertRaises((AssertionError, KeyError)):
+                    parse_frames(bad)
+
+    def test_primary_exit_seven_preserved_and_all_raw_collected(self) -> None:
+        specs = [
+            {"name": "bad", "argv": py("import sys,time;print('bad');time.sleep(.15);sys.exit(7)")},
+            {"name": "ok1", "argv": py("import time;print('ok1');time.sleep(.2)")},
+            {"name": "ok2", "argv": py("import time;print('ok2');time.sleep(.2)")},
+        ]
+        status, receipt, _ = self.run_sup(specs)
+        self.assertEqual(status, 7, receipt)
+        self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
+        self.assertEqual({g["name"]: g["exit"] for g in receipt["groups"]}, {"bad": 7, "ok1": 0, "ok2": 0})
+        self.assertTrue(all("sha256" in g[s] for g in receipt["groups"] for s in ("stdout", "stderr")))
+        faults = {"raw:ok1", "receipt_write"}
+        def fault(point):
+            if point in faults:
+                faults.remove(point)
+                raise OSError("later " + point)
+        status, receipt, _ = self.run_sup(specs, fault=fault)
+        self.assertEqual(status, 7, receipt)
+        self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
+        self.assertEqual({item.get("phase") for item in receipt["secondary_failures"]}, {"raw", "receipt_write"})
+
+    def test_early_spawn_failure_cleans_started_group(self) -> None:
+        specs = [
+            {"name": "started", "argv": py("import time;time.sleep(30)")},
+            {"name": "missing", "argv": [str(self.temp / "not-an-executable")]},
+            {"name": "never", "argv": py("raise SystemExit(0)")},
+        ]
+        status, receipt, _ = self.run_sup(specs, require_overlap=False)
+        self.assertNotEqual(status, 0, receipt)
+        self.assertEqual(receipt["primary_failure"]["kind"], "spawn", receipt)
+        self.assertEqual(len(receipt["groups"]), 1, receipt)
+        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+
+    def test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group(self) -> None:
+        foreign = subprocess.Popen(py("import time;time.sleep(30)"), start_new_session=True)
+        code = r'''import os,signal,subprocess,sys,time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
+print('ready', flush=True)
+time.sleep(30)
+'''
+        try:
+            specs = [{"name": "tree", "argv": py(code)}]
+            status, receipt, _ = self.run_sup(specs, deadline=.15, term_grace_seconds=.08, require_overlap=False)
+            self.assertEqual(status, 124, receipt)
+            self.assertTrue(receipt["timed_out"], receipt)
+            self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+            self.assertIsNone(foreign.poll(), {"foreign_returncode": foreign.returncode, "receipt": receipt})
+        finally:
+            if foreign.poll() is None:
+                os.killpg(foreign.pid, signal.SIGKILL)
+            foreign.wait()
+
+    def test_successful_direct_child_cannot_leave_daemonized_descendant(self) -> None:
+        code = r'''import subprocess,sys
+subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
+'''
+        status, receipt, _ = self.run_sup([{"name": "daemon", "argv": py(code)}], require_overlap=False, term_grace_seconds=.08)
+        # Scheduling may expose the parent edge (then it is proven and cleaned)
+        # or orphan first (then it is unknown and must fail closed, untouched).
+        if receipt["unknown_adopted"]:
+            self.assertNotEqual(status, 0, receipt)
+        else:
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+            self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
+        for item in receipt["unknown_adopted"]:
+            try:
+                os.kill(item["pid"], signal.SIGKILL)
+                os.waitpid(item["pid"], 0)
+            except (ProcessLookupError, ChildProcessError):
+                pass
+
+    def test_owned_descendants_cross_pgid_and_sid_are_cleaned(self) -> None:
+        for mode in ("setpgrp", "setsid"):
+            code = f'''import os,subprocess,sys,time
+child="import os,time;os.{mode}();time.sleep(30)"
+subprocess.Popen([sys.executable,'-I','-B','-c',child])
+time.sleep(.25)
+'''
+            status, receipt, _ = self.run_sup([{"name": mode, "argv": py(code)}], require_overlap=False, term_grace_seconds=.05)
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+
+    def test_post_launch_io_fault_preserves_primary_and_cleans_child(self) -> None:
+        calls = 0
+        def fault(point):
+            nonlocal calls
+            if point.startswith("mkdir:"):
+                calls += 1
+                if calls == 5:  # second group after the first real child exists
+                    raise OSError("injected mkdir fault")
+        specs = [{"name": "one", "argv": py("import time;time.sleep(30)")}, {"name": "two", "argv": py("pass")}]
+        status, receipt, log = self.run_sup(specs, require_overlap=False, term_grace_seconds=.05, fault=fault)
+        self.assertNotEqual(status, 0, receipt)
+        self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+        self.assertIn("injected mkdir fault", receipt["primary_failure"]["error"])
+        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]) if receipt.get("groups") else [], [])
+        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")])["primary_failure"], receipt["primary_failure"])
+
+    def test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt(self) -> None:
+        for point in ("monitor", "raw:one", "pins_after", "receipt_write"):
+            with self.subTest(point=point):
+                fired = False
+                def fault(actual):
+                    nonlocal fired
+                    if not fired and actual == point:
+                        fired = True
+                        raise OSError("injected " + point)
+                status, receipt, log = self.run_sup(
+                    [{"name": "one", "argv": py("import time;time.sleep(.12)")}],
+                    require_overlap=False, term_grace_seconds=.03, fault=fault,
+                )
+                self.assertNotEqual(status, 0, receipt)
+                self.assertTrue(fired)
+                self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                logged = json.loads(parse_frames(log)[("receipt", "supervisor")])
+                self.assertEqual(logged["primary_failure"], receipt["primary_failure"])
+
+    def test_cleanup_signal_error_is_secondary_and_cannot_raise_green(self) -> None:
+        fired = False
+        def fault(point):
+            nonlocal fired
+            if point == "cleanup_signal" and not fired:
+                fired = True
+                raise OSError("injected cleanup failure")
+        code = r'''import subprocess,sys,time
+subprocess.Popen([sys.executable,'-I','-B','-c','import time;time.sleep(30)'])
+time.sleep(.2)
+'''
+        status, receipt, _ = self.run_sup(
+            [{"name": "cleanup", "argv": py(code)}], require_overlap=False,
+            term_grace_seconds=.03, fault=fault,
+        )
+        self.assertNotEqual(status, 0, receipt)
+        self.assertIsNone(receipt["primary_failure"], receipt)
+        self.assertTrue(any(item["kind"] == "cleanup_signal_error" for item in receipt["cleanup_failures"]), receipt)
+
+    def test_term_and_int_preserve_signal_exit_and_reap(self) -> None:
+        driver = r'''import importlib.util,pathlib,sys
+source,repo,out,sig=sys.argv[1:]
+spec=importlib.util.spec_from_file_location('s',source);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+code='import os,signal,time;os.kill(os.getppid(),int(%s));time.sleep(30)' % sig
+status,_=m.run_supervisor(pathlib.Path(repo),pathlib.Path(out),5,[{'name':'sender','argv':[sys.executable,'-I','-B','-c',code]}],require_overlap=False,term_grace_seconds=.05)
+raise SystemExit(status)
+'''
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=sig):
+                out = self.temp / f"signal-{sig}"
+                child = subprocess.run(py(driver) + [str(SOURCE), str(REPO), str(out), str(sig)], capture_output=True)
+                self.assertEqual(child.returncode, 128 + sig, {"stdout": child.stdout, "stderr": child.stderr})
+                receipt = json.loads((out / "receipt.json").read_text())
+                self.assertEqual(receipt["requested_signal"], signal.Signals(sig).name, receipt)
+                self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+
+    def test_incomplete_evidence_and_cleanup_never_raise_green(self) -> None:
+        valid_raw = {"bytes": 0, "sha256": hashlib.sha256(b"").hexdigest(), "chunks": []}
+        groups = [{"name": "a", "exit": None, "stdout": valid_raw}, {"name": "zombie", "exit": 0, "stdout": valid_raw, "stderr": valid_raw}]
+        failures = SUP.integrity_failures(groups, 3, False, [{"kind": "residual_processes", "name": "a"}])
+        kinds = {failure["kind"] for failure in failures}
+        self.assertTrue({"residual_processes", "not_all_groups_spawned", "overlap_not_proven", "missing_exit", "missing_raw"} <= kinds, failures)
+
+
+class StaticContracts(unittest.TestCase):
+    def test_python_compiles_without_pyc(self) -> None:
+        compile(SOURCE.read_bytes(), str(SOURCE), "exec")
+        compile(Path(__file__).read_bytes(), __file__, "exec")
+        self.assertFalse(any((REPO / "scripts/ci").glob("__pycache__/podcast-desktop-preflight*")))
+
+    def test_fixed_groups_and_cli_are_closed(self) -> None:
+        expected = {"calendar": 3, "desktop": 5, "receipts": 4}
+        self.assertEqual({name: len(files) for name, files in SUP.GROUPS.items()}, expected)
+        flattened = [path for files in SUP.GROUPS.values() for path in files]
+        self.assertEqual(len(flattened), 12)
+        self.assertTrue(all((REPO / path).is_file() for path in flattened), flattened)
+        text = SOURCE.read_text()
+        self.assertNotIn("shell=True", text)
+        self.assertNotIn("kill(0", text)
+        self.assertNotIn("waitpid(-1", text)
+
+    def test_workflow_single_native_job_and_exact_commands(self) -> None:
+        workflow = (REPO / ".github/workflows/podcast-desktop-preflight-native.yml").read_text()
+        self.assertEqual(workflow.count("runs-on:"), 1, workflow)
+        self.assertIn("runs-on: [self-hosted, jcv-ci-1, jcv-podcast]", workflow)
+        self.assertIn("timeout-minutes: 40", workflow)
+        self.assertEqual(workflow.count("npm ci --ignore-scripts --no-audit --no-fund"), 1)
+        self.assertIn("python3 -I -B scripts/ci/podcast-desktop-preflight.test.py", workflow)
+        self.assertIn("--deadline-seconds 900", workflow)
+        self.assertNotIn("matrix:", workflow)
+        self.assertNotIn("continue-on-error", workflow)
+        self.assertNotIn("needs:", workflow)
+
+    def test_retired_hosted_and_protected_pins(self) -> None:
+        def digest(relative): return hashlib.sha256((REPO / relative).read_bytes()).hexdigest()
+        hosted = REPO / ".github/workflows/podcast-desktop-preflight.yml"
+        self.assertEqual(hosted.stat().st_size, 2472)
+        self.assertEqual(digest(".github/workflows/podcast-desktop-preflight.yml"), "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7")
+        self.assertEqual(hosted.read_text().split("concurrency:", 1)[0], "name: podcast-desktop-preflight\n\n'on':\n  workflow_dispatch:\n\n")
+        pins = {
+            ".github/workflows/podcast-ci.yml": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+            ".github/workflows/friday-operator-ci.yml": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94",
+            "scripts/ci/p3-wake.py": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101",
+            "scripts/ci/p3-guest.py": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+            "scripts/ci/jcv-p3-ci-runner.service": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
+            "scripts/ci/p3-runner-readback.py": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679",
+            "podcast/tools/friday-ci-contract.test.mjs": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65",
+        }
+        self.assertEqual({path: digest(path) for path in pins}, pins)
+
+    def test_product_diff_allowlist(self) -> None:
+        allowed = {
+            ".github/workflows/podcast-desktop-preflight-native.yml",
+            ".github/workflows/podcast-desktop-preflight.yml",
+            "scripts/ci/podcast-desktop-preflight.py",
+            "scripts/ci/podcast-desktop-preflight.test.py",
+            "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-parallel.md",
+        }
+        fixture = Path(tempfile.mkdtemp(prefix="desktop-preflight-git-"))
+        self.addCleanup(shutil.rmtree, fixture, True)
+        subprocess.run(["git", "init", "-q"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.name", "fixture"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], cwd=fixture, check=True)
+        for path in allowed:
+            target = fixture / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_text("base\n")
+        subprocess.run(["git", "add", "."], cwd=fixture, check=True)
+        subprocess.run(["git", "commit", "-qm", "base"], cwd=fixture, check=True)
+        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=fixture, text=True, capture_output=True, check=True).stdout.strip()
+        # Preserve the original exact changed-set assertion with both tracked and
+        # untracked members, independent of checkout depth or author workspace.
+        untracked_path = sorted(allowed)[0]
+        (fixture / untracked_path).unlink()
+        subprocess.run(["git", "rm", "--cached", "-q", untracked_path], cwd=fixture, check=True)
+        (fixture / untracked_path).write_text("untracked\n")
+        for path in allowed - {untracked_path}:
+            (fixture / path).write_text("changed\n")
+
+        def changed_set(ref: str) -> set[str]:
+            diff = subprocess.run(["git", "diff", "--name-only", ref, "--"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            return set(diff + [line[3:] for line in status if line.startswith("?? ")])
+
+        self.assertEqual(changed_set(base), allowed)
+        foreign = fixture / "foreign.txt"; foreign.write_text("no\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        foreign.unlink(); (fixture / sorted(allowed)[1]).write_text("base\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        bad = subprocess.run(["git", "diff", "--name-only", "0" * 40, "--"], cwd=fixture, text=True, capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
+
+
+## cloud-workorders/ci-native-finalizer.md
+bytes=6954 sha256=3857b3910eb411b8c77e409a24e41fde27464ee7be5fc4a5197f859eb45b7e74
+
+# NP-NATIVE-FINALIZER：正常／例外共用唯一有界收尾
+
+**準備稿，Root全文讀／封版後才派；目前未派、未接受。** 先讀原Pi `triad/ci-native-corrective-source-review/report.md`及`ci-native-corrective-root-audit.md`。原Pi已SOURCE REJECT／0trial，不藉外層cgroup改Done。
+
+## Owner／seed／scope／額度
+
+新Cloud owner不是唯一作業者；不回退他人、不另派模型/Cloud；GitHub/VM/controller/metadata/labels/資源/provider/憑證/外部checkout只讀。
+
+Root封未接受corrective tree `07f3ac22da56e59e83d7ceabd0bee71726899410`作本票input，其他runtime沿accepted14a。此tree不因作起點變accepted。先逐byte核Root真seed/manifest的兩源與readonly pins，不讀main dirty補料。
+
+產品**只改** `scripts/ci/podcast-desktop-preflight.py`與`.test.py`。原兩YAML、7CI pins、required4/M1、package/manifest、原固定12Node檔/argv與workspace全只讀。證據僅Root具名新prefix `podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/`，保完整construction raw；不複製整樹/歷史集數、不造stub或新依賴。
+
+本新票**最多3dev＋封版1次focused final＋原Pi1次由Root執行**。原首票4dev/final、corrective3dev/final、17PASS/RED/UNKNOWN全保，不覆寫或歸零。final固定 `python3 -I -B scripts/ci/podcast-desktop-preflight.test.py`，原17methods與實質斷言全保、全部真跑，不skip/filter/continue-on-error；新增case不能只列ID。final前freeze，之後0產品改版；final RED停。作者0真Node12suite/GitHub/VM/provider trial，Root僅在source接受後決定單次native試行。
+
+每次保完整argv/stdin、PID/UTC/monotonic/runtime、執行版/readonly pins、stdout/stderr原bytes/SHA/footer/exit。負件逐次保，不藏多輪或把驗證稱read。
+
+## 唯一收尾API與資料流（本票具體方案）
+
+在helper內實作一個內部API，例如：
+
+`finalize_owned(runs, baseline_foreign, *, deadline_monotonic, term_grace_seconds) -> {direct_results, adopted_reaps, residual, unknown_adopted, actions, failures, complete}`。
+
+名稱可循慣例；runs保真Popen、PID/start ticks、owned/provenance/streams，不收caller bool當authority。正常/signal/timeout/spawn/I/O最後只走同一finalizer一次，禁第二套exception cleanup。
+
+1. 啟動前保存baseline foreign身份；direct children以真Popen／start_new_session記PID/PGID/SID/start ticks。`discover_owned`可讀一份固定OS table；擴展parent edge前必核**同次table parent PID＋start_ticks匹配saved identity**，provenance記parent identity與child identity。僅ppid整數在歷史owned內不足以收編。未知不收編、不殺、不reap且結果非零。
+2. main try只負責launch/monitor並保存第一個primary（group／signal／timeout／exception）。後續I/O、cleanup、raw或receipt錯誤一律secondary，不重寫已有primary。未來要輸出的groups從已啟runs統一產生，不只在正常路徑append。
+3. finally呼叫共用finalizer：刷新可證own tree，按PID/start ticks有界TERM→必要KILL，direct Popen逐一wait；對已證own、已被收養且身份仍匹配者逐PID waitpid。只操作自有身份/PGID，不用kill0／模糊pkill／waitpid(-1)。setpgrp／setsid不讓已記own身份逃出管理；foreign及不可確證者不碰。
+4. 在同一deadline內反覆wait/reap與OS census，直到全部可證own gone/reaped，或明列失敗。最後必產direct results、adopted waitpid結果、own residual及unknown adopted；waited0、未知exit、殘留或缺census皆INCOMPLETE／非零。每個失敗另記，不跳過其餘runs。無法證明foreign歸屬時不能用「同帳號／新PPID=self」殺它。
+5. finalizer返回後，**每個已啟group**收可得stdout/stderr及真結果。單stream讀失敗不放棄其他stream；空stream是原bytes0，缺檔標缺件，不能空groups代完成。逐組raw/proof不足使整體非零；primary非零不被cleanup成功洗綠，primary0但cleanup/proof失敗仍非零。
+6. 成功與所有失敗都走同一完整frames出口：六stream原bytes＋receipt自身閉合chunks/offset/長度/SHA/END。可得raw、PID/snapshot/exit、完整finalizer結果、primary/secondary/pins都可由實際job log重建。寫receipt檔失敗不能攔掉log出口；stdout自身失效如實INCOMPLETE/非零，不造成功。保現有frame corruption/roundtrip斷言。
+
+## Dev1先跑真OS主鏈
+
+新增下列兩個具名methods；**dev1先用**：
+
+`python3 -I -B scripts/ci/podcast-desktop-preflight.test.py SupervisorContracts.test_finalizer_real_normal_and_monitor_fault SupervisorContracts.test_parent_edge_identity_pin`
+
+第一method明列有限cases：normal／monitor-fault × setpgrp／setsid。每case同一套真3child barrier，其中一組先產孫程序；必握手等**真discover provenance已記parent/child PID/start ticks**，才准孫程序換PGID/SID。不得手塞owned、mock Popen/wait/kill、用sleep猜已觀察，或把等待wrapper當真重疊。observer可只讀真狀態、控制fixture barrier並注入窄monitor OSError，不得改權限/驗證結果。
+
+- normal：三direct exit0、OS重疊、log重建、own direct/adopted真wait/reap、最後residual/unknown空。
+- fault：同樣先有已記provenance孫程序，再注入monitor錯；首primary真保、direct wait與孫程序實際waitpid成功，最後census可核，group raw可得或明列缺件。baseline foreign真仍活、身份不變且fixture自己可wait；fixture只清自己已知程序，不能替supervisor掃殘留後宣稱其完成。
+
+第二method只用有限process-table資料：parent PID相同但saved/current ticks不同必不收child、不授signal/reap；matching ticks正例仍可收、provenance含parent ticks。不得製造真PIDreuse或對fake PID發signal。
+
+dev2/3可跑完整17＋新增；原mkdir/open/monitor/raw/pins/receipt/secondary-cleanup皆穿同finalizer，禁空groups假assert。加group7先失敗、之後raw/receipt再錯的case，確認第一primary7仍在。現有完整launcher-snapshot/native workspace若實際selectedsuite需要，照Root原件核SHA保全，不造空設定或skip。
+
+## Done／退件／回退
+
+交兩產品exact diff/封版SHA、每次raw、第一dev的真OS normal/fault與foreign/identity證、唯一final全部17＋新增實際footer、共用finalizer單一路徑行號、每根因的actual/assert/receipt對證。保原Git fixture與完整frames修復。
+
+Root/Pi接受source前0native trial；接受不證account放行或required4/M1/C14／手機／formal。hosted負件、trial0與舊cap保原，不問本人付款／重複授權。
+
+退件：再寫兩套cleanup、漏direct/adopted/census、缺parent ticks、unknown仍GREEN、foreign被操作、raw缺卻冒完整、吞首錯／移原斷言、超scope或封後改版。回退只不採新兩檔delta，所有舊source／證據／退休hosted與未接受狀態保留。
+
+
+## triad/ci-native-corrective-source-review/report.md
+bytes=4233 sha256=a8d51422c1faf196a57ba9750e60374762df7843ae8ae110b89a8cd4b66de900
+
+## 裁定
+
+**SOURCE：REJECT。** 本版不能簽ADOPT_NARROW，也不宜消耗唯一native trial。
+
+- 原首版12PASS保留；corrective為**原12個method＋5個新增method，final 17/17、exit0**。
+- dev1 RED／dev2 PASS／dev3 RED保原；corrective 3dev＋final已用，不授修改或重跑。
+- **真12檔Node suites未跑；native trial＝NOT_RUN，count 0。**
+
+已讀所供兩產品、兩YAML全文及證據；dev大stream只讀所貼節錄，不冒完整4893338B diff已閱。本次0工具／執行／寫入／派工。
+
+## 已修到的部分
+
+1. **shallow runtime gate已解除**：scope assertion改用自己的真Git fixture，保exact集合及foreign／missing／bad-base反例，不再依作者checkout的14a歷史。
+2. **正常路徑receipt出口已接**：streams與完整receipt都有frames，正常三child測試真從capture log重建，比只讀return物件進步。
+3. 已追蹤descendant的setpgrp／setsid正常路徑可進TERM/KILL及adopted reap；unknown adopted在正常收尾會非零、不冒自有。
+4. readonly YAML仍是單job、固定P3 labels／runtime與三組argv；hosted退休、七pins分帳保留。
+
+但以下兩項仍是本票原契約內的阻斷，不是要求全OS惡意隔離。
+
+## P1：exception分支沒有own-grandchild reap／residual census
+
+`run_supervisor`的`except BaseException`只：
+
+- discover一次；
+- 對已知owned發TERM/KILL；
+- `Popen.wait()`等待direct children；
+- 關handles、輸出receipt。
+
+**沒有對已證own且被收養的孫程序逐PID waitpid，也沒有最後owned／unknown-adopted census。** 真孫程序即使已被KILL，仍可成為supervisor的zombie；`cleanup_failures=[]`不能證gone/reaped。非零退出有保住，但cleanup交付未完成。
+
+同分支也沒收集各run的可得raw／結果；故mkdir或monitor例外後，receipt可只有空`groups`。現測試：
+
+```python
+... if receipt.get("groups") else []
+```
+
+會在groups空時直接比較`[] == []`，**沒有核任何實際child終態**。故障case只驗exception receipt，不驗完整streams，17綠未覆此根因。
+
+另外，raw／pins／receipt階段再拋錯時，except把既有group／signal／timeout primary換成exception；不能稱原首錯身份完整保留。
+
+## P1：parent-edge只核PID，未核parent當前start_ticks
+
+`discover_owned`條件只有：
+
+```python
+item["ppid"] in run["owned"]
+```
+
+沒有確認table中的parent仍是已記錄的PID＋start_ticks。owned歷史PID保留後，若PID重用，可把另一程序的child誤認自有；其後`_safe_signal`只會核這個**被錯收child自身**的start_ticks，擋不住錯誤ownership來源。
+
+這是明示foreign不得kill/reap契約的source缺口；**沒有原件證明本次已誤殺**，也不要求真機耗盡PID來證。至少應核同次table中的parent identity，並在provenance記parent start_ticks；失配不收編。
+
+## 最小可採下一方案
+
+僅整合兩檔，不動YAML、controller或資源：
+
+1. 將**已證own清理、direct wait、adopted逐PID reap、最終residual／unknown census**抽成正常與exception共用的有界收尾；每項失敗另記，不跳過其他run。
+2. 保存第一個primary；後續I/O／cleanup故障列secondary。逐組收可得raw，缺失明列INCOMPLETE；log仍輸出完整結果，不以空groups代證。
+3. parent-edge核parent current start_ticks；unknown保持不殺、不reap並非零。這是ownership核對，不擴張為全OS防護。
+
+**一組真OS正常＋故障測法：** 三child barrier，其中一組產孫程序並以握手等到provenance已記，再令孫程序setpgrp／setsid。正常版完成三exit0、重疊、log重建及own全部gone/reaped；故障版在同一握手後注入monitor I/O exception，核原primary、direct wait、孫程序實際waitpid結果、residual空及foreign仍活／可由fixture自行wait。另以有限process-table身份反例核parent PID相同但start_ticks不同時不收編，不必製造真PID重用。
+
+tracked census只能證始末tracked bytes，非OS唯讀或完整import隔離；這項保窄限制，不另擴成泛化阻斷。
+
+**原REJECT、billing負件及兩票額度全保。17PASS不代真Node平行、runner接入、required4／M1或formal。**
+
+## actual proof report.md
+bytes=2529 sha256=8b2990ea5833dd745fdbc0d01a999bf624d5ded2bd6a82204e4cb018b8422b62
+
+# CI native finalizer construction report
+
+## Scope and verdict
+
+- Construction source: seed `4dc8eac5ee03d689671f40be186834f6f529cc3e`, input tree `07f3ac22da56e59e83d7ceabd0bee71726899410` (unaccepted input retained as such).
+- Product scope is exactly `scripts/ci/podcast-desktop-preflight.py` and `scripts/ci/podcast-desktop-preflight.test.py`; the two workflow files and all protected pins remain read-only.
+- Source construction result: **PASS (19/19 focused methods)**. This is source evidence only: no Node 12-suite, GitHub, VM, provider, controller, metadata, label, credential, or native trial was run.
+
+## Implemented contracts
+
+- `discover_owned` now admits a parent edge only when the same process-table census contains a parent whose PID and start ticks match the saved owned identity. Provenance records the complete parent and child identities.
+- `finalize_owned` is the sole bounded normal/exception finalizer. It discovers proven descendants, signals only identity-matched owned processes, waits every direct `Popen`, reaps identity-matched adopted children by positive PID, and closes with residual and unknown-adopted censuses.
+- The supervisor preserves the first primary failure. Later raw, pin, cleanup, or receipt failures are secondary; all launched groups independently attempt both raw streams, and the log receipt remains the fallback when receipt-file writing fails.
+- Every outcome uses the same framed stream/receipt exit. Missing raw, missing exits, unknown adopted children, residuals, or incomplete finalization remain nonzero.
+
+## Trials
+
+- dev1: exact required two-method command; 2/2 PASS. The real-OS matrix covers normal and injected monitor fault across `setpgrp` and `setsid`, three direct barrier children, a provenance-confirmed grandchild, adopted reap, final census, and a live unchanged foreign child.
+- dev2: 19 methods; one RED because an original assertion required the historical `post_direct_wait` action label. The cleanup behavior itself was complete; the label was restored without weakening the assertion.
+- dev3: 19/19 PASS.
+- focused final: exact `python3 -I -B scripts/ci/podcast-desktop-preflight.test.py`; 19/19 PASS, exit 0. Product hashes before and after are identical.
+
+All argv, stdin, PID, UTC/monotonic boundaries, runtimes, versions, readonly/product pins, stdout/stderr bytes, SHA-256 records, and exit codes are retained under the per-run directories. `product.diff` is the exact two-product delta and `sealed-products.sha256` is the frozen product identity.
+
+
+## actual proof sealed-products.sha256
+bytes=217 sha256=fbf6537f315048e47823edbc8e376eef20477cd8fd97ea686c8492676f90e826
+
+d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64  scripts/ci/podcast-desktop-preflight.py
+8dbf405a66f0fccb376b76a5862da87c607d457ea2654a0c87070b28a63360e1  scripts/ci/podcast-desktop-preflight.test.py
+
+
+## actual proof sealed-readonly.sha256
+bytes=717 sha256=1162135e526da59956cf4b00c3c3634c63ff7bfd5a37fc731f7dc7d447b4936b
+
+3aaae6ead676d782d960000958fcb3a37268873410f7de0033ff23be50624eb2  podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md
+3857b3910eb411b8c77e409a24e41fde27464ee7be5fc4a5197f859eb45b7e74  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-finalizer.md
+a8d51422c1faf196a57ba9750e60374762df7843ae8ae110b89a8cd4b66de900  podcast/review/system-completion-2026-10-26/desktop-ready/triad/ci-native-corrective-source-review/report.md
+0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3  .github/workflows/podcast-desktop-preflight-native.yml
+7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7  .github/workflows/podcast-desktop-preflight.yml
+
+
+## actual proof all-streams.sha256
+bytes=2087 sha256=bdecaef8887b4d069c7afe075e3802996e75f627c6d98f528fe8ac18bd0d7c0c
+
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev1/stdin.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev1/stdout.bin
+7d9d43f44340aff9b9d3805063a3cbc642df3e380ea0b1e1d284dd59d3857db4  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev1/stderr.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev2/stdin.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev2/stdout.bin
+715a60b2bfeec82ceb0512221236798ea9251820e2c7aa1f504602213abb7126  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev2/stderr.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev3/stdin.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev3/stdout.bin
+52d2db068f38324f3b3152ef0367b0daa4707c7e54f9bf80eed9d18af17958af  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/dev3/stderr.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/final/stdin.bin
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/final/stdout.bin
+60368e62222303ae9b8f7ece14b5c6f9d32efe822f66e11884e41bf923106079  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-finalizer/final/stderr.bin
+
+
+## actual proof final/stderr.bin
+bytes=2698 sha256=60368e62222303ae9b8f7ece14b5c6f9d32efe822f66e11884e41bf923106079
+
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... ok
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_cleanup_signal_error_is_secondary_and_cannot_raise_green (__main__.SupervisorContracts.test_cleanup_signal_error_is_secondary_and_cannot_raise_green) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_log_frames_reject_corruption (__main__.SupervisorContracts.test_log_frames_reject_corruption) ... ok
+test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt (__main__.SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt) ... ok
+test_owned_descendants_cross_pgid_and_sid_are_cleaned (__main__.SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+test_post_launch_io_fault_preserves_primary_and_cleans_child (__main__.SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant) ... ok
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 60.668s
+
+OK
+
+
+## actual proof final/argv.txt
+bytes=59 sha256=b1c0cb7b2191cd97a433fec64401ef88f469fd53b25ae3b8d82b6a030d5c0e48
+
+python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+
+
+## actual proof final/exit.txt
+bytes=2 sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+
+0
+
+
+## actual proof final/pins-before.sha256
+bytes=452 sha256=d214b60b1d7f42e38a4227b74e584c304cf54b2b490bbf7a033dee29386cfefd
+
+d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64  scripts/ci/podcast-desktop-preflight.py
+8dbf405a66f0fccb376b76a5862da87c607d457ea2654a0c87070b28a63360e1  scripts/ci/podcast-desktop-preflight.test.py
+0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3  .github/workflows/podcast-desktop-preflight-native.yml
+7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7  .github/workflows/podcast-desktop-preflight.yml
+
+
+## actual proof final/pins-after.sha256
+bytes=452 sha256=d214b60b1d7f42e38a4227b74e584c304cf54b2b490bbf7a033dee29386cfefd
+
+d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64  scripts/ci/podcast-desktop-preflight.py
+8dbf405a66f0fccb376b76a5862da87c607d457ea2654a0c87070b28a63360e1  scripts/ci/podcast-desktop-preflight.test.py
+0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3  .github/workflows/podcast-desktop-preflight-native.yml
+7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7  .github/workflows/podcast-desktop-preflight.yml
+
+
+## actual proof final/started-utc.txt
+bytes=31 sha256=ff026b62708085a94ad82c0aa70b2c911a00def6f37618b2b522bdbeb580bc7e
+
+2026-10-26T16:16:17.055165068Z
+
+
+## actual proof final/finished-utc.txt
+bytes=31 sha256=89288c6508d907d5ee10667f0424908e9a9ac8cf8ac6949739a65d19b3de2be1
+
+2026-10-26T16:17:18.123548151Z
+
+
+## actual proof dev1/stderr.bin
+bytes=325 sha256=7d9d43f44340aff9b9d3805063a3cbc642df3e380ea0b1e1d284dd59d3857db4
+
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 14.391s
+
+OK
+
+
+## actual proof dev2/stderr.bin
+bytes=15906 sha256=715a60b2bfeec82ceb0512221236798ea9251820e2c7aa1f504602213abb7126
+
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... ok
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_cleanup_signal_error_is_secondary_and_cannot_raise_green (__main__.SupervisorContracts.test_cleanup_signal_error_is_secondary_and_cannot_raise_green) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_log_frames_reject_corruption (__main__.SupervisorContracts.test_log_frames_reject_corruption) ... ok
+test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt (__main__.SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt) ... ok
+test_owned_descendants_cross_pgid_and_sid_are_cleaned (__main__.SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+test_post_launch_io_fault_preserves_primary_and_cleans_child (__main__.SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant) ... FAIL
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+======================================================================
+FAIL: test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/jcv-podcast/scripts/ci/podcast-desktop-preflight.test.py", line 282, in test_successful_direct_child_cannot_leave_daemonized_descendant
+    self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
+AssertionError: False is not true : {'schema': 'podcast-desktop-preflight-supervisor/v1', 'repo': '/workspace/jcv-podcast', 'output': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047', 'started_utc': '2026-10-26T16:14:31.540036+00:00', 'started_monotonic': 4708.673721988, 'deadline_seconds': 5, 'subreaper': True, 'groups': [{'name': 'daemon', 'argv': ['/root/.pyenv/versions/3.11.15/bin/python3', '-I', '-B', '-c', "import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])\n"], 'cwd': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/work', 'work': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/work', 'tmp': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/tmp', 'runtime_output': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/output', 'pid': 7188, 'pgid': 7188, 'sid': 7188, 'identity': {'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])"}, 'started_utc': '2026-10-26T16:14:31.541349+00:00', 'started_monotonic': 4708.675057239, 'provenance': [{'parent': {'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])"}, 'child': {'pid': 7189, 'state': 'R', 'ppid': 7188, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}, 'at': '2026-10-26T16:14:31.584884+00:00'}], 'exit': 0, 'wait_observed_utc': '2026-10-26T16:14:31.776828+00:00', 'wait_observed_monotonic': 4708.910549441, 'signal': None, 'stdout': {'path': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/stdout.bin', 'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'chunks': []}, 'stderr': {'path': '/tmp/desktop-preflight-focused-o6ca80pp/run-4707552339047/daemon/stderr.bin', 'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'chunks': []}}], 'snapshots': [{'utc': '2026-10-26T16:14:31.542877+00:00', 'monotonic': 4708.675723665, 'processes': [{'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])", 'name': 'daemon', 'start_matches': True}]}, {'utc': '2026-10-26T16:14:31.563984+00:00', 'monotonic': 4708.696750099, 'processes': [{'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])", 'name': 'daemon', 'start_matches': True}]}, {'utc': '2026-10-26T16:14:31.584956+00:00', 'monotonic': 4708.717827847, 'processes': [{'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])", 'name': 'daemon', 'start_matches': True}]}], 'cleanup': [{'name': 'daemon', 'phase': 'term', 'detail': {'signal': 'SIGTERM', 'at': '2026-10-26T16:14:31.605927+00:00', 'members_before': [{'pid': 7189, 'state': 'S', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}], 'sent': [7189]}}, {'name': 'daemon', 'phase': 'kill', 'detail': {'signal': 'SIGKILL', 'at': '2026-10-26T16:14:31.692016+00:00', 'members_before': [{'pid': 7189, 'state': 'S', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}], 'sent': [7189]}}], 'repository_pins_before': {'.github/workflows/podcast-ci.yml': 'fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5', '.github/workflows/friday-operator-ci.yml': '311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94', 'scripts/ci/p3-wake.py': 'a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101', 'scripts/ci/p3-guest.py': '6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb', 'scripts/ci/jcv-p3-ci-runner.service': 'f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e', 'scripts/ci/p3-runner-readback.py': 'ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679', 'podcast/tools/friday-ci-contract.test.mjs': '471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65', '.github/workflows/podcast-desktop-preflight-native.yml': '0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3', '.github/workflows/podcast-desktop-preflight.yml': '7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7', 'scripts/ci/podcast-desktop-preflight.py': 'e68c8b91da203beccbf5e4fe60a7212f945a2297edc18616a1997f52379bde0e', 'scripts/ci/podcast-desktop-preflight.test.py': '7881ac9a166737a4945c60b2aaebccf609fb29f12f47344aa3d6abbbdb72518e', 'podcast/tools/prepare-research-mainline-calendar.test.mjs': '43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1', 'podcast/tools/record-research-mainline-missed.test.mjs': 'c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335', 'podcast/tools/lib/prior-debt-context.test.mjs': 'bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc', 'podcast/tools/lib/podcast-source-freeze.test.mjs': '781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4', 'podcast/tools/lib/author-resume-authority.test.mjs': '64d3c6674b6423d5754487ca7cb3fcc2c72fc6633969c88e565d96b9c5aa7883', 'podcast/tools/ep65-writer-cap.test.mjs': '58f4c360cab66c72f3112c57c8d1f0dcf0e858ca397d502db4e50043a6b46985', 'podcast/tools/ep65-writer-stream.test.mjs': '3ee9b8574eb011dfceceaa1bee040c1f888c56976c55f0e0b1f15aca867bcca8', 'podcast/tools/ep65-writer-recovery.test.mjs': '98236129866c8ecf72f57c2d2e5295f6c0bf690cb2930a406bd45de2fcecb5e2', 'podcast/tools/run-cowork-handoff.test.mjs': '94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f', 'podcast/tools/run-podcast-inbox-job.test.mjs': 'a6b82c332af1f5a72cbf3184a0070fccedb91db3d8c6ad156f658b1c9c0008de', 'podcast/tools/cowork-receipt-freshness.test.mjs': 'f8c62daebcce4a84a7c2fa52ce70f38f17ab93ecfd74e10042137191d2ea2a2d', 'podcast/tools/lib/cowork-handoff-receipt.test.mjs': '85be026a676f55e10286dcd24697460ffb826470eb174dc5c13c332579a5b910'}, 'repository_census_before': {'schema': 'tracked-byte-census/v1', 'files': 12817, 'bytes': 925452039, 'sha256': '552a168ef8f3c35a155a12cf85dc500a9f4b9dac2dfd55c2a1eac762da056592'}, 'baseline_foreign_children': [], 'finalizer': {'direct_results': [{'name': 'daemon', 'identity': {'pid': 7188, 'state': 'R', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470867, 'argv': "/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import subprocess,sys\nsubprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])"}, 'exit': 0, 'waited': True}], 'adopted_reaps': [{'identity': {'pid': 7189, 'state': 'R', 'ppid': 7188, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}, 'waited': 7189, 'status': 9}], 'residual': [], 'unknown_adopted': [], 'actions': [{'name': 'daemon', 'phase': 'term', 'detail': {'signal': 'SIGTERM', 'at': '2026-10-26T16:14:31.605927+00:00', 'members_before': [{'pid': 7189, 'state': 'S', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}], 'sent': [7189]}}, {'name': 'daemon', 'phase': 'kill', 'detail': {'signal': 'SIGKILL', 'at': '2026-10-26T16:14:31.692016+00:00', 'members_before': [{'pid': 7189, 'state': 'S', 'ppid': 7029, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}], 'sent': [7189]}}], 'failures': [], 'complete': True}, 'adopted_reaps': [{'identity': {'pid': 7189, 'state': 'R', 'ppid': 7188, 'pgrp': 7188, 'session': 7188, 'start_ticks': 470871, 'argv': '/root/.pyenv/versions/3.11.15/bin/python3 -I -B -c import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'}, 'waited': 7189, 'status': 9}], 'unknown_adopted': [], 'repository_pins_after': {'.github/workflows/podcast-ci.yml': 'fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5', '.github/workflows/friday-operator-ci.yml': '311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94', 'scripts/ci/p3-wake.py': 'a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101', 'scripts/ci/p3-guest.py': '6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb', 'scripts/ci/jcv-p3-ci-runner.service': 'f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e', 'scripts/ci/p3-runner-readback.py': 'ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679', 'podcast/tools/friday-ci-contract.test.mjs': '471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65', '.github/workflows/podcast-desktop-preflight-native.yml': '0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3', '.github/workflows/podcast-desktop-preflight.yml': '7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7', 'scripts/ci/podcast-desktop-preflight.py': 'e68c8b91da203beccbf5e4fe60a7212f945a2297edc18616a1997f52379bde0e', 'scripts/ci/podcast-desktop-preflight.test.py': '7881ac9a166737a4945c60b2aaebccf609fb29f12f47344aa3d6abbbdb72518e', 'podcast/tools/prepare-research-mainline-calendar.test.mjs': '43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1', 'podcast/tools/record-research-mainline-missed.test.mjs': 'c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335', 'podcast/tools/lib/prior-debt-context.test.mjs': 'bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc', 'podcast/tools/lib/podcast-source-freeze.test.mjs': '781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4', 'podcast/tools/lib/author-resume-authority.test.mjs': '64d3c6674b6423d5754487ca7cb3fcc2c72fc6633969c88e565d96b9c5aa7883', 'podcast/tools/ep65-writer-cap.test.mjs': '58f4c360cab66c72f3112c57c8d1f0dcf0e858ca397d502db4e50043a6b46985', 'podcast/tools/ep65-writer-stream.test.mjs': '3ee9b8574eb011dfceceaa1bee040c1f888c56976c55f0e0b1f15aca867bcca8', 'podcast/tools/ep65-writer-recovery.test.mjs': '98236129866c8ecf72f57c2d2e5295f6c0bf690cb2930a406bd45de2fcecb5e2', 'podcast/tools/run-cowork-handoff.test.mjs': '94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f', 'podcast/tools/run-podcast-inbox-job.test.mjs': 'a6b82c332af1f5a72cbf3184a0070fccedb91db3d8c6ad156f658b1c9c0008de', 'podcast/tools/cowork-receipt-freshness.test.mjs': 'f8c62daebcce4a84a7c2fa52ce70f38f17ab93ecfd74e10042137191d2ea2a2d', 'podcast/tools/lib/cowork-handoff-receipt.test.mjs': '85be026a676f55e10286dcd24697460ffb826470eb174dc5c13c332579a5b910'}, 'repository_pins_unchanged': True, 'repository_census_after': {'schema': 'tracked-byte-census/v1', 'files': 12817, 'bytes': 925452039, 'sha256': '552a168ef8f3c35a155a12cf85dc500a9f4b9dac2dfd55c2a1eac762da056592'}, 'repository_census_unchanged': True, 'overlap_proven': False, 'timed_out': False, 'requested_signal': None, 'spawn_failure': None, 'primary_failure': None, 'secondary_failures': [], 'cleanup_failures': [], 'exit': 0, 'finished_utc': '2026-10-26T16:14:32.902148+00:00', 'finished_monotonic': 4710.035868342}
+
+----------------------------------------------------------------------
+Ran 19 tests in 56.569s
+
+FAILED (failures=1)
+
+
+## actual proof dev3/stderr.bin
+bytes=2698 sha256=52d2db068f38324f3b3152ef0367b0daa4707c7e54f9bf80eed9d18af17958af
+
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... ok
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_cleanup_signal_error_is_secondary_and_cannot_raise_green (__main__.SupervisorContracts.test_cleanup_signal_error_is_secondary_and_cannot_raise_green) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_log_frames_reject_corruption (__main__.SupervisorContracts.test_log_frames_reject_corruption) ... ok
+test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt (__main__.SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt) ... ok
+test_owned_descendants_cross_pgid_and_sid_are_cleaned (__main__.SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+test_post_launch_io_fault_preserves_primary_and_cleans_child (__main__.SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant) ... ok
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 59.095s
+
+OK
+
+
+## candidate readonly .github/workflows/podcast-desktop-preflight-native.yml
+bytes=2829 sha256=0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3
+
+name: podcast-desktop-preflight-native
+
+'on':
+  push:
+    branches: ['p3/desktop-*', 'review/desktop-*']
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  pull_request:
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-supplemental:
+    name: native supplemental groups
+    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify native checkout and runner
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          P3_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          printf 'scope=SUPPLEMENTAL_NATIVE_PREFLIGHT_ONLY\nsource_head=%s\nrun=%s attempt=%s job=%s\n' \
+            "$PREFLIGHT_SOURCE_HEAD" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree}
+          node --version
+          python3 --version
+          python3 -I -B scripts/ci/p3-runner-readback.py
+          systemctl show jcv-p3-ci-runner.service -p MainPID -p ControlGroup -p AllowedCPUs -p MemoryHigh -p MemoryMax
+          cat /proc/self/cgroup
+          cat /proc/meminfo
+          df -B1 "$RUNNER_TEMP"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify focused supervisor contracts
+        run: python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+      - name: Run complete named supplemental groups
+        run: |
+          set -o pipefail
+          output="$RUNNER_TEMP/podcast-desktop-preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -I -B scripts/ci/podcast-desktop-preflight.py \
+            --repo "$GITHUB_WORKSPACE" --output "$output" --deadline-seconds 900
+
+
+## candidate readonly .github/workflows/podcast-desktop-preflight.yml
+bytes=2472 sha256=7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7
+
+name: podcast-desktop-preflight
+
+'on':
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  focused-contracts:
+    name: ${{ matrix.lane }} (supplemental)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - lane: calendar
+            tests: >-
+              podcast/tools/prepare-research-mainline-calendar.test.mjs
+              podcast/tools/record-research-mainline-missed.test.mjs
+              podcast/tools/lib/prior-debt-context.test.mjs
+          - lane: desktop
+            tests: >-
+              podcast/tools/lib/podcast-source-freeze.test.mjs
+              podcast/tools/lib/author-resume-authority.test.mjs
+              podcast/tools/ep65-writer-cap.test.mjs
+              podcast/tools/ep65-writer-stream.test.mjs
+              podcast/tools/ep65-writer-recovery.test.mjs
+          - lane: receipts
+            tests: >-
+              podcast/tools/run-cowork-handoff.test.mjs
+              podcast/tools/run-podcast-inbox-job.test.mjs
+              podcast/tools/cowork-receipt-freshness.test.mjs
+              podcast/tools/lib/cowork-handoff-receipt.test.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify supplemental checkout
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          printf 'scope=SUPPLEMENTAL_PREFLIGHT_ONLY\nsource_head=%s\n' "$PREFLIGHT_SOURCE_HEAD"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version
+          python3 --version
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run complete named supplemental group
+        env:
+          PREFLIGHT_TEST_FILES: ${{ matrix.tests }}
+        run: |
+          read -r -a test_files <<< "$PREFLIGHT_TEST_FILES"
+          test "${#test_files[@]}" -gt 0
+          for test_file in "${test_files[@]}"; do
+            test -f "$test_file"
+          done
+          node --test --test-concurrency=1 "${test_files[@]}"
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_CI-NATIVE-FINALIZER-20261027

@@ -1,0 +1,531 @@
+沿原05a，0工具/0檔案讀寫/0shell/0tests/0agent，只按以下真提供原文作一次有限語意定稿；Root保存回覆。不是source接受或額外修輪，不重開41/43/92設計。Root具名Ruling允V/S互斥source先在UNACCEPTED K2 candidate上開發，最終fullsame版/43rows/92及接受held；17prod12test無交集。下層API frozen避免K2→V→K2遞迴見ruling。新找到唯一未封port是S-C shell→既有Node check-post-close-witness的fixedwriter；Root現提供具體候選stdin/enum/fixedtarget/typedfail契約，請只核它與已定companion wire是否閉合可派。
+請給採定或最多3個必要變更（非風格），寫具體替代欄/行/契約。特別核：
+1 stdin原payload16/11與mode/alert/Root4flags是否保legacyreader、post/ preclosefixedtarget，各target伴檔及rawpair不混；writerclosed7 status已按真source補SKIPPED/PENDING，不能照ready-only validator拒合法terminal或放寬reader。
+2 所有stdin read/checker/await在finalleaf外，draft/partial/transaction依既有wire，既有producerouterOSlock保持；不能以shellcheck後Pythonreplace／JSONbrand／PIDfake鎖替代。
+3 RAW_FIRST/consumed retry先分類no-write不退，包括earlybranches/各phase/catch/resume；sourcecritical原code/cause上拋，boundwriter任何nonzero都不再writewitness/||true/fallback。這是選接口，不准聲稱已實測；也不要把observer stderr當crypto授權。
+原helper/K3 signatures/types已有sourcewire，無需猜API；若此方案需新增第3source/module即指出阻點，不能自加framework。最多1200中文字，最後一行ADOPT_S_C_FIXED_WRITER_DESIGN_NOT_SOURCE_ACCEPTANCE或INCOMPLETE_S_C_PORT加有限必要修正；0工具。
+
+FILE podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/root-ruling.md
+# 候選開發與最終接受分開（Root Ruling／待實際seed放行）
+
+Ruling: V/S可在明列未接受的K2 frozen input上進行各自source/test開發；K2、全S2、43rows/90minimumgroups、原92、最終source接受／合版CI／native/formal仍held。原因是尚缺的U1 assertion/receipt是接受證明門，不是consumer能否編譯的依賴；先開發互斥source能縮短等待，沒有把前置標PASS。若錯誤成本是候選不能採用/需本票原有定點修正，不重置任何票或兩輪整合額度。
+
+此Ruling只覆蓋原V/S工單「K2/K3真工程接受後才可source施工」的開發時序，其他scope/guard/normal金融正例/Done/停止點全保。單有本文不是SEED_RELEASE或SUBMIT_RELEASE；需Root逐件看最終prompt/pins與actualseed、gitshow及remote後才各一真Cloud。0新本機WT/完整copy、0新Claude，沿原owner／launcher。
+
+## seed必含真實候選與共同closure
+
+RootR2 accepted84ee本身沒有K2 helper，run-child還是舊版，不能拿84ee作已含新API的seed。候選seed須精確回收：
+- K2 helper34204B/SHA4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f及其prepare-calendar、fixture、現存test/官方/政策完整依賴；K2為UNACCEPTED_CANDIDATE。
+- K3 helper7368B/SHAa129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000、test24006B/SHAd792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a；為ACCEPT_NARROW待exact整合，非全K接受。
+- V/S common transport依root-choice-clarification及原05a companion wire定稿；舊V references a3209f不可當本次helperpin。
+- K2的exports/signatures、typed code/critical/cause、private handle/data shape、同步leaf／鎖序、producer/request/B/G/PIN/raw full triples全frozen。V/S不可修改helper或fixture替consumer過關。
+
+K2呼叫V底層API，必保legacy行為與下列body。不能在其內或共用policy/date validator加入K2 gate／read／PIN／leaf，不能module初始化執行gate，否則K2 fresh→V底層→K2 fresh會遞迴：
+- strategy:240–285 `parseResearchMainlineTradingCalendar(raw)`
+- lineage:57–95 `loadResearchMainlinePolicyLineage({podcastDir,activeRef})`
+- lineage:98–114 `expectedResearchMainlinePolicyEntry`及`assertResearchMainlinePolicyRefIsEffective`
+實際source邊界與before SHA在seed按原export/body封，不靠這份歷史行號。可在V inspect/job phases/catch/commit/CLI/checker及獨立v4 dispatch加gate；legacy v3/raw parser不偽造brand、不降v4為v3。最終共同closure仍須同版驗。
+
+## owner與正常資料依賴
+
+V 5prod/2tests，S-A/B/C 12prod/10tests，17prod與12tests各unique；原scope不相撞。各一次實作／一次獨立審／最多一輪定點修正不變，0自行換owner/新增framework。
+
+V正常終點仍真K producer→10/30 ep68 seq9 STOCK→v4/index/COMMITTED→完整checker；prehistory8只是合法前置，不當正例。S-B register/release需V同subject issuance/own B/G；S-C正常全鏈需A/B真port及下列fixedwriter。這些列最終資料整合依賴，不製造互等source循環。run-slot readonly下游未接profile時保整合pending，不能省context跑mutating legacy。
+
+S-C fixed writer以本目錄另份候選契約交原05a語意裁定後才可source派。所有作者保自己的真runtime/raw/首次RED，局部selected或fake-node不冒全S2/native。Root最後按exact source依序整合、43actualeffects/所有normal/負例＋同版fullK2＋C14/CI，不相加author footers。
+
+
+
+FILE podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/S-C-fixed-writer-proposal.md
+# S-C fixed Node writer：唯一候選傳輸契約
+
+狀態：ROOT_PROPOSAL_FOR_SEMANTIC_REVIEW，尚非API/source接受。只在既有check-post-close-witness.mjs內新增writer分支，仍由post-close-trigger.sh的原producer OS lock／原控制流呼叫，不新增writer模組、服務或泛用任意target。
+
+## 命令與payload
+
+新branch命令選：
+```text
+node podcast/tools/check-post-close-witness.mjs
+  --write-witness post-close|preclose
+  --alert 0|1
+  --podcast-root ABS
+  --calendar-source-episode epN
+  --selection-date DATE
+  --calendar-source-json JSON
+```
+payload只從stdin讀一份完整UTF8 JSON raw bytes。shell的原Python片段只序列化原payload到stdout並接Node stdin，不再對canonical mkdir/write/replace；完整stdin先讀完/await完成後才入leaf。禁止payload file任意path、target參數、shell動態程式或JSON當authority。新增flags重複、unknown、缺值/type錯拒；--write-witness與原--check互斥。preclose只允alert0；post-close按原alert0/1分支，不新推斷誰需告警。
+
+原--check／--episode／--podcast-dir與public reader契約保留唯讀；bound check另接既定四source flags核真pair，成功/失敗均不補檔/companion/PIN。未選新branch且真無owned bound evidence才保legacy；新branch或owned residue缺flag/partial不得降級。
+
+## 固定targets與原schema
+
+Node以physical ABS作podcast root，由原registry/operation解析E再exact比context E/own B，date只B.selection_date，不拿stdin的episode:auto當另一E或改原日期門。
+- post-close固定targets：`.tmp/post-close/runs/<run_id>.json`、`.tmp/post-close/latest.json`；alert1另`.tmp/post-close/alerts/<run_id>.json`。run_id只原shell `YYYYMMDDTHHMMSSZ-PID`合法segment，不接受slash/dot/escape。
+- preclose只有`.tmp/post-close/preclose-latest.json`，絕不寫post-close latest；保post_close_witness_written:false。
+- post-close原closed16 keys、schema/episode:auto/exit值均保；writer狀態closed7＝RUNNING、READY、RECORDING_DATA_READY_RELEASE_BLOCKED、BLOCKED、PENDING_OFFICIAL_DATA、DEFERRED、SKIPPED，按原各phase/exit/alert實際呼叫，不把原ready-only reader放寬到RUNNING。全部早期weekend/runtime/date-window及late catch/retry也列actualeffects，不只happy-path。
+- preclose原closed11 keys、schema、same E/ran_on/check時序、collect_disposition及skipped→null都保。writer不替payload補成功或改status。
+同一raw可寫多fixedtarget，artifact bytes/SHA按原stdin，不能解析後重排hash；每target own sidecar為actualPayloadPath+'.calendar-source.json'。不在payload內新增source authority。
+
+## stage／fresh／promotion
+
+各target draft pair在自有stage形成；closed7 companion依已定稿wire。既有真內容checker檢查同一raw pair，checker/await在最終leaf外；最後fresh重讀checked pair、own B與全部refs，才同步做該fixedtarget既有promotion與readback。各actualphase/target/terminal/catch/resume與每promotion全列effects；不同pair不共用latest companion，不假稱兩rename原子，partial/resume沿原owntransaction/lock，sourceinvalid不得洗回canonical。
+
+原producer OS ownership由shell控制流持有，不把可偽造PID/JSON當lock或新增重入搶鎖；Node每process自己取得真K private handle，不接跨processbrand。RAW_FIRST／consumed delivered/retry必先分類；不得為context/Nodewriter提前讀B、跑resolver或新寫witness，原no-write/collector0/model0保。
+
+## 回傳與失敗
+
+writer成功stdout只輸出機械結果與實際target/pair full refs，不成新authority；原stdin/args/actualruntime/clock/PID與結果保raw。typed source error保原name/code/critical/cause到stderr機械收據並以非零退出；不得重包成普通BUSY/optional。其他schema/IO錯同樣非零且保真cause。
+shell對bound writer任何非零直接上拋停止，保完整stderr及child exit；不進block_run/write_witness/||true再寫另一份canonical，不能吞127。原legacy branch既定行為不由此改寫。無Node可用的新bound branch也只能停，不能Python fallback寫canonical。
+此契約不聲稱stderr證明human actor、來源lease或兩rename原子；只是既有兩檔間的fixed publication API。
+
+## 有限Done
+
+真shell→真Node writer→原reader正常post-close各target/alert及preclose；每phase/target的雙OS source-drift在下一actual mutation前0write、canonical SHA/bytes/inode/missing態保；RAW_FIRST兩種consumed no-write／C14 literal closure／producer lock原測試不退。可先寫source，正常全鏈資料依A/B/V實件整合，不以fake-node／拒絕或fixture-only冒已驗。0額外金融策略或登入平台。
+
+
+
+FILE podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md
+## 裁定
+
+**ADOPT_COMPANION_WIRE_DESIGN_NOT_SOURCE_ACCEPTANCE**
+
+提案完整，無須改欄位。以下定稿可供分包一致引用；不是新API、產品實作或source接受，亦不表示本輪有實測。
+
+## 最終wire
+
+```json
+{
+  "contract": "calendar-source-companion/v1",
+  "artifact_ref": {
+    "path": "<actual payload root-relative path>",
+    "bytes": 123,
+    "sha256": "<64 lowercase hex>"
+  },
+  "binding_ref": {
+    "path": "<own B root-relative path>",
+    "bytes": 456,
+    "sha256": "<64 lowercase hex>"
+  },
+  "episode": "epN",
+  "date": "YYYY-MM-DD",
+  "purpose": "<B.purpose>",
+  "generations": {
+    "view_generation": "<handle.view_generation>"
+  }
+}
+```
+
+### 格式與一致性
+
+- 頂層 **closed7**；兩ref各為closed `{path,bytes,sha256}`；generations為closed `{view_generation}`。拒絕額外／重複key、缺項與錯type。
+- bytes為非負safe integer，SHA為64位小寫hex；按**原始bytes**核完整triple，不以解析後重排JSON計hash。
+- root為physical repo/podcast；path沿既有contained-path規則，不能指向foreign root或以另一target冒配。
+- `episode`須等於實際operation target E及own B的E；`date`須為合法日期且exact等於B.selection_date，不取代scan/end/asof。
+- `purpose`exact等於B.purpose，並通過該operation既定purpose gate；不得靠字串相等免除用途檢查。
+- `view_generation`須同時等於真fresh handle及B所釘G的generation。
+- companion不另放profile；profile由真K驗證。issuance-v4的calendar_source原三key完全不變。
+
+## 配對與promotion
+
+1. 固定命名：`actualPayloadPath + '.calendar-source.json'`，不移除原副檔名。draft使用draft實際path及其sidecar；final使用canonical實際path及其sidecar。
+2. 各fixed witness target、scan JSON、scan MD各自配對；不得共用一份latest/run/alert companion。
+3. checker前固定draft payload及sidecar的**兩份raw pins**。true checker必須檢查這同一pair及原有內容義務，不是只驗hash或companion。
+4. checker執行／await在最終leaf外。promote不得拿「checker曾成功」當lease。
+5. 最後fresh leaf重讀同一exact checked pair、own B及全source refs，通過後才做既有transaction的同步promotion。
+6. final sidecar只容許 **artifact_ref.path的語義值**改為canonical；artifact bytes/SHA及其餘來源欄不變。這不表示draft與final sidecar原始bytes或hash相同。
+7. 不宣稱兩次rename天然原子；partial與恢復沿原transaction／own locks。半對不得消費；source invalid後不得把無效結果洗回canonical。
+
+## checker與CLI界線
+
+- checker零寫：不補companion、不prepare、不補PIN、不發布、不promotion。成功與失敗均如此。
+- Root所選CLI整組採用：先由原operation selector解析實際E，再比context E；context不選集、不解除排程／日期門。
+- source與target不同E時，各核own B／registry／purpose及range，不借target B替source背書。
+- 每process仍取真K private handle；protected effect前全fresh。companion／CLI JSON均非brand、授權或lease。
+- 新branch或bound target遇缺件、partial、漂移、錯配必critical，不補值、不降legacy。只有真無owned bound evidence且未選新branch才保原legacy。
+- C14 **RAW_FIRST／consumed retry先分類、原no-write義務不退**，不得為companion提前prepare或寫witness。
+
+## 有限驗證義務
+
+仍須交付：正常pair；draft→final僅允許上述path轉換；多target各自配對；missing／drift／foreign及錯B/G/E/date/purpose拒絕；checker兩結果零寫；await後漂移在下一protected effect前阻斷；partial不接受半對；RAW_FIRST／consumed retry不新增寫入。
+
+以上是待實作驗證義務，不冒稱本輪已證。41 existing、43 rows、90最低groups、金融尺及fullS2驗收界線不變。
+
+
+
+FILE podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-C-prompt.md
+共同條件：DRAFT／NOT DISPATCHED。先全文讀 ../C02-S2-S-preflight/primer.md 對應段落、原 C02-S2-pi-design-v2/report.md 與 fence-review.json、C02-S2-root-dispatch/controller/continuation-boundary.md。只施工分包，不重新設計。待K2/K3真工程接受、Root封共同API/typed errors/完整B triple/G/root/E/date/purpose/range/cutoff與實際CLI契約，再Root具名release；未定flags不可捏造。沒有第二source品牌/JSON authority/Python verifier/platform/策略，不改原P/Q/年度policy/日期門檻。你不是單獨在repo，勿回退他人。source/read/write/shell/provider都走原入口，無Cloud/Pi/Claude/其他agent/VM/CI或正式writer自開權；Root後續另授真Cloud，這份文件本身不派送。
+
+S-C owner：兩source＝post-close-trigger.sh、check-post-close-witness.mjs；三test＝post-close-trigger.test.mjs、post-close-producer-lock.test.mjs、check-post-close-witness.test.mjs，前綴podcast/tools/。只另寫Root具名evidence；A/B、K helper/closure、其他source/test/helper/schema整檔readonly。不得新增writer模組/path/framework，bound Node writer port必在既有check-post-close-witness.mjs內完成，保closed reader/schema/date/status/recording退出契約。
+
+F42-E01最低1group不是單一write：shell :85–134現Python對run_path、latest_path、alert=true的alert_path各os.replace；:243–270 preclose-latest也是owned publication，保post_close_witness_written:false。RUNNING(:957)、READY、RECORDING_DATA_READY_RELEASE_BLOCKED、BLOCKED、DEFERRED(:1003/1010等)及每retry/resume/catch caller逐列真target/companion/syscall與來源，不用一個READY helper抵其他phase。
+新bound branch在原producer outer ownership下，將驗明fixed witness payload/target及companion送至上述既有Nodecallee。每個actual JSON publication/final write/crash續接須K私有handle fullrefs最後fresh同步critical section，pair及readback按原fixed paths，不接受任意路徑generic writer。不能shell check解鎖後再Pythonreplace，也不持leaf等shell/Node/provider。witness永不供policy/source authority；現check-post-close-witness CLI只--check，不稱已有writer或杜撰旗標。Root契約封定後才連callee argv/root/E/date/B/G/profile/triples；失敗typedcritical上拋，不吞成一般retry或optional。
+
+從accepted C14精確shell起（pins.json），RAW_FIRST :717–778 必先分類再baseline解析/collector/witness：delivered只真check consumed brief/current；handoff-retry只brief與staged皆缺才補handoff；consumed-drift停且既有witness bytes／missing狀態保。baseline resolver仍晚於分類；不得為B/G提前易失敗imports/resolver/write_witness，不重prepare/recollect已consumed原件。run_or_block_retry/block_retry不寫latest，critical來源故障不能落block_run新寫witness；允原diagnostic失敗log，不能canonical改叫diagnostic。accepted producer OS lock/BUSY不重入不清外鎖，C14literal import closure與retry no-write原assert保。
+
+跨包：F04/F05真draft/promotion屬A，F07–09/43屬B；shell只傳已封context到真children，不在C自寫promoter/scanner或改其source。C正常整鏈需要A/B真port及V合法data時列data整合前置，source施工在K2/K3真accepted後可與A/B/V互斥進行，不以互等source造循環。readonly port契約未就緒則交精確dependency，不mock companion/金融原件冒normal。
+
+正例：真post-close shell→真bound Node固定writer→原current reader，preclose/first-delivery/每terminal target和alert實際都抵publication/readback；同producer ownership＆schema/recording出口全保。負例各target/phase/crash/resume/catch用兩OS process A在leaf外barrier，B改bound own ref，A下一actual publication0；已有三witness與preclose target SHA/bytes/inode或missing狀態自barrier不變，typederror+writecounter+PIDs原件。consumed delivered/retry inject baseline/import故障也保brief/staged/witness bytes且無collector/model/upstream額外呼叫；正常first-delivery各原出口不退。lock contention只保BUSY，不force/清鎖；較早合法write不抹掉。
+按pins.json三testfocused_argv，保所有原assert；現fake-node只證shell傳輸，不能替代真Nodewriter/兩OS source負例。作者與controller實際runtime/start/end/ns/argv/PID/exit/stdout/stderr/fullfooter分列，第一次RED保、不自動補產品/擴scope/改expected/重跑。交兩source三testnative全diff及sealed pins、每fixedtarget/phase effects census、normal真JSON/ref triples與所有負件。Done僅F42全部actualeffects＆C14/legacy不退，非全S/fullS2。rollback只不採own hunks、不回退他人或刪原件。
+
+
+FILE podcast/tools/check-post-close-witness.mjs
+#!/usr/bin/env node
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+export const POST_CLOSE_WITNESS_PATH = '.tmp/post-close/latest.json'
+export const POST_CLOSE_WITNESS_SCHEMA_VERSION = 'post-close-operational-witness/v1'
+export const POST_CLOSE_READY_STATUSES = Object.freeze([
+  'READY',
+  'RECORDING_DATA_READY_RELEASE_BLOCKED',
+])
+
+const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
+const POST_CLOSE_WITNESS_KEYS = Object.freeze([
+  'schema_version',
+  'run_id',
+  'started_at',
+  'updated_at',
+  'status',
+  'phase',
+  'exit_code',
+  'episode',
+  'node_path',
+  'node_version',
+  'recording_lane_exit_code',
+  'release_lane_exit_code',
+  'strategy_evaluation_exit_code',
+  'message',
+  'log_path',
+])
+
+export class PostCloseWitnessError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'PostCloseWitnessError'
+    this.code = 'POST_CLOSE_WITNESS_BLOCKED'
+  }
+}
+
+function fail(message) {
+  throw new PostCloseWitnessError(message)
+}
+
+function readJsonObject(file, label) {
+  let value
+  try {
+    value = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    fail(`${label} 無法讀取或解析：${error.message}`)
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    fail(`${label} 根節點必須是 object`)
+  }
+  return value
+}
+
+function resolveRegularFile(podcastDir, relativePath, label) {
+  const root = path.resolve(podcastDir)
+  const target = path.resolve(root, relativePath)
+  const relative = path.relative(root, target)
+  if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) {
+    fail(`${label} 越出 podcast root：${relativePath}`)
+  }
+  let stats
+  try {
+    stats = fs.lstatSync(target)
+  } catch (error) {
+    fail(`${label} 缺檔或無法讀取：${relativePath}（${error.message}）`)
+  }
+  if (stats.isSymbolicLink() || !stats.isFile()) {
+    fail(`${label} 必須是 regular file 且不得為 symlink：${relativePath}`)
+  }
+  const rootReal = fs.realpathSync(root)
+  const targetReal = fs.realpathSync(target)
+  const realRelative = path.relative(rootReal, targetReal)
+  if (realRelative.startsWith(`..${path.sep}`) || realRelative === '..' || path.isAbsolute(realRelative)) {
+    fail(`${label} realpath 越出 podcast root：${relativePath}`)
+  }
+  return targetReal
+}
+
+function activeEpisodeContract(podcastDir, expectedEpisodeArg) {
+  if (!/^ep[1-9][0-9]*$/.test(String(expectedEpisodeArg ?? ''))) {
+    fail(`--episode 必須是 ep<N>，收到「${String(expectedEpisodeArg ?? '')}」`)
+  }
+  const registryPath = resolveRegularFile(podcastDir, 'episode-registry.json', 'episode registry')
+  const registry = readJsonObject(registryPath, 'episode registry')
+  if (registry.active_episode !== expectedEpisodeArg) {
+    fail(`只允許 active_episode：requested=${expectedEpisodeArg} active=${String(registry.active_episode)}`)
+  }
+  const entry = registry.episodes?.[expectedEpisodeArg]
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+    fail(`episode registry 缺 active entry=${expectedEpisodeArg}`)
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(entry.air_date ?? ''))) {
+    fail(`active air_date 不合法：${String(entry.air_date ?? '')}`)
+  }
+  return { episodeArg: expectedEpisodeArg, airDate: entry.air_date }
+}
+
+function assertString(value, field) {
+  if (typeof value !== 'string' || !value.trim()) fail(`${field} 必須是非空字串`)
+}
+
+function assertInteger(value, field) {
+  if (!Number.isInteger(value)) fail(`${field} 必須是 integer`)
+}
+
+function taipeiCalendarDate(isoTimestamp) {
+  if (typeof isoTimestamp !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(isoTimestamp)) {
+    fail('started_at 必須是帶 Z 的完整 ISO-8601 UTC timestamp')
+  }
+  const instant = new Date(isoTimestamp)
+  if (Number.isNaN(instant.getTime())) fail('started_at 不是有效 timestamp')
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(instant)
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))
+  return `${values.year}-${values.month}-${values.day}`
+}
+
+export function validatePostCloseWitnessValue(witness, { airDate }) {
+  if (!witness || typeof witness !== 'object' || Array.isArray(witness)) {
+    fail('witness 根節點必須是 object')
+  }
+  const actualKeys = Object.keys(witness)
+  const unknownKeys = actualKeys.filter((key) => !POST_CLOSE_WITNESS_KEYS.includes(key))
+  const missingKeys = POST_CLOSE_WITNESS_KEYS.filter((key) => !Object.hasOwn(witness, key))
+  if (unknownKeys.length) fail(`witness schema 有未知欄位：${unknownKeys.join('、')}`)
+  if (missingKeys.length) fail(`witness schema 缺必要欄位：${missingKeys.join('、')}`)
+  if (witness.schema_version !== POST_CLOSE_WITNESS_SCHEMA_VERSION) {
+    fail(`schema_version 必須是 ${POST_CLOSE_WITNESS_SCHEMA_VERSION}`)
+  }
+  for (const field of [
+    'run_id', 'started_at', 'updated_at', 'status', 'phase', 'episode',
+    'node_path', 'node_version', 'message', 'log_path',
+  ]) assertString(witness[field], field)
+  for (const field of [
+    'exit_code', 'recording_lane_exit_code', 'release_lane_exit_code',
+    'strategy_evaluation_exit_code',
+  ]) assertInteger(witness[field], field)
+  if (witness.episode !== 'auto') fail('episode 必須是 auto')
+  if (!POST_CLOSE_READY_STATUSES.includes(witness.status)) {
+    fail('status 只能是 READY 或 RECORDING_DATA_READY_RELEASE_BLOCKED')
+  }
+  if (witness.status === 'READY' && witness.phase !== 'complete') {
+    fail('status=READY 時 phase 必須是 complete')
+  }
+  if (witness.status === 'RECORDING_DATA_READY_RELEASE_BLOCKED' && witness.phase !== 'release-best-effort') {
+    fail('status=RECORDING_DATA_READY_RELEASE_BLOCKED 時 phase 必須是 release-best-effort')
+  }
+  if (witness.exit_code !== 0) fail('exit_code 必須是 0')
+  if (![0, 3].includes(witness.recording_lane_exit_code)) {
+    fail('recording_lane_exit_code 只能是 0 或 3')
+  }
+  const witnessDate = taipeiCalendarDate(witness.started_at)
+  if (witnessDate !== airDate) {
+    fail(`started_at Asia/Taipei 日期漂移：active air_date=${airDate} witness=${witnessDate}`)
+  }
+  return {
+    status: witness.status,
+    recordingLaneExitCode: witness.recording_lane_exit_code,
+    witnessDate,
+  }
+}
+
+export function validateCurrentPostCloseWitness({
+  podcastDir = DEFAULT_PODCAST_DIR,
+  episodeArg,
+}) {
+  const active = activeEpisodeContract(podcastDir, episodeArg)
+  const witnessFile = resolveRegularFile(podcastDir, POST_CLOSE_WITNESS_PATH, 'post-close witness')
+  const witness = readJsonObject(witnessFile, 'post-close witness')
+  const validated = validatePostCloseWitnessValue(witness, { airDate: active.airDate })
+  return {
+    ...active,
+    ...validated,
+    witness,
+    path: POST_CLOSE_WITNESS_PATH,
+  }
+}
+
+function parseCli(argv) {
+  const options = {
+    podcastDir: DEFAULT_PODCAST_DIR,
+    episodeArg: null,
+    check: false,
+  }
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index]
+    if (token === '--check') {
+      if (options.check) fail('--check 重複')
+      options.check = true
+      continue
+    }
+    if (token === '--episode' || token === '--podcast-dir') {
+      const value = argv[index + 1]
+      if (!value || value.startsWith('--')) fail(`${token} 缺值`)
+      index += 1
+      if (token === '--episode') options.episodeArg = value
+      if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
+      continue
+    }
+    fail(`未知參數：${token}`)
+  }
+  if (!options.check) fail('必須指定 --check')
+  if (!options.episodeArg) fail('缺 --episode ep<N>')
+  return options
+}
+
+function main() {
+  try {
+    const options = parseCli(process.argv.slice(2))
+    const result = validateCurrentPostCloseWitness(options)
+    console.log(
+      `POST_CLOSE_WITNESS_PASS ${result.episodeArg} air_date=${result.airDate} ` +
+      `status=${result.status} recording_lane_exit_code=${result.recordingLaneExitCode} ` +
+      `path=${result.path}`,
+    )
+  } catch (error) {
+    console.error(`POST_CLOSE_WITNESS_BLOCKED ${error.message}`)
+    process.exit(error instanceof PostCloseWitnessError ? 1 : 2)
+  }
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()
+
+
+FILE podcast/tools/post-close-trigger.sh excerpts 85-135,198-270
+write_witness() {
+  PODCAST_WITNESS_STATUS="$1" \
+  PODCAST_WITNESS_PHASE="$2" \
+  PODCAST_WITNESS_EXIT="$3" \
+  PODCAST_WITNESS_MESSAGE="$4" \
+  PODCAST_WITNESS_ALERT="$5" \
+  PODCAST_WITNESS_RUN_ID="$RUN_ID" \
+  PODCAST_WITNESS_STARTED_AT="$STARTED_AT" \
+  PODCAST_WITNESS_NODE_BIN="$NODE_BIN" \
+  PODCAST_WITNESS_NODE_VERSION="$NODE_VERSION" \
+  PODCAST_WITNESS_RECORDING_EXIT="$RECORDING_RC" \
+  PODCAST_WITNESS_RELEASE_EXIT="$RELEASE_RC" \
+  PODCAST_WITNESS_EVALUATION_EXIT="$EVALUATION_RC" \
+  PODCAST_WITNESS_LOG="$LOG" \
+  /usr/bin/python3 - "$RUN_RECEIPT" "$LATEST_RECEIPT" "$ALERTS_DIR/$RUN_ID.json" <<'PY'
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+run_path, latest_path, alert_path = map(Path, sys.argv[1:4])
+witness = {
+    "schema_version": "post-close-operational-witness/v1",
+    "run_id": os.environ["PODCAST_WITNESS_RUN_ID"],
+    "started_at": os.environ["PODCAST_WITNESS_STARTED_AT"],
+    "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    "status": os.environ["PODCAST_WITNESS_STATUS"],
+    "phase": os.environ["PODCAST_WITNESS_PHASE"],
+    "exit_code": int(os.environ["PODCAST_WITNESS_EXIT"]),
+    "episode": "auto",
+    "node_path": os.environ["PODCAST_WITNESS_NODE_BIN"],
+    "node_version": os.environ["PODCAST_WITNESS_NODE_VERSION"],
+    "recording_lane_exit_code": int(os.environ["PODCAST_WITNESS_RECORDING_EXIT"]),
+    "release_lane_exit_code": int(os.environ["PODCAST_WITNESS_RELEASE_EXIT"]),
+    "strategy_evaluation_exit_code": int(os.environ["PODCAST_WITNESS_EVALUATION_EXIT"]),
+    "message": os.environ["PODCAST_WITNESS_MESSAGE"],
+    "log_path": os.environ["PODCAST_WITNESS_LOG"],
+}
+
+def atomic_write(target, payload):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    os.replace(temporary, target)
+
+atomic_write(run_path, witness)
+atomic_write(latest_path, witness)
+if os.environ["PODCAST_WITNESS_ALERT"] == "1":
+    atomic_write(alert_path, witness)
+PY
+  return 0
+}
+
+block_run() {
+  local phase="$1"
+  local exit_code="$2"
+  local message="$3"
+  local status="BLOCKED"
+  if [ "$exit_code" -eq 3 ]; then status="REVIEW_REQUIRED"; fi
+  # Only known official-data availability failures from this command are pending.
+  # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
+  case "$phase" in
+    editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)
+      if tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -Eq 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated'; then
+        status="PENDING_OFFICIAL_DATA"
+        local retry_action
+        retry_action="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-}" <<'RETRY_ACTION_PY'
+import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+now = datetime.fromisoformat(sys.argv[1]) if sys.argv[1] else datetime.now(ZoneInfo("Asia/Taipei"))
+now = now.astimezone(ZoneInfo("Asia/Taipei"))
+deadline = 22 if now.weekday() == 4 and now.date().isoformat() >= "2026-10-23" else 18
+print(f"已到{deadline}:00末輪，請查本輪回執與官方資料" if (now.hour, now.minute) >= (deadline, 0) else f"下個排程補跑（最晚{deadline}:00）")
+RETRY_ACTION_PY
+        )"
+        message="${message}；官方原料待齊，${retry_action}，不放寬雙市場與日期驗證"
+      fi
+      ;;
+  esac
+  write_witness "$status" "$phase" "$exit_code" "$message" 1 || true
+  emit_alert "$message"
+  exit "$exit_code"
+}
+
+defer_run() {
+  local phase="$1"
+  local message="$2"
+  write_witness "DEFERRED" "$phase" 0 "$message" 0 || true
+  echo "$(log_stamp) DEFERRED $message" >> "$LOG"
+  exit 0
+}
+
+# T-1 lane 專用收據。**刻意不寫 `.tmp/post-close/latest.json`**：那份 witness 代表
+# 「播出日盤後原料就緒」，T-1 還沒到那一天，寫進去就是拿前一天的東西冒充當天。
+write_preclose_receipt() {
+  /usr/bin/python3 - \
+    "$LOG_DIR/preclose-latest.json" "$ACTIVE_EPISODE" "$1" "$2" "$RUN_ID" "$TODAY" "$3" <<'PRECLOSE_RECEIPT_PY'
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+target = Path(sys.argv[1])
+collect_rc, check_rc = int(sys.argv[3]), int(sys.argv[4])
+# 沒跑過的 collector 不給它一個 exit code。0 代表「跑了而且成功」，跳過就是 null，
+# 兩件事分開記，讀收據的人才分得出「盤前底這輪是新建的」還是「沿用已凍結的」。
+disposition = sys.argv[7]
+skipped = disposition == "skipped-existing"
+receipt = {
+    "schema_version": "post-close-preclose-lane/v1",
+    "episode": sys.argv[2], "run_id": sys.argv[5], "ran_on": sys.argv[6],
+    "checked_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    "status": "PRECLOSE_READY" if (skipped or collect_rc == 0) and check_rc == 0 else "BLOCKED",
+    "collect_disposition": disposition,
+    "collect_exit_code": None if skipped else collect_rc, "check_exit_code": check_rc,
+    "artifact_path": f"{sys.argv[2]}/editorial-intake.preclose.json",
+    "post_close_witness_written": False,
+}
+temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+os.replace(temporary, target)
+

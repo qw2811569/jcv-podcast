@@ -1,0 +1,185 @@
+{
+  "status": "READONLY_ORIGINAL_CONTRACT_ROOT_CALLSITE_CLARIFICATION_PENDING",
+  "at_utc": "2026-10-24T20:23:56.269878+00:00",
+  "actual_seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "inputs": [
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 320833,
+      "sha256": "32aa8d088cef19685e54b9405b859c5b6d27516e73247a25b8396721222c1c45",
+      "git_blob": "dba7194327ffdd32f572a803ac1fa75fdbd0ad2c"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 56682,
+      "sha256": "24e880cf3bac040a6dd3bc9f2dae9f12be9f7c0503724da6e21c3df06bca4095",
+      "git_blob": "23a7350ec7167755a3a105d2140b2981cf7f5f3b"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-B-prompt.md",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 5528,
+      "sha256": "288a3d1618e57f52ca83f6ac4b6d53bbb24951bc7e3cdfce4f8c6d60df544496",
+      "git_blob": "9cf8c3f7be949a6d0225bf35799ecb9c4ca26c21"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 9066,
+      "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee",
+      "git_blob": "94fe2184a35616eb08d048e831a05e712a198b46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d",
+      "git_blob": "21aac90349f63a7167e8230a668f5575036a804c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 16382,
+      "sha256": "6bb10cfa0f402d9ed146f9b2a7222b84854a7d898f6b812ca95167bf9257f880",
+      "git_blob": "5eabab47cc095054577f01297b96b29a482bd70c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63",
+      "git_blob": "d382857a535a17d763d7e602da10163026ae2c60"
+    }
+  ],
+  "exact_raw_scopes": [
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "first_line": 1137,
+      "last_line": 1170,
+      "bytes": 1449,
+      "sha256": "ea2247f1510b74657651e9c16d8672e0de51666ba329f58d379a49b9476abbde"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "first_line": 5909,
+      "last_line": 5980,
+      "bytes": 3357,
+      "sha256": "2de669e96c8fe49151c11fcab72e2e71a1cc04b11a779cd1b94305afcd098d45"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "first_line": 690,
+      "last_line": 728,
+      "bytes": 1303,
+      "sha256": "6ea83c0d23403b144f1d2c7b3ddb584d2e1c0873dcf901c45e17a0e2626e3718"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "first_line": 1023,
+      "last_line": 1040,
+      "bytes": 1093,
+      "sha256": "6c46d98c6d11b22376072b8c67858d9aa2f4521eeba7f76c1f2f7797a503361c"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "first_line": 1206,
+      "last_line": 1262,
+      "bytes": 2884,
+      "sha256": "55cd1fc06bcde4a2e38514833d255975f34bb8ba2b49f6675d86297211e1127a"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "first_line": 9,
+      "last_line": 26,
+      "bytes": 2128,
+      "sha256": "0a3b14e4137613480a676c94a50f474e7deac5a1ffc052c409fcb103fc5596b5"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "first_line": 217,
+      "last_line": 232,
+      "bytes": 3649,
+      "sha256": "9948d08e59ef98bed681a1660da5169265361a3144063c512c20ed67baca5efa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-B-prompt.md",
+      "first_line": 6,
+      "last_line": 13,
+      "bytes": 2347,
+      "sha256": "9d344874237ead00f2077e81a061acfaadd99146956760210bf308eda59ff7d6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-B-prompt.md",
+      "first_line": 18,
+      "last_line": 19,
+      "bytes": 888,
+      "sha256": "6e5c0eee271378a1eebac40baf088472c3962fc7559475d8c437e60a83c7b171"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "first_line": 15,
+      "last_line": 36,
+      "bytes": 4477,
+      "sha256": "8debaf8dcdb410bf4351fec50cf6e832bda2483fa9f6ebf016ac6520871afb30"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "first_line": 38,
+      "last_line": 40,
+      "bytes": 682,
+      "sha256": "0e9d5597af2e238f52152fc52610a578be3f14f2d84885db5d4e0b1f284da1ca"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "first_line": 55,
+      "last_line": 55,
+      "bytes": 359,
+      "sha256": "49250793d85b8d14020d847a0d555a9601c94f81cbed7138b34d8317589a4bdb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "first_line": 70,
+      "last_line": 71,
+      "bytes": 507,
+      "sha256": "6fb9742ae445f5950ebf30517819a31dde5e4c6cb15056d372cfc97b60677dc7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "first_line": 115,
+      "last_line": 115,
+      "bytes": 324,
+      "sha256": "4ffa5e1a7ef04c693e8b84ce78ad7af9852ce463f1ce9282776de1c8ecc00894"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "first_line": 31,
+      "last_line": 43,
+      "bytes": 3348,
+      "sha256": "6293b9ef8fe3b460c98282a81fc2773d0746558793988e89446a74c9f5ca72f6"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/guard-seam-analysis/analysis.md",
+      "bytes": 5166,
+      "sha256": "12305cb134cf254da5b577cbc9caba037dc70a771326160af546271aac7ccb2f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/guard-seam-analysis/raw-anchors.txt",
+      "bytes": 36437,
+      "sha256": "b80229e247dd629ce8c714d05ab3c5da6f8c2db3a698ea49c80616a994da773c"
+    }
+  ],
+  "coverage": "3 cited source paths excluded/not_tracked; exact seed Git fallback; no reindex",
+  "source_tests_models_Pi_Cloud_newflags_platform": 0,
+  "B_compose_submit": false
+}

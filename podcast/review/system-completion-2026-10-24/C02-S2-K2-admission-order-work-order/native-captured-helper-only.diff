@@ -1,0 +1,25 @@
+--- native/source-before.mjs
++++ native/source-after.mjs
+@@ -122,9 +122,13 @@
+   if (requireActive && registry.active_episode !== episode) fail('REGISTRY_INVALID',`${episode} is not active`)
+   return { raw, row, ref: refFor(rel,raw) }
+ }
+-function validateSources(root, request, importedAt, adoptedAt) {
++function assertAdmittedInputs(root, request) {
+   const loaded = Object.fromEntries(INPUT_NAMES.map(name => [name, readRef(root,request.inputs[name],`inputs.${name}`, { json: name === 'annual' || name === 'tpex_raw' })]))
+   for(const name of INPUT_NAMES){const [bytes,digest]=ADMITTED_INPUTS[name],raw=loaded[name].raw??loaded[name];if(raw.length!==bytes||sha(raw)!==digest)fail('SOURCE_ADMISSION_INVALID',`inputs.${name} is not the independently admitted content`)}
++  return loaded
++}
++function validateSources(root, request, importedAt, adoptedAt) {
++  const loaded = assertAdmittedInputs(root,request)
+   const annual = boundary('ANNUAL_INVALID',()=>parseResearchMainlineTradingCalendar(loaded.annual.raw))
+   if (annual.year !== 2026 || !annual.closed_dates.includes('2026-10-26') || annual.closed_dates.includes('2026-10-23')) fail('SOURCE_INVALID','annual calendar does not have the pinned 2026 coverage')
+   const tpexContent = loaded.tpex_raw.value?.data?.content
+@@ -200,6 +204,7 @@
+   if(importRef?.path!==p.import||adoptionRef?.path!==p.adoption)fail('PATH_INVALID','import/adoption paths are not canonical')
+   const imp=readRef(root,importRef,'import_ref',{json:true}).value;exact(imp,IMPORT_KEYS,'import');if(imp.contract!=='calendar-source-normal-import/v1'||imp.entry!=='NORMAL_SOURCE_ONLY'||!isDeepStrictEqual(imp.inputs,request.inputs))fail('IMPORT_INVALID','normal import semantic fields drifted');sameRef(imp.retrieval_ref,request.retrieval_ref,'import.retrieval_ref');sameRef(imp.extraction_ref,request.extraction_ref,'import.extraction_ref')
+   const adoption=readRef(root,adoptionRef,'adoption_ref',{json:true}).value;exact(adoption,ADOPTION_KEYS,'adoption');if(adoption.contract!=='calendar-source-profile-adoption/v1'||adoption.entry!=='NORMAL_ENGINEERING_ADOPTION'||adoption.profile!==CALENDAR_SOURCE_PROFILE||!isDeepStrictEqual(adoption.inputs,request.inputs))fail('ADOPTION_INVALID','profile adoption semantic fields drifted');sameRef(adoption.profile_contract_ref,PROFILE_REF,'profile_contract_ref');sameRef(adoption.import_ref,importRef,'adoption.import_ref');readRef(root,PROFILE_REF,'profile_contract_ref')
++  assertAdmittedInputs(root,request)
+   for(const d of view.exceptions[0].sources){sameRef(d.import_ref,importRef,'descriptor.import_ref');sameRef(d.adoption_ref,adoptionRef,'descriptor.adoption_ref');validateDescriptor(root,d,request,importRef,adoptionRef)}
+   sameRef(binding.registry_ref,refForExisting(root,p.registry),'registry_ref'); const current=validateRegistry(root,binding.episode,binding.registry_air_date,false);const snapshot=boundary('REGISTRY_INVALID',()=>JSON.parse(readRef(root,binding.registry_ref,'registry_ref').toString()));const old=snapshot.episodes?.[binding.episode],identity=x=>x&&({episode:x.episode,air_date:x.air_date,slot_type:x.slot_type,weekday:x.weekday});if(!isDeepStrictEqual(identity(old),identity(current.row)))fail('REGISTRY_INVALID','fixed episode registry identity drifted')
+   if(binding.registry_air_date!==request.selection_date||binding.selection_date!==request.selection_date||!isDeepStrictEqual(binding.required_calendar_range,request.required_calendar_range)||binding.source_cutoff_at!==request.source_cutoff_at)fail('LINKAGE_INVALID','binding/request semantic linkage drifted')

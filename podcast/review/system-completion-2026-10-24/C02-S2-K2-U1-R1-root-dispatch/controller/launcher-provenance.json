@@ -1,0 +1,9 @@
+{
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "30d91066e741b4c8b6c5fd89a46983bf989d364d4305d25ff79c30415c47c7f2",
+  "current": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/dispatch.py",
+  "current_sha256": "45523d2cba308e453b7667d909650fd13c896c1def3ba8719b00b073d93b9046",
+  "controller_delta": "Root3087 exact release/seed74749/exact48618 prompt/required170/native2; fresh canonical context guard; one submit/no retry; explicit status then single full.diff, same P3 native CLI launcher pattern",
+  "product_authorship": false,
+  "Cloud_submitted_by_this_record": false
+}

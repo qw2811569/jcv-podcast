@@ -1,0 +1,37 @@
+{
+  "schema": "c02-s2-k-root-incomplete-source-rejection/v1",
+  "at": "2026-10-24T05:37:48+00:00",
+  "status": "REJECT_INCOMPLETE",
+  "task": "task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+  "native_full_diff": {
+    "bytes": 67106,
+    "sha256": "56e02cabc32a815bb9783dce677e3f1f7b99836823e745d061f6f33668bb78a3"
+  },
+  "candidate_index_tree": "cdf28cec311a797717d8e071458b07e4b48e47d0",
+  "candidate_is_commit": false,
+  "source_adopted_paths": 0,
+  "accepted_root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "worker_closeout": "controller/incomplete-closeout.md",
+  "root_read_worker_closeout_and_candidate_source": true,
+  "author_status": "INCOMPLETE",
+  "missing": [
+    "normal producer and CLI using the five genuine official inputs and complete receipts",
+    "registry, effective policy and amendment authority semantic chain",
+    "exact binding contract and complete caller reference triple",
+    "complete temporal, binding history and consumed-target negative evidence",
+    "F01/F02/F03 required-reference drift at actual effects using two OS processes",
+    "required focused ten-file union"
+  ],
+  "static_findings_not_dynamic_test_results": [
+    "legacy v2 closure-witness raw-byte hash contract was changed to canonical-object hashes",
+    "binding uses wrong discriminator and omits approved closed fields",
+    "required_refs can be empty and reference hashes do not establish source semantics",
+    "binding reader ignores caller-supplied binding_ref.bytes",
+    "cutoff string comparison does not preserve required instant and availability semantics"
+  ],
+  "controller_product_tests_run": 0,
+  "pi_source_acceptance_requested": false,
+  "all_originals_and_prior_failures_preserved": true,
+  "next": "Prepare K2-NORMAL bounded normal-source implementation. Preserve legacy closure-witness byte-exact; defer run-child and shell integration to their named follow-on work. Neither K nor S2 is accepted until its original complete evidence gate is met.",
+  "continuing_authorization": "User instructed construction to continue until complete; each distinct Cloud ticket retains an explicit root scope and release, and the failed ticket is not resubmitted or reset."
+}

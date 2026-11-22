@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "apply",
+    "--reverse",
+    "--check",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-source/r5-single-string.diff"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T08:25:11.277983+00:00"
+}

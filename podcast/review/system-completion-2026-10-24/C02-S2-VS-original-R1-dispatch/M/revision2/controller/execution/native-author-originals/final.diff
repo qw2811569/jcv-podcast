@@ -1,0 +1,563 @@
+diff --git a/podcast/tools/build-cowork-brief.mjs b/podcast/tools/build-cowork-brief.mjs
+index 19ff9cc..0d3b224 100644
+--- a/podcast/tools/build-cowork-brief.mjs
++++ b/podcast/tools/build-cowork-brief.mjs
+@@ -2369,7 +2369,7 @@ function writeAtomicJson(podcastDir, target, value) {
+   return true
+ }
+ 
+-export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
++export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief, sourceEffect = effect => effect() }) {
+   const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
+   if (industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })) {
+     const binding = resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
+@@ -2406,7 +2406,7 @@ export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
+     }
+     return { target, changed: false }
+   }
+-  return { target, changed: writeAtomicJson(podcastDir, target, brief) }
++  return { target, changed: sourceEffect(() => writeAtomicJson(podcastDir, target, brief)) }
+ }
+ 
+ function parseCli(argv) {
+diff --git a/podcast/tools/check-cowork-brief.mjs b/podcast/tools/check-cowork-brief.mjs
+index bdb6279..77a6c6d 100644
+--- a/podcast/tools/check-cowork-brief.mjs
++++ b/podcast/tools/check-cowork-brief.mjs
+@@ -205,12 +205,14 @@ export function checkCoworkBrief({
+   // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
+   // 預設 null＝用 tools/selection-validation.mjs 的匯出。
+   verifySelectionValidation = null,
++  verifyCalendarSource = null,
+ }) {
+   const errors = []
+   let actualRecord
+   try {
+     actualRecord = readActualBrief(podcastDir, episodeArg, phase)
+   } catch (error) {
++    if (error?.critical === true) throw error
+     return {
+       ok: false,
+       errors: [error.message],
+@@ -221,7 +223,9 @@ export function checkCoworkBrief({
+ 
+   try {
+     errors.push(...schemaErrors(actualRecord.value))
++    if (verifyCalendarSource) verifyCalendarSource(actualRecord.value)
+   } catch (error) {
++    if (error?.critical === true) throw error
+     errors.push(error.message)
+   }
+   if (errors.length) {
+diff --git a/podcast/tools/collect-candidate-financials.mjs b/podcast/tools/collect-candidate-financials.mjs
+index a5cf8ff..63deca8 100644
+--- a/podcast/tools/collect-candidate-financials.mjs
++++ b/podcast/tools/collect-candidate-financials.mjs
+@@ -45,9 +45,9 @@ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { fileURLToPath } from 'node:url'
+ import {
+-  parseCalendarSourceTransport, openCalendarSourceTransport, withCalendarSourceEffect,
++  parseCalendarSourceTransport, openCalendarSourceTransport,
+ } from './lib/trading-checkpoint.mjs'
+-import { readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
++import { CalendarSourceBindingError, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
+ 
+ import { sha256 } from './lib/market-fetch.mjs'
+ import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+@@ -850,8 +850,10 @@ export async function collectCandidateFinancials({
+   // descriptor alone can never authorize financial collection.
+   if (write) {
+     const pin = readCalendarSourceBindingPin({ podcastDir: podcastRoot, episode: episodeArg, required: false })
+-    if (pin && !calendarSourceHandle) throw new CollectorError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED')
+-    if (calendarSourceHandle) refreshCalendarSourceBinding({ podcastDir: podcastRoot, handle: calendarSourceHandle })
++    if (pin || calendarSourceHandle) {
++      throw new CalendarSourceBindingError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED',
++        'bound financial canonical target has no governed staged-adoption port; stopped before fetch/raw/manifest')
++    }
+   }
+ 
+   const resolvedFetch = fetchImpl ?? globalThis.fetch
+@@ -1185,8 +1187,7 @@ export async function collectCandidateFinancials({
+ 
+   if (write) {
+     manifest.output = { path: manifestRelative, bytes: null }
+-    const bytes = withCalendarSourceEffect({ podcastDir: podcastRoot, handle: calendarSourceHandle },
+-      () => writeJsonAtomic(manifestPath, manifest))
++    const bytes = writeJsonAtomic(manifestPath, manifest)
+     manifest.output.bytes = bytes
+   }
+   return { manifest, manifestPath }
+@@ -1236,7 +1237,8 @@ async function main() {
+   if (options.calendarSourceTransport) {
+     if (options.calendarSourceTransport.podcastRoot !== options.podcastRoot) throw new CollectorError('--podcast-root 與 --podcast-dir 必須一致')
+     options.calendarSourceHandle = openCalendarSourceTransport({ transport: options.calendarSourceTransport,
+-      podcastDir: options.podcastRoot, episode: options.episodeArg, selectionDate: options.asOfDate })
++      podcastDir: options.podcastRoot, episode: options.episodeArg,
++      selectionDate: options.calendarSourceTransport.selectionDate })
+   }
+   const { manifest, manifestPath } = await collectCandidateFinancials(options)
+   const complete = manifest.candidates.filter((candidate) => candidate.complete).length
+@@ -1254,7 +1256,7 @@ async function main() {
+ const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(THIS_FILE)
+ if (isMain) {
+   main().catch((error) => {
+-    process.stderr.write(`FAIL ${error.message}\n`)
++    process.stderr.write(`FAIL ${error.code ?? 'COLLECTOR_ERROR'} critical=${error.critical === true} ${error.message}\n`)
+     process.exitCode = 1
+   })
+ }
+diff --git a/podcast/tools/collect-candidate-financials.test.mjs b/podcast/tools/collect-candidate-financials.test.mjs
+index ca087e0..a40b48a 100644
+--- a/podcast/tools/collect-candidate-financials.test.mjs
++++ b/podcast/tools/collect-candidate-financials.test.mjs
+@@ -52,6 +52,16 @@ test('C02-S2-F13-E06 financial CLI requires complete governed source transport',
+   assert.equal(parsed.calendarSourceTransport.episode, 'ep66')
+ })
+ 
++test('C02-S2-F13-E06 bound financial collection stops before the first fetch', async (t) => {
++  const podcastRoot = tempRoot(t)
++  let fetches = 0
++  await assert.rejects(() => collectCandidateFinancials({
++    ...BASE, podcastRoot, stockIds: ['3026'], write: true,
++    calendarSourceHandle: {}, fetchImpl: async () => { fetches += 1; throw new Error('must not fetch') },
++  }), error => error.code === 'BOUND_FINANCIAL_SOURCE_PORT_REQUIRED' && error.critical === true)
++  assert.equal(fetches, 0)
++})
++
+ test('財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源', async () => {
+   let calls = 0
+   const url = SOURCES.monthly_revenue_tpex.url
+diff --git a/podcast/tools/lib/audience-brief-revision.mjs b/podcast/tools/lib/audience-brief-revision.mjs
+index 7bda2c0..baae593 100644
+--- a/podcast/tools/lib/audience-brief-revision.mjs
++++ b/podcast/tools/lib/audience-brief-revision.mjs
+@@ -312,7 +312,7 @@ function checkAcceptance(root, ep, record, dir) {
+ 
+ // delivery 呼叫點：雙方接受已複驗、仍持 writer guard、採用該次 accepted 的當輪。
+ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),
+-  prepared = null, onPrepared = () => {}, rounds = [] }) {
++  prepared = null, onPrepared = () => {}, rounds = [], sourceEffect = effect => effect() }) {
+   const promotionPath = `${ep}/cowork/audience-brief-promotion.json`
+   const audiencePath = `${ep}/audience-brief.json`
+   const item = accepted?.proposal?.['audience-brief.json']
+@@ -407,14 +407,16 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
+     const bytes = Buffer.from(`${JSON.stringify(record, null, 2)}\n`)
+     if (expected && sha(bytes) !== expected.sha256) throw Error('AUDIENCE_REVISION_ORPHAN 重建結果與預期紀錄不同')
+     if (!expected) onPrepared({ path: recordPath, sha256: sha(bytes), recorded_at: record.recorded_at })
+-    createOnce(root, recordPath, bytes)
++    sourceEffect(() => createOnce(root, recordPath, bytes))
+   }
+   const recordSha = sha(regularBytes(root, recordPath, dir))
+   const result = verifyRecordChain(root, ep, recordPath, recordSha)
+   if (!result.ok) throw Error(`AUDIENCE_REVISION_SELF_CHECK ${result.issues.join('；')}`)
+   const temporary = path.join(root, `${pointerPath(ep)}.${process.pid}.tmp`)
+-  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
+-  fs.renameSync(temporary, path.join(root, pointerPath(ep)))
++  sourceEffect(() => {
++    fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
++    fs.renameSync(temporary, path.join(root, pointerPath(ep)))
++  })
+   return { path: recordPath, sha256: recordSha }
+ }
+ 
+diff --git a/podcast/tools/lib/podcast-source-freeze.mjs b/podcast/tools/lib/podcast-source-freeze.mjs
+index 2531648..33dcba9 100644
+--- a/podcast/tools/lib/podcast-source-freeze.mjs
++++ b/podcast/tools/lib/podcast-source-freeze.mjs
+@@ -25,6 +25,7 @@ const researchBriefRelative = episode => `${episode}/cowork/brief.research.json`
+ export function freezeResearchSources({
+   root, episode: ep, entry, windowId, attempt, expectedSha = null,
+   sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
++  sourceEffect = effect => effect(),
+ }) {
+   let existing = null
+   try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
+@@ -38,7 +39,7 @@ export function freezeResearchSources({
+   // that shaped this one must remain recoverable even if it was uncommitted.
+   if (Number(ep.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
+     let methodSnapshot
+-    try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
++    try { methodSnapshot = sourceEffect(() => freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha })) }
+     catch (error) { throw fail(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
+     if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
+   }
+@@ -58,7 +59,7 @@ export function freezeResearchSources({
+     created_by: 'claude-code-author', window: windowId, attempt,
+     note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
+   }
+-  atomic(sourceFreezeFile, receipt)
++  sourceEffect(() => atomic(sourceFreezeFile, receipt))
+   try {
+     if (fingerprint(root, researchBriefRelative(ep)) !== briefSha) {
+       throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+diff --git a/podcast/tools/lib/trading-checkpoint.mjs b/podcast/tools/lib/trading-checkpoint.mjs
+index 6b83e47..dca6968 100644
+--- a/podcast/tools/lib/trading-checkpoint.mjs
++++ b/podcast/tools/lib/trading-checkpoint.mjs
+@@ -8,11 +8,54 @@ import {
+ } from './research-mainline-strategy.mjs'
+ import {
+   CALENDAR_SOURCE_PROFILE,
++  CalendarSourceBindingError,
+   readCalendarSourceBinding,
+   readCalendarSourceBindingPin,
+   consumeCalendarSourceBindingLeaf,
+ } from './calendar-source-binding.mjs'
+ 
++const sourceFail = (code, message, cause) => {
++  throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause })
++}
++
++// JSON.parse silently keeps the last occurrence of a duplicate member.  That
++// is unacceptable for the source descriptor because the argv bytes are the
++// transport receipt.  This deliberately small scanner only identifies object
++// member strings; JSON.parse remains the canonical syntax/value decoder.
++function rejectDuplicateJsonMembers(raw) {
++  const stack = []
++  let index = 0
++  const whitespace = () => { while (/\s/u.test(raw[index] ?? '')) index += 1 }
++  const string = () => {
++    const start = index++
++    while (index < raw.length) {
++      if (raw[index] === '\\') { index += 2; continue }
++      if (raw[index++] === '"') return JSON.parse(raw.slice(start, index))
++    }
++    sourceFail('CONTEXT_INVALID', '--calendar-source-json string 未閉合')
++  }
++  while (index < raw.length) {
++    whitespace()
++    const char = raw[index]
++    if (char === '{') { stack.push({ object: true, keys: new Set(), key: true }); index += 1; continue }
++    if (char === '[') { stack.push({ object: false }); index += 1; continue }
++    if (char === '}' || char === ']') { stack.pop(); index += 1; continue }
++    if (char === ',') { if (stack.at(-1)?.object) stack.at(-1).key = true; index += 1; continue }
++    if (char === ':') { if (stack.at(-1)?.object) stack.at(-1).key = false; index += 1; continue }
++    if (char === '"') {
++      const value = string()
++      whitespace()
++      const frame = stack.at(-1)
++      if (frame?.object && frame.key && raw[index] === ':') {
++        if (frame.keys.has(value)) sourceFail('CONTEXT_INVALID', `--calendar-source-json duplicate key：${value}`)
++        frame.keys.add(value)
++      }
++      continue
++    }
++    index += 1
++  }
++}
++
+ export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
+ export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 保留原日，不要求同年交易日曆；同樣採有限全句句型（例如美國PMI公布、台積電法說會舉行、台股休市），不可後接反彈／追隨等動作，未知事件請簡化重交。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
+ const PIN_PREFIX = 'checkpoint CALENDAR 原件：'
+@@ -33,19 +76,21 @@ export function parseCalendarSourceTransport(argv) {
+   const values = new Map()
+   for (let index = 0; index < argv.length; index += 1) {
+     if (!names.includes(argv[index])) continue
+-    if (values.has(argv[index])) throw Error(`${argv[index]} 不可重複`)
++    if (values.has(argv[index])) sourceFail('CONTEXT_INVALID', `${argv[index]} 不可重複`)
+     const value = argv[index + 1]
+-    if (!value || value.startsWith('--')) throw Error(`${argv[index]} 缺少值`)
++    if (!value || value.startsWith('--')) sourceFail('CONTEXT_INVALID', `${argv[index]} 缺少值`)
+     values.set(argv[index], value)
+     index += 1
+   }
+   if (values.size === 0) return null
+-  if (values.size !== names.length) throw Error('calendar source transport 必須完整提供四個欄位')
++  if (values.size !== names.length) sourceFail('CONTEXT_REQUIRED', 'calendar source transport 必須完整提供四個欄位')
+   let descriptor
+-  try { descriptor = JSON.parse(values.get('--calendar-source-json')) } catch { throw Error('--calendar-source-json 必須是 JSON') }
++  const descriptorRaw = values.get('--calendar-source-json')
++  rejectDuplicateJsonMembers(descriptorRaw)
++  try { descriptor = JSON.parse(descriptorRaw) } catch (error) { sourceFail('CONTEXT_INVALID', '--calendar-source-json 必須是 JSON', error) }
+   if (!descriptor || Array.isArray(descriptor) || typeof descriptor !== 'object' ||
+       !isDeepStrictEqual(Object.keys(descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])) {
+-    throw Error('--calendar-source-json 不是 closed K descriptor')
++    sourceFail('CONTEXT_INVALID', '--calendar-source-json 不是 closed K descriptor')
+   }
+   return Object.freeze({
+     podcastRoot: values.get('--podcast-root'),
+@@ -55,21 +100,25 @@ export function parseCalendarSourceTransport(argv) {
+   })
+ }
+ 
+-export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, requiredRange = null }) {
++export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, purpose = null, requiredRange = null }) {
+   const root = fs.realpathSync(podcastDir)
+   const pin = readCalendarSourceBindingPin({ podcastDir: root, episode, required: Boolean(transport) })
+   if (!transport) {
+-    if (pin) throw Error('owned calendar source PIN requires explicit transport')
++    if (pin) sourceFail('CONTEXT_REQUIRED', 'owned calendar source PIN requires explicit transport')
+     return null
+   }
+-  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) throw Error('--podcast-root 與 physical podcast root 不一致')
+-  if (transport.episode !== episode || transport.selectionDate !== selectionDate) throw Error('calendar source transport 與 selected target 不一致')
++  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) sourceFail('CONTEXT_INVALID', '--podcast-root 與 physical podcast root 不一致')
++  if (transport.episode !== episode || transport.selectionDate !== selectionDate) sourceFail('CONTEXT_INVALID', 'calendar source transport 與 selected target 不一致')
+   const descriptor = transport.descriptor
+   if (descriptor.profile !== CALENDAR_SOURCE_PROFILE ||
+       !descriptor.binding_ref || !isDeepStrictEqual(Object.keys(descriptor.binding_ref).sort(), ['bytes', 'path', 'sha256']) ||
+-      typeof descriptor.view_generation !== 'string') throw Error('calendar source descriptor 無效')
++      !Number.isSafeInteger(descriptor.binding_ref.bytes) || descriptor.binding_ref.bytes < 0 ||
++      typeof descriptor.binding_ref.path !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.binding_ref.sha256 ?? '') ||
++      typeof descriptor.view_generation !== 'string') sourceFail('CONTEXT_INVALID', 'calendar source descriptor 無效')
+   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode, requiredRange })
+-  if (handle.view_generation !== descriptor.view_generation) throw Error('calendar source view_generation drift')
++  if (handle.view_generation !== descriptor.view_generation) sourceFail('SOURCE_DRIFT', 'calendar source view_generation drift')
++  if (handle.data.B.selection_date !== selectionDate) sourceFail('CONTEXT_INVALID', 'B.selection_date 與 caller selection date 不一致')
++  if (purpose !== null && handle.data.B.purpose !== purpose) sourceFail('CONTEXT_INVALID', 'B.purpose 與 caller operation 不一致')
+   return handle
+ }
+ 
+@@ -77,8 +126,11 @@ export function calendarSourceDescriptor(handle) {
+   return handle ? { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation } : null
+ }
+ 
+-export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null }, effect) {
+-  if (!handle) return effect(null)
++export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null, owned = false }, effect) {
++  if (!handle) {
++    if (owned) sourceFail('CONTEXT_REQUIRED', 'owned calendar source effect requires a private handle')
++    return effect(null)
++  }
+   return consumeCalendarSourceBindingLeaf({ podcastDir, handle, requiredRange, effect })
+ }
+ 
+diff --git a/podcast/tools/lib/trading-checkpoint.test.mjs b/podcast/tools/lib/trading-checkpoint.test.mjs
+index 9044b18..0ca2553 100644
+--- a/podcast/tools/lib/trading-checkpoint.test.mjs
++++ b/podcast/tools/lib/trading-checkpoint.test.mjs
+@@ -26,6 +26,10 @@ test('C02-S2-M transport is all-or-none and closed before authority lookup', ()
+   ])
+   assert.deepEqual(Object.keys(transport.descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])
+   assert.equal(transport.episode, 'ep66')
++  assert.throws(() => parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","profile":"y","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}',
++  ]), error => error.code === 'CONTEXT_INVALID' && error.critical === true && /duplicate key/u.test(error.message))
+ })
+ function fixture(t, airDate = '2026-10-23') {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
+diff --git a/podcast/tools/prepare-cowork-materials.mjs b/podcast/tools/prepare-cowork-materials.mjs
+index 4f416be..2e6ab0e 100644
+--- a/podcast/tools/prepare-cowork-materials.mjs
++++ b/podcast/tools/prepare-cowork-materials.mjs
+@@ -288,6 +288,15 @@ export function resolveActualMarketAsOf(manifest) {
+ }
+ 
+ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay = false, supplementalNews = null } = {}) {
++  // A bound source cannot be handed to the legacy producers: they write their
++  // primary paths before returning and expose no governed stage/adopt seam.
++  // Stop before the first dynamic import/fetch/write rather than pretending a
++  // final manifest fence can undo those effects.
++  if (marketTransport?.calendarSourceHandle) {
++    const error = new Error('F13_STAGED_ADOPTION_PORT_REQUIRED financial/history/documents/news')
++    error.code = 'BOUND_MATERIAL_STAGE_PORT_REQUIRED'; error.critical = true
++    throw error
++  }
+   requireExplicitReplayMode(podcastRoot, replay)
+   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
+   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
+diff --git a/podcast/tools/promote-audience-brief.mjs b/podcast/tools/promote-audience-brief.mjs
+index 5134d6f..5e86fff 100644
+--- a/podcast/tools/promote-audience-brief.mjs
++++ b/podcast/tools/promote-audience-brief.mjs
+@@ -263,6 +263,7 @@ export function promoteAudienceBrief({
+   now = () => new Date(),
+   link = fs.linkSync,
+   briefChecker = checkCoworkBrief,
++  sourceEffect = effect => effect(),
+ }) {
+   const root = path.resolve(podcastDir)
+   const episode = episodeNumber(episodeArg)
+@@ -340,7 +341,7 @@ export function promoteAudienceBrief({
+ 
+   const promotedAt = now().toISOString()
+   try {
+-    createExclusive(canonicalState.lexical, stagedState.bytes, link)
++    sourceEffect(() => createExclusive(canonicalState.lexical, stagedState.bytes, link))
+   } catch (error) {
+     return refuse(`canonical 寫入失敗（不覆寫）：${error.message}`)
+   }
+@@ -389,7 +390,7 @@ export function promoteAudienceBrief({
+     note: '主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。',
+   }
+   try {
+-    createExclusive(path.join(root, receiptPath), Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), link)
++    sourceEffect(() => createExclusive(path.join(root, receiptPath), Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), link))
+   } catch (error) {
+     return rollback(`升格收據寫入失敗，已撤回 canonical：${error.message}`)
+   }
+diff --git a/podcast/tools/promote-audience-brief.test.mjs b/podcast/tools/promote-audience-brief.test.mjs
+index ce25582..c4cd3d5 100644
+--- a/podcast/tools/promote-audience-brief.test.mjs
++++ b/podcast/tools/promote-audience-brief.test.mjs
+@@ -79,8 +79,11 @@ test('週三正例：主筆 staged 原位元組升格，收據記 episode／兩
+   const f = unitRoot(t)
+   const producer = f.stage()
+   const calls = []
+-  const result = f.promote({ producers: [producer], briefChecker: args => { calls.push(args.phase); return ok() }, now: () => new Date('2026-09-30T08:40:00Z') })
++  let effects = 0
++  const result = f.promote({ producers: [producer], briefChecker: args => { calls.push(args.phase); return ok() },
++    sourceEffect: effect => { effects += 1; return effect() }, now: () => new Date('2026-09-30T08:40:00Z') })
+   assert.equal(result.status, 'PROMOTED', JSON.stringify(result))
++  assert.equal(effects, 2)
+   assert.deepEqual(calls, ['research', 'research'])
+   assert.ok(f.read(f.canonical).equals(f.read(f.staged)), 'canonical 必須與 staged exact bytes 相同')
+   assert.equal(fs.lstatSync(path.join(f.root, f.canonical)).nlink, 1, '不能 hardlink：audience discovery 拒收')
+diff --git a/podcast/tools/promote-friday-events.mjs b/podcast/tools/promote-friday-events.mjs
+index 4655a5c..1034053 100644
+--- a/podcast/tools/promote-friday-events.mjs
++++ b/podcast/tools/promote-friday-events.mjs
+@@ -140,6 +140,7 @@ function writePairAtomically(pair, staged, { link }) {
+ 
+ export function promoteFridayEvents({
+   podcastDir = DEFAULT_PODCAST_DIR, episodeArg, write = false, link = fs.linkSync,
++  sourceEffect = effect => effect(),
+ }) {
+   const root = path.resolve(podcastDir)
+   let rootReal
+@@ -225,7 +226,7 @@ export function promoteFridayEvents({
+   validatePair(staged, 'staged', contract, root)
+   const digests = Object.fromEntries(FRIDAY_EVENT_FILES.map((name) => [name, sha256(staged.states[name].bytes)]))
+   if (!write) return receipt('would_promote', { sha256: digests })
+-  const created = writePairAtomically(canonical, staged, { link })
++  const created = sourceEffect(() => writePairAtomically(canonical, staged, { link }))
+   return receipt('promoted', { sha256: digests, written: created.map((file) => path.relative(root, file)) })
+ }
+ 
+diff --git a/podcast/tools/promote-friday-events.test.mjs b/podcast/tools/promote-friday-events.test.mjs
+index f83cd47..7e13bf6 100644
+--- a/podcast/tools/promote-friday-events.test.mjs
++++ b/podcast/tools/promote-friday-events.test.mjs
+@@ -200,7 +200,10 @@ test('wrong content：schema／identity／日期／雙證錯誤全部沿用 chec
+ test('valid：整對升格、bytes exact 等於 staged、staged 不動，最終 checker 加 draft 後 PASS', (t) => {
+   const fx = makeFixture(t)
+   const stagedBytes = Object.fromEntries(FRIDAY_EVENT_FILES.map((name) => [name, fs.readFileSync(stagedPath(fx, name))]))
+-  const result = promoteFridayEvents({ podcastDir: fx.podcastDir, episodeArg: 'ep52', write: true })
++  let effects = 0
++  const result = promoteFridayEvents({ podcastDir: fx.podcastDir, episodeArg: 'ep52', write: true,
++    sourceEffect: effect => { effects += 1; return effect() } })
++  assert.equal(effects, 1)
+   assert.equal(result.status, 'PASS')
+   assert.equal(result.state, 'promoted')
+   assert.deepEqual(result.written, FRIDAY_EVENT_FILES.map((name) => `ep52/${name}`))
+diff --git a/podcast/tools/run-cowork-handoff.mjs b/podcast/tools/run-cowork-handoff.mjs
+index 42f498a..4a5248e 100644
+--- a/podcast/tools/run-cowork-handoff.mjs
++++ b/podcast/tools/run-cowork-handoff.mjs
+@@ -268,6 +268,7 @@ export function executeCoworkHandoffPlan({
+   podcastDir,
+   plan,
+   runner = spawnSync,
++  calendarSourceContext = null,
+ }) {
+   const root = path.resolve(podcastDir)
+   const mutating = plan.steps.some(step => step.args.includes('--write') || /^(prepare-|promote-)/u.test(step.tool))
+@@ -301,6 +302,16 @@ export function executeCoworkHandoffPlan({
+     protectConsumedResearch()
+     const toolPath = path.join(root, 'tools', step.tool)
+     const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
++    if (calendarSourceContext && !transcriptReview) {
++      const family = step.tool === 'prepare-industry-map.mjs' ? 'M5_INNER_COMMIT'
++        : step.tool === 'sync-tracking-universe.mjs' ? 'M1_SNAPSHOT'
++          : step.tool === 'prepare-prior-debt.mjs' ? 'M2_PRIOR_DEBT'
++            : step.tool === 'prepare-industry-map-week.mjs' ? 'M3_INDUSTRY_WEEK'
++              : step.tool === 'prepare-shared-research.mjs' ? 'M4_SHARED_RESEARCH' : 'M_CHILD'
++      const error = new Error(`${family}_SOURCE_PORT_REQUIRED before ${step.tool}`)
++      error.code = 'BOUND_CHILD_PORT_REQUIRED'; error.critical = true
++      throw error
++    }
+     const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+       cwd: root,
+       encoding: 'utf8',
+diff --git a/podcast/tools/run-podcast-author-job.mjs b/podcast/tools/run-podcast-author-job.mjs
+index 943c354..54862d2 100644
+--- a/podcast/tools/run-podcast-author-job.mjs
++++ b/podcast/tools/run-podcast-author-job.mjs
+@@ -184,14 +184,21 @@ async function withAuthorWorkerLock(root, fn) {
+ export function runAuthorChild(file, args, {
+   cwd, log, env = process.env, timeoutMs = DEFAULT_TIMEOUT_MS,
+   onSpawn = () => {}, sleep = defaultSleep, groupGraceMs = 15_000,
++  startGuard = effect => effect(),
+ } = {}) {
+   return new Promise(resolve => {
+     const fd = fs.openSync(log, 'a', 0o600)
+     let child
+-    try { child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] }) }
++    try {
++      // The syscall and synchronous PID persistence are one guarded start
++      // effect.  The guard is released before any child event/await.
++      startGuard(() => {
++        child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] })
++        if (child.pid) onSpawn({ pid: child.pid, pgid: child.pid })
++      })
++    }
+     finally { fs.closeSync(fd) }
+     const pgid = child.pid ?? null
+-    if (pgid) onSpawn({ pid: child.pid, pgid })
+     let expired = false
+     const timer = setTimeout(() => {
+       if (!pgid) return
+@@ -428,6 +435,7 @@ async function runAuthorJobUnlocked({
+   runner = runAuthorChild,
+   handoff = runHandoffStep,
+   authorRole = podcastAuthorRole,
++  sourceEffect = effect => effect(),
+   reconcile = reportAutomaticReconcile,
+   transactionMarker = DEFAULT_TRANSACTION_MARKER,
+   cardsProtected = true,
+@@ -757,7 +765,7 @@ async function runAuthorJobUnlocked({
+   // its stale error into a later successful receipt.
+   if (sameWindow && (state.model_calls ?? 0) === 0) delete state.error
+   state.checked_at = now.toISOString()
+-  const persist = () => atomic(stateFile, state)
++  const persist = () => sourceEffect(() => atomic(stateFile, state))
+   const publicContextIdentity = (context, expectedReceipt = null) => {
+     if (!context || typeof context !== 'object' || context.episode !== ep || context.air_date !== entry.air_date) return false
+     if (context.current_cutoff !== undefined && context.current_cutoff !== clock.date) return false
+@@ -904,7 +912,7 @@ async function runAuthorJobUnlocked({
+     // model call; the same window can retry after the input is repaired.
+     const context = authorContext(root, ep, phase, sourceSha)
+     const contextPath = contextRelative(phase)
+-    atomic(safeFile(root, contextPath), `${JSON.stringify(context)}\n`)
++    sourceEffect(() => atomic(safeFile(root, contextPath), `${JSON.stringify(context)}\n`))
+     const contextSha = fingerprint(root, contextPath)
+     if (fingerprint(root, sourceRelative) !== sourceSha || !contextSha) throw new AuthorJobError('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+     const boardIndex = context.sector_board_index
+@@ -918,7 +926,7 @@ async function runAuthorJobUnlocked({
+       ...(sectorBoardReceipt ? { sector_board_index: sectorBoardReceipt } : {}),
+     } }
+     state.source_sha256 = { ...(state.source_sha256 ?? {}), [`${phase}_brief`]: sourceSha }
+-    atomic(briefFile, `${briefText}\n`)
++    sourceEffect(() => atomic(briefFile, `${briefText}\n`))
+     // All writable preflight artifacts and drift checks precede the durable
+     // source freeze. A failure before the model is invoked rolls back only the
+     // freeze created by this call; an existing research freeze is never stolen.
+@@ -939,6 +947,7 @@ async function runAuthorJobUnlocked({
+       const result = await runner('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', briefFile], {
+         cwd: workspaceRoot, log: safeFile(root, logRelative), timeoutMs,
+         env: { ...process.env, CLAUDE_MODEL: model, CLAUDE_CODE_EFFORT_LEVEL: 'medium', CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' },
++        startGuard: sourceEffect,
+         onSpawn: child => { state.child = { ...child, phase, started_at: new Date().toISOString() }; persist() },
+       })
+       state.child = { ...(state.child ?? {}), ...result, finished_at: new Date().toISOString() }
+diff --git a/podcast/tools/run-podcast-author-job.test.mjs b/podcast/tools/run-podcast-author-job.test.mjs
+index 1fbc383..131bc57 100644
+--- a/podcast/tools/run-podcast-author-job.test.mjs
++++ b/podcast/tools/run-podcast-author-job.test.mjs
+@@ -1034,6 +1034,14 @@ test('真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒
+   assert.equal(failed.code, 7); assert.equal(failed.group_gone, true)
+   const expired = await runAuthorChild(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { ...options, timeoutMs: 100 })
+   assert.equal(expired.code, 124); assert.equal(expired.group_gone, true)
++  const order = []
++  const guarded = await runAuthorChild(process.execPath, ['-e', 'process.exit(0)'], {
++    ...options,
++    startGuard: effect => { order.push('guard-enter'); const value = effect(); order.push('guard-exit'); return value },
++    onSpawn: child => { assert.ok(child.pid); order.push('pid-persisted') },
++  })
++  assert.equal(guarded.code, 0)
++  assert.deepEqual(order, ['guard-enter', 'pid-persisted', 'guard-exit'])
+ })
+ 
+ test('壞掉的 durable state 不當作空窗重付費', async t => {

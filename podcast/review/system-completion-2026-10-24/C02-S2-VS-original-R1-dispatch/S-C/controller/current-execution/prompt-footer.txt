@@ -1,0 +1,3 @@
+
+===== END HISTORICAL SEALED S-C AUTHOR BODY =====
+現在依開頭 current Root execution release 立即做原 S-C R1 的 source/test 實作與原證據，不再只交 metadata、不等待內文舊DRAFT放行。全部原scope/Done/五檔/readonly/firstRED停/不得自派及原額度保持；第一個新RED後保原停，不修改或重跑。

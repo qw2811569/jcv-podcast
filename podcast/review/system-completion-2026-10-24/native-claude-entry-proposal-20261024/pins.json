@@ -1,0 +1,556 @@
+{
+  "schema": "native-claude-entry-proposal-pins/v1",
+  "status": "PROPOSED_NOT_SOURCE_NOT_SCHEDULED_NOT_DISPATCHED",
+  "captured_at": "2026-10-24T11:26:47.799Z",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "accepted_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "shared_context": {
+    "revision": 89,
+    "status": "PASS",
+    "state_sha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6"
+  },
+  "graph": {
+    "tier": "Verify with exact-source fallback",
+    "project": "jcv-podcast-temp-review",
+    "project_root": "/home/chenkuichen/app/jcv-podcast",
+    "generation": "2026-10-07T03:37:38Z",
+    "R2_indexed": false,
+    "reason": "Index root is main and not RootR2; tools/skill excluded, source missing/metadata changed. Graph absence was not used as proof.",
+    "coverage_calls": [
+      {
+        "project": "jcv-podcast-temp-review",
+        "indexed_at": "2026-10-07T03:37:38Z",
+        "path_has_more": false,
+        "has_more": false,
+        "paths": [
+          {
+            "path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+            "status": "no_recorded_issue",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/remaining-native-web-work-order.md",
+            "status": "no_recorded_issue",
+            "freshness": "missing"
+          },
+          {
+            "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-probe-smoke-decision.json",
+            "status": "no_recorded_issue",
+            "freshness": "missing"
+          },
+          {
+            "path": ".agents/skills/podcast-episode/SKILL.md",
+            "status": "no_recorded_issue",
+            "freshness": "metadata_match"
+          },
+          {
+            "path": ".claude/skills/podcast-episode/SKILL.md",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/cowork-workflow.md",
+            "status": "no_recorded_issue",
+            "freshness": "metadata_changed"
+          },
+          {
+            "path": "podcast/tools/lib/podcast-web-session.mjs",
+            "status": "excluded",
+            "freshness": "missing"
+          },
+          {
+            "path": "podcast/tools/run-podcast-inbox-job.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/tools/run-cowork-handoff.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/tools/run-podcast-author-job.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/tools/run-podcast-delivery-job.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          }
+        ],
+        "scopes": [
+          {
+            "requested_scope": "podcast/tools",
+            "scope": "podcast/tools",
+            "total": 1,
+            "returned": 1,
+            "truncated": false,
+            "entries": [
+              {
+                "path": "podcast/tools",
+                "kind": "not_indexed_dir",
+                "detail": "excluded subtree"
+              }
+            ],
+            "status": "known_gaps"
+          },
+          {
+            "requested_scope": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024",
+            "scope": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024",
+            "total": 0,
+            "returned": 0,
+            "truncated": false,
+            "entries": [],
+            "status": "no_recorded_issue"
+          }
+        ]
+      },
+      {
+        "project": "jcv-podcast-temp-review",
+        "indexed_at": "2026-10-07T03:37:38Z",
+        "path_has_more": false,
+        "has_more": false,
+        "paths": [
+          {
+            "path": "podcast/tools/run-podcast-production-tick.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/owner-setup-attestation.json",
+            "status": "no_recorded_issue",
+            "freshness": "missing"
+          },
+          {
+            "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/current-normal-source-inspect.json",
+            "status": "no_recorded_issue",
+            "freshness": "missing"
+          },
+          {
+            "path": "podcast/review/system-completion-2026-10-24/P2-owner-status-refresh-20261024/status-summary.json",
+            "status": "no_recorded_issue",
+            "freshness": "missing"
+          }
+        ],
+        "scopes": []
+      },
+      {
+        "project": "jcv-podcast-temp-review",
+        "indexed_at": "2026-10-07T03:37:38Z",
+        "path_has_more": false,
+        "has_more": false,
+        "paths": [
+          {
+            "path": "podcast/tools/ep65-flow-adapter.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/tools/ep65-flow.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          },
+          {
+            "path": "podcast/tools/ep65-selection-delivery.mjs",
+            "status": "excluded",
+            "freshness": "missing"
+          },
+          {
+            "path": "podcast/tools/ep65-candidate-consumer.mjs",
+            "status": "excluded",
+            "freshness": "not_tracked"
+          }
+        ],
+        "scopes": []
+      }
+    ]
+  },
+  "official_facts": {
+    "source": "Root current-turn delegation; root independently browsed these official pages. This child did not browse or add capabilities beyond the supplied summary.",
+    "urls": [
+      "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    ]
+  },
+  "selected_authorities_before": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+      "bytes": 3775,
+      "sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/remaining-native-web-work-order.md",
+      "bytes": 12665,
+      "sha256": "38e9e2061b877bc5fcdea8609e8990b3b48814e4d74b7f2281aa2b80fc41ffe3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-probe-smoke-decision.json",
+      "bytes": 7619,
+      "sha256": "798d4613d10b14c6a1dbad5af3bb42b0e77a774ce460b1cd448caa8dc7888f10"
+    },
+    {
+      "path": ".agents/skills/podcast-episode/SKILL.md",
+      "bytes": 658,
+      "sha256": "1eb746c3d3488b9f5d88740d921aebbcad8c60db9155f2f644bed0dcb44e80f2"
+    },
+    {
+      "path": ".claude/skills/podcast-episode/SKILL.md",
+      "bytes": 9992,
+      "sha256": "3f5777c5c2b853d7e0de731028fc117c9163b07b48a2805fe41f2585e33a36bd"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 10073,
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/owner-setup-attestation.json",
+      "bytes": 469,
+      "sha256": "0227bed2c6f3e3341875b036f8ab4657c5b9cb576d934406392a28f30f88efdd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/current-normal-source-inspect.json",
+      "bytes": 1588,
+      "sha256": "a900495f14f95ffc65d0ffb500bd906d506df612ae2b26285b1c9eaca7c8c4ab"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/P2-owner-status-refresh-20261024/status-summary.json",
+      "bytes": 7245,
+      "sha256": "9e72f72d799297e28dd8aff1a478071d71d72733f3144f2ce2792b6ad48bd0f6"
+    },
+    {
+      "path": "podcast/tools/ep65-flow-adapter.mjs",
+      "bytes": 1990,
+      "sha256": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 88623,
+      "sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe"
+    },
+    {
+      "path": "podcast/tools/ep65-selection-delivery.mjs",
+      "bytes": 3178,
+      "sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 28397,
+      "sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf"
+    }
+  ],
+  "source_fallback_claim_ranges": {
+    "podcast/tools/lib/podcast-web-session.mjs": [
+      "1-35",
+      "52-86",
+      "250-322",
+      "483-549",
+      "911-1055",
+      "1061-1125"
+    ],
+    "podcast/tools/run-podcast-production-tick.mjs": [
+      "42-78"
+    ],
+    "podcast/tools/run-podcast-inbox-job.mjs": [
+      "1-36",
+      "113-145",
+      "214-264",
+      "369-510",
+      "573-589"
+    ],
+    "podcast/tools/run-podcast-author-job.mjs": [
+      "1-9",
+      "664",
+      "821-930"
+    ],
+    "podcast/tools/run-podcast-delivery-job.mjs": [
+      "177-187",
+      "814-822"
+    ],
+    "podcast/tools/ep65-flow-adapter.mjs": [
+      "1-27"
+    ],
+    "podcast/tools/ep65-flow.mjs": [
+      "92-99",
+      "723-765",
+      "818-843",
+      "936-967"
+    ],
+    "podcast/tools/ep65-candidate-consumer.mjs": [
+      "61-81",
+      "96-125"
+    ],
+    "podcast/tools/ep65-selection-delivery.mjs": [
+      "50-60"
+    ],
+    "podcast/cowork-workflow.md": [
+      "1-16",
+      "88-111",
+      "151-190"
+    ]
+  },
+  "validation_scope": "Document/source readback and SHA/Git-blob comparison only; no product tests, helpers, schedules, models, authority provisioning, Cloud/Pi/VM/Notion or external messages.",
+  "native_human_confirm_receipt_independently_verified": false,
+  "existing_control_channel_only_temporary": true,
+  "original73_newly_closed": 0,
+  "mutations_outside_owned_proposal_directory": 0,
+  "sealed_at": "2026-10-24T11:27:44.526544+00:00",
+  "head_after": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "selected_authorities_before_after": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+      "bytes": 3775,
+      "sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba",
+      "kind": "review_metadata",
+      "sha256_after": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "fdccc79d96e5d474d0f3dc7b43e665108ff7e194",
+      "git_blob_sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/remaining-native-web-work-order.md",
+      "bytes": 12665,
+      "sha256": "38e9e2061b877bc5fcdea8609e8990b3b48814e4d74b7f2281aa2b80fc41ffe3",
+      "kind": "review_metadata",
+      "sha256_after": "38e9e2061b877bc5fcdea8609e8990b3b48814e4d74b7f2281aa2b80fc41ffe3",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": null,
+      "git_blob_sha256": null,
+      "working_bytes_equal_accepted_git_blob": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-probe-smoke-decision.json",
+      "bytes": 7619,
+      "sha256": "798d4613d10b14c6a1dbad5af3bb42b0e77a774ce460b1cd448caa8dc7888f10",
+      "kind": "review_metadata",
+      "sha256_after": "798d4613d10b14c6a1dbad5af3bb42b0e77a774ce460b1cd448caa8dc7888f10",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": null,
+      "git_blob_sha256": null,
+      "working_bytes_equal_accepted_git_blob": null
+    },
+    {
+      "path": ".agents/skills/podcast-episode/SKILL.md",
+      "bytes": 658,
+      "sha256": "1eb746c3d3488b9f5d88740d921aebbcad8c60db9155f2f644bed0dcb44e80f2",
+      "kind": "skill",
+      "sha256_after": "1eb746c3d3488b9f5d88740d921aebbcad8c60db9155f2f644bed0dcb44e80f2",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "9a14d7563e5a5c53dc2e3c583da75640248797a0",
+      "git_blob_sha256": "1eb746c3d3488b9f5d88740d921aebbcad8c60db9155f2f644bed0dcb44e80f2",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": ".claude/skills/podcast-episode/SKILL.md",
+      "bytes": 9992,
+      "sha256": "3f5777c5c2b853d7e0de731028fc117c9163b07b48a2805fe41f2585e33a36bd",
+      "kind": "skill",
+      "sha256_after": "3f5777c5c2b853d7e0de731028fc117c9163b07b48a2805fe41f2585e33a36bd",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "0b2924a3c6ddcaf314b904b446a206b5328210fe",
+      "git_blob_sha256": "3f5777c5c2b853d7e0de731028fc117c9163b07b48a2805fe41f2585e33a36bd",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+      "kind": "workflow_document",
+      "sha256_after": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "6fcde5d385f968b696ec3e3832edf2daa7f52e75",
+      "git_blob_sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "kind": "product_source",
+      "sha256_after": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "git_blob_sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "kind": "product_source",
+      "sha256_after": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "git_blob_sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "kind": "product_source",
+      "sha256_after": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "git_blob_sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "kind": "product_source",
+      "sha256_after": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "git_blob_sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "kind": "product_source",
+      "sha256_after": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      "git_blob_sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 10073,
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "kind": "product_source",
+      "sha256_after": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "e6ad7731d93523068e36897e2f0faf86e5d29e01",
+      "git_blob_sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/owner-setup-attestation.json",
+      "bytes": 469,
+      "sha256": "0227bed2c6f3e3341875b036f8ab4657c5b9cb576d934406392a28f30f88efdd",
+      "kind": "review_metadata",
+      "sha256_after": "0227bed2c6f3e3341875b036f8ab4657c5b9cb576d934406392a28f30f88efdd",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": null,
+      "git_blob_sha256": null,
+      "working_bytes_equal_accepted_git_blob": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/current-normal-source-inspect.json",
+      "bytes": 1588,
+      "sha256": "a900495f14f95ffc65d0ffb500bd906d506df612ae2b26285b1c9eaca7c8c4ab",
+      "kind": "review_metadata",
+      "sha256_after": "a900495f14f95ffc65d0ffb500bd906d506df612ae2b26285b1c9eaca7c8c4ab",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": null,
+      "git_blob_sha256": null,
+      "working_bytes_equal_accepted_git_blob": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/P2-owner-status-refresh-20261024/status-summary.json",
+      "bytes": 7245,
+      "sha256": "9e72f72d799297e28dd8aff1a478071d71d72733f3144f2ce2792b6ad48bd0f6",
+      "kind": "review_metadata",
+      "sha256_after": "9e72f72d799297e28dd8aff1a478071d71d72733f3144f2ce2792b6ad48bd0f6",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": null,
+      "git_blob_sha256": null,
+      "working_bytes_equal_accepted_git_blob": null
+    },
+    {
+      "path": "podcast/tools/ep65-flow-adapter.mjs",
+      "bytes": 1990,
+      "sha256": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff",
+      "kind": "product_source",
+      "sha256_after": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "bff4d59db8cff3dde8c6e82c411541c9b0c99f03",
+      "git_blob_sha256": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 88623,
+      "sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe",
+      "kind": "product_source",
+      "sha256_after": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "81ac9657d5a9686e7f768eefb6817d67934358f5",
+      "git_blob_sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/ep65-selection-delivery.mjs",
+      "bytes": 3178,
+      "sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6",
+      "kind": "product_source",
+      "sha256_after": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "f572fd64fb442d95ae84fb66e8bc333d42f22f21",
+      "git_blob_sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6",
+      "working_bytes_equal_accepted_git_blob": true
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 28397,
+      "sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf",
+      "kind": "product_source",
+      "sha256_after": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf",
+      "unchanged": true,
+      "git_blob_at_accepted_HEAD": "c24e231fac0bfd7565741d8d76b5001d9450ca24",
+      "git_blob_sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf",
+      "working_bytes_equal_accepted_git_blob": true
+    }
+  ],
+  "all_19_selected_authorities_unchanged": true,
+  "accepted_product_source_count": 10,
+  "all_product_sources_exact_accepted_HEAD": true,
+  "proposal": {
+    "path": "proposal.md",
+    "bytes": 13281,
+    "sha256": "e64005d410cae1c696984568525212f5b263c18aecb2535ff6f215cb066fd33f"
+  },
+  "product_tests_run": 0,
+  "owned_files": [
+    "proposal.md",
+    "pins.json"
+  ]
+}

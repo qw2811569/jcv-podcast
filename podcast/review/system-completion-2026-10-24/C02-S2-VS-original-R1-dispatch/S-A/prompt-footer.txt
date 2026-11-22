@@ -1,0 +1,2 @@
+
+現在依開頭current Root grant真正實作S-A原唯一R1，交native source/test delta與原證據，不再只交metadata。原六修點/五groups/四tests/firstRED/readonly/金融日期/原件/0自派與原額度保持；跑後不改source或重跑，疑義停交Root。

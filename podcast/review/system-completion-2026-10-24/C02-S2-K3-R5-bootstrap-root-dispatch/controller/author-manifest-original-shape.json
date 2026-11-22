@@ -1,0 +1,89 @@
+{
+  "schema": "k3-r5-bootstrap-source-manifest/v1",
+  "self_excluded": true,
+  "count": 16,
+  "author_harness_invocations": 1,
+  "full_suite_invocations": 0,
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 1832,
+      "sha256": "81b0d1e6f8f1466cbae1ce2a6238048355780c5497455887ca81b0ba795dbb8a"
+    },
+    {
+      "path": "combined-source-vs-84ee.diff",
+      "bytes": 32805,
+      "sha256": "675857e03d03db3a45797d0b79b66cb1b30d6c3417cff1c945c5de0542dd433d"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 1098,
+      "sha256": "2bd6f86aa4c512443a1d71b2dbf1c24dea7589693c50debbc576923493ff0512"
+    },
+    {
+      "path": "pins-before.json",
+      "bytes": 1098,
+      "sha256": "2bd6f86aa4c512443a1d71b2dbf1c24dea7589693c50debbc576923493ff0512"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 699,
+      "sha256": "6c0e79882b2b680239012e3ec315038c8b55cf6d8b87681650e27b5a4b90cacf"
+    },
+    {
+      "path": "python-identity.txt",
+      "bytes": 58,
+      "sha256": "1ba7ab3a20c2457ea892016b5091bd68f37089ab90bf43da56c2d322a31786dd"
+    },
+    {
+      "path": "r5-single-string.diff",
+      "bytes": 2111,
+      "sha256": "61753230345515de6baacc0be89517f359a82fed69614ea1c246a1cb4b5a2e82"
+    },
+    {
+      "path": "runtime.txt",
+      "bytes": 9,
+      "sha256": "5a64071862e0a30c10895711c2317a83576c2999e2d255bf9d95756c466bd4ce"
+    },
+    {
+      "path": "unavailable-branch-harness.py",
+      "bytes": 2279,
+      "sha256": "d25d7fa491ae8bc97c1e592239ae0da77edac420aee0efcfe1d398da34519f2f"
+    },
+    {
+      "path": "unavailable-branch.argv.txt",
+      "bytes": 112,
+      "sha256": "002535e7d0781422932f96715b0f52f2f13fbdf3bb11fd91316971cb26650dd3"
+    },
+    {
+      "path": "unavailable-branch.elapsed.json",
+      "bytes": 143,
+      "sha256": "5d022922252e400dba6187468d6a702a9b19dd4351a8f91aff7880c2b846b853"
+    },
+    {
+      "path": "unavailable-branch.end.txt",
+      "bytes": 31,
+      "sha256": "a687969fd64da74defe35c6c161d8a4502cce75dbd9468436092f24032166345"
+    },
+    {
+      "path": "unavailable-branch.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "unavailable-branch.start.txt",
+      "bytes": 31,
+      "sha256": "86fc62c63404ba019e9d2aff3a51efccbebb198400a8b708d17e32932c581376"
+    },
+    {
+      "path": "unavailable-branch.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unavailable-branch.stdout.txt",
+      "bytes": 404,
+      "sha256": "2ec71473abec6d14032b672df6ce8acd61d9e60d57acf8b23c7b4bed829417a1"
+    }
+  ]
+}

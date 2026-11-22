@@ -1,0 +1,68 @@
+{
+  "status": "UNACCEPTED_R4_NATIVE_NOT_SOURCE_ADOPTED",
+  "seed": "6aedc34c59e8fd6b7478b98dfc7be18d97c05f0c",
+  "candidate_tree": "0b59b426fe37715d752a23e3b00543b2524caf86",
+  "files": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 33714,
+      "sha256": "686c5a298a346cb59657b2a8f47a4fc409e958684cd37da0d60fc6ae2b04d0ee",
+      "git_blob": "75d956b5faa6b102a225dbdec42188f7dc32f9f3",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58",
+      "git_blob": "25673cda228e6ee68587fe6aa3fa882abd18d8ab",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true
+    }
+  ],
+  "api": [
+    {
+      "path": "native-author-originals/API-CONTRACT.md",
+      "bytes": 1627,
+      "sha256": "a4a94fe4906ef0e6610041355fcada99e0eed7d7aa2b575015aa1ebdccff74a8"
+    },
+    {
+      "path": "native-author-originals/code-table.json",
+      "bytes": 811,
+      "sha256": "362f42f9c4650838dfaae2c9a6a33a01a8fec8ff41be9b6041c0d858d5abacca"
+    }
+  ]
+}

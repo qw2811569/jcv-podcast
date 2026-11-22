@@ -1,0 +1,13 @@
+{
+  "start": "2026-10-24T06:52:51.256606+00:00",
+  "end": "2026-10-24T06:52:51.282256+00:00",
+  "argv": [
+    "git",
+    "show",
+    ":podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/native-public-final.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "exit": 0,
+  "stdout_sha256": "cdca1e1c693efbf6e148e6f55ac80d14119e2e9ae3ed2c17c77d5af8d4272fb7",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

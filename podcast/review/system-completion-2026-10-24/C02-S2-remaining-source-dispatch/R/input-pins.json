@@ -1,0 +1,852 @@
+{
+  "schema": "remaining-source-fresh-Git-inputs/v1",
+  "at_utc": "2026-10-24T16:52:51.209739+00:00",
+  "owner": "R",
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "parent": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "origin_repository_identity": "github.com/qw2811569/jcv-podcast.git",
+  "remote_readback": {
+    "argv": [
+      "git",
+      "ls-remote",
+      "--refs",
+      "origin",
+      "refs/heads/p3/s2-consumer-candidate-r1-20261025"
+    ],
+    "exit": 0,
+    "stdout": "5af50c29b1391e99cf8d309ae2acbcc87597a45d\trefs/heads/p3/s2-consumer-candidate-r1-20261025\n",
+    "stderr": ""
+  },
+  "protected_readback": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "source_test_inputs": [
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "git_blob": "6fc62976a0e77da868ff8d9522dcc408cd778e33",
+      "bytes": 54622,
+      "sha256": "7f660a4f6c73a5220a470ac18ff81211fdb8c006cd0fb60ae1f391c69e246323",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "git_blob": "897d62d94cc4827fc675ae2408572502a4dbffb3",
+      "bytes": 45227,
+      "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "git_blob": "e32191b7d647b9e7547f9df7fe0a81bde227c3f8",
+      "bytes": 39872,
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "git_blob": "2ed0792fce223cc2982b4b7da768b9107ba0a0f1",
+      "bytes": 279867,
+      "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.test.mjs",
+      "git_blob": "8c51bb17b23640a016356afe1f2771ce3e73aa35",
+      "bytes": 29244,
+      "sha256": "30eb1c69ef5b9141cc3ae21567e465a41fb061489143130203748ae57361cb4c",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.test.mjs",
+      "git_blob": "5be1eb4e0590a91e58fb84dad7a9a1d8b90153c6",
+      "bytes": 64262,
+      "sha256": "32bcdd046f3b115abfb37d077642543e05f34a422c1b32374048b767c1332924",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/selection-validation.test.mjs",
+      "git_blob": "4ca6fa6909b10ffc2e434f02257eabf65d6cbbe8",
+      "bytes": 21936,
+      "sha256": "16bee4da6d2a580785904cfc3e2f251f493b0769f48d69dd940971d9a3f647c3",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "git_blob": "52516c13b2afaf7f344ebd28f89db9f8e3234f0e",
+      "bytes": 199307,
+      "sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    }
+  ],
+  "readonly_API_inputs": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "observed_physical": {
+        "exists": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 20148,
+        "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "git_blob": "678a014cff3364b987d13ff90334c51a044dd4df",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "observed_physical": {
+        "exists": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 2278,
+        "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "git_blob": "964a34ca26178455cb1cf0ee8f700adcfe9d5e35",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 3068,
+        "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "git_blob": "debcba4a0974c8cd3f9f067157c8c38cc734f1bd",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 16757,
+        "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "git_blob": "f8ef1d0507b22bfc901d6360449066c774b3d7d2",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 11367,
+        "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "git_blob": "3a57113ced0b4dedbc86e4e825f95e2508a748aa",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 28537,
+        "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
+      "git_blob": "b25e746e97697376dd93a801b356784c7a2e36f6",
+      "bytes": 95701,
+      "sha256": "88ca2b03e7b542e7c3cc77ef81cab86162577eb8f98105de9f6def9a307476f6",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 95701,
+        "sha256": "88ca2b03e7b542e7c3cc77ef81cab86162577eb8f98105de9f6def9a307476f6",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-preflight.mjs",
+      "git_blob": "b7b2cdf56cfd04d82ae3b9af85a522eb52b50bfe",
+      "bytes": 1265,
+      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 1265,
+        "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-deadline.mjs",
+      "git_blob": "59596389aa3f3c23b5c09e1e80f15e390a8db142",
+      "bytes": 2805,
+      "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 2805,
+        "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "git_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 57195,
+        "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "git_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 6247,
+        "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "git_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 84746,
+        "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "git_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 6550,
+        "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "git_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 24506,
+        "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "git_blob": "69973dc692cc91c2afd53444e88eac0c4f9dcee2",
+      "bytes": 41818,
+      "sha256": "fac5aa05526efaea738f107e70d84f14ca0accc3bedb49f03c7de48d4c0b0025",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 38314,
+        "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "git_blob": "4389c0db9da4d667c5b104aae1e8f4e7c0616f05",
+      "bytes": 42567,
+      "sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 39459,
+        "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "git_blob": "87d062c3adf6464f21893eedbed1d8d3c14e9b28",
+      "bytes": 32640,
+      "sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 28311,
+        "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "git_blob": "7e0af8c6696b3d9c01766154755ce7f8e8ac89cf",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 34162,
+        "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "git_blob": "31dedeb8b3e2ce30a64fc928273846b60a5cea12",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 48501,
+        "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "git_blob": "5b72fba91c76b66f735276f6434645121256c624",
+      "bytes": 8176,
+      "sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 2476,
+        "sha256": "d207af683413d4c6e20d4676a8773fabde6fc937f91f8f5d71937780dac5b1fc",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "git_blob": "b0d587755408bb7da8b97beee6278ec706eb6b36",
+      "bytes": 54081,
+      "sha256": "1acb29937564f4eccd61fd8ab1954b70b819f6820fc6103dcbf66c25ddd12850",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 50427,
+        "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "git_blob": "688f40468f0c958b861e66826243f78dda5e5ae6",
+      "bytes": 320104,
+      "sha256": "efb94f8e6e40737143cc93b1e103880b82c0ab53d94b14baf2160efa4f099f46",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 318624,
+        "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "git_blob": "7172473df8afe56cb17758f9dfc44d1d6584b023",
+      "bytes": 13911,
+      "sha256": "05548f98ac235dec5add43feb1d5db697192965100cb8d317b225a9d7c118799",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 10935,
+        "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "git_blob": "060084f091af54be5dacf7d7fc02e0d43f727eed",
+      "bytes": 9996,
+      "sha256": "4b50e181b43cfdee913915ff235a12b5de99259914ce52e7b2017b742a31aa37",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 6244,
+        "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "git_blob": "e68bb17382fdcfcef14c89dc37074b571cb3fcd6",
+      "bytes": 56668,
+      "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 52728,
+        "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "git_blob": "6cc40bf010c8c464056e741383f91a36fd7ccb5f",
+      "bytes": 27449,
+      "sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 8460,
+        "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5",
+        "equals_seed": false
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    },
+    {
+      "path": "podcast/tools/lib/friday-companion-promotion.mjs",
+      "git_blob": "c7dd3464d508e39e4082b4abc99893c8960560f2",
+      "bytes": 22772,
+      "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049",
+      "observed_physical": {
+        "exists": true,
+        "bytes": 22772,
+        "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049",
+        "equals_seed": true
+      },
+      "authority": "READONLY_UNACCEPTED_CANDIDATE_INPUT_NOT_CONTROLLER_ADOPTION"
+    }
+  ],
+  "legacy_complete_functions": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "declaration_and_body_bytes": 2159,
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "exact_original_function_occurrences_in_new_seed": 1
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "declaration_and_body_bytes": 2297,
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "exact_original_function_occurrences_in_new_seed": 1
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "declaration_and_body_bytes": 435,
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "exact_original_function_occurrences_in_new_seed": 1
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "declaration_and_body_bytes": 443,
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "exact_original_function_occurrences_in_new_seed": 1
+    }
+  ],
+  "authority_inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md",
+      "bytes": 6958,
+      "sha256": "4d3964b4018aeca66dee33d6e90e70135fb5579b292db1cb8880f3b366a733be",
+      "role": "ORIGINAL_TICKET_FULL_TEXT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": false,
+      "new_seed_exact_required_pin": false,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md",
+        "native_header": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md missing",
+        "missing": true
+      },
+      "delivery": "FULL_TEXT_INLINE_IN_ACTUAL_TASK"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "role": "CURRENT_AUTHORITY",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": false,
+      "new_seed_exact_required_pin": false,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+        "native_header": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md missing",
+        "missing": true
+      },
+      "delivery": "FULL_TEXT_INLINE_IN_ACTUAL_TASK"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "role": "ORIGINAL_COMMON_CONTRACT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": false,
+      "new_seed_exact_required_pin": false,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+        "native_header": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md missing",
+        "missing": true
+      },
+      "delivery": "FULL_TEXT_INLINE_IN_ACTUAL_TASK"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "role": "ORIGINAL_PARTITION_BUDGET",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": false,
+      "new_seed_exact_required_pin": false,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+        "native_header": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json missing",
+        "missing": true
+      },
+      "delivery": "FULL_TEXT_INLINE_IN_ACTUAL_TASK"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d",
+      "role": "ORIGINAL_SCOPE_DONE",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "21aac90349f63a7167e8230a668f5575036a804c",
+        "bytes": 27413,
+        "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+        "native_header": "21aac90349f63a7167e8230a668f5575036a804c blob 27413",
+        "git_blob": "21aac90349f63a7167e8230a668f5575036a804c",
+        "bytes": 27413,
+        "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3",
+      "role": "ORIGINAL_41_SCOPE",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b",
+        "bytes": 71247,
+        "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+        "native_header": "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b blob 71247",
+        "git_blob": "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b",
+        "bytes": 71247,
+        "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d",
+      "role": "ORIGINAL_CONTRACT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "43257fa0eac86e31b400972a71826b50d3828e10",
+        "bytes": 12673,
+        "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+        "native_header": "43257fa0eac86e31b400972a71826b50d3828e10 blob 12673",
+        "git_blob": "43257fa0eac86e31b400972a71826b50d3828e10",
+        "bytes": 12673,
+        "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63",
+      "role": "ORIGINAL_43_ROWS_90_GROUPS",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "d382857a535a17d763d7e602da10163026ae2c60",
+        "bytes": 142588,
+        "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+        "native_header": "d382857a535a17d763d7e602da10163026ae2c60 blob 142588",
+        "git_blob": "d382857a535a17d763d7e602da10163026ae2c60",
+        "bytes": 142588,
+        "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "role": "ORIGINAL_TEST_UNION",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": false,
+      "new_seed_exact_required_pin": false,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+        "native_header": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json missing",
+        "missing": true
+      },
+      "delivery": "FULL_TEXT_INLINE_IN_ACTUAL_TASK"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+      "bytes": 3998,
+      "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34",
+      "role": "FIXED_FLAGS_SELECTOR",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd",
+        "bytes": 3998,
+        "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+        "native_header": "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd blob 3998",
+        "git_blob": "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd",
+        "bytes": 3998,
+        "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "role": "ADOPTED_CLOSED7",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "c635c59072c7b491ec644767cdbc5da048e4edbc",
+        "bytes": 3869,
+        "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+        "native_header": "c635c59072c7b491ec644767cdbc5da048e4edbc blob 3869",
+        "git_blob": "c635c59072c7b491ec644767cdbc5da048e4edbc",
+        "bytes": 3869,
+        "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+      "bytes": 4441,
+      "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011",
+      "role": "READONLY_BODY_BOUNDARY",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "7369fb1bcf0af0057ac16f956f90981ac82e43d4",
+        "bytes": 4441,
+        "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+        "native_header": "7369fb1bcf0af0057ac16f956f90981ac82e43d4 blob 4441",
+        "git_blob": "7369fb1bcf0af0057ac16f956f90981ac82e43d4",
+        "bytes": 4441,
+        "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+      "bytes": 46181,
+      "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8",
+      "role": "HISTORICAL_INPUT_LOCATOR_NOT_ACTUAL_SEED",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "1b409cd2306785b2532a7eb95dbb74bd88bf3df0",
+        "bytes": 46181,
+        "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "FRESH_CHECKED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer",
+      "new_seed_exists": true,
+      "new_seed_exact_required_pin": true,
+      "new_seed_git": {
+        "spec": "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+        "native_header": "1b409cd2306785b2532a7eb95dbb74bd88bf3df0 blob 46181",
+        "git_blob": "1b409cd2306785b2532a7eb95dbb74bd88bf3df0",
+        "bytes": 46181,
+        "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+      },
+      "delivery": "EXACT_SEED_GIT"
+    }
+  ],
+  "shared_context_check": {
+    "exit": 0,
+    "stdout": "{\"status\": \"PASS\", \"revision\": 89, \"stateSha256\": \"dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n",
+    "stderr": ""
+  },
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "product_or_test_executions": 0,
+  "source_or_index_ref_writes": 0
+}

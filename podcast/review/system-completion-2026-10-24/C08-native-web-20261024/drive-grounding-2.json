@@ -1,0 +1,76 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "files": [
+        {
+          "id": "13IEL7yjzVt-qlPxCfCS9NLDLkK71LEnd",
+          "title": "ep66.mp3",
+          "mime_type": "audio/mpeg",
+          "size": "58377878",
+          "url": "https://drive.google.com/file/d/13IEL7yjzVt-qlPxCfCS9NLDLkK71LEnd/view?usp=drivesdk",
+          "display_url": "https://drive.google.com/file/d/13IEL7yjzVt-qlPxCfCS9NLDLkK71LEnd/view?usp=drivesdk",
+          "file_or_folder": "file",
+          "created_time": "2026-10-23T14:27:59.237Z",
+          "modified_time": "2026-10-23T14:26:49.355Z",
+          "parent_ids": null,
+          "drive_id": null,
+          "current_user_can_share": null,
+          "has_augmented_permissions": null,
+          "shared": true,
+          "permissions": null,
+          "source_visibility_status": "access_not_verified",
+          "can_download": true,
+          "can_list_children": false
+        },
+        {
+          "id": "1Njtwip2vq5DBGv6PQ1RKjiwkWsSniV2q",
+          "title": "韭菜之聲ep64.mp3",
+          "mime_type": "audio/mpeg",
+          "size": "52841549",
+          "url": "https://drive.google.com/file/d/1Njtwip2vq5DBGv6PQ1RKjiwkWsSniV2q/view?usp=drivesdk",
+          "display_url": "https://drive.google.com/file/d/1Njtwip2vq5DBGv6PQ1RKjiwkWsSniV2q/view?usp=drivesdk",
+          "file_or_folder": "file",
+          "created_time": "2026-10-16T14:18:54.094Z",
+          "modified_time": "2026-10-16T14:14:29.056Z",
+          "parent_ids": null,
+          "drive_id": null,
+          "current_user_can_share": null,
+          "has_augmented_permissions": null,
+          "shared": true,
+          "permissions": null,
+          "source_visibility_status": "access_not_verified",
+          "can_download": true,
+          "can_list_children": false
+        },
+        {
+          "id": "1n2gzVQJnRwQDbZyIYxHUFPK6IwhK_q3f",
+          "title": "韭菜之聲ep63-f.mp3",
+          "mime_type": "audio/mpeg",
+          "size": "66674224",
+          "url": "https://drive.google.com/file/d/1n2gzVQJnRwQDbZyIYxHUFPK6IwhK_q3f/view?usp=drivesdk",
+          "display_url": "https://drive.google.com/file/d/1n2gzVQJnRwQDbZyIYxHUFPK6IwhK_q3f/view?usp=drivesdk",
+          "file_or_folder": "file",
+          "created_time": "2026-10-14T15:23:51.734Z",
+          "modified_time": "2026-10-14T15:23:39.684Z",
+          "parent_ids": null,
+          "drive_id": null,
+          "current_user_can_share": null,
+          "has_augmented_permissions": null,
+          "shared": true,
+          "permissions": null,
+          "source_visibility_status": "access_not_verified",
+          "can_download": true,
+          "can_list_children": false
+        }
+      ]
+    },
+    "isError": false
+  }
+}

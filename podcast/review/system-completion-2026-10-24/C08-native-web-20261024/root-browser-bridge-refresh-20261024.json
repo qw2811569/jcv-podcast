@@ -1,0 +1,31 @@
+{
+  "schema": "native-web-browser-bridge-refresh/v1",
+  "recorded_at": "2026-10-24 04:45:21 UTC",
+  "kind": "OBSERVED_CLI_SUMMARY_NOT_NATIVE_CLAUDE_IDENTITY",
+  "command": [
+    "opencli",
+    "doctor"
+  ],
+  "tool_session_id": 25164,
+  "tool_completion_chunk": "63b1bf",
+  "exit_code": 0,
+  "cli_version": "1.8.3",
+  "node_version": "24.13.1",
+  "daemon": {
+    "running": true,
+    "port": 19825
+  },
+  "extension_connected": false,
+  "connectivity": "failed (Browser Bridge extension not connected)",
+  "identity_proven": false,
+  "drive_smoke_16_checks": "already accepted; not repeated",
+  "owner_three_step_attestation": "preserved; not re-requested",
+  "actions": {
+    "daemon_restart": false,
+    "extension_install": false,
+    "version_update": false,
+    "new_Claude": false,
+    "cookie_transfer": false
+  },
+  "implication": "Development controller still has no native access to the user's logged-in Claude conversation. This is transport visibility, not an account authentication failure or loss of the successful Drive probe."
+}

@@ -1,0 +1,12 @@
+{
+  "mode": "privileged read-only supplement of exactly the three denied apt partial directories",
+  "roots": [
+    "/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/r3-candidate/hook-root/var/cache/apt/archives/partial",
+    "/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/r3-candidate/hook-root-first-success/var/cache/apt/archives/partial",
+    "/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/post-review-replay/hook-root/var/cache/apt/archives/partial"
+  ],
+  "directories": 3,
+  "symlinks": 0,
+  "external_into_targets": [],
+  "errors": []
+}

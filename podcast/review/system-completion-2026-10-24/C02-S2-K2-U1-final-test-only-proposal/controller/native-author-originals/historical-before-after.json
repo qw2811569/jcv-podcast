@@ -1,0 +1,9 @@
+{
+  "status": "PRESERVED_READ_ONLY",
+  "seed_baseline": "seed-baseline/original-unit-before-U1.txt",
+  "source_before": "final-source-before.mjs",
+  "source_after": "final-source-after.mjs",
+  "view_before": "view-before.json",
+  "view_after": "view-after.json",
+  "executed": "view-executed-unit.mjs"
+}

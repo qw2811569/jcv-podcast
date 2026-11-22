@@ -1,0 +1,13 @@
+[p3/calendar-normal-k2-20261024 6aedc34c] docs: seed K2 R4 source from explicitly unaccepted native R3 progress
+ 13 files changed, 1316 insertions(+), 23 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/candidate-recovery.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/draft-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/root-seed-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/work-order-draft.md

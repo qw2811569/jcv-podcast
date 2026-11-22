@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "c11dcec2372a51181584e4f2f7771b7b27885dca:podcast/tools/check-post-close-witness.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 575135,
+  "start_utc": "2026-10-24T20:00:33.375421+00:00",
+  "start_ns": 1792872033375431063,
+  "end_utc": "2026-10-24T20:00:33.380533+00:00",
+  "end_ns": 1792872033380553498,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "b38f8be27392c9f9de166d0ae6315929b758be1cc88da213a4e55229612e985e",
+  "temporary_index_only": false
+}

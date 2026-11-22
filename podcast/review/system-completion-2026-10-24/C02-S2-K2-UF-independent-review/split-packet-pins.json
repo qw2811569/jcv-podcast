@@ -1,0 +1,19 @@
+{
+  "original_failed_prompt_bytes": 196901,
+  "packets": [
+    {
+      "owner": "U2",
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/U2-review-prompt.txt",
+      "bytes": 99007,
+      "sha256": "d70e8e15c0f95ec5403af46b49fb9fbf17376814bea20ddf1b1210c7bc3d4962",
+      "under115k": true
+    },
+    {
+      "owner": "F",
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-review-prompt.txt",
+      "bytes": 106114,
+      "sha256": "a01c7812ad0f13d95637a3621bd51fd1eec417fed5a616e7174d4a3b39f58df0",
+      "under115k": true
+    }
+  ]
+}

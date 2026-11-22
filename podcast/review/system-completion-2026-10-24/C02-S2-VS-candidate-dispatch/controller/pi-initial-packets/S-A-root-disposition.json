@@ -1,0 +1,49 @@
+{
+  "schema": "S-A-initial-review-root-disposition/v1",
+  "at": "2026-10-24T15:52:31.256772+00:00",
+  "decision": "REJECT_SOURCE_AND_INCOMPLETE_PROOF",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "review_number": 1,
+  "root_read_packet_full": true,
+  "root_read_report_full": true,
+  "review_tools_allowed": false,
+  "original_run": {
+    "tests": 67,
+    "pass": 66,
+    "fail": 1,
+    "skip": 0,
+    "setup_red": "copied promote fixture omits readonly K2 import; not guard red"
+  },
+  "source_defects": [
+    "required branch/residue/closed full context and actual operation range",
+    "same checked pair before checker through last leaf; owned rollback and readback",
+    "remove ambient mutable context; own immutable context per operation",
+    "transaction recovery/partial/companion and per-effect final fresh",
+    "three public phase callers, children context, parent pair, pure builders and own-B/G checkers",
+    "typed critical errors preserved through actual child/CLI transport"
+  ],
+  "normal_and_two_OS_proof_missing": true,
+  "original_targeted_R1_used": false,
+  "automatic_repair_authorized": false,
+  "source_accepted": false,
+  "original_scope": "6 source + 4 existing tests only",
+  "full_gates_unchanged": true,
+  "pins": {
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-A-report.md": {
+      "bytes": 6739,
+      "sha256": "73dbddaa874372af97679425b9da1d67709c14ac0f11b5f2ac88618a2c7cb41c"
+    },
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-A-envelope.json": {
+      "bytes": 13858,
+      "sha256": "0864664fba38ca9b335e952c19c3a55eca4d86d340f64094726602630a62dce8"
+    },
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-A-initial-pi-review-prompt.md": {
+      "bytes": 85281,
+      "sha256": "e4d1c39be8b99e4651d6f321ee905635fe03b275420dfe814d545d4f9d9b6cc0"
+    },
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-A-initial-pi-submission.json": {
+      "bytes": 395,
+      "sha256": "76794b486b4b8452d271433b1736204dfd1fbdfe5ee7a84052bcbb31ecc63f24"
+    }
+  }
+}

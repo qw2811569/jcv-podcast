@@ -1,0 +1,88 @@
+{
+  "schema": "p3-storage-bounded-cleanup/v1",
+  "started": 1792804932.1375513,
+  "status": "REMOVED_EXACT_REBUILDABLE_CACHES",
+  "roots": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/node_modules",
+    "/mnt/data/tmp/node-compile-cache",
+    "/mnt/data/tmp/p4-orchestrator-20261018/node-compile-cache"
+  ],
+  "firstActiveCheck": {
+    "at": 1792804931.9115756,
+    "referenceCount": 1362,
+    "inodeCount": 1595,
+    "targetMatches": []
+  },
+  "before": {
+    "/": {
+      "availableBytes": 16724045824,
+      "freeBytes": 16740823040,
+      "freeInodes": 29659684
+    },
+    "/mnt/data": {
+      "availableBytes": 12069175296,
+      "freeBytes": 12085952512,
+      "freeInodes": 11869677
+    }
+  },
+  "files": 7414,
+  "allocatedByMount": {
+    "/": 828276736,
+    "/mnt/data": 5754880
+  },
+  "removedRegularFiles": 6676,
+  "removedSymlinks": 12,
+  "removedDirectories": 726,
+  "unlinkedAllocatedRegularBytes": 831008768,
+  "finalActiveCheck": {
+    "at": 1792804932.5370917,
+    "referenceCount": 1363,
+    "inodeCount": 1596,
+    "targetMatches": []
+  },
+  "beforeMutation": {
+    "/": {
+      "availableBytes": 16724041728,
+      "freeBytes": 16740818944,
+      "freeInodes": 29659683
+    },
+    "/mnt/data": {
+      "availableBytes": 12069175296,
+      "freeBytes": 12085952512,
+      "freeInodes": 11869677
+    }
+  },
+  "after": {
+    "/": {
+      "availableBytes": 17552318464,
+      "freeBytes": 17569095680,
+      "freeInodes": 29665936
+    },
+    "/mnt/data": {
+      "availableBytes": 12074930176,
+      "freeBytes": 12091707392,
+      "freeInodes": 11870838
+    }
+  },
+  "availableDeltaBytes": {
+    "/": 828276736,
+    "/mnt/data": 5754880
+  },
+  "rootAbsent": {
+    "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/node_modules": true,
+    "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/node_modules": true,
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/node_modules": true,
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/node_modules": true,
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/node_modules": true,
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/node_modules": true,
+    "/mnt/data/tmp/node-compile-cache": true,
+    "/mnt/data/tmp/p4-orchestrator-20261018/node-compile-cache": true
+  },
+  "finished": 1792804933.0924609,
+  "attribution": "Unlinked single-link allocated bytes are measured cache blocks; df/statvfs deltas are contemporaneous and can include other agents writes."
+}

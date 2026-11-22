@@ -1,0 +1,678 @@
+diff --git a/podcast/tools/check-post-close-witness.mjs b/podcast/tools/check-post-close-witness.mjs
+index 6cc40bf010c8c464056e741383f91a36fd7ccb5f..d1efed6c12d6edfdb8a2d9e8df0219be2803e0a9 100644
+--- a/podcast/tools/check-post-close-witness.mjs
++++ b/podcast/tools/check-post-close-witness.mjs
+@@ -1,31 +1,32 @@
+ #!/usr/bin/env node
+ 
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { fileURLToPath } from 'node:url'
+ import { createHash } from 'node:crypto'
++import { TextDecoder } from 'node:util'
+ import {
+   CALENDAR_SOURCE_PROFILE,
+   readCalendarSourceBinding,
+   consumeCalendarSourceBindingLeaf,
+ } from './lib/calendar-source-binding.mjs'
+ 
+ export const POST_CLOSE_WITNESS_PATH = '.tmp/post-close/latest.json'
+ export const POST_CLOSE_WITNESS_SCHEMA_VERSION = 'post-close-operational-witness/v1'
+ export const POST_CLOSE_READY_STATUSES = Object.freeze([
+   'READY',
+   'RECORDING_DATA_READY_RELEASE_BLOCKED',
+ ])
+ 
+ const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
+ const POST_CLOSE_WITNESS_KEYS = Object.freeze([
+   'schema_version',
+   'run_id',
+   'started_at',
+   'updated_at',
+   'status',
+   'phase',
+   'exit_code',
+   'episode',
+   'node_path',
+   'node_version',
+@@ -47,94 +48,103 @@ const PRECLOSE_KEYS = Object.freeze([
+ const SHA256 = /^[a-f0-9]{64}$/u
+ const RUN_ID = /^\d{8}T\d{6}Z-\d+$/u
+ 
+ export class PostCloseWitnessError extends Error {
+   constructor(message) {
+     super(message)
+     this.name = 'PostCloseWitnessError'
+     this.code = 'POST_CLOSE_WITNESS_BLOCKED'
+   }
+ }
+ 
+ function fail(message) {
+   throw new PostCloseWitnessError(message)
+ }
+ 
+ const hash = raw => createHash('sha256').update(raw).digest('hex')
+ const refFor = (relative, raw) => ({ path: relative, bytes: raw.length, sha256: hash(raw) })
+ function exactKeys(value, keys, label) {
+   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 根節點必須是 object`)
+   const actual = Object.keys(value)
+   const unknown = actual.filter(key => !keys.includes(key))
+   const missing = keys.filter(key => !Object.hasOwn(value, key))
+   if (unknown.length || missing.length) fail(`${label} keys 必須 closed（unknown=${unknown.join(',')} missing=${missing.join(',')}）`)
+ }
+ function parseClosedJson(raw, label) {
+-  const text = Buffer.isBuffer(raw) ? raw.toString('utf8') : String(raw)
+-  if (text.includes('\uFFFD')) fail(`${label} 必須是有效 UTF-8`)
++  let text
++  try {
++    text = Buffer.isBuffer(raw) || raw instanceof Uint8Array
++      ? new TextDecoder('utf-8', { fatal: true }).decode(raw)
++      : String(raw)
++  } catch {
++    fail(`${label} 必須是有效 UTF-8`)
++  }
+   let at = 0
+   const ws = () => { while (/\s/u.test(text[at] ?? '')) at += 1 }
+   const string = () => { const start = at++; while (at < text.length) { if (text[at] === '\\') at += 2; else if (text[at++] === '"') return JSON.parse(text.slice(start, at)) }; throw new Error('unterminated string') }
+   const value = () => {
+     ws()
+     if (text[at] === '{') { at += 1; ws(); const keys = new Set(); if (text[at] !== '}') for (;;) { ws(); if (text[at] !== '"') throw new Error('object key'); const key = string(); if (keys.has(key)) fail(`${label} 有重複 key：${key}`); keys.add(key); ws(); if (text[at++] !== ':') throw new Error('colon'); value(); ws(); if (text[at] === '}') break; if (text[at++] !== ',') throw new Error('comma') }; at += 1; return }
+     if (text[at] === '[') { at += 1; ws(); if (text[at] !== ']') for (;;) { value(); ws(); if (text[at] === ']') break; if (text[at++] !== ',') throw new Error('comma') }; at += 1; return }
+     if (text[at] === '"') { string(); return }
+     const match = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/u.exec(text.slice(at)); if (!match) throw new Error('value'); at += match[0].length
+   }
+   try { value(); ws(); if (at !== text.length) throw new Error('trailing bytes'); return JSON.parse(text) } catch (error) { if (error instanceof PostCloseWitnessError) throw error; fail(`${label} 無法解析：${error.message}`) }
+ }
++function sameRef(actual, expected) {
++  return actual.path === expected.path && actual.bytes === expected.bytes && actual.sha256 === expected.sha256
++}
+ function parseDate(value, label) {
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) fail(`${label} 必須是 YYYY-MM-DD`)
+   const date = new Date(`${value}T00:00:00Z`)
+   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) fail(`${label} 不是有效日期`)
+ }
+ function safeTarget(root, relative, label) {
+   if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.includes('\\') || relative.split('/').includes('..')) fail(`${label} path 不合法`)
+   const target = path.resolve(root, relative)
+   if (target !== root && !target.startsWith(`${root}${path.sep}`)) fail(`${label} 越出 podcast root`)
+   let cursor = root
+   for (const part of relative.split('/')) {
+     cursor = path.join(cursor, part)
+     if (fs.existsSync(cursor) && fs.lstatSync(cursor).isSymbolicLink()) fail(`${label} path 不得包含 symlink`)
+   }
+   return target
+ }
+ function validateWriterPayload(mode, payload, alert) {
+   if (!['post-close', 'preclose'].includes(mode) || !Number.isInteger(alert) || ![0, 1].includes(alert)) fail('writer mode/alert 不合法')
+   if (mode === 'post-close') {
+     exactKeys(payload, POST_CLOSE_WITNESS_KEYS, 'post-close witness')
+     if (payload.schema_version !== POST_CLOSE_WITNESS_SCHEMA_VERSION) fail('post-close schema_version 不合法')
+     if (!RUN_ID.test(payload.run_id)) fail('run_id 不合法')
+     if (!WRITER_STATUSES.includes(payload.status)) fail('writer status 不在 closed8')
+     for (const field of ['run_id','started_at','updated_at','status','phase','episode','node_path','node_version','message','log_path']) assertString(payload[field], field)
+     for (const field of ['exit_code','recording_lane_exit_code','release_lane_exit_code','strategy_evaluation_exit_code']) assertInteger(payload[field], field)
+     if (payload.episode !== 'auto') fail('episode 必須是 auto')
+     const started = Date.parse(payload.started_at), updated = Date.parse(payload.updated_at)
+     if (!Number.isFinite(started) || !Number.isFinite(updated) || updated < started) fail('witness timestamps/順序不合法')
+     if (payload.status === 'RUNNING' && (payload.phase !== 'preflight' || payload.exit_code !== 0 || alert !== 0)) fail('RUNNING phase/exit/alert 語意不合法')
+-    if (payload.status === 'READY' && (payload.phase !== 'complete' || payload.exit_code !== 0 || alert !== 0)) fail('READY phase/exit 語意不合法')
++    if (payload.status === 'READY' && (payload.phase !== 'complete' || payload.exit_code !== 0 || payload.recording_lane_exit_code !== 0 || alert !== 0)) fail('READY phase/exit/recording 語意不合法')
+     if (payload.status === 'RECORDING_DATA_READY_RELEASE_BLOCKED' && (payload.phase !== 'release-best-effort' || payload.exit_code !== 0)) fail('blocked-release phase/exit 語意不合法')
+     if (payload.status === 'DEFERRED' && (payload.exit_code !== 0 || alert !== 0)) fail('DEFERRED phase/exit/alert 語意不合法')
+     if (payload.status === 'SKIPPED' && (payload.phase !== 'calendar' || payload.exit_code !== 0 || alert !== 0)) fail('SKIPPED phase/exit/alert 語意不合法')
+     if (['BLOCKED','PENDING_OFFICIAL_DATA','REVIEW_REQUIRED'].includes(payload.status) && alert !== 1) fail('阻擋狀態必須 alert=1')
+     if (payload.status === 'REVIEW_REQUIRED' && payload.exit_code !== 3) fail('REVIEW_REQUIRED exit 必須是 3')
+     return
+   }
+   exactKeys(payload, PRECLOSE_KEYS, 'preclose receipt')
+   if (alert !== 0) fail('preclose 只允許 --alert 0')
+   if (payload.schema_version !== 'post-close-preclose-lane/v1' || !/^ep[1-9]\d*$/u.test(payload.episode)) fail('preclose identity 不合法')
+   if (!RUN_ID.test(payload.run_id)) fail('preclose run_id 不合法')
+   parseDate(payload.ran_on, 'ran_on')
+   if (!Number.isFinite(Date.parse(payload.checked_at))) fail('checked_at 必須是有效 timestamp')
+   if (!['PRECLOSE_READY','BLOCKED'].includes(payload.status)) fail('preclose status 不合法')
+   if (!['created','skipped-existing'].includes(payload.collect_disposition)) fail('collect_disposition 不合法')
+   if (payload.collect_disposition === 'skipped-existing' ? payload.collect_exit_code !== null : !Number.isInteger(payload.collect_exit_code)) fail('collect_exit_code/disposition 不一致')
+   assertInteger(payload.check_exit_code, 'check_exit_code')
+   if ((payload.status === 'PRECLOSE_READY') !== (payload.check_exit_code === 0 && (payload.collect_disposition === 'skipped-existing' || payload.collect_exit_code === 0))) fail('preclose status 與 collect/check exit 不一致')
+   if (payload.artifact_path !== `${payload.episode}/editorial-intake.preclose.json` || payload.post_close_witness_written !== false) fail('preclose artifact/witness 語意不合法')
+ }
+ function parseDescriptor(raw) {
+   const descriptor = parseClosedJson(raw, '--calendar-source-json')
+   exactKeys(descriptor, ['profile','binding_ref','view_generation'], 'calendar source descriptor')
+   exactKeys(descriptor.binding_ref, ['path','bytes','sha256'], 'binding_ref')
+   if (descriptor.profile !== CALENDAR_SOURCE_PROFILE || !Number.isSafeInteger(descriptor.binding_ref.bytes) || descriptor.binding_ref.bytes < 0 || !SHA256.test(descriptor.binding_ref.sha256) || !SHA256.test(descriptor.view_generation)) fail('calendar source descriptor 不合法')
+@@ -150,69 +160,69 @@ function companion(handle, artifactRef, episode) {
+ function atomicReplace(file, raw) {
+   fs.mkdirSync(path.dirname(file), { recursive: true })
+   const temporary = `${file}.tmp-${process.pid}`
+   fs.writeFileSync(temporary, raw, { flag: 'wx' })
+   fs.renameSync(temporary, file)
+ }
+ function publishOne({ root, relative, raw, handle, episode }) {
+   const stageRel = `${relative}.stage-${process.pid}`
+   const stageFile = safeTarget(root, stageRel, 'stage payload')
+   const stageCompRel = `${stageRel}.calendar-source.json`
+   const stageCompFile = safeTarget(root, stageCompRel, 'stage companion')
+   fs.mkdirSync(path.dirname(stageFile), { recursive: true })
+   fs.writeFileSync(stageFile, raw, { flag: 'wx' })
+   const stageCompRaw = Buffer.from(`${JSON.stringify(companion(handle, refFor(stageRel, raw), episode), null, 2)}\n`)
+   fs.writeFileSync(stageCompFile, stageCompRaw, { flag: 'wx' })
+   // The stage checker consumes the exact raw pair; it is deliberately not the ready-only public reader.
+   if (!fs.readFileSync(stageFile).equals(raw)) fail('stage payload drifted before promotion')
+   const checkedPayloadRaw = fs.readFileSync(stageFile)
+   const checkedCompRaw = fs.readFileSync(stageCompFile)
+   const checkedComp = parseClosedJson(checkedCompRaw, 'companion')
+   exactKeys(checkedComp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'companion')
+   exactKeys(checkedComp.artifact_ref, ['path','bytes','sha256'], 'companion.artifact_ref')
+   exactKeys(checkedComp.binding_ref, ['path','bytes','sha256'], 'companion.binding_ref')
+   exactKeys(checkedComp.generations, ['view_generation'], 'companion.generations')
+   const expectedStageRef = refFor(stageRel, checkedPayloadRaw)
+-  if (checkedComp.contract !== 'calendar-source-companion/v1' || JSON.stringify(checkedComp.artifact_ref) !== JSON.stringify(expectedStageRef) ||
+-      JSON.stringify(checkedComp.binding_ref) !== JSON.stringify(handle.binding_ref) || checkedComp.episode !== episode ||
++  if (checkedComp.contract !== 'calendar-source-companion/v1' || !sameRef(checkedComp.artifact_ref, expectedStageRef) ||
++      !sameRef(checkedComp.binding_ref, handle.binding_ref) || checkedComp.episode !== episode ||
+       checkedComp.date !== handle.data.B.selection_date || checkedComp.purpose !== handle.data.B.purpose ||
+       checkedComp.generations.view_generation !== handle.view_generation) fail('checked companion 語意不合法')
+   const finalRef = refFor(relative, raw)
+   consumeCalendarSourceBindingLeaf({ podcastDir: root, handle, effect: fresh => {
+     const leafPayload = fs.readFileSync(stageFile), leafCompRaw = fs.readFileSync(stageCompFile)
+     if (!leafPayload.equals(checkedPayloadRaw) || !leafCompRaw.equals(checkedCompRaw) || fresh.view_generation !== handle.view_generation ||
+-        JSON.stringify(fresh.binding_ref) !== JSON.stringify(handle.binding_ref) || fresh.data.B.episode !== episode ||
++        !sameRef(fresh.binding_ref, handle.binding_ref) || fresh.data.B.episode !== episode ||
+         fresh.data.B.selection_date !== checkedComp.date || fresh.data.B.purpose !== checkedComp.purpose) fail('checked pair/source drifted before publication')
+     const target = safeTarget(root, relative, 'witness target')
+     const sidecar = safeTarget(root, `${relative}.calendar-source.json`, 'witness companion')
+     const finalComp = structuredClone(checkedComp)
+     finalComp.artifact_ref.path = relative
+     const finalCompRaw = Buffer.from(`${JSON.stringify(finalComp, null, 2)}\n`)
+     atomicReplace(target, raw)
+     atomicReplace(sidecar, finalCompRaw)
+     if (!fs.readFileSync(target).equals(raw) || !fs.readFileSync(sidecar).equals(finalCompRaw)) fail('published pair readback drifted')
+-    if (JSON.stringify(parseClosedJson(fs.readFileSync(sidecar), 'published companion').artifact_ref) !== JSON.stringify(finalRef)) fail('published companion triple drifted')
++    if (!sameRef(parseClosedJson(fs.readFileSync(sidecar), 'published companion').artifact_ref, finalRef)) fail('published companion triple drifted')
+   } })
+   fs.unlinkSync(stageFile)
+   fs.unlinkSync(stageCompFile)
+   return { artifact_ref: finalRef, companion_ref: refFor(`${relative}.calendar-source.json`, fs.readFileSync(path.join(root, `${relative}.calendar-source.json`))) }
+ }
+ 
+ export function writeBoundPostCloseWitness({ podcastRoot, calendarSourceEpisode, selectionDate, calendarSourceJson, mode, alert, raw }) {
+   if (typeof podcastRoot !== 'string' || !path.isAbsolute(podcastRoot)) fail('--podcast-root 必須是 physical ABS path')
+   const root = fs.realpathSync(podcastRoot)
+   if (path.normalize(podcastRoot) !== root) fail('--podcast-root 必須是 physical ABS repo/podcast path')
+   if (!Buffer.isBuffer(raw) || raw.length === 0) fail('stdin 必須是一份完整非空 UTF-8 JSON')
+   const payload = parseClosedJson(raw, 'stdin JSON')
+   validateWriterPayload(mode, payload, alert)
+   const descriptor = parseDescriptor(calendarSourceJson)
+   const active = activeEpisodeContract(root)
+   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: calendarSourceEpisode })
+   if (descriptor.view_generation !== handle.view_generation || handle.data.B.episode !== calendarSourceEpisode || active.episodeArg !== calendarSourceEpisode || handle.data.B.selection_date !== selectionDate || active.airDate !== selectionDate) fail('operation/context/B identity 不一致')
+   if (handle.data.B.purpose !== 'FORWARD_ISSUANCE' && handle.data.B.purpose !== 'RECORDING_KNOWN_FACTS') fail('binding purpose 不適用 witness writer')
+   if (mode === 'preclose' && payload.episode !== calendarSourceEpisode) fail('preclose payload episode 與 operation target 不一致')
+   const targets = mode === 'preclose'
+     ? ['.tmp/post-close/preclose-latest.json']
+     : [`.tmp/post-close/runs/${payload.run_id}.json`, '.tmp/post-close/latest.json', ...(alert ? [`.tmp/post-close/alerts/${payload.run_id}.json`] : [])]
+   return { mode, targets: targets.map(relative => publishOne({ root, relative, raw, handle, episode: calendarSourceEpisode })) }
+ }
+ 
+@@ -336,72 +346,78 @@ export function validatePostCloseWitnessValue(witness, { airDate }) {
+   if (![0, 3].includes(witness.recording_lane_exit_code)) {
+     fail('recording_lane_exit_code 只能是 0 或 3')
+   }
+   const witnessDate = taipeiCalendarDate(witness.started_at)
+   if (witnessDate !== airDate) {
+     fail(`started_at Asia/Taipei 日期漂移：active air_date=${airDate} witness=${witnessDate}`)
+   }
+   return {
+     status: witness.status,
+     recordingLaneExitCode: witness.recording_lane_exit_code,
+     witnessDate,
+   }
+ }
+ 
+ export function validateCurrentPostCloseWitness({
+   podcastDir = DEFAULT_PODCAST_DIR,
+   episodeArg,
+   podcastRoot = null,
+   calendarSourceEpisode = null,
+   selectionDate = null,
+   calendarSourceJson = null,
+ }) {
+   const active = activeEpisodeContract(podcastDir, episodeArg)
+   const witnessFile = resolveRegularFile(podcastDir, POST_CLOSE_WITNESS_PATH, 'post-close witness')
+   const sidecarRelative = `${POST_CLOSE_WITNESS_PATH}.calendar-source.json`
+-  const hasBoundEvidence = fs.existsSync(path.resolve(podcastDir, sidecarRelative))
++  const postCloseDir = path.resolve(podcastDir, '.tmp/post-close')
++  const hasOwnedResidue = fs.existsSync(postCloseDir) && fs.readdirSync(postCloseDir, { recursive: true })
++    .some(entry => String(entry).includes('.calendar-source.json') || String(entry).includes('.stage-'))
++  const hasBoundEvidence = fs.existsSync(path.resolve(podcastDir, sidecarRelative)) || hasOwnedResidue
+   const supplied = [podcastRoot, calendarSourceEpisode, selectionDate, calendarSourceJson].filter(value => value !== null)
+   if (hasBoundEvidence || supplied.length) {
+     if (supplied.length !== 4) fail('bound --check 缺完整 calendar source context')
+     if (!path.isAbsolute(podcastRoot) || fs.realpathSync(podcastRoot) !== fs.realpathSync(podcastDir)) fail('bound --check podcast root 不一致')
+     const descriptor = parseDescriptor(calendarSourceJson)
+     const selected = activeEpisodeContract(podcastDir)
+     if (selected.episodeArg !== calendarSourceEpisode || selected.episodeArg !== episodeArg || selected.airDate !== selectionDate) fail('bound --check operation/context 不一致')
+     const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: calendarSourceEpisode })
+     const raw = fs.readFileSync(witnessFile)
+     const compRaw = fs.readFileSync(resolveRegularFile(podcastDir, sidecarRelative, 'post-close witness companion'))
+     const comp = parseClosedJson(compRaw, 'post-close witness companion')
+     exactKeys(comp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'post-close witness companion')
+     exactKeys(comp.artifact_ref, ['path','bytes','sha256'], 'companion.artifact_ref')
+     exactKeys(comp.binding_ref, ['path','bytes','sha256'], 'companion.binding_ref')
+     exactKeys(comp.generations, ['view_generation'], 'companion.generations')
+-    if (comp.contract !== 'calendar-source-companion/v1' || JSON.stringify(comp.artifact_ref) !== JSON.stringify(refFor(POST_CLOSE_WITNESS_PATH, raw)) ||
+-        JSON.stringify(comp.binding_ref) !== JSON.stringify(handle.binding_ref) || comp.episode !== calendarSourceEpisode ||
++    if (comp.contract !== 'calendar-source-companion/v1' || !sameRef(comp.artifact_ref, refFor(POST_CLOSE_WITNESS_PATH, raw)) ||
++        !sameRef(comp.binding_ref, handle.binding_ref) || comp.episode !== calendarSourceEpisode ||
+         comp.date !== selectionDate || comp.purpose !== handle.data.B.purpose || comp.generations.view_generation !== descriptor.view_generation ||
+         descriptor.view_generation !== handle.view_generation) fail('bound --check pair/source linkage 不一致')
+   }
+-  const witness = readJsonObject(witnessFile, 'post-close witness')
++  const witnessRaw = fs.readFileSync(witnessFile)
++  const witness = hasBoundEvidence || supplied.length
++    ? parseClosedJson(witnessRaw, 'post-close witness')
++    : readJsonObject(witnessFile, 'post-close witness')
+   const validated = validatePostCloseWitnessValue(witness, { airDate: active.airDate })
+   return {
+     ...active,
+     ...validated,
+     witness,
+     path: POST_CLOSE_WITNESS_PATH,
+   }
+ }
+ 
+ function parseCli(argv) {
+   const options = {
+     podcastDir: DEFAULT_PODCAST_DIR,
+     episodeArg: null,
+     check: false,
+     writeWitness: null,
+     alert: null,
+     podcastRoot: null,
+     calendarSourceEpisode: null,
+     selectionDate: null,
+     calendarSourceJson: null,
+   }
+   const seen = new Set()
+   for (let index = 0; index < argv.length; index += 1) {
+     const token = argv[index]
+     if (token === '--check') {
+diff --git a/podcast/tools/check-post-close-witness.test.mjs b/podcast/tools/check-post-close-witness.test.mjs
+index db716f7abd9cafc6c7f0d8e86e7d28a004f97a53..f611917d458678b1b567fd6624fdecc1dd55c111 100644
+--- a/podcast/tools/check-post-close-witness.test.mjs
++++ b/podcast/tools/check-post-close-witness.test.mjs
+@@ -186,38 +186,60 @@ test('bound writer source drift is critical and causes zero next-target mutation
+   const { fixture, descriptor } = boundFixture(t)
+   fs.appendFileSync(path.join(fixture.root, fixture.request.inputs.twse_text.path), 'drift')
+   const child = writeBound(fixture.root, descriptor, writerPayload())
+   assert.equal(child.status, 2)
+   assert.match(child.stderr, /code=REF_DRIFT critical=true/u)
+   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
+   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/runs/20261024T063000Z-1234.json')), false)
+ })
+ 
+ test('bound writer rejects duplicate JSON authority and non-literal alert without writes', (t) => {
+   const { fixture, descriptor } = boundFixture(t)
+   const duplicate = Buffer.from(writerPayload().toString().replace('"status": "RUNNING",', '"status": "RUNNING",\n  "status": "READY",'))
+   const child = writeBound(fixture.root, descriptor, duplicate)
+   assert.equal(child.status, 1)
+   assert.match(child.stderr, /重複 key：status/u)
+   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
+   const coerced = spawnSync(process.execPath, [CHECKER,
+     '--write-witness', 'post-close', '--alert', '1.0',
+     '--podcast-root', fixture.root, '--calendar-source-episode', 'ep68',
+     '--selection-date', '2026-10-30', '--calendar-source-json', JSON.stringify(descriptor),
+   ], { input: writerPayload(), encoding: 'utf8' })
+   assert.equal(coerced.status, 1)
+   assert.match(coerced.stderr, /字面 0 或 1/u)
+ })
+ 
+-test('bound writer publishes the checked final companion triple and keeps legacy prefix', (t) => {
++test('bound writer uses fatal UTF-8 decoding while accepting a literal replacement character', (t) => {
+   const { fixture, descriptor } = boundFixture(t)
+-  const payload = writerPayload({ status: 'READY', phase: 'complete' })
++  const invalid = writeBound(fixture.root, descriptor, Buffer.from([0xc3, 0x28]))
++  assert.equal(invalid.status, 1)
++  assert.match(invalid.stderr, /必須是有效 UTF-8/u)
++
++  const payload = writerPayload({ message: '合法文字：\uFFFD' })
++  const accepted = writeBound(fixture.root, descriptor, payload)
++  assert.equal(accepted.status, 0, accepted.stderr)
++  assert.deepEqual(fs.readFileSync(path.join(fixture.root, '.tmp/post-close/latest.json')), payload)
++})
++
++test('READY writer rejects a recording exit code that its reader cannot consume', (t) => {
++  const { fixture, descriptor } = boundFixture(t)
++  const child = writeBound(fixture.root, descriptor, writerPayload({ status: 'READY', phase: 'complete' }))
++  assert.equal(child.status, 1)
++  assert.match(child.stderr, /READY phase\/exit\/recording 語意不合法/u)
++  assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
++})
++
++test('bound writer publishes the checked final companion triple and passes the bound ready reader', (t) => {
++  const { fixture, descriptor } = boundFixture(t)
++  const payload = writerPayload({ status: 'READY', phase: 'complete', recording_lane_exit_code: 0 })
+   const child = writeBound(fixture.root, descriptor, payload)
+   assert.equal(child.status, 0, child.stderr)
+   const relative = '.tmp/post-close/latest.json'
+   const companion = JSON.parse(fs.readFileSync(path.join(fixture.root, `${relative}.calendar-source.json`)))
+   assert.equal(companion.artifact_ref.path, relative)
+   assert.equal(companion.artifact_ref.bytes, payload.length)
+-  const legacy = spawnSync(process.execPath, [CHECKER, '--check', '--episode', 'ep999', '--podcast-dir', fixture.root], { encoding: 'utf8' })
+-  assert.match(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED /u)
+-  assert.doesNotMatch(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED name=/u)
++  const checked = spawnSync(process.execPath, [CHECKER, '--check', '--episode', 'ep68', '--podcast-dir', fixture.root,
++    '--podcast-root', fixture.root, '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
++    '--calendar-source-json', JSON.stringify(descriptor)], { encoding: 'utf8' })
++  assert.equal(checked.status, 0, checked.stderr)
++  assert.match(checked.stdout, /POST_CLOSE_WITNESS_PASS ep68/u)
+ })
+diff --git a/podcast/tools/post-close-trigger.sh b/podcast/tools/post-close-trigger.sh
+index e68bb17382fdcfcef14c89dc37074b571cb3fcd6..3bf16e722b1e070a65a0b2840a5a527add3761f4 100755
+--- a/podcast/tools/post-close-trigger.sh
++++ b/podcast/tools/post-close-trigger.sh
+@@ -391,51 +391,51 @@ recheck_wed_canonicals() {
+ }
+ 
+ # 重試分類。純唯讀，且必須跑在任何 witness 寫入與任何 collector 之前——
+ # latest.json 的 bytes 就是 Cowork brief 綁的來源，連 RUNNING 這種過場 witness
+ # 都會讓已交出去的 SHA 當場失效。
+ #   first-delivery = 沒有可用的當日 witness（缺檔／日期漂移／status 不合法都算），可覆寫
+ #   delivered      = 當日 witness 合法 ＋ brief 已存在；收據尚未 READY 也可能已被讀取
+ #   handoff-retry  = 當日 witness 合法、brief 與 staged 均不存在
+ #   consumed-drift = 當日 witness 合法、brief 不存在，但 staged 已存在
+ resolve_raw_first_mode() {
+   local brief_path="$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json"
+   # 異常路徑不是缺件，不能把 symlink（含 dangling）當成可覆寫的空位。
+   if [ -L "$brief_path" ] || { [ -e "$brief_path" ] && [ ! -f "$brief_path" ]; }; then
+     block_retry "cowork-brief-path" 4 "research brief 路徑不是一般檔案；保留現況，不補建或覆寫"
+   fi
+   if [ ! -f "$LATEST_RECEIPT" ]; then
+     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ] || [ -L "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ]; then
+       block_retry "cowork-witness-missing" 4 "已有 staged 但 witness 缺失；保留交付版本，先核對來源"
+     fi
+     if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
+       block_retry "cowork-witness-missing" 4 "已存在 research brief 但 witness 缺失；保留交付版本，先核對來源"
+     fi
+     echo "$(log_stamp) RAW_FIRST_MODE=first-delivery reason=no-witness" >> "$LOG"
+     return 0
+   fi
+-  "$NODE_BIN" tools/check-post-close-witness.mjs --check --episode "$ACTIVE_EPISODE" >> "$LOG" 2>&1
++  "$NODE_BIN" tools/check-post-close-witness.mjs --check --episode "$ACTIVE_EPISODE" "${CALENDAR_CONTEXT_ARGS[@]}" >> "$LOG" 2>&1
+   local witness_rc=$?
+   if [ "$witness_rc" -ne 0 ]; then
+     if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ] || [ -L "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ]; then
+       block_retry "cowork-witness-drift" "$witness_rc" "已有 staged 但 witness 不合法；不得改寫已交接來源"
+     fi
+     if [ -f "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json" ]; then
+       block_retry "cowork-witness-drift" "$witness_rc" "已存在 research brief 但 witness 不合法；不得改寫已交接來源"
+     fi
+     echo "$(log_stamp) RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-${witness_rc}" >> "$LOG"
+     return 0
+   fi
+   local resolved
+   resolved="$(/usr/bin/python3 - \
+     "$brief_path" \
+     "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged/research-pack.md" <<'RAW_FIRST_MODE_PY'
+ import sys
+ from pathlib import Path
+ 
+ brief_path, staged_path = map(Path, sys.argv[1:3])
+ 
+ # brief 先寫、交接收據最後寫；有 brief 就沿用驗證，不能依缺收據重建。
+ if brief_path.is_file():
+     mode = "delivered"
+ else:
+     try:
+@@ -716,51 +716,51 @@ PRECLOSE_LANE_PY
+   echo "$PRECLOSE_LANE_OUTPUT" >> "$LOG"
+   if [ "$PRECLOSE_LANE_RC" -ne 0 ]; then
+     block_run "preclose-lane-window" 2 "T-1 preclose lane 判定失敗：TODAY=${TODAY}"
+   fi
+   if [ "${PRECLOSE_LANE_OUTPUT%% *}" = "T_MINUS_1_PRECLOSE" ]; then
+     ACTIVE_EPISODE="${PRECLOSE_LANE_OUTPUT#*episode=}"
+     ACTIVE_EPISODE="${ACTIVE_EPISODE%% *}"
+     # 到期研究獨立於盤前底：即使 TPEx 收料又失敗，也要在週二點名 W04 未重排。
+     # 判準由 brief builder 匯出；提醒不凍結 brief、不寫 T 日 witness，也不阻斷出卡／收料。
+     if [ "$DOW" -eq 2 ] && [ "${ACTIVE_EPISODE#ep}" -ge 59 ]; then
+       "$NODE_BIN" tools/check-industry-q4-due.mjs --episode "$ACTIVE_EPISODE" --today "$TODAY" >> "$LOG" 2>&1
+       Q4_DUE_RC=$?
+       if [ "$Q4_DUE_RC" -ne 0 ]; then
+         emit_alert "T-1 產業地圖 W04 到期未完成：${ACTIVE_EPISODE} check=${Q4_DUE_RC}；請看本輪 log 的 W04_RECHECK_BLOCKED；出卡與盤前收料照常" "W04 到期未完成：${ACTIVE_EPISODE}，請看本輪盤後紀錄"
+       fi
+     fi
+     SCORECARD_RC=0
+     # 卡片先獨立處理；preclose 失敗仍保留已完成的卡，出卡失敗也繼續備料。
+     if [ "$DOW" -eq 2 ]; then
+       prepare_weekly_scorecard
+       SCORECARD_RC=$?
+     fi
+     # 凍結原件不重收。collector 自己雖然會回 ALREADY_EXISTS，但「不覆寫盤前底」這件事
+     # 不該只靠下游守；而且既有盤前底每一輪都要重驗——存在不等於正確。
+     PRECLOSE_PATH="$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.preclose.json"
+-    PRECLOSE_COLLECT_DISPOSITION="ran"
++    PRECLOSE_COLLECT_DISPOSITION="created"
+     PRECLOSE_COLLECT_RC=0
+     if [ -f "$PRECLOSE_PATH" ]; then
+       PRECLOSE_COLLECT_DISPOSITION="skipped-existing"
+       echo "$(log_stamp) SKIP collect preclose：${ACTIVE_EPISODE} 盤前底已凍結，只重驗不重收" >> "$LOG"
+     else
+       "$NODE_BIN" tools/collect-editorial-intake.mjs --episode auto --phase preclose --week "$MONDAY" --baseline "$LASTFRI" >> "$LOG" 2>&1
+       PRECLOSE_COLLECT_RC=$?
+     fi
+     PRECLOSE_CHECK_RC=-1
+     if [ "$PRECLOSE_COLLECT_RC" -eq 0 ]; then
+       "$NODE_BIN" tools/check-editorial-intake.mjs auto --phase preclose >> "$LOG" 2>&1
+       PRECLOSE_CHECK_RC=$?
+     fi
+     write_preclose_receipt "$PRECLOSE_COLLECT_RC" "$PRECLOSE_CHECK_RC" "$PRECLOSE_COLLECT_DISPOSITION"
+     if [ "$PRECLOSE_COLLECT_RC" -ne 0 ]; then
+       emit_alert "T-1 preclose lane 未完成：${ACTIVE_EPISODE} collect=${PRECLOSE_COLLECT_RC}；未寫 T 日 witness"
+       exit "$PRECLOSE_COLLECT_RC"
+     fi
+     if [ "$PRECLOSE_CHECK_RC" -ne 0 ]; then
+       emit_alert "T-1 preclose lane 未完成：${ACTIVE_EPISODE} check=${PRECLOSE_CHECK_RC}；未寫 T 日 witness"
+       exit "$PRECLOSE_CHECK_RC"
+     fi
+     echo "$(log_stamp) T-1 preclose lane 完成：${ACTIVE_EPISODE}；未跑 recording/release，未寫 T 日 witness" >> "$LOG"
+     exit "$SCORECARD_RC"
+   fi
+@@ -948,51 +948,51 @@ PY
+   POSTCLOSE_WINDOW_RC=$?
+   echo "$POSTCLOSE_WINDOW_OUTPUT" >> "$LOG"
+   if [ "$POSTCLOSE_WINDOW_RC" -eq 3 ]; then
+     defer_run "editorial-intake-postclose-not-before" "$POSTCLOSE_WINDOW_OUTPUT"
+   fi
+   if [ "$POSTCLOSE_WINDOW_RC" -ne 0 ]; then
+     block_run \
+       "editorial-intake-postclose-window" \
+       "$POSTCLOSE_WINDOW_RC" \
+       "$POSTCLOSE_WINDOW_OUTPUT"
+   fi
+ 
+   # 已凍結原料一律重驗、不重收；EP53+ 若在交接前的 recording/config 步驟
+   # 失敗，可續做剩下工序。不能把「原料存在」誤認成「整條產線已完成」。
+   if [[ "$POSTCLOSE_WINDOW_OUTPUT" == *"canonical_exists=true"* ]]; then
+     ACTIVE_EPISODE="${POSTCLOSE_WINDOW_OUTPUT#*episode=}"
+     ACTIVE_EPISODE="${ACTIVE_EPISODE%% *}"
+     "$NODE_BIN" tools/check-editorial-intake.mjs auto --phase postclose >> "$LOG" 2>&1
+     POSTCLOSE_CHECK_RC=$?
+     if [ "$POSTCLOSE_CHECK_RC" -ne 0 ]; then
+       block_run \
+         "editorial-intake-postclose-check" \
+         "$POSTCLOSE_CHECK_RC" \
+         "已凍結 postclose editorial intake checker 未通過（exit ${POSTCLOSE_CHECK_RC}）；未宣稱 READY"
+     fi
+-    "$NODE_BIN" tools/check-post-close-witness.mjs --check --episode "$ACTIVE_EPISODE" >> "$LOG" 2>&1
++    "$NODE_BIN" tools/check-post-close-witness.mjs --check --episode "$ACTIVE_EPISODE" "${CALENDAR_CONTEXT_ARGS[@]}" >> "$LOG" 2>&1
+     POSTCLOSE_WITNESS_RC=$?
+     if [ "$POSTCLOSE_WITNESS_RC" -ne 0 ]; then
+       if [ "${ACTIVE_EPISODE#ep}" -ge 53 ] \
+         && [ "$RAW_FIRST_MODE" = "first-delivery" ] \
+         && [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json" ] \
+         && [ ! -L "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json" ] \
+         && [ ! -e "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ] \
+         && [ ! -L "$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged" ]; then
+         echo "$(log_stamp) RESUME_AFTER_RAW ${ACTIVE_EPISODE}：原料已驗、不重收；續跑 recording/evaluation/交接，未宣稱 READY" >> "$LOG"
+         RECORDING_READY_MESSAGE="錄音資料與已凍結 postclose editorial intake 已就緒"
+         raw_first_handoff
+       fi
+       block_run \
+         "post-close-ready-witness" \
+         "$POSTCLOSE_WITNESS_RC" \
+         "15:30 canonical 已存在，但錄音 READY witness 缺失或不合法（exit ${POSTCLOSE_WITNESS_RC}）；17:30 不得靜默跳過"
+     fi
+     echo "$(log_stamp) 17:30 retry SKIP：15:30 canonical 與 READY witness 已通過 checker；保留 witness bytes，不補寫 as-of 後 IR" >> "$LOG"
+     prepare_cowork
+     exit "$?"
+   fi
+ 
+   # research authoring 與 recording 都會消費 postclose delta，所以 Friday 必須先
+   # collect → check，再允許任何 recording producer。TWSE／TPEx freshness 或 MOPS
+   # source coverage 任一不足都由 collector/checker 非零擋下，不拿半套資料宣稱 READY。
+diff --git a/podcast/tools/post-close-trigger.test.mjs b/podcast/tools/post-close-trigger.test.mjs
+index edc4f9ae89d534c5f045f7e97aff5175ba660632..f4bc1d5528f086f718def0112436f8e7c5b90f3b 100644
+--- a/podcast/tools/post-close-trigger.test.mjs
++++ b/podcast/tools/post-close-trigger.test.mjs
+@@ -1212,51 +1212,51 @@ for (const [label, options, episodeArg] of [
+     assert.equal(f.witness, null)
+     assert.deepEqual(f.alerts, [])
+     assert.equal(f.preclose.receipt.status, 'PRECLOSE_READY')
+     assert.equal(f.preclose.receipt.episode, episodeArg)
+     assert.equal(f.preclose.receipt.ran_on, options.today)
+     assert.equal(f.preclose.receipt.post_close_witness_written, false)
+     // 沒跑過的 collector 不給它 exit code：0 只能代表「跑了而且成功」。
+     assert.equal(f.preclose.receipt.collect_disposition, 'skipped-existing')
+     assert.equal(f.preclose.receipt.collect_exit_code, null)
+     // 凍結原件逐 byte 不變。fake node 只要被叫到 collect 就會覆寫它，所以這條有牙。
+     assert.equal(f.preclose.bytesAfter, f.preclose.bytesBefore)
+   })
+ 
+   test(`T-1 lane ${label}：還沒有盤前底時才 collect，並在同一輪 check`, t => {
+     const f = makeFixture(t, T_MINUS_1_FAKE_NODE(), { ...options, preclose: false })
+     assert.equal(f.child.status, 0, `${f.child.stdout}${f.child.stderr}`)
+     assert.deepEqual(f.lines('invocations'), [
+       ...(options.dow === '2' ? [`tools/run-weekly-scorecard.mjs --episode ${episodeArg} --prepare`] : []),
+       // 09-08(Tue) 與 09-10(Thu) 同屬 2026-09-07 那一週，窗參數本來就一樣。
+       'tools/collect-editorial-intake.mjs --episode auto --phase preclose --week 2026-09-07 --baseline 2026-09-04',
+       'tools/check-editorial-intake.mjs auto --phase preclose',
+     ])
+     assert.equal(f.witnessBytesAfter, null)
+     assert.equal(f.preclose.receipt.status, 'PRECLOSE_READY')
+     assert.equal(f.preclose.receipt.episode, episodeArg)
+-    assert.equal(f.preclose.receipt.collect_disposition, 'ran')
++    assert.equal(f.preclose.receipt.collect_disposition, 'created')
+     assert.equal(f.preclose.receipt.collect_exit_code, 0)
+   })
+ }
+ 
+ test('T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24', t => {
+   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(), {
+     today: '2026-09-29', dow: '2', preclose: false,
+     registryEntry: { episode: 59, air_date: '2026-09-30', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep58' },
+   })
+   assert.equal(f.child.status, 0, `${f.child.stdout}${f.child.stderr}`)
+   assert.ok(f.lines('invocations').includes(
+     'tools/collect-editorial-intake.mjs --episode auto --phase preclose --week 2026-09-28 --baseline 2026-09-24',
+   ))
+   assert.equal(f.preclose.receipt.status, 'PRECLOSE_READY')
+ })
+ 
+ test('T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留', t => {
+   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(4, 0, 0, 3), {
+     today: '2026-09-29', dow: '2', preclose: false,
+     registryEntry: { episode: 59, air_date: '2026-09-30', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep58' },
+   })
+   assert.equal(f.child.status, 4, `${f.child.stdout}${f.child.stderr}`)
+   const calls = f.lines('invocations')
+   assert.equal(calls[0], 'tools/check-industry-q4-due.mjs --episode ep59 --today 2026-09-29')
+   assert.ok(calls.includes('tools/collect-editorial-intake.mjs --episode auto --phase preclose --week 2026-09-28 --baseline 2026-09-24'))
+@@ -1327,51 +1327,51 @@ test('T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋
+   assert.equal(f.witness.status, 'BLOCKED')
+   assert.equal(f.witness.phase, 'episode-initialization')
+   assert.deepEqual(f.lines('invocations'), [])
+   assert.equal(f.preclose.receipt, null)
+ })
+ 
+ test('T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理', t => {
+   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(), {
+     today: '2026-09-03', dow: '4',
+     registryEntry: { episode: 52, air_date: '2026-09-04', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep51' },
+   })
+   assert.equal(f.child.status, 2, `${f.child.stdout}${f.child.stderr}`)
+   assert.equal(f.witness.phase, 'episode-registry')
+   assert.deepEqual(f.lines('invocations'), [])
+   assert.equal(f.preclose.receipt, null)
+ })
+ 
+ test('T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness', t => {
+   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(4), {
+     today: '2026-09-08', dow: '2', preclose: false,
+     registryEntry: { episode: 53, air_date: '2026-09-09', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep52' },
+   })
+   assert.equal(f.child.status, 4, `${f.child.stdout}${f.child.stderr}`)
+   assert.equal(f.witnessBytesAfter, null)
+   assert.equal(f.preclose.receipt.status, 'BLOCKED')
+-  assert.equal(f.preclose.receipt.collect_disposition, 'ran')
++  assert.equal(f.preclose.receipt.collect_disposition, 'created')
+   assert.equal(f.preclose.receipt.collect_exit_code, 4)
+   assert.equal(f.preclose.receipt.check_exit_code, -1)
+   // collect 紅就不跑 checker——不拿「檢查也過了」掩護沒建成的盤前底。
+   assert.deepEqual(f.lines('invocations'), [
+     'tools/run-weekly-scorecard.mjs --episode ep53 --prepare',
+     'tools/collect-editorial-intake.mjs --episode auto --phase preclose --week 2026-09-07 --baseline 2026-09-04',
+   ])
+ })
+ 
+ test('週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness', t => {
+   const f = makeFixture(t, T_MINUS_1_FAKE_NODE(0, 0, 7), {
+     today: '2026-09-08', dow: '2',
+     registryEntry: { episode: 53, air_date: '2026-09-09', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep52' },
+   })
+   assert.equal(f.child.status, 7)
+   assert.equal(f.preclose.receipt.status, 'PRECLOSE_READY')
+   assert.equal(f.witnessBytesAfter, null)
+   assert.match(f.logText(), /每週對帳單.*需處理/)
+   assert.deepEqual(f.lines('invocations'), [
+     'tools/run-weekly-scorecard.mjs --episode ep53 --prepare',
+     'tools/check-editorial-intake.mjs auto --phase preclose',
+   ])
+ })
+ 
+ test('T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit', t => {
+@@ -1944,32 +1944,32 @@ test('bug7: dense but finite formal retry calendar covers official-data gap',()=
+  assert.deepEqual(friday,Array.from({length:40},(_,i)=>15*60+30+i*10),'Friday data retry ends at22:00; notification drain is a separate timer')
+ })
+ 
+ test('bug7: Wednesday retries start ten minutes after the 15:01 first attempt',()=>{
+  const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
+  for(const time of ['15:10','15:20','15:30'])assert.ok(timer.includes(`OnCalendar=Wed *-*-* ${time}:00 Asia/Taipei`),time)
+ })
+ 
+ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry', t=>{
+  const options={today:'2026-08-28',dow:'5',now:'2026-08-28T18:00:00+08:00',registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}}
+  const fake=message=>`#!/bin/bash
+  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then echo '${message}';exit 1;fi
+  exit 0
+  `
+  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
+  assert.equal(schema.witness.status,'BLOCKED')
+  const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+  assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
+  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
+  assert.match(pending.witness.message,/末輪|截止/)
+ })
+ 
+ test('R1 bound writer keeps both Python heredocs closed and never falls back after Node failure', () => {
+   const source = fs.readFileSync(triggerSource, 'utf8')
+-  assert.match(source, /atomic_write\(alert_path, witness\)\nPY\n}\n\n# Bound execution/u)
++  assert.match(source, /atomic_write\(alert_path, witness\)\nPY\n\}\n\n# Bound execution/u)
+   assert.match(source, /post_close_witness_written":False[\s\S]*\nPY\n\)" \|\| return/u)
+   assert.equal((source.match(/^PRECLOSE_RECEIPT_PY$/gmu) ?? []).length, 1)
+   assert.match(source, /--write-witness post-close[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
+   assert.match(source, /--write-witness preclose[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
+   assert.doesNotMatch(source, /--write-witness[^\n]*(?:\|\| true|write_witness_legacy)/u)
+ })

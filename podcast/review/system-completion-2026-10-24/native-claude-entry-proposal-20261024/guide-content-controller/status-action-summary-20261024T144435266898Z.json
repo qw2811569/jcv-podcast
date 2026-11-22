@@ -1,0 +1,29 @@
+{
+  "schema": "existing-claude-native-guide-status-summary/v1",
+  "observed_at_utc": "2026-10-24T14:44:35.266034+00:00",
+  "session_id": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "native": {
+    "id": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "title": "Podcast web session revision context",
+    "status": "active",
+    "worker_status": "idle",
+    "environment_kind": "anthropic_cloud",
+    "last_event_at": "2026-10-24T14:32:46.690633Z",
+    "updated_at": "2026-10-24T14:37:18.686059Z"
+  },
+  "identity_matched": true,
+  "git_branches": [
+    {
+      "field": "external_metadata.current_branches.",
+      "value": "claude/native-entry-guide-cvehsm"
+    }
+  ],
+  "native_commit_values": [],
+  "requires_action_count": 0,
+  "requires_actions_safe": [],
+  "reader_receipt": "status-20261024T144435Z.json",
+  "reader_sha256": "de10c70b42d7180e08f73a213e8c51bb50f31be6295407d01d98eceddc3b6558",
+  "GET_count": 1,
+  "new_session": false,
+  "post_approval_publish_ui_source_refs_mutations": 0
+}

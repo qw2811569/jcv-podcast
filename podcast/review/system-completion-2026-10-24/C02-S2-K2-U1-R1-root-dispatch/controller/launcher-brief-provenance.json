@@ -1,0 +1,45 @@
+{
+  "schema": "k2-u1-r1-fresh-brief-provenance/v1",
+  "started_at": "2026-10-24T10:18:25.162180+00:00",
+  "finished_at": "2026-10-24T10:18:25.990351+00:00",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-preamble.md"
+  ],
+  "exit": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "shared_context_check_stdout_sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904",
+  "compose_script_sha256": "d7c7e472196d75ed80234e614226ab60adeeca7bc48e0d5f552d364f82d17d53",
+  "AI_CONTEXT_sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce",
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-preamble.md",
+    "bytes": 371,
+    "sha256": "9f19260aa23e7854e0a8a9c48d3c316e9f139650d69421abf23a32a50b1cabd9"
+  },
+  "body": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-task.md",
+    "bytes": 4289,
+    "sha256": "6591d733d4d71239510ee951d030135f8b7ac240c07fbfa0afc8bfac23e24e0f"
+  },
+  "actual_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-prompt.md",
+    "bytes": 48618,
+    "sha256": "07768a9cc442c39309f2b8905af3cf4fb0c84664362b7a0d4ce9f16fb3919e70"
+  },
+  "freshness_rule": "Fresh current shared-context check and compose, not fixed revision88. Before a real submit, detect drift against exact Root-reviewed seed/prompt and do not silently replace prompt or guess environment.",
+  "model_invoked": false,
+  "cloud_submitted": false,
+  "product_authorship": false
+}

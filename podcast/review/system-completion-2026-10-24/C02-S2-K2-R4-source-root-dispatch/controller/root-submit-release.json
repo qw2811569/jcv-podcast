@@ -1,0 +1,33 @@
+{
+  "schema": "root-submit-release/v1",
+  "at": "2026-10-24T08:06:33.791649+00:00",
+  "decision": "SUBMIT_RELEASE_UNIQUE_NATIVE_CLOUD_ATTEMPTS_1",
+  "owner": "/root/c04_event_r2",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "seed": "6aedc34c59e8fd6b7478b98dfc7be18d97c05f0c",
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/author-prompt.md",
+    "role": "R4 work order/release/prompt and required original references",
+    "expected_from": "root original exact",
+    "bytes": 4696,
+    "sha256": "2e9df2f728cc365d8c7e390f6a56e0a450e0bcdc98ee5efe114078ebc8ae88d1",
+    "git_blob": "78164ca69191870810835086f2cae8818b726287",
+    "Git_and_physical_exact": true
+  },
+  "required_seed_files_verified_by_root_git_show": 89,
+  "prior_native_paths_verified_by_root_git_show": 7,
+  "source_pins_verified": 7,
+  "source_delta_from_native_R3": [],
+  "seed_release_sha256": "4b31a7c8220540e2bc2f28a3249d27cfa8c562912a1fca13946fe9f0eb819497",
+  "required_census_sha256": "45fdfb849d08636ff331e451a85cb67c34762ba6e7ed5bb0d4224b6b8e9592e6",
+  "remote_exact": true,
+  "author_allow_product_paths": [
+    "podcast/tools/lib/calendar-source-binding.mjs"
+  ],
+  "author_evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/",
+  "author_attempts": 1,
+  "on_ready": "only once native full diff; check single source path plus original artifacts then bounded source completeness gate; no broad full suite or auto second submit",
+  "new_worktrees_claude_pi": 0,
+  "source_accepted": false,
+  "fullK2_S2_accepted": false
+}

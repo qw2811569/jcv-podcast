@@ -1,0 +1,73 @@
+{
+  "contract_version": "research-mainline-shadow-review-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "reviewed_at": "2026-10-24T05:45:56.406Z",
+  "range": {
+    "start_sequence": 5,
+    "end_sequence": 8,
+    "settled_weekly_count": 4
+  },
+  "policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "settlement_refs": [
+    {
+      "path": "ep60/research-mainline-shadow-settlement.json",
+      "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387"
+    },
+    {
+      "path": "ep62/research-mainline-shadow-settlement.json",
+      "sha256": "e17f7dd875da194355709aef4cd4c6c1490ed1636e58d9a94aae1a3f39e41b74"
+    },
+    {
+      "path": "ep64/research-mainline-shadow-settlement.json",
+      "sha256": "9c9fe7a09090637164ae945d50a43e3920838f4874657033ede2277e26d0fa3d"
+    },
+    {
+      "path": "ep66/research-mainline-shadow-settlement.json",
+      "sha256": "ab76924e2ffb8b696f4e135b884b1614169993616dac341d572fc26f94ca7349"
+    }
+  ],
+  "review_evidence_refs": {
+    "codex_memo": {
+      "path": "data/strategy-evaluation/reviews/research-mainline-codex-0005-0008-2026-10-24.md",
+      "sha256": "654f720fd44b366cf27b3183e8c064305c00c5637133854e1c904a5e56817e54"
+    },
+    "claude_memo": {
+      "path": "data/strategy-evaluation/reviews/research-mainline-claude-0005-0008-2026-10-24.md",
+      "sha256": "78b92263cbc35891adce2c9d0936e0f49f14028b38bfd45438b57752488393d7"
+    },
+    "mutual_review": {
+      "path": "data/strategy-evaluation/reviews/research-mainline-mutual-0005-0008-2026-10-24.md",
+      "sha256": "a15ef7119009483cee73408bfd48e6aef4f5b24d573550ce9afcbb54dbfafb64"
+    },
+    "signoff": {
+      "path": "data/strategy-evaluation/reviews/research-mainline-signoff-0005-0008-2026-10-24.json",
+      "sha256": "d1769ed80839991dd4aa6b0afcea9a74777bafe0b216634835cd6427272abcc3"
+    }
+  },
+  "metrics": {
+    "cohorts_closed_positions": 0,
+    "cohorts_closed_cash": 0,
+    "cohorts_missed_issuance": 4,
+    "cohorts_void_calendar": 0,
+    "cohorts_void_source": 0,
+    "stock_calls": 0,
+    "large_hits": 0,
+    "hits": 0,
+    "ties": 0,
+    "misses": 0,
+    "win_rate_pct": null,
+    "win_rate_basis": "all_stock_calls_in_denominator_including_ties",
+    "summary": "LOCAL_SYNTHETIC range 5-8: four producer-written MISSED records; zero stock calls; no price rows."
+  },
+  "decision": {
+    "action": "KEEP",
+    "rationale": "LOCAL_SYNTHETIC fixture retains the original policy; no amendment or owner ruling.",
+    "next_policy_ref": null,
+    "effective_from": null,
+    "retroactive": false
+  }
+}

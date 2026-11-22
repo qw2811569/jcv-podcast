@@ -1,0 +1,12 @@
+podcast/tools/lib/market-closure.mjs:1:import { isVerifiedClosureBundle } from './closure-witness.mjs'
+podcast/tools/lib/market-closure.mjs:19:    if (!isVerifiedClosureBundle(sourceBundle) || sourceBundle.affected_date !== airDate) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
+podcast/tools/lib/market-closure.mjs:20:    return Object.freeze({ last_complete_session: null, reason: '官方臨時全日休市', source_generation: sourceBundle.generation })
+podcast/tools/lib/closure-witness.mjs:112:export function appendClosureBundle({ root, manifestPath, expectedSha256, bundleRoot = 'data/calendar-source-bundles', beforeAppend = null }) {
+podcast/tools/lib/closure-witness.mjs:159:export function readClosureBundle({ root, bundlePath, expectedGeneration }) {
+podcast/tools/lib/closure-witness.mjs:161:  if (!hex(expectedGeneration)) throw Error('EXPECTED_GENERATION_INVALID')
+podcast/tools/lib/closure-witness.mjs:163:  if (sha256(source.bytes) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+podcast/tools/lib/closure-witness.mjs:167:  if (sha256(Buffer.from(JSON.stringify(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+podcast/tools/lib/closure-witness.mjs:168:  const result = freezeVerifiedSnapshot({ ...bundle, generation: expectedGeneration })
+podcast/tools/lib/closure-witness.mjs:172:export const isVerifiedClosureBundle = value => isObject(value) && verifiedBundles.has(value)
+podcast/tools/prepare-research-mainline-calendar.mjs:11:import { appendClosureBundle } from './lib/closure-witness.mjs'
+podcast/tools/prepare-research-mainline-calendar.mjs:288:      const result = appendClosureBundle({ root: ROOT, manifestPath: values['--closure-manifest'], expectedSha256: values['--expected-sha256'], bundleRoot: values['--bundle-root'] })

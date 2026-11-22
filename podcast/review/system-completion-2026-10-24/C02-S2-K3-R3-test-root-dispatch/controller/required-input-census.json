@@ -1,0 +1,97 @@
+{
+  "seed": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+  "count": 13,
+  "entries": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 18942,
+      "sha256": "6126ff131ee9497b354a1ddebf134770738d05bfda9eaea841d5b93d19532f79",
+      "git_blob": "70236fa0908cfc3a9e2667b3ad4d25f384216e3b",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/draft.md",
+      "bytes": 1832,
+      "sha256": "8bbc2be27f43abe82bd871c0d347a33076fb635eaef1d3f6597538b5a540c2fd",
+      "git_blob": "487d376822d9f9fe38d6ff57ee375365ede1aff8",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/pins.json",
+      "bytes": 1158,
+      "sha256": "8acb428a07209a3fe854e5bdd9d7c019f35ea39bd05f1bc46d71d0f375b66708",
+      "git_blob": "1f273a9e7760f267f89d734a7bcebfe035809487",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/root-seed-release.json",
+      "bytes": 1870,
+      "sha256": "253cd34102758c34b2865d9f71b2c319c8865a8264e770a329fa02701674cefa",
+      "git_blob": "95b0b8babd5c785b3a581587f8da86c4d1b3e7d9",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/report.md",
+      "bytes": 8575,
+      "sha256": "57fd82e5462eaeada6a46e3c82624af2f9ee8e53309a758e240662508853b222",
+      "git_blob": "3d18e4ac33105ee40b3ce5e421f3c1e37ea6c0b9",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/coordinate.py",
+      "bytes": 4963,
+      "sha256": "3b876bc2b15cceb580bf079bd2cabd5e03b20cc9da11ab4b5a6d0f7772fea2e8",
+      "git_blob": "623bc0ce83fd74ca9178204e61b2d26e40c3a6ad",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/probe.mjs",
+      "bytes": 7582,
+      "sha256": "ab1f63517c3cee0f5621e7e667ef4b6ff8533cd83945866938b10de016da01b9",
+      "git_blob": "54a782d2fcdc819c17217c25eee0efc5a1c5f486",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/L4-descendant.json",
+      "bytes": 315,
+      "sha256": "0d256c7d5cf97a08ca9bd871b19664551cd4e840344f8880c04cdc049dc14c7d",
+      "git_blob": "af3ccb67fcf4b614655ed39f4a97b59f4bb88443",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/results.json",
+      "bytes": 3875,
+      "sha256": "42781fdcf6ea27d16dfc350bc0d7c0e590a7236b7d87dfc3d3a55339581e4ccd",
+      "git_blob": "ad4c73a242af1ada6993c575568e57c882729b39",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/execution.json",
+      "bytes": 1405,
+      "sha256": "f3301032aa257042a40c92e90e8f2dd671dcf65bd640da56bce01be885278fa9",
+      "git_blob": "f70b25a4e9c940c8c1d5fedb9e85b86ee9812be5",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/seed-inputs/provenance.json",
+      "bytes": 8985,
+      "sha256": "849e62f8b7fb2486ef420bb0b2947e8d67d543555f542da0f31ef7071536d039",
+      "git_blob": "3cc0a8411a756aadd5e992d882ba6a75adcfc0a0",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/seed-inputs/author-prompt.md",
+      "bytes": 4200,
+      "sha256": "b4c3f47ab4ac6a98dbe5f4dd3f8fd84d11418656fdaf1975555dd2f98ca7da03",
+      "git_blob": "bbcaa187a967fed8e99f06d6ff429330e9cc46e7",
+      "gitshow_exact": true
+    }
+  ]
+}

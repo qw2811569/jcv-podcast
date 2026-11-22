@@ -1,0 +1,60 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/error.log",
+    "original_expected": {
+      "sha256": "994c4c5500be2c8e92827737be938af3bded5474239d114f47398dd2842fd6c5",
+      "bytes": 3112,
+      "inode": 13168875,
+      "device": 2049,
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "mtime_ns": 1792808691097278287,
+      "ctime_ns": 1792808691097278287,
+      "atime_ns": 1792808117929311871,
+      "nlink": 1
+    },
+    "after_controller_restore": {
+      "inode": 13107203,
+      "device": 2049,
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "bytes": 3112,
+      "mtime_ns": 1792808691097278287,
+      "ctime_ns": 1792823854551393485,
+      "nlink": 1
+    },
+    "sha256": "994c4c5500be2c8e92827737be938af3bded5474239d114f47398dd2842fd6c5",
+    "reason": "R2 automatic exact-byte restore changes inode and ctime only"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+    "original_expected": {
+      "sha256": "dc900ed7d5efbbb257d3d66800bb8301c0af67aee128a04dee376fd6c6a60086",
+      "bytes": 12386,
+      "inode": 13168937,
+      "device": 2049,
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "mtime_ns": 1792808195483259464,
+      "ctime_ns": 1792808195483259464,
+      "atime_ns": 1792808357562297983,
+      "nlink": 1
+    },
+    "after_controller_restore": {
+      "inode": 13107204,
+      "device": 2049,
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "bytes": 12386,
+      "mtime_ns": 1792808195483259464,
+      "ctime_ns": 1792823854553393485,
+      "nlink": 1
+    },
+    "sha256": "dc900ed7d5efbbb257d3d66800bb8301c0af67aee128a04dee376fd6c6a60086",
+    "reason": "R2 automatic exact-byte restore changes inode and ctime only"
+  }
+]

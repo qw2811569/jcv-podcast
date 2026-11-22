@@ -1,0 +1,23 @@
+{
+  "owner": "CI-NATIVE-IDENTITY-SOURCE",
+  "controller_PID": 98205,
+  "at_utc": "2026-10-26T18:26:19.562805+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-IDENTITY-SOURCE/root-release.json",
+    "bytes": 1235,
+    "sha256": "003dc72b05f4f20288ec171500fb8fc583dfb707eaf3f3ba45db6a57b3f7066a",
+    "dev": 2049,
+    "inode": 13903823,
+    "mtime_ns": 1793039178402771424
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-IDENTITY-SOURCE/actualstdin.txt",
+    "bytes": 109340,
+    "sha256": "ed829345a2af12c7b05d780a702b2cb9f42734c8b36d4829abce97c0ee2fbca7",
+    "dev": 2049,
+    "inode": 13903822,
+    "mtime_ns": 1793039178238710350
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

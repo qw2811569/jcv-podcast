@@ -1,0 +1,311 @@
+{
+  "schema": "k2-u1-r1-native-scope-observed/v1",
+  "at": "2026-10-24T10:36:21.344665+00:00",
+  "task": "task_e_6adc88ef42188323b1166f255e5b0991",
+  "native_full_bytes": 811937,
+  "native_full_sha256": "d7576ecccb7b44fd28685a5f80668b36de7c7884dd934d9fbb24f8c0714357d3",
+  "changes": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "60f1c7af1d14edab8510d05a13f3575fdad2d7d6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.md",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "02f522ec8789dd0a8ae81fe0cc0761032e8da152"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/api-data.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "ddc8401dc9bf85c4a102b6523e628cf7304cd41f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/case-receipts.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "639a9f033b9ec26f8d2ed60da4c6964c75ad7915"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/delivery-manifest.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "3aed70f99402325f98767680bc473055319ffe30"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "613f66a08d30a832c72466054002234f01855b05"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding.integration.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9a826db38512a8790730085fe31b1d252a69ef27"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "d573452378357467d984011f3a6f91aa2942e1c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "613f66a08d30a832c72466054002234f01855b05"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding.integration.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9a826db38512a8790730085fe31b1d252a69ef27"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "d573452378357467d984011f3a6f91aa2942e1c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/execution.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "67145b9904c5688000f1c26a4a6d389ca52e748c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stderr",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stdout",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6e590a708b43246db6b0aa25b15891d283dfe7af"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/binding.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "81104270f844e93c007c83b0f9e5bc4759805e8b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/intent.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "dd8aecf3412bb967441584365d141b1487523c35"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/normal-import.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "3acbbdc2d86d3b1a413ff7eedfff66a53b8d062f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/pin.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "636a74ec02de4ffe4b830793c60d3a1b7760ee63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/profile-adoption.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "83eb386dec27eadd04126212a79cb4b80e98e086"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/registry-snapshot.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "820c88300bfe5f46008f434fe0eac1bd05764aef"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/request.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "cc36e51a2054c1c687c0129e2fcaf20695ba4fa2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/truth.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0843b2cadfa356032c2a3323265fc91dcae088f1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/year-view.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "71a24e4ee589d95dda827ceeb20154866b30552d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/binding.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "d5f7c27e3a522ac40f679ff1bdea6b9a8f1513f1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/intent.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "93bb314d938a54943de89f986bac054eabfb7642"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/normal-import.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "71b6deb6328ce47fbe5d756fdf4656b7d9bce89a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/pin.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "f4efb76e3251bd6f8966e41f725f5f4e3bc69acb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/profile-adoption.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fce1ecb29f0a2ef9501662578705e1de42c07e1d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/registry-snapshot.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "b48b0e79664090c8406e1e0c19173a3c43bf4734"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/request.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "107182b296db09b6c5ff21d9252f55d4333bf0a7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/truth.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "ccf1de49f69727b0d04391096830d6d33b8b0822"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/year-view.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0efc4d441e0770f19762a103ab61b8d6857dd402"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/scope-protection.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "849b5cfb7d7f6a6f5b0c16febdcb65faca7d984b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "eca437ab57878ffe890e0eca0fb019afff931764"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "ddb3b2824fc5aa993f10688414bff3dd0c7f6fd5"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "native_old_blob": "ab327feb910b7b3d500df2c46b6b0b36cef49e05",
+      "native_new_blob": "9a826db38512a8790730085fe31b1d252a69ef27"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "native_old_blob": "53c13b243021a101a4f009fd3985e62b3d1847bc",
+      "native_new_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+    }
+  ],
+  "changed_product_paths": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "changed_evidence_paths": [
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/api-data.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/case-receipts.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/delivery-manifest.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/execution.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stderr",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stdout",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/binding.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/intent.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/normal-import.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/pin.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/profile-adoption.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/registry-snapshot.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/request.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/truth.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/year-view.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/binding.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/intent.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/normal-import.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/pin.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/profile-adoption.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/registry-snapshot.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/request.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/truth.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/year-view.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/scope-protection.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-after.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-before.json"
+  ],
+  "unexpected": [],
+  "scope_all_allowed": true,
+  "controller_tests": 0,
+  "source_accepted": false
+}

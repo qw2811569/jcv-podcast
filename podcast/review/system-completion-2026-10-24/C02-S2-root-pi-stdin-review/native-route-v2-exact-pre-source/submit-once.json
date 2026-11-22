@@ -1,0 +1,23 @@
+{
+  "owner": "native-route-v2-exact-pre-source",
+  "controller_PID": 2398877,
+  "at_utc": "2026-10-27T12:13:50.415933+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/native-route-v2-exact-pre-source/root-release.json",
+    "bytes": 1246,
+    "sha256": "5e2341d8c97dd556800e39e76741660e8609a56f7ed6e49632613f2fcb6000be",
+    "dev": 2049,
+    "inode": 12677289,
+    "mtime_ns": 1793103228488870520
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/native-route-v2-exact-pre-source/actualstdin.txt",
+    "bytes": 69430,
+    "sha256": "739250f2907be75b8ce876a932947ee5be3d4a673aa968456e59712ee41f60ba",
+    "dev": 2049,
+    "inode": 12677288,
+    "mtime_ns": 1793103228214667469
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

@@ -1,0 +1,2 @@
+
+初審至此。全文changed code及active work-order未裁；原Root 3 dev＋freeze後unfiltered final一次/first-final-RED停、source/test跑後凍結、所有normal/兩OS/legacy/金融/原43rows90groups義務均照工單。缺raw不得推沒跑；窄測試/READY不得代整票Done。本檔0送Pi，僅Root原唯一串行review入口可後續具名使用。

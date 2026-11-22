@@ -1,0 +1,53 @@
+{
+  "schema": "c02-s2-sealed-source-dispatch-draft/v3",
+  "status": "SEALED_DRAFT_DESIGN_ADOPTED_WAIT_ROOT_REVIEW_AND_EXPLICIT_RELEASE",
+  "at": "2026-10-24T04:38:34.840730+00:00",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "base_local_remote_exact": true,
+  "original_Pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "design_native_final": "2026-10-24T04:15:22.704Z ADOPT_WITH_MODIFICATIONS",
+  "design_transport": "MCP1800s timeout/isErrortrue, nativecomplete and processnaturallyexited; separate receipts preserved",
+  "clarification_native_final": "2026-10-24T04:30:27.378Z normal completed/isErrorfalse; Root ADOPTED_DESIGN_NOT_SOURCE_ACCEPTED",
+  "work_order": "work-order-draft.md",
+  "contract_text": "contracts-draft.md",
+  "closed_year_view": "adopted-yearview-contract.json",
+  "scope": "source-scope-draft.json",
+  "fence_effect_groups": "fence-effect-groups-draft.json",
+  "test_plan": "test-plan-draft.json",
+  "protected_and_intersections": "protected-and-intersections-draft.json",
+  "dependencies": "dependency-readback-draft.json",
+  "sparse_core": "suggested-sparse-core.txt",
+  "sparse_full_candidate": "suggested-sparse-full-focused-candidates.txt",
+  "seed_plan": "seed-input-plan-draft.json",
+  "integrity": "integrity-check.json",
+  "counts": {
+    "existing_source_hunk_limit": 41,
+    "newbindingproduction": 1,
+    "modifiable_existing_tests": 34,
+    "focused_existing_tests": 39,
+    "focused_proposed_tests": 4,
+    "focused_unique_files": 43,
+    "fence_rows": 43,
+    "minimum_named_effect_groups_not_cases": 90
+  },
+  "sparse_blob_estimates": {
+    "core_files": 609,
+    "core_MiB": 50.356,
+    "full_candidate_files": 617,
+    "full_candidate_MiB": 139.305,
+    "not_runtime_closure": true
+  },
+  "known_integration_owner": "Root C14-final-closure-preflight: VM511 misses eventruntime/sourcefreeze/pngdecoder, Friday196 misses eventhelper/decoder and8SHAstale. Author must not edit manifest/runtimelists/selectors beyond41 or fake modules. Preserve exact error/caller; Root mechanics afteractualS2accepted then onlynecessary remaining checks.",
+  "Root_review_release_gate": [
+    "review exact sealed v3 manifest and fresh84ee source/test/protected/dependency identities",
+    "approve final isolated branch/seedfile list/sparse/exclusive source ownership",
+    "explicit RELEASE before controller creates sparseWT/seed/ref/nativeCloudsubmit",
+    "after actual source authorREADY/full.diff/normal+negative/focused evidence, original05a one source engineering review; this design is not sourceacceptance"
+  ],
+  "actual_task_id": null,
+  "Cloud_submitted": false,
+  "Pi_called": false,
+  "source_accepted": false,
+  "native_formal": false,
+  "old_v2_unchanged": true
+}

@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 97%───────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  │                                                           │       │
+│  [PEND│  │                                                           │       │
+│  jcv-p│  │ • Committed the changes as                                │       │
+│  no di│  │   `77e0e5ecaf8146c805fa0a1b149e0d554de0441c` and created  │       │
+│       │  │   the requested PR metadata.                              │       │
+│  [PEND│  │ • Final focused status is **RED / incomplete**. Per the   │       │
+│  jcv-p│  │   work order, the first final failure was preserved, wit  │       │
+│  no di│  │   no source/test changes or reruns afterward.             │       │
+│       │  │                                                           │       │
+│  [PEND│  │ Testing                                                   │       │
+│  jcv-p│  │                                                           │       │
+│  no di│  │ • ✅ `node --check podcast/tools/record-research-mainlin  │       │
+│       │  │   -missed.mjs`                                            │       │
+│       │  │ • ✅ `node --check podcast/tools/settle-research-mainlin  │       │
+│       │  │   .mjs`                                                   │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

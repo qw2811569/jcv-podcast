@@ -1,0 +1,23 @@
+{
+  "at": 1792805306.897679,
+  "preservedMetadata": [
+    {
+      "path": "/home/chenkuichen/.vscode-server/extensions/.obsolete",
+      "unchanged": true,
+      "sha256": "4cdc6e24011738e57c9427060f264a0db8edf02d52373172c97e092964fa7007"
+    },
+    {
+      "path": "/home/chenkuichen/.vscode-server/extensions/extensions.json",
+      "unchanged": true,
+      "sha256": "29d6eca0355d8c07867c2c01701060156799033b1bf2a4c731db48c1175ece0d"
+    },
+    {
+      "path": "/home/chenkuichen/.vscode-server/cli/servers/lru.json",
+      "unchanged": true,
+      "sha256": "86b364eef3e7f9c9beee3b01aa3b025d2b53dce9632b62673da9e98733240834"
+    }
+  ],
+  "df": "Filesystem        1B-blocks         Used   Available Use% Mounted on\n/dev/root      258906374144 239944130560 18945466368  93% /\n/dev/sdb       210241560576 198149853184 12074930176  95% /mnt/data\n",
+  "inode": "Filesystem       Inodes   IUsed    IFree IUse% Mounted on\n/dev/root      32636928 2968410 29668518   10% /\n/dev/sdb       13107200 1236362 11870838   10% /mnt/data\n",
+  "vscodeCurrentAndActiveInstallRootsPreserved": true
+}

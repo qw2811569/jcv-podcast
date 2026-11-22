@@ -1,0 +1,228 @@
+{
+  "at": 1792805773.3131628,
+  "status": "FOUR_READY_FOR_ROOT_SEQUENTIAL_NO_FORCE_GIT_WORKTREE_REMOVE",
+  "owner": "root executes; child has not removed worktrees",
+  "actualGitTrackedClean": true,
+  "untrackedIgnored0": true,
+  "potentialAllocatedBytesAtDu": 2990489600,
+  "actualWorktreeReclaimedBytes": 0,
+  "items": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "branch": "p3/friday-integration-20261021",
+      "ancestry": {
+        "refs/remotes/origin/p3/friday-completion-20261020": {
+          "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+          "isAncestor": false
+        },
+        "refs/remotes/origin/p3/system-completion-r2-20261024": {
+          "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+          "isAncestor": true
+        },
+        "refs/remotes/origin/migration/podcast-standalone-20261007": {
+          "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+          "isAncestor": false
+        }
+      },
+      "exactTrackedBlobCheck": true,
+      "trackedFiles": 5050,
+      "allUntrackedAndIgnoredNonGitLeaves": [],
+      "activeInodeMatches": [],
+      "activePathMatches": [],
+      "regularAndSymlinkAllocatedBytes": 760770560,
+      "manifest": "p3-friday-integration-20261021-exact-files.json.gz",
+      "stillRequiresDriverConfigAndArgvScan": false,
+      "allocatedBytesAtPriorBoundedDu": 763019264,
+      "noTrackedChangesToHEAD": true,
+      "noIndexChanges": true,
+      "freshUntracked": [],
+      "freshIgnored": [],
+      "sharedGitCommonDir": "/home/chenkuichen/app/jcv-podcast/.git",
+      "retirementStatus": "ELIGIBLE_FOR_ROOT_NO_FORCE_REMOVE_WITH_FINAL_ACTIVE_RECHECK",
+      "prerequisite": "Root must apply its explicit H/E protected-tree list and final process check; preserve branch/remote references. Any Git refusal means preserve, no force.",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+        "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "branch": "p3/m2-resume-20261021",
+      "ancestry": {
+        "refs/remotes/origin/p3/friday-completion-20261020": {
+          "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+          "isAncestor": false
+        },
+        "refs/remotes/origin/p3/system-completion-r2-20261024": {
+          "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+          "isAncestor": true
+        },
+        "refs/remotes/origin/migration/podcast-standalone-20261007": {
+          "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+          "isAncestor": false
+        }
+      },
+      "exactTrackedBlobCheck": true,
+      "trackedFiles": 5050,
+      "allUntrackedAndIgnoredNonGitLeaves": [],
+      "activeInodeMatches": [],
+      "activePathMatches": [],
+      "regularAndSymlinkAllocatedBytes": 760745984,
+      "manifest": "p3-m2-resume-20261021-exact-files.json.gz",
+      "stillRequiresDriverConfigAndArgvScan": false,
+      "allocatedBytesAtPriorBoundedDu": 762998784,
+      "noTrackedChangesToHEAD": true,
+      "noIndexChanges": true,
+      "freshUntracked": [],
+      "freshIgnored": [],
+      "sharedGitCommonDir": "/home/chenkuichen/app/jcv-podcast/.git",
+      "retirementStatus": "ELIGIBLE_FOR_ROOT_NO_FORCE_REMOVE_WITH_FINAL_ACTIVE_RECHECK",
+      "prerequisite": "Root must apply its explicit H/E protected-tree list and final process check; preserve branch/remote references. Any Git refusal means preserve, no force.",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+        "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+      "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "branch": "",
+      "ancestry": {
+        "refs/remotes/origin/p3/friday-completion-20261020": {
+          "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+          "isAncestor": false
+        },
+        "refs/remotes/origin/p3/system-completion-r2-20261024": {
+          "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+          "isAncestor": false
+        },
+        "refs/remotes/origin/migration/podcast-standalone-20261007": {
+          "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+          "isAncestor": true
+        }
+      },
+      "exactTrackedBlobCheck": true,
+      "trackedFiles": 4689,
+      "allUntrackedAndIgnoredNonGitLeaves": [],
+      "activeInodeMatches": [],
+      "activePathMatches": [],
+      "regularAndSymlinkAllocatedBytes": 728596480,
+      "manifest": "research-gate-pinned-61be6aef-exact-files.json.gz",
+      "stillRequiresDriverConfigAndArgvScan": false,
+      "allocatedBytesAtPriorBoundedDu": 730636288,
+      "noTrackedChangesToHEAD": true,
+      "noIndexChanges": true,
+      "freshUntracked": [],
+      "freshIgnored": [],
+      "sharedGitCommonDir": "/home/chenkuichen/app/jcv-podcast/.git",
+      "retirementStatus": "ELIGIBLE_FOR_ROOT_NO_FORCE_REMOVE_WITH_FINAL_ACTIVE_RECHECK",
+      "prerequisite": "Root must apply its explicit H/E protected-tree list and final process check; preserve branch/remote references. Any Git refusal means preserve, no force.",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+        "61be6aef29358dc57aba4f2d418f32c22cb59350"
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-baseline",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "ancestry": {
+        "refs/remotes/origin/p3/friday-completion-20261020": {
+          "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+          "isAncestor": true
+        },
+        "refs/remotes/origin/p3/system-completion-r2-20261024": {
+          "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+          "isAncestor": true
+        },
+        "refs/remotes/origin/migration/podcast-standalone-20261007": {
+          "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+          "isAncestor": false
+        }
+      },
+      "exactTrackedBlobCheck": true,
+      "trackedFiles": 4808,
+      "allUntrackedAndIgnoredNonGitLeaves": [],
+      "activeInodeMatches": [],
+      "activePathMatches": [],
+      "regularAndSymlinkAllocatedBytes": 731717632,
+      "manifest": "p3-friday-r4-baseline-exact-files.json.gz",
+      "stillRequiresDriverConfigAndArgvScan": false,
+      "allocatedBytesAtPriorBoundedDu": 733835264,
+      "noTrackedChangesToHEAD": true,
+      "noIndexChanges": true,
+      "freshUntracked": [],
+      "freshIgnored": [],
+      "sharedGitCommonDir": "/home/chenkuichen/app/jcv-podcast/.git",
+      "retirementStatus": "ELIGIBLE_FOR_ROOT_NO_FORCE_REMOVE_WITH_FINAL_ACTIVE_RECHECK",
+      "prerequisite": "Root must apply its explicit H/E protected-tree list and final process check; preserve branch/remote references. Any Git refusal means preserve, no force.",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/mnt/data/worktrees/p3-friday-r4-baseline",
+        "ea8b1d216ef1341ffc4bf41cf48076feee34a41e"
+      ]
+    }
+  ],
+  "activeAndAliasScan": {
+    "at": 1792805657.521818,
+    "activeScannerUid": 1001,
+    "activeReferenceCount": 1421,
+    "matches": [],
+    "shallowAliasesPointingIntoCandidates": [],
+    "lexicalAliasCheck": {
+      "at": 1792805836.3300018,
+      "topLevelWorktreeLinksScanned": 54,
+      "matches": [],
+      "reason": "also inspect lexical symlink targets; full resolution could hide links through a dependency alias"
+    }
+  },
+  "liveRemote": {
+    "at": 1792805658.4369528,
+    "exit": 0,
+    "stdout": "61be6aef29358dc57aba4f2d418f32c22cb59350\trefs/heads/migration/podcast-standalone-20261007\n622f12fde5efd17ece9382f143ab07502617f9fb\trefs/heads/p3/system-completion-r2-20261024\n",
+    "stderr": ""
+  },
+  "hardReferenceEvidence": {
+    "main": "old-p3-refs-main.stdout + alias-and-baseline-refs-main.stdout",
+    "rootAndCurrentWorkers": "protected-workers-refs-command.json + protected-workers-refs.stdout (52 roots, no matches)",
+    "rawReferenceMatches": {
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021": [],
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021": [],
+      "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef": [],
+      "/mnt/data/worktrees/p3-friday-r4-baseline": [
+        {
+          "scan": "alias-and-baseline-refs-main.stdout",
+          "line": "podcast/review/disk-cleanup-2026-10-18/worktrees-before.json:323:    \"worktree\": \"/mnt/data/worktrees/p3-friday-r4-baseline\","
+        },
+        {
+          "scan": "alias-and-baseline-refs-main.stdout",
+          "line": "podcast/review/disk-cleanup-2026-10-18/worktrees-after.json:233:    \"worktree\": \"/mnt/data/worktrees/p3-friday-r4-baseline\","
+        },
+        {
+          "scan": "alias-and-baseline-refs-main.stdout",
+          "line": "podcast/review/disk-cleanup-2026-10-18/worktrees-final.json:233:    \"worktree\": \"/mnt/data/worktrees/p3-friday-r4-baseline\","
+        }
+      ]
+    },
+    "interpretation": "first3 no exact absolute path matches; baseline only historical disk inventory records, no executable/config consumer"
+  },
+  "sourceSeal": "five-exact-source-verification.json; per-tree *-exact-files.json.gz contains every tracked blob hash + inode/dev/size/mtime/ctime/SHA256; no extra leaves beyond .git pointer",
+  "safety": "Apply fixed H/E/current-source protection list and fresh active check before each. Retain local branches and remote refs; no --force; preserve on Git refusal. ASR main .venv/models/cache protected."
+}

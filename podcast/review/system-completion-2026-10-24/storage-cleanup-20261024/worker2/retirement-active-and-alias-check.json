@@ -1,0 +1,13 @@
+{
+  "at": 1792805657.521818,
+  "activeScannerUid": 1001,
+  "activeReferenceCount": 1421,
+  "matches": [],
+  "shallowAliasesPointingIntoCandidates": [],
+  "lexicalAliasCheck": {
+    "at": 1792805836.3300018,
+    "topLevelWorktreeLinksScanned": 54,
+    "matches": [],
+    "reason": "also inspect lexical symlink targets; full resolution could hide links through a dependency alias"
+  }
+}

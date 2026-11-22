@@ -1,0 +1,327 @@
+{
+  "schema": "SB-original-R1-revision2-preflight/v1",
+  "at": "2026-10-24T17:53:15.958480+00:00",
+  "status": "READY_FOR_ROOT_REVIEW_NOT_SUBMITTED",
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "Cloud_environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "new_ruling": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+    "bytes": 5127,
+    "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+  },
+  "new_ruling_full_inline_count": 1,
+  "priority": "new unspent-original-R1 ruling overrides only historical no-install/only-TMPDIR dependency prerequisite and named timing; B finite seven-operation/source/normal/typed contract remains unchanged",
+  "previous_sealed_package_all8_exact": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/actual-author-prompt.md",
+      "bytes": 111676,
+      "sha256": "10664b7c348fa93e453bd71edaa6d1d599ebd31d3bcdba808721ba4f098194c6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/author-preamble.md",
+      "bytes": 2221,
+      "sha256": "8263261b271b5a7287d18be64ec9fad8e472a890be75ff402174e7bbbdfac89f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/author-task.md",
+      "bytes": 65495,
+      "sha256": "57375595e8de56a771ed828e5cd72ba163f9c660c18fe8939b0a3544d45a88b5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/compose.stdout",
+      "bytes": 46181,
+      "sha256": "b95989f9165c4004ea88a0f2738d63b39d248bfc10ae70343660ce41c9c7213c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/composition-receipt.json",
+      "bytes": 9468,
+      "sha256": "cb0857ee379a433c94db9b57a8ffb96bab12254ce1bdd37f0be25ae13190cbb7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+      "bytes": 30194,
+      "sha256": "d0bb177901d84a0c9346468800bac9f87d712a7a7e60be7a15120a47d31126f1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "bytes": 16382,
+      "sha256": "6bb10cfa0f402d9ed146f9b2a7222b84854a7d898f6b812ca95167bf9257f880"
+    }
+  ],
+  "previous_preflight_exact_reference": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+    "bytes": 30194,
+    "sha256": "d0bb177901d84a0c9346468800bac9f87d712a7a7e60be7a15120a47d31126f1",
+    "role": "controller input census; author required content is in full prompt/actual seed"
+  },
+  "original40_seed_inputs_exact_rechecked": true,
+  "required_seed_file_count": 40,
+  "required_seed_hash_catalog_reused_from_unchanged_previous_preflight": true,
+  "source_scope": {
+    "owned_prod": [
+      "podcast/tools/run-slot.mjs",
+      "podcast/tools/scan_biaotai.py",
+      "podcast/tools/prepare-reveal-inputs.mjs",
+      "podcast/tools/run-podcast-release-job.mjs"
+    ],
+    "owned_tests": [
+      "podcast/tools/run-slot.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/run-podcast-release-job.test.mjs"
+    ],
+    "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/R1/",
+    "new_source_test_or_helper_paths_allowed": false,
+    "initial_B_source_already_in_seed": true,
+    "additional_overlay": false
+  },
+  "original_budget": {
+    "original_implementation_used": 1,
+    "initial_Pi_used": 1,
+    "original_R1_used": 0,
+    "this_R1_max_Cloud": 1,
+    "this_R1_max_original_Pi_recheck": 1,
+    "development_verification_author_commands_max": 3,
+    "allowed_dev": "original three test paths (selected existing cases allowed), owned Node --check, owned Python in-memory compile -B with zero pycache",
+    "final_unfiltered_commands_max": 1,
+    "final_argv": [
+      "$ACTUAL_NODE_BIN",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/run-slot.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/run-podcast-release-job.test.mjs"
+    ],
+    "after_final_first_RED_partial_missing": "STOP; zero edit/rerun/probe/automatic Cloud",
+    "dev_versions_preserved_separately": true,
+    "final_before_executed_after_delivered_exact": true,
+    "no_other_ticket_budget_change": true
+  },
+  "source_acceptance": false,
+  "Cloud_browser_dependency_exception": {
+    "only_native_Cloud_this_task": true,
+    "requires_original_selected_tests_need_browser_and_actual_native_missing": true,
+    "installed_Playwright_and_seed_lock_must_match": true,
+    "read_native_manifest_lock_browsers_json_CLI_path_version_pins_first": true,
+    "CLI_argv": [
+      "$ACTUAL_NODE_ABSOLUTE",
+      "$ACTUAL_DECLARED_INSTALLED_PLAYWRIGHT_CLI",
+      "install",
+      "chromium"
+    ],
+    "download_command_max": 1,
+    "target": "this task owned temporary browser binary cache",
+    "env": "existing PLAYWRIGHT_BROWSERS_PATH only for binary cache in same dev/final",
+    "counts_as_dev_or_final_verification": false,
+    "failed_download_or_missing_OS_libs": "preserve exact environment missing/raw; no reinstall/alternate source/browser; no known-missing final",
+    "forbidden": [
+      "npm/pip/apt/npx latest",
+      "package or lock changes/upgrades",
+      "OS dependency install",
+      "VM/staging/production install",
+      "other checkout/Mac/VM cache or credentials",
+      "browser/channel/helper replacement",
+      "generic shell/preload/loader/envwrapper"
+    ],
+    "B_TMPDIR_and_B7_strict_stage_residue_still_required": true,
+    "performed_here": false
+  },
+  "revision2_full_inline_sections": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/work-order-amendment.md",
+      "bytes": 2787,
+      "sha256": "ce1df6d5adc75d5110ce377cdd6902f04b87a8c3ec9b6baeebe89b8069682371",
+      "payload_offset_in_task": 974,
+      "full_inline_count": 1,
+      "final_LF": true,
+      "actual_offset": 48022,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "payload_offset_in_task": 4145,
+      "full_inline_count": 1,
+      "final_LF": true,
+      "actual_offset": 51193,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/author-task.md",
+      "bytes": 65495,
+      "sha256": "57375595e8de56a771ed828e5cd72ba163f9c660c18fe8939b0a3544d45a88b5",
+      "payload_offset_in_task": 9638,
+      "full_inline_count": 1,
+      "final_LF": true,
+      "actual_offset": 56686,
+      "exact_full_payload": true
+    }
+  ],
+  "previous_inner7_full_authorities_preserved": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "bytes": 16382,
+      "sha256": "6bb10cfa0f402d9ed146f9b2a7222b84854a7d898f6b812ca95167bf9257f880",
+      "actual_offset": 60121,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "bytes": 9066,
+      "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee",
+      "actual_offset": 76864,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-B-report.md",
+      "bytes": 7391,
+      "sha256": "7baa7806f8b4ed2d39355e4533ac653a44557cbaf57fa3a28537885306b9dcd9",
+      "actual_offset": 86315,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-B-root-disposition.json",
+      "bytes": 2838,
+      "sha256": "2a2fdb2cbdf1db8c4b99135ce4b5a09f3679f8b0170f5103e2e059098202a2cd",
+      "actual_offset": 94101,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/report.md",
+      "bytes": 6156,
+      "sha256": "dc3070cb63ee1851885f871ac73123977ef5e888ddb6bdc2487c69c5e0b53a43",
+      "actual_offset": 97319,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-B-author-task.md",
+      "bytes": 12105,
+      "sha256": "1395624b2590383563749f713cfe42c270024380365866c1dadef9e6533005ef",
+      "actual_offset": 103819,
+      "exact_full_payload": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-B-prompt.md",
+      "bytes": 5528,
+      "sha256": "288a3d1618e57f52ca83f6ac4b6d53bbb24951bc7e3cdfce4f8c6d60df544496",
+      "actual_offset": 116250,
+      "exact_full_payload": true
+    }
+  ],
+  "old_complete_author_task_byte_exact": true,
+  "complete_author_delivery_once": true,
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/actual-author-prompt.md",
+    "bytes": 122494,
+    "sha256": "9bbe55945f0fe14b5f1874af76fc8d518c0df2924ae5d2a21a7688a932b66dc8",
+    "under125000": true,
+    "payload_limit_margin": 2506,
+    "native_single_argv_max131071_margin": 8577,
+    "difference_from_previous_bytes": 10818
+  },
+  "previous_actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/actual-author-prompt.md",
+    "bytes": 111676,
+    "sha256": "10664b7c348fa93e453bd71edaa6d1d599ebd31d3bcdba808721ba4f098194c6",
+    "under115000": true,
+    "single_argv_max131071_margin": 19395
+  },
+  "difference_bytes": 10818,
+  "payload_limit": 125000,
+  "native_hard_single_argument_limit": 131071,
+  "native_margin_at_least6000": true,
+  "task": {
+    "bytes": 75446,
+    "sha256": "c3a9870c8edb77d8bb62a5adf4d8cc5554b24028e25ef91f2acfe8c6cfda1fcc"
+  },
+  "preamble": {
+    "bytes": 3088,
+    "sha256": "5eca8b3d5a874d2a503bd56b0b6306d8198fe96ba6ca886ad86078a890f11514"
+  },
+  "official_compose": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "compose",
+      "--preamble",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/author-preamble.md"
+    ],
+    "exit": 0,
+    "fresh_context": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    },
+    "full_AI_CONTEXT_sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce",
+    "same_complete_context_as_original_seal": true,
+    "only_exact_official_runtime_line_insertion": true
+  },
+  "conditional_port_gaps_still_unproven": [
+    "B4 full index/each affected row own B/G/common admitted bank/all-row final freshness",
+    "B6 actual native workspace/env/tracking-universe and installed dependency closure",
+    "B7 actual Cloud browser/profile/tmp/download/traces residue strict-stage",
+    "A/V/mainline legal same-subject integration artifacts"
+  ],
+  "metadata_files_before_this_preflight": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/actual-author-prompt.md",
+      "bytes": 122494,
+      "sha256": "9bbe55945f0fe14b5f1874af76fc8d518c0df2924ae5d2a21a7688a932b66dc8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/author-preamble.md",
+      "bytes": 3088,
+      "sha256": "5eca8b3d5a874d2a503bd56b0b6306d8198fe96ba6ca886ad86078a890f11514"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/author-task.md",
+      "bytes": 75446,
+      "sha256": "c3a9870c8edb77d8bb62a5adf4d8cc5554b24028e25ef91f2acfe8c6cfda1fcc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/compose.stdout",
+      "bytes": 47048,
+      "sha256": "a9a1b672ff55fcb45cdcc0b37fcfe492d68f228b77f6a31f9ada50f7371f4edd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/composition-receipt.json",
+      "bytes": 8846,
+      "sha256": "9217911a26d4f8af828c345b63edd81aa9e8ddf4adb5bbdae808f10ae5da5b23"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/work-order-amendment.md",
+      "bytes": 2787,
+      "sha256": "ce1df6d5adc75d5110ce377cdd6902f04b87a8c3ec9b6baeebe89b8069682371"
+    }
+  ],
+  "ignore": {
+    "exit": 1,
+    "ignored_owned_paths": [],
+    "git_add": false
+  },
+  "all_original_92_43rows_90_fullK2_C14_same_tree_required_CI_native_formal_held": true,
+  "execution": {
+    "submit_Cloud_Pi_Claude_models": 0,
+    "product_source_test_writes": 0,
+    "product_tests_probes": 0,
+    "browser_downloads_installs": 0,
+    "refs_index_seed_push_changes": 0,
+    "new_WT": 0,
+    "remote_service_calls": 0,
+    "whole539_610_scan": false
+  }
+}

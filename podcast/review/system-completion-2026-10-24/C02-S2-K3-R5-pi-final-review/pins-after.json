@@ -1,0 +1,37 @@
+{
+  "verdict": "SOURCE_CHILD_START_GUARD_ACCEPTED_NARROW",
+  "started_at": "2026-10-24T08:37:22.922920+00:00",
+  "ended_at": "2026-10-24T08:39:30.772394+00:00",
+  "heads": {
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024": "1e49669171d37363134aa791ba254d9f03fb34f3"
+  },
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 24006,
+      "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a",
+      "git_blob": "d5cfd5491d56b28c98f592774cb285bcf2d18a84"
+    }
+  ],
+  "all_before_after_bytes_sha_inode_exact": true,
+  "original_paths_verified": 123,
+  "sealed_manifests_verified": [
+    37,
+    25
+  ],
+  "native_paths_WT_index_blob_raw_exact": 18,
+  "source_and_index_exact": true,
+  "remaining_required_hunks": [],
+  "this_review_probe_runs": 0,
+  "this_review_suite_runs": 0,
+  "product_edits": 0,
+  "prior_cloud_reds_overrun_and_provenance_preserved": true,
+  "fullK_S2_native_formal": false
+}

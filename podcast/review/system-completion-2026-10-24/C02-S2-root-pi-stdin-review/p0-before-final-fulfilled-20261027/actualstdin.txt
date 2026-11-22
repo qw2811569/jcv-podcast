@@ -1,0 +1,605 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi P0獨立T BEFORE條件履行
+
+0工具/執行/寫入/派工；只核Source修正/完整真BEFORE是否可ACCEPT_NARROW以交產品測試。不是產品接受，當前產品0suite/Source四P1窄修候選與IMAP readonly具名窄修第7owner均未採用。原4dev全用、unique baselinefinal1已用，不重跑/不改T。全部100IDs/6goldens/11selectors不改，require_all_cases_pass=false只BEFORE，產品必true。
+
+原dev1 syntax extra括號/2permission子程序fsync unsupported/3proc fd symlink誤lstat HARNESS皆保，不改成產品RED；dev4與uniqueFinal真framework closed，Source修正只有下列diff。
+
+## 原覆核
+本輪僅文靜讀，**0工具／執行／寫入／派工**。
+
+## 裁定：ADOPT_MODS；尚非PREDEV_READY
+
+前輪七項主要修正已承認：合法mode／request ID、permission先於grant/start、真instanceof、合法inherited-property正例、完整SOURCE_FROZEN recovery必成功，以及新版11 selectors均已接入。**不復活舊finding。**
+
+但供示source仍有以下具體驗收缺口，不能僅待accepted K／closure便launch。
+
+### 1. 獨立正常包oracle缺owner／phase身份核對
+
+位置：`podcast/tools/testlib/native-p0-contract-fixture.mjs` → `verifyPacket()`。
+
+目前未斷言：
+
+- `manifest.owner_ref`等於本次真`f.writerRef`；
+- phaseRef的owner／request身份等於本次writer；
+- `core.observed_at`合法且綁原prepare intent時間。
+
+`P0-PARENT-NULL`的變造負例不能補正常包身份正例：**自洽但綁錯owner的產品，仍可能正常包通過、變造包拒收。**
+
+須由tester以真reservation／原intent原件獨立核對，不拿SUT reader回傳互相比較充數。permission golden維持synthetic例外、不得冒P0身份接受。
+
+### 2. `nextMutation()`把非效果的open當mutation，可能false RED
+
+位置：`podcast/tools/lib/podcast-native-p0.contract.test.mjs` → `nextMutation()`；worker → `beforeOpen()`。
+
+worker對任何O_RDWR／O_WRONLY open發`BEFORE-OPEN`，parent一律算下一mutation。但**不帶O_CREAT／O_TRUNC的既有檔O_RDWR open本身不改bytes**；合法實作可能開fd後核身份並拒收，仍被判產品RED。
+
+須區分：
+
+- 真create／truncate或write等材料效果；
+- 非mutation的descriptor取得／驗證。
+
+不能為讓框架綠而逼產品改用pathname或放棄原fd策略。
+
+### 3. fsync與fdatasync被同一必達boundary接受
+
+位置：`podcast/tools/testlib/native-p0-contract-worker.mjs` → `syncComplete()`。
+
+`fsyncSync`、`fdatasyncSync`、`FileHandle.sync/datasync`均發同一`FILE-FSYNC`；handlers未核`via`。因此**要求真fsync的案例可由datasync觸發並通過**。
+
+須保留實際syscall區別；若Root另准等價durability，需明封契約，不能靠同名boundary默認等價。
+
+### 4. source-inode fault尚有namespace污染風險
+
+位置：`podcast/tools/lib/podcast-native-p0.contract.test.mjs` → `inject()`。
+
+`source-inode`把原件留在來源同目錄的`.p0-old-inode`，沒有像已接受KINO那樣核「除目標leaf外無新增」。原producer／原料inventory若會讀該目錄，拒收可能來自backup，而非held-source inode drift。
+
+須保留原inode於被驗來源namespace外的私有retention，並記替換身份及非目標inventory不變；FIFO案例亦須明分backup影響。**這是待封的因果缺口，不宣稱已實跑假綠。**
+
+## 其他帳目
+
+- `Child.finish()`的exit／signal／stdio／唯一RESULT及最後footer核驗已有實質改善。
+- 完整SOURCE_FROZEN成功恢復、partial UNKNOWN與零重建已分開，方向採。
+- goldens仍未執行；不能預稱真producer／permission已PASS。
+- 新selector v2優先；plan內舊「10 selectors／68」文字須Root同步封件，不能成為漏跑依據。
+
+**五檔目前維持Source修改待審，0dev／0final；原4dev＋final1不變。** 凍框架、accepted K停owner及完整closure／期限／capture具名GO仍全部必要。本答覆不授baseline或產品launch，不轉W ownership，也不授P0／Desktop接受。
+本輪僅供文靜讀，**0工具／執行／寫入／派工**。
+
+## 裁定：暫不GO；框架方向採，但有確定always-RED與驗收缺口
+
+新版確實已改為26個具體handler、真API／OS／syscall案例；兩golden也不再依賴未存在的P API。**但目前五source尚不能封作baseline／after oracle。**
+
+### 1. 確定always-RED：所有fixture request使用非法mode
+
+位置：`podcast/tools/testlib/native-p0-contract-fixture.mjs` → `fixture()`：
+
+```js
+mode: 'today'
+```
+
+K原契約只有`normal|future-prepare`。因此`reserved()`及正常鏈會在原K request就被拒，尚未抵達P0。
+
+須依fixture真synthetic日期選合法mode，並同步core預期；**不能改K接受`today`救框架**。
+
+### 2. 確定always-RED：新owner ID不合原grammar
+
+`P0-PRESTART-CANCEL`與`P0-STARTED-NO-CANCEL`用：
+
+```js
+f.request.request_id + '-next'
+f.request.request_id + '-other'
+```
+
+suffix只允許`[a-z0-9]{6,32}`，額外`-`非法。這兩處不能分別證明新owner成功或STARTED下真BUSY。
+
+須產生新的合法request ID，保原日期／其他request欄位。
+
+### 3. 正常鏈實際次序與expected不一致
+
+`P0-NORMAL-OS-CHAIN`目前先OS B grant/start，**之後才跑permission provider**；metadata描述則是完整packet permission讀驗後，另一OS grant/start。
+
+須先完成P3真denial及全packet讀回，再grant/start，讓consumer接縫真成立。仍明記permission provider是synthetic；STARTED不證provider invocation。
+
+## 其餘必修驗收缺口
+
+### 4. typed拒收只驗code，不能證typed identity／critical／cause
+
+`requireTyped()`只要求`event.error`和code匹配；worker亦未回傳`instanceof NativeWriterError/NativePhaseError`事實。因此plain Error掛code即可通過。
+
+須補真class identity、critical適用語意及cause原件，cleanup案例保原primary身份；不能只驗字串。
+
+### 5. prototype案例可能錯拒合法closed-own輸入
+
+`invalidArgs('prototype')`只加inherited property，own keys仍完整合法。原K的closed-own檢查並不禁止這種prototype。
+
+**若Root未另封plain-prototype規則，不能預設必拒。** 刪除此錯誤expected或具名演進ABI；不得逼產品放棄既有own-property語意。
+
+### 6. crash完整after-state恢復可被永久UNKNOWN實作假綠
+
+`P0-CRASH-PREPARE`即使`completeBefore===true`，仍接受retry回UNKNOWN。這不足以驗收已封的完整SOURCE_FROZEN recovery-only成功路。
+
+完整且已獨立驗真的after-state案例應要求成功退休own intent、零producer／record追加；partial案例才要求UNKNOWN。`P0-EXACT-NOOP`已有正向恢復，但應讓兩處expected一致。
+
+### 7. selector gate硬鎖舊十項，缺inode六案
+
+`P0-REGRESSION-K68-FULL`把parent argv精確比對`META.selectors`舊十項，與Root此次要求包含inode六案衝突。
+
+須由Root另版封完整selector manifest／總ID集合；保舊metadata與exports單hunk原件，不私改原expected。不能為通過此斷言漏跑inode suite。
+
+## observer／proof限制
+
+- `recordRead()`用自建`readCursor=0`，未觀察實際fd offset；原O_RDWR寫後offset、混合positional／implicit讀可能被錯標完整readback。須核實際offset及read generation，不能只拼coverage。
+- pathname write內部open／copy及未覆蓋IO不能靜默缺`IO_WRITE_CHUNK`後被`noReconstruction()`當零效果；不支援時須明HARNESS。
+- `barrier()`缺boundary目前可直接ProductViolation；若是合法IO觀察缺口，須分HARNESS，不冒產品RED。
+- `Child.finish()`未核exit code／signal與`WORKER_FINISHED`，有RESULT便可過；須補正常終場協定。UNKNOWN停launch設計可保。
+- fixture在加入`this.fixtures`前失敗，已建立的workspace／cleanup可能失去追蹤；須先登記資源，再做後續fallible setup，保存失敗原件。
+
+## 兩golden及permission判斷
+
+- **raw golden方向成立**：真原build/write/check/freeze，不呼P0；尚未實跑，不能稱已PASS。
+- **permission golden方向成立**：parent預建returnDir、Node permission限制、先真P3 `ERR_ACCESS_DENIED/FileSystemRead`、再逐member讀完整bytes並寫回，由parent逐byte比較。
+- golden自造owner的`subject_id`不是SHA，故只能明標**permission結構control**，不能冒合法P0 identity golden；也不能用它替代產品正常包驗證。
+
+**結論：ADOPT_WITH_MODIFICATIONS，先修上述source／Root selector版本，再封完整runtime與期限。K仍未接受，本次不授baseline或產品launch；原4dev＋baseline-final1帳不變，Cloud／LOCAL目前皆0。**
+
+## Root完整final逐byte核
+```json
+{
+  "utc": "2026-10-27T13:44:15.888733+00:00",
+  "status": "ROOT_ACCEPT_NARROW_P0_BEFORE_FRAMEWORK_FINAL_PENDING_PRIVATE_ADMISSION",
+  "full_actual_stdout_footer": {
+    "tests": 422,
+    "pass": 398,
+    "fail": 24,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "actual_returncode": 1,
+  "case_counts": {
+    "PASS": 76,
+    "NOT_REACHED": 22,
+    "EXPECTED_RED": 2
+  },
+  "required_cases": 100,
+  "goldens": {
+    "P0-G-RAW-PRODUCER": "PASS",
+    "P0-G-PERMISSION": "PASS",
+    "KINO-GOLDEN-PUBLIC": "PASS",
+    "KA-GOLDEN-FIXTURE": "PASS",
+    "G-FIXTURE-LEGAL": "PASS",
+    "G-FS-BARRIER": "PASS"
+  },
+  "all_1665_fresh_sources_equal": 1665,
+  "whole_archive_members_equal_disk": 6557,
+  "whole_case_evidence_byte_checks": 6257,
+  "archive_gzip_bytes": 13336562,
+  "archive_gzip_sha256": "6ec4559245bab3134002f80d2feec89f902db40e3035ec24b9c4f8bdf79ee662",
+  "nonowner_pins_unchanged": true,
+  "direct_reaped": true,
+  "execution_unknown": false,
+  "framework_only_not_product_acceptance": true,
+  "dev_used": 4,
+  "unique_baseline_final_used": 1,
+  "any_further_T_suite_allowed": false
+}
+```
+
+## 真private admission
+```json
+{
+  "utc": "2026-10-27T13:47:40.626855+00:00",
+  "status": "ADMISSION_PASS",
+  "cached_diff_bytes": 25308753,
+  "cached_diff_sha256": "be04f0bce49a3885b543a2d6914e4a6bfe65d650552a21b553e80ff20d85a557",
+  "cached_paths_count": 10,
+  "suite_exit": 1,
+  "product_all_cases_pass_policy": false,
+  "case_counts": {
+    "PASS": 76,
+    "EXPECTED_RED": 2,
+    "NOT_REACHED": 22,
+    "HARNESS_ERROR": 0
+  },
+  "archive_files": 6557,
+  "full_admission_stdout_sha256": "1047d441b84a2854d51e5d27576e829ebcd56efa2b052a3c140ef043f0c44099"
+}
+```
+
+## Source差異 podcast/tools/lib/podcast-native-p0.contract.test.mjs
+```diff
+--- dev-1/podcast/tools/lib/podcast-native-p0.contract.test.mjs
++++ frozen-final/podcast/tools/lib/podcast-native-p0.contract.test.mjs
+@@ -124,7 +124,7 @@
+ function nextMutation(events, after) {
+   return events.slice(after).filter(row => row.event === 'IO_WRITE_CALL' || row.event === 'IO_WRITE_CHUNK' || row.event === 'IO_WRITE' || row.event === 'IO_MKDIR' ||
+     row.event === 'IO_COPY' || row.event === 'IO_BOUNDARY' && (['BEFORE-WRITE', 'BEFORE-COPY', 'BEFORE-RENAME', 'AFTER-UNLINK'].includes(row.point) ||
+-      row.point === 'BEFORE-OPEN' && row.open_material_effect !== 'none')))
++      row.point === 'BEFORE-OPEN' && row.open_material_effect !== 'none'))
+ }
+ async function goldenPacket(ctx, t) {
+   const f = await ctx.fixture(t)
+```
+
+## Source差異 podcast/tools/testlib/native-p0-contract-fixture.mjs
+```diff
+--- dev-2/podcast/tools/testlib/native-p0-contract-fixture.mjs
++++ frozen-final/podcast/tools/testlib/native-p0-contract-fixture.mjs
+@@ -131,6 +131,99 @@
+   }
+   return fs.statSync(file)
+ }
++// Parent-only sealing of the permission child's own return proof. No SUT state
++// or permission policy is supplied by this helper, and no child fsync is assumed.
++function providerReturnScope(root, expected) {
++  const descriptors = [], directories = [], files = new Map()
++  const same = (a, b) => ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink'].every(key => a[key] === b[key])
++  const regular = s => s.isFile() && s.nlink === 1
++  const verify = () => {
++    for (const d of directories) {
++      const held = fs.fstatSync(d.fd), named = fs.lstatSync(d.named)
++      if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
++          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== d[key] || named[key] !== d[key]) ||
++          fs.readlinkSync('/proc/self/fd/' + d.fd) !== d.path) throw new HarnessError('provider return ancestor/named generation drift')
++    }
++  }
++  const openDir = (named, absolute) => {
++    verify(); const before = fs.lstatSync(named)
++    if (!before.isDirectory() || before.isSymbolicLink()) throw new HarnessError('provider return directory alias')
++    const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
++    descriptors.push(fd)
++    const held = fs.fstatSync(fd), after = fs.lstatSync(named)
++    if (!held.isDirectory() || held.dev !== before.dev || held.ino !== before.ino ||
++        !after.isDirectory() || held.dev !== after.dev || held.ino !== after.ino ||
++        fs.readlinkSync('/proc/self/fd/' + fd) !== absolute) throw new HarnessError('provider return directory changed during open')
++    const d = { fd, named, path: absolute, dev: held.dev, ino: held.ino, mode: held.mode, uid: held.uid, gid: held.gid }
++    directories.push(d); return d
++  }
++  const close = primary => {
++    let secondary
++    for (const fd of descriptors.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } }
++    descriptors.length = 0
++    if (!primary && secondary) throw secondary
++  }
++  const whole = (fd, size) => {
++    if (!Number.isSafeInteger(size) || size < 0) throw new HarnessError('provider return invalid file size')
++    const chunks = []; let offset = 0
++    while (offset < size) {
++      const chunk = Buffer.alloc(Math.min(65536, size - offset)), count = fs.readSync(fd, chunk, 0, chunk.length, offset)
++      if (count === 0) throw new HarnessError('provider return premature EOF')
++      chunks.push(Buffer.from(chunk.subarray(0, count))); offset += count
++    }
++    if (fs.readSync(fd, Buffer.alloc(1), 0, 1, offset) !== 0) throw new HarnessError('provider return bytes after declared complete size')
++    return { raw: Buffer.concat(chunks, offset), eof: true }
++  }
++  try {
++    if (process.platform !== 'linux' || !path.isAbsolute(root) || path.resolve(root) !== root) throw new HarnessError('provider return sealing requires physical Linux root')
++    let dir = openDir('/', '/'), absolute = '/'
++    for (const part of root.slice(1).split('/')) {
++      if (!part || part === '.' || part === '..') throw new HarnessError('provider return root path invalid')
++      absolute = path.join(absolute, part); dir = openDir('/proc/self/fd/' + dir.fd + '/' + part, absolute)
++    }
++    if (dir.dev !== expected.dev || dir.ino !== expected.ino) throw new HarnessError('provider return root generation mismatch')
++    const parent = directories.at(-2)
++    const seal = (memberNames, child) => {
++      if (child.closed?.code !== 0 || child.closed.signal !== null || !child.stdoutEnded || !child.stderrEnded) throw new HarnessError('return proof sealing requires real child exit0 and complete stdio')
++      verify()
++      const memberDir = openDir('/proc/self/fd/' + dir.fd + '/members', path.join(root, 'members'))
++      assert.deepEqual(fs.readdirSync('/proc/self/fd/' + dir.fd).sort(), ['members', 'provider-manifest.bin', 'provider-return.json'])
++      assert.deepEqual(fs.readdirSync('/proc/self/fd/' + memberDir.fd).sort(), [...memberNames].sort())
++      const wanted = [['provider-return.json', dir], ['provider-manifest.bin', dir], ...memberNames.map(name => ['members/' + name, memberDir])]
++      for (const [relative, owner] of wanted) {
++        verify(); const named = '/proc/self/fd/' + owner.fd + '/' + path.basename(relative), before = fs.lstatSync(named)
++        if (!regular(before)) throw new HarnessError('provider return non-regular/hardlinked file')
++        const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
++        descriptors.push(fd)
++        const held = fs.fstatSync(fd)
++        if (!regular(held) || !same(before, held) || fs.readlinkSync('/proc/self/fd/' + fd) !== path.join(root, relative)) throw new HarnessError('provider return leaf generation changed')
++        const read = whole(fd, held.size), after = fs.fstatSync(fd), current = fs.lstatSync(named)
++        if (!regular(after) || !regular(current) || !same(held, after) || !same(after, current) || read.raw.length !== after.size) throw new HarnessError('provider return incomplete bytes or read drift')
++        if (relative === 'provider-return.json' && JSON.parse(read.raw).return_generation !== expected.generation) throw new HarnessError('provider return report generation mismatch before sealing')
++        files.set(relative, { fd, named, stat: after, raw: read.raw, eof: read.eof })
++        fs.fsyncSync(fd); verify()
++      }
++      fs.fsyncSync(memberDir.fd); fs.fsyncSync(dir.fd); fs.fsyncSync(parent.fd)
++      const buffers = new Map(), refs = []
++      for (const [relative, file] of files) {
++        verify(); const before = fs.fstatSync(file.fd), named = fs.lstatSync(file.named)
++        if (!regular(before) || !regular(named) || !same(file.stat, before) || !same(before, named)) throw new HarnessError('provider return changed before durable readback')
++        const readback = whole(file.fd, before.size), after = fs.fstatSync(file.fd), current = fs.lstatSync(file.named)
++        if (!readback.eof || !readback.raw.equals(file.raw) || !same(before, after) || !same(after, current) || !regular(current)) throw new HarnessError('provider return durable readback drift')
++        buffers.set(relative, readback.raw)
++        refs.push({ path: relative, bytes: readback.raw.length, sha256: sha(readback.raw), complete_eof: true, same_fd_readback: true })
++      }
++      verify()
++      const report = JSON.parse(buffers.get('provider-return.json'))
++      if (report.return_generation !== expected.generation) throw new HarnessError('provider return report generation mismatch')
++      return { buffers, proof: { claim: 'LOCAL_SYNTHETIC_PERMISSION_RETURN_PROOF_ONLY', return_generation: expected.generation,
++        return_root: { path: root, dev: dir.dev, ino: dir.ino }, child_pid: child.pid, child_start_ticks: child.identity.start_ticks,
++        actual_exit: child.closed, stdio_eof: { stdout: child.stdoutEnded, stderr: child.stderrEnded },
++        file_fsync: true, member_dir_fsync: true, return_dir_fsync: true, parent_dir_fsync: true, files: refs, sealed_utc: utc() } }
++    }
++    return { seal, close }
++  } catch (primary) { close(primary); throw primary }
++}
+ function executableSourcePins() {
+   return [...EXECUTION_CLOSURE.own_paths, ...EXECUTION_CLOSURE.original_entries, ...EXECUTION_CLOSURE.future_SUT].map(relative => {
+     const file = path.join(PROJECT_ROOT, relative)
+@@ -369,7 +462,7 @@
+   createReturnDir(f, label = 'return') {
+     const parent = path.dirname(f.outputRoot); const root = fs.mkdtempSync(path.join(parent, 'podcast-p0-' + label + '-'))
+     f.returnDirs ??= []; f.returnDirs.push(root)
+-    const s = physicalDirectory(root); this.returnRoots.set(root, { dev: s.dev, ino: s.ino, root: f.outputRoot })
++    const s = physicalDirectory(root); this.returnRoots.set(root, { dev: s.dev, ino: s.ino, root: f.outputRoot, generation: crypto.randomBytes(32).toString('hex') })
+     return root
+   }
+   async provider(f, packet, returnDir) {
+@@ -381,20 +474,30 @@
+     if (!fs.lstatSync(canary).isFile()) throw new HarnessError('real P3 canary missing')
+     const flags = input => ['--permission', '--allow-fs-read=' + PROVIDER, '--allow-fs-read=' + packet.directory,
+       '--allow-fs-read=' + input, '--allow-fs-write=' + returnDir]
+-    const child = new Child(this, PROVIDER, { canary, packetRoot: packet.directory, manifestPath: packet.manifest_path,
+-      manifestRef: fileRef(packet.manifest_path), members, returnDir }, flags)
++    const scope = providerReturnScope(returnDir, expected)
++    let child, primary
+     try {
++      child = new Child(this, PROVIDER, { canary, packetRoot: packet.directory, manifestPath: packet.manifest_path,
++        manifestRef: fileRef(packet.manifest_path), members, returnDir, returnGeneration: expected.generation }, flags)
+       await child.start(); const result = await child.finish()
+       assert.equal(child.closed.code, 0); assert.equal(child.closed.signal, null)
+       assert.equal(result.value?.status, 'PROVIDER_PACKET_READ')
+-      const report = JSON.parse(fs.readFileSync(path.join(returnDir, 'provider-return.json'), 'utf8'))
+-      assert.deepEqual(fs.readFileSync(path.join(returnDir, 'provider-manifest.bin')), fs.readFileSync(packet.manifest_path))
++      const sealed = scope.seal(packet.members.map((_row, index) => String(index).padStart(4, '0') + '.bin'), child)
++      const report = JSON.parse(sealed.buffers.get('provider-return.json'))
++      assert.deepEqual(sealed.buffers.get('provider-manifest.bin'), fs.readFileSync(packet.manifest_path))
+       assert.equal(report.denial.code, 'ERR_ACCESS_DENIED'); assert.equal(report.denial.permission, 'FileSystemRead')
+       assert.deepEqual(report.members.map(({ relative_path, bytes, sha256 }) => ({ path: relative_path, bytes, sha256 })),
+         packet.members.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 })))
+-      for (const [index, row] of packet.members.entries()) assert.deepEqual(fs.readFileSync(path.join(returnDir, 'members', String(index).padStart(4, '0') + '.bin')), fs.readFileSync(row.copy_path))
++      for (const [index, row] of packet.members.entries()) assert.deepEqual(sealed.buffers.get('members/' + String(index).padStart(4, '0') + '.bin'), fs.readFileSync(row.copy_path))
++      this.artifact('provider-' + child.number + '.durability.json', sealed.proof)
+       this.artifact('provider-' + child.number + '.json', { report, returnDir, return_identity: expected }); return child
+-    } finally { await child.cleanup() }
++    } catch (error) { primary = error; throw error }
++    finally {
++      let secondary
++      try { if (child) await child.cleanup() } catch (error) { secondary = error }
++      try { scope.close(primary || secondary) } catch (error) { secondary ??= error }
++      if (!primary && secondary) throw secondary
++    }
+   }
+   snapshot(label, root) { const result = inventory(root); this.artifact('snapshots/' + label + '.json', result); return result }
+   async persist(primary, status) {
+```
+
+## Source差異 podcast/tools/testlib/native-p0-provider.mjs
+```diff
+--- dev-2/podcast/tools/testlib/native-p0-provider.mjs
++++ frozen-final/podcast/tools/testlib/native-p0-provider.mjs
+@@ -14,8 +14,9 @@
+     JSON.stringify(Reflect.ownKeys(value).sort()) !== JSON.stringify([...keys].sort())) throw Error('closed provider input')
+ }
+ const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+-exact(input, ['canary', 'packetRoot', 'manifestPath', 'manifestRef', 'members', 'returnDir'])
++exact(input, ['canary', 'packetRoot', 'manifestPath', 'manifestRef', 'members', 'returnDir', 'returnGeneration'])
+ if (![input.canary, input.packetRoot, input.manifestPath, input.returnDir].every(path.isAbsolute)) throw Error('absolute provider paths required')
++if (typeof input.returnGeneration !== 'string' || !/^[a-f0-9]{64}$/u.test(input.returnGeneration)) throw Error('parent return generation required')
+ 
+ let terminalStatus
+ try {
+@@ -36,7 +37,9 @@
+   if (manifest.schema !== 'podcast-native-phase-packet/v1' || manifest.phase !== 'research' || manifest.parent_phase_receipt_ref !== null) throw Error('permission fixture packet schema')
+   fs.mkdirSync(path.join(returnDir, 'members'), { mode: 0o700 })
+   const manifestOutput = fs.openSync(path.join(returnDir, 'provider-manifest.bin'), 'wx', 0o600)
+-  try { fs.writeFileSync(manifestOutput, manifestBytes); fs.fsyncSync(manifestOutput) } finally { fs.closeSync(manifestOutput) }
++  // Permission Model disables fsync itself. After this child's real exit0, the
++  // existing parent seals these exact return bytes with file/dir fsync/readback.
++  try { fs.writeFileSync(manifestOutput, manifestBytes) } finally { fs.closeSync(manifestOutput) }
+   const members = []
+   const seen = new Set()
+   for (const [index, member] of input.members.entries()) {
+@@ -50,14 +53,14 @@
+     if (bytes.length !== member.bytes || sha256 !== member.sha256) throw Error('packet copy bytes/hash mismatch')
+     const target = path.join(returnDir, 'members', String(index).padStart(4, '0') + '.bin')
+     const fd = fs.openSync(target, 'wx', 0o600)
+-    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
++    try { fs.writeFileSync(fd, bytes) } finally { fs.closeSync(fd) }
+     members.push({ relative_path: member.relative_path, bytes: bytes.length, sha256 })
+     emit({ event: 'MEMBER_READ', index, relative_path: member.relative_path, bytes: bytes.length, sha256 })
+   }
+-  const report = { schema: 'podcast-native-provider-return/v1', claim: 'LOCAL_SYNTHETIC_PERMISSION_ONLY', denial,
++  const report = { schema: 'podcast-native-provider-return/v1', claim: 'LOCAL_SYNTHETIC_PERMISSION_ONLY', denial, return_generation: input.returnGeneration,
+     manifest: { bytes: manifestBytes.length, sha256: digest(manifestBytes) }, members }
+   const fd = fs.openSync(path.join(returnDir, 'provider-return.json'), 'wx', 0o600)
+-  try { fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n'); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
++  try { fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n') } finally { fs.closeSync(fd) }
+   emit({ event: 'RESULT', value: { status: 'PROVIDER_PACKET_READ', member_count: members.length }, pid: process.pid, utc: new Date().toISOString() })
+   terminalStatus = 'API_RETURNED'
+ } catch (error) {
+```
+
+## Source差異 podcast/tools/testlib/native-p0-contract-worker.mjs
+```diff
+--- dev-3/podcast/tools/testlib/native-p0-contract-worker.mjs
++++ frozen-final/podcast/tools/testlib/native-p0-contract-worker.mjs
+@@ -311,19 +311,54 @@
+     return { ...infoFor(fd, file, 0), observerOnly: true }
+   }
+   function pathnameBefore(file) {
+-    if (!roleOf(normalized(file))) return null
+-    try { const stat = original.lstatSync(file); return { name: normalized(file), dev: stat.dev, ino: stat.ino, size: stat.size, regular: stat.isFile() } }
+-    catch { return null }
++    const name = normalized(file)
++    if (!roleOf(name)) return null
++    const suppliedPath = file instanceof URL ? fileURLToPath(file) : Buffer.isBuffer(file) ? file.toString() : String(file)
++    const alias = /^\/proc\/(self|[0-9]+)\/fd\/([0-9]+)$/u.exec(suppliedPath)
++    const selfAlias = alias && (alias[1] === 'self' || alias[1] === String(process.pid))
++    const facts = stat => ({ dev: Number(stat.dev), ino: Number(stat.ino), mode: Number(stat.mode),
++      uid: Number(stat.uid), gid: Number(stat.gid), size: Number(stat.size), nlink: Number(stat.nlink),
++      mtimeNs: String(stat.mtimeNs), ctimeNs: String(stat.ctimeNs), regular: stat.isFile(),
++      directory: stat.isDirectory(), symlink: stat.isSymbolicLink(),
++      signature: ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'nlink', 'mtimeNs', 'ctimeNs'].map(key => String(stat[key])).join(':') })
++    try {
++      if (!selfAlias) return { name, suppliedPath, identity_kind: 'pathname', ...facts(original.lstatSync(file, { bigint: true })) }
++      const fd = Number(alias[2]), item = fdInfo.get(fd)
++      // This is a pathname read through a known held product fd, not a product
++      // read on that fd's current offset. No observer cold-read supplies bytes.
++      if (!item || item.observerOnly) throw Error('self fd alias has no observed live product open')
++      const held = facts(original.fstatSync(fd, { bigint: true }))
++      const value = { name, suppliedPath, identity_kind: 'self-fd-alias', alias_fd: fd, ...held,
++        proc_link: facts(original.lstatSync(file, { bigint: true })), link_target: original.readlinkSync(file),
++        named: facts(original.lstatSync(name, { bigint: true })),
++        binding: { fd: item.fd, path: item.path, dev: item.dev, ino: item.ino,
++          read_generation: item.readGeneration, write_generation: item.writeGeneration } }
++      Object.defineProperty(value, 'sourceItem', { value: item })
++      return value
++    } catch (error) {
++      return { name, suppliedPath, identity_kind: selfAlias ? 'self-fd-alias' : 'pathname', regular: false,
++        error: { name: error.name, code: error.code, message: error.message } }
++    }
+   }
+   function pathnameRead(before, file, bytes, via) {
+-    if (!before || !bytes) return
+-    const after = original.lstatSync(file)
+-    if (!before.regular || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
+-        before.size !== after.size || bytes.length !== after.size) {
+-      gap('pathname-read-identity-or-completeness', { path: before.name, via }); return
+-    }
+-    emit({ event: 'IO_READ', path: before.name, suppliedPath: String(file), role: roleOf(before.name),
++    if (!before) return
++    const after = pathnameBefore(file)
++    const aliasValid = value => value.identity_kind !== 'self-fd-alias' || value.proc_link?.symlink === true &&
++      value.named?.regular === true && value.signature === value.named.signature && value.link_target === value.name &&
++      value.binding?.fd === value.alias_fd && value.binding.path === value.name &&
++      value.binding.dev === value.dev && value.binding.ino === value.ino
++    if (!bytes || !after || !before.regular || !after.regular || before.name !== after.name ||
++        before.identity_kind !== after.identity_kind || before.signature !== after.signature ||
++        !Number.isSafeInteger(after.size) || bytes.length !== after.size || !aliasValid(before) || !aliasValid(after) ||
++        before.identity_kind === 'self-fd-alias' && (before.sourceItem !== after.sourceItem ||
++          before.alias_fd !== after.alias_fd || before.link_target !== after.link_target ||
++          before.binding.read_generation !== after.binding.read_generation || before.binding.write_generation !== after.binding.write_generation)) {
++      gap('pathname-read-identity-or-completeness', { path: before.name, suppliedPath: before.suppliedPath, via,
++        returned_bytes: bytes?.length ?? null, before, after }); return
++    }
++    emit({ event: 'IO_READ', path: before.name, suppliedPath: before.suppliedPath, role: roleOf(before.name),
+       fd: null, product_fd: null, fd_kind: 'pathname-return-before-after', dev: before.dev, ino: before.ino, via,
++      pathname_identity_kind: before.identity_kind, before, after,
+       evidence_kind: 'product-returned-complete-bytes', bytes: bytes.length, sha256: sha(bytes), rawBase64: bytes.toString('base64') })
+   }
+   fs.openSync = function(file, flags, ...rest) {
+```
+
+## 100真案例狀態（evidence全6257 Root已核，非Pi重算）
+```json
+{
+  "J-LEGAL-UTF8": "PASS",
+  "J-LEGAL-ESCAPES": "PASS",
+  "J-EXACT-KEYS": "PASS",
+  "J-BOM": "PASS",
+  "J-UTF8-INVALID": "PASS",
+  "J-DUPLICATE": "PASS",
+  "J-DUPLICATE-ESCAPED": "PASS",
+  "J-DUPLICATE-NESTED": "PASS",
+  "J-UNICODE-WHITESPACE": "PASS",
+  "J-PROTO-OWN": "PASS",
+  "J-NONFINITE": "PASS",
+  "P0-G-RAW-PRODUCER": "PASS",
+  "P0-G-PERMISSION": "PASS",
+  "P0-NORMAL-OS-CHAIN": "NOT_REACHED",
+  "P0-PUBLIC-CLOSED": "NOT_REACHED",
+  "P0-PARENT-NULL": "NOT_REACHED",
+  "P0-COMPLETE-MEMBERS": "NOT_REACHED",
+  "P0-RESEARCH-ABSENT": "NOT_REACHED",
+  "P0-REAL-CHECKER": "NOT_REACHED",
+  "P0-WAITING-SOURCE": "NOT_REACHED",
+  "P0-METHOD-FREEZE": "NOT_REACHED",
+  "P0-FRESH-ADMISSION": "NOT_REACHED",
+  "P0-TWO-OS-WINNER": "NOT_REACHED",
+  "P0-PERMIT": "NOT_REACHED",
+  "P0-EXACT-NOOP": "NOT_REACHED",
+  "P0-CONFLICT": "NOT_REACHED",
+  "P0-HISTORY-V3-V4": "NOT_REACHED",
+  "P0-PRESTART-CANCEL": "NOT_REACHED",
+  "P0-STARTED-NO-CANCEL": "NOT_REACHED",
+  "P0-FOREIGN-DRIFT": "NOT_REACHED",
+  "P0-CRASH-PREPARE": "NOT_REACHED",
+  "P0-CRASH-TRANSITIONS": "NOT_REACHED",
+  "P0-RETURN-DIR": "EXPECTED_RED",
+  "P0-OUTSIDE-ROOTS": "NOT_REACHED",
+  "P0-PHASE-I-ONLY": "NOT_REACHED",
+  "P0-CLEANUP-PRIMARY": "NOT_REACHED",
+  "P0-REGRESSION-K68-FULL": "PASS",
+  "KINO-GOLDEN-PUBLIC": "PASS",
+  "KINO-INTENT-SWAP": "PASS",
+  "KINO-REQUEST-SWAP": "PASS",
+  "KINO-RECORD-SWAP": "PASS",
+  "KINO-INTENT-SAMEFD": "PASS",
+  "KINO-REQUEST-RECORD-SAMEFD": "PASS",
+  "KA-GOLDEN-FIXTURE": "PASS",
+  "KA-OWNED-INPUT": "PASS",
+  "KA-EXACT-FROZEN-FRAMES": "PASS",
+  "KA-NORMAL-TODAY": "PASS",
+  "KA-SLOT-DRIFT": "PASS",
+  "KA-VALID-OUTER-TAMPER": "PASS",
+  "KA-TYPED-IDENTITY": "PASS",
+  "KA-AUTHORITY-FS-GUARD": "PASS",
+  "KA-GIT-BOUND": "PASS",
+  "G-FIXTURE-LEGAL": "PASS",
+  "G-FS-BARRIER": "PASS",
+  "K-NORMAL-OS-CHAIN": "PASS",
+  "K-WIRE-EXPORTS": "EXPECTED_RED",
+  "K-MUTEX-BUSY": "PASS",
+  "K-PERMIT-NESTED": "PASS",
+  "K-PERMIT-FORGED": "PASS",
+  "K-PERMIT-EXPIRED": "PASS",
+  "K-PERMIT-CROSSROOT": "PASS",
+  "K-REQUEST-CLOSED": "PASS",
+  "K-REQUEST-ID": "PASS",
+  "K-REQUEST-CONFLICT": "PASS",
+  "K-REQUEST-ORDER": "PASS",
+  "K-ADMISSION-REGISTRY": "PASS",
+  "K-ADMISSION-DATE": "PASS",
+  "K-ADMISSION-RECORDING": "PASS",
+  "K-ADMISSION-DANGLING-INBOX": "PASS",
+  "K-HISTORY-DRIFT": "PASS",
+  "K-INTENT-ORDER": "PASS",
+  "K-OLD-PARTIAL-HOLD": "PASS",
+  "K-TERMINAL-RETRY": "PASS",
+  "K-TERMINAL-CORRUPT-INTENT": "PASS",
+  "K-TERMINAL-FOREIGN": "PASS",
+  "K-HISTORY-CHAIN": "PASS",
+  "K-PHYSICAL-ALIAS": "PASS",
+  "K-LOCK-INODE-SWAP": "PASS",
+  "K-PHYSICAL-FIFO": "PASS",
+  "K-CRASH-BOOTSTRAP": "PASS",
+  "K-CRASH-R-INTENT-FILE-FSYNC": "PASS",
+  "K-CRASH-R-INTENT-DIR-FSYNC": "PASS",
+  "K-CRASH-R-REQUEST-FILE-FSYNC": "PASS",
+  "K-CRASH-R-REQUEST-DIR-FSYNC": "PASS",
+  "K-CRASH-R-EVENT-FILE-FSYNC": "PASS",
+  "K-CRASH-R-EVENT-DIR-FSYNC": "PASS",
+  "K-CRASH-R-RECORD-FILE-FSYNC": "PASS",
+  "K-CRASH-R-RECORD-DIR-FSYNC": "PASS",
+  "K-CRASH-R-ACTIVE-FILE-FSYNC": "PASS",
+  "K-CRASH-R-ACTIVE-DIR-FSYNC": "PASS",
+  "K-CRASH-C-INTENT-FILE-FSYNC": "PASS",
+  "K-CRASH-C-INTENT-DIR-FSYNC": "PASS",
+  "K-CRASH-C-EVENT-FILE-FSYNC": "PASS",
+  "K-CRASH-C-EVENT-DIR-FSYNC": "PASS",
+  "K-CRASH-C-RECORD-FILE-FSYNC": "PASS",
+  "K-CRASH-C-RECORD-DIR-FSYNC": "PASS",
+  "K-CRASH-C-ACTIVE-AFTER-UNLINK": "PASS",
+  "K-CRASH-C-ACTIVE-UNLINK-DIR-FSYNC": "PASS",
+  "K-CRASH-C-INTENT-AFTER-UNLINK": "PASS",
+  "K-CRASH-C-INTENT-UNLINK-DIR-FSYNC": "PASS"
+}
+```
+
+請給ACCEPT_NARROW或具體未滿項。422 native tests 398PASS/24 expected缺產品FAIL=100case76PASS/22NOT_REACHED/2EXPECTED_RED，全部6goldenPASS/0HARNESS/skip/UNKNOWN；Node returncode1真保，不冒全綠。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-before-final-fulfilled-20261027

@@ -1,0 +1,10 @@
+{
+  "status": "CONTROLLER_METADATA_ASSERTION_BEFORE_RELEASE",
+  "original_error": "AssertionError: NONE; design adopted, source not accepted; explicit RELEASE still required",
+  "cause": "Root treated a descriptive NONE string as a Boolean pending flag",
+  "original_exit": 1,
+  "before_out_directory_or_release": true,
+  "product_mutations": 0,
+  "Cloud_submitted": false,
+  "resolution": "Check exact descriptive status plus adopted design discriminator; preserve all source/pin gates"
+}

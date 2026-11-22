@@ -1,0 +1,77 @@
+{
+  "status": "READY_FOR_ROOT_FULL_REVIEW_NOT_PI_SUBMITTED",
+  "at_utc": "2026-10-24T19:39:03.805069+00:00",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/complete-supplied-text-packet.md",
+      "bytes": 440668,
+      "sha256": "33240bb1fdc2d3d798e1c91e9f65129f51780b257e2cb11b4755f0e38e2c949d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/complete-packet-manifest.json",
+      "bytes": 7275,
+      "sha256": "2f50929d571abd31441555c2a0d3c07d1e43ea6c48492e46c3e95808b42d69ea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/complete-packet-sections.json",
+      "bytes": 20206,
+      "sha256": "7de15085233d11a3a7f034d1e0f1ae6e44abb2763c2531d9a7bd34a690efae05"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/complete-reading-map.md",
+      "bytes": 4028,
+      "sha256": "19f42e732d4be01fda70ab24f4d20fe18222be56d4d4f28d099394bceab0918c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-11-production-hunks.diff",
+      "bytes": 84419,
+      "sha256": "86341fd6fc7e660f8d6483c0359df0d073f0a6b1db403f7964f2404f7fd04660"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-5-changed-test-hunks.diff",
+      "bytes": 18616,
+      "sha256": "9884b6c105fc463699b434488936549583402de61899bed654ab8c32a1a891d9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/source-hunk-pins.json",
+      "bytes": 14756,
+      "sha256": "a3f55055d0ea36cf49f65fe525673c4c14099daca93312bb1e5472257a741592"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-actual-failure-blocks.txt",
+      "bytes": 3189,
+      "sha256": "a560280d0b7e68a7eb870b91ac75a34cc05ee52dc19f308fd10c89ea41305a86"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/source-version-proof-readback.json",
+      "bytes": 10700,
+      "sha256": "619337d68854e2b95b2e544f96709552f080b64aa1c3892920668e7f2ca59320"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/raw-run-readback-corrected.json",
+      "bytes": 43061,
+      "sha256": "8aae245a9919786d08fef2a520ad8e804719979f8364929fb8ba52d82f39f94f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/necessary-source-contexts-dedup.txt",
+      "bytes": 235085,
+      "sha256": "75e8e0e97e757df5426437f96e285b4cd7b72729d5b63fef30f61d06aaa12fd0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/context-dedup-mapping.json",
+      "bytes": 291023,
+      "sha256": "655b93ba1b96fef75b15deabfb40686a10fb452186e39edb9aca07f661f335ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/M-allowed-api-full.txt",
+      "bytes": 1736,
+      "sha256": "a5fbd1dd074760bbb45f027437f7fdcd1a56491876c7a52ad8ce18653688ccf4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/M-readonly-ports-notes-M-full.txt",
+      "bytes": 4784,
+      "sha256": "0598959a6a938a0b14a82efdea615b0b05aa333f7319ec8f00afcf8b8c23b888"
+    }
+  ],
+  "source_tests_Cloud_Pi_apply_index_refs": 0
+}

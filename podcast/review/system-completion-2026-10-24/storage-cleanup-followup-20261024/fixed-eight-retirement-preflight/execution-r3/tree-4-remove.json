@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "-C",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "worktree",
+    "remove",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024"
+  ],
+  "start": "2026-10-24T06:41:11.694064+00:00",
+  "end": "2026-10-24T06:41:12.364188+00:00",
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

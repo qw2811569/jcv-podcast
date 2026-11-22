@@ -1,0 +1,66 @@
+dev-2 raw stdout lines 283-306
+# Subtest: reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版
+not ok 45 - reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版
+  ---
+  duration_ms: 11.402055
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-podcast-delivery-job.test.mjs:402:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'WRITING_REVIEW_REQUIRED'
+    - 'REVIEW_PROCESS_WAITING'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'REVIEW_PROCESS_WAITING'
+  actual: 'WRITING_REVIEW_REQUIRED'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-podcast-delivery-job.test.mjs:416:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+
+final raw stdout lines 58-75
+# Subtest: 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+not ok 10 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+  ---
+  duration_ms: 122031.760211
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1068:1'
+  failureType: 'testCodeFailure'
+  error: 'race children never reached reservation'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1113:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+
+final raw stdout lines 125-142
+# Subtest: R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+not ok 18 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+  ---
+  duration_ms: 120929.40289
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1308:1'
+  failureType: 'testCodeFailure'
+  error: 'race children never reached reservation'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1337:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+

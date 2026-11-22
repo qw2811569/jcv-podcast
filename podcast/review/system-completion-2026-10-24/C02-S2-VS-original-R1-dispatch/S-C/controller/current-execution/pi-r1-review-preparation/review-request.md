@@ -1,0 +1,1 @@
+原Pi R1唯一複驗，supplied-text only，0tools/施工/測試，尚未送。依原工單/完整初審/同版hunks與真raw裁定source和proof，列欠缺port/證據，不授補修/重跑。原R1已用firstRED停；四writer窄PASS不推全C，shelltestfile新regexp錯未載入，原117不得推PASS。normal/雙OS/fullK2/C14/43rows90/CI/native/formal皆未驗/held。

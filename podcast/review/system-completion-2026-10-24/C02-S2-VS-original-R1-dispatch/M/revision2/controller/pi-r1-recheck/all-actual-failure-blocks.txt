@@ -1,0 +1,63 @@
+dev2 exact raw failure lines 6474-6492
+# Subtest: 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+not ok 1063 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+  ---
+  duration_ms: 2.255213
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:902:1'
+  failureType: 'testCodeFailure'
+  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:926:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+
+dev3 exact raw failure lines 2575-2593
+# Subtest: 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+not ok 426 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+  ---
+  duration_ms: 7.724127
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:902:1'
+  failureType: 'testCodeFailure'
+  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:926:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+
+final exact raw failure lines 6474-6492
+# Subtest: 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+not ok 1063 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+  ---
+  duration_ms: 7.916184
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:902:1'
+  failureType: 'testCodeFailure'
+  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:926:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+

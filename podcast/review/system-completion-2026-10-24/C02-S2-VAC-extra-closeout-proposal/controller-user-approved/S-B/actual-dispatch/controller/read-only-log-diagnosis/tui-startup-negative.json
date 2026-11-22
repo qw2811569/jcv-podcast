@@ -1,0 +1,15 @@
+{
+  "schema": "native-TUI-local-startup-negative/v1",
+  "kind": "CONTROLLER_PTY_CURSOR_QUERY_NOT_ANSWERED",
+  "public_error": "The cursor position could not be read within a normal duration",
+  "native_exit": 1,
+  "raw_TTY_bytes": 95,
+  "raw_TTY_sha256": "251a29e698db4383d6af43a6cfd4c5510aa28d43d23fac240ed22e63902bcd95",
+  "raw_TTY_saved": false,
+  "thinking_saved": false,
+  "native_task_details_opened": 0,
+  "scope": "Local memory-only PTY startup; not B/R service failure, capacity failure, author execution count, or proof the API lacks detail.",
+  "controller_mistake_acknowledged": true,
+  "client_restarts": 0,
+  "conservative_readback_limit_stop": true
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "9df48b7bcc543715b62311225c16d694990af08b",
+    "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/owner-delta-work-order.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574758,
+  "start_utc": "2026-10-24T20:00:31.684384+00:00",
+  "start_ns": 1792872031684396880,
+  "end_utc": "2026-10-24T20:00:31.704505+00:00",
+  "end_ns": 1792872031704527552,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

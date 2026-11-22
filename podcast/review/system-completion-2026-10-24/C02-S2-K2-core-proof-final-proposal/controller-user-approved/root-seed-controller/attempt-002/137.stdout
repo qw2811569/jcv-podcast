@@ -1,0 +1,219 @@
+{
+  "schema": "k2-u1-original16-map/v1",
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+  },
+  "finiteIDs": 16,
+  "cases": [
+    {
+      "finiteID": "O16-P0",
+      "input_mutation": "Normal factory, real default Date, prepare write→read; normal explicit CLI check/write is separate transport assertion",
+      "entry": "prepare+read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "WRITTEN/READY",
+        "critical": null,
+        "expected_guard": "normal source-only producer/read, applied_exceptions=[]"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N1",
+      "input_mutation": "B.purpose=INVALID_PURPOSE; request unchanged",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "PROFILE_INVALID",
+        "critical": true,
+        "expected_guard": "fresh profile/purpose equality"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N2",
+      "input_mutation": "G.scope.calendar_year=2027",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "fixed YearView scope"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N3",
+      "input_mutation": "G.exception_inventory=[]",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "known facts inventory"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N4",
+      "input_mutation": "D[twse].published={date:2026-10-22,at:2026-10-22T00:00:00+08:00,precision:date}",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "DESCRIPTOR_INVALID",
+        "critical": true,
+        "expected_guard": "descriptor exact published/date precision; no invented midnight"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N5",
+      "input_mutation": "Both request.policy_ref and B.policy_ref = actual original v2 full triple; update intent.request_sha256",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "POLICY_INVALID",
+        "critical": true,
+        "expected_guard": "effective-v3 policy guard, NOT linkage/hash"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N6",
+      "input_mutation": "Only B.source_cutoff_at=2026-10-24T01:55:00.844666+00:00; request untouched",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LINKAGE_INVALID",
+        "critical": true,
+        "expected_guard": "original B-only linkage case; NOT isolated 1us chronology"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-N7",
+      "input_mutation": "normal owned adoption.entry=OWNER_FINANCIAL_APPROVAL",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "ADOPTION_INVALID",
+        "critical": true,
+        "expected_guard": "engineering adoption entry"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "input_mutation": "G sources=[clone(TWSE),clone(TWSE)] AND append owned foreign bytes to TPEx text; retain original complete request/import five refs",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "exact twse+tpex census; separate REF tests independently prove missing TPEx is freshly read"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "input_mutation": "Only current registry ep68.status=recorded; immutable snapshot/E/date/slot unchanged",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "SUCCESS",
+        "critical": null,
+        "expected_guard": "identity projection permits status progress"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "input_mutation": "Only current active_episode→valid ep69 as original harness; same request/intent; prepare sameintent",
+      "entry": "sameintent prepare",
+      "reseal": "S",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "READY reused",
+        "critical": null,
+        "expected_guard": "sameintent no active requirement; bound_at and all 7 artifacts exact"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "input_mutation": "Copy B exact bytes to alternate-binding.json; caller/PIN/intent all point to alternate full triple; original B remains",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "PATH_INVALID",
+        "critical": true,
+        "expected_guard": "fixed B path, NOT missing-file/ref mismatch"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "input_mutation": "Create owned previous-binding.json from baseline B exact bytes and set B.previous_binding_ref to true nonnull full triple",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "REBIND_UNSUPPORTED",
+        "critical": true,
+        "expected_guard": "unsupported previous binding, NOT nonexistent reference/setup"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "input_mutation": "Consumer requiredRange.from=2026-13-01; all source/request artifacts baseline",
+      "entry": "read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "DATE_INVALID",
+        "critical": true,
+        "expected_guard": "typed actual date validation, not RangeError"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-API-data",
+      "input_mutation": "Read→refresh→synchronous leaf inspection, leaf callback exactly1; emit complete actual data",
+      "entry": "read/refresh/leaf",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "SUCCESS",
+        "critical": null,
+        "expected_guard": "G/B/annual/PQ/range accessible through new frozen private handles"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "input_mutation": "Second normal owned ep69 Friday 2026-11-13; request range11/09–20, cutoff11/13T20:00+08; original five inputs/PQ; normal producer→fresh requiredRange11/16–20",
+      "entry": "prepare+read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "WRITTEN/READY",
+        "critical": null,
+        "expected_guard": "generic coverage, not old fixed 11/02–06"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "M-original-R1-native-character-cap-readback/v1",
+  "at_utc": "2026-10-24T18:32:27.294059+00:00",
+  "status": "HELD_ORIGINAL_BYTES_PRESERVED_PENDING_ROOT_NEW_READONLY_INPUT_SEED",
+  "actual_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/actual-author-prompt.md",
+  "utf8_bytes": 124739,
+  "unicode_codepoints": 105449,
+  "utf16_units": 105449,
+  "sha256": "637ade500013d364a024458487c5c6791e15d2648a6da90b3600c57934f10b3b",
+  "over_native_100000_codepoints": 5449,
+  "over_native_100000_utf16": 5449,
+  "missing_required_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "role": "ORIGINAL_TICKET_FULL_TEXT",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "role": "CURRENT_AUTHORITY",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "role": "ORIGINAL_COMMON_CONTRACT",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "role": "ORIGINAL_PARTITION_BUDGET",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "role": "ORIGINAL_TEST_UNION",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "role": "INITIAL_PI_FULL_REPORT",
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/root-disposition.json",
+      "role": "ROOT_INITIAL_REJECT_DISPOSITION",
+      "bytes": 776,
+      "sha256": "e2562ddab7988a70091a936ebeb8d5fd35fbc501c7dae772ed434606493fe749"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "role": "CURRENT_UNSPENT_R1_RULING",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "role": "CURRENT_CANDIDATE_COMPACT_RECEIPT",
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8"
+    }
+  ],
+  "other_required_full_inline_items": {
+    "new_M_workorder_bytes": 6800,
+    "bounded_M_API_permission_bytes": 1735,
+    "bounded_M_notes_lines29_41_bytes": 4783
+  },
+  "three_authorities_Root_will_add_exact_to_new_Git": [
+    "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json"
+  ],
+  "revision2_limits": {
+    "Unicode_codepoints_max": 99000,
+    "utf16_units_max": 99000,
+    "utf8_bytes_max": 125000,
+    "native_hard_characters": 100000,
+    "native_OS_single_argv_bytes": 131071
+  },
+  "new_seed": null,
+  "new_tree": null,
+  "new_branch": null,
+  "source_tests_models_Pi_Git_or_submit": 0,
+  "recompose": 0,
+  "original_payload_changed": false
+}

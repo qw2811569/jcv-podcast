@@ -1,0 +1,96 @@
+{
+  "schema": "p3-review-tree-retirement-small-manifest/v1",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 2904,
+      "sha256": "1d5f3eb783355e7af4430ef32319abb1fcc299ed45499cd452f944990abe600f"
+    },
+    {
+      "path": "alias-permission-supplement.json",
+      "bytes": 605,
+      "sha256": "042c4a587b22e90853de852c37ae029cffa219c5a89a700ea7ed1c583207502c"
+    },
+    {
+      "path": "alias-permission-supplement.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "alias-snapshot.json",
+      "bytes": 874,
+      "sha256": "3864021a5b50c43313605f84e9b76d5985965e034ddb13a8bc4e9dfd038e447e"
+    },
+    {
+      "path": "audit.py",
+      "bytes": 17144,
+      "sha256": "d1768a79bfe00e8380c80a3fb0dd105ee5d386ad53a48d30ced48a8bcc5ed84f"
+    },
+    {
+      "path": "controller.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controller.stdout",
+      "bytes": 2973,
+      "sha256": "5c6e7dbd9e3699d7b64a68bbe8c6abc327067cf49b112d06e764d5889979213a"
+    },
+    {
+      "path": "final-summary.json",
+      "bytes": 2229,
+      "sha256": "5c9c46f67509dc1b03d4602c71e6b9af020e327394d4c03757f96c9f4e317bdf"
+    },
+    {
+      "path": "p3-calendar-fresh-s1-review-20261024.json",
+      "bytes": 2570,
+      "sha256": "67f25a57acb77cb18b09405abf0cb225aee674c7a4ea6b7ccc957a1568dea4b1"
+    },
+    {
+      "path": "p3-event-runtime-r4-review-20261024.json",
+      "bytes": 2562,
+      "sha256": "174d32a3f04c655711cc207ec1680f72b3121bdf676d9cde204907066ccbf927"
+    },
+    {
+      "path": "proc-exact-readonly.py",
+      "bytes": 2415,
+      "sha256": "384cbe983f215714f26f6a530aa3ce025d47e333c46e500fdcc6ebb05c6edb26"
+    },
+    {
+      "path": "process-privileged-snapshot.json",
+      "bytes": 1185,
+      "sha256": "ffe19823042cefa2474b91327f13dd8b0efc71e352b9bf05e8ca00ee32a8a7f0"
+    },
+    {
+      "path": "process-privileged.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "process-snapshot.json",
+      "bytes": 1018,
+      "sha256": "fb3278be0559641477d9ae28ebd16087a860db946744d1b1b9ed5937845b94c2"
+    },
+    {
+      "path": "root-pi-s1-manifest-check.json",
+      "bytes": 412,
+      "sha256": "aa832ab4c7a540c1629420b7825f4e6b0d5d1c9afcef766a0a8202245e5935ed"
+    },
+    {
+      "path": "root-preservation.json",
+      "bytes": 7568,
+      "sha256": "f1bcee32dcaaf0e974dc15178602bffd70b534ebbda93867208b04e09a0208ab"
+    },
+    {
+      "path": "runtime-reference-snapshot.json",
+      "bytes": 313,
+      "sha256": "242fa42c4293707d2125231c8c78b8b1b5c3582c8968673052350e611baae08f"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 2702,
+      "sha256": "0260380d63cca20a2606ee25020bcc5e7bd235b2aa9fe6e8c05144d35599efa1"
+    }
+  ],
+  "manifest_self_excluded": true
+}

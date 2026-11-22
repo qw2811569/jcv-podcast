@@ -1,0 +1,25 @@
+{
+  "schema": "SC-R1-execution/v1",
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs"
+  ],
+  "cwd": "/workspace/jcv-podcast",
+  "node_exec_path": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node_version": "v22.22.2",
+  "started_at": "2026-10-24T15:59:51.116591077Z",
+  "ended_at": "2026-10-24T15:59:54.146291221Z",
+  "exit_code": 1,
+  "result": "FIRST_NEW_RED_STOPPED",
+  "tests": 16,
+  "pass": 15,
+  "fail": 1,
+  "failure": "post-close-trigger.test.mjs SyntaxError: invalid regular expression (lone quantifier bracket) at line 1969",
+  "rerun": false,
+  "post_run_source_or_test_edits": false,
+  "same_final_before_after": true
+}

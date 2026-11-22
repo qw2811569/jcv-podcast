@@ -1,0 +1,8 @@
+{
+  "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/root-seed-readback-SUBMIT-RELEASE.json",
+  "bytes": 787,
+  "sha256": "92093cb258aa5b5ecc75f0f4f2e6761f6dabec746e59090e71e3e8fd7783cf93",
+  "seed": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "prompt_sha256": "c893b2914585c75800b388b836061d7d06476d0878cc65342aa6978bb1c7b8b5",
+  "prompt_exact_git": true
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "HEAD",
+    "--",
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "exit": 0,
+  "at": "2026-10-24T06:14:44.633675+00:00"
+}

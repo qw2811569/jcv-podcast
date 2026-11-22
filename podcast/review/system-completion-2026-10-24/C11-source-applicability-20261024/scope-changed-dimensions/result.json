@@ -1,0 +1,23 @@
+{
+  "id": "scope-changed-dimensions",
+  "synthetic": true,
+  "cliExecuted": true,
+  "node": "v24.13.1",
+  "exit": 1,
+  "signal": null,
+  "error": null,
+  "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+  "receiptUnchanged": true,
+  "receiptBeforeSha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d",
+  "receiptAfterSha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d",
+  "pngBytes": 92,
+  "pngSha256": "8bacbc82e43ad822c1b2cd4452fe5003b053f2a6bf29669ab5603c46ca490f9b",
+  "pngIhdrSize": "3x2",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels"
+  },
+  "expectedRejection": "尺寸已改變"
+}

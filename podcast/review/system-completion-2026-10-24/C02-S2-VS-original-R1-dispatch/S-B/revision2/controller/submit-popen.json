@@ -1,0 +1,11 @@
+{
+  "pid": 3521386,
+  "started_at_utc": "2026-10-24T18:02:56.469630+00:00",
+  "started_at_ns": 1792864976469657402,
+  "popen_at_utc": "2026-10-24T18:02:56.471798+00:00",
+  "popen_at_ns": 1792864976471816325,
+  "actual_argv_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit.argv.json",
+  "actual_last_argv_utf8_bytes": 122494,
+  "actual_last_argv_sha256": "9bbe55945f0fe14b5f1874af76fc8d518c0df2924ae5d2a21a7688a932b66dc8",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024"
+}

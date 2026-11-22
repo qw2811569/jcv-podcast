@@ -1,0 +1,11 @@
+{
+  "original_path": "before.json",
+  "lossless_archive": "before.json.gz",
+  "raw_bytes": 63678,
+  "raw_sha256": "cf98bb443627aee9cee10e0992242ee5214ce9e7656e9b8a5d1fb2cdc76e4b74",
+  "compressed_bytes": 12132,
+  "compressed_sha256": "c86d1c3f9f547b77243681541d2746e90c13d31bb771b2e5ab252f69c39069a8",
+  "raw_exact_equals_final_after_snapshot": true,
+  "readback": "gzip -dc before.json.gz",
+  "reason": "Preserve exact first snapshot bytes while bounding evidence; no source/evidence assertions removed."
+}

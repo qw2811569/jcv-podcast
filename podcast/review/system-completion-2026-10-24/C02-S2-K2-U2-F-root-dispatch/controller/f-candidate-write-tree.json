@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-10-24T12:10:31.861741+00:00",
+  "finished_at": "2026-10-24T12:10:31.901528+00:00",
+  "argv": [
+    "git",
+    "write-tree"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "exit": 0,
+  "stdin_sha256": null,
+  "stdout_sha256": "df46f62d4d6179ab7526ef78f8734d8c628a1640439600395e18af784924917c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

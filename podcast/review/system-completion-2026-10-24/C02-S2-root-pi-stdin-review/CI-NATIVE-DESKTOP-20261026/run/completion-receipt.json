@@ -1,0 +1,220 @@
+{
+  "schema": "C02-S2-root-pi-stdin-completion/v1",
+  "owner": "CI-NATIVE-DESKTOP-20261026",
+  "status": "COMPLETED_REVIEW_NOT_SOURCE_ACCEPTANCE",
+  "start_UTC": "2026-10-26T15:23:16.662141+00:00",
+  "start_ns": 1793028196662163517,
+  "end_UTC": "2026-10-26T15:24:00.175569+00:00",
+  "end_ns": 1793028240175593769,
+  "PID": 3155588,
+  "exit": 0,
+  "argv": [
+    "/home/chenkuichen/.local/bin/pi-gpt",
+    "--mode",
+    "json",
+    "-p",
+    "--session",
+    "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+    "--no-tools",
+    "--no-extensions",
+    "--no-mcp",
+    "--no-skills",
+    "--no-prompt-templates",
+    "--no-context-files"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "stream_pins": {
+    "stdin_sent_bytes": 86729,
+    "stdout_raw_bytes": 544740,
+    "stdout_raw_sha256": "609996d1e47c0a89c2eb0dbdab3d9604d30119ef4efd745c55cdcd9be7ddb1cc",
+    "stderr_raw_bytes": 0,
+    "stderr_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_eof": true,
+    "stderr_eof": true,
+    "raw_stdout_stderr_never_stored": true
+  },
+  "runtime_process": {
+    "PID": 3155588,
+    "exe": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "cmdline_shape": "process_title_pi",
+    "pinned_wrapper_expansion": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "/home/chenkuichen/.local/bin/pi",
+      "--model",
+      "openai-codex/gpt-6.1-sol",
+      "--mode",
+      "json",
+      "-p",
+      "--session",
+      "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+      "--no-tools",
+      "--no-extensions",
+      "--no-mcp",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--no-context-files"
+    ],
+    "argv_raw_bytes": 385,
+    "argv_raw_sha256": "1438f55f02398baa68767753d2393169239241630f171a53372c8e24475693e1",
+    "observed_UTC": "2026-10-26T15:23:18.351196+00:00",
+    "Node_version_from_pinned_binary": "v24.13.1"
+  },
+  "input_pins": {
+    "release": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-DESKTOP-20261026/root-release.json",
+      "bytes": 1225,
+      "sha256": "fb914d965eb6df72b28e00e62aa7f60c66a96975f68a6649f3e4070130fb0d15",
+      "dev": 2049,
+      "inode": 13658658,
+      "mtime_ns": 1793028193973821176
+    },
+    "packet": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/triad/ci-native-source-review/packet.md",
+      "bytes": 86488,
+      "sha256": "c2a368bc3a53b10ad426efbf212e3853baca9e2fc00debd33c43a6c38dfe825c",
+      "dev": 2049,
+      "inode": 8686905,
+      "mtime_ns": 1793028193449960556
+    },
+    "actualstdin": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-DESKTOP-20261026/actualstdin.txt",
+      "bytes": 86729,
+      "sha256": "9be9933f76b3cabb1db5e3e0b47ee20714cce40f87a68bbd2f61b51811426687",
+      "dev": 2049,
+      "inode": 13658655,
+      "mtime_ns": 1793028193645923413
+    },
+    "effective": {
+      "bytes": 86729,
+      "sha256": "9be9933f76b3cabb1db5e3e0b47ee20714cce40f87a68bbd2f61b51811426687"
+    },
+    "runtime": [
+      {
+        "path": "/home/chenkuichen/.local/bin/pi-gpt",
+        "bytes": 339,
+        "sha256": "0e788a6f9ebc4530e3d8699516c3bc8387d6fa86f758d89243969b252f70abfb",
+        "dev": 2049,
+        "inode": 553842,
+        "mtime_ns": 1791191744811842741
+      },
+      {
+        "path": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "bytes": 122523096,
+        "sha256": "d95de52ccb76fb2c5775bf176f29f3025e4b19352c092aad51ce5d930717359f",
+        "dev": 2049,
+        "inode": 531307,
+        "mtime_ns": 1770699587000000000
+      },
+      {
+        "path": "/home/chenkuichen/.local/lib/node_modules/@earendil-works/pi-coding-agent/package.json",
+        "bytes": 4091,
+        "sha256": "c662a36f8bc47843393a60dc8616a34dfcc8376e8fcc96dbc2f1020c60e38e2a",
+        "dev": 2049,
+        "inode": 1592077,
+        "mtime_ns": 1791475405810095184
+      },
+      {
+        "path": "/home/chenkuichen/.local/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+        "bytes": 160,
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "dev": 2049,
+        "inode": 1588291,
+        "mtime_ns": 1791475404802096165
+      },
+      {
+        "path": "/home/chenkuichen/.local/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli-runtime.js",
+        "bytes": 945,
+        "sha256": "c30fd8f7f1a50fdf4860b87613fc6e906d04cc1d4646360826e001abbd1f2152",
+        "dev": 2049,
+        "inode": 1588253,
+        "mtime_ns": 1791475404797096170
+      },
+      {
+        "path": "/home/chenkuichen/.local/lib/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-OIM2DMFI.js",
+        "bytes": 3476813,
+        "sha256": "463db439b55a9c580d4c153492dcdd4e215fe4709ee71a876d4edff1074cdb8f",
+        "dev": 2049,
+        "inode": 1586787,
+        "mtime_ns": 1791475404604096358
+      }
+    ]
+  },
+  "session_before": {
+    "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+    "bytes": 16758975,
+    "sha256": "5a8b65e40b2d373cb6fe8a02ee4a54f1daab3fb32ecb2fa04e6944fad742d4b4",
+    "dev": 2049,
+    "inode": 8472467,
+    "mtime_ns": 1793026657069517860,
+    "header": {
+      "type": "session",
+      "version": 3,
+      "id": "05a23126-0698-47a3-a147-e0cd01493812",
+      "timestamp": "2026-10-23T05:28:27.509Z",
+      "cwd": "/home/chenkuichen/app/jcv-podcast"
+    },
+    "header_sha256": "a67d877e646e7b2523ccfa93589751d688739b742e9f9c3fa29ce7e4297c6c09"
+  },
+  "session_verification": {
+    "before": {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+      "bytes": 16758975,
+      "sha256": "5a8b65e40b2d373cb6fe8a02ee4a54f1daab3fb32ecb2fa04e6944fad742d4b4",
+      "dev": 2049,
+      "inode": 8472467,
+      "mtime_ns": 1793026657069517860,
+      "header": {
+        "type": "session",
+        "version": 3,
+        "id": "05a23126-0698-47a3-a147-e0cd01493812",
+        "timestamp": "2026-10-23T05:28:27.509Z",
+        "cwd": "/home/chenkuichen/app/jcv-podcast"
+      },
+      "header_sha256": "a67d877e646e7b2523ccfa93589751d688739b742e9f9c3fa29ce7e4297c6c09"
+    },
+    "verified": true,
+    "failures": [],
+    "after": {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+      "bytes": 16853727,
+      "sha256": "55152125c8d094d28556259fbe54b4b27e9bb38cfe94f556b72547ff58a83398",
+      "dev": 2049,
+      "inode": 8472467,
+      "mtime_ns": 1793028236936906661
+    },
+    "after_header_sha256": "a67d877e646e7b2523ccfa93589751d688739b742e9f9c3fa29ce7e4297c6c09",
+    "old_prefix_exact": true,
+    "new_user_count": 1,
+    "new_assistant_count": 1,
+    "session_tool_calls": 0,
+    "new_user_bytes": 86729,
+    "new_user_sha256": "9be9933f76b3cabb1db5e3e0b47ee20714cce40f87a68bbd2f61b51811426687",
+    "new_assistant_text_sha256": "44667009d1e51a7400aee35122cf00385aadb37f817c3ae73cd6cb2f05f9f894"
+  },
+  "event_counts": {
+    "session": 1,
+    "agent_start": 1,
+    "turn_start": 1,
+    "message_start": 3,
+    "message_end": 3,
+    "message_update": 1033,
+    "turn_end": 1,
+    "agent_end": 1,
+    "agent_settled": 1
+  },
+  "agent_end": 1,
+  "parser_errors_metadata_only": [],
+  "toolcall_count": 0,
+  "tool_execution_count": 0,
+  "failures": [],
+  "own_lock_inode_removed": true,
+  "sentinel_never_cleared": true,
+  "new_Pi_session": false,
+  "automatic_retry": false,
+  "source_accepted": false,
+  "report": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-DESKTOP-20261026/run/report.md",
+    "bytes": 3712,
+    "sha256": "44667009d1e51a7400aee35122cf00385aadb37f817c3ae73cd6cb2f05f9f894"
+  }
+}

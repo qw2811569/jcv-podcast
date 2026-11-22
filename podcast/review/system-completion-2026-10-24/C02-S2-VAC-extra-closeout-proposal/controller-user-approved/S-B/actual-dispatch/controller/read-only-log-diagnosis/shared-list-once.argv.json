@@ -1,0 +1,8 @@
+[
+  "/home/chenkuichen/.local/bin/codex",
+  "cloud",
+  "list",
+  "--limit",
+  "20",
+  "--json"
+]

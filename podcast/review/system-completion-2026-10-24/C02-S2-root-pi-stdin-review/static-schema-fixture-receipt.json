@@ -1,0 +1,348 @@
+{
+  "schema": "C02-S2-pi-stdin-v2-static-schema-fixture/v1",
+  "at_utc": "2026-10-24T21:12:36.586388+00:00",
+  "state": "PREPARED_V2_NOT_RUN_STATIC_SCHEMA_ONLY",
+  "once_v2": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v2.py",
+    "bytes": 35014,
+    "sha256": "87990a294eae1b93f0e5d528b6bff1171908e36994d5e5a802712b882c0bd4a2",
+    "lines": 695
+  },
+  "frozen_originals_before_after_exact": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once.py",
+      "bytes": 32094,
+      "sha256": "10ad4fcd0e1e52f9887aacf9ac933d5cff92e29e03a07b6cb9c66c776833a8aa"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/submit-once.json",
+      "bytes": 940,
+      "sha256": "e8e217b607345e2ce994ee574f27da5acf5c0c0e6f2e7e86c9630c1dcd960b07"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/completion-receipt.json",
+      "bytes": 8099,
+      "sha256": "801b6d93a2d10dcb45391b70edf20f714c073c3a15e904d4823ac78da5e2941a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/envelope.json",
+      "bytes": 8099,
+      "sha256": "801b6d93a2d10dcb45391b70edf20f714c073c3a15e904d4823ac78da5e2941a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/report.md",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/public-events.ndjson",
+      "bytes": 212,
+      "sha256": "615527005c2b4f4bca64d9de8f9d158e73061cb407481a0baf67eccc1b8594ca"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/session-public.ndjson",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_of_observed_shape": {
+    "receipt": "T/run/completion-receipt.json",
+    "native_appended_entry_bytes": 931,
+    "role": "system",
+    "message_keys": [
+      "role",
+      "content",
+      "sections",
+      "timestamp",
+      "toolsRemoved"
+    ],
+    "sections_keys": [
+      "tools",
+      "project_context",
+      "runtime_guidelines",
+      "skill_catalog"
+    ],
+    "toolsRemoved_count": 21,
+    "native_content_section_values_or_tool_names_not_copied": true,
+    "installed_source": [
+      "core/agent-session.js:759-765",
+      "core/agent-session.js:1295-1308"
+    ]
+  },
+  "static_method": "compile and ast.parse in RAM; execute only explicitly selected pure schema function/class AST definitions; no helper import/main/admit/filesystem/session/native process call",
+  "executed_AST_definition_names": [
+    "Events",
+    "Held",
+    "finite_float",
+    "json_load",
+    "need",
+    "pairs",
+    "public_message",
+    "sha",
+    "text_content",
+    "usage_metadata"
+  ],
+  "cases": [
+    {
+      "name": "native_shaped_system_metadata_only",
+      "fixture": "synthetic matching observed role/key/type shape; no native contents copied",
+      "input_message": {
+        "role": "system",
+        "content": "STATIC_SYSTEM_CONTENT_CANARY",
+        "sections": {
+          "tools": "STATIC_SECTION_VALUE_CANARY",
+          "project_context": null,
+          "runtime_guidelines": null,
+          "skill_catalog": null
+        },
+        "timestamp": 0,
+        "toolsRemoved": [
+          {
+            "name": "STATIC_REMOVED_TOOL_0"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_1"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_2"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_3"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_4"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_5"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_6"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_7"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_8"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_9"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_10"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_11"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_12"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_13"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_14"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_15"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_16"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_17"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_18"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_19"
+          },
+          {
+            "name": "STATIC_REMOVED_TOOL_20"
+          }
+        ]
+      },
+      "output_metadata": {
+        "role": "system",
+        "timestamp": 0,
+        "content_bytes": 28,
+        "content_sha256": "19c394668d8d0e96a652978aa42c6b5e652ae126aa4dbd17b10e534abe44c733",
+        "sections_count": 4,
+        "section_keys": [
+          "tools",
+          "project_context",
+          "runtime_guidelines",
+          "skill_catalog"
+        ],
+        "section_value_types": {
+          "tools": "string",
+          "project_context": "null",
+          "runtime_guidelines": "null",
+          "skill_catalog": "null"
+        },
+        "tools_added_count": 0,
+        "tools_removed_count": 21,
+        "tool_call_blocks": 0,
+        "dropped_unknown_blocks": 0
+      },
+      "returned_text_empty": true,
+      "content_section_values_tool_names_not_in_output": true,
+      "result": "STATIC_SCHEMA_PASS"
+    },
+    {
+      "name": "system_start_end_agent_end_projection",
+      "public_events": [
+        {
+          "type": "message_start",
+          "message": {
+            "role": "system",
+            "timestamp": 0,
+            "content_bytes": 28,
+            "content_sha256": "19c394668d8d0e96a652978aa42c6b5e652ae126aa4dbd17b10e534abe44c733",
+            "sections_count": 4,
+            "section_keys": [
+              "tools",
+              "project_context",
+              "runtime_guidelines",
+              "skill_catalog"
+            ],
+            "section_value_types": {
+              "tools": "string",
+              "project_context": "null",
+              "runtime_guidelines": "null",
+              "skill_catalog": "null"
+            },
+            "tools_added_count": 0,
+            "tools_removed_count": 21,
+            "tool_call_blocks": 0,
+            "dropped_unknown_blocks": 0
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 0,
+            "content_bytes": 28,
+            "content_sha256": "19c394668d8d0e96a652978aa42c6b5e652ae126aa4dbd17b10e534abe44c733",
+            "sections_count": 4,
+            "section_keys": [
+              "tools",
+              "project_context",
+              "runtime_guidelines",
+              "skill_catalog"
+            ],
+            "section_value_types": {
+              "tools": "string",
+              "project_context": "null",
+              "runtime_guidelines": "null",
+              "skill_catalog": "null"
+            },
+            "tools_added_count": 0,
+            "tools_removed_count": 21,
+            "tool_call_blocks": 0,
+            "dropped_unknown_blocks": 0
+          }
+        },
+        {
+          "type": "agent_end",
+          "willRetry": false,
+          "messages": [
+            {
+              "role": "system",
+              "timestamp": 0,
+              "content_bytes": 28,
+              "content_sha256": "19c394668d8d0e96a652978aa42c6b5e652ae126aa4dbd17b10e534abe44c733",
+              "sections_count": 4,
+              "section_keys": [
+                "tools",
+                "project_context",
+                "runtime_guidelines",
+                "skill_catalog"
+              ],
+              "section_value_types": {
+                "tools": "string",
+                "project_context": "null",
+                "runtime_guidelines": "null",
+                "skill_catalog": "null"
+              },
+              "tools_added_count": 0,
+              "tools_removed_count": 21,
+              "tool_call_blocks": 0,
+              "dropped_unknown_blocks": 0
+            }
+          ]
+        }
+      ],
+      "toolcall_count": 0,
+      "execution_count": 0,
+      "system_not_counted_as_assistant": true,
+      "no_review_completion_claim": true,
+      "result": "STATIC_SCHEMA_PASS"
+    },
+    {
+      "name": "unknown_role_remains_rejected",
+      "code": "MESSAGE_ROLE_FORMAT",
+      "result": "STATIC_SCHEMA_PASS"
+    },
+    {
+      "name": "invalid_JSON_EOF_tail",
+      "raw_fixture_bytes": 65,
+      "raw_fixture_sha256": "d8d4512cb0e0bc50e87c2193cfd1e1bb6162a5b64c3b1d042a5f93dd43815a68",
+      "public_negative_metadata": {
+        "type": "controller_parse_error",
+        "code": "JSON_INVALID",
+        "phase": "EOF_tail",
+        "raw_line_without_LF_bytes": 65,
+        "raw_line_without_LF_sha256": "d8d4512cb0e0bc50e87c2193cfd1e1bb6162a5b64c3b1d042a5f93dd43815a68",
+        "JSON_position": {
+          "line": 1,
+          "column": 41,
+          "character": 40
+        }
+      },
+      "agent_end": 0,
+      "no_review_completion_claim": true,
+      "result": "STATIC_SCHEMA_PASS"
+    },
+    {
+      "name": "invalid_JSON_complete_line",
+      "raw_fixture_bytes": 23,
+      "raw_fixture_sha256": "53d65e7aa00bc6365c26c575e1317a7f8a379564b3636168613417ad2e1e935f",
+      "public_negative_metadata": {
+        "type": "controller_parse_error",
+        "code": "JSON_INVALID",
+        "phase": "complete_line",
+        "raw_line_without_LF_bytes": 23,
+        "raw_line_without_LF_sha256": "53d65e7aa00bc6365c26c575e1317a7f8a379564b3636168613417ad2e1e935f",
+        "JSON_position": {
+          "line": 1,
+          "column": 23,
+          "character": 22
+        }
+      },
+      "agent_end": 0,
+      "no_review_completion_claim": true,
+      "result": "STATIC_SCHEMA_PASS"
+    },
+    {
+      "name": "added_declaration_does_not_relax_no_tools",
+      "failure": [
+        "TOOLS_DECLARED_DESPITE_NO_TOOLS"
+      ],
+      "declarations_added": 1,
+      "actual_toolcall_count": 0,
+      "actual_execution_count": 0,
+      "result": "STATIC_SCHEMA_PASS"
+    }
+  ],
+  "compile_JSON_whitespace_checks": "PASS_STATIC_ONLY",
+  "Popen_AST_calls": 1,
+  "helper_location_and_self_pin_use": "BASE/once-v2.py",
+  "same_old_owner_sentinel_still_blocks_repeat": "No alternate namespace, sentinel clearing or attempt reset introduced; T original sentinel preserved",
+  "minimal_source_delta_U3": "--- once.py (frozen)\n+++ once-v2.py (not run)\n@@ -76,6 +76,10 @@\n     try:\n         return json.loads(data, object_pairs_hook=pairs, parse_float=finite_float,\n                           parse_constant=lambda _: (_ for _ in ()).throw(Held('JSON_NONFINITE')))\n+    except json.JSONDecodeError as exc:\n+        issue = Held('JSON_INVALID')\n+        issue.position = {'line': exc.lineno, 'column': exc.colno, 'character': exc.pos}\n+        raise issue from None\n     except (ValueError, UnicodeError):\n         raise Held('JSON_INVALID') from None\n \n@@ -174,7 +178,32 @@\n def public_message(message, include_text=False):\n     need(type(message) is dict, 'MESSAGE_FORMAT')\n     role = message.get('role')\n-    need(role in ('user', 'assistant', 'toolResult'), 'MESSAGE_ROLE_FORMAT')\n+    need(role in ('system', 'user', 'assistant', 'toolResult'), 'MESSAGE_ROLE_FORMAT')\n+    if role == 'system':\n+        # Native Pi emits a structured prompt/tool-loadout patch before the user.\n+        # Its content/section values/tool definitions never enter public output.\n+        need(set(message) <= {'role', 'content', 'sections', 'timestamp', 'toolsAdded', 'toolsRemoved'},\n+             'SYSTEM_MESSAGE_KEYS')\n+        need(type(message.get('content')) is str, 'SYSTEM_CONTENT_FORMAT')\n+        sections = message.get('sections', {})\n+        need(type(sections) is dict and all(type(k) is str and\n+             (v is None or type(v) is str) for k, v in sections.items()), 'SYSTEM_SECTIONS_FORMAT')\n+        added, removed = message.get('toolsAdded', []), message.get('toolsRemoved', [])\n+        need(type(added) is list and type(removed) is list, 'SYSTEM_TOOL_DECLARATIONS_FORMAT')\n+        need(all(type(item) is dict and type(item.get('name')) is str for item in added) and\n+             all(type(item) is dict and set(item) == {'name'} and type(item['name']) is str\n+                 for item in removed), 'SYSTEM_TOOL_DECLARATIONS_FORMAT')\n+        timestamp = message.get('timestamp')\n+        need(type(timestamp) in (int, float) and math.isfinite(timestamp), 'SYSTEM_TIMESTAMP_FORMAT')\n+        content = message['content'].encode()\n+        public = {'role': 'system', 'timestamp': timestamp,\n+                  'content_bytes': len(content), 'content_sha256': sha(content),\n+                  'sections_count': len(sections), 'section_keys': list(sections),\n+                  'section_value_types': {k: 'null' if v is None else 'string'\n+                                          for k, v in sections.items()},\n+                  'tools_added_count': len(added), 'tools_removed_count': len(removed),\n+                  'tool_call_blocks': 0, 'dropped_unknown_blocks': 0}\n+        return public, ''\n     text, calls, unknown = text_content(message)\n     out = {'role': role, 'text_bytes': len(text.encode()), 'text_sha256': sha(text.encode()),\n            'tool_call_blocks': calls, 'dropped_unknown_blocks': unknown}\n@@ -207,6 +236,7 @@\n         self.errors = []\n         self.runtime_process = None\n         self.stream_pins = {}\n+        self.parse_errors = []\n \n     def issue(self, code):\n         if code not in self.errors:\n@@ -217,14 +247,27 @@\n         self.tool_calls += out['tool_call_blocks'] + int(out['role'] == 'toolResult')\n         if out['dropped_unknown_blocks']:\n             self.issue('UNKNOWN_MESSAGE_BLOCK')\n+        if out.get('tools_added_count', 0):\n+            self.issue('TOOLS_DECLARED_DESPITE_NO_TOOLS')\n         if out['role'] == 'assistant' and (out.get('errorMessage') or out.get('stopReason') in ('error', 'aborted')):\n             self.issue('ASSISTANT_ERROR')\n         return out, text\n \n-    def line(self, raw, proc):\n+    def line(self, raw, proc, phase='complete_line'):\n         if not raw.strip():\n             return\n-        event = json_load(raw)\n+        try:\n+            event = json_load(raw)\n+        except Held as exc:\n+            record = {'type': 'controller_parse_error', 'code': str(exc), 'phase': phase,\n+                      'raw_line_without_LF_bytes': len(raw),\n+                      'raw_line_without_LF_sha256': sha(raw)}\n+            if hasattr(exc, 'position'):\n+                record['JSON_position'] = exc.position\n+            self.parse_errors.append(record)\n+            self.stream.write(json.dumps(record, ensure_ascii=False) + '\\n')\n+            self.stream.flush()\n+            raise\n         need(type(event) is dict and type(event.get('type')) is str, 'EVENT_FORMAT')\n         kind = event['type']\n         known = self.SIMPLE | {'session', 'message_start', 'message_update', 'message_end',\n@@ -375,7 +418,7 @@\n                     stream.close()\n                     if name == 'stdout' and pending:\n                         try:\n-                            events.line(pending, proc)\n+                            events.line(pending, proc, phase='EOF_tail')\n                         except Held as exc:\n                             events.issue(str(exc))\n                         pending = b''\n@@ -387,7 +430,7 @@\n                     while b'\\n' in pending:\n                         line, pending = pending.split(b'\\n', 1)\n                         try:\n-                            events.line(line, proc)\n+                            events.line(line, proc, phase='complete_line')\n                         except Held as exc:\n                             events.issue(str(exc))\n             if proc.poll() is not None and 'stdin' in [k.data for k in selector.get_map().values()]:\n@@ -431,6 +474,7 @@\n             out, text = public_message(entry.get('message'), include_text=True)\n             tool_count += out['tool_call_blocks'] + int(out['role'] == 'toolResult')\n             need(out['dropped_unknown_blocks'] == 0, 'SESSION_UNKNOWN_MESSAGE_BLOCK')\n+            need(out.get('tools_added_count', 0) == 0, 'SESSION_TOOLS_DECLARED_DESPITE_NO_TOOLS')\n             row = {'type': 'message', 'message': out}\n             for key in ('id', 'parentId', 'timestamp'):\n                 value = entry.get(key)\n@@ -463,7 +507,7 @@\n \n \n def admit(owner):\n-    need(Path(__file__).resolve() == BASE / 'once.py', 'HELPER_WRONG_LOCATION')\n+    need(Path(__file__).resolve() == BASE / 'once-v2.py', 'HELPER_WRONG_LOCATION')\n     directory = BASE / owner\n     need(directory.is_dir() and directory.resolve(strict=True) == directory, 'OWNER_DIRECTORY_MISSING')\n     raw_release, release_pin = regular(directory / 'root-release.json')\n@@ -474,7 +518,7 @@\n     need(release['schema'] == 'C02-S2-root-pi-stdin-review-release/v1' and\n          release['decision'] == 'ROOT_NAMED_RUN_ONCE' and release['owner'] == owner and\n          type(release['at_utc']) is str and release['at_utc'], 'ROOT_RELEASE_REQUIRED')\n-    helper, _ = regular(BASE / 'once.py')\n+    helper, _ = regular(BASE / 'once-v2.py')\n     need(sha(helper) == release['helper_sha256'], 'HELPER_RELEASE_PIN_MISMATCH')\n     closed(release['packet'], ['path', 'bytes', 'sha256'], 'PACKET_PIN_KEYS')\n     need(type(release['packet']['path']) is str, 'PACKET_PATH_TYPE')\n@@ -622,6 +666,7 @@\n         'stream_pins': stream_pins, 'runtime_process': runtime_process,\n         'input_pins': input_pins, 'session_before': before, 'session_verification': session_pins,\n         'event_counts': events.counts if events else {}, 'agent_end': events.agent_end if events else 0,\n+        'parser_errors_metadata_only': events.parse_errors if events else [],\n         'toolcall_count': events.tool_calls if events else 0,\n         'tool_execution_count': events.tool_executions if events else 0,\n         'failures': failures, 'own_lock_inode_removed': lock_removed,\n",
+  "native_or_model_or_Pi_or_MCP_calls": 0,
+  "product_tests_or_product_changes_or_apply": 0,
+  "Root_release_written": false,
+  "live_transport_or_completed_review_PASS_claim": false
+}

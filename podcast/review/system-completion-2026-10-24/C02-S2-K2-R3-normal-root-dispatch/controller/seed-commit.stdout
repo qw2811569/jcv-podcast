@@ -1,0 +1,25 @@
+[p3/calendar-normal-k2-20261024 6619fe96] docs: seed K2 R3 from explicitly unaccepted native R2 progress
+ 26 files changed, 6779 insertions(+), 24 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/api-contract.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/evidence-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-attempt1.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-attempt1.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-pre-final.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-pre-final.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/boundedpins-after.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/boundedpins-before.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/harness.mjs
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/raw.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/raw.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/report.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/results.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/final-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/root-seed-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/work-order.md

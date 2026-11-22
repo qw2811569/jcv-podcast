@@ -1,0 +1,80 @@
+{
+  "status": "READONLY_DRAFT_PRE_R4_FINAL",
+  "observed_test_worktree_head": "6aedc34c59e8fd6b7478b98dfc7be18d97c05f0c",
+  "R3_tree_reference": "15bb826cd85e3125a3cac8f3b830e5ac4ed2956b",
+  "future_helper_seal": "PENDING_R4_FINAL_SOURCE_AND_ROOT_TEST_RELEASE",
+  "files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/report.md",
+      "bytes": 11987,
+      "sha256": "f94ad2763c97f77806b4e7b6931962a16c0b5294fe1e32050d0e96d529d62b89"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/harness.mjs",
+      "bytes": 9892,
+      "sha256": "72ae74b723cbbb586c18c02d2fbee93449586e18f04193a5b17956a9a6667f6e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/results.json",
+      "bytes": 210676,
+      "sha256": "2040fca3ad6fcdf09eda058ee757052f50a8900a72440aa5384f9f4f419c62bf"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/runtime.json",
+      "bytes": 1361,
+      "sha256": "3638ff1365f1a6ad160aa32cca349c77367eb3d80c2dcf382a607ad9c23c5646"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json",
+      "bytes": 3331,
+      "sha256": "dfd232fd2ed8131396112793e80a0556a9494e11db7c9c888107e80df1e0b98f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/native-author-originals/runtime.json",
+      "bytes": 1003,
+      "sha256": "669dac3083c94b6486583f6c668ea983894ab253982c843b096689b0530a9ada"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/work-order-draft.md",
+      "bytes": 4824,
+      "sha256": "af863cd6a829daee4533eb5cdbee4e833d681dca8223da4f30ea6e9f270ee574"
+    }
+  ],
+  "documents": [
+    {
+      "path": "author-prompt.md",
+      "bytes": 2245,
+      "sha256": "1da96a0979c56065c57583582454f5c9e235182c141135d8e9605fa08b5be602"
+    },
+    {
+      "path": "case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+    },
+    {
+      "path": "work-order.md",
+      "bytes": 8400,
+      "sha256": "130f2dd9aa1474d0afb67bca555b4ca9066b7fa70f40f2a4580320e47f97942e"
+    }
+  ]
+}

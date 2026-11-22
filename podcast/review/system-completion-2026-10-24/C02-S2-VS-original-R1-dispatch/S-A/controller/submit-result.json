@@ -1,0 +1,32 @@
+{
+  "schema": "SA-original-R1-native-submit-result/v1",
+  "started_at": "2026-10-24T16:16:17.511777+00:00",
+  "finished_at": "2026-10-24T16:16:23.325878+00:00",
+  "start_time_ns": "1792858577511788355",
+  "elapsed_ns": "5814123030",
+  "pid": 3293780,
+  "exit": 0,
+  "task_id": "task_e_6adcd9d5901483239e21b51f948497c1",
+  "observed_ids": [
+    "task_e_6adcd9d5901483239e21b51f948497c1"
+  ],
+  "status": "SUBMITTED_REAL_ID",
+  "actual_full_argv_file": "submit.argv.json",
+  "prompt_bytes": 101211,
+  "prompt_sha256": "b9285efb57f3787613742db7a58db2a6265e08e3f9aaf35485714ecd1b72bd91",
+  "current_grant_in_actual_prompt": true,
+  "stdout_bytes": 72,
+  "stdout_sha256": "f3a0c98d13c7750d47fbcdb4a375a45fa277478f2efc06d57044c5ec7f9b06dd",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "attempts": 1,
+  "automatic_retry": false,
+  "no_resubmit": true,
+  "product_apply": 0,
+  "controller_tests": 0
+}

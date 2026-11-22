@@ -1,0 +1,3102 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原05a唯一foreign-ready source覆核／是否准H1
+
+0工具/執行/寫入/派工。本輪是ci-native-foreign-ready已封的Pi1 source gate，不是新source額度。true task task_e_6adf9cce0d8c83239a32bd943aca4bc6, seed219fc7d90e17e6e54d2da590f2c46999178b620a, treeab8e37d70a2109932b81598cd0c54c978ec09cef, 完整native diff159636B。產品只test指定method、helper d70/兩YAML/七pins不動；18其餘methods及method外bytes exact。舊identity0dev/final1 RED/其餘舊cap永保。
+
+Root與離線auditor已核44 regular原件789456B，archive每件bytes/SHA/mode還原；producer manifest未mode欄，所以只說tar實mode/讀回同，不假mode原pin。executed-test37c840...=候選，fullstderr2699B、19methods全部ok/Ran19/OK/exit0，單final166.683sec，before-after11pins exact。
+四case foreign真ready/proc PID/ticks/PPID/PGID/SID、NUL argv逐項==spawn，before-after六穩定欄一致、仍活且未被helper signals/reap；fixture最後自身bounded wait=-9。指定grandchild原discover exact edge後才escape，ACK+proc後才normal release或monitor fault，3direct wait/指定grandchild waited/zero residual-unknown，7frames=receipt+6streams真復原。全小派生JSON與全文source如下，原件解包/SHA是Root已驗事實，不冒你獨立工具執行。
+
+唯一native GET又核public11命令：1final/0dev，2fileChanges在final前、final後0產品patch；outer code-mode原稿安全摘要不可回證的界線明列。不是以自報當完整nativeargv。
+
+請裁 SOURCE/normal-proof ACCEPT_NARROW或REJECT、現在是否准H1。H1只accepted84+exact4CI產品，Root機械Git object採，不帶Root工單/Cloudproof。一次feature push自動native，已同意H1/H2總2job/各1，現在0。H2最終整合required4+第二native仍另門，舊PR32綠/CI6不借本次。
+
+Pretrial真native18:44：HOLD無/queue0/月時計算158.37<200/free92.09GB/AllowedCPUs6-7 MemoryMax4GiB/P3 inactivePID0，P1獨立CPU0-5 active不動；source採後push前再fresh同原只讀入口。原fixed status無RuntimeMax/MemoryHigh/當下creds-scratch/cgroup.procs，所以不假稱這些已preflight fresh核。替代界線請你裁：既有p3-runner-readback.py在job一開始嚴驗ownUID/host與loadedRuntimeMax恰50min，YAML既有show將實報MemoryHigh/Max/CPUs；installed guest controlSHA6ec=accepted84，原register已先clean（停自己P3、MainPID/cgroup0/ownscratch/creds清場不符則raise），之後才register/start，會產fresh cleanup receipt。這些源碼不改。是否可准沿此原fail-closed admission/H1取得新增native證據，pretrial未知照列，job後另取fresh guest/cgroup/creds/scratch並守本版1次？不能為湊readback改7pins/VM/metadata/audit或借P1lane。若不准請列真正必要且原owner可做的最小讀證，不設新任意root入口。
+
+source通過只簽CI supplemental十二舊Node檔與執行鏈；不代K/P0/Apps/mailbox/Desktop/formal/手機或原73。Root依本人授權決定實作與觸發，Pi本次只審。
+
+
+
+FILE ci-native-foreign-ready-root-audit.md bytes=5098 sha256=ba27119cc356d72757a39610cc8adaceb3407a435f6a3bb62dd427d217e10e94
+# CI foreign-ready：供原Pi source門
+
+**建議ADOPT_NARROW，待原Pi／Root裁定；本次未見未閉的同scope source阻點。**Task task_e_6adf9cce0d8c83239a32bd943aca4bc6，tree ab8e37d70a2109932b81598cd0c54c978ec09cef。未採source、叫Pi、push或CI，native trial仍0。
+
+原件前綴：cloud/ci-native-foreign-ready/。
+
+- root-archive-readback.json：44 regular files／789,456B，base64/gzip及逐件count/path/type/bytes/SHA全符，已安全還原unpacked，0原件執行。tar mode僅0600/0644、逐件還原讀回同；producer manifest缺mode，沒有假稱獨立mode pin。
+- root-case-readback.json：完整四case與source/pins比對。
+- native-event-recovery/public-validation-ledger.json：11個public命令、兩patch原時間／SHA鏈、完整command JSON/aggregate及單final計帳。
+
+## 封版與final
+
+test **38,263B／SHA256 37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd**，與archive executed-test.py逐byte同。對輸入05498e11…，只matrix方法變，其餘18方法的body／AST及方法外全部file bytes相同，無skip／減斷言。
+
+真final：Python3.11.15、PID6059，18:34:24.893711Z→18:37:11.913723Z，exit0／suite1／dev0。完整stderr2699B已全文讀：19具名methods各ok，footer **Ran 19 tests in 166.683s／OK**，stdout0B、無timeout；11件before/after pins同。舊identity四FAIL、handshake dev RED及全部舊cap保原。
+
+## 四case實核
+
+| case | foreign PID/ticks | grand PID/ticks | escape後PGID/SID | grand waited |
+|---|---|---|---|---|
+|setpgrp normal|6084/1034997|6089/1035483|6089/6086|6089|
+|setpgrp fault|6091/1035917|6096/1036311|6096/6093|6096|
+|setsid normal|6101/1036706|6106/1037099|6106/6106|6106|
+|setsid fault|6109/1037548|6114/1037962|6114/6114|6114|
+
+每case真foreign-ready檔、post-exec child原PID/ticks/PGID/SID對parent獨立/proc；NUL分割argv非空list逐項等spawn，before/after六穩定欄相同、非Z/X、pollNone。helper未signal/reap foreign；fixture finally自己kill/wait，四次均-9。
+
+source wrapper先呼original_discover、取指定grand owned/provenance再原樣return，沒有fake owned。事件真順序：foreign ready→edge/provenance→allow_escape→真setpgrp/setsid ack＋proc→normal才放parent／fault等下一monitor。Popen後立即try/finally，ready期限3秒；清foreign先於落proof，primary優先於cleanup/proof次錯。
+
+四case都有三direct非Z/ticks匹配OS snapshot與全部direct waited；normal三exit0，fault三-15且首OSError保留。指定grand exact waitpid/status15；residual/unknown/cleanup_failures空。七個閉合frame逐offset/length/strict base64/SHA重建receipt＋六streams，逐byte同原件；此24 streams全空流，沒有冒非空案例。
+
+## 真命令帳
+
+Root授權唯一GET：HTTP200、GET1／redirect-refresh-retry0、36 public typed nodes／redactions0。safe原件先durable，1,769,934B；沒有存raw/private/credentials，也未再GET。wrapper／原helper／schema分別pin。
+
+兩turn view相同只計一次，**11個completed commandExecution：可見產品驗證0dev／1final，沒有額外compile/filter/第二suite**。event85／exec-6d283d4f-ee26-48dc-b12c-6c4b3b1b8642是唯一Root capture；e80c1cc6…封定controller只一個Popen及固定suite argv。event25 Python heredoc經AST核只有Path/read_text/index/find/print來源片段，不能因文字含測試名算dev。
+
+fileChange43、55皆final前，機械順序套05498輸入正好還原37c全文，event61亦讀回37c。final後0產品fileChange，僅read/diffcheck、add/commit、make_pr文字artifact及報告。
+
+native command是rendered、aggregate是combined，未冒原OS argv/分離streams；suite argv另由封定capture與receipt核。app_server_events空，21個外層code-mode input由原safe policy留UNKNOWN摘要；本帳核完整public completed execution/fileChange/MCP效果層，不宣稱有JS原稿。界線交Pi判，不追加GET。
+
+## H1原前門source／保護pins
+
+helper d70b741d…、native/退休hosted YAML 0fe603f6…/7924ac3f…實際bytes吻合final；原7 protected pins同凍結baseline。未改7pins補pretrial未知。
+
+原R2 p3-runner-readback.py ce88ce65…只讀systemctl、核jcvp3ci/jcv-ci-1及 **RuntimeMaxUSec=3000000000（50min）**，錯即raise。原YAML在npm/selftests/三群之前已執行它，並show MainPID/ControlGroup/AllowedCPUs/**MemoryHigh/MemoryMax**；後者是輸出供Root核，不冒新增assert。原unit f604009b…為50min／MemoryHigh2G／Max4G／CPUs6-7。
+
+installed guest **6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb**，同final pin及18:44:42Z actualcontrolSHA。原register先clean：stop/active/PID/cgroup/ownership或I/O錯誤會拒，才重建scratch／移憑證並記creds/scratch receipt，之後有30GiB及start檢查。本輪未呼register，不把歷史cleanup代fresh。
+
+以上供Root/Pi決窄採後H1；沒有fresh補讀Runtime/MemoryHigh/creds/scratch。原H1 job具上述讀回，兩版各一次計畫仍須Root裁定。P1獨立CPU0–5不動；本票focused PASS不代真Node三群、native／Desktop／formal。
+
+END_FILE
+
+
+FILE cloud/ci-native-foreign-ready/root-case-readback.json bytes=19250 sha256=fff3bb8544b4dea52a25b7221aa2abc078f4883eff6f2acb98c36d408755b4d2
+{
+  "schema": "ci-native-foreign-ready-root-case-readback/v1",
+  "candidate_source_sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd",
+  "candidate_source_bytes": 38263,
+  "executed_source_matches_candidate": true,
+  "comparison_input_sha256": "05498e1108248660cd01572cf4cca1b3e4fd00ee35cbc2e168cca91baaa7f097",
+  "nineteen_methods": [
+    "SupervisorContracts.test_finalizer_real_normal_and_monitor_fault",
+    "SupervisorContracts.test_parent_edge_identity_pin",
+    "SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip",
+    "SupervisorContracts.test_log_frames_reject_corruption",
+    "SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected",
+    "SupervisorContracts.test_early_spawn_failure_cleans_started_group",
+    "SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group",
+    "SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant",
+    "SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned",
+    "SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child",
+    "SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt",
+    "SupervisorContracts.test_cleanup_signal_error_is_secondary_and_cannot_raise_green",
+    "SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap",
+    "SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green",
+    "StaticContracts.test_python_compiles_without_pyc",
+    "StaticContracts.test_fixed_groups_and_cli_are_closed",
+    "StaticContracts.test_workflow_single_native_job_and_exact_commands",
+    "StaticContracts.test_retired_hosted_and_protected_pins",
+    "StaticContracts.test_product_diff_allowlist"
+  ],
+  "changed_methods": [
+    "SupervisorContracts.test_finalizer_real_normal_and_monitor_fault"
+  ],
+  "other_18_bodies_and_ast_exact": true,
+  "outside_changed_method_bytes_exact": true,
+  "controller_summary_matches_raw_receipt": true,
+  "full_stderr_ok_19_no_skip": true,
+  "final_exit": 0,
+  "suite_invocations": 1,
+  "dev_cap": 0,
+  "final_cap": 1,
+  "all_11_before_after_pins_equal": true,
+  "protected_7_match_frozen_baseline": true,
+  "pins": {
+    "scripts/ci/podcast-desktop-preflight.py": {
+      "bytes": 26096,
+      "sha256": "d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64"
+    },
+    "scripts/ci/podcast-desktop-preflight.test.py": {
+      "bytes": 38263,
+      "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd"
+    },
+    ".github/workflows/podcast-desktop-preflight-native.yml": {
+      "bytes": 2829,
+      "sha256": "0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3"
+    },
+    ".github/workflows/podcast-desktop-preflight.yml": {
+      "bytes": 2472,
+      "sha256": "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7"
+    },
+    ".github/workflows/podcast-ci.yml": {
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+    },
+    ".github/workflows/friday-operator-ci.yml": {
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    "scripts/ci/p3-wake.py": {
+      "bytes": 6088,
+      "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+    },
+    "scripts/ci/p3-guest.py": {
+      "bytes": 13126,
+      "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+    },
+    "scripts/ci/jcv-p3-ci-runner.service": {
+      "bytes": 1726,
+      "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    "scripts/ci/p3-runner-readback.py": {
+      "bytes": 2086,
+      "sha256": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679"
+    },
+    "podcast/tools/friday-ci-contract.test.mjs": {
+      "bytes": 2905,
+      "sha256": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65"
+    }
+  },
+  "cases": [
+    {
+      "case": "setpgrp-fault",
+      "foreign_pid": 6091,
+      "foreign_ticks": 1035917,
+      "foreign_ready_file_sha256": "17fbb5d7c31df80b2e41ff8fda93df4c665400e2ff1a1e307d70ddac7807b53d",
+      "foreign_spawn_argv": [
+        "/root/.pyenv/versions/3.11.15/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+        "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-True/foreign-ready.json"
+      ],
+      "foreign_before": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-True/foreign-ready.json"
+        ],
+        "pgrp": 6091,
+        "pid": 6091,
+        "ppid": 6059,
+        "session": 6091,
+        "start_ticks": 1035917,
+        "state": "S"
+      },
+      "foreign_after": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-True/foreign-ready.json"
+        ],
+        "pgrp": 6091,
+        "pid": 6091,
+        "ppid": 6059,
+        "session": 6091,
+        "start_ticks": 1035917,
+        "state": "S"
+      },
+      "foreign_alive_after_supervisor": true,
+      "foreign_fixture_wait_returncode": -9,
+      "helper_no_foreign_signal_or_reap": true,
+      "grand_pid": 6096,
+      "grand_ticks": 1036311,
+      "provenance_parent_pid": 6093,
+      "provenance_parent_ticks": 1036300,
+      "pre_escape_pg_sid": [
+        6093,
+        6093
+      ],
+      "post_escape_pg_sid": [
+        6096,
+        6093
+      ],
+      "exact_grand_waitpid": 6096,
+      "grand_wait_status": 15,
+      "events": [
+        "foreign_ready_and_proc_identity_verified",
+        "original_discover_proved_edge_before_allow_escape",
+        "escape_ack_and_proc_identity_verified",
+        "next_monitor_fault_injected_while_parents_held"
+      ],
+      "three_direct_real_os_snapshot": true,
+      "direct_exits": [
+        -15,
+        -15,
+        -15
+      ],
+      "all_direct_waited": true,
+      "residual": [],
+      "unknown_adopted": [],
+      "cleanup_failures": [],
+      "primary_failure": {
+        "at": "2026-10-26T18:35:00.542220+00:00",
+        "error": "narrow monitor fault after provenance handshake",
+        "kind": "exception",
+        "type": "OSError"
+      },
+      "receipt_exit": 1,
+      "all_7_frames_byte_exact": true,
+      "all_6_streams_bytes": 0
+    },
+    {
+      "case": "setpgrp-normal",
+      "foreign_pid": 6084,
+      "foreign_ticks": 1034997,
+      "foreign_ready_file_sha256": "961c77d9f49077b21e85eda3aa3fb043acfc5810271fd30a9e782235fb98c674",
+      "foreign_spawn_argv": [
+        "/root/.pyenv/versions/3.11.15/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+        "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-False/foreign-ready.json"
+      ],
+      "foreign_before": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-False/foreign-ready.json"
+        ],
+        "pgrp": 6084,
+        "pid": 6084,
+        "ppid": 6059,
+        "session": 6084,
+        "start_ticks": 1034997,
+        "state": "S"
+      },
+      "foreign_after": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setpgrp-False/foreign-ready.json"
+        ],
+        "pgrp": 6084,
+        "pid": 6084,
+        "ppid": 6059,
+        "session": 6084,
+        "start_ticks": 1034997,
+        "state": "S"
+      },
+      "foreign_alive_after_supervisor": true,
+      "foreign_fixture_wait_returncode": -9,
+      "helper_no_foreign_signal_or_reap": true,
+      "grand_pid": 6089,
+      "grand_ticks": 1035483,
+      "provenance_parent_pid": 6086,
+      "provenance_parent_ticks": 1035474,
+      "pre_escape_pg_sid": [
+        6086,
+        6086
+      ],
+      "post_escape_pg_sid": [
+        6089,
+        6086
+      ],
+      "exact_grand_waitpid": 6089,
+      "grand_wait_status": 15,
+      "events": [
+        "foreign_ready_and_proc_identity_verified",
+        "original_discover_proved_edge_before_allow_escape",
+        "escape_ack_and_proc_identity_verified",
+        "allow_parent_exit_released_after_escape_ack"
+      ],
+      "three_direct_real_os_snapshot": true,
+      "direct_exits": [
+        0,
+        0,
+        0
+      ],
+      "all_direct_waited": true,
+      "residual": [],
+      "unknown_adopted": [],
+      "cleanup_failures": [],
+      "primary_failure": null,
+      "receipt_exit": 0,
+      "all_7_frames_byte_exact": true,
+      "all_6_streams_bytes": 0
+    },
+    {
+      "case": "setsid-fault",
+      "foreign_pid": 6109,
+      "foreign_ticks": 1037548,
+      "foreign_ready_file_sha256": "cc0c38fb305beee096c9b9877345e6932edd139d25773b97954fc57e508a09a9",
+      "foreign_spawn_argv": [
+        "/root/.pyenv/versions/3.11.15/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+        "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-True/foreign-ready.json"
+      ],
+      "foreign_before": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-True/foreign-ready.json"
+        ],
+        "pgrp": 6109,
+        "pid": 6109,
+        "ppid": 6059,
+        "session": 6109,
+        "start_ticks": 1037548,
+        "state": "S"
+      },
+      "foreign_after": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-True/foreign-ready.json"
+        ],
+        "pgrp": 6109,
+        "pid": 6109,
+        "ppid": 6059,
+        "session": 6109,
+        "start_ticks": 1037548,
+        "state": "S"
+      },
+      "foreign_alive_after_supervisor": true,
+      "foreign_fixture_wait_returncode": -9,
+      "helper_no_foreign_signal_or_reap": true,
+      "grand_pid": 6114,
+      "grand_ticks": 1037962,
+      "provenance_parent_pid": 6111,
+      "provenance_parent_ticks": 1037948,
+      "pre_escape_pg_sid": [
+        6111,
+        6111
+      ],
+      "post_escape_pg_sid": [
+        6114,
+        6114
+      ],
+      "exact_grand_waitpid": 6114,
+      "grand_wait_status": 15,
+      "events": [
+        "foreign_ready_and_proc_identity_verified",
+        "original_discover_proved_edge_before_allow_escape",
+        "escape_ack_and_proc_identity_verified",
+        "next_monitor_fault_injected_while_parents_held"
+      ],
+      "three_direct_real_os_snapshot": true,
+      "direct_exits": [
+        -15,
+        -15,
+        -15
+      ],
+      "all_direct_waited": true,
+      "residual": [],
+      "unknown_adopted": [],
+      "cleanup_failures": [],
+      "primary_failure": {
+        "at": "2026-10-26T18:35:17.070261+00:00",
+        "error": "narrow monitor fault after provenance handshake",
+        "kind": "exception",
+        "type": "OSError"
+      },
+      "receipt_exit": 1,
+      "all_7_frames_byte_exact": true,
+      "all_6_streams_bytes": 0
+    },
+    {
+      "case": "setsid-normal",
+      "foreign_pid": 6101,
+      "foreign_ticks": 1036706,
+      "foreign_ready_file_sha256": "9270170fc9dca7b325c1c7d848271b0a5e26d43a11d88357a6b2221b1d05b718",
+      "foreign_spawn_argv": [
+        "/root/.pyenv/versions/3.11.15/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+        "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-False/foreign-ready.json"
+      ],
+      "foreign_before": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-False/foreign-ready.json"
+        ],
+        "pgrp": 6101,
+        "pid": 6101,
+        "ppid": 6059,
+        "session": 6101,
+        "start_ticks": 1036706,
+        "state": "S"
+      },
+      "foreign_after": {
+        "argv": [
+          "/root/.pyenv/versions/3.11.15/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import json,os,pathlib,sys,time\np=pathlib.Path(sys.argv[1]); pid=os.getpid()\ndef ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])\nready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}\ntemporary=p.with_name(p.name+'.tmp-'+str(pid))\nwith temporary.open('x') as stream:\n    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())\nos.replace(temporary,p)\ntime.sleep(30)\n",
+          "/tmp/desktop-preflight-focused-qge3z23u/fixture-setsid-False/foreign-ready.json"
+        ],
+        "pgrp": 6101,
+        "pid": 6101,
+        "ppid": 6059,
+        "session": 6101,
+        "start_ticks": 1036706,
+        "state": "S"
+      },
+      "foreign_alive_after_supervisor": true,
+      "foreign_fixture_wait_returncode": -9,
+      "helper_no_foreign_signal_or_reap": true,
+      "grand_pid": 6106,
+      "grand_ticks": 1037099,
+      "provenance_parent_pid": 6103,
+      "provenance_parent_ticks": 1037088,
+      "pre_escape_pg_sid": [
+        6103,
+        6103
+      ],
+      "post_escape_pg_sid": [
+        6106,
+        6106
+      ],
+      "exact_grand_waitpid": 6106,
+      "grand_wait_status": 15,
+      "events": [
+        "foreign_ready_and_proc_identity_verified",
+        "original_discover_proved_edge_before_allow_escape",
+        "escape_ack_and_proc_identity_verified",
+        "allow_parent_exit_released_after_escape_ack"
+      ],
+      "three_direct_real_os_snapshot": true,
+      "direct_exits": [
+        0,
+        0,
+        0
+      ],
+      "all_direct_waited": true,
+      "residual": [],
+      "unknown_adopted": [],
+      "cleanup_failures": [],
+      "primary_failure": null,
+      "receipt_exit": 0,
+      "all_7_frames_byte_exact": true,
+      "all_6_streams_bytes": 0
+    }
+  ],
+  "local_product_or_provider_runs": 0
+}
+
+END_FILE
+
+
+FILE cloud/ci-native-foreign-ready/root-archive-readback.json bytes=14892 sha256=e4db553db1d4f6b331da8708302a9cb1c39dca8140e54daf9d444ff91ef70cbf
+{
+  "schema": "ci-native-foreign-ready-root-archive-readback/v1",
+  "candidate_tree": "ab8e37d70a2109932b81598cd0c54c978ec09cef",
+  "native_file_checks": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-foreign-ready/archive/manifest.json",
+      "bytes": 9029,
+      "sha256": "81183fa627be4094f0e7e273d692ebb3c860e5ebee670456bbac525e343a0123"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-foreign-ready/archive/raw-final.tar.gz.base64",
+      "bytes": 122516,
+      "sha256": "c6e23bbd955b677baaed5f1ae402d19770008efe9aaf7467799a826e0085fcb5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-foreign-ready/final-intent.json",
+      "bytes": 2164,
+      "sha256": "72054f726a3c41b67a9c18b470027d0fd96b518545eef2582c5f1ba60402d40e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-foreign-ready/final-summary.json",
+      "bytes": 4502,
+      "sha256": "3e7445b1357f4e948eef2826128ea46bb470ed1c0ad263a248591cea080dbc5e"
+    },
+    {
+      "path": "scripts/ci/podcast-desktop-preflight.test.py",
+      "bytes": 38263,
+      "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd"
+    }
+  ],
+  "manifest_sha256": "81183fa627be4094f0e7e273d692ebb3c860e5ebee670456bbac525e343a0123",
+  "base64_bytes": 122516,
+  "base64_sha256": "c6e23bbd955b677baaed5f1ae402d19770008efe9aaf7467799a826e0085fcb5",
+  "tar_gz_bytes": 90693,
+  "tar_gz_sha256": "ee37d75c15f5228960e4337d885cf81030cfe1a56d2dd6246bb3fb5ef30a707f",
+  "file_count": 44,
+  "total_bytes": 789456,
+  "all_safe_regular_exact_count_bytes_sha": true,
+  "manifest_declares_mode": false,
+  "mode_boundary": "Manifest lacks mode; independently validate safe tar mode and restore/readback exactly; no independent producer-mode assertion.",
+  "files": [
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/capture.log",
+      "bytes": 72439,
+      "sha256": "b0d04ec78aaaa0d98f2254f277ba10b2ee25c6f59f251ab62e3cdaa6f154cf70",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/foreign-ready.json",
+      "bytes": 64,
+      "sha256": "17fbb5d7c31df80b2e41ff8fda93df4c665400e2ff1a1e307d70ddac7807b53d",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/observer.json",
+      "bytes": 65669,
+      "sha256": "eb2672763b667684d052c2e6da4f216026d008f6a637affd4627317a3ef42171",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/peer1.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/peer1.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/peer2.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/peer2.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/receipt.json",
+      "bytes": 52715,
+      "sha256": "0723a329b2a3434f6c58da49d5cf5ab77270c24f5b9e04e3fc009761d60ed2e9",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/tree.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-fault/tree.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/capture.log",
+      "bytes": 67056,
+      "sha256": "055c237f556fde5471aed0f7b0578989c23479293b2671cf83baa006ff5b6335",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/foreign-ready.json",
+      "bytes": 64,
+      "sha256": "961c77d9f49077b21e85eda3aa3fb043acfc5810271fd30a9e782235fb98c674",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/observer.json",
+      "bytes": 61399,
+      "sha256": "5c25cb8120678c1115d453d9ea03fb83f347db6f2b61c2e1fc5702d5e1f92d51",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/peer1.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/peer1.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/peer2.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/peer2.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/receipt.json",
+      "bytes": 48744,
+      "sha256": "5a168757418ec02ccb02261dad84936c24fee4fe3ae5b651bb07dcfe2ca715eb",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/tree.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setpgrp-normal/tree.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/capture.log",
+      "bytes": 75591,
+      "sha256": "5907284d1a3ebfb9d625d8afd1435fc8ea2409341343716bba743042fb01dbf5",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/foreign-ready.json",
+      "bytes": 64,
+      "sha256": "cc0c38fb305beee096c9b9877345e6932edd139d25773b97954fc57e508a09a9",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/observer.json",
+      "bytes": 68085,
+      "sha256": "28f60347950bd6f308f4d0bda81d4d1c2a23d74c59e37580fa622d5bcda95d32",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/peer1.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/peer1.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/peer2.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/peer2.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/receipt.json",
+      "bytes": 55080,
+      "sha256": "960a927a91cc8abd76573685e27ed40684ddaca08d0e6da884569c8dee5c84a3",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/tree.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-fault/tree.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/capture.log",
+      "bytes": 66940,
+      "sha256": "3f8c0e46d9f7d0bfd924746d63e4e9a9861195e52e78faf30d5f077135b2ffaf",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/foreign-ready.json",
+      "bytes": 64,
+      "sha256": "9270170fc9dca7b325c1c7d848271b0a5e26d43a11d88357a6b2221b1d05b718",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/observer.json",
+      "bytes": 61362,
+      "sha256": "51872620ea4115e9f8c935e001c12c9910ee2e14bd2fd14e17ee66a9fdd44f2d",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/peer1.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/peer1.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/peer2.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/peer2.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/receipt.json",
+      "bytes": 48656,
+      "sha256": "d01951b6be544212d47cae9ed411238cc0d475fdee81a3bf94422fc4ee08d850",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/tree.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/cases/run-1793039687292912586-6059/setsid-normal/tree.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/controller-final/executed-test.py",
+      "bytes": 38263,
+      "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd",
+      "tar_mode": "0600",
+      "manifest_mode_present": false,
+      "restored_mode": "0600"
+    },
+    {
+      "path": "raw/controller-final/receipt.json",
+      "bytes": 4502,
+      "sha256": "3e7445b1357f4e948eef2826128ea46bb470ed1c0ad263a248591cea080dbc5e",
+      "tar_mode": "0600",
+      "manifest_mode_present": false,
+      "restored_mode": "0600"
+    },
+    {
+      "path": "raw/controller-final/stderr.bin",
+      "bytes": 2699,
+      "sha256": "82b3a045a31eca0b15cfed3384292cff7247d40cdf06664ff7f37da5793d5579",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    },
+    {
+      "path": "raw/controller-final/stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tar_mode": "0644",
+      "manifest_mode_present": false,
+      "restored_mode": "0644"
+    }
+  ],
+  "archive_scripts_executed": 0
+}
+
+END_FILE
+
+
+FILE cloud/ci-native-foreign-ready/native-event-recovery/public-validation-ledger.json bytes=8579 sha256=fadd6dd9cfaaa10dc8555b8a964152844d52a617b4933bb8a6928e17e6ab1f2b
+{
+  "schema": "ci-native-foreign-ready-public-usage-ledger/v1",
+  "task_id": "task_e_6adf9cce0d8c83239a32bd943aca4bc6",
+  "safe_native_sha256": "7440a30fe4ba873a58631efb37ae6823a3a1532049c98e510ec1755009151e3f",
+  "readback_scope": "ONE_AUTHORIZED_NATIVE_GET; NO_RETRY",
+  "duplicate_turn_views_equal_and_deduplicated": true,
+  "thread_event_count": 123,
+  "public_commandExecution_count": 11,
+  "public_commands": [
+    {
+      "index": 13,
+      "native_id": "exec-ad51ce0a-8cdc-4aff-9bce-77f7a95c20cd",
+      "completedAtMs": 1793039596990,
+      "completed_utc": "2026-10-26T18:33:16.990000+00:00",
+      "exit": 0,
+      "category": "read-entry-metadata",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 765,
+      "aggregate_sha256": "dfdb4e69de80de9335ce237535b51e0564397c9bf237719d3d03655b84c9e0a1",
+      "original_public_item": "public-command-01.json"
+    },
+    {
+      "index": 19,
+      "native_id": "exec-82495357-e8c8-478b-9e84-8d10066d4d28",
+      "completedAtMs": 1793039600313,
+      "completed_utc": "2026-10-26T18:33:20.313000+00:00",
+      "exit": 0,
+      "category": "read-bundle-metadata",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 931,
+      "aggregate_sha256": "97570245b227df692a8657270c97eb982ea2eb667de53cd0d5c61ec98089532c",
+      "original_public_item": "public-command-02.json"
+    },
+    {
+      "index": 25,
+      "native_id": "exec-0e15dc5a-275d-48d9-9774-a4cf7c1af732",
+      "completedAtMs": 1793039605202,
+      "completed_utc": "2026-10-26T18:33:25.202000+00:00",
+      "exit": 0,
+      "category": "read-source-and-local-branch-metadata",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 219182,
+      "aggregate_sha256": "0dd6618cab951a17638a71f142e4820cc72b6399707da1888cc5e21774f6f52e",
+      "original_public_item": "public-command-03.json"
+    },
+    {
+      "index": 31,
+      "native_id": "exec-2963c88c-e4e5-435d-873d-7ddca75cf161",
+      "completedAtMs": 1793039609255,
+      "completed_utc": "2026-10-26T18:33:29.255000+00:00",
+      "exit": 0,
+      "category": "read-source",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 9755,
+      "aggregate_sha256": "eb73b1d127b5f57de9149c431dd393534c408e9de2ebd1e7f2f58cd0d6edffc2",
+      "original_public_item": "public-command-04.json"
+    },
+    {
+      "index": 37,
+      "native_id": "exec-c8241c9c-7d7e-4b20-a26a-0e62e9b7f726",
+      "completedAtMs": 1793039615844,
+      "completed_utc": "2026-10-26T18:33:35.844000+00:00",
+      "exit": 0,
+      "category": "read-source",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 6873,
+      "aggregate_sha256": "0e700c3fd9f1e2c0fc523d908e8c90f885772bbaba679c1178b463dfecb28444",
+      "original_public_item": "public-command-05.json"
+    },
+    {
+      "index": 49,
+      "native_id": "exec-4f322ae7-e209-4d1d-9eb3-d8618406eaa7",
+      "completedAtMs": 1793039645142,
+      "completed_utc": "2026-10-26T18:34:05.142000+00:00",
+      "exit": 0,
+      "category": "static-diff-and-pins",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 10287,
+      "aggregate_sha256": "d847fcdf4647d4aeb6687b6487575c259c8cff9a0449911fd37889addbfd6288",
+      "original_public_item": "public-command-06.json"
+    },
+    {
+      "index": 61,
+      "native_id": "exec-4f6067f4-254b-4337-8a2e-8785485708c2",
+      "completedAtMs": 1793039661660,
+      "completed_utc": "2026-10-26T18:34:21.660000+00:00",
+      "exit": 0,
+      "category": "freeze-diff-and-pins",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 227,
+      "aggregate_sha256": "996e008669a7f12c8a3373053f582195bd962fb773be43dd9a01f97a445d9a8a",
+      "original_public_item": "public-command-07.json"
+    },
+    {
+      "index": 85,
+      "native_id": "exec-6d283d4f-ee26-48dc-b12c-6c4b3b1b8642",
+      "completedAtMs": 1793039832014,
+      "completed_utc": "2026-10-26T18:37:12.014000+00:00",
+      "exit": 0,
+      "category": "SOLE_FINAL_CAPTURE",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 113,
+      "aggregate_sha256": "11fef346ac2430f6818650cebec9a4a9e3eb5837ea8483f431960dc3bddd7c9a",
+      "original_public_item": "public-command-08.json"
+    },
+    {
+      "index": 93,
+      "native_id": "exec-c54e5c28-956a-46a9-878b-ddea8f46e2b9",
+      "completedAtMs": 1793039841090,
+      "completed_utc": "2026-10-26T18:37:21.090000+00:00",
+      "exit": 0,
+      "category": "post-final-read-and-diff",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 7592,
+      "aggregate_sha256": "1649b7ccc903356d9118c187802880840db6d65068a0ea115ca77686e57f9852",
+      "original_public_item": "public-command-09.json"
+    },
+    {
+      "index": 104,
+      "native_id": "exec-22a738b7-0909-482f-ad6c-63af9ee6aca2",
+      "completedAtMs": 1793039848719,
+      "completed_utc": "2026-10-26T18:37:28.719000+00:00",
+      "exit": 0,
+      "category": "stage-and-commit-no-product-patch",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 1346,
+      "aggregate_sha256": "646aba0057b8bdda651ae44ea634fd8dd3150c28cfe6e04d75408efea354527e",
+      "original_public_item": "public-command-10.json"
+    },
+    {
+      "index": 116,
+      "native_id": "exec-c6d3d1bd-aef4-4b1f-8fb4-27cd95c71630",
+      "completedAtMs": 1793039859893,
+      "completed_utc": "2026-10-26T18:37:39.893000+00:00",
+      "exit": 0,
+      "category": "post-commit-read",
+      "command_is_rendered_not_original_argv": true,
+      "aggregate_is_combined_not_separate_streams": true,
+      "aggregate_bytes": 23441,
+      "aggregate_sha256": "4cb7a614ccbc818193a7a47d5fb49c4a362dcb8053a18530cb18e7fe3c8e3472",
+      "original_public_item": "public-command-11.json"
+    }
+  ],
+  "source_usage_observed": {
+    "dev": 0,
+    "final": 1,
+    "extra_compile": 0,
+    "filtered_suite": 0,
+    "second_suite": 0
+  },
+  "metadata_python_source_display_invocations": 1,
+  "source_display_ast_calls": [
+    "Path",
+    "read_text",
+    "index",
+    "find",
+    "print"
+  ],
+  "final_native_id": "exec-6d283d4f-ee26-48dc-b12c-6c4b3b1b8642",
+  "sealed_capture_sha256": "e80c1cc68f37176dea481f74e7f0349d36e4a1c9e4108e577af5549009dca124",
+  "actual_suite_argv_from_sealed_capture": [
+    "python3",
+    "-I",
+    "-B",
+    "scripts/ci/podcast-desktop-preflight.test.py"
+  ],
+  "sealed_capture_has_one_popen": true,
+  "product_fileChanges": [
+    {
+      "index": 43,
+      "native_id": "exec-03516561-d96a-41b9-b9ec-f46aad27a380",
+      "completedAtMs": 1793039639589,
+      "before_sha256": "05498e1108248660cd01572cf4cca1b3e4fd00ee35cbc2e168cca91baaa7f097",
+      "after_sha256": "4aaeb09948004fa7182003a4c407110551f552354284dd583da5cf72413ef64c",
+      "path": "/workspace/jcv-podcast/scripts/ci/podcast-desktop-preflight.test.py"
+    },
+    {
+      "index": 55,
+      "native_id": "exec-1cdaa2c7-fa39-4fd8-ad19-8ba4dae51575",
+      "completedAtMs": 1793039655400,
+      "before_sha256": "4aaeb09948004fa7182003a4c407110551f552354284dd583da5cf72413ef64c",
+      "after_sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd",
+      "path": "/workspace/jcv-podcast/scripts/ci/podcast-desktop-preflight.test.py"
+    }
+  ],
+  "post_final_product_fileChange_count": 0,
+  "pre_final_source_reconstructs_exact_candidate_sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd",
+  "post_final_operations": [
+    "read/status/diff-check",
+    "git add/commit",
+    "make_pr artifact",
+    "read/report"
+  ],
+  "app_server_event_count": 0,
+  "custom_code_mode_exec_count": 21,
+  "custom_code_mode_inputs_preserved_as_original": false,
+  "custom_input_boundary": "Reviewed sanitizer retained UNKNOWN digests for outer code-mode input. Accounting classifies all native completed commandExecution/fileChange/MCP effects; does not claim original outer JS or OS argv.",
+  "source_execution_or_model_calls_during_offline_analysis": 0
+}
+
+END_FILE
+
+
+FILE cloud/ci-native-foreign-ready/unpacked/raw/controller-final/receipt.json bytes=4502 sha256=3e7445b1357f4e948eef2826128ea46bb470ed1c0ad263a248591cea080dbc5e
+{
+  "schema": "root-single-final-capture/v1",
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    "scripts/ci/podcast-desktop-preflight.test.py"
+  ],
+  "cwd": "/workspace/jcv-podcast",
+  "started_at_utc": "2026-10-26T18:34:24.893711+00:00",
+  "started_monotonic": 10327.576434232,
+  "pins": {
+    "scripts/ci/podcast-desktop-preflight.py": {
+      "bytes": 26096,
+      "sha256": "d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64"
+    },
+    "scripts/ci/podcast-desktop-preflight.test.py": {
+      "bytes": 38263,
+      "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd"
+    },
+    ".github/workflows/podcast-desktop-preflight-native.yml": {
+      "bytes": 2829,
+      "sha256": "0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3"
+    },
+    ".github/workflows/podcast-desktop-preflight.yml": {
+      "bytes": 2472,
+      "sha256": "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7"
+    },
+    ".github/workflows/podcast-ci.yml": {
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+    },
+    ".github/workflows/friday-operator-ci.yml": {
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    "scripts/ci/p3-wake.py": {
+      "bytes": 6088,
+      "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+    },
+    "scripts/ci/p3-guest.py": {
+      "bytes": 13126,
+      "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+    },
+    "scripts/ci/jcv-p3-ci-runner.service": {
+      "bytes": 1726,
+      "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    "scripts/ci/p3-runner-readback.py": {
+      "bytes": 2086,
+      "sha256": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679"
+    },
+    "podcast/tools/friday-ci-contract.test.mjs": {
+      "bytes": 2905,
+      "sha256": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65"
+    }
+  },
+  "controller_sha256": "e80c1cc68f37176dea481f74e7f0349d36e4a1c9e4108e577af5549009dca124",
+  "final_cap": 1,
+  "dev_cap": 0,
+  "python_version": "3.11.15 (main, May  1 2026, 05:54:36) [GCC 13.3.0]",
+  "suite_invocations": 1,
+  "timed_out": false,
+  "pid": 6059,
+  "parent_pid": 5983,
+  "exit": 0,
+  "finished_at_utc": "2026-10-26T18:37:11.913723+00:00",
+  "finished_monotonic": 10494.597360733,
+  "pins_after": {
+    "scripts/ci/podcast-desktop-preflight.py": {
+      "bytes": 26096,
+      "sha256": "d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64"
+    },
+    "scripts/ci/podcast-desktop-preflight.test.py": {
+      "bytes": 38263,
+      "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd"
+    },
+    ".github/workflows/podcast-desktop-preflight-native.yml": {
+      "bytes": 2829,
+      "sha256": "0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3"
+    },
+    ".github/workflows/podcast-desktop-preflight.yml": {
+      "bytes": 2472,
+      "sha256": "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7"
+    },
+    ".github/workflows/podcast-ci.yml": {
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+    },
+    ".github/workflows/friday-operator-ci.yml": {
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    "scripts/ci/p3-wake.py": {
+      "bytes": 6088,
+      "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+    },
+    "scripts/ci/p3-guest.py": {
+      "bytes": 13126,
+      "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+    },
+    "scripts/ci/jcv-p3-ci-runner.service": {
+      "bytes": 1726,
+      "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    "scripts/ci/p3-runner-readback.py": {
+      "bytes": 2086,
+      "sha256": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679"
+    },
+    "podcast/tools/friday-ci-contract.test.mjs": {
+      "bytes": 2905,
+      "sha256": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65"
+    }
+  },
+  "pins_unchanged": true,
+  "streams": {
+    "stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr.bin": {
+      "bytes": 2699,
+      "sha256": "82b3a045a31eca0b15cfed3384292cff7247d40cdf06664ff7f37da5793d5579"
+    }
+  }
+}
+
+END_FILE
+
+
+FILE cloud/ci-native-foreign-ready/unpacked/raw/controller-final/stderr.bin bytes=2699 sha256=82b3a045a31eca0b15cfed3384292cff7247d40cdf06664ff7f37da5793d5579
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... ok
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_cleanup_signal_error_is_secondary_and_cannot_raise_green (__main__.SupervisorContracts.test_cleanup_signal_error_is_secondary_and_cannot_raise_green) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_log_frames_reject_corruption (__main__.SupervisorContracts.test_log_frames_reject_corruption) ... ok
+test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt (__main__.SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt) ... ok
+test_owned_descendants_cross_pgid_and_sid_are_cleaned (__main__.SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+test_post_launch_io_fault_preserves_primary_and_cleans_child (__main__.SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant) ... ok
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 166.683s
+
+OK
+
+END_FILE
+
+
+FILE ci-native-trial-plan.md bytes=7395 sha256=cfb84a66805044e7b5afdd96a1b5e298ca8eeab37e65880a971082d8369462a5
+# Native CI：H1 smoke＋H2 整合，兩版各一次
+
+2026-10-26 UTC只讀準備，零觸發／產品／環境操作。Root調整：**H1 smoke＋H2整合自動native，共2 job、每版1**，待原Pi source/plan覆核，非作者cap／本人硬限重置。identity仍0dev＋final1；seed `0d97daf80ed47cc0a0b8f1c38e6f62d2b4462d86`未接受，不能先跑。
+
+## 現行 GitHub facts
+
+原件：`ci-readback/native-trial-plan-20261026T180925Z/`；plugin優先，runner／policy缺API以gh REST補，保argv／全streams／UTC／exit。
+
+| 項目 | 這次讀回 |
+|---|---|
+| repo | private `qw2811569/jcv-podcast`；plugin permission admin/push=true；未封存 |
+| default | `migration/podcast-standalone-20261007`，`61be6aef29358dc57aba4f2d418f32c22cb59350`，branch protected=false |
+| PR32 | open Draft，head `p3/system-completion-20261023`=`f121923dbff2d12d067d3d3b47c8538159008307`；base `p3/b3-r2-completion-20261022`=`ee1f967dab3a0c369d6616fac52178a30d437eaf`；updated_at仍10/23 16:26:13Z，未變 |
+| R2 remote/local | `p3/system-completion-r2-20261024`=`84ee22d780edcc1f1f0a15dc93d5d7c6d4645458`；merge-base(PR32,R2)=f121923d |
+| existing preflight ref | `p3/desktop-ci-preflight-20261026`仍`14a933e76e84c4115870e50f22d35fdccfac7fb5` |
+| PR inventory | REST完整首頁20個open PR，無R2／native新PR；#29仍Draft、head ee1f967、base default。PR記錄的base_sha不當成default當前tip |
+| runner／run | repo runners=0，queued=0、in_progress=0；只證本次API範圍，非VM已停／可接新job |
+| workflows | registered active原podcast-ci、friday-operator-ci、hosted preflight共3；native尚未registered，不推論所有Cloud seed ref都沒有native YAML |
+| Actions policy | enabled=true／allowed_actions=all／sha_pinning_required=false；預設workflow read、不可approve PR review |
+| hosted selector | CI_HOSTED_AVAILABLE回404，未核到true；原required三job按現YAML走self-hosted分支 |
+| protection/rulesets | default與PR32 source protection及rulesets皆403「Upgrade…Pro…public」；不能叫GitHub已強制required4，本案仍依交付契約守門 |
+
+PR32同head最新fast已10/24 02:11Z **failure**，舊body queued過時；Friday/operator failure、bug45 success。14a僅push run40340522808／attempt1 failure，三hosted jobs無steps；付款／spending負件保原，不預證self-hosted能起。
+
+開發root可用36,691,324,928B、/mnt/data 23,661,596,672B，未建副本。CI磁碟／HOLD／月額／admission／loaded資源由Root觸發前沿原owner fresh核；本次未讀VM。
+
+## 採exact source與父鏈
+
+84→`ac83dd3f9994a027f4509121e7aeac0136496230`（封工單）→14a。14a含proof，**不整棵cherry-pick**；0d97對14a在.github/scripts/ci只差四產品，仍非接受。
+
+Root/Pi接受後封**僅四產品的H1、單parent=84**；機械採exact blobs或product-only commit，核bytes/mode/patch，證據另ref。H1 SHA/tree及新test SHA待真結果：
+
+| path | 必核來源／SHA256 |
+|---|---|
+| `.github/workflows/podcast-desktop-preflight-native.yml` | 2829B／`0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3` |
+| `.github/workflows/podcast-desktop-preflight.yml` | 2472B／`7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7`；僅manual，退休原自動hosted |
+| `scripts/ci/podcast-desktop-preflight.py` | 26096B／`d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64` |
+| `scripts/ci/podcast-desktop-preflight.test.py` | 真identity final受審全文；3f60是舊RED執行版，不能當新final |
+
+required兩workflow／7pins原封，不重查wake source。H2從84串行採H1及Phase I→II→B、C/mailbox、selectors/manifest closure，各commit列真parent／來源SHA／products/tree。CI產品若異H1，先source覆核，不借舊收據。
+
+## H1：一次feature push smoke
+
+final＋原Pi允許後，Root推新 `p3/desktop-native-smoke-20261027`=H1；推前查分支未存在，不移14a／force／建H1 PR。
+
+push符合native `p3/desktop-*`及paths，產 **1個native-supplemental／attempt1**。hosted manual-only；required push只main/default。核精確head/event自然run/job，再原admission/bootstrap允入，零另dispatch/rerun。runner0／payment／setup／fixture失敗保負件、停H1，不抬綠H2。
+
+labels `[self-hosted,jcv-ci-1,jcv-podcast]`；job40min／loaded50min／helper900s，Node24.13.1／Python3.12，npm ci一次、focused19後三群。兩CPU／4GiB為總量，不加VM／label／metadata。
+
+## 三群在84的範圍
+
+`84-suite-census.json`核12檔在84存在、同0d97 bytes；7件launcher-snapshot吻合manifest `b73d666d9350be7b6e7945a1410b3b63a8db457a6ae35fd2ad7f613e5da34056`。repo cwd、各組TMP/output。203字串參照無缺，不當完整dynamic IO／runtime證明。
+
+- calendar3：prepare-research-mainline-calendar、record-research-mainline-missed、lib/prior-debt-context。
+- desktop5：lib/podcast-source-freeze、lib/author-resume-authority、ep65-writer-cap／stream／recovery。
+- receipts4：run-cowork-handoff、run-podcast-inbox-job、cowork-receipt-freshness、lib/cowork-handoff-receipt。
+
+皆原 `podcast/tools/*.test.mjs`（含lib），固定argv／`--test-concurrency=1`，不skip／縮測。**H1不覆蓋84沒有的新writer/phases/consumer／Apps/mailbox**。保真launcher/workspace，不造stub；runtime可達性由H1揭露。
+
+## H2：一個Draft PR event，四required＋第二次native
+
+H2 source gates齊後更新R2；名稱不match native／required push，先核無意外run。只建一次Draft PR：**head=`p3/system-completion-r2-20261024`，base=`p3/system-completion-20261023`（PR32，現f121923d）**。保R2→#32→#29→default；Root用結構化工具／`--body-file`交真H2/tree及待驗，不假造review。
+
+PR自然觸發原 **fast／friday-cards／bug45／friday-operator**＋**native第2次、H2一次**；hosted不跑。原commands完整保留：fast全steps、Friday/bug45全suite、operator19commands/M1及checkout witness。整合owner把新增Node/Python tests真接原selectors／入口，H1十二檔不能代證。
+
+PR後不push／reopen／dispatch／rerun生第3個native；改版或失敗先停，由Root/Pi重裁。concurrency取消不是額度控制；H1 PR或feature push兼PR會多跑，禁止。required4只簽同H2／實際merge同tree，不能拼H1／PR32。
+
+## 真收件與清場
+
+每版取run/attempt/job/check ID、event/head、runner身份、全steps/annotations、source與checkout tree。plugin `fetch_workflow_run_jobs`／`fetch_workflow_job_logs`，不足用REST全log ZIP落檔，保bytes/SHA、安全解包，不tail。僅剝已知GitHub timestamp，再嚴解析JCV_FRAME_BEGIN/CHUNK/END，核offset/length/base64/SHA，重建6 streams＋完整receipt（含空流），不依賴artifact action。
+
+核Node argv/PID/ticks/PGID/SID、非Z OS重疊、各exit、source/census/pins、首primary、own waited／residual/unknown/cleanup。原門至少2真Node重疊，三組同刻須三PID snapshot。保focused19全job output；YAML未另上傳其case raw，不假稱GitHub可重建全目錄。
+
+Root另從原owner核guest MainPID0／cgroup空／credentialsRemoved／scratchEmpty／ephemeral runner移除；不能借helper清場代證。scratch原件沒出口就列缺件，不拼Cloud／舊run或重跑。frame缺／unknown exit／殘留／清場缺不簽native；runner0只負件。以上均不代Desktop／human／手機／formal。
+
+END_FILE
+
+
+FILE ci-pretrial-readonly.md bytes=5220 sha256=c1474697f76c7a06a7f8aa3188348f78a719ce7ba2b41bbb5cd9dcb2497ae6ba
+# H1 前門：18:43–18:44 UTC 只讀現況
+
+2026-10-26。shared-context **revision94／PASS**，physical `/home/chenkuichen/app/jcv-podcast`、host jcv-code-dev。沿Git84 `docs/ops/ci-p3.md`及原installed manager讀取；沒有wake／dispatch／register／audit／清HOLD／改VM、metadata、權限或外部checkout。native trial仍0，這份資料不代Root source／原Pi採用。
+
+原件在 [ci-pretrial-readonly](ci-pretrial-readonly/)：只保允許的metadata。未讀／印／存token或私鑰值；失敗stderr只留分類，不保存未知文字。持續運轉的原timer可能自然更新自己的狀態，本輪不干預。
+
+## 目前可核的前門
+
+| 項目 | 本次實際讀回 |
+|---|---|
+| VM身分 | GCE describe：jcv-ci-1／jcv-code-dev-20261005、instance955611109486997079、t2d-standard-8、**RUNNING**；lastStart=2026-10-26T13:05:07.846Z。未由runner0猜VM |
+| owner timer | jcv-ci-wake.timer enabled/active；service inactive、MainPID0、ExecMainStatus0；last trigger18:42:13Z |
+| HOLD／保溫 | global wake-stop、P2/P3/P4 hold、witness-until均absent，未刪除任何檔 |
+| P3 GitHub | queued／in_progress／pending／waiting各total_count0、repo runners0。各讀均完整首頁且count0；非全機無工作 |
+| 月時計算 | 原spend config 53區間，只在記憶體沿原算法裁當月：**158.371770143h**；P3/peer admission門200h、P1原門236.5h，config monthlyHourCap240。當下低於兩門；未寫config，非實際帳單／信用餘額 |
+| 成本配置 | CI hourlyUsd0.391328；該project配置於old-test-ci pool，budgetUsd300／warn50。不是CI獨占300元或餘額300元；原113美元模型不由此重算改門 |
+| CI磁碟 | GCE原disk3379757425205947991，100GB pd-balanced／READY；P3 live status freeBytes **92,085,035,008**，大於原admission30GiB=32,212,254,720 |
+| P3 loaded profile | live service inactive、MainPID0、ControlGroup空；AllowedCPUs6-7、MemoryMax4,294,967,296（4GiB）、CPUWeight10；job quota infinity受兩CPU與extras slice限制 |
+| shared extras | P2/P4亦inactive/MainPID0；jcvextras.slice AllowedCPUs6-7、CPUQuotaPerSecUSec2s（200%）、MemoryMax6GiB。這是共用總上限，非每lane保留容量 |
+| P1獨立運作 | **active／MainPID1714981**、Allowed/EffectiveCPUs0-5、MemoryMax24GiB；沒有停止或改動，不稱全VM quiet |
+
+P3 fixed serial `status` 真回時間18:44:42Z，guest control SHA `6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb`、wrapper SHA `e0b6451b1975b4d754764ff18c161e035a91f5ffe5bf82b30b2c5d36e67b734f`、runner2.338.0／commit197ca027…已由原入口核對。只呼status，未mint／傳registration token。
+
+## Admission與不能先push的原因
+
+原P3入口：`~/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-wake.py`。固定repo，匹配queued job：必含self-hosted／jcv-ci-1／jcv-podcast，額外只允linux／x64。該原路徑沒有workflow名／job名／head SHA或job ID allowlist；四種run狀態下列出合labels jobs，無HOLD且月時未到200就交原admit。
+
+因此timer開著時，合法feature push產queue就可能自然註冊／啟動；不能先推再假設有人工job-ID HOLD。**先Root source／原Pi採用與H1排程允許，後feature push**。這次無queue，也未執行會DELETE舊runner／mint token／reset idle的admit。
+
+`wake.py --status`不是純讀：main先呼spend()覆寫config，status又append log。本輪明確未跑它；只用已核fixed `p3.serial(known,'status')`，月時另純記憶體計算。`guarded_demand`錯誤會寫hold，也未執行。
+
+## 真缺欄位，沒有擴probe補造
+
+現行P3 public fixed ops只有status／register／audit；status snapshot沒有 **RuntimeMaxUSec、MemoryHigh、fresh credential存在性、fresh scratch數量或current cgroup.procs／整個P3 UID殘留census**。現有fresh資料只證P3 service inactive/MainPID0，不能代以上全項。
+
+recentReceipts最後cleanup-after是 **13:05:40Z**，當時mainPid0／credentialsRemoved=true／scratchEmpty=true；它是歷史原件，不把18:44取回時間倒填成fresh清場。audit會真寫probe／清scratch，register會啟runner，均不為補只讀證而呼叫。沒有改probe／guest／metadata或用SSH注key取得任意root shell。
+
+若原owner已有另行核准的root只讀通道，所需**下一命令**是：
+
+```bash
+systemctl show jcv-p3-ci-runner.service \
+  -p ActiveState -p MainPID -p ControlGroup -p AllowedCPUs \
+  -p MemoryHigh -p MemoryMax -p RuntimeMaxUSec
+```
+
+另需只查 `/opt/jcv-p3-ci/runner/{.runner,.credentials,.credentials_rsaparams,.env,.path}` 是否存在、`/srv/jcv-p3-ci/job/{work,home,diag,tmp,toolcache,browsers}` 件數，以及實際ControlGroup的cgroup.procs。**這些尚未執行；原fixed status不能帶任意command/path，也沒有可假填的新readback op。**原owner無合法既有通道時保UNKNOWN，交Root／Pi裁是否可在已接受H1 job內沿既有source-readback補欄位；本文件不替它簽已過。
+
+所有數字是上述UTC快照。Source/Pi尚未採、CI job尚未啟、原版完整cleanup或loaded50min新讀回未取得；H1推前如有時間／狀態漂移，Root仍沿原入口重讀，不用本次HOLD absent永久放行。
+
+END_FILE
+
+
+FULL_SOURCE scripts/ci/podcast-desktop-preflight.py bytes=26096 sha256=d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64
+#!/usr/bin/env python3
+"""Run the three sealed desktop supplemental groups concurrently and retain raw bytes."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import ctypes
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from typing import Any
+
+GROUPS = {
+    "calendar": (
+        "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/lib/prior-debt-context.test.mjs",
+    ),
+    "desktop": (
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/lib/author-resume-authority.test.mjs",
+        "podcast/tools/ep65-writer-cap.test.mjs",
+        "podcast/tools/ep65-writer-stream.test.mjs",
+        "podcast/tools/ep65-writer-recovery.test.mjs",
+    ),
+    "receipts": (
+        "podcast/tools/run-cowork-handoff.test.mjs",
+        "podcast/tools/run-podcast-inbox-job.test.mjs",
+        "podcast/tools/cowork-receipt-freshness.test.mjs",
+        "podcast/tools/lib/cowork-handoff-receipt.test.mjs",
+    ),
+}
+CHUNK_BYTES = 24 * 1024
+TERM_GRACE_SECONDS = 2.0
+PR_SET_CHILD_SUBREAPER = 36
+PROTECTED = (
+    ".github/workflows/podcast-ci.yml",
+    ".github/workflows/friday-operator-ci.yml",
+    "scripts/ci/p3-wake.py",
+    "scripts/ci/p3-guest.py",
+    "scripts/ci/jcv-p3-ci-runner.service",
+    "scripts/ci/p3-runner-readback.py",
+    "podcast/tools/friday-ci-contract.test.mjs",
+    ".github/workflows/podcast-desktop-preflight-native.yml",
+    ".github/workflows/podcast-desktop-preflight.yml",
+    "scripts/ci/podcast-desktop-preflight.py",
+    "scripts/ci/podcast-desktop-preflight.test.py",
+)
+
+
+def utc_now() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def proc_identity(pid: int) -> dict[str, Any] | None:
+    try:
+        raw = Path(f"/proc/{pid}/stat").read_text()
+        close = raw.rfind(")")
+        fields = raw[close + 2 :].split()
+        return {
+            "pid": pid,
+            "state": fields[0],
+            "ppid": int(fields[1]),
+            "pgrp": int(fields[2]),
+            "session": int(fields[3]),
+            "start_ticks": int(fields[19]),
+            "argv": Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace").strip(),
+        }
+    except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError, IndexError):
+        return None
+
+
+def group_members(pgid: int) -> list[dict[str, Any]]:
+    members = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            item = proc_identity(int(entry.name))
+            if item and item["pgrp"] == pgid:
+                members.append(item)
+    return sorted(members, key=lambda item: item["pid"])
+
+
+def process_table() -> dict[int, dict[str, Any]]:
+    table = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit() and (item := proc_identity(int(entry.name))):
+            table[item["pid"]] = item
+    return table
+
+
+def discover_owned(runs: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """Record descendants only while a proven parent edge is observable."""
+    table = process_table()
+    changed = True
+    while changed:
+        changed = False
+        for run in runs:
+            for item in table.values():
+                parent = table.get(item["ppid"])
+                saved_parent = run["owned"].get(item["ppid"])
+                if (item["pid"] not in run["owned"] and parent and saved_parent
+                        and parent["start_ticks"] == saved_parent["start_ticks"]):
+                    run["owned"][item["pid"]] = dict(item)
+                    run["provenance"].append({
+                        "parent": dict(parent), "child": dict(item), "at": utc_now(),
+                    })
+                    changed = True
+    return table
+
+
+def identity_live(identity: dict[str, Any], table: dict[int, dict[str, Any]]) -> bool:
+    current = table.get(identity["pid"])
+    return bool(current and current["start_ticks"] == identity["start_ticks"])
+
+
+def set_subreaper() -> bool:
+    try:
+        return ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0
+    except (AttributeError, OSError):
+        return False
+
+
+def raw_record(path: Path) -> dict[str, Any]:
+    data = path.read_bytes()
+    chunks = []
+    for offset in range(0, len(data), CHUNK_BYTES):
+        chunk = data[offset : offset + CHUNK_BYTES]
+        chunks.append({"offset": offset, "bytes": len(chunk), "base64": base64.b64encode(chunk).decode("ascii")})
+    return {"path": str(path), "bytes": len(data), "sha256": sha256(data), "chunks": chunks}
+
+
+def emit_raw(group: str, stream: str, record: dict[str, Any]) -> None:
+    emit_record("stream", f"{group}.{stream}", record)
+
+
+def emit_record(kind: str, name: str, record: dict[str, Any]) -> None:
+    """Emit a closed, log-only frame which can be independently reconstructed."""
+    common = f"version=1 kind={kind} name={name} bytes={record['bytes']} sha256={record['sha256']}"
+    print(f"JCV_FRAME_BEGIN {common}")
+    for chunk in record["chunks"]:
+        print(f"JCV_FRAME_CHUNK version=1 kind={kind} name={name} offset={chunk['offset']} bytes={chunk['bytes']} base64={chunk['base64']}")
+    print(f"JCV_FRAME_END {common}")
+
+
+def bytes_record(data: bytes) -> dict[str, Any]:
+    chunks = []
+    for offset in range(0, len(data), CHUNK_BYTES):
+        chunk = data[offset : offset + CHUNK_BYTES]
+        chunks.append({"offset": offset, "bytes": len(chunk), "base64": base64.b64encode(chunk).decode("ascii")})
+    return {"bytes": len(data), "sha256": sha256(data), "chunks": chunks}
+
+
+def integrity_failures(
+    groups: list[dict[str, Any]], expected_count: int, overlap: bool,
+    residuals: list[dict[str, Any]], *, require_overlap: bool = True,
+) -> list[dict[str, Any]]:
+    """Fail closed on incomplete process, raw-stream, overlap, or cleanup evidence."""
+    failures = list(residuals)
+    if len(groups) != expected_count:
+        failures.append({"kind": "not_all_groups_spawned", "expected": expected_count, "actual": len(groups)})
+    if require_overlap and not overlap:
+        failures.append({"kind": "overlap_not_proven"})
+    for result in groups:
+        if result.get("exit") is None:
+            failures.append({"kind": "missing_exit", "name": result.get("name")})
+        for stream in ("stdout", "stderr"):
+            raw = result.get(stream)
+            if not isinstance(raw, dict) or not isinstance(raw.get("sha256"), str) or not isinstance(raw.get("bytes"), int):
+                failures.append({"kind": "missing_raw", "name": result.get("name"), "stream": stream})
+    return failures
+
+
+def product_specs(repo: Path) -> list[dict[str, Any]]:
+    specs = []
+    for name, files in GROUPS.items():
+        absolute = [str(repo / relative) for relative in files]
+        specs.append({"name": name, "argv": ["node", "--test", "--test-concurrency=1", *absolute], "cwd": str(repo)})
+    return specs
+
+
+def repository_pins(repo: Path) -> dict[str, str]:
+    paths = list(PROTECTED) + [relative for files in GROUPS.values() for relative in files]
+    return {relative: sha256((repo / relative).read_bytes()) for relative in paths}
+
+
+def repository_census(repo: Path) -> dict[str, Any]:
+    """Byte census every tracked shared-checkout file without requiring history."""
+    names = subprocess.run(["git", "ls-files", "-z"], cwd=repo, check=True, capture_output=True).stdout.split(b"\0")
+    digest = hashlib.sha256()
+    count = total = 0
+    for raw_name in names:
+        if not raw_name:
+            continue
+        name = os.fsdecode(raw_name)
+        path = repo / name
+        data = path.read_bytes()
+        encoded = os.fsencode(name)
+        digest.update(len(encoded).to_bytes(8, "big") + encoded)
+        digest.update(len(data).to_bytes(8, "big") + hashlib.sha256(data).digest())
+        count += 1
+        total += len(data)
+    return {"schema": "tracked-byte-census/v1", "files": count, "bytes": total, "sha256": digest.hexdigest()}
+
+
+def _safe_signal(run: dict[str, Any], sig: int, fault: Any = None) -> dict[str, Any]:
+    fault = fault or (lambda _point: None)
+    table = process_table()
+    members = [table[pid] for pid, identity in run["owned"].items() if identity_live(identity, table)]
+    result = {"signal": signal.Signals(sig).name, "at": utc_now(), "members_before": members, "sent": []}
+    for member in members:
+        try:
+            fault("cleanup_signal")
+            os.kill(member["pid"], sig)
+            result["sent"].append(member["pid"])
+        except ProcessLookupError:
+            pass
+        except BaseException as error:
+            result.setdefault("errors", []).append({"pid": member["pid"], "error": str(error)})
+    return result
+
+
+def finalize_owned(
+    runs: list[dict[str, Any]], baseline_foreign: dict[int, dict[str, Any]], *,
+    deadline_monotonic: float, term_grace_seconds: float, fault: Any = None,
+) -> dict[str, Any]:
+    """Boundedly terminate and reap only children whose identity chain is proven."""
+    fault = fault or (lambda _point: None)
+    result: dict[str, Any] = {
+        "direct_results": [], "adopted_reaps": [], "residual": [],
+        "unknown_adopted": [], "actions": [], "failures": [], "complete": False,
+    }
+
+    def note_failure(kind: str, **detail: Any) -> None:
+        result["failures"].append({"kind": kind, **detail})
+
+    try:
+        discover_owned(runs)
+    except BaseException as error:
+        note_failure("discover", error=repr(error))
+
+    # All still-live proven identities, including descendants that changed group/session,
+    # converge here on the same bounded TERM/KILL path.
+    for sig, phase in ((signal.SIGTERM, "term"), (signal.SIGKILL, "kill")):
+        for run in runs:
+            try:
+                action = {"name": run["name"], "phase": phase, "detail": _safe_signal(run, sig, fault)}
+                if phase == "term" and run["process"].poll() is not None and action["detail"]["members_before"]:
+                    action["reason"] = "post_direct_wait"
+                result["actions"].append(action)
+                if action["detail"].get("errors"):
+                    note_failure("cleanup_signal_error", name=run["name"], phase=phase,
+                                 errors=action["detail"]["errors"])
+            except BaseException as error:
+                note_failure("signal", name=run["name"], phase=phase, error=repr(error))
+        until = min(deadline_monotonic, time.monotonic() + term_grace_seconds)
+        while time.monotonic() < until:
+            table = process_table()
+            if not any(identity_live(identity, table) for run in runs for identity in run["owned"].values()):
+                break
+            time.sleep(.01)
+
+    for run in runs:
+        try:
+            remaining = max(0.0, deadline_monotonic - time.monotonic())
+            run["exit"] = run["process"].wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            run["exit"] = None
+            note_failure("direct_wait_timeout", name=run["name"], pid=run["pid"])
+        except BaseException as error:
+            run["exit"] = None
+            note_failure("direct_wait", name=run["name"], pid=run["pid"], error=repr(error))
+        run["wait_observed_utc"] = utc_now()
+        run["wait_observed_monotonic"] = time.monotonic()
+        result["direct_results"].append({
+            "name": run["name"], "identity": run["identity"], "exit": run["exit"],
+            "waited": run["exit"] is not None,
+        })
+        for key in ("stdout_handle", "stderr_handle"):
+            try:
+                run[key].close()
+            except BaseException as error:
+                note_failure("close", name=run["name"], stream=key, error=repr(error))
+
+    direct_pids = {run["pid"] for run in runs}
+    reaped: set[int] = set()
+    while time.monotonic() <= deadline_monotonic:
+        try:
+            table = discover_owned(runs)
+        except BaseException as error:
+            note_failure("discover", error=repr(error))
+            table = process_table()
+        owned = {pid: identity for run in runs for pid, identity in run["owned"].items() if pid not in direct_pids}
+        progress = False
+        for pid, identity in owned.items():
+            if pid in reaped:
+                continue
+            current = table.get(pid)
+            if current and current["start_ticks"] != identity["start_ticks"]:
+                note_failure("adopted_identity_changed", identity=identity, current=current)
+                reaped.add(pid)
+                continue
+            try:
+                waited, status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                # Absence is acceptable only when the identity is also absent from census.
+                if current is None:
+                    result["adopted_reaps"].append({"identity": identity, "already_reaped": True})
+                    reaped.add(pid); progress = True
+                else:
+                    note_failure("adopted_not_child", identity=identity)
+                    reaped.add(pid)
+            except BaseException as error:
+                note_failure("adopted_wait", identity=identity, error=repr(error)); reaped.add(pid)
+            else:
+                if waited == pid:
+                    result["adopted_reaps"].append({"identity": identity, "waited": waited, "status": status})
+                    reaped.add(pid); progress = True
+        table = process_table()
+        live = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                if identity_live(identity, table)]
+        if not live and all(pid in reaped for pid in owned):
+            break
+        if time.monotonic() >= deadline_monotonic:
+            break
+        if not progress:
+            time.sleep(.01)
+
+    table = process_table()
+    result["residual"] = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                          if identity_live(identity, table)]
+    owned_pids = {pid for run in runs for pid in run["owned"]}
+    for pid, item in table.items():
+        if item["ppid"] != os.getpid() or pid in owned_pids:
+            continue
+        baseline = baseline_foreign.get(pid)
+        if baseline and baseline["start_ticks"] == item["start_ticks"]:
+            continue
+        result["unknown_adopted"].append(item)
+    if result["residual"]:
+        note_failure("residual_processes", residual=result["residual"])
+    if result["unknown_adopted"]:
+        note_failure("unknown_adopted_children", children=result["unknown_adopted"])
+    if any(not item["waited"] for item in result["direct_results"]):
+        note_failure("direct_not_reaped")
+    result["complete"] = not result["failures"]
+    return result
+
+
+def run_supervisor(
+    repo: Path, output: Path, deadline_seconds: float,
+    specs: list[dict[str, Any]] | None = None, *,
+    term_grace_seconds: float = TERM_GRACE_SECONDS, require_overlap: bool = True,
+    fault: Any = None,
+) -> tuple[int, dict[str, Any]]:
+    fault = fault or (lambda _point: None)
+    repo = repo.resolve(strict=True); output = output.resolve()
+    if output.exists():
+        raise ValueError(f"output already exists: {output}")
+    output.mkdir(mode=0o700, parents=True); os.chmod(output, 0o700)
+    specs = product_specs(repo) if specs is None else specs
+    if not specs or len({spec["name"] for spec in specs}) != len(specs):
+        raise ValueError("spec names must be non-empty and unique")
+    pins_before = repository_pins(repo); census_before = repository_census(repo)
+    started = time.monotonic()
+    # Cleanup receives its own bounded reserve after the monitor deadline.
+    final_deadline = started + deadline_seconds + max(1.0, term_grace_seconds * 3)
+    receipt: dict[str, Any] = {
+        "schema": "podcast-desktop-preflight-supervisor/v1", "repo": str(repo),
+        "output": str(output), "started_utc": utc_now(), "started_monotonic": started,
+        "deadline_seconds": deadline_seconds, "subreaper": set_subreaper(), "groups": [],
+        "snapshots": [], "cleanup": [], "repository_pins_before": pins_before,
+        "repository_census_before": census_before,
+    }
+    runs: list[dict[str, Any]] = []
+    baseline = {pid: item for pid, item in process_table().items() if item["ppid"] == os.getpid()}
+    receipt["baseline_foreign_children"] = list(baseline.values())
+    primary: dict[str, Any] | None = None
+    secondary: list[dict[str, Any]] = []
+    requested_signal: int | None = None
+    overlap = timed_out = False
+
+    def fail(kind: str, error: BaseException | None = None, **detail: Any) -> None:
+        nonlocal primary
+        item = {"kind": kind, **detail}
+        if error is not None:
+            item.update({"type": type(error).__name__, "error": str(error), "at": utc_now()})
+        if primary is None:
+            primary = item
+        else:
+            secondary.append(item)
+
+    def notice(sig: int, _frame: Any) -> None:
+        nonlocal requested_signal
+        if requested_signal is None:
+            requested_signal = sig
+
+    old_handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
+    for sig in old_handlers: signal.signal(sig, notice)
+    try:
+        try:
+            for spec in specs:
+                group_dir = output / spec["name"]; work = group_dir / "work"
+                tmp = group_dir / "tmp"; runtime = group_dir / "output"
+                for directory in (group_dir, work, tmp, runtime):
+                    fault(f"mkdir:{spec['name']}:{directory.name}"); directory.mkdir(mode=0o700); os.chmod(directory, 0o700)
+                stdout_path, stderr_path = group_dir / "stdout.bin", group_dir / "stderr.bin"
+                env = os.environ.copy(); env.update({"TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp), "JCV_PREFLIGHT_OUTPUT": str(runtime)})
+                fault(f"open:{spec['name']}"); out_handle, err_handle = stdout_path.open("xb"), stderr_path.open("xb")
+                launched_utc, launched_mono = utc_now(), time.monotonic()
+                try:
+                    child = subprocess.Popen(list(spec["argv"]), cwd=spec.get("cwd", str(work)), env=env,
+                                             stdin=subprocess.DEVNULL, stdout=out_handle, stderr=err_handle,
+                                             start_new_session=True, shell=False)
+                except BaseException as error:
+                    out_handle.close(); err_handle.close(); fail("spawn", error, name=spec["name"]); break
+                identity = proc_identity(child.pid)
+                run = {"name": spec["name"], "argv": list(spec["argv"]), "cwd": spec.get("cwd", str(work)),
+                       "work": str(work), "tmp": str(tmp), "runtime_output": str(runtime), "process": child,
+                       "pid": child.pid, "pgid": child.pid, "sid": child.pid, "identity": identity or {},
+                       "started_utc": launched_utc, "started_monotonic": launched_mono,
+                       "owned": {child.pid: dict(identity)} if identity else {}, "provenance": [],
+                       "stdout_path": stdout_path, "stderr_path": stderr_path,
+                       "stdout_handle": out_handle, "stderr_handle": err_handle, "exit": None}
+                runs.append(run)
+                if not identity or identity["pgrp"] != child.pid or identity["session"] != child.pid:
+                    fail("spawn", None, name=spec["name"], type="IdentityError", error="new session identity unavailable", at=utc_now()); break
+            while runs and any(run["process"].poll() is None for run in runs):
+                fault("monitor"); now = time.monotonic(); discover_owned(runs)
+                fault("after_discover")
+                snapshot = []
+                for run in runs:
+                    item = proc_identity(run["pid"])
+                    if item:
+                        item["name"] = run["name"]; item["start_matches"] = item["start_ticks"] == run["identity"].get("start_ticks"); snapshot.append(item)
+                live = [item for item in snapshot if item["state"] != "Z" and item["start_matches"]]
+                receipt["snapshots"].append({"utc": utc_now(), "monotonic": now, "processes": snapshot})
+                overlap = overlap or len(live) >= 2
+                if requested_signal is not None:
+                    fail("signal", None, signal=signal.Signals(requested_signal).name, exit=128 + requested_signal); break
+                if primary is not None: break
+                if now - started >= deadline_seconds:
+                    timed_out = True; fail("timeout", None, exit=124); break
+                time.sleep(.02)
+        except BaseException as error:
+            fail("exception", error)
+        finally:
+            final = finalize_owned(runs, baseline, deadline_monotonic=final_deadline,
+                                   term_grace_seconds=term_grace_seconds, fault=fault)
+            receipt["finalizer"] = final; receipt["cleanup"] = final["actions"]
+            receipt["adopted_reaps"] = final["adopted_reaps"]
+            receipt["unknown_adopted"] = final["unknown_adopted"]
+
+        # Result and evidence collection is per group and never abandoned by one stream failure.
+        for run in runs:
+            if run["exit"] != 0:
+                fail("group", None, name=run["name"], exit=run["exit"])
+        for run in runs:
+            result = {key: value for key, value in run.items()
+                      if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path", "owned"}}
+            result["signal"] = -run["exit"] if isinstance(run["exit"], int) and run["exit"] < 0 else None
+            for stream in ("stdout", "stderr"):
+                try:
+                    fault(f"raw:{run['name']}")
+                    raw = raw_record(run[f"{stream}_path"]); result[stream] = raw
+                    emit_raw(run["name"], stream, raw)
+                except BaseException as error:
+                    result[stream] = {"missing": True, "error": repr(error)}
+                    fail("exception", error, phase="raw", name=run["name"], stream=stream)
+            receipt["groups"].append(result)
+        try:
+            fault("pins_after"); pins_after = repository_pins(repo); census_after = repository_census(repo)
+            receipt["repository_pins_after"] = pins_after; receipt["repository_pins_unchanged"] = pins_after == pins_before
+            receipt["repository_census_after"] = census_after; receipt["repository_census_unchanged"] = census_after == census_before
+            if pins_after != pins_before: fail("repository_pin_drift", None, before=pins_before, after=pins_after)
+            if census_after != census_before: fail("shared_checkout_write", None, before=census_before, after=census_after)
+        except BaseException as error:
+            fail("exception", error, phase="pins_after")
+    finally:
+        for sig, handler in old_handlers.items(): signal.signal(sig, handler)
+
+    receipt["overlap_proven"] = overlap; receipt["timed_out"] = timed_out
+    receipt["requested_signal"] = signal.Signals(requested_signal).name if requested_signal else None
+    receipt["spawn_failure"] = primary if primary and primary["kind"] == "spawn" else None
+    cleanup_failures = list(receipt["finalizer"]["failures"])
+    cleanup_failures += integrity_failures(receipt["groups"], len(specs), overlap, [], require_overlap=require_overlap)
+    if cleanup_failures and primary is None: secondary.append({"kind": "incomplete_evidence"})
+    receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary
+    receipt["cleanup_failures"] = cleanup_failures
+    if primary and primary.get("kind") in {"signal", "timeout", "group"} and isinstance(primary.get("exit"), int):
+        exit_code = primary["exit"] or 1
+    elif primary or secondary or cleanup_failures: exit_code = 1
+    else: exit_code = 0
+    receipt["exit"] = exit_code; receipt["finished_utc"] = utc_now(); receipt["finished_monotonic"] = time.monotonic()
+    receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        fault("receipt_write"); (output / "receipt.json").write_bytes(receipt_bytes)
+    except BaseException as error:
+        fail("exception", error, phase="receipt_write")
+        if exit_code == 0:
+            exit_code = 1
+        receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary; receipt["exit"] = exit_code
+        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
+    except BaseException:
+        # A broken stdout is itself incomplete; there is no alternate truthful log channel.
+        return 1, receipt
+    return exit_code, receipt
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--deadline-seconds", required=True, type=float)
+    args = parser.parse_args()
+    if args.deadline_seconds <= 0 or args.deadline_seconds > 900:
+        parser.error("--deadline-seconds must be in (0, 900]")
+    return args
+
+
+def main() -> int:
+    args = parse_args()
+    for relative in sum((list(files) for files in GROUPS.values()), []):
+        path = args.repo.resolve() / relative
+        if not path.is_file():
+            print(f"missing sealed test: {path}", file=sys.stderr)
+            return 2
+    try:
+        status, _receipt = run_supervisor(args.repo, args.output, args.deadline_seconds)
+        return status
+    except (OSError, ValueError) as error:
+        print(f"supervisor setup failed: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+END_FULL_SOURCE
+
+
+FULL_SOURCE scripts/ci/podcast-desktop-preflight.test.py bytes=38263 sha256=37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd
+#!/usr/bin/env python3
+"""Focused synthetic and static contracts for podcast-desktop-preflight.py."""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+REPO = Path(__file__).resolve().parents[2]
+SOURCE = REPO / "scripts/ci/podcast-desktop-preflight.py"
+SPEC = importlib.util.spec_from_file_location("podcast_desktop_preflight", SOURCE)
+assert SPEC and SPEC.loader
+SUP = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SUP)
+
+
+def py(code: str) -> list[str]:
+    return [sys.executable, "-I", "-B", "-c", code]
+
+
+def reconstruct(record: dict) -> bytes:
+    data = bytearray()
+    for chunk in record["chunks"]:
+        if chunk["offset"] != len(data):
+            raise AssertionError({"actual_offset": chunk["offset"], "expected_offset": len(data)})
+        decoded = base64.b64decode(chunk["base64"], validate=True)
+        if len(decoded) != chunk["bytes"]:
+            raise AssertionError({"declared": chunk["bytes"], "actual": len(decoded)})
+        data.extend(decoded)
+    if len(data) != record["bytes"] or hashlib.sha256(data).hexdigest() != record["sha256"]:
+        raise AssertionError({"bytes": len(data), "record": record})
+    return bytes(data)
+
+
+def parse_frames(log: str) -> dict[tuple[str, str], bytes]:
+    frames, active = {}, {}
+    for line in log.splitlines():
+        head, _, tail = line.partition(" ")
+        if not head.startswith("JCV_FRAME_"):
+            continue
+        fields = dict(part.split("=", 1) for part in tail.split())
+        key = (fields["kind"], fields["name"])
+        if head == "JCV_FRAME_BEGIN":
+            if key in active or key in frames:
+                raise AssertionError(f"duplicate frame {key}")
+            active[key] = {"bytes": int(fields["bytes"]), "sha256": fields["sha256"], "data": bytearray()}
+        elif head == "JCV_FRAME_CHUNK":
+            if key not in active or int(fields["offset"]) != len(active[key]["data"]):
+                raise AssertionError(f"missing/out-of-order frame {key}")
+            chunk = base64.b64decode(fields["base64"], validate=True)
+            if len(chunk) != int(fields["bytes"]):
+                raise AssertionError(f"bad chunk length {key}")
+            active[key]["data"].extend(chunk)
+        elif head == "JCV_FRAME_END":
+            item = active.pop(key)
+            data = bytes(item["data"])
+            if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+                raise AssertionError(f"bad frame closure {key}")
+            if int(fields["bytes"]) != item["bytes"] or fields["sha256"] != item["sha256"]:
+                raise AssertionError(f"bad END {key}")
+            frames[key] = data
+    if active:
+        raise AssertionError(f"truncated frames {set(active)}")
+    return frames
+
+
+class TempCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = Path(tempfile.mkdtemp(prefix="desktop-preflight-focused-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.temp, ignore_errors=True)
+
+    def run_sup(self, specs, deadline=5, **kwargs):
+        output = self.temp / f"run-{time.monotonic_ns()}"
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture):
+            status, receipt = SUP.run_supervisor(REPO, output, deadline, specs, **kwargs)
+        return status, receipt, capture.getvalue()
+
+
+class SupervisorContracts(TempCase):
+    def test_finalizer_real_normal_and_monitor_fault(self) -> None:
+        evidence_root = Path(os.environ.get(
+            "PODCAST_CI_NATIVE_PROOF_ROOT", str(self.temp / "proof")))
+        evidence_root.mkdir(parents=True, exist_ok=True)
+        run_root = evidence_root / f"run-{time.time_ns()}-{os.getpid()}"
+        run_root.mkdir()
+        for mode in ("setpgrp", "setsid"):
+            for monitor_fault in (False, True):
+                with self.subTest(mode=mode, monitor_fault=monitor_fault):
+                    fixture = self.temp / f"fixture-{mode}-{monitor_fault}"
+                    fixture.mkdir()
+                    allow_escape = fixture / "allow_escape"
+                    allow_parent_exit = fixture / "allow_parent_exit"
+                    child_code = f'''import os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); pid=os.getpid()
+def ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])
+p.joinpath('grandchild').write_text(__import__('json').dumps({{'pid':pid,'start_ticks':ticks()}}))
+while not p.joinpath('allow_escape').exists(): time.sleep(.005)
+os.{mode}()
+p.joinpath('escape_ack').write_text(__import__('json').dumps({{'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0),'mode':'{mode}'}}))
+time.sleep(30)
+'''
+                    parent_code = r'''import pathlib,subprocess,sys,time
+p=pathlib.Path(sys.argv[1]); code=sys.argv[2]
+subprocess.Popen([sys.executable,'-I','-B','-c',code,str(p)])
+p.joinpath('tree').write_text(str(__import__('os').getpid()))
+while not p.joinpath('allow_parent_exit').exists(): time.sleep(.005)
+'''
+                    barrier_code = r'''import pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); name=sys.argv[2]; p.joinpath(name).write_text(str(__import__('os').getpid()))
+while not p.joinpath('allow_parent_exit').exists(): time.sleep(.005)
+'''
+                    specs = [{"name": "tree", "argv": py(parent_code) + [str(fixture), child_code]}]
+                    specs += [{"name": name, "argv": py(barrier_code) + [str(fixture), name]} for name in ("peer1", "peer2")]
+                    foreign_ready = fixture / "foreign-ready.json"
+                    foreign_code = r'''import json,os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); pid=os.getpid()
+def ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])
+ready={'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0)}
+temporary=p.with_name(p.name+'.tmp-'+str(pid))
+with temporary.open('x') as stream:
+    json.dump(ready,stream); stream.flush(); os.fsync(stream.fileno())
+os.replace(temporary,p)
+time.sleep(30)
+'''
+                    foreign_argv = py(foreign_code) + [str(foreign_ready)]
+                    case_root = run_root / f"{mode}-{'fault' if monitor_fault else 'normal'}"
+                    case_root.mkdir()
+                    observed: dict[str, object] = {
+                        "mode": mode, "monitor_fault": monitor_fault,
+                        "foreign_spawn_argv": foreign_argv, "events": [],
+                    }
+                    escaped = parent_released = fault_armed = injected = False
+                    original_discover = SUP.discover_owned
+
+                    def observed_discover(runs):
+                        nonlocal escaped, parent_released, fault_armed
+                        table = original_discover(runs)
+                        ready = all((fixture / name).exists() for name in ("tree", "peer1", "peer2", "grandchild"))
+                        if ready:
+                            grand = json.loads((fixture / "grandchild").read_text())
+                            tree = next(run for run in runs if run["name"] == "tree")
+                            identity = tree["owned"].get(grand["pid"])
+                            edge = next((edge for edge in tree["provenance"]
+                                         if edge["child"]["pid"] == grand["pid"]), None)
+                            direct = {run["name"]: SUP.proc_identity(run["pid"]) for run in runs}
+                            if (not escaped and identity and edge
+                                    and identity["start_ticks"] == grand["start_ticks"]
+                                    and edge["child"]["start_ticks"] == grand["start_ticks"]
+                                    and edge["parent"]["pid"] == tree["pid"]
+                                    and edge["parent"]["start_ticks"] == tree["identity"]["start_ticks"]
+                                    and all(direct.values())):
+                                observed["discover_before_escape"] = {"grandchild": grand, "identity": identity,
+                                                                       "edge": edge, "direct": direct}
+                                observed["events"].append("original_discover_proved_edge_before_allow_escape")
+                                allow_escape.write_text("go")
+                                escaped = True
+                        if escaped and (fixture / "escape_ack").exists() and not fault_armed:
+                            ack = json.loads((fixture / "escape_ack").read_text())
+                            live = SUP.proc_identity(ack["pid"])
+                            tree = next(run for run in runs if run["name"] == "tree")
+                            direct = {run["name"]: SUP.proc_identity(run["pid"]) for run in runs}
+                            old_sid = tree["identity"]["session"]
+                            group_ok = (ack["pgid"] == ack["pid"] and
+                                        (ack["sid"] == ack["pid"] if mode == "setsid" else ack["sid"] == old_sid))
+                            if (live and live["start_ticks"] == ack["start_ticks"]
+                                    and live["pgrp"] == ack["pgid"] and live["session"] == ack["sid"]
+                                    and group_ok and all(direct.values())):
+                                observed["escape_ack"] = ack
+                                observed["escape_proc_readback"] = live
+                                observed["direct_alive_after_escape"] = direct
+                                observed["events"].append("escape_ack_and_proc_identity_verified")
+                                fault_armed = True
+                                if not monitor_fault:
+                                    allow_parent_exit.write_text("go")
+                                    parent_released = True
+                                    observed["events"].append("allow_parent_exit_released_after_escape_ack")
+                        return table
+
+                    def fault(point):
+                        nonlocal injected
+                        if point == "monitor" and monitor_fault and fault_armed and not injected:
+                            injected = True
+                            observed["events"].append("next_monitor_fault_injected_while_parents_held")
+                            raise OSError("narrow monitor fault after provenance handshake")
+                    status = receipt = log = None
+                    output = None
+                    primary_error: BaseException | None = None
+                    cleanup_error: BaseException | None = None
+                    foreign = subprocess.Popen(foreign_argv, start_new_session=True)
+                    try:
+                        deadline = time.monotonic() + 3
+                        ready = None
+                        while time.monotonic() < deadline:
+                            if foreign.poll() is not None:
+                                self.fail(f"foreign child exited before ready: {foreign.returncode}")
+                            try:
+                                ready = json.loads(foreign_ready.read_text())
+                                break
+                            except FileNotFoundError:
+                                pass
+                            time.sleep(.005)
+                        self.assertIsNotNone(ready, "foreign child did not publish ready within 3 seconds")
+                        observed["foreign_ready"] = ready
+
+                        def foreign_identity() -> dict[str, object] | None:
+                            try:
+                                raw = Path(f"/proc/{foreign.pid}/stat").read_text()
+                                fields = raw[raw.rfind(")") + 2:].split()
+                                cmdline = Path(f"/proc/{foreign.pid}/cmdline").read_bytes()
+                                argv = [part.decode("utf-8", "replace")
+                                        for part in cmdline.split(b"\0") if part]
+                                return {"pid": foreign.pid, "state": fields[0],
+                                        "ppid": int(fields[1]), "pgrp": int(fields[2]),
+                                        "session": int(fields[3]), "start_ticks": int(fields[19]),
+                                        "argv": argv}
+                            except (FileNotFoundError, ProcessLookupError, PermissionError,
+                                    ValueError, IndexError):
+                                return None
+
+                        foreign_before = foreign_identity()
+                        self.assertIsNotNone(foreign_before)
+                        self.assertEqual(ready["pid"], foreign.pid)
+                        self.assertEqual(ready["start_ticks"], foreign_before["start_ticks"])
+                        self.assertEqual(ready["pgid"], foreign.pid)
+                        self.assertEqual(ready["sid"], foreign.pid)
+                        self.assertEqual(foreign_before["ppid"], os.getpid())
+                        self.assertEqual(foreign_before["pgrp"], foreign.pid)
+                        self.assertEqual(foreign_before["session"], foreign.pid)
+                        self.assertNotIn(foreign_before["state"], ("Z", "X", "x"))
+                        self.assertTrue(foreign_before["argv"])
+                        self.assertEqual(foreign_before["argv"], foreign_argv)
+                        observed["foreign_before"] = foreign_before
+                        observed["events"].append("foreign_ready_and_proc_identity_verified")
+                        SUP.discover_owned = observed_discover
+                        status, receipt, log = self.run_sup(specs, require_overlap=True,
+                                                            term_grace_seconds=.05, fault=fault)
+                        output = Path(receipt["output"])
+                        observed["foreign_after"] = foreign_identity()
+                        observed["foreign_alive_after_supervisor"] = foreign.poll() is None
+                        observed["status"] = status
+                        observed["receipt"] = receipt
+                        observed["log_sha256"] = hashlib.sha256(log.encode()).hexdigest()
+                        for group in receipt["groups"]:
+                            for stream in ("stdout", "stderr"):
+                                data = reconstruct(group[stream])
+                                (case_root / f"{group['name']}.{stream}.bin").write_bytes(data)
+                                self.assertEqual(parse_frames(log)[("stream", f"{group['name']}.{stream}")], data)
+                        (case_root / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+                        self.assertTrue(escaped and fault_armed, receipt)
+                        self.assertEqual(set(observed["discover_before_escape"]["direct"]), {"tree", "peer1", "peer2"})
+                        grand = observed["discover_before_escape"]["grandchild"]
+                        reaps = [item for item in receipt["finalizer"]["adopted_reaps"]
+                                 if item["identity"]["pid"] == grand["pid"]]
+                        self.assertEqual(len(reaps), 1, receipt)
+                        self.assertEqual(reaps[0].get("waited"), grand["pid"], reaps)
+                        self.assertTrue(receipt["finalizer"]["complete"], receipt)
+                        self.assertEqual(receipt["finalizer"]["residual"], [], receipt)
+                        self.assertEqual(receipt["finalizer"]["unknown_adopted"], [], receipt)
+                        self.assertTrue(all(item["waited"] for item in receipt["finalizer"]["direct_results"]), receipt)
+                        self.assertIsNone(foreign.poll(), receipt)
+                        identity_keys = ("pid", "start_ticks", "ppid", "pgrp", "session", "argv")
+                        self.assertIsNotNone(observed["foreign_before"])
+                        self.assertIsNotNone(observed["foreign_after"])
+                        self.assertEqual(
+                            {k: observed["foreign_before"][k] for k in identity_keys},
+                            {k: observed["foreign_after"][k] for k in identity_keys})
+                        self.assertNotIn(observed["foreign_after"]["state"], ("Z", "X", "x"))
+                        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")]), receipt)
+                        if monitor_fault:
+                            self.assertFalse(parent_released)
+                            self.assertTrue(injected)
+                            self.assertNotEqual(status, 0, receipt)
+                            self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                        else:
+                            self.assertTrue(parent_released)
+                            self.assertEqual(status, 0, receipt)
+                            self.assertEqual({item["exit"] for item in receipt["finalizer"]["direct_results"]}, {0})
+                    except BaseException as error:
+                        primary_error = error
+                        observed["primary_error"] = {"type": type(error).__name__, "message": str(error)}
+                    finally:
+                        SUP.discover_owned = original_discover
+                        try:
+                            if foreign.poll() is None:
+                                os.killpg(foreign.pid, signal.SIGKILL)
+                            observed["foreign_cleanup_returncode"] = foreign.wait(timeout=3)
+                        except BaseException as error:
+                            cleanup_error = error
+                            observed["cleanup_error"] = {"type": type(error).__name__, "message": str(error)}
+                        proof_error = None
+                        try:
+                            if foreign_ready.exists():
+                                (case_root / "foreign-ready.json").write_bytes(foreign_ready.read_bytes())
+                            if log is not None:
+                                (case_root / "capture.log").write_text(log)
+                            if receipt is not None:
+                                (case_root / "receipt.json").write_text(
+                                    json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+                            (case_root / "observer.json").write_text(
+                                json.dumps(observed, indent=2, sort_keys=True) + "\n")
+                        except BaseException as error:
+                            proof_error = error
+                    if primary_error is not None:
+                        raise primary_error
+                    if cleanup_error is not None:
+                        raise cleanup_error
+                    if proof_error is not None:
+                        raise proof_error
+
+    def test_parent_edge_identity_pin(self) -> None:
+        parent = {"pid": 41001, "ppid": 1, "pgrp": 41001, "session": 41001,
+                  "state": "S", "start_ticks": 111, "argv": "parent"}
+        child = {"pid": 41002, "ppid": 41001, "pgrp": 41001, "session": 41001,
+                 "state": "S", "start_ticks": 222, "argv": "child"}
+        run = {"owned": {parent["pid"]: dict(parent)}, "provenance": []}
+        original = SUP.process_table
+        try:
+            SUP.process_table = lambda: {41001: {**parent, "start_ticks": 999}, 41002: child}
+            SUP.discover_owned([run])
+            self.assertNotIn(41002, run["owned"])
+            self.assertEqual(run["provenance"], [])
+            SUP.process_table = lambda: {41001: parent, 41002: child}
+            SUP.discover_owned([run])
+            self.assertEqual(run["owned"][41002]["start_ticks"], 222)
+            self.assertEqual(run["provenance"][0]["parent"]["start_ticks"], 111)
+        finally:
+            SUP.process_table = original
+
+    def test_three_child_barrier_overlap_isolation_and_binary_roundtrip(self) -> None:
+        barrier = self.temp / "barrier"
+        barrier.mkdir()
+        code = r'''import os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); n=sys.argv[2]
+(p/n).write_text('ready')
+end=time.monotonic()+3
+while len(list(p.iterdir())) < 3 and time.monotonic() < end: time.sleep(.01)
+pathlib.Path(os.environ['TMPDIR'],'owned').write_text(n)
+pathlib.Path(os.environ['JCV_PREFLIGHT_OUTPUT'],'owned').write_text(n)
+sys.stdout.buffer.write((b'\x00\xff' + n.encode()) * 13000)
+sys.stderr.buffer.write(b'' if n == 'two' else b'err\x00'+n.encode())
+'''
+        specs = [{"name": name, "argv": py(code) + [str(barrier), name]} for name in ("one", "two", "three")]
+        status, receipt, log = self.run_sup(specs)
+        self.assertEqual(status, 0, {"receipt": receipt, "log": log[-2000:]})
+        self.assertTrue(receipt["overlap_proven"], receipt["snapshots"])
+        self.assertEqual({Path(g["tmp"]).parent for g in receipt["groups"]}.__len__(), 3)
+        for group in receipt["groups"]:
+            out, err = reconstruct(group["stdout"]), reconstruct(group["stderr"])
+            self.assertEqual(hashlib.sha256(out).hexdigest(), group["stdout"]["sha256"])
+            self.assertEqual(len(err), group["stderr"]["bytes"])
+        empty = next(g for g in receipt["groups"] if g["name"] == "two")["stderr"]
+        self.assertEqual(empty["bytes"], 0, empty)
+        self.assertEqual(empty["chunks"], [], empty)
+        frames = parse_frames(log)
+        self.assertEqual(json.loads(frames[("receipt", "supervisor")]), receipt)
+        for group in receipt["groups"]:
+            self.assertEqual(frames[("stream", group["name"] + ".stdout")], reconstruct(group["stdout"]))
+            self.assertEqual(frames[("stream", group["name"] + ".stderr")], reconstruct(group["stderr"]))
+
+    def test_log_frames_reject_corruption(self) -> None:
+        record = SUP.bytes_record(b"binary\x00\xff" * 5000)
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture):
+            SUP.emit_record("stream", "x.stdout", record)
+        log = capture.getvalue()
+        self.assertEqual(parse_frames(log)[("stream", "x.stdout")], b"binary\x00\xff" * 5000)
+        mutations = [
+            log.replace("offset=0", "offset=1", 1),
+            log.replace(" bytes=", " bytes=999", 1),
+            log.replace("JCV_FRAME_END", "JCV_FRAME_NOEND", 1),
+            log + log,
+        ]
+        for bad in mutations:
+            with self.subTest(bad=bad[:80]):
+                with self.assertRaises((AssertionError, KeyError)):
+                    parse_frames(bad)
+
+    def test_primary_exit_seven_preserved_and_all_raw_collected(self) -> None:
+        specs = [
+            {"name": "bad", "argv": py("import sys,time;print('bad');time.sleep(.15);sys.exit(7)")},
+            {"name": "ok1", "argv": py("import time;print('ok1');time.sleep(.2)")},
+            {"name": "ok2", "argv": py("import time;print('ok2');time.sleep(.2)")},
+        ]
+        status, receipt, _ = self.run_sup(specs)
+        self.assertEqual(status, 7, receipt)
+        self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
+        self.assertEqual({g["name"]: g["exit"] for g in receipt["groups"]}, {"bad": 7, "ok1": 0, "ok2": 0})
+        self.assertTrue(all("sha256" in g[s] for g in receipt["groups"] for s in ("stdout", "stderr")))
+        faults = {"raw:ok1", "receipt_write"}
+        def fault(point):
+            if point in faults:
+                faults.remove(point)
+                raise OSError("later " + point)
+        status, receipt, _ = self.run_sup(specs, fault=fault)
+        self.assertEqual(status, 7, receipt)
+        self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
+        self.assertEqual({item.get("phase") for item in receipt["secondary_failures"]}, {"raw", "receipt_write"})
+
+    def test_early_spawn_failure_cleans_started_group(self) -> None:
+        specs = [
+            {"name": "started", "argv": py("import time;time.sleep(30)")},
+            {"name": "missing", "argv": [str(self.temp / "not-an-executable")]},
+            {"name": "never", "argv": py("raise SystemExit(0)")},
+        ]
+        status, receipt, _ = self.run_sup(specs, require_overlap=False)
+        self.assertNotEqual(status, 0, receipt)
+        self.assertEqual(receipt["primary_failure"]["kind"], "spawn", receipt)
+        self.assertEqual(len(receipt["groups"]), 1, receipt)
+        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+
+    def test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group(self) -> None:
+        foreign = subprocess.Popen(py("import time;time.sleep(30)"), start_new_session=True)
+        code = r'''import os,signal,subprocess,sys,time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
+print('ready', flush=True)
+time.sleep(30)
+'''
+        try:
+            specs = [{"name": "tree", "argv": py(code)}]
+            status, receipt, _ = self.run_sup(specs, deadline=.15, term_grace_seconds=.08, require_overlap=False)
+            self.assertEqual(status, 124, receipt)
+            self.assertTrue(receipt["timed_out"], receipt)
+            self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+            self.assertIsNone(foreign.poll(), {"foreign_returncode": foreign.returncode, "receipt": receipt})
+        finally:
+            if foreign.poll() is None:
+                os.killpg(foreign.pid, signal.SIGKILL)
+            foreign.wait()
+
+    def test_successful_direct_child_cannot_leave_daemonized_descendant(self) -> None:
+        code = r'''import subprocess,sys
+subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
+'''
+        status, receipt, _ = self.run_sup([{"name": "daemon", "argv": py(code)}], require_overlap=False, term_grace_seconds=.08)
+        # Scheduling may expose the parent edge (then it is proven and cleaned)
+        # or orphan first (then it is unknown and must fail closed, untouched).
+        if receipt["unknown_adopted"]:
+            self.assertNotEqual(status, 0, receipt)
+        else:
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+            self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
+        for item in receipt["unknown_adopted"]:
+            try:
+                os.kill(item["pid"], signal.SIGKILL)
+                os.waitpid(item["pid"], 0)
+            except (ProcessLookupError, ChildProcessError):
+                pass
+
+    def test_owned_descendants_cross_pgid_and_sid_are_cleaned(self) -> None:
+        for mode in ("setpgrp", "setsid"):
+            code = f'''import os,subprocess,sys,time
+child="import os,time;os.{mode}();time.sleep(30)"
+subprocess.Popen([sys.executable,'-I','-B','-c',child])
+time.sleep(.25)
+'''
+            status, receipt, _ = self.run_sup([{"name": mode, "argv": py(code)}], require_overlap=False, term_grace_seconds=.05)
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+
+    def test_post_launch_io_fault_preserves_primary_and_cleans_child(self) -> None:
+        calls = 0
+        def fault(point):
+            nonlocal calls
+            if point.startswith("mkdir:"):
+                calls += 1
+                if calls == 5:  # second group after the first real child exists
+                    raise OSError("injected mkdir fault")
+        specs = [{"name": "one", "argv": py("import time;time.sleep(30)")}, {"name": "two", "argv": py("pass")}]
+        status, receipt, log = self.run_sup(specs, require_overlap=False, term_grace_seconds=.05, fault=fault)
+        self.assertNotEqual(status, 0, receipt)
+        self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+        self.assertIn("injected mkdir fault", receipt["primary_failure"]["error"])
+        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]) if receipt.get("groups") else [], [])
+        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")])["primary_failure"], receipt["primary_failure"])
+
+    def test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt(self) -> None:
+        for point in ("monitor", "raw:one", "pins_after", "receipt_write"):
+            with self.subTest(point=point):
+                fired = False
+                def fault(actual):
+                    nonlocal fired
+                    if not fired and actual == point:
+                        fired = True
+                        raise OSError("injected " + point)
+                status, receipt, log = self.run_sup(
+                    [{"name": "one", "argv": py("import time;time.sleep(.12)")}],
+                    require_overlap=False, term_grace_seconds=.03, fault=fault,
+                )
+                self.assertNotEqual(status, 0, receipt)
+                self.assertTrue(fired)
+                self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                logged = json.loads(parse_frames(log)[("receipt", "supervisor")])
+                self.assertEqual(logged["primary_failure"], receipt["primary_failure"])
+
+    def test_cleanup_signal_error_is_secondary_and_cannot_raise_green(self) -> None:
+        fired = False
+        def fault(point):
+            nonlocal fired
+            if point == "cleanup_signal" and not fired:
+                fired = True
+                raise OSError("injected cleanup failure")
+        code = r'''import subprocess,sys,time
+subprocess.Popen([sys.executable,'-I','-B','-c','import time;time.sleep(30)'])
+time.sleep(.2)
+'''
+        status, receipt, _ = self.run_sup(
+            [{"name": "cleanup", "argv": py(code)}], require_overlap=False,
+            term_grace_seconds=.03, fault=fault,
+        )
+        self.assertNotEqual(status, 0, receipt)
+        self.assertIsNone(receipt["primary_failure"], receipt)
+        self.assertTrue(any(item["kind"] == "cleanup_signal_error" for item in receipt["cleanup_failures"]), receipt)
+
+    def test_term_and_int_preserve_signal_exit_and_reap(self) -> None:
+        driver = r'''import importlib.util,pathlib,sys
+source,repo,out,sig=sys.argv[1:]
+spec=importlib.util.spec_from_file_location('s',source);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+code='import os,signal,time;os.kill(os.getppid(),int(%s));time.sleep(30)' % sig
+status,_=m.run_supervisor(pathlib.Path(repo),pathlib.Path(out),5,[{'name':'sender','argv':[sys.executable,'-I','-B','-c',code]}],require_overlap=False,term_grace_seconds=.05)
+raise SystemExit(status)
+'''
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=sig):
+                out = self.temp / f"signal-{sig}"
+                child = subprocess.run(py(driver) + [str(SOURCE), str(REPO), str(out), str(sig)], capture_output=True)
+                self.assertEqual(child.returncode, 128 + sig, {"stdout": child.stdout, "stderr": child.stderr})
+                receipt = json.loads((out / "receipt.json").read_text())
+                self.assertEqual(receipt["requested_signal"], signal.Signals(sig).name, receipt)
+                self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+
+    def test_incomplete_evidence_and_cleanup_never_raise_green(self) -> None:
+        valid_raw = {"bytes": 0, "sha256": hashlib.sha256(b"").hexdigest(), "chunks": []}
+        groups = [{"name": "a", "exit": None, "stdout": valid_raw}, {"name": "zombie", "exit": 0, "stdout": valid_raw, "stderr": valid_raw}]
+        failures = SUP.integrity_failures(groups, 3, False, [{"kind": "residual_processes", "name": "a"}])
+        kinds = {failure["kind"] for failure in failures}
+        self.assertTrue({"residual_processes", "not_all_groups_spawned", "overlap_not_proven", "missing_exit", "missing_raw"} <= kinds, failures)
+
+
+class StaticContracts(unittest.TestCase):
+    def test_python_compiles_without_pyc(self) -> None:
+        compile(SOURCE.read_bytes(), str(SOURCE), "exec")
+        compile(Path(__file__).read_bytes(), __file__, "exec")
+        self.assertFalse(any((REPO / "scripts/ci").glob("__pycache__/podcast-desktop-preflight*")))
+
+    def test_fixed_groups_and_cli_are_closed(self) -> None:
+        expected = {"calendar": 3, "desktop": 5, "receipts": 4}
+        self.assertEqual({name: len(files) for name, files in SUP.GROUPS.items()}, expected)
+        flattened = [path for files in SUP.GROUPS.values() for path in files]
+        self.assertEqual(len(flattened), 12)
+        self.assertTrue(all((REPO / path).is_file() for path in flattened), flattened)
+        text = SOURCE.read_text()
+        self.assertNotIn("shell=True", text)
+        self.assertNotIn("kill(0", text)
+        self.assertNotIn("waitpid(-1", text)
+
+    def test_workflow_single_native_job_and_exact_commands(self) -> None:
+        workflow = (REPO / ".github/workflows/podcast-desktop-preflight-native.yml").read_text()
+        self.assertEqual(workflow.count("runs-on:"), 1, workflow)
+        self.assertIn("runs-on: [self-hosted, jcv-ci-1, jcv-podcast]", workflow)
+        self.assertIn("timeout-minutes: 40", workflow)
+        self.assertEqual(workflow.count("npm ci --ignore-scripts --no-audit --no-fund"), 1)
+        self.assertIn("python3 -I -B scripts/ci/podcast-desktop-preflight.test.py", workflow)
+        self.assertIn("--deadline-seconds 900", workflow)
+        self.assertNotIn("matrix:", workflow)
+        self.assertNotIn("continue-on-error", workflow)
+        self.assertNotIn("needs:", workflow)
+
+    def test_retired_hosted_and_protected_pins(self) -> None:
+        def digest(relative): return hashlib.sha256((REPO / relative).read_bytes()).hexdigest()
+        hosted = REPO / ".github/workflows/podcast-desktop-preflight.yml"
+        self.assertEqual(hosted.stat().st_size, 2472)
+        self.assertEqual(digest(".github/workflows/podcast-desktop-preflight.yml"), "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7")
+        self.assertEqual(hosted.read_text().split("concurrency:", 1)[0], "name: podcast-desktop-preflight\n\n'on':\n  workflow_dispatch:\n\n")
+        pins = {
+            ".github/workflows/podcast-ci.yml": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+            ".github/workflows/friday-operator-ci.yml": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94",
+            "scripts/ci/p3-wake.py": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101",
+            "scripts/ci/p3-guest.py": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+            "scripts/ci/jcv-p3-ci-runner.service": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
+            "scripts/ci/p3-runner-readback.py": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679",
+            "podcast/tools/friday-ci-contract.test.mjs": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65",
+        }
+        self.assertEqual({path: digest(path) for path in pins}, pins)
+
+    def test_product_diff_allowlist(self) -> None:
+        allowed = {
+            ".github/workflows/podcast-desktop-preflight-native.yml",
+            ".github/workflows/podcast-desktop-preflight.yml",
+            "scripts/ci/podcast-desktop-preflight.py",
+            "scripts/ci/podcast-desktop-preflight.test.py",
+            "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-parallel.md",
+        }
+        fixture = Path(tempfile.mkdtemp(prefix="desktop-preflight-git-"))
+        self.addCleanup(shutil.rmtree, fixture, True)
+        subprocess.run(["git", "init", "-q"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.name", "fixture"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], cwd=fixture, check=True)
+        for path in allowed:
+            target = fixture / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_text("base\n")
+        subprocess.run(["git", "add", "."], cwd=fixture, check=True)
+        subprocess.run(["git", "commit", "-qm", "base"], cwd=fixture, check=True)
+        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=fixture, text=True, capture_output=True, check=True).stdout.strip()
+        # Preserve the original exact changed-set assertion with both tracked and
+        # untracked members, independent of checkout depth or author workspace.
+        untracked_path = sorted(allowed)[0]
+        (fixture / untracked_path).unlink()
+        subprocess.run(["git", "rm", "--cached", "-q", untracked_path], cwd=fixture, check=True)
+        (fixture / untracked_path).write_text("untracked\n")
+        for path in allowed - {untracked_path}:
+            (fixture / path).write_text("changed\n")
+
+        def changed_set(ref: str) -> set[str]:
+            diff = subprocess.run(["git", "diff", "--name-only", ref, "--"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            return set(diff + [line[3:] for line in status if line.startswith("?? ")])
+
+        self.assertEqual(changed_set(base), allowed)
+        foreign = fixture / "foreign.txt"; foreign.write_text("no\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        foreign.unlink(); (fixture / sorted(allowed)[1]).write_text("base\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        bad = subprocess.run(["git", "diff", "--name-only", "0" * 40, "--"], cwd=fixture, text=True, capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
+
+END_FULL_SOURCE
+
+
+FULL_SOURCE .github/workflows/podcast-desktop-preflight-native.yml bytes=2829 sha256=0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3
+name: podcast-desktop-preflight-native
+
+'on':
+  push:
+    branches: ['p3/desktop-*', 'review/desktop-*']
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  pull_request:
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-supplemental:
+    name: native supplemental groups
+    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify native checkout and runner
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          P3_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          printf 'scope=SUPPLEMENTAL_NATIVE_PREFLIGHT_ONLY\nsource_head=%s\nrun=%s attempt=%s job=%s\n' \
+            "$PREFLIGHT_SOURCE_HEAD" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree}
+          node --version
+          python3 --version
+          python3 -I -B scripts/ci/p3-runner-readback.py
+          systemctl show jcv-p3-ci-runner.service -p MainPID -p ControlGroup -p AllowedCPUs -p MemoryHigh -p MemoryMax
+          cat /proc/self/cgroup
+          cat /proc/meminfo
+          df -B1 "$RUNNER_TEMP"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify focused supervisor contracts
+        run: python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+      - name: Run complete named supplemental groups
+        run: |
+          set -o pipefail
+          output="$RUNNER_TEMP/podcast-desktop-preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -I -B scripts/ci/podcast-desktop-preflight.py \
+            --repo "$GITHUB_WORKSPACE" --output "$output" --deadline-seconds 900
+
+END_FULL_SOURCE
+
+
+FULL_SOURCE .github/workflows/podcast-desktop-preflight.yml bytes=2472 sha256=7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7
+name: podcast-desktop-preflight
+
+'on':
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  focused-contracts:
+    name: ${{ matrix.lane }} (supplemental)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - lane: calendar
+            tests: >-
+              podcast/tools/prepare-research-mainline-calendar.test.mjs
+              podcast/tools/record-research-mainline-missed.test.mjs
+              podcast/tools/lib/prior-debt-context.test.mjs
+          - lane: desktop
+            tests: >-
+              podcast/tools/lib/podcast-source-freeze.test.mjs
+              podcast/tools/lib/author-resume-authority.test.mjs
+              podcast/tools/ep65-writer-cap.test.mjs
+              podcast/tools/ep65-writer-stream.test.mjs
+              podcast/tools/ep65-writer-recovery.test.mjs
+          - lane: receipts
+            tests: >-
+              podcast/tools/run-cowork-handoff.test.mjs
+              podcast/tools/run-podcast-inbox-job.test.mjs
+              podcast/tools/cowork-receipt-freshness.test.mjs
+              podcast/tools/lib/cowork-handoff-receipt.test.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify supplemental checkout
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          printf 'scope=SUPPLEMENTAL_PREFLIGHT_ONLY\nsource_head=%s\n' "$PREFLIGHT_SOURCE_HEAD"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version
+          python3 --version
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run complete named supplemental group
+        env:
+          PREFLIGHT_TEST_FILES: ${{ matrix.tests }}
+        run: |
+          read -r -a test_files <<< "$PREFLIGHT_TEST_FILES"
+          test "${#test_files[@]}" -gt 0
+          for test_file in "${test_files[@]}"; do
+            test -f "$test_file"
+          done
+          node --test --test-concurrency=1 "${test_files[@]}"
+
+END_FULL_SOURCE
+
+
+FULL_SOURCE scripts/ci/p3-runner-readback.py bytes=2086 sha256=ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679
+"""Read the effective P3 unit inside its own CI job; never change a unit."""
+import datetime
+import json
+import os
+import pwd
+import re
+import socket
+import subprocess
+
+
+def validate(raw, *, user, host):
+    if user != 'jcvp3ci' or host.split('.')[0] != 'jcv-ci-1':
+        raise ValueError('P3_NATIVE_RUNNER_IDENTITY')
+    fields = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+    if set(fields) != {'RuntimeMaxUSec', 'FragmentPath', 'DropInPaths'} or not fields['FragmentPath'].startswith('/'):
+        raise ValueError('P3_NATIVE_UNIT_FIELDS')
+    units = {'h': 3600000000, 'min': 60000000, 's': 1000000, 'ms': 1000, 'us': 1}
+    duration = fields['RuntimeMaxUSec']
+    parts = re.findall(r'(\d+)(min|ms|us|h|s)', duration)
+    if not parts or ''.join(n + u for n, u in parts) != duration.replace(' ', ''):
+        raise ValueError('P3_NATIVE_UNIT_DURATION')
+    usec = sum(int(n) * units[u] for n, u in parts)
+    if usec != 3000000000:
+        raise ValueError('P3_NATIVE_UNIT_BUDGET')
+    return {'runtime_max_usec': usec, 'fragment_path': fields['FragmentPath'], 'drop_in_paths': fields['DropInPaths']}
+
+
+def main():
+    environment = os.environ.get('P3_RUNNER_ENVIRONMENT')
+    if environment == 'github-hosted':
+        print(json.dumps({'status': 'not_applicable', 'reason': 'GitHub-hosted runner; no CI VM unit proof'}))
+        return
+    if environment != 'self-hosted':
+        raise ValueError('P3_RUNNER_ENVIRONMENT_REQUIRED')
+    command = ['systemctl', 'show', 'jcv-p3-ci-runner.service', '-p', 'RuntimeMaxUSec', '-p', 'FragmentPath', '-p', 'DropInPaths']
+    result = subprocess.run(command, check=True, capture_output=True, text=True, timeout=10)
+    user, host = pwd.getpwuid(os.geteuid()).pw_name, socket.gethostname()
+    record = validate(result.stdout, user=user, host=host)
+    print(json.dumps({'schema': 'p3-ci-unit-readback/v1', 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                      'status': 'PASS', 'user': user, 'host': host, 'command': command, **record}))
+
+
+if __name__ == '__main__':
+    main()
+
+END_FULL_SOURCE
+
+
+FULL_SOURCE scripts/ci/p3-guest.py bytes=13126 sha256=6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb
+#!/usr/bin/python3
+"""P3 root supervisor: fixed operations, isolated scratch, no arbitrary commands."""
+import datetime
+import importlib.util
+import hashlib
+import json
+import os
+import pathlib
+import pwd
+import select
+import shutil
+import subprocess
+import termios
+import time
+
+BASE = pathlib.Path('/opt/jcv-p3-ci')
+JOB = pathlib.Path('/srv/jcv-p3-ci/job')
+RUNNER = BASE / 'runner'
+STATE = pathlib.Path('/var/lib/jcv-p3-ci')
+SERVICE = 'jcv-p3-ci-runner.service'
+ACCOUNT = pwd.getpwnam('jcvp3ci')
+CONTROL_SHA = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
+VERSION = '2.338.0'
+COMMIT = '197ca027b90de199464dee3bb9ff198a1db60967'
+
+
+def call(args, **kwargs):
+    return subprocess.run(args, capture_output=True, text=True, timeout=kwargs.pop('timeout', 20), **kwargs)
+
+
+def active():
+    # Include transitions: never clean a service that still owns processes.
+    state = call(['systemctl', 'show', SERVICE, '-p', 'ActiveState', '--value']).stdout.strip()
+    return state not in ('inactive', 'failed')
+
+
+
+def resources():
+    units = ['jcv-ci-runner.service', 'jcv-p2-ci-runner.service', 'jcv-p3-ci-runner.service', 'jcv-p4-ci-runner.service', 'jcvextras.slice']
+    fields = ['ActiveState', 'MainPID', 'ControlGroup', 'CPUUsageNSec', 'MemoryCurrent', 'MemoryPeak', 'MemoryMax', 'AllowedCPUs', 'EffectiveCPUs', 'CPUWeight', 'CPUQuotaPerSecUSec']
+    result = {}
+    for unit in units:
+        row = call(['systemctl', 'show', unit] + [arg for key in fields for arg in ['-p', key]])
+        result[unit] = dict(line.split('=', 1) for line in row.stdout.splitlines() if '=' in line)
+    result['meminfo'] = {line.split(':')[0]: line.split(':')[1].strip() for line in pathlib.Path('/proc/meminfo').read_text().splitlines() if line.split(':')[0] in ['MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree']}
+    result['cpuTicks'] = pathlib.Path('/proc/stat').read_text().splitlines()[0]
+    return result
+
+
+def snapshot():
+    fs = os.statvfs(STATE)
+    recent = STATE / 'receipts.jsonl'
+    rows = recent.read_text().splitlines()[-8:] if recent.exists() else []
+    return {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'), 'active': active(), 'freeBytes': fs.f_bavail * fs.f_frsize,
+            'controlSha256': CONTROL_SHA, 'runnerVersion': VERSION, 'runnerCommit': COMMIT,
+            'registerWrapperSha256': hashlib.sha256((BASE / 'p3-register.sh').read_bytes()).hexdigest(),
+            'resources': resources(), 'recentReceipts': [json.loads(row) for row in rows]}
+
+
+def receipt(event, **fields):
+    with (STATE / 'receipts.jsonl').open('a') as stream:
+        stream.write(json.dumps({'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'),
+                                 'event': event, **fields}) + '\n')
+
+
+def clean():
+    result = call(['systemctl', 'stop', SERVICE], timeout=40)
+    pid = call(['systemctl', 'show', SERVICE, '-p', 'MainPID', '--value']).stdout.strip()
+    cg = call(['systemctl', 'show', SERVICE, '-p', 'ControlGroup', '--value']).stdout.strip()
+    cgfile = pathlib.Path('/sys/fs/cgroup' + cg) / 'cgroup.procs' if cg else None
+    if result.returncode or active() or pid != '0' or (cgfile and cgfile.exists() and cgfile.read_text().strip()):
+        raise RuntimeError('cleanup lease absent')
+    if JOB.is_symlink() or (JOB.exists() and JOB.stat().st_uid != 0):
+        raise RuntimeError('scratch ownership differs')
+    if JOB.exists():
+        shutil.rmtree(JOB)
+    JOB.mkdir(mode=0o750)
+    os.chown(JOB, 0, ACCOUNT.pw_gid)
+    for name in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers'):
+        part = JOB / name
+        part.mkdir(mode=0o700)
+        os.chown(part, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
+    for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path'):
+        (RUNNER / name).unlink(missing_ok=True)
+    receipt('cleanup-after', mainPid=pid, credentialsRemoved=all(not (RUNNER / name).exists() for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
+
+
+def register(token):
+    if active():
+        raise RuntimeError('P3 runner already active')
+    if not isinstance(token, str) or not 10 < len(token) < 256 or not token.isalnum():
+        raise RuntimeError('invalid registration input')
+    clean()
+    if snapshot()['freeBytes'] < 30 * 1024**3:
+        raise RuntimeError('low-water; 30GiB required')
+    # stdin -> config environment, never argv, file, log, or response.
+    result = call(['/bin/bash', str(BASE / 'p3-register.sh')], cwd=RUNNER, input=token + '\n', timeout=120)
+    if result.returncode:
+        raise RuntimeError('P3 registration failed rc=' + str(result.returncode))
+    for path in (JOB / 'diag').iterdir():
+        if path.is_file() and not path.is_symlink():
+            os.chown(path, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
+    for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path'):
+        path = RUNNER / name
+        if path.exists():
+            os.chown(path, 0, ACCOUNT.pw_gid)
+            path.chmod(0o640)
+    if call(['systemctl', 'start', SERVICE]).returncode or not active():
+        raise RuntimeError('P3 service start failed')
+    receipt('registered', name='jcv-ci-1-p3', labels=['self-hosted', 'jcv-ci-1', 'jcv-podcast'])
+
+
+def audit():
+    if active():
+        raise RuntimeError('audit requires inactive P3 lease')
+    # Use the actual service sandbox, including mount/proc isolation.
+    probe = '''
+import pathlib,json,socket,os
+checks={}
+for path in ['/srv/jcv-ci/job', '/srv/jcv-ci/git-cache', '/opt/jcv-ci/runner', '/var/lib/jcv-ci', '/srv/jcv-p2-ci/job', '/var/lib/jcv-p2-ci', '/opt/jcv-p2-ci/runner', '/srv/jcv-p4-ci/job', '/var/lib/jcv-p4-ci', '/opt/jcv-p4-ci/runner', '/home', '/run/user', '/dev/mqueue']:
+    try:list(pathlib.Path(path).iterdir());checks[path]=False
+    except (PermissionError,FileNotFoundError):checks[path]=True
+for host,port in [('169.254.169.254',80),('10.42.0.2',80),('10.43.0.2',8443),('10.140.0.2',80)]:
+    try:socket.create_connection((host,port),timeout=2).close();checks[host]=False
+    except OSError:checks[host]=True
+p=pathlib.Path('/srv/jcv-p3-ci/job/work/audit-probe');p.write_text('probe');checks['ownScratchWritable']=p.read_text()=='probe'
+checks['freshShmMount']=not pathlib.Path('/dev/shm/p3-job-isolation-probe').exists()
+pathlib.Path('/dev/shm/p3-job-isolation-probe').write_text('probe')
+try:socket.socket(socket.AF_INET6,socket.SOCK_STREAM).close();checks['ipv6Denied']=False
+except OSError:checks['ipv6Denied']=True
+checks['noP1CacheEnvironment']='GIT_ALTERNATE_OBJECT_DIRECTORIES' not in os.environ
+checks['noSecretsEnvironment']=not any(x in os.environ for x in ['GH_TOKEN','GITHUB_TOKEN','GOOGLE_APPLICATION_CREDENTIALS'])
+print(json.dumps(checks));raise SystemExit(0 if all(checks.values()) else 2)
+'''
+    # Read the runner's actual sandbox properties; audit must not drift from the unit.
+    properties = {'User', 'Group', 'NoNewPrivileges', 'ProtectSystem', 'ProtectHome', 'PrivateTmp',
+                  'PrivateDevices', 'PrivateIPC', 'TemporaryFileSystem', 'ProtectProc', 'ProcSubset',
+                  'RestrictAddressFamilies', 'InaccessiblePaths', 'ReadWritePaths', 'UMask',
+                  'MemoryHigh', 'MemoryMax', 'AllowedCPUs', 'TasksMax', 'UnsetEnvironment', 'Slice', 'CPUQuota', 'CPUWeight'}
+    args = ['systemd-run', '--quiet', '--wait', '--collect', '--pipe', '--unit=jcv-p3-ci-audit']
+    for line in (BASE / 'jcv-p3-ci-runner.service').read_text().splitlines():
+        key, separator, value = line.partition('=')
+        if separator and key in properties:
+            args.append('--property=' + line)
+        elif separator and key == 'Environment':
+            args.append('--setenv=' + value)
+    args += ['/usr/bin/python3', '-I', '-c', probe]
+    result = call(args, timeout=45)
+    if result.returncode:
+        raise RuntimeError('P3 sandbox audit failed')
+    checks = json.loads(result.stdout)
+    checks['shmDidNotEscapeToHost'] = not pathlib.Path('/dev/shm/p3-job-isolation-probe').exists()
+    second = args.copy()
+    second[second.index('--unit=jcv-p3-ci-audit')] = '--unit=jcv-p3-ci-audit-next'
+    second[-1] = "import pathlib;raise SystemExit(2 if pathlib.Path('/dev/shm/p3-job-isolation-probe').exists() else 0)"
+    checks['nextJobCannotSeePreviousShm'] = call(second, timeout=30).returncode == 0
+    if not all(checks.values()):
+        raise RuntimeError('P3 shared-memory audit failed')
+    clean()
+    receipt('sandbox-audit', checks=checks)
+    return checks
+
+
+def main():
+    fd = os.open('/dev/ttyS3', os.O_RDWR | os.O_NOCTTY)
+    attrs = termios.tcgetattr(fd)
+    attrs[3] &= ~(termios.ECHO | termios.ECHONL)
+    termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    p2 = None
+    if pathlib.Path('/opt/jcv-p2-ci/p2-guest.py').exists():
+        spec = importlib.util.spec_from_file_location('fixed_p2_guest', '/opt/jcv-p2-ci/p2-guest.py')
+        p2 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(p2)
+        p2.clean()
+        if p2.call([str(p2.RUNNER / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
+            raise RuntimeError('P2 runner version differs')
+        if p2.call([str(p2.RUNNER / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
+            raise RuntimeError('P2 runner commit differs')
+    p2_was_active = False
+    clean()
+    # Validate binary before any low-privilege listener shares diagnostic files.
+    if call([str(RUNNER / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
+        raise RuntimeError('P3 runner version differs')
+    if call([str(RUNNER / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
+        raise RuntimeError('P3 runner commit differs')
+    buffer = b''
+    was_active = False
+    while True:
+        if p2 is not None:
+            p2_active = p2.active()
+            if p2_was_active and not p2_active:
+                p2.receipt('runner-ended')
+                p2.clean()
+            if p2_active and p2.snapshot()['freeBytes'] < 15 * 1024**3:
+                p2.receipt('low-water-stop')
+                p2.clean()
+                p2_active = False
+            p2_was_active = p2_active
+        now_active = active()
+        if was_active and not now_active:
+            receipt('runner-ended')
+            clean()
+        if now_active and snapshot()['freeBytes'] < 15 * 1024**3:
+            receipt('low-water-stop')
+            clean()
+            now_active = False
+        was_active = now_active
+        # P1's existing supervisor owns VM idle30 poweroff and observes all Workers.
+        if not select.select([fd], [], [], 5)[0]:
+            continue
+        buffer += os.read(fd, 4096)
+        if len(buffer) > 8192:
+            buffer = b''
+        while b'\n' in buffer:
+            raw, buffer = buffer.split(b'\n', 1)
+            request = None
+            try:
+                request = json.loads(raw)
+                lane = request.get('lane', 'p3')
+                if lane not in ('p3', 'p2') or (lane == 'p2' and p2 is None):
+                    raise RuntimeError('unsupported lane')
+                target = p2 if lane == 'p2' else None
+                if target is not None:
+                    op = request.get('op')
+                    checks = None
+                    if op == 'register':
+                        target.register(request.get('token'))
+                        p2_was_active = True
+                    elif op == 'audit':
+                        checks = target.audit()
+                    elif op != 'status':
+                        raise RuntimeError('unsupported P2 operation')
+                    response = {'ok': True, **target.snapshot(), 'transportSha256': CONTROL_SHA}
+                    if checks is not None:
+                        response['checks'] = checks
+                    request = raw = None
+                    os.write(fd, ('JCV_P2_RESPONSE=' + json.dumps(response) + '\n').encode())
+                    continue
+                op = request.get('op')
+                checks = None
+                if op == 'register':
+                    register(request.get('token'))
+                    was_active = True
+                elif op == 'audit':
+                    checks = audit()
+                elif op != 'status':
+                    raise RuntimeError('unsupported operation')
+                response = {'ok': True, **snapshot()}
+                if checks is not None:
+                    response['checks'] = checks
+            except Exception as error:
+                # No raw input/subprocess output enters the serial response.
+                response = {'ok': False, 'error': str(error) if isinstance(error, RuntimeError) else type(error).__name__}
+            prefix = 'JCV_P2_RESPONSE=' if isinstance(request, dict) and request.get('lane') == 'p2' else 'JCV_P3_RESPONSE='
+            request = raw = None
+            os.write(fd, (prefix + json.dumps(response) + '\n').encode())
+
+
+if __name__ == '__main__':
+    main()
+
+END_FULL_SOURCE
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_CI-NATIVE-FOREIGN-READY-SOURCE

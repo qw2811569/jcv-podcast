@@ -1,0 +1,30 @@
+{
+  "owner": "M",
+  "task_id": "task_e_6adce5b8f368832393104aa711879ad0",
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "READY_original": "[READY] Execute initial Cloud implementation task\njcv-p3-review  •  8m ago\n+114/-3 • 4 files\n",
+  "READY_observed_at_utc": "2026-10-24T17:15:33.977416+00:00",
+  "full_once": {
+    "bytes": 26696,
+    "sha256": "06d7a8b3844372ff55f7320d85809bc537b71f0b9db4e84505270273490d5bcd",
+    "exit": 0,
+    "at_utc": "2026-10-24T17:16:40.206941+00:00"
+  },
+  "native_files": 4,
+  "scope_or_decode_negatives": [],
+  "raw_readbacks": [],
+  "author_metadata_readbacks": [],
+  "author_dev_commands_raw": "NOT_DELIVERED; count/runtime/argv/source-before/exit/failures UNKNOWN",
+  "author_final_focused_raw": "NOT_DELIVERED; TAP/footer/first-RED/runtime/before-executed-after UNKNOWN",
+  "normal_and_two_OS_actual_effect_raw": "NOT_DELIVERED; effect counters/typed cause/cleanup/target-byte-SHA-inode-time receipts UNKNOWN",
+  "interpretation": "READY/diff CLI exit0 proves retrieval only. Missing delivery does not prove commands were not run. No self-report is treated as raw execution evidence.",
+  "budget": "One original initial Cloud implementation used; this is preparation for its one original independent INITIAL review. No review call or targeted-fix release here; no reset.",
+  "acceptance": "ALL_UNACCEPTED; source adoption/normal/STOCK/integration/43rows90groups/fullK2/C14/same-tree required CI/native/formal held.",
+  "controller_this_preparation": {
+    "product_tests": 0,
+    "model_Pi_Cloud_calls": 0,
+    "apply": false,
+    "source_test_index_refs_writes": 0
+  }
+}

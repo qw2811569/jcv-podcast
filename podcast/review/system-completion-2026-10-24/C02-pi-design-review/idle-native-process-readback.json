@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-24T01:37:18.147954+00:00",
+  "process": "3329904 3225298 Sat Oct 24 09:14:26 2026 Sl         22:51  3.3",
+  "session": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "latest_type": "message",
+  "latest_timestamp": "2026-10-24T01:30:01.439Z",
+  "latest_role": "assistant",
+  "latest_stop_reason": "stop",
+  "native_final_already_saved": true,
+  "mcp_cell": "62",
+  "signals_sent_by_controller": false
+}

@@ -1,0 +1,505 @@
+{
+  "schema": "k2-r5-original-pi16-reference-projection/v1",
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/results.json",
+    "bytes": 210676,
+    "sha256": "2040fca3ad6fcdf09eda058ee757052f50a8900a72440aa5384f9f4f419c62bf"
+  },
+  "case_count": 16,
+  "cases": [
+    {
+      "id": "P0",
+      "expected": "success",
+      "clock": {
+        "mode": "default real now; no injected clock",
+        "started": "2026-10-24T07:25:59.411Z",
+        "ended": "2026-10-24T07:25:59.505Z"
+      },
+      "fixture_registry_and_request": "owned synthetic E/date/range, source bytes real pinned originals; not native finance",
+      "actual_projection": {
+        "producer": {
+          "status": "WRITTEN",
+          "descriptor": {
+            "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+            "binding_ref": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "0c657eacaf9334723c6868a918c4d2ddccae84535fa717760ac7877bf101a374"
+            },
+            "view_generation": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+          },
+          "reused": false,
+          "bound_at": "2026-10-24T07:25:59.450+00:00"
+        },
+        "reader_keys": [
+          "profile",
+          "binding_ref",
+          "view_generation",
+          "applied_exceptions"
+        ]
+      }
+    },
+    {
+      "id": "N1",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1524,
+        "sha256": "9c50d48aba355fdc1c7b659a641ba7aa7f96af9c9858d911fd0e8e13ea9dc1c8"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "PROFILE_INVALID",
+        "critical": true,
+        "message": "view/binding profile or purpose is invalid"
+      }
+    },
+    {
+      "id": "N2",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "f1e9576c8d7501af20ef36c35619236177e07c37f89e15dd01293e0ec53cb9fb"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "2e2a0d16d65f56e24ac26483422c66bcce953ba2fca39a6bca206a31b7c1fdcc"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "message": "YearView fixed scope/as-of/inventory drifted"
+      }
+    },
+    {
+      "id": "N3",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "776c18c4b0db59a67ccff4453143dbcdaeefc07ca320adcdcb3cdb5831785452"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4658,
+        "sha256": "211b4a745aa3634ba3e2bedffb4ca9f682c27fbb65351665f5660c0aee64bbaf"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "message": "YearView fixed scope/as-of/inventory drifted"
+      }
+    },
+    {
+      "id": "N4",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "3a4473a9830ffbcf9521772be06fcb24fe541298af13f9b0e04a49d34ddd7f6d"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4725,
+        "sha256": "d58c67e839576a36914ea0a1b2dd95a4b2e5123e7a25e9fd26da42e969e02853"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "DESCRIPTOR_INVALID",
+        "critical": true,
+        "message": "twse descriptor semantic fields drifted"
+      }
+    },
+    {
+      "id": "N5",
+      "expected": "typed critical reject after matching request/B policy triples",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "d4ccbef0a7af3eb455bf402baad580e974ffb8f36a13e8a0164bcf6011aa87b4"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "c918b25d689e23fef7a7a8ccab1fc36f9716695c58e31f83d797cf162906de81"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "POLICY_INVALID",
+        "critical": true,
+        "message": "original effective policy must be v3"
+      }
+    },
+    {
+      "id": "N6",
+      "expected": "typed critical reject; original B-only cutoff mutation",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1532,
+        "sha256": "6648d378363a2b4d5af61a6711393f9ce0df79479c29a8813cf87d390cd6cc72"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "LINKAGE_INVALID",
+        "critical": true,
+        "message": "binding/request semantic linkage drifted"
+      }
+    },
+    {
+      "id": "N7",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "164900a31c1de870e92b234d8c3e4e86def66d85f87bde86da49df266f805ca8"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "34fc54b84b47c5c005ab48e68493cc08554b79867a3dddfe6d34d8b3f522ebe3"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "ADOPTION_INVALID",
+        "critical": true,
+        "message": "profile adoption semantic fields drifted"
+      }
+    },
+    {
+      "id": "A-market-census",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "69720cc2cd67a855fcd1a0709562bcaa73cf0546b83a8056542a736944dfe8ab"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4789,
+        "sha256": "d971dbda4e5bf56e7631dac4596f4d882daec581df416eac9cec05964ef8f7f4"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "B-status-progress",
+      "expected": "SUCCESS required (legal current status progress)",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "0c657eacaf9334723c6868a918c4d2ddccae84535fa717760ac7877bf101a374"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "REGISTRY_INVALID",
+        "critical": true,
+        "message": "fixed episode registry identity drifted"
+      }
+    },
+    {
+      "id": "C-sameintent-active-progress",
+      "expected": "READY reused required (legal unrelated active progress)",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "0c657eacaf9334723c6868a918c4d2ddccae84535fa717760ac7877bf101a374"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "REGISTRY_INVALID",
+        "critical": true,
+        "message": "ep68 is not active"
+      }
+    },
+    {
+      "id": "D-alternate-binding",
+      "expected": "typed critical reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/alternate-binding.json",
+        "bytes": 1525,
+        "sha256": "0c657eacaf9334723c6868a918c4d2ddccae84535fa717760ac7877bf101a374"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "E-previous-binding",
+      "expected": "typed critical unsupported reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1698,
+        "sha256": "57809af7e4013463456aae5b5298f0fab3de66ca58096fdb5c67c70b862a2eb0"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "F-month13",
+      "expected": "typed critical DATE_INVALID reject",
+      "clock": {
+        "mode": "baseline P0 actual bound time preserved",
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "caller": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "0c657eacaf9334723c6868a918c4d2ddccae84535fa717760ac7877bf101a374"
+      },
+      "request_ref": {
+        "path": "requests/ep68.json",
+        "bytes": 2189,
+        "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "view_ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "70c00c18762a55e16eb1ab3ce3f87370ad2372968dc0386b3428c031707095fb"
+      },
+      "requiredRange": {
+        "from": "2026-13-01",
+        "through": "2026-11-06"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "RangeError",
+        "code": null,
+        "critical": false,
+        "message": "Invalid time value"
+      }
+    },
+    {
+      "id": "API-data",
+      "expected": "validated G/annual/B/PQ available in fresh private handle",
+      "clock": {
+        "bound_at": "2026-10-24T07:25:59.450+00:00"
+      },
+      "actual_projection": {
+        "leaf_callback_calls": 1
+      }
+    },
+    {
+      "id": "RANGE-generic-Friday",
+      "expected": "normal producer WRITTEN and fresh success for legal 2026-11-13 / two-week range",
+      "clock": {
+        "mode": "default actual Date now, omitted clock",
+        "started": "2026-10-24T07:25:59.794Z",
+        "ended": "2026-10-24T07:25:59.795Z"
+      },
+      "request_ref": {
+        "path": "requests/ep69.json",
+        "bytes": 2189,
+        "sha256": "44325c286ca166ba72ea96ac927d5a8d87c0f0b949892f5249d6c1a8a0bd018f"
+      },
+      "actual_projection": {
+        "outcome": "THREW",
+        "name": "CalendarSourceBindingError",
+        "code": "REQUEST_INVALID",
+        "critical": true,
+        "message": "required range must cover 2026-11-02 through 2026-11-06"
+      }
+    }
+  ],
+  "projection_method": "Select original case identifiers/expected/clock/caller/ref/actual outcome metadata only; omit base64, file snapshots and bodies. Original harness/report define exact mutations. Not a new execution or current candidate proof."
+}

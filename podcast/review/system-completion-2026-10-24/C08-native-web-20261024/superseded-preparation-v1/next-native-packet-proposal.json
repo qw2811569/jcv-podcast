@@ -1,0 +1,168 @@
+{
+  "schema": "c08-next-real-episode-native-packet-proposal/v1",
+  "at": "2026-10-24T01:50:37.730561+00:00",
+  "status": "REVIEWABLE_WORK_ORDER_WAITING_TRUE_NORMAL_SOURCE_AND_AUTHORITY",
+  "upload_executed": false,
+  "packet_export_executed": false,
+  "stage_or_author_executed": false,
+  "selected_subject": null,
+  "packet_id": null,
+  "existing_exchange_folder_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+  "existing_original_conversation_share_url": "https://claude.ai/share/8f329302-cb6b-4b4b-9a06-1172be569afc",
+  "conversation_binding_basis": "owner attestation; shared URL earlier challenge/403, machine identity not certified",
+  "current_source_inspection": {
+    "schema": "c08-current-real-source-readonly-inspection/v1",
+    "at": "2026-10-24T01:46:24.928Z",
+    "sourceModule": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+    "podcastDir": "/home/chenkuichen/app/jcv-podcast/podcast",
+    "node": "v24.13.1",
+    "mode": "normal",
+    "explicitNowOverride": false,
+    "sourceWrites": 0,
+    "providerCalls": 0,
+    "source": {
+      "schema": "podcast-web-normal-staging/v1",
+      "episode": "ep64",
+      "air_date": "2026-10-16",
+      "slot_type": "fri",
+      "read_only": true,
+      "native": {
+        "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+        "D2": "WAITING_WEB_SOURCE_READ",
+        "D3": "WAITING_RAW3_TRANSPORT"
+      },
+      "claims": {
+        "accepted": false,
+        "adopted": false,
+        "ready": false,
+        "recording_ready": false,
+        "canonical": false,
+        "published": false
+      },
+      "status": "SKIPPED",
+      "errors": [],
+      "next_action": "非本日 active 待製作集，保留既有稿件，不寫入"
+    },
+    "authority": {
+      "status": "WAITING_WEB_NORMAL_AUTHORITY_BINDING",
+      "errors": [
+        "web-normal-authority-binding.json 不存在；未經 controller provision 前不寫 packet、不保留額度"
+      ],
+      "writes": 0,
+      "native": {
+        "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+        "D2": "WAITING_WEB_SOURCE_READ",
+        "D3": "WAITING_RAW3_TRANSPORT"
+      },
+      "claims": {
+        "accepted": false,
+        "adopted": false,
+        "ready": false,
+        "recording_ready": false,
+        "canonical": false,
+        "published": false
+      }
+    }
+  },
+  "minimum_packet_members": "Exact exporter packetFiles(core): research_brief, writing_brief, source_freeze, method_manifest+all bound inputs, research_stage all required wed1/fri3, every writing required_input; source path deduplicated. No arbitrary trimming/ZIP readability assumption.",
+  "needed_read_receipts": [
+    "producer packet manifest",
+    "Drive native input IDs/parents/times + complete downloaded bytes matching source manifest",
+    "same original web conversation native tool source-read originals or explicitly bounded owner attestation",
+    "source-read-receipt.json with exact packet identity and per-file actual read evidence"
+  ],
+  "needed_outputs": [
+    "broadcast-script.md",
+    "title-and-description.md",
+    "candidate-review.md",
+    "output-map.json (transport metadata; outside raw3 exact set)"
+  ],
+  "raw3_contract": {
+    "encoding": "nonempty exact UTF8 without BOM",
+    "review_fence": "exactly one cowork-self-review JSON fence plus author prose",
+    "author_fields": [
+      "reviewed_at",
+      "answers.promise/sequence/listener/delivery.answer+anchor",
+      "lessons.applied+next_check",
+      "blocking_findings"
+    ],
+    "integrity_only_program_fill": [
+      "schema_version",
+      "episode",
+      "sources.research/script/title.sha256 when omitted"
+    ],
+    "existing_wrong_integrity_value": "REJECT no overwrite"
+  },
+  "runtime_acceptance": [
+    "SOURCE_READY before export and ingest",
+    "existing fixed AUTHORITY_BOUND",
+    "PACKET_STAGED and readWebNormalPacket exact bytes",
+    "CANDIDATE_STAGED or exact RESUMED_COMPLETE, real reservation/context/brief/derived receipt intact",
+    "same-intent NOOP without budget repurchase",
+    "canonical plan remains WAITING and native classification remains WAITING until separate verified consumer integration"
+  ],
+  "root_review_gate": "root reads this content/source pins before any more Drive upload or controller authority/packet/ingest mutation",
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155788,
+      "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13566,
+      "sha256": "0b8a7ecbdbc030533e3b77c1d366d5c4b596f746580c2b510b91c9b897b5eb5a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-cowork-staged.mjs",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/cowork-editorial-review.mjs",
+      "bytes": 6870,
+      "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md",
+      "bytes": 9403,
+      "sha256": "3ee7f4f0dc8d5cc792b943c59d86b745010878b255171ac171a0a9b84ca58a8c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/work-order.md",
+      "bytes": 8486,
+      "sha256": "a9519f13842d021dc5c0b59218468c06415c059b1617a72637ec1358d8359b93"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-pi-review/dependencies.initial.mjs",
+      "bytes": 523,
+      "sha256": "4880b93bd42ac8ec0ba4b36498d1f7adf1dfb3c8f499c2d2901958f5d0dd9cee"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/episode-registry.json",
+      "bytes": 7593,
+      "sha256": "33d91141d65bbcd0a39cd512e49c9b79b433dd2634fd3a9d87fa5cab1e42008e"
+    }
+  ],
+  "work_order": "remaining-native-web-work-order.md"
+}

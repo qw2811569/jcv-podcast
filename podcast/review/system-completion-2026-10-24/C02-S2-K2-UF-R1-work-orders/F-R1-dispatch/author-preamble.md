@@ -1,0 +1,1 @@
+本票是 P3 原F初票的唯一targeted fix準備。共用頁是controller fresh環境facts；真Cloud source只取same8f2本task checkout，不能借controller當前index／別checkout。唯一owned fence，unit/helper/fixture及其他票readonly。原39/variants/R5 cause與完整採證保；一原R1、失敗停。原生排程／手機／單writer為獨立線，本票無auth/VM/CI/部署/外送/自派模型權。

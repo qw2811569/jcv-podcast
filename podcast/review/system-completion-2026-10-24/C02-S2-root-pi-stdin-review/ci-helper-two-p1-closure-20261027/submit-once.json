@@ -1,0 +1,23 @@
+{
+  "owner": "ci-helper-two-p1-closure-20261027",
+  "controller_PID": 2757887,
+  "at_utc": "2026-10-27T14:03:09.985621+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/ci-helper-two-p1-closure-20261027/root-release.json",
+    "bytes": 1247,
+    "sha256": "9bfb15242e9f58f1ef43848e7e4e01a2c333e8e2b240035800314084edcb1554",
+    "dev": 2049,
+    "inode": 12677380,
+    "mtime_ns": 1793109788792379510
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/ci-helper-two-p1-closure-20261027/actualstdin.txt",
+    "bytes": 13175,
+    "sha256": "5cd8fe6b460e0de08d5fdd5cb7a76ccb431abac8b988f4a3000d9917164b1ee3",
+    "dev": 2049,
+    "inode": 12677379,
+    "mtime_ns": 1793109788591958110
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

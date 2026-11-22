@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T14:52:33.660020+00:00",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "remote": [
+    "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "refs/heads/p3/calendar-vs-r1-20261024"
+  ],
+  "exact": true,
+  "HEAD_index_unchanged": true
+}

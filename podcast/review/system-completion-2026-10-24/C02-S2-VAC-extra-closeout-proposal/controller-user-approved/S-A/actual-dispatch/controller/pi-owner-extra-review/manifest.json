@@ -1,0 +1,208 @@
+{
+  "schema": "owner-extra-original-Pi-review-supplied-text/v1",
+  "owner": "S-A",
+  "status": "PREPARED_NOT_DISPATCHED_SOURCE_UNACCEPTED",
+  "at_utc": "2026-10-24T21:16:23.771064+00:00",
+  "task_id": "task_e_6add1b38524483239eebca79fd635267",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+    "bytes": 704942,
+    "sha256": "8aa735d040ab3ce4d3a76814ef489d3899e491139ac581be9861d3178b94a68f"
+  },
+  "sections": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/sections.json",
+    "bytes": 45785,
+    "sha256": "10ed718291dfc0a84f046fed8aa2cf6cc0462ea7747b1736a459adb6e55ec991"
+  },
+  "all_current_native_code_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/all-current-native-code-hunks.diff",
+    "bytes": 6329,
+    "sha256": "43ed3052137179a3218e10a9761564b9bdefa5408769666b6dc381495f3567ef"
+  },
+  "reading_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+    "bytes": 13171,
+    "sha256": "b8a67a4707e842720af6e2d707f29881a2f4307e68905be90f135816c80de4a4"
+  },
+  "current_owned_objects": [
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "31dedeb8b3e2ce30a64fc928273846b60a5cea12",
+      "seed_bytes": 48501,
+      "seed_sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "candidate_blob": "31dedeb8b3e2ce30a64fc928273846b60a5cea12",
+      "candidate_bytes": 48501,
+      "candidate_sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "92ff2b20fe352411de7d082d6b2c7d9c2ea5f626",
+      "seed_bytes": 27073,
+      "seed_sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2",
+      "candidate_blob": "92ff2b20fe352411de7d082d6b2c7d9c2ea5f626",
+      "candidate_bytes": 27073,
+      "candidate_sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "4389c0db9da4d667c5b104aae1e8f4e7c0616f05",
+      "seed_bytes": 42567,
+      "seed_sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104",
+      "candidate_blob": "4389c0db9da4d667c5b104aae1e8f4e7c0616f05",
+      "candidate_bytes": 42567,
+      "candidate_sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "87d062c3adf6464f21893eedbed1d8d3c14e9b28",
+      "seed_bytes": 32640,
+      "seed_sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a",
+      "candidate_blob": "87d062c3adf6464f21893eedbed1d8d3c14e9b28",
+      "candidate_bytes": 32640,
+      "candidate_sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "e10de803ad7e969b6e741fc967a21102ab13cd1c",
+      "seed_bytes": 7250,
+      "seed_sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164",
+      "candidate_blob": "e10de803ad7e969b6e741fc967a21102ab13cd1c",
+      "candidate_bytes": 7250,
+      "candidate_sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164"
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "69973dc692cc91c2afd53444e88eac0c4f9dcee2",
+      "seed_bytes": 41818,
+      "seed_sha256": "fac5aa05526efaea738f107e70d84f14ca0accc3bedb49f03c7de48d4c0b0025",
+      "candidate_blob": "110fa50315fdb32b897906a028f54953e97e467d",
+      "candidate_bytes": 42212,
+      "candidate_sha256": "0e0bd0602879322f7229ba90050df4ae3646d62f36541d3ecdfd29f48ccc0a59"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "7e0af8c6696b3d9c01766154755ce7f8e8ac89cf",
+      "seed_bytes": 34162,
+      "seed_sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "candidate_blob": "7e0af8c6696b3d9c01766154755ce7f8e8ac89cf",
+      "candidate_bytes": 34162,
+      "candidate_sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "16f35c6b948c1ac8819350aeb19ec1d94a2d079f",
+      "seed_bytes": 19166,
+      "seed_sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf",
+      "candidate_blob": "16f35c6b948c1ac8819350aeb19ec1d94a2d079f",
+      "candidate_bytes": 19166,
+      "candidate_sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf"
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "5b72fba91c76b66f735276f6434645121256c624",
+      "seed_bytes": 8176,
+      "seed_sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec",
+      "candidate_blob": "5b72fba91c76b66f735276f6434645121256c624",
+      "candidate_bytes": 8176,
+      "candidate_sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec"
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "cc8528ac3636702beba66bbca3527ba6c368b4ba",
+      "seed_bytes": 23278,
+      "seed_sha256": "22db80fde72971d8c09aea19ec537b795ddacd8d75dd4d9f3c3a8ebefabff32d",
+      "candidate_blob": "cc8528ac3636702beba66bbca3527ba6c368b4ba",
+      "candidate_bytes": 23278,
+      "candidate_sha256": "22db80fde72971d8c09aea19ec537b795ddacd8d75dd4d9f3c3a8ebefabff32d"
+    }
+  ],
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/execution/native-full.stdout",
+    "bytes": 357426,
+    "sha256": "e3700beb31915c4e8e22318fe4d825601950120eb6dca12799ea14f7a79d6193"
+  },
+  "native_inventory": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/execution/native-inventory.json",
+    "bytes": 16968,
+    "sha256": "54d626d7be511527981bb869b5bcafcf43e6ed326bb7f70bb71cd51edd326658"
+  },
+  "true_TAP_raws": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/owner-extra/dev1-red.raw",
+      "section": "S-A-068",
+      "footer": {
+        "tests": 67,
+        "pass": 64,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2546.000377
+      },
+      "not_ok_lines": [
+        "not ok 60 - collect-market-pack CLI：最新 T86 缺時 recording 仍落 price-ready draft，未加 flag 則不產出",
+        "not ok 61 - late-start 錄音優先指定 fallback date：即使 T86 已有 cache 也不吃當日法人，標準 recording 仍可讀完整日",
+        "not ok 62 - full release pack 不得傳 recording institutional fallback date"
+      ],
+      "full_raw_supplied": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/owner-extra/dev2-pass.raw",
+      "section": "S-A-069",
+      "footer": {
+        "tests": 67,
+        "pass": 67,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2204.60536
+      },
+      "not_ok_lines": [],
+      "full_raw_supplied": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/owner-extra/final.raw",
+      "section": "S-A-081",
+      "footer": {
+        "tests": 67,
+        "pass": 67,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2334.577541
+      },
+      "not_ok_lines": [],
+      "full_raw_supplied": true
+    }
+  ],
+  "evidence_count": 16,
+  "exact_full_alias_count": 12,
+  "material_gaps": [
+    "executed 十檔與 native/base 候選同 bytes；source-before 只有 SHA 清單，未交獨立 pre-run 完整 before 及 after snapshots/import-closure 版本鏈。",
+    "execution.json 提供 selectedpaths/runtime/cwd/dev_runs2/final_runs1，但未提供逐 dev 的 actual argv/PID/UTC/ns；final.raw 是原 header/footer，不能替 dev 補 metadata。",
+    "未交本次五 groups/全部 public ports 的 true normal、兩 OS/barrier/next-write-zero、每 target exact checked pair/cleanup/recovery 全套原件。",
+    "真 runtime v22.22.2；focused67 綠不等於 Node24/C04/fullS2/CI/native/formal。"
+  ],
+  "all_changed_code_U3_supplied": 1,
+  "all_owned_source_test_bodies_supplied": 10,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "controller_tests": 0,
+  "source_accepted": false,
+  "root_full_packet_read_claimed": false,
+  "protected_same_before_after": true,
+  "no_new_implementation_or_review_budget": true
+}

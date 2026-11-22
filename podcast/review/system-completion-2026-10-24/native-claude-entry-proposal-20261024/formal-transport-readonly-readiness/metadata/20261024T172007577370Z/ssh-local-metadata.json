@@ -1,0 +1,65 @@
+{
+  "observed_at": "2026-10-24T17:13:03.301783+00:00",
+  "source": "actual earlier local ssh -G stdout, narrowed before persistence",
+  "argv": [
+    "/usr/bin/ssh",
+    "-G",
+    "-o",
+    "BatchMode=yes",
+    "jcv-dev"
+  ],
+  "exit": 0,
+  "user_config": {
+    "path": "/home/chenkuichen/.ssh/config",
+    "exists": false
+  },
+  "system_configs": [
+    "/etc/ssh/ssh_config",
+    "/etc/ssh/ssh_config.d/50-cloudimg-settings.conf"
+  ],
+  "system_dynamic_Match_exec_or_CanonicalizeHostname_found": false,
+  "filtered_fields": [
+    {
+      "key": "user",
+      "value": "chenkuichen"
+    },
+    {
+      "key": "hostname",
+      "value": "jcv-dev"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_rsa"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_ecdsa"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_ecdsa_sk"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_ed25519"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_ed25519_sk"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_xmss"
+    },
+    {
+      "key": "identityfile",
+      "value": "~/.ssh/id_dsa"
+    }
+  ],
+  "proxyjump_field_present": false,
+  "stderr": "Pseudo-terminal will not be allocated because stdin is not a terminal.\r\n",
+  "ssh_connections": 0,
+  "private_key_contents_read": false,
+  "formal_instance_binding_proven": false,
+  "reason": "Literal effective hostname jcv-dev has no user HostName mapping; no DNS/remote/metadata query was allowed. Matching a VM short name is not fresh native identity proof."
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/tools/record-research-mainline-missed.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:49:00.085749+00:00",
+  "ended_at_utc": "2026-10-24T17:49:00.092147+00:00",
+  "elapsed_ns": "6420313",
+  "exit": 0,
+  "stdout_bytes": 7640,
+  "stdout_sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,1792 @@
+{
+  "version": "research-news/v1",
+  "url_normalization_policy": "remove_fragment_and_explicit_tracking_params/v1",
+  "event_hint_policy": "heuristic_exact_normalized_title_same_publication_day/v1",
+  "episode": "ep1",
+  "as_of_date": "2026-10-24",
+  "as_of_date_label": "2026-10-24(Sat)",
+  "retrieved_at": "2026-10-24T00:59:12.329Z",
+  "retrieved_at_label": "2026-10-24(Sat)",
+  "retro_collected": false,
+  "request_fingerprint": "32c97fd75b36d838b0da91ecbc63deb708a7ff75a5406292e3df61d124192df1",
+  "selection_context": null,
+  "stock_ids": [],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "油價勁揚和AI支出引憂 美股互有漲跌",
+      "description": "（中央社紐約23日綜合外電報導）布倫特原油價格攀升至4月底以來最高水準，加上市場對人工智慧（AI）支出感到憂慮，美股今天互有漲跌。",
+      "publication_date_raw": "Sat, 24 Oct 2026 05:35:29 +0800",
+      "publication_date_iso": "2026-10-23T21:35:29.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://www.cna.com.tw/news/afe/202610240014.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610240014.aspx",
+      "article_id": "article_677473c98642636a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "油價勁揚和AI支出引憂 美股互有漲跌",
+          "description": "（中央社紐約23日綜合外電報導）布倫特原油價格攀升至4月底以來最高水準，加上市場對人工智慧（AI）支出感到憂慮，美股今天互有漲跌。",
+          "publication_date_raw": "Sat, 24 Oct 2026 05:35:29 +0800",
+          "publication_date_iso": "2026-10-23T21:35:29.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://www.cna.com.tw/news/afe/202610240014.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610240014.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "中東供應風險攀升 布倫特原油價格創6個月高點",
+      "description": "（中央社紐約23日綜合外電報導）由於沙烏地阿拉伯遭到的襲擊愈演愈烈，加深市場對先前已因美伊戰爭而升溫的供應憂慮，油價今天上漲，布倫特原油價格本週收於4月以來最高。",
+      "publication_date_raw": "Sat, 24 Oct 2026 05:03:22 +0800",
+      "publication_date_iso": "2026-10-23T21:03:22.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://www.cna.com.tw/news/afe/202610240011.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610240011.aspx",
+      "article_id": "article_a24c65455eaeffe0",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "中東供應風險攀升 布倫特原油價格創6個月高點",
+          "description": "（中央社紐約23日綜合外電報導）由於沙烏地阿拉伯遭到的襲擊愈演愈烈，加深市場對先前已因美伊戰爭而升溫的供應憂慮，油價今天上漲，布倫特原油價格本週收於4月以來最高。",
+          "publication_date_raw": "Sat, 24 Oct 2026 05:03:22 +0800",
+          "publication_date_iso": "2026-10-23T21:03:22.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://www.cna.com.tw/news/afe/202610240011.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610240011.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "油價勁揚和企業財報欠佳 歐股收黑",
+      "description": "（中央社倫敦23日綜合外電報導）受油價勁揚，以及古馳（Gucci）母公司開雲集團（Kering）與瑞典富豪汽車（Volvo Cars）財報表現欠佳等影響，歐洲股市今天收黑。",
+      "publication_date_raw": "Sat, 24 Oct 2026 01:10:01 +0800",
+      "publication_date_iso": "2026-10-23T17:10:01.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://www.cna.com.tw/news/afe/202610240003.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610240003.aspx",
+      "article_id": "article_eb78490a04523c9d",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "油價勁揚和企業財報欠佳 歐股收黑",
+          "description": "（中央社倫敦23日綜合外電報導）受油價勁揚，以及古馳（Gucci）母公司開雲集團（Kering）與瑞典富豪汽車（Volvo Cars）財報表現欠佳等影響，歐洲股市今天收黑。",
+          "publication_date_raw": "Sat, 24 Oct 2026 01:10:01 +0800",
+          "publication_date_iso": "2026-10-23T17:10:01.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://www.cna.com.tw/news/afe/202610240003.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610240003.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "美國運通裁減全球約5%人力 擁抱AI精簡組織",
+      "description": "（中央社紐約23日綜合外電報導）美國運通（American Express）執行長史奎瑞（Stephen Squeri）今天表示，該公司將裁減全球約5%的人力。",
+      "publication_date_raw": "Fri, 23 Oct 2026 22:38:35 +0800",
+      "publication_date_iso": "2026-10-23T14:38:35.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230278.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230278.aspx",
+      "article_id": "article_71f349c076f7982b",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "美國運通裁減全球約5%人力 擁抱AI精簡組織",
+          "description": "（中央社紐約23日綜合外電報導）美國運通（American Express）執行長史奎瑞（Stephen Squeri）今天表示，該公司將裁減全球約5%的人力。",
+          "publication_date_raw": "Fri, 23 Oct 2026 22:38:35 +0800",
+          "publication_date_iso": "2026-10-23T14:38:35.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230278.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230278.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "大樂透頭獎槓龜 中秋加碼2注各得850萬",
+      "description": "（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02；派彩結果，頭獎槓龜，下期（27日）預估銷售新台幣0.9至1.1億元，頭獎累積金額預估上看1.2億元。",
+      "publication_date_raw": "Fri, 23 Oct 2026 22:16:30 +0800",
+      "publication_date_iso": "2026-10-23T14:16:30.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/ahel/202610230276.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/ahel/202610230276.aspx",
+      "article_id": "article_2683a26f6a6ea30f",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "大樂透頭獎槓龜 中秋加碼2注各得850萬",
+          "description": "（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02；派彩結果，頭獎槓龜，下期（27日）預估銷售新台幣0.9至1.1億元，頭獎累積金額預估上看1.2億元。",
+          "publication_date_raw": "Fri, 23 Oct 2026 22:16:30 +0800",
+          "publication_date_iso": "2026-10-23T14:16:30.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/ahel/202610230276.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/ahel/202610230276.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "今彩539第115257期 頭獎4注中獎",
+      "description": "（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27；派彩結果，頭獎4注中獎，各得獎金新台幣600萬元。",
+      "publication_date_raw": "Fri, 23 Oct 2026 22:05:24 +0800",
+      "publication_date_iso": "2026-10-23T14:05:24.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/ahel/202610230273.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/ahel/202610230273.aspx",
+      "article_id": "article_22758295b0b077a7",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "今彩539第115257期 頭獎4注中獎",
+          "description": "（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27；派彩結果，頭獎4注中獎，各得獎金新台幣600萬元。",
+          "publication_date_raw": "Fri, 23 Oct 2026 22:05:24 +0800",
+          "publication_date_iso": "2026-10-23T14:05:24.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/ahel/202610230273.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/ahel/202610230273.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "蘋果首款摺疊手機iPhone Duo開賣 各地果粉排隊搶購",
+      "description": "（中央社倫敦/柏林/東京23日綜合外電報導）蘋果公司（Apple）首款摺疊手機iPhone Duo今天開賣，從倫敦、柏林，到東京，各地果粉紛紛排隊搶購。",
+      "publication_date_raw": "Fri, 23 Oct 2026 22:03:18 +0800",
+      "publication_date_iso": "2026-10-23T14:03:18.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230270.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230270.aspx",
+      "article_id": "article_63691b329b70a2c9",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "蘋果首款摺疊手機iPhone Duo開賣 各地果粉排隊搶購",
+          "description": "（中央社倫敦/柏林/東京23日綜合外電報導）蘋果公司（Apple）首款摺疊手機iPhone Duo今天開賣，從倫敦、柏林，到東京，各地果粉紛紛排隊搶購。",
+          "publication_date_raw": "Fri, 23 Oct 2026 22:03:18 +0800",
+          "publication_date_iso": "2026-10-23T14:03:18.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230270.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230270.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "歐中磋商互撤企業制裁 涉艾司摩爾德國供應商",
+      "description": "（中央社台北23日電）歐盟與中國月初舉行貿易談判達成多項共識後，雙方據報正磋商互相解除對方一家企業的制裁。中國提出把半導體設備廠艾司摩爾的德國供應商Sindlhauser從出口管制清單中移除，以換取歐盟撤銷制裁湖北玉莎集團，該公司被指向俄羅斯買家出售敏感歐洲科技。",
+      "publication_date_raw": "Fri, 23 Oct 2026 21:43:02 +0800",
+      "publication_date_iso": "2026-10-23T13:43:02.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/acn/202610230263.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/acn/202610230263.aspx",
+      "article_id": "article_bb52b31a8230f252",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "歐中磋商互撤企業制裁 涉艾司摩爾德國供應商",
+          "description": "（中央社台北23日電）歐盟與中國月初舉行貿易談判達成多項共識後，雙方據報正磋商互相解除對方一家企業的制裁。中國提出把半導體設備廠艾司摩爾的德國供應商Sindlhauser從出口管制清單中移除，以換取歐盟撤銷制裁湖北玉莎集團，該公司被指向俄羅斯買家出售敏感歐洲科技。",
+          "publication_date_raw": "Fri, 23 Oct 2026 21:43:02 +0800",
+          "publication_date_iso": "2026-10-23T13:43:02.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/acn/202610230263.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/acn/202610230263.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "颱風薔琵釀14.6萬戶停電 台電跨區支援加速搶修",
+      "description": "（中央社記者梁家柔台北23日電）颱風薔琵暴風圈逐漸籠罩台灣，截至今天晚間8時，全台曾停電戶數超過14.6萬戶，現已復電逾12.2萬戶，復電率近84%。台電表示，針對主要停電區域已派員積極搶修，也同時啟動跨區支援機制，將在兼顧安全下加速搶修。",
+      "publication_date_raw": "Fri, 23 Oct 2026 21:31:55 +0800",
+      "publication_date_iso": "2026-10-23T13:31:55.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230262.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230262.aspx",
+      "article_id": "article_40240f935733a06c",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "颱風薔琵釀14.6萬戶停電 台電跨區支援加速搶修",
+          "description": "（中央社記者梁家柔台北23日電）颱風薔琵暴風圈逐漸籠罩台灣，截至今天晚間8時，全台曾停電戶數超過14.6萬戶，現已復電逾12.2萬戶，復電率近84%。台電表示，針對主要停電區域已派員積極搶修，也同時啟動跨區支援機制，將在兼顧安全下加速搶修。",
+          "publication_date_raw": "Fri, 23 Oct 2026 21:31:55 +0800",
+          "publication_date_iso": "2026-10-23T13:31:55.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230262.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230262.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "憂車載感測器蒐集情報 美軍禁比亞迪進沖繩嘉手納基地",
+      "description": "（中央社首爾23日綜合外電報導）韓聯社今天報導，在華府將中國汽車製造商比亞迪列入其認定協助中國軍方的企業名單後，美軍出於安全考量，已禁止比亞迪電動車進入美軍駐日本空軍基地。",
+      "publication_date_raw": "Fri, 23 Oct 2026 20:57:36 +0800",
+      "publication_date_iso": "2026-10-23T12:57:36.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230253.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230253.aspx",
+      "article_id": "article_ceb60495803436c2",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "憂車載感測器蒐集情報 美軍禁比亞迪進沖繩嘉手納基地",
+          "description": "（中央社首爾23日綜合外電報導）韓聯社今天報導，在華府將中國汽車製造商比亞迪列入其認定協助中國軍方的企業名單後，美軍出於安全考量，已禁止比亞迪電動車進入美軍駐日本空軍基地。",
+          "publication_date_raw": "Fri, 23 Oct 2026 20:57:36 +0800",
+          "publication_date_iso": "2026-10-23T12:57:36.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230253.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230253.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "今彩539第115257期開獎",
+      "description": "（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27。3星彩中獎號碼551，4星彩中獎號碼7604。",
+      "publication_date_raw": "Fri, 23 Oct 2026 20:51:31 +0800",
+      "publication_date_iso": "2026-10-23T12:51:31.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/ahel/202610230251.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/ahel/202610230251.aspx",
+      "article_id": "article_2cb195ce30c435e2",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "今彩539第115257期開獎",
+          "description": "（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27。3星彩中獎號碼551，4星彩中獎號碼7604。",
+          "publication_date_raw": "Fri, 23 Oct 2026 20:51:31 +0800",
+          "publication_date_iso": "2026-10-23T12:51:31.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/ahel/202610230251.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/ahel/202610230251.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "大樂透第115099期開獎",
+      "description": "（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02。",
+      "publication_date_raw": "Fri, 23 Oct 2026 20:44:23 +0800",
+      "publication_date_iso": "2026-10-23T12:44:23.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/ahel/202610230247.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/ahel/202610230247.aspx",
+      "article_id": "article_e40fb9c85b7bf464",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "大樂透第115099期開獎",
+          "description": "（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02。",
+          "publication_date_raw": "Fri, 23 Oct 2026 20:44:23 +0800",
+          "publication_date_iso": "2026-10-23T12:44:23.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/ahel/202610230247.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/ahel/202610230247.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "布倫特原油觸及每桶115美元 創5月初以來新高",
+      "description": "（中央社倫敦23日綜合外電報導）在中東戰火引發市場對能源供應的憂慮之際，國際油價指標倫敦北海布倫特原油在今天交易時段觸及每桶115美元，創5月初以來新高。",
+      "publication_date_raw": "Fri, 23 Oct 2026 20:32:18 +0800",
+      "publication_date_iso": "2026-10-23T12:32:18.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230245.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230245.aspx",
+      "article_id": "article_4c8d7c2253556e07",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "布倫特原油觸及每桶115美元 創5月初以來新高",
+          "description": "（中央社倫敦23日綜合外電報導）在中東戰火引發市場對能源供應的憂慮之際，國際油價指標倫敦北海布倫特原油在今天交易時段觸及每桶115美元，創5月初以來新高。",
+          "publication_date_raw": "Fri, 23 Oct 2026 20:32:18 +0800",
+          "publication_date_iso": "2026-10-23T12:32:18.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230245.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230245.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "台積電10/24運動會取消 基層員工每人發3萬元獎金",
+      "description": "（中央社記者張建中新竹23日電）薔琵颱風來襲，台積電考量人員安全，決定取消辦理原訂24日舉行的2026台積電運動會。不過，台積電依然對基層員工發放獎金，每人獎金自去年的新台幣2.5萬元，提高至3萬元。",
+      "publication_date_raw": "Fri, 23 Oct 2026 20:18:07 +0800",
+      "publication_date_iso": "2026-10-23T12:18:07.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230240.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230240.aspx",
+      "article_id": "article_a4d0fbde706ceb35",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "台積電10/24運動會取消 基層員工每人發3萬元獎金",
+          "description": "（中央社記者張建中新竹23日電）薔琵颱風來襲，台積電考量人員安全，決定取消辦理原訂24日舉行的2026台積電運動會。不過，台積電依然對基層員工發放獎金，每人獎金自去年的新台幣2.5萬元，提高至3萬元。",
+          "publication_date_raw": "Fri, 23 Oct 2026 20:18:07 +0800",
+          "publication_date_iso": "2026-10-23T12:18:07.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230240.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230240.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "115年非典工作者占比14年新低 有子女婦女勞參率逼近8成",
+      "description": "（中央社記者潘姿羽台北23日電）主計總處今天公布最新人力運用調查統計，結果顯示，115年5月非典型（部分時間、臨時性或人力派遣）工作者計79.3萬人，占全體就業人數6.82%，為102年以來最低水準。另外，主計總處也指出，政策支持托育之下，有子女婦女勞動力參與率已接近8成，創波段新高。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:52:35 +0800",
+      "publication_date_iso": "2026-10-23T11:52:35.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+      "article_id": "article_3a5c4532c78cea68",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "115年非典工作者占比14年新低 有子女婦女勞參率逼近8成",
+          "description": "（中央社記者潘姿羽台北23日電）主計總處今天公布最新人力運用調查統計，結果顯示，115年5月非典型（部分時間、臨時性或人力派遣）工作者計79.3萬人，占全體就業人數6.82%，為102年以來最低水準。另外，主計總處也指出，政策支持托育之下，有子女婦女勞動力參與率已接近8成，創波段新高。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:52:35 +0800",
+          "publication_date_iso": "2026-10-23T11:52:35.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230225.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "出國熱潮帶動 民眾前9月網路投保保費收入年增近2成",
+      "description": "（中央社記者蘇思云台北23日電）金管會公布2026年前9月網路投保情形，產險業與壽險業前9月網路投保件數合計833.5萬件，年成長17.79%，保費收入新台幣54.36億元，年增18.17%。金管會表示，最主要是民眾出國旅遊增加，帶動旅平險、旅行不便險網路投保較去年同期增加。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:03:22 +0800",
+      "publication_date_iso": "2026-10-23T11:03:22.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+      "article_id": "article_099f04b3a910d7f4",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "出國熱潮帶動 民眾前9月網路投保保費收入年增近2成",
+          "description": "（中央社記者蘇思云台北23日電）金管會公布2026年前9月網路投保情形，產險業與壽險業前9月網路投保件數合計833.5萬件，年成長17.79%，保費收入新台幣54.36億元，年增18.17%。金管會表示，最主要是民眾出國旅遊增加，帶動旅平險、旅行不便險網路投保較去年同期增加。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:03:22 +0800",
+          "publication_date_iso": "2026-10-23T11:03:22.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230219.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "回應美國川普政府要求 日本研議擴大防衛費計算範圍",
+      "description": "（中央社東京23日綜合外電報導）為因應2027年度以後增加防衛費的需求，日本政府正研議擴大防衛費的計算範圍，將更多項目納入。此舉是為了顧及美國川普（Donald Trump）政府要求大幅提高防衛費的立場。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:00:17 +0800",
+      "publication_date_iso": "2026-10-23T11:00:17.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+      "article_id": "article_4aa2d337988f75f9",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "回應美國川普政府要求 日本研議擴大防衛費計算範圍",
+          "description": "（中央社東京23日綜合外電報導）為因應2027年度以後增加防衛費的需求，日本政府正研議擴大防衛費的計算範圍，將更多項目納入。此舉是為了顧及美國川普（Donald Trump）政府要求大幅提高防衛費的立場。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:00:17 +0800",
+          "publication_date_iso": "2026-10-23T11:00:17.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230217.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "9月汽機車零售回溫年增20.3% 經部預估後市溫和成長",
+      "description": "（中央社記者曾筠庭台北23日電）經濟部統計處今天公布9月批發、零售及餐飲業營業額統計，其中汽機車零售業因車市買氣回溫，年增20.3%，創歷年同月新高。經濟部統計處副處長陳玉芳表示，除部分進口車交車數增加，國內車商也有新車款上市，加上業者持續推出促銷方案，預估接下來車市零售可望呈現溫和成長態勢。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:48:10 +0800",
+      "publication_date_iso": "2026-10-23T10:48:10.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+      "article_id": "article_9b2940517cde824a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "9月汽機車零售回溫年增20.3% 經部預估後市溫和成長",
+          "description": "（中央社記者曾筠庭台北23日電）經濟部統計處今天公布9月批發、零售及餐飲業營業額統計，其中汽機車零售業因車市買氣回溫，年增20.3%，創歷年同月新高。經濟部統計處副處長陳玉芳表示，除部分進口車交車數增加，國內車商也有新車款上市，加上業者持續推出促銷方案，預估接下來車市零售可望呈現溫和成長態勢。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:48:10 +0800",
+          "publication_date_iso": "2026-10-23T10:48:10.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230213.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "9月製造業生產低於預期 經部：伺服器產品組合變動影響",
+      "description": "（中央社記者曾筠庭台北23日電）經濟部原先預估，9月製造業生產指數介於146.03至150.03，但今天公布9月製造業生產指數143.31，表現低於預期。經濟部統計處副處長陳玉芳表示，主因9月電腦、電子產品及光學製品業生產呈現月減，其中伺服器受到廠商產品組合變動影響。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:18:51 +0800",
+      "publication_date_iso": "2026-10-23T10:18:51.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+      "article_id": "article_b823ffb94e6be750",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "9月製造業生產低於預期 經部：伺服器產品組合變動影響",
+          "description": "（中央社記者曾筠庭台北23日電）經濟部原先預估，9月製造業生產指數介於146.03至150.03，但今天公布9月製造業生產指數143.31，表現低於預期。經濟部統計處副處長陳玉芳表示，主因9月電腦、電子產品及光學製品業生產呈現月減，其中伺服器受到廠商產品組合變動影響。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:18:51 +0800",
+          "publication_date_iso": "2026-10-23T10:18:51.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230204.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "玉晶光引資3M股價逆勢 自結9月每股盈餘3.85元",
+      "description": "（中央社記者潘姿羽台北23日電）玉晶光近日宣布與全球科技創新巨擘3M集團達成戰略合作，3M參與認購私募股權，激勵玉晶光股價強漲，達公布注意交易資訊標準。玉晶光今天公告自結9月歸屬母公司淨利新台幣4.34億元，年減15%，每股盈餘3.85元。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:06:38 +0800",
+      "publication_date_iso": "2026-10-23T10:06:38.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+        "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+        "bytes": 13035
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+      "article_id": "article_9f72739907b84e03",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "玉晶光引資3M股價逆勢 自結9月每股盈餘3.85元",
+          "description": "（中央社記者潘姿羽台北23日電）玉晶光近日宣布與全球科技創新巨擘3M集團達成戰略合作，3M參與認購私募股權，激勵玉晶光股價強漲，達公布注意交易資訊標準。玉晶光今天公告自結9月歸屬母公司淨利新台幣4.34億元，年減15%，每股盈餘3.85元。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:06:38 +0800",
+          "publication_date_iso": "2026-10-23T10:06:38.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+            "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+            "bytes": 13035
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230198.aspx"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "SpaceX 鋪「天羅地網」 台鏈吃補 昇達科、華通等接單出貨動能聚光",
+      "description": "太空霸主SpaceX近期持續加速打造「天羅地網」，太空端部分積極發射新一代V3衛星；地面端陸續取得關鍵頻譜，更傳出將租下全美8萬個行動基地台，加速實現衛星直連手機（D2C）。",
+      "publication_date_raw": "Sat, 24 Oct 2026 03:02:59 +0800",
+      "publication_date_iso": "2026-10-23T19:02:59.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834180",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834180",
+      "article_id": "article_379f9d34c5c59456",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "SpaceX 鋪「天羅地網」 台鏈吃補 昇達科、華通等接單出貨動能聚光",
+          "description": "太空霸主SpaceX近期持續加速打造「天羅地網」，太空端部分積極發射新一代V3衛星；地面端陸續取得關鍵頻譜，更傳出將租下全美8萬個行動基地台，加速實現衛星直連手機（D2C）。",
+          "publication_date_raw": "Sat, 24 Oct 2026 03:02:59 +0800",
+          "publication_date_iso": "2026-10-23T19:02:59.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834180",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834180"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "新聞透視／馬斯克展雄心 電信業警戒",
+      "description": "SpaceX的野心持續擴大，建立衛星通訊服務星鏈（Starlink）後，開始擴大地面布局。從過往與電信業者策略合作，到現在擁有電信關鍵頻譜，掌握行動基地台，意圖稱霸全球通訊業的態度，讓全球電信業者嚴陣以待。",
+      "publication_date_raw": "Sat, 24 Oct 2026 03:01:31 +0800",
+      "publication_date_iso": "2026-10-23T19:01:31.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834165",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834165",
+      "article_id": "article_647d489b571ac79e",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "新聞透視／馬斯克展雄心 電信業警戒",
+          "description": "SpaceX的野心持續擴大，建立衛星通訊服務星鏈（Starlink）後，開始擴大地面布局。從過往與電信業者策略合作，到現在擁有電信關鍵頻譜，掌握行動基地台，意圖稱霸全球通訊業的態度，讓全球電信業者嚴陣以待。",
+          "publication_date_raw": "Sat, 24 Oct 2026 03:01:31 +0800",
+          "publication_date_iso": "2026-10-23T19:01:31.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834165",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834165"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "黃仁勳：記憶體需求不減",
+      "description": "輝達執行長黃仁勳看好記憶體後市，直指供過於求狀況，不太可能在2029年前出現，強調輝達將持續大量採用低功耗雙倍資料率記憶體（LPDDR）及高頻寬記憶體（HBM）。黃仁勳談話為近期受超級循環恐告終疑慮干擾的產業注入信心，為南亞科、華邦電等台廠營運展望打強心針。",
+      "publication_date_raw": "Sat, 24 Oct 2026 03:01:08 +0800",
+      "publication_date_iso": "2026-10-23T19:01:08.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834169",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834169",
+      "article_id": "article_44af8337c384aac8",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "黃仁勳：記憶體需求不減",
+          "description": "輝達執行長黃仁勳看好記憶體後市，直指供過於求狀況，不太可能在2029年前出現，強調輝達將持續大量採用低功耗雙倍資料率記憶體（LPDDR）及高頻寬記憶體（HBM）。黃仁勳談話為近期受超級循環恐告終疑慮干擾的產業注入信心，為南亞科、華邦電等台廠營運展望打強心針。",
+          "publication_date_raw": "Sat, 24 Oct 2026 03:01:08 +0800",
+          "publication_date_iso": "2026-10-23T19:01:08.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834169",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834169"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "颱風攪局 台積電運動會取消 「小禮物」照發 員工特別獎金每人3萬",
+      "description": "薔琵颱風攪局，台積電原定今（24）日舉行運動會，但因天候因素與考量員工安全取消。不過，慰勞全體員工辛勞，例行小禮物（特別獎金）將照常發出還加碼。據了解，台積電內部已發信說明，符合資格員工將每人發3萬元，金額高於去年2.5萬元，是獎金最高的一次，以台積電員工眾多，外界推估獎金總額將超過去年，創新高。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:59:14 +0800",
+      "publication_date_iso": "2026-10-23T18:59:14.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834162",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834162",
+      "article_id": "article_0294b4f1dd49e3f4",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "颱風攪局 台積電運動會取消 「小禮物」照發 員工特別獎金每人3萬",
+          "description": "薔琵颱風攪局，台積電原定今（24）日舉行運動會，但因天候因素與考量員工安全取消。不過，慰勞全體員工辛勞，例行小禮物（特別獎金）將照常發出還加碼。據了解，台積電內部已發信說明，符合資格員工將每人發3萬元，金額高於去年2.5萬元，是獎金最高的一次，以台積電員工眾多，外界推估獎金總額將超過去年，創新高。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:59:14 +0800",
+          "publication_date_iso": "2026-10-23T18:59:14.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834162",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834162"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "蘋果 iPhone Duo 搶手 IDC 看好稱霸折疊機",
+      "description": "蘋果首款折疊手機iPhone Duo昨（23）日開賣，即使基本價格逾2,000美元（台灣官方價格74,900元起），仍吸引用戶在實體門市排隊，官網預購訂單已排到明年1月底。儘管這款手機面臨供貨吃緊、應用程式支援等考驗，但研調機構IDC仍預期，蘋果明年將擠下三星電子與華為，成為折疊機霸主。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:58:15 +0800",
+      "publication_date_iso": "2026-10-23T18:58:15.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834173",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834173",
+      "article_id": "article_b0074844dc51d483",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "蘋果 iPhone Duo 搶手 IDC 看好稱霸折疊機",
+          "description": "蘋果首款折疊手機iPhone Duo昨（23）日開賣，即使基本價格逾2,000美元（台灣官方價格74,900元起），仍吸引用戶在實體門市排隊，官網預購訂單已排到明年1月底。儘管這款手機面臨供貨吃緊、應用程式支援等考驗，但研調機構IDC仍預期，蘋果明年將擠下三星電子與華為，成為折疊機霸主。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:58:15 +0800",
+          "publication_date_iso": "2026-10-23T18:58:15.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834173",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834173"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "科技三巨頭傳付千億 包載板產能 帶動欣興、景碩、南電加速擴廠",
+      "description": "英特爾、輝達與超微三大科技巨頭為了確保人工智慧（AI）供應鏈產能，業界傳出三強已付出總額逾新台幣千億元訂金，預定高階載板廠長期產能，但IC載板三強欣興、景碩與南電積極擴產以改善供應鏈瓶頸。今年載板大廠已宣布將投資建廠規模創下新高，累計達到1,612億元的新紀錄。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:28:06 +0800",
+      "publication_date_iso": "2026-10-23T18:28:06.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834192",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834192",
+      "article_id": "article_ecb828be39a04b28",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "科技三巨頭傳付千億 包載板產能 帶動欣興、景碩、南電加速擴廠",
+          "description": "英特爾、輝達與超微三大科技巨頭為了確保人工智慧（AI）供應鏈產能，業界傳出三強已付出總額逾新台幣千億元訂金，預定高階載板廠長期產能，但IC載板三強欣興、景碩與南電積極擴產以改善供應鏈瓶頸。今年載板大廠已宣布將投資建廠規模創下新高，累計達到1,612億元的新紀錄。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:28:06 +0800",
+          "publication_date_iso": "2026-10-23T18:28:06.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834192",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834192"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "載板廠發展高階產品 面臨材料瓶頸",
+      "description": "載板廠近期投資中高階產能集中台灣，但高階載板仍面臨關鍵材料瓶頸，特別受限於日系材料與設備供應鏈。研究機構數據顯示，台灣ABF載板市占居全球首位，預期AI與高速運算持續推升載板規格升級，載板龍頭欣興、景碩、南電以及臻鼎積極發展相關領域。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:24:47 +0800",
+      "publication_date_iso": "2026-10-23T18:24:47.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834199",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834199",
+      "article_id": "article_e52d48c16281e334",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "載板廠發展高階產品 面臨材料瓶頸",
+          "description": "載板廠近期投資中高階產能集中台灣，但高階載板仍面臨關鍵材料瓶頸，特別受限於日系材料與設備供應鏈。研究機構數據顯示，台灣ABF載板市占居全球首位，預期AI與高速運算持續推升載板規格升級，載板龍頭欣興、景碩、南電以及臻鼎積極發展相關領域。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:24:47 +0800",
+          "publication_date_iso": "2026-10-23T18:24:47.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834199",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834199"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "研調機構看淡PC出貨量",
+      "description": "PC價格漲勢不停，電腦產業下半年出貨量持續下滑。研調機構Counterpoint Research指出，今年第3季全球PC出貨量季減13.8%、年減21%，降至5,700萬台，預期第4季全球PC出貨量還將年減27%。市場憂心除了衝擊品牌廠華碩、宏碁，也影響相關PC代工廠業績。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:24:05 +0800",
+      "publication_date_iso": "2026-10-23T18:24:05.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834201",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834201",
+      "article_id": "article_a1177d259e15ce37",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "研調機構看淡PC出貨量",
+          "description": "PC價格漲勢不停，電腦產業下半年出貨量持續下滑。研調機構Counterpoint Research指出，今年第3季全球PC出貨量季減13.8%、年減21%，降至5,700萬台，預期第4季全球PC出貨量還將年減27%。市場憂心除了衝擊品牌廠華碩、宏碁，也影響相關PC代工廠業績。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:24:05 +0800",
+          "publication_date_iso": "2026-10-23T18:24:05.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834201",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834201"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "台塑化：柴油供給仍吃緊 預估俄國煉油廠產品回流市場有限",
+      "description": "美、俄柴油協議生效，引發市場關注國際柴油價格後續走勢。台塑化觀察，因俄羅斯煉油廠受損嚴重，短期內難以大幅增加柴油供給，俄羅斯柴油回流國際市場，尚不足以扭轉全球供需結構，預期柴油供給持續緊張、煉製利差仍有支撐。法人認為，台塑化柴油外銷比重高，國際柴油供應緊缺格局不變下，煉製利差有望維持高檔，支撐後續獲利表現。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:22:23 +0800",
+      "publication_date_iso": "2026-10-23T18:22:23.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/10871/9834204",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/10871/9834204",
+      "article_id": "article_4e2e5c44924a7749",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "台塑化：柴油供給仍吃緊 預估俄國煉油廠產品回流市場有限",
+          "description": "美、俄柴油協議生效，引發市場關注國際柴油價格後續走勢。台塑化觀察，因俄羅斯煉油廠受損嚴重，短期內難以大幅增加柴油供給，俄羅斯柴油回流國際市場，尚不足以扭轉全球供需結構，預期柴油供給持續緊張、煉製利差仍有支撐。法人認為，台塑化柴油外銷比重高，國際柴油供應緊缺格局不變下，煉製利差有望維持高檔，支撐後續獲利表現。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:22:23 +0800",
+          "publication_date_iso": "2026-10-23T18:22:23.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/10871/9834204",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/10871/9834204"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "台塑化探勘美天然氣 加快速度",
+      "description": "台塑化持續拓展美國能源及石化原料布局，一方面持續投入美國天然氣探勘，逐步擴大上游能源事業；另一方面，推進乙烷裂解爐改造工程，預計明年第一季導入乙烷進料，藉由降低乙烯生產成本，提升競爭力。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:18:33 +0800",
+      "publication_date_iso": "2026-10-23T18:18:33.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/10871/9834208",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/10871/9834208",
+      "article_id": "article_07bdd6f0a2a1117f",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "台塑化探勘美天然氣 加快速度",
+          "description": "台塑化持續拓展美國能源及石化原料布局，一方面持續投入美國天然氣探勘，逐步擴大上游能源事業；另一方面，推進乙烷裂解爐改造工程，預計明年第一季導入乙烷進料，藉由降低乙烯生產成本，提升競爭力。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:18:33 +0800",
+          "publication_date_iso": "2026-10-23T18:18:33.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/10871/9834208",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/10871/9834208"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "鴻海砸 391 億 擴大海外製造 增資法、星、捷克等三家子公司",
+      "description": "鴻海昨（23）日公告增資旗下三家子公司，合計金額12.03億美元（約新台幣391.57億元）。外界推測主要用於擴增相關市場的人工智慧（AI）伺服器產能，在全球AI伺服器持續穩居龍頭地位。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:18:00 +0800",
+      "publication_date_iso": "2026-10-23T18:18:00.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/11162/9834210",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/11162/9834210",
+      "article_id": "article_2b17a8213c671167",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "鴻海砸 391 億 擴大海外製造 增資法、星、捷克等三家子公司",
+          "description": "鴻海昨（23）日公告增資旗下三家子公司，合計金額12.03億美元（約新台幣391.57億元）。外界推測主要用於擴增相關市場的人工智慧（AI）伺服器產能，在全球AI伺服器持續穩居龍頭地位。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:18:00 +0800",
+          "publication_date_iso": "2026-10-23T18:18:00.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/11162/9834210",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/11162/9834210"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "鴻海加碼中歐 深化在地布局",
+      "description": "鴻海新增對捷克子公司增資，市場推測是為擴大在當地生產量能。鴻海2000年投資捷克設廠，主要營運據點在Pardubice以及Kutná Hora兩個地區，鴻海是捷克第二大出口企業，捷克也是鴻海在歐洲重要據點之一，在當地就擁有逾5,000名員工。",
+      "publication_date_raw": "Sat, 24 Oct 2026 02:15:31 +0800",
+      "publication_date_iso": "2026-10-23T18:15:31.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/11162/9834212",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/11162/9834212",
+      "article_id": "article_5336b9c15feab441",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "鴻海加碼中歐 深化在地布局",
+          "description": "鴻海新增對捷克子公司增資，市場推測是為擴大在當地生產量能。鴻海2000年投資捷克設廠，主要營運據點在Pardubice以及Kutná Hora兩個地區，鴻海是捷克第二大出口企業，捷克也是鴻海在歐洲重要據點之一，在當地就擁有逾5,000名員工。",
+          "publication_date_raw": "Sat, 24 Oct 2026 02:15:31 +0800",
+          "publication_date_iso": "2026-10-23T18:15:31.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/11162/9834212",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/11162/9834212"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "搶吃台積電擴廠商機 伊藤忠買永日建機 51%股權",
+      "description": "日媒報導，日本伊藤忠商事將在今年底前，收購日立建機旗下台灣銷售子公司永日建設機械的多數股權，在台積電等晶片廠持續於台灣擴廠之際，搶攻台灣的工程機械需求商機。",
+      "publication_date_raw": "Sat, 24 Oct 2026 01:24:40 +0800",
+      "publication_date_iso": "2026-10-23T17:24:40.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834109",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834109",
+      "article_id": "article_2b60bbb9d636d4f0",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "搶吃台積電擴廠商機 伊藤忠買永日建機 51%股權",
+          "description": "日媒報導，日本伊藤忠商事將在今年底前，收購日立建機旗下台灣銷售子公司永日建設機械的多數股權，在台積電等晶片廠持續於台灣擴廠之際，搶攻台灣的工程機械需求商機。",
+          "publication_date_raw": "Sat, 24 Oct 2026 01:24:40 +0800",
+          "publication_date_iso": "2026-10-23T17:24:40.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834109",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834109"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "酷澎中信帳戶支付 上線",
+      "description": "美商Coupang酷澎提供顧客更多元、便利的線上購物付款選擇，宣布即日起全新推出「中國信託帳戶支付」服務，首次使用中國信託帳戶支付購買「火箭速配」商品，單筆滿500元即可享限量名額現折50元。雙方期待透過此次合作進一步拓展帳戶支付應用場景，讓消費者在日常網購中享有更多元的付款選擇。",
+      "publication_date_raw": "Sat, 24 Oct 2026 01:23:24 +0800",
+      "publication_date_iso": "2026-10-23T17:23:24.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9834113",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834113",
+      "article_id": "article_2f6a419508931f48",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "酷澎中信帳戶支付 上線",
+          "description": "美商Coupang酷澎提供顧客更多元、便利的線上購物付款選擇，宣布即日起全新推出「中國信託帳戶支付」服務，首次使用中國信託帳戶支付購買「火箭速配」商品，單筆滿500元即可享限量名額現折50元。雙方期待透過此次合作進一步拓展帳戶支付應用場景，讓消費者在日常網購中享有更多元的付款選擇。",
+          "publication_date_raw": "Sat, 24 Oct 2026 01:23:24 +0800",
+          "publication_date_iso": "2026-10-23T17:23:24.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9834113",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834113"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "企業生日快樂／創泓 資安專家 拚未來商機",
+      "description": "創泓科技成立剛滿15周年，從創立開始，營收就以年年成長20%展現亮眼成績。近幾年持續拓展新業務，多角化經營，創辦人兼董事長黃健寧表示，加值服務以及領先趨勢研發，是創泓發展至今的兩大利器，以提供更高的價值來取得客戶的信任以及黏著度，同時也能獲得原廠信賴，拿下更多代理權。",
+      "publication_date_raw": "Sat, 24 Oct 2026 01:01:58 +0800",
+      "publication_date_iso": "2026-10-23T17:01:58.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9833788",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9833788",
+      "article_id": "article_d39d33310fe76504",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "企業生日快樂／創泓 資安專家 拚未來商機",
+          "description": "創泓科技成立剛滿15周年，從創立開始，營收就以年年成長20%展現亮眼成績。近幾年持續拓展新業務，多角化經營，創辦人兼董事長黃健寧表示，加值服務以及領先趨勢研發，是創泓發展至今的兩大利器，以提供更高的價值來取得客戶的信任以及黏著度，同時也能獲得原廠信賴，拿下更多代理權。",
+          "publication_date_raw": "Sat, 24 Oct 2026 01:01:58 +0800",
+          "publication_date_iso": "2026-10-23T17:01:58.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9833788",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9833788"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "企業生日快樂／創泓顧問式銷售 打破框架",
+      "description": "創泓科技董事長兼創辦人黃健寧回憶起創業初衷，是對新趨勢的熱情及敏銳度。黃健寧是電子工程背景，對電腦頗有興趣，他出社會時正好遇到網路.com時代，他回憶，網路熱潮就像現在的AI時代，很多新技術出來改變社會與經濟，是一個新時代的開始，市場上很多熱錢，許多人有一點小技術就出來開公司。",
+      "publication_date_raw": "Sat, 24 Oct 2026 00:58:47 +0800",
+      "publication_date_iso": "2026-10-23T16:58:47.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9833832",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9833832",
+      "article_id": "article_903ac4d2182be0f7",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "企業生日快樂／創泓顧問式銷售 打破框架",
+          "description": "創泓科技董事長兼創辦人黃健寧回憶起創業初衷，是對新趨勢的熱情及敏銳度。黃健寧是電子工程背景，對電腦頗有興趣，他出社會時正好遇到網路.com時代，他回憶，網路熱潮就像現在的AI時代，很多新技術出來改變社會與經濟，是一個新時代的開始，市場上很多熱錢，許多人有一點小技術就出來開公司。",
+          "publication_date_raw": "Sat, 24 Oct 2026 00:58:47 +0800",
+          "publication_date_iso": "2026-10-23T16:58:47.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9833832",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9833832"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "企業生日快樂／創泓無人載具防護 長線需求旺",
+      "description": "創泓創辦人暨董事長黃健寧看好未來企業整體戰略必有資安的一環。透過導入AI，將衍生更多需求及解決方案，創泓將持續觀察AI時代資安需求，找尋適當的解決方案；在無人載具部分，以推動去紅供應鏈的關鍵零組件為主，除打入無人機外，也包括無人船、機器人及機器狗。",
+      "publication_date_raw": "Sat, 24 Oct 2026 00:58:28 +0800",
+      "publication_date_iso": "2026-10-23T16:58:28.000Z",
+      "publication_date_label": "2026-10-24(Sat)",
+      "link": "https://money.udn.com/money/story/5612/9833830",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9833830",
+      "article_id": "article_602d0a36fd5eb88c",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "企業生日快樂／創泓無人載具防護 長線需求旺",
+          "description": "創泓創辦人暨董事長黃健寧看好未來企業整體戰略必有資安的一環。透過導入AI，將衍生更多需求及解決方案，創泓將持續觀察AI時代資安需求，找尋適當的解決方案；在無人載具部分，以推動去紅供應鏈的關鍵零組件為主，除打入無人機外，也包括無人船、機器人及機器狗。",
+          "publication_date_raw": "Sat, 24 Oct 2026 00:58:28 +0800",
+          "publication_date_iso": "2026-10-23T16:58:28.000Z",
+          "publication_date_label": "2026-10-24(Sat)",
+          "link": "https://money.udn.com/money/story/5612/9833830",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9833830"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "長鑫最快2027年躍全球DRAM三哥 南亞科現在不用怕？真正交鋒時間曝光",
+      "description": "她進一步指出，長鑫主要的市場是中國，南亞科卻專攻「非中國」市場，就產品本質、目標市場，兩家業者不盡相同，「而且，南亞科買得到EUV（極紫外光微影設備），我認為中長期來看，它的競爭力會提升。」更重要的是，從長鑫的策略藍圖來看，它真正鎖定的競爭對手，是美光、SK海力士、三星等前三大記憶體原廠，而非市場「老五」南亞科。「長鑫的戰略目標，是將DRAM產量供給中國各大品牌，讓中國（的記憶體）自給自足，」吳金榮說，「再來，是躋身全球前三大DRAM供應商！」「長鑫非常aggressive（積極），而它對標的競爭者，應該是美光，」一名資深產業分析師也向我們提出類似觀察，長鑫、南亞科，是屬於兩條不同賽道的記憶體廠，並不適合放在一起比較。",
+      "publication_date_raw": "Fri, 23 Oct 2026 23:16:34 +0800",
+      "publication_date_iso": "2026-10-23T15:16:34.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9834200",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834200",
+      "article_id": "article_8b681bfbb531d075",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "長鑫最快2027年躍全球DRAM三哥 南亞科現在不用怕？真正交鋒時間曝光",
+          "description": "她進一步指出，長鑫主要的市場是中國，南亞科卻專攻「非中國」市場，就產品本質、目標市場，兩家業者不盡相同，「而且，南亞科買得到EUV（極紫外光微影設備），我認為中長期來看，它的競爭力會提升。」更重要的是，從長鑫的策略藍圖來看，它真正鎖定的競爭對手，是美光、SK海力士、三星等前三大記憶體原廠，而非市場「老五」南亞科。「長鑫的戰略目標，是將DRAM產量供給中國各大品牌，讓中國（的記憶體）自給自足，」吳金榮說，「再來，是躋身全球前三大DRAM供應商！」「長鑫非常aggressive（積極），而它對標的競爭者，應該是美光，」一名資深產業分析師也向我們提出類似觀察，長鑫、南亞科，是屬於兩條不同賽道的記憶體廠，並不適合放在一起比較。",
+          "publication_date_raw": "Fri, 23 Oct 2026 23:16:34 +0800",
+          "publication_date_iso": "2026-10-23T15:16:34.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://money.udn.com/money/story/5612/9834200",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834200"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "公司曾連虧15年、慘到做垃圾桶 王永慶外孫的光通訊之戰",
+      "description": "「Breaking Wave（破浪前行）！」在近兩百人歡呼聲下，大眾控股的第一座馬來西亞廠，在今年十月十五日，正式開幕。這天的馬來西亞，籠罩鄰國飄來的煙霾，馬國上上下下，都在等待撥雲見日；這個心情，恰好呼應這家一九七九年成立、前稱叫「大眾電腦」的老牌電子廠，期盼用眼前這座新工廠，抓住AI光通訊商機，迎來歷史性的大翻轉。然而，陽光，似乎已提前灑落在該公司二代接班人、大眾控股董事長簡民智身上。四十七歲的他，打從他克服懼怕、按下擴張鍵的那一刻，縈繞他長達二十一年的烏雲，正逐漸散去。他的外公是「經營之神」王永慶，大眾更一度是全球最大的主機板廠，顯赫家世加上大公司，理應信心滿滿，他為何會「懼怕」擴張？甚至視之為心魔、恐懼的來源？",
+      "publication_date_raw": "Fri, 23 Oct 2026 23:13:04 +0800",
+      "publication_date_iso": "2026-10-23T15:13:04.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9834186",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834186",
+      "article_id": "article_30ad781af0f6cced",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "公司曾連虧15年、慘到做垃圾桶 王永慶外孫的光通訊之戰",
+          "description": "「Breaking Wave（破浪前行）！」在近兩百人歡呼聲下，大眾控股的第一座馬來西亞廠，在今年十月十五日，正式開幕。這天的馬來西亞，籠罩鄰國飄來的煙霾，馬國上上下下，都在等待撥雲見日；這個心情，恰好呼應這家一九七九年成立、前稱叫「大眾電腦」的老牌電子廠，期盼用眼前這座新工廠，抓住AI光通訊商機，迎來歷史性的大翻轉。然而，陽光，似乎已提前灑落在該公司二代接班人、大眾控股董事長簡民智身上。四十七歲的他，打從他克服懼怕、按下擴張鍵的那一刻，縈繞他長達二十一年的烏雲，正逐漸散去。他的外公是「經營之神」王永慶，大眾更一度是全球最大的主機板廠，顯赫家世加上大公司，理應信心滿滿，他為何會「懼怕」擴張？甚至視之為心魔、恐懼的來源？",
+          "publication_date_raw": "Fri, 23 Oct 2026 23:13:04 +0800",
+          "publication_date_iso": "2026-10-23T15:13:04.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://money.udn.com/money/story/5612/9834186",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834186"
+        }
+      ]
+    },
+    {
+      "source": "經濟日報",
+      "publisher": "經濟日報",
+      "title": "明天想逛百貨注意！薔琵颱風假第2天 新光、SOGO等多家下午兩點才開門",
+      "description": "受薔琵颱風影響，北部地區百貨公司及購物中心陸續宣布調整營業時間。24日部分百貨將延後至下午2點開門，包括新光三越桃園以北九家分店、遠東SOGO多家館別、台北101購物中心及觀景台、京站等；宏匯廣場則調整為中午12點開始營業。民眾出門購物前，建議先確認各館最新公告，以免撲空。",
+      "publication_date_raw": "Fri, 23 Oct 2026 22:58:09 +0800",
+      "publication_date_iso": "2026-10-23T14:58:09.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9834127",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+        "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+        "bytes": 15958
+      },
+      "canonical_url": "https://money.udn.com/money/story/5612/9834127",
+      "article_id": "article_7ebc368ed38402c3",
+      "variants": [
+        {
+          "source": "經濟日報",
+          "publisher": "經濟日報",
+          "title": "明天想逛百貨注意！薔琵颱風假第2天 新光、SOGO等多家下午兩點才開門",
+          "description": "受薔琵颱風影響，北部地區百貨公司及購物中心陸續宣布調整營業時間。24日部分百貨將延後至下午2點開門，包括新光三越桃園以北九家分店、遠東SOGO多家館別、台北101購物中心及觀景台、京站等；宏匯廣場則調整為中午12點開始營業。民眾出門購物前，建議先確認各館最新公告，以免撲空。",
+          "publication_date_raw": "Fri, 23 Oct 2026 22:58:09 +0800",
+          "publication_date_iso": "2026-10-23T14:58:09.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://money.udn.com/money/story/5612/9834127",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+            "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+            "bytes": 15958
+          },
+          "canonical_url": "https://money.udn.com/money/story/5612/9834127"
+        }
+      ]
+    }
+  ],
+  "event_hints": [],
+  "supplemental_sources": [],
+  "event_candidates": [],
+  "supplemental_quarantine": [],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+      "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+      "bytes": 13035,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-10-24T00:59:12.329Z"
+    },
+    {
+      "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+      "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+      "bytes": 15958,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-10-24T00:59:12.329Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "supplemental_request_receipt": null,
+  "usable_article_count": 40,
+  "has_data_quality_gap": false
+}

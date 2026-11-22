@@ -1,0 +1,32 @@
+{
+  "observed_at": "2026-10-24T09:38:08.607Z",
+  "transport": "connected GitHub plugin",
+  "tool": "fetch_commit_workflow_runs",
+  "arguments": {
+    "commit_sha": "48110ae0e441e1f9e9148e658ce94f13885f709f",
+    "repo_full_name": "qw2811569/jcv-agent-bridge"
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "workflow_runs": [
+        {
+          "id": 39123239843,
+          "name": "p2-ci",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 38,
+          "jobs_url": "https://api.github.com/repos/qw2811569/jcv-agent-bridge/actions/runs/39123239843/jobs",
+          "logs_url": "https://api.github.com/repos/qw2811569/jcv-agent-bridge/actions/runs/39123239843/logs",
+          "workflow_id": 384324323
+        }
+      ]
+    },
+    "isError": false
+  }
+}

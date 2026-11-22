@@ -1,0 +1,11 @@
+{
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_checkout_head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "main_symbolic_ref": "refs/heads/migration/podcast-standalone-20261007",
+  "main_symbolic_ref_exit": 0,
+  "source_native_exact": true,
+  "readonly_exact": true,
+  "native_original_count": 21,
+  "required_count": 14,
+  "cloud_submitted": false
+}

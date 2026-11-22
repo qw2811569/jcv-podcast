@@ -1,0 +1,36 @@
+{
+  "status": "BLOCKED_DO_NOT_ARCHIVE_OR_RETIRE",
+  "tracked_modified": [
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "working_bytes": 85115,
+      "working_sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "root_working_exact": true,
+      "root_HEAD_exact": true,
+      "root_exact_restore_locator": {
+        "commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+        "path": "podcast/tools/run-podcast-author-job.mjs"
+      }
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "working_bytes": 144391,
+      "working_sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "root_working_exact": true,
+      "root_HEAD_exact": true,
+      "root_exact_restore_locator": {
+        "commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+        "path": "podcast/tools/run-podcast-author-job.test.mjs"
+      }
+    }
+  ],
+  "untracked_ignored_count": 107,
+  "regular_bytes": 1594339,
+  "root_duplicate_metadata_counts_only": {
+    "same_path_root_exact": 106,
+    "same_path_root_different": 1,
+    "missing_in_root": 0
+  },
+  "root_copy_does_not_override_this_batch_tracked_change_block": true,
+  "no_source_or_originals_modified": true
+}

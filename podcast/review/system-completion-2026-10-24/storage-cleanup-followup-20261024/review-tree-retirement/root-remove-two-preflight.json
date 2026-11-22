@@ -1,0 +1,102 @@
+{
+  "at": "2026-10-24T06:08:38.723525+00:00",
+  "manifest_exact_entries": 18,
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+      "branch": "refs/heads/p3/event-runtime-r4-review-20261024",
+      "allocated_bytes": 936501248,
+      "inodes": 12930,
+      "fresh_tracked_exact": 11820,
+      "census_sha256": "5308092f48af79aa884ac749cd79ba41efca8b4f51b9fc21af6d84a5f00828c8",
+      "commands": {
+        "root_fresh_no_force_remove_argv": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024"
+        ],
+        "restore_preserved_branch_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+          "p3/event-runtime-r4-review-20261024"
+        ],
+        "restore_exact_detached_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "--detach",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+          "f690c0978cf92c3b2551b7a54842fc52f9210163"
+        ]
+      }
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+      "branch": "refs/heads/p3/calendar-fresh-s1-review-20261024",
+      "allocated_bytes": 934273024,
+      "inodes": 12788,
+      "fresh_tracked_exact": 11684,
+      "census_sha256": "7f07510040cb636f09dce7bd442862c58cca4e90f7713cff63f2a9f74348a2fa",
+      "commands": {
+        "root_fresh_no_force_remove_argv": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+        ],
+        "restore_preserved_branch_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+          "p3/calendar-fresh-s1-review-20261024"
+        ],
+        "restore_exact_detached_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "--detach",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+          "3333a607522f625708b7eaf38a8f5399feda29cb"
+        ]
+      }
+    }
+  ],
+  "protected_sources": {
+    "podcast/tools/build-cowork-brief.mjs": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+    "podcast/tools/build-cowork-brief.test.mjs": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+    "podcast/tools/check-cowork-brief.mjs": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+    "podcast/tools/event-runtime-scope.test.mjs": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+    "podcast/tools/lib/event-runtime-context.test.mjs": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+    "podcast/tools/lib/event-runtime-scope.mjs": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+    "podcast/tools/lib/podcast-author-context.mjs": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+    "podcast/tools/prepare-cowork-materials.mjs": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+    "podcast/tools/prepare-cowork-materials.test.mjs": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+    "podcast/tools/lib/closure-witness.mjs": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+    "podcast/tools/lib/closure-witness.test.mjs": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+    "podcast/tools/lib/market-closure.mjs": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363"
+  },
+  "available_before": {
+    "/": 33921171456,
+    "/mnt/data": 11208536064
+  },
+  "process_no_gaps_or_dependencies": true,
+  "mutations_yet": false
+}

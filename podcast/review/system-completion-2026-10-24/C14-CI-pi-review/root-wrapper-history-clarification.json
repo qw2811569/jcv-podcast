@@ -1,0 +1,8 @@
+{
+  "subject": "conditional TimeoutExpired warning is not a report of an actual historical exception",
+  "rootRequestText": "原wrapper恢復後可能TimeoutExpired必保，不當nativeexit",
+  "observed": "worker full stdout/kernel exit1 and normal wrapper exit1; raw stderr empty; no TimeoutExpired occurred in this run",
+  "preservePiOriginalReport": true,
+  "fabricateMissingExceptionRaw": false,
+  "changesSourceR1Verdict": false
+}

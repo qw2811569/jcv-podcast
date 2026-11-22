@@ -1,0 +1,1 @@
+本票是P3原V唯一targeted-fix R1的派送草稿，需Root另SUBMIT_RELEASE。共用頁只證controller目前revision89/RootR2環境，不能當Cloud執行root。實際作者checkout必核seed4ddf9c7/tree d586，依完整body的五prod/兩tests、原金融normal與逐port雙OS義務一次靜態齊才focused；first RED保原停。本次不重置初審/修輪/整合budget、不採U1 failed prefix或新helper，不改他人。0自行模型/agent/Cloud/Pi/VM/CI/外部API/通知。

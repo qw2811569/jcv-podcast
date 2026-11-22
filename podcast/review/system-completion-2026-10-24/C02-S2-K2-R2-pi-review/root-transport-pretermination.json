@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-24T07:49:55.908458+00:00",
+  "native_final_at": "2026-10-24T07:36:29.415Z",
+  "native_verdict": "REJECT_INCOMPLETE_0ADOPTION",
+  "pid": 4121977,
+  "ppid": 2928632,
+  "comm": "pi",
+  "start_ticks": "104397940",
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "children": [],
+  "original_manifest_files_verified": 8,
+  "action": "SIGTERM only exact completed own Pi idle transport; no source/model review replay",
+  "transport_normal_completion": false
+}

@@ -1,0 +1,23 @@
+{
+  "owner": "TRANSPORT-DESKTOP-20261026",
+  "controller_PID": 3175595,
+  "at_utc": "2026-10-26T15:30:45.214101+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/TRANSPORT-DESKTOP-20261026/root-release.json",
+    "bytes": 1225,
+    "sha256": "d06abbd608d9964e92142c7f3e39a65f7a51aae105c119208d456622bc4c0c5e",
+    "dev": 2049,
+    "inode": 13660156,
+    "mtime_ns": 1793028644087310281
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/TRANSPORT-DESKTOP-20261026/actualstdin.txt",
+    "bytes": 81395,
+    "sha256": "90b7166d4ad6e7855dcbb5c20fc0a927a046bb58575ca84827459df46adec76a",
+    "dev": 2049,
+    "inode": 13660155,
+    "mtime_ns": 1793028643933483330
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

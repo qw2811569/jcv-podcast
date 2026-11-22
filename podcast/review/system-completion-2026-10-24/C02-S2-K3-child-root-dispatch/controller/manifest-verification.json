@@ -1,0 +1,67 @@
+{
+  "at": "2026-10-24T05:57:08.762036+00:00",
+  "checks": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stderr.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stderr.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stderr.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt",
+      "exact": true
+    },
+    {
+      "manifest_self_pin_from_native": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json",
+        "bytes": 2389,
+        "sha256": "2ccc073ca3e095cb08c53b8e71e276aaeec8ce803612c6686e3bb9d682fc6861",
+        "git_blob": "8ba51f4a1e4defe3c7b8a837c4791855b15b5b55",
+        "index_exact": true
+      }
+    }
+  ],
+  "all_exact": true
+}

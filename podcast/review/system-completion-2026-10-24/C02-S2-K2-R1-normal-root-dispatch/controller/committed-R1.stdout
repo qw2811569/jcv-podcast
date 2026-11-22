@@ -1,0 +1,63 @@
+{
+  "schema": "c02-s2-k2-r1-controller-routing-root-cloud-release/v1",
+  "status": "ONE_NATIVE_SOURCE_TICKET_RELEASED__CONTROLLER_SUBMISSION_REQUIRES_ROOT_SEED_READBACK",
+  "at": "2026-10-24T06:00:13.659228+00:00",
+  "owner": "/root/c04_event_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/final-manifest.json",
+    "bytes": 2546,
+    "sha256": "6b1ce260b37a47c579aa439dc4d6003062c66afcf4968fefdaefb450e96bb85a"
+  },
+  "root_verification": "../C02-S2-K2-normal-work-order/root-verification.json",
+  "source_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.mjs"
+  ],
+  "test_allowlist": [
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/",
+  "controller_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/",
+  "sparse": "no-checkout accepted84ee exact necessary tools and bounded official/receipt/profile inputs once; initial allocated <=54.5MB; concrete dependency gaps may be added with receipts, no historical full checkout",
+  "submission_limit": 1,
+  "attempts": 1,
+  "root_auxiliary_precedence": "root-auxiliary-addendum.md then final-dispatch-note.md; Cloud author owns one small closed auxiliary representation finalization within unchanged top-level and semantic contract",
+  "normal_success": "genuine official five inputs and original receipts/PQ -> normal source-only producer and CLI -> import/adoption -> G/B/PIN -> exact caller triple fresh read; same-intent reuses original receipts/G/B/bound_at; removed PIN cannot downgrade bound target",
+  "legacy": "closure-witness/run-child/shell/strategy/lineage byte-exact84ee; prepare-calendar legacy behavior unchanged, new helper lazy import",
+  "extra_generation_or_rebind": "if not implemented, critical unsupported and not complete history; unchanged full K obligations remain",
+  "controller_product_authorship": false,
+  "source_acceptance": false,
+  "full_K_S2_acceptance": false,
+  "pi_review": "root requests original05a after genuine complete normal delivery and focused5 checks, not repeated design",
+  "forbidden": [
+    "new Claude/Pi/subagent",
+    "source outside allowlist",
+    "controller product patches",
+    "VM/CI/deploy/Notion/model/financial network calls",
+    "policy/authority/annual/economics changes",
+    "dependency installs/stubs/weakening",
+    "unknown submit retry or history/budget reset",
+    "required_refs toy profile or false source/native acceptance"
+  ],
+  "requires": "fresh native ENV/ref/list and seed proof; one actual Cloud task; full native diff and exact author originals; complete normal official input path and smallest semantic negatives; truthful runtimes/argv/raws; once necessary Node24 focused5 on complete delivery; full K/S2 gate remains pending",
+  "continuation_of": "task_e_6adc47b8727c83238a8cc9773d65126c",
+  "prior_result": "controller routing omitted K2 root-release from seed; author final stopped cleanly, source0, original attempt preserved",
+  "same_existing_worktree_and_branch": true,
+  "original_release_ref": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/root-release.json",
+    "bytes": 3416,
+    "sha256": "824a14a6dedf9e058ac17b1a07ebf80cba91427877254f28b6d7b576a4932750"
+  },
+  "controller_now_may": "archive original negative, correct metadata routing only, seed both original K2 and this R1 release at their exact repo-relative paths; metadata-only commit/push on same existing branch; prepare prompt file census",
+  "controller_must_not_submit_until": "root independently checks every prompt referenced seed file with git show at the pushed exact seed and sends explicit SUBMIT_RELEASE",
+  "author_permission_after_root_actual_submit": "K2 source-only implementation exactly as original sealed work order plus root auxiliary addendum; R1 is a separate named continuation, not reset/resubmit of the old task",
+  "additional_static_gate": "new forward CLI errors must stay in its own catch and must not enter legacy --write notifyLaneResult(ROOT); preserve original legacy notification behavior"
+}

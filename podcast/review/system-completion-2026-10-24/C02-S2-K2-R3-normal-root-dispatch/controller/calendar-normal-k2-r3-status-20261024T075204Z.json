@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T07:52:04.192474+00:00",
+  "finished_at": "2026-10-24T07:52:04.699908+00:00",
+  "exit": 1,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc6312a19483238dc8443db219c1bb"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/calendar-normal-k2-r3-status-20261024T075204Z.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/calendar-normal-k2-r3-status-20261024T075204Z.stderr",
+  "stdout_sha256": "7bb854043f3ff2080e1982765d613828bc8daec45a4f0742df3264f04d18e8db",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,278 @@
+{
+  "schema": "k2-admission-order-author-preflight/v1",
+  "status": "FULL_INLINE_PROMPT_READY_FOR_ROOT_REVIEW_NOT_SUBMITTED",
+  "controller_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "controller_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "candidate_root_readonly": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "candidate_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "fixed_remote_seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "fixed_remote_seed_tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "origin_url": "https://github.com/qw2811569/jcv-podcast.git",
+  "remote_tracking_refs_containing_seed": [
+    "refs/remotes/origin/p3/calendar-normal-k2-20261024 8f2a63807e4db6923177219adc2076829678c5a0"
+  ],
+  "remote_ref_check": "Local remote-tracking Git evidence; no fresh network query in this preparation. Root submits the same previously verified remote seed.",
+  "Root_authorized_unaccepted_native_overlay": {
+    "index_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "index_entries_match_tree": true,
+    "index_entry_count": 13158,
+    "index_path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+    "index_bytes": 2103236,
+    "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "restored_native_blobs": 87,
+    "boundary": "Root-authorized candidate overlay; do not revert, stage or call physical V candidate compiled remote seed.",
+    "restored_native_blobs_source": "Root current-turn delegation; this preflight independently compared index entries to disclosed d586 tree, not a new 87-blob recovery."
+  },
+  "Cloud_input_authority": "Exactly the 17 Git blobs of fixed remote seed. Physical files are separately observed, not substituted. Prompt is full UTF8 argv injection; no new prompt commit required.",
+  "direct_inputs": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "remote_seed_git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "remote_seed_bytes": 34204,
+      "remote_seed_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "observed_physical_bytes": 34204,
+      "observed_physical_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "remote_seed_git_blob": "678a014cff3364b987d13ff90334c51a044dd4df",
+      "remote_seed_bytes": 6268,
+      "remote_seed_sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "observed_physical_bytes": 6268,
+      "observed_physical_sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "remote_seed_git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "remote_seed_bytes": 84746,
+      "remote_seed_sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "observed_physical_bytes": 85384,
+      "observed_physical_sha256": "2cec61d85ba8b460bf15009aebefce0ff7586df6c1d641d9c9831c5e14b6bbfd",
+      "physical_equals_remote_seed": false,
+      "physical_classification": "AUTHORIZED_UNACCEPTED_NATIVE_OVERLAY_NOT_REMOTE_COMPILED_INPUT"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "remote_seed_git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "remote_seed_bytes": 6550,
+      "remote_seed_sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "observed_physical_bytes": 6550,
+      "observed_physical_sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+      "remote_seed_git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09",
+      "remote_seed_bytes": 3774,
+      "remote_seed_sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "observed_physical_bytes": 3774,
+      "observed_physical_sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "remote_seed_git_blob": "31755b09dfed55e7474e317d90762f960a4b9a4f",
+      "remote_seed_bytes": 113085,
+      "remote_seed_sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "observed_physical_bytes": 113085,
+      "observed_physical_sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "remote_seed_git_blob": "24957a1448c5eef8eed4e6e08b04aa95e372f9ed",
+      "remote_seed_bytes": 363,
+      "remote_seed_sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "observed_physical_bytes": 363,
+      "observed_physical_sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "remote_seed_git_blob": "58b7d99fd24dd37ce7649348505a7819452f5c4f",
+      "remote_seed_bytes": 703,
+      "remote_seed_sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "observed_physical_bytes": 703,
+      "observed_physical_sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "remote_seed_git_blob": "0ac591a3fb2736499bea671332bf21ec7e4d3d6b",
+      "remote_seed_bytes": 470,
+      "remote_seed_sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "observed_physical_bytes": 470,
+      "observed_physical_sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "remote_seed_git_blob": "246347847710f5cad165ffababc713ae207823a4",
+      "remote_seed_bytes": 1903,
+      "remote_seed_sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "observed_physical_bytes": 1903,
+      "observed_physical_sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "remote_seed_git_blob": "df5a2901f00af62511e5345611a66b07e44a42cf",
+      "remote_seed_bytes": 183535,
+      "remote_seed_sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "observed_physical_bytes": 183535,
+      "observed_physical_sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "remote_seed_git_blob": "556f1a405f5d8ae754f0843f7ec6cf270cdbe8f9",
+      "remote_seed_bytes": 12174,
+      "remote_seed_sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "observed_physical_bytes": 12174,
+      "observed_physical_sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "remote_seed_git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769",
+      "remote_seed_bytes": 1285,
+      "remote_seed_sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "observed_physical_bytes": 1285,
+      "observed_physical_sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "remote_seed_git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230",
+      "remote_seed_bytes": 2091,
+      "remote_seed_sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "observed_physical_bytes": 2091,
+      "observed_physical_sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "remote_seed_git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab",
+      "remote_seed_bytes": 2156,
+      "remote_seed_sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "observed_physical_bytes": 2156,
+      "observed_physical_sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "remote_seed_git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab",
+      "remote_seed_bytes": 1404,
+      "remote_seed_sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "observed_physical_bytes": 1404,
+      "observed_physical_sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "remote_seed_git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd",
+      "remote_seed_bytes": 1336,
+      "remote_seed_sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "observed_physical_bytes": 1336,
+      "observed_physical_sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "physical_equals_remote_seed": true,
+      "physical_classification": "SAME_BYTES"
+    }
+  ],
+  "inline_controller_documents": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+      "bytes": 5931,
+      "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/U2-report.md",
+      "bytes": 2881,
+      "sha256": "d53c134d2f3dd1990b08640020d2fa385a46eb8040026894dd50cc20a6d6f8b6"
+    }
+  ],
+  "single_proof": {
+    "production_write_allowlist": [
+      "podcast/tools/lib/calendar-source-binding.mjs"
+    ],
+    "review_only_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/",
+    "implementation_budget": 1,
+    "independent_narrow_review_budget": 1,
+    "auto_second_fix": false,
+    "proof_runs_now": 0,
+    "Cloud_submissions": 0,
+    "source_test_seed_index_branch_changes": 0
+  },
+  "prepared_at": "2026-10-24T13:22:34.739Z",
+  "compose": {
+    "compose_argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "compose",
+      "--preamble",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/author-preamble.md"
+    ],
+    "compose_exit": 0,
+    "compose_stderr_bytes": 0,
+    "context_revision": 89,
+    "context_state_sha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "context_native_entry": true,
+    "single_context_block": true,
+    "both_controller_documents_inlined_once_exact": true,
+    "literal_UTF8_prompt_argument_under_128KiB": true,
+    "files": [
+      {
+        "path": "author-task.md",
+        "bytes": 16983,
+        "sha256": "8d709f569882333e8555b824a7e6f95bda786b4412cb59a9aa1742b3c05e2392"
+      },
+      {
+        "path": "author-preamble.md",
+        "bytes": 367,
+        "sha256": "e68c423695ec046a7d78e7d18dc81f58890fdb4a10fd5eada412c0814cf54790"
+      },
+      {
+        "path": "full-author-prompt.txt",
+        "bytes": 61309,
+        "sha256": "0d99c2deed758dd90ef128447e663a8efa8cf6768ff23e41765ca3e668adb787"
+      }
+    ]
+  },
+  "shared_context": {
+    "revision": 89,
+    "state_sha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "status": "PASS",
+    "method": "Native shared-context.py compose checked() plus fresh runtime identity"
+  },
+  "final_metadata_readback": {
+    "at": "2026-10-24T13:23:39.796026+00:00",
+    "all17_Git_seed_inputs_pinned": true,
+    "all17_physical_observations_unchanged": true,
+    "local_strategy_difference_is_authorized_not_remote_compile_proof": true,
+    "K2_index_bytes_sha_unchanged": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "root_and_candidate_HEAD_unchanged": true,
+    "original_two_documents_unchanged": true,
+    "source_proof_or_test_execution": 0,
+    "Cloud_submitted": false,
+    "new_prompt_committed": false,
+    "source_seed_index_branch_changed": false,
+    "fresh_context_revision": 89
+  }
+}

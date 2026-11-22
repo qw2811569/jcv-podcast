@@ -1,0 +1,515 @@
+{
+  "browser": "chromium 141.0.7390.37",
+  "target": "file:// (local, wrapped in publish skeleton)",
+  "viewports": {
+    "desktop-1280": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "mobile": false,
+      "console": [],
+      "pageErrors": [],
+      "requests": 30,
+      "navigations": [
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#setup",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#tour",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#week",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#daily"
+      ],
+      "checks": [
+        {
+          "label": "預設打開「之後怎麼用」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "三行狀態",
+          "ok": true,
+          "detail": "[\"帳號設定已完成\",\"自動製稿系統串接中\",\"排程尚未建立\"]"
+        },
+        {
+          "label": "狀態註明更新日與非即時",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "主標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用：每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "6 張"
+        },
+        {
+          "label": "流程三步：時間到檢查資料 → 開那一次任務 → 手機回覆",
+          "ok": true,
+          "detail": "[\"1到了設定的時間，Claude 自己開一個新任務，先檢查這次的資料到了沒。\",\"2手機登入同一個 Claude 帳號，打開「那一次」的任務看結果。\",\"3直接在手機上回覆要改哪裡。\"]"
+        },
+        {
+          "label": "官方連結 schedule",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "官方連結 mobile",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "官方連結 workspace",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用頁沒有其他外部連結",
+          "ok": true,
+          "detail": "[[\"https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork\",\"_blank\"],[\"https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile\",\"_blank\"],[\"https://support.claude.com/en/articles/10166901-use-google-workspace-connectors\",\"_blank\"]]"
+        },
+        {
+          "label": "之後怎麼用: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "之後怎麼用: 元素不超出畫面或卡片",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "回覆示範只顯示說明",
+          "ok": true,
+          "detail": "這只是示範：沒有送出、沒有叫 Claude，稿子也沒改。真的要改，請到那一次的任務裡打字送出。"
+        },
+        {
+          "label": "回覆示範沒有發出任何請求或換頁",
+          "ok": true,
+          "detail": "0 req / 0 nav"
+        },
+        {
+          "label": "「找不到這些選項」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "首頁與之後怎麼用沒有工程用語或舊狀態",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "不放可立即寫稿的指令",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到第一次設定",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "標明三步已完成不用重做",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 第 1 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度到第 2 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "第一次設定第 2 步: 元素不超出畫面或卡片",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下載檔名",
+          "ok": true,
+          "detail": "jcv-podcast-writer-0.4.2.zip"
+        },
+        {
+          "label": "下載 bytes 原樣 160116 B／SHA",
+          "ok": true,
+          "detail": "160116 99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        },
+        {
+          "label": "完成頁為「三步都已經完成」且說明尚未接通",
+          "ok": true,
+          "detail": "\n    \n      三步都已經完成\n      \n    \n    \n      現在的狀態（更新於 2026-10-24）\n      帳號設定已完成，G"
+        },
+        {
+          "label": "上一步 → 第 3 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定頁沒有工程用語",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽標註以首頁狀態為準",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "V3 分頁仍可切換",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "切回之後怎麼用",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#setup 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#tour 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#week 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#daily 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "對外請求只有 Google Fonts",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "沒有頁面錯誤",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "desktop-1280-1-daily.jpg",
+        "desktop-1280-1-daily-help-open.jpg",
+        "desktop-1280-2-setup-step2.jpg",
+        "desktop-1280-3-tour.jpg"
+      ],
+      "download": {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "bytes": 160116,
+        "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      },
+      "passed": 43,
+      "total": 43
+    },
+    "mobile-390": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile": true,
+      "console": [],
+      "pageErrors": [],
+      "requests": 30,
+      "navigations": [
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#setup",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#tour",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#week",
+        "file:///tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/ne/wrapped-final.html#daily"
+      ],
+      "checks": [
+        {
+          "label": "預設打開「之後怎麼用」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "三行狀態",
+          "ok": true,
+          "detail": "[\"帳號設定已完成\",\"自動製稿系統串接中\",\"排程尚未建立\"]"
+        },
+        {
+          "label": "狀態註明更新日與非即時",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "主標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用：每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "6 張"
+        },
+        {
+          "label": "流程三步：時間到檢查資料 → 開那一次任務 → 手機回覆",
+          "ok": true,
+          "detail": "[\"1到了設定的時間，Claude 自己開一個新任務，先檢查這次的資料到了沒。\",\"2手機登入同一個 Claude 帳號，打開「那一次」的任務看結果。\",\"3直接在手機上回覆要改哪裡。\"]"
+        },
+        {
+          "label": "官方連結 schedule",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "官方連結 mobile",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "官方連結 workspace",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用頁沒有其他外部連結",
+          "ok": true,
+          "detail": "[[\"https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork\",\"_blank\"],[\"https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile\",\"_blank\"],[\"https://support.claude.com/en/articles/10166901-use-google-workspace-connectors\",\"_blank\"]]"
+        },
+        {
+          "label": "之後怎麼用: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "之後怎麼用: 元素不超出畫面或卡片",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "之後怎麼用: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "回覆示範只顯示說明",
+          "ok": true,
+          "detail": "這只是示範：沒有送出、沒有叫 Claude，稿子也沒改。真的要改，請到那一次的任務裡打字送出。"
+        },
+        {
+          "label": "回覆示範沒有發出任何請求或換頁",
+          "ok": true,
+          "detail": "0 req / 0 nav"
+        },
+        {
+          "label": "「找不到這些選項」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "首頁與之後怎麼用沒有工程用語或舊狀態",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "不放可立即寫稿的指令",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到第一次設定",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "標明三步已完成不用重做",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 第 1 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度到第 2 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "第一次設定第 2 步: 元素不超出畫面或卡片",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定第 2 步: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下載檔名",
+          "ok": true,
+          "detail": "jcv-podcast-writer-0.4.2.zip"
+        },
+        {
+          "label": "下載 bytes 原樣 160116 B／SHA",
+          "ok": true,
+          "detail": "160116 99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        },
+        {
+          "label": "完成頁為「三步都已經完成」且說明尚未接通",
+          "ok": true,
+          "detail": "\n    \n      三步都已經完成\n      \n    \n    \n      現在的狀態（更新於 2026-10-24）\n      帳號設定已完成，G"
+        },
+        {
+          "label": "上一步 → 第 3 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "第一次設定頁沒有工程用語",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽標註以首頁狀態為準",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "V3 分頁仍可切換",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "切回之後怎麼用",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#setup 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#tour 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#week 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#daily 打開對應分頁",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "對外請求只有 Google Fonts",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "沒有頁面錯誤",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "mobile-390-1-daily.jpg",
+        "mobile-390-1-daily-viewport.jpg",
+        "mobile-390-1-daily-help-open.jpg",
+        "mobile-390-2-setup-step2.jpg",
+        "mobile-390-3-tour.jpg"
+      ],
+      "download": {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "bytes": 160116,
+        "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      },
+      "passed": 43,
+      "total": 43
+    }
+  },
+  "simulated_host_download": {
+    "note": "stubbed window.claude.use(\"downloads\"); simulation, not the native viewer",
+    "saves": [
+      {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "size": 160116,
+        "hex": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      }
+    ],
+    "plainDownloads": 0,
+    "ok": true
+  },
+  "dark_screenshot": "mobile-390-dark-daily.jpg",
+  "all_passed": true
+}

@@ -1,0 +1,80 @@
+{
+  "status": "SEALED_NATIVE_PUBLIC_CAPABILITY_NEGATIVE_NOT_SOURCE_PROOF",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/client-close.json",
+      "bytes": 1397,
+      "sha256": "a61eb02b5308b1f3d3dfd8e6fc15922c1b037ee001c01ad1ffc22da9abaa6be1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/launch-readonly-tui.py",
+      "bytes": 190,
+      "sha256": "501fbabc1632bef6f3e0a014650832f74fa49c49ba9cc5ce6c213579ecd9930f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/list.json",
+      "bytes": 1122,
+      "sha256": "0f96601006af90eb413b2ec58ba5f640fa26e1eb3bc723ba691abf95c50fc5fa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/list.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/list.stdout",
+      "bytes": 10960,
+      "sha256": "79c78b185f208d2729ebe9000b3ee63226858f1f303b8da6bdd23adefbe994c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/public-detail-readback.md",
+      "bytes": 992,
+      "sha256": "8344a90cbcd69b94591bd97f22d957ea01ee3e8e4cac5134bb066fd0cf0428ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/readback.json",
+      "bytes": 2526,
+      "sha256": "4914f3e61fe3987275cc05e609f2628ccf44fb38cf1d4e6168427a065e89f300"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/render-tui.py",
+      "bytes": 4662,
+      "sha256": "63e74b2bfb4ffc88f12dab895a3b5162507f64da33fa8c3156aeeff81a9cfec1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/screen-public-detail.txt",
+      "bytes": 17081,
+      "sha256": "aad021d075002bc4486f23fc3c51cbd919e1beeed7a1b6802587620b92e6182a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/screen-public-end1.txt",
+      "bytes": 16882,
+      "sha256": "4f38defeb3fccc38ee632a8a9892dcfc618dc7f79f3cec057baec3633ad4fe2b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/screen-public-end2.txt",
+      "bytes": 16148,
+      "sha256": "5163d54176837ba1c9001f637e9753be5edadcb09f40e3c2d7c0a2f212bebf27"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/screen-public-final-boundary.txt",
+      "bytes": 16113,
+      "sha256": "91f7a1d281d8c70100b6d13d824604ddfc80c37a370dfd672b1fae412a62ef4b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/screen-selected-Core.txt",
+      "bytes": 15270,
+      "sha256": "bca49755203cacb4f3b43969a6b78da4e88c30d60668dafedb746bd7d12c9253"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/tui-open-once.json",
+      "bytes": 938,
+      "sha256": "5163ecf200ea86d830fad8c660e92d79c8e9b64a1715e7d4474dd5e95aa15606"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/tui.raw",
+      "bytes": 8038884,
+      "sha256": "066b419a31effe1b0d75cedac1e8ce2052d98277d3a353ca8e7ba891c63662c8"
+    }
+  ]
+}

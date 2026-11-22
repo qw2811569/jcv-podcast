@@ -1,0 +1,139 @@
+{
+  "at": "2026-10-24T02:39:04.164495+00:00",
+  "decision": "REJECT_SOURCE_NOT_ADOPTED",
+  "sourceAdopted": false,
+  "nativeAccepted": false,
+  "formalAccepted": false,
+  "piTransport": {
+    "completed": true,
+    "isError": false,
+    "signalSent": false
+  },
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+  "sourcePins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/.github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "exact": true
+    }
+  ],
+  "allSourcePinsExact": true,
+  "originalManifestEntriesChecked": 338,
+  "originalManifestMismatches": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/REPORT.md",
+      "bytes": 5508,
+      "sha256": "dc1506b089d2fad91330fd2dfb4fe49252e7fbe30275c6b86ad272ebf7b498fc",
+      "exact": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/direct-six.stdout",
+      "bytes": 21945,
+      "sha256": "f40a0487931ac859dd12024b68eef914fd3d2e5e71fc54638893fd93b0c4dc12",
+      "exact": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/pi-review-prompt.md",
+      "bytes": 2513,
+      "sha256": "38038e0102c49c659ad455cf92b47131f36ff299eb119c145ccfd6df10737c67",
+      "exact": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/review-state.json",
+      "bytes": 1140,
+      "sha256": "e351dd2cda7de9ee537980dc2d2235126465b99b128e4d167b219961b0bd9704",
+      "exact": false
+    }
+  ],
+  "reportPins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/report.md",
+      "bytes": 10942,
+      "sha256": "400cebe0dfded0cfa28539cb2b1e65af0d9bca18eb701d4476571c56014f8638"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/summary.json",
+      "bytes": 48616,
+      "sha256": "4dee9d6becf9c61a4c90e3362d2c64d4d855233a16f850f9d7ab9c5e03b860eb"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/evidence-manifest.json",
+      "bytes": 128858,
+      "sha256": "c5d23987e66864cc02b72697c1139b52f316addb5d4c476ea3667a7193197385"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/native-pi-envelope.json",
+      "bytes": 1412,
+      "sha256": "9189b4a52ea4bf2a61996d57e5ab24e33ce5547d69b0354b62fbf977072ff241"
+    }
+  ],
+  "repair": "fresh named narrow Cloud ticket on accepted f709 base; rejected delta only an explicit unaccepted starting point",
+  "originalEvidenceOrAssertionsModified": false
+}

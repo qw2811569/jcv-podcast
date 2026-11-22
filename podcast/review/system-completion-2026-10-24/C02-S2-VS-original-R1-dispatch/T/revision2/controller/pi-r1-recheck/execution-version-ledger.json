@@ -1,0 +1,316 @@
+{
+  "schema": "T-R1-recheck-real-raw-run-ledger/v1",
+  "at_utc": "2026-10-24T19:40:13.731720+00:00",
+  "task_id": "task_e_6add002946008323bbc0dc593591d160",
+  "scope": "all original3prod3tests; five changed native + unchanged settle test",
+  "commands": [
+    {
+      "name": "dev-1",
+      "argv_complete_from_binary_nul": [
+        "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "argv_raw_bytes": 214,
+      "argv_raw_sha256": "7a7cefd1b49bef89b403fb391cf8423296a299c533b02568b9266372ed047210",
+      "runtime_raw": "cwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\n",
+      "PID_raw": "5948\n",
+      "start_UTC_ns_raw": "2026-10-24T19:01:14.854277193Z\n",
+      "end_UTC_ns_raw": "2026-10-24T19:01:26.559179482Z\n",
+      "exit_raw": "1\n",
+      "stdout_bytes": 103253,
+      "stdout_sha256": "203b6610b8e907e47c7bfc8f613f17b50c62e94a8787866751168ef30de14fb4",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_footer_raw": "1..53\n# tests 53\n# suites 0\n# pass 17\n# fail 36\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 11423.298737\n",
+      "TAP_counts": {
+        "tests": 53,
+        "suites": 0,
+        "pass": 17,
+        "fail": 36,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "full_FAIL_count": 36,
+      "full_FAIL_bytes": 96205,
+      "source_manifest_entries": {
+        "before": 48,
+        "executed": 48,
+        "after": 48
+      },
+      "all48_before_executed_after_pins_equal": true,
+      "snapshot_data_has_no_embedded_timestamp": true,
+      "own6_executed_pins": [
+        {
+          "path": "podcast/tools/record-research-mainline-missed.mjs",
+          "bytes": 10110,
+          "sha256": "659ccbabac2c1cbb6a1ad34debb2932a7a764ffc18dd75aa304bef7c7c31cbb0"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.mjs",
+          "bytes": 22992,
+          "sha256": "cd83263a6d76706cd81a1d1dacd8068596e0e75e4f154bb71321ca569f138d35"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.mjs",
+          "bytes": 77368,
+          "sha256": "8051045ca2e9af107acc35f0a7a0f3600102d1203efbf38fc3405d39a5aa3ba4"
+        },
+        {
+          "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+          "bytes": 10300,
+          "sha256": "69098b3fca73b9544aae6c524536624d64303582d27d7c0a9c04786aca1b3d24"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.test.mjs",
+          "bytes": 21510,
+          "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.test.mjs",
+          "bytes": 47312,
+          "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579"
+        }
+      ],
+      "changed_own_paths_since_prior_run": []
+    },
+    {
+      "name": "dev-2",
+      "argv_complete_from_binary_nul": [
+        "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "argv_raw_bytes": 214,
+      "argv_raw_sha256": "7a7cefd1b49bef89b403fb391cf8423296a299c533b02568b9266372ed047210",
+      "runtime_raw": "cwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\n",
+      "PID_raw": "6376\n",
+      "start_UTC_ns_raw": "2026-10-24T19:02:27.712492067Z\n",
+      "end_UTC_ns_raw": "2026-10-24T19:02:45.317431147Z\n",
+      "exit_raw": "1\n",
+      "stdout_bytes": 14616,
+      "stdout_sha256": "6a385c5b0b7b2b341ce9bc7927b39a97236764920c8f9837707c84a096794398",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_footer_raw": "1..53\n# tests 53\n# suites 0\n# pass 52\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17356.01321\n",
+      "TAP_counts": {
+        "tests": 53,
+        "suites": 0,
+        "pass": 52,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "full_FAIL_count": 1,
+      "full_FAIL_bytes": 973,
+      "source_manifest_entries": {
+        "before": 48,
+        "executed": 48,
+        "after": 48
+      },
+      "all48_before_executed_after_pins_equal": true,
+      "snapshot_data_has_no_embedded_timestamp": true,
+      "own6_executed_pins": [
+        {
+          "path": "podcast/tools/record-research-mainline-missed.mjs",
+          "bytes": 11200,
+          "sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.mjs",
+          "bytes": 24013,
+          "sha256": "2b5dc3e70415c0839b69afb95b8f912434250f4392f7891cd592cca9506007af"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.mjs",
+          "bytes": 78651,
+          "sha256": "223555607162fb4f144fec97ebc248c1c39089b781f1ce2c3984631831df1f19"
+        },
+        {
+          "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+          "bytes": 10300,
+          "sha256": "69098b3fca73b9544aae6c524536624d64303582d27d7c0a9c04786aca1b3d24"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.test.mjs",
+          "bytes": 21510,
+          "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.test.mjs",
+          "bytes": 47355,
+          "sha256": "ba42f3b200b3d22a96874d2be1b1ec57590ef947a96ffefe7b43a11f8f6b3deb"
+        }
+      ],
+      "changed_own_paths_since_prior_run": [
+        "podcast/tools/record-research-mainline-missed.mjs",
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/compute-verdicts.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ]
+    },
+    {
+      "name": "dev-3",
+      "argv_complete_from_binary_nul": [
+        "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "argv_raw_bytes": 214,
+      "argv_raw_sha256": "7a7cefd1b49bef89b403fb391cf8423296a299c533b02568b9266372ed047210",
+      "runtime_raw": "cwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\n",
+      "PID_raw": "6925\n",
+      "start_UTC_ns_raw": "2026-10-24T19:03:25.276482881Z\n",
+      "end_UTC_ns_raw": "2026-10-24T19:03:42.035680964Z\n",
+      "exit_raw": "0\n",
+      "stdout_bytes": 13765,
+      "stdout_sha256": "cb8e6d64b7f14c58f3343cc8c828b74ac89d36f10480ba5cd02a281725c5e78a",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_footer_raw": "1..53\n# tests 53\n# suites 0\n# pass 53\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 16527.081099\n",
+      "TAP_counts": {
+        "tests": 53,
+        "suites": 0,
+        "pass": 53,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "full_FAIL_count": 0,
+      "full_FAIL_bytes": 0,
+      "source_manifest_entries": {
+        "before": 48,
+        "executed": 48,
+        "after": 48
+      },
+      "all48_before_executed_after_pins_equal": true,
+      "snapshot_data_has_no_embedded_timestamp": true,
+      "own6_executed_pins": [
+        {
+          "path": "podcast/tools/record-research-mainline-missed.mjs",
+          "bytes": 11200,
+          "sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.mjs",
+          "bytes": 24013,
+          "sha256": "2b5dc3e70415c0839b69afb95b8f912434250f4392f7891cd592cca9506007af"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.mjs",
+          "bytes": 78792,
+          "sha256": "3b807118c0990c629c943079beb4f715cffb95ac90eac4d2998638b44e23979a"
+        },
+        {
+          "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+          "bytes": 10341,
+          "sha256": "6ae5bdddd8e5b7658cc417e943b43d17240332015174d7e0faa02a76600f46cc"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.test.mjs",
+          "bytes": 21510,
+          "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.test.mjs",
+          "bytes": 47355,
+          "sha256": "ba42f3b200b3d22a96874d2be1b1ec57590ef947a96ffefe7b43a11f8f6b3deb"
+        }
+      ],
+      "changed_own_paths_since_prior_run": [
+        "podcast/tools/compute-verdicts.mjs",
+        "podcast/tools/record-research-mainline-missed.test.mjs"
+      ]
+    },
+    {
+      "name": "final",
+      "argv_complete_from_binary_nul": [
+        "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "argv_raw_bytes": 214,
+      "argv_raw_sha256": "7a7cefd1b49bef89b403fb391cf8423296a299c533b02568b9266372ed047210",
+      "runtime_raw": "cwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\n",
+      "PID_raw": "7512\n",
+      "start_UTC_ns_raw": "2026-10-24T19:03:53.142570390Z\n",
+      "end_UTC_ns_raw": "2026-10-24T19:04:10.254120397Z\n",
+      "exit_raw": "0\n",
+      "stdout_bytes": 13766,
+      "stdout_sha256": "b95da6b10a70bb0c25c4f4be628b7a82314ed2e2b32ae74905d60034b264f5b4",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_footer_raw": "1..53\n# tests 53\n# suites 0\n# pass 53\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 16884.026701\n",
+      "TAP_counts": {
+        "tests": 53,
+        "suites": 0,
+        "pass": 53,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "full_FAIL_count": 0,
+      "full_FAIL_bytes": 0,
+      "source_manifest_entries": {
+        "before": 48,
+        "executed": 48,
+        "after": 48
+      },
+      "all48_before_executed_after_pins_equal": true,
+      "snapshot_data_has_no_embedded_timestamp": true,
+      "own6_executed_pins": [
+        {
+          "path": "podcast/tools/record-research-mainline-missed.mjs",
+          "bytes": 11200,
+          "sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.mjs",
+          "bytes": 24013,
+          "sha256": "2b5dc3e70415c0839b69afb95b8f912434250f4392f7891cd592cca9506007af"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.mjs",
+          "bytes": 78792,
+          "sha256": "3b807118c0990c629c943079beb4f715cffb95ac90eac4d2998638b44e23979a"
+        },
+        {
+          "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+          "bytes": 10341,
+          "sha256": "6ae5bdddd8e5b7658cc417e943b43d17240332015174d7e0faa02a76600f46cc"
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.test.mjs",
+          "bytes": 21510,
+          "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.test.mjs",
+          "bytes": 47355,
+          "sha256": "ba42f3b200b3d22a96874d2be1b1ec57590ef947a96ffefe7b43a11f8f6b3deb"
+        }
+      ],
+      "changed_own_paths_since_prior_run": []
+    }
+  ],
+  "final6_native_or_seed_bytes_match": true,
+  "timestamp_limit": "start/end have ns UTC; before/executed/after arrays do not contain creation UTC, so equality alone is not an independent proof of snapshot creation chronology",
+  "initial_run_selfreport_not_backfilled": "These are original R1 dev/final raw, distinct from initial Cloud missing raw",
+  "source_or_tests_or_models_executed_here": 0
+}

@@ -1,0 +1,13 @@
+# R5-FINITE native封件／完整性門
+
+唯一task `task_e_6adc6c90a7b883239b052c5805a93933`。收件 **REJECT_INCOMPLETE_FINITE_PROOF／0接受**；helper可標SOURCE_STATIC_COMPLETE_PENDING_TEST，不是Pi判決/工程接受/新動態RED。controller tests0，未focused5。
+
+08:30:01.427056Z唯一native submit CLI0/attempt1，seedf562c00759fd76673335ef9f719e2a489a7f0d3e。08:33:57Z READY；單次full.diff46424B SHA1b29a13fcc0a082a0dd89b2211158d41532e680dd71bee9c5e11f99c60c45cd9。11native逐blob回收，candidate index treece8e4a5414be2a2c4ee09c04dea80efa8202c913；HEAD不動，94protected及readonly/requiredinputs exact。
+
+helper34204B SHA4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f。只三指定hunks，withLock/refForExisting之外與R4 byteexact，SC01/PQ/API不變。source-prelude/metadatawrite現在typedLOCK_INVALID保cause，refForExisting保rawcause與typedidentity；靜態source修補完成待TEST。
+
+實變test只fence6787B SHA85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd，追加三個真direct subtests：parentregularfile LOCK_INVALID/causeEEXIST、精準ownfdEIO/cause同sentinel/callback0/lockcleanup/finallyrestore、intent實unlink/BOUND_ARTIFACT_MISSING/ENOENT。原unit/integration/fixture未變。所有executed helper+4tests pre/post五pins相等，逐項吻合最終native/index/physical；本輪沒有R4那種執行版遺失。
+
+真Node22.22.2唯一focused5 rawfooter45tests/45pass/0fail/exit0。這是真component綠，並不等92有限義務。作者REPORT/runtime/manifest聲稱PASS/92，但case-census只列原89+3正確ID名字；沒交每ID mutation/actualguard/entry/refs/clock/setup/callback等92原件。既有tests證部分行為，未完整承接89，N5仍只B替v2而非request/B同步；A雙TWSE+TPEx漂移/E真previous等缺；五refs各fresh入口、PQ/time/partial/PIN矩陣與正常七artifact直讀census仍缺。全原author claim/manifest/raw保持，不更名冒完成或補寫。
+
+finite-proof-gate.json列精確限制；final-source-test-pins.json封九source/test/read-only及五executed pins，staticnotify仍整檔R1 exact。作者manifest8entries byteexact；9原件全保native-author-originals。未Node24controller測試/新Pi/Cloud二票/本機產品修/新WT/VM/CI/API；不以45綠抵缺交，不自行重派。原89工單/92appendix/舊負件不改。Root裁有限TEST下一步，fullK2/S2/V/S/STOCK/雙OS/nativeformal仍未關。

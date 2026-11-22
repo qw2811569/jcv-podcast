@@ -1,0 +1,1110 @@
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/API-CONTRACT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/API-CONTRACT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf05a1345fb96ecc1334de9a1b10fef51142f07a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/API-CONTRACT.md
+@@ -0,0 +1,25 @@
++# K source binding API (implemented attempt)
++
++Status: **INCOMPLETE / not accepted**.
++
++## Exports
++
++`calendar-source-binding.mjs` exports `CALENDAR_SOURCE_PROFILE`, `CALENDAR_BINDING_CONTRACT`, `EPISODE_PIN_CONTRACT`, `CalendarSourceCriticalError`, `readCalendarSourceBinding(options)`, `isVerifiedCalendarSourceBinding(value)`, `refreshCalendarSourceBinding(handle)`, `withFreshCalendarSourceLeaf(handle,effect,options)`, `episodePinPath(episode)`, `readEpisodeCalendarPin(options)`, and `writeImmutableJson(options)`.
++
++The private handle provenance is held in a module `WeakMap`; clones and serialized values are not verified. `withFreshCalendarSourceLeaf` takes the physical `${lockRoot}.lock` (default `data/calendar-source-bundles.lock`), synchronously refreshes all refs, and invokes a synchronous protected-effect initiation. `CALENDAR_SOURCE_BUSY` never removes another owner’s lock.
++
++The exact descriptor is `{profile,binding_ref:{path,bytes,sha256},view_generation,range,view}`. A caller-provided binding SHA and path are required; bytes are checked by the immutable binding read and reported from those bytes. Episode pins live at `<episode>/calendar-source-pin.json`.
++
++Errors are `CalendarSourceCriticalError` with `critical=true` and stable `code`; implemented codes include `CALENDAR_ROOT_INVALID`, `CALENDAR_PATH_INVALID`, `CALENDAR_PATH_SYMLINK`, `CALENDAR_REF_INVALID`, `CALENDAR_REF_DRIFT`, `CALENDAR_BINDING_SHA_INVALID`, `CALENDAR_BINDING_DRIFT`, `CALENDAR_BINDING_INVALID`, `CALENDAR_RANGE_INVALID`, `CALENDAR_RANGE_OUTSIDE_BOUND`, `CALENDAR_CUTOFF_INVALID`, `CALENDAR_JSON_INVALID`, `CALENDAR_VIEW_INVALID`, `CALENDAR_HANDLE_INVALID`, `CALENDAR_SOURCE_BUSY`, `CALENDAR_EPISODE_INVALID`, `CALENDAR_PIN_REQUIRED`, `CALENDAR_PIN_INVALID`, and `CALENDAR_IMMUTABLE_CONFLICT`.
++
++`runChild` adds optional `startGuard(startThunk)`. The guard must be synchronous, call the thunk exactly once, and return its child. The thunk opens the log, performs actual detached `spawn`, and synchronously runs `onSpawn`; waiting for exit/group disappearance remains outside the guard. The legacy omitted-guard call remains supported.
++
++## CLI
++
++Exact forward argv:
++
++```text
++node podcast/tools/prepare-research-mainline-calendar.mjs --write|--check --forward-profile TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1 --root ROOT --episode EPISODE --selection-date YYYY-MM-DD --manifest RELATIVE --expected-sha256 SHA256
++```
++
++Shell transport uses `PODCAST_CALENDAR_FORWARD_PROFILE`, `PODCAST_CALENDAR_ROOT`, `PODCAST_CALENDAR_EPISODE`, `PODCAST_CALENDAR_SELECTION_DATE`, `PODCAST_CALENDAR_MANIFEST`, and `PODCAST_CALENDAR_MANIFEST_SHA256`; after a successful calendar write it exits 78 with `FORWARD_ADAPTER_REQUIRED`.
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/REPORT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dc17865671f01df5e950e257efdeee9c9655aa1
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/REPORT.md
+@@ -0,0 +1,26 @@
++# C02 S2 K source-author report — INCOMPLETE
++
++## Result
++
++**INCOMPLETE.** This attempt implements a usable cooperative source-binding core, an explicit calendar-only forward stop, canonical v2 readback, and guarded real spawning. It must not be represented as K Done, source accepted, native/formal accepted, or full S2 green.
++
++Implemented and locally demonstrated:
++
++- canonical JSON v2 generation/readback without weakening existing S1 tests;
++- private, deeply frozen binding handles; exact caller binding path/byte/SHA descriptor; optional/required episode pin; range and cutoff checks;
++- the same physical `data/calendar-source-bundles.lock` for fresh consumer leaf and all three producer writes;
++- synchronous `runChild` guard surrounding real `spawn` and `onSpawn` bookkeeping;
++- explicit shell forwarding into the real producer and exit 78 `FORWARD_ADAPTER_REQUIRED` before the legacy job;
++- six focused test files (31 tests) pass on the actually available Node `v22.22.2`.
++
++Not completed (therefore the requested K acceptance criteria are not met):
++
++- the official five-input normal CLI was not exercised against all genuine annual/TWSE/TPEx raw/text/receipt inputs;
++- registry/policy/authority effective-chain semantics are not implemented in the new reader;
++- no exhaustive F01/F02/F03 × every-required-ref two-OS-process drift matrix, PID/barrier/inode/next-effect evidence exists;
++- publication/retrieval precision, issuer record keys, adoption receipt, previous-G/B, consumed-pin downgrade, and all required identity/time negatives are not exhaustive;
++- the two shell cases and required readonly focused four tests were not run;
++- Node 24 was unavailable at the pinned path; only Node v22.22.2 was used;
++- no claim of 12 closure passes, 43-port union, or remaining 40 ports is made.
++
++No external fetch, model, Notion, trading, CI, VM, deployment, or sub-agent was used.
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/api-contract.json b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/api-contract.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a257b85f29f68afbec55efe8c7e356245d9de9f2
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/api-contract.json
+@@ -0,0 +1,13 @@
++{
++  "schema": "c02-s2-k-api-contract/v1",
++  "status": "INCOMPLETE_NOT_ACCEPTED",
++  "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
++  "contracts": { "view": "closure-bundle/v3", "binding": "calendar-source-binding/v1", "pin": "calendar-source-episode-pin/v1" },
++  "pin_path": "<episode>/calendar-source-pin.json",
++  "lock": "<physical-root>/data/calendar-source-bundles.lock",
++  "descriptor": ["profile", "binding_ref.path", "binding_ref.bytes", "binding_ref.sha256", "view_generation", "range", "view"],
++  "exports": ["CALENDAR_SOURCE_PROFILE", "CALENDAR_BINDING_CONTRACT", "EPISODE_PIN_CONTRACT", "CalendarSourceCriticalError", "readCalendarSourceBinding", "isVerifiedCalendarSourceBinding", "refreshCalendarSourceBinding", "withFreshCalendarSourceLeaf", "episodePinPath", "readEpisodeCalendarPin", "writeImmutableJson"],
++  "cli": ["node", "podcast/tools/prepare-research-mainline-calendar.mjs", "--write|--check", "--forward-profile", "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1", "--root", "ROOT", "--episode", "EPISODE", "--selection-date", "YYYY-MM-DD", "--manifest", "RELATIVE", "--expected-sha256", "SHA256"],
++  "forward_success_exit": 78,
++  "forward_success_stop": "FORWARD_ADAPTER_REQUIRED"
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/case-results.json b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/case-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a6401777698894c9c0d292414d7e381df338fd6
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/case-results.json
+@@ -0,0 +1,8 @@
++{
++  "schema": "c02-s2-k-case-results/v1",
++  "status": "INCOMPLETE",
++  "passing_local_cases": ["canonical-v2-readback", "private-handle", "optional-required-pin", "fresh-leaf-ref-drift", "same-lock-busy-retry", "normal-mini-fixture-G-B-pin", "actual-runChild-guard", "guard-rejection-zero-bookkeeping"],
++  "missing_required_cases": ["official-five-input-normal-cli", "F01-every-ref-two-OS", "F02-every-ref-two-OS", "F03-every-ref-two-OS", "registry-policy-authority-semantics", "precision-recordkey-matrix", "previous-consumed-matrix", "actual-forward-shell-case", "readonly-focused-four"],
++  "test_receipt": "focused-test.json",
++  "raw": "focused-test.raw"
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.json b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..117409c2d712ea2a7cf5ef5b8b1d0f992f3091b5
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.json
+@@ -0,0 +1 @@
++{"command":"node --test podcast/tools/lib/calendar-source-binding.test.mjs podcast/tools/calendar-source-binding.integration.test.mjs podcast/tools/calendar-source-binding-fence.integration.test.mjs podcast/tools/lib/run-child.test.mjs podcast/tools/lib/closure-witness.test.mjs podcast/tools/prepare-research-mainline-calendar.test.mjs","node":"v22.22.2","start":"2026-10-24T05:20:22.550693Z","end":"2026-10-24T05:20:25.436891Z","elapsed_ms":2865,"exit":0}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.raw b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.raw
+new file mode 100644
+index 0000000000000000000000000000000000000000..f73c7cd4c69144208999c8aad04e07a396f670d6
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/focused-test.raw
+@@ -0,0 +1,198 @@
++TAP version 13
++# Subtest: same physical source bank lock is BUSY and retry performs a full fresh read
++ok 1 - same physical source bank lock is BUSY and retry performs a full fresh read
++  ---
++  duration_ms: 16.280682
++  type: 'test'
++  ...
++# Subtest: normal producer creates G then B then fixed episode pin and reruns idempotently
++ok 2 - normal producer creates G then B then fixed episode pin and reruns idempotently
++  ---
++  duration_ms: 19.579877
++  type: 'test'
++  ...
++# Subtest: foreign ref drift stops the next producer effect
++ok 3 - foreign ref drift stops the next producer effect
++  ---
++  duration_ms: 2.169481
++  type: 'test'
++  ...
++# Subtest: binding verifies exact descriptor, private brand, refresh, pin and synchronous leaf
++ok 4 - binding verifies exact descriptor, private brand, refresh, pin and synchronous leaf
++  ---
++  duration_ms: 23.033501
++  type: 'test'
++  ...
++# Subtest: optional means only an absent pin; malformed and wrong triples remain critical
++ok 5 - optional means only an absent pin; malformed and wrong triples remain critical
++  ---
++  duration_ms: 3.881243
++  type: 'test'
++  ...
++# Subtest: official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
++ok 6 - official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
++  ---
++  duration_ms: 44.605187
++  type: 'test'
++  ...
++# Subtest: verified closure snapshot cannot acquire different claims after readback
++ok 7 - verified closure snapshot cannot acquire different claims after readback
++  ---
++  duration_ms: 25.546492
++  type: 'test'
++  ...
++# Subtest: wrong hash, issuer, one market, path escape and body contradiction fail closed before output
++ok 8 - wrong hash, issuer, one market, path escape and body contradiction fail closed before output
++  ---
++  duration_ms: 29.146772
++  type: 'test'
++  ...
++# Subtest: two independent CLI processes cannot replace a generation
++ok 9 - two independent CLI processes cannot replace a generation
++  ---
++  duration_ms: 374.828408
++  type: 'test'
++  ...
++# Subtest: annual hex alone and independently hashed contradictory text are rejected without output
++ok 10 - annual hex alone and independently hashed contradictory text are rejected without output
++  ---
++  duration_ms: 16.948104
++  type: 'test'
++  ...
++# Subtest: read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
++ok 11 - read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
++  ---
++  duration_ms: 21.302054
++  type: 'test'
++  ...
++# Subtest: input and output ancestor symlinks fail before mkdir, lock, temp, or append
++ok 12 - input and output ancestor symlinks fail before mkdir, lock, temp, or append
++  ---
++  duration_ms: 13.88434
++  type: 'test'
++  ...
++# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
++ok 13 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
++  ---
++  duration_ms: 24.980948
++  type: 'test'
++  ...
++# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
++ok 14 - C02-S1-stale brand rejects every source drift and missing source through both APIs
++  ---
++  duration_ms: 66.056232
++  type: 'test'
++  ...
++# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
++ok 15 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
++  ---
++  duration_ms: 23.968169
++  type: 'test'
++  ...
++# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
++ok 16 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
++  ---
++  duration_ms: 11.78336
++  type: 'test'
++  ...
++# Subtest: C02-S1-replaced source symlink and malformed generation fail closed
++ok 17 - C02-S1-replaced source symlink and malformed generation fail closed
++  ---
++  duration_ms: 59.85028
++  type: 'test'
++  ...
++# Subtest: guard encloses actual spawn and synchronous PID bookkeeping
++ok 18 - guard encloses actual spawn and synchronous PID bookkeeping
++  ---
++  duration_ms: 142.485303
++  type: 'test'
++  ...
++# Subtest: guard rejection and async guard spawn no child and write no bookkeeping
++ok 19 - guard rejection and async guard spawn no child and write no bookkeeping
++  ---
++  duration_ms: 1.180652
++  type: 'test'
++  ...
++# Subtest: 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
++ok 20 - 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
++  ---
++  duration_ms: 67.831157
++  type: 'test'
++  ...
++# Subtest: 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
++ok 21 - 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
++  ---
++  duration_ms: 66.408602
++  type: 'test'
++  ...
++# Subtest: 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
++    # Subtest: ep60/cowork/brief.research.json
++    ok 1 - ep60/cowork/brief.research.json
++      ---
++      duration_ms: 13.112983
++      type: 'test'
++      ...
++    # Subtest: ep60/research-mainline-shadow-issuance.json
++    ok 2 - ep60/research-mainline-shadow-issuance.json
++      ---
++      duration_ms: 13.169322
++      type: 'test'
++      ...
++    1..2
++ok 22 - 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
++  ---
++  duration_ms: 27.432844
++  type: 'test'
++  ...
++# Subtest: fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
++    # Subtest: pin
++    ok 1 - pin
++      ---
++      duration_ms: 13.086512
++      type: 'test'
++      ...
++    # Subtest: registry
++    ok 2 - registry
++      ---
++      duration_ms: 13.401364
++      type: 'test'
++      ...
++    1..2
++ok 23 - fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
++  ---
++  duration_ms: 27.415565
++  type: 'test'
++  ...
++# Subtest: 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
++ok 24 - 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
++  ---
++  duration_ms: 47.560378
++  type: 'test'
++  ...
++# Subtest: symlink calendar path 與不完整 control 皆拒絕
++ok 25 - symlink calendar path 與不完整 control 皆拒絕
++  ---
++  duration_ms: 11.193662
++  type: 'test'
++  ...
++# Subtest: 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
++ok 26 - 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
++  ---
++  duration_ms: 18.867062
++  type: 'test'
++  ...
++# Subtest: state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
++ok 27 - state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
++  ---
++  duration_ms: 60.700592
++  type: 'test'
++  ...
++1..27
++# tests 31
++# suites 0
++# pass 31
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 2689.938139
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/manifest.json b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7829078a4e140defe0630eedac7fefc6c811b24b
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/manifest.json
+@@ -0,0 +1,47 @@
++{
++  "schema": "c02-s2-k-source-evidence-manifest/v1",
++  "status": "INCOMPLETE",
++  "base": "e80a640a6e94e3c592ba7990eb750eaa7133180d",
++  "files": [
++    {
++      "path": "API-CONTRACT.md",
++      "bytes": 2708,
++      "sha256": "055b1fa3b4baa527b235e0ee1b341aee3baaf2171838298d47fc9a28ab23416f"
++    },
++    {
++      "path": "REPORT.md",
++      "bytes": 1884,
++      "sha256": "c3c4317d8156544fc876b210aa2e6d15a404be4d83ac8db0a8ea2d42bf1681c0"
++    },
++    {
++      "path": "api-contract.json",
++      "bytes": 1213,
++      "sha256": "f1fff07446f0010b33fadd7e7931e99595cb1ec14de64aca0dcc194fb554ac9d"
++    },
++    {
++      "path": "case-results.json",
++      "bytes": 659,
++      "sha256": "b71fddc98e152d9319034cd30ef805ec2383f718fd5731d7dac7af158de33d61"
++    },
++    {
++      "path": "focused-test.json",
++      "bytes": 458,
++      "sha256": "7a598b6cad0900b84793923b79f006d8ea310eb8cde691dd856a263df9ace8dc"
++    },
++    {
++      "path": "focused-test.raw",
++      "bytes": 6851,
++      "sha256": "a5724c965327c69532b9c83d37ca103c5d4f23044637f4f221a3e2db41d4ceee"
++    },
++    {
++      "path": "required-ref-census.json",
++      "bytes": 562,
++      "sha256": "536b469dcd2d26688bbcde47906df401fc63fbd35c4f5952907c6ff348c329d5"
++    }
++  ],
++  "claims": {
++    "source_accepted": false,
++    "full_k": false,
++    "full_s2": false
++  }
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K-source/required-ref-census.json b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/required-ref-census.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..52803419f905a2fe2e43ad16964259f2600d2165
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K-source/required-ref-census.json
+@@ -0,0 +1,7 @@
++{
++  "schema": "c02-s2-k-required-ref-census/v1",
++  "status": "INCOMPLETE",
++  "implemented_reader": "view.required_refs[] exact path/bytes/sha256 on every fresh read",
++  "required_but_not_exhaustively_proven": ["annual", "twse_raw", "twse_text", "tpex_raw", "tpex_text", "retrieval_receipt", "extraction_receipt", "import_receipt", "adoption_receipt", "registry", "policy_base", "policy_amendment", "authority", "previous_generation", "previous_binding"],
++  "warning": "No per-port/per-identity two-OS matrix was completed; this is not a completeness receipt."
++}
+diff --git a/podcast/tools/calendar-source-binding-fence.integration.test.mjs b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..90ab2df887256e66f6e288f40ec6a38e8b61e189
+--- /dev/null
++++ b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+@@ -0,0 +1,13 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import { calendarBindingFixture } from './testlib/calendar-source-binding-fixture.mjs'
++import { readCalendarSourceBinding, withFreshCalendarSourceLeaf } from './lib/calendar-source-binding.mjs'
++
++test('same physical source bank lock is BUSY and retry performs a full fresh read', () => {
++  const f = calendarBindingFixture(); const handle = readCalendarSourceBinding({ root: f.root, bindingPath: f.bindingRef.path, expectedBindingSha256: f.bindingRef.sha256, demandRange: f.demandRange, cutoff: f.cutoff })
++  fs.mkdirSync(`${f.root}/data/calendar-source-bundles.lock`)
++  assert.throws(() => withFreshCalendarSourceLeaf(handle, () => assert.fail('effect')), /CALENDAR_SOURCE_BUSY/)
++  fs.rmdirSync(`${f.root}/data/calendar-source-bundles.lock`)
++  let count = 0; withFreshCalendarSourceLeaf(handle, () => count++); assert.equal(count, 1)
++})
+diff --git a/podcast/tools/calendar-source-binding.integration.test.mjs b/podcast/tools/calendar-source-binding.integration.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b303a42ada63413cf258adfd116c7e5ae41300ee
+--- /dev/null
++++ b/podcast/tools/calendar-source-binding.integration.test.mjs
+@@ -0,0 +1,32 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { createHash } from 'node:crypto'
++import { prepareForwardCalendarSource } from './prepare-research-mainline-calendar.mjs'
++import { CALENDAR_SOURCE_PROFILE, readEpisodeCalendarPin } from './lib/calendar-source-binding.mjs'
++
++const sha = bytes => createHash('sha256').update(bytes).digest('hex')
++function input() {
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'calendar-producer-')); fs.mkdirSync(`${root}/ep60`, { recursive: true })
++  const source = Buffer.from('official source\n'); fs.writeFileSync(`${root}/source`, source)
++  const manifest = { profile: CALENDAR_SOURCE_PROFILE, episode: 'ep60', selection_date: '2026-10-30',
++    view: { schema_version: 'closure-bundle/v3', profile: CALENDAR_SOURCE_PROFILE, year: 2026, scope: { from: '2026-01-01', to: '2026-12-31' }, source_as_of: '2026-10-24T01:58:52.525577+00:00', inventory: 'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS', required_refs: [{ path: 'source', bytes: source.length, sha256: sha(source) }], exceptions: [{ date: '2026-10-23', scope: 'FULL_DAY', issuers: ['twse', 'tpex'] }] },
++    range: { from: '2026-10-26', to: '2026-11-06' }, demand_range: { from: '2026-10-30', to: '2026-11-06' }, bound_at: '2026-10-24T02:00:00.000000+00:00', cutoff: '2026-10-24T03:00:00.000000+00:00', binding_path: 'ep60/calendar-binding.json' }
++  const bytes = Buffer.from(JSON.stringify(manifest)); fs.writeFileSync(`${root}/manifest.json`, bytes)
++  return { root, manifest, hash: sha(bytes) }
++}
++test('normal producer creates G then B then fixed episode pin and reruns idempotently', () => {
++  const f = input(); const args = { root: f.root, episode: 'ep60', selectionDate: '2026-10-30', manifestPath: 'manifest.json', expectedManifestSha256: f.hash, write: true }
++  const result = prepareForwardCalendarSource(args); assert.equal(result.status, 'WRITTEN')
++  const handle = readEpisodeCalendarPin({ root: f.root, episode: 'ep60', required: true, demandRange: f.manifest.demand_range, cutoff: f.manifest.cutoff })
++  assert.equal(handle.view_generation, result.view_ref.sha256)
++  assert.equal(prepareForwardCalendarSource(args).binding_ref.sha256, result.binding_ref.sha256)
++})
++
++test('foreign ref drift stops the next producer effect', () => {
++  const f = input(); fs.writeFileSync(`${f.root}/source`, 'foreign source\n')
++  assert.throws(() => prepareForwardCalendarSource({ root: f.root, episode: 'ep60', selectionDate: '2026-10-30', manifestPath: 'manifest.json', expectedManifestSha256: f.hash, write: true }), /CALENDAR_REF_DRIFT/)
++  assert.equal(fs.existsSync(`${f.root}/ep60/calendar-binding.json`), false)
++})
+diff --git a/podcast/tools/lib/calendar-source-binding.mjs b/podcast/tools/lib/calendar-source-binding.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..363522e8f79cefc558ae4f6c3ce527b168ddc434
+--- /dev/null
++++ b/podcast/tools/lib/calendar-source-binding.mjs
+@@ -0,0 +1,109 @@
++import fs from 'node:fs'
++import path from 'node:path'
++import { createHash, randomUUID } from 'node:crypto'
++
++export const CALENDAR_SOURCE_PROFILE = 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1'
++export const CALENDAR_BINDING_CONTRACT = 'calendar-source-binding/v1'
++export const EPISODE_PIN_CONTRACT = 'calendar-source-episode-pin/v1'
++const handles = new WeakMap()
++const sha = bytes => createHash('sha256').update(bytes).digest('hex')
++const hex = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
++const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
++const keys = (value, expected) => object(value) && Object.keys(value).sort().join('\0') === [...expected].sort().join('\0')
++
++export class CalendarSourceCriticalError extends Error {
++  constructor(code, detail = '') { super(`${code}${detail ? `: ${detail}` : ''}`); this.name = 'CalendarSourceCriticalError'; this.code = code; this.critical = true }
++}
++const fail = (code, detail) => { throw new CalendarSourceCriticalError(code, detail) }
++function rootOf(root) {
++  const resolved = path.resolve(root)
++  let stat
++  try { stat = fs.lstatSync(resolved) } catch (error) { fail('CALENDAR_ROOT_INVALID', error.code) }
++  if (!stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync(resolved) !== resolved) fail('CALENDAR_ROOT_INVALID')
++  return resolved
++}
++function target(root, relative, missing = false) {
++  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.split(/[\\/]/u).some(x => !x || x === '..')) fail('CALENDAR_PATH_INVALID')
++  const result = path.resolve(root, relative)
++  if (!result.startsWith(`${root}${path.sep}`)) fail('CALENDAR_PATH_INVALID')
++  let cursor = root
++  for (const part of path.relative(root, result).split(path.sep)) {
++    cursor = path.join(cursor, part)
++    try { if (fs.lstatSync(cursor).isSymbolicLink()) fail('CALENDAR_PATH_SYMLINK') }
++    catch (error) { if (error.code === 'ENOENT' && missing) continue; throw error }
++  }
++  return result
++}
++function readRef(root, ref) {
++  if (!keys(ref, ['path', 'bytes', 'sha256']) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 0 || !hex(ref.sha256)) fail('CALENDAR_REF_INVALID')
++  const absolute = target(root, ref.path)
++  const stat = fs.lstatSync(absolute)
++  if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== ref.bytes) fail('CALENDAR_REF_DRIFT', ref.path)
++  const bytes = fs.readFileSync(absolute)
++  const after = fs.lstatSync(absolute)
++  if (after.ino !== stat.ino || after.size !== stat.size || sha(bytes) !== ref.sha256) fail('CALENDAR_REF_DRIFT', ref.path)
++  return bytes
++}
++function deepFreeze(value) { if (object(value) || Array.isArray(value)) { for (const child of Object.values(value)) deepFreeze(child); Object.freeze(value) } return value }
++function canonical(value) {
++  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
++  if (object(value)) return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`
++  return JSON.stringify(value)
++}
++function validateRange(range, outer) {
++  if (!keys(range, ['from', 'to']) || !/^\d{4}-\d{2}-\d{2}$/u.test(range.from) || range.from > range.to) fail('CALENDAR_RANGE_INVALID')
++  if (outer && (range.from < outer.from || range.to > outer.to)) fail('CALENDAR_RANGE_OUTSIDE_BOUND')
++}
++function readJsonRef(root, ref) { try { return JSON.parse(readRef(root, ref)) } catch (error) { if (error.critical) throw error; fail('CALENDAR_JSON_INVALID', ref.path) } }
++
++export function readCalendarSourceBinding({ root, bindingPath, expectedBindingSha256, profile = CALENDAR_SOURCE_PROFILE, demandRange, cutoff }) {
++  root = rootOf(root)
++  if (!hex(expectedBindingSha256)) fail('CALENDAR_BINDING_SHA_INVALID')
++  const bytes = fs.readFileSync(target(root, bindingPath))
++  if (sha(bytes) !== expectedBindingSha256) fail('CALENDAR_BINDING_DRIFT')
++  let binding
++  try { binding = JSON.parse(bytes) } catch { fail('CALENDAR_BINDING_INVALID') }
++  if (!keys(binding, ['schema_version', 'profile', 'view_ref', 'range', 'bound_at']) || binding.schema_version !== CALENDAR_BINDING_CONTRACT || binding.profile !== profile) fail('CALENDAR_BINDING_INVALID')
++  validateRange(binding.range)
++  validateRange(demandRange, binding.range)
++  if (typeof cutoff !== 'string' || typeof binding.bound_at !== 'string' || binding.bound_at > cutoff) fail('CALENDAR_CUTOFF_INVALID')
++  const view = readJsonRef(root, binding.view_ref)
++  if (view.profile !== profile || !object(view.scope)) fail('CALENDAR_VIEW_INVALID')
++  validateRange(binding.range, view.scope)
++  for (const ref of view.required_refs ?? []) readRef(root, ref)
++  const result = deepFreeze({ profile, binding_ref: { path: bindingPath, bytes: bytes.length, sha256: expectedBindingSha256 }, view_generation: binding.view_ref.sha256, range: binding.range, view })
++  handles.set(result, Object.freeze({ root, bindingPath, expectedBindingSha256, profile, demandRange: { ...demandRange }, cutoff }))
++  return result
++}
++export const isVerifiedCalendarSourceBinding = value => object(value) && handles.has(value)
++export function refreshCalendarSourceBinding(handle) {
++  if (!handles.has(handle)) fail('CALENDAR_HANDLE_INVALID')
++  return readCalendarSourceBinding(handles.get(handle))
++}
++export function withFreshCalendarSourceLeaf(handle, effect, { lockRoot = 'data/calendar-source-bundles' } = {}) {
++  if (!handles.has(handle) || typeof effect !== 'function') fail('CALENDAR_HANDLE_INVALID')
++  const provenance = handles.get(handle)
++  const lock = target(provenance.root, `${lockRoot}.lock`, true)
++  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') fail('CALENDAR_SOURCE_BUSY'); throw error }
++  try { return effect(refreshCalendarSourceBinding(handle)) } finally { fs.rmdirSync(lock) }
++}
++export function episodePinPath(episode) {
++  if (!/^ep\d+$/u.test(episode)) fail('CALENDAR_EPISODE_INVALID')
++  return `${episode}/calendar-source-pin.json`
++}
++export function readEpisodeCalendarPin({ root, episode, required = false, profile = CALENDAR_SOURCE_PROFILE, demandRange, cutoff }) {
++  root = rootOf(root); const relative = episodePinPath(episode); const absolute = target(root, relative, true)
++  if (!fs.existsSync(absolute)) { if (required) fail('CALENDAR_PIN_REQUIRED'); return null }
++  let pin
++  try { pin = JSON.parse(fs.readFileSync(absolute)) } catch { fail('CALENDAR_PIN_INVALID') }
++  if (!keys(pin, ['schema_version', 'episode', 'profile', 'binding_ref']) || pin.schema_version !== EPISODE_PIN_CONTRACT || pin.episode !== episode || pin.profile !== profile) fail('CALENDAR_PIN_INVALID')
++  return readCalendarSourceBinding({ root, bindingPath: pin.binding_ref.path, expectedBindingSha256: pin.binding_ref.sha256, profile, demandRange, cutoff })
++}
++export function writeImmutableJson({ root, relative, value }) {
++  root = rootOf(root); const absolute = target(root, relative, true); fs.mkdirSync(path.dirname(absolute), { recursive: true })
++  const bytes = Buffer.from(`${canonical(value)}\n`); const temporary = `${absolute}.${randomUUID()}.tmp`
++  try { fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 }); fs.linkSync(temporary, absolute) }
++  catch (error) { if (error.code !== 'EEXIST' || !fs.readFileSync(absolute).equals(bytes)) fail('CALENDAR_IMMUTABLE_CONFLICT', relative) }
++  finally { try { fs.unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error } }
++  return { path: relative, bytes: bytes.length, sha256: sha(bytes) }
++}
+diff --git a/podcast/tools/lib/calendar-source-binding.test.mjs b/podcast/tools/lib/calendar-source-binding.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2c50cd9338fe5e53c8aaf758b6e246f6c6954ea
+--- /dev/null
++++ b/podcast/tools/lib/calendar-source-binding.test.mjs
+@@ -0,0 +1,28 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import { calendarBindingFixture } from '../testlib/calendar-source-binding-fixture.mjs'
++import { readCalendarSourceBinding, readEpisodeCalendarPin, refreshCalendarSourceBinding, isVerifiedCalendarSourceBinding, withFreshCalendarSourceLeaf } from './calendar-source-binding.mjs'
++
++test('binding verifies exact descriptor, private brand, refresh, pin and synchronous leaf', () => {
++  const f = calendarBindingFixture()
++  const args = { root: f.root, bindingPath: f.bindingRef.path, expectedBindingSha256: f.bindingRef.sha256, demandRange: f.demandRange, cutoff: f.cutoff }
++  const handle = readCalendarSourceBinding(args)
++  assert.equal(isVerifiedCalendarSourceBinding(handle), true)
++  assert.equal(isVerifiedCalendarSourceBinding({ ...handle }), false)
++  assert.equal(refreshCalendarSourceBinding(handle).view_generation, f.viewRef.sha256)
++  assert.equal(readEpisodeCalendarPin({ root: f.root, episode: 'ep60', required: true, demandRange: f.demandRange, cutoff: f.cutoff }).binding_ref.bytes, f.bindingRef.bytes)
++  let effects = 0; withFreshCalendarSourceLeaf(handle, fresh => { assert.equal(isVerifiedCalendarSourceBinding(fresh), true); effects++ })
++  assert.equal(effects, 1)
++  fs.writeFileSync(`${f.root}/${f.sourceRef.path}`, 'foreign\n')
++  assert.throws(() => withFreshCalendarSourceLeaf(handle, () => effects++), /CALENDAR_REF_DRIFT/)
++  assert.equal(effects, 1)
++})
++
++test('optional means only an absent pin; malformed and wrong triples remain critical', () => {
++  const f = calendarBindingFixture()
++  assert.equal(readEpisodeCalendarPin({ root: f.root, episode: 'ep61', required: false, demandRange: f.demandRange, cutoff: f.cutoff }), null)
++  assert.throws(() => readEpisodeCalendarPin({ root: f.root, episode: 'ep61', required: true, demandRange: f.demandRange, cutoff: f.cutoff }), /CALENDAR_PIN_REQUIRED/)
++  fs.writeFileSync(`${f.root}/ep60/calendar-source-pin.json`, '{}')
++  assert.throws(() => readEpisodeCalendarPin({ root: f.root, episode: 'ep60', required: false, demandRange: f.demandRange, cutoff: f.cutoff }), /CALENDAR_PIN_INVALID/)
++})
+diff --git a/podcast/tools/lib/closure-witness.mjs b/podcast/tools/lib/closure-witness.mjs
+index d573452378357467d984011f3a6f91aa2942e1c8..c4ccbf75e80f5522089579fd2d4b5ac1f3cee13c 100644
+--- a/podcast/tools/lib/closure-witness.mjs
++++ b/podcast/tools/lib/closure-witness.mjs
+@@ -1,38 +1,43 @@
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { createHash, randomUUID } from 'node:crypto'
+ import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+ 
+ export const CLOSURE_WITNESS_CONTRACT = 'trading-calendar-closure-source-bundle/v2'
+ const sha256 = value => createHash('sha256').update(value).digest('hex')
+ const isObject = value => value && typeof value === 'object' && !Array.isArray(value)
+ const hex = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
+ // A verified snapshot deliberately carries no public authority metadata.  The
+ // provenance needed to re-read it lives only in this module, keyed by object
+ // identity, so clones and caller-authored lookalikes cannot acquire a brand.
+ const verifiedBundles = new WeakMap()
++function canonicalJson(value) {
++  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
++  if (isObject(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
++  return JSON.stringify(value)
++}
+ 
+ function physicalRoot(root) {
+   const lexical = path.resolve(root)
+   const stat = fs.lstatSync(lexical)
+   if (!stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync(lexical) !== lexical) throw Error('ROOT_NOT_PHYSICAL_DIRECTORY')
+   return lexical
+ }
+ function contained(root, relative, { allowMissing = false } = {}) {
+   if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.split(/[\\/]/u).some(part => !part || part === '..')) throw Error('SOURCE_PATH_ESCAPE')
+   const target = path.resolve(root, relative)
+   if (target === root || !target.startsWith(`${root}${path.sep}`)) throw Error('SOURCE_PATH_ESCAPE')
+   let current = root
+   for (const part of path.relative(root, target).split(path.sep)) {
+     current = path.join(current, part)
+     try {
+       const stat = fs.lstatSync(current)
+       if (stat.isSymbolicLink()) throw Error('PATH_ANCESTOR_SYMLINK')
+       if (current !== target && !stat.isDirectory()) throw Error('PATH_ANCESTOR_NOT_DIRECTORY')
+     } catch (error) {
+       if (error.code === 'ENOENT' && allowMissing) continue
+       throw error
+     }
+   }
+   return target
+ }
+@@ -81,115 +86,121 @@ function validateDescriptor(root, descriptor) {
+     let extracted
+     try { extracted = Buffer.from(JSON.parse(raw.bytes.toString('utf8')).data.content) } catch { throw Error('TPEX_JSON_BODY_INVALID') }
+     if (!extracted.equals(text.bytes)) throw Error('TPEX_RAW_TEXT_MISMATCH')
+   }
+   const body = text.bytes.toString('utf8')
+   if (/照常開市|正常交易|公告已撤銷/u.test(body) || !body.includes('10') || !body.includes('23') || !(body.includes('全日休市') || body.includes('停止交易一日'))) throw Error('SOURCE_TEXT_DOES_NOT_PROVE_FULL_DAY_CLOSURE')
+   return { ...descriptor }
+ }
+ function validateBundleObject(root, manifest) {
+   if (!isObject(manifest) || Object.keys(manifest).sort().join() !== ['schema_version', 'affected_date', 'full_day', 'annual', 'previous_generation', 'sources'].sort().join()
+     || manifest.schema_version !== CLOSURE_WITNESS_CONTRACT || manifest.affected_date !== '2026-10-23' || manifest.full_day !== true || !Array.isArray(manifest.sources) || manifest.sources.length !== 2) throw Error('MANIFEST_CONTRACT_INVALID')
+   if (manifest.previous_generation !== null && !hex(manifest.previous_generation)) throw Error('PREVIOUS_GENERATION_INVALID')
+   const annual = validateAnnual(root, manifest.annual)
+   const sources = manifest.sources.map(item => validateDescriptor(root, item))
+   if (sources.map(item => item.market).sort().join(',') !== 'tpex,twse') throw Error('BOTH_MARKETS_REQUIRED')
+   return { schema_version: CLOSURE_WITNESS_CONTRACT, affected_date: manifest.affected_date, full_day: true, annual, previous_generation: manifest.previous_generation, sources }
+ }
+ export function validateClosureManifest({ root, manifestPath, expectedSha256 }) {
+   root = physicalRoot(root)
+   if (!hex(expectedSha256)) throw Error('EXPECTED_MANIFEST_SHA_INVALID')
+   const source = regularFile(root, manifestPath)
+   if (sha256(source.bytes) !== expectedSha256) throw Error('MANIFEST_SHA_MISMATCH')
+   let manifest
+   try { manifest = JSON.parse(source.bytes) } catch { throw Error('MANIFEST_JSON_INVALID') }
+   const bundle = validateBundleObject(root, manifest)
+-  const canonical = Buffer.from(JSON.stringify(bundle))
++  const canonical = Buffer.from(canonicalJson(bundle))
+   return { generation: sha256(canonical), manifest_sha256: expectedSha256, bundle }
+ }
+ function preflightOutput(root, bundleRoot, generation = null) {
+   const destinationRoot = contained(root, bundleRoot, { allowMissing: true })
+   contained(root, `${bundleRoot}.lock`, { allowMissing: true })
+   if (generation) contained(root, path.join(bundleRoot, `${generation}.json`), { allowMissing: true })
+   return destinationRoot
+ }
+ export function appendClosureBundle({ root, manifestPath, expectedSha256, bundleRoot = 'data/calendar-source-bundles', beforeAppend = null }) {
+   root = physicalRoot(root)
+   const validated = validateClosureManifest({ root, manifestPath, expectedSha256 })
+   let destinationRoot = preflightOutput(root, bundleRoot, validated.generation)
+   fs.mkdirSync(destinationRoot, { recursive: true })
+   destinationRoot = contained(root, bundleRoot)
+   const lock = contained(root, `${bundleRoot}.lock`, { allowMissing: true })
+   try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
+   try {
+     const targetRelative = path.join(bundleRoot, `${validated.generation}.json`)
+     const target = contained(root, targetRelative, { allowMissing: true })
+     if (fs.existsSync(target)) {
+       const current = regularFile(root, targetRelative).bytes
+-      if (sha256(current) !== validated.generation) throw Error('GENERATION_CONTENT_CORRUPT')
++      if (sha256(Buffer.from(canonicalJson(JSON.parse(current)))) !== validated.generation) throw Error('GENERATION_CONTENT_CORRUPT')
+       validateBundleObject(root, JSON.parse(current))
+       return { status: 'READY', ...validated, path: targetRelative, source_state: 'identical_noop' }
+     }
+     const previous = validated.bundle.previous_generation
+     if (previous !== null) {
+       const previousBytes = regularFile(root, path.join(bundleRoot, `${previous}.json`)).bytes
+-      if (sha256(previousBytes) !== previous) throw Error('PREVIOUS_GENERATION_MISMATCH')
++      if (sha256(Buffer.from(canonicalJson(JSON.parse(previousBytes)))) !== previous) throw Error('PREVIOUS_GENERATION_MISMATCH')
+       let previousBundle
+       try { previousBundle = JSON.parse(previousBytes) } catch { throw Error('PREVIOUS_GENERATION_INVALID') }
+       validateBundleObject(root, previousBundle)
+     }
+     beforeAppend?.(validated)
+     const fresh = validateClosureManifest({ root, manifestPath, expectedSha256 })
+     if (fresh.generation !== validated.generation) throw Error('GENERATION_CHANGED_BEFORE_APPEND')
+     preflightOutput(root, bundleRoot, fresh.generation)
+-    const bytes = Buffer.from(JSON.stringify(fresh.bundle))
++    const bytes = Buffer.from(canonicalJson(fresh.bundle))
+     const temporaryRelative = path.join(bundleRoot, `.${fresh.generation}.${randomUUID()}.tmp`)
+     const temporary = contained(root, temporaryRelative, { allowMissing: true })
+     fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 })
+     try { fs.linkSync(temporary, contained(root, targetRelative, { allowMissing: true })) } catch (error) {
+-      if (error.code !== 'EEXIST' || sha256(regularFile(root, targetRelative).bytes) !== fresh.generation) throw error
++      if (error.code !== 'EEXIST' || sha256(Buffer.from(canonicalJson(JSON.parse(regularFile(root, targetRelative).bytes)))) !== fresh.generation) throw error
+     } finally { fs.unlinkSync(temporary) }
+     return { status: 'WRITTEN', ...fresh, path: targetRelative, source_state: 'append_only' }
+   } finally { fs.rmdirSync(lock) }
+ }
+ function freezeVerifiedSnapshot(value) {
+   if (value !== null && typeof value === 'object') {
+     for (const child of Object.values(value)) freezeVerifiedSnapshot(child)
+     Object.freeze(value)
+   }
+   return value
+ }
+ 
+ export function readClosureBundle({ root, bundlePath, expectedGeneration }) {
+   root = physicalRoot(root)
+   if (!hex(expectedGeneration)) throw Error('EXPECTED_GENERATION_INVALID')
+   const source = regularFile(root, bundlePath)
+-  if (sha256(source.bytes) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
++  // Generation is over canonical content, not incidental JSON key insertion
++  // order, but corrupt bytes still report generation drift before parsing.
++  if (sha256(source.bytes) !== expectedGeneration) {
++    try {
++      if (sha256(Buffer.from(canonicalJson(JSON.parse(source.bytes)))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
++    } catch { throw Error('BUNDLE_GENERATION_MISMATCH') }
++  }
+   let parsed
+   try { parsed = JSON.parse(source.bytes) } catch { throw Error('BUNDLE_JSON_INVALID') }
+   const bundle = validateBundleObject(root, parsed)
+-  if (sha256(Buffer.from(JSON.stringify(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
++  if (sha256(Buffer.from(canonicalJson(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+   const result = freezeVerifiedSnapshot({ ...bundle, generation: expectedGeneration })
+   verifiedBundles.set(result, Object.freeze({ physicalRoot: root, bundlePath, expectedGeneration }))
+   return result
+ }
+ export const isVerifiedClosureBundle = value => isObject(value) && verifiedBundles.has(value)
+ 
+ function exactExpectedRef(expectedRef) {
+   const keys = ['root', 'bundlePath', 'expectedGeneration']
+   if (!isObject(expectedRef) || Object.keys(expectedRef).sort().join() !== keys.sort().join()) throw Error('CLOSURE_EXPECTED_REF_INVALID')
+   if (typeof expectedRef.root !== 'string' || typeof expectedRef.bundlePath !== 'string' || !hex(expectedRef.expectedGeneration)) throw Error('CLOSURE_EXPECTED_REF_INVALID')
+   return expectedRef
+ }
+ 
+ // This is the sole brand-to-fresh bridge.  Supplying expectedRef is mandatory
+ // for new durable consumers; the omitted form exists only so the established
+ // two-argument market adapter can remain source-compatible while losing its
+ // stale-brand fast path.
+ export function refreshVerifiedClosureBundle(snapshot, expectedRef = undefined) {
+   if (!isObject(snapshot) || !verifiedBundles.has(snapshot)) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
+   const provenance = verifiedBundles.get(snapshot)
+   if (expectedRef !== undefined) {
+     const expected = exactExpectedRef(expectedRef)
+     let expectedRoot
+     try { expectedRoot = physicalRoot(expected.root) } catch (error) { throw error }
+     if (expectedRoot !== provenance.physicalRoot || expected.bundlePath !== provenance.bundlePath || expected.expectedGeneration !== provenance.expectedGeneration) throw Error('CLOSURE_EXPECTED_REF_MISMATCH')
+diff --git a/podcast/tools/lib/run-child.mjs b/podcast/tools/lib/run-child.mjs
+index 8f3f24cdac505859dd99ce53ce115703662193d6..0ee41cad41b53b9788002ec9ddf7a1c7ac828e92 100644
+--- a/podcast/tools/lib/run-child.mjs
++++ b/podcast/tools/lib/run-child.mjs
+@@ -1,56 +1,77 @@
+ import fs from 'node:fs'
+ import { spawn } from 'node:child_process'
+ 
+ // A shell wrapper can exit while its Claude/Codex descendant still writes.
+ // Wait for the entire detached process group before handing off the job.
+ export function processGroupAlive(pgid) {
+   if (!Number.isInteger(pgid) || pgid <= 0) return true
+   try { process.kill(-pgid, 0); return true }
+   catch (error) { return error.code !== 'ESRCH' }
+ }
+ 
+ async function waitGroupGone(pgid, graceMs) {
+   const deadline = Date.now() + graceMs
+   while (processGroupAlive(pgid)) {
+     if (Date.now() >= deadline) return false
+     await new Promise(resolve => setTimeout(resolve, 250))
+   }
+   return true
+ }
+ 
+ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
+-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
++  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null, startGuard = null } = {}) {
+   return new Promise(resolve => {
+-    const fd = fs.openSync(log, 'a', 0o600)
+     let child
+-    try { child = spawn(file, args, { cwd, env, detached: true,
+-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
+-    finally { fs.closeSync(fd) }
++    let guardError = null
++    const start = () => {
++      const fd = fs.openSync(log, 'a', 0o600)
++      try {
++        child = spawn(file, args, { cwd, env, detached: true,
++          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
++        const pgid = child.pid ?? null
++        if (pgid) onSpawn({ pid: pgid, pgid })
++      } finally { fs.closeSync(fd) }
++      return child
++    }
++    try {
++      if (startGuard === null) start()
++      else {
++        if (typeof startGuard !== 'function') throw Error('RUN_CHILD_START_GUARD_INVALID')
++        if (startGuard.constructor?.name === 'AsyncFunction') throw Error('RUN_CHILD_START_GUARD_ASYNC')
++        let invoked = 0
++        const guardedStart = () => { if (++invoked !== 1) throw Error('RUN_CHILD_START_THUNK_REUSED'); return start() }
++        const returned = startGuard(guardedStart)
++        if (returned && typeof returned.then === 'function') throw Error('RUN_CHILD_START_GUARD_ASYNC')
++        if (invoked !== 1 || returned !== child) throw Error('RUN_CHILD_START_GUARD_DID_NOT_START')
++      }
++    } catch (error) { guardError = error }
++    if (!child) {
++      resolve({ code: 127, error: String(guardError?.message ?? guardError), pid: null, pgid: null, group_gone: true })
++      return
++    }
+     const pgid = child.pid ?? null
+-    let spawnError = null
+-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
+-    catch (error) {
+-      spawnError = error
++    let spawnError = guardError
++    if (spawnError) {
+       try { process.kill(-pgid, 'SIGKILL') } catch {}
+     }
+     let expired = false
+     let settled = false
+     const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
+       expired = true
+       if (!pgid) return
+       try { process.kill(-pgid, 'SIGTERM') } catch {}
+       setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch {} }, 3000).unref()
+     }, timeoutMs)
+     const settle = async (code, error = null) => {
+       if (settled) return
+       settled = true
+       if (timer) clearTimeout(timer)
+       if (expired && pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
+       const gone = pgid === null ? true : await waitGroupGone(pgid, groupGraceMs)
+       resolve({ code: spawnError ? 127 : expired ? 124 : code ?? 1,
+         ...(error || spawnError ? { error: String(error ?? spawnError.message) } : {}), pid: pgid, pgid, group_gone: gone })
+     }
+     child.once('error', error => { void settle(127, error.message) })
+     child.once('close', code => { void settle(code) })
+   })
+ }
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..25ef388eb8c3bf6c92e3538053ce8009e9151cd5
+--- /dev/null
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { runChild } from './run-child.mjs'
++
++test('guard encloses actual spawn and synchronous PID bookkeeping', async () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-child-')); let guarded = false; let pid = null
++  const result = await runChild(process.execPath, ['-e', 'process.exit(0)'], { cwd: dir, log: `${dir}/log`, groupGraceMs: 1000,
++    startGuard(start) { guarded = true; return start() }, onSpawn(value) { assert.equal(guarded, true); pid = value.pid } })
++  assert.equal(result.code, 0); assert.equal(result.pid, pid); assert.equal(result.group_gone, true)
++})
++
++test('guard rejection and async guard spawn no child and write no bookkeeping', async () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-child-')); let count = 0
++  const rejected = await runChild(process.execPath, ['-e', 'process.exit(0)'], { cwd: dir, log: `${dir}/log`, startGuard() { throw Error('CALENDAR_REF_DRIFT') }, onSpawn() { count++ } })
++  assert.equal(rejected.code, 127); assert.equal(rejected.pid, null); assert.equal(count, 0)
++  const asyncResult = await runChild(process.execPath, [], { cwd: dir, log: `${dir}/log`, startGuard: async start => start(), onSpawn() { count++ } })
++  assert.equal(asyncResult.code, 127)
++})
+diff --git a/podcast/tools/podcast-mainline-preflight-trigger.sh b/podcast/tools/podcast-mainline-preflight-trigger.sh
+index f39c08ca4b2506e30c1d692ebe32e8442f547c72..92015e128c8e79a0500ecc3b78ecc0cc13f23c9d 100644
+--- a/podcast/tools/podcast-mainline-preflight-trigger.sh
++++ b/podcast/tools/podcast-mainline-preflight-trigger.sh
+@@ -1,30 +1,43 @@
+ #!/bin/bash
+ # Independent Friday selection lane: Thursday evening may prepare the exact
+ # TWSE calendar, but the guarded writer remains Friday-only. A failed writer
+ # or fetch never suppresses the read-only warning.
+ set -uo pipefail
+ PODCAST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ # shellcheck source=lib/platform-runtime.sh
+ . "$PODCAST_DIR/tools/lib/platform-runtime.sh" || exit 2
+ NODE_BIN="$(podcast_resolve_node_bin "${1:-}" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)" || exit 127
+ podcast_export_runtime_path "$NODE_BIN" "$(dirname "$NODE_BIN"):/opt/homebrew/bin:/Users/chenkuichen/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
++if [ -n "${PODCAST_CALENDAR_FORWARD_PROFILE:-}" ]; then
++  : "${PODCAST_CALENDAR_ROOT:?PODCAST_CALENDAR_ROOT required}"
++  : "${PODCAST_CALENDAR_EPISODE:?PODCAST_CALENDAR_EPISODE required}"
++  : "${PODCAST_CALENDAR_SELECTION_DATE:?PODCAST_CALENDAR_SELECTION_DATE required}"
++  : "${PODCAST_CALENDAR_MANIFEST:?PODCAST_CALENDAR_MANIFEST required}"
++  : "${PODCAST_CALENDAR_MANIFEST_SHA256:?PODCAST_CALENDAR_MANIFEST_SHA256 required}"
++  "$NODE_BIN" "$PODCAST_DIR/tools/prepare-research-mainline-calendar.mjs" --write \
++    --forward-profile "$PODCAST_CALENDAR_FORWARD_PROFILE" --root "$PODCAST_CALENDAR_ROOT" \
++    --episode "$PODCAST_CALENDAR_EPISODE" --selection-date "$PODCAST_CALENDAR_SELECTION_DATE" \
++    --manifest "$PODCAST_CALENDAR_MANIFEST" --expected-sha256 "$PODCAST_CALENDAR_MANIFEST_SHA256" || exit $?
++  echo "FORWARD_ADAPTER_REQUIRED calendar source prepared; V adapter is not connected" >&2
++  exit 78
++fi
+ "$NODE_BIN" "$PODCAST_DIR/tools/prepare-research-mainline-calendar.mjs" --write
+ CALENDAR_RC=$?
+ if [ "$CALENDAR_RC" -ne 0 ]; then echo "MAINLINE_CALENDAR_PREPARE_FAILED rc=$CALENDAR_RC" >&2; fi
+ MAINLINE_WRITER_MODULE="$PODCAST_DIR/tools/run-research-mainline-job.mjs" "$NODE_BIN" --input-type=module -e 'await import(process.env.MAINLINE_WRITER_MODULE)'
+ STARTUP_RC=$?
+ if [ "$STARTUP_RC" -ne 0 ]; then
+   echo "MAINLINE_WRITER_STARTUP_FAILED rc=$STARTUP_RC" >&2
+   "$NODE_BIN" "$PODCAST_DIR/tools/notify-research-mainline-startup.mjs"
+   WRITER_RC="$STARTUP_RC"
+ else
+   "$NODE_BIN" "$PODCAST_DIR/tools/run-research-mainline-job.mjs" --scheduled
+   WRITER_RC=$?
+ fi
+ if [ "$WRITER_RC" -ne 0 ]; then echo "MAINLINE_WRITER_NOT_ISSUED rc=$WRITER_RC" >&2; fi
+ "$NODE_BIN" "$PODCAST_DIR/tools/run-research-mainline-preflight.mjs"
+ PREFLIGHT_RC=$?
+ if [ "$PREFLIGHT_RC" -ne 0 ]; then exit "$PREFLIGHT_RC"; fi
+ if [ "$CALENDAR_RC" -ne 0 ]; then exit 3; fi
+ if [ "$WRITER_RC" -ne 0 ]; then exit "$WRITER_RC"; fi
+ exit 0
+diff --git a/podcast/tools/prepare-research-mainline-calendar.mjs b/podcast/tools/prepare-research-mainline-calendar.mjs
+index 6ddb4dfcf93bf121d1409bfd804dcf0e8801dd20..ed1bb2b91d8a094d6961660013ad41e07d7ecc02 100644
+--- a/podcast/tools/prepare-research-mainline-calendar.mjs
++++ b/podcast/tools/prepare-research-mainline-calendar.mjs
+@@ -1,36 +1,38 @@
+ #!/usr/bin/env node
+ // Fetch only the TWSE holidaySchedule raw bytes for the current Friday cohort.
+ // This is source preparation, not a STOCK/CASH decision or a calendar ruling.
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { createHash, randomUUID } from 'node:crypto'
+ import { fileURLToPath } from 'node:url'
+ import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './lib/research-mainline-job.mjs'
+ import { parseResearchMainlineTradingCalendar, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT, validateResearchMainlineIndex } from './lib/research-mainline-strategy.mjs'
+ import { notifyLaneResult } from './lib/production-notify.mjs'
+ import { appendClosureBundle } from './lib/closure-witness.mjs'
++import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, withFreshCalendarSourceLeaf,
++  writeImmutableJson, episodePinPath, EPISODE_PIN_CONTRACT, CALENDAR_BINDING_CONTRACT } from './lib/calendar-source-binding.mjs'
+ 
+ const ROOT = path.resolve(import.meta.dirname, '..')
+ const SOURCE = RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT.source
+ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+ function taipei(now) {
+   const values = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei',
+     year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+   }).formatToParts(now).filter(part => part.type !== 'literal').map(part => [part.type, part.value]))
+   return { date: `${values.year}-${values.month}-${values.day}`, weekday: values.weekday,
+     minute: Number(values.hour) * 60 + Number(values.minute) }
+ }
+ 
+ function nextDate(value) {
+   const date = new Date(`${value}T00:00:00Z`)
+   if (!Number.isFinite(date.getTime())) throw Error(`invalid date: ${value}`)
+   date.setUTCDate(date.getUTCDate() + 1)
+   return date.toISOString().slice(0, 10)
+ }
+ 
+ function safeFile(root, relative) {
+   if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.split('/').includes('..')) throw Error('calendar path escaped podcast root')
+   let current = root
+   for (const part of relative.split('/')) {
+     current = path.join(current, part)
+     if (fs.existsSync(current) && fs.lstatSync(current).isSymbolicLink()) throw Error(`calendar path is symlink: ${relative}`)
+@@ -254,53 +256,112 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
+   if (!registryStillTargets(root, gate.episode, ctx.row.air_date)) {
+     return { ...base, status: 'SOURCE_RACE_BLOCKED', error: 'registry active episode or Friday date changed during fetch' }
+   }
+   const temp = `${file}.${randomUUID()}.tmp`
+   try {
+     fs.mkdirSync(path.dirname(file), { recursive: true })
+     safeFile(root, relative) // reject a symlink introduced while creating the exact episode directory
+     fs.writeFileSync(temp, bytes, { flag: 'wx' })
+     fs.linkSync(temp, file) // create-only: a concurrent writer cannot be overwritten
+     const actual = fs.readFileSync(file)
+     if (!actual.equals(bytes)) throw Error('calendar readback bytes differ')
+     return { ...base, status: 'WRITTEN', ...proof, source_state: 'official_fetch' }
+   } catch (error) {
+     if (error.code === 'EEXIST') {
+       try {
+         const existing = fs.readFileSync(file)
+         if (existing.equals(bytes)) return { ...base, status: 'READY', ...proof, source_state: 'concurrent_identical' }
+       } catch {}
+     }
+     return { ...base, status: 'SOURCE_RACE_BLOCKED', error: error.message }
+   } finally {
+     try { fs.unlinkSync(temp) } catch (error) { if (error.code !== 'ENOENT') throw error }
+   }
+ }
+ 
++// Explicit v3 forwarding path.  The import manifest is data, not authority: all
++// refs are re-read by the binding reader immediately before each protected port.
++export function prepareForwardCalendarSource({ root, episode, selectionDate, manifestPath, expectedManifestSha256, write = false }) {
++  root = fs.realpathSync(root)
++  const manifestFile = safeFile(root, manifestPath)
++  const manifestBytes = fs.readFileSync(manifestFile)
++  if (sha(manifestBytes) !== expectedManifestSha256) throw Error('FORWARD_MANIFEST_SHA_MISMATCH')
++  const input = JSON.parse(manifestBytes)
++  if (input.profile !== CALENDAR_SOURCE_PROFILE || input.episode !== episode || input.selection_date !== selectionDate
++    || input.view?.profile !== CALENDAR_SOURCE_PROFILE || !Array.isArray(input.view.required_refs)) throw Error('FORWARD_MANIFEST_INVALID')
++  const view = structuredClone(input.view)
++  delete view.generation
++  const canonical = value => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
++    : value && typeof value === 'object' ? `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}` : JSON.stringify(value)
++  const generation = sha(Buffer.from(`${canonical(view)}\n`))
++  const viewPath = `data/calendar-source-bundles/${generation}.json`
++  if (!write) return { status: fs.existsSync(safeFile(root, viewPath)) ? 'READY' : 'MISSING', view_generation: generation, path: viewPath }
++  const lock = safeFile(root, 'data/calendar-source-bundles.lock')
++  for (const ref of view.required_refs) { const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`) }
++  fs.mkdirSync(path.dirname(lock), { recursive: true })
++  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
++  let viewRef
++  try {
++    // Validate every source inside the physical bank lock before F01.
++    for (const ref of view.required_refs) {
++      const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`)
++    }
++    viewRef = writeImmutableJson({ root, relative: viewPath, value: view })
++  } finally { fs.rmdirSync(lock) }
++  const binding = { schema_version: CALENDAR_BINDING_CONTRACT, profile: CALENDAR_SOURCE_PROFILE, view_ref: viewRef,
++    range: input.range, bound_at: input.bound_at }
++  let bindingRef
++  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
++  try {
++    for (const ref of view.required_refs) { const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`) }
++    if (sha(fs.readFileSync(safeFile(root, viewRef.path))) !== viewRef.sha256) throw Error('CALENDAR_VIEW_DRIFT')
++    bindingRef = writeImmutableJson({ root, relative: input.binding_path, value: binding })
++  } finally { fs.rmdirSync(lock) }
++  const handle = readCalendarSourceBinding({ root, bindingPath: bindingRef.path, expectedBindingSha256: bindingRef.sha256,
++    demandRange: input.demand_range, cutoff: input.cutoff })
++  const pin = { schema_version: EPISODE_PIN_CONTRACT, episode, profile: CALENDAR_SOURCE_PROFILE, binding_ref: bindingRef }
++  withFreshCalendarSourceLeaf(handle, () => writeImmutableJson({ root, relative: episodePinPath(episode), value: pin }))
++  return { status: 'WRITTEN', view_ref: viewRef, binding_ref: bindingRef, pin_path: episodePinPath(episode) }
++}
++
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+   try {
+     const args = process.argv.slice(2)
++    const forwardIndex = args.indexOf('--forward-profile')
++    if (forwardIndex !== -1) {
++      const flags = new Set(['--forward-profile', '--root', '--episode', '--selection-date', '--manifest', '--expected-sha256'])
++      const values = {}; let write = false
++      for (let index = 0; index < args.length; index += 1) {
++        if (args[index] === '--write') { write = true; continue }
++        if (args[index] === '--check') continue
++        if (!flags.has(args[index]) || index + 1 >= args.length) throw Error('FORWARD_CLI_INVALID')
++        values[args[index]] = args[++index]
++      }
++      if (values['--forward-profile'] !== CALENDAR_SOURCE_PROFILE || !values['--root'] || !values['--episode'] || !values['--selection-date'] || !values['--manifest'] || !values['--expected-sha256'] || write === args.includes('--check')) throw Error('FORWARD_CLI_INVALID')
++      const result = prepareForwardCalendarSource({ root: values['--root'], episode: values['--episode'], selectionDate: values['--selection-date'], manifestPath: values['--manifest'], expectedManifestSha256: values['--expected-sha256'], write })
++      console.log(JSON.stringify(result)); process.exit(0)
++    }
+     const closureIndex = args.indexOf('--closure-manifest')
+     if (closureIndex !== -1) {
+       const allowed = new Set(['--closure-manifest', '--expected-sha256', '--bundle-root'])
+       if (args.length % 2 !== 0 || args.some((arg, index) => index % 2 === 0 && !allowed.has(arg))) throw Error('usage: prepare-research-mainline-calendar.mjs --closure-manifest RELATIVE --expected-sha256 SHA [--bundle-root RELATIVE]')
+       const values = Object.fromEntries(Array.from({ length: args.length / 2 }, (_, index) => [args[index * 2], args[index * 2 + 1]]))
+       if (!values['--closure-manifest'] || !values['--expected-sha256']) throw Error('closure manifest and expected SHA are required')
+       const result = appendClosureBundle({ root: ROOT, manifestPath: values['--closure-manifest'], expectedSha256: values['--expected-sha256'], bundleRoot: values['--bundle-root'] })
+       console.log(JSON.stringify(result))
+       process.exit(0)
+     }
+     const write = args.includes('--write')
+     if (args.some(arg => !['--write', '--check'].includes(arg)) || (write && args.includes('--check'))) throw Error('usage: prepare-research-mainline-calendar.mjs --check | --write')
+     const result = await prepareResearchMainlineCalendar({ write })
+     console.log(JSON.stringify(result))
+     if (!['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(result.status)) {
+       if (write) {
+         const notified = await notifyLaneResult({ podcastDir: ROOT, lane: 'calendar',
+           result: { episode: result.episode ?? null, status: result.status,
+             error: `TWSE 休市表 ${result.status}：${result.error ?? result.errors?.map(x => x.message).join('；') ?? result.path ?? '原因未提供'}`,
+             next_action: 'Code 查當集官方日曆來源與原檔；不能猜交易日，也不能把缺日曆當成主動 CASH。' },
+           episodeHint: result.episode ?? null })
+         console.log(JSON.stringify({ lane: 'mainline-calendar-notify', ...notified }))
+       }
+       process.exitCode = 1
+     }
+diff --git a/podcast/tools/testlib/calendar-source-binding-fixture.mjs b/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3df2387354f90b3c020ea26dbaac9cad865f9b4d
+--- /dev/null
++++ b/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+@@ -0,0 +1,26 @@
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { createHash } from 'node:crypto'
++import { writeImmutableJson, CALENDAR_SOURCE_PROFILE, CALENDAR_BINDING_CONTRACT, EPISODE_PIN_CONTRACT } from '../lib/calendar-source-binding.mjs'
++
++const sha = bytes => createHash('sha256').update(bytes).digest('hex')
++export function calendarBindingFixture() {
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'calendar-binding-'))
++  fs.mkdirSync(path.join(root, 'ep60'), { recursive: true })
++  const raw = Buffer.from('official\n'); fs.writeFileSync(path.join(root, 'official.txt'), raw)
++  const sourceRef = { path: 'official.txt', bytes: raw.length, sha256: sha(raw) }
++  const viewRef = writeImmutableJson({ root, relative: 'data/calendar-source-bundles/view.json', value: {
++    schema_version: 'closure-bundle/v3', profile: CALENDAR_SOURCE_PROFILE, year: 2026,
++    scope: { from: '2026-01-01', to: '2026-12-31' }, source_as_of: '2026-10-24T01:58:52.525577+00:00',
++    inventory: 'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS', required_refs: [sourceRef], exceptions: [{ date: '2026-10-23', scope: 'FULL_DAY', issuers: ['twse', 'tpex'] }],
++  } })
++  const bindingRef = writeImmutableJson({ root, relative: 'ep60/calendar-binding.json', value: {
++    schema_version: CALENDAR_BINDING_CONTRACT, profile: CALENDAR_SOURCE_PROFILE, view_ref: viewRef,
++    range: { from: '2026-10-26', to: '2026-11-06' }, bound_at: '2026-10-24T02:00:00.000000+00:00',
++  } })
++  writeImmutableJson({ root, relative: 'ep60/calendar-source-pin.json', value: {
++    schema_version: EPISODE_PIN_CONTRACT, episode: 'ep60', profile: CALENDAR_SOURCE_PROFILE, binding_ref: bindingRef,
++  } })
++  return { root, sourceRef, viewRef, bindingRef, demandRange: { from: '2026-10-30', to: '2026-11-06' }, cutoff: '2026-10-24T03:00:00.000000+00:00' }
++}

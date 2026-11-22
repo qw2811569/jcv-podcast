@@ -1,0 +1,60 @@
+{
+  "schema": "p3-native-guide-root-narrow-readback/v1",
+  "at": "2026-10-24T15:48:53.901224+00:00",
+  "decision": "ACCEPT_NARROW_PRIVATE_GUIDE_V6_CONTENT_AND_NATIVE_READBACK_BYTES",
+  "artifact_url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+  "version": "1792855186-7307",
+  "same_native_cloud_session": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "native_git_delivery": "fe852f3e037b5fb9b9ef3de261a934fcff2b0daa",
+  "published_core_source_commit": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+  "root_read_report_and_receipt_full": true,
+  "root_core_independently_exact": true,
+  "source_visual_review_prepublication": "Root already inspected desktop and 390px screenshots and full UI change; author 43/43 each retained, Root did not repeat suite",
+  "privacy": "private, owned by user",
+  "contract": "0.2.89",
+  "capabilities": {
+    "downloads": {}
+  },
+  "publish_warning": null,
+  "wake_subscription": "mint_failed, not registered; no notification delivery claim",
+  "evidence_layer": "native author tool receipt and Git readback bytes, not an independent signed-in viewer action",
+  "not_verified": [
+    "signed-in native viewer clicks/save prompt",
+    "real Claude mobile app/phone",
+    "single active writer transport",
+    "native Cowork schedule created",
+    "automatic drafting",
+    "Notion or notifications",
+    "full system acceptance"
+  ],
+  "source_and_receipt_pins": {
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-publish-v6.md": {
+      "bytes": 3215,
+      "sha256": "9213220292135ac1c992f279e0228f023c9a3584a60befadf5b017aa49e6f8b5"
+    },
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/publish-receipt-v6.json": {
+      "bytes": 2150,
+      "sha256": "fc7a11eb82a68045eedb2efaaa1b8300e47c77a79490e4270e15f707385ac70b"
+    },
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-readback-v6.html": {
+      "bytes": 310640,
+      "sha256": "03956ebeacb8d7edd40ddf077bd2f156b4ac5faa998873837c0f1d9c52d504f8"
+    },
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html": {
+      "bytes": 310094,
+      "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755"
+    },
+    "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/guide-content-controller/root-private-publish-release.json": {
+      "bytes": 1209,
+      "sha256": "52815f8ebc1daf5480e94bde83521d2c9ed0ebc5dcc42fb95cfe82741891fa82"
+    },
+    "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/guide-content-controller/native-publish-v6-recovery-20261024T153643070143Z.json": {
+      "bytes": 9984,
+      "sha256": "9a79a3a4e6869a0129aa813af1e60463034b29e22f8c8b24f37c58be69566d55"
+    }
+  },
+  "product_writes": 0,
+  "new_claude_session": false,
+  "schedule_created": false,
+  "full_engineering_complete": false
+}

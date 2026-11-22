@@ -1,0 +1,487 @@
+[
+  {
+    "path": "podcast/tools/run-podcast-delivery-job.mjs",
+    "variant": "NATIVE_CANDIDATE",
+    "blob": "06eb20dc4c97676ba533f3e4680f87f382e0ebcb",
+    "bytes": 88026,
+    "sha256": "b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935",
+    "requested_ranges": [
+      [
+        13,
+        14
+      ],
+      [
+        29,
+        32
+      ],
+      [
+        87,
+        91
+      ],
+      [
+        179,
+        190
+      ],
+      [
+        237,
+        254
+      ],
+      [
+        278,
+        280
+      ],
+      [
+        285,
+        287
+      ],
+      [
+        390,
+        455
+      ],
+      [
+        484,
+        553
+      ],
+      [
+        561,
+        607
+      ],
+      [
+        710,
+        757
+      ],
+      [
+        880,
+        993
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [
+      [
+        29,
+        32
+      ],
+      [
+        237,
+        243
+      ],
+      [
+        252,
+        254
+      ],
+      [
+        278,
+        280
+      ],
+      [
+        393,
+        399
+      ],
+      [
+        414,
+        420
+      ],
+      [
+        524,
+        531
+      ],
+      [
+        581,
+        593
+      ],
+      [
+        746,
+        753
+      ],
+      [
+        912,
+        919
+      ],
+      [
+        945,
+        951
+      ]
+    ],
+    "emitted_ranges": [
+      {
+        "from": 13,
+        "through": 14,
+        "bytes": 160,
+        "sha256": "2389920bfbe736fc95541d9096c6207e1b0ed81e55ebbf978d47f4ea9f4aafb0"
+      },
+      {
+        "from": 87,
+        "through": 91,
+        "bytes": 222,
+        "sha256": "d661f7f32f2b3b3b0ea6ee095eee76ec353964bc0a4356c50ab49cae275f17b4"
+      },
+      {
+        "from": 179,
+        "through": 190,
+        "bytes": 770,
+        "sha256": "0e76e84ef578c5096feb418d291d207a09eab5ab787b1a2f9d0572b8d4a4ddc2"
+      },
+      {
+        "from": 244,
+        "through": 251,
+        "bytes": 745,
+        "sha256": "23aaa4707790c7d2d6aa689292d7cbd3590a40023b601bf07bf1f86c4fddeda0"
+      },
+      {
+        "from": 285,
+        "through": 287,
+        "bytes": 500,
+        "sha256": "b6855fc3fa39b9a239c95cbb32d3851fdeb27a5140c6a8267de88f0d67a5601c"
+      },
+      {
+        "from": 390,
+        "through": 392,
+        "bytes": 193,
+        "sha256": "f25fe2e1dc66e63862d366e101b8d8c0f1ea23ea16ad238a4a248a6255bbcfc0"
+      },
+      {
+        "from": 400,
+        "through": 413,
+        "bytes": 678,
+        "sha256": "0aeb7c79e09df724aa59568cb05ad4eb92da64036de7f0e444e648a4ed0e8ea6"
+      },
+      {
+        "from": 421,
+        "through": 455,
+        "bytes": 2450,
+        "sha256": "504c7212d096affade3f294d214f750e907d4b239683c4096c948f3d2076c981"
+      },
+      {
+        "from": 484,
+        "through": 523,
+        "bytes": 2880,
+        "sha256": "76a914d4ea3c7bd16c146731f62f92461eff71bc129e3272b8cd1d79247b761f"
+      },
+      {
+        "from": 532,
+        "through": 553,
+        "bytes": 1075,
+        "sha256": "57f2ddc8bdd6bef8d784e3c1c33329f9c7b858c2265504e278dc84a8a9ae4433"
+      },
+      {
+        "from": 561,
+        "through": 580,
+        "bytes": 1122,
+        "sha256": "006a9b2ccf73f9d9f3c2d27a4a49f68ce4903a39b25f3d3fb466ee2d0495a097"
+      },
+      {
+        "from": 594,
+        "through": 607,
+        "bytes": 1260,
+        "sha256": "4a25235e025108143d9cc8a458255565bb3a8ea84ed5fdfcc30ac0fedf091a8e"
+      },
+      {
+        "from": 710,
+        "through": 745,
+        "bytes": 3410,
+        "sha256": "3fde5fe5bdc35e8df37817f9fb81b0c31edcc0c7e52f2ea14ded2dcea7d2626d"
+      },
+      {
+        "from": 754,
+        "through": 757,
+        "bytes": 167,
+        "sha256": "b4a3c0f31d5294d604bb5f57f6ee70139a7ca96eb3220fe8b649acac39bc1132"
+      },
+      {
+        "from": 880,
+        "through": 911,
+        "bytes": 1956,
+        "sha256": "5086ace2791ad86532a8a00a9a0268db1340c4374919b6fa25f5e34a2b7df1f8"
+      },
+      {
+        "from": 920,
+        "through": 944,
+        "bytes": 2005,
+        "sha256": "e93715b56681125d4030a7f7b1837764c9540338ab1878caca935394a7b6107a"
+      },
+      {
+        "from": 952,
+        "through": 993,
+        "bytes": 3504,
+        "sha256": "d37bcd9a5162a53f9242b00da95ee99415e1d3a15a7a22ec40fddb07d65b921d"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/podcast-web-session.mjs",
+    "variant": "NATIVE_CANDIDATE",
+    "blob": "ae12bdc42bee10b6214e0a45e35e38a983e953ac",
+    "bytes": 79140,
+    "sha256": "8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092",
+    "requested_ranges": [
+      [
+        52,
+        118
+      ],
+      [
+        165,
+        205
+      ],
+      [
+        345,
+        347
+      ],
+      [
+        502,
+        574
+      ],
+      [
+        636,
+        675
+      ],
+      [
+        690,
+        720
+      ],
+      [
+        752,
+        756
+      ],
+      [
+        822,
+        1130
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [
+      [
+        52,
+        56
+      ],
+      [
+        71,
+        90
+      ],
+      [
+        513,
+        519
+      ],
+      [
+        523,
+        542
+      ],
+      [
+        546,
+        552
+      ],
+      [
+        931,
+        937
+      ],
+      [
+        944,
+        950
+      ],
+      [
+        970,
+        976
+      ],
+      [
+        1020,
+        1035
+      ],
+      [
+        1040,
+        1057
+      ],
+      [
+        1064,
+        1076
+      ]
+    ],
+    "emitted_ranges": [
+      {
+        "from": 57,
+        "through": 70,
+        "bytes": 812,
+        "sha256": "da6a30f282062ee7bc651ee6e911f4e588aadce84d4ec22f7f58450bad8c9178"
+      },
+      {
+        "from": 91,
+        "through": 118,
+        "bytes": 2713,
+        "sha256": "983248b3eb4e509523efc107d249181fce3a5896b731b0a9b073dbe7ad2d3e3a"
+      },
+      {
+        "from": 165,
+        "through": 205,
+        "bytes": 1827,
+        "sha256": "7b8cefff9f6d10e496c781567232644d6dcbe6cf6168462fa3a0ae9029787bb3"
+      },
+      {
+        "from": 345,
+        "through": 347,
+        "bytes": 161,
+        "sha256": "3ada23810b38be4d9b0fb6d9f75bbdee8d639ae2c7f84af0056ae6dd642f8ab6"
+      },
+      {
+        "from": 502,
+        "through": 512,
+        "bytes": 612,
+        "sha256": "74e25180dc40c51642f5bafa73f26f9bb8aa1ec13d6983cd68f7494e297bcbc8"
+      },
+      {
+        "from": 520,
+        "through": 522,
+        "bytes": 212,
+        "sha256": "edda202d9495f5addfba3be9ba1b3eba43f42e34c098e431167d926a7f284ecc"
+      },
+      {
+        "from": 543,
+        "through": 545,
+        "bytes": 104,
+        "sha256": "c8152f216008ba65bb713b2096af21aa770532773f0ea759e323aa43fbb313d3"
+      },
+      {
+        "from": 553,
+        "through": 574,
+        "bytes": 1362,
+        "sha256": "64d824cbdb22e4ae339d82cc4ee621e72eee3b4319244db622b89578d9a7ecff"
+      },
+      {
+        "from": 636,
+        "through": 675,
+        "bytes": 1996,
+        "sha256": "dd2af46182f3cd0f1b23f801bb63a10390daff5aa6718e36d1679c74d1fc423a"
+      },
+      {
+        "from": 690,
+        "through": 720,
+        "bytes": 2437,
+        "sha256": "f9fe092462d0f7d11c347d91db3371a600833da5981aef1376f9cc4b06735da9"
+      },
+      {
+        "from": 752,
+        "through": 756,
+        "bytes": 346,
+        "sha256": "6381f0f4e955cd3162da6a91fbf53da0a2bc7256cfe923e7888bdbdba4edc673"
+      },
+      {
+        "from": 822,
+        "through": 930,
+        "bytes": 6636,
+        "sha256": "d94c069a587506b4522c11dede125cd0a1cc8af5bf9025727276ae424ae5a39c"
+      },
+      {
+        "from": 938,
+        "through": 943,
+        "bytes": 432,
+        "sha256": "b208f0bd91407d197c5c2a3f1e4bdc0f5f4fdbe56ffb4b42102ef94f9d39a0d7"
+      },
+      {
+        "from": 951,
+        "through": 969,
+        "bytes": 1395,
+        "sha256": "c17962c67b1b8abfb40f3df914144225b9cf54b55cdbbf2738f5a71c2d2dd5fe"
+      },
+      {
+        "from": 977,
+        "through": 1019,
+        "bytes": 3251,
+        "sha256": "32bd6bb57c6d709166ec7c5b4589b91f7c71a201f9b4552f2004d74bbe7270b8"
+      },
+      {
+        "from": 1036,
+        "through": 1039,
+        "bytes": 338,
+        "sha256": "eae871387b7d191638a50bea72a6d340d22cbeded6868715a95fdcba07ea2921"
+      },
+      {
+        "from": 1058,
+        "through": 1063,
+        "bytes": 585,
+        "sha256": "7845fdd3055b2b56885a34ff47ead00a0f5e40b3fd19bb310c18a48983bff776"
+      },
+      {
+        "from": 1077,
+        "through": 1130,
+        "bytes": 4237,
+        "sha256": "0db33925149c0df1c6ad796732cb3ccbe5d00e60ec127999ddb873b67cd5255f"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/notion-recording-delivery.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "e849157f6315ab6b5add0dfd450cbacfe2c73a2a",
+    "bytes": 10107,
+    "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17",
+    "requested_ranges": [
+      [
+        56,
+        132
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 56,
+        "through": 132,
+        "bytes": 6095,
+        "sha256": "784ca55b65a8645eaaf100f5967c0332bd98fd2429ca474e12e0b66f07794662"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/notion-stdio-client.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "964a34ca26178455cb1cf0ee8f700adcfe9d5e35",
+    "bytes": 3068,
+    "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+    "requested_ranges": [
+      [
+        29,
+        48
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 29,
+        "through": 48,
+        "bytes": 1360,
+        "sha256": "85135f3add5f4f5e08fe93286064c648a0537aa8a9854469a49dead1ca47f821"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/calendar-source-binding.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+    "bytes": 34204,
+    "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+    "requested_ranges": [
+      [
+        23,
+        28
+      ],
+      [
+        225,
+        228
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 23,
+        "through": 28,
+        "bytes": 601,
+        "sha256": "23c8e9b0e595743ffb5a26cbad593df7bb9fc68bb51038fe2a78a1efd71d2d9c"
+      },
+      {
+        "from": 225,
+        "through": 228,
+        "bytes": 1964,
+        "sha256": "10b6fd87b661e0e45ff1e7fc79c966d6721868dc7090588c0dcbde7cb9b1ab92"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  }
+]

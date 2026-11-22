@@ -1,0 +1,25 @@
+# K3-R3 TEST_ONLY：INCOMPLETE，controller direct未啟動
+
+依root停啟指令，本版停在source-completeness gate；**controller direct0次、PID/session皆無**，無須也沒有kill。0card/rescue/extraAPIprobe/Pi/Claude/新WT/本機補碼/第二submit/整合。沒有拿外層timeout或預期14綠蓋過T1缺件。
+
+## 真native／author原件
+
+Task `task_e_6adc5bbe0598832380b7f803e4480ef8` READY；唯一原full.diff64,785B/SHA6942f6a3bcf7c60f9dbc43a9b7a12032fb12687e141b65a5ab6c7bd24a8ccfb0。14paths=唯一test檔＋13作者小件，scope符合。逐nativeblob/index/實檔exact，manifest12條目＋自身exact；helper7368B/SHAa129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000整檔未改。新test21758B/SHAac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de/blob80a4a41945448f3be37bec7bb96dbdbd54d4275a。
+
+作者只有一次Node24.15 direct invocation。原stdout明示recursive node:test被抑制，只報outer1pass，**inner14cases沒有執行，不能當suitePASS**。作者REPORT誠實INCOMPLETE，後來僅改嵌coordinator環境移除NODE_TEST_CONTEXT，沒有重跑。回收的是修後最終test；既有原流不是該finalbootstrap的有效執行證據。原stdout/command/runtime/start/end/exit及這個缺證事實全部保，不把exit0改稱通過。
+
+## 三hunks 靜態判斷
+
+T1同原wrapperPGID：source保inheritedFD、wrapper groupfalse/initialalive，emit原PGID/descendant，新增同PGID assertGroupGone及processGroupAlivefalse，未以單child替代。但嵌Python `while child.poll() is None`無自己deadline，也無try/finally終止並drain Nodeworker/ownedgroups；外spawnSync60000可只殺Python留下Nodeworker。這是原T1「所有wait/finally有deadline＋ownprocess收尾」明確缺件，所以本機direct不啟動。修後移除NODE_TEST_CONTEXT是有進度，不能替此安全收尾或真runtime證明。
+
+T2的writer close/error promise在spawn時建立，normal/postkill/finally各1000msrace及timerclear在source，舊ack/hash/marker/log/onSpawn/assert保；T3兩模式各350msrace與timerfinallyclear、原erroridentity/ENOENT/sentinel/spyrestore保。這兩hunks只靜態存在，本版作者/本機皆未實際執行，不能借原05a四案外harness的PASS改簽。
+
+`static-closure.json`逐hunk記source存在/缺件與NOT_EXECUTED。不為coordinator另造wrapper跑綠、不補source或追加probe；root會全文讀版決定有限下一步。
+
+## 固定seal與chain
+
+candidate HEAD仍a645891dc259913359fbf5dfe6e190b2bcd37b46；source回收後未commit/advance refs。source-seal提供physicalroot/index tree/helper/test pins，native與原件靜態讀前後exact。author/raw/保14原件；root同relative C02-S2-K3-R3-test-source/保13作者小件，無改作者原件。
+
+R2原25nativeblobs在seed exact、23舊raw仍exact；原K3/R1/R2Cloud rescueRED、每版controllerPASS與原Pi四案PASS皆保歷史界線，不重跑或抹去。R3只testdiff fullindex7,993B/SHAb0db7bbec2ca743e3405f2dc104bf1cc5c6ea6ff12150365ebb69c0c501d3bb6；最終combinedvs84兩sourcefullindex30,634B/SHA33b9673fa01822134cc5a12a60733f098df1f58c1a703f33e9aa2e3c8c698791。作者abbrevdiff原樣保，reversecheck通。
+
+所有source進度仍UNACCEPTED；不簽SOURCE_CHILD_START_GUARD_ACCEPTED，不關fullK/S2/V/M/native/formal。固定包交root，worker不再改候選/source或自行派送。

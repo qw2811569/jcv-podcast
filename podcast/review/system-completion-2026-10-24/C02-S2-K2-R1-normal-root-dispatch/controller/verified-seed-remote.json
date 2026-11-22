@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/calendar-normal-k2-20261024"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:02:05.953077+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "R-original-first-Pi-root-release/v1",
+  "at_utc": "2026-10-24T18:02:07.079497+00:00",
+  "packet_bytes": 109998,
+  "packet_sha256": "6c8047a65fa7a225781f01d01d34cc8d3d30ebc2e56094bbe8e7824bc918292a",
+  "prompt_bytes": 110535,
+  "prompt_sha256": "21c5960de1ef502cbb35825b7dfa19ae486fd09fc84145a9bf0d86d01f5e1bf5",
+  "full_active_WO_and_all_U3_exact_once": true,
+  "candidate_contexts_exact": 22,
+  "K3_contexts_exact": 2,
+  "root_read": "all changed source/test; selected public/catch/persist/owner/freezer/start/onSpawn and K3 contexts; complete additional snippets supplied for independent Pi review",
+  "initial_Pi_unique": true,
+  "R1_used": false,
+  "source_accepted": false,
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812"
+}

@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "config",
+    "core.sparseCheckout",
+    "true"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "exit": 0,
+  "at": "2026-10-24T05:47:58.924918+00:00"
+}

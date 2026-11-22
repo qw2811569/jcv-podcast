@@ -1,0 +1,325 @@
+{
+  "tasks": [
+    {
+      "id": "task_e_6adce160d3d4832396b2b869bffd6ea3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adce160d3d4832396b2b869bffd6ea3",
+      "title": "Implement listing persistence fixes",
+      "status": "ready",
+      "updated_at": "2026-10-24T16:51:56.051733016Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 2,
+        "lines_added": 50,
+        "lines_removed": 7
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcd9d5901483239e21b51f948497c1",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcd9d5901483239e21b51f948497c1",
+      "title": "Implement S-A original unique R1 corrections",
+      "status": "ready",
+      "updated_at": "2026-10-24T16:20:04.887759923Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 24,
+        "lines_added": 7029,
+        "lines_removed": 38
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcd662df908323a7a516694738626f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcd662df908323a7a516694738626f",
+      "title": "Execute V R1 source/test tasks",
+      "status": "ready",
+      "updated_at": "2026-10-24T16:05:11.394619941Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 43,
+        "lines_added": 25507,
+        "lines_removed": 31
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcd52fb9a88323ae2d815d765cc995",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcd52fb9a88323ae2d815d765cc995",
+      "title": "Implement original S-C R1 fixes",
+      "status": "ready",
+      "updated_at": "2026-10-24T16:01:01.075691938Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 21,
+        "lines_added": 4489,
+        "lines_removed": 36
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcd21cb20c8323bc87d1761259d8c3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcd21cb20c8323bc87d1761259d8c3",
+      "title": "Ensure data integrity in market tasks",
+      "status": "ready",
+      "updated_at": "2026-10-24T15:47:24.425149917Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 4,
+        "lines_added": 118,
+        "lines_removed": 14
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adccd0ce710832394289fd55a7f0f11",
+      "title": "Prepare V R1 for root review",
+      "status": "ready",
+      "updated_at": "2026-10-24T15:22:40.194298028Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 0,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcc5a0fda483239feef1b3c3ab058c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcc5a0fda483239feef1b3c3ab058c",
+      "title": "Prepare targeted fix for original task",
+      "status": "ready",
+      "updated_at": "2026-10-24T14:55:51.179675102Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 64,
+        "lines_added": 41464,
+        "lines_removed": 7
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcbfa1f02c8323bade1b7b3deda20c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcbfa1f02c8323bade1b7b3deda20c",
+      "title": "Implement U1 test-only ticket changes",
+      "status": "ready",
+      "updated_at": "2026-10-24T14:28:31.173913002Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 92,
+        "lines_added": 44637,
+        "lines_removed": 30
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcb63ea2188323ae083ed3f2e1207f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcb63ea2188323ae083ed3f2e1207f",
+      "title": "Implement listing admission proof schema",
+      "status": "ready",
+      "updated_at": "2026-10-24T13:47:40.125540971Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 1,
+        "lines_added": 90,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcb3630b508323a91a62b4782cbe6b",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcb3630b508323a91a62b4782cbe6b",
+      "title": "Fix admission-order sequence defect",
+      "status": "ready",
+      "updated_at": "2026-10-24T13:35:02.326458930Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 34,
+        "lines_added": 2938,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcaa9e4d088323ad76ff779ea9b43e",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcaa9e4d088323ad76ff779ea9b43e",
+      "title": "Finalize S-B candidate development",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:59:44.779655933Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 22,
+        "lines_added": 12430,
+        "lines_removed": 12
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcaa9e40348323b03a8b2b93a8a11d",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcaa9e40348323b03a8b2b93a8a11d",
+      "title": "Develop final candidate for S-A",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:59:24.638916015Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 23,
+        "lines_added": 6955,
+        "lines_removed": 18
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcaa9dfa04832385167215d942d8d6",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcaa9dfa04832385167215d942d8d6",
+      "title": "Review V candidate development task",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:59:29.499881029Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 25,
+        "lines_added": 7658,
+        "lines_removed": 14
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adcaa9d7df483238b67ac969ed7753e",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adcaa9d7df483238b67ac969ed7753e",
+      "title": "Execute final candidate development",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:59:30.859713077Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 17,
+        "lines_added": 7351,
+        "lines_removed": 8
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc9deaf12883239fb39149319c5b2e",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc9deaf12883239fb39149319c5b2e",
+      "title": "Implement K2-U2 finite executable cases",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:05:34.936142921Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 16,
+        "lines_added": 37963,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc9dea2dec832380cce775527f56e1",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc9dea2dec832380cce775527f56e1",
+      "title": "Add finite executable cases",
+      "status": "ready",
+      "updated_at": "2026-10-24T12:08:49.690105915Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 54,
+        "lines_added": 19207,
+        "lines_removed": 6
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc99e687608323807a0e64d839aebb",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc99e687608323807a0e64d839aebb",
+      "title": "Diagnose PR27 conflict in market ingestion",
+      "status": "ready",
+      "updated_at": "2026-10-24T11:47:05.152707099Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 1,
+        "lines_added": 96,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc88ef42188323b1166f255e5b0991",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc88ef42188323b1166f255e5b0991",
+      "title": "Execute targeted fix for K2-U1-R1",
+      "status": "ready",
+      "updated_at": "2026-10-24T10:35:03.042237043Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 49,
+        "lines_added": 14901,
+        "lines_removed": 14
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc7242212883238f80cb2ca04cbe12",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc7242212883238f80cb2ca04cbe12",
+      "title": "Implement K2-U1 subtest with shared fixture",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:56:47.169730901Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 2,
+        "lines_added": 76,
+        "lines_removed": 70
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc6c90a7b883239b052c5805a93933",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc6c90a7b883239b052c5805a93933",
+      "title": "Implement named K2-R5-Finite with helpers",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:32:55.285660028Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 11,
+        "lines_added": 555,
+        "lines_removed": 4
+      },
+      "is_review": false,
+      "attempt_total": 1
+    }
+  ],
+  "cursor": "+RID:~G4U-AJOIzhnhmV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsbEy87EzsbQyMnIzcvM087OxM7O//qKnYuTn5mfyJ2am8ibxc6dx5zGxsvMy8WczsnMm8nGzsmdxcvFy8v/#ISV:2#IEO:65567#QCF:8#CID:2"
+}

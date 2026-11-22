@@ -1,0 +1,135 @@
+{
+  "at": "2026-10-24T06:27:29.946662+00:00",
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "candidate_head": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "candidate_index_tree": "8b7bb8a7efff03b764b7083eae85f3000dde621d",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 5866,
+      "sha256": "281569baeb8db458b1a0fe3cee50ac6dfc35b2d456bce1689b491fa5e8e20f2b",
+      "git_blob": "e9e3e4e67ae6e9bbc9fc4bff3f1a5465a50c6e12",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 15796,
+      "sha256": "b0fd7162ae48f675b0782319839dc2294fd676016020a1b4a7de3735eb3bf2ed",
+      "git_blob": "2b0773d4cb785f0225e0bb435abbdc82d307cf9a",
+      "index_exact": true
+    }
+  ],
+  "all_native_files_after_validation_exact": true,
+  "pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/API-CONTRACT.md",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/REPORT.md",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/barrier-transcripts.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.meta.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/combined-source-vs-accepted84ee.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.meta.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/manifest.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/matrix.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/r1-source.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.meta.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "same_bytes": true,
+      "blob_exact": true
+    }
+  ],
+  "accepted_9_baseline_inputs_unchanged": true,
+  "other_8_candidate_inputs_exact": true,
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source_accepted": false,
+  "controller_product_authorship": false
+}

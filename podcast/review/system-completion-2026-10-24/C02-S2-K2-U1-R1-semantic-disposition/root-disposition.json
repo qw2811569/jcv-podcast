@@ -1,0 +1,28 @@
+{
+  "schema": "root-k2-test-only-semantic-disposition/v1",
+  "decision": "ALLOW_CANDIDATE_TEST_ONLY_AFTER_UNSENT_U2_F_RECEIPT_CONTRACT_CORRECTION",
+  "original_pi_verdict": "BLOCK_U2_F_AS_WRITTEN_ALLOW_ISOLATED_PROOF_VIEW_U1_STILL_INCOMPLETE",
+  "pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "mode": "supplied-text-only semantic ruling; no new source acceptance or test authorization",
+  "receipt_choice": "same closed receipt schema with each owner-local recorder; no shared receipt export and no fixture/helper edits",
+  "original_unique_cases": {
+    "U1": 16,
+    "U2": 37,
+    "F": 39,
+    "total": 92
+  },
+  "U1_still_incomplete": true,
+  "proof_view_allowed_only_after_exact_root_release": true,
+  "original_negative_and_native_evidence_immutable": true,
+  "new_Cloud_submit": false,
+  "controller_run": false,
+  "fullK_S2_native_formal": false,
+  "prompt_literal_hash_correction": {
+    "supplied_literal_has_typo": true,
+    "authoritative_source_path": "podcast/tools/lib/calendar-source-binding.mjs",
+    "bytes": 34204,
+    "actual_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+    "note": "Original prompt preserved; source is not re-reviewed or accepted by this semantic decision."
+  }
+}
+

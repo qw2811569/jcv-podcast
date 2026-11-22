@@ -1,0 +1,31 @@
+{
+  "schema": "SC-R1-final-before/v1",
+  "sealed_at": "2026-10-24T15:59:51.105348+00:00",
+  "files": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 56668,
+      "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 27449,
+      "sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110791,
+      "sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 8490,
+      "sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 9420,
+      "sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85"
+    }
+  ]
+}

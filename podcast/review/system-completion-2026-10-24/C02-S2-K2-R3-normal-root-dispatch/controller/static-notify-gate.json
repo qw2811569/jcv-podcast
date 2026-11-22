@@ -1,0 +1,14 @@
+{
+  "schema": "c02-k2-r3-static-notify-gate/v1",
+  "at": "2026-10-24T07:56:27.584418+00:00",
+  "verdict": "PASS_EXPLICIT_MARKER_BRANCH_OWN_CATCH",
+  "scope": "actualCLI requires --source-binding-request; wholeparse/lazyimport/producerinsideprivatecatch; no fallthroughlegacyelse",
+  "legacy_prefix_exact": true,
+  "legacy_entire_try_catch_body_exact": true,
+  "no_notify_in_new_branch": true,
+  "source_sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+  "static_only_not_dynamic_RED": true,
+  "Node24_focused5_started": false,
+  "exact_same_as_R1_entire_file": true,
+  "prior_gate_sha256": "cc29b009a000b50db695f7fa218102e9566b48ac78104f4aee9faee96b7c43b9"
+}

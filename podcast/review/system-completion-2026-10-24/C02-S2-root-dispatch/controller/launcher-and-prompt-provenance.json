@@ -1,0 +1,8 @@
+{
+  "source_launcher": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dispatch.py",
+  "source_sha256": "d59eb4190cbda810493ce7224ab70b20441bcc51128c7e4dea9e992f890bd99a",
+  "adaptation": "controller routing to released isolatedWT/branch and rootcontrolleroutput; absolute receipt paths, ambiguous submit stop, READY-only single diff; underlying native codex cloud exec identical",
+  "new_product_code": false,
+  "prompt_sha256": "9e908eb9a39ed1e04fd35d23dbf244e252aee404602f7e6d641a5fe89e7ece1b",
+  "seed_commit": "0cf979c049f30248f7e658f479c2dc046aeec1d5"
+}

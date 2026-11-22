@@ -1,0 +1,35 @@
+{
+  "name": "registry-snapshot.json",
+  "value": {
+    "active_episode": "ep69",
+    "episodes": {
+      "ep69": {
+        "air_date": "2026-11-13",
+        "episode": 69,
+        "exception": null,
+        "previous_published_episode": "ep67",
+        "slot_type": "fri",
+        "status": "planned",
+        "weekday": "fri"
+      }
+    },
+    "schema_version": 1
+  },
+  "raw_base64": "ewogICJhY3RpdmVfZXBpc29kZSI6ICJlcDY5IiwKICAiZXBpc29kZXMiOiB7CiAgICAiZXA2OSI6IHsKICAgICAgImFpcl9kYXRlIjogIjIwMjYtMTEtMTMiLAogICAgICAiZXBpc29kZSI6IDY5LAogICAgICAiZXhjZXB0aW9uIjogbnVsbCwKICAgICAgInByZXZpb3VzX3B1Ymxpc2hlZF9lcGlzb2RlIjogImVwNjciLAogICAgICAic2xvdF90eXBlIjogImZyaSIsCiAgICAgICJzdGF0dXMiOiAicGxhbm5lZCIsCiAgICAgICJ3ZWVrZGF5IjogImZyaSIKICAgIH0KICB9LAogICJzY2hlbWFfdmVyc2lvbiI6IDEKfQo=",
+  "ref": {
+    "path": "data/calendar-source-bindings/ep69/registry-snapshot.json",
+    "bytes": 293,
+    "sha256": "3d068e8340db49f31dbb76db0d2c64e72fea2207251920d3fe9de1276e70e96e"
+  },
+  "pin": {
+    "path": "data/calendar-source-bindings/ep69/registry-snapshot.json",
+    "bytes": 293,
+    "sha256": "3d068e8340db49f31dbb76db0d2c64e72fea2207251920d3fe9de1276e70e96e",
+    "device": "27",
+    "inode": "533107",
+    "nlink": 1,
+    "missing": false
+  },
+  "device": "27",
+  "inode": "533107"
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "add",
+    "--sparse",
+    "--",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/draft.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/pins.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/root-seed-release.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/coordinate.py",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/controller/REPORT.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/controller/static-closure.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/seed-inputs/provenance.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/seed-inputs/author-prompt.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "exit": 0,
+  "at": "2026-10-24T07:31:32.162397+00:00"
+}

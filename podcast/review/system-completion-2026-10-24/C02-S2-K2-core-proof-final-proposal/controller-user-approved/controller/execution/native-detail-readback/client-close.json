@@ -1,0 +1,41 @@
+{
+  "at_utc": "2026-10-24T19:21:35.696668+00:00",
+  "purpose": "Close only own readonly Core native public-detail client; not task cancellation",
+  "script_pid": 107825,
+  "native_client_pid": 107892,
+  "process_tree": [
+    {
+      "pid": 107825,
+      "ppid": 276928,
+      "argv": [
+        "script",
+        "-q",
+        "-f",
+        "-e",
+        "-c",
+        "python3 /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/launch-readonly-tui.py",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/tui.raw"
+      ]
+    },
+    {
+      "pid": 107836,
+      "ppid": 107825,
+      "argv": [
+        "node",
+        "/home/chenkuichen/.local/bin/codex",
+        "cloud"
+      ]
+    },
+    {
+      "pid": 107892,
+      "ppid": 107836,
+      "argv": [
+        "/home/chenkuichen/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "cloud"
+      ]
+    }
+  ],
+  "signal": "SIGTERM",
+  "q_observed_quit_key_sent_first": true,
+  "no_server_or_source_mutation": true
+}

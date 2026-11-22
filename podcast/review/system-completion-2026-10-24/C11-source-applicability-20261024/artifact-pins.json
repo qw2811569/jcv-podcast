@@ -1,0 +1,276 @@
+{
+  "at": "2026-10-24T01:56:35.229869+00:00",
+  "files": [
+    {
+      "path": "current-test-helpers.diagnostic.mjs",
+      "bytes": 142225,
+      "sha256": "ef86e1d4cb79b6430cd99cf82931b900fbed691457d2d315d4a2dec47852c0e2"
+    },
+    {
+      "path": "next-ticket.json",
+      "bytes": 1538,
+      "sha256": "18ba9dc85a6b9b6f5aa9bfadcbfac3588655a935bba34288e887c668b27520ee"
+    },
+    {
+      "path": "probe-command.json",
+      "bytes": 302,
+      "sha256": "56cbd925544cdc0e8c72e7c202a1f13437318bbcf626d2489c93b73d09eee77b"
+    },
+    {
+      "path": "probe.mjs",
+      "bytes": 6789,
+      "sha256": "7cad4e286f9be424caf39f79851c869d86693124be1802e359e5ad60b843560b"
+    },
+    {
+      "path": "probe.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "probe.stdout",
+      "bytes": 486,
+      "sha256": "696235ce9df8c98540a85a4ee9735d32e35affc6929318eaa50cf2d356d8b278"
+    },
+    {
+      "path": "report.md",
+      "bytes": 6480,
+      "sha256": "25d3585a243bc3dd7d44b4b1ed4fb7cfc3eb29ce0f996b932facd56ed8974e2c"
+    },
+    {
+      "path": "results.json",
+      "bytes": 7733,
+      "sha256": "f2c4d849f4736311fbe55974e1df511c1a7393223836fea9a985cd50dff14797"
+    },
+    {
+      "path": "scope-changed-dimensions/cover.png",
+      "bytes": 92,
+      "sha256": "8bacbc82e43ad822c1b2cd4452fe5003b053f2a6bf29669ab5603c46ca490f9b"
+    },
+    {
+      "path": "scope-changed-dimensions/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d"
+    },
+    {
+      "path": "scope-changed-dimensions/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d"
+    },
+    {
+      "path": "scope-changed-dimensions/result.json",
+      "bytes": 810,
+      "sha256": "3fcc51f8a20c13621ed4d163f24ccf6da5a69f279702e3d5d4b1e82d179fe508"
+    },
+    {
+      "path": "scope-changed-dimensions/stderr",
+      "bytes": 205,
+      "sha256": "27c78492dcc7c66f43cc3ce582816ed6deee27eba35089a23b97eca916f8cd6e"
+    },
+    {
+      "path": "scope-changed-dimensions/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scope-changed-one-channel/cover.png",
+      "bytes": 84,
+      "sha256": "aaa5d51ecc583d40a5c7c139e5c060d7adc3d57b80526e3da4ed3a6fc515dd0a"
+    },
+    {
+      "path": "scope-changed-one-channel/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02"
+    },
+    {
+      "path": "scope-changed-one-channel/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02"
+    },
+    {
+      "path": "scope-changed-one-channel/result.json",
+      "bytes": 811,
+      "sha256": "8f32c993901b85cbec78ad668f82036c42f2bfd509fec08fece40ff42351e307"
+    },
+    {
+      "path": "scope-changed-one-channel/stderr",
+      "bytes": 138,
+      "sha256": "ff47d09dca7b6c1b92f7df71b468bcf9dbc7938e3430bc3bdd6cd42a1c07bcac"
+    },
+    {
+      "path": "scope-changed-one-channel/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/cover.png",
+      "bytes": 84,
+      "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/ffmpeg.rgba",
+      "bytes": 16,
+      "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/pillow.rgba",
+      "bytes": 16,
+      "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/result.json",
+      "bytes": 1131,
+      "sha256": "14b55d5af10f86b6c97f46e84f94d292f9a8ebdf1ed9874bd746cf158637441b"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/stderr",
+      "bytes": 636,
+      "sha256": "45c4f31b13a048ba790335c064c509c08bb38068f8b3347f9ee5110e73970100"
+    },
+    {
+      "path": "scope-ffmpeg-to-pil/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scope-no-external-decoders/cover.png",
+      "bytes": 84,
+      "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+    },
+    {
+      "path": "scope-no-external-decoders/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "3ab8d58110a81b925af8415c9e369c2196b7aede5e89a9bb3df5ce5b0507559a"
+    },
+    {
+      "path": "scope-no-external-decoders/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "3ab8d58110a81b925af8415c9e369c2196b7aede5e89a9bb3df5ce5b0507559a"
+    },
+    {
+      "path": "scope-no-external-decoders/result.json",
+      "bytes": 881,
+      "sha256": "99eb73a9d32421d4be4833aec3c72f28698c4e1d48c95c15aefdb2ffea484186"
+    },
+    {
+      "path": "scope-no-external-decoders/stderr",
+      "bytes": 668,
+      "sha256": "327556df27935d2bf4128b4b8263d745498e908db5992f5d9ca51767d25248b1"
+    },
+    {
+      "path": "scope-no-external-decoders/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-pins-after.json",
+      "bytes": 2342,
+      "sha256": "a0cb6a6622670897d2bc454d90c5051533350eb12ab4d88dcea57250b458e250"
+    },
+    {
+      "path": "source-pins-before.json",
+      "bytes": 1709,
+      "sha256": "4003d4455122a2af44c6c175c054e3ca478e16a5be14b4c7466b7ad17f6be694"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/cover.png",
+      "bytes": 84,
+      "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/result.json",
+      "bytes": 1026,
+      "sha256": "50b562d39f14294b42145555c7b1ef343638fdc1ea3ac9d737431533d69cbc77"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/stderr",
+      "bytes": 638,
+      "sha256": "7b75671801f0a3d1148c53399ec518e56f1028c9e1eaddca5a0a41196a718ef5"
+    },
+    {
+      "path": "verify-ffmpeg-to-pil/stdout",
+      "bytes": 187,
+      "sha256": "365f31ee0f057b3b108c61a24158b814006c30d1983f1df8f7b3e585a6da01f7"
+    },
+    {
+      "path": "verify-no-external-decoders/cover.png",
+      "bytes": 84,
+      "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+    },
+    {
+      "path": "verify-no-external-decoders/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "8c24b1406ab8aec96555914797df0e5340e44a126a958d4320e2a2bd0bfaf8a1"
+    },
+    {
+      "path": "verify-no-external-decoders/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "8c24b1406ab8aec96555914797df0e5340e44a126a958d4320e2a2bd0bfaf8a1"
+    },
+    {
+      "path": "verify-no-external-decoders/result.json",
+      "bytes": 1014,
+      "sha256": "4b0e9f4792893fc0daaca9df8297367a2470bd99ba4855a290d8830f1243b2cc"
+    },
+    {
+      "path": "verify-no-external-decoders/stderr",
+      "bytes": 670,
+      "sha256": "8498fd6d0035cd1325663bb28ff8ad92f7659221c2d340cc980eb31acb0c5efa"
+    },
+    {
+      "path": "verify-no-external-decoders/stdout",
+      "bytes": 195,
+      "sha256": "2b92a2f728d9739f6bfc8b05d59b78bc00c97a8ed29c3c08e49f5f5e24929e3a"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/cover.png",
+      "bytes": 132,
+      "sha256": "d5a75dd7c3420cf5b8129cd7ebd1cf84f158e558a1613e095f21db067d450ba2"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/receipt-after.json",
+      "bytes": 2790,
+      "sha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/receipt-before.json",
+      "bytes": 2790,
+      "sha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/result.json",
+      "bytes": 1013,
+      "sha256": "1bd81d4c12475503eba332f649cc0864617b06a0f50dceff78350ff51410b415"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verify-same-pixels-reencoded/stdout",
+      "bytes": 299,
+      "sha256": "e1db7ca23e484bd61ef66d23ed2cd4f9035b32beef02b105969e3ea7662bca90"
+    }
+  ],
+  "totalBytes": 219662
+}

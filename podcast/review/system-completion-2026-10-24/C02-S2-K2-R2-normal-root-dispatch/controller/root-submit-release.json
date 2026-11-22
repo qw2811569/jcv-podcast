@@ -1,0 +1,19 @@
+{
+  "schema": "k2-r2-root-submit-release/v1",
+  "decision": "SUBMIT_RELEASE",
+  "at": "2026-10-24T06:59:27.697317+00:00",
+  "seed": "5ec97fa61caf7bc8279687403f26100913c09b8c",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "required_inputs_root_gitshow_exact": 55,
+  "prior_native_paths_root_gitshow_exact": 16,
+  "product_diff_vs_native_starting_tree": [],
+  "readonly_prepare_closure_exact": true,
+  "remote_exact": true,
+  "author_prompt_sha256": "775257d58a306c42b59fe39cc3f0e4e88e82d5355126e9d0bee34900153ab7ce",
+  "seed_release_sha256": "f4c7b8ba50aa7b8a19577185e087b5b643ca05ca61e5fb8066c2a83c9b4ead4e",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "no_new_worktree": true,
+  "controller_source_authorship": false,
+  "post_submit": "actual native task/status/full diff truth; source scope/completeness gate; necessary focused5 once; no Pi until root handoff; preserve old output/raw and quotas; source remains UNACCEPTED until original Pi/root"
+}

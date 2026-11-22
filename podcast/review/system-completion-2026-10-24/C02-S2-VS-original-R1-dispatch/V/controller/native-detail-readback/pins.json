@@ -1,0 +1,92 @@
+{
+  "schema": "V-native-detail-supplied-text-pins/v1",
+  "at": "2026-10-24T15:49:24.846534+00:00",
+  "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "Root_disposition": "WAITING_ROOT_EXECUTION_AUTH_NO_IMPLEMENTATION_DELIVERED",
+  "files": [
+    {
+      "path": "assistant-final-observed.md",
+      "bytes": 2960,
+      "sha256": "7cf8eef72d025ea7f258e2d194f4eb33c0a174a7d2b3900c839fd2765f103229"
+    },
+    {
+      "path": "client-close.json",
+      "bytes": 1166,
+      "sha256": "32ed994c05769ef540575073ac396795be1f54059117900c2df09dc6117642de"
+    },
+    {
+      "path": "list.json",
+      "bytes": 605,
+      "sha256": "b37128d426b36000f695fdd9e7313d8d4762f72ac6ab35b6fee79474805da3dd"
+    },
+    {
+      "path": "list.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "list.stdout",
+      "bytes": 10961,
+      "sha256": "0e3cd101ca371efa29c739998a8090df1d9bfa0884e6335c489c2581f73a48c8"
+    },
+    {
+      "path": "navigation.json",
+      "bytes": 2572,
+      "sha256": "b8dfe0f75bc9a1e318cec0f3bdaf4a0092bde13e853f1d5d485d01a526a3b327"
+    },
+    {
+      "path": "preservation.json",
+      "bytes": 715,
+      "sha256": "cf340c81ead2c64124ea5d64af4790fb6456dfd2ce6ded3fc9dd7895b7f487ba"
+    },
+    {
+      "path": "readback.json",
+      "bytes": 2411,
+      "sha256": "c1478cf81815df8a9a461950c66c3ba433d940949ede20590b1daa4c9963d487"
+    },
+    {
+      "path": "render-tui.py",
+      "bytes": 4282,
+      "sha256": "e690198147c9784b85ecb07676f958865f3fe432b4224c35ad940a32bb77bbff"
+    },
+    {
+      "path": "screen-after-down.txt",
+      "bytes": 2336,
+      "sha256": "de50ac408e3f05803d2704042c83ee9adf1efc3e60f1992a1c273dd803421fe7"
+    },
+    {
+      "path": "screen-assistant-middle.txt",
+      "bytes": 2336,
+      "sha256": "9953f71533fb2701f3d74f0126ee0a07183586df4cc47f48b333567f71f3c694"
+    },
+    {
+      "path": "screen-assistant-start.txt",
+      "bytes": 2425,
+      "sha256": "87ef39688a5fa2734a2c3d3fff499275a1bdd5a963f42b4cb706f3bfb2e0b150"
+    },
+    {
+      "path": "screen-assistant-testing.txt",
+      "bytes": 2249,
+      "sha256": "2e5e15967e36459ac23829eb6ee8abf28ba8f1644f93fd2d20b1d6a51471a054"
+    },
+    {
+      "path": "screen-end.txt",
+      "bytes": 2249,
+      "sha256": "2e5e15967e36459ac23829eb6ee8abf28ba8f1644f93fd2d20b1d6a51471a054"
+    },
+    {
+      "path": "screen-final-start.txt",
+      "bytes": 2249,
+      "sha256": "2e5e15967e36459ac23829eb6ee8abf28ba8f1644f93fd2d20b1d6a51471a054"
+    },
+    {
+      "path": "tui.raw",
+      "bytes": 3163581,
+      "sha256": "e418352e6d2fac64ea50250f85941496c9549799859a341b7440e35c8b32c4c8"
+    }
+  ],
+  "TUI_is_text_UTF8_recording": true,
+  "public_final_only_no_hidden_reasoning_view": true,
+  "preservation": "preservation.json",
+  "no_submit_no_apply_no_diff_reread": true
+}

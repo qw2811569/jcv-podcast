@@ -1,0 +1,48 @@
+{
+  "schema": "p3-system-completion-cloud-dispatch/v1",
+  "created_at": "2026-10-24T10:31:07.043675+00:00",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "source_head": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "Root_SUBMIT_RELEASE_sha256": "3087eee23e445c12ce13ece9cea2ebf09e694ab6f5b30e3956994f8b66e8b61a",
+  "max_targeted_correction_rounds": 1,
+  "new_author_attempts": 1,
+  "automatic_retry": false,
+  "tasks": [
+    {
+      "name": "calendar-test-k2-u1-r1",
+      "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+      "branch": "p3/calendar-normal-k2-20261024",
+      "source_head": "74749ef36a3e4c31b74999f7401c950c12749668",
+      "submitted_at": "2026-10-24T10:31:07.044350+00:00",
+      "prompt_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-prompt.md",
+      "prompt_sha256": "07768a9cc442c39309f2b8905af3cf4fb0c84664362b7a0d4ce9f16fb3919e70",
+      "submission_exit": 0,
+      "task_id": "task_e_6adc88ef42188323b1166f255e5b0991",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc88ef42188323b1166f255e5b0991",
+      "status": "NATIVE_READY_RECOVERED_PROOF_INCOMPLETE",
+      "accepted": false,
+      "last_status": {
+        "at": "2026-10-24T10:35:42.169002+00:00",
+        "exit": 0,
+        "native_stdout": "[READY] Execute targeted fix for K2-U1-R1\njcv-p3-review  •  4m ago\n+14901/-14 • 49 files\n"
+      },
+      "native_full_diff": {
+        "at": "2026-10-24T10:36:12.912660+00:00",
+        "exit": 0,
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-full.diff",
+        "bytes": 811937,
+        "sha256": "d7576ecccb7b44fd28685a5f80668b36de7c7884dd934d9fbb24f8c0714357d3"
+      },
+      "review_gate": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+        "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a",
+        "verdict": "REJECT_INCOMPLETE_ORIGINAL_ASSERTIONS_AND_RECEIPT_CONTRACT",
+        "actual_original16_TAP_pass": true,
+        "controller_tests": 0
+      }
+    }
+  ],
+  "root_integration": false,
+  "formal": false
+}

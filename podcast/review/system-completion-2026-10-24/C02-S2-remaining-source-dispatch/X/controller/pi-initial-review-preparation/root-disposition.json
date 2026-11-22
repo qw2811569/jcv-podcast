@@ -1,0 +1,23 @@
+{
+  "schema": "S2-X-initial-Pi-root-disposition/v1",
+  "at_utc": "2026-10-24T18:39:44.225933+00:00",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "report_bytes": 4614,
+  "report_sha256": "dfc4f2c5d2b760e369ed566a5e7bbf656c30b0aecb27dff4733ccbbddb36dd23",
+  "decision": "REJECT_X_INITIAL_SOURCE_AND_PROOF_INCOMPLETE",
+  "root_report_full_read": true,
+  "preserved_correct_initiation_pattern": "Notion synchronous RPC initiation in leaf, await outside; async declaration alone is not rejection.",
+  "required_original_R1_groups": [
+    "one source leaf for real K3 start plus synchronous PID bookkeeping, no nested leaf",
+    "all F23/F25 stages and own-source canonical adoption groups with fresh guards",
+    "rethrow exact source-critical/cleanup before catch or finally business effects",
+    "strict duplicate/type/physical context; own immutable B/G; B selection date, purpose, actual demand union",
+    "F27-F30 split actual groups/receipt commit, bound resume/lineage/cutover, closed7 and partial/readback",
+    "full raw dev/final/versionchain/normal/PID/barriers/counters/effects/twoOS proof for 25 groups"
+  ],
+  "original_R1_implementation_used": false,
+  "root_source_edits": 0,
+  "root_tests": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

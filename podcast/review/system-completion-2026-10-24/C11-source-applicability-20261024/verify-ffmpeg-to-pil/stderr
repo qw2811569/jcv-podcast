@@ -1,0 +1,9 @@
+❌ 4 張的像素 hash 無法比對（解碼方式不同，不是畫面變了）
+   cards/card.png：record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels
+   cards/cover.png：record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels
+   cards/matrix.png：record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels
+   cards/reveal.png：record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels
+   修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。
+   ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。
+
+FAIL: 1 項 — 卡圖與資料源不同步

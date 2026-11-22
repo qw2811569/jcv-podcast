@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版
+ok 1 - reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版
+  ---
+  duration_ms: 150.176269
+  type: 'test'
+  ...
+# Subtest: F25 adoption takes a fresh source leaf for every canonical target and stops after bound-source drift
+ok 2 - F25 adoption takes a fresh source leaf for every canonical target and stops after bound-source drift
+  ---
+  duration_ms: 11.836855
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 641.637585

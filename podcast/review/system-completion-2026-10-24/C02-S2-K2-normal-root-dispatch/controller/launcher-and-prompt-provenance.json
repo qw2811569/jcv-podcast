@@ -1,0 +1,8 @@
+{
+  "parent_dispatch": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "447f2821ef8bbbb7c3b5c4e3000080405827167d2978f56a90865720ae28b155",
+  "adaptation": "onlyown ROOT/BRANCH/taskname; nativepreflight/exec/status/diff pattern unchanged",
+  "prompt_bytes": 8520,
+  "prompt_sha256": "d7d7c0f07cf81e1d46be7daf8294265b450a3863be87faf855b09e1c3d2eaa50",
+  "controller_product_authorship": false
+}

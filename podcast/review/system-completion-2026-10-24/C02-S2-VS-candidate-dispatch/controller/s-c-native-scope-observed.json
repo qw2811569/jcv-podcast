@@ -1,0 +1,133 @@
+{
+  "schema": "vs-native-owner-scope/v1",
+  "at": "2026-10-24T13:07:44.244919+00:00",
+  "owner": "S-C",
+  "task": "task_e_6adcaa9d7df483238b67ac969ed7753e",
+  "full_bytes": 396764,
+  "full_sha256": "59349da60a8c5a2b38f66f54c548c4b8bcbce0f92ff5b354e56d0d501d2775df",
+  "changes": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/README.md",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "2320ba9dc186c941292e953f6c35c44ae7cb547b",
+      "bytes": 765,
+      "sha256": "72d2de97758598be407e917684820d4ef3b02740b7b007fde4b5debd8be49a3a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/delivery-manifest.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0ecdb8bb6cbbf4781d6ffd1a4f116edc520a9635",
+      "bytes": 3075,
+      "sha256": "d9cbc60003eadc522842d1d35f0ce382a40cb8ba0eeb3744203107ad97f53f7e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/effects-census.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "ad7bd9a8e65d44d27d35641b6e628bb1ef33a9ec",
+      "bytes": 1003,
+      "sha256": "b3422901122432ffd2f12d0ac402844f4bfc2689f6a3f4900194c4a9b07bde84"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/executed/podcast/tools/check-post-close-witness.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "5f74bb51f1131286acec555ceeb5d958c7f06bd5",
+      "bytes": 19907,
+      "sha256": "922c6359882ec9de8c68e00e61d993c907635bbfec112498f56cd95b28078399"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/executed/podcast/tools/check-post-close-witness.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6f0f8695405c9fb6c551bf6a46a8d53bd37454a9",
+      "bytes": 7589,
+      "sha256": "fd1a1e3f0d67b7fa08789271747ed0d685be8a469ad960f1f7f0dfcdd91a0e62"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/executed/podcast/tools/post-close-producer-lock.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "c2dd9872ba4838d48cf4d068b510ef3bfb5cdc20",
+      "bytes": 7956,
+      "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/executed/podcast/tools/post-close-trigger.sh",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "75b2d14a68377db581d6397c02f396383d26fef0",
+      "bytes": 56253,
+      "sha256": "c5c30bd14eee0a965bbd3015007352126b530b378ab9ea12f8a917a52a230da9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/executed/podcast/tools/post-close-trigger.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/execution.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "f33ff36e157d64ad0ef0e7f415ca4117dc32e16c",
+      "bytes": 1178,
+      "sha256": "ced1b6e0ab5a2e3095e71c7e844dc7c8e83f47d7459a816ab4a234a3bb37aadd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/focused.stderr",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/focused.stdout",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4d016bb7f983a704f04fa9f12361ff83cde9bf04",
+      "bytes": 136390,
+      "sha256": "275e0da4b40a438c8f4c4a7c274aa50ed13f36791d7ef67c7164bd26b4b4cf36"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/normal/pending.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "936f8ee1a559fb641a76ad12a8369e05b1f29006",
+      "bytes": 423,
+      "sha256": "ab4110e914182e2c264673a5af95b6f421c3ccd174003c78c9a863e43a1fec07"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/source-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "2b778927c7611c8a178d15a7da114b15b08e8fb6",
+      "bytes": 2633,
+      "sha256": "71d2d35d43e6b47514718c07b35de43ff1e2e7f7de1756bc9ce2040d91332fb9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/source-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "90c6739a1f01cecd5eb7770a702e28e1ac59ee3b",
+      "bytes": 1018,
+      "sha256": "ebf96cf083a4b99badde76c7b78d188f1c5ed1d4dcfb224a57451147bdac5eb4"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "native_old_blob": "ae2a609e6f71a84f2a24c0211727179bbb6208df",
+      "native_new_blob": "5f74bb51f1131286acec555ceeb5d958c7f06bd5",
+      "bytes": 19907,
+      "sha256": "922c6359882ec9de8c68e00e61d993c907635bbfec112498f56cd95b28078399"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "native_old_blob": "146e4c18736d4d63dba665294c2a09773a94942c",
+      "native_new_blob": "6f0f8695405c9fb6c551bf6a46a8d53bd37454a9",
+      "bytes": 7589,
+      "sha256": "fd1a1e3f0d67b7fa08789271747ed0d685be8a469ad960f1f7f0dfcdd91a0e62"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "native_old_blob": "9b8fc3c20065d478a11c63626774a8aec28cc0d8",
+      "native_new_blob": "75b2d14a68377db581d6397c02f396383d26fef0",
+      "bytes": 56253,
+      "sha256": "c5c30bd14eee0a965bbd3015007352126b530b378ab9ea12f8a917a52a230da9"
+    }
+  ],
+  "unexpected": [],
+  "scope_and_legacy_body_gate": true,
+  "controller_tests": 0,
+  "source_accepted": false
+}

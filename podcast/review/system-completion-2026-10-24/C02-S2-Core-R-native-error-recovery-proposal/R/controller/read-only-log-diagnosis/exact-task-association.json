@@ -1,0 +1,63 @@
+{
+  "owner": "R",
+  "target_task_id": "task_e_6add10c4d46483238ac6be17033d390f",
+  "list_source": {
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "list",
+      "--limit",
+      "20",
+      "--json"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "PID": 2093056,
+    "start_UTC": "2026-10-24T21:43:21.424908+00:00",
+    "start_ns": 1792878201424923024,
+    "end_UTC": "2026-10-24T21:43:22.002253+00:00",
+    "end_ns": 1792878202002274109,
+    "exit": 0,
+    "stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/shared-list-once.stdout",
+      "bytes": 10958,
+      "sha256": "1743e9b2adbdead112bb958b3d5b5ba70e25a5e547b77bcf2591b6123b031f55"
+    },
+    "stderr": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/shared-list-once.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "direct_HTTP": false,
+    "diff_exec_apply_calls": 0,
+    "new_model_calls": 0,
+    "no_retry": true
+  },
+  "matches": [
+    {
+      "id": "task_e_6add10c4d46483238ac6be17033d390f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6add10c4d46483238ac6be17033d390f",
+      "title": "Recover original R scope errors",
+      "status": "error",
+      "updated_at": "2026-10-24T20:16:42.055886983Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 0,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    }
+  ],
+  "exact_matches": 1,
+  "page_count": 1,
+  "native_readbacks_used_for_target": [
+    "target-status-once",
+    "shared-list-once"
+  ],
+  "remaining_max": 1,
+  "no_cursor_paging_or_guessed_ID": true,
+  "unique_title_on_page": true,
+  "row_index_on_page": 5
+}

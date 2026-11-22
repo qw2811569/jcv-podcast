@@ -1,0 +1,53 @@
+{
+  "schema": "root-k2-u2-f-submit-release/v1",
+  "at": "2026-10-24T11:57:18.435755+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "seed": "e18c6d7a6d9860aaa44c66adee1364d325fa56fe",
+  "parent_seed": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "prompts": {
+    "U2": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-prompt.md",
+      "bytes": 50365,
+      "sha256": "618762cdffde61691fee7c27e34a5ffc04dab2d1cba7af5ec1f39156bd080919"
+    },
+    "F": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-prompt.md",
+      "bytes": 50026,
+      "sha256": "1f925796f993b6a1008d90ff7e3ff1f98632608b7abe8720be29e3a7cff730ce"
+    }
+  },
+  "required_count": 233,
+  "native_count": 49,
+  "metadata_only_paths_vs_native": 15,
+  "required_gitshow_blob_and_physical_exact": true,
+  "native_candidate_bytes_exact": true,
+  "remote_exact": true,
+  "full_task_and_preamble_read_by_root": true,
+  "fresh_shared_context_revision": 89,
+  "context_only_exact_launcher_identity_insert": true,
+  "initial_static_verifier_note": "An English Codex substring check rejected the valid Chinese launcher identity. Corrected to exact full cwd/hostname identity comparison; no product execution or source change.",
+  "author_tickets": {
+    "U2": {
+      "attempts": 1,
+      "unique_cases": 37,
+      "source_product": "podcast/tools/lib/calendar-source-binding.test.mjs"
+    },
+    "F": {
+      "attempts": 1,
+      "unique_cases": 39,
+      "source_product": "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    }
+  },
+  "execution_authority": "submit these two true Codex Cloud tasks to the same frozen seed with existing launcher and attempts1 each; authors run only own selected once under sealed proof-view contract",
+  "U1_still_incomplete": true,
+  "extra_U1_ticket_authorized": false,
+  "source_accepted": false,
+  "K2_S2_92_43rows_native_formal_accepted": false,
+  "no_new_Claude_Pi_WT": true,
+  "stop_after_original_raw_and_full_native_delivery": "After READY retrieve one full diff per ticket, preserve originals, recover mutually exclusive product blobs sequentially; no source rewrite or extra run. Report real task IDs/argv and gates.",
+  "controller_tests": 0
+}

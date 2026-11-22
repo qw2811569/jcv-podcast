@@ -1,0 +1,15 @@
+{
+  "active_episode": "ep69",
+  "episodes": {
+    "ep69": {
+      "air_date": "2026-11-13",
+      "episode": 69,
+      "exception": null,
+      "previous_published_episode": "ep67",
+      "slot_type": "fri",
+      "status": "planned",
+      "weekday": "fri"
+    }
+  },
+  "schema_version": 1
+}

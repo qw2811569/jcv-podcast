@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/work-order-draft.md",
+      "bytes": 4490,
+      "sha256": "db9953f9be1f41841c522e51ed04b78f6e242c0d2e6d441e26e739657834c90e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/review-closeout.md",
+      "bytes": 2674,
+      "sha256": "da2aa7c21e6190ecdd567843df2eac3f9159fd7df5bc44f24f25fd1f76c92d70"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 12820,
+      "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/U2-prompt.md",
+      "bytes": 4267,
+      "sha256": "a5219b837815667a561d76de561347bedd05dd1692a5a4b6e9c957c37d633465"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/F-prompt.md",
+      "bytes": 4587,
+      "sha256": "04b8eaeb642c86939e939b72a88d09249283cf33f463776d5e33dc7bc776017e"
+    }
+  ]
+}

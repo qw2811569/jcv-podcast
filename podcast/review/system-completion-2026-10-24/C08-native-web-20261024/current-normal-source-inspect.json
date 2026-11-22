@@ -1,0 +1,54 @@
+{
+  "schema": "c08-current-real-source-readonly-inspection/v1",
+  "at": "2026-10-24T01:46:24.928Z",
+  "sourceModule": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+  "podcastDir": "/home/chenkuichen/app/jcv-podcast/podcast",
+  "node": "v24.13.1",
+  "mode": "normal",
+  "explicitNowOverride": false,
+  "sourceWrites": 0,
+  "providerCalls": 0,
+  "source": {
+    "schema": "podcast-web-normal-staging/v1",
+    "episode": "ep64",
+    "air_date": "2026-10-16",
+    "slot_type": "fri",
+    "read_only": true,
+    "native": {
+      "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+      "D2": "WAITING_WEB_SOURCE_READ",
+      "D3": "WAITING_RAW3_TRANSPORT"
+    },
+    "claims": {
+      "accepted": false,
+      "adopted": false,
+      "ready": false,
+      "recording_ready": false,
+      "canonical": false,
+      "published": false
+    },
+    "status": "SKIPPED",
+    "errors": [],
+    "next_action": "非本日 active 待製作集，保留既有稿件，不寫入"
+  },
+  "authority": {
+    "status": "WAITING_WEB_NORMAL_AUTHORITY_BINDING",
+    "errors": [
+      "web-normal-authority-binding.json 不存在；未經 controller provision 前不寫 packet、不保留額度"
+    ],
+    "writes": 0,
+    "native": {
+      "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+      "D2": "WAITING_WEB_SOURCE_READ",
+      "D3": "WAITING_RAW3_TRANSPORT"
+    },
+    "claims": {
+      "accepted": false,
+      "adopted": false,
+      "ready": false,
+      "recording_ready": false,
+      "canonical": false,
+      "published": false
+    }
+  }
+}

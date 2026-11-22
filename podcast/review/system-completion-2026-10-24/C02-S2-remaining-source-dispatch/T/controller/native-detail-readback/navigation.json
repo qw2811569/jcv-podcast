@@ -1,0 +1,61 @@
+{
+  "at_utc": "2026-10-24T17:23:29.493101+00:00",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "native_cli_argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud"
+  ],
+  "recording_argv": [
+    "script",
+    "-q",
+    "-f",
+    "-e",
+    "-c",
+    "/home/chenkuichen/.local/bin/codex cloud",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-detail-readback/tui.raw"
+  ],
+  "TTY": true,
+  "association": "exact native list ID/title unique/environment/4files + first selected TUI unique title + T preamble and exact seed; modal does not display full ID",
+  "observed_keys": "↑/↓ Move; Enter Open; a Apply disabled; Prompt/Diff switch arrows",
+  "sent_keys": [
+    {
+      "key": "Enter",
+      "count": 1,
+      "purpose": "open exact unique title T public detail"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 4096,
+      "purpose": "scroll long supplied prompt to public final"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 2048,
+      "purpose": "reach completed public response"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 100,
+      "purpose": "reach public Testing at100%"
+    },
+    {
+      "key": "ArrowUp",
+      "count": 32,
+      "purpose": "attempt earlier public final; used original frames for exact screens"
+    },
+    {
+      "key": "Ctrl-C",
+      "count": 1,
+      "purpose": "close own readonly client; native client later closed by scoped SIGTERM"
+    }
+  ],
+  "read_only_local_rendering": "only frames at/after last Assistant public Completed header used for final extraction",
+  "TUI_openings": 1,
+  "restarts": 0,
+  "thinking_views": 0,
+  "apply": 0,
+  "new_task": 0,
+  "diff_view": 0,
+  "cloud_diff_reads": 0,
+  "client_exit_code": 0
+}

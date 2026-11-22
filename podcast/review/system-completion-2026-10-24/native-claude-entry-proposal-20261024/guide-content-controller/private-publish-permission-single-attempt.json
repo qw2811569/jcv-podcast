@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-24T15:19:41.595762+00:00",
+  "method": "POST",
+  "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events",
+  "request_id": "ee1857e4-50e5-4215-91a9-702784e3d7b5",
+  "tool_use_id": "toolu_01ENxAx6whHPooartkbMuTNK",
+  "event": {
+    "uuid": "114c097b-64b5-422d-bf57-f302cec82310",
+    "type": "control_response",
+    "response": {
+      "subtype": "success",
+      "request_id": "ee1857e4-50e5-4215-91a9-702784e3d7b5",
+      "response": {
+        "behavior": "allow",
+        "updatedInput": {
+          "__artifactPlanConsentAsk": false,
+          "__artifactPublishSourcePin": {
+            "kind": "file",
+            "minted": "f3337774-20c6-4a91-be91-55f65772c642",
+            "path": "/home/user/jcv-podcast/podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+            "redirected": false,
+            "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+            "type": false
+          },
+          "__artifactPublishTarget": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+          "__artifactRoomJoinDisclosed": false,
+          "action": "publish",
+          "file_path": "/home/user/jcv-podcast/podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+          "label": "原生入口圖解（Root 放行 4d14babe）",
+          "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+          "capabilities": {
+            "downloads": {}
+          },
+          "contract": "0.2.89"
+        },
+        "toolUseID": "toolu_01ENxAx6whHPooartkbMuTNK"
+      }
+    }
+  },
+  "request_bytes": 1118,
+  "request_sha256": "c4cb72eaeaf3ebe72cb0689fb5202b4273d84017b617a4c82b9cb1357cc51d8a",
+  "authorization": "Existing explicit owner request for same private illustrated website and exact Root-reviewed core; keep prior downloads declaration/contract, no new capability or sharing change",
+  "updated_input_diff": {
+    "capabilities": {
+      "before": "omitted",
+      "after": {
+        "downloads": {}
+      }
+    },
+    "contract": {
+      "before": "omitted",
+      "after": "0.2.89"
+    }
+  },
+  "protocol_source": "Exact existing validated installed official CLI control_response/events pattern in setup-guide-v4-controller/publish-download-once-native-permission.py; same source pin and toolUseID",
+  "gate_or_consent_flags_modified": false,
+  "new_Claude_session": false,
+  "credentials_persisted_or_transferred": false,
+  "automatic_retry": false
+}

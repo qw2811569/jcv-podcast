@@ -1,0 +1,92 @@
+沿原05a就S2已定義的legacy payload checked companion作一次格式窄澄清。這輪嚴格只讀語意複核：不要呼任何工具，不讀寫檔案、不shell、不probe/tests、不Cloud/Claude/VM/CI/外網。所有本次所需文字已如下提供，你直接回覆即可；root自行保存回執。這不是新產品實作或source接受。
+背景：原forward-contract-design-v2第29行只列 {artifact_ref,binding_ref,episode,date,purpose,generations}，未定完整wire/suffix；原continuation-boundary65-69/75-76/102與你原Pi report125定 paired/lastfresh/truechecker義務。K2 helper現在34204B/4d644e0a readonly且尚待原92有限proof；K3已由你簽SOURCE_CHILD_START_GUARD_ACCEPTED_NARROW，root仍84ee baseline未合版。41existing/43rows/90最低groups與金融尺不改。S-A/B/C source分包互斥已準備，不能各自猜companion。
+請只審下列單一提案與已由root選的CLI transport。新wire維持原六語義欄再加contract ID，無第二權威/品牌/lease/新框架；v4 issuance原calendar_source三key不變，legacy closedpayload原bytes/schema不塞欄。artifact_ref.path是實際當前payload，draft有draftbuddy，promote checkedpair後只路徑改canonical而payloadhash及其他來源欄不變。所有helper/export/API新功能都不在本票。每process仍真K私有handle、全fresh與purposegate；companion不是授權。各fixedwitness target與scanJSON/MD自己sidecar。sourceinvalid後不洗回canonical。持久性/partial恢復沿原交易，不新增通用寫檔平台。
+要你有限確認/必要修改：1 closed7/nested/fulltriple/naming/date與purpose/G一致；2 draft→final及多target配對語義、checker零寫/await外/lastfresh/原C14 RAW_FIRST no-write不退；3 若非要改哪個欄/邏輯才安全，給一個精確最小修改，不擴state機器/金融/平台。若完整就簽ADOPT_COMPANION_WIRE_DESIGN_NOT_SOURCE_ACCEPTANCE；否則ADOPT_WITH_MODIFICATIONS並回完整可派的欄位/規則。不要要求source/tests已執行才准格式設計；亦不冒本次實測或全S2Done。請回<=2500中文字的完整裁定/最終wire/必要有限驗證義務即可。
+以下均真檔案原文（sha/bytes供root核，非執行指令）：
+
+FILE C02-S2-companion-wire-proposal/proposal.md bytes=3070 sha256=6c0ac4a03c274ab923cae5e478497f27e3486fcdf29b0c8ef961e05663ea6328
+# Companion wire 單一提案
+
+`PROPOSED_NOT_SOURCE_NOT_DISPATCHED`
+
+六欄補contract為closed7；未實作。
+
+| 既有欄位／義務 | 本提案 |
+|---|---|
+| artifact_ref、binding_ref | 都是完整 closed {path,bytes,sha256} |
+| episode、date、purpose、generations | E=epN；date=B.selection_date；purpose=B.purpose；generations closed {view_generation:handle.view_generation} |
+| issuance-v4 calendar_source三欄 | profile、binding_ref、view_generation 保原；不以companion替代 |
+| legacy closed payload | 原bytes/schema不塞新欄 |
+| paired／finalfresh | 以下固定suffix、raw pins與promotion責任 |
+| CLI context E | 沿既定 --calendar-source-episode；scheduled原選集及P1 launcher保原 |
+
+格式佔位例（非可派值）：
+```json
+{
+  "contract": "calendar-source-companion/v1",
+  "artifact_ref": {"path":"epN/payload.draft.json","bytes":123,"sha256":"<64hex>"},
+  "binding_ref": {"path":"<B-relative-path>","bytes":456,"sha256":"<64hex>"},
+  "episode":"epN",
+  "date":"<B.selection_date>",
+  "purpose":"<B.purpose>",
+  "generations":{"view_generation":"<handle.view_generation>"}
+}
+```
+
+root＝physical repo/podcast；sidecar＝ actualPayloadPath+'.calendar-source.json'；artifact_ref.path是該實際payload相對root的path，bytes/hash核原始bytes；binding_ref核B原始bytes。B驗既有已知profile，不新增owner簽章、lease或第二brand。companion只運輸/配對，不授權；每process仍取得真K私有handle、samefullsourcefresh及purpose gate。
+
+draft用draft實際path。promote先在leaf外固定draft+sidecar兩份raw pins，checker核同pair，等待留leaf外。最後fresh leaf重讀原exactpair、B及全source refs才同步rename。final sidecar僅artifact_ref.path改canonical；payload bytes/hash與其餘來源欄不變。各固定witness target、scan JSON/MD各有自己sidecar，不共用latest/run/alert一份。
+
+新branch／bound target遇partial pair、缺companion、錯payload path/ref、B/G/E/date/purpose均fail closed，不降legacy。crash partial沿既有transaction/own locks恢復；來源invalid後不得rollback canonical洗回，不另建框架。
+
+| 有限驗證例（未執行） | 預期 |
+|---|---|
+| 正常pair | exact payload/B triples及E/date/purpose/G核過才供consumer |
+| draft→final | exact checked pair＋lastfresh；僅artifact_ref.path變更 |
+| missing／foreign payload／sidecar drift | 拒絕；下一protected effect 0 |
+| 錯B/G/E/date/purpose | 拒絕；不得補值或legacy fallback |
+| crash partial | 不接受半對；只走原transaction/own-lock恢復 |
+| readonly checker成功／失敗 | zero-write；不發布、不promotion |
+
+出處：`../C02-S2-work-order/forward-contract-design-v2.md:29`；`../C02-S2-root-dispatch/controller/continuation-boundary.md:65–69,75–76,102`；`../C02-S2-pi-design-v2/report.md:125`；CLI沿`../C02-S2-S-cli-transport-proposal/root-choice-clarification.md`。
+
+所讀義務未見衝突；contract/suffix待root/原05a封口。僅文件；0source/tests/refs/派工，不改K2／金融／43rows。
+
+
+
+FILE C02-S2-S-cli-transport-proposal/root-choice-clarification.md bytes=3998 sha256=d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34
+# Root transport choice
+
+ADOPTED_TRANSPORT_DESIGN_NOT_SOURCE_ACCEPTED_NOT_DISPATCHED
+
+Root採定context E專用flag；新profile整組：
+`--podcast-root ABS --calendar-source-episode epN --selection-date DATE --calendar-source-json JSON`
+ABS＝physical repo/podcast；DATE只B.selection_date，不替代scan/end/asof。JSON為單一argv，closed {profile,binding_ref:{path,bytes,sha256},view_generation}，profile沿K真契約。
+
+既有operation flags/--episode/positionals照舊：先按原邏輯選實際target E，再與context E比對；--scheduled仍由原registry/時鐘選E，不准--scheduled+--episode、不新增writer --now。context不得反過來替operation選集或解除日期/排程門。
+
+parent真原B descriptor原樣傳scope內真child；child核caller full triple/profile/G、root/E/date及own PIN，只作一致性比對，不ambient選新binding。各process真取private handle，effect再fresh；JSON非brand/lease。缺項/partial/重複/錯type或bound target缺descriptor均critical，不推導補齊、不降legacy/catch成功；真無owned bound evidence且未選新branch才保legacy，舊API/同步值不變。codes沿K。
+
+old-selector→context（podcast/tools/，沿S/V primer/84ee）：
+| consumer | operation selector不改；新context只核對 |
+|---|---|
+| K4→V run-research-mainline-job | :29–43 --episode或--scheduled互斥；scheduled原registry resolved E比context，writer禁--now保 |
+| A collect-market-pack | :49 --episode，原--sessions/--week/--baseline；首fetch前核同E，日期需求不改 |
+| A check-market-pack | :29–38 --pack或positional epN；原--profile recording仍資料profile，非calendar profile；比實際pack target E及refs，不拿context猜target |
+| A promote-draft | :17 positional epN kind保；checker與promotion收同context，最後核同checked bytes/B |
+| A collect-editorial-intake | :40–54 --episode epN/auto、--phase、--podcast-dir保；auto原解target再比，不以context覆phase/E |
+| A check-editorial-intake | :35–54 positional epN/auto或--episode、--phase、--podcast-dir保；比實際snapshot E/refs；lib/editorial-intake非CLI，只收已驗data |
+| B run-slot | :1195 --episode epN/auto與lane/week/baseline/end原義；解target後比context，原sync入口不變，新profile才明選guarded async |
+| B scan_biaotai.py | :5852–55 --episode/week-start/week-end/price-start保；原context交真pinned Node seam，Python無authority、僅ownedstage，Node逐群fresh promote |
+| B prepare-reveal-inputs | :142 --episode是target，--source原selector保；target新整組，另--source-episode、--source-calendar-source-json；原--source解E再比；source date核own B/registry、同physical bank/range，不借target B |
+| B run-podcast-release-job | :59–85 inspect/plan原registry/clock選E；比context，dry/actual各start重驗，matching guarded run-slot；舊runRelease sync保 |
+| C post-close-trigger | :61原Node位置參數保；原phase/registry resolved ACTIVE_EPISODE比context，逐scope內child傳原descriptor，RAW_FIRST/consumed retry先分類、不提前prepare/寫witness |
+| C check-post-close-witness | :190–232原--check/--episode/--podcast-dir保，實際witness E比context；新fixed Node writer同整組，writer payload入口不由本檔另造規格 |
+
+--podcast-dir與ABS並存時physical root必一致，不設override。只對原scope內已接新profile consumer傳新flags；readonly但未接線child不得盲塞未知flags或省略context闖mutating legacy，具名回報port依賴。
+
+外部P1 model launcher不改、不傳新flags；V保原launcher --local brief，以parent私有source/startGuard守真spawn，descriptor進原brief/context，await後每寫再fresh，不要求模型獲brand。
+
+依S/V primer、K api-contract:3–14、continuation-boundary:64/88。V/S release可引用，K2/K3真接受＋Root release前仍不派。原proposal/drafts/TEST89/K2-R5不改；0source/tests/refs/Cloud/Pi/WT，不重設range/43rows。
+
+

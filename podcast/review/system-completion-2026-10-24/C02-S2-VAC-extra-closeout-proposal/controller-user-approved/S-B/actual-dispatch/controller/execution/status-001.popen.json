@@ -1,0 +1,12 @@
+{
+  "pid": 1207754,
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add1b37f55c8323851682c1351f7cae"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T20:57:05.465928+00:00",
+  "started_at_ns": 1792875425465923406
+}

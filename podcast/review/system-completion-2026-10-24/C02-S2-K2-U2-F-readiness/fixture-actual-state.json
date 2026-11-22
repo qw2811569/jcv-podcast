@@ -1,0 +1,152 @@
+{
+  "schema": "k2-uf-fixture-observed-source-contract/v1",
+  "status": "OBSERVED_UNACCEPTED_CANDIDATE_NOT_AUTHOR_OR_ROOT_ACCEPTANCE",
+  "source": {
+    "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "bytes": 6268,
+    "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335"
+  },
+  "actual_export_count": 8,
+  "exports": [
+    {
+      "name": "calendarBindingMaterialJSON",
+      "line": 12,
+      "parameters": "value: valid JSON material",
+      "returns": "Buffer: recursively key-sorted object JSON, array order preserved, two-space UTF-8 plus actual LF",
+      "writes": []
+    },
+    {
+      "name": "readCalendarBindingJSON",
+      "line": 13,
+      "parameters": "fixture.root and relative rel",
+      "returns": "JSON.parse of actual file; native fs/JSON exceptions are setup errors",
+      "writes": []
+    },
+    {
+      "name": "putCalendarBindingJSON",
+      "line": 14,
+      "parameters": "fixture.root/ref, relative rel, JSON value",
+      "returns": "fixture.ref(rel), exact path/bytes/sha256 triple",
+      "writes": [
+        "mkdir parents",
+        "canonical JSON bytes at rel"
+      ]
+    },
+    {
+      "name": "snapshotCalendarBindingBank",
+      "line": 19,
+      "parameters": "fixture.root",
+      "returns": "{ relativePath: Buffer } for actual walked file leaves",
+      "writes": []
+    },
+    {
+      "name": "pinCalendarBindingBank",
+      "line": 20,
+      "parameters": "fixture.root",
+      "returns": "{ rel: {path,bytes,sha256,device:String,inode:String,nlink:Number} } from actual stat/read",
+      "writes": []
+    },
+    {
+      "name": "resetCalendarBindingBank",
+      "line": 21,
+      "parameters": "fixture.root plus snapshot bank of actual Buffers",
+      "returns": "undefined",
+      "writes": [
+        "unlink added file leaves",
+        "mkdir parents and write saved bytes; deleted/recreated inode not restored; empty dirs not removed"
+      ]
+    },
+    {
+      "name": "resealCalendarBindingState",
+      "line": 25,
+      "parameters": "fixture.root/ref/requestPath and exact state fields below",
+      "returns": "new bindingRef triple; mutates state.binding.view_ref and descriptor adoption refs when adoption is provided",
+      "writes": [
+        "conditional request",
+        "conditional adoption",
+        "view",
+        "binding at callerPath or fixed path",
+        "fixed intent and PIN"
+      ]
+    },
+    {
+      "name": "makeCalendarSourceBindingFixture",
+      "line": 38,
+      "parameters": "repoRoot containing all thirteen exact input files at preserved relative layout",
+      "returns": "{root,request,requestPath,expectedSha256,cleanup,ref}; expectedSha256 is initial request only; ref reads current bytes and has exactly three wire keys",
+      "writes": [
+        "mkdtemp owned root",
+        "regular copy five inputs/receipt/audit/profile/three P/two Q",
+        "write owned registry and initial request"
+      ],
+      "cleanup": "removes only its returned own root"
+    }
+  ],
+  "reseal_state_fields": [
+    {
+      "field": "episode",
+      "required": "optional, defaults ep68",
+      "read": "select fixed per-E output prefix",
+      "automatic_behavior": "does not change request/E/registry"
+    },
+    {
+      "field": "requestDirty",
+      "required": "optional boolean-like truthy flag",
+      "read": "if true write state.request to fixture.requestPath",
+      "automatic_behavior": "no request semantic validation; no fixture.request/expectedSha256 cache update"
+    },
+    {
+      "field": "request",
+      "required": "required only if requestDirty",
+      "read": "actual replacement request material",
+      "automatic_behavior": "does not synchronize B.policy_ref/authority_refs/cutoff; caller must do so"
+    },
+    {
+      "field": "adoption",
+      "required": "optional truthy JSON object",
+      "read": "write fixed profile-adoption.json, update all view D.adoption_ref",
+      "automatic_behavior": "does not write import or repair adoption.import_ref/inputs; omit for intentional alternate adoption path"
+    },
+    {
+      "field": "view",
+      "required": "required; exceptions[0].sources needed if adoption is present",
+      "read": "write fixed year-view.json",
+      "automatic_behavior": "overwrites state.binding.view_ref with canonical view triple; PATH-view must use explicit tail instead"
+    },
+    {
+      "field": "binding",
+      "required": "required JSON object",
+      "read": "write B after canonical view_ref update",
+      "automatic_behavior": "preserves other B fields exactly as supplied; no semantic repair"
+    },
+    {
+      "field": "callerPath",
+      "required": "optional, defaults fixed binding.json",
+      "read": "actual destination of binding write",
+      "automatic_behavior": "updates fixed intent/PIN binding_ref to that true triple; source fixed-path guard still applies"
+    }
+  ],
+  "reseal_tail_order": [
+    "optional request write",
+    "optional adoption write and all D.adoption_ref",
+    "canonical G write -> state.binding.view_ref",
+    "B write -> true caller triple",
+    "load existing fixed intent/PIN",
+    "intent.request_sha256 from actual current request; both binding refs; PIN view_generation",
+    "write fixed intent/PIN; return caller triple"
+  ],
+  "not_provided": [
+    "no exported save/record/persist or receipt API",
+    "no automatic normal-import/receipt/audit or source-input ref DAG repair",
+    "no semantic expected-guard selection or drift pin refresh",
+    "no handling of missing baseline intent/PIN as a negative product result; setup fs errors remain native"
+  ],
+  "use_rules": [
+    "API/PQ drift/REG and F REF/PART/PIN/BUSY/EFFECT/TYPED use actual factory/JSON/bank primitives; do not reseal deliberate drift or PIN-only mutations",
+    "PQ authority sync request and B before requestDirty reseal; missing/drift retain baseline triples and never f.ref a deliberately missing target before the public API",
+    "PATH-view needs explicit G->B->PIN/intent tail preserving alternate view_ref; PATH-adoption may omit adoption state to preserve alternate D refs",
+    "AUX/TIME-import/annual-parser cases explicitly put import/receipt/audit/input changes and update all required D/adoption/request links before using the existing tail; no new generic seal engine",
+    "snapshot reset is only setup between invocations; capture new actual before pins after injection and after pins before reset/cleanup",
+    "both local recorders follow shared-receipt-schema.json only inside their owned test; never import unit-private record/save/persist"
+  ]
+}

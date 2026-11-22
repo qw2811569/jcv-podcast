@@ -1,0 +1,9 @@
+# K3-R1 child start-guard API contract
+
+`runChild` keeps the existing no-guard Promise API, options, result keys, and identities. Log-open and synchronous spawn failures reject; asynchronous child errors produce code 127; legacy synchronous `onSpawn` failure kills its owned group and resolves code 127; timeout remains code 124. `inheritedFd` is never closed by `runChild`.
+
+With `startGuard`, `start()` is a synchronous cooperative boundary valid only during the guard invocation and at most once. Immediately after the real detached spawn returns, `runChild` records the actual PID/PGID and installs `error`/`close` listeners, before log-fd close or bookkeeping can throw. Guarded bookkeeping must finish synchronously. A guard cannot convert a caught post-spawn `start()` failure into success.
+
+A before-start failure rejects with the identical error and creates no child/log effects. A post-start guarded failure kills only the owned process group and performs a bounded `groupGraceMs` drain. When drain proves the group gone, rejection preserves the exact original error object. When the bounded drain cannot prove disappearance, rejection is a `ChildStartCleanupError` with stable `code === 'CHILD_START_CLEANUP_INCOMPLETE'`, `cause === originalError`, the actual owned `pid` and `pgid`, and `group_gone === false`. It never resolves 127 or reports clean in that case.
+
+Future V/M source-critical consumers must recognize `CHILD_START_CLEANUP_INCOMPLETE` and inspect its exact original `cause`; it remains a critical start failure, not an ordinary model exit. This R1 does not modify those consumers or introduce AbortSignal/source-ref/source-fresh APIs. Delayed thunks, callback-created forks, and malicious callback side effects remain outside the cooperative boundary; a violation detected only after the first child starts is cleaned, not misreported as zero-spawn.

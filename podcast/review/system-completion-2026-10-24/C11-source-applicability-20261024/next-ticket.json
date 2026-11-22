@@ -1,0 +1,40 @@
+{
+  "schema": "c11-current-applicability-next-ticket/v1",
+  "status": "FRESH_CURRENT_GAP_CONFIRMED_BOUNDED_SYNTHETIC_CLI",
+  "currentHead": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "fourPathsNeeded": [
+    "podcast/tools/lib/png-rgba-decoder.mjs",
+    "podcast/tools/lib/png-rgba-decoder.test.mjs",
+    "podcast/tools/check-card-source-alignment.mjs",
+    "podcast/tools/check-card-source-alignment.test.mjs"
+  ],
+  "current_two_callers_reject_equivalent_rgba_family": true,
+  "nativeOrFormal": false,
+  "legacyR6Accepted": false,
+  "legacyPhase6OneOffMovedToRuntime": false,
+  "oldAssertionsRequireExplicitContractUpdate": [
+    {
+      "testLine": 1832,
+      "old": "PIL rgba_pixels crossing ffmpeg method must reject",
+      "new": "known equal RGBA8 hash+dimension may compare; full scope approval gates retained"
+    },
+    {
+      "testLine": 1841,
+      "old": "valid PNG with both external decoders disabled falls to encoded file hash and rejects",
+      "new": "supported valid PNG gets portable pixels; use genuinely unsupported valid format to retain filebytes-negative test"
+    }
+  ],
+  "mustPreserve": [
+    "exact raw pixel hash",
+    "exact dimensions",
+    "unknown method reject",
+    "no RGBA/filebytes cross-family equivalence",
+    "source/render/font/receipt checks",
+    "append/cap/budget unrelated gates",
+    "original R6 REJECT and phase6 separate ticket"
+  ],
+  "currentCases": 7,
+  "sourcePins": "source-pins-before.json / source-pins-after.json",
+  "results": "results.json",
+  "report": "report.md"
+}

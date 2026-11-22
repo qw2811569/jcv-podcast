@@ -1,0 +1,51 @@
+{
+  "head": "9c1f29800005529832313c7e56298110eedaba7b",
+  "manifest_sha256": "2e4dcfe0d1ebfbdfdcb97111a97c39173ff1dd0e3796104ffb1629e4978ff0fc",
+  "rows": [
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "current_sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+      "manifest_rows": [
+        {
+          "path": "podcast/tools/lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        }
+      ],
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "current_sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412",
+      "manifest_rows": [
+        {
+          "path": "podcast/tools/lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        }
+      ],
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "current_sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850",
+      "manifest_rows": [
+        {
+          "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+          "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+        }
+      ],
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "current_sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8",
+      "manifest_rows": [
+        {
+          "path": "podcast/tools/lib/trading-checkpoint.mjs",
+          "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+        }
+      ],
+      "exact": true
+    }
+  ],
+  "boundary": "Source packaging pins only; cannot establish runtime calendar generation, read freshness or official authority."
+}

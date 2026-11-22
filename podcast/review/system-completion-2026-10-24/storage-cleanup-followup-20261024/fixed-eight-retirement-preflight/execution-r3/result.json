@@ -1,0 +1,203 @@
+{
+  "schema": "p3-fixed-seven-controller-continuation/v1",
+  "started_at": "2026-10-24T06:40:50.163705+00:00",
+  "prior_execution": "execution-r2",
+  "private_archived_trees": 7,
+  "private_payload_bytes": 90913,
+  "private_manifests": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024/preserved-manifest.json",
+      "sha256": "24cf8d0f9eb2c25006a6c557fe78bfd7943ced116b4dd1032346ca2058688a70",
+      "bytes": 2479
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/preserved-manifest.json",
+      "sha256": "23fd77cd6433aebf6cea8bbef9e179226909e175607a31ac4ad8364e54a5bda1",
+      "bytes": 4987
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/preserved-manifest.json",
+      "sha256": "7cb92310f0723420a4064ca149c37cc78e99e214a2acc646826f6edcb3a4c12a",
+      "bytes": 6416
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/preserved-manifest.json",
+      "sha256": "0ae6819614ae8661c559f76afcbb05232ca1aaf0ceadbc50a05db1921f616140",
+      "bytes": 4256
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/preserved-manifest.json",
+      "sha256": "f0c458e5590bcd8afa20355f07886253112e1b013d064f5f027bdf55fa59f94a",
+      "bytes": 4301
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/preserved-manifest.json",
+      "sha256": "f46014a7f8e9796a3202689b36075d6aef79e438adca84f666355d1882be6a79",
+      "bytes": 4361
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/preserved-manifest.json",
+      "sha256": "5bb02c90a1c0ff11a9a8dc3c5a8408dc08d24228c8f6e52fe0d4d692b0eead8e",
+      "bytes": 10068
+    }
+  ],
+  "removed_trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+      "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+      "branch": "refs/heads/p3/event-runtime-r2-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 933359616,
+        "inodes": 12679
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+        "b348f2a61bae4a00d9ad574079eea9e9259639cd"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+      "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+      "branch": "refs/heads/p3/event-runtime-r4-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 936898560,
+        "inodes": 12908
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+        "5b616ce097494199655bf7bc1e06bbf6aaeff8a9"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+      "head": "a4bfc8d017a1712dee903116d9261a0ae7bc87b6",
+      "branch": "refs/heads/p3/c14-ci-r2-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 933666816,
+        "inodes": 12866
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+        "a4bfc8d017a1712dee903116d9261a0ae7bc87b6"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+      "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+      "branch": "refs/heads/p3/c14-ci-closure-r3-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 933896192,
+        "inodes": 12721
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+        "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+      "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+      "branch": "refs/heads/p3/c14-row-retention-r4-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 936521728,
+        "inodes": 13041
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+        "809575dbdce57b6681f5e8318a1cd68f76767981"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+      "head": "9654fd631965667b906b03a342b27307d034ca16",
+      "branch": "refs/heads/p3/c14-session-alignment-r5-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 937926656,
+        "inodes": 13030
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+        "9654fd631965667b906b03a342b27307d034ca16"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/preserved-manifest.json"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+      "head": "9e9115d0e941db81f0552128d492f6b7f0a827d1",
+      "branch": "refs/heads/p3/calendar-fresh-s1-20261024",
+      "removed_allocated": {
+        "allocated_bytes": 934465536,
+        "inodes": 12812
+      },
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+        "9e9115d0e941db81f0552128d492f6b7f0a827d1"
+      ],
+      "private_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/preserved-manifest.json"
+    }
+  ],
+  "restores": [],
+  "force_or_git_clean": false,
+  "other_worktrees_retired": false,
+  "status": "COMPLETE_SEVEN_PRESERVED_AND_NO_FORCE_REMOVED",
+  "finished_at": "2026-10-24T06:41:33.728882+00:00",
+  "deleted_allocated_bytes": 6546735104,
+  "private_retained_allocation": {
+    "allocated_bytes": 323584,
+    "inodes": 55
+  },
+  "protected_source64_union_exact": true,
+  "main_EP66_C09_exact": true,
+  "canonical_dependencies_exact": true,
+  "H_E_refs_exact": true,
+  "blocked_web_exact": true,
+  "private_git_ignored": true,
+  "private_uploaded": false
+}

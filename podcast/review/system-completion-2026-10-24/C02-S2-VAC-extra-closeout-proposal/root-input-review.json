@@ -1,0 +1,31 @@
+{
+  "at_utc": "2026-10-24T19:32:46.121860+00:00",
+  "status": "ROOT_FULL_PROPOSAL_READ_AND29_INPUTS21REFERENCES_VERIFIED_NOT_AUTHORIZED",
+  "work_order_sha256": "f0961ebc915c420e81179fee7b82ecd627fd0857de78a295a3abee5bf4638a8c",
+  "owners": {
+    "V": {
+      "source_test_paths": 7,
+      "original_R1_Pi_used": true,
+      "source_pins_exact": true
+    },
+    "S-A": {
+      "source_test_paths": 10,
+      "original_R1_Pi_used": true,
+      "source_pins_exact": true
+    },
+    "S-B": {
+      "source_test_paths": 7,
+      "original_R1_Pi_used": true,
+      "source_pins_exact": true
+    },
+    "S-C": {
+      "source_test_paths": 5,
+      "original_R1_Pi_used": true,
+      "source_pins_exact": true
+    }
+  },
+  "disjoint_paths29": true,
+  "Root_source_tests_or_Cloud": 0,
+  "actual_extra_seed": null,
+  "new_owner_approval_required": true
+}

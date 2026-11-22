@@ -1,0 +1,90 @@
+{
+  "schema": "p3-c04-c05-r3-root-decision/v1",
+  "at": "2026-10-24T02:10:58.287420+00:00",
+  "verdict": "REJECT",
+  "sourceAdopted": false,
+  "sourceSeal": "b7bea80311e31c20f82f43118504a04bd31f88a8",
+  "nativeTask": "task_e_6adc0a65784083239950d8986d49e194",
+  "piThread": "9d27bfef-e818-4cc8-99b6-2c05c1cd6f55",
+  "nativeFinalAt": "2026-10-24T02:05:00.919Z",
+  "original54": {
+    "pass": 54,
+    "fail": 0
+  },
+  "allDistinct": {
+    "cases": 59,
+    "pass": 57,
+    "assertionRed": 2
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "group": "B4",
+      "priority": "P1",
+      "title": "Stale current-review evidence before event floor accepted as resolved",
+      "location": "podcast/tools/lib/event-runtime-scope.mjs:99-103,114-116",
+      "case": "B4-stale-evidence-before-source-event-floor-must-not-resolve",
+      "raw": "friday-compatibility.stdout",
+      "expected": "Reject stale current evidence as real Friday validator does",
+      "actual": "validator BLOCKED at evidence floor 2026-08-31; projector resolved with null unresolved_reason for source as_of 2026-08-01"
+    },
+    {
+      "id": "F2",
+      "group": "B4",
+      "priority": "P2",
+      "title": "Legal different registrable domains collide on compound public suffix",
+      "location": "podcast/tools/lib/event-runtime-scope.mjs:105-109",
+      "case": "B4-legal-current-distinct-compound-domains",
+      "raw": "positive-boundaries-complete-fixture.stdout",
+      "expected": "Preserve legal twse.com.tw and cna.com.tw current evidence as real Friday validator does",
+      "actual": "validator PASS; projector EVENT_SCOPE_REVIEW_SOURCE_INVALID because both domains reduced to com.tw"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "exact": true
+    }
+  ],
+  "controllerUnion442PassNotAcceptance": true,
+  "oldFiveRedNowGreenPreserved": true,
+  "native": false,
+  "formal": false,
+  "rootAcceptedBeforeFurtherWork": "f709ca7c283e6e49c60012bdeb39e01574895d62"
+}

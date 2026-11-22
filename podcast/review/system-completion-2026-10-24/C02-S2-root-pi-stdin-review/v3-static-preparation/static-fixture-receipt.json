@@ -1,0 +1,829 @@
+{
+  "schema": "C02-S2-root-pi-stdin-v3-static-preparation/v1",
+  "status": "STATIC_METADATA_ONLY_NOT_LIVE_NOT_RELEASED",
+  "at_utc": "2026-10-24T21:21:51.373498+00:00",
+  "base_v2": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v2.py",
+    "bytes": 35014,
+    "sha256": "87990a294eae1b93f0e5d528b6bff1171908e36994d5e5a802712b882c0bd4a2"
+  },
+  "new_v3": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py",
+    "bytes": 35765,
+    "sha256": "233bc1138aadba6b7295afb9762c6acb74844fc90f43217b8b96dcdf086499e9"
+  },
+  "full_U3": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/v3-static-preparation/v2-to-v3-full-u3.diff",
+    "bytes": 3466,
+    "sha256": "91478762ad90a7b5b3e280ca32275585789b579b5ecd79e1d494b462eafc174b"
+  },
+  "syntax_compile_in_memory": true,
+  "reversing_only_declared_substitutions_restores_v2_exactly": true,
+  "unchanged_definitions": [
+    {
+      "name": "Held",
+      "bytes": 107,
+      "sha256": "f61f8a8c3074461eef000a37e954c55bc4815c371f3d549c8a5a620ce1d6987c",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "need",
+      "bytes": 73,
+      "sha256": "eeb84d4944e181562d7b32a73e00a391dd8a2f333ed597d1f742b77d1d3386c3",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "sha",
+      "bytes": 58,
+      "sha256": "fc33541dab55897936faef1ad2869e455cbd6942f02508b99b41efdccc29be21",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "utc",
+      "bytes": 60,
+      "sha256": "eaf581fceee82ef95cedac7d0369ead3de59532e834ccec7e141b018164760c0",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "pairs",
+      "bytes": 148,
+      "sha256": "9bcfc0ca6d55e11f4577d7e71dcd4ed70731fc56b1e340171b0d771b5f8edc99",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "finite_float",
+      "bytes": 111,
+      "sha256": "d54a59ddf9d84a5d93f7221dc5bc129e09bd95ec6b10085b71d88a24375d8759",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "json_load",
+      "bytes": 490,
+      "sha256": "78843e93c13da4ef81f07e4ca45d1494af6e7076e5217535e7956fa347971d27",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "closed",
+      "bytes": 94,
+      "sha256": "07ce678812660fa4f18868da53dd53378d6dd2487857252b3b5a23aba3b447a3",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "regular",
+      "bytes": 1036,
+      "sha256": "db794f601d9512606c18e1ac0ddaddcf4df7d0b07e25f6ea56606ccf33188bc4",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "pin",
+      "bytes": 311,
+      "sha256": "6c2886ca8651b6786904dca9b67a5b1fcae42900b1160d0958fee6576bb60398",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "put",
+      "bytes": 413,
+      "sha256": "636e6549e3aafe3ce0463fa34f86e38edc9345077b1a2b3a70ef9302d68ccc25",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "session_snapshot",
+      "bytes": 726,
+      "sha256": "5a6a5934a1073bc3bd586a116d038cf029db0ffa21bd9b5914e26a9f3f1056b7",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "text_content",
+      "bytes": 658,
+      "sha256": "6101f249bb5cf72d24e4e2d9183073c40bb7e29743209ba039fb9ae317e76e95",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "usage_metadata",
+      "bytes": 366,
+      "sha256": "dd51f745f54ce304e70b8af3add89672470130b93e04f204304285c935d84c33",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "public_message",
+      "bytes": 2672,
+      "sha256": "97270c22d85a690dfb91cd7e9d20cfbaeb6a6f4e9615f1ff37773c8543771d10",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "Events",
+      "bytes": 7719,
+      "sha256": "36268fe09dc230b997bea73bc6afcefaa3f54308ffd7352430139dc0e5f0336d",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "stop_child",
+      "bytes": 241,
+      "sha256": "e77f5616740b22cc0342209d3058d6519f975133633ebc62fde4ce6d5c6017ff",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "pipe_once",
+      "bytes": 3529,
+      "sha256": "41e072780481d36220db011fecc844f5996b6dba09bb91d9f022a11e46d427d2",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "append_public",
+      "bytes": 3029,
+      "sha256": "9060047a66bfb29e62f933eb59afdb2acf775e0c0bad9814901e6d693ff898d3",
+      "exact_v2_bytes": true
+    },
+    {
+      "name": "lockless_identity",
+      "bytes": 78,
+      "sha256": "e43a77424a555806824e11c9e6cdc64ffa7677b61248cb6513d0a12913d16654",
+      "exact_v2_bytes": true
+    }
+  ],
+  "immutable_MAP_TypeError_observed": true,
+  "shared_lock_exact_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/same05a-writer.lock",
+  "owner_namespace": "BASE/<fixed owner>/",
+  "four_packet_readonly_checks": [
+    {
+      "owner": "V",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "bytes": 722926,
+      "sha256": "c6f35f1294f65eefb2d3f63ff9ff82ef0b351ab8687b3478f3804d51706649fa",
+      "physical_existing_readonly_path": true,
+      "runtime_admission_not_run": true,
+      "namespace": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V"
+    },
+    {
+      "owner": "S-A",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "bytes": 704942,
+      "sha256": "8aa735d040ab3ce4d3a76814ef489d3899e491139ac581be9861d3178b94a68f",
+      "physical_existing_readonly_path": true,
+      "runtime_admission_not_run": true,
+      "namespace": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A"
+    },
+    {
+      "owner": "S-B",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "bytes": 927323,
+      "sha256": "dc2ff7e3df393a1111f4375ac139b0c9fa5703ef44b865a7bd67c9f4c41002a2",
+      "physical_existing_readonly_path": true,
+      "runtime_admission_not_run": true,
+      "namespace": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B"
+    },
+    {
+      "owner": "S-C",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "bytes": 660908,
+      "sha256": "4158698da7c271696c78a2709a1f8e36a8e3503f05e0c48c57bed0f9218659ee",
+      "physical_existing_readonly_path": true,
+      "runtime_admission_not_run": true,
+      "namespace": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C"
+    }
+  ],
+  "synthetic_admit_prefix_fixtures": [
+    {
+      "label": "four-fixed-whitelist-path",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "ACCEPT_EXACT_PACKET_PATH",
+      "observed": "ACCEPT_EXACT_PACKET_PATH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-leaf-other-name-rejected",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/other.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-owner-arbitrary-subpath-rejected",
+      "owner": "V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/nested/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "relative-path-rejected",
+      "owner": "V",
+      "packet": "packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "four-fixed-whitelist-path",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "ACCEPT_EXACT_PACKET_PATH",
+      "observed": "ACCEPT_EXACT_PACKET_PATH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-leaf-other-name-rejected",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/other.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-owner-arbitrary-subpath-rejected",
+      "owner": "S-A",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/nested/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "relative-path-rejected",
+      "owner": "S-A",
+      "packet": "packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "four-fixed-whitelist-path",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "ACCEPT_EXACT_PACKET_PATH",
+      "observed": "ACCEPT_EXACT_PACKET_PATH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-leaf-other-name-rejected",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/other.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-owner-arbitrary-subpath-rejected",
+      "owner": "S-B",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/nested/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "relative-path-rejected",
+      "owner": "S-B",
+      "packet": "packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "four-fixed-whitelist-path",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "ACCEPT_EXACT_PACKET_PATH",
+      "observed": "ACCEPT_EXACT_PACKET_PATH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "cross-owner-rejected",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-leaf-other-name-rejected",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/other.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "same-owner-arbitrary-subpath-rejected",
+      "owner": "S-C",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/nested/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "relative-path-rejected",
+      "owner": "S-C",
+      "packet": "packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/root-release.json",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v3.py"
+      ]
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "M",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "T",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "X",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "UNKNOWN",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "../V",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    },
+    {
+      "label": "unknown-owner-rejected-before-release-read",
+      "owner": "",
+      "packet": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "expected": "PACKET_OWNER_MISMATCH",
+      "observed": "PACKET_OWNER_MISMATCH",
+      "synthetic": true,
+      "real_root_release_or_stdin_created": false,
+      "Pi_or_session_called": false,
+      "stub_read_paths": []
+    }
+  ],
+  "fixture_boundary": "AST prefix ends immediately after exact packet-path guard; directory/resolve/release/helper reads are synthetic stubs. No packet/runtime/stdin/session admission or model was run.",
+  "argv_flags_session_runtime_release_keys_hash_newuser_stop_retry_event_and_receipt_gates_unchanged": true,
+  "Pi_calls": 0,
+  "model_calls": 0,
+  "Cloud_calls": 0,
+  "product_test_commands": 0,
+  "live_admit_calls": 0,
+  "main_calls": 0,
+  "Root_release_files_created": 0,
+  "actualstdin_files_created": 0,
+  "submit_sentinels_created_or_cleared": 0,
+  "existing_files_before": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/static-schema-fixture-receipt.json",
+      "bytes": 19383,
+      "sha256": "2c63bff857b721278eac933c6792e6d6705c07b7680268b84b6228e588fdeddc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once.py",
+      "bytes": 32094,
+      "sha256": "10ad4fcd0e1e52f9887aacf9ac933d5cff92e29e03a07b6cb9c66c776833a8aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/transport-capability.md",
+      "bytes": 9642,
+      "sha256": "23d232e60a4bd6fe8072e06318b6287e6bd976d8fadd6dfff89184b32911b4dc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/same05a-writer.lock",
+      "bytes": 118,
+      "sha256": "3c533d3a9fa6b3de290860f19e22524533be6c9f15e15f0bfa0a7094621a4986"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/once-v2.py",
+      "bytes": 35014,
+      "sha256": "87990a294eae1b93f0e5d528b6bff1171908e36994d5e5a802712b882c0bd4a2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/submit-once.json",
+      "bytes": 940,
+      "sha256": "5daeb820f49404c999d504e5e3def1837741ab703430d7ad008fe364d5186be8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/root-release.json",
+      "bytes": 1584,
+      "sha256": "7a948f1da8bde469bc00078e46b8627a4179f4674382427fa8f5b7fe5e73571e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/actualstdin.txt",
+      "bytes": 529986,
+      "sha256": "b8e45ab487ed0f0d126c61040e4c3bec480f4ce2d0dcf3df050d433ade504e0a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/submit-once.json",
+      "bytes": 940,
+      "sha256": "cfd137cdcbf3de9c6b765b3b475f8095a68666b3936431cb1f348d39bb964b47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/root-release.json",
+      "bytes": 1573,
+      "sha256": "eedab3c0aa2559adfaae370e69719f2b279e9a5922b4b0b133ee60122fe76176"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/actualstdin.txt",
+      "bytes": 441190,
+      "sha256": "7e25cfce8816a96c7bb66ff0c54552fbf4a76f5a42ec7129dee35b1c9546fac4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/submit-once.json",
+      "bytes": 940,
+      "sha256": "e8e217b607345e2ce994ee574f27da5acf5c0c0e6f2e7e86c9630c1dcd960b07"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/root-release.json",
+      "bytes": 1482,
+      "sha256": "8dc3513a25b9fe3d89088f0ee228b0272d3378e5e307a851bf5652a72cdc7862"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/actualstdin.txt",
+      "bytes": 425099,
+      "sha256": "8729871362d455a60191fe023c4d2e541c59bd28f7c8727e7eca14b3604670c1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/run/popen.json",
+      "bytes": 957,
+      "sha256": "5887ead468dfceeee4b02b2a1faae989adec36e589105d79c54f3bf0f0b48970"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/run/public-events.ndjson",
+      "bytes": 241732,
+      "sha256": "48049602e3d3c55dfe6ffc0112a95893904057f1cf2d5c4fac3857937c9ef771"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/run/stdin.raw",
+      "bytes": 529986,
+      "sha256": "b8e45ab487ed0f0d126c61040e4c3bec480f4ce2d0dcf3df050d433ade504e0a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/run/input-pins.json",
+      "bytes": 3129,
+      "sha256": "b0c0f3132d650e3e5a9e460fb8e7ab5322a34c6d692451f9cbf0b8fe0c0a0f46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/popen.json",
+      "bytes": 957,
+      "sha256": "3cd2f0b668f28a1f97c6f753a52a433ea7737bc9c0eef3db7fc7cf524a49675c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/public-events.ndjson",
+      "bytes": 195679,
+      "sha256": "91016e7094c2970a7ce302203b5acb7b92bf08182e09ee83cf4131914b19a6de"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/stdin.raw",
+      "bytes": 441190,
+      "sha256": "7e25cfce8816a96c7bb66ff0c54552fbf4a76f5a42ec7129dee35b1c9546fac4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/input-pins.json",
+      "bytes": 3138,
+      "sha256": "98db2332b5306e78f80ead2a431b46d68565c0a9f27f99b02719faa2833ed378"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/completion-receipt.json",
+      "bytes": 8448,
+      "sha256": "25af0e3851a2581732a9e03d8a7d65d0144e5b68ab0a898517b01bf75dfcd391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/envelope.json",
+      "bytes": 8448,
+      "sha256": "25af0e3851a2581732a9e03d8a7d65d0144e5b68ab0a898517b01bf75dfcd391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/session-public.ndjson",
+      "bytes": 3940,
+      "sha256": "08fcc61ab4d7653bf7bafcf9d8d2dbc9f951bbf5e31e323abf9794704b7a5fb9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/report.md",
+      "bytes": 3010,
+      "sha256": "1147d96f2d0aecb3cebacdd17010d8be9606379ac5b71a4bbb938cf52fc9995d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/popen.json",
+      "bytes": 957,
+      "sha256": "6168ac45fa5c0c9ff1614ff2d59353e83776d5e62d665d50d773aa7c509ea12c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/public-events.ndjson",
+      "bytes": 212,
+      "sha256": "615527005c2b4f4bca64d9de8f9d158e73061cb407481a0baf67eccc1b8594ca"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/stdin.raw",
+      "bytes": 425099,
+      "sha256": "8729871362d455a60191fe023c4d2e541c59bd28f7c8727e7eca14b3604670c1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/input-pins.json",
+      "bytes": 3139,
+      "sha256": "46a67d93890df209145a54b6f4b2097c872494896d5a3342d19d79434ee7d7c4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/completion-receipt.json",
+      "bytes": 8099,
+      "sha256": "801b6d93a2d10dcb45391b70edf20f714c073c3a15e904d4823ac78da5e2941a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/envelope.json",
+      "bytes": 8099,
+      "sha256": "801b6d93a2d10dcb45391b70edf20f714c073c3a15e904d4823ac78da5e2941a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/session-public.ndjson",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/T/run/report.md",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "existing_files_after_exact": true
+}

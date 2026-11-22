@@ -1,0 +1,45 @@
+{
+  "schema": "root-vs-candidate-seed-release/v1",
+  "at": "2026-10-24T12:05:32.492905+00:00",
+  "decision": "CONDITIONAL_SEED_RELEASE_AFTER_U2_F_NATIVE_RECOVERY",
+  "approved": true,
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "mandatory_wait": "Do not mutate this worktree/index/branch before both already running U2/F original native receipts/full diff recovery and their current-seed protection checks complete. Metadata preparation in RootR2 is allowed now.",
+  "source_input_classification": {
+    "K2": "UNACCEPTED_CANDIDATE",
+    "K3": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION",
+    "VS": "CANDIDATE_DEVELOPMENT_ONLY"
+  },
+  "root_reviewed_four_final_overlays": true,
+  "original_scopes": {
+    "production": 17,
+    "tests": 12,
+    "overlap": 0
+  },
+  "checked_input_counts": {
+    "accepted_scope": 29,
+    "references": 36,
+    "K2_observed_source_and_inputs": 20,
+    "K3_exact_native_sources": 2,
+    "legacy_frozen_functions": 4
+  },
+  "readiness_K2_test_hashes_are_observed_baseline": "If authorized U2/F source blobs arrive, refresh only their two observed test-file pins from true delivered native blobs in an explicit seed amendment. Do not revert to old baseline or call the helper accepted. Helper/fixture/production/API pins unchanged.",
+  "K3_materialization": "Recover only the exact already-root-accepted helper and direct-test blobs as readonly candidate input; no local source edits.",
+  "delivery": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/author-delivery.md",
+  "new_worktree_or_full_copy": false,
+  "new_Claude": false,
+  "Cloud_submit_authorized_now": false,
+  "pipeline": "final per-owner complete prompts with fresh shared context -> one sameWT frozen seed/push plus full required-input gitshow/physical/remote -> Root SUBMIT_RELEASE -> four native Cloud tasks attempts1 each -> preserve original receipts and sequential native recovery",
+  "budgets_reset": false,
+  "acceptance_gates_unchanged": [
+    "original92",
+    "43 actual effect rows",
+    "90 minimum groups",
+    "same-version fullK2",
+    "C14 closure",
+    "full required CI",
+    "native/formal"
+  ],
+  "source_accepted": false,
+  "controller_tests": 0
+}

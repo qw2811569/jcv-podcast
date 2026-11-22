@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-10-24T14:26:27.486185+00:00",
+  "finished_at": "2026-10-24T14:26:30.026541+00:00",
+  "argv": [
+    "/home/chenkuichen/.local/bin/claude",
+    "-p",
+    "--cloud",
+    "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "--output-format",
+    "json"
+  ],
+  "stdin_utf8_bytes": 50114,
+  "stdin_sha256": "6766424cf3ed52a4849949a70aea10e98c7b1c8be41397bc3cb3dfb30d93916c",
+  "exit": 0,
+  "stdout_bytes": 137,
+  "stdout_sha256": "40d5b49e0c14956144b942972e5ee58d76fd4025e8ff116356457e2a38a34c62",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "new_session": false,
+  "local_inference": false,
+  "publish_released": false,
+  "no_resubmit": true
+}

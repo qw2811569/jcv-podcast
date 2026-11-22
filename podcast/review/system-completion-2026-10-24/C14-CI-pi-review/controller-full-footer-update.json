@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-24T02:02:16.747855+00:00",
+  "source": "worker native full Friday footer/kernel receipt, root will verify full files before adoption",
+  "nativeFullFriday": {
+    "tests": 806,
+    "pass": 805,
+    "fail": 1,
+    "skip": 0,
+    "exit": 1
+  },
+  "onlyFailure": "original 2000ms async guard on SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates",
+  "stdout": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/controller-verify/friday.stdout",
+    "bytes": 99436,
+    "sha256": "ccd51fb4add0fa33fe380e7063f203fb8481d698441a39ec0cbb172743ea4008"
+  },
+  "nativePid": 3378163,
+  "startTicks": "102295143",
+  "kernelExitCode": 256,
+  "wrapper": "only own Python SIGSTOP->native footer/Z captured->SIGCONT; wrapper naturally exit1, no TimeoutExpired",
+  "nativeNodeChromeSignalSent": false,
+  "isolatedCase": "worker single repeat running, original asserts/timeouts preserved; not full suite green"
+}

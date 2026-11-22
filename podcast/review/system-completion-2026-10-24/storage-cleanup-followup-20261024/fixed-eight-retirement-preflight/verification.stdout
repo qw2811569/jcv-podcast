@@ -1,0 +1,8 @@
+{"tree": "p3-event-runtime-r2-20261024", "tracked_exact": 11578, "mismatch": 0, "allocated": 933359616, "seconds": 16.149644232005812}
+{"tree": "p3-event-runtime-r4-20261024", "tracked_exact": 11800, "mismatch": 0, "allocated": 936898560, "seconds": 22.408936870051548}
+{"tree": "p3-c14-ci-r2-20261024", "tracked_exact": 11764, "mismatch": 0, "allocated": 933666816, "seconds": 21.88488744397182}
+{"tree": "p3-c14-ci-closure-r3-20261024", "tracked_exact": 11621, "mismatch": 0, "allocated": 933896192, "seconds": 22.991025381023064}
+{"tree": "p3-c14-row-retention-r4-20261024", "tracked_exact": 11911, "mismatch": 0, "allocated": 936521728, "seconds": 24.482811192050576}
+{"tree": "p3-c14-session-alignment-r5-20261024", "tracked_exact": 11900, "mismatch": 0, "allocated": 937926656, "seconds": 18.11758879502304}
+{"tree": "p3-calendar-fresh-s1-20261024", "tracked_exact": 11704, "mismatch": 0, "allocated": 934465536, "seconds": 18.150718096992932}
+END 9826 0

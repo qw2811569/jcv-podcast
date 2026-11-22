@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "ac3626c484f430cc3fb0ef6facf2ee14d20b02db",
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-B-root-disposition.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574562,
+  "start_utc": "2026-10-24T20:00:30.793838+00:00",
+  "start_ns": 1792872030793847011,
+  "end_utc": "2026-10-24T20:00:30.814041+00:00",
+  "end_ns": 1792872030814059638,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

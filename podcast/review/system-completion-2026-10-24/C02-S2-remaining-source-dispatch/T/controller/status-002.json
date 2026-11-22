@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b9aaf08323a321e1c96c68c243"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3445708,
+  "started_at_utc": "2026-10-24T17:10:44.386514+00:00",
+  "started_at_ns": 1792861844386536398,
+  "completed_at_utc": "2026-10-24T17:10:47.378678+00:00",
+  "completed_at_ns": 1792861847378698695,
+  "exit": 0,
+  "stdout_path": "status-002.stdout",
+  "stdout_bytes": 88,
+  "stdout_sha256": "074245050ec066ae180910f50b43dea56e11ceb8eac46296841ddeecdc9c0c49",
+  "stderr_path": "status-002.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "owner": "T",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "first_line": "[READY] Modify allowlist for Cloud task",
+  "READY": true
+}

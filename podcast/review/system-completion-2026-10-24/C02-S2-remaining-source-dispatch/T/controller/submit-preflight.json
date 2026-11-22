@@ -1,0 +1,102 @@
+{
+  "release_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-four-ticket-submit-release.json",
+  "release_bytes": 18053,
+  "release_sha256": "a30989dbe176500e35c05aba120b18cf5211abe81fccd51bff3199500edde04f",
+  "exact_unique_Git_source_API_inputs": 86,
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "identity_before": {
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "hostname": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "observed_at_utc": "2026-10-24T17:06:58.666588+00:00",
+    "observed_at_ns": 1792861618666607704,
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "matches_release_protected_identity": true
+  },
+  "commands": {
+    "cli-version": {
+      "argv": [
+        "/home/chenkuichen/.local/bin/codex",
+        "--version"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "started_at_utc": "2026-10-24T17:06:58.802372+00:00",
+      "started_at_ns": 1792861618802403410,
+      "completed_at_utc": "2026-10-24T17:06:58.875093+00:00",
+      "completed_at_ns": 1792861618875118146,
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "shared-context-check": {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/.config/jcv-development/shared-context.py",
+        "check"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "started_at_utc": "2026-10-24T17:06:58.804025+00:00",
+      "started_at_ns": 1792861618804039883,
+      "completed_at_utc": "2026-10-24T17:06:58.919501+00:00",
+      "completed_at_ns": 1792861618919524767,
+      "exit": 0,
+      "stdout_bytes": 221,
+      "stdout_sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "remote-seed-readback": {
+      "argv": [
+        "git",
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/p3/s2-consumer-candidate-r1-20261025"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "started_at_utc": "2026-10-24T17:06:58.804789+00:00",
+      "started_at_ns": 1792861618804808054,
+      "completed_at_utc": "2026-10-24T17:06:59.689635+00:00",
+      "completed_at_ns": 1792861619689660224,
+      "exit": 0,
+      "stdout_bytes": 89,
+      "stdout_sha256": "9774b14cac9e240851cb940253f6b3951d43264c52b8212319a8e77abb0d8d6e",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cloud-list-preflight": {
+      "argv": [
+        "/home/chenkuichen/.local/bin/codex",
+        "cloud",
+        "list",
+        "--env",
+        "6ad1968ccfd48191988f35f28ba7b8a8",
+        "--limit",
+        "20",
+        "--json"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "started_at_utc": "2026-10-24T17:06:58.803226+00:00",
+      "started_at_ns": 1792861618803242595,
+      "completed_at_utc": "2026-10-24T17:07:01.452018+00:00",
+      "completed_at_ns": 1792861621452043804,
+      "exit": 0,
+      "stdout_bytes": 10920,
+      "stdout_sha256": "1d2bab097119413e2b0ab3325c7e14d3eb62ec213d9edeaeb25dfa77bba76843",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sealed_prompts_changed": false,
+  "controller_product_tests": 0,
+  "source_edits": 0,
+  "index_or_ref_writes": 0
+}

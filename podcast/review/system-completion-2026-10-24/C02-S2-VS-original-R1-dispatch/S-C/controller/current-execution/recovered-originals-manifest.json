@@ -1,0 +1,184 @@
+{
+  "schema": "SC-R1-once-native-recovery-closeout/v1",
+  "at": "2026-10-24T16:14:17.898514+00:00",
+  "status": "FIRST_NEW_RED_PRESERVED_NO_APPLY_NO_RETRY",
+  "task_id": "task_e_6adcd52fb9a88323ae2d815d765cc995",
+  "submit_attempts": 1,
+  "full_reads": 1,
+  "native_scope": {
+    "owned_source": 2,
+    "owned_tests": 3,
+    "author_evidence": 16,
+    "total": 21,
+    "unexpected": 0
+  },
+  "files": [
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/README.md",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/README.md",
+      "bytes": 680,
+      "sha256": "9a71b5606d5529f2a75ab8c567b70e0f2cda16f46857611fdc28ba99bdb22e5f",
+      "native_blob": "8995c6cf4b735ebc7ebde8e57281ec0dde7a05fc"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/delivery-manifest.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/delivery-manifest.json",
+      "bytes": 3589,
+      "sha256": "a604c7ac48ea21120d2ab31cbd03bd6f28e036e0fa0922a42d460153676191ea",
+      "native_blob": "00849034a461b09a82c7cb4eea6c32562c04d62b"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/effects-census.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/effects-census.json",
+      "bytes": 687,
+      "sha256": "219e8fda8c04b4d183911f2c8c51eb42207b50669503d0eb9aa410c2a22e727c",
+      "native_blob": "007093d8e7679ddf9bd3451e2ea1fb8737071c97"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/executed/podcast/tools/check-post-close-witness.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/executed/podcast/tools/check-post-close-witness.mjs",
+      "bytes": 27449,
+      "sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8",
+      "native_blob": "6cc40bf010c8c464056e741383f91a36fd7ccb5f"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/executed/podcast/tools/check-post-close-witness.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/executed/podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 9420,
+      "sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85",
+      "native_blob": "db716f7abd9cafc6c7f0d8e86e7d28a004f97a53"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/executed/podcast/tools/post-close-producer-lock.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/executed/podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 8490,
+      "sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d",
+      "native_blob": "0f83d40d9235007525e5a62b83ec8fe2f5ae2421"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/executed/podcast/tools/post-close-trigger.sh",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/executed/podcast/tools/post-close-trigger.sh",
+      "bytes": 56668,
+      "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a",
+      "native_blob": "e68bb17382fdcfcef14c89dc37074b571cb3fcd6"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/executed/podcast/tools/post-close-trigger.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/executed/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110791,
+      "sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37",
+      "native_blob": "edc4f9ae89d534c5f045f7e97aff5175ba660632"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/execution.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/execution.json",
+      "bytes": 848,
+      "sha256": "2fdb0c97447f5093b18095f2f262f279f35b49955164743e83b708aee4144c9e",
+      "native_blob": "28945b6e17a7f640b5c94c749a3e3d90451b5ba9"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/focused.stderr",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/focused.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/focused.stdout",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/focused.stdout",
+      "bytes": 4963,
+      "sha256": "f0db8509330e7f3d623c24107c395325f955d7f92b62ebd2b51ba62d5ba0919c",
+      "native_blob": "056cebff351bcd96eb652c7d09b9af2c8ceb5d52"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/normal/NOT_PRODUCED_FIRST_RED.txt",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/normal/NOT_PRODUCED_FIRST_RED.txt",
+      "bytes": 133,
+      "sha256": "640de0e931e5f531e4eb63c6e995ed5c3c1640badbbffde93ba217fc68333fa1",
+      "native_blob": "c2250bb8f6de141d4e45697a031a707abe300faf"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/receipts/first-red.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/receipts/first-red.json",
+      "bytes": 282,
+      "sha256": "92a5fe2007f6f57c6a90bfeb4bc276b018a5e2b3019b020f4766488351b04cae",
+      "native_blob": "996f31d675331813679d3e77d53a011043bab5cc"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/source-after.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/source-after.json",
+      "bytes": 980,
+      "sha256": "3da729ffdac3a79c65624e8356934feb59f2a7084abe1269714b8cac45b84791",
+      "native_blob": "0bf073595145a24be5f6b1d98a886dae298e048f"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/source-baseline.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/source-baseline.json",
+      "bytes": 1005,
+      "sha256": "632a3598adb062eeb98c6b9ca19730f82d68af9142bcc643e36036a892b7f369",
+      "native_blob": "6044868dfb6a9433a9ce6437565f150fd03202d6"
+    },
+    {
+      "native_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/R1/source-before.json",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/source-before.json",
+      "bytes": 999,
+      "sha256": "885d0a3b77a987e9f995a1426b3af341c4b16ac181c71ccab0ec48e99ad83708",
+      "native_blob": "fbb15c61b66982a565fe01d9aec3e830fea4900f"
+    },
+    {
+      "native_path": "podcast/tools/check-post-close-witness.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/check-post-close-witness.mjs",
+      "bytes": 27449,
+      "sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8",
+      "native_blob": "6cc40bf010c8c464056e741383f91a36fd7ccb5f"
+    },
+    {
+      "native_path": "podcast/tools/check-post-close-witness.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 9420,
+      "sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85",
+      "native_blob": "db716f7abd9cafc6c7f0d8e86e7d28a004f97a53"
+    },
+    {
+      "native_path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 8490,
+      "sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d",
+      "native_blob": "0f83d40d9235007525e5a62b83ec8fe2f5ae2421"
+    },
+    {
+      "native_path": "podcast/tools/post-close-trigger.sh",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "bytes": 56668,
+      "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a",
+      "native_blob": "e68bb17382fdcfcef14c89dc37074b571cb3fcd6"
+    },
+    {
+      "native_path": "podcast/tools/post-close-trigger.test.mjs",
+      "saved_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110791,
+      "sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37",
+      "native_blob": "edc4f9ae89d534c5f045f7e97aff5175ba660632"
+    }
+  ],
+  "final_before_precedes_actual_run": true,
+  "same_final_before_executed_after_native_5": true,
+  "raw_footer": [
+    "# tests 16",
+    "# suites 0",
+    "# pass 15",
+    "# fail 1",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 2984.071471"
+  ],
+  "first_failure": "New post-close-trigger.test.mjs line1969 regexp SyntaxError; test file does not load",
+  "normal_effect_runtime": "NOT_PRODUCED_FIRST_RED; no full normal/twoOS acceptance",
+  "Root_HEAD_index_unchanged": true,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "controller_tests": 0,
+  "product_apply": 0,
+  "automatic_resubmit": false
+}

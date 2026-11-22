@@ -1,0 +1,140 @@
+diff --git a/podcast/tools/check-post-close-witness.test.mjs b/podcast/tools/check-post-close-witness.test.mjs
+index 6f0f8695405c9fb6c551bf6a46a8d53bd37454a9..db716f7abd9cafc6c7f0d8e86e7d28a004f97a53 100644
+--- a/podcast/tools/check-post-close-witness.test.mjs
++++ b/podcast/tools/check-post-close-witness.test.mjs
+@@ -169,25 +169,55 @@ test('bound writer publishes raw bytes to each fixed target with an own calendar
+   const child = writeBound(fixture.root, descriptor, payload)
+   assert.equal(child.status, 0, child.stderr)
+   for (const relative of [
+     '.tmp/post-close/runs/20261024T063000Z-1234.json',
+     '.tmp/post-close/latest.json',
+   ]) {
+     assert.deepEqual(fs.readFileSync(path.join(fixture.root, relative)), payload)
+     const companion = JSON.parse(fs.readFileSync(path.join(fixture.root, `${relative}.calendar-source.json`)))
+     assert.equal(companion.artifact_ref.path, relative)
+     assert.equal(companion.artifact_ref.bytes, payload.length)
+     assert.equal(companion.binding_ref.sha256, descriptor.binding_ref.sha256)
+     assert.equal(companion.episode, 'ep68')
+     assert.equal(companion.date, '2026-10-30')
+   }
+ })
+ 
+ test('bound writer source drift is critical and causes zero next-target mutation', (t) => {
+   const { fixture, descriptor } = boundFixture(t)
+   fs.appendFileSync(path.join(fixture.root, fixture.request.inputs.twse_text.path), 'drift')
+   const child = writeBound(fixture.root, descriptor, writerPayload())
+   assert.equal(child.status, 2)
+   assert.match(child.stderr, /code=REF_DRIFT critical=true/u)
+   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
+   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/runs/20261024T063000Z-1234.json')), false)
+ })
++
++test('bound writer rejects duplicate JSON authority and non-literal alert without writes', (t) => {
++  const { fixture, descriptor } = boundFixture(t)
++  const duplicate = Buffer.from(writerPayload().toString().replace('"status": "RUNNING",', '"status": "RUNNING",\n  "status": "READY",'))
++  const child = writeBound(fixture.root, descriptor, duplicate)
++  assert.equal(child.status, 1)
++  assert.match(child.stderr, /重複 key：status/u)
++  assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
++  const coerced = spawnSync(process.execPath, [CHECKER,
++    '--write-witness', 'post-close', '--alert', '1.0',
++    '--podcast-root', fixture.root, '--calendar-source-episode', 'ep68',
++    '--selection-date', '2026-10-30', '--calendar-source-json', JSON.stringify(descriptor),
++  ], { input: writerPayload(), encoding: 'utf8' })
++  assert.equal(coerced.status, 1)
++  assert.match(coerced.stderr, /字面 0 或 1/u)
++})
++
++test('bound writer publishes the checked final companion triple and keeps legacy prefix', (t) => {
++  const { fixture, descriptor } = boundFixture(t)
++  const payload = writerPayload({ status: 'READY', phase: 'complete' })
++  const child = writeBound(fixture.root, descriptor, payload)
++  assert.equal(child.status, 0, child.stderr)
++  const relative = '.tmp/post-close/latest.json'
++  const companion = JSON.parse(fs.readFileSync(path.join(fixture.root, `${relative}.calendar-source.json`)))
++  assert.equal(companion.artifact_ref.path, relative)
++  assert.equal(companion.artifact_ref.bytes, payload.length)
++  const legacy = spawnSync(process.execPath, [CHECKER, '--check', '--episode', 'ep999', '--podcast-dir', fixture.root], { encoding: 'utf8' })
++  assert.match(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED /u)
++  assert.doesNotMatch(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED name=/u)
++})
+diff --git a/podcast/tools/post-close-producer-lock.test.mjs b/podcast/tools/post-close-producer-lock.test.mjs
+index c2dd9872ba4838d48cf4d068b510ef3bfb5cdc20..0f83d40d9235007525e5a62b83ec8fe2f5ae2421 100644
+--- a/podcast/tools/post-close-producer-lock.test.mjs
++++ b/podcast/tools/post-close-producer-lock.test.mjs
+@@ -154,25 +154,35 @@ test('real producer shells: overlapping second does no work; failure releases OS
+   assert.equal(fs.existsSync(path.join(f.root, 'entered-C')), true)
+   assert.doesNotMatch(third.stderr, /POST_CLOSE_BUSY/u)
+   assert.equal(fs.statSync(path.join(f.receipts, 'producer.lock')).ino, lockInode, 'lock inode must persist across owners')
+   assert.deepEqual(f.invocations().filter(({ args }) => path.basename(args[0]) === 'collect-editorial-intake.mjs').map(({ label }) => label), ['A', 'C'])
+ })
+ 
+ for (const kind of ['symlink', 'directory']) {
+   test(`producer lock ${kind} is rejected without touching witness or target`, async t => {
+     const f = fixture(t)
+     const lock = path.join(f.receipts, 'producer.lock')
+     const target = path.join(f.root, 'protected-target')
+     fs.writeFileSync(target, 'protected bytes\n')
+     if (kind === 'symlink') fs.symlinkSync(target, lock)
+     else fs.mkdirSync(lock)
+     const before = fs.readFileSync(f.witness)
+     const result = await f.start('B').done
+     assert.equal(result.code, 2, result.stderr)
+     assert.match(result.stderr, /POST_CLOSE_LOCK_BLOCKED/u)
+     assert.deepEqual(f.invocations(), [])
+     assert.deepEqual(fs.readFileSync(f.witness), before)
+     assert.equal(fs.readFileSync(target, 'utf8'), 'protected bytes\n')
+     if (kind === 'symlink') assert.equal(fs.readlinkSync(lock), target)
+     else assert.equal(fs.statSync(lock).isDirectory(), true)
+   })
+ }
++
++test('R1 bound publication remains inside the existing producer OS-lock lifetime', () => {
++  const source = fs.readFileSync(triggerSource, 'utf8')
++  const lock = source.indexOf('exec 9>> "$PRODUCER_LOCK"')
++  const writer = source.indexOf('write_witness() {')
++  const main = source.indexOf('post-close trigger 啟動 run_id=')
++  assert.ok(lock >= 0 && writer > lock && main > writer)
++  assert.match(source.slice(lock, main), /--write-witness post-close/u)
++  assert.doesNotMatch(source, /rm\s+(?:-[^\s]+\s+)*["']?\$PRODUCER_LOCK/u)
++})
+diff --git a/podcast/tools/post-close-trigger.test.mjs b/podcast/tools/post-close-trigger.test.mjs
+index 56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa..edc4f9ae89d534c5f045f7e97aff5175ba660632 100644
+--- a/podcast/tools/post-close-trigger.test.mjs
++++ b/podcast/tools/post-close-trigger.test.mjs
+@@ -1941,25 +1941,35 @@ test('bug7: dense but finite formal retry calendar covers official-data gap',()=
+   assert.ok(match,line)
+   return Number(match[1])*60+Number(match[2])
+  }).sort((a,b)=>a-b)
+  assert.deepEqual(friday,Array.from({length:40},(_,i)=>15*60+30+i*10),'Friday data retry ends at22:00; notification drain is a separate timer')
+ })
+ 
+ test('bug7: Wednesday retries start ten minutes after the 15:01 first attempt',()=>{
+  const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
+  for(const time of ['15:10','15:20','15:30'])assert.ok(timer.includes(`OnCalendar=Wed *-*-* ${time}:00 Asia/Taipei`),time)
+ })
+ 
+ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry', t=>{
+  const options={today:'2026-08-28',dow:'5',now:'2026-08-28T18:00:00+08:00',registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}}
+  const fake=message=>`#!/bin/bash
+  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then echo '${message}';exit 1;fi
+  exit 0
+  `
+  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
+  assert.equal(schema.witness.status,'BLOCKED')
+  const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+  assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
+  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
+  assert.match(pending.witness.message,/末輪|截止/)
+ })
++
++test('R1 bound writer keeps both Python heredocs closed and never falls back after Node failure', () => {
++  const source = fs.readFileSync(triggerSource, 'utf8')
++  assert.match(source, /atomic_write\(alert_path, witness\)\nPY\n}\n\n# Bound execution/u)
++  assert.match(source, /post_close_witness_written":False[\s\S]*\nPY\n\)" \|\| return/u)
++  assert.equal((source.match(/^PRECLOSE_RECEIPT_PY$/gmu) ?? []).length, 1)
++  assert.match(source, /--write-witness post-close[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
++  assert.match(source, /--write-witness preclose[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
++  assert.doesNotMatch(source, /--write-witness[^\n]*(?:\|\| true|write_witness_legacy)/u)
++})

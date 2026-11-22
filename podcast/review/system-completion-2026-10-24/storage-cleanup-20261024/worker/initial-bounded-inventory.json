@@ -1,0 +1,59 @@
+{
+  "at": 1792804725.2089565,
+  "roots": [
+    {
+      "path": "/home/chenkuichen/.cache/jcv-podcast",
+      "entries": [
+        {
+          "name": "cards-r7-r6-five-gates",
+          "mode": "0o40775",
+          "size": 4096,
+          "allocated": 4096,
+          "mtime_ns": 1792327723316001129,
+          "inode": 6111318,
+          "dev": 2049,
+          "symlink": false
+        },
+        {
+          "name": "cards-r4-chrome155",
+          "mode": "0o40775",
+          "size": 4096,
+          "allocated": 4096,
+          "mtime_ns": 1792241084546470037,
+          "inode": 6111023,
+          "dev": 2049,
+          "symlink": false
+        }
+      ],
+      "du": "192512\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/deploy\n24576\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/.claude\n1944813568\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/podcast\n786432\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/.git\n16384\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/.agents\n12288\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/.github\n69632\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/scripts\n450560\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/docs\n16384\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/offline-workspace\n16384\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates/bin\n1947238400\t/home/chenkuichen/.cache/jcv-podcast/cards-r7-r6-five-gates\n462659584\t/home/chenkuichen/.cache/jcv-podcast/cards-r4-chrome155/extracted\n606216192\t/home/chenkuichen/.cache/jcv-podcast/cards-r4-chrome155\n2553458688\t/home/chenkuichen/.cache/jcv-podcast\n"
+    },
+    {
+      "path": "/home/chenkuichen/.cache/p3-phase2b-c-20261015-on5p0ov2",
+      "entries": [
+        {
+          "name": "state.tar.gz",
+          "mode": "0o100600",
+          "size": 894228908,
+          "allocated": 894234624,
+          "mtime_ns": 1792062828426989058,
+          "inode": 3229395,
+          "dev": 2049,
+          "symlink": false
+        },
+        {
+          "name": "expected.json.gz",
+          "mode": "0o100600",
+          "size": 567683,
+          "allocated": 569344,
+          "mtime_ns": 1792063105566674080,
+          "inode": 3229461,
+          "dev": 2049,
+          "symlink": false
+        }
+      ],
+      "du": "894808064\t/home/chenkuichen/.cache/p3-phase2b-c-20261015-on5p0ov2\n"
+    }
+  ],
+  "df": "Filesystem        1B-blocks         Used   Available Use% Mounted on\n/dev/root      258906374144 242169118720 16720478208  94% /\n/dev/sdb       210241560576 198155608064 12069175296  95% /mnt/data\n",
+  "inode": "Filesystem       Inodes   IUsed    IFree IUse% Mounted on\n/dev/root      32636928 2977347 29659581   10% /\n/dev/sdb       13107200 1237523 11869677   10% /mnt/data\n"
+}

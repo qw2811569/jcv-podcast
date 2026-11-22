@@ -1,0 +1,1265 @@
+{
+  "schema": "c02-s2-forward-accepted-pins/v1",
+  "at": "2026-10-24T03:41:52.042485+00:00",
+  "accepted_before": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+  "accepted_after": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "current_head": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "remote_ref": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "pin_count": 75,
+  "changed_count": 2,
+  "unchanged_count": 73,
+  "shared_two": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 52036,
+        "sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 52728,
+        "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc"
+      },
+      "changed": true,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 108202,
+        "sha256": "f68bf2ffd7ec00597bfbbec0feeb29d515fd89041fc9f722b4adc6833562075e"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 110046,
+        "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+      },
+      "changed": true,
+      "current_exact_new": true
+    }
+  ],
+  "all75": [
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 20148,
+        "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 20148,
+        "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 1652,
+        "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 1652,
+        "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 38314,
+        "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 38314,
+        "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 39459,
+        "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 39459,
+        "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-pack.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 2596,
+        "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 2596,
+        "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 28311,
+        "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 28311,
+        "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 34162,
+        "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 34162,
+        "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 48501,
+        "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 48501,
+        "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 50427,
+        "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 50427,
+        "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 318624,
+        "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 318624,
+        "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 10935,
+        "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 10935,
+        "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 20890,
+        "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 20890,
+        "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 57195,
+        "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 57195,
+        "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 24506,
+        "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 24506,
+        "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 52036,
+        "sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 52728,
+        "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc"
+      },
+      "changed": true,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 8460,
+        "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 8460,
+        "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 23694,
+        "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 23694,
+        "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 25928,
+        "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 25928,
+        "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 158930,
+        "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 158930,
+        "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 6244,
+        "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 6244,
+        "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 13541,
+        "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 13541,
+        "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 84746,
+        "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 84746,
+        "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 6550,
+        "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 6550,
+        "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 6247,
+        "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 6247,
+        "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 7640,
+        "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 7640,
+        "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 19896,
+        "sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 19896,
+        "sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 74163,
+        "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 74163,
+        "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 54622,
+        "sha256": "7f660a4f6c73a5220a470ac18ff81211fdb8c006cd0fb60ae1f391c69e246323"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 54622,
+        "sha256": "7f660a4f6c73a5220a470ac18ff81211fdb8c006cd0fb60ae1f391c69e246323"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 45227,
+        "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 45227,
+        "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 39872,
+        "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 39872,
+        "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 25777,
+        "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 25777,
+        "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 12111,
+        "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 12111,
+        "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 34851,
+        "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 34851,
+        "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 279867,
+        "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 279867,
+        "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 84755,
+        "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 84755,
+        "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 77415,
+        "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 77415,
+        "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 2278,
+        "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 2278,
+        "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 27073,
+        "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 27073,
+        "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 4676,
+        "sha256": "5187a7c7473b137ac84bfd3285c9c55ae52b2c4385f73636fd99956d93f1ec0a"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 4676,
+        "sha256": "5187a7c7473b137ac84bfd3285c9c55ae52b2c4385f73636fd99956d93f1ec0a"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 7250,
+        "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 7250,
+        "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 47312,
+        "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 47312,
+        "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 64262,
+        "sha256": "32bcdd046f3b115abfb37d077642543e05f34a422c1b32374048b767c1332924"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 64262,
+        "sha256": "32bcdd046f3b115abfb37d077642543e05f34a422c1b32374048b767c1332924"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 30124,
+        "sha256": "f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 30124,
+        "sha256": "f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 20895,
+        "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 20895,
+        "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 19166,
+        "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 19166,
+        "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 16710,
+        "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 16710,
+        "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 141052,
+        "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 141052,
+        "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 30643,
+        "sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 30643,
+        "sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 7956,
+        "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 7956,
+        "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 108202,
+        "sha256": "f68bf2ffd7ec00597bfbbec0feeb29d515fd89041fc9f722b4adc6833562075e"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 110046,
+        "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+      },
+      "changed": true,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 28438,
+        "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 28438,
+        "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 29244,
+        "sha256": "30eb1c69ef5b9141cc3ae21567e465a41fb061489143130203748ae57361cb4c"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 29244,
+        "sha256": "30eb1c69ef5b9141cc3ae21567e465a41fb061489143130203748ae57361cb4c"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 11223,
+        "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 11223,
+        "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 7995,
+        "sha256": "cc848f5861d6bb1c4a6b9b53a44b62c2d626c71daf406a585cdc9c445edc6d97"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 7995,
+        "sha256": "cc848f5861d6bb1c4a6b9b53a44b62c2d626c71daf406a585cdc9c445edc6d97"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 47314,
+        "sha256": "debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 47314,
+        "sha256": "debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 51270,
+        "sha256": "3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 51270,
+        "sha256": "3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 9221,
+        "sha256": "c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 9221,
+        "sha256": "c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 22878,
+        "sha256": "34eb6830c1c513d01405583aa932aba059eb1d8672dd8f45ab4c2669a5a4189d"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 22878,
+        "sha256": "34eb6830c1c513d01405583aa932aba059eb1d8672dd8f45ab4c2669a5a4189d"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 53115,
+        "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 53115,
+        "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 40485,
+        "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 40485,
+        "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 199307,
+        "sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 199307,
+        "sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 119677,
+        "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 119677,
+        "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 8882,
+        "sha256": "2119db62195f72b04a65001748e851e87e06e2996b5f45c5a1827c0eb4843680"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 8882,
+        "sha256": "2119db62195f72b04a65001748e851e87e06e2996b5f45c5a1827c0eb4843680"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 53123,
+        "sha256": "85a05b04a9707847158229b4c869352ee607308270b02190df1f087c8c9a4c27"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 53123,
+        "sha256": "85a05b04a9707847158229b4c869352ee607308270b02190df1f087c8c9a4c27"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 84462,
+        "sha256": "4c4c3764910e356934d4709123a79b6311e0690a78d6fc54c3ce66e373b0b3c1"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 84462,
+        "sha256": "4c4c3764910e356934d4709123a79b6311e0690a78d6fc54c3ce66e373b0b3c1"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/selection-validation.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 21936,
+        "sha256": "16bee4da6d2a580785904cfc3e2f251f493b0769f48d69dd940971d9a3f647c3"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 21936,
+        "sha256": "16bee4da6d2a580785904cfc3e2f251f493b0769f48d69dd940971d9a3f647c3"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.test.mjs",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 21510,
+        "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 21510,
+        "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+      },
+      "changed": false,
+      "current_exact_new": true
+    },
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "before": {
+        "commit": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+        "bytes": 3908,
+        "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073"
+      },
+      "after": {
+        "commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "bytes": 3908,
+        "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073"
+      },
+      "changed": false,
+      "current_exact_new": true
+    }
+  ],
+  "all_current_exact_971": true,
+  "v2_own_pins_unchanged": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/C14-exact-intersection-readback.json",
+      "bytes": 4632,
+      "sha256": "8145f5d6c12e1e087cbff689c7536f6d5aa6deac09aa72cbad6a23d4564c45b1",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/fence-matrix-v2.json",
+      "bytes": 39471,
+      "sha256": "94fa5b3a5eeba52087c06b204680a5a7b628723d2b171d5f2a09e690a4d522c0",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-contract-design-v2.md",
+      "bytes": 10981,
+      "sha256": "ba485456ca28a0fbbc99295b7cbe4f6b6dfcfb76869b4912f36a7eb76b19dcf3",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/pi-design-brief-v2.md",
+      "bytes": 3217,
+      "sha256": "01e93ec938da4bb5ac44db53709d73d6993073d61dfd97f7e65e3204700a4f58",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/preparation.json",
+      "bytes": 13846,
+      "sha256": "89214bc73d7b7695a0f2be1c75001371d1f59dc13f54000a78c09d38de9912f5",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/source-preservation-v2.json",
+      "bytes": 22753,
+      "sha256": "d4bfe71ce7d481f59f77d69c9b3315d56b7b307bb1875a658c81ffe52efa3a9d",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/source-scope-v2.json",
+      "bytes": 24631,
+      "sha256": "ae05d22079055facc729bf329ca4418637b70632fcb2af1303088ddd0de2fd2c",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.execution.json",
+      "bytes": 940,
+      "sha256": "356b55043ed2dd95fbbfd5d23da55e1cc5393c2b563dcbc068ecae3ad1e5dc5d",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.mjs",
+      "bytes": 4336,
+      "sha256": "7d7a2c47cba557a713cd93d7b6999ce1ef9ec8c7d11a582c0dc2993ea8622771",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.stdout",
+      "bytes": 2564,
+      "sha256": "87a2df7944f39d74517d828ed6f0d90ff6fd483c2baaf188ef9bd4b704df8b5c",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/validation-plan-v2.json",
+      "bytes": 6293,
+      "sha256": "f0574d024579390ed26229f441534ee8dffaa1c263e4ca7cc9d16495806fce2f",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/work-order-v2.md",
+      "bytes": 10129,
+      "sha256": "36bef9fed26cc97be12d27b923ebf388955ad0180a17d3b1c48eee1eae99015d",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/work-order.md",
+      "bytes": 15290,
+      "sha256": "0b4b5c2a391746fd1e502efab5c8a51d2a58be9d6879c5f0a513a46f17dcb3d2",
+      "matches_sealed_v2": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/write-design-package.py",
+      "bytes": 16109,
+      "sha256": "fbfe4adb95834a8a1218944a7efa897855539737d9b1aca5dc694855f3333f19",
+      "matches_sealed_v2": true
+    }
+  ],
+  "production_edits": 0,
+  "git_ref_mutations": 0
+}

@@ -1,0 +1,270 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 本人新要求：只討論節目人機協作 MVP，0tools/Sourceexec/write/再派工
+
+請沿原05a與Root討論，提供具體可採結論與必要修正；不要要求本人再批 ordinary分類或重做已設定入口。不是導入Obsidian，不把新概念升成原桌面版交付前置。既有P0/PhaseII/native/CI原額度與gates保原。請區分檔案／能力存在、真接通、已驗收；模型同意不能升格成投資規則或公開事實。以下先是本人完整原話，再Root依真實具名檔案盤點的提案。請回是否同意旁路10–20則試行方向、哪幾項由AI/程式/本人做，以及必要P1（不要擴成KM工程）。本輪僅設計，不求launch或代本人採新制度。
+
+## 本人原話
+
+我讀到一個很有趣的人機協作概念，我覺得你們可以借鏡他初始的概念，來運用到我們的節目製作上，你們討論看看，不是要你們用obsidian
+
+
+
+# **Obsidian × AI 人機協作架構**
+
+## **1. 設計目標**
+
+建立一套以 Obsidian 為知識儲存中心、AI Agent 為理解與處理工具、人類保留最終決策權的協作系統。
+
+核心原則：
+
+**Human decides. AI understands. Router executes. Obsidian remembers.**
+
+系統不是為了完全自動化，而是將重複性工作交給機器，將涉及價值判斷的決策保留給人。
+
+## **2. 四個核心角色**
+
+**Human（人類）**
+
+- 設定知識管理目標與分類原則。
+- 決定哪些資料具有長期保存價值。
+- 處理 AI 無法確定的分類。
+- 審核重要知識的晉升與修改。
+
+**AI Agent（Claude Code / Codex 等）**
+
+- 閱讀新筆記，理解內容與上下文。
+- 根據 AGENTS.md 指引，產生摘要、標籤、分類建議等 YAML 中繼資料。
+- 檢索既有知識，找出相關、矛盾或可以組合的內容。
+- 協助生成新的文章、研究與工作成果，並引用原始筆記。
+
+**Auto Router（規則引擎）**
+
+- 讀取 AI 產生的 YAML 中繼資料。
+- 根據預先定義的規則決定目標資料夾。
+- 自動移動符合規則且可信度足夠的筆記。
+- 遇到模糊、衝突或無法辨識的內容，送交人工審核。
+- 不得自行決定重要知識的價值。
+
+**Obsidian Vault（知識庫）**
+
+- 使用 Markdown 儲存筆記。
+- 保留原始內容、分類資訊、來源與修改紀錄。
+- 讓人類及 AI 都能讀取並使用同一套知識。
+
+## **3. 標準工作流程**
+
+### **階段 A：知識輸入**
+
+使用者透過手機、語音、網頁剪藏、閱讀或手動輸入建立筆記。
+
+所有新資料先進入 Inbox，不要求使用者立即分類。
+
+### **階段 B：AI 理解**
+
+AI Agent 讀取 AGENTS.md，分析 Inbox 筆記，產生：
+
+- 內容摘要
+- 主題分類
+- 關鍵標籤
+- 相關舊筆記建議
+- 待確認問題
+
+AI 不直接決定筆記是否屬於核心知識。
+
+### **階段 C：規則化整理**
+
+Auto Router 讀取 YAML，根據明確規則整理筆記。
+
+可確認分類的筆記自動歸位；存在歧義的筆記留在待審核區。
+
+Router 不自行創造分類原則。
+
+### **階段 D：人類決策**
+
+使用者定期審查待確認內容。
+
+可選擇批准分類、修改分類、退回處理，或將具有長期價值的 Topic 晉升至 Core。
+
+未經批准，不得自動晉升 Core。
+
+### **階段 E：知識再利用**
+
+使用者提出新問題或工作任務。
+
+AI Agent 搜尋整個 Vault，找出相關的歷史資料，提供帶有來源連結的分析與產出建議。
+
+完成後由使用者確認，決定是否寫回 Vault。
+
+## **4. 必須遵守的原則**
+
+1. AI 可以提出建議，不可以取代人的重要決策。
+2. 所有自動化操作必須可追蹤、可檢查，檔案移動應可還原。
+3. 原始資料不得在未經批准下遭到刪除或覆寫。
+4. AI 回答涉及知識庫內容時，盡可能提供來源筆記連結。
+5. 系統應優先減少使用者管理知識的負擔，而不是增加更多整理流程。
+
+## **5. 開發要求**
+
+請先檢查現有專案的檔案架構與技術環境，確認是否已有類似功能。
+
+不要直接開始大量開發。
+
+先提出最小可行架構（MVP），只涵蓋：
+
+- Inbox 統一輸入
+- Agent 產生中繼資料
+- Router 規則化分類
+- Human 人工審核
+- Vault 語意檢索與來源引用
+
+請清楚區分哪些功能應由 AI 執行、哪些應使用確定性程式邏輯、哪些必須由使用者決定。
+
+第一階段目標是驗證這套人機協作流程是否真正減少操作成本，而不是建立完整、複雜的知識管理系統。
+
+
+## Root 討論稿
+
+# 節目製作的人機協作 MVP 討論稿
+
+狀態：Root 提案，待同一 Claude／Pi 實質討論；不是本人已採用的新制度，沒有產品開發／排程／正式寫入。本次只核現況與提出小型試行；原桌面版交付繼續。
+
+## 要解決的問題
+
+借用本人提供的「Human decides. AI understands. Router executes. Knowledge store remembers.」分工：本人用既有對話丟素材，AI 記得過往主張、理解新來源並交叉核對，程式處理身份／來源／日期／既定路由，重要取捨留本人。不要增加知識庫軟體、另一套日常整理或每則素材人工分類。
+
+本人的「不是要你們用 obsidian」「先檢查現有功能」「不要直接開始大量開發」是本次硬範圍。整理規格和持有來源不等於模型已記住、原生通道已驗或桌面流程完成。
+
+## 本次讀到的現有基礎與差距
+
+| 概念 | 現有原件／實碼 | 本次可確認的邊界 |
+|---|---|---|
+| Human 決策 | `podcast/editorial-method.md:117` 起的互審、thesis 與停止點；`podcast/decisions/owner-rulings.jsonl` | 普通選題／研究／修稿已有 Code 與主筆分工；只為未確認交易事實、改公開承諾／評分尺／分母、實質重大分歧詢問本人。不能新增每集或每標籤批准 |
+| AI 理解與知識再用 | `podcast/editorial-method.md:27` 起；既有 research memo、`cowork/review.md`、error ledger | 已要求找前集教訓／反證、區分事實與推論、原件互審。這是工作方法，不等於已有全庫語意搜尋服務 |
+| 收件與程式採用 | `podcast/tools/run-podcast-inbox-job.mjs:31` schema／`:114` fixed files／`:214` consumer；現行桌面 native 整合工單 | 既有 inbox 是 research/writing **成品 envelope**，有來源、guard、before/after 與 receipts；不是任意語音／剪藏筆記入口。該新 native 完整正常鏈仍未驗收，不能把存在程式說成已接通 |
+| 外部素材 intake | `podcast/tools/lib/editorial-intake.mjs:241` 與 `:422` | 已有市場／事件原件、候選聯集、prior_context、pre/postclose 及日期界線；不能塞入任意筆記使其冒充市場原件 |
+| 有來源的共用研究 | `podcast/tools/lib/shared-research.mjs:34`、`:72`、`:268` | source receipts、as_of/available_on、records/gaps、特定股號篩選與日期排序已存在；不是一般 semantic retrieval。既有 compiler 明示不把全部逐字稿、持倉或任意 prose glob 入跨產品 prompt，這條不放寬 |
+| 長期教訓 | `podcast/review/error-ledger.jsonl`；`podcast/editorial-method.md:129` | 已有 case ID／證據／action／修正關係與只向後改規則；一集成績、模型同意或 tag 不自動升格成正式方法 |
+
+本次 graph 對上述 tools 不具 coverage，已 fallback 讀具名原 Source；未重 index、未執行程式。只查 tools 頂層及 lib 的 semantic/vector 相關實碼未見現成統一引擎；不把這個有界搜尋說成全 repo 的不存在證明。舊 INDEX 的 Mac／舊 checkout 說明不是當前 VM 事實。
+
+## 兩個可行方式與 Root 建議
+
+1. **單集旁路試行（建議）**：沿既有輸入與原件，只讓 Agent 產生一頁素材摘要／來源索引／衝突建議；Router 先產生分類視圖與待辦，零搬檔、零採用、零規則晉升。最快能看出是否少找料、少重問。
+2. **現在就接自動分類寫入**：在現有收件線加正式 metadata schema 與自動路由 consumer。可少一步人工交接，但會增加目前未收斂的 desktop 接線與 canonical 邊界驗收；本次先不施工。
+
+不另建 Vault、不搬全部歷史、不加向量資料庫、不把這個概念插成週三桌面交付前置。選項一是 Root 的討論提案，非代本人宣布已採用。
+
+## 最小流程：一份輸入、兩種責任、一次回看
+
+```mermaid
+flowchart LR
+  U[本人沿既有對話丟素材] --> O[保存原件與來源身份]
+  O --> A[AI 摘要／找相關與反證]
+  A --> R[程式核來源與既定規則]
+  R --> V[本集素材視圖與引用]
+  R --> Q[少量真正待裁定事項]
+  Q --> H[本人重大裁定]
+  V --> E[沿既有研究／寫稿／互審]
+  H --> E
+  E --> L[回看與教訓建議]
+  L --> A
+```
+
+1. **Inbox 統一輸入**：統一的是使用者體驗與一個邏輯收件清單，底層仍保每份原件。沿原 Claude Desktop 對話／已有 Drive 交換；完整接通狀態仍由原 native 工單證。語音、連結、零碎想法都不要求本人先填 YAML、選 EP 或搬資料夾。素材只是待理解，不直接落入成品 envelope／canonical brief。
+2. **Agent 中繼資料**：最少包含原件 path/ID＋bytes/SHA、來源日與取得日、簡短摘要、建議用途、相關舊來源、具體矛盾及是否需要重大裁定。沿現有 JSON／Markdown 習慣，不為 YAML 再建 parser。模型的分類與 confidence 是建議，不能填成採用、事實或本人決定。
+3. **Router 規則化分類**：程式只判必填欄位、來源是否可讀／一致、重複、日期、已授範圍、固定分類選項；先輸出 reference view，不移動或覆寫原件。遇歧義先交三方消化，普通不確定可列待查；只有既有停止點才升本人。模型文字不能直接變 shell／自由路徑／規則修改。
+4. **Human 審核**：本人保留交易事實、重要公開承諾與評分原則、重大方向，以及新的長期規範升格的決定。日常摘要、檢索、沿既定規則分類和例行修稿照原授權自動處理；不把人工審核變成新排程器。
+5. **語意檢索與來源引用**：首輪用 Agent 將問題展成同義詞／產業因果／反證＋現有文字／metadata 搜尋，再依實際原件重排。這是 AI 輔助語意選取，不冒稱已建全庫向量檢索。先在有界素材樣本證成能找回舊主張與反例，再考慮技術擴充。結果要帶原件與版本；草稿、實際口播、已發布、研究假設和事後結果保不同身份，舊行情不可當今日行情。
+
+## 責任表
+
+| 工作 | AI 做 | 確定性程式做 | 本人決定 |
+|---|---|---|---|
+| 素材入站 | 理解用途、提出摘要／關聯 | 原件保存、ID／日期／來源核對、去重 | 不需逐則分類 |
+| 研究再用 | 找相似主張、反證、過期假設、敘事建議 | 讀回真來源、版本／引用一致性 | 涉未確認交易事實或重大方向時裁定 |
+| 分類／整理 | 建議類別與理由 | 依既定封閉規則輸出視圖／待辦 | 新分類原則與重要晉升 |
+| 節目內容 | 原主筆製稿，Codex／Claude／Pi原分工反證與收斂 | 原 checker／受控採用／交付 receipts | 公開承諾、評分尺、最終發布權依原授權 |
+| 長期記憶 | 提出「這次學到什麼」與來源／反例 | 原 ledger 追加／修正關係，保舊件 | 新增或改動重要長期方法，不由模型票數代簽 |
+
+## 首輪試行與停止線
+
+- **本輪只交設計討論與現況盤點**，不加程式、不跑新的製稿模型、不改排程、正式寫入、成品或任何凍結 T。
+- 待原桌面交付的必要接線就緒，建議用一集 **10–20 則已有真原件** 的素材做旁路試行；先核可讀性，不讓本人補造來源或重抄既有內容。
+- 交一頁「可用素材／舊主張與反證／本集採用建議／真正待裁定事項」，每點可回原件。記錄人工操作數、找料時間、重複問題數、錯引／漏引、待審積壓；由 Agent 留數據，無舊基準就標未知，不宣稱已省幾成。
+- 有引用錯誤、把候選升成正式規則、增加本人填表／搬檔／逐則批准，先停新增自動化，修這一條流程。沒有可比較成本數據，不擴全歷史或加索引系統。
+- 若後續需要改產品，先用本次實測結果列小工單與原件，分別驗收；本討論稿不替 P0、Phase II、native／手機、required4 CI、正式發布或73項工程帳關帳。
+
+## 三方討論原件
+
+Root 已讀本次具名 Source。原 Claude 與原 Pi 的討論回件、必要修正和最終共識由 Root 補此處，不代簽。原三方仍是審核與方向收斂，施工另走已授的 Cloud／具名作者。
+
+
+## 實際讀回的短原碼原文（不是執行指令）
+
+podcast/tools/run-podcast-inbox-job.mjs:1-10
+```text
+#!/usr/bin/env node
+// 免 VM 收件線：Cowork 不再直接寫 staged／review／guard，只把一個完整 JSON envelope 放進
+// ep<N>/cowork/inbox/<request_id>.json；Code 在既有十分鐘 tick 內先跑這支：凍結 → 用同一段
+// checker 判斷（checkStagedContent）→ 取 writer guard → 留 durable transaction marker →
+// 原樣 bytes 採用 → 真 postcheck（checkCoworkStaged）→ 移 marker → research 採用後自動跑
+// writing prepare → 釋鎖。每一包留 inbox-receipts/<request_id>/ 收據；Cowork 只讀
+// ep<N>/cowork/inbox-status.json（含可直接填的 envelope_template）。
+//
+// 安全邊界（v1）：marker 只要 lexists，所有 consumer／checker 一律 BLOCK；caught error 能精確
+// before/after rollback 才釋鎖，否則留 marker＋留 guard 交人；crash 後不自動接管、不 kill pid，
+```
+
+podcast/tools/lib/shared-research.mjs:68-80
+```text
+}
+
+// A projection of named, explicit fields only. Never glob transcripts, dossiers,
+// holdings or arbitrary review prose into a cross-product prompt.
+export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTaipei(), workspaceRoot = resolveWorkspaceRoot(podcastDir) }) {
+  if (!validDate(asOf)) throw new Error('SHARED_RESEARCH_REQUIRE_AS_OF')
+  if (!validDate(collectedOn) || asOf !== collectedOn) throw new Error('SHARED_RESEARCH_CURRENT_SOURCE_CANNOT_BACKDATE')
+  const sources = []
+  const records = []
+  const gaps = []
+  // A broken optional knowledge source is quarantined, not replaced with stale
+  // facts and not allowed to stop recording. Frozen packet corruption still fails.
+  const attempt = (lane, operation) => {
+```
+
+podcast/tools/lib/shared-research.mjs:268-281
+```text
+export function renderSharedResearch(packet, { codes = [], maxRecords = 12 } = {}) {
+  validatePacket(packet)
+  const wanted = new Set(codes)
+  const selected = packet.records.filter(item => item.stock_codes.some(code => wanted.has(code))
+    || item.kind === 'lesson' || item.id === 'selection:method')
+    .sort((a, b) => Number(b.stock_codes.some(code => wanted.has(code))) - Number(a.stock_codes.some(code => wanted.has(code)))
+      || b.as_of.localeCompare(a.as_of) || a.id.localeCompare(b.id)).slice(0, maxRecords)
+  return [`共用研究版本：${packet.source_sha}；整理日：${packet.as_of}。各筆原研究日另列，不能當即時行情。`,
+    ...selected.map(item => `\n### ${item.title}\nID：${item.id}｜${item.status}｜原研究日：${item.as_of}\n${item.text}\n下次核對：${item.next_check}`),
+    '\n週頻與60日分開驗；教訓供研究參考，不自動改評分、課表或持倉。'].join('\n')
+}
+```
+
+podcast/editorial-method.md:117-130
+```text
+### 3. 同一份研究互審，選定採用主張
+
+**Codex與Claude Code有分歧時，須雙向討論到採用結論一致。** 在同一份既有review逐點回應對方的理由、證據及反例；接受要交代哪項證據改變判斷，反對要提出可核對的反證或替代方案。修改後交原審閱者複驗，雙方各自留下採用結論，不能由一方代簽、單方面否定，或用「收到」代替討論。資料仍不足時，共同確認缺口及暫不採用的範圍，不把意見一致寫成市場預測已驗證。課表與研究交接有未解實質分歧時，先完成Code端討論，再交主筆寫稿。
+
+實質反證與主筆回覆只落 `ep<N>/cowork/review.md`：各方留下接受之處、未證成之處與採用／修正結論。例行一輪完成，只有仍會改變主張的具體問題才追加處理。**改開場問題、增加主角或插入大段內容屬結構修訂，由主筆重整受影響全章後再讀整集；錯字或单一已證數字更正才是窄修。** 既有 `editorial-debate.md` 保存本輪採用結論與原 review anchor，供錄音 gate 使用，不開第二個討論場。首選、替代與反證要有優先順序，不把所有意見合成流水帳。
+
+Code 選定並互審後，先寫 `ep<N>/editorial-thesis.md`，用 5–10 句白話交接：主張、傳導、具名標的與資金替代、時間、反證，以及本集要回收的舊主張。這是短文，不是 JSON 表單。主筆在此基礎寫稿；若新證據會改主題或投資主張，回報 Code 修正上游，再重整稿件。
+
+既定受眾與口吻沿 canonical 自行承接，與同一輪審稿一起填 audience brief，不另要求主持人解鎖。主筆先交 staged 稿與標題敘述；Codex 驗收再接 canonical research／rundown／draft，錄前 gate 仍保留。研究已形成的排序與條件可依新證據修正，口播不得自行講軟。
+
+**只在真正需要本人決定時停：**交易事實尚未獲本人確認、要改已公開的承諾／評分尺／分母、或重大方向分歧經反證仍無法收斂。原定失效條件已被證據觸發就如實回收；原料缺口先刪除無法支持的主張、改用有證據的題目，不為普通資料缺漏反覆問主持人。
+
+**每週檢討只留可帶到下一集的改進。**週三更新觀察與產業進度，週五按原窗口正式結算。主筆在研究包列出「哪條舊教訓本集採用、結果如何、下次怎麼驗」，Code 雙方核對來源與最強反例；確認後由 Codex 以唯一 case ID 追加既有 error ledger 的證據與 action，不能把處理流程誤計成投資失準。新證據反駁舊教訓時追加修正關係，保留原文。正式選股規則仍按既有四週檢討與新 policy 向後生效，不因單週漲幅重調門檻。這是修正明文方法，沒有訓練模型權重。
+
+```
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_human-ai-mvp-discussion

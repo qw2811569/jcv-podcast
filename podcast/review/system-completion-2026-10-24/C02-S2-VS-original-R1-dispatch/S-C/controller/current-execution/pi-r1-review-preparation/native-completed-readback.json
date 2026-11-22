@@ -1,0 +1,22 @@
+{
+  "schema": "S-C-original-R1-native-public-Pi-report-recovery/v1",
+  "recovered_at_utc": "2026-10-24T17:15:00.573206+00:00",
+  "source_path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "user_line": 511,
+  "user_event_id": "848f3711",
+  "user_timestamp": "2026-10-24T16:48:59.869Z",
+  "user_prompt_bytes": 115187,
+  "user_prompt_sha256": "18b1a9ec9eb8ee3a4f8faf4a91913b6ecf0cd9766c4d25ef30df68060706a731",
+  "assistant_line": 512,
+  "assistant_event_id": "e755d181",
+  "assistant_timestamp": "2026-10-24T16:50:41.628Z",
+  "assistant_stopReason": "stop",
+  "assistant_public_text_bytes": 4068,
+  "assistant_public_text_sha256": "b0863080c462987a883180ee4bdee34939649c3b5e68185153f2becd43b643bc",
+  "tools": 0,
+  "thinking_copied": false,
+  "new_review_calls": 0,
+  "MCP_wrapper_cell": "253",
+  "wrapper_still_pending_at_recovery": true,
+  "no_retry": true
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b8f368832393104aa711879ad0"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3446976,
+  "started_at_utc": "2026-10-24T17:12:24.317591+00:00",
+  "started_at_ns": 1792861944317615696,
+  "completed_at_utc": "2026-10-24T17:12:24.832888+00:00",
+  "completed_at_ns": 1792861944832910679,
+  "exit": 1,
+  "stdout_path": "status-003.stdout",
+  "stdout_bytes": 87,
+  "stdout_sha256": "718f1ac31e23082a106d4f39f8db60f8f10ecec98cefa4ac004326f5cf90cd59",
+  "stderr_path": "status-003.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "owner": "M",
+  "task_id": "task_e_6adce5b8f368832393104aa711879ad0",
+  "first_line": "[PENDING] Execute initial Cloud implementation task",
+  "READY": false
+}

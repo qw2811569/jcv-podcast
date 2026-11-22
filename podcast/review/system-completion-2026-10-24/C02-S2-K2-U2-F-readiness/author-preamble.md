@@ -1,0 +1,1 @@
+本票是 P3 Codex Cloud 的既定 K2 finite 證明。下列共用頁是 controller 當下驗證的環境 facts；Cloud execution root 是本 task checkout，proof view 是其具名 regular-copy 執行資料夾，不把 controller cwd 當成 Cloud 主機。只依本票 owner、單次 selected 命令與停止界線施工，無 VM／CI／部署／auth／通知操作授權。

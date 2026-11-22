@@ -1,0 +1,84 @@
+{
+  "schema": "guide-root-review-readback/v1",
+  "at_utc": "2026-10-24T14:52:56.964959+00:00",
+  "status": "RECOVERED_EXACT_REVIEW_ONLY_NOT_PUBLISH_RELEASE",
+  "commit": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+  "html": {
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+    "bytes": 310094,
+    "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755"
+  },
+  "artifact_author_native_preread": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "privacy": "private, owned by user",
+    "live_version_read": "1792771998-0c27 (Version 5)",
+    "contract": "0.2.89",
+    "capabilities": {
+      "downloads": {}
+    },
+    "published_this_turn": false,
+    "evidence": "native-pre-read.md quoted native read/list + original author receipt; controller did not query or mutate live Artifact"
+  },
+  "author_browser_originals": {
+    "runner": "chromium 141.0.7390.37",
+    "target": "file:// (local, wrapped in publish skeleton)",
+    "viewports": {
+      "desktop-1280": {
+        "passed": 43,
+        "total": 43,
+        "all_checks_ok": true,
+        "console_count": 0,
+        "page_error_count": 0,
+        "download": {
+          "filename": "jcv-podcast-writer-0.4.2.zip",
+          "bytes": 160116,
+          "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        }
+      },
+      "mobile-390": {
+        "passed": 43,
+        "total": 43,
+        "all_checks_ok": true,
+        "console_count": 0,
+        "page_error_count": 0,
+        "download": {
+          "filename": "jcv-podcast-writer-0.4.2.zip",
+          "bytes": 160116,
+          "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        }
+      }
+    },
+    "old68_rerun": false,
+    "controller_browser_execution": false,
+    "simulated_host_download_explicitly_not_native": "stubbed window.claude.use(\"downloads\"); simulation, not the native viewer"
+  },
+  "independent_static_zip_readback": {
+    "bytes": 160116,
+    "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c",
+    "verified_from_actual_original_html_base64": true
+  },
+  "work_order_comparison": {
+    "three_states": "present: account setup completed; integration in progress; schedule not created",
+    "status_is_authored_not_live_detection": "explicit update date and cannot see account or auto-update",
+    "three_steps_already_done": "banner says do not repeat",
+    "same_account_each_run_own_task": "explicit not always same chat; same Code Cloud session metadata already recorded",
+    "single_writer": "explicit still-integration rule, not native automatic lock",
+    "phone_native_viewer": "explicit not necessarily available; receipt says not verified",
+    "schedule_frequency": "new daily section leaves time/frequency unset; no concrete time/weekday in that section",
+    "reply_demo": "author true-browser checks 0 requests/0 navigation; source only displays explanation",
+    "private_identifiers": "known session/artifact-id/exchange-folder/session-API literals absent from review source",
+    "contradictions_found": []
+  },
+  "limitations": [
+    "Local file Chromium suite is author evidence, not controller rerun or logged-in native viewer proof. Same 43 checks at two widths are not 86 unique/native cases.",
+    "window.claude downloads simulation is clearly labelled; real native Save prompt and physical phone remain unverified.",
+    "Live Artifact privacy/version comes from preserved author native-read excerpts/receipt, not a fresh controller live read.",
+    "readable-source.txt only omits verified ZIP literal; REVIEW_ONLY_NOT_PUBLISHABLE. Original HTML remains exact."
+  ],
+  "key_screenshots": [
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/desktop-1280-1-daily.jpg",
+    "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-1-daily-viewport.jpg"
+  ],
+  "new_model_post_approval_publish_or_product_edits": 0
+}

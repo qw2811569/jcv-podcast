@@ -1,0 +1,10 @@
+{
+  "owner": "R",
+  "at_utc": "2026-10-24T17:07:01.468947+00:00",
+  "at_ns": 1792861621468968556,
+  "release_sha256": "a30989dbe176500e35c05aba120b18cf5211abe81fccd51bff3199500edde04f",
+  "attempts": 1,
+  "state": "RESERVED_ONCE_NO_RESUBMIT_EVEN_IF_UNCERTAIN",
+  "prompt_bytes": 105171,
+  "prompt_sha256": "0cf9bd79ad2a335737c4126e6fdd27ab65900ea87f6d2cdb2b7033fbe3db1dd6"
+}

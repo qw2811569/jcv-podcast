@@ -1,0 +1,48 @@
+{
+  "head_at_task_start": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "tree_at_task_start": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "files": [
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 58923,
+      "sha256": "d760f6bf3a231bcbe5268196bf4b9115efc5bf643a407048b8c86610c6159a96",
+      "git_blob": "6621820fc0180f04a7e4ab196792cf550ba3ab1b"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 8697,
+      "sha256": "a10580e7d9c63665d72f38783de52d7432877447e506e92add828120bfdc6c00",
+      "git_blob": "9f03015058050e7fcd5da48d8d59f6bfbdca8770"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 85384,
+      "sha256": "2cec61d85ba8b460bf15009aebefce0ff7586df6c1d641d9c9831c5e14b6bbfd",
+      "git_blob": "4e9e241790d5684444af9a2fbb8da748ea9a484d"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 24962,
+      "sha256": "c89bae7779a69e7e75fa826f3b77641eb9532a2fe58ba1b7e4569a808cca5d2f",
+      "git_blob": "01077b614b9c936deb8ff392a8c42acd04a9d687"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "bytes": 53962,
+      "sha256": "05a39e55066221a7072e8c6b95d7741b6ec98e0cbe811faabffea7986251b031",
+      "git_blob": "b0713ac21634c7f9b3243741ec9610e52a40e7a4"
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "bytes": 53115,
+      "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e",
+      "git_blob": "f6a49d8a15c9c8a530aa5aa7c74093aa745a764d"
+    }
+  ]
+}

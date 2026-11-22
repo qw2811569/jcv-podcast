@@ -1,0 +1,63 @@
+{
+  "schema": "Podcast-owner-current-decisions/v1",
+  "recorded_at_utc": "2026-10-24T19:49:44.544619+00:00",
+  "owner_reply_time": "NOT_INFERRED",
+  "call_id": "call_2481c44989f8421297485175da393187",
+  "answers": [
+    "核准四張各一次額外收尾（建議）",
+    "核准兩張各恢復一次（建議）"
+  ],
+  "V_SA_SB_SC_each": {
+    "extra_Cloud": 1,
+    "development_commands_max": 3,
+    "frozen_full_selected_final": 1,
+    "Pi_completed_review": 1,
+    "first_final_RED_stops": true,
+    "Cloud_fixed_browser_cache_once_if_required": true
+  },
+  "Core_recovery": {
+    "extra_Cloud": 1,
+    "development_commands_max": 4,
+    "frozen_direct_commands": 2,
+    "first_final_RED_stops_second": true,
+    "unspent_original_Pi_review": 1,
+    "browser_exception": false
+  },
+  "R_recovery": {
+    "extra_Cloud": 1,
+    "development_commands_max": 3,
+    "frozen_full_four_tests": 1,
+    "unspent_original_R1_Pi_review": 1
+  },
+  "old_Core_R_commands": "UNKNOWN_NOT_ZEROED",
+  "existing_other_and_integration_budgets_not_reset": true,
+  "latest_owner_instruction": "如果問題一直重複，我回答的都依樣，你們就要改你們的使用規範像是claude.md跟agent.md",
+  "policy_applied_main_and_R2": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/AGENTS.md",
+      "bytes": 3721,
+      "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+      "shared_policy_marker_present": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md",
+      "bytes": 2183,
+      "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+      "shared_policy_marker_present": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/AGENTS.md",
+      "bytes": 2690,
+      "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33",
+      "shared_policy_marker_present": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/CLAUDE.md",
+      "bytes": 1152,
+      "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef",
+      "shared_policy_marker_present": true
+    }
+  ],
+  "CLAUDE_points_to_single_AGENTS_policy": true,
+  "new_product_test_or_author_execution_in_this_receipt": 0
+}

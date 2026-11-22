@@ -1,0 +1,16 @@
+{
+  "schema": "s-b-owner-extra-final-receipt/v1",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "seed_tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
+  "node_exec_path": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node_version": "v22.22.2",
+  "cwd": "/workspace/jcv-podcast",
+  "argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "podcast/tools/run-slot.test.mjs", "podcast/tools/prepare-reveal-inputs.test.mjs", "podcast/tools/run-podcast-release-job.test.mjs"],
+  "concurrency": 1,
+  "exit_code": 0,
+  "tests": {"total": 82, "pass": 82, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0},
+  "duration_ms": 23995.00105,
+  "boundary": "Selected owner tests only; no CI, native, production, browser, Cloud, Pi, or formal acceptance claim. Earlier /usr/bin/node lookup failed before test startup because that path does not exist; it is not represented as a test run.",
+  "source_or_test_edits_after_final": 0,
+  "reruns_after_final": 0
+}

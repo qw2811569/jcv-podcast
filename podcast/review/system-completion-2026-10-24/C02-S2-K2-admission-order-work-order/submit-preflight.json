@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-24T13:32:13.423437+00:00",
+  "controller_pid": 2348938,
+  "actual_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "release_sha256": "ed3fa6a4fa1ebc1fefb4a32ddbc4f9ca40430b19c2abd910c8a9e911de4a675f",
+  "prompt_bytes": 61309,
+  "prompt_sha256": "0d99c2deed758dd90ef128447e663a8efa8cf6768ff23e41765ca3e668adb787",
+  "actual_argv_file": "submit-argv.json",
+  "actual_argv_contains_full_prompt": true,
+  "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+  "helper_before_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+  "attempts": 1,
+  "resubmit_allowed": false
+}

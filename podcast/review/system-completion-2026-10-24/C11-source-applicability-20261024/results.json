@@ -1,0 +1,191 @@
+{
+  "schema": "c11-current-source-applicability-probe/v1",
+  "at": "2026-10-24T01:53:58.287Z",
+  "currentHead": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "sourceChanged": false,
+  "synthetic": true,
+  "formal": false,
+  "legacyReferenceAdopted": false,
+  "registeredOriginalTestsRun": 0,
+  "probeCases": 7,
+  "rows": [
+    {
+      "id": "scope-ffmpeg-to-pil",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca",
+      "receiptAfterSha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca",
+      "pngBytes": 84,
+      "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "externalRawRgbaExact": true,
+      "ffmpegRawRgbaSha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "pilRawRgbaSha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "rawRgbaBytes": 16,
+      "pillowVersion": "10.2.0",
+      "observation": "same RGBA hash and dimensions rejected solely because method family labels differ"
+    },
+    {
+      "id": "scope-no-external-decoders",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "3ab8d58110a81b925af8415c9e369c2196b7aede5e89a9bb3df5ce5b0507559a",
+      "receiptAfterSha256": "3ab8d58110a81b925af8415c9e369c2196b7aede5e89a9bb3df5ce5b0507559a",
+      "pngBytes": 84,
+      "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "observation": "current implementation falls back to encoded file bytes; cross-method scope stays rejected"
+    },
+    {
+      "id": "verify-ffmpeg-to-pil",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44",
+      "receiptAfterSha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44",
+      "pngBytes": 84,
+      "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/tmp/card-reconcile-MvaISx/tools/check-card-source-alignment.mjs",
+        "ep52"
+      ],
+      "observation": "ordinary verification rejects same RGBA family solely on method labels"
+    },
+    {
+      "id": "verify-no-external-decoders",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "8c24b1406ab8aec96555914797df0e5340e44a126a958d4320e2a2bd0bfaf8a1",
+      "receiptAfterSha256": "8c24b1406ab8aec96555914797df0e5340e44a126a958d4320e2a2bd0bfaf8a1",
+      "pngBytes": 84,
+      "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/tmp/card-reconcile-qF76ys/tools/check-card-source-alignment.mjs",
+        "ep52"
+      ],
+      "observation": "ordinary verification rejects encoded-file fallback"
+    },
+    {
+      "id": "scope-changed-one-channel",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02",
+      "receiptAfterSha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02",
+      "pngBytes": 84,
+      "pngSha256": "aaa5d51ecc583d40a5c7c139e5c060d7adc3d57b80526e3da4ed3a6fc515dd0a",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "expectedRejection": "像素已改變"
+    },
+    {
+      "id": "scope-changed-dimensions",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 1,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d",
+      "receiptAfterSha256": "2087bdf89f02404fc02b3300eb765c322d6cca37e55c68925abd43c3b28a4c5d",
+      "pngBytes": 92,
+      "pngSha256": "8bacbc82e43ad822c1b2cd4452fe5003b053f2a6bf29669ab5603c46ca490f9b",
+      "pngIhdrSize": "3x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "expectedRejection": "尺寸已改變"
+    },
+    {
+      "id": "verify-same-pixels-reencoded",
+      "synthetic": true,
+      "cliExecuted": true,
+      "node": "v24.13.1",
+      "exit": 0,
+      "signal": null,
+      "error": null,
+      "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "receiptUnchanged": true,
+      "receiptBeforeSha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228",
+      "receiptAfterSha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228",
+      "pngBytes": 132,
+      "pngSha256": "d5a75dd7c3420cf5b8129cd7ebd1cf84f158e558a1613e095f21db067d450ba2",
+      "pngIhdrSize": "2x2",
+      "priorCover": {
+        "rel": "cards/cover.png",
+        "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+        "size": "2x2",
+        "method": "ffmpeg_rgba_pixels"
+      },
+      "encodedPngChanged": true,
+      "encodedBeforeSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+      "observation": "same ffmpeg pixel path accepts harmless recompression/metadata without replacing original receipt"
+    }
+  ]
+}

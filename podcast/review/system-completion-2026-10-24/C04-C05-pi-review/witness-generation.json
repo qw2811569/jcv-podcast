@@ -1,0 +1,10 @@
+{
+  "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024/podcast/review/system-completion-2026-10-24/C04-C05/drivers.mjs",
+  "source_sha256": "cab7584702504941975d629277455e84b3deb8457c1eca656598f2fd5491506b",
+  "changes": [
+    "R2 absolute source/reference paths only",
+    "B3 normal branch replaced by separate stronger true offline normal-chain witness",
+    "B5 duplicate harness now requires rejection, preserving original negative intent"
+  ],
+  "no_candidate_or_author_mutation": true
+}

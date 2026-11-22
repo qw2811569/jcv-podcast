@@ -1,0 +1,250 @@
+{
+  "schema": "X-original-R1-complete-supplied-text-packet/v1",
+  "at_utc": "2026-10-24T19:54:42.572875+00:00",
+  "status": "PREPARED_NOT_SENT_COMPLETE_OVERSIZE_AUTHORIZED",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "bytes": 529444,
+    "sha256": "7d1ff5d2d82a7abec61f63cf43b2b6265b9a305e395e0feaa284a77c69fc5bc2",
+    "Unicode_codepoints": 476996,
+    "UTF16_units": 476996
+  },
+  "sections": [
+    {
+      "number": 1,
+      "name": "REVIEW ROLE AND TRUE EVIDENCE BOUNDARY",
+      "offset": 61,
+      "bytes": 2839,
+      "sha256": "df129a2b88bed5303b7121c153fc6bb879c17802cf8f5b4f382d18a7b0eb5dd6"
+    },
+    {
+      "number": 2,
+      "name": "CURRENT X ORIGINAL R1 WORK ORDER FULL",
+      "offset": 3019,
+      "bytes": 8927,
+      "sha256": "32cf67fa27dde567b3d4b04a6db8629d739dc47ab5c72d36c1006966a6c78c9b"
+    },
+    {
+      "number": 3,
+      "name": "ORIGINAL X SCOPE/DONE WORK ORDER FULL",
+      "offset": 12064,
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1"
+    },
+    {
+      "number": 4,
+      "name": "ORIGINAL X INITIAL PI REPORT FULL",
+      "offset": 19477,
+      "bytes": 4614,
+      "sha256": "dfc4f2c5d2b760e369ed566a5e7bbf656c30b0aecb27dff4733ccbbddb36dd23"
+    },
+    {
+      "number": 5,
+      "name": "ROOT X ORIGINAL R1 BOUNDARY RULING FULL",
+      "offset": 24207,
+      "bytes": 4374,
+      "sha256": "ec08d71a440f66b0f820394f02e16b9f9e6e34580edc6f233c3ceab735c68da4"
+    },
+    {
+      "number": 6,
+      "name": "ROOT COMMON ORIGINAL R1 EXECUTION RULING FULL",
+      "offset": 28709,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "number": 7,
+      "name": "ACTUAL ORIGINAL R1 EXECUTION PREAMBLE FULL",
+      "offset": 33967,
+      "bytes": 975,
+      "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249"
+    },
+    {
+      "number": 8,
+      "name": "ROOT ACTUAL ORIGINAL R1 SUBMIT RELEASE FULL",
+      "offset": 35071,
+      "bytes": 1884,
+      "sha256": "ed12649dbfd9cd42cd75ffd7e1b357dd0dd3353bc95071946b4a0a79cdb74219"
+    },
+    {
+      "number": 9,
+      "name": "ROOT SOURCE TRANSPORT RECEIPT FULL",
+      "offset": 37076,
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5"
+    },
+    {
+      "number": 10,
+      "name": "ORIGINAL COMMON CLOSED4/7/LEAF CONTRACT FULL",
+      "offset": 39842,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "number": 11,
+      "name": "ADOPTED COMPANION WIRE CONTRACT FULL",
+      "offset": 46593,
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+    },
+    {
+      "number": 12,
+      "name": "ALL THREE PRODUCT/TEST U3 HUNKS FULL",
+      "offset": 50580,
+      "bytes": 19899,
+      "sha256": "02e7c7f33a5530e3cc8b4a4ed9bc4878328a4d21d63d1d80e0c27ca030635033"
+    },
+    {
+      "number": 13,
+      "name": "FOUR FILE VERSION AND HUNK RECONSTRUCTION PINS FULL",
+      "offset": 70612,
+      "bytes": 4238,
+      "sha256": "4f503f9d1b91d2169638b50845134d781145370cb6797e549700c2a9c26bdec3"
+    },
+    {
+      "number": 14,
+      "name": "OWNED PRODUCT FULL CODE AND NECESSARY FROZEN/TEST CONTEXT FULL",
+      "offset": 75009,
+      "bytes": 265143,
+      "sha256": "7fa2447bf30b7358def6d81bf277c81d4c33728c66d3562d9a70ac677cc4cc80"
+    },
+    {
+      "number": 15,
+      "name": "SOURCE CONTEXT PINS FULL",
+      "offset": 340284,
+      "bytes": 8205,
+      "sha256": "480bab6c93c768153a125f097d66994752e2c1bb1055dc5c5ee51e9c59d9a1ab"
+    },
+    {
+      "number": 16,
+      "name": "TRUE EXECUTION FACT BOUNDARY AND FOUR RUN SUMMARY FULL",
+      "offset": 348613,
+      "bytes": 10857,
+      "sha256": "01c3b87f574b3421e7d12e0ade4791be4cefc84b0754799620e7f79916f00340"
+    },
+    {
+      "number": 17,
+      "name": "EXTERNAL EXACT RUN VERSION READBACK FULL",
+      "offset": 359610,
+      "bytes": 18645,
+      "sha256": "0d39bfa0a1634fe2e59eae222d72a1f27060ac8b8f193700b583fa3ef837dbd1"
+    },
+    {
+      "number": 18,
+      "name": "ALL28 AUTHOR EVIDENCE FULL UNIQUE PAYLOADS AND EXACT ALIASES",
+      "offset": 378401,
+      "bytes": 150523,
+      "sha256": "4756ca39d4927b1abbadae4fe2f790fe176a669b848368975aeaee926641dcda"
+    },
+    {
+      "number": 19,
+      "name": "REVIEW END BOUNDARY",
+      "offset": 529049,
+      "bytes": 354,
+      "sha256": "7ba4036669a1cff044521abd397997f43dfccd5e8686a30fae02cff03939359f"
+    }
+  ],
+  "full_authorities": [
+    {
+      "name": "CURRENT X ORIGINAL R1 WORK ORDER FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/work-order.md",
+      "bytes": 8927,
+      "sha256": "32cf67fa27dde567b3d4b04a6db8629d739dc47ab5c72d36c1006966a6c78c9b",
+      "full_raw_once": true
+    },
+    {
+      "name": "ORIGINAL X SCOPE/DONE WORK ORDER FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/X-work-order.md",
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1",
+      "full_raw_once": true
+    },
+    {
+      "name": "ORIGINAL X INITIAL PI REPORT FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/pi-initial-review-preparation/report.md",
+      "bytes": 4614,
+      "sha256": "dfc4f2c5d2b760e369ed566a5e7bbf656c30b0aecb27dff4733ccbbddb36dd23",
+      "full_raw_once": true
+    },
+    {
+      "name": "ROOT X ORIGINAL R1 BOUNDARY RULING FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/root-original-r1-boundary-ruling.md",
+      "bytes": 4374,
+      "sha256": "ec08d71a440f66b0f820394f02e16b9f9e6e34580edc6f233c3ceab735c68da4",
+      "full_raw_once": true
+    },
+    {
+      "name": "ROOT COMMON ORIGINAL R1 EXECUTION RULING FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "full_raw_once": true
+    },
+    {
+      "name": "ACTUAL ORIGINAL R1 EXECUTION PREAMBLE FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/author-preamble.md",
+      "bytes": 975,
+      "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249",
+      "full_raw_once": true
+    },
+    {
+      "name": "ROOT ACTUAL ORIGINAL R1 SUBMIT RELEASE FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/root-submit-release.json",
+      "bytes": 1884,
+      "sha256": "ed12649dbfd9cd42cd75ffd7e1b357dd0dd3353bc95071946b4a0a79cdb74219",
+      "full_raw_once": true
+    },
+    {
+      "name": "ROOT SOURCE TRANSPORT RECEIPT FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5",
+      "full_raw_once": true
+    },
+    {
+      "name": "ORIGINAL COMMON CLOSED4/7/LEAF CONTRACT FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "full_raw_once": true
+    },
+    {
+      "name": "ADOPTED COMPANION WIRE CONTRACT FULL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "full_raw_once": true
+    }
+  ],
+  "native31_exact": true,
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.stdout",
+    "bytes": 234266,
+    "sha256": "3418887d5813d1e81e18c7a3c869f0e707ca49726dddb40ee3bd1e244d1d733f"
+  },
+  "native_inventory_bytes": 24380,
+  "native_inventory_sha256": "6ba2eb8287ea10adb8a23a5543b02e3089158a2041e3be55b457827b8ec11aeb",
+  "all28_evidence_full_once_via_exact_alias": true,
+  "unique_raw_payloads": 17,
+  "true_not_ok_blocks": 3,
+  "final_status": "PARTIAL_EXIT1_NO_FOOTER",
+  "true_dev_footers": 3,
+  "two_prod_two_test_scope": true,
+  "unchanged_webtest": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "exists": true,
+      "git_blob": "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      "bytes": 141720,
+      "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c",
+      "classification": "UNCHANGED_OR_UNDELIVERED_OWNED_PATH",
+      "unchanged_base_input_only_not_author_executed_proof": true
+    }
+  ],
+  "full_owned_product_code": true,
+  "normal25groups_twoOS": "dedicated raw artifacts not delivered; census/selfreport not proof",
+  "Root_122k_target_removed": true,
+  "transport": "Root chooses existing same-session/stdin/Read; not sent here",
+  "original_R1_used": true,
+  "controller_Pi_Cloud_tests_source_apply": 0
+}

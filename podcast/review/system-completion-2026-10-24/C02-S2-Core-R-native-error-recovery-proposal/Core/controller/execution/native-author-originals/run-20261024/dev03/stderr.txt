@@ -1,0 +1,17 @@
+node:fs:3090
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/run-20261024/proof-view/podcast/podcast/ep58/下週族群風向/twse-holiday-schedule.json' -> '/tmp/calendar-binding-QO1y5a/input/official/annual.json'
+    at Object.copyFileSync (node:fs:3090:11)
+    at copy (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/run-20261024/proof-view/podcast/tools/testlib/calendar-source-binding-fixture.mjs:8:125)
+    at Module.makeCalendarSourceBindingFixture (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/run-20261024/proof-view/podcast/tools/testlib/calendar-source-binding-fixture.mjs:42:12)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs:17:31 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/run-20261024/proof-view/podcast/podcast/ep58/下週族群風向/twse-holiday-schedule.json',
+  dest: '/tmp/calendar-binding-QO1y5a/input/official/annual.json'
+}
+
+Node.js v22.22.2

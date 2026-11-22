@@ -1,0 +1,53 @@
+{
+  "schema": "p3-two-review-tree-retirement-final-readonly/v1",
+  "status": "TWO_READY_FOR_ROOT_FRESH_NO_FORCE_REMOVE",
+  "at": "2026-10-24T06:02:05.384780+00:00",
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "candidate_count": 2,
+  "allocated_bytes_total": 1870774272,
+  "unique_inode_total": 25718,
+  "tracked_exact_total": 23504,
+  "fresh_status": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+      "status_bytes": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+      "status_bytes": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_locator": "summary.json",
+  "original_unprivileged_coverage_retained": true,
+  "proc_permission_gap_resolved_by": "process-privileged-snapshot.json",
+  "proc_external_matches": 0,
+  "proc_live_launcher_input_matches": 0,
+  "alias_permission_gap_resolved_by": "alias-permission-supplement.json",
+  "external_aliases": 0,
+  "runtime_source_hardcoded_matches": 0,
+  "root_accepted_sources_exact_counts": [
+    9,
+    3
+  ],
+  "C04_Pi_manifest_files_exact": {
+    "file_count": 86,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "S1_Pi_written_manifest_check": {
+    "source_manifest": "podcast/review/system-completion-2026-10-24/C02-S1-pi-review/evidence-manifest.json",
+    "source_manifest_sha256": "7e6a7f808b3aedbff719c3a2478141c79e5eedfa12283426f90d75301547117f",
+    "written_entries_checked": 16,
+    "mismatch_count": 0,
+    "mismatches": [],
+    "note": "Only original root-retained Pi output entries; historical read paths do not require keeping the candidate checkout."
+  },
+  "history_only_locator_policy": "Retain exact branch/commit/path; historical review text is not an active dependency. Do not change aliases or delete refs.",
+  "worktrees_removed": false,
+  "source_refs_aliases_mutated": false,
+  "final_source_scan": "runtime-reference-snapshot.json"
+}

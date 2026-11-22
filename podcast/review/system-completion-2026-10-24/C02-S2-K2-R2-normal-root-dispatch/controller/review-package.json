@@ -1,0 +1,127 @@
+{
+  "schema": "c02-k2-r2-native-controller-review-package/v1",
+  "at": "2026-10-24T07:08:05.180995+00:00",
+  "verdict": "REJECT_INCOMPLETE_STATIC_NOT_PI_VERDICT",
+  "source_accepted": false,
+  "task": "task_e_6adc577f7388832389244c8458fb9cb3",
+  "candidate_tree": "6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6",
+  "controller_tests": 0,
+  "Node24_focused5_started": false,
+  "files": [
+    {
+      "path": "dispatch.json",
+      "bytes": 1882,
+      "sha256": "cc17d3427f76531ebf28a4849987a460ed07b00a245771a4e6132c40a2f4efc3"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 1844,
+      "sha256": "938b8d591a0465ce5c72df1bdcbf3c512ce43057e15ec49bc80a7f89d3bc5084"
+    },
+    {
+      "path": "calendar-normal-k2-r2-submit.json",
+      "bytes": 1199,
+      "sha256": "2ec8a990c4a8f5dca3669e033fb4680151597ff656fb00d065c24586f5e18119"
+    },
+    {
+      "path": "calendar-normal-k2-r2-submit.stdout",
+      "bytes": 72,
+      "sha256": "78c8c136815ccf9f8eeb3d490515adaee01113ef42fdc4683b0124024bfe912f"
+    },
+    {
+      "path": "calendar-normal-k2-r2-submit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-full.json",
+      "bytes": 919,
+      "sha256": "e29cafe04a8420039e030bcd48fd4eee254f5e22d26a69227b04dc1d8eb4b932"
+    },
+    {
+      "path": "native-full.diff",
+      "bytes": 74394,
+      "sha256": "9fe7da28659e2ba16010e94cfc5d1ffa84504180fc42dffa8c9cb4e7e5d57b59"
+    },
+    {
+      "path": "native-full.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate-recovery.json",
+      "bytes": 19780,
+      "sha256": "34069b311afd32f2d0e6369282993870a8531803612299c3fd327788ab4c31a2"
+    },
+    {
+      "path": "combined-source-pins.json",
+      "bytes": 1755,
+      "sha256": "581221cfbeec9757b5097f50ac8dff885b957729039667a7dbb33fa784ccbb26"
+    },
+    {
+      "path": "source-completeness-gate.json",
+      "bytes": 2614,
+      "sha256": "5ec3a67891148c6b658802b3d72b0585f6cf3c9a850edda91b6aecf630af8c74"
+    },
+    {
+      "path": "static-notify-gate.json",
+      "bytes": 687,
+      "sha256": "31b0979b8211ae0460d18ebbe8cb38b1c028e10f971d7a7a9655658648c50913"
+    },
+    {
+      "path": "review-closeout.md",
+      "bytes": 2399,
+      "sha256": "f9551cb1352a7bc444a6536a8abb01d0b6f16af82c4bdad05b7f119d6e0a8ca8"
+    },
+    {
+      "path": "native-author-originals/API-CONTRACT.md",
+      "bytes": 1732,
+      "sha256": "882a1485477d8502b6a4fe4a33297509a49cc33fa5bd952358838b969c0d0ed8"
+    },
+    {
+      "path": "native-author-originals/api-contract.json",
+      "bytes": 994,
+      "sha256": "a339d949a64af1570c0528efc00887e04dab0d3ad7668017689e1eca1aaf76b2"
+    },
+    {
+      "path": "native-author-originals/evidence-manifest.json",
+      "bytes": 1706,
+      "sha256": "a4d3a5a24d0fdb702067218f82831e3f9e25fdb81c09ecf55aa1db5d9788b6d8"
+    },
+    {
+      "path": "native-author-originals/focused5-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-author-originals/focused5-attempt1.stdout",
+      "bytes": 7483,
+      "sha256": "7c1f183b48c61e53204ec9811534fca8a20baa32b63be94e84cc4048ad4ff558"
+    },
+    {
+      "path": "native-author-originals/focused5-pre-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-author-originals/focused5-pre-final.stdout",
+      "bytes": 6739,
+      "sha256": "6ee3f09bd394fa6589cddef2d09ecfb54cf166f859932efad5800aa32bb44bd8"
+    },
+    {
+      "path": "native-author-originals/focused5-runtime.json",
+      "bytes": 1047,
+      "sha256": "516c8195aa23c414207eff788f4b120c1e2b308b8ecf7c6341e2c1ae494e3d89"
+    },
+    {
+      "path": "native-author-originals/focused5.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-author-originals/focused5.stdout",
+      "bytes": 7918,
+      "sha256": "3275ced9463af242befb71359d8a7825daec07439c992b09faae54f37f713ef6"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "at": 1792805114.2715664,
+  "exit": 1,
+  "rows": [
+    {
+      "path": "/home/chenkuichen/app",
+      "allocatedBytes": 138082000896
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees",
+      "allocatedBytes": 52272230400
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast",
+      "allocatedBytes": 32532549632
+    },
+    {
+      "path": "/home/chenkuichen/app/test.worktrees",
+      "allocatedBytes": 28687618048
+    },
+    {
+      "path": "/home/chenkuichen/app/test",
+      "allocatedBytes": 8074625024
+    },
+    {
+      "path": "/home/chenkuichen/app/.retired",
+      "allocatedBytes": 5891837952
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-courses",
+      "allocatedBytes": 4225138688
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-courses.worktrees",
+      "allocatedBytes": 3584081920
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-agent-bridge",
+      "allocatedBytes": 1087639552
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast-formal",
+      "allocatedBytes": 682303488
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-agent-bridge.worktrees",
+      "allocatedBytes": 434728960
+    },
+    {
+      "path": "/home/chenkuichen/app/test-research",
+      "allocatedBytes": 354320384
+    },
+    {
+      "path": "/home/chenkuichen/app/sm-asrfix",
+      "allocatedBytes": 254910464
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "T-native-public-final-readback/v1",
+  "at_utc": "2026-10-24T17:23:29.492406+00:00",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "decision": "NATIVE_PUBLIC_FINAL_REPORTS_FINAL_RED_RAW_PROOF_NOT_DELIVERED",
+  "native_list_exact_match": {
+    "id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adce5b9aaf08323a321e1c96c68c243",
+    "title": "Modify allowlist for Cloud task",
+    "status": "ready",
+    "updated_at": "2026-10-24T17:10:43.356101989Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 4,
+      "lines_added": 116,
+      "lines_removed": 24
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "role": "Assistant response • Completed",
+  "author_final_status_claim": "RED / incomplete",
+  "claim_evidence_level": "native public assistant final self-report only; no execution/TAP streams or source-before/executed raw in the unique native diff",
+  "author_reported_commands": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "podcast/tools/record-research-mainline-missed.mjs"
+      ],
+      "author_declared_result": "PASS",
+      "independent_command_stream_available": false
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "podcast/tools/settle-research-mainline.mjs"
+      ],
+      "author_declared_result": "PASS",
+      "independent_command_stream_available": false
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "author_declared_result": "PASS",
+      "independent_command_stream_available": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "author_declared_result": "FINAL_RED",
+      "author_claimed_pass": 17,
+      "author_claimed_fail": 36,
+      "independent_command_stream_available": false
+    }
+  ],
+  "author_claimed_final_failures": "compute-verdicts temporary dependency-closure fixtures do not copy newly imported podcast/tools/lib/calendar-source-binding.mjs",
+  "author_claimed_passes": "bound MISSED drift regression and existing MISSED/settlement cases shown in final output",
+  "author_claimed_no_postfinal_edits_or_rerun": true,
+  "author_claimed_commit": "77e0e5ecaf8146c805fa0a1b149e0d554de0441c",
+  "author_claimed_PR_metadata": true,
+  "commit_and_PR_not_independently_read_back": true,
+  "runtime_Node_version_not_returned": true,
+  "actual_final_executed_source_bytes_not_returned": true,
+  "source_or_proof_accepted": false,
+  "source_before_and_test_raw": "NOT_INCLUDED_IN_UNIQUE_NATIVE_DIFF",
+  "TUI_openings": 1,
+  "TUI_restarts": 0,
+  "TUI_apply_actions": 0,
+  "TUI_diff_view_actions": 0,
+  "hidden_reasoning_views": 0,
+  "additional_Cloud_tasks": 0,
+  "second_diff_reads": 0,
+  "client_closed": true
+}

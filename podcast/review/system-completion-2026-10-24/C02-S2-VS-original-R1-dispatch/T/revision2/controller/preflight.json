@@ -1,0 +1,47 @@
+{
+  "schema": "R1-revision2-transport-preflight/v1",
+  "status": "READY_FOR_ROOT_PIN_NOT_SUBMITTED",
+  "owner": "T",
+  "at_utc": "2026-10-24T18:54:36.448623+00:00",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/actual-author-prompt.md",
+    "bytes": 91561,
+    "sha256": "687d8c0c4ce9c1116c2f4d44157ebfc0d544c0f0f403620a1c55679b04dc4a89"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 91561,
+    "Unicode_codepoints": 72411,
+    "UTF16_code_units": 72411
+  },
+  "all_3_transport_limits_PASS": true,
+  "exact_three_added_docs_only": true,
+  "all_original_source_test_fixture_bytes_unchanged": true,
+  "all_remaining_authority_workorder_Pi_map_Done_raw_ruling_words_preserved_exact": true,
+  "original_source_body_nonedit_segments_verified": true,
+  "current_source_grant_overrides_historical_identities": true,
+  "new_receipt_full_once": true,
+  "complete_three_Git_authorities_required_not_skipped": true,
+  "original_R1_author_execution_used": false,
+  "prior_transport": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/execution/native-submit-413-readback.json",
+    "bytes": 930,
+    "sha256": "1a868169ac331f1b15433aa506f0bcb56903f1480f53dd3f967ec578c86d7866",
+    "state": "NATIVE_CREATE_TASK_HTTP413_NO_TASK_ID_STOP_NO_RESUBMIT",
+    "task_id": null,
+    "author_execution": 0,
+    "old_API_create_attempts": 1,
+    "uncertain": false,
+    "old_marker_reused": false
+  },
+  "Root_named_release_pending": true,
+  "submit": 0,
+  "product_tests_models_Pi": 0,
+  "source_or_test_or_Git_index_refs_writes": 0,
+  "all_final_acceptance_gates_held": true
+}

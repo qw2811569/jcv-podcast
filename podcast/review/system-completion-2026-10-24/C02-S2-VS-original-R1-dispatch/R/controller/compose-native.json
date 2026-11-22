@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "stdin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-task.md",
+    "bytes": 59600,
+    "sha256": "09d269c35ab3c1d6677625972a68f062ad39f546fb78db9875f9ff6d24d80595"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-preamble.md",
+    "bytes": 852,
+    "sha256": "11bf06964e7d35b7b8bd42bf934ad557628095093df92d66b5bd23985de02a5b"
+  },
+  "started_at_utc": "2026-10-24T19:07:57.733075+00:00",
+  "ended_at_utc": "2026-10-24T19:07:57.904239+00:00",
+  "elapsed_ns": 171151785,
+  "exit": 0,
+  "stdout_actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/actual-author-prompt.md",
+    "bytes": 104412,
+    "sha256": "f6272177a4c2133c160afa36e29bcb18587ee5e815e7dce2b18861e53b0a3a1a"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native_context_source": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "native_context_transform": "Official compose retains complete generated context content and inserts current physical cwd/repo identity line before JCV_SHARED_CONTEXT_END; context raw whole-page substring is not an applicable exact check. stdout is preamble.rstrip(LF)+LF+native-context.rstrip(LF)+LF+task.",
+  "no_Cloud_submit": true
+}

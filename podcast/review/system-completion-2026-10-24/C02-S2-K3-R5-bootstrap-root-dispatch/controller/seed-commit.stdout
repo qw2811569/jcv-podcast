@@ -1,0 +1,34 @@
+[p3/calendar-child-k3-20261024 1e496691] chore: seal K3 R5 bootstrap fail-closed native seed
+ 33 files changed, 2043 insertions(+), 20 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/review-package.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/source-seal.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/stream-provenance-correction.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.command.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.end.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.runtime.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.start.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/bootstrap-lifecycle-matrix.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/combined-source-vs-84ee.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.command.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.end.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.runtime.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.start.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/r4-string-only.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/region-helper-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/report.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/result.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-pi-final-review/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-pi-final-review/report.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-root-dispatch/seed-inputs/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-root-dispatch/seed-inputs/provenance.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-work-order/root-seed-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-work-order/work-order.md

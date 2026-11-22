@@ -1,0 +1,41 @@
+{
+  "schema": "root-evidence-manifest/v1",
+  "original_pi_manifest_unchanged": true,
+  "files": [
+    {
+      "path": "manifest.json",
+      "bytes": 1120,
+      "sha256": "b80894447e83b2fdb2d7750305d073787fc93a690d13e3dad3ddd1062304adb0"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 1348,
+      "sha256": "5823ac00557c1f41dfb63d3d471f03faa5eb2efe76485cdfb5ae0adb1486c431"
+    },
+    {
+      "path": "pins-before.json",
+      "bytes": 42580,
+      "sha256": "1eaec1a0289c70be1b7af88d3bc9f14ebf6800f08d3e27f6a0cd4f8de9d765d8"
+    },
+    {
+      "path": "report.md",
+      "bytes": 4445,
+      "sha256": "21a95d2c8db242d05b192a27b7a02f8a485b389840f18ebc31659698067568e0"
+    },
+    {
+      "path": "root-mcp-envelope.json",
+      "bytes": 1171,
+      "sha256": "beac1b81d139ce7f061fde0a355c8aa8f2739172ff36ae3e19e01937d00deb31"
+    },
+    {
+      "path": "root-prompt.txt",
+      "bytes": 3767,
+      "sha256": "22f54072c2436d9858081895df98b7baca66d3b5341ee3174e9a867a7250aacf"
+    },
+    {
+      "path": "root-source-decision.json",
+      "bytes": 1431,
+      "sha256": "a7d0b8c0cc3067d00804ee346b3a4679a427d4b74d3b57b7ff947358976b5db4"
+    }
+  ]
+}

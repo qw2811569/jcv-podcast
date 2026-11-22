@@ -1,0 +1,532 @@
+{
+  "schema": "c08-prewrite-grant-readiness-input-pins/v1",
+  "status": "READINESS_DRAFT_NOT_DISPATCHABLE",
+  "captured_at": "2026-10-24T17:20:29.863817+00:00",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "accepted_readback_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "readback_is_not_M_X_native_source": true,
+  "shared_context": {
+    "check_status": "PASS",
+    "revision": 89,
+    "state_sha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "AI_CONTEXT_sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce",
+    "check_command": "python3 /home/chenkuichen/.config/jcv-development/shared-context.py check"
+  },
+  "graph": {
+    "skill": "/home/chenkuichen/.codex/skills/codebase-memory/SKILL.md",
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "exact_paths_checked": 18,
+    "paths_and_tools_scope": "outside_project",
+    "direct_source_fallback": true,
+    "reindexed": false,
+    "negative_claim_scope": "only the named existing C08 public producer/consumer path and its selected lock/policy dependencies"
+  },
+  "original_C08_acceptance_scope": "Six-file current-baseline port, shared source-freeze caller extraction, H1 historical source-receipt fix and bounded B1/B2/B3/B4 local API/source regressions. More than H1-only; not whole C08 native/canonical/system acceptance.",
+  "documents": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/proposal.md",
+      "bytes": 13281,
+      "sha256": "e64005d410cae1c696984568525212f5b263c18aecb2535ff6f215cb066fd33f",
+      "read_scope": "full original native proposal; historical route-pending text superseded only by owner choice"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/pins.json",
+      "bytes": 22143,
+      "sha256": "526fae53096fbada1911caf1babc5008fe5e4594832ecf4b9aef8e239890f8fe",
+      "read_scope": "source authority catalog metadata"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/owner-route-choice.json",
+      "bytes": 846,
+      "sha256": "b922a5cce5b3d5fbdc0630685b779552347a70f43d05ae3bc16960d63b0aad5e",
+      "read_scope": "full owner route choice"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/transport-capability-readback.md",
+      "bytes": 4565,
+      "sha256": "42f415e39496f5c6b8d6c92f48c35652bb527a1eb335434b8ed22c440da4e391",
+      "read_scope": "full prior capability readback; not a fresh provider/credential check"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08/work-order.md",
+      "bytes": 4918,
+      "sha256": "0a72bc05219f135f46768154e999a710d72fb29064ca56a9f494b7665cf32a1f",
+      "read_scope": "full original six-path C08 R2 scope and rejection/rollback"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-pi-review/report.md",
+      "bytes": 10532,
+      "sha256": "933ed78a883abd6071144fc04d717b65029341d74e29c0aaf47a3a853423153e",
+      "read_scope": "acceptance boundary opening and necessary H1 sections only; not a new full evidence-bank review"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-pi-review/summary.json",
+      "bytes": 4859,
+      "sha256": "80418fd4ac70eb835e509dcf9ea1fd1030ef23744b5c8d9ec5f8984c1039ad6c",
+      "read_scope": "accepted scope and evidence-layer/nonacceptance fields"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-native-web-20261024/remaining-native-web-work-order.md",
+      "bytes": 12665,
+      "sha256": "38e9e2061b877bc5fcdea8609e8990b3b48814e4d74b7f2281aa2b80fc41ffe3",
+      "read_scope": "full original native packet/raw3 finite work order"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/work-order-final.md",
+      "bytes": 23695,
+      "sha256": "7e0c6fb99c96092e225e7fe55a6c63e409484ee858bcecfe0c6b4db72691afe6",
+      "read_scope": "ownership allowlist lines 21-43 only; no live status check"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/work-order-final.md",
+      "bytes": 18770,
+      "sha256": "b1f43f4d872afc62a942bf4fdab332ab8fe02c31eddefad738c073449e1ed136",
+      "read_scope": "allowlist/Root ruling and original X packet-lineage/consumer exclusions"
+    }
+  ],
+  "source_catalog": [
+    {
+      "path": "podcast/tools/lib/production-lock.mjs",
+      "bytes": 3397,
+      "sha256": "7cba78028376deeda854770cb7c46f64a79de8f0b2fec09868b1411e2fa79f4a",
+      "git_blob": "1abee493a1824b8a852af7fb487e3e8e0117c111",
+      "index_blob": "1abee493a1824b8a852af7fb487e3e8e0117c111",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 8,
+          "text": "export function productionLockPath(podcastDir) {",
+          "line_sha256": "e3e9eb5b2f1e0b32a50f2f3f12c7c1de707a3fefb9d72a467854939ba4b61264"
+        },
+        {
+          "line": 38,
+          "text": "export async function withProductionLock(podcastDir, fn) {",
+          "line_sha256": "be74cbae0990bcfe5f128a1c1078b22bcf5004ef3a1e2a90f495d5276e481dd9"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/podcast-friday-author-trigger.sh",
+      "bytes": 2203,
+      "sha256": "3fb8956b4526e8cc88baeb55136c83b9f1f472583d7277d195d9a0e3be96e0d3",
+      "git_blob": "e039fe12bcf4a8e1d794a1e368939713ea4e1da4",
+      "index_blob": "e039fe12bcf4a8e1d794a1e368939713ea4e1da4",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 8,
+          "text": "LOCK=\"$PODCAST_DIR/data/author-jobs/worker.lock\"",
+          "line_sha256": "a297aae1ebaf13e0a1e056812f46f071d0f789c06b395aa277adb1535351138b"
+        },
+        {
+          "line": 16,
+          "text": "AUTHOR_RESULT=\"$(\"$NODE_BIN\" \"$PODCAST_DIR/tools/run-podcast-author-job.mjs\")\"",
+          "line_sha256": "870032ee872d32c6035b0e127d1fe3c553ccc911dcc46d8639adf4157a7b6b72"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "git_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "index_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 165,
+          "text": "async function withAuthorWorkerLock(root, fn) {",
+          "line_sha256": "502355add64bc96c4f4395f5daf371ecd904ca19e57d02dc558fd869e9e206b7"
+        },
+        {
+          "line": 409,
+          "text": "export async function runAuthorJob(options = {}) {",
+          "line_sha256": "80ab3c0c72ecd12c87f1ecf560984f19fc2c9276478d7f9c55dc8e86e5dd6c91"
+        },
+        {
+          "line": 821,
+          "text": "  const freezeResearchSources = (expectedSha = null) => freezeSharedResearchSources({",
+          "line_sha256": "0acb90951fee76edd4427a06969840dc4ae43559d24c2dda5683cc1425c809b2"
+        },
+        {
+          "line": 939,
+          "text": "      const result = await runner('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', briefFile], {",
+          "line_sha256": "77eada231f95213127747bf1dafa4b90736b26c9ea72169285ca200419461cf2"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "git_blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "index_blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 60,
+          "text": "export function inspectCoworkHandoff({",
+          "line_sha256": "eea6611ed7a752abc212db7fd5303d82db8f62fd7332d3c6076bf5c4b0920cdf"
+        },
+        {
+          "line": 165,
+          "text": "export function buildCoworkHandoffPlan({",
+          "line_sha256": "2f3431a0feeb968d1a9b8a8e6e5c75e302422d5f0f940ea8af3700275ee68a8a"
+        },
+        {
+          "line": 267,
+          "text": "export function executeCoworkHandoffPlan({",
+          "line_sha256": "5532c45a2e79c7a024e03f13f7b837644308614ade5466f16e614486f4eb5840"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "git_blob": "25316484ddb319f3f484829528f76bf04c855132",
+      "index_blob": "25316484ddb319f3f484829528f76bf04c855132",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 25,
+          "text": "export function freezeResearchSources({",
+          "line_sha256": "127a2182371abe636b91a8ff8df0cb0220f26d80851e6577925b7263b06569c1"
+        },
+        {
+          "line": 58,
+          "text": "    created_by: 'claude-code-author', window: windowId, attempt,",
+          "line_sha256": "bd07dedcf2cd05b93bdeaac7028b57c788e14494d8a897f99eb3eb0bd3df8c42"
+        },
+        {
+          "line": 83,
+          "text": "export function inspectSourceFreeze({ podcastDir, episode, entry }) {",
+          "line_sha256": "3dd5a90b706d53aa0bdf63fb86344e4d3519582da6ac200b55d939465c858637"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-policy.mjs",
+      "bytes": 693,
+      "sha256": "a0c23cff57a34001cc6f152c01748dc5300389604c757a3862209432dbac84ba",
+      "git_blob": "fcfe20d9d395c969eebeecbcebc2a215c465d8f8",
+      "index_blob": "fcfe20d9d395c969eebeecbcebc2a215c465d8f8",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 12,
+          "text": "export function podcastAuthorRole(entry) {",
+          "line_sha256": "b7cbcf2c63fa081422bdff83bc4b58b12e6572f490a4f0583dfa33b324370582"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.mjs",
+      "bytes": 15104,
+      "sha256": "394c7ddf3a09975923e34695edec151c0c81a4e6bc49f1703552ae2a7b30ec1e",
+      "git_blob": "754f14a83cd7ee271f8f925176764b9fa47b1063",
+      "index_blob": "754f14a83cd7ee271f8f925176764b9fa47b1063",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 121,
+          "text": "export function acquireGuard({ podcastDirArg, episodeArg, replay = false, actor = 'code' }) {",
+          "line_sha256": "5053f6f472bb50d4047abb193a5f37203a0a1e3578deb90854b79075708ea853"
+        },
+        {
+          "line": 200,
+          "text": "export function releaseGuard({ podcastDirArg, episodeArg, token }) {",
+          "line_sha256": "fa30b8531446fbb67a7f4a4c4f5c26d8c63e29e59a7f7b1afbff1def36e1237f"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "git_blob": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "index_blob": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 250,
+          "text": "export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {",
+          "line_sha256": "5bb460b164413a4f380d02bd3246bc23c056a4adc63ad53992e4c1ce5c1249df"
+        },
+        {
+          "line": 499,
+          "text": "export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], ...options }) {",
+          "line_sha256": "a388e47428a85c51a1b6b268d67b2fc232519824c80fa87d769491413f311076"
+        },
+        {
+          "line": 534,
+          "text": "export function readWebNormalPacket({ stagingRoot, episode, packetId }) {",
+          "line_sha256": "f5d05e0c73733da7469c402c4ebcdf4e911c14547b33e8923329de357271629b"
+        },
+        {
+          "line": 911,
+          "text": "export function stageWebNormalRaw3({",
+          "line_sha256": "1b0aff4e26d02b6f2501a584b0c935e5a9e0d14519cd4774488139090b7b1779"
+        },
+        {
+          "line": 1061,
+          "text": "export function readNormalLineage({ podcastDir, episode, airDate, slotType }) {",
+          "line_sha256": "412c6fee8529532e99e7259ece6439190069c931f62e36476d6bd4d463ea7bcb"
+        },
+        {
+          "line": 1080,
+          "text": "export function planCanonicalCutover({ podcastDir, stagingRoots = [], episode, airDate, slotType }) {",
+          "line_sha256": "d5b891a76dc0bff56db3c128815e921b6f8eef823928a4b7fe21149c8b30097c"
+        },
+        {
+          "line": 709,
+          "text": "function captureRevisionContext({ root, core, packetId, subject, identity }) {",
+          "line_sha256": "fc055e2bef2e5cca2812ccae6b00717c20ce466aafe9399d03268efce389fd76"
+        },
+        {
+          "line": 656,
+          "text": "function receiptDocument(reservation, { reservationSha, envelopeSha, mergedSha }) {",
+          "line_sha256": "169558acb46ab4aa22d93d63fb8caa8478450065cff7716b238290de24a7ab10"
+        },
+        {
+          "line": 886,
+          "text": "function completeRevision({ authorityRoot, paths, reservation, raw, derived, faults }) {",
+          "line_sha256": "d13d419b4c01b4080fd2447aabee66926deb8082a8e0b7d2158dddc248be4fb5"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "git_blob": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "index_blob": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 214,
+          "text": "export async function runInboxJob({",
+          "line_sha256": "c1f9e82a34ffa8a44adaa01fb6b5cb9ebd5dfc74c05897a559086ea32e7c092c"
+        },
+        {
+          "line": 429,
+          "text": "async function adopt(ctx) {",
+          "line_sha256": "f1593e43c63c7c521eb754cd62f9a2eb38e88b254dfadee0411a60f0cb52e177"
+        },
+        {
+          "line": 369,
+          "text": "async function processEnvelope(ctx) {",
+          "line_sha256": "d6ac6b3f0da1d33bbc18a20a87ecf3af9ed70539c1aea3b347625af9c78bef8f"
+        },
+        {
+          "line": 39,
+          "text": "export const REQUEST_ID_RE = /^\\d{8}T\\d{6}Z-[a-z0-9]{6,32}$/u",
+          "line_sha256": "63f9ec2062d202e3dc0f9be3f948012da91d1ccbea96905b7b57ecff154ed9b9"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "git_blob": "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      "index_blob": "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 157,
+          "text": "export function deliveryProposal(root, ep, proposalDir) {",
+          "line_sha256": "a80ac048039945ab9414fb06a4d2314f2f309d1ce8f8006a342b2be976625d1c"
+        },
+        {
+          "line": 172,
+          "text": "export function deliverySubject(root, ep, attempt) {",
+          "line_sha256": "eeee63da892ae9e7d4004413cbddbfb5538427ddfe51e5e17a2b7d91a08b0b64"
+        },
+        {
+          "line": 177,
+          "text": "export function adoptDelivery(root, ep, proposal) {",
+          "line_sha256": "515392aad19c8d36bdb5586774a6a70bd121225fec6d94b0c132fcc1ff4d6ef6"
+        },
+        {
+          "line": 235,
+          "text": "export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,",
+          "line_sha256": "7e52e876fec3ecc5ff0f4d9141be40d45bfde8891635805d817e57c27302f4cc"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 10073,
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "git_blob": "e6ad7731d93523068e36897e2f0faf86e5d29e01",
+      "index_blob": "e6ad7731d93523068e36897e2f0faf86e5d29e01",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 45,
+          "text": "export async function productionTick({ inbox = async () => ({ status: 'DISABLED', blocks_consumers: false }),",
+          "line_sha256": "37107d20b0df7e6ba518522ed06fd346c756f3794e7c632ae7a246f5a718b3e4"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+      "git_blob": "ddc1a059f19ecda9553c71169ef46867d153a857",
+      "index_blob": "ddc1a059f19ecda9553c71169ef46867d153a857",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": true,
+      "readback_anchors": [
+        {
+          "line": 43,
+          "text": "export const INBOX_TRANSACTION_MARKER = 'inbox-transaction.json'",
+          "line_sha256": "b1df0405ed1e883470a1f4a8afa113be7bca338d77d248fb096f804651edbbd1"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "git_blob": "1fbc383ce6cf749791c1bd7f723e1c36f6965702",
+      "index_blob": "1fbc383ce6cf749791c1bd7f723e1c36f6965702",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "git_blob": "1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",
+      "index_blob": "1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "git_blob": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "index_blob": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.test.mjs",
+      "bytes": 33737,
+      "sha256": "a6b82c332af1f5a72cbf3184a0070fccedb91db3d8c6ad156f658b1c9c0008de",
+      "git_blob": "552b4a047b6c17c987578eb822aa16157f9f8a36",
+      "index_blob": "552b4a047b6c17c987578eb822aa16157f9f8a36",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "bytes": 119677,
+      "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3",
+      "git_blob": "fa83408cca0c7e79554d9e570b78d3eb4bee817e",
+      "index_blob": "fa83408cca0c7e79554d9e570b78d3eb4bee817e",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.test.mjs",
+      "bytes": 25820,
+      "sha256": "a3159bd4d92fc93c37699d229895878147324b0eb216da1811e375a6b5a789ed",
+      "git_blob": "d4ad7415fc4cde436109d0d908582e3035d4f970",
+      "index_blob": "d4ad7415fc4cde436109d0d908582e3035d4f970",
+      "index_mode": "100644",
+      "physical_exact_HEAD": true,
+      "index_exact_HEAD": true,
+      "semantic_read": false,
+      "purpose": "existing-test path/byte ownership pin only; no suite execution or full semantic review"
+    }
+  ],
+  "public_port_disposition": {
+    "global_request_grant_BUSY": "MISSING; existing worker mutex is not an exported durable native grant",
+    "same_packet_lineage": "EXISTING_STAGING_ONLY",
+    "generic_native_headless_transport": "NOT_PROVEN_BY_ORIGINAL_TRANSPORT_READBACK; no fresh provider action",
+    "canonical_same_lineage_consumer": "MISSING; existing staged/canonical consumers do not bind web lineage",
+    "M_handoff_required_before_overlapping_source": true,
+    "X_handoff_required_before_web_delivery_edits": true
+  },
+  "allowlist_status": "No new product allowlist authorized; original C08 six paths and current M/X ownership remain authoritative; proposed out-of-scope policy/inbox ports require named Root disposition",
+  "work_order": {
+    "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/prewrite-grant-readiness/work-order-draft.md",
+    "bytes": 12572,
+    "sha256": "6327c27a43c5720a12f21b0979c4c8381e472e2113de05b7600499c846b6c3ac"
+  },
+  "validation": {
+    "kind": "STATIC_SOURCE_AND_METADATA_READBACK_ONLY",
+    "selected_products_exact_HEAD_and_index": 18,
+    "selected_product_status_empty": true,
+    "ignore_check_exit": 1,
+    "ignored_owned_paths": [],
+    "git_add_performed": false,
+    "source_test_changes": 0,
+    "product_tests_probes": 0,
+    "Cloud_Pi_Claude_provider_remote_service_calls": 0,
+    "credential_values_read": false,
+    "refs_index_changes": false,
+    "whole_repository_scan": false,
+    "budget_or_API_release_granted": false,
+    "owned_paths": [
+      "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/prewrite-grant-readiness/work-order-draft.md",
+      "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/prewrite-grant-readiness/input-pins.json"
+    ]
+  }
+}

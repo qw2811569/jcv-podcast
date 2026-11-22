@@ -1,0 +1,30 @@
+{
+  "schema": "c02-design-native-completion/v1",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "session": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "native_final_at": "2026-10-24T01:30:01.439Z",
+  "native_stop_reason": "stop",
+  "native_final_line_bytes": 1262,
+  "native_final_line_sha256": "5e1eb2450bf5d54c1118b85fa32c07df27b800a7e01f6721053244876f6f8720",
+  "mcp_function_cell": "62",
+  "mcp_return_not_yet_received": true,
+  "process_observation": "3329904 3225298 Sat Oct 24 09:14:26 2026 Sl         17:21",
+  "pid_identity_candidate": 3329904,
+  "pid_thread_match": "Single Pi process observed plus exact native session activity; argv only pi, do not infer exclusive ownership without parent command/session mapping.",
+  "signals_sent": false,
+  "review_recalled": false,
+  "reports": {
+    "report.md": {
+      "bytes": 32030,
+      "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a"
+    },
+    "report.json": {
+      "bytes": 22144,
+      "sha256": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33"
+    },
+    "evidence-manifest.json": {
+      "bytes": 44665,
+      "sha256": "f7aef44e3b60cfe2a94db0beba3d685db83c662970d1a6355bfdfe294e3bfb3f"
+    }
+  }
+}

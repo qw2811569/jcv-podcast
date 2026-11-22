@@ -1,0 +1,141 @@
+diff --git a/podcast/tools/research-mainline-strategy.test.mjs b/podcast/tools/research-mainline-strategy.test.mjs
+index f6a49d8a15c9c8a530aa5aa7c74093aa745a764d..69dffff20dafd1738036b3e7ae6259f798b47639 100644
+--- a/podcast/tools/research-mainline-strategy.test.mjs
++++ b/podcast/tools/research-mainline-strategy.test.mjs
+@@ -1,69 +1,75 @@
+ import assert from 'node:assert/strict'
+ import {
+   mkdirSync,
+   mkdtempSync,
+   rmSync,
+   writeFileSync,
+ } from 'node:fs'
+ import { tmpdir } from 'node:os'
+ import { dirname, join } from 'node:path'
+ import test from 'node:test'
+ 
+ import {
+   CANONICAL_RESEARCH_MAINLINE_INDEX,
+   CANONICAL_RESEARCH_MAINLINE_POLICY,
+   RESEARCH_MAINLINE_INDEX_CONTRACT,
+   RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
++  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+   RESEARCH_MAINLINE_POLICY_CONTRACT,
+   RESEARCH_MAINLINE_REVIEW_CONTRACT,
+   RESEARCH_MAINLINE_SIGNOFF_CONTRACT,
+   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
+   RESEARCH_MAINLINE_STRATEGY_ID,
+   RESEARCH_MAINLINE_UNIVERSE_CONTRACT,
+   ResearchMainlineStrategyError,
+   deriveResearchMainlineVerdict,
+   enforceResearchMainlineFourWeekReview,
+   researchMainlineSha256Bytes,
+   validateResearchMainlineIndex,
+   validateResearchMainlineCandidateUniverse,
+   validateResearchMainlineIssuance,
+   validateResearchMainlinePolicy,
+   validateResearchMainlineReview,
+   validateResearchMainlineSignoff,
+   validateResearchMainlineSettlement,
+ } from './lib/research-mainline-strategy.mjs'
+ import { assertNoIssuanceTerminalTiming, checkResearchMainlineStrategyState, main as checkMain } from './check-research-mainline-strategy.mjs'
+ 
+ import { RAW_MANIFEST_PATH, deriveResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
+ 
+ function sealRawManifest(podcastDir) {
+   writeJson(join(podcastDir, RAW_MANIFEST_PATH), deriveResearchMainlineRawManifest(podcastDir))
+ }
+ 
+ const H = (seed) => researchMainlineSha256Bytes(seed)
+ 
++test('v4 issuance contract has an independent public identity', () => {
++  assert.equal(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, 'research-mainline-shadow-issuance-v4')
++  assert.notEqual(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, RESEARCH_MAINLINE_ISSUANCE_CONTRACT)
++})
++
+ function clone(value) {
+   return JSON.parse(JSON.stringify(value))
+ }
+ 
+ function addDays(value, days) {
+   const date = new Date(`${value}T00:00:00Z`)
+   date.setUTCDate(date.getUTCDate() + days)
+   return date.toISOString().slice(0, 10)
+ }
+ 
+ function weekday(value) {
+   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${value}T00:00:00Z`).getUTCDay()]
+ }
+ 
+ function writeJson(path, value) {
+   mkdirSync(dirname(path), { recursive: true })
+   const raw = `${JSON.stringify(value, null, 2)}\n`
+   writeFileSync(path, raw)
+   return H(raw)
+ }
+ 
+ function artifactRef(path, seed = path) {
+   return { path, sha256: H(seed) }
+ }
+ 
+diff --git a/podcast/tools/run-research-mainline-job.test.mjs b/podcast/tools/run-research-mainline-job.test.mjs
+index b0713ac21634c7f9b3243741ec9610e52a40e7a4..0cd1d7a957b073efb324f0112cd96d08450a941a 100644
+--- a/podcast/tools/run-research-mainline-job.test.mjs
++++ b/podcast/tools/run-research-mainline-job.test.mjs
+@@ -14,50 +14,56 @@ import { prepareResearchMainlineCalendar } from './prepare-research-mainline-cal
+ // Fixtures copy real bytes (real files, not symlinks: Node would realpath back
+ // into the production tree) and run the real validators and checker.
+ const REAL = path.resolve(import.meta.dirname, '..')
+ const EVAL = 'data/strategy-evaluation'
+ const INDEX = `${EVAL}/research-mainline-shadow-index.json`
+ const HOLIDAYS_2026 = 'ep58/下週族群風向/twse-holiday-schedule.json'
+ const sha = raw => createHash('sha256').update(raw).digest('hex')
+ 
+ test('選股 writer 不載入圖卡 producer；圖卡改壞不得讓研究主線在 import 階段死掉', () => {
+   const source = fs.readFileSync(path.join(import.meta.dirname, 'run-research-mainline-job.mjs'), 'utf8')
+   assert.match(source, /from '\.\/lib\/run-child\.mjs'/u)
+   assert.doesNotMatch(source, /from '\.\/run-podcast-card-job\.mjs'/u)
+ })
+ 
+ test('v4 calendar source CLI transport is closed and all-or-nothing', () => {
+   const descriptor = { profile: 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1',
+     binding_ref: { path: 'data/calendar-source-bindings/ep68/binding.json', bytes: 1, sha256: 'a'.repeat(64) },
+     view_generation: 'b'.repeat(64) }
+   const parsed = parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
+     '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
+     '--calendar-source-json', JSON.stringify(descriptor)])
+   assert.deepEqual(parsed.calendarSource, descriptor)
+   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', JSON.stringify(descriptor)]),
+     /requires all four flags/u)
+   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', '{']), /must be JSON/u)
++  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
++    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
++    '--calendar-source-json', 'null']), /cannot be null/u)
++  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
++    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
++    '--calendar-source-json', JSON.stringify({ ...descriptor, extra: true })]), /closed/u)
+ })
+ 
+ function tree(t) {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mainline-job-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+   return {
+     root,
+     copy(rel, to = rel) {
+       fs.mkdirSync(path.dirname(path.join(root, to)), { recursive: true })
+       fs.copyFileSync(path.join(REAL, rel), path.join(root, to))
+     },
+     write(rel, value) {
+       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
+       fs.writeFileSync(path.join(root, rel), typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value, null, 2))
+     },
+     read: rel => fs.readFileSync(path.join(root, rel)),
+     exists: rel => fs.existsSync(path.join(root, rel)),
+   }
+ }
+ 
+ function snapshot(root) {
+   const out = {}
+   const walk = dir => {
+     for (const name of fs.readdirSync(dir)) {
+       const full = path.join(dir, name)

@@ -1,0 +1,1 @@
+本票是 P3 原 V/S 互斥候選開發。共用頁是 controller 當下驗證的環境 facts；真 Cloud execution root 只取本 task checkout，不把 controller cwd 當 Cloud 主機。K2 未接受、K3 窄採仍待合版；只照本 owner 原 scope、Root amendments、單次 focused 與 first-RED 停點施工。無 VM／CI／部署／auth／通知／外部金融 API 或自行派模型權。

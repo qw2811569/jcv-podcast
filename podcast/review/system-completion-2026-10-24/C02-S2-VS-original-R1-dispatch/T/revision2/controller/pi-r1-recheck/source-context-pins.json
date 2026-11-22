@@ -1,0 +1,169 @@
+{
+  "schema": "T-R1-recheck-source-context/v1",
+  "at_utc": "2026-10-24T19:34:55.613876+00:00",
+  "scope": "necessary caller/parse/required/write/catch/legacy tests + actual frozen K2 B schema/range/PIN/leaf + existing calendar-for-issuance callee",
+  "context_bytes": 112259,
+  "context_sha256": "ac43fc2db92ecfc93de72c135993cbd10ba8bd74fc8c61dbfb0badd783241e5b",
+  "sources": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "full_file_bytes": 11200,
+      "full_file_sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052",
+      "full_file_git_blob": "98e415329c278f27479a0dab41cf243e2ae05fa1",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 153,
+          "bytes": 11200,
+          "sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "full_file_bytes": 24013,
+      "full_file_sha256": "2b5dc3e70415c0839b69afb95b8f912434250f4392f7891cd592cca9506007af",
+      "full_file_git_blob": "bbce54563a755b8e38f41a45eea7e7b6e8879ddf",
+      "exact_ranges": [
+        {
+          "from": 57,
+          "through": 160,
+          "bytes": 4044,
+          "sha256": "e3133f247a9f8045e2c4bb7f3f88bf0731cf57e3676ddb18976826ec889c3d12"
+        },
+        {
+          "from": 333,
+          "through": 555,
+          "bytes": 11268,
+          "sha256": "48853c5df9de462bc7d90f0931d9159416f9b190fa08a7a844c4b31c51d23db3"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "full_file_bytes": 78792,
+      "full_file_sha256": "3b807118c0990c629c943079beb4f715cffb95ac90eac4d2998638b44e23979a",
+      "full_file_git_blob": "54d0e1d874e9bd3604955494eb973af7ab20e688",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 145,
+          "bytes": 11248,
+          "sha256": "6c96bb8e19bca4bf8904e6c59c5ddc577ac82c078d0d9366575f980d94dc96ce"
+        },
+        {
+          "from": 570,
+          "through": 650,
+          "bytes": 4435,
+          "sha256": "c829838763e578bedacb3d553015b770fc1ed497549c5a1009022ef876287d17"
+        },
+        {
+          "from": 1241,
+          "through": 1319,
+          "bytes": 4044,
+          "sha256": "101949bc98e514a1d2f6d946900ca495a47630f1a15002d1896d68c3281ad004"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "full_file_bytes": 10341,
+      "full_file_sha256": "6ae5bdddd8e5b7658cc417e943b43d17240332015174d7e0faa02a76600f46cc",
+      "full_file_git_blob": "e7f068ff6204d04432dda5307f119c8358aff390",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 155,
+          "bytes": 10341,
+          "sha256": "6ae5bdddd8e5b7658cc417e943b43d17240332015174d7e0faa02a76600f46cc"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.test.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "full_file_bytes": 47355,
+      "full_file_sha256": "ba42f3b200b3d22a96874d2be1b1ec57590ef947a96ffefe7b43a11f8f6b3deb",
+      "full_file_git_blob": "e720b43d049a1e07f8d29d9d4d776bbe78bcef29",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 145,
+          "bytes": 6808,
+          "sha256": "a63e868beb6afdc1c61eedffed6d86fe8af4a26f317ef75c8e0e09df000ce163"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.test.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "full_file_bytes": 21510,
+      "full_file_sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515",
+      "full_file_git_blob": "0d5debd5cca200cd617a40b5a78659ac69b2e014",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 585,
+          "bytes": 21510,
+          "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "full_file_bytes": 34204,
+      "full_file_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "full_file_git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 28,
+          "bytes": 2840,
+          "sha256": "a373bcaea6e9504b16ab317c16715bbf4384caae8060f8ab9ff938f82b5ee37d"
+        },
+        {
+          "from": 103,
+          "through": 116,
+          "bytes": 1537,
+          "sha256": "f91bc47363e95cb4f42b71bc0f5d5bca41219cdfb3689ad82b3002ba4dc66ce1"
+        },
+        {
+          "from": 174,
+          "through": 228,
+          "bytes": 11777,
+          "sha256": "8fd5960f31741f5a7c33ec907315e53b685cd91bc44860695c22de4fad4ebfef"
+        },
+        {
+          "from": 248,
+          "through": 256,
+          "bytes": 1973,
+          "sha256": "3b584ad738bb26aa72d8c62531f3d17a4df3cf10c7de8acf882ae0d610024645"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "full_file_bytes": 6632,
+      "full_file_sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "full_file_git_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 126,
+          "bytes": 6632,
+          "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85"
+        }
+      ]
+    }
+  ],
+  "all_3prod_3test_scope_considered": true,
+  "B_purpose_exists_in_real_B_KEYS_and_constructor": true,
+  "source_not_modified": true,
+  "tests_models_Pi_apply": 0
+}

@@ -1,0 +1,10 @@
+{
+  "project": "jcv-podcast-temp-review",
+  "generation": "2026-10-07T03:37:38Z",
+  "index_status": "ready",
+  "coverage_paths_checked": 18,
+  "tool_paths": "excluded subtree, freshness missing/not_tracked",
+  "contract_path": "no_recorded_issue but missing freshness",
+  "scope": "podcast/tools known_gaps",
+  "fallback": "exact current source reads and rg; no reindex; no graph-absence product claim"
+}

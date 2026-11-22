@@ -1,0 +1,24 @@
+{
+  "schema": "owner-extra-U1-test-only-approval/v1",
+  "source": "current user async reply",
+  "questionItemId": "[\"request_user_input_async\",\"call_ca8a446922e04496aa2cf39b3a7df007\",0]",
+  "owner_words_verbatim": true,
+  "owner_words": "核准這一次測試窄票",
+  "decision": "APPROVED_ONE_EXTRA_TEST_ONLY_TICKET",
+  "approved_proposal": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+    "bytes": 4828,
+    "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695"
+  },
+  "product_write_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs"
+  ],
+  "production_helper_changes_allowed": false,
+  "Cloud_implementations": 1,
+  "original_Pi_reviews": 1,
+  "automatic_further_fix": false,
+  "if_failed": "PRESERVE_AND_STOP_THIS_TICKET",
+  "other_independent_work_continues": true,
+  "submitted": false
+}
+

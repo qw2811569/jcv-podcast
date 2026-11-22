@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-24T06:57:11.370956+00:00",
+  "fixed_package_exact": 169,
+  "native_files_exact": 25,
+  "sources_exact": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 18942,
+      "sha256": "6126ff131ee9497b354a1ddebf134770738d05bfda9eaea841d5b93d19532f79",
+      "git_blob": "70236fa0908cfc3a9e2667b3ad4d25f384216e3b",
+      "index_exact": true
+    }
+  ],
+  "readonly_dependencies": 9,
+  "task": "task_e_6adc5459af40832388645b5c68bfa6c4",
+  "root_source_unchanged": true,
+  "source_acceptance": false,
+  "known_gaps": [
+    "L4 original owned descendant PGID strictgone",
+    "writer cleanup second await unbounded",
+    "G6 test no own bounded race"
+  ],
+  "next": "original05a independent engineering review; no new product code/tests by controller"
+}

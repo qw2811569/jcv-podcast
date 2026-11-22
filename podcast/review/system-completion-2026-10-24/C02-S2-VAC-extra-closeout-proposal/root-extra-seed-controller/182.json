@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "fe402904fa8f1de23cb8b4754cf8b5068c0b901c",
+    "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/pi-r1-review-preparation/native-completed-report.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574615,
+  "start_utc": "2026-10-24T20:00:31.056616+00:00",
+  "start_ns": 1792872031056628845,
+  "end_utc": "2026-10-24T20:00:31.076162+00:00",
+  "end_ns": 1792872031076182280,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

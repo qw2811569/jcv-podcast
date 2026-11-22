@@ -1,0 +1,8 @@
+{
+  "kind": "METADATA_SIZE_ASSERTION",
+  "first_candidate_bytes": 6007,
+  "max_bytes": 6000,
+  "writes_before_failure": 0,
+  "product_or_tests_executed": 0,
+  "correction": "Remove redundant prose only; all pins and contract requirements retained"
+}

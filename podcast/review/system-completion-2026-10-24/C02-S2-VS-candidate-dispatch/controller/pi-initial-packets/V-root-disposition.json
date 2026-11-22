@@ -1,0 +1,26 @@
+{
+  "schema": "Root-V-initial-review-disposition/v1",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "decision": "ADOPT_REJECT_FINDINGS_PREPARE_ORIGINAL_SINGLE_V_R1",
+  "completed_initial_reviews": 1,
+  "original_targeted_fix_used": false,
+  "source_accepted": false,
+  "final_gate_unchanged": true,
+  "no_new_Claude": true,
+  "Root_product_authorship": false,
+  "reviewer_tools": 0,
+  "required_hunks": [
+    "bound/own-source routing and durable own context across all entry/resume shortcuts",
+    "F31 all actual writes/reservations/stages plus attempt-material-to-canonical adoption",
+    "typed source and K3 cleanup errors before business rollback/write",
+    "independent v4 own G/B normalized calendar and original policy-v3 compatibility plus true checker",
+    "closed7 per-target companion/checker-pair/promote for original owned payload effects",
+    "module import workspace setup without fallback/skip"
+  ],
+  "required_proofs": [
+    "normal K producer through seq9 STOCK v4 full original checker",
+    "original F31/F32/F33 actual effect groups positive plus two independent OS nextEffect0",
+    "same final-before/executed/after/delivered bytes and truthful runtime"
+  ],
+  "source_run_Cloud_seed_RELEASED": false
+}

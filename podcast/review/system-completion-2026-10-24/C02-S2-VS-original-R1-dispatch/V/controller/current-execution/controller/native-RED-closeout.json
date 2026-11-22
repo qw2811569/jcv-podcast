@@ -1,0 +1,164 @@
+{
+  "schema": "V-original-R1-actual-source-RED-readback/v1",
+  "at": "2026-10-24T16:12:13.974878+00:00",
+  "decision": "FOCUSED_RED_AND_REQUIRED_PROOF_DELIVERY_INCOMPLETE_UNACCEPTED",
+  "task_id": "task_e_6adcd662df908323a7a516694738626f",
+  "container_number": 2,
+  "same_original_R1_number": 1,
+  "first_container_task": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "first_container_disposition": "WAITING_ROOT_EXECUTION_AUTH_NO_IMPLEMENTATION_DELIVERED",
+  "first_negative_preserved": true,
+  "budgets_reset": false,
+  "automatic_third_container": false,
+  "automatic_retry": false,
+  "native_full": {
+    "schema": "V-R1-container2-unique-native-full/v1",
+    "started_at": "2026-10-24T16:07:51.850002+00:00",
+    "finished_at": "2026-10-24T16:07:54.828841+00:00",
+    "elapsed_ns": "2978470117",
+    "task_id": "task_e_6adcd662df908323a7a516694738626f",
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adcd662df908323a7a516694738626f",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "bytes": 1351512,
+    "sha256": "22ada2b3f2114f4f6fe8ab59c8a08de0798eab5e0f52fb4d401ee228762a002a",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_diff_sections": 43,
+    "unique_full_collection": 1,
+    "automatic_retry": false,
+    "product_apply": false,
+    "controller_tests": 0
+  },
+  "native_file_count": 43,
+  "native_verified_blobs": 43,
+  "source_test_paths_changed": 7,
+  "evidence_files_delivered": 36,
+  "all_native_scope_and_new_blob_SHA_exact": true,
+  "source_version_readback_file": "source-version-readback.json",
+  "four_legacy_declaration_bodies_exact_accepted84": true,
+  "focused_native_manifest": {
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/run-research-mainline-job.test.mjs",
+      "podcast/tools/research-mainline-strategy.test.mjs"
+    ],
+    "started_at": "2026-10-24T16:04:05.653582644Z",
+    "ended_at": "2026-10-24T16:04:08.006078804Z",
+    "exit_code": "1",
+    "stdout": {
+      "bytes": 18591,
+      "sha256": "39b83eb6de56c56ea8d50a8960b6e84798c2b313daa79c2ea3daa3d9282f211b"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "focused_native_footer": {
+    "tests": 63,
+    "pass": 59,
+    "fail": 4,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "footer_raw_lines": {
+    "tests": 455,
+    "pass": 457,
+    "fail": 458,
+    "skipped": 460
+  },
+  "raw_failure_blocks": [
+    {
+      "raw_range_inclusive": [
+        140,
+        160
+      ],
+      "raw_verbatim": "# Subtest: v4 calendar source CLI transport is closed and all-or-nothing\nnot ok 24 - v4 calendar source CLI transport is closed and all-or-nothing\n  ---\n  duration_ms: 3.838619\n  type: 'test'\n  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:28:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing expected exception.'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  operator: 'throws'\n  stack: |-\n    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:42:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n",
+      "actual": "AssertionError ERR_ASSERTION: Missing expected exception.; stack test42:10"
+    },
+    {
+      "raw_range_inclusive": [
+        251,
+        279
+      ],
+      "raw_verbatim": "# Subtest: 截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零\nnot ok 40 - 截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零\n  ---\n  duration_ms: 4.811951\n  type: 'test'\n  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:501:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    The input did not match the regular expression /--now is only accepted/u. Input:\n    \n    'Error: PODCAST_WORKSPACE_ROOT_UNSET'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n  error: 'PODCAST_WORKSPACE_ROOT_UNSET'\n  stack: |-\n    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)\n    main (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.mjs:86:86)\n    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:513:24)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  operator: 'rejects'\n  stack: |-\n    async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:513:3)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n",
+      "actual": "expected /--now is only accepted/u; actual Error PODCAST_WORKSPACE_ROOT_UNSET; main86:86/test513:24"
+    },
+    {
+      "raw_range_inclusive": [
+        310,
+        333
+      ],
+      "raw_verbatim": "# Subtest: r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源\nnot ok 46 - r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源\n  ---\n  duration_ms: 21.496381\n  type: 'test'\n  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:674:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    前置檢查通過；writer 模式依 state 補缺的 memo／互審，再組 issuance\n    + actual - expected\n    \n    + 'MODEL_STAGE_FAILED'\n    - 'ISSUED'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'ISSUED'\n  actual: 'MODEL_STAGE_FAILED'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:701:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n",
+      "actual": "expected ISSUED; actual MODEL_STAGE_FAILED; test701:10"
+    },
+    {
+      "raw_range_inclusive": [
+        394,
+        417
+      ],
+      "raw_verbatim": "# Subtest: 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格\nnot ok 57 - 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格\n  ---\n  duration_ms: 71.46135\n  type: 'test'\n  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:903:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    已凍結；等開獎集 settle-research-mainline 結算\n    + actual - expected\n    \n    + 'ISSUED'\n    - 'DECISION_INPUT_INVALID'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'DECISION_INPUT_INVALID'\n  actual: 'ISSUED'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:927:12)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n",
+      "actual": "expected DECISION_INPUT_INVALID; actual ISSUED; test927:12"
+    }
+  ],
+  "delivery_missing_exact_filenames": [
+    "README.md",
+    "execution.json",
+    "effects-census.json",
+    "source-before.json",
+    "source-after.json",
+    "delivery-manifest.json"
+  ],
+  "normal_directory_delivered_files": 0,
+  "receipts_directory_delivered_files": 0,
+  "still_unproven": [
+    "normal K producer->public job->ep68 seq9 STOCK v4->index/journal COMMITTED->full checker raw artifacts",
+    "all original F31/F32/F33 ports normal and A/B independent OS processes with PID/barrier/nextEffect0",
+    "per-target closed7 companions, checked raw pair pins, final promotion receipts",
+    "execution PID/process start/runtime/lock/callback/error/cause records required by original delivery contract"
+  ],
+  "absence_boundary": "No matching files in complete native43 delivery; does not prove those actions never occurred outside delivered evidence. Raw four failures are actual supplied TAP; no expected/error/timing filled.",
+  "source_accepted": false,
+  "full_gates_held": true,
+  "preservation": {
+    "at": "2026-10-24T16:12:13.974878+00:00",
+    "heads_indices_equal_pre_submit": {
+      "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+      "K2_index_entries_sha256": "7d22cab4731d7ae72fef3e455fbf8eaffffcd81ec9c108acd44f0d52028cba7d",
+      "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    "original87_bytes_SHA_inode_exact": 87,
+    "local7_owned_still_exact_initial_4dd_seed": true,
+    "readonly_K2_K3_six_key_inputs_still_exact": true,
+    "first_metadata_only_container_negative_and_TTY_preserved": true,
+    "current_95300_payload_preserved": true,
+    "product_apply": 0,
+    "controller_source_tests_index_refs_edits": 0,
+    "full_repo_rescan": false
+  },
+  "controller_actions": {
+    "Cloud_submits_in_this_current_release": 1,
+    "native_full_reads_for_this_container": 1,
+    "tests": 0,
+    "source_edits": 0,
+    "product_apply": 0,
+    "index_edits": 0,
+    "refs_edits": 0,
+    "Pi_Claude_model_calls": 0,
+    "new_TUI": 0
+  }
+}

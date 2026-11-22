@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845351,
+  "start_utc": "2026-10-24T18:42:14.152943+00:00",
+  "start_ns": 1792867334152959254,
+  "end_utc": "2026-10-24T18:42:14.165996+00:00",
+  "end_ns": 1792867334166021993,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "f06d68c8418470f02d656933876de16013ce354f4fc7504405d3692005c03952",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

@@ -1,0 +1,40 @@
+diff --git a/podcast/tools/post-close-trigger.test.mjs b/podcast/tools/post-close-trigger.test.mjs
+index 56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa..edc4f9ae89d534c5f045f7e97aff5175ba660632 100644
+--- a/podcast/tools/post-close-trigger.test.mjs
++++ b/podcast/tools/post-close-trigger.test.mjs
+@@ -1941,25 +1941,35 @@ test('bug7: dense but finite formal retry calendar covers official-data gap',()=
+   assert.ok(match,line)
+   return Number(match[1])*60+Number(match[2])
+  }).sort((a,b)=>a-b)
+  assert.deepEqual(friday,Array.from({length:40},(_,i)=>15*60+30+i*10),'Friday data retry ends at22:00; notification drain is a separate timer')
+ })
+ 
+ test('bug7: Wednesday retries start ten minutes after the 15:01 first attempt',()=>{
+  const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
+  for(const time of ['15:10','15:20','15:30'])assert.ok(timer.includes(`OnCalendar=Wed *-*-* ${time}:00 Asia/Taipei`),time)
+ })
+ 
+ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry', t=>{
+  const options={today:'2026-08-28',dow:'5',now:'2026-08-28T18:00:00+08:00',registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}}
+  const fake=message=>`#!/bin/bash
+  if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+  if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then echo '${message}';exit 1;fi
+  exit 0
+  `
+  const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
+  assert.equal(schema.witness.status,'BLOCKED')
+  const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+  assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
+  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
+  assert.match(pending.witness.message,/末輪|截止/)
+ })
++
++test('R1 bound writer keeps both Python heredocs closed and never falls back after Node failure', () => {
++  const source = fs.readFileSync(triggerSource, 'utf8')
++  assert.match(source, /atomic_write\(alert_path, witness\)\nPY\n}\n\n# Bound execution/u)
++  assert.match(source, /post_close_witness_written":False[\s\S]*\nPY\n\)" \|\| return/u)
++  assert.equal((source.match(/^PRECLOSE_RECEIPT_PY$/gmu) ?? []).length, 1)
++  assert.match(source, /--write-witness post-close[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
++  assert.match(source, /--write-witness preclose[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
++  assert.doesNotMatch(source, /--write-witness[^\n]*(?:\|\| true|write_witness_legacy)/u)
++})

@@ -1,0 +1,641 @@
+{
+  "schema": "F-R1-native-receipt-structure-and-variant-readback/v1",
+  "at": "2026-10-24T15:02:11.631862+00:00",
+  "task": "task_e_6adcc5a0fda483239feef1b3c3ab058c",
+  "source_schema_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+  "source_schema_sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+  "product_execution": false,
+  "product_apply": false,
+  "source_accepted": false,
+  "case_receipts_delivered": true,
+  "case_receipts_bytes": 844627,
+  "case_receipts_sha256": "befee6facc1943ed7c50012a1f511ae797a066b3200c7ffd3e49ab5d728bbe65",
+  "schema_structural_error_count": 440,
+  "schema_structural_errors_first100": [
+    "$: missing fixture_status",
+    "$: missing seed",
+    "$: missing source_tree",
+    "$: missing fixture_ref",
+    "$: missing helper_ref",
+    "$: missing original_case_authorities",
+    "$: missing proof_view",
+    "$: missing execution",
+    "$.schema: const mismatch",
+    "$: unknown status",
+    "$: unknown missing_contract_fields",
+    "$.cases[0]: missing source",
+    "$.cases[0]: missing setup",
+    "$.cases[0]: missing baseline",
+    "$.cases[0]: missing mutation",
+    "$.cases[0]: missing reseal",
+    "$.cases[0]: missing invocations",
+    "$.cases[0]: missing cleanup_after_receipt",
+    "$.cases[0].raw_location: anyOf no valid branch",
+    "$.cases[0]: unknown local_receipt_ref",
+    "$.cases[0]: unknown invocation_count_observed",
+    "$.cases[0]: unknown actual",
+    "$.cases[1]: missing source",
+    "$.cases[1]: missing setup",
+    "$.cases[1]: missing baseline",
+    "$.cases[1]: missing mutation",
+    "$.cases[1]: missing reseal",
+    "$.cases[1]: missing invocations",
+    "$.cases[1]: missing cleanup_after_receipt",
+    "$.cases[1].raw_location: anyOf no valid branch",
+    "$.cases[1]: unknown local_receipt_ref",
+    "$.cases[1]: unknown invocation_count_observed",
+    "$.cases[1]: unknown actual",
+    "$.cases[2]: missing source",
+    "$.cases[2]: missing setup",
+    "$.cases[2]: missing baseline",
+    "$.cases[2]: missing mutation",
+    "$.cases[2]: missing reseal",
+    "$.cases[2]: missing invocations",
+    "$.cases[2]: missing cleanup_after_receipt",
+    "$.cases[2].raw_location: anyOf no valid branch",
+    "$.cases[2]: unknown local_receipt_ref",
+    "$.cases[2]: unknown invocation_count_observed",
+    "$.cases[2]: unknown actual",
+    "$.cases[3]: missing source",
+    "$.cases[3]: missing setup",
+    "$.cases[3]: missing baseline",
+    "$.cases[3]: missing mutation",
+    "$.cases[3]: missing reseal",
+    "$.cases[3]: missing invocations",
+    "$.cases[3]: missing cleanup_after_receipt",
+    "$.cases[3].raw_location: anyOf no valid branch",
+    "$.cases[3]: unknown local_receipt_ref",
+    "$.cases[3]: unknown invocation_count_observed",
+    "$.cases[3]: unknown actual",
+    "$.cases[4]: missing source",
+    "$.cases[4]: missing setup",
+    "$.cases[4]: missing baseline",
+    "$.cases[4]: missing mutation",
+    "$.cases[4]: missing reseal",
+    "$.cases[4]: missing invocations",
+    "$.cases[4]: missing cleanup_after_receipt",
+    "$.cases[4].raw_location: anyOf no valid branch",
+    "$.cases[4]: unknown local_receipt_ref",
+    "$.cases[4]: unknown invocation_count_observed",
+    "$.cases[4]: unknown actual",
+    "$.cases[5]: missing source",
+    "$.cases[5]: missing setup",
+    "$.cases[5]: missing baseline",
+    "$.cases[5]: missing mutation",
+    "$.cases[5]: missing reseal",
+    "$.cases[5]: missing invocations",
+    "$.cases[5]: missing cleanup_after_receipt",
+    "$.cases[5].raw_location: anyOf no valid branch",
+    "$.cases[5]: unknown local_receipt_ref",
+    "$.cases[5]: unknown invocation_count_observed",
+    "$.cases[5]: unknown actual",
+    "$.cases[6]: missing source",
+    "$.cases[6]: missing setup",
+    "$.cases[6]: missing baseline",
+    "$.cases[6]: missing mutation",
+    "$.cases[6]: missing reseal",
+    "$.cases[6]: missing invocations",
+    "$.cases[6]: missing cleanup_after_receipt",
+    "$.cases[6].raw_location: anyOf no valid branch",
+    "$.cases[6]: unknown local_receipt_ref",
+    "$.cases[6]: unknown invocation_count_observed",
+    "$.cases[6]: unknown actual",
+    "$.cases[7]: missing source",
+    "$.cases[7]: missing setup",
+    "$.cases[7]: missing baseline",
+    "$.cases[7]: missing mutation",
+    "$.cases[7]: missing reseal",
+    "$.cases[7]: missing invocations",
+    "$.cases[7]: missing cleanup_after_receipt",
+    "$.cases[7].raw_location: anyOf no valid branch",
+    "$.cases[7]: unknown local_receipt_ref",
+    "$.cases[7]: unknown invocation_count_observed",
+    "$.cases[7]: unknown actual",
+    "$.cases[8]: missing source"
+  ],
+  "schema_boundary": "Read-only checks of referenced required/closed properties, types, enum/const, alternatives/conditionals, items/pattern/limits. Runtime semantic truth is checked separately against raw/source; no green product claim.",
+  "expected_count": 39,
+  "actual_case_rows": 39,
+  "case_status_counts": {
+    "PASS": 39
+  },
+  "missing_IDs": [],
+  "unexpected_IDs": [],
+  "duplicate_IDs": [],
+  "empty_invocation_IDs": [
+    "A-raw-drift-companion",
+    "BUSY-then-drift-retry",
+    "EFFECT-EEXIST",
+    "EFFECT-error",
+    "EFFECT-typed",
+    "LOCK-metadata-writefail",
+    "LOCK-parent-regularfile",
+    "MISSING-owned-cause",
+    "PART-delete-PIN",
+    "PART-only-binding.json",
+    "PART-only-intent.json",
+    "PART-only-normal-import.json",
+    "PART-only-profile-adoption.json",
+    "PART-only-registry-snapshot.json",
+    "PART-only-year-view.json",
+    "PIN-binding-path",
+    "PIN-contract",
+    "PIN-episode",
+    "PIN-generation",
+    "REF-annual-drift",
+    "REF-annual-missing",
+    "REF-tpex_raw-drift",
+    "REF-tpex_raw-missing",
+    "REF-tpex_text-drift",
+    "REF-tpex_text-missing",
+    "REF-twse_raw-drift",
+    "REF-twse_raw-missing",
+    "REF-twse_text-drift",
+    "REF-twse_text-missing",
+    "TIME-adopt-after-bound1us",
+    "TIME-cutoff-minus1us",
+    "TIME-import-after-adopt1us",
+    "TIME-import-before-asof1us",
+    "TIME-offset-equal",
+    "TYPED-annual-parser",
+    "TYPED-date-rollover",
+    "TYPED-intent-JSON",
+    "TYPED-invalid-clock",
+    "TYPED-root"
+  ],
+  "expected_zero_actual_delta_negatives": [],
+  "variant_readbacks": [
+    {
+      "finiteID": "A-raw-drift-companion",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 214,
+        "result_line": 215,
+        "result_name": "A-raw-drift-companion"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "BUSY-then-drift-retry",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 160,
+        "result_line": 161,
+        "result_name": "BUSY-then-drift-retry"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "EFFECT-EEXIST",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 202,
+        "result_line": 203,
+        "result_name": "EFFECT-EEXIST"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "EFFECT-error",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 196,
+        "result_line": 197,
+        "result_name": "EFFECT-error"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "EFFECT-typed",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 208,
+        "result_line": 209,
+        "result_name": "EFFECT-typed"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 233,
+        "result_line": 234,
+        "result_name": "LOCK-metadata-writefail"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 227,
+        "result_line": 228,
+        "result_name": "LOCK-parent-regularfile"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 239,
+        "result_line": 240,
+        "result_name": "MISSING-owned-cause"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-delete-PIN",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 100,
+        "result_line": 101,
+        "result_name": "PART-delete-PIN"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-binding.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 88,
+        "result_line": 89,
+        "result_name": "PART-only-binding.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-intent.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 94,
+        "result_line": 95,
+        "result_name": "PART-only-intent.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-normal-import.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 64,
+        "result_line": 65,
+        "result_name": "PART-only-normal-import.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-profile-adoption.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 70,
+        "result_line": 71,
+        "result_name": "PART-only-profile-adoption.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-registry-snapshot.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 76,
+        "result_line": 77,
+        "result_name": "PART-only-registry-snapshot.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PART-only-year-view.json",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 82,
+        "result_line": 83,
+        "result_name": "PART-only-year-view.json"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PIN-binding-path",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 118,
+        "result_line": 119,
+        "result_name": "PIN-binding-path"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PIN-contract",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 106,
+        "result_line": 107,
+        "result_name": "PIN-contract"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PIN-episode",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 112,
+        "result_line": 113,
+        "result_name": "PIN-episode"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "PIN-generation",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 124,
+        "result_line": 125,
+        "result_name": "PIN-generation"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-annual-drift",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 10,
+        "result_line": 11,
+        "result_name": "REF-annual-drift"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-annual-missing",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 4,
+        "result_line": 5,
+        "result_name": "REF-annual-missing"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-drift",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 46,
+        "result_line": 47,
+        "result_name": "REF-tpex_raw-drift"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-missing",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 40,
+        "result_line": 41,
+        "result_name": "REF-tpex_raw-missing"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-tpex_text-drift",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 58,
+        "result_line": 59,
+        "result_name": "REF-tpex_text-drift"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-tpex_text-missing",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 52,
+        "result_line": 53,
+        "result_name": "REF-tpex_text-missing"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-twse_raw-drift",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 22,
+        "result_line": 23,
+        "result_name": "REF-twse_raw-drift"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-twse_raw-missing",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 16,
+        "result_line": 17,
+        "result_name": "REF-twse_raw-missing"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-twse_text-drift",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 34,
+        "result_line": 35,
+        "result_name": "REF-twse_text-drift"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "REF-twse_text-missing",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 28,
+        "result_line": 29,
+        "result_name": "REF-twse_text-missing"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TIME-adopt-after-bound1us",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 154,
+        "result_line": 155,
+        "result_name": "TIME-adopt-after-bound1us"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TIME-cutoff-minus1us",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 136,
+        "result_line": 137,
+        "result_name": "TIME-cutoff-minus1us"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TIME-import-after-adopt1us",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 148,
+        "result_line": 149,
+        "result_name": "TIME-import-after-adopt1us"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TIME-import-before-asof1us",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 142,
+        "result_line": 143,
+        "result_name": "TIME-import-before-asof1us"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TIME-offset-equal",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 130,
+        "result_line": 131,
+        "result_name": "TIME-offset-equal"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TYPED-annual-parser",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 184,
+        "result_line": 185,
+        "result_name": "TYPED-annual-parser"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TYPED-date-rollover",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 166,
+        "result_line": 167,
+        "result_name": "TYPED-date-rollover"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TYPED-intent-JSON",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 178,
+        "result_line": 179,
+        "result_name": "TYPED-intent-JSON"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TYPED-invalid-clock",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 190,
+        "result_line": 191,
+        "result_name": "TYPED-invalid-clock"
+      },
+      "source": null
+    },
+    {
+      "finiteID": "TYPED-root",
+      "status": "PASS",
+      "invocation_count": 0,
+      "actual_invocations": [],
+      "raw_location": {
+        "subtest_start_line": 172,
+        "result_line": 173,
+        "result_name": "TYPED-root"
+      },
+      "source": null
+    }
+  ],
+  "top_execution": null,
+  "proof_view": null,
+  "seed": null,
+  "source_tree": null
+}

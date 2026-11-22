@@ -1,0 +1,24 @@
+{
+  "schema": "c02-s2-design-package-integrity-check/v2",
+  "at": "2026-10-24T03:33:11.416434+00:00",
+  "reference_pins_checked": 37,
+  "all_reference_pins_exact": true,
+  "source_readback": "source-preservation-v2.json:75 source/test/doc current bytes exact e498",
+  "existing_production": 41,
+  "additional_production_hunks": 17,
+  "proof_rows_not_executed": 43,
+  "proposed_full_focused_unique_files": 43,
+  "scratch_empty": true,
+  "new_tests_not_existing_not_run": true,
+  "every_addition_has_exact_source_anchor": true,
+  "source_edits": 0,
+  "new_worktrees": 0,
+  "Cloud_calls": 0,
+  "Pi_calls": 0,
+  "package": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/review-package-v2.json",
+    "bytes": 10765,
+    "sha256": "c6260e50739e9b45f325ee4c03ae11f416f5579df545861808cb86e358e608b7"
+  },
+  "failures": []
+}

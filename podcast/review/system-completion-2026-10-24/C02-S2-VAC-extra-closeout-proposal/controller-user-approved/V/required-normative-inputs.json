@@ -1,0 +1,975 @@
+{
+  "owner": "V",
+  "base_seed_only": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "actual_seed": null,
+  "complete_global_union": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/normative-union.json",
+  "required_files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2690,
+      "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "2bfba776956be753da5cfc4444c2516815b63e2d",
+        "bytes": 910,
+        "sha256": "1ad88e857c308e1eeb4d7fd692f2434e4a0cdf0e1fc86a6d0294fc572ff9574e"
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 1152,
+      "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "2bfba776956be753da5cfc4444c2516815b63e2d",
+        "bytes": 910,
+        "sha256": "1ad88e857c308e1eeb4d7fd692f2434e4a0cdf0e1fc86a6d0294fc572ff9574e"
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+      "bytes": 3998,
+      "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd",
+        "bytes": 3998,
+        "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-preflight/normal-fixture-construction-route.md",
+      "bytes": 18834,
+      "sha256": "b788a26c0b5cd8b54da5e369e6c446a7bcf8b211abe8ff43b9720abcbf93b5ca",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "2d904328bc0d19d77e55961ebd68e6a4ea5407ba",
+        "bytes": 18834,
+        "sha256": "b788a26c0b5cd8b54da5e369e6c446a7bcf8b211abe8ff43b9720abcbf93b5ca"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-preflight/primer.md",
+      "bytes": 18131,
+      "sha256": "8b176555613178147ab65e8feec26e92a4c3c822208e22b9b5a9583433e3e32f",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "4f206dc58898f96f5543b01708d1f6d88f8e2d4d",
+        "bytes": 18131,
+        "sha256": "8b176555613178147ab65e8feec26e92a4c3c822208e22b9b5a9583433e3e32f"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/manifest.json",
+      "bytes": 9345,
+      "sha256": "b974c18c278287e92cc67d298343a17cbfb9dc099c770568d648a18a6bd11eb3",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "ed3ccf5f3ba511458ab2e8b9574d7328c8849cef",
+        "bytes": 9345,
+        "sha256": "b974c18c278287e92cc67d298343a17cbfb9dc099c770568d648a18a6bd11eb3"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-work-order/prompt-draft.md",
+      "bytes": 1759,
+      "sha256": "9254c9454ed8f23419570fc2f9d9bbe663d7dc0b209928ac75a6157257d217db",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "adc3c607bb0ef0c94f1237c7b002696ba7bd2a39",
+        "bytes": 1759,
+        "sha256": "9254c9454ed8f23419570fc2f9d9bbe663d7dc0b209928ac75a6157257d217db"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-work-order/references.json",
+      "bytes": 6982,
+      "sha256": "712d09f2158751e68181c8bac75b9799b7a7d9366a6d82f0e3f589633b3cf6c9",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "ab76da7e8ecf4887fa1be9cb949a083b14f21ab0",
+        "bytes": 6982,
+        "sha256": "712d09f2158751e68181c8bac75b9799b7a7d9366a6d82f0e3f589633b3cf6c9"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-work-order/work-order.md",
+      "bytes": 9240,
+      "sha256": "b890984ba9422e8a6bc6c99aee06c9f93797ca0c437b2a525f9c21b0ac3cc1e0",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "10922db242d5bc905566db6f89774ac6edbf1af1",
+        "bytes": 9240,
+        "sha256": "b890984ba9422e8a6bc6c99aee06c9f93797ca0c437b2a525f9c21b0ac3cc1e0"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/root-execution-amendment.md",
+      "bytes": 1812,
+      "sha256": "5cb9f2c6850efca3d96d5b0b8aa8ad5978c8217f4feb47518ab5686a1909084e",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/root-owner-approval-bundle.json",
+      "bytes": 1448,
+      "sha256": "c99afc88d8121d9305fdad59ab0b025b41489afe456593683e1000784a63d918",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/work-order-proposal.md",
+      "bytes": 13515,
+      "sha256": "f0961ebc915c420e81179fee7b82ecd627fd0857de78a295a3abee5bf4638a8c",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/V-final-prompt.md",
+      "bytes": 3295,
+      "sha256": "4c1e04c47f9f4fc168cebd233f00ab2b5be78b15b91031f301f1eb3c0bfc1982",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "3b0ee314608d57ff86cc23d058d8667bc1436c38",
+        "bytes": 3295,
+        "sha256": "4c1e04c47f9f4fc168cebd233f00ab2b5be78b15b91031f301f1eb3c0bfc1982"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/author-delivery.md",
+      "bytes": 3232,
+      "sha256": "b6392b694fe85a7a971216ea9f7661fbc624b4cac745250ab6a9a9b5d33d4f6f",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "a1be450d753ff6183e680c17707a6971c24d62e4",
+        "bytes": 3232,
+        "sha256": "b6392b694fe85a7a971216ea9f7661fbc624b4cac745250ab6a9a9b5d33d4f6f"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/candidate-input-amendment.json",
+      "bytes": 3630,
+      "sha256": "dfb5a93a495968298796f479c0d334c6d43e965111d53ede61c97df5dfad8ce8",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "48428c9ba64a6ea91b60724696b10d397511646f",
+        "bytes": 3630,
+        "sha256": "dfb5a93a495968298796f479c0d334c6d43e965111d53ede61c97df5dfad8ce8"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/command-amendment.json",
+      "bytes": 4575,
+      "sha256": "31938907571d4f08e40f7f7e0b5761dc11a8745c0a423095261edfdc83877893",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "6c54bedca05fd80f9a47ebe372ccbd73a0ace215",
+        "bytes": 4575,
+        "sha256": "31938907571d4f08e40f7f7e0b5761dc11a8745c0a423095261edfdc83877893"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+      "bytes": 46181,
+      "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "1b409cd2306785b2532a7eb95dbb74bd88bf3df0",
+        "bytes": 46181,
+        "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/V-report.md",
+      "bytes": 7087,
+      "sha256": "891d79ba786680ea9a077f4c9535f402dbc436c0222bc265a864586231978ef1",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_ORIGINAL_INITIAL_PI_REPORT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/V-root-disposition.json",
+      "bytes": 1242,
+      "sha256": "34049a103c0889ee7dea66491bdb55cbfcf4461163a039668a87c45d000dacfa",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "ORIGINAL_INITIAL_ROOT_DISPOSITION"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+      "bytes": 4441,
+      "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "7369fb1bcf0af0057ac16f956f90981ac82e43d4",
+        "bytes": 4441,
+        "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/pi-r1-recheck/report.md",
+      "bytes": 3795,
+      "sha256": "39081712fb5f2179e79f352d403f7e556f9cc35a7eaa75ea55bb12be5384b724",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "FULL_ORIGINAL_R1_PI_REPORT_AND_ROOT_DECISION",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/pi-r1-recheck/root-final-disposition.json",
+      "bytes": 890,
+      "sha256": "a4e3574ae6c5ab43d45e5f951b62ca39af177d5ee060fc6fbb28edfe5e0dacc4",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "FULL_ORIGINAL_R1_PI_REPORT_AND_ROOT_DECISION",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/work-order.md",
+      "bytes": 11101,
+      "sha256": "05adc64526f4b902f9f67319287fa91e41d9d0ec7e56361d969d08518f649b85",
+      "owners": [
+        "V"
+      ],
+      "roles": [
+        "FULL_CURRENT_ORIGINAL_R1_WORK_ORDER",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/controller/candidate-seed-release.json",
+      "bytes": 1813,
+      "sha256": "7060dc94517bcb81c03fa5775e22d711bdf84fd39369dcb31693e54e6e6b28ef",
+      "owners": [
+        "V",
+        "S-A",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "COMPLETE_OLD_AUTHOR_TASK_VERBATIM_INLINE_SOURCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/author-task.md",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/prompt-composition-receipt.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-task.md"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/controller/seed-remote-readback.json",
+      "bytes": 315,
+      "sha256": "7c4b3e282cd1c44588fbef8bf98ba6dc52073e2868d49571a38e9a3ba2fd3abf",
+      "owners": [
+        "V",
+        "S-A",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "COMPLETE_OLD_AUTHOR_TASK_VERBATIM_INLINE_SOURCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/author-task.md",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/prompt-composition-receipt.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-task.md"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/root-ruling.md",
+      "bytes": 3497,
+      "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "COMPLETE_OLD_AUTHOR_TASK_VERBATIM_INLINE_SOURCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/author-task.md",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/prompt-composition-receipt.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-task.md"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "256da3276e24c50f86a027649d79f2f79e3a453a",
+        "bytes": 3497,
+        "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "c635c59072c7b491ec644767cdbc5da048e4edbc",
+        "bytes": 3869,
+        "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/root-design-decision.json",
+      "bytes": 598,
+      "sha256": "5aab248b5f2361b7a935a247f5bfccf7f0c3ceedb39aeff8e0ec2290243ac62e",
+      "owners": [
+        "S-A",
+        "S-C",
+        "V",
+        "S-B"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "3e619942c174f20e16bc5998931b02911307134c",
+        "bytes": 598,
+        "sha256": "5aab248b5f2361b7a935a247f5bfccf7f0c3ceedb39aeff8e0ec2290243ac62e"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/fence-review.json",
+      "bytes": 66021,
+      "sha256": "b9fa1d2454d303b8ac2d534925adab2f143aa3d32e0b04d76ce1c065e56769a0",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "f9771f3bf7269865a62a8cf1b7f3e22d4340329f",
+        "bytes": 66021,
+        "sha256": "b9fa1d2454d303b8ac2d534925adab2f143aa3d32e0b04d76ce1c065e56769a0"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/report.md",
+      "bytes": 26415,
+      "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "20a5c7a11e31588bea4cd371d307f3905936c044",
+        "bytes": 26415,
+        "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "bytes": 9066,
+      "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee",
+      "owners": [
+        "S-B",
+        "V",
+        "S-A",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "COMPLETE_OLD_AUTHOR_TASK_VERBATIM_INLINE_SOURCE",
+        "FULL_ORIGINAL_PROPOSAL_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/composition-receipt.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/author-task.md"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "owners": [
+        "S-B",
+        "V",
+        "S-A",
+        "S-C"
+      ],
+      "roles": [
+        "COMPLETE_OLD_AUTHOR_TASK_VERBATIM_INLINE_SOURCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/author-task.md"
+      ],
+      "d340_git": {
+        "exists": false
+      },
+      "already_in_d340_exact": false,
+      "needs_add_or_replace_in_actual_seed": true,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/preflight.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "21aac90349f63a7167e8230a668f5575036a804c",
+        "bytes": 27413,
+        "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "f6e7991d7294bf974274edc316b4fe2df7a2936b",
+        "bytes": 8301,
+        "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d",
+      "owners": [
+        "S-A",
+        "V",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "43257fa0eac86e31b400972a71826b50d3828e10",
+        "bytes": 12673,
+        "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63",
+      "owners": [
+        "S-A",
+        "V",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "d382857a535a17d763d7e602da10163026ae2c60",
+        "bytes": 142588,
+        "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3",
+      "owners": [
+        "S-A",
+        "V",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "ORIGINAL_AUTHOR_FULL_NORMATIVE_OR_REQUIRED_REFERENCE",
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/input-pins.json"
+      ],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b",
+        "bytes": 71247,
+        "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ],
+      "roles": [
+        "FULL_CANONICAL_CURRENT_RULE_OR_ORIGINAL_CONTRACT"
+      ],
+      "provenance_sources": [],
+      "d340_git": {
+        "exists": true,
+        "git_blob": "411a2060a7102a066c8c650f0764e3c972d74dd2",
+        "bytes": 20161,
+        "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+      },
+      "already_in_d340_exact": true,
+      "needs_add_or_replace_in_actual_seed": false,
+      "required_delivery": "FULL_CANONICAL_GIT_READ_IN_ACTUAL_SEED_ELSE_FULL_VERBATIM_INLINE"
+    }
+  ],
+  "no_compose_submit_source_tests": true
+}

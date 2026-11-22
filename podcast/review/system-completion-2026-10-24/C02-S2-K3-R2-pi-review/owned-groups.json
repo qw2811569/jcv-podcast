@@ -1,0 +1,53 @@
+{
+  "worker_pid": 4099916,
+  "groups": [
+    {
+      "pgid": 4099924,
+      "label": "original-L4-wrapper",
+      "leader": {
+        "pid": 4099924,
+        "state": "R",
+        "ppid": 4099916,
+        "pgrp": 4099924,
+        "start_ticks": "104316996"
+      },
+      "active": false
+    },
+    {
+      "pgid": 4099938,
+      "label": "accepted",
+      "leader": {
+        "pid": 4099938,
+        "state": "R",
+        "ppid": 4099916,
+        "pgrp": 4099938,
+        "start_ticks": "104317027"
+      },
+      "active": false
+    },
+    {
+      "pgid": 4099945,
+      "label": "candidate",
+      "leader": {
+        "pid": 4099945,
+        "state": "R",
+        "ppid": 4099916,
+        "pgrp": 4099945,
+        "start_ticks": "104317032"
+      },
+      "active": false
+    },
+    {
+      "pgid": 4099952,
+      "label": "S2-close-beforeclose",
+      "leader": {
+        "pid": 4099952,
+        "state": "R",
+        "ppid": 4099916,
+        "pgrp": 4099952,
+        "start_ticks": "104317036"
+      },
+      "active": false
+    }
+  ]
+}

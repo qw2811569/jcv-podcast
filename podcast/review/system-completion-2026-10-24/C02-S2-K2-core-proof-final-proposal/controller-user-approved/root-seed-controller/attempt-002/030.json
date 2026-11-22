@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845306,
+  "start_utc": "2026-10-24T18:42:13.971864+00:00",
+  "start_ns": 1792867333971877073,
+  "end_utc": "2026-10-24T18:42:13.980577+00:00",
+  "end_ns": 1792867333980711910,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "6baf76991efca8a9f73c1ea8b2138de9368725263b68476bd267276b3a0631ac",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

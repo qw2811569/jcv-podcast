@@ -1,0 +1,29 @@
+{
+  "schema": "native-formal-readonly-identity-refresh/v1",
+  "started_at_utc": "2026-10-24T17:27:28.083792+00:00",
+  "completed_at_utc": "2026-10-24T17:27:29.253596+00:00",
+  "elapsed_ns": "1169793266",
+  "pid": 3468611,
+  "argv": [
+    "gcloud",
+    "compute",
+    "instances",
+    "describe",
+    "jcv-dev",
+    "--project=jcv-dev-joyce-20260605",
+    "--zone=asia-east1-b",
+    "--format=json(name,id,zone,selfLink)"
+  ],
+  "exit": 1,
+  "timeout": false,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 389,
+  "stderr_sha256": "10f10f651df986e53fb56891989d00da463f5903c93b57a66e0649176b72189a",
+  "identity": null,
+  "matches_shared_formal_identity": false,
+  "state": "CONTROLLER_GCLOUD_ACCESS_OR_IDENTITY_MISSING_NOT_FORMAL_OUTAGE",
+  "SSH": 0,
+  "provider_reads": 0,
+  "environment_mutations": 0
+}

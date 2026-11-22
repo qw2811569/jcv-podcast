@@ -1,0 +1,23 @@
+{
+  "owner": "CI-NATIVE-FINALIZER-20261027",
+  "controller_PID": 3476625,
+  "at_utc": "2026-10-26T16:29:56.278476+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-FINALIZER-20261027/root-release.json",
+    "bytes": 1242,
+    "sha256": "de0189df61069cbef77852231f04c1e7bd115d4a95b843f10c81870bc5ff405e",
+    "dev": 2049,
+    "inode": 13676810,
+    "mtime_ns": 1793032194523854627
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-FINALIZER-20261027/actualstdin.txt",
+    "bytes": 101965,
+    "sha256": "5c71fb06e8c723368dc1e173bb5dc03138d285b8096d6d3280bed5cc54bfde85",
+    "dev": 2049,
+    "inode": 13676235,
+    "mtime_ns": 1793032194278277392
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

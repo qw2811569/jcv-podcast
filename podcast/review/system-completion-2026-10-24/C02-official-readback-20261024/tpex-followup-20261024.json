@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-24T01:53:46.177208+00:00",
+  "scope": "official TPEx direct notice discovery only; no producer authority created",
+  "queries": [
+    {
+      "q": "site.tpex.org.tw \"115年10月23日\" \"休市\""
+    },
+    {
+      "q": "site.tpex.org.tw \"2026/10/23\" \"颱風\""
+    },
+    {
+      "q": "site.tpex.org.tw \"薔琵\" \"10月23日\""
+    },
+    {
+      "q": "薔琵 115 休市",
+      "domains": [
+        "tpex.org.tw"
+      ]
+    },
+    {
+      "q": "\"10月23日\" \"115\" \"休市\"",
+      "domains": [
+        "tpex.org.tw"
+      ]
+    }
+  ],
+  "homepageReadback": {
+    "url": "https://www.tpex.org.tw/zh-tw/",
+    "tool": "web.open",
+    "status": 403,
+    "message": "Forbidden"
+  },
+  "result": "NO_DIRECT_TPEX_TARGET_CLOSURE_NOTICE_OBTAINED_IN_BOUNDED_SEARCH",
+  "otherPrimarySourcesAlreadyKnown": [
+    "https://www.taifex.com.tw/cht/11/announcement",
+    "https://eshop.twse.com.tw/zh/home/index"
+  ],
+  "nonMatchingTpexResults": "disposal bulletins mentioning scheduled dates or general closure extension; not proof of target market closure",
+  "rawNoticeBodyCaptured": false,
+  "nativeDualMarketAuthority": false,
+  "annualPolicyEdited": false,
+  "noInferenceFromEmptyQuotes": true
+}

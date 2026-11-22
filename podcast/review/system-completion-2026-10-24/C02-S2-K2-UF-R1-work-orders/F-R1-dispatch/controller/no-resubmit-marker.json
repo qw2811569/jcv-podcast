@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-24T14:50:03.117031+00:00",
+  "decision": "ONE_NATIVE_EXEC_ONLY_NO_AUTOMATIC_RETRY",
+  "seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "environment": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "release_sha256": "aef62b1c0a939a9af63e07348b1546ef9b65fac069085fd392eb4bf2b975e2cd",
+  "prompt_sha256": "b58815a258a3549b5f7f984815f20216dbc8041cf1442b4100b463535704a1a2",
+  "uncertain_outcome": "Recover only; never execute again"
+}

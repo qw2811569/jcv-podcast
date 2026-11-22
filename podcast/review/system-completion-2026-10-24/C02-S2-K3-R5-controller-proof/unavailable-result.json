@@ -1,0 +1,17 @@
+{
+  "outer_assertions_pass": true,
+  "coordinator_exit": 125,
+  "popen_calls": 0,
+  "facts": {
+    "cause": "RuntimeError(\"OWN_CHILDREN_UNAVAILABLE: FileNotFoundError(2, 'controller-only exact own-proc-children injection')\")",
+    "children_error": "FileNotFoundError(2, 'controller-only exact own-proc-children injection')",
+    "drained": false,
+    "kill_pgid": [],
+    "owned_reap": [],
+    "term_pgid": [],
+    "timeout": false,
+    "worker_exit": null
+  },
+  "inner_raw_saved_before_assertions": true,
+  "source_modified": false
+}

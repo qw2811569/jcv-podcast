@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3542975,
+  "started_at_utc": "2026-10-24T18:13:02.180519+00:00",
+  "started_at_ns": 1792865582180546860,
+  "completed_at_utc": "2026-10-24T18:13:03.640891+00:00",
+  "completed_at_ns": 1792865583640911678,
+  "exit": 0,
+  "stdout_path": "status-006.stdout",
+  "stdout_bytes": 97,
+  "stdout_sha256": "5d564b1b15061128de05b16382f04285d845bf02be095cea125ff1e70cb3f51c",
+  "stderr_path": "status-006.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "task_id": "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+  "first_line": "[READY] Execute original R1 source and tests",
+  "READY": true
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "T-original-R1-transport-second-submit-release/v1",
+  "at_utc": "2026-10-24T18:59:25.253759+00:00",
+  "decision": "ROOT_TRANSPORT_ONLY_SECOND_SUBMIT_RELEASE_FIRST_AUTHOR_R1",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/actual-author-prompt.md",
+    "bytes": 91561,
+    "sha256": "687d8c0c4ce9c1116c2f4d44157ebfc0d544c0f0f403620a1c55679b04dc4a89"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 91561,
+    "Unicode_codepoints": 72411,
+    "UTF16_code_units": 72411
+  },
+  "full_current_grant_Pi_workorder_Done_rules_preserved": true,
+  "Root_fresh_official_compose_entire_stdout_exact": true,
+  "Git_inputs_exact": 86,
+  "owned_inputs_exact": 6,
+  "prior_T_413_no_task_no_author": true,
+  "old_marker_reuse": false,
+  "maximum_new_author_tasks": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "original_R1_not_reset": true,
+  "author_budget": "max3dev plus freeze original full unfiltered focused final once, first RED stops and no later source edits/retest",
+  "original_Pi_R1_recheck": 1,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "submit_plan_sha256": "657ef3b2d159f8587ebf68407399790ec7d1dbae92a1d0cbe5ba364dc024992b",
+  "root_tests": 0,
+  "root_product_edits": 0
+}

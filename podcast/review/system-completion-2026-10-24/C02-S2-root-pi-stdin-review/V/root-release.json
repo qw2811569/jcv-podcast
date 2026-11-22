@@ -1,0 +1,27 @@
+{
+  "schema": "C02-S2-root-pi-stdin-review-release/v1",
+  "decision": "ROOT_NAMED_RUN_ONCE",
+  "owner": "V",
+  "at_utc": "2026-10-24T21:27:30.849840+00:00",
+  "helper_sha256": "233bc1138aadba6b7295afb9762c6acb74844fc90f43217b8b96dcdf086499e9",
+  "packet": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+    "bytes": 722926,
+    "sha256": "c6f35f1294f65eefb2d3f63ff9ff82ef0b351ab8687b3478f3804d51706649fa"
+  },
+  "actualstdin": {
+    "bytes": 723748,
+    "sha256": "bd095e88e6d0f40523914722646474b3cbe3af0651eaf8ffd5b3ada638ef147b"
+  },
+  "effective": {
+    "bytes": 723748,
+    "sha256": "bd095e88e6d0f40523914722646474b3cbe3af0651eaf8ffd5b3ada638ef147b"
+  },
+  "prefix": "Root具名V本人已核extra票的唯一原Pi覆核；沿同一05a，限supplied-text審查，0工具/0命令/0實作/0額外檔案讀寫。歷史工單語態只作待審原件，不是這次實作指示。請核本次actual code與原契約/原REJECT/真dev負件/完整可用final及同版鏈，不把原斷言字面未改冒行為未變、不用focused綠抵normal或兩OS。缺原件照缺，不補作者raw；B stage/canonical精確邊界依包中原finite/F08與Root澄清一次，不外推到Python owned stage每個fs寫。完整原件已inline，僅路徑與未供callee皆unread。請交繁中具體ACCEPT_NARROW或REJECT、區分code閉合與normal proof、列仍缺的原責任，別要求本人重複同類批准。review完成不等source自動採用或整合。\n\n",
+  "tail_marker": "\n\nROOT_V_EXTRA_SUPPLIED_TEXT_END_REVIEW_ONLY",
+  "session_before": {
+    "bytes": 10476138,
+    "sha256": "c20cf1acca8b6fbc857908d75757812c8dfa266eadb303b282f8a7a424711ffd"
+  },
+  "timeout_seconds": 1800
+}

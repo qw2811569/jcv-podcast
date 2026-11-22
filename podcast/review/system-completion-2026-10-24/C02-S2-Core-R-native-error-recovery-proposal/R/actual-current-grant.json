@@ -1,0 +1,59 @@
+{
+  "status": "USER_APPROVED_EXECUTE_THIS_RECOVERY_NATIVE_TASK",
+  "owner": "R",
+  "approval_call": "call_2481c44989f8421297485175da393187",
+  "actual_seed": "4b9718f1d685edfaaf9d081a4b267917fa3fcbbb",
+  "actual_tree": "bc32301d12d2104dc50f250c0ce5b6fad8b1f346",
+  "actual_branch": "p3/s2-r-recovery-20261025",
+  "historical_parent_only": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "new_real_Cloud_tasks_max": 1,
+  "attempts": 1,
+  "new_development_commands_max": 3,
+  "dev_only_original_four_tests_existing_cases_or_owned_Node_check": true,
+  "syntax_each_counts_one_no_new_probe_harness": true,
+  "frozen_final_unfiltered_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/prepare-friday-release.test.mjs",
+    "podcast/tools/freeze-published-calls.test.mjs",
+    "podcast/tools/selection-validation.test.mjs",
+    "podcast/tools/run-podcast-card-job.test.mjs"
+  ],
+  "first_final_RED_partial_missing_stops": true,
+  "post_freeze_source_test_edits_reruns": 0,
+  "remaining_original_R1_Pi_reviews": 1,
+  "browser_exception": "ONLY_ORIGINAL_INSTALLED_LOCK_MATCHED_PLAYWRIGHT_PINNED_CHROMIUM_ONCE_OWNED_TEMP_CACHE_NO_PACKAGE_OS_INSTALL",
+  "old_native_ERROR_task": "task_e_6add035f8268832386540ab3e2680985",
+  "old_author_commands_and_cause": "UNKNOWN_NOT_ZEROED",
+  "new_controller_execution_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/execution/",
+  "old_marker_reuse": false,
+  "actual_rules_docs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 3721,
+      "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+      "git_blob": "d5eb1165ed0da119fe6aa027b45ff5f5b3779a8d",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/AGENTS.md"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 2183,
+      "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+      "git_blob": "72834d846524f416fd6e03b2034583deafa6c4ea",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md"
+    }
+  ],
+  "original_inputs49_and_added_authorities3_exact": true,
+  "owned_original_four_prod_four_tests_only": true,
+  "readonly41_and_four_legacy_functions_preserved": true,
+  "historical_full_task_pin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-task.md",
+    "bytes": 59600,
+    "sha256": "09d269c35ab3c1d6677625972a68f062ad39f546fb78db9875f9ff6d24d80595",
+    "codepoints": 46344,
+    "UTF16_units": 46344
+  },
+  "precedence": "Current recovery grant and actual seed override historical source/seed/original-R1-not-started/single-task/wait/marker; all original scope/API/Done/negative/evidence unchanged",
+  "no_repetition_of_original_three_steps_or_Drive_exchange": true
+}

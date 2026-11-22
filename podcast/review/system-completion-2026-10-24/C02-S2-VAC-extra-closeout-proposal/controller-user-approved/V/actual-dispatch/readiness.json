@@ -1,0 +1,59 @@
+{
+  "status": "SEALED_ROOT_FULL_REVIEW_NOT_SUBMITTED",
+  "owner": "V",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
+  "branch": "p3/s2-vabc-owner-extra-20261025",
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/actual-author-prompt.md",
+    "bytes": 83462,
+    "sha256": "f58cbeaa6cb9b61f90143e911173043b7d3fe68d619c8626da4892c6ee3c91db",
+    "Unicode_codepoints": 74406,
+    "UTF16_units": 74406,
+    "UTF8_max": 125000,
+    "char_max": 99000
+  },
+  "grant": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/author-preamble.md",
+    "bytes": 1149,
+    "sha256": "d2475687d3913bdec179739fa37769282a7a87092b50aed490e94d5e1fc48ac3"
+  },
+  "full_body": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/author-task.md",
+    "bytes": 38353,
+    "sha256": "92554f3c834048c808d54bade98f101ece4900c0b541396a078df951d6283f99"
+  },
+  "required_Git_authorities": 40,
+  "runtime_inputs": 42,
+  "owned_inputs": 7,
+  "input_pins": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/input-pins.json",
+    "bytes": 33626,
+    "sha256": "cb1947d96a388bfcfdec42d07306242b19e350cb4549c2725b1328521e5fd671"
+  },
+  "official_compose": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/compose-native.json",
+    "bytes": 2325,
+    "sha256": "717f39b7601e85c6f588e31c91d43e49d81a6d9bb4945c76c42e7704e83ded9c"
+  },
+  "full_current_grant_delta_receipt_raw_count": 1,
+  "all130_catalog_and29source_exact": true,
+  "protected_before": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "protected_after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "3HEAD2index_preserved": true,
+  "source_accepted": false,
+  "actual_submit": false,
+  "controller_source_tests_model_Cloud_Pi_seed_ref_index_newWT": 0
+}

@@ -1,0 +1,1 @@
+/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/run-slot.test.mjs podcast/tools/prepare-reveal-inputs.test.mjs podcast/tools/run-podcast-release-job.test.mjs

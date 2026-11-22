@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-10-24T19:16:18.904614+00:00",
+  "task_id": "task_e_6add010f113c8323b17e0593934608b1",
+  "native_argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud"
+  ],
+  "recording_argv": [
+    "script",
+    "-q",
+    "-f",
+    "-e",
+    "-c",
+    "python3 /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/launch-readonly-tui.py",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/tui.raw"
+  ],
+  "scope": "Select only unique exact list-matched Core title; public detail/final/error only, no thinking/diff/apply/new task",
+  "openings_max": 1,
+  "restart": false
+}

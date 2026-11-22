@@ -1,0 +1,1 @@
+這張是本人已選原生排程與手機入口後的圖解網站更新。沿唯一既有 Claude Cloud session 接續；不開新 Claude，不改工程source，不建立排程。先交內容與瀏覽器證據，Root核具體版本後才更新原私人Artifact。以下共用環境僅背景，Cloud自身repo與write scope以這張具名工單為準。

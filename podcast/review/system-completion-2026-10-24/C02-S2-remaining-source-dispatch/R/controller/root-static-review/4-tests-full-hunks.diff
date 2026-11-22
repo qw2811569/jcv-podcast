@@ -1,0 +1,58 @@
+--- a/podcast/tools/freeze-published-calls.test.mjs
++++ b/podcast/tools/freeze-published-calls.test.mjs
+@@ -1301,3 +1301,9 @@
+     assert.deepEqual(stubFreezeCalls(f.root),[])
+   })
+ })
++test('C02-S2-F39 freeze CLI rejects partial source transport before browser or snapshot writes', () => {
++  const tool = path.join(import.meta.dirname, 'freeze-published-calls.mjs')
++  const run = spawnSync(process.execPath, [tool, 'ep60', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
++  assert.notEqual(run.status, 0)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
+--- a/podcast/tools/prepare-friday-release.test.mjs
++++ b/podcast/tools/prepare-friday-release.test.mjs
+@@ -4,7 +4,15 @@
+ import os from 'node:os'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
++import { spawnSync } from 'node:child_process'
+ import { DRAFT_ACCEPTANCE_SCHEMA, prepareFridayRelease, validateForecastWindow } from './prepare-friday-release.mjs'
++
++test('C02-S2-F38 release CLI rejects an incomplete source descriptor before promotion', () => {
++  const tool = path.join(import.meta.dirname, 'prepare-friday-release.mjs')
++  const run = spawnSync(process.execPath, [tool, 'ep60', '--promote', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
++  assert.equal(run.status, 2)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
+ 
+ // The roster/authority validation needs a full episode tree and is exercised
+ // against the real EP60 fixture elsewhere; here it is stubbed so that the
+--- a/podcast/tools/run-podcast-card-job.test.mjs
++++ b/podcast/tools/run-podcast-card-job.test.mjs
+@@ -2930,3 +2930,9 @@
+   assert.ok(text.includes('["data_pending","invalidation","threshold","large_hit_upgrade"]'))
+   assert.match(text, /不得.*預設/u)
+ })
++test('C02-S2-F20/F21 card source keeps state and child start inside fresh binding leaves', () => {
++  const source = fs.readFileSync(path.join(import.meta.dirname, 'run-podcast-card-job.mjs'), 'utf8')
++  assert.match(source, /persistState=[\s\S]*consumeCalendarSourceBindingLeaf/u)
++  assert.match(source, /startGuard:start=>consumeCalendarSourceBindingLeaf/u)
++  assert.match(source, /onSpawn: child => \{ result\.active_child = \{ \.\.\.child, label \}; persist\(\) \}/u)
++})
+--- a/podcast/tools/selection-validation.test.mjs
++++ b/podcast/tools/selection-validation.test.mjs
+@@ -10,6 +10,13 @@
+   validateScanTradingSessions, verifySelectionValidationReport, writeSelectionValidationReport,
+ } from './selection-validation.mjs'
+ import { canonicalSha256 } from './preflight-new-call.mjs'
++
++test('C02-S2-F40/F41 CLI rejects a partial calendar-source transport before any writer', () => {
++  const run = spawnSync(process.execPath, [TOOL, '--episode', 'ep60', '--freeze',
++    '--podcast-root', ROOT], { encoding: 'utf8' })
++  assert.equal(run.status, 1)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
+ 
+ const ROOT = path.resolve(import.meta.dirname, '..')
+ const TOOL = path.join(import.meta.dirname, 'selection-validation.mjs')

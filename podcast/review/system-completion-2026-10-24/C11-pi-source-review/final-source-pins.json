@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-24T02:34:09.008375+00:00",
+  "source": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 143210,
+      "sha256": "eb825de2d56b9390a53579e9280f73918544e53821eed4269ca7bc89845ca364",
+      "gitBlob": "a33a5b5fc6494bf393cc202bf341312969c8ea78"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+      "bytes": 143983,
+      "sha256": "b4801235a9d99b34cb1a3f5bdb8fa3f8bdb20a569120107fad5cebfd9fbaa799",
+      "gitBlob": "91a0806b571d7ee87ba2479913b436a389efd163"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.mjs",
+      "bytes": 7945,
+      "sha256": "b8219cce6c23ee39a17974dab7bc8abd15d891c5c9ff4c5e001524afe694d643",
+      "gitBlob": "0b11af8dc23d9219856afe31a7f2458309d6ae32"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "bytes": 6945,
+      "sha256": "948e0517d709100537dfd956ab5b86ede71d8565b14ad96e5985866672fb543e",
+      "gitBlob": "3dc896e1517e66d96b8025e49e2048abf5648294"
+    }
+  ],
+  "exactFrozenPinsStillUnchanged": true,
+  "protectedInputsStillExact": 174,
+  "candidateHead": "41b9951d26668706e9b124997341e8663856310d",
+  "acceptedHead": "f709ca7c283e6e49c60012bdeb39e01574895d62"
+}

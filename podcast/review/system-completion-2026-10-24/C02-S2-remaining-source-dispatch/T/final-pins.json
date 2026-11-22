@@ -1,0 +1,101 @@
+{
+  "schema": "remaining-source-final-payload-pins/v1",
+  "at_utc": "2026-10-24T16:55:49.629320+00:00",
+  "status": "SEALED_METADATA_NOT_DISPATCHED",
+  "owner": "T",
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/author-preamble.md",
+      "bytes": 1540,
+      "sha256": "261fee482e27bcd46946183a9a3090ca8f7dea52ba5caac63451aa8951de30d9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/author-task.md",
+      "bytes": 58671,
+      "sha256": "7aee0d05e7187aa16e45ebc6af39474629a1ef7ab85e2597e217454f43c1c421"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/actual-author-prompt.md",
+      "bytes": 104171,
+      "sha256": "cd99144a3b80acd5b2a8b638d3961281da775e654c86989a70fce67be07f5150"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/input-pins.json",
+      "bytes": 36296,
+      "sha256": "987813de8e2476487ce3be2cfe831b8ae5be2d1500eb7c963f09864d6e37aa74"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/compose-native.json",
+      "bytes": 1737,
+      "sha256": "df0a09e8642b1525f413f18a48316df75a6f9b25329de6216619f9ae7cb530d4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/final-readiness.json",
+      "bytes": 6509,
+      "sha256": "43e60b2742cfc672ea01a47361d62a5c77e74d405b69cde208977324b5b5b743"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/reading-map.md",
+      "bytes": 3810,
+      "sha256": "472fe7da5b8b89650956b424eb7349feb75957ee15da2f3c0b7c41bef7703369"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/seed-remote-readback.stdout",
+      "bytes": 89,
+      "sha256": "9774b14cac9e240851cb940253f6b3951d43264c52b8212319a8e77abb0d8d6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/seed-remote-readback.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller-seal-verification.json",
+      "bytes": 2298,
+      "sha256": "666ac2b693a2588e1c83348ea15c888362bea94a5ac1caa8ee3c4b6d0157abae"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/candidate-seed-author-receipt.json",
+      "bytes": 2175,
+      "sha256": "378901b9ca7842c4153c6c05fb97ec00b13b9a3d9b0004516afd62c2cb93f7c9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/candidate-seed-controller/candidate-seed-release.json",
+      "bytes": 32236,
+      "sha256": "3c36a176297748206342b2b1cba1ded1841942ad243881118ecacdb06840535c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/T-work-order.md",
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05"
+    }
+  ],
+  "submit": false
+}

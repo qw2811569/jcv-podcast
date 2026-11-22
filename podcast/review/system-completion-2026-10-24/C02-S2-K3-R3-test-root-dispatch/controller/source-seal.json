@@ -1,0 +1,99 @@
+{
+  "at": "2026-10-24T07:27:01.397348+00:00",
+  "status": "SOURCE_TEST_PROOF_INCOMPLETE_CONTROLLER_DIRECT_NOT_STARTED",
+  "candidate_physicalroot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "candidate_head": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+  "candidate_index_tree": "e09248df934638b75a9ed165bb4685ced01b9ea6",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "readonly_unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 21758,
+      "sha256": "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de",
+      "git_blob": "80a4a41945448f3be37bec7bb96dbdbd54d4275a",
+      "index_exact": true
+    }
+  ],
+  "R3_native_files_after_static_read_exact": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/REPORT.md",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/combined-source-vs-84ee.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.command.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.end.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.runtime.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.start.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/direct.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/helper-pins.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/manifest.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/matrix.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-source/r3-test-only.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "same_bytes": true,
+      "blob_exact": true
+    }
+  ],
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "controller_product_authorship": false,
+  "controller_direct_started": false,
+  "source_accepted": false
+}

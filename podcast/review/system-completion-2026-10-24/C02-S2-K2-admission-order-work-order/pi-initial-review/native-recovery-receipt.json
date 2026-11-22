@@ -1,0 +1,24 @@
+{
+  "schema": "native-pi-semantic-report-recovered-after-MCP-timeout/v1",
+  "at": "2026-10-24T14:32:17.737450+00:00",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "source_session_file": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "matched_user": {
+    "line": 496,
+    "timestamp": "2026-10-24T13:58:59.930Z",
+    "prompt_bytes": 56945,
+    "prompt_sha256": "af47f3e39ee3ecafa7428da54b5283f342a0634e404c605287133e1cecb6d092"
+  },
+  "assistant_line": 497,
+  "assistant_timestamp": "2026-10-24T14:00:42.823Z",
+  "stopReason": "stop",
+  "report_bytes": 2575,
+  "report_sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459",
+  "source": "exact final assistant text block only; no thinking blocks exported",
+  "MCP_envelope": "timeout-envelope.json",
+  "MCP_call_still_reported_timeout": true,
+  "completed_semantic_reviews": 1,
+  "new_review_dispatched": false,
+  "Pi_tools_after_matched_prompt": 0,
+  "semantic_report_pending_root_disposition": true
+}

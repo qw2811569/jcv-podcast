@@ -1,0 +1,82 @@
+{
+  "schema": "V-native-TUI-readonly-navigation/v1",
+  "at": "2026-10-24T15:49:24.846534+00:00",
+  "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "native_list_exact_match": {
+    "id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adccd0ce710832394289fd55a7f0f11",
+    "title": "Prepare V R1 for root review",
+    "status": "ready",
+    "updated_at": "2026-10-24T15:22:40.194298028Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 0,
+      "lines_added": 0,
+      "lines_removed": 0
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "TUI_title_unique_in_current_native_list": true,
+  "TUI_full_task_ID_not_displayed_in_modal": true,
+  "association": "exact native list ID/title/environment + selected first unique-title row + same supplied prompt/seed; not a guessed ID",
+  "native_cli_argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud"
+  ],
+  "recording_argv": [
+    "script",
+    "-q",
+    "-f",
+    "-e",
+    "-c",
+    "/home/chenkuichen/.local/bin/codex cloud",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/native-detail-readback/tui.raw"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "TTY": true,
+  "observed_keys": "↑/↓: Move; Enter: Open; a: Apply (disabled); o: Set Env",
+  "sent_keys": [
+    {
+      "key": "Enter",
+      "count": 1,
+      "purpose": "Open selected exact unique-title task details"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 1,
+      "purpose": "Confirm displayed scroll key in Conversation"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 4096,
+      "purpose": "Scroll long supplied prompt to public assistant response"
+    },
+    {
+      "key": "ArrowDown",
+      "count": 2048,
+      "purpose": "Reach Conversation100% public final Testing"
+    },
+    {
+      "key": "ArrowUp",
+      "count": 30,
+      "purpose": "Read earlier public final; completed screens recovered from original terminal frames"
+    },
+    {
+      "key": "Ctrl-C",
+      "count": 1,
+      "purpose": "Close read-only client; no task/server action"
+    }
+  ],
+  "TUI_openings": 1,
+  "TUI_restarts": 0,
+  "apply_keys": 0,
+  "new_task_keys": 0,
+  "refresh_keys": 0,
+  "cloud_diff_calls": 0,
+  "browser_HTTP_endpoints": 0,
+  "hidden_reasoning_views": 0,
+  "client_close": "client-close.json",
+  "observed_TTY_command_exit_code": 0
+}

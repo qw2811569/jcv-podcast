@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Prepare V R1 for root review  • 72%──────────────────╮       │
+│  jcv-p│                                                              │       │
+│  no di│  Conversation                                                │       │
+│       │  │ 2cec61d85ba8b460bf15009aebefce0ff7586df6c1d641d9c9831c5e  │       │
+│  [READ│  │ b6bbfd |                                                  │       │
+│  jcv-p│  │ | podcast/tools/lib/research-mainline-lineage.mjs | 6550  │       │
+│  +4146│  │ |                                                         │       │
+│       │  │ e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7  │       │
+│  [READ│  │ 817637 |                                                  │       │
+│  jcv-p│  │ | podcast/tools/check-research-mainline-strategy.mjs |    │       │
+│  +4463│  │ 24962 |                                                   │       │
+│       │  │ c89bae7779a69e7e75fa826f3b77641eb9532a2fe58ba1b7e4569a80  │       │
+│  [READ│  │ ca5d2f |                                                  │       │
+│  jcv-p│  │ | podcast/tools/run-research-mainline-job.test.mjs |      │       │
+│  +90/−│  │ 53962 |                                                   │       │
+│       │  │ 05a39e55066221a7072e8c6b95d7741b6ec98e0cbe811faabffea798  │       │
+│       │  │ 51b031 |                                                  │       │
+│       │  │ | podcast/tools/research-mainline-strategy.test.mjs |     │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

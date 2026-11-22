@@ -1,0 +1,102 @@
+{
+  "schema": "formal-transport-local-readonly-readiness/v1",
+  "written_at": "2026-10-24T17:20:07.580796+00:00",
+  "status": "KNOWN_SSH_SOURCE_ROUTE_FOUND_FORMAL_IDENTITY_BINDING_UNVERIFIED",
+  "shared_revision": 89,
+  "shared_state_sha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+  "shared_formal_snapshot": {
+    "role": "production",
+    "name": "jcv-dev",
+    "project": "jcv-dev-joyce-20260605",
+    "instanceId": "6713727124463636319"
+  },
+  "shared_development_snapshot": {
+    "name": "jcv-code-dev",
+    "project": "serious-courage-498515-g0",
+    "instanceId": "8145180930410995598",
+    "role": "development"
+  },
+  "controller_host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "external_workspace_explicit": "/home/chenkuichen/app/test",
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/test/scripts/bridge-remote-dispatch.sh",
+      "bytes": 4082,
+      "sha256": "1e20baa261ab0020c31a75016c49a44a7d6ca88281ae318f466e6060743ec9b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/test/scripts/lib/resolve-bridge-url.sh",
+      "bytes": 1265,
+      "sha256": "d55e44d00edc6f1f7666e97680ad17a98a6254f276467698feda748a5e9b5064"
+    },
+    {
+      "path": "podcast/tools/lib/official-vm-transport.mjs",
+      "bytes": 2373,
+      "sha256": "b9ae53315a10e6b4161c616a31b7c04fd1c380eac6908531f6510236531a1f2a"
+    },
+    {
+      "path": "/etc/ssh/ssh_config",
+      "bytes": 1649,
+      "sha256": "b00b4653f5bd612551309a9924484baac3cb35071aae7a9988c09eae0f72d265"
+    },
+    {
+      "path": "/etc/ssh/ssh_config.d/50-cloudimg-settings.conf",
+      "bytes": 246,
+      "sha256": "f6a316b731ded644679f6a5d3e3d53bd6166091fe7cfeb80ab30846dc39174fd"
+    },
+    {
+      "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+      "bytes": 43610,
+      "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/transport-capability-readback.md",
+      "bytes": 4565,
+      "sha256": "42f415e39496f5c6b8d6c92f48c35652bb527a1eb335434b8ed22c440da4e391"
+    }
+  ],
+  "user_ssh_config_absent": true,
+  "local_ssh_G_count": 1,
+  "ssh_connection_count": 0,
+  "remote_inventory_executed": false,
+  "bridge_dispatch_invoked": false,
+  "models": 0,
+  "API_calls": 0,
+  "GCP_calls": 0,
+  "credential_values_read_or_printed": false,
+  "private_keys_read": false,
+  "external_checkout_writes": 0,
+  "product_or_tests_or_index_edits": 0,
+  "exact_missing": [
+    "Fresh formal native instance identity and alias target binding",
+    "Formal rclone PATH/binary/version/remotes/config observation",
+    "Established C08 generic exchange config path and runtime service environment binding"
+  ],
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/planned-ssh-argv.json",
+      "bytes": 4110,
+      "sha256": "6e855976a79d2980d21583b0db47e1cb005db49862dc0d5717ad02238dbc2c57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/proposed-readonly-inventory.command.txt",
+      "bytes": 3565,
+      "sha256": "c1a5333321158224c1923ba60d2ba99dea339e559048255fa5be31972758107a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/readiness.md",
+      "bytes": 3924,
+      "sha256": "424bf6056a820e106be7661f0267653c753bd227c4fcd5ef001bbccf3f51a011"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/remote-inventory-payload.js.txt",
+      "bytes": 2565,
+      "sha256": "7d03c5640557908510835dba19132646299a18c36a8108e98400853e47613c93"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/ssh-local-metadata.json",
+      "bytes": 1602,
+      "sha256": "274f43a3c863787b5392931f683ddaaef99892a9213c6f3ff58fb728fd9120e8"
+    }
+  ]
+}

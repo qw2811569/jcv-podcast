@@ -1,0 +1,7 @@
+{
+  "exit": 2,
+  "stdout_sha256": "19857eca4e59c556458ecf9df51415cbea04ddc806155ff9285c9b60218d8b76",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "boundary": "unrequested whitespace diagnostic includes verbatim native raw/diff evidence; preserved as diagnostic, no source/evidence trimmed or rewritten; not a product test or acceptance gate",
+  "resumed_after_metadata_only_check_failure": true
+}

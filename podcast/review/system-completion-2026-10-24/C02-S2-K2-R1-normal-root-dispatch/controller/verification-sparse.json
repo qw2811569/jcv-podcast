@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "sparse-checkout",
+    "set",
+    "--no-cone",
+    "--stdin"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:02:03.123005+00:00"
+}

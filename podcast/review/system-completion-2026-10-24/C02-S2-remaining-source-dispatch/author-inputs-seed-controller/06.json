@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644,f6e7991d7294bf974274edc316b4fe2df7a2936b,podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json"
+  ],
+  "temporary_index": true,
+  "at_utc": "2026-10-24T18:33:24.333033+00:00",
+  "ended_at_utc": "2026-10-24T18:33:24.384973+00:00",
+  "elapsed_ns": "51951794",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

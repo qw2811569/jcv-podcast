@@ -1,0 +1,283 @@
+{
+  "at": "2026-10-24T12:10:27.311576+00:00",
+  "owner": "F",
+  "task": "task_e_6adc9dea2dec832380cce775527f56e1",
+  "native_full_bytes": 773148,
+  "native_full_sha256": "b457cf7fcfb77e0caf7734c59eb4b65951e864d3de6c4660ed4f602616af0d56",
+  "changes": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/REPORT.md",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "2aa750671a061418b6b6fa20f077e27a9b387940"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/case-receipts.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "faef8878da6b5519e4ddbca499b6ab7940c8aa4e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/A-raw-drift-companion.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9a002cf6715e3892e59e14bb5383b834df75e9a9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/BUSY-then-drift-retry.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4e5b0f7cd1dcba8802057d4f857031ca1bf2faaa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-EEXIST.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "cda7995981f6048265e62a8bcc469b1603099ee9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-error.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "8b77fe421cd73a75fd00a8498dbe81df94ce2a32"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-typed.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "27db616a7203e0b4c0ed5510141dfa587b25d3bb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/LOCK-metadata-writefail.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "c8e2c11d64d214a4362a8b0ca1293682930d3a27"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/LOCK-parent-regularfile.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "df76d38bf59488ec4c13e289b0cb47e935d0fa60"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/MISSING-owned-cause.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "849dc0a7e8af3d57f0f4f01f4c90df7aa3adac2e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-delete-PIN.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "bffdbffe8721015953f3d122288e7ef932f8a993"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-binding.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "d5cb0c841821677e2ba4c2f68d28769c6e676f4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-intent.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6e5324727211dee40fcf6a019621457fe1148e9c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-normal-import.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e377d21d73d5cb8c0f77ed5db539f868bffc658c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-profile-adoption.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "f268a816700b6680d66db3ec3e1302015c280db3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-registry-snapshot.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "a57094c5c35c5df65f488dbd98085bceb23e73d7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-year-view.json.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e7b98e137f78f2edc6f3c2f9b425fcafc7386344"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-binding-path.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "a92a3b26b6156ec286d67e2be1e280f3451f024d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-contract.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "d09f14152009b4c2fb44d6cc98e6dd694714ad07"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-episode.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "b646ad2806f8bf03b0eff467d9b8624e666d7dba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-generation.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "b225ada5a8f79827967096befad8ea2d7d7460db"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-annual-drift.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e0a8035e6b63b91f3329674f948e75c2113e7d0f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-annual-missing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "f6f76f61f3f71cc55526963ce980c4443078eb40"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_raw-drift.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "df299f62c57b4189cc3746d18f8cd90c3b953bb7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_raw-missing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e325f59d7a0c55d5b44ca9ba2033a401d0799e1b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_text-drift.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "41c88015fd0fd4e3d52f458868256932e0fe4b30"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_text-missing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "65637223f149c1f7bfe88739f71d203d4c485cc7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_raw-drift.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "f53117cf94a78323a4e0db10a1ba3d65d21bb1d4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_raw-missing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "7243eaf3b9e570944a1e1a10fd6871e85403d3b8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_text-drift.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "72bdd412ad13f54bebbffe1a17cbde93b442aab4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_text-missing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "eddcc84f7ba2d800f599046aa3d3870c3ae8931f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-adopt-after-bound1us.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "11fa61af1e49395bed980e32e58cbf514defdb3f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-cutoff-minus1us.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "20d515a38bbb3a8e2ce6af97628551de92cc350c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-import-after-adopt1us.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "de7c6402ef56e32ad51a10606ddeec6675dc5be1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-import-before-asof1us.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "b5b3a9a0beac2a4a08e284cfe1cbb8bf683ba2be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-offset-equal.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "ff8e639763350f67e9f778d35d3d8e103bda5de3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-annual-parser.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "8454aa198b36e88e726bfaad0b05bc15f4168efb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-date-rollover.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6587afe1653a158fb16baaaedcd7be0e1bbc3b62"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-intent-JSON.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9929e550b984ccfb57b9f4f86465f1398a0bc301"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-invalid-clock.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "36e28f674cb9b39368cecb4526cd9f1d2d50b9ba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-root.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "bcc0a0cbcd00159954a53028116e94feae624b3d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/delivery-manifest.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "10e8712f78d3e6deafaae9769d4ce8aec3fb6f87"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "db2a54df5276361469468d0ec294fb5ee06abec9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "db2a54df5276361469468d0ec294fb5ee06abec9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.exit",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stderr",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "01ac10de2e12e77792ffcba50c64201c02312d55"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fdaaf14488ce7cd542d002558addd6aa56c4576a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fdaaf14488ce7cd542d002558addd6aa56c4576a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source.diff",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "44543455efa52a8777b47907d793cd097b8a68f3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/timing.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0195f969344b90bc4c41d8c6a02297c5ec0474f8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6c02e6960fb023094316cb44e6a07484841635dd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "6c02e6960fb023094316cb44e6a07484841635dd"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "native_old_blob": "613f66a08d30a832c72466054002234f01855b05",
+      "native_new_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af"
+    }
+  ],
+  "unexpected": [],
+  "scope_all_allowed": true,
+  "controller_tests": 0,
+  "source_accepted": false
+}

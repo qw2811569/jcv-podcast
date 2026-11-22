@@ -1,0 +1,34 @@
+{
+  "status": "AWAIT_ROOT_NAMED_ORIGINAL_R1_FIRST_SUBMIT_RELEASE",
+  "planned_argv_prefix": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/s2-original-r1-author-inputs-20261025",
+    "--attempts",
+    "1"
+  ],
+  "actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/actual-author-prompt.md",
+    "bytes": 94763,
+    "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 94763,
+    "Unicode_codepoints": 75581,
+    "UTF16_code_units": 75581
+  },
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "attempts": 1,
+  "automatic_retry": false,
+  "Root_release_pending": true,
+  "original_R1_used": false,
+  "new_Cloud_tasks": 0,
+  "original_implementation_and_initial_Pi_used": true,
+  "new_execution_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution",
+  "submit": 0,
+  "product_or_review_rounds_reset": false
+}

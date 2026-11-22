@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268:podcast/tools/compute-verdicts.mjs"
+  ],
+  "temporary_index": false,
+  "at_utc": "2026-10-24T18:33:24.838740+00:00",
+  "ended_at_utc": "2026-10-24T18:33:24.851833+00:00",
+  "elapsed_ns": "13101754",
+  "exit": 0,
+  "stdout_sha256": "bb9c15294c6363675c8c9680d8ef9ba6e14cc7a8e415cf2bcf6a8e4f4afbfc23",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

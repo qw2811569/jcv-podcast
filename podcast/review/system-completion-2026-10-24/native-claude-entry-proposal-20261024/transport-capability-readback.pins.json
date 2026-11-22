@@ -1,0 +1,80 @@
+{
+  "schema": "native-transport-readonly-readback-pins/v1",
+  "observed_at_utc": "2026-10-24T14:19:11.366310+00:00",
+  "status": "READ_ONLY_CAPABILITY_NOT_NATIVE_SCHEDULE_CREATED",
+  "artifact": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/transport-capability-readback.md",
+    "bytes": 4565,
+    "sha256": "42f415e39496f5c6b8d6c92f48c35652bb527a1eb335434b8ed22c440da4e391"
+  },
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/ep65-distribution.py",
+      "bytes": 24655,
+      "sha256": "9e4ed9a97ff4882d18e6aa837917827ad1e032cedd0c2b081a8f6e072541a364"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/backup-raw.mjs",
+      "bytes": 13443,
+      "sha256": "4c37222e89c94d129b14edee5dbe005378a08d21a033cf017cae1a4391e6418a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/cowork-session-guard.mjs",
+      "bytes": 15104,
+      "sha256": "394c7ddf3a09975923e34695edec151c0c81a4e6bc49f1703552ae2a7b30ec1e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-inbox-job.mjs",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/workspace-roots.mjs",
+      "bytes": 1330,
+      "sha256": "062fb9f000c67f6f232a9e83576dd5b7366653efc92aca20396cbffe1b17fc35"
+    },
+    {
+      "path": "/home/chenkuichen/app/test/scripts/launch-claude.sh",
+      "bytes": 8353,
+      "sha256": "9631438097be7f716f9505e34b2e550f398739984b572c39fd3f6dba2c3848fd"
+    },
+    {
+      "path": "/home/chenkuichen/.local/lib/node_modules/@jackwener/opencli/dist/src/daemon.js",
+      "bytes": 19463,
+      "sha256": "46ce0d40db2dbce7c24e1ddf9924de47595c7e665cf069b5a5e2f31b0df0a96a"
+    }
+  ],
+  "preserved_existing_files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/proposal.md",
+      "bytes": 13281,
+      "sha256": "e64005d410cae1c696984568525212f5b263c18aecb2535ff6f215cb066fd33f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/pins.json",
+      "bytes": 22143,
+      "sha256": "526fae53096fbada1911caf1babc5008fe5e4594832ecf4b9aef8e239890f8fe"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/owner-route-choice.json",
+      "bytes": 846,
+      "sha256": "b922a5cce5b3d5fbdc0630685b779552347a70f43d05ae3bc16960d63b0aad5e"
+    }
+  ],
+  "credential_policy": "paths and variable names only; credential file contents/values not emitted",
+  "operations": {
+    "product_writes": 0,
+    "test_writes": 0,
+    "index_writes": 0,
+    "refs_writes": 0,
+    "provider_calls": 0,
+    "cloud_pi_claude": 0,
+    "browser_tab_start": 0,
+    "metadata_gets": 1
+  }
+}

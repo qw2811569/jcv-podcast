@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845338,
+  "start_utc": "2026-10-24T18:42:14.098630+00:00",
+  "start_ns": 1792867334098645846,
+  "end_utc": "2026-10-24T18:42:14.106773+00:00",
+  "end_ns": 1792867334106795817,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 12174,
+  "stdout_sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

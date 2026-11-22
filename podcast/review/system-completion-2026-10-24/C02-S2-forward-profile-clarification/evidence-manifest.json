@@ -1,0 +1,29 @@
+{
+  "kind": "NARROW_CLARIFICATION_OUTPUT_PINS_NOT_PRODUCT_TEST",
+  "observed_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "prior_report_unchanged": {
+    "bytes": 26415,
+    "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+  },
+  "retrieval_receipt_unchanged": {
+    "bytes": 1903,
+    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+  },
+  "new_outputs": {
+    "clarification.md": {
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+    },
+    "summary.json": {
+      "bytes": 1605,
+      "sha256": "b414ec2e5514566b24eba76ddbd8fd89c8f9302a84b356f21c83f18a0e4c7908"
+    }
+  },
+  "existing_prompt_readonly": {
+    "bytes": 2743,
+    "sha256": "9f0df3c7d4482f19e3cb20c7de859b552e178e41750c874c5de1acaee886741b"
+  },
+  "product_tests_run": 0,
+  "source_edits": false,
+  "self_excluded": true
+}

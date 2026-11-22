@@ -1,0 +1,23 @@
+{
+  "owner": "K-PREDEV-ROUTE-20261027",
+  "controller_PID": 1549253,
+  "at_utc": "2026-10-27T06:50:43.765767+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/K-PREDEV-ROUTE-20261027/root-release.json",
+    "bytes": 1228,
+    "sha256": "a50d6c12bb90472f0a9028c5ca46f758bf71d2544e0087a908c808fe6d1d547d",
+    "dev": 2049,
+    "inode": 12929110,
+    "mtime_ns": 1793083841661604326
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/K-PREDEV-ROUTE-20261027/actualstdin.txt",
+    "bytes": 76291,
+    "sha256": "8fa54405060054d2d83a2e05f1ec955d813c0fe0bc03633a3cdc5b1eddd516cb",
+    "dev": 2049,
+    "inode": 12929109,
+    "mtime_ns": 1793083841372379879
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

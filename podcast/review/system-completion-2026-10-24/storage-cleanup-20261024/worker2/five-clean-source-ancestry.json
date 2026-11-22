@@ -1,0 +1,97 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards",
+    "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+    "branch": "",
+    "ancestry": {
+      "refs/remotes/origin/p3/friday-completion-20261020": {
+        "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/p3/system-completion-r2-20261024": {
+        "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/migration/podcast-standalone-20261007": {
+        "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "isAncestor": false
+      }
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+    "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+    "branch": "p3/friday-integration-20261021",
+    "ancestry": {
+      "refs/remotes/origin/p3/friday-completion-20261020": {
+        "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+        "isAncestor": false
+      },
+      "refs/remotes/origin/p3/system-completion-r2-20261024": {
+        "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/migration/podcast-standalone-20261007": {
+        "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "isAncestor": false
+      }
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+    "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+    "branch": "p3/m2-resume-20261021",
+    "ancestry": {
+      "refs/remotes/origin/p3/friday-completion-20261020": {
+        "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+        "isAncestor": false
+      },
+      "refs/remotes/origin/p3/system-completion-r2-20261024": {
+        "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/migration/podcast-standalone-20261007": {
+        "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "isAncestor": false
+      }
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+    "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "branch": "",
+    "ancestry": {
+      "refs/remotes/origin/p3/friday-completion-20261020": {
+        "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+        "isAncestor": false
+      },
+      "refs/remotes/origin/p3/system-completion-r2-20261024": {
+        "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+        "isAncestor": false
+      },
+      "refs/remotes/origin/migration/podcast-standalone-20261007": {
+        "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "isAncestor": true
+      }
+    }
+  },
+  {
+    "path": "/mnt/data/worktrees/p3-friday-r4-baseline",
+    "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+    "branch": "",
+    "ancestry": {
+      "refs/remotes/origin/p3/friday-completion-20261020": {
+        "tip": "3607c4e6db8ed8efc8fc27aafde05e0b7d2688ff",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/p3/system-completion-r2-20261024": {
+        "tip": "622f12fde5efd17ece9382f143ab07502617f9fb",
+        "isAncestor": true
+      },
+      "refs/remotes/origin/migration/podcast-standalone-20261007": {
+        "tip": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "isAncestor": false
+      }
+    }
+  }
+]

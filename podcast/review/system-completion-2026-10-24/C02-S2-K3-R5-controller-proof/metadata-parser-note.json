@@ -1,0 +1,7 @@
+{
+  "original_result_preserved": true,
+  "original_raw_footer_lines": [],
+  "reason": "run-proof.py footer regex looked only for TAP # prefix; actual Node24 emits spec unicode info prefix",
+  "correction": "proof-summary.json independently parses original unchanged raw into inner14 and outer1; no rerun or source edit",
+  "extra_test_invocations": 0
+}

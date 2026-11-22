@@ -1,0 +1,103 @@
+{
+  "schema": "k2-u2-f-exact-seed-input-plan/v1",
+  "starting_head": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "starting_tree": "a4b6c72db521168453123273869bd8402dd7b8f7",
+  "release_sha256": "43ce186124f12c68fa297c1004251e5de24c2ee2ecef8762e92509f58da9db4e",
+  "new_metadata_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/dispatch-readiness.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 5425,
+      "sha256": "ae4d2c5ed83b1e18120913603b825680f9f1a57bdf685d6f2d3a88edaa0e8337"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/selected-closure-pins.json",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 22665,
+      "sha256": "98b3390bea1798cdb800de797f439b03fd837f1b6fe9e76bdd6cbfa87ad18e85"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/root-seed-release.json",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 3265,
+      "sha256": "43ce186124f12c68fa297c1004251e5de24c2ee2ecef8762e92509f58da9db4e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/author-preamble.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 376,
+      "sha256": "71cad3d9019bc82975712b86a4934c1385c00e3670b170f87e396cbb71ba4841"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-task.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 6031,
+      "sha256": "144d552c233df20c865cdc986a48d194f3387e070939921f79a71dfb9fec8cc3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-task.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 5692,
+      "sha256": "bb22f9f2fe9a2d5cd2290af600fcc98dc5aec97882cfcef14cac5b01de7f8c74"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-prompt.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 50365,
+      "sha256": "618762cdffde61691fee7c27e34a5ffc04dab2d1cba7af5ec1f39156bd080919"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-prompt.md",
+      "role": "Root approved U2/F contract/release and authoritative final prompts",
+      "bytes": 50026,
+      "sha256": "1f925796f993b6a1008d90ff7e3ff1f98632608b7abe8720be29e3a7cff730ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/author-brief-provenance.json",
+      "role": "Fresh shared-context compose provenance for two exact prompts",
+      "bytes": 3226,
+      "sha256": "31683ce6ed99994e2c6cdbdfcf7912fdcd058115ae6cf3a39580fcada63f6ffb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/U2-prompt.md",
+      "role": "Hash-pinned original authority from reviewed readiness",
+      "bytes": 4267,
+      "sha256": "a5219b837815667a561d76de561347bedd05dd1692a5a4b6e9c957c37d633465"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/F-prompt.md",
+      "role": "Hash-pinned original authority from reviewed readiness",
+      "bytes": 4587,
+      "sha256": "04b8eaeb642c86939e939b72a88d09249283cf33f463776d5e33dc7bc776017e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+      "role": "Hash-pinned original authority from reviewed readiness",
+      "bytes": 14201,
+      "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/review-closeout.md",
+      "role": "Hash-pinned original authority from reviewed readiness",
+      "bytes": 2674,
+      "sha256": "da2aa7c21e6190ecdd567843df2eac3f9159fd7df5bc44f24f25fd1f76c92d70"
+    }
+  ],
+  "new_metadata_bytes": 205692,
+  "ignore_matches": [],
+  "products_authored_here": 0,
+  "tests": 0,
+  "Cloud": 0
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "c02-k2-r2-controller-source-completeness/v1",
+  "at": "2026-10-24T07:07:15.169658+00:00",
+  "verdict": "REJECT_INCOMPLETE_STATIC",
+  "source_accepted": false,
+  "findings": [
+    {
+      "id": "SC01",
+      "verdict": "INCOMPLETE_STATIC_SOURCE_PROOF",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "line": 196,
+      "finding": "Reader handle and private provenance do not carry validated G, parsed annual view, B or effective P/Q. Leaf passes the same handle to effect. No other export exposes these validated values. API contract prose cannot supply V the actual verified data.",
+      "actual_handle_keys": [
+        "profile",
+        "binding_ref",
+        "view_generation",
+        "applied_exceptions"
+      ],
+      "actual_provenance_keys": [
+        "root",
+        "bindingRef",
+        "episode"
+      ]
+    },
+    {
+      "id": "SC02",
+      "verdict": "INCOMPLETE_STATIC_SOURCE_PROOF",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "line": 97,
+      "finding": "validateRequest still hardcodes 2026-11-02..06 coverage instead of caller range union subset B range subset G scope required in the sealed contract."
+    },
+    {
+      "id": "SC03",
+      "verdict": "MISSING_FINITE_EVIDENCE_NOT_DYNAMIC_RED",
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "finding": "N5 changes binding policy only, leaving request policy v3, so binding/request linkage rejects before effective lineage. Original Pi N5 updates both with correct triples. This green assertion does not replace that original negative crossing."
+    },
+    {
+      "id": "SC04",
+      "verdict": "MISSING_FINITE_EVIDENCE_NOT_DYNAMIC_RED",
+      "finding": "No actual five refs individually missing/drift, isolated offset-equivalent microsecond boundary, parent-policy/authority drift, unrelated-registry history, real BUSY then foreign mutation retry rejection, all required aux negatives or real saved artifact census case table. Existing text-drift test is still named one-microsecond cutoff without that mutation. Author 39 PASS is component output only."
+    }
+  ],
+  "author_manifest_all9_exact": true,
+  "author_runtime": "v22.22.2",
+  "author_reported_focused5": {
+    "tests": 39,
+    "pass": 39,
+    "fail": 0
+  },
+  "controller_Node24_focused5_started": false,
+  "controller_dynamic_tests": 0,
+  "static_notify_gate": "PASS_ENTIRE_PREPARE_EXACT_R1",
+  "controller_source_authorship": false,
+  "new_Cloud_submitted": false,
+  "task": "task_e_6adc577f7388832389244c8458fb9cb3",
+  "candidate_tree": "6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6"
+}

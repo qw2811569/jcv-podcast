@@ -1,0 +1,186 @@
+{
+  "schema": "K2-core-three-file-owner-approval-readback/v1",
+  "status": "USER_APPROVED_ROOT_SEED_AND_SUBMIT_PENDING",
+  "recorded_at_utc": "2026-10-24T18:28:43.370748+00:00",
+  "recorded_at_Asia_Taipei": "2026-10-25T02:28:43.370748+08:00",
+  "actual_local_date": "2026-10-25",
+  "approval_evidence": {
+    "kind": "current Root relay of owner async reply",
+    "reported_owner_choice": "三檔日曆收尾單",
+    "call_id_prefix_only": "call_0c1c67...",
+    "complete_call_id_not_provided": true,
+    "exact_owner_answer_timestamp_not_provided": true,
+    "not_a_new_controller_question_or_attestation": true
+  },
+  "approved_original_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+      "bytes": 7163,
+      "sha256": "16ef7752c4d4d70350fa9e7427d94eb3bbab9b8fee087b3a3c72960c519359b6",
+      "transport_sizes": {
+        "utf8_bytes": 7163,
+        "unicode_codepoints": 4889,
+        "utf16_units": 4889,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json",
+      "bytes": 32476,
+      "sha256": "b067c183cddcf8a0d975e85f4eb32ca8dbccb524e5f991e99d12ef4da15743fc",
+      "transport_sizes": {
+        "utf8_bytes": 32476,
+        "unicode_codepoints": 32464,
+        "utf16_units": 32464,
+        "UTF8_text": true
+      }
+    }
+  ],
+  "historical_PROPOSED_NOT_AUTHORIZED_files_byte_preserved": true,
+  "owned_product_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "approved_execution": {
+    "same_real_Cloud_task": 1,
+    "attempts": 1,
+    "syntax_probes_also_consume_this_limit": true,
+    "every_success_failure_has_immutable_source_and_raw": true,
+    "final_batch_count": 1,
+    "first_final_RED_stops_remaining_command": true,
+    "source_or_proof_changes_after_freeze": 0,
+    "final_raw_argv_templates": [
+      [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 |C02-S2-K2-F finite executable cases$|C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes$)",
+        "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+      ],
+      [
+        "$ACTUAL_NODE_BIN",
+        "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs",
+        "$ACTUAL_PHYSICAL_PROOF_VIEW_ROOT"
+      ]
+    ],
+    "original_Pi_same_final_version_reviews": 1,
+    "automatic_next_Cloud_or_fix": false,
+    "max_author_started_development_verification_commands": 4,
+    "author_command_count_rule": "Each development verification command explicitly started by the author counts once; syntax and probe commands each count once.",
+    "internal_process_count_rule": {
+      "Node_test_builtin_workers_count_as_extra_author_commands": false,
+      "two_OS_children_required_by_existing_tests_count_as_extra_author_commands": false,
+      "per_PID_evidence_still_required": true,
+      "does_not_authorize_new_variants_or_extra_author_commands": true
+    },
+    "final_batch_direct_author_commands": 2
+  },
+  "previous_helper_U1_F_failures_and_used_rounds_not_reset": true,
+  "finite_partition": {
+    "U1": 16,
+    "F": 39,
+    "this_proposal": 55,
+    "U2_readonly": 37,
+    "all92_unchanged": 92,
+    "U1_finiteIDs": [
+      "O16-P0",
+      "O16-N1",
+      "O16-N2",
+      "O16-N3",
+      "O16-N4",
+      "O16-N5",
+      "O16-N6",
+      "O16-N7",
+      "O16-A-market-census",
+      "O16-B-status-progress",
+      "O16-C-sameintent-active-progress",
+      "O16-D-alternate-binding",
+      "O16-E-previous-binding",
+      "O16-F-month13",
+      "O16-API-data",
+      "O16-RANGE-generic-Friday"
+    ],
+    "F_finiteIDs": [
+      "REF-annual-missing",
+      "REF-annual-drift",
+      "REF-twse_raw-missing",
+      "REF-twse_raw-drift",
+      "REF-twse_text-missing",
+      "REF-twse_text-drift",
+      "REF-tpex_raw-missing",
+      "REF-tpex_raw-drift",
+      "REF-tpex_text-missing",
+      "REF-tpex_text-drift",
+      "PART-only-normal-import.json",
+      "PART-only-profile-adoption.json",
+      "PART-only-registry-snapshot.json",
+      "PART-only-year-view.json",
+      "PART-only-binding.json",
+      "PART-only-intent.json",
+      "PART-delete-PIN",
+      "PIN-contract",
+      "PIN-episode",
+      "PIN-binding-path",
+      "PIN-generation",
+      "TIME-offset-equal",
+      "TIME-cutoff-minus1us",
+      "TIME-import-before-asof1us",
+      "TIME-import-after-adopt1us",
+      "TIME-adopt-after-bound1us",
+      "BUSY-then-drift-retry",
+      "TYPED-date-rollover",
+      "TYPED-root",
+      "TYPED-intent-JSON",
+      "TYPED-annual-parser",
+      "TYPED-invalid-clock",
+      "EFFECT-error",
+      "EFFECT-EEXIST",
+      "EFFECT-typed",
+      "A-raw-drift-companion",
+      "LOCK-parent-regularfile",
+      "LOCK-metadata-writefail",
+      "MISSING-owned-cause"
+    ],
+    "legacy_separate": [
+      "normal-source-smoke",
+      "caller-triple-and-deleted-PIN",
+      "SYNC_TIME"
+    ],
+    "legacy_not_finiteID": true,
+    "helper_original_AUX_proof_not_new_ID": true
+  },
+  "Root_final_parent": {
+    "commit": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+    "supersedes_proposed5af_for_Core_only": true,
+    "actual_new_seed": null,
+    "Root_only_creates_snapshot_objects_and_seed": true
+  },
+  "Root_SEED_RELEASE_completed": false,
+  "Root_SUBMIT_RELEASE": false,
+  "not_applicable": [
+    "other original-R1 3dev rule",
+    "other original-R1 browser download exception"
+  ],
+  "full92_full5_Node24_43CI_nativeformal_held": true,
+  "shared_context_check": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "future_actual_prompt_gates": {
+    "actual_UTF8_bytes_max": 125000,
+    "actual_unicode_codepoints_max": 99000,
+    "actual_UTF16_units_max": 99000,
+    "native_backend_hard_characters": 100000,
+    "native_OS_hard_single_argument_bytes": 131071,
+    "counts_apply_to_complete_actual_prompt_including_current_grant_full_context_and_task": true,
+    "no_actual_prompt_composed_yet": true,
+    "Root_transport_evidence": "T native413 Prompt exceeds100000characters; no task/source. This does not change Core source/Done/rounds."
+  }
+}

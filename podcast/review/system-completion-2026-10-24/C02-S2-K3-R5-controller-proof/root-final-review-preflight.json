@@ -1,0 +1,24 @@
+{
+  "schema": "root-k3-r5-final-proof-preflight/v1",
+  "at": "2026-10-24T08:34:43.234583+00:00",
+  "local_proof_manifest_entries": 25,
+  "original_package_entries": 37,
+  "native_paths": 18,
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 24006,
+      "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a",
+      "git_blob": "d5cfd5491d56b28c98f592774cb285bcf2d18a84"
+    }
+  ],
+  "original_cloud_reds_preserved": true,
+  "source_adopted": false,
+  "ready_for_original_pi_final_source_review": true
+}

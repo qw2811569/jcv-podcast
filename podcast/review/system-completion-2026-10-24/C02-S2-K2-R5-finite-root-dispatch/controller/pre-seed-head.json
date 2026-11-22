@@ -1,0 +1,12 @@
+{
+  "start": "2026-10-24T08:27:39.353848+00:00",
+  "end": "2026-10-24T08:27:39.360647+00:00",
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "exit": 0,
+  "stdout_sha256": "1a91b1774c8adde1f453f147810a9122ad86db5bf3b5d480bdbde1c5eaa72bcb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

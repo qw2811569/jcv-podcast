@@ -1,0 +1,20 @@
+{
+  "started_at": "2026-10-24T16:06:58.808981+00:00",
+  "finished_at": "2026-10-24T16:07:10.657741+00:00",
+  "elapsed_ns": "11848733259",
+  "task_id": "task_e_6adcd662df908323a7a516694738626f",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adcd662df908323a7a516694738626f"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "stdout_path": "status-20261024T160658Z.stdout",
+  "stdout_bytes": 90,
+  "stdout_sha256": "bfe6a4b3c882d5e40455d3e472ae4c6421a3332c4968af6dfece70826f27eceb",
+  "stderr_path": "status-20261024T160658Z.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

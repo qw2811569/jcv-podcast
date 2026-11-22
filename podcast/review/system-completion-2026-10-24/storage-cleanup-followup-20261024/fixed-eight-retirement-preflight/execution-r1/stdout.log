@@ -1,0 +1,1 @@
+{"stage": "STOPPED", "archived": 0, "removed": 0, "error": {"name": "FileNotFoundError", "message": "[Errno 2] No such file or directory: '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024'"}}

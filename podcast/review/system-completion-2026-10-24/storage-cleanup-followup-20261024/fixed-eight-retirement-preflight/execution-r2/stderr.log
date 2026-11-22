@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/fixed-eight-retirement-preflight/execution-r2/execute-seven.py", line 137, in <module>
+    save(f'tree-{i}-unique-unlinked.json',{'at':now(),'tree':t['tree'],'exact_preserved_unique_unlinked':unlinked});tree_gate(t,False);assert source_state()==baseline
+                                                                                                                    ^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/fixed-eight-retirement-preflight/execution-r2/execute-seven.py", line 79, in tree_gate
+    else:assert not git(p,'status','--porcelain=v1','--untracked-files=all','--ignored=matching','-z')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

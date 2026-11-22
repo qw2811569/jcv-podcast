@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-10-24T16:01:32.615626+00:00",
+  "finished_at": "2026-10-24T16:01:32.653081+00:00",
+  "elapsed_ns": "37516596",
+  "argv": [
+    "git",
+    "-C",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+    "diff-index",
+    "--cached",
+    "--quiet",
+    "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "--"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "stdout_path": "index-preflight.stdout",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_path": "index-preflight.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,338 @@
+{
+  "schema": "c02-s2-root-finite-construction-partition/v1",
+  "at": "2026-10-24T05:07:45.544492+00:00",
+  "status": "ADOPTED_EXECUTION_PARTITION_UNCHANGED_PRODUCT_DESIGN",
+  "accepted_source_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "previous_attempt": "REJECT_INCOMPLETE_0ADOPTION",
+  "partition_reference": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+    "bytes": 27413,
+    "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+  },
+  "existing_source_ownership": {
+    "K": [
+      "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "podcast/tools/lib/closure-witness.mjs",
+      "podcast/tools/lib/run-child.mjs"
+    ],
+    "V": [
+      "podcast/tools/lib/research-mainline-job.mjs",
+      "podcast/tools/check-research-mainline-strategy.mjs",
+      "podcast/tools/lib/research-mainline-strategy.mjs",
+      "podcast/tools/lib/research-mainline-lineage.mjs",
+      "podcast/tools/run-research-mainline-job.mjs"
+    ],
+    "S": [
+      "podcast/tools/collect-market-pack.mjs",
+      "podcast/tools/check-market-pack.mjs",
+      "podcast/tools/collect-editorial-intake.mjs",
+      "podcast/tools/lib/editorial-intake.mjs",
+      "podcast/tools/check-editorial-intake.mjs",
+      "podcast/tools/run-slot.mjs",
+      "podcast/tools/scan_biaotai.py",
+      "podcast/tools/prepare-reveal-inputs.mjs",
+      "podcast/tools/post-close-trigger.sh",
+      "podcast/tools/check-post-close-witness.mjs",
+      "podcast/tools/run-podcast-release-job.mjs",
+      "podcast/tools/promote-draft.mjs"
+    ],
+    "M": [
+      "podcast/tools/lib/trading-checkpoint.mjs",
+      "podcast/tools/run-cowork-handoff.mjs",
+      "podcast/tools/prepare-cowork-materials.mjs",
+      "podcast/tools/build-cowork-brief.mjs",
+      "podcast/tools/check-cowork-brief.mjs",
+      "podcast/tools/lib/podcast-source-freeze.mjs",
+      "podcast/tools/run-podcast-author-job.mjs",
+      "podcast/tools/promote-audience-brief.mjs",
+      "podcast/tools/promote-friday-events.mjs",
+      "podcast/tools/lib/audience-brief-revision.mjs",
+      "podcast/tools/collect-candidate-financials.mjs"
+    ],
+    "T": [
+      "podcast/tools/record-research-mainline-missed.mjs",
+      "podcast/tools/settle-research-mainline.mjs",
+      "podcast/tools/compute-verdicts.mjs"
+    ],
+    "R": [
+      "podcast/tools/prepare-friday-release.mjs",
+      "podcast/tools/freeze-published-calls.mjs",
+      "podcast/tools/selection-validation.mjs",
+      "podcast/tools/run-podcast-card-job.mjs"
+    ],
+    "X": [
+      "podcast/tools/run-podcast-delivery-job.mjs",
+      "podcast/tools/lib/podcast-web-session.mjs"
+    ]
+  },
+  "new_binding_owner": "K",
+  "existing_paths_exact_once": 41,
+  "fence_rows": [
+    {
+      "id": "F01",
+      "owner": "K",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F02",
+      "owner": "K",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F03",
+      "owner": "K",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F04",
+      "owner": "S",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F05",
+      "owner": "S",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F06",
+      "owner": "S",
+      "minimum_groups_not_cases": 3
+    },
+    {
+      "id": "F07",
+      "owner": "S",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F08",
+      "owner": "S",
+      "minimum_groups_not_cases": 6
+    },
+    {
+      "id": "F09",
+      "owner": "S",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F10",
+      "owner": "M",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F11",
+      "owner": "M",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F12",
+      "owner": "M",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F13",
+      "owner": "M",
+      "minimum_groups_not_cases": 6
+    },
+    {
+      "id": "F14",
+      "owner": "M",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F15",
+      "owner": "M",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F16",
+      "owner": "M",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F17",
+      "owner": "M",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F18",
+      "owner": "M",
+      "minimum_groups_not_cases": 4
+    },
+    {
+      "id": "F19",
+      "owner": "M",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F20",
+      "owner": "R",
+      "minimum_groups_not_cases": 4
+    },
+    {
+      "id": "F21",
+      "owner": "R",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F22",
+      "owner": "R",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F23",
+      "owner": "X",
+      "minimum_groups_not_cases": 4
+    },
+    {
+      "id": "F24",
+      "owner": "X",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F25",
+      "owner": "X",
+      "minimum_groups_not_cases": 4
+    },
+    {
+      "id": "F26",
+      "owner": "X",
+      "minimum_groups_not_cases": 7
+    },
+    {
+      "id": "F27",
+      "owner": "X",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F28",
+      "owner": "X",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F29",
+      "owner": "X",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F30",
+      "owner": "X",
+      "minimum_groups_not_cases": 3
+    },
+    {
+      "id": "F31",
+      "owner": "V",
+      "minimum_groups_not_cases": 4
+    },
+    {
+      "id": "F32",
+      "owner": "V",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F33",
+      "owner": "V",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F34",
+      "owner": "T",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F35",
+      "owner": "T",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F36",
+      "owner": "T",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F37",
+      "owner": "T",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F38",
+      "owner": "R",
+      "minimum_groups_not_cases": 3
+    },
+    {
+      "id": "F39",
+      "owner": "R",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F40",
+      "owner": "R",
+      "minimum_groups_not_cases": 2
+    },
+    {
+      "id": "F41",
+      "owner": "R",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F42",
+      "owner": "S",
+      "minimum_groups_not_cases": 1
+    },
+    {
+      "id": "F43",
+      "owner": "S",
+      "minimum_groups_not_cases": 2
+    }
+  ],
+  "minimum_groups_not_cases": 90,
+  "dependencies": {
+    "K": [
+      "approved design and genuine official inputs"
+    ],
+    "V": [
+      "K engineering accepted API"
+    ],
+    "S": [
+      "K engineering accepted API; V where issuance required"
+    ],
+    "M": [
+      "K",
+      "S normal material input",
+      "V normal P1 issuance"
+    ],
+    "T": [
+      "K",
+      "V"
+    ],
+    "R": [
+      "K",
+      "M/S/V for normal chain"
+    ],
+    "X": [
+      "K",
+      "M/R for normal chain"
+    ]
+  },
+  "parallel_wave_after_K": [
+    "V",
+    "S"
+  ],
+  "current_release": {
+    "K": "compact work order preparation only; fresh root scope review and explicit release before one native Cloud task",
+    "V": "read-only bounded preflight only",
+    "S": "read-only bounded preflight only",
+    "M": "not dispatched",
+    "T": "not dispatched",
+    "R": "not dispatched",
+    "X": "not dispatched"
+  },
+  "source_gate_each": "truthful native status/full.diff/evidence + exact scope/protected + necessary normal/negative Node24 proofs + original05a engineering review + root exact adoption",
+  "all_s2_done_unchanged": "full normal legal forward STOCK chain through actual consumers/freeze, all43 obligations/every actual stage/batch/async group positive and twoOS nextEffect0, necessary same-tree43 regression union, all legacy/C04/C06/C08/C11/C14 invariants",
+  "no_policy_or_economic_change": true,
+  "no_quota_reset": true,
+  "no_new_Claude": true,
+  "no_controller_product_authorship": true,
+  "storage": "no-checkout+sparse required closure only; immutable Git/native evidence rather than full historical source copies",
+  "component_acceptance_not_full_s2": true
+}

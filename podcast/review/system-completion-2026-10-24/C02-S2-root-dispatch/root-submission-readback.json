@@ -1,0 +1,32 @@
+{
+  "schema": "c02-s2-root-native-submission-readback/v1",
+  "at": "2026-10-24T04:48:14.191185+00:00",
+  "status": "REAL_NATIVE_CLI_SUBMITTED_NOT_READY_OR_ACCEPTED",
+  "task_id": "task_e_6adc3810f44c83238d6aa56664713c4e",
+  "url": "https://chatgpt.com/codex/tasks/task_e_6adc3810f44c83238d6aa56664713c4e",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "seed_commit": "0cf979c049f30248f7e658f479c2dc046aeec1d5",
+  "branch": "p3/calendar-source-s2-20261024",
+  "native_submit_exit": 0,
+  "native_submit_time": "2026-10-24T04:46:03.942948+00:00",
+  "native_seed_metadata_only_paths": 14,
+  "bounded_seed_input_checks_exact": 14,
+  "allocated_control_files_bytes_snapshot": 54497280,
+  "source_controller_edits": false,
+  "root_head_preserved": true,
+  "submission_receipt": {
+    "bytes": 1189,
+    "sha256": "e6471e3c5a4e7cca698989ce260b0e07f57bd8608aa3b90868f44fa5130c8db2"
+  },
+  "preflight_receipt": {
+    "bytes": 1831,
+    "sha256": "b05abd13fe7abafe63b6e4088436f2fad9ba2db7ebb5e6693d8cfcde3d1dbcfa"
+  },
+  "seed_receipt": {
+    "bytes": 4555,
+    "sha256": "76fb181cc5be09c6bc69860929950ad5b98963e846ce9cae62e0c3dd4bde8311"
+  },
+  "attempts": 1,
+  "full_diff_recovered": false,
+  "source_accepted": false
+}

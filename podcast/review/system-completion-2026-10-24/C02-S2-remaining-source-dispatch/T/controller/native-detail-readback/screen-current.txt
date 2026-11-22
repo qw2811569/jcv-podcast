@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 20%───────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  │   "witnessBoundary": "bounded native PR witness; unchang  │       │
+│  [PEND│  │   P1 cold-start/idle30 mechanism not separately replayed  │       │
+│  jcv-p│  │   "claudeSourceReview": "R2 YES, B1-B4 closed; native     │       │
+│  no di│  │   acceptance performed by Codex", "merged": false,        │       │
+│       │  │   "productionVmOperated": false, "stagingVmOperated": fa  │       │
+│  [PEND│  │   , "handoff": "/home/chenkuichen/app/test/.tmp/codex     │       │
+│  jcv-p│  │   -handoffs/2026-10-p4-ci-dedicated-vm.md", "report": "   │       │
+│  no di│  │   /home/chenkuichen/app/test/.tmp/p4-ci-selfhosted-20261  │       │
+│       │  │   /report.md", "coldCycleEstimateMinutes": 37.2,          │       │
+│  [PEND│  │   "estimateAssumptions": "observed two-job wall + 4 min   │       │
+│  jcv-p│  │   boot/admission + existing idle30; not actual billing    │       │
+│  no di│  │   attribution"}, "priorWitnessBoundary": "Historical CI   │       │
+│       │  │   full-job/cold/parallel witnesses retained. Current nor  │       │
+│       │  │   boot readiness recovery and queued job start are        │       │
+│       │  │   separately recorded in ciBootObservation; no new full-  │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

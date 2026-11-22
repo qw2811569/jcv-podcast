@@ -1,0 +1,491 @@
+{
+  "schema": "remaining-source-dispatch-preparation/v1",
+  "status": "PREPARED_WAITING_ROOT_EXACT_SEED_AND_FINAL_RELEASE",
+  "at_utc": "2026-10-24T16:46:41.577057+00:00",
+  "owner": "X",
+  "current_ruling": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+    "bytes": 5475,
+    "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+  },
+  "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "repo_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "historical_prior_candidate": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "production_allowlist": [
+    "podcast/tools/run-podcast-delivery-job.mjs",
+    "podcast/tools/lib/podcast-web-session.mjs"
+  ],
+  "selected_test_allowlist": [
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "historical_accepted84_source_pins": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "exists": true,
+      "git_blob": "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "exists": true,
+      "git_blob": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    }
+  ],
+  "historical_accepted84_test_pins": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "exists": true,
+      "git_blob": "fa83408cca0c7e79554d9e570b78d3eb4bee817e",
+      "bytes": 119677,
+      "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "exists": true,
+      "git_blob": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2"
+    }
+  ],
+  "original_hunks": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "original_minimal_hunk": "Fresh budget, state, adoption, delivery receipt writes. F26 every actual Notion .call via fixed guarded synchronous initiation adapter, every save via fresh persist, final blocks append included; waits outside leaf. Critical source error rethrows before retry/fork/NOTION_FAILED writes.",
+      "original_location_index": [
+        {
+          "line": 34,
+          "source": "export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {"
+        },
+        {
+          "line": 81,
+          "source": "export function reviewModelUsage(text, label) {"
+        },
+        {
+          "line": 85,
+          "source": "function atomic(file, value) {"
+        },
+        {
+          "line": 87,
+          "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\\n', { mode: 0o600 })"
+        },
+        {
+          "line": 88,
+          "source": "  fs.renameSync(temp, file)"
+        },
+        {
+          "line": 112,
+          "source": "export function reviewerContext(root, ep, inputs) {"
+        },
+        {
+          "line": 157,
+          "source": "export function deliveryProposal(root, ep, proposalDir) {"
+        },
+        {
+          "line": 172,
+          "source": "export function deliverySubject(root, ep, attempt) {"
+        },
+        {
+          "line": 177,
+          "source": "export function adoptDelivery(root, ep, proposal) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "original_minimal_hunk": "Actual packet write, context/blob/subject write, O_EXCL reservation, derived/receipt/journal append groups all require own B/G before mutation, preserve normal shared r0/r1 budget/authority. Final journal append not exempt.",
+      "original_location_index": [
+        {
+          "line": 112,
+          "source": "export function resolveStagingRoot({ outputRoot, podcastDir, protectedRoots = [] }) {"
+        },
+        {
+          "line": 170,
+          "source": "    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }"
+        },
+        {
+          "line": 250,
+          "source": "export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {"
+        },
+        {
+          "line": 331,
+          "source": "export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {"
+        },
+        {
+          "line": 337,
+          "source": "export function normalizeOriginIdentity(url) {"
+        },
+        {
+          "line": 347,
+          "source": "  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })"
+        },
+        {
+          "line": 352,
+          "source": "export function resolveFixedAuthorityRoot({ podcastDir }) {"
+        },
+        {
+          "line": 386,
+          "source": "export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {"
+        },
+        {
+          "line": 428,
+          "source": "export function provisionWebNormalAuthority({ podcastDir, approvedBy, approvedAt, faults = null, ...options }) {"
+        }
+      ]
+    }
+  ],
+  "source_anchor_readback": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 34,
+      "original_locator": "export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {",
+      "actual_source_line": "export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 81,
+      "original_locator": "export function reviewModelUsage(text, label) {",
+      "actual_source_line": "export function reviewModelUsage(text, label) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 85,
+      "original_locator": "function atomic(file, value) {",
+      "actual_source_line": "function atomic(file, value) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 87,
+      "original_locator": "  fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\\n', { mode: 0o600 })",
+      "actual_source_line": "  fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\\n', { mode: 0o600 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 88,
+      "original_locator": "  fs.renameSync(temp, file)",
+      "actual_source_line": "  fs.renameSync(temp, file)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 112,
+      "original_locator": "export function reviewerContext(root, ep, inputs) {",
+      "actual_source_line": "export function reviewerContext(root, ep, inputs) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 157,
+      "original_locator": "export function deliveryProposal(root, ep, proposalDir) {",
+      "actual_source_line": "export function deliveryProposal(root, ep, proposalDir) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 172,
+      "original_locator": "export function deliverySubject(root, ep, attempt) {",
+      "actual_source_line": "export function deliverySubject(root, ep, attempt) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "line": 177,
+      "original_locator": "export function adoptDelivery(root, ep, proposal) {",
+      "actual_source_line": "export function adoptDelivery(root, ep, proposal) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 112,
+      "original_locator": "export function resolveStagingRoot({ outputRoot, podcastDir, protectedRoots = [] }) {",
+      "actual_source_line": "export function resolveStagingRoot({ outputRoot, podcastDir, protectedRoots = [] }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 170,
+      "original_locator": "    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }",
+      "actual_source_line": "    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 250,
+      "original_locator": "export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {",
+      "actual_source_line": "export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 331,
+      "original_locator": "export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {",
+      "actual_source_line": "export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 337,
+      "original_locator": "export function normalizeOriginIdentity(url) {",
+      "actual_source_line": "export function normalizeOriginIdentity(url) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 347,
+      "original_locator": "  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })",
+      "actual_source_line": "  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 352,
+      "original_locator": "export function resolveFixedAuthorityRoot({ podcastDir }) {",
+      "actual_source_line": "export function resolveFixedAuthorityRoot({ podcastDir }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 386,
+      "original_locator": "export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {",
+      "actual_source_line": "export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "line": 428,
+      "original_locator": "export function provisionWebNormalAuthority({ podcastDir, approvedBy, approvedAt, faults = null, ...options }) {",
+      "actual_source_line": "export function provisionWebNormalAuthority({ podcastDir, approvedBy, approvedAt, faults = null, ...options }) {",
+      "match": "EXACT"
+    }
+  ],
+  "original_rows": [
+    "F23",
+    "F24",
+    "F25",
+    "F26",
+    "F27",
+    "F28",
+    "F29",
+    "F30"
+  ],
+  "minimum_named_effect_groups_not_cases": [
+    "F23-E01",
+    "F23-E02",
+    "F23-E03",
+    "F23-E04",
+    "F24-E01",
+    "F25-E01",
+    "F25-E02",
+    "F25-E03",
+    "F25-E04",
+    "F26-E01",
+    "F26-E02",
+    "F26-E03",
+    "F26-E04",
+    "F26-E05",
+    "F26-E06",
+    "F26-E07",
+    "F27-E01",
+    "F27-E02",
+    "F28-E01",
+    "F28-E02",
+    "F29-E01",
+    "F29-E02",
+    "F30-E01",
+    "F30-E02",
+    "F30-E03"
+  ],
+  "minimum_groups_not_coverage": 25,
+  "original_focused_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--import",
+    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "cloud_final_focused_argv_template": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "only_argv_change": "remove controller --import and C04 loader operand; preserve order/paths/concurrency/cases",
+  "original_flags_selectors": "delivery原--check/--repair及registry/時鐘選E保，不另造必要--episode或新native任務flags；新profile才加共同closed4並比實際E。web-session是既有exported API，保enabled/default、固定root/authority及參數契約；API context只能由真K驗證，descriptor不是brand。",
+  "original_dependency_snapshot": [
+    "Delivery/web normal positives need M/R (and their S/V input lineage) same-tree artifacts. Web helper remains staging/canonicalConsumer=false; do not enable canonical/native gates to satisfy fencing.",
+    "Readonly notion-stdio-client:29-34 request executor writes stdin synchronously before call first await. Fixed local adapter must fence each client.call initiation and each save; changed client/SDK invalidates this proof and returns exact dependency to Root.",
+    "Native schedule/Drive request-grant/phone station/transport capability work is a separate owner task; it must not be inserted into X two-file S2 fencing scope. No real Notion/Drive dispatch in finite verification."
+  ],
+  "original_dependency_caveat": "Dated historical input; current ruling overrides development wait; old V source locator is not current new seed claim",
+  "readonly_K2_K3_inputs": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "path": "podcast/tools/lib/run-child.mjs",
+      "role": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION readonly input",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "classification": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION",
+      "matches_prior_observation": true
+    }
+  ],
+  "readonly_helpers": [
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
+      "bytes": 95701,
+      "sha256": "88ca2b03e7b542e7c3cc77ef81cab86162577eb8f98105de9f6def9a307476f6"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-preflight.mjs",
+      "bytes": 1265,
+      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-deadline.mjs",
+      "bytes": 2805,
+      "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc"
+    }
+  ],
+  "readonly_legacy_four_full_bodies": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "candidate_contains_exact_original_declaration_and_body": true
+    }
+  ],
+  "coverage": {
+    "project": "jcv-podcast-temp-review",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "all20requested_paths_excluded": true,
+    "has_more": false,
+    "source_read_fallback": true,
+    "reindex": false
+  },
+  "budgets": {
+    "initial_cloud_implementation": 1,
+    "initial_independent_review": 1,
+    "original_targeted_fix_max": 1,
+    "development_validation_commands_max": 3,
+    "final_unfiltered_original_selected_commands": 1,
+    "total_validation_commands_max": 4,
+    "reset": false,
+    "development_failures_preserved": true,
+    "after_final_zero_source_edits": true
+  },
+  "actual_new_seed": null,
+  "actual_new_branch": null,
+  "actual_new_tree": null,
+  "final_context": null,
+  "actual_payload": null,
+  "submit_allowed_now": false,
+  "all_final_gates": "92/43rows/90groups/fullK2/C14/Node24/C04/same-tree 4 required CI/native/formal held",
+  "operations": {
+    "metadata_only": true,
+    "source_edits": 0,
+    "test_edits": 0,
+    "product_or_test_executions": 0,
+    "Cloud_calls": 0,
+    "Pi_calls": 0,
+    "model_calls": 0,
+    "seed_or_ref_writes": 0,
+    "index_writes": 0,
+    "external_checkout_writes": 0,
+    "new_worktrees": 0,
+    "submit": 0
+  }
+}

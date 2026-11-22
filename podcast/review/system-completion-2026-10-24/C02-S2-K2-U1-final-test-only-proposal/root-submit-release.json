@@ -1,0 +1,84 @@
+{
+  "schema": "u1-owner-approved-extra-test-only-root-submit/v1",
+  "at": "2026-10-24T14:20:56.099865+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "owner_approval": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/owner-approval.json",
+    "bytes": 913,
+    "sha256": "b0abbe10da66b3dd97305392e30575820477e64405a6778fe7d66aef8149af5a"
+  },
+  "source_seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "seed_tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "controller_index_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "tree_is_commit": false,
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "remote_exact": true,
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "source_input_pins_verified": 539,
+  "required_seed_files": 539,
+  "protected_VS_native_files": 87,
+  "actual_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/author-prompt.md",
+    "bytes": 66372,
+    "sha256": "8b3e12d2ff872caa6bb3c7769d878344469fe990c4f93793a208160cba1fd842"
+  },
+  "actual_task": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/author-task.md",
+    "bytes": 21945,
+    "sha256": "7cb390784b9ee1d2afdef15b5b6373ffcfc7f94fda0fb98bed24356df20c04aa"
+  },
+  "preflight": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/input-preflight.json",
+    "bytes": 15301,
+    "sha256": "9567619c8187de1b4559657a772d20e7bbc5079d1727ad683d1f723040a53f40"
+  },
+  "provenance": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/author-brief-provenance.json",
+    "bytes": 6635,
+    "sha256": "6cc9c9d44dc26e91a246050ade52ac2f879211bc743221889d0cc17fd64cde8e"
+  },
+  "native_environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "Cloud_attempts": 1,
+  "automatic_retry": false,
+  "product_write_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs"
+  ],
+  "protected_U2_suffix": {
+    "seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "unit_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "unit_bytes": 28041,
+    "unit_sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+    "protected_U2_suffix_offset": 12820,
+    "protected_U2_suffix_bytes": 15221,
+    "protected_U2_suffix_sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+    "helper_source_edited": false,
+    "new_Cloud_submitted": false
+  },
+  "focused_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 )",
+    "podcast/tools/lib/calendar-source-binding.test.mjs"
+  ],
+  "focused_runs_max": 1,
+  "Pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "Pi_reviews": 1,
+  "Pi_readonly_supplied_text_only": true,
+  "no_further_fix": true,
+  "full_92_full5_final_gates_unchanged": true,
+  "source_accepted": false,
+  "formal": false,
+  "controller_product_authorship": false,
+  "controller_tests": 0
+}

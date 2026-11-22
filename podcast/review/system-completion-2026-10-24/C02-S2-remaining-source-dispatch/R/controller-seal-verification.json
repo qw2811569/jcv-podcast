@@ -1,0 +1,41 @@
+{
+  "schema": "remaining-source-controller-seal-verification/v1",
+  "at_utc": "2026-10-24T16:57:09.096706+00:00",
+  "owner": "R",
+  "decision": "METADATA_SEALED_FOR_ROOT_REVIEW_NO_SUBMIT",
+  "payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/actual-author-prompt.md",
+    "bytes": 105171,
+    "sha256": "0cf9bd79ad2a335737c4126e6fdd27ab65900ea87f6d2cdb2b7033fbe3db1dd6"
+  },
+  "exact_native_compose_reconstructed_from_preamble_fresh_context_and_task": true,
+  "shared_context_blocks": 1,
+  "shared_context_source": {
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "native_launcher_identity": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。",
+  "not_in_seed_authorities_full_verbatim_once": [
+    "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json"
+  ],
+  "seed_receipt_full_verbatim_once": true,
+  "input_source_test_bytes_preserved": 8,
+  "four_legacy_functions_exact": true,
+  "protected_after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "new_seed_acceptance": false,
+  "source_or_test_changes": 0,
+  "product_tests": 0,
+  "Cloud_Pi_model_calls": 0,
+  "seed_index_ref_writes": 0,
+  "submit": 0
+}

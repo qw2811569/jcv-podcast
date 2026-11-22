@@ -1,0 +1,75 @@
+{
+  "state": "SEALED_NATIVE_PUBLIC_DETAIL_NEGATIVE",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/client-close.json",
+      "bytes": 1328,
+      "sha256": "e559d327fc7c9e5cd99a731d9277e282e0a48ba4ed0c7ab7a689579a60445fe3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/launch-readonly-tui.py",
+      "bytes": 190,
+      "sha256": "501fbabc1632bef6f3e0a014650832f74fa49c49ba9cc5ce6c213579ecd9930f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/list.json",
+      "bytes": 1111,
+      "sha256": "2881a0172906d89f975415e48a577005487caefe5e7d8d2c1ed809b90cb5ec77"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/list.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/list.stdout",
+      "bytes": 10959,
+      "sha256": "bc28e521c915a46fb5df25b2a489c46e11ee19df317a30f88b3a5847f5e4a807"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/public-detail-readback.md",
+      "bytes": 601,
+      "sha256": "4cacc40ce003ce306b2f6d1f712c706adaaf39b93042e346a1efbd3e80b06cb9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/readback.json",
+      "bytes": 2458,
+      "sha256": "0ef750925db870b1ac01f809058e92fae6c80428527d67975b5c165cdc749af1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/render-tui.py",
+      "bytes": 4662,
+      "sha256": "63e74b2bfb4ffc88f12dab895a3b5162507f64da33fa8c3156aeeff81a9cfec1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/screen-public-detail.txt",
+      "bytes": 17243,
+      "sha256": "814eef825262f5f2fa8e6c6936aaa1e9750c1f8b23c9d6d4c198eeb0d841c505"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/screen-public-final-boundary.txt",
+      "bytes": 16030,
+      "sha256": "3d444e5d4f9fcd5d799bca6dc83d5fc08b017f1535c5caba455244bc60336c79"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/screen-public-progress.txt",
+      "bytes": 16207,
+      "sha256": "5f16690ed33f552e8f378204a57bc3f6bfcb2342e8242aa9e13415a8b30b247d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/screen-selected-R.txt",
+      "bytes": 15266,
+      "sha256": "3e85e5aae0f4abda8203ad4f8194cd2563db1064ce23b0a15696f3afe5aaf4fc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/tui-open-once.json",
+      "bytes": 845,
+      "sha256": "e32b5aa3ce205982a9b3b76f98b644659c9303f32686b9d3fe4f7af7661f5888"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/tui.raw",
+      "bytes": 11285185,
+      "sha256": "940721be21b7b779ed23427f9819615c42fad2b2edf6d4f89bc4223b2cb82c96"
+    }
+  ]
+}

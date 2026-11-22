@@ -1,0 +1,95 @@
+{
+  "at": 1792805273.50895,
+  "rows": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+      "head": {
+        "exit": 0,
+        "stdout": "61be6aef29358dc57aba4f2d418f32c22cb59350\n",
+        "stderr": ""
+      },
+      "statusIncludingIgnored": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "localRemoteTrackingBranchesContainingHead": {
+        "exit": 0,
+        "stdout": "  origin/claude/setup-guide-v4-cvehsm\n  origin/migration/podcast-standalone-20261007\n",
+        "stderr": ""
+      }
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "head": {
+        "exit": 0,
+        "stdout": "3166a5e72f6e52c82adb17a67d57262b1e0459c0\n",
+        "stderr": ""
+      },
+      "statusIncludingIgnored": {
+        "exit": 0,
+        "stdout": "!! podcast/data/app-packages/\n!! podcast/tools/__pycache__/\n",
+        "stderr": ""
+      },
+      "localRemoteTrackingBranchesContainingHead": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept-r2",
+      "head": {
+        "exit": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+      },
+      "statusIncludingIgnored": {
+        "exit": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+      },
+      "localRemoteTrackingBranchesContainingHead": {
+        "exit": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+      }
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission",
+      "head": {
+        "exit": 0,
+        "stdout": "0e921969694ba18b5ab52720ffd44058f5ac85ab\n",
+        "stderr": ""
+      },
+      "statusIncludingIgnored": {
+        "exit": 0,
+        "stdout": " M podcast/tools/ep65-app-reading.py\n M podcast/tools/ep65-app-reading.test.py\n",
+        "stderr": ""
+      },
+      "localRemoteTrackingBranchesContainingHead": {
+        "exit": 0,
+        "stdout": "  origin/claude/c08-b1-b3-web-session-cvehsm\n  origin/claude/c08-desktop-skill-fix-x6iawn\n  origin/claude/c08-u27-web-normal-r1-mqyysy\n  origin/claude/c08-web-normal-staging-6r1bfh\n  origin/claude/desktop-writer-skill-ofntij\n  origin/claude/ep66-broadcast-script-elthr7\n  origin/claude/ep66-broadcast-script-fidelity-4abl02\n  origin/claude/ep66-broadcast-script-tksqb1\n  origin/claude/ep66-chapter-two-revision-bjrbl7\n  origin/claude/ep66-main-script-r1-hc52dq\n  origin/claude/ep66-recording-script-h7l5sg\n  origin/claude/ep66-script-integration-89tr6i\n  origin/claude/ep66-u29-text-fix-kxdokg\n  origin/claude/ep66-u30-ig-readonly-ru4l1s\n  origin/claude/ep66-u33-omission-cause-1giix8\n  origin/claude/p3-b3-r2-native-source-0tu08o\n  origin/claude/p3-b3-r2-o1-review-uz7ct5\n  origin/claude/p3-b3-r2-t1-fix-uz7ct5\n  origin/claude/p3-r2-b1b2-uz7ct5\n  origin/claude/p3-r2-c1-absence-uz7ct5\n  origin/claude/podcast-flow-review-ekvtop\n  origin/claude/post-transcript-voice-consumer-ggfh3a\n  origin/claude/product-walkthrough-artifact-nztnmv\n  origin/claude/voice-lexicon-staged-source-kr4nun\n  origin/claude/web-primary-entry-6os06p\n  origin/feat/ep65-dual-flow-20261018\n  origin/fix/p3-ledger-resume-r39-20261019\n  origin/fix/p3-ledger-writer-cap-r34-20261018\n  origin/p3/b3-ff-review-20261021\n  origin/p3/b3-r2-completion-20261022\n  origin/p3/b3-r2-internal-20261022\n  origin/p3/b3-resume-20261021\n  origin/p3/c06-prior-debt-r1-rejected-20261023\n  origin/p3/c06-prior-debt-runtime-r1-base-20261023\n  origin/p3/c08-historical-extra-base-20261023\n  origin/p3/c14-ci-closure-r3-20261024\n  origin/p3/c14-ci-r2-20261024\n  origin/p3/ci-cgroup-correction-20261022\n  origin/p3/ci5-native-trust-negative-20261022\n  origin/p3/ci6-native-evidence-20261023\n  origin/p3/cloud-b3-native-20261021\n  origin/p3/ep65-completion-20261020\n  origin/p3/event-runtime-adapter-base-20261023\n  origin/p3/event-runtime-r1-base-20261023\n  origin/p3/event-runtime-r2-20261024\n  origin/p3/event-runtime-r2-review-20261024\n  origin/p3/friday-completion-20261020\n  origin/p3/system-completion-20261023\n  origin/p3/system-completion-evidence-f121923d-20261023\n  origin/p3/system-completion-r2-20261024\n  origin/p3/web-resume-r2-20261024\n",
+        "stderr": ""
+      }
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-method-coverage",
+      "head": {
+        "exit": 0,
+        "stdout": "0e921969694ba18b5ab52720ffd44058f5ac85ab\n",
+        "stderr": ""
+      },
+      "statusIncludingIgnored": {
+        "exit": 0,
+        "stdout": " M podcast/tools/ep65-app-intake.py\n M podcast/tools/ep65-app-intake.test.py\n",
+        "stderr": ""
+      },
+      "localRemoteTrackingBranchesContainingHead": {
+        "exit": 0,
+        "stdout": "  origin/claude/c08-b1-b3-web-session-cvehsm\n  origin/claude/c08-desktop-skill-fix-x6iawn\n  origin/claude/c08-u27-web-normal-r1-mqyysy\n  origin/claude/c08-web-normal-staging-6r1bfh\n  origin/claude/desktop-writer-skill-ofntij\n  origin/claude/ep66-broadcast-script-elthr7\n  origin/claude/ep66-broadcast-script-fidelity-4abl02\n  origin/claude/ep66-broadcast-script-tksqb1\n  origin/claude/ep66-chapter-two-revision-bjrbl7\n  origin/claude/ep66-main-script-r1-hc52dq\n  origin/claude/ep66-recording-script-h7l5sg\n  origin/claude/ep66-script-integration-89tr6i\n  origin/claude/ep66-u29-text-fix-kxdokg\n  origin/claude/ep66-u30-ig-readonly-ru4l1s\n  origin/claude/ep66-u33-omission-cause-1giix8\n  origin/claude/p3-b3-r2-native-source-0tu08o\n  origin/claude/p3-b3-r2-o1-review-uz7ct5\n  origin/claude/p3-b3-r2-t1-fix-uz7ct5\n  origin/claude/p3-r2-b1b2-uz7ct5\n  origin/claude/p3-r2-c1-absence-uz7ct5\n  origin/claude/podcast-flow-review-ekvtop\n  origin/claude/post-transcript-voice-consumer-ggfh3a\n  origin/claude/product-walkthrough-artifact-nztnmv\n  origin/claude/voice-lexicon-staged-source-kr4nun\n  origin/claude/web-primary-entry-6os06p\n  origin/feat/ep65-dual-flow-20261018\n  origin/fix/p3-ledger-resume-r39-20261019\n  origin/fix/p3-ledger-writer-cap-r34-20261018\n  origin/p3/b3-ff-review-20261021\n  origin/p3/b3-r2-completion-20261022\n  origin/p3/b3-r2-internal-20261022\n  origin/p3/b3-resume-20261021\n  origin/p3/c06-prior-debt-r1-rejected-20261023\n  origin/p3/c06-prior-debt-runtime-r1-base-20261023\n  origin/p3/c08-historical-extra-base-20261023\n  origin/p3/c14-ci-closure-r3-20261024\n  origin/p3/c14-ci-r2-20261024\n  origin/p3/ci-cgroup-correction-20261022\n  origin/p3/ci5-native-trust-negative-20261022\n  origin/p3/ci6-native-evidence-20261023\n  origin/p3/cloud-b3-native-20261021\n  origin/p3/ep65-completion-20261020\n  origin/p3/event-runtime-adapter-base-20261023\n  origin/p3/event-runtime-r1-base-20261023\n  origin/p3/event-runtime-r2-20261024\n  origin/p3/event-runtime-r2-review-20261024\n  origin/p3/friday-completion-20261020\n  origin/p3/system-completion-20261023\n  origin/p3/system-completion-evidence-f121923d-20261023\n  origin/p3/system-completion-r2-20261024\n  origin/p3/web-resume-r2-20261024\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

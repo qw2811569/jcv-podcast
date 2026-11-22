@@ -1,0 +1,313 @@
+{
+  "at": 1792805360.7887743,
+  "rows": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards",
+      "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "branch": "",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "branch": "p3/friday-integration-20261021",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "branch": "p3/m2-resume-20261021",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+      "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "branch": "",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+      "head": "35c27b4017b57b5c6561e19323e5b0dd7c1a3161",
+      "branch": "feat/friday-r11-peer-isolation",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat",
+      "head": "0e84d230bd81b582d5d92df792de42af36d98ff8",
+      "branch": "feat/friday-r12-ci-compat",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture",
+      "head": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+      "branch": "fix/friday-r13-ci-fixture",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated",
+      "head": "0e921969694ba18b5ab52720ffd44058f5ac85ab",
+      "branch": "fix/ep65-flow-r5-integrated-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed",
+      "head": "1c2fcdcebcb9542050d18285924edfa4f6500468",
+      "branch": "fix/friday-cards-r8-typed-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-cards-2200",
+      "head": "786b48272c7ea5a1c9cd23cc39118dc3aa0a2c14",
+      "branch": "feat/friday-cards-2200-20261018",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/check-card-process.mjs\nM\tpodcast/tools/check-card-source-alignment.mjs\nM\tpodcast/tools/check-visual-signoff.mjs\nM\tpodcast/tools/freeze-published-calls.mjs\nM\tpodcast/tools/freeze-published-calls.test.mjs\nM\tpodcast/tools/friday-card-scope.test.mjs\nM\tpodcast/tools/lib/card-registry-source.mjs\nM\tpodcast/tools/lib/card-registry-source.test.mjs\nM\tpodcast/tools/lib/friday-cards-deadline.mjs\nM\tpodcast/tools/lib/friday-cards-deadline.test.mjs\nM\tpodcast/tools/lib/friday-cards-policy.mjs\nM\tpodcast/tools/lib/friday-cards-policy.test.mjs\nM\tpodcast/tools/lib/friday-companion-candidate.mjs\nM\tpodcast/tools/lib/friday-companion-candidate.test.mjs\nM\tpodcast/tools/lib/friday-release-equivalence.mjs\nM\tpodcast/tools/lib/friday-release-equivalence.test.mjs\nM\tpodcast/tools/lib/research-card-lane.mjs\nM\tpodcast/tools/prepare-friday-release.mjs\nM\tpodcast/tools/render-weekly-taiwan-watch.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\n",
+      "diffIndex": "",
+      "untracked": [
+        "friday-cards-pi-design-review.md",
+        "friday-cards-review-once-pi.md",
+        "node_modules",
+        "podcast/tools/friday-carousel-review-once.test.mjs",
+        "podcast/tools/friday-companion-promotion.test.mjs",
+        "podcast/tools/friday-future-authority-fixture.test.mjs",
+        "podcast/tools/lib/friday-companion-human-receipts.mjs",
+        "podcast/tools/lib/friday-companion-human-receipts.test.mjs",
+        "podcast/tools/lib/friday-companion-promotion.mjs",
+        "podcast/tools/lib/friday-companion-promotion.test.mjs",
+        "podcast/tools/lib/friday-mechanical-release.mjs",
+        "podcast/tools/lib/friday-mechanical-release.test.mjs",
+        "podcast/tools/lib/friday-published-inspection.mjs",
+        "podcast/tools/lib/friday-signed-draft.mjs",
+        "podcast/tools/lib/friday-signed-draft.test.mjs",
+        "podcast/tools/lib/friday-source-bindings.mjs",
+        "podcast/tools/lib/friday-source-bindings.test.mjs",
+        "podcast/tools/testlib/friday-future-authority-fixture.mjs"
+      ],
+      "ignoredNonSymlink": [
+        "podcast/tests/__pycache__/test_backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_company_profile_replay.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_flow_cache.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_issued_shares_mutation.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_official_fetcher_transport.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_policy_ledger.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_r065.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_fetch_us_market.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_pre_spike_chip_study.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_public_release_context.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_q2_provenance_parity.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_quadrants.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_returns.cpython-312.pyc",
+        "podcast/tools/__pycache__/analyze-pre-spike-chips.cpython-312.pyc",
+        "podcast/tools/__pycache__/backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tools/__pycache__/demo-biaotai-r065.cpython-312.pyc",
+        "podcast/tools/__pycache__/fetch-us-market.cpython-312.pyc",
+        "podcast/tools/__pycache__/public-release-context.cpython-312.pyc",
+        "podcast/tools/__pycache__/scan_biaotai.cpython-312.pyc",
+        "podcast/tools/__pycache__/test_scan_biaotai_holiday.cpython-312.pyc",
+        "scripts/ci/__pycache__/p3-guest.cpython-312.pyc",
+        "scripts/ci/__pycache__/p3-wake.cpython-312.pyc",
+        "scripts/ci/__pycache__/test_p3_ci.cpython-312.pyc"
+      ],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept",
+      "head": "61860289052b429e0d69c9415b2bda0827778431",
+      "branch": "fix/recording-added-card-scope-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "podcast/tools/binding-accept-parent-probe.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018",
+      "head": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "branch": "fix/bug45-20261018",
+      "diffHEAD": "M\t.github/workflows/podcast-ci.yml\nM\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/amend-friday-copy.test.mjs\nM\tpodcast/tools/build-cowork-brief.mjs\nM\tpodcast/tools/build-cowork-brief.test.mjs\nM\tpodcast/tools/check-card-process-audience.test.mjs\nM\tpodcast/tools/check-card-process.mjs\nM\tpodcast/tools/check-card-qa-population.test.mjs\nM\tpodcast/tools/check-card-qa.mjs\nM\tpodcast/tools/check-card-source-alignment.mjs\nM\tpodcast/tools/check-card-source-alignment.test.mjs\nM\tpodcast/tools/check-forecast-contracts.mjs\nM\tpodcast/tools/check-friday-events.mjs\nM\tpodcast/tools/check-friday-events.test.mjs\nM\tpodcast/tools/check-visual-signoff.mjs\nM\tpodcast/tools/check-visual-signoff.test.mjs\nM\tpodcast/tools/forecast-contract-qualifiers.test.mjs\nA\tpodcast/tools/lib/card-writer-lease.mjs\nM\tpodcast/tools/lib/friday-copy-amendment.mjs\nM\tpodcast/tools/lib/friday-release-markers.mjs\nA\tpodcast/tools/lib/research-card-completion.mjs\nA\tpodcast/tools/lib/research-card-full-import.mjs\nA\tpodcast/tools/lib/research-card-full-import.test.mjs\nA\tpodcast/tools/lib/research-card-lane.mjs\nA\tpodcast/tools/lib/research-card-lane.test.mjs\nM\tpodcast/tools/prepare-friday-release.mjs\nM\tpodcast/tools/prepare-friday-release.test.mjs\nM\tpodcast/tools/promote-audience-brief.mjs\nM\tpodcast/tools/promote-audience-brief.test.mjs\nM\tpodcast/tools/promote-friday-events.mjs\nM\tpodcast/tools/promote-friday-events.test.mjs\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/report-podcast-production-cost.mjs\nA\tpodcast/tools/research-card-admission-r3.test.mjs\nA\tpodcast/tools/research-card-boundary.test.mjs\nA\tpodcast/tools/research-card-dispatch.test.mjs\nA\tpodcast/tools/research-card-gates.test.mjs\nA\tpodcast/tools/research-card-integration.test.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tpodcast/tools/run-podcast-card-job.test.mjs\nA\tpodcast/tools/testlib/card-font-fixture-snapshot.mjs\nA\tpodcast/tools/testlib/research-card-full-fixture.mjs\nA\tpodcast/tools/testlib/research-card-integration-fixture.mjs\nA\tpodcast/tools/testlib/research-card-model-fixture.mjs\n",
+      "diffIndex": "M\tpodcast/tools/amend-friday-copy.test.mjs\nM\tpodcast/tools/check-card-process-audience.test.mjs\nM\tpodcast/tools/check-card-process.mjs\nM\tpodcast/tools/check-card-qa-population.test.mjs\nM\tpodcast/tools/check-card-qa.mjs\nM\tpodcast/tools/check-card-source-alignment.mjs\nM\tpodcast/tools/check-card-source-alignment.test.mjs\nM\tpodcast/tools/check-forecast-contracts.mjs\nM\tpodcast/tools/check-visual-signoff.mjs\nM\tpodcast/tools/check-visual-signoff.test.mjs\nM\tpodcast/tools/forecast-contract-qualifiers.test.mjs\nA\tpodcast/tools/lib/card-writer-lease.mjs\nM\tpodcast/tools/lib/friday-copy-amendment.mjs\nM\tpodcast/tools/lib/friday-release-markers.mjs\nA\tpodcast/tools/lib/research-card-completion.mjs\nA\tpodcast/tools/lib/research-card-full-import.mjs\nA\tpodcast/tools/lib/research-card-full-import.test.mjs\nA\tpodcast/tools/lib/research-card-lane.mjs\nA\tpodcast/tools/lib/research-card-lane.test.mjs\nM\tpodcast/tools/prepare-friday-release.mjs\nM\tpodcast/tools/prepare-friday-release.test.mjs\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/report-podcast-production-cost.mjs\nA\tpodcast/tools/research-card-admission-r3.test.mjs\nA\tpodcast/tools/research-card-boundary.test.mjs\nA\tpodcast/tools/research-card-dispatch.test.mjs\nA\tpodcast/tools/research-card-gates.test.mjs\nA\tpodcast/tools/research-card-integration.test.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tpodcast/tools/run-podcast-card-job.test.mjs\nA\tpodcast/tools/testlib/card-font-fixture-snapshot.mjs\nA\tpodcast/tools/testlib/research-card-full-fixture.mjs\nA\tpodcast/tools/testlib/research-card-integration-fixture.mjs\nA\tpodcast/tools/testlib/research-card-model-fixture.mjs\n",
+      "untracked": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/lib/trading-checkpoint.test.mjs",
+        "podcast/tools/research-card-recovery.test.mjs",
+        "podcast/tools/testlib/research-card-resume-fixture.mjs"
+      ],
+      "ignoredNonSymlink": [
+        "podcast/tests/__pycache__/test_backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_company_profile_replay.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_flow_cache.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_issued_shares_mutation.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_official_fetcher_transport.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_policy_ledger.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_r065.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_fetch_us_market.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_pre_spike_chip_study.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_public_release_context.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_q2_provenance_parity.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_quadrants.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_returns.cpython-312.pyc",
+        "podcast/tools/__pycache__/analyze-pre-spike-chips.cpython-312.pyc",
+        "podcast/tools/__pycache__/backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tools/__pycache__/demo-biaotai-r065.cpython-312.pyc",
+        "podcast/tools/__pycache__/fetch-us-market.cpython-312.pyc",
+        "podcast/tools/__pycache__/public-release-context.cpython-312.pyc",
+        "podcast/tools/__pycache__/scan_biaotai.cpython-312.pyc"
+      ],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated",
+      "head": "4b9b414fe2d3ee1b76224c43c5886458e9b043a9",
+      "branch": "ci/p3-dedicated-runner-20261017",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [
+        "podcast/tests/__pycache__/test_backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_flow_cache.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_issued_shares_mutation.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_official_fetcher_transport.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_biaotai_policy_ledger.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_fetch_us_market.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_pre_spike_chip_study.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_public_release_context.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_q2_provenance_parity.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_quadrants.cpython-312.pyc",
+        "podcast/tests/__pycache__/test_scan_biaotai_returns.cpython-312.pyc",
+        "podcast/tools/__pycache__/analyze-pre-spike-chips.cpython-312.pyc",
+        "podcast/tools/__pycache__/backtest_biaotai_q34.cpython-312.pyc",
+        "podcast/tools/__pycache__/fetch-us-market.cpython-312.pyc",
+        "podcast/tools/__pycache__/public-release-context.cpython-312.pyc",
+        "podcast/tools/__pycache__/scan_biaotai.cpython-312.pyc",
+        "scripts/ci/__pycache__/p3-guest.cpython-312.pyc",
+        "scripts/ci/__pycache__/p3-wake.cpython-312.pyc",
+        "scripts/ci/__pycache__/test_p3_ci.cpython-312.pyc"
+      ],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

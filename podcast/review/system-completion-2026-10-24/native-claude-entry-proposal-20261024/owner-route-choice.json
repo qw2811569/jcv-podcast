@@ -1,0 +1,18 @@
+{
+  "schema": "owner-native-claude-entry-choice/v1",
+  "source": "current user async reply",
+  "questionItemId": "[\"request_user_input_async\",\"call_e1d99b960b6140a9b36697104e530d9e\",0]",
+  "owner_words_verbatim": true,
+  "owner_words": "原生排程＋手機互動，同時只允一個製稿工作（建議）",
+  "decision": "USE_NATIVE_SCHEDULES_AND_MOBILE_ONE_ACTIVE_WRITER",
+  "development_Claude_thread_unchanged": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "native_each_run_new_session_allowed": true,
+  "simultaneous_content_writers_max": 1,
+  "self_built_mobile_login_site": "OPTIONAL_ORIGINAL_P2_GATE_NOT_CLOSED",
+  "old_three_setup_steps_already_done": true,
+  "old_Drive_echo16_already_passed": true,
+  "Schedule_created": false,
+  "canonical_native_intake_connected": false,
+  "owner_adoption_recording_publish_not_delegated": true
+}
+

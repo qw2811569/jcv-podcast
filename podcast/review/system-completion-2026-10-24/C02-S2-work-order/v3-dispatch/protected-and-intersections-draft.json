@@ -1,0 +1,843 @@
+{
+  "schema": "c02-s2-protected-fresh/v3",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "pins": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "git_blob": "55375c13c410d758c20d662dfd81e48f6e86084f",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "bytes": 3908,
+      "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073",
+      "git_blob": "90f66f6bb347374283c9a9f1688f39c9ee25a5d7",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "dependency/doc before pin"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ENGINEERING_DOC_ONLY"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "git_blob": "2a6e73c363499d1cde4a85e7df848385d8b3cd0f",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "dependency/doc before pin"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "git_blob": "b5b24f6285e64766d08b46b518624702ff26d3ae",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "dependency/doc before pin"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "actual original policy/authority bytes unchanged"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "actual original policy/authority bytes unchanged"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "actual original policy/authority bytes unchanged"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "actual original policy/authority bytes unchanged"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "actual original policy/authority bytes unchanged"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "git_blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "git_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583",
+      "git_blob": "debcba4a0974c8cd3f9f067157c8c38cc734f1bd",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 144400,
+      "sha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+      "git_blob": "3184b48ee6695b58b90567226629dd7e8229cf76",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C11 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "bytes": 150858,
+      "sha256": "337ce057376e9345b8b011daec15e9528789028b1676fc268ad02fee6a39892b",
+      "git_blob": "4592f19557cea53fa26abbbf059ce8c1da42a104",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C11 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "git_blob": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "git_blob": "24a944201be86287c186e86c22afeacb1fe3adca",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e",
+      "git_blob": "f8ef1d0507b22bfc901d6360449066c774b3d7d2",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+      "git_blob": "3a57113ced0b4dedbc86e4e825f95e2508a748aa",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 23017,
+      "sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+      "git_blob": "7f20cb73b1665032c7b1d8a6962f014ce17aaf06",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39572,
+      "sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+      "git_blob": "03ccaa1ae85df316b94561fd367ee6eddef8567a",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14818,
+      "sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+      "git_blob": "365ce7b0572dde9afec1fb36307908e44aac1a7e",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20940,
+      "sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+      "git_blob": "c77930c3ba45eddc24121d347ef69c984b6bd792",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 17993,
+      "sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+      "git_blob": "daff99accd1abefc2df5ba7b3447677e6608a8ef",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20438,
+      "sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+      "git_blob": "44ff2cdef1ed24a453a404669cff93641c77d5b9",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted S1 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "git_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted S1 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "git_blob": "0bd8b9ccfb39f24fded2afc178bea2bea1315ef3",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 23322,
+      "sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+      "git_blob": "77477ba10d186f145f2256f53183910ddc42ab79",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "git_blob": "f4acee218e269dd1b26877da09a991d540f9ffb8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/friday-companion-promotion.mjs",
+      "bytes": 22772,
+      "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049",
+      "git_blob": "c7dd3464d508e39e4082b4abc99893c8960560f2",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29312,
+      "sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+      "git_blob": "9f4c80bb4927f48ad8a61e73e49e642e252714ee",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "git_blob": "2072ff255a3b61c9587831cfc279e9518786df77",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted S1 exact before pin; owned intersection may change only specified source/fence hunk",
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/notion-recording-delivery.mjs",
+      "bytes": 10107,
+      "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17",
+      "git_blob": "e849157f6315ab6b5add0dfd450cbacfe2c73a2a",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+      "git_blob": "964a34ca26178455cb1cf0ee8f700adcfe9d5e35",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "bytes": 8073,
+      "sha256": "6fdcce7cb7ab1a858fa4bcb9390428eb1132563159abcd55b5f5f8dc528b5eb0",
+      "git_blob": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C11 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "bytes": 9177,
+      "sha256": "5d443e859104be2072f0dfb864f1d13506a121f48ae155849c8f2efec198f294",
+      "git_blob": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C11 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+      "git_blob": "1a589140d3da9b83c868ebee7db1a275e249a084",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk",
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "git_blob": "25316484ddb319f3f484829528f76bf04c855132",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "git_blob": "1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "git_blob": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "git_blob": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-pack.mjs",
+      "bytes": 2596,
+      "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9",
+      "git_blob": "8db8f3548daa2ab16415fab39315f237f9667d0b",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "readonly helper/raw contract; no write authorization"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "git_blob": "9b8fc3c20065d478a11c63626774a8aec28cc0d8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "git_blob": "56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "git_blob": "4f416be46236eb6144b9dbc5427ea46ed771d0e6",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 28438,
+      "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "git_blob": "c56f7e3e88ed9df4ea757f95eee23f82353f6003",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C04 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "git_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "git_blob": "1fbc383ce6cf749791c1bd7f723e1c36f6965702",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C08 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "git_blob": "f7e4ef0aa6d1923ab3daa23ded8723af52097d64",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "git_blob": "ae1757c9ceff81507e289b22ba1f526ddb2b8ac2",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "accepted C14 exact before pin; owned intersection may change only specified source/fence hunk"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/NATIVE-SOURCE.json",
+      "bytes": 1219,
+      "sha256": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1",
+      "git_blob": "fb0d605015baf9e65cf8acbbefdf11bb3366e112",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/SOURCE.json",
+      "bytes": 4961,
+      "sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+      "git_blob": "788737c797f7600f97c159f9b50237c30f17e703",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_adapter.py",
+      "bytes": 51904,
+      "sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+      "git_blob": "192462065b33b7cb9f337ad32e1f32c389ba73ea",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_capture.py",
+      "bytes": 64992,
+      "sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+      "git_blob": "1df152c2c4170ff377650735d293e4de6a8e6abf",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_entry.py",
+      "bytes": 11997,
+      "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+      "git_blob": "1af41b22dfd12694f3820b75e1ef07063c5b25fb",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_systemd.py",
+      "bytes": 259259,
+      "sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89",
+      "git_blob": "1d08bed9628259798a0096534ebee80ff4b56bf7",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_transaction.py",
+      "bytes": 216076,
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+      "git_blob": "b626ed12f1f3983f849e5e44c000af7195391010",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    },
+    {
+      "path": "scripts/friday-operator/native_trust.py",
+      "bytes": 82155,
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+      "git_blob": "be2c5666b3c93fe91e0de3f6e24c26f431fe0cf2",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true,
+      "reasons": [
+        "native/SOURCE/M1 boundary readonly"
+      ],
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT"
+    }
+  ],
+  "intersections": {
+    "C08": {
+      "accepted_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "production_write_intersection": [
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/lib/podcast-web-session.mjs",
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "test_write_intersection": [
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "readonly_or_protected": [],
+      "rule": "if actual hunk changes, source diff and acceptance package must name it, preserve accepted semantics and fixed normal/negative callers; no whole-file overwrite"
+    },
+    "S1": {
+      "accepted_paths": [
+        "podcast/tools/lib/closure-witness.mjs",
+        "podcast/tools/lib/closure-witness.test.mjs",
+        "podcast/tools/lib/market-closure.mjs"
+      ],
+      "production_write_intersection": [
+        "podcast/tools/lib/closure-witness.mjs"
+      ],
+      "test_write_intersection": [
+        "podcast/tools/lib/closure-witness.test.mjs"
+      ],
+      "readonly_or_protected": [
+        "podcast/tools/lib/market-closure.mjs"
+      ],
+      "rule": "if actual hunk changes, source diff and acceptance package must name it, preserve accepted semantics and fixed normal/negative callers; no whole-file overwrite"
+    },
+    "C04": {
+      "accepted_paths": [
+        "podcast/tools/lib/event-runtime-scope.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs",
+        "podcast/tools/lib/podcast-author-context.mjs",
+        "podcast/tools/event-runtime-scope.test.mjs",
+        "podcast/tools/prepare-cowork-materials.test.mjs",
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/check-cowork-brief.test.mjs",
+        "podcast/tools/lib/event-runtime-context.test.mjs"
+      ],
+      "production_write_intersection": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs"
+      ],
+      "test_write_intersection": [
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/check-cowork-brief.test.mjs",
+        "podcast/tools/prepare-cowork-materials.test.mjs"
+      ],
+      "readonly_or_protected": [
+        "podcast/tools/event-runtime-scope.test.mjs",
+        "podcast/tools/lib/event-runtime-context.test.mjs",
+        "podcast/tools/lib/event-runtime-scope.mjs",
+        "podcast/tools/lib/podcast-author-context.mjs"
+      ],
+      "rule": "if actual hunk changes, source diff and acceptance package must name it, preserve accepted semantics and fixed normal/negative callers; no whole-file overwrite"
+    },
+    "C14": {
+      "accepted_paths": [
+        ".github/workflows/podcast-ci.yml",
+        "podcast/tools/friday-card-scope.test.mjs",
+        "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/lib/friday-cards-retry.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs",
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+        "podcast/tools/testlib/friday-generation-authority-fixture.mjs"
+      ],
+      "production_write_intersection": [
+        "podcast/tools/post-close-trigger.sh"
+      ],
+      "test_write_intersection": [
+        "podcast/tools/post-close-trigger.test.mjs"
+      ],
+      "readonly_or_protected": [
+        ".github/workflows/podcast-ci.yml",
+        "podcast/tools/friday-card-scope.test.mjs",
+        "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/lib/friday-cards-retry.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs",
+        "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+        "podcast/tools/testlib/friday-generation-authority-fixture.mjs"
+      ],
+      "rule": "if actual hunk changes, source diff and acceptance package must name it, preserve accepted semantics and fixed normal/negative callers; no whole-file overwrite"
+    },
+    "C11": {
+      "accepted_paths": [
+        "podcast/tools/check-card-source-alignment.mjs",
+        "podcast/tools/check-card-source-alignment.test.mjs",
+        "podcast/tools/lib/png-rgba-decoder.mjs",
+        "podcast/tools/lib/png-rgba-decoder.test.mjs"
+      ],
+      "production_write_intersection": [],
+      "test_write_intersection": [],
+      "readonly_or_protected": [
+        "podcast/tools/check-card-source-alignment.mjs",
+        "podcast/tools/check-card-source-alignment.test.mjs",
+        "podcast/tools/lib/png-rgba-decoder.mjs",
+        "podcast/tools/lib/png-rgba-decoder.test.mjs"
+      ],
+      "rule": "if actual hunk changes, source diff and acceptance package must name it, preserve accepted semantics and fixed normal/negative callers; no whole-file overwrite"
+    }
+  },
+  "C11_four_all_byte_exact": true,
+  "all_current_equals_reference": true,
+  "unknown_dependencies_must_not_be_copied_or_stubbed": true
+}

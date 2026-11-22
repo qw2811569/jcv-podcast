@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-24T06:41:28.616004+00:00",
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+  "exact_preserved_unique_unlinked": [
+    "error.log",
+    "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc",
+    "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc",
+    "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc"
+  ]
+}

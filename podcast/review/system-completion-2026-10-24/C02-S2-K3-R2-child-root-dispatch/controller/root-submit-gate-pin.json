@@ -1,0 +1,8 @@
+{
+  "seed": "1fb0ca838bc084370de5f5130f000ef8a50c3f59",
+  "gate_bytes": 874,
+  "gate_sha256": "608ab2925ed3fe4b1579a96a6bcf74604e4e29a14f31bf7c6a4d443add7f56c2",
+  "prompt_bytes": 4936,
+  "prompt_sha256": "75744b8ca35cd6220dfee43a1ad9efbbe34988ffc1987abf80d75dbe48ba2bde",
+  "prompt_exact_git": true
+}

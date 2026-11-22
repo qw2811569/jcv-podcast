@@ -1,0 +1,1292 @@
+{
+  "schema": "remaining-source-dispatch-preparation/v1",
+  "status": "PREPARED_WAITING_ROOT_EXACT_SEED_AND_FINAL_RELEASE",
+  "at_utc": "2026-10-24T16:46:41.577057+00:00",
+  "owner": "M",
+  "current_ruling": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+    "bytes": 5475,
+    "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+  },
+  "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "repo_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "historical_prior_candidate": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "production_allowlist": [
+    "podcast/tools/lib/trading-checkpoint.mjs",
+    "podcast/tools/run-cowork-handoff.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-source-freeze.mjs",
+    "podcast/tools/run-podcast-author-job.mjs",
+    "podcast/tools/promote-audience-brief.mjs",
+    "podcast/tools/promote-friday-events.mjs",
+    "podcast/tools/lib/audience-brief-revision.mjs",
+    "podcast/tools/collect-candidate-financials.mjs"
+  ],
+  "selected_test_allowlist": [
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/collect-candidate-financials.test.mjs"
+  ],
+  "historical_accepted84_source_pins": [
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "exists": true,
+      "git_blob": "a604296fe83582475e506b8bbf951da607e8f523",
+      "bytes": 20890,
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "exists": true,
+      "git_blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "exists": true,
+      "git_blob": "4f416be46236eb6144b9dbc5427ea46ed771d0e6",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "exists": true,
+      "git_blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "exists": true,
+      "git_blob": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "exists": true,
+      "git_blob": "25316484ddb319f3f484829528f76bf04c855132",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "exists": true,
+      "git_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "exists": true,
+      "git_blob": "5134d6fea0ddf2170949720e5dd24380a64b6271",
+      "bytes": 25777,
+      "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "exists": true,
+      "git_blob": "4655a5c92ee210f8da9d55934a61ae417855798b",
+      "bytes": 12111,
+      "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "exists": true,
+      "git_blob": "7bda2c03694823613b5eba1e4c87e9330caaebfe",
+      "bytes": 34851,
+      "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "exists": true,
+      "git_blob": "62280c577c3ca2e42d8499ce0cac6454b24537ab",
+      "bytes": 61373,
+      "sha256": "7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2"
+    }
+  ],
+  "historical_accepted84_test_pins": [
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.test.mjs",
+      "exists": true,
+      "git_blob": "8d5eeaa92320cffa65d1735acc8457b2f0e00220",
+      "bytes": 30643,
+      "sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "exists": true,
+      "git_blob": "c7dd3e11b8128c3ead2e2215d948a22056415b76",
+      "bytes": 40485,
+      "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "exists": true,
+      "git_blob": "c56f7e3e88ed9df4ea757f95eee23f82353f6003",
+      "bytes": 28438,
+      "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "exists": true,
+      "git_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "exists": true,
+      "git_blob": "24a944201be86287c186e86c22afeacb1fe3adca",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "exists": true,
+      "git_blob": "1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "exists": true,
+      "git_blob": "1fbc383ce6cf749791c1bd7f723e1c36f6965702",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.test.mjs",
+      "exists": true,
+      "git_blob": "ce25582d9ba3dea42094709a4df398ca103dee94",
+      "bytes": 47314,
+      "sha256": "debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40"
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.test.mjs",
+      "exists": true,
+      "git_blob": "f83cd4765fd44c8ae9529cd3025ee45051b08796",
+      "bytes": 51270,
+      "sha256": "3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.test.mjs",
+      "exists": true,
+      "git_blob": "67ec2407bb2d277fb916cb89f68e532cbc41817d",
+      "bytes": 30124,
+      "sha256": "f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.test.mjs",
+      "exists": true,
+      "git_blob": "c336ecc88a396466c971889dd283eb74e60e50e6",
+      "bytes": 54494,
+      "sha256": "1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4"
+    }
+  ],
+  "original_hunks": [
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "original_minimal_hunk": "Source-aware checkpoint reader/normal writer dispatch, same effective calendar view, final per-write leaf only; preserve old checkpoint contract.",
+      "original_location_index": [
+        {
+          "line": 21,
+          "source": "export function checkpointDateLabel(value) {"
+        },
+        {
+          "line": 47,
+          "source": "export function checkpointBriefPolicy({ podcastDir, episodeArg }) {"
+        },
+        {
+          "line": 52,
+          "source": "export function checkpointCalendarApplies(airDate, context) {"
+        },
+        {
+          "line": 59,
+          "source": "export function loadCheckpointCalendar({ podcastDir, episodeArg, airDate, required = true }) {"
+        },
+        {
+          "line": 97,
+          "source": "export function nextCheckpointTradingDay(calendar, value) {"
+        },
+        {
+          "line": 199,
+          "source": "export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeArg, airDate }) {"
+        },
+        {
+          "line": 262,
+          "source": "export function inspectCheckpointDocument(document, options) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "original_minimal_hunk": "Carry exact bound context to material/brief/promote children, recheck at each own receipt/state write; no fresh read cached across runner wait.",
+      "original_location_index": [
+        {
+          "line": 60,
+          "source": "export function inspectCoworkHandoff({"
+        },
+        {
+          "line": 165,
+          "source": "export function buildCoworkHandoffPlan({"
+        },
+        {
+          "line": 267,
+          "source": "export function executeCoworkHandoffPlan({"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "original_minimal_hunk": "F13 mandatory output isolation: derive minimal pinned input view in owned attempt root; run existing async financial/history/doc/news producers only there; after awaits final full-ref leaf publishes each intended canonical port/receipt with consumed checks. Never wrap entire async producer.",
+      "original_location_index": [
+        {
+          "line": 25,
+          "source": "export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {"
+        },
+        {
+          "line": 43,
+          "source": "export function assertEpisodeNotRecorded({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {"
+        },
+        {
+          "line": 135,
+          "source": "export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeArg }) {"
+        },
+        {
+          "line": 242,
+          "source": "export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection }) {"
+        },
+        {
+          "line": 271,
+          "source": "export function resolveActualMarketAsOf(manifest) {"
+        },
+        {
+          "line": 290,
+          "source": "export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay ="
+        },
+        {
+          "line": 358,
+          "source": "export function formatFinancialCoverageSummary(manifest) {"
+        },
+        {
+          "line": 374,
+          "source": "export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSha256) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "original_minimal_hunk": "Both research and writing brief builders bind required input receipts plus source_policy B/G and same dates; final synchronous write leaf. Preserve C04 event-runtime authority.",
+      "original_location_index": [
+        {
+          "line": 84,
+          "source": "export function isCodeFirst(contract) {"
+        },
+        {
+          "line": 414,
+          "source": "export function captureForbiddenPathBaseline(podcastDir, forbiddenPaths) {"
+        },
+        {
+          "line": 421,
+          "source": "export function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {"
+        },
+        {
+          "line": 458,
+          "source": "export function assertW04Q4Due(q4) {"
+        },
+        {
+          "line": 480,
+          "source": "export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {"
+        },
+        {
+          "line": 514,
+          "source": "export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {"
+        },
+        {
+          "line": 538,
+          "source": "export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {"
+        },
+        {
+          "line": 704,
+          "source": "export function selectPriorTranscriptPath({ root, contract, frozenMethods, resolve = resolvePriorActualTranscript }) {"
+        },
+        {
+          "line": 710,
+          "source": "export function resolvePriorActualTranscript(podcastDir, contract) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "original_minimal_hunk": "All new-profile critical B/G errors fail closed before optional context projections; old schemas/legacy branch unchanged.",
+      "original_location_index": [
+        {
+          "line": 83,
+          "source": "export function compareReceipts(actual, expected, { podcastDir, episodeArg }) {"
+        },
+        {
+          "line": 192,
+          "source": "export function latePreviewOnly(actual, expected) {"
+        },
+        {
+          "line": 200,
+          "source": "export function checkCoworkBrief({"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "original_minimal_hunk": "Freeze source/method snapshot groups under final source leaf after author outer guard; previous consumed B/G immutable. No wrapper around model wait and no ambient late docs adoption.",
+      "original_location_index": [
+        {
+          "line": 25,
+          "source": "export function freezeResearchSources({"
+        },
+        {
+          "line": 61,
+          "source": "  atomic(sourceFreezeFile, receipt)"
+        },
+        {
+          "line": 74,
+          "source": "// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。"
+        },
+        {
+          "line": 75,
+          "source": "function atomic(file, value) {"
+        },
+        {
+          "line": 77,
+          "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })"
+        },
+        {
+          "line": 78,
+          "source": "  fs.renameSync(temp, file)"
+        },
+        {
+          "line": 83,
+          "source": "export function inspectSourceFreeze({ podcastDir, episode, entry }) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "original_minimal_hunk": "Actual F16 context write at authorContext(...) -> atomic(contextPath) and brief atomic; unchanged pure library already projects full brief. Fresh state/budget/write groups. runAuthorChild has its OWN direct spawn(:191), not lib/run-child: install startGuard at that real syscall too. Old C06 accounting/rollback only for own transaction.",
+      "original_location_index": [
+        {
+          "line": 70,
+          "source": "export function researchStageFiles(slotType) {"
+        },
+        {
+          "line": 81,
+          "source": "  const result = spawnSync('python3', [path.join(ROOT, 'tools/public-release-context.py'),"
+        },
+        {
+          "line": 119,
+          "source": "function atomic(file, value) {"
+        },
+        {
+          "line": 121,
+          "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })"
+        },
+        {
+          "line": 122,
+          "source": "  fs.renameSync(temp, file)"
+        },
+        {
+          "line": 126,
+          "source": "export function diskSpaceSnapshot(paths = [ROOT, scratchTempDir()], minFreeBytes = DEFAULT_MIN_FREE_BYTES) {"
+        },
+        {
+          "line": 130,
+          "source": "export function taipeiClock(now) {"
+        },
+        {
+          "line": 140,
+          "source": "export function resolveAuthorWindow(now) {"
+        },
+        {
+          "line": 175,
+          "source": "    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "original_minimal_hunk": "Existing checkpoint outer then leaf around synchronous canonical promotion, consumed ownership and source/target B checks.",
+      "original_location_index": [
+        {
+          "line": 110,
+          "source": "export function expectedCarouselScopes(podcastDir, slotType, episode) {"
+        },
+        {
+          "line": 138,
+          "source": "export function audienceBriefAuthorGuide({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg, slotType }) {"
+        },
+        {
+          "line": 198,
+          "source": "export function inspectAudienceBriefBytes(bytes, { podcastDir, episodeArg, slotType }) {"
+        },
+        {
+          "line": 225,
+          "source": "export function inspectStagedAudienceBrief({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg }) {"
+        },
+        {
+          "line": 256,
+          "source": "export function promoteAudienceBrief({"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "original_minimal_hunk": "Existing event writer ownership then leaf for canonical pair plus source companion, all C04 exact original checks retained.",
+      "original_location_index": [
+        {
+          "line": 141,
+          "source": "export function promoteFridayEvents({"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "original_minimal_hunk": "Keep durable revision cap/accepted lineage; guard accepted revision record and pointer at final writes. Source drift never refunds/rebuys cap.",
+      "original_location_index": [
+        {
+          "line": 33,
+          "source": "export function validateAudienceRevisionCheckpoint({ root, ep, bytes, airDate }) {"
+        },
+        {
+          "line": 66,
+          "source": "    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o444 })"
+        },
+        {
+          "line": 314,
+          "source": "export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),"
+        },
+        {
+          "line": 416,
+          "source": "  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\\n`, { flag: 'wx' })"
+        },
+        {
+          "line": 417,
+          "source": "  fs.renameSync(temporary, path.join(root, pointerPath(ep)))"
+        },
+        {
+          "line": 487,
+          "source": "export function verifyAudienceBriefRevision(root, ep, { airDate } = {}) {"
+        },
+        {
+          "line": 499,
+          "source": "export function audienceBriefRevisionFiles(root, ep) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "original_minimal_hunk": "MISSING direct writable CLI/export: before fetch/write refuse canonical bound target without valid governed source port; F13 uses isolated attempt output root and wrapper promotion. Root-aware guard only; do NOT alter financial fetch/calculation/raw format or generic writeJsonAtomic API.",
+      "original_location_index": [
+        {
+          "line": 144,
+          "source": "export function parseAmount(raw) {"
+        },
+        {
+          "line": 156,
+          "source": "export function rocPeriodToIso(raw) {"
+        },
+        {
+          "line": 165,
+          "source": "export function rocDateToIso(raw) {"
+        },
+        {
+          "line": 173,
+          "source": "export function taipeiDate(instant) {"
+        },
+        {
+          "line": 179,
+          "source": "export function taipeiTimestamp(instant) {"
+        },
+        {
+          "line": 207,
+          "source": "export function freezeRawUnder(podcastRoot, payload, { write } = {}) {"
+        },
+        {
+          "line": 222,
+          "source": "    fs.writeFileSync(temporary, canonical, { flag: 'wx', mode: 0o600 })"
+        },
+        {
+          "line": 223,
+          "source": "    fs.renameSync(temporary, dest)"
+        },
+        {
+          "line": 231,
+          "source": "export function writeJsonAtomic(file, payload) {"
+        }
+      ]
+    }
+  ],
+  "source_anchor_readback": [
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 21,
+      "original_locator": "export function checkpointDateLabel(value) {",
+      "actual_source_line": "export function checkpointDateLabel(value) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 47,
+      "original_locator": "export function checkpointBriefPolicy({ podcastDir, episodeArg }) {",
+      "actual_source_line": "export function checkpointBriefPolicy({ podcastDir, episodeArg }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 52,
+      "original_locator": "export function checkpointCalendarApplies(airDate, context) {",
+      "actual_source_line": "export function checkpointCalendarApplies(airDate, context) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 59,
+      "original_locator": "export function loadCheckpointCalendar({ podcastDir, episodeArg, airDate, required = true }) {",
+      "actual_source_line": "export function loadCheckpointCalendar({ podcastDir, episodeArg, airDate, required = true }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 97,
+      "original_locator": "export function nextCheckpointTradingDay(calendar, value) {",
+      "actual_source_line": "export function nextCheckpointTradingDay(calendar, value) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 199,
+      "original_locator": "export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeArg, airDate }) {",
+      "actual_source_line": "export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeArg, airDate }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "line": 262,
+      "original_locator": "export function inspectCheckpointDocument(document, options) {",
+      "actual_source_line": "export function inspectCheckpointDocument(document, options) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "line": 60,
+      "original_locator": "export function inspectCoworkHandoff({",
+      "actual_source_line": "export function inspectCoworkHandoff({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "line": 165,
+      "original_locator": "export function buildCoworkHandoffPlan({",
+      "actual_source_line": "export function buildCoworkHandoffPlan({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "line": 267,
+      "original_locator": "export function executeCoworkHandoffPlan({",
+      "actual_source_line": "export function executeCoworkHandoffPlan({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 25,
+      "original_locator": "export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {",
+      "actual_source_line": "export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 43,
+      "original_locator": "export function assertEpisodeNotRecorded({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {",
+      "actual_source_line": "export function assertEpisodeNotRecorded({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 135,
+      "original_locator": "export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeArg }) {",
+      "actual_source_line": "export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeArg }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 242,
+      "original_locator": "export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection }) {",
+      "actual_source_line": "export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 271,
+      "original_locator": "export function resolveActualMarketAsOf(manifest) {",
+      "actual_source_line": "export function resolveActualMarketAsOf(manifest) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 290,
+      "original_locator": "export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay =",
+      "actual_source_line": "export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay = false, supplementalNews = null } = {}) {",
+      "match": "ORIGINAL_INDEX_IS_SOURCE_PREFIX"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 358,
+      "original_locator": "export function formatFinancialCoverageSummary(manifest) {",
+      "actual_source_line": "export function formatFinancialCoverageSummary(manifest) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "line": 374,
+      "original_locator": "export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSha256) {",
+      "actual_source_line": "export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSha256) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 84,
+      "original_locator": "export function isCodeFirst(contract) {",
+      "actual_source_line": "export function isCodeFirst(contract) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 414,
+      "original_locator": "export function captureForbiddenPathBaseline(podcastDir, forbiddenPaths) {",
+      "actual_source_line": "export function captureForbiddenPathBaseline(podcastDir, forbiddenPaths) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 421,
+      "original_locator": "export function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {",
+      "actual_source_line": "export function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 458,
+      "original_locator": "export function assertW04Q4Due(q4) {",
+      "actual_source_line": "export function assertW04Q4Due(q4) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 480,
+      "original_locator": "export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {",
+      "actual_source_line": "export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 514,
+      "original_locator": "export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {",
+      "actual_source_line": "export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 538,
+      "original_locator": "export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {",
+      "actual_source_line": "export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 704,
+      "original_locator": "export function selectPriorTranscriptPath({ root, contract, frozenMethods, resolve = resolvePriorActualTranscript }) {",
+      "actual_source_line": "export function selectPriorTranscriptPath({ root, contract, frozenMethods, resolve = resolvePriorActualTranscript }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "line": 710,
+      "original_locator": "export function resolvePriorActualTranscript(podcastDir, contract) {",
+      "actual_source_line": "export function resolvePriorActualTranscript(podcastDir, contract) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "line": 83,
+      "original_locator": "export function compareReceipts(actual, expected, { podcastDir, episodeArg }) {",
+      "actual_source_line": "export function compareReceipts(actual, expected, { podcastDir, episodeArg }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "line": 192,
+      "original_locator": "export function latePreviewOnly(actual, expected) {",
+      "actual_source_line": "export function latePreviewOnly(actual, expected) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "line": 200,
+      "original_locator": "export function checkCoworkBrief({",
+      "actual_source_line": "export function checkCoworkBrief({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 25,
+      "original_locator": "export function freezeResearchSources({",
+      "actual_source_line": "export function freezeResearchSources({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 61,
+      "original_locator": "  atomic(sourceFreezeFile, receipt)",
+      "actual_source_line": "  atomic(sourceFreezeFile, receipt)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 74,
+      "original_locator": "// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。",
+      "actual_source_line": "// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 75,
+      "original_locator": "function atomic(file, value) {",
+      "actual_source_line": "function atomic(file, value) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 77,
+      "original_locator": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })",
+      "actual_source_line": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 78,
+      "original_locator": "  fs.renameSync(temp, file)",
+      "actual_source_line": "  fs.renameSync(temp, file)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "line": 83,
+      "original_locator": "export function inspectSourceFreeze({ podcastDir, episode, entry }) {",
+      "actual_source_line": "export function inspectSourceFreeze({ podcastDir, episode, entry }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 70,
+      "original_locator": "export function researchStageFiles(slotType) {",
+      "actual_source_line": "export function researchStageFiles(slotType) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 81,
+      "original_locator": "  const result = spawnSync('python3', [path.join(ROOT, 'tools/public-release-context.py'),",
+      "actual_source_line": "  const result = spawnSync('python3', [path.join(ROOT, 'tools/public-release-context.py'),",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 119,
+      "original_locator": "function atomic(file, value) {",
+      "actual_source_line": "function atomic(file, value) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 121,
+      "original_locator": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })",
+      "actual_source_line": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 122,
+      "original_locator": "  fs.renameSync(temp, file)",
+      "actual_source_line": "  fs.renameSync(temp, file)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 126,
+      "original_locator": "export function diskSpaceSnapshot(paths = [ROOT, scratchTempDir()], minFreeBytes = DEFAULT_MIN_FREE_BYTES) {",
+      "actual_source_line": "export function diskSpaceSnapshot(paths = [ROOT, scratchTempDir()], minFreeBytes = DEFAULT_MIN_FREE_BYTES) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 130,
+      "original_locator": "export function taipeiClock(now) {",
+      "actual_source_line": "export function taipeiClock(now) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 140,
+      "original_locator": "export function resolveAuthorWindow(now) {",
+      "actual_source_line": "export function resolveAuthorWindow(now) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "line": 175,
+      "original_locator": "    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {",
+      "actual_source_line": "    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "line": 110,
+      "original_locator": "export function expectedCarouselScopes(podcastDir, slotType, episode) {",
+      "actual_source_line": "export function expectedCarouselScopes(podcastDir, slotType, episode) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "line": 138,
+      "original_locator": "export function audienceBriefAuthorGuide({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg, slotType }) {",
+      "actual_source_line": "export function audienceBriefAuthorGuide({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg, slotType }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "line": 198,
+      "original_locator": "export function inspectAudienceBriefBytes(bytes, { podcastDir, episodeArg, slotType }) {",
+      "actual_source_line": "export function inspectAudienceBriefBytes(bytes, { podcastDir, episodeArg, slotType }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "line": 225,
+      "original_locator": "export function inspectStagedAudienceBrief({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg }) {",
+      "actual_source_line": "export function inspectStagedAudienceBrief({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "line": 256,
+      "original_locator": "export function promoteAudienceBrief({",
+      "actual_source_line": "export function promoteAudienceBrief({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "line": 141,
+      "original_locator": "export function promoteFridayEvents({",
+      "actual_source_line": "export function promoteFridayEvents({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 33,
+      "original_locator": "export function validateAudienceRevisionCheckpoint({ root, ep, bytes, airDate }) {",
+      "actual_source_line": "export function validateAudienceRevisionCheckpoint({ root, ep, bytes, airDate }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 66,
+      "original_locator": "    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o444 })",
+      "actual_source_line": "    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o444 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 314,
+      "original_locator": "export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),",
+      "actual_source_line": "export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 416,
+      "original_locator": "  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\\n`, { flag: 'wx' })",
+      "actual_source_line": "  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\\n`, { flag: 'wx' })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 417,
+      "original_locator": "  fs.renameSync(temporary, path.join(root, pointerPath(ep)))",
+      "actual_source_line": "  fs.renameSync(temporary, path.join(root, pointerPath(ep)))",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 487,
+      "original_locator": "export function verifyAudienceBriefRevision(root, ep, { airDate } = {}) {",
+      "actual_source_line": "export function verifyAudienceBriefRevision(root, ep, { airDate } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "line": 499,
+      "original_locator": "export function audienceBriefRevisionFiles(root, ep) {",
+      "actual_source_line": "export function audienceBriefRevisionFiles(root, ep) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 144,
+      "original_locator": "export function parseAmount(raw) {",
+      "actual_source_line": "export function parseAmount(raw) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 156,
+      "original_locator": "export function rocPeriodToIso(raw) {",
+      "actual_source_line": "export function rocPeriodToIso(raw) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 165,
+      "original_locator": "export function rocDateToIso(raw) {",
+      "actual_source_line": "export function rocDateToIso(raw) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 173,
+      "original_locator": "export function taipeiDate(instant) {",
+      "actual_source_line": "export function taipeiDate(instant) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 179,
+      "original_locator": "export function taipeiTimestamp(instant) {",
+      "actual_source_line": "export function taipeiTimestamp(instant) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 207,
+      "original_locator": "export function freezeRawUnder(podcastRoot, payload, { write } = {}) {",
+      "actual_source_line": "export function freezeRawUnder(podcastRoot, payload, { write } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 222,
+      "original_locator": "    fs.writeFileSync(temporary, canonical, { flag: 'wx', mode: 0o600 })",
+      "actual_source_line": "    fs.writeFileSync(temporary, canonical, { flag: 'wx', mode: 0o600 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 223,
+      "original_locator": "    fs.renameSync(temporary, dest)",
+      "actual_source_line": "    fs.renameSync(temporary, dest)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "line": 231,
+      "original_locator": "export function writeJsonAtomic(file, payload) {",
+      "actual_source_line": "export function writeJsonAtomic(file, payload) {",
+      "match": "EXACT"
+    }
+  ],
+  "original_rows": [
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19"
+  ],
+  "minimum_named_effect_groups_not_cases": [
+    "F10-E01",
+    "F11-E01",
+    "F12-E01",
+    "F12-E02",
+    "F13-E01",
+    "F13-E02",
+    "F13-E03",
+    "F13-E04",
+    "F13-E05",
+    "F13-E06",
+    "F14-E01",
+    "F15-E01",
+    "F16-E01",
+    "F16-E02",
+    "F17-E01",
+    "F17-E02",
+    "F18-E01",
+    "F18-E02",
+    "F18-E03",
+    "F18-E04",
+    "F19-E01"
+  ],
+  "minimum_groups_not_coverage": 21,
+  "original_focused_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--import",
+    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/collect-candidate-financials.test.mjs"
+  ],
+  "cloud_final_focused_argv_template": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/collect-candidate-financials.test.mjs"
+  ],
+  "only_argv_change": "remove controller --import and C04 loader operand; preserve order/paths/concurrency/cases",
+  "original_flags_selectors": "保各檔原operation --episode/--phase research|writing/--mode/--write/--check/--podcast-dir；author只原--check或--resume-authority FILE --authority-sha256 SHA，實際E由原registry/role決定。新profile CLI才加共同closed4；pure checkpoint/freeze/revision helper只收parent已驗typed context，不能另創CLI/JSON authority。",
+  "original_dependency_snapshot": [
+    "True normal research/writing/freeze requires same-tree S inputs and V legal same-subject issuance/ownB/G, not fabricated accepted issuance/companion. Candidate source work requires new Root release; old V/S-only ruling does not authorize M.",
+    "prepareCoworkMaterials awaits financial/history/doc/news producers that write before return. Minimal pinned input view + owned stage must preserve each real readonly producer input closure; unknown dynamic files/ports go to Root, no full checkout or authority copy.",
+    "run-cowork-handoff also dispatches readonly writers (sync-tracking-universe, prepare-prior-debt, prepare-industry-map-week, prepare-shared-research/prepare-industry-map when selected); matching profile ports are not authorized by these 11 hunks. Enumerate actual selected branch and report exact missing port before mutating child.",
+    "Current V loadResearchMainlineCalendarForIssuance:117-124 only handles v2/v3 and returns null for v4; V-owned v4 reader/semantic gate must be completed/sealed before full normal consumption; do not patch V from M."
+  ],
+  "original_dependency_caveat": "Dated historical input; current ruling overrides development wait; old V source locator is not current new seed claim",
+  "readonly_K2_K3_inputs": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "path": "podcast/tools/lib/run-child.mjs",
+      "role": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION readonly input",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "classification": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION",
+      "matches_prior_observation": true
+    }
+  ],
+  "readonly_helpers": [
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
+      "bytes": 95701,
+      "sha256": "88ca2b03e7b542e7c3cc77ef81cab86162577eb8f98105de9f6def9a307476f6"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-preflight.mjs",
+      "bytes": 1265,
+      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-deadline.mjs",
+      "bytes": 2805,
+      "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc"
+    }
+  ],
+  "readonly_legacy_four_full_bodies": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "candidate_contains_exact_original_declaration_and_body": true
+    }
+  ],
+  "coverage": {
+    "project": "jcv-podcast-temp-review",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "all20requested_paths_excluded": true,
+    "has_more": false,
+    "source_read_fallback": true,
+    "reindex": false
+  },
+  "budgets": {
+    "initial_cloud_implementation": 1,
+    "initial_independent_review": 1,
+    "original_targeted_fix_max": 1,
+    "development_validation_commands_max": 3,
+    "final_unfiltered_original_selected_commands": 1,
+    "total_validation_commands_max": 4,
+    "reset": false,
+    "development_failures_preserved": true,
+    "after_final_zero_source_edits": true
+  },
+  "actual_new_seed": null,
+  "actual_new_branch": null,
+  "actual_new_tree": null,
+  "final_context": null,
+  "actual_payload": null,
+  "submit_allowed_now": false,
+  "all_final_gates": "92/43rows/90groups/fullK2/C14/Node24/C04/same-tree 4 required CI/native/formal held",
+  "operations": {
+    "metadata_only": true,
+    "source_edits": 0,
+    "test_edits": 0,
+    "product_or_test_executions": 0,
+    "Cloud_calls": 0,
+    "Pi_calls": 0,
+    "model_calls": 0,
+    "seed_or_ref_writes": 0,
+    "index_writes": 0,
+    "external_checkout_writes": 0,
+    "new_worktrees": 0,
+    "submit": 0
+  }
+}

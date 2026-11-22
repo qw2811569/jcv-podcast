@@ -1,0 +1,260 @@
+{
+  "task_id": "task_e_6adcffdc34148323a2bd8d1fe1c692b8",
+  "at_utc": "2026-10-24T19:26:08.954219+00:00",
+  "final_before_executed_after_json_raw_equal": true,
+  "version_lists": {
+    "final/source-before.json": {
+      "file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/final/source-before.json",
+        "bytes": 1832,
+        "sha256": "62c4096bb66061c018e56ec464ed3b36e9b861b0f99560b97223e3f9dcd74ede"
+      },
+      "recorded_paths": 11,
+      "production_records": 11,
+      "test_records": 0,
+      "mismatches_with_delivered": [],
+      "full_executed_source_bytes_snapshots_in_native_diff": false
+    },
+    "final/source-executed.json": {
+      "file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/final/source-executed.json",
+        "bytes": 1832,
+        "sha256": "62c4096bb66061c018e56ec464ed3b36e9b861b0f99560b97223e3f9dcd74ede"
+      },
+      "recorded_paths": 11,
+      "production_records": 11,
+      "test_records": 0,
+      "mismatches_with_delivered": [],
+      "full_executed_source_bytes_snapshots_in_native_diff": false
+    },
+    "final/source-after.json": {
+      "file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/final/source-after.json",
+        "bytes": 1832,
+        "sha256": "62c4096bb66061c018e56ec464ed3b36e9b861b0f99560b97223e3f9dcd74ede"
+      },
+      "recorded_paths": 11,
+      "production_records": 11,
+      "test_records": 0,
+      "mismatches_with_delivered": [],
+      "full_executed_source_bytes_snapshots_in_native_diff": false
+    },
+    "dev1/source-before.json": {
+      "file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/dev1/source-before.json",
+        "bytes": 2503,
+        "sha256": "b737b94f80aab8229b70bfa3118ad355733ab346dc4a7bccb854c1ab711ab43d"
+      },
+      "recorded_paths": 11,
+      "production_records": 11,
+      "test_records": 0,
+      "mismatches_with_delivered": [],
+      "full_executed_source_bytes_snapshots_in_native_diff": false
+    }
+  },
+  "native_changed_source_test_blob_count": 16,
+  "original_owned_source_tests": 22,
+  "all11_tests_before_executed_after_missing": true,
+  "dev2_dev3_source_before_executed_after_missing": true,
+  "normal_twoOS_DAG_checkedpair_counters_missing": true,
+  "native_raw_fullstreams_exist": true,
+  "native_author_report": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/REPORT.md",
+    "bytes": 1277,
+    "sha256": "2bd0b7e0087b65fee38b079d5629a6613857d5da46fe17487489e0da72a516a4"
+  },
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-author-originals/manifest.json",
+    "bytes": 11944,
+    "sha256": "e736ba392fc7ccf055f6b6515bb7045d6f8de8c7e9c5367a2b55c106b7794c9f"
+  },
+  "manifest_entry_count": 46,
+  "manifest_entry_results": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final.diff",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/argv",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/cwd",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/exit",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/finished-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/namespace",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/pid",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/runtime-version",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/source-after.json",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/source-before.json",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/source-executed.json",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/started-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/stderr",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/final/stdout",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/argv",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/cwd",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/exit",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/finished-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/namespace",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/pid",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/runtime-version",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/source-before.json",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/started-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/stderr",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev1/stdout",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/argv",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/cwd",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/exit",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/finished-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/namespace",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/pid",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/runtime-version",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/started-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/stderr",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev3/stdout",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/argv",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/cwd",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/exit",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/finished-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/namespace",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/pid",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/runtime-version",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/started-at-utc",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/stderr",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/dev2/stdout",
+      "matched": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-evidence/REPORT.md",
+      "matched": true
+    }
+  ],
+  "no_source_acceptance": true,
+  "controller_product_tests": 0
+}

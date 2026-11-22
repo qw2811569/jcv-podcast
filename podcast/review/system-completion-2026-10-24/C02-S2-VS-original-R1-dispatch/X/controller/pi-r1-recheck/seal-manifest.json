@@ -1,0 +1,138 @@
+{
+  "schema": "X-original-R1-Pi-recheck-sealed-metadata/v1",
+  "at_utc": "2026-10-24T19:56:13.602845+00:00",
+  "status": "PREPARED_NOT_SENT_COMPLETE_OVERSIZE_AUTHORIZED",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "bytes": 529444,
+    "sha256": "7d1ff5d2d82a7abec61f63cf43b2b6265b9a305e395e0feaa284a77c69fc5bc2",
+    "Unicode_codepoints": 476996,
+    "UTF16_units": 476996
+  },
+  "reading_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/final-reading-map.md",
+    "bytes": 7535,
+    "sha256": "eec470bd8c6ae29ee82a985473eed3b450903c17c775909fbc0e02120a3528d4"
+  },
+  "validation_receipt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/validation-receipt.json",
+    "bytes": 12966,
+    "sha256": "a19725f7d7264edc9820082b73551f4883ee0f78efa6405cd174b4943c2483ad"
+  },
+  "metadata_files_before_this_manifest": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/all-28-evidence-lossless-dictionary.txt",
+      "bytes": 150523,
+      "sha256": "4756ca39d4927b1abbadae4fe2f790fe176a669b848368975aeaee926641dcda"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/all-three-hunks-U3.diff",
+      "bytes": 19899,
+      "sha256": "02e7c7f33a5530e3cc8b4a4ed9bc4878328a4d21d63d1d80e0c27ca030635033"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/build-hunks.py",
+      "bytes": 5721,
+      "sha256": "cbe4f090463a7ee176c3a82724e215f1e295bd57acf0a4afaf1cb66226ac697b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/execution-facts.json",
+      "bytes": 10857,
+      "sha256": "01c3b87f574b3421e7d12e0ade4791be4cefc84b0754799620e7f79916f00340"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/final-reading-map.md",
+      "bytes": 7535,
+      "sha256": "eec470bd8c6ae29ee82a985473eed3b450903c17c775909fbc0e02120a3528d4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/hunk-reconstruction-pins.json",
+      "bytes": 4238,
+      "sha256": "4f503f9d1b91d2169638b50845134d781145370cb6797e549700c2a9c26bdec3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/packet-reading-map.json",
+      "bytes": 9321,
+      "sha256": "6e656cc449fac60cc9aceca0dea72660d56f4596995cc4c98dad3a9461626461"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/product-hunks-U3.diff",
+      "bytes": 17380,
+      "sha256": "8c2d23094b375c39de2cd8b876d59808d6e19a259135b932f2fbc6bdd6f077af"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/raw-evidence-dictionary-map.json",
+      "bytes": 18078,
+      "sha256": "64836586f2c979007764c8733d3cf77cda9db6f03532916d8fa904c462467dc6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/source-context-pins.json",
+      "bytes": 8205,
+      "sha256": "480bab6c93c768153a125f097d66994752e2c1bb1055dc5c5ee51e9c59d9a1ab"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/source-contexts.txt",
+      "bytes": 265143,
+      "sha256": "7fa2447bf30b7358def6d81bf277c81d4c33728c66d3562d9a70ac677cc4cc80"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/source-reading-map.md",
+      "bytes": 2584,
+      "sha256": "46056cc0a07c99be602d4d42a84258109c3e904826941d7d7a8cdd333781a832"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+      "bytes": 529444,
+      "sha256": "7d1ff5d2d82a7abec61f63cf43b2b6265b9a305e395e0feaa284a77c69fc5bc2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/test-hunks-U3.diff",
+      "bytes": 2519,
+      "sha256": "e6e77b36b71174c2ec85e9dccfbd216ca9ef9cc327dc109801c3d704b8fe5970"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/validation-receipt.json",
+      "bytes": 12966,
+      "sha256": "a19725f7d7264edc9820082b73551f4883ee0f78efa6405cd174b4943c2483ad"
+    }
+  ],
+  "native_task_id": "task_e_6add05000eb4832395c9a37137f6daf1",
+  "source_seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.stdout",
+    "bytes": 234266,
+    "sha256": "3418887d5813d1e81e18c7a3c869f0e707ca49726dddb40ee3bd1e244d1d733f"
+  },
+  "native_inventory": {
+    "bytes": 24380,
+    "sha256": "6ba2eb8287ea10adb8a23a5543b02e3089158a2041e3be55b457827b8ec11aeb"
+  },
+  "protected": {
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "RootR2_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "RootR2_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+  },
+  "current_Root_policy_read_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/AGENTS.md",
+      "bytes": 2690,
+      "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33",
+      "read_only_current_Root_update_not_R1_budget_reset": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/CLAUDE.md",
+      "bytes": 1152,
+      "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef",
+      "read_only_current_Root_update_not_R1_budget_reset": true
+    }
+  ],
+  "all_unique_authority_code_raw_preserved": true,
+  "R1_used": true,
+  "source_accepted": false,
+  "final": "PARTIAL exit1 no TAP footer; PID mismatch preserved; orphan cause selfreport only",
+  "normal25groups_twoOS": "dedicated raw artifacts not delivered; no substitution from dev/legacy/census",
+  "controller_Pi_models_Cloud_tests_source_apply": 0,
+  "not_owner_of_external_execution_or_any_sealed_prompt": true
+}

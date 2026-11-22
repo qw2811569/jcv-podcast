@@ -1,0 +1,10 @@
+{
+  "state": "PROPOSED_NOT_AUTHORIZED",
+  "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+  "bytes": 4828,
+  "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695",
+  "source_products_allowed_after_approval": 1,
+  "production_source_files": 0,
+  "Cloud_submit": false,
+  "source_edit": false
+}

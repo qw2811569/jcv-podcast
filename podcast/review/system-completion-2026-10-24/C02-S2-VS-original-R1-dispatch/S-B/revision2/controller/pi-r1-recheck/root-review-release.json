@@ -1,0 +1,59 @@
+{
+  "schema": "SB-original-R1-Pi-named-review-release/v1",
+  "at_utc": "2026-10-24T19:05:40.471299+00:00",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "decision": "ROOT_RELEASE_ONE_ORIGINAL_R1_RECHECK_WITH_NARROW_PI_TRANSPORT_MARGIN_EXCEPTION",
+  "actual_prompt_bytes": 126717,
+  "actual_prompt_sha256": "bc336f7fcb24e48171ab663f5f061a432687b68a0ded3bea014582c428aea7dc",
+  "packet_bytes": 126162,
+  "packet_sha256": "601ef7eb73d06fe9842fd5bae1666b71d28dac2d2eac0776004b0488a0941e01",
+  "prefix_bytes": 555,
+  "hard_singleargv_bytes": 131071,
+  "actual_margin": 4354,
+  "exception": "Root125000UTF8 was conservative Pi transport margin; B only<=127000, not Cloud character gate, source/Done/round/budget unchanged",
+  "all_four_authorities_all7_U3_rawTAP_FAIL_and7versionchain_retained": true,
+  "all7_native_diff_independently_memory_reconstructed_exact": [
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "24e880cf3bac040a6dd3bc9f2dae9f12be9f7c0503724da6e21c3df06bca4095"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "32aa8d088cef19685e54b9405b859c5b6d27516e73247a25b8396721222c1c45"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "fa04e0baa39bb54ec47a6530052b5146c76955c8196f435b5fce5103d36da5d9"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "8c36c529ac475ac5e8face3ea12eae79c80c7673c0e953c09ca21361e68b920c"
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "7e0b896b19388e88177fa9ae475a6ced4be4c614adef104af11c51759a65b979"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "80a33cc1191a530a461d07953daf2494202846d9fd1ad9d8a6ad48a19e840fb6"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "native_diff_reconstructed_exact": true,
+      "sha256": "061b7c9fc794645f7483708459931aa583d92d24b3be7102c99c6a924456236f"
+    }
+  ],
+  "all_context_and_removed_duplicate_line_mappings_independently_exact": true,
+  "Root_human_reads": "all7fullU3, run-slot903-1407, prior4authorities and source baseline, proof-readback, devFAIL, actual TAP footer and normalREADME; full entire legacy Python not claimed",
+  "maximum_Pi_completed_reviews": 1,
+  "Pi_tools_IO_tests_agents": 0,
+  "root_product_tests": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

@@ -1,0 +1,524 @@
+[
+  {
+    "path": "podcast/tools/lib/trading-checkpoint.mjs",
+    "variant": "NATIVE_CANDIDATE",
+    "blob": "6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f",
+    "bytes": 24328,
+    "sha256": "cfad2c67bebe6e6be3eb50c1ba944ef975b29983db384128df40e688132bbdcb",
+    "requested_ranges": [
+      [
+        1,
+        84
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [
+      [
+        6,
+        17
+      ],
+      [
+        24,
+        84
+      ]
+    ],
+    "emitted_ranges": [
+      {
+        "from": 1,
+        "through": 5,
+        "bytes": 142,
+        "sha256": "9435b74853cbacfc5373978baaa0965810e00ac48c88aaa43b52002065bb54d9"
+      },
+      {
+        "from": 18,
+        "through": 23,
+        "bytes": 627,
+        "sha256": "9badbbdac3ed13415c8ead9ebce02f8f7cea06be004960bc279be028181d70ec"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/collect-candidate-financials.mjs",
+    "variant": "NATIVE_CANDIDATE",
+    "blob": "a5cf8ff5163b64a7261494e269b283e860da68bc",
+    "bytes": 62893,
+    "sha256": "bafffac7657ede00c1c65e3152555627cb74535c01065ec40d5c798c78d00ad6",
+    "requested_ranges": [
+      [
+        193,
+        249
+      ],
+      [
+        825,
+        914
+      ],
+      [
+        975,
+        1006
+      ],
+      [
+        1085,
+        1112
+      ],
+      [
+        1132,
+        1193
+      ],
+      [
+        1230,
+        1260
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [
+      [
+        835,
+        841
+      ],
+      [
+        845,
+        859
+      ],
+      [
+        1185,
+        1192
+      ],
+      [
+        1233,
+        1243
+      ]
+    ],
+    "emitted_ranges": [
+      {
+        "from": 193,
+        "through": 249,
+        "bytes": 2707,
+        "sha256": "5fe531bb70855f29b7f2e482375722e28d284238d10e27c79f91ce666d0fb290"
+      },
+      {
+        "from": 825,
+        "through": 834,
+        "bytes": 209,
+        "sha256": "9912b8ebdf0bb0ab0e0f912234390dd9839e3938f23c621e55f5a457bed03fcd"
+      },
+      {
+        "from": 842,
+        "through": 844,
+        "bytes": 288,
+        "sha256": "d33893cdd4c53a4cf6dc40201b85782ca25c8c3bc797bd0916f9cc1822fc5869"
+      },
+      {
+        "from": 860,
+        "through": 914,
+        "bytes": 2231,
+        "sha256": "6812000988f0c08d035375548bf472264de32f914a1ce1120ed95364d3de51d0"
+      },
+      {
+        "from": 975,
+        "through": 1006,
+        "bytes": 1585,
+        "sha256": "53ba4b6791542395732ba9358a24860c3b3e3d86660e7ad2b75138fcf9ce1761"
+      },
+      {
+        "from": 1085,
+        "through": 1112,
+        "bytes": 1522,
+        "sha256": "59e6a0864ad1f82a9239f8a74b859ba6e92ba5b7620dba4fb2ddfc168b5be4fd"
+      },
+      {
+        "from": 1132,
+        "through": 1184,
+        "bytes": 2593,
+        "sha256": "c780d14374050d17ca827095b844428d02fbcca49c1c242fc7680e2d78fd415f"
+      },
+      {
+        "from": 1193,
+        "through": 1193,
+        "bytes": 2,
+        "sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451"
+      },
+      {
+        "from": 1230,
+        "through": 1232,
+        "bytes": 97,
+        "sha256": "104592c896a1e23397678438629f33ac50ec63003b70faa04c7befca7c093178"
+      },
+      {
+        "from": 1244,
+        "through": 1260,
+        "bytes": 852,
+        "sha256": "aa6ee5ef21bf2c59aeef51c407b8ce4673bce01f591fa5c8076de648b37bf71e"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/run-cowork-handoff.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+    "bytes": 23694,
+    "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+    "requested_ranges": [
+      [
+        267,
+        331
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 267,
+        "through": 331,
+        "bytes": 3650,
+        "sha256": "542f2839f3f56bd12a12517bd7a66df4884f8ad3f2dc1cf2dfe8cfce4586dfc2"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/prepare-cowork-materials.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "4f416be46236eb6144b9dbc5427ea46ed771d0e6",
+    "bytes": 25928,
+    "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+    "requested_ranges": [
+      [
+        290,
+        355
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 290,
+        "through": 355,
+        "bytes": 4459,
+        "sha256": "9ae7b4aa05712f6b7f13ec87a5084f094517d7fed2397745f894eca52975a464"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/build-cowork-brief.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+    "bytes": 158930,
+    "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+    "requested_ranges": [
+      [
+        2325,
+        2410
+      ],
+      [
+        2456,
+        2490
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 2325,
+        "through": 2410,
+        "bytes": 4701,
+        "sha256": "a3c3636f74525d26ba18026523fb7be6da1badc51733bfe3ed341afca01d8ff2"
+      },
+      {
+        "from": 2456,
+        "through": 2490,
+        "bytes": 1958,
+        "sha256": "c0b86defa6e147e5615a790c44860b3b1466d4b2ab7513d9c52f29ae912e8c26"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/check-cowork-brief.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+    "bytes": 13694,
+    "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+    "requested_ranges": [
+      [
+        200,
+        301
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 200,
+        "through": 301,
+        "bytes": 4210,
+        "sha256": "82bf534770ca1ea3b4d4d58b9b9dddc90434c196918549691f82229ed03e5133"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "25316484ddb319f3f484829528f76bf04c855132",
+    "bytes": 7886,
+    "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+    "requested_ranges": [
+      [
+        25,
+        79
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 25,
+        "through": 79,
+        "bytes": 3006,
+        "sha256": "a82c6ec83bae2d81c11f783112560d482452247c0161136528baba345a8868fd"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/run-podcast-author-job.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+    "bytes": 85115,
+    "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+    "requested_ranges": [
+      [
+        119,
+        124
+      ],
+      [
+        184,
+        215
+      ],
+      [
+        420,
+        435
+      ],
+      [
+        659,
+        671
+      ],
+      [
+        705,
+        760
+      ],
+      [
+        810,
+        841
+      ],
+      [
+        890,
+        996
+      ],
+      [
+        1206,
+        1243
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 119,
+        "through": 124,
+        "bytes": 223,
+        "sha256": "022ae190b008c5ae2d6a07a7452674559078982704ecb6f57c92a1961f6498d8"
+      },
+      {
+        "from": 184,
+        "through": 215,
+        "bytes": 1304,
+        "sha256": "0aa6368a1e759e701f5fe6308a52ecf84c4587aa24d7bad9676ceb647d5e0b7e"
+      },
+      {
+        "from": 420,
+        "through": 435,
+        "bytes": 469,
+        "sha256": "3276620ffa254adf26d59ea80ebe537f4d5a2c64e8a6a770fdf4ed1761ef5db7"
+      },
+      {
+        "from": 659,
+        "through": 671,
+        "bytes": 585,
+        "sha256": "6f004fb20321ca18fe88ec64892deba3ebf47f703aff0c49ae84c00b06656086"
+      },
+      {
+        "from": 705,
+        "through": 760,
+        "bytes": 3631,
+        "sha256": "2584a8bbea3f6bcab7fd4fdac9036bf0c96d9ab04aaa1942f975ecc17b841844"
+      },
+      {
+        "from": 810,
+        "through": 841,
+        "bytes": 1756,
+        "sha256": "1a246899acf08b9b8c711caa2e53453726722f6c0bc1859f5683d6776c0fa6cb"
+      },
+      {
+        "from": 890,
+        "through": 996,
+        "bytes": 6119,
+        "sha256": "6ff7e64ad40f270464a3628f6a5a44cb9d4a5d1191e4f5733bf38aa3dd0da761"
+      },
+      {
+        "from": 1206,
+        "through": 1243,
+        "bytes": 1769,
+        "sha256": "8f2e8fc354e9f013535819d100f50d2778ffedd3da6b1fba7df74b3e267dcac4"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/promote-audience-brief.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "5134d6fea0ddf2170949720e5dd24380a64b6271",
+    "bytes": 25777,
+    "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f",
+    "requested_ranges": [
+      [
+        243,
+        274
+      ],
+      [
+        331,
+        397
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 243,
+        "through": 274,
+        "bytes": 1503,
+        "sha256": "d6e699af30a22232fc4429520b9a8eb81bf83c069e68778afad3464dc8bc6289"
+      },
+      {
+        "from": 331,
+        "through": 397,
+        "bytes": 3438,
+        "sha256": "708760412c35714af8ac1e6d0d3523216f6fd55d7c57d713b9fa51103b345e03"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/promote-friday-events.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "4655a5c92ee210f8da9d55934a61ae417855798b",
+    "bytes": 12111,
+    "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575",
+    "requested_ranges": [
+      [
+        109,
+        145
+      ],
+      [
+        178,
+        230
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 109,
+        "through": 145,
+        "bytes": 1212,
+        "sha256": "29c204d60cd207fea3390ac5570cc36f1e212bd867d4252a15464d94139ad64f"
+      },
+      {
+        "from": 178,
+        "through": 230,
+        "bytes": 2663,
+        "sha256": "d8871addeb7d4c0946bd4ed5280c9e8c416b5c0979408262494f92d0fc9ae8c3"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/audience-brief-revision.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "7bda2c03694823613b5eba1e4c87e9330caaebfe",
+    "bytes": 34851,
+    "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5",
+    "requested_ranges": [
+      [
+        60,
+        72
+      ],
+      [
+        314,
+        328
+      ],
+      [
+        337,
+        357
+      ],
+      [
+        383,
+        419
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 60,
+        "through": 72,
+        "bytes": 657,
+        "sha256": "8f1748fc1d76d336b5989a53552a17cbf52ffce932c7b0aa77a92c8c0e3e921d"
+      },
+      {
+        "from": 314,
+        "through": 328,
+        "bytes": 1002,
+        "sha256": "4c61e91ddd2a1aa5f827dce086faa136dc1580a7ccffdab1661531e793c08613"
+      },
+      {
+        "from": 337,
+        "through": 357,
+        "bytes": 1545,
+        "sha256": "aa099b2a6c90a95380e5d69e5a77c68edec467efc87e11ac9e2e17a2169da85f"
+      },
+      {
+        "from": 383,
+        "through": 419,
+        "bytes": 2736,
+        "sha256": "e42628d0ef46f69abac2708974f0deff58550895a53d6b8617e338f60b483e4c"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  },
+  {
+    "path": "podcast/tools/lib/calendar-source-binding.mjs",
+    "variant": "UNCHANGED_SEED_READONLY",
+    "blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+    "bytes": 34204,
+    "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+    "requested_ranges": [
+      [
+        23,
+        28
+      ],
+      [
+        225,
+        228
+      ]
+    ],
+    "already_supplied_U3_new_side_ranges": [],
+    "emitted_ranges": [
+      {
+        "from": 23,
+        "through": 28,
+        "bytes": 601,
+        "sha256": "23c8e9b0e595743ffb5a26cbad593df7bb9fc68bb51038fe2a78a1efd71d2d9c"
+      },
+      {
+        "from": 225,
+        "through": 228,
+        "bytes": 1964,
+        "sha256": "10b6fd87b661e0e45ff1e7fc79c966d6721868dc7090588c0dcbde7cb9b1ab92"
+      }
+    ],
+    "all_requested_lines_supplied_exactly": true
+  }
+]

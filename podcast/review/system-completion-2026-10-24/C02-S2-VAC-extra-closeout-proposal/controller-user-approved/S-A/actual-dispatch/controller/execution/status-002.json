@@ -1,0 +1,26 @@
+{
+  "owner": "S-A",
+  "task_id": "task_e_6add1b38524483239eebca79fd635267",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add1b38524483239eebca79fd635267"
+  ],
+  "pid": 1241411,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T21:00:20.910826+00:00",
+  "started_at_ns": 1792875620910821692,
+  "completed_at_utc": "2026-10-24T21:00:22.924674+00:00",
+  "completed_at_ns": 1792875622924509201,
+  "elapsed_ns": 2013687509,
+  "exit": 0,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/execution/status-002.stdout",
+  "stdout_bytes": 92,
+  "stdout_sha256": "a43216e8c28e9cb3298ac6fdf87c24cb48dc11ffb5605938d4aaa724f8d14176",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/execution/status-002.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[READY] Execute owner-approved extra task",
+  "READY": true
+}

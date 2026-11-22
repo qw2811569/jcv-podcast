@@ -1,0 +1,36 @@
+{
+  "status": "ROOT_REVIEW_DEDUP_NOT_SENT",
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/revision2-packet-dedup.md",
+      "bytes": 126162,
+      "sha256": "601ef7eb73d06fe9842fd5bae1666b71d28dac2d2eac0776004b0488a0941e01"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/dedup-mapping.json",
+      "bytes": 11485,
+      "sha256": "3f9797a057931524f6721e942512be3c85d07625793d3af4c260d6e8b7a44457"
+    }
+  ],
+  "old_complete_packet_preserved": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/packet-complete-oversize.md",
+    "bytes": 127187,
+    "sha256": "3b2a7bceefc23fc1a4bc3e61f7c1ff184de2b1eefe626bd2c2178127d30214f0"
+  },
+  "all_changed_code": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/4-products-full-hunks.diff",
+      "bytes": 13985,
+      "sha256": "1419e1bb9d4557535fd0a44619a7714d49cc2393bceb6a74d5e3db98321a944a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/3-tests-full-hunks.diff",
+      "bytes": 4217,
+      "sha256": "f4d369806447121314dcae8e0b0acd4dc137720cf389dd396afe50f94398316f"
+    }
+  ],
+  "Root_goal_max_bytes": 123500,
+  "within_goal": false,
+  "Pi_calls": 0,
+  "source_or_tests": 0
+}

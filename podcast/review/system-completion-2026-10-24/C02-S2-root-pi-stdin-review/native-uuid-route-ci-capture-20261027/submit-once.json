@@ -1,0 +1,23 @@
+{
+  "owner": "native-uuid-route-ci-capture-20261027",
+  "controller_PID": 2160507,
+  "at_utc": "2026-10-27T10:21:51.783418+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/native-uuid-route-ci-capture-20261027/root-release.json",
+    "bytes": 1261,
+    "sha256": "2063969866747132c99972e9c9ebbee2b79782c015d00ed4946abe533141a912",
+    "dev": 2049,
+    "inode": 12677207,
+    "mtime_ns": 1793096510077865903
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/native-uuid-route-ci-capture-20261027/actualstdin.txt",
+    "bytes": 16501,
+    "sha256": "4efdafa14967c224a195fe9183a17cab15e91bb03405790ce6e3c133812614d0",
+    "dev": 2049,
+    "inode": 12677206,
+    "mtime_ns": 1793096509792512489
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

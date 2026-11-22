@@ -1,0 +1,36 @@
+[p3/calendar-child-k3-20261024 1fb0ca83] docs: seed K3 R2 unaccepted native progress and released inputs
+ 36 files changed, 3724 insertions(+), 27 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/native-full.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/source-seal.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/closure.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/barrier-transcripts.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.meta.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/card-focused.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/combined-source-vs-accepted84ee.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.meta.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/direct-test.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/matrix.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/r1-source.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.meta.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/rescue-focused.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/seed-inputs/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/seed-inputs/provenance.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/addendum.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/api-probe.mjs
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/invocation.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/root-seed-release.json

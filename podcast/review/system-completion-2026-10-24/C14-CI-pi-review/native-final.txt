@@ -1,0 +1,8 @@
+**REJECT**：六份 duplicated helper 先將雙市場 rows 日期改成10/23，再全部過濾掉，造成10/22 market pack 的 `rows:[]`，違反 A 項資料保全要求。
+
+- 十二檔與 seal／Cloud 累積 diff 相符，首末 pins 穩定。
+- B／C 未見窄範圍阻擋。
+- 完整 Friday：805 pass／1 fail、native exit1；後續單案 pass 不覆蓋原 RED。
+- 未改 source、未重跑 suite、未簽 full CI／formal。
+
+交付於指定 `C14-CI-pi-review/`：`report.md`、`summary.json`、`read-receipts.json`、`fresh-pins.json`、`evidence-manifest.json`。

@@ -1,0 +1,126 @@
+{
+  "at": "2026-10-24T06:03:36.608868+00:00",
+  "files": [
+    {
+      "path": "baseline/capture-events.jsonl",
+      "bytes": 521,
+      "sha256": "07e94c49592e6a5aa3a77ce0f6571001de3fd3048171f6365f3a46e9f0536054"
+    },
+    {
+      "path": "baseline/fixture-before-cleanup/ep64-card-rescue-lMo4VN/.tmp/post-close/producer.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline/fixture-before-cleanup/ep64-card-rescue-lMo4VN/child.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline/fixture-before-cleanup/ep64-card-rescue-lMo4VN/data/ep64-card-rescue/children/1c4f170c-d20e-4ff7-949e-bd03dbf0785e.json",
+      "bytes": 679,
+      "sha256": "0fc874f4b271faed7aa228b98a51331b84851a2a1b4c9a25f2237a57725f7ce0"
+    },
+    {
+      "path": "baseline/invocation.json",
+      "bytes": 1897,
+      "sha256": "6820782c6d71f257b84089b316fcab2d5faee7414d6e8ee515a8e9cbecfae950"
+    },
+    {
+      "path": "baseline/python-identity.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline/python-identity.stdout",
+      "bytes": 110,
+      "sha256": "6551a0094453b904e1e70ed34124f1e42eee577a95eb69ac015da2d18e65af47"
+    },
+    {
+      "path": "baseline/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline/stdout.txt",
+      "bytes": 230,
+      "sha256": "0fff1cccccdb1ce5539c689e83547ae89cb476b44d1a2d3b5c9df7cfc56c4949"
+    },
+    {
+      "path": "candidate/capture-events.jsonl",
+      "bytes": 523,
+      "sha256": "804aacc3e9fe4e2b299cbc781889b26bf485f5d3340ad1a143cc3769fd0b11c3"
+    },
+    {
+      "path": "candidate/fixture-before-cleanup/ep64-card-rescue-NEIS6c/.tmp/post-close/producer.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/fixture-before-cleanup/ep64-card-rescue-NEIS6c/child.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/fixture-before-cleanup/ep64-card-rescue-NEIS6c/data/ep64-card-rescue/children/86296539-2672-4c3d-81e3-c57149dc74ab.json",
+      "bytes": 680,
+      "sha256": "f3664164a27978e29151d388843e64fe689ac99c903820ddde35bd89c47d7344"
+    },
+    {
+      "path": "candidate/invocation.json",
+      "bytes": 1898,
+      "sha256": "ea3fe80d44be251cddd2a9fabb31285d740067ab44279a61358d1fcd3da02a71"
+    },
+    {
+      "path": "candidate/python-identity.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/python-identity.stdout",
+      "bytes": 110,
+      "sha256": "6551a0094453b904e1e70ed34124f1e42eee577a95eb69ac015da2d18e65af47"
+    },
+    {
+      "path": "candidate/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate/stdout.txt",
+      "bytes": 230,
+      "sha256": "6758fa82d557fa5790ae831e70bd974c6e340af6130b3d8e87b66eae317fa103"
+    },
+    {
+      "path": "capture-cleanup.mjs",
+      "bytes": 950,
+      "sha256": "18e705f4a20651962bf5ce9aaa0b4775e9e098f058c497b66beedbb813d283fc"
+    },
+    {
+      "path": "matrix.json",
+      "bytes": 6144,
+      "sha256": "3004bbbefc67664461c9f79805ab33a584cbdabde56958059c87b18bea06ed22"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 4940,
+      "sha256": "ace40b6762bfa9d1f2014c136c50d4440dd2d8e71df43d020b69760610c4f755"
+    },
+    {
+      "path": "pins-before.json",
+      "bytes": 6720,
+      "sha256": "bff68773f546dd8fd92439f1b07f77e59ace08b9fbc6d18b5931fe2730b5dee5"
+    },
+    {
+      "path": "report.md",
+      "bytes": 4965,
+      "sha256": "59e4775308631bb8a029f0a4e484d0cd06b2b429c8ab293d493860b2b0aa4ccf"
+    },
+    {
+      "path": "run-once.py",
+      "bytes": 2354,
+      "sha256": "3c3be4f13dd8308fd521d30dc045fc84310b68a0a4fd35e1e460afd287365715"
+    }
+  ],
+  "count": 24
+}

@@ -1,0 +1,192 @@
+{
+  "schema": "c08-private-drive-capability-smoke-decision/v1",
+  "at": "2026-10-24T01:42:50.284587+00:00",
+  "status": "PASS_BOUNDED_PRIVATE_DRIVE_PROBE_ROUNDTRIP_ONLY",
+  "capability_smoke_pass": true,
+  "checks": {
+    "input_local_bytes_479": true,
+    "input_local_sha_expected": true,
+    "original_native_input_controller_body_unchanged": true,
+    "echo_byte_exact": true,
+    "probe_id_exact": true,
+    "verification_sentence_exact": true,
+    "readback_source_file_id_exact": true,
+    "readback_source_title_exact": true,
+    "all_three_files_have_exact_parent": true,
+    "exchange_folder_parent_exact": true,
+    "listing_contains_exact_three_expected_ids": true,
+    "provider_echo_size_exact": true,
+    "provider_readback_size_exact": true,
+    "output_provider_created_after_input": true,
+    "output_provider_created_modified_match": true,
+    "native_provider_ids_match_expected_names": true
+  },
+  "probe_id": "dd10175e-4557-43f5-8650-b352fd17391e",
+  "verification_sentence": "請把這份原文逐byte保存為echo-input.txt，另建readback.json回報讀到的probe_id與這句話。",
+  "folder": {
+    "id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+    "parent_ids": [
+      "11W-G7-8tTdfWqfaYSvixSODR7ZNPICf1"
+    ],
+    "created_time": "2026-10-24T01:27:34.054Z",
+    "permissions_roles_observed": [
+      "writer",
+      "owner"
+    ],
+    "public_or_domain_acl_observed": false
+  },
+  "input": {
+    "id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+    "title": "jcv-podcast-讀寫驗證-20261024.json",
+    "mime_type": "application/json",
+    "size": "479",
+    "url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+    "display_url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+    "file_or_folder": "file",
+    "created_time": "2026-10-24T01:29:32.094Z",
+    "modified_time": "2026-10-24T01:29:32.094Z",
+    "parent_ids": [
+      "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+    ],
+    "drive_id": null,
+    "current_user_can_share": null,
+    "has_augmented_permissions": null,
+    "shared": null,
+    "permissions": null,
+    "source_visibility_status": "access_not_verified"
+  },
+  "echo": {
+    "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+    "title": "echo-input.txt",
+    "mime_type": "text/plain",
+    "size": "479",
+    "url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+    "display_url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+    "file_or_folder": "file",
+    "created_time": "2026-10-24T01:36:52.367Z",
+    "modified_time": "2026-10-24T01:36:52.367Z",
+    "parent_ids": [
+      "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+    ],
+    "drive_id": null,
+    "current_user_can_share": null,
+    "has_augmented_permissions": null,
+    "shared": null,
+    "permissions": null,
+    "source_visibility_status": "access_not_verified"
+  },
+  "readback": {
+    "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+    "title": "readback.json",
+    "mime_type": "application/json",
+    "size": "365",
+    "url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+    "display_url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+    "file_or_folder": "file",
+    "created_time": "2026-10-24T01:36:53.668Z",
+    "modified_time": "2026-10-24T01:36:53.668Z",
+    "parent_ids": [
+      "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+    ],
+    "drive_id": null,
+    "current_user_can_share": null,
+    "has_augmented_permissions": null,
+    "shared": null,
+    "permissions": null,
+    "source_visibility_status": "access_not_verified"
+  },
+  "raw_readback": {
+    "source_file_id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+    "source_title": "jcv-podcast-讀寫驗證-20261024.json",
+    "read_via": "Google Drive download_file_content",
+    "probe_id": "dd10175e-4557-43f5-8650-b352fd17391e",
+    "verification_sentence": "請把這份原文逐byte保存為echo-input.txt，另建readback.json回報讀到的probe_id與這句話。"
+  },
+  "pins": [
+    {
+      "path": "jcv-podcast-讀寫驗證-20261024.json",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "inode": 12673309,
+      "mtime_ns": 1792805359327448533
+    },
+    {
+      "path": "probe-native-readback.body",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "inode": 12673316,
+      "mtime_ns": 1792805483827993781
+    },
+    {
+      "path": "drive-echo-input.txt",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "inode": 12673326,
+      "mtime_ns": 1792806100251686569
+    },
+    {
+      "path": "drive-readback.json",
+      "bytes": 365,
+      "sha256": "9c5b7414f1497cb067089b90a9a16aa96163dde11e98f199fd28c7a6ba736aca",
+      "inode": 12673327,
+      "mtime_ns": 1792806100336427472
+    },
+    {
+      "path": "drive-probe-native-metadata-redacted.json",
+      "bytes": 12925,
+      "sha256": "b68d03b7ff16f5fdd1c2088b73d5e9093ba94fca9339ac17ceaed1c31d97bc51",
+      "inode": 12673329,
+      "mtime_ns": 1792806124799425796
+    },
+    {
+      "path": "drive-probe-download-receipt.json",
+      "bytes": 872,
+      "sha256": "3c3c85e8a782da12947c6e9c6a3647f777972debf4c6e2d72aee1596adae1056",
+      "inode": 12673328,
+      "mtime_ns": 1792806100337645045
+    },
+    {
+      "path": "download-probe-readback.py",
+      "bytes": 1830,
+      "sha256": "33658b6c82c245a32f7ad47208787b275cf7ceba71cfba768c3495ab3df3b9f1",
+      "inode": 12673325,
+      "mtime_ns": 1792806095279427818
+    },
+    {
+      "path": "exchange-folder-and-probe.json",
+      "bytes": 2614,
+      "sha256": "04d06bfb0da229badb220f54d393bc6af8d4a900f97036af1a7dabed40b5917b",
+      "inode": 12673323,
+      "mtime_ns": 1792805710028454215
+    },
+    {
+      "path": "owner-setup-attestation.json",
+      "bytes": 469,
+      "sha256": "0227bed2c6f3e3341875b036f8ab4657c5b9cb576d934406392a28f30f88efdd",
+      "inode": 12673277,
+      "mtime_ns": 1792804782675513584
+    }
+  ],
+  "signed_download_url_persisted": false,
+  "download_method": "Connected Google Drive fetch(download_raw_file=true,include_base64=false); signed file_uri capabilities supplied only to no-echo TTY stdin; HTTPS GET200 exact original bytes retained",
+  "attribution_boundary": {
+    "owner_reported_original_conversation_executed": true,
+    "owner_statement_source": "root current-turn delegation relays user 已貼上並執行完成",
+    "native_drive_metadata_and_remote_bytes_independently_verified": true,
+    "claude_native_tool_trace_recovered": false,
+    "same_private_account_and_original_web_conversation_independently_verified": false,
+    "read_via_in_readback_is_provider_self_report": true,
+    "provider_adapter_omitted_requested_owner_last_modifier_checksums_and_version": true
+  },
+  "remaining_gates": {
+    "D1_same_private_account_identity": "PENDING independent same-account/original-conversation identity evidence; folder owner/writer ACL alone insufficient",
+    "D2_real_episode_same_web_conversation_source_read": "PENDING; this synthetic private probe has no episode source/material read witness",
+    "D3_legal_raw3_native_transport": "PENDING; no real episode legal raw3 transport/context/historical source SHA/budget/rebuild acceptance in this smoke",
+    "full_C08": "NOT_ACCEPTED_BY_THIS_PROBE"
+  },
+  "canonical": false,
+  "episode_state_mutation": false,
+  "formal": false,
+  "new_model_conversations": 0,
+  "provider_writes_by_controller_this_task": 0
+}

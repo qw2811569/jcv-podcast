@@ -1,0 +1,950 @@
+{
+  "schema": "p3-fixed-seven-private-preservation-proposal/v1",
+  "status": "PROPOSED_ONLY_WAIT_ROOT_EXECUTION_AUTHORIZATION",
+  "archives_created": false,
+  "source_unique_unlinked": false,
+  "worktrees_removed": false,
+  "private_base": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024",
+  "same_host_same_repo": true,
+  "parent_mode": "0700",
+  "raw_and_manifest_mode": "0600",
+  "all_projected_private_paths_git_ignored": {
+    "count": 23,
+    "matched_count": 23,
+    "exit_code": 0,
+    "aggregate_path_sha256": "2a0b8e96aa97fb85a04bc253cd1e4df2afc2ac431d9481464ef129676de198a7"
+  },
+  "no_cross_endpoint_credentials_or_node_modules_target_copy": true,
+  "root_exact_fresh_checks_required": true,
+  "steps": [
+    "Authorize this exact seven-tree preservation/removal bundle; eighth remains BLOCKED.",
+    "Fresh source/ref/process/alias/unique path+SHA+inode+time preflight; abort any mismatch.",
+    "Create only ignored private 0700 directories; preserve exact unique regular bytes and literal link text into 0600 payload files, no target copying.",
+    "Fsync/readback hash+length; private metadata original mode/inode/owner/times+restore argv; cap each tree <=1MB.",
+    "Recheck original inode/SHA/time and no new leaves; exact unlink only the now-preserved unique leafs, never recursive git clean or force.",
+    "Fresh tracked/untracked/ignored all0 and runtime/alias clear; git worktree remove without force; keep branch/HEAD/common objects.",
+    "Read back removal/no target changes/root protected source stability and both private/commit recovery locators."
+  ],
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+      "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+      "branch_preserved": "refs/heads/p3/event-runtime-r2-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 3754,
+      "regular_bytes": 3754,
+      "symlink_text_bytes": 0,
+      "unique_leaf_count": 1,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "ba17f3b627304e347549a8f6a38bfd934d074ef3e24ad81e7dc97caa63ce059e",
+            "bytes": 3754,
+            "inode": 12880653,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792803444315612619,
+            "ctime_ns": 1792803444315612619,
+            "atime_ns": 1792811888822099498,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/error.log"
+          ]
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+        "b348f2a61bae4a00d9ad574079eea9e9259639cd"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+      "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+      "branch_preserved": "refs/heads/p3/event-runtime-r4-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 15498,
+      "regular_bytes": 15498,
+      "symlink_text_bytes": 0,
+      "unique_leaf_count": 2,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "994c4c5500be2c8e92827737be938af3bded5474239d114f47398dd2842fd6c5",
+            "bytes": 3112,
+            "inode": 13168875,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792808691097278287,
+            "ctime_ns": 1792808691097278287,
+            "atime_ns": 1792808117929311871,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/raw/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "dc900ed7d5efbbb257d3d66800bb8301c0af67aee128a04dee376fd6c6a60086",
+            "bytes": 12386,
+            "inode": 13168937,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792808195483259464,
+            "ctime_ns": 1792808195483259464,
+            "atime_ns": 1792808357562297983,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/raw/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc"
+          ]
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+        "5b616ce097494199655bf7bc1e06bbf6aaeff8a9"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+      "head": "a4bfc8d017a1712dee903116d9261a0ae7bc87b6",
+      "branch_preserved": "refs/heads/p3/c14-ci-r2-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 31229,
+      "regular_bytes": 31183,
+      "symlink_text_bytes": 46,
+      "unique_leaf_count": 3,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "4ba7d74068b8e06801dc2f6e9d8c7ca6c1d22623ac738f6e0a84057cf8a37e42",
+            "bytes": 5975,
+            "inode": 12672967,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792803265760624513,
+            "ctime_ns": 1792803265760624513,
+            "atime_ns": 1792802832173650730,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "node_modules",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/node_modules",
+          "type": "symlink",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/link-text/node_modules.target",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+            "bytes": 46,
+            "inode": 12672972,
+            "device": 2049,
+            "mode_octal": "0o777",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792803046658639109,
+            "ctime_ns": 1792803046658639109,
+            "atime_ns": 1792803046659981795,
+            "nlink": 1
+          },
+          "proposed_action": "Preserve symlink text only; never dereference or copy target",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "target_text": "/home/chenkuichen/app/jcv-podcast/node_modules",
+          "restore_argv": [
+            "ln",
+            "-s",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast/node_modules",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/node_modules"
+          ],
+          "physical_target_must_not_be_touched": "/home/chenkuichen/app/jcv-podcast/node_modules"
+        },
+        {
+          "source_relative": "podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/raw/podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "14cbe740b644237f46e544d810d555e7200988a00799d19837a3a0960e5f4527",
+            "bytes": 25208,
+            "inode": 12880842,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792803333126620026,
+            "ctime_ns": 1792803333126620026,
+            "atime_ns": 1792803337196619755,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/tools/__pycache__"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/raw/podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/tools/__pycache__/build-desktop-writer-skill.cpython-312.pyc"
+          ]
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+        "a4bfc8d017a1712dee903116d9261a0ae7bc87b6"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+      "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+      "branch_preserved": "refs/heads/p3/c14-ci-closure-r3-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 5380,
+      "regular_bytes": 5334,
+      "symlink_text_bytes": 46,
+      "unique_leaf_count": 2,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "7ea1d10337fab7f7011d4b5accfc864c0df6bd2dc8d596d8bff06adab969d144",
+            "bytes": 5334,
+            "inode": 12906267,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792805163471491661,
+            "ctime_ns": 1792805163471491661,
+            "atime_ns": 1792804245033553351,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "node_modules",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/node_modules",
+          "type": "symlink",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/link-text/node_modules.target",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+            "bytes": 46,
+            "inode": 12906279,
+            "device": 2049,
+            "mode_octal": "0o777",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792804344974542299,
+            "ctime_ns": 1792804344974542299,
+            "atime_ns": 1792804344975542299,
+            "nlink": 1
+          },
+          "proposed_action": "Preserve symlink text only; never dereference or copy target",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "target_text": "/home/chenkuichen/app/jcv-podcast/node_modules",
+          "restore_argv": [
+            "ln",
+            "-s",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast/node_modules",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/node_modules"
+          ],
+          "physical_target_must_not_be_touched": "/home/chenkuichen/app/jcv-podcast/node_modules"
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+        "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+      "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+      "branch_preserved": "refs/heads/p3/c14-row-retention-r4-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 3453,
+      "regular_bytes": 3407,
+      "symlink_text_bytes": 46,
+      "unique_leaf_count": 2,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "4172f73ae7994fa431da06c18ace5a28286fc177f5cfe5971b5db2aff9e8050d",
+            "bytes": 3407,
+            "inode": 13168967,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792808549424286654,
+            "ctime_ns": 1792808549424286654,
+            "atime_ns": 1792808299351301420,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "node_modules",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/node_modules",
+          "type": "symlink",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/link-text/node_modules.target",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+            "bytes": 46,
+            "inode": 13168858,
+            "device": 2049,
+            "mode_octal": "0o777",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792808101118312814,
+            "ctime_ns": 1792808101118312814,
+            "atime_ns": 1792808124299311514,
+            "nlink": 1
+          },
+          "proposed_action": "Preserve symlink text only; never dereference or copy target",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "target_text": "/home/chenkuichen/app/jcv-podcast/node_modules",
+          "restore_argv": [
+            "ln",
+            "-s",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast/node_modules",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/node_modules"
+          ],
+          "physical_target_must_not_be_touched": "/home/chenkuichen/app/jcv-podcast/node_modules"
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+        "809575dbdce57b6681f5e8318a1cd68f76767981"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+      "head": "9654fd631965667b906b03a342b27307d034ca16",
+      "branch_preserved": "refs/heads/p3/c14-session-alignment-r5-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 3453,
+      "regular_bytes": 3407,
+      "symlink_text_bytes": 46,
+      "unique_leaf_count": 2,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "c46616aacef330b13e1cd6147759d70f6353b6e30becb5874b20c2631ba4e5b2",
+            "bytes": 3407,
+            "inode": 13196125,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792810076575197066,
+            "ctime_ns": 1792810076575197066,
+            "atime_ns": 1792809746163216344,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "node_modules",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/node_modules",
+          "type": "symlink",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/link-text/node_modules.target",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+            "bytes": 46,
+            "inode": 13196049,
+            "device": 2049,
+            "mode_octal": "0o777",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792809594624225182,
+            "ctime_ns": 1792809594624225182,
+            "atime_ns": 1792809652945221778,
+            "nlink": 1
+          },
+          "proposed_action": "Preserve symlink text only; never dereference or copy target",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "target_text": "/home/chenkuichen/app/jcv-podcast/node_modules",
+          "restore_argv": [
+            "ln",
+            "-s",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast/node_modules",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/node_modules"
+          ],
+          "physical_target_must_not_be_touched": "/home/chenkuichen/app/jcv-podcast/node_modules"
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+        "9654fd631965667b906b03a342b27307d034ca16"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+      "head": "9e9115d0e941db81f0552128d492f6b7f0a827d1",
+      "branch_preserved": "refs/heads/p3/calendar-fresh-s1-20261024",
+      "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+      "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024",
+      "private_parent_mode": "0700",
+      "cap_bytes_per_tree": 1000000,
+      "projected_payload_bytes": 28146,
+      "regular_bytes": 28146,
+      "symlink_text_bytes": 0,
+      "unique_leaf_count": 4,
+      "leaves": [
+        {
+          "source_relative": "error.log",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/error.log",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/error.log",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "4035d965e1c1a5c816f1b172b0ccac4ec45653d38efe3a4eb1964492bb03910e",
+            "bytes": 2470,
+            "inode": 12932016,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792806263500417696,
+            "ctime_ns": 1792806263500417696,
+            "atime_ns": 1792805803902447783,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/error.log",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/error.log"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/error.log"
+          ]
+        },
+        {
+          "source_relative": "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "ac69529cc4081b4770168ddce395334bf78dd1e50f4592659080ae95aa8e7beb",
+            "bytes": 4877,
+            "inode": 12932031,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792805885701037893,
+            "ctime_ns": 1792805885701037893,
+            "atime_ns": 1792805885699442180,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-focused.cpython-312.pyc"
+          ]
+        },
+        {
+          "source_relative": "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "f8849c974b6b4db05e35f25f33680c99f6d6af6a50366acbd2c8fb538570ebb0",
+            "bytes": 8413,
+            "inode": 12932030,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792805885699392267,
+            "ctime_ns": 1792805885699392267,
+            "atime_ns": 1792805885698442180,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/controller-recover.cpython-312.pyc"
+          ]
+        },
+        {
+          "source_relative": "podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc",
+          "source_absolute": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc",
+          "type": "file",
+          "private_payload_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc",
+          "private_payload_mode": "0600",
+          "expected_original": {
+            "sha256": "f10aebff1c3029fe636cd2c23189ac3f3c3d8655b38e4666a38650ba776cecc9",
+            "bytes": 12386,
+            "inode": 12932037,
+            "device": 2049,
+            "mode_octal": "0o664",
+            "uid": 1001,
+            "gid": 1002,
+            "mtime_ns": 1792805916548092975,
+            "ctime_ns": 1792805916548092975,
+            "atime_ns": 1792806234392419387,
+            "nlink": 1
+          },
+          "proposed_action": "Copy regular original bytes to exclusive new private file, fsync, hash readback; no upload",
+          "restore_parent_argv": [
+            "mkdir",
+            "-p",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__"
+          ],
+          "restore_precondition": "expected worktree recreated at exact HEAD; destination absent or byte-identical; all parent paths contained and not foreign symlinks",
+          "restore_argv": [
+            "cp",
+            "--no-clobber",
+            "--preserve=timestamps",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/raw/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc"
+          ],
+          "restore_mode_after_sha_match_argv": [
+            "chmod",
+            "664",
+            "--",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/__pycache__/dispatch.cpython-312.pyc"
+          ]
+        }
+      ],
+      "required_pre_archive": "Root explicit execution authorization; exact fresh HEAD/branch/status/proc/aliases/unique file set and SHA/inode/time match all metadata. Any drift blocks.",
+      "required_archive_readback": "Each private regular payload hash/length equals original; link payload is exact original link text; retain source inode/mode/uid/gid/times in private manifest; effective original owner/authority unchanged. Manifest/raw0600 and all parents0700; actual per-tree bytes <=1MB; Git ignored.",
+      "required_after_archive_before_no_force": "Only after complete verified private originals exist, remove original unique leafs with exact lstat/SHA-guarded unlink (regular file or link itself only). No git clean, no force, no recurse into symlink target, no source edits. Recheck tracked/untracked/ignored==0; then root executes git worktree remove without --force. Keep branch and exact commit.",
+      "root_no_force_remove_argv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+        "worktree",
+        "remove",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024"
+      ],
+      "rollback_if_later_gate_blocks": "Keep WT and private copy; restore only absent original unique paths through listed restore argv plus hash/mode/time readback. Never overwrite differing new work or force removal.",
+      "restore_worktree_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+        "9e9115d0e941db81f0552128d492f6b7f0a827d1"
+      ]
+    }
+  ],
+  "blocked_eighth": {
+    "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+    "reasons": [
+      "two tracked source/test modifications",
+      "107 untracked/ignored leaves include source and raw; regular bytes1594339 exceed per-tree1MB cap"
+    ],
+    "must_preserve_in_place": true,
+    "no_archive_or_unlink_plan": true
+  }
+}

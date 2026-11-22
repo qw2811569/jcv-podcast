@@ -1,0 +1,50 @@
+{
+  "schema": "formal-identity-readonly-refresh-plan/v1",
+  "at": "2026-10-24T17:23:54.343909+00:00",
+  "status": "HELD_NOT_EXECUTED",
+  "shared_revision": 89,
+  "expected_identity": {
+    "project": "jcv-dev-joyce-20260605",
+    "name": "jcv-dev",
+    "zone": "asia-east1-b",
+    "id": "6713727124463636319"
+  },
+  "field_sources": {
+    "project": "/home/chenkuichen/.config/jcv-development/state.json:vms[role=production].project",
+    "name": "/home/chenkuichen/.config/jcv-development/state.json:vms[role=production].name",
+    "id": "/home/chenkuichen/.config/jcv-development/state.json:vms[role=production].instanceId",
+    "zone": {
+      "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+      "line": 19,
+      "exact_statement": "核心三台與專用 CI 皆在台灣 asia-east1-b。執行前先確認目前 physical cwd／repo／host 與目標 VM；在 jcv-code-dev 直接開發，不 SSH 自己。不得因 jcv-dev 名稱含 dev 就在正式主機做一般 build/test。",
+      "state_vms_zone_field_present": false,
+      "note": "zone is explicitly stated by the revision89 generated common page, not a guessed state.vms field"
+    }
+  },
+  "native_shared_receipt": {
+    "path": "/home/chenkuichen/.config/jcv-development/evidence/p4-imap-r029-20261024-173748-native.json",
+    "sha256": "6d16ab5732e4a523b3b8f63cefc8fb3a7f0d60a2ee95acf6776c504e8cf143fe",
+    "note": "shared authority receipt checked locally, not a new API read"
+  },
+  "argv": [
+    "gcloud",
+    "compute",
+    "instances",
+    "describe",
+    "jcv-dev",
+    "--project=jcv-dev-joyce-20260605",
+    "--zone=asia-east1-b",
+    "--format=json(name,id,zone,selfLink)"
+  ],
+  "command": "gcloud compute instances describe jcv-dev --project=jcv-dev-joyce-20260605 --zone=asia-east1-b '--format=json(name,id,zone,selfLink)'",
+  "fresh_native_identity_result": null,
+  "execution": {
+    "gcloud": 0,
+    "SSH_connections": 0,
+    "API": 0,
+    "models": 0,
+    "environment_mutation": 0
+  },
+  "verified_production_specific_SSH_key_entry": null,
+  "default_ssh_G_identity_paths_are_not_authorized_key_selection": true
+}

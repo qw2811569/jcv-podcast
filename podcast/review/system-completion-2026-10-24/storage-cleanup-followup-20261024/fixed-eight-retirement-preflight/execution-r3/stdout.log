@@ -1,0 +1,7 @@
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-event-runtime-r4-20261024", "archived": 7, "removed": 2}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-c14-ci-r2-20261024", "archived": 7, "removed": 3}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-c14-ci-closure-r3-20261024", "archived": 7, "removed": 4}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-c14-row-retention-r4-20261024", "archived": 7, "removed": 5}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-c14-session-alignment-r5-20261024", "archived": 7, "removed": 6}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-calendar-fresh-s1-20261024", "archived": 7, "removed": 7}
+{"stage": "COMPLETE", "archived": 7, "removed": 7, "deleted_allocated_bytes": 6546735104, "private_allocated_bytes": 323584}

@@ -1,0 +1,125 @@
+{
+  "candidate_contexts": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/record-research-mainline-missed.mjs",
+        "bytes": 10110,
+        "sha256": "659ccbabac2c1cbb6a1ad34debb2932a7a764ffc18dd75aa304bef7c7c31cbb0"
+      },
+      "first_line": 47,
+      "last_line": 144,
+      "raw_excerpt_bytes": 7335,
+      "raw_excerpt_sha256": "99857bd9997627153291d7fdba048157e25401697685fc149e6f896e9d54e546",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/settle-research-mainline.mjs",
+        "bytes": 22992,
+        "sha256": "cd83263a6d76706cd81a1d1dacd8068596e0e75e4f154bb71321ca569f138d35"
+      },
+      "first_line": 57,
+      "last_line": 74,
+      "raw_excerpt_bytes": 892,
+      "raw_excerpt_sha256": "3531c7e27af83f20944ba343892ac404be5c9c8620836f46332ec14653f7589a",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/settle-research-mainline.mjs",
+        "bytes": 22992,
+        "sha256": "cd83263a6d76706cd81a1d1dacd8068596e0e75e4f154bb71321ca569f138d35"
+      },
+      "first_line": 133,
+      "last_line": 160,
+      "raw_excerpt_bytes": 1198,
+      "raw_excerpt_sha256": "c0fceb05a258f12962e92bbd3b95d72d43729e1808affe06f74be07189939393",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/settle-research-mainline.mjs",
+        "bytes": 22992,
+        "sha256": "cd83263a6d76706cd81a1d1dacd8068596e0e75e4f154bb71321ca569f138d35"
+      },
+      "first_line": 333,
+      "last_line": 546,
+      "raw_excerpt_bytes": 10277,
+      "raw_excerpt_sha256": "708b45b5ed6d2f582f34f5e4ae70b65612a9801ca4af359884d0b87386e220e6",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/compute-verdicts.mjs",
+        "bytes": 77368,
+        "sha256": "8051045ca2e9af107acc35f0a7a0f3600102d1203efbf38fc3405d39a5aa3ba4"
+      },
+      "first_line": 56,
+      "last_line": 110,
+      "raw_excerpt_bytes": 4007,
+      "raw_excerpt_sha256": "ffa1f6e8c82219142f73dde162ea9fe3fb3155f018128829761f084eb6517851",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/compute-verdicts.mjs",
+        "bytes": 77368,
+        "sha256": "8051045ca2e9af107acc35f0a7a0f3600102d1203efbf38fc3405d39a5aa3ba4"
+      },
+      "first_line": 546,
+      "last_line": 638,
+      "raw_excerpt_bytes": 5548,
+      "raw_excerpt_sha256": "9591da26cc26ce1c74d74a774518a8a250243272a361d4b13c33a9246da60474",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "candidate_full_pin": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/compute-verdicts.mjs",
+        "bytes": 77368,
+        "sha256": "8051045ca2e9af107acc35f0a7a0f3600102d1203efbf38fc3405d39a5aa3ba4"
+      },
+      "first_line": 1231,
+      "last_line": 1305,
+      "raw_excerpt_bytes": 4017,
+      "raw_excerpt_sha256": "6dc99b2c38a5922fc27cf53fcd4eab9245ce5c86c33ff2599e3b7731a940a108",
+      "role": "UNCHANGED_AND_CHANGED_NECESSARY_PUBLIC_ROUTING_SCOPE_LOCKED_API_CONTEXT_NOT_EXTRA_PRODUCTION"
+    }
+  ],
+  "static_baselines": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+      "first_line": 109,
+      "last_line": 116,
+      "bytes": 715,
+      "sha256": "cb5206ff1e26395c45a0677fdeb1c2839448415db9380833d28c7c5917baf509",
+      "role": "STATIC_SEED_BASELINE_NOT_NATIVE_EXECUTED_SOURCE_BEFORE"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+      "first_line": 483,
+      "last_line": 515,
+      "bytes": 1146,
+      "sha256": "5cd358c85f5330f3fba78c73e2427fb6a886e647825e75ccfb6d7580ebd7e2de",
+      "role": "STATIC_SEED_BASELINE_NOT_NATIVE_EXECUTED_SOURCE_BEFORE"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+      "first_line": 58,
+      "last_line": 80,
+      "bytes": 970,
+      "sha256": "920ffbd898abb0d89dc039f7358d22c6fee799f9d3d8e05d3397325df3e497af",
+      "role": "STATIC_SEED_BASELINE_NOT_NATIVE_EXECUTED_SOURCE_BEFORE"
+    }
+  ],
+  "not_execution_before": true
+}

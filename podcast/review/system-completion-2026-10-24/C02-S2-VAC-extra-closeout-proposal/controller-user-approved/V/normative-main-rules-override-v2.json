@@ -1,0 +1,52 @@
+{
+  "schema": "VAC-normative-main-rules-revision2-override/v1",
+  "status": "ROOT_MAIN_CANONICAL_TWO_ROW_OVERRIDE_ONLY_NO_SEED_COMPOSE_SUBMIT",
+  "at_utc": "2026-10-24T19:55:44.687200+00:00",
+  "base_union_path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/normative-union.json",
+  "base_union_bytes": 76200,
+  "base_union_sha256": "894b81c95582aacb5ac4b7b761dbdca4ffb4c4f5ecd4654655f038761b2acf1f",
+  "overrides": [
+    {
+      "target_path": "AGENTS.md",
+      "source_main_path": "/home/chenkuichen/app/jcv-podcast/AGENTS.md",
+      "bytes": 3721,
+      "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+      "overrides_only_old_sealed_row": {
+        "path": "AGENTS.md",
+        "bytes": 2690,
+        "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33"
+      },
+      "source_role": "ROOT_CURRENT_CANONICAL_MAIN_RULE_BYTES_NOT_R2_FULLTEXT_EQUALITY",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ]
+    },
+    {
+      "target_path": "CLAUDE.md",
+      "source_main_path": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md",
+      "bytes": 2183,
+      "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+      "overrides_only_old_sealed_row": {
+        "path": "CLAUDE.md",
+        "bytes": 1152,
+        "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef"
+      },
+      "source_role": "ROOT_CURRENT_CANONICAL_MAIN_RULE_BYTES_NOT_R2_FULLTEXT_EQUALITY",
+      "owners": [
+        "V",
+        "S-A",
+        "S-B",
+        "S-C"
+      ]
+    }
+  ],
+  "other_66_rows_unchanged": true,
+  "R2_and_main_entire_rule_files_not_assumed_equal": true,
+  "all31_need_add_replace_are_rules_or_review_metadata": true,
+  "unexpected_product_test_fixture_runtime_paths": [],
+  "Root_actual_seed": null,
+  "source_tests_model_Cloud_Pi_seed_index_refs": 0
+}

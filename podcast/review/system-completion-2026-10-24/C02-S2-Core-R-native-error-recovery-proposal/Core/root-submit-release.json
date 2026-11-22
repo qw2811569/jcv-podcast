@@ -1,0 +1,40 @@
+{
+  "schema": "Core-approved-native-ERROR-recovery-root-release/v1",
+  "at_utc": "2026-10-24T20:10:32.218747+00:00",
+  "decision": "ROOT_NAMED_ONE_USER_APPROVED_RECOVERY_TASK_SUBMIT",
+  "source": {
+    "seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+    "tree": "59c17a2de35d0b3e42c6e8d04bf34a71bde6a7aa",
+    "branch": "p3/calendar-core-recovery-20261025",
+    "parent": "21211305270c9a3e7e13602bc04903e27f53b554"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-author-prompt.md",
+    "bytes": 96462,
+    "sha256": "144bc257fea141358356868eecebb17af6c9589002e3121ac4c48fd491a80809"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 96462,
+    "Unicode_codepoints": 82964,
+    "UTF16_code_units": 82964
+  },
+  "owner_approval_call": "call_2481c44989f8421297485175da393187",
+  "Root_current_preface_read_and_old_full_authority_preserved": true,
+  "all_new_seed_inputs_independently_exact": 44,
+  "only_rules_two_docs_changed_from_parent": true,
+  "fresh_official_compose_full_prefix_plus_body_exact": true,
+  "native_remote_readback": "2ccbd5b949581a8cba8df4d620d62fceb800a355\trefs/heads/p3/calendar-core-recovery-20261025\n",
+  "old_ERROR_task": "task_e_6add010f113c8323b17e0593934608b1",
+  "old_commands_cause": "UNKNOWN_NOT_ZEROED",
+  "new_development_commands_max": 4,
+  "frozen_final_direct_commands": 2,
+  "unspent_original_Pi_reviews": 1,
+  "maximum_new_author_tasks": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "first_final_RED_partial_missing_stops": true,
+  "submit_plan_sha256": "616cf403bdc08a0a72a58c366cc806d946c84781aa556860fa4a422c85265a63",
+  "root_product_tests_source_edits": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "c04-c05-r2-root-decision/v1",
+  "decision": "REJECT",
+  "source_adopted": false,
+  "native_task": "task_e_6adbff3f8cac832390271f30424c6110",
+  "sealed_HEAD": "109fe585be7a80605f8aa537b350d1049d518ad1",
+  "pi_verdict": "REJECT",
+  "logical_pass": 49,
+  "logical_RED": 5,
+  "counts_not_a_single_suite": true,
+  "focused_439_not_spec_acceptance": true,
+  "negative_evidence_preserved": true,
+  "pi_mcp_transport": "normal completion isError:false; prior native-final capture then process already exited so no SIGTERM executed",
+  "next": "R3 fixes named five RED with original Pi witnesses, preserved positive cases; current C08 accepted base622f12f; native Cloud author only",
+  "CI": false,
+  "native": false,
+  "formal": false
+}

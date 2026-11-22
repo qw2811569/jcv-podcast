@@ -1,0 +1,1 @@
+本票是既有 P3 Codex Cloud 的 K2-U1-R1 一次窄修。下列共用環境是 controller 當下驗證的 facts；Cloud execution root 是本 task 的 P3 checkout，不把 controller cwd 當成 Cloud 主機身分。不得操作 VM、CI、正式服務、Notion、通知或外部憑證。產品與 evidence 的寫入範圍、唯一測試及停止規則依本票原件。

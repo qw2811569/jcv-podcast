@@ -1,0 +1,43 @@
+{
+  "completed": true,
+  "not_rerun": true,
+  "receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/controller-focused.json",
+  "node": "v24.13.1",
+  "exit": 0,
+  "counts": {
+    "tests": 442,
+    "pass": 442,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "seconds": 86.49584889411926,
+  "unique_test_files": 10,
+  "streams": {
+    "stdout": {
+      "artifact": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/controller-focused.stdout.gz",
+      "raw_bytes": 46766,
+      "raw_sha256": "7fc4254b3c0e731f563009654133bc51b74b5964bd8bfe17d8238a42493b55f1",
+      "footer": [
+        "✔ bug5-r2 delivery proposal rejects calendar bypass before adoption 台積電公告下月線上法說會 (58.465151ms)",
+        "✔ bug5-r2 delivery canonical rejects calendar bypass before adoption 台積電公告下月線上法說會 (83.908642ms)",
+        "ℹ tests 442",
+        "ℹ suites 0",
+        "ℹ pass 442",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 86409.741785"
+      ]
+    },
+    "stderr": {
+      "artifact": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/controller-focused.stderr.gz",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "footer": []
+    }
+  },
+  "source_test_package_lock_pins_before_after_current_exact": true
+}

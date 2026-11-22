@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "f6e7991d7294bf974274edc316b4fe2df7a2936b",
+    "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574713,
+  "start_utc": "2026-10-24T20:00:31.478537+00:00",
+  "start_ns": 1792872031478547152,
+  "end_utc": "2026-10-24T20:00:31.498427+00:00",
+  "end_ns": 1792872031498445342,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

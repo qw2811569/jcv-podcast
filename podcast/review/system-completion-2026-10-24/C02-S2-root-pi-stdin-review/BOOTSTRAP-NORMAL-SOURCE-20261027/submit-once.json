@@ -1,0 +1,23 @@
+{
+  "owner": "BOOTSTRAP-NORMAL-SOURCE-20261027",
+  "controller_PID": 3610855,
+  "at_utc": "2026-10-26T16:45:14.728040+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/BOOTSTRAP-NORMAL-SOURCE-20261027/root-release.json",
+    "bytes": 1247,
+    "sha256": "6acc7e89cbfa898f76db238cc799bdc402140cc2d75aec67492ab0fbb580a3bd",
+    "dev": 2049,
+    "inode": 13677788,
+    "mtime_ns": 1793033111480357668
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/BOOTSTRAP-NORMAL-SOURCE-20261027/actualstdin.txt",
+    "bytes": 253897,
+    "sha256": "82b3dd9a90a283b6018800875bd15b36b1949c4d31901848466f23f3270df485",
+    "dev": 2049,
+    "inode": 13677785,
+    "mtime_ns": 1793033111211859683
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

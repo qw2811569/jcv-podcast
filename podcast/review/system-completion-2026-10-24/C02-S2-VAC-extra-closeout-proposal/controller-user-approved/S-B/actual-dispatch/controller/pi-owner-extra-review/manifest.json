@@ -1,0 +1,128 @@
+{
+  "schema": "owner-extra-original-Pi-review-supplied-text/v1",
+  "owner": "S-B",
+  "status": "PREPARED_NOT_DISPATCHED_SOURCE_UNACCEPTED",
+  "at_utc": "2026-10-24T21:16:24.131653+00:00",
+  "task_id": "task_e_6add1b37f55c8323851682c1351f7cae",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+    "bytes": 927323,
+    "sha256": "dc2ff7e3df393a1111f4375ac139b0c9fa5703ef44b865a7bd67c9f4c41002a2"
+  },
+  "sections": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/sections.json",
+    "bytes": 40504,
+    "sha256": "fd61566fd350b51dc79fe1dd674ec52d1f467e4f39233674dbbb13440776aa34"
+  },
+  "all_current_native_code_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/all-current-native-code-hunks.diff",
+    "bytes": 31915,
+    "sha256": "027f659063a807a16f6ad390e603e223a23b331de8ab25ca3da86135bce686b0"
+  },
+  "reading_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+    "bytes": 11128,
+    "sha256": "44e69b5d960cadb91c774ad879ff1b93256a4f94a3019e7fb72fd1a34bb28b0f"
+  },
+  "current_owned_objects": [
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "add880c61f9ce5dfdf6edb986bb79136cf88b1e2",
+      "seed_bytes": 14826,
+      "seed_sha256": "fa04e0baa39bb54ec47a6530052b5146c76955c8196f435b5fce5103d36da5d9",
+      "candidate_blob": "496f4a6ddaeac7f14cc3afd44a056fe93417c086",
+      "candidate_bytes": 15211,
+      "candidate_sha256": "8e76ab1beba2cbd609dbee026fa03294ee89c4ac2346496cb0715f9e5f511c28"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "f2400e79354af8bbead17d31f503d681ae985cca",
+      "seed_bytes": 8611,
+      "seed_sha256": "80a33cc1191a530a461d07953daf2494202846d9fd1ad9d8a6ad48a19e840fb6",
+      "candidate_blob": "510c06f338c65c6c3a576a4214d3c0168672859a",
+      "candidate_bytes": 8986,
+      "candidate_sha256": "12c6b24f273a8d67cf599a6bf2d1822613781c601247c054b35f215623775ae4"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "6c779186e61fca55ffe246471efa5a10699a2176",
+      "seed_bytes": 11139,
+      "seed_sha256": "8c36c529ac475ac5e8face3ea12eae79c80c7673c0e953c09ca21361e68b920c",
+      "candidate_blob": "6c4d28e32aaffe84d36a1f5fec980300c69cf7e0",
+      "candidate_bytes": 11966,
+      "candidate_sha256": "b4fd4a6aa1c61e706d06d9c7081129cc97c006553a9b8ae1f366006f60972e5f"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "e7bd7c5d0636c01003830049ea5a282da30c8377",
+      "seed_bytes": 9258,
+      "seed_sha256": "061b7c9fc794645f7483708459931aa583d92d24b3be7102c99c6a924456236f",
+      "candidate_blob": "419564afd7558e438c32b8b13a62af8d24b23018",
+      "candidate_bytes": 9649,
+      "candidate_sha256": "a3b611a752eb6b2053406b504e70b3d950b3edf17f8331acca56c3814e1d7874"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "23a7350ec7167755a3a105d2140b2981cf7f5f3b",
+      "seed_bytes": 56682,
+      "seed_sha256": "24e880cf3bac040a6dd3bc9f2dae9f12be9f7c0503724da6e21c3df06bca4095",
+      "candidate_blob": "8db6474876f2283478707358d50bc540a13f1c01",
+      "candidate_bytes": 56800,
+      "candidate_sha256": "66dd5ada1bcebcd60916be07f8d45595ef335a58d471855b966e5b4fb02eff16"
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "1f0a634e499b4c155e3ed32484b4def0b31cd847",
+      "seed_bytes": 85116,
+      "seed_sha256": "7e0b896b19388e88177fa9ae475a6ced4be4c614adef104af11c51759a65b979",
+      "candidate_blob": "dad3743c2d263da5df242cdd198092054aa57f64",
+      "candidate_bytes": 85816,
+      "candidate_sha256": "cf9e2cc8f2fea67598b38ee4a817c0db8f266d7bc16e9a08469ff71b6e4d4917"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "changed_this_extra": true,
+      "seed_blob": "dba7194327ffdd32f572a803ac1fa75fdbd0ad2c",
+      "seed_bytes": 320833,
+      "seed_sha256": "32aa8d088cef19685e54b9405b859c5b6d27516e73247a25b8396721222c1c45",
+      "candidate_blob": "3d2c18bad09525efecce0c85184a10d6e9bcf74f",
+      "candidate_bytes": 321117,
+      "candidate_sha256": "38cdd0c756259a972fc0cdb521dcd4821f16e7f7305e3c8bad51dc2c32507687"
+    }
+  ],
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/execution/native-full.stdout",
+    "bytes": 34584,
+    "sha256": "0f5dd919a4e8825d05c01b2c6a95474f598b8731ec17b15378efb0f019181a41"
+  },
+  "native_inventory": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/execution/native-inventory.json",
+    "bytes": 7359,
+    "sha256": "241d38980062ea75c15b3f8ca88142d057e0e410243efd7d22768b4b589351d8"
+  },
+  "true_TAP_raws": [],
+  "evidence_count": 2,
+  "exact_full_alias_count": 0,
+  "material_gaps": [
+    "本次兩份 evidence 無 dev raw/failure、final raw TAP/stdout/stderr、actual PID/UTC/ns/完整 exit stream；3dev 使用情況未知，不能因缺件算0。",
+    "七檔 SHA 清單與交付候選逐檔一致，但沒有 source-before/executed/after 完整快照及各命令版本/import closure 鏈；不能由 hashes 代證實際執行。",
+    "未交 B11 groups、normal frozen fixture/current caller、兩 OS start/adoption/zero mutation、primary/stage 分帳、B4 whole index/ownB、多 target checkedpair/transactions/cleanup/browser/TMPDIR residue 原件。",
+    "真 runtime22 僅 receipt 自述；Node24/C04/fullK2/CI/native/formal 與 focused 執行證明均不可由其代證。"
+  ],
+  "all_changed_code_U3_supplied": 7,
+  "all_owned_source_test_bodies_supplied": 7,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "controller_tests": 0,
+  "source_accepted": false,
+  "root_full_packet_read_claimed": false,
+  "protected_same_before_after": true,
+  "no_new_implementation_or_review_budget": true
+}

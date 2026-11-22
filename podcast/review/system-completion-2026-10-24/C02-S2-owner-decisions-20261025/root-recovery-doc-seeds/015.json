@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "commit-tree",
+    "59c17a2de35d0b3e42c6e8d04bf34a71bde6a7aa",
+    "-p",
+    "21211305270c9a3e7e13602bc04903e27f53b554",
+    "-m",
+    "Carry owner repeated-decision policy into Core approved recovery input"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 509640,
+  "start_utc": "2026-10-24T19:50:05.659426+00:00",
+  "start_ns": 1792871405659442791,
+  "end_utc": "2026-10-24T19:50:05.667167+00:00",
+  "end_ns": 1792871405667192281,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "8994e206b3d05d4df3ab0841a0b84de6abc719fb3b5dde845bca689228e9b999",
+  "temporary_index_only": false
+}

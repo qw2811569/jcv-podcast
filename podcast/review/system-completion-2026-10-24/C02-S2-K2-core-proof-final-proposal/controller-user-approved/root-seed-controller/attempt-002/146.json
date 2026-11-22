@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "commit-tree",
+    "06b1dc59287794168869ce8227c48c079bf2a98c",
+    "-p",
+    "8f2a63807e4db6923177219adc2076829678c5a0",
+    "-m",
+    "Seed user-approved calendar three-file review inputs and exact readonly authorities"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845630,
+  "start_utc": "2026-10-24T18:42:15.740767+00:00",
+  "start_ns": 1792867335740779790,
+  "end_utc": "2026-10-24T18:42:15.750230+00:00",
+  "end_ns": 1792867335750253202,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "88ada13f04739eaa95be2de08691d7b50e07afe23ed791bd54f9c446255dd4cd",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

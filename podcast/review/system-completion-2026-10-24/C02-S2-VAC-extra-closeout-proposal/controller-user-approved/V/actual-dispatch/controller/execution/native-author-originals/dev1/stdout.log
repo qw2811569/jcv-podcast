@@ -1,0 +1,5 @@
+/root/.nvm/versions/node/v22.22.2/bin/node
+--test
+--test-concurrency=1
+podcast/tools/run-research-mainline-job.test.mjs
+podcast/tools/research-mainline-strategy.test.mjs

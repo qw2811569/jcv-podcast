@@ -1,0 +1,19 @@
+{
+  "at_utc": "2026-10-24T18:28:33.086402+00:00",
+  "state": "NATIVE_CREATE_TASK_HTTP413_NO_TASK_ID_STOP_NO_RESUBMIT",
+  "prompt_UTF8_bytes": 124529,
+  "Unicode_code_points": 103809,
+  "UTF16_code_units": 103809,
+  "prompt_sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777",
+  "native_stderr_bytes": 200,
+  "native_stderr_sha256": "bda13a48bacb9b7ea7d1b4a99a3b0ceb5ea29134a9cdf9bb0d7b9c28a7dededd",
+  "native_stderr_text": "Error: http error: create_task failed: POST https://chatgpt.com/backend-api/wham/tasks failed: 413 Payload Too Large; content-type=application/json; body={\"detail\":\"Prompt exceeds 100000 characters\"}\n",
+  "task_id": null,
+  "native_cli_create_attempts": 1,
+  "automatic_retry": false,
+  "source_execution_received": false,
+  "source_or_test_or_sealed_prompt_edits": 0,
+  "controller_product_tests": 0,
+  "Pi_calls": 0,
+  "input_preservation": "post-submit-preservation.json"
+}

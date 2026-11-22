@@ -1,0 +1,153 @@
+{
+  "schema": "SC-original-R1-final-metadata-readback/v1",
+  "at": "2026-10-24T15:29:39.091968+00:00",
+  "status": "METADATA_READY_FOR_ROOT_FULL_READ_NOT_SUBMITTED",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "counts": {
+    "original_inputs": 539,
+    "native": 87,
+    "overlap": 16,
+    "unique": 610,
+    "owned": 5,
+    "other_owner_readonly": 24,
+    "K_readonly": 22,
+    "legacy_whole_declarations_bodies_exact": 4,
+    "real_findings": 18,
+    "raw_anchor_lines_exact": 36
+  },
+  "UTF8_transport": {
+    "single_argv_hard_bytes": 131071,
+    "Root_target_bytes": 110000,
+    "actual_UTF8_bytes": 109141,
+    "within_Root_target": true
+  },
+  "full_prompt": {
+    "bytes": 109141,
+    "sha256": "8d84f7567a8513b5707f0e302985767996b8a7880585d801b7017d924a9c626b"
+  },
+  "task": {
+    "bytes": 64638,
+    "sha256": "56a301232798ff9885da50e6120679a20b7e4380f15890d675141561a5ae247b"
+  },
+  "exact_raw_inline_sections": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "bytes": 19369,
+      "sha256": "0d17224d6d3ade0dba84d9ddec478825fee15c0e8f0f10c686b4ccff55fbeeea",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/controller/candidate-seed-release.json",
+      "bytes": 1813,
+      "sha256": "7060dc94517bcb81c03fa5775e22d711bdf84fd39369dcb31693e54e6e6b28ef",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/controller/seed-remote-readback.json",
+      "bytes": 315,
+      "sha256": "7c4b3e282cd1c44588fbef8bf98ba6dc52073e2868d49571a38e9a3ba2fd3abf",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-C-report.md",
+      "bytes": 7129,
+      "sha256": "0c6711937e3e16e56f7b4c6486ed10bb109e81545846d96cd0150be0dfe895d0",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-C-root-disposition.json",
+      "bytes": 1310,
+      "sha256": "a8a0cdf880199e5ed492cb73f23bf04af5aef8d4495787787a9d02b5ff8de24d",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-C-prompt.md",
+      "bytes": 4703,
+      "sha256": "e34ad72a807c36833d73928dcd9316bcbbcb2e1cc2cb354be362cbda5ea092e0",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/root-ruling.md",
+      "bytes": 3497,
+      "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0",
+      "raw_inline_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/S-C-fixed-writer-proposal.md",
+      "bytes": 5380,
+      "sha256": "9ad435595738e037b62f633de3ed4405e523c16148de6dd60eee9c4afc769516",
+      "raw_inline_exact": true
+    }
+  ],
+  "not_in_seed_author_required_full_inline": 4,
+  "other_large_controller_provenance_not_author_required": 4,
+  "fresh_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "before": {
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "hostname": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+      "bytes": 1998109,
+      "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    "Root_refs_sha256": "3e70d4a08e9d57183637e798e4e5130acb36f7b766b0e14b6491e556698b36d4",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0"
+  },
+  "after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "Root_index_bytes": 1998109,
+    "Root_refs_sha256": "9ea931467d9241b3694283369879e193f06a0e32fe3ab2339e14fcb697b41e00",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0"
+  },
+  "preservation": {
+    "Root_HEAD": true,
+    "Root_index": true,
+    "Root_refs": false,
+    "main_HEAD": true,
+    "K2_HEAD": true
+  },
+  "concurrent_refs_observation": {
+    "changed": true,
+    "before_sha256": "3e70d4a08e9d57183637e798e4e5130acb36f7b766b0e14b6491e556698b36d4",
+    "after_sha256": "9ea931467d9241b3694283369879e193f06a0e32fe3ab2339e14fcb697b41e00",
+    "this_agent_ref_mutations": 0,
+    "note": "Shared refs changed concurrently; do not revert or claim whole refs unchanged. Exact seed object/tree and all pinned inputs remain exact. Root reverify actual target before SUBMIT_RELEASE."
+  },
+  "execution": {
+    "product_writes": 0,
+    "test_writes": 0,
+    "product_imports": 0,
+    "product_tests": 0,
+    "Cloud": 0,
+    "Pi": 0,
+    "models": 0,
+    "index_edits": 0,
+    "refs_edits": 0,
+    "seed_or_push": 0,
+    "submit": 0
+  },
+  "budget": {
+    "initial_implementation_used": true,
+    "unique_initial_Pi_completed": 1,
+    "initial_Pi_verdict": "REJECT",
+    "original_targeted_fix_used": false,
+    "original_targeted_fix_max": 1,
+    "first_new_RED_stop": true,
+    "budgets_reset": false,
+    "Root_SUBMIT_RELEASE_required": true
+  },
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

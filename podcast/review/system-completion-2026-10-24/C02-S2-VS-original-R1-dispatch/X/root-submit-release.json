@@ -1,0 +1,44 @@
+{
+  "schema": "X-original-single-R1-root-submit-release/v1",
+  "at_utc": "2026-10-24T19:20:27.626038+00:00",
+  "decision": "ROOT_NAMED_FIRST_ORIGINAL_R1_AUTHOR_SUBMIT_RELEASE",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/actual-author-prompt.md",
+    "bytes": 94763,
+    "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 94763,
+    "Unicode_codepoints": 75581,
+    "UTF16_code_units": 75581
+  },
+  "Root_full_current_preface_workorder_readingmap_boundary_ruling_read": true,
+  "all_sealed_files_independently_exact": true,
+  "unique_Git_code_inputs_independently_exact": 49,
+  "own4_API29_RPC2_initial20_exact": true,
+  "authorities_all19_exact_full_delivery": {
+    "inline8_full_bytes_once": true,
+    "Git11_exact_full_read_required": true
+  },
+  "four_complete_legacy_prior_Root_verified_blobs_unchanged_from5af": true,
+  "fresh_official_compose_entire_stdout_exact": true,
+  "maximum_new_author_tasks": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "original_R1_not_reset": true,
+  "author_budget": "max3dev plus original two testpaths concurrency1 unfiltered final exactly once; final RED stops, no later source edit/rerun",
+  "original_Pi_R1_recheck": 1,
+  "RPC_sync_initiation_and_await_outside_valid_pattern_preserved": true,
+  "native_schedule_Drive_prewritegrant_outside_scope": true,
+  "submit_plan_sha256": "d88914cd8279fb82fa4e4cfbb399874b2f71e842e92de0b970c048e6bc3eb5c3",
+  "root_product_tests": 0,
+  "root_product_edits": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

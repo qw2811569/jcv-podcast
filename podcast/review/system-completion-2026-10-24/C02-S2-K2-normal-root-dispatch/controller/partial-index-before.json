@@ -1,0 +1,21 @@
+{
+  "started": "2026-10-24T05:51:24.353604+00:00",
+  "finished": "2026-10-24T05:51:24.392875+00:00",
+  "argv": [
+    "git",
+    "-C",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-s2-20261024",
+    "ls-files",
+    "--stage"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "stdout": {
+    "bytes": 1850747,
+    "sha256": "bf5f522ca36e8f073593fb466a97de0cf69d48e3a66c1b614dc12b441a79d8ec"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

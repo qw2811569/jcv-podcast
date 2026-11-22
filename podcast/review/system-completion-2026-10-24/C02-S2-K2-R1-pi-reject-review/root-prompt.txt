@@ -1,0 +1,21 @@
+原05a工程覆核，僅本次K2-R1未採來源正常核心；不是重新設計或再查41/43，也不是source接受。Root已確認候選應REJECT，請獨立核實具體缺口並給可直接窄修的有限清單。0產品source/test修改、0Cloud/新模型/agent/網路/通知/CI/VM。只在下列新review目錄寫自己的有界harness/fixture/原raw，總<=3MB，不copy全WT，不印thinking或憑證。
+
+accepted root=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024 HEAD84ee22d780edcc1f1f0a15dc93d5d7c6d4645458。
+unaccepted candidate=/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024，HEAD180a40a2473928508e1120386d5d4a38150d5a07是metadata seed，native index treeff2314212c87f4554cf91533548caf40976a644e不是commit。
+task_e_6adc4abb5d5883238aff58c2e1528f8f，full.diff53289B/SHAa1335d5eb5a15757f30ac96e81e582ae3e7c2e5244d834fb94d03c521ffd4b2a。16nativeblobs/94protected exact，0採用。原K2因controller漏release而0source的舊task不與這張混淆。
+
+優先允讀（絕對path將root/candidate替換上述）：
+root/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/review-package.json、review-closeout.md、counterexample-invalid-purpose.*。
+candidate/podcast/tools/lib/calendar-source-binding.mjs 全文，prepare-research-mainline-calendar.mjs只newexplicit --source-binding-request branch（owncatch已靜態PASS，legacy通知byteexact包else）。
+candidate/podcast/tools/testlib/calendar-source-binding-fixture.mjs、三newbindingtest、C02-S2-K2-R1-normal-source/的REPORT/API-CONTRACT/runtime/normalCLI/case-results原件。沒有必要再讀其它大量docs。
+root/C02-S2-K2-normal-work-order/root-auxiliary-addendum.md及原已採G7/B14/descriptor15/normalprofile你本thread已知；舊v2/annual原parser/lineage全readonly。
+
+Root/worker已發現：
+1 CE01有實際Node24原件：真五input/originalP_Q -> normal producer WRITTEN -> fresh success；只把ownB.purpose改INVALID_PURPOSE，重算B/triple並同步intent/PINrefs，fresh竟接受。此不是setup/missingmodule。你可獨立重現1次。
+2 fresh只逐refSHA，不重跑policyCensus/validateSources/time/range等閉schema語義；G.scope/exceptioninventory、pub/issuer/extraction/import/adoption易漏；annual只JSONstring includes1026/不含1023，未原parser；extraction用JSON.stringify(audit).includes而非record語義。政策firstproducer有lineage，但reader無。
+3 無private WeakMap/refresh/withFresh sourceleaf等穩定API，reader只shallow freeze publicdescriptor；同intent在sourceleaf前回fresh。K2來源正常核心仍須這些原契約，不接受直接交V/S。
+4 作者REPORT說Node24但runtime.raw實際/root/.nvm/...v22.22.2；fence test名one-microsecond其實只append twse_text；clone只notStrictEqual未讓產品拒。保持原件，不改作者報告、不假稱focused5已跑（controller0）。
+
+請最多8個fresh-reader實驗：1真normal正例，加7個穿hash的負例（優先INVALID_PURPOSE、wrongGscope、emptyexceptioninventory、wrongpublication/issuer、correctSHAwrongP/effectivepolicy、cutoff早於sourceavailability1microsecond、fakeadoptionsemantic）。依你讀到的實際API選其中能精確到達目標的7；setupfail另列，不能算產品RED。每案從同一真normal fixture當前bytes保存/重設own bank後變動，重算必要G/B/intent/PINrefs以穿digest；不碰原5officialinput/原P_Q。若某例已足確認REJECT，仍可用source read給其餘靜態缺口，不硬湊8。public API用import＋明確ownedfixture root，不跑writer CLI/legacy通知。Node24=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node，必要existingdeps映射root/.../C04-C05-R4/dependencies.mjs。
+
+輸出目錄 root/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/，報告<=12KB、source/referencespin與每命令/runtime/start/end/exit/raw/每caseactualresult/初始化正例/expected-rejection/觀察層級分列。最後答覆<=1200中文字：明確REJECT，最小需修哪些functions/API及缺測，哪些能沿現normalproducer/owncatch原件不必重寫；不把local審查當Cloud/native/fullK/S2。不要另開大設計、任務分界或rootapproval流程。

@@ -1,0 +1,41 @@
+{
+  "at_utc": "2026-10-24T19:31:42.766498+00:00",
+  "purpose": "Close only own readonly R public detail CLI client, not Cloud task",
+  "q_observed_quit_key_sent_first": true,
+  "no_server_or_source_mutation": true,
+  "script_pid": 249534,
+  "native_client_pid": 249566,
+  "process_tree": [
+    {
+      "pid": 249534,
+      "ppid": 276928,
+      "argv": [
+        "script",
+        "-q",
+        "-f",
+        "-e",
+        "-c",
+        "python3 /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/launch-readonly-tui.py",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/tui.raw"
+      ]
+    },
+    {
+      "pid": 249541,
+      "ppid": 249534,
+      "argv": [
+        "node",
+        "/home/chenkuichen/.local/bin/codex",
+        "cloud"
+      ]
+    },
+    {
+      "pid": 249566,
+      "ppid": 249541,
+      "argv": [
+        "/home/chenkuichen/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "cloud"
+      ]
+    }
+  ],
+  "signal": "SIGTERM"
+}

@@ -1,0 +1,23 @@
+{
+  "owner": "p0-before-final-fulfilled-20261027",
+  "controller_PID": 2733173,
+  "at_utc": "2026-10-27T13:48:32.001657+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/p0-before-final-fulfilled-20261027/root-release.json",
+    "bytes": 1254,
+    "sha256": "868dd79915c290f9bb49dac8aec7c7af879cd160a480c03c7823a21ee68b9b8e",
+    "dev": 2049,
+    "inode": 12677354,
+    "mtime_ns": 1793108910743025052
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/p0-before-final-fulfilled-20261027/actualstdin.txt",
+    "bytes": 34851,
+    "sha256": "b907a5862c6d5ae37068024bdccf62f5b4e22b9e9695f0f8ae8e344ce8799efb",
+    "dev": 2049,
+    "inode": 12677353,
+    "mtime_ns": 1793108910517639162
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

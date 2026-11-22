@@ -1,0 +1,175 @@
+{
+  "case_count": 10,
+  "groups": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "B1",
+    "B2"
+  ],
+  "case_mapping": [
+    {
+      "case": "L1",
+      "line": 19,
+      "groups": "L1",
+      "actual": "實際OS streams/shape/PID同步callback/exit0/groupgone覆蓋",
+      "gaps": "append既有log與權限未斷言",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "L2",
+      "line": 31,
+      "groups": "L2",
+      "actual": "真exit7/nulltimeout/timeout124",
+      "gaps": "exit7與nulltimeout未逐項groupgone斷言",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "L3",
+      "line": 40,
+      "groups": "L3",
+      "actual": "open/spawn sentinel identity、真ENOENT127、舊onSpawnthrow127+gone",
+      "gaps": "fd無洩漏/close失敗未測；REPORT稱instrumentation僅open但test49–54亦mock spawn",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "L4",
+      "line": 63,
+      "groups": "L4",
+      "actual": "inheritedFD childparent、真group存活false、invalidpgid",
+      "gaps": "kill後輪詢結尾沒有assert gone；無清理失敗終局；processGroupAlive其它error分支未驗",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "G1",
+      "line": 81,
+      "groups": "G1",
+      "actual": "真start→onSpawn→guardexit→awaitreturn順序",
+      "gaps": "logopen/syscall/close未獨立事件；未assert guarded exitcode/groupgone；只有正常leaf序",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "G2/G3",
+      "line": 90,
+      "groups": "G2/G3",
+      "actual": "prethrow/abort identity+onSpawn0/log0、missing後microtask/timer savedthunk失效",
+      "gaps": "savedthunk僅missingcase；throw/abort保savedthunk未測；未量actualspawn/marker；無nonfunction",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "G4",
+      "line": 110,
+      "groups": "G4",
+      "actual": "重入被guard吞錯仍reject/單callback/gone、asyncfunction、thenable前後",
+      "gaps": "thenable-after缺PID/gone斷言；AsyncFunction與prethenable缺log/onSpawn0斷言；無rejectingthenable/unhandled觀測",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "G5",
+      "line": 125,
+      "groups": "G5",
+      "actual": "poststart guard/onSpawn原Error identity+真gone，Promise.resolve bookkeeping拒絕",
+      "gaps": "asyncbookkeeping缺PID/gone斷言；無cleanupwait=false、fdclosefail、rejectingasync/unhandled情境",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "B1",
+      "line": 152,
+      "groups": "B1",
+      "actual": "獨立OSwriter request/ack後改檔、guard讀drift、onSpawn0/log0",
+      "gaps": "transcript/hash/clock未落原件，原bytes以literal表示；writer等待無deadline；不能證5refs/fences",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    },
+    {
+      "case": "B2",
+      "line": 156,
+      "groups": "B2",
+      "actual": "同driftBarrier另一次OSwriter，guard內read後才可能start",
+      "gaps": "與B1同為guardentry前drift；guard-check追加未斷言；無不同時序或freshcheck後/起步前新的barrier；不宣稱兩獨立fence窗",
+      "status": "PARTIAL_GROUP_EVIDENCE"
+    }
+  ],
+  "contract_complete": false,
+  "dynamic_probe_results": [
+    {
+      "label": "baseline",
+      "test_exit": 0,
+      "started_at": "2026-10-24T06:01:26.433684+00:00",
+      "finished_at": "2026-10-24T06:01:27.060674+00:00",
+      "elapsed_ns": 626985831,
+      "receipt": "baseline/fixture-before-cleanup/ep64-card-rescue-lMo4VN/data/ep64-card-rescue/children/1c4f170c-d20e-4ff7-949e-bd03dbf0785e.json",
+      "status": "DRAINED",
+      "timed_out": true,
+      "supervisor_exit_code": 124,
+      "child_log_bytes": 0,
+      "late_marker_absent": true,
+      "pid_readback": {
+        "wrapper_pid": {
+          "pid": 3998910,
+          "proc_exists_at_readback": false
+        },
+        "child_pid": {
+          "pid": 3998911,
+          "proc_exists_at_readback": false
+        }
+      },
+      "python_realpath": "/usr/bin/python3.12",
+      "python_binary_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+    },
+    {
+      "label": "candidate",
+      "test_exit": 0,
+      "started_at": "2026-10-24T06:01:27.156562+00:00",
+      "finished_at": "2026-10-24T06:01:27.780601+00:00",
+      "elapsed_ns": 624037782,
+      "receipt": "candidate/fixture-before-cleanup/ep64-card-rescue-NEIS6c/data/ep64-card-rescue/children/86296539-2672-4c3d-81e3-c57149dc74ab.json",
+      "status": "DRAINED",
+      "timed_out": true,
+      "supervisor_exit_code": 124,
+      "child_log_bytes": 0,
+      "late_marker_absent": true,
+      "pid_readback": {
+        "wrapper_pid": {
+          "pid": 3998946,
+          "proc_exists_at_readback": false
+        },
+        "child_pid": {
+          "pid": 3998947,
+          "proc_exists_at_readback": false
+        }
+      },
+      "python_realpath": "/usr/bin/python3.12",
+      "python_binary_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+    }
+  ],
+  "runs": {
+    "baseline": 1,
+    "candidate": 1,
+    "setup_corrections": 0,
+    "other_product_tests": 0
+  },
+  "source_static_findings": [
+    {
+      "id": "S1",
+      "anchor": "run-child.mjs:44–51",
+      "finding": "rejectAfterCleanup ignores waitGroupGone false then unconditionally rejects originalerror. Cleanup completion not guaranteed.",
+      "dynamic_proven": false,
+      "existing_direct_test_covers_failure": false
+    },
+    {
+      "id": "S2",
+      "anchor": "run-child.mjs:68–77/113",
+      "finding": "actual child assigned before fd close; pgid/listeners only after finally. A closeSync throw reaches failure branch with pgid null, bypasses cleanup/listeners despite child existing.",
+      "dynamic_proven": false,
+      "existing_direct_test_covers_failure": false
+    }
+  ],
+  "causal_boundary": "Two native Node24 passes do not explain author Node22 code1; no author child.log/Python identity/receipt retained, so underlying cause unproven.",
+  "source_accepted": false
+}

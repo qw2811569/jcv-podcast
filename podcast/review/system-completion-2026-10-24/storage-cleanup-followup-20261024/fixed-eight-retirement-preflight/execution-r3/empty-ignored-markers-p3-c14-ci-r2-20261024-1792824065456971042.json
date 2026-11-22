@@ -1,0 +1,12 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "markers": [
+    {
+      "relative": "podcast/tools/__pycache__/",
+      "empty_leaf_census": 0,
+      "nested_directories": 0
+    }
+  ],
+  "unique_leaf_count": 0,
+  "tracked_changes": 0
+}

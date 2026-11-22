@@ -1,0 +1,275 @@
+{
+  "schema": "c02-s2-sparse-dependency-recommendation/v1",
+  "status": "READONLY_STATIC_RECOMMENDATION_NOT_CREATED_OR_RUNTIME_VERIFIED",
+  "accepted_reference": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "entry_test_count": 43,
+  "existing_entry_tests": 38,
+  "future_test_files": [
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/lib/podcast-author-context.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "proposed_existing_producer_writer_count": 41,
+  "suggested_tracked_files": 586,
+  "suggested_blob_bytes": 51477191,
+  "suggested_blob_MiB": 49.092,
+  "exact_noncone_patterns": "suggested-sparse-patterns.txt",
+  "closure_pins": "dependency-closure-pins.json",
+  "external_package_imports": [
+    "Foundation",
+    "PDFKit",
+    "Vision",
+    "\\.\\/lib\\/podcast-source-freeze\\.mjs",
+    "\\.\\/lib\\/run-child\\.mjs",
+    "\\.\\/run-podcast-card-job\\.mjs",
+    "ajv",
+    "ajv/dist/2020.js",
+    "fs",
+    "parse5",
+    "path",
+    "playwright",
+    "url"
+  ],
+  "required_new_owned_paths_after_design_adoption": [
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/lib/podcast-author-context.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "bounded_official_input_references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "tracked_at_971": false,
+      "disposition": "later seed bounded exact input copy/reference, only if root adopts design; not copied now"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "tracked_at_971": false,
+      "disposition": "later seed bounded exact input copy/reference, only if root adopts design; not copied now"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "tracked_at_971": false,
+      "disposition": "later seed bounded exact input copy/reference, only if root adopts design; not copied now"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "tracked_at_971": false,
+      "disposition": "later seed bounded exact input copy/reference, only if root adopts design; not copied now"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "tracked_at_971": false,
+      "disposition": "later seed bounded exact input copy/reference, only if root adopts design; not copied now"
+    }
+  ],
+  "dynamic_edges_to_verify": [
+    {
+      "source": "podcast/tools/run-research-mainline-job.test.mjs:69-86,189-210",
+      "requirement": "policy dir iteration, real EP52 memo/source_refs, source index refs; explicitly seeded and bounded direct JSON refs; further computed dependencies remain preflight obligations"
+    },
+    {
+      "source": "podcast/tools/testlib/research-card-integration-fixture.mjs:379-388",
+      "requirement": "directory enumeration of research-mainline policies/authorities; entire strategy-evaluation small family retained"
+    },
+    {
+      "source": "podcast/tools/testlib/friday-generation-authority-fixture.mjs:80-83",
+      "requirement": "fs.cpSync(SOURCE/tools), physical fonts and node_modules link; exact sparse subset copies subset, computed child CLI names need normalcaller preflight after future checkout"
+    },
+    {
+      "source": "computed path.join/template strings in actual tests and child CLI/module loaders",
+      "requirement": "static closure is recommendation only, no runtime/fixture-setup proof; future sparse tree must resolve computed paths before baseline/authoring; missing dependency must be added readonly and recorded, not stubbed"
+    },
+    {
+      "source": "new forward bundle/binding/fence tests (5 files absent at971)",
+      "requirement": "not-yet-authored imports/fixtures cannot be closed now; rootPi final scope decides, add only actual required paths to seed then repin"
+    },
+    {
+      "source": "normal producer external Python/Chrome/model/notion transports",
+      "requirement": "Python packages/Chrome/system fonts/Node24 deps are environment references, not repo files; only existing zero-live injected test transports, no install/VM/paid/live call"
+    }
+  ],
+  "unresolved_static_imports": [
+    {
+      "file": "podcast/tools/post-close-trigger.sh",
+      "literal": "./tools/lib/market-closure.mjs",
+      "kind": "unresolved import; may be synthetic fixture"
+    },
+    {
+      "file": "podcast/tools/build-cowork-brief.test.mjs",
+      "literal": "podcast/ep52/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/build-cowork-brief.test.mjs",
+      "literal": "podcast/ep54/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "literal": "podcast/ep52/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/prepare-friday-release.test.mjs",
+      "literal": "podcast/ep60/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/promote-audience-brief.test.mjs",
+      "literal": "./",
+      "kind": "unresolved import; may be synthetic fixture"
+    },
+    {
+      "file": "podcast/tools/promote-friday-events.test.mjs",
+      "literal": "./",
+      "kind": "unresolved import; may be synthetic fixture"
+    },
+    {
+      "file": "podcast/tools/run-slot.test.mjs",
+      "literal": "podcast/ep41/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/run-slot.test.mjs",
+      "literal": "podcast/ep48/selection-first-pass.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/run-slot.test.mjs",
+      "literal": "podcast/ep46/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/selection-validation.test.mjs",
+      "literal": "podcast/ep42/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/selection-validation.test.mjs",
+      "literal": "podcast/ep40/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/tools/selection-validation.test.mjs",
+      "literal": "podcast/ep54/biaotai-scan.json",
+      "kind": "large dynamic fixture: source-read before sparse expansion"
+    },
+    {
+      "file": "podcast/ep54/research-mainline-shadow-issuance.json",
+      "literal": "podcast/ep54/biaotai-scan.json",
+      "kind": "large historical ref deferred; do not recursively copy history"
+    }
+  ],
+  "fallback_if_computed_tools_unresolved": "root may choose readonly expansion /podcast/tools/ only (946 files, 39409406B at971), still no full900MB tree; record actual extra paths and avoid copying whole historical review/episode trees",
+  "dependency_cache": "reuse matching existing Node24/Ajv8.20.0 package-lock mapping through allowed launcher/dependency hook; no copied node_modules and no full install",
+  "graph_boundary": "jcv-podcast-temp-review generation2026-10-07 tools/vendor excluded; source read fallback; no reindex",
+  "no_source_or_git_ref_mutation": true,
+  "new_worktrees": 0,
+  "historical_raw_copies": 0,
+  "known_large_fixture_candidates": [
+    {
+      "path": "podcast/ep40/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "09a45f9053e22018ecb34ffbd40d056042434b58",
+      "bytes": 7986533,
+      "source_read_required_by": [
+        "podcast/tools/selection-validation.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep41/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "42f084b7e28b17ed56ff95d26dea63b879e0af0e",
+      "bytes": 7432162,
+      "source_read_required_by": [
+        "podcast/tools/run-slot.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep42/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "62d43b5e06f4b5593f834a9480ded1da40715e64",
+      "bytes": 8035121,
+      "source_read_required_by": [
+        "podcast/tools/selection-validation.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep46/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "1f8c54dd0da117b1de3e3997985ac59743cb4e9a",
+      "bytes": 11947090,
+      "source_read_required_by": [
+        "podcast/tools/run-slot.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep48/selection-first-pass.json",
+      "mode": "100644",
+      "git_blob": "4dcf0032ab0ce46c7c403f10088ce3e3a5d7a212",
+      "bytes": 14310266,
+      "source_read_required_by": [
+        "podcast/tools/run-slot.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep52/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "64f9a06b912e44d3526913dd045414be853968f1",
+      "bytes": 14930267,
+      "source_read_required_by": [
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/ep54/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "a079cd5046a142ef23f33540c3327a32b403e1d1",
+      "bytes": 14684876,
+      "source_read_required_by": [
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/selection-validation.test.mjs",
+        "podcast/ep54/research-mainline-shadow-issuance.json"
+      ]
+    },
+    {
+      "path": "podcast/ep60/biaotai-scan.json",
+      "mode": "100644",
+      "git_blob": "d48354e91fee3900f115facc5986fbf2d8f858a4",
+      "bytes": 13943290,
+      "source_read_required_by": [
+        "podcast/tools/prepare-friday-release.test.mjs"
+      ]
+    }
+  ],
+  "known_large_fixture_candidate_bytes": 93269605,
+  "base_plus_all_known_large_candidate_bytes": 144746796,
+  "base_plus_all_known_large_candidate_MiB": 138.041,
+  "large_fixture_note": "metadata-only Git inventory; no raw copied/read for large bodies; future full focused source reader determines mandatory subset, do not edit assertions or use fake replacement to avoid space",
+  "full_focused_candidate_pattern_file": "suggested-sparse-with-known-large-patterns.txt",
+  "graph_fresh_readback": {
+    "project": "jcv-podcast-temp-review",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "paths_checked": 4,
+    "tools_vendor_excluded": true,
+    "source_read_fallback": true,
+    "reindexed": false
+  }
+}

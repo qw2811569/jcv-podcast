@@ -1,0 +1,8 @@
+{
+  "kind": "CONTROLLER_METADATA_PYTHON_SYNTAX_ERROR",
+  "error": "SyntaxError: closing parenthesis '}' does not match opening parenthesis '('",
+  "product_or_tests_executed": 0,
+  "mutation": 0,
+  "not_product_RED": true,
+  "correction": "Fix only metadata script bracket; pin/source/assertion rules unchanged"
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "c02-s2-k-verification/v1",
+  "draft_not_executed": true,
+  "native_ready_seal_gate_first": true,
+  "cases": [
+    {
+      "id": "K-PRODUCER",
+      "obligation": "normalcalendarCLI imports actualannual+fourrawtext+receipts→nonemptyG→readback→B→episodepin; --checkreadonly, identicalnoop/previousG/B/consumed",
+      "evidence": "normal G/B/episodefixedpin actual CLI + exact refs, not handwrittenacceptedobjects",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-SCOPE-CANONICAL",
+      "obligation": "actualappend canonicalsort→read→refresh; insertionorder variants sameG",
+      "evidence": "normalreadbackmustreachrealprotectedport",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-F01/F02/F03-REF",
+      "obligation": "for each of3realports × everyconcrete requiredRefCensus identity: annual/twseraw/twsetext/tpexraw/tpextext/retrieval/extraction/import/adoption/registry/policy/authority/previousrefs; A initializednormalcaller→barrieroutsideleaf→BforeignOSdrift→Atypederror",
+      "evidence": "nextEffect0,targetbytes/SHA/inodeexact; positive samecaller reachesactualeffect; no onecase covers row",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-LOCK-BUSY",
+      "obligation": "Bholds SAME physicalbanklock,Aactualproducer/consumerBUSY",
+      "evidence": "no locksteal/delete,noG/B/pintargeteffect; bothPID/start+namespacepath",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-LOCK-RETRY-FRESH",
+      "obligation": "Apreparesoldbrandbeforecontention,Bdriftsrefunderlegalsourceownerprotocol, releases; A retriesoutsideleaf thenfresh",
+      "evidence": "oldbrandcannotwrite; nextEffect0; noasyncwaitunderleaf",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-IDENTITY",
+      "obligation": "root/path/ancestor/leafsymlink/crossroot/crossepisode/profile/purpose/wrongG/wrongBbytes/path/SHA/clone/JSON/missingpin optional-vs-required",
+      "evidence": "typedcriticalbeforeeffect; optionalmalformednevernull",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-AUTHORITY",
+      "obligation": "correcthashwrongregistryFriday/date/policyeffectiveversion/authoritychain/market/sourceURL/economicslabel",
+      "evidence": "normalreadonly validators reject beforeport; no fabricatedsignature",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-PRECISION",
+      "obligation": "date-onlybothmarkets positive; TPExfakeinstant/TWSEaddedseconds/retrievaltruncation/wrongrecordkey/source_asof/relabelG negative",
+      "evidence": "exact source strings/receipt hash preserved; properrealmetadataaccepted",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-TIME-RANGE",
+      "obligation": "normalimport/adoption/bind≤cutoff positive; microsecondcutoffbeforeavailability, futureadoption, historical10/16backfill, demandoutsideB/scope negative",
+      "evidence": "normal fixtureclock explicit; requiredrefs checked even10/23outsideB",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-PREVIOUS-CONSUMED",
+      "obligation": "validpreviousG/B and identicalcompare; corruptedprevious/deletedfixedpin/consumedrebind/crossbank/staleG reject",
+      "evidence": "immutableoriginalbytes unchanged, noambientlatest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-ACTUAL-SPAWN",
+      "obligation": "runChild oldlegacypositive + guardedrealOSchild positive; foreignOSrefdrift atactualspawn; guardnothunk/delayed/double/async negative",
+      "evidence": "truechildcounter/PID/bookkeeping=0 onrefdrift,positive1+groupgone; no fakeexec accepted",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-SHELL-CALENDAR-ONLY",
+      "obligation": "actualshell→actualnewcalendarCLI passes root/episode/date/profile/manifestSHA; invalidsourcebeforeproducerwrites; validKthen explicitVrequiredstop",
+      "evidence": "oldjob/modelspawn0 inforwardmode; do not pretend V normalSTOCK positive",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K-LEGACY",
+      "obligation": "unchangeddefaultshell oldflow/importcheck; v2/S1strict append/read/refresh rawdrift negative and oldAPIs",
+      "evidence": "originalassertionskept; readonly6entry regressions separate from original43union",
+      "status": "NOT_RUN"
+    }
+  ],
+  "F01_F02_F03": {
+    "minimumgroups": 3,
+    "cases_not_counted": true,
+    "matrix_expands_per_ref_and_actualport": true,
+    "twoOS_protocol": "actualA/B argv/PID/start+inputpins,normalcallerinitialized,barrieroutsideleaf,Ahasbaseline; Bchangesoneboundref,Aresumesandgetscriticalsourceerror before nextnamed mutation; independentcounter0+targetSHA/bytes/inode unchanged. Setupfailure/modulemissing/skip/cancel not productRED."
+  },
+  "API_contract_delivered_first": "api-contract.json enumeratesexactexport/shapes/pinlocation/codes/samebanklock/argvruntime/sourcepins; downstreamnotyetimplemented",
+  "focused_existing6": [
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/podcast-card-trigger.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/lib/research-mainline-preflight.test.mjs"
+  ],
+  "focused_new4": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "focused_unique10_argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/podcast-card-trigger.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/lib/research-mainline-preflight.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "new_case_argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "--test-name-pattern=^C02-S2-K-",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "command_policy": "once needed K dedup union after full READY/seal plus cases. Cloud runtime must truthfully report its Nodeversion; controllerNode24 authoritative localfocused after READY. No suite launched now. Do not run original43fullS2union for K or sumcountsascoverage. Localmachine mappingpath not assumedCloudpresent; nativeauthorusesexistingtrueequivalentdependency or reports exactmissing,nostub/install.",
+  "normal_CLI_contract": "author must document actual newproducerargv with explicit physicalfixture root/episode/selectiondate/profile/importmanifest+expectedSHA/check-vs-write and implement it; K newintegration executes actualsameCLI, no sourcecopy/fakeproducer. finalargv is part of frozenAPIhandoff, not downstreamguess.",
+  "shell_forward_gate": "with newsourceprofile, calendarcomponent succeeds but scheduledwriter muststop typedFORWARD_ADAPTER_REQUIRED untilV wired; oldjob never ignoresourceandspawn. No claimK shellfulljobpass.",
+  "raw_requirements": [
+    "runtimeversion+Nodebinarypin",
+    "actualcommand/argv/start/end/exit/stdout/stderr",
+    "A/B separateOSidentities+barrier+beforeaftertargetpins",
+    "source/test/protected exactseal",
+    "fullrequiredrefcensuswithsemanticsandreceiptkeys",
+    "machinecase table normal/negative/setup distinctions",
+    "honestremainingV/S/M/T/R/XnoGREENclaims"
+  ],
+  "not_K_done": [
+    "P1normalSTOCKjob/decision/issuance-v4/checker/consumer/freeze",
+    "remaining40normalports notimplementedbyK",
+    "43row/90groupfullS2",
+    "native/formal/calendardeploy/73closure"
+  ],
+  "no_external_operations": true
+}

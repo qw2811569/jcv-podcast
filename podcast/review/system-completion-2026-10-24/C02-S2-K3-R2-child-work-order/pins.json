@@ -1,0 +1,48 @@
+{
+  "schema": "k3-r2-child-draft-pins/v1",
+  "at": "2026-10-24T06:30:31.596630+00:00",
+  "status": "DRAFT_ONLY",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "candidate_head": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "native_task": "task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+  "source_unaccepted": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 5866,
+      "sha256": "281569baeb8db458b1a0fe3cee50ac6dfc35b2d456bce1689b491fa5e8e20f2b",
+      "git_blob": "e9e3e4e67ae6e9bbc9fc4bff3f1a5465a50c6e12",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 15796,
+      "sha256": "b0fd7162ae48f675b0782319839dc2294fd676016020a1b4a7de3735eb3bf2ed",
+      "git_blob": "2b0773d4cb785f0225e0bb435abbdc82d307cf9a",
+      "index_exact": true
+    }
+  ],
+  "refs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/REPORT.md",
+      "bytes": 4090,
+      "sha256": "c6f676215f44575c69d03d20fd934a85d9e5e18ff1f86b707ce8860e4e2b054b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/closure.json",
+      "bytes": 8767,
+      "sha256": "96eaadc2e6b4329cdf0aff7e7362e7bc8a943af5d80683efdc5655d3c2f2f52f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/source-seal.json",
+      "bytes": 4601,
+      "sha256": "977a88d6910d3fcc88f6d1036aac546e651c95fc8693f0f60c111ac283017b0c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/native-full.diff",
+      "bytes": 91065,
+      "sha256": "3241134740ed30fc05a6200498131cd3486edb9e6d9c6fb742aecaf07da7f3f8"
+    }
+  ],
+  "draft_sha256": "49146f26590214c331f0fc4cd2e75d154b01dc2f9d8702785b115d3ba4519ca0",
+  "source_refs_tests_cloud_pi_mutations": 0
+}

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "git",
+    "add",
+    "--",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/author-prompt.md"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:53:51.057999+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "U1-extra-unique-Pi-root-review-release/v1",
+  "at": "2026-10-24T15:05:49.232488+00:00",
+  "decision": "SUBMIT_UNIQUE_APPROVED_READONLY_REVIEW",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "packet_bytes": 99963,
+  "packet_sha256": "3bfcc0fa39aa7b8d842589147834282ca891e99ca553460af12205929fa83297",
+  "complete_literal_source_schema_raw_blocks_verified": 6,
+  "full_case_map_fixture_semantics_verified": true,
+  "Root_review": "all supplied semantics read; D/E source already fully read from exact originals, full schema semantics read compact, G/H projection limits explicit",
+  "full_660590B_snapshot_rows_not_audited": true,
+  "helper_and_U2_suffix_not_in_review_scope": true,
+  "initial_review_number": 1,
+  "Pi_tools_files_shell_tests_agents": 0,
+  "source_accepted": false,
+  "new_source_fix_released": false,
+  "failed_ticket_stops": true,
+  "automatic_resubmit": false
+}

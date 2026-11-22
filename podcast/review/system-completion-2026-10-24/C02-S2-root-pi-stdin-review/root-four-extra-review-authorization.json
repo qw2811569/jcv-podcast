@@ -1,0 +1,36 @@
+{
+  "schema": "root-four-existing-extra-review-batch/v1",
+  "at": "2026-10-24T21:27:29.107409+00:00",
+  "actor": "Root functions.exec",
+  "decision": "ROOT_NAMED_FOUR_EXISTING_REVIEWS_ONCE_SERIAL",
+  "items": [
+    [
+      "V",
+      722926,
+      "c6f35f1294f65eefb2d3f63ff9ff82ef0b351ab8687b3478f3804d51706649fa"
+    ],
+    [
+      "S-A",
+      704942,
+      "8aa735d040ab3ce4d3a76814ef489d3899e491139ac581be9861d3178b94a68f"
+    ],
+    [
+      "S-B",
+      927323,
+      "dc2ff7e3df393a1111f4375ac139b0c9fa5703ef44b865a7bd67c9f4c41002a2"
+    ],
+    [
+      "S-C",
+      660908,
+      "4158698da7c271696c78a2709a1f8e36a8e3503f05e0c48c57bed0f9218659ee"
+    ]
+  ],
+  "helper_sha256": "233bc1138aadba6b7295afb9762c6acb74844fc90f43217b8b96dcdf086499e9",
+  "same_original_Pi": "05a23126-0698-47a3-a147-e0cd01493812",
+  "per_owner_review_limit": 1,
+  "new_source_Cloud_tasks": 0,
+  "same_Pi_parallel": false,
+  "source_acceptance_automatic": false,
+  "Root_claims_full_source_read": false,
+  "transport_failure_stops_remaining": true
+}

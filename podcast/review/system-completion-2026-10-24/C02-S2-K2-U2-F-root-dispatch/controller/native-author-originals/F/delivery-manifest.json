@@ -1,0 +1,406 @@
+{
+  "schema": "k2-f-delivery-manifest/v1",
+  "status": "PASS_SELECTED_39_ONLY",
+  "boundary": {
+    "U1_accepted": false,
+    "full92_claimed": false,
+    "full5_run": false,
+    "other_tests_run": 0,
+    "cloud_vm_ci_deploy_auth_notifications": false
+  },
+  "source": {
+    "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "bytes": 19979,
+    "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb",
+    "view_before_after_native_exact": true
+  },
+  "finiteIDs": {
+    "REF-annual-missing": [
+      28
+    ],
+    "REF-annual-drift": [
+      28
+    ],
+    "REF-twse_raw-missing": [
+      28
+    ],
+    "REF-twse_raw-drift": [
+      28
+    ],
+    "REF-twse_text-missing": [
+      28
+    ],
+    "REF-twse_text-drift": [
+      28
+    ],
+    "REF-tpex_raw-missing": [
+      28
+    ],
+    "REF-tpex_raw-drift": [
+      28
+    ],
+    "REF-tpex_text-missing": [
+      28
+    ],
+    "REF-tpex_text-drift": [
+      28
+    ],
+    "PART-only-normal-import.json": [
+      28
+    ],
+    "PART-only-profile-adoption.json": [
+      28
+    ],
+    "PART-only-registry-snapshot.json": [
+      28
+    ],
+    "PART-only-year-view.json": [
+      28
+    ],
+    "PART-only-binding.json": [
+      28
+    ],
+    "PART-only-intent.json": [
+      28
+    ],
+    "PART-delete-PIN": [
+      32
+    ],
+    "PIN-contract": [
+      28
+    ],
+    "PIN-episode": [
+      28
+    ],
+    "PIN-binding-path": [
+      28
+    ],
+    "PIN-generation": [
+      28
+    ],
+    "TIME-offset-equal": [
+      36
+    ],
+    "TIME-cutoff-minus1us": [
+      37
+    ],
+    "TIME-import-before-asof1us": [
+      38
+    ],
+    "TIME-import-after-adopt1us": [
+      38
+    ],
+    "TIME-adopt-after-bound1us": [
+      38
+    ],
+    "BUSY-then-drift-retry": [
+      40
+    ],
+    "TYPED-date-rollover": [
+      42
+    ],
+    "TYPED-root": [
+      43
+    ],
+    "TYPED-intent-JSON": [
+      44
+    ],
+    "TYPED-annual-parser": [
+      45
+    ],
+    "TYPED-invalid-clock": [
+      46
+    ],
+    "EFFECT-error": [
+      48
+    ],
+    "EFFECT-EEXIST": [
+      48
+    ],
+    "EFFECT-typed": [
+      48
+    ],
+    "A-raw-drift-companion": [
+      49
+    ],
+    "LOCK-parent-regularfile": [
+      53
+    ],
+    "LOCK-metadata-writefail": [
+      54
+    ],
+    "MISSING-owned-cause": [
+      55
+    ]
+  },
+  "counts": {
+    "new_F": 36,
+    "retained_R5": 3,
+    "unique": 39,
+    "tap_tests_including_parents": 41,
+    "pass": 41,
+    "fail": 0
+  },
+  "evidence_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/REPORT.md",
+      "bytes": 680,
+      "sha256": "41797d0b1b8c621b68db2be10712aa66baa70eb26234e79fed45517a817a6b45"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/case-receipts.json",
+      "bytes": 58580,
+      "sha256": "46ef76df8c4f136ba8c29ecf8fe0df3f8bc741e259c08578a0b8e69f5a4683f0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/A-raw-drift-companion.json",
+      "bytes": 14152,
+      "sha256": "d0cc40738656cc7129415c3e9bef7f097e9016d7a9817034348837000b3300a8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/BUSY-then-drift-retry.json",
+      "bytes": 14897,
+      "sha256": "41e4051aea7acdf015a2666f21a0b3f9483ce6dd4af9064f67c29d14f608580c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-EEXIST.json",
+      "bytes": 14059,
+      "sha256": "dfd2f95cdd863ee7a965533ee664cf9f4dd95ab572dc3382f4cf3b488a53fada"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-error.json",
+      "bytes": 14047,
+      "sha256": "08b9677d4abcbe2db75e421fbabbab45b0b8562b43fcb0523659a3ed405f6af0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/EFFECT-typed.json",
+      "bytes": 14087,
+      "sha256": "00d1d0d335405ed32fbdb5d05d827f257377ea34c62d22f80450887cd1dfb3f3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/LOCK-metadata-writefail.json",
+      "bytes": 14078,
+      "sha256": "1c9819f05ec3712ca2182b38826740c2fb921909c6c960e564d470f719b1cfab"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/LOCK-parent-regularfile.json",
+      "bytes": 14656,
+      "sha256": "7b3b9f13cb4e84d2a51f7dd42ed76c94f572375d437a5f0a6e8df45692b146d7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/MISSING-owned-cause.json",
+      "bytes": 13299,
+      "sha256": "d1618306e13ec6adbf582d8e33064a69d8347014ad51e4a3e2a6e726c02ca613"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-delete-PIN.json",
+      "bytes": 14057,
+      "sha256": "9a5441ea3e24ae7fb0ea5f02f5ff55b7be3c73f4598345823ced997f30c28570"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-binding.json.json",
+      "bytes": 12258,
+      "sha256": "9198b0562ec31a18df9312c66f88dae96c35780ad27fdd75981e10394e9debe8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-intent.json.json",
+      "bytes": 12253,
+      "sha256": "3c7fb9dee7cd553a79f3de5885bc1640baefcccd1301c0ba85206ca98b05214c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-normal-import.json.json",
+      "bytes": 12282,
+      "sha256": "8581227e422210c1f362172ceb7bb3ef93c945f0567b2e18d23be487db2a0f07"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-profile-adoption.json.json",
+      "bytes": 12294,
+      "sha256": "a1ba3f73c2b16dc53ba0dd3d36bddaee8d128e73ce920dcff47ee1dfa6fb1931"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-registry-snapshot.json.json",
+      "bytes": 12297,
+      "sha256": "4a4912a3c2ae70a7218b838cfbb130c539ab56ab7da7dff465ec12144418301c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PART-only-year-view.json.json",
+      "bytes": 12266,
+      "sha256": "a965f4fc41b6ef7562521ff0efa79031cdcb6ec4d585de6c584ed39ebd3757e3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-binding-path.json",
+      "bytes": 14631,
+      "sha256": "6912a0fefaa52457e3dc92b522b0eb32ce9590fb2e220f30d7990891539b7d5e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-contract.json",
+      "bytes": 14304,
+      "sha256": "2cc2f22130f026ef14be94fe4bcdef0e010f688899a0c76422bee682f6d9aadb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-episode.json",
+      "bytes": 14302,
+      "sha256": "cc642c1b4062c530e4f017a5b0c2f3d18c6d32c0eb1cd9410fe24bcc68c5e4e5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/PIN-generation.json",
+      "bytes": 14308,
+      "sha256": "02aecc83e926ad24405ed3bf6837ad230e35ba391a162837595c40deb166865a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-annual-drift.json",
+      "bytes": 15152,
+      "sha256": "10decaae6ce30fd041171319a3cbe1488b4efe5f3df1c72c291caafb15db7c75"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-annual-missing.json",
+      "bytes": 15879,
+      "sha256": "55a487103166587947c57c35dd396aee4af73dee05bf6dd8e4dca63ae5010113"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_raw-drift.json",
+      "bytes": 15188,
+      "sha256": "dafa7895916a925aa7f585f1d4e57ee91cc32c7c75f750a466d02d9b133d76ea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_raw-missing.json",
+      "bytes": 15904,
+      "sha256": "b5032b42c245d6aacc5a4fdef420165f257cc4b7101f81396c32732dedd6ad5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_text-drift.json",
+      "bytes": 15194,
+      "sha256": "4355b67ee5b91b13af6ee97e0b45c182c489a0d83969223d9f3ab1b3673708e5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-tpex_text-missing.json",
+      "bytes": 15910,
+      "sha256": "ed58fed123ce7f0ed84b0a9c59ebc7a35e42d73c731eef30ef305619bb761836"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_raw-drift.json",
+      "bytes": 15188,
+      "sha256": "79ae38fdeb292ccfccaed6d002cd356f0be4d7f141c4fa49f037d48329f373aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_raw-missing.json",
+      "bytes": 15895,
+      "sha256": "e2a0cce03fcae95bd5296d4377f3ee8151dfe38ae697dca9b72bc720d9e92a84"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_text-drift.json",
+      "bytes": 15194,
+      "sha256": "023508b71dad65f4834050e431ef476898da22ae5b93e7d22bab3406fcc5e03b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/REF-twse_text-missing.json",
+      "bytes": 15904,
+      "sha256": "e02257b2a8e710f4c05f98a2a413fa8ce50068665d36bfb581416315395922e9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-adopt-after-bound1us.json",
+      "bytes": 14251,
+      "sha256": "2860609bf4f56a78124a21857077049bfda3968bc2cd700387aa7249192e81fb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-cutoff-minus1us.json",
+      "bytes": 14138,
+      "sha256": "2fb9f859bee44bb6b3ef1488c50bd37ac93efb8f8c8c87c132fd0ced39df9cb6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-import-after-adopt1us.json",
+      "bytes": 14242,
+      "sha256": "f10d43da1d72ad340c284a2b6031b4f77c328559ce790132c55a414b8d46c016"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-import-before-asof1us.json",
+      "bytes": 14252,
+      "sha256": "d87ec97b84b9506c01f5d8de5a8abe5eb57698f4947c96c882ecc7f8b8eb5618"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TIME-offset-equal.json",
+      "bytes": 13956,
+      "sha256": "f84e9aa0fbecc5edc6e4ab9c7a1bad44e0eba447c49bec807d1beae20517ee47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-annual-parser.json",
+      "bytes": 14424,
+      "sha256": "f2fd14c83ffe6605b5c6a85e1ed1c58c30c684a73d721f4ccca731ce6d7ed945"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-date-rollover.json",
+      "bytes": 14041,
+      "sha256": "6df60c3c4688dc1580aeb622fa1f68196312014b0ebbf651091273eeb8737ac3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-intent-JSON.json",
+      "bytes": 14321,
+      "sha256": "db1322cf515aa46fb0485e8b123a675813e660f9b82070693530887aa7f11e6d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-invalid-clock.json",
+      "bytes": 9815,
+      "sha256": "d2f21fd6f29317a2f7d70f7ff5c1df5639d812b56d0d53191150b1a29b98f35e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases/TYPED-root.json",
+      "bytes": 10088,
+      "sha256": "22a9bd542f706c7e246934586270626faeada94325dab2edcc8082ba9c98e532"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-after.json",
+      "bytes": 15628,
+      "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-before.json",
+      "bytes": 15628,
+      "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+      "bytes": 5787,
+      "sha256": "3cc2b76163f7c00900781a2e7949d6991cffa87e990d76b07bc4847a09be7b88"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-after.json",
+      "bytes": 5857,
+      "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-before.json",
+      "bytes": 5857,
+      "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source.diff",
+      "bytes": 24648,
+      "sha256": "75f3d0608cddfb2e3aed0e0ee9ac27b1081f3670d43d2d24c9ef1b960204d196"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/timing.json",
+      "bytes": 174,
+      "sha256": "c1b9f57bcba013f1cef0c212ff1d65c5b5cc055e9f5708988117f1e5758e6e7c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-after.json",
+      "bytes": 5904,
+      "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-before.json",
+      "bytes": 5904,
+      "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+    }
+  ]
+}

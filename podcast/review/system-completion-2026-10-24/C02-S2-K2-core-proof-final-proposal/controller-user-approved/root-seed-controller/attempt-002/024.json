@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845294,
+  "start_utc": "2026-10-24T18:42:13.918746+00:00",
+  "start_ns": 1792867333918769250,
+  "end_utc": "2026-10-24T18:42:13.925374+00:00",
+  "end_ns": 1792867333925405540,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "30559b12af19ba0e6be78aea0bf95fed41afb6cbabfc771668221a64d257fc19",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

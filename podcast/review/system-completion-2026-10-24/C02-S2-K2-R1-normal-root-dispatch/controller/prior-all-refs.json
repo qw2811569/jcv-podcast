@@ -1,0 +1,14 @@
+{
+  "started": "2026-10-24T06:00:10.799378+00:00",
+  "finished": "2026-10-24T06:00:10.806364+00:00",
+  "argv": [
+    "git",
+    "show-ref",
+    "--head"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "exit": 0,
+  "stdout_bytes": 23490,
+  "stdout_sha256": "4043cd0a781ae1ec75156a0c1f0f96e5dfe891fa8d36d5180ea028dd21863fe4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

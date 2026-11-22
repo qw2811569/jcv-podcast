@@ -1,0 +1,155 @@
+{
+  "schema": "R-recovery-official-native-compose/v1",
+  "status": "READY_FOR_ROOT_REVIEW_NOT_SUBMITTED",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "stdin_bytes": 0,
+  "start_utc": "2026-10-24T20:03:44.187197+00:00",
+  "finish_utc": "2026-10-24T20:03:44.309704+00:00",
+  "elapsed_ns": 122460746,
+  "exit": 0,
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/compose.stdout",
+    "bytes": 48946,
+    "sha256": "1f150ec1fd2843cfafa298498df833417df57a476482831d1d330313bf0df2df"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "shared_context_check": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "complete_shared_page": {
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce",
+    "full_source_exact_except_one_runtime_line": true,
+    "runtime_line": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/author-preamble.md",
+    "bytes": 4986,
+    "sha256": "37c50a6382c29739a29406c1cb474847bb49a068ee997f04aee2db0fa2e75917"
+  },
+  "body": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/author-task.md",
+    "bytes": 68316,
+    "sha256": "ea1e18b47e2f823d8e465b6ebcc5efb9b2c60d364b8170cf5820ef30c95005df"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/actual-author-prompt.md",
+    "bytes": 117262,
+    "sha256": "65ae8cd6e8cbd597325744500717ce3a6684703e29b71481af6dc7b082bf1d61",
+    "UTF8_bytes": 117262,
+    "unicode_codepoints": 95830,
+    "UTF16_units": 95830
+  },
+  "inline": [
+    {
+      "label": "CURRENT_RECOVERY_GRANT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/actual-current-grant.json",
+      "bytes": 2806,
+      "sha256": "fe8be8a00d5011b46326bd89cfd5cf610420dec7d630be749195d33291ca0c65",
+      "body_offset": 1846,
+      "actual_offset": 50792,
+      "full_exact_occurrences": 1
+    },
+    {
+      "label": "OWNER_CURRENT_DECISION_VERBATIM",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-owner-decisions-20261025/approved-six-and-repeated-decisions.json",
+      "bytes": 2317,
+      "sha256": "1035d1877c82fc3d7604175abce4a716f7753cf1da4226c77f9f3ebdfe1cfcb5",
+      "body_offset": 4731,
+      "actual_offset": 53677,
+      "full_exact_occurrences": 1
+    },
+    {
+      "label": "ROOT_ACTUAL_SEED_RECEIPT_VERBATIM",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-owner-decisions-20261025/root-recovery-doc-seeds/R-seed-receipt.json",
+      "bytes": 1427,
+      "sha256": "338c6ae322cbcb4dada4f21a50c049db1df8942d1252a7d843824de022d27b12",
+      "body_offset": 7138,
+      "actual_offset": 56084,
+      "full_exact_occurrences": 1
+    },
+    {
+      "label": "HISTORICAL_AUTHOR_TASK_COMPLETE_VERBATIM",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-task.md",
+      "bytes": 59600,
+      "sha256": "09d269c35ab3c1d6677625972a68f062ad39f546fb78db9875f9ff6d24d80595",
+      "body_offset": 8664,
+      "actual_offset": 57610,
+      "full_exact_occurrences": 1
+    }
+  ],
+  "all_original_verbatim_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md",
+      "full_exact_occurrences": 1,
+      "sha256": "4d3964b4018aeca66dee33d6e90e70135fb5579b292db1cb8880f3b366a733be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "full_exact_occurrences": 1,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/work-order-final.md",
+      "full_exact_occurrences": 1,
+      "sha256": "d0cca982cffebb9e6c39aebb3494842a8d428a617a1d745c3db0314168d9a90a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/controller/pi-initial-review-preparation/report.md",
+      "full_exact_occurrences": 1,
+      "sha256": "91e1eb7daec0ee8852a905b97547b49e42b29f81579f40bc5747c0abb3cdb449"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/root-original-r1-api-ruling.md",
+      "full_exact_occurrences": 1,
+      "sha256": "3d5ddc08ed507a254edf19bd77b19c0a03c03b453abe93dd300b93ba2f3b0f1f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "full_exact_occurrences": 1,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "full_exact_occurrences": 1,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/work-order.md",
+      "full_exact_occurrences": 1,
+      "sha256": "1ff756cf3e7ab99bfa5e2a5295d2cdda4692ead6c015ce01bb9c6a3c3f1fa9a5"
+    }
+  ],
+  "before": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "all3HEAD2index_preserved": true,
+  "original_prepared_metadata_unchanged": true,
+  "product_tests_probes_Cloud_Pi_seed_ref_index_WT_changes": 0
+}

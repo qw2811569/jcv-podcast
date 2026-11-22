@@ -1,0 +1,14 @@
+{
+  "schema": "A-original-R1-unique-Pi-recheck-release/v1",
+  "at_utc": "2026-10-24T17:07:04.122496+00:00",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "packet_sha256": "92f859178bdbb258c7594069c87992fd093e9b0a24f4a2d6961b279025add670",
+  "packet_bytes": 112116,
+  "actual_prompt_sha256": "fdc0dde4b464cd95292c9cfad1d09c23c926c19706c0e1b570892cf2b271c5fe",
+  "actual_prompt_bytes": 112562,
+  "root_read": "New 31995B source contexts and runtime/raw failures read fully this continuation; original full workorder, initial report and all four product/one test hunks previously read fully; actual packet original bytepins preserved.",
+  "source_R1_used": true,
+  "no_tools": true,
+  "no_more_fix": true,
+  "dispatch_state": "WAITING_PREVIOUS_S_C_REVIEW_NOT_SENT"
+}

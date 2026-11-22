@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-24T02:16:34.626094+00:00",
+  "nativeFinalAt": "2026-10-24T02:08:06.010Z",
+  "nativeVerdict": "REJECT_R1_SIX_EMPTY_MARKET_PACKS",
+  "mcpIsError": true,
+  "mcpError": [
+    "pi exited null: (no output)"
+  ],
+  "mcpCellCompleted": "462",
+  "cleanupReceipt": "root-idle-process-cleanup.json",
+  "nativeFinalAndReportsPreserved": true,
+  "reviewNotRerun": true
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "F-R1-existing-native-launcher-derivation/v1",
+  "at": "2026-10-24T14:49:56.689490+00:00",
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/dispatch.py",
+  "parent_sha256": "1445cf3e4218c3e870a84863f8dd16ffc97668a6a5909971dc55bcf2a6314f07",
+  "current": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/dispatch.py",
+  "current_sha256": "5448edbd37a70aa28eaa7f41993db6b74d09efe61b0dcba298e8c6cd37c2e586",
+  "delta": "F original R1 release/aef62b/same8f2/full97703B actual argv; exact19979 fence/11anchors24lines; same CLI version/list/shared/remote/HEAD/539+VS87 gates, no-resubmit and one-full markers; no product apply/tests",
+  "controller_product_authorship": false,
+  "controller_tests": 0
+}

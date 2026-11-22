@@ -1,0 +1,9 @@
+{
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "45523d2cba308e453b7667d909650fd13c896c1def3ba8719b00b073d93b9046",
+  "current": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/dispatch.py",
+  "current_sha256": "a0e787523ff7e32e9ef268409215ff9ca741f2dd89f41cbba4be8facb182a90f",
+  "delta": "Root87bf/exact seed e18c/two pinned prompts/required233/native49; same canonical exact runtime/context guard; two independent native exec calls in parallel, attempts1 each; per-owner single full and no retry",
+  "product_authorship": false,
+  "controller_tests": 0
+}

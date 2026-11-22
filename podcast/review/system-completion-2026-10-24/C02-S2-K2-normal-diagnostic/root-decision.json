@@ -1,0 +1,12 @@
+{
+  "schema": "c02-s2-k2-normal-diagnostic-root/v1",
+  "status": "ADOPTED_ENGINEERING_RECIPE_NOT_SOURCE_ACCEPTED",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "mcp_isError": false,
+  "legacy_v2": "byte-exact readonly",
+  "scope": "new helper and explicit forward producer branch",
+  "descriptor_keys": "K2 engineering representation; no new policy",
+  "product_tests_run": 0,
+  "source_adopted_paths": 0,
+  "full_K_and_S2": "unchanged pending full gate"
+}

@@ -1,0 +1,623 @@
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..15f121f602781268087b9c99381c693143937c57
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md
+@@ -0,0 +1,7 @@
++# K3 child start-guard API contract
++
++`runChild` retains every existing option and result shape. The optional `startGuard(start)` is a synchronous cooperative boundary. `start()` is valid only during the dynamic invocation of the guard and at most once. It synchronously opens the append log, invokes the real detached OS spawn, registers lifecycle listeners, closes the fd, obtains pid/pgid, and completes `onSpawn` bookkeeping. The guard need not return the child.
++
++Before-start guard throws (including `AbortError`) reject with the identical object and create no log or child. Non-functions, declared async functions, missing synchronous starts, returned thenables, reuse, expired thunks, and asynchronous `onSpawn` bookkeeping are rejected with named errors. A violation discovered after a child starts kills only that detached group and awaits group disappearance before rejection; the original thrown error identity is retained. Waiting for exit, timeout, and group disappearance happens after the guard returns.
++
++Without `startGuard`, synchronous log-open/spawn errors remain Promise rejections, asynchronous child errors remain code 127 results, and synchronous `onSpawn` throws retain the legacy kill/code-127 result. No AbortSignal, source-ref, or source-fresh API is introduced.
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..015ee81b2d4856801ba5d5bc52decad690b938e0
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md
+@@ -0,0 +1,17 @@
++# K3-CHILD author report
++
++## Verdict: INCOMPLETE
++
++The allowlisted implementation and complete direct L1-L4/G1-G5/B1-B2 suite are implemented and pass under installed Node v22.22.2 with 10/10 terminal tests, zero skips. The focused card regression passes 3/3. Actual subprocesses, detached process groups, streams, timeout, inherited fd, async ENOENT, group survival/cleanup, and two separate writer-process barriers are exercised; instrumentation is used only for the synchronous open identity case and does not replace real-spawn coverage.
++
++Exact remaining controller/environment gaps:
++
++1. The mandated absolute Node 24 executable and mandated absolute loader do not exist in this checkout environment, so author checks used installed Node v22.22.2 as expressly permitted by the work order. Mandatory Node 24 controller execution remains outstanding.
++2. The read-only EP64 focused regression returns exit 1 under installed Node: its sole selected case observes result code 1 rather than expected 124. Raw stdout records the assertion. No readonly caller/test/source was altered and no assertion was weakened.
++3. Root review/adoption and acceptance remain outstanding. This report does not claim `SOURCE_CHILD_START_GUARD_ACCEPTED`, K2/source-fresh, native/formal, full S2, or controller completion.
++
++## Commands and raw artifacts
++
++- `node --version; node --test podcast/tools/lib/run-child.test.mjs` — `direct-test.*`, exit 0.
++- `node --test --test-name-pattern='真 OS 子程序|直接子程序退出、孫程序仍在同一 group|圖卡前輪子程序尚存活時' podcast/tools/run-podcast-card-job.test.mjs` — `card-focused.*`, exit 0.
++- `node --test --test-name-pattern='supervisor deadline drains its own detached descendants' podcast/tools/ep64-card-rescue.test.mjs` — `rescue-focused.*`, exit 1.
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stderr.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6e2d208b726c082db5d3001e4f22820eab16cfd
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt
+@@ -0,0 +1,28 @@
++TAP version 13
++# Subtest: 真 OS 子程序：非零碼與逾時回傳，不把 wrapper exit冒稱成功
++ok 1 - 真 OS 子程序：非零碼與逾時回傳，不把 wrapper exit冒稱成功
++  ---
++  duration_ms: 91.562345
++  type: 'test'
++  ...
++# Subtest: 直接子程序退出、孫程序仍在同一 group：不能宣稱整輪已停
++ok 2 - 直接子程序退出、孫程序仍在同一 group：不能宣稱整輪已停
++  ---
++  duration_ms: 295.063838
++  type: 'test'
++  ...
++# Subtest: 圖卡前輪子程序尚存活時不啟動新 checker 或模型；消失後才續接
++ok 3 - 圖卡前輪子程序尚存活時不啟動新 checker 或模型；消失後才續接
++  ---
++  duration_ms: 92.521151
++  type: 'test'
++  ...
++1..3
++# tests 3
++# suites 0
++# pass 3
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 675.577767
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stderr.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f7919c680ab1c1f0c3818427bd30fc7db51f20e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt
+@@ -0,0 +1,71 @@
++v22.22.2
++TAP version 13
++# Subtest: L1 legacy success preserves streams, shape, pid and synchronous onSpawn
++ok 1 - L1 legacy success preserves streams, shape, pid and synchronous onSpawn
++  ---
++  duration_ms: 236.399888
++  type: 'test'
++  ...
++# Subtest: L2 legacy nonzero, null timeout and real timeout outcomes
++ok 2 - L2 legacy nonzero, null timeout and real timeout outcomes
++  ---
++  duration_ms: 439.475335
++  type: 'test'
++  ...
++# Subtest: L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
++ok 3 - L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
++  ---
++  duration_ms: 109.116537
++  type: 'test'
++  ...
++# Subtest: L4 inherited fd, surviving descendant result, and pgid protection
++ok 4 - L4 inherited fd, surviving descendant result, and pgid protection
++  ---
++  duration_ms: 1218.535733
++  type: 'test'
++  ...
++# Subtest: G1 guard encloses actual start and synchronous bookkeeping only
++ok 5 - G1 guard encloses actual start and synchronous bookkeeping only
++  ---
++  duration_ms: 180.620255
++  type: 'test'
++  ...
++# Subtest: G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
++ok 6 - G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
++  ---
++  duration_ms: 169.584056
++  type: 'test'
++  ...
++# Subtest: G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
++ok 7 - G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
++  ---
++  duration_ms: 638.683133
++  type: 'test'
++  ...
++# Subtest: G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
++ok 8 - G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
++  ---
++  duration_ms: 882.197164
++  type: 'test'
++  ...
++# Subtest: B1 transparent OS barrier detects drift before guard
++ok 9 - B1 transparent OS barrier detects drift before guard
++  ---
++  duration_ms: 37.365941
++  type: 'test'
++  ...
++# Subtest: B2 transparent OS barrier rechecks bytes immediately before actual start
++ok 10 - B2 transparent OS barrier rechecks bytes immediately before actual start
++  ---
++  duration_ms: 34.005173
++  type: 'test'
++  ...
++1..10
++# tests 10
++# suites 0
++# pass 10
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 4246.94694
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ba51f4a1e4defe3c7b8a837c4791855b15b5b55
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json
+@@ -0,0 +1,80 @@
++{
++  "schema": "c02-s2-k3-child-author-manifest/v1",
++  "accepted_start": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
++  "source": [
++    {
++      "path": "podcast/tools/lib/run-child.mjs",
++      "bytes": 4887,
++      "sha256": "e1f86403985edf111becfebd256e75289ad83c718cf01e0fde8c37c19dda01a2"
++    },
++    {
++      "path": "podcast/tools/lib/run-child.test.mjs",
++      "bytes": 9813,
++      "sha256": "c83f954563ad6e762759a53507db4a12551c716d894ce8f2915bad895c6a3a01"
++    }
++  ],
++  "evidence": [
++    {
++      "path": "API-CONTRACT.md",
++      "bytes": 1289,
++      "sha256": "5bbce9dc0403f2fceac008e036eacb6de61e4a138b6196d5d728dd9a6442c1ca"
++    },
++    {
++      "path": "REPORT.md",
++      "bytes": 1811,
++      "sha256": "f3523503e26595107ef61e254f060c259eae24b3886c0b1e06aee631b9a40675"
++    },
++    {
++      "path": "card-focused.exit.txt",
++      "bytes": 2,
++      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
++    },
++    {
++      "path": "card-focused.stderr.txt",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "card-focused.stdout.txt",
++      "bytes": 814,
++      "sha256": "4747778d337da4ab5fd1bbdb5cc1cbae79ec7c9596f4bc24bb2584a4e9a23bbb"
++    },
++    {
++      "path": "direct-test.exit.txt",
++      "bytes": 2,
++      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
++    },
++    {
++      "path": "direct-test.stderr.txt",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "direct-test.stdout.txt",
++      "bytes": 2283,
++      "sha256": "c4c52c26fa775babde573963a317e0ca664e93e21ed637196f9b79a253f6d0ee"
++    },
++    {
++      "path": "rescue-focused.exit.txt",
++      "bytes": 2,
++      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
++    },
++    {
++      "path": "rescue-focused.stderr.txt",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "rescue-focused.stdout.txt",
++      "bytes": 1223,
++      "sha256": "ce2cf86877cd85bd2b3776edfd526d066020531910c1c74c8864dea693554664"
++    }
++  ],
++  "node": "v22.22.2",
++  "direct_exit": 0,
++  "card_focused_exit": 0,
++  "rescue_focused_exit": 1,
++  "node24_absolute_available": false,
++  "loader_absolute_available": false,
++  "acceptance_claimed": false
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stderr.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..38d83611957149f02d7a655c1abe2e8f5545f088
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt
+@@ -0,0 +1,35 @@
++TAP version 13
++# Subtest: supervisor deadline drains its own detached descendants and records timeout with the lease held
++not ok 1 - supervisor deadline drains its own detached descendants and records timeout with the lease held
++  ---
++  duration_ms: 1509.736643
++  type: 'test'
++  location: '/workspace/jcv-podcast/podcast/tools/ep64-card-rescue.test.mjs:155:1'
++  failureType: 'testCodeFailure'
++  error: |-
++    Expected values to be strictly equal:
++    
++    1 !== 124
++    
++  code: 'ERR_ASSERTION'
++  name: 'AssertionError'
++  expected: 124
++  actual: 1
++  operator: 'strictEqual'
++  stack: |-
++    file:///workspace/jcv-podcast/podcast/tools/ep64-card-rescue.test.mjs:164:12
++    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
++    async withProducerFlock (file:///workspace/jcv-podcast/podcast/tools/lib/ep64-card-rescue-authority.mjs:88:12)
++    async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/ep64-card-rescue.test.mjs:161:3)
++    async Test.run (node:internal/test_runner/test:1054:7)
++    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
++  ...
++1..1
++# tests 1
++# suites 0
++# pass 0
++# fail 1
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 1679.466942
+diff --git a/podcast/tools/lib/run-child.mjs b/podcast/tools/lib/run-child.mjs
+index 8f3f24cdac505859dd99ce53ce115703662193d6..166b2436f674f6b0ff5e946f2fb751b166a5053c 100644
+--- a/podcast/tools/lib/run-child.mjs
++++ b/podcast/tools/lib/run-child.mjs
+@@ -1,56 +1,125 @@
+ import fs from 'node:fs'
+ import { spawn } from 'node:child_process'
+ 
+ // A shell wrapper can exit while its Claude/Codex descendant still writes.
+ // Wait for the entire detached process group before handing off the job.
+ export function processGroupAlive(pgid) {
+   if (!Number.isInteger(pgid) || pgid <= 0) return true
+   try { process.kill(-pgid, 0); return true }
+   catch (error) { return error.code !== 'ESRCH' }
+ }
+ 
+ async function waitGroupGone(pgid, graceMs) {
+   const deadline = Date.now() + graceMs
+   while (processGroupAlive(pgid)) {
+     if (Date.now() >= deadline) return false
+     await new Promise(resolve => setTimeout(resolve, 250))
+   }
+   return true
+ }
+ 
+ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
+-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
+-  return new Promise(resolve => {
+-    const fd = fs.openSync(log, 'a', 0o600)
+-    let child
+-    try { child = spawn(file, args, { cwd, env, detached: true,
+-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
+-    finally { fs.closeSync(fd) }
+-    const pgid = child.pid ?? null
++  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null, startGuard = null } = {}) {
++  return new Promise((resolve, reject) => {
++    let child = null
++    let pgid = null
+     let spawnError = null
+-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
+-    catch (error) {
+-      spawnError = error
+-      try { process.kill(-pgid, 'SIGKILL') } catch {}
+-    }
+     let expired = false
+     let settled = false
+-    const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
+-      expired = true
+-      if (!pgid) return
+-      try { process.kill(-pgid, 'SIGTERM') } catch {}
+-      setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch {} }, 3000).unref()
+-    }, timeoutMs)
++    let timer = null
++    let guardActive = startGuard === null
++    let started = false
++    let startViolation = null
++    let guardedFailure = null
+     const settle = async (code, error = null) => {
+-      if (settled) return
++      if (settled || guardedFailure) return
+       settled = true
+       if (timer) clearTimeout(timer)
+       if (expired && pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
+       const gone = pgid === null ? true : await waitGroupGone(pgid, groupGraceMs)
+       resolve({ code: spawnError ? 127 : expired ? 124 : code ?? 1,
+         ...(error || spawnError ? { error: String(error ?? spawnError.message) } : {}), pid: pgid, pgid, group_gone: gone })
+     }
+-    child.once('error', error => { void settle(127, error.message) })
+-    child.once('close', code => { void settle(code) })
++
++    const rejectAfterCleanup = error => {
++      guardedFailure = error
++      if (timer) clearTimeout(timer)
++      if (pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
++      void (async () => {
++        if (pgid !== null) await waitGroupGone(pgid, groupGraceMs)
++        settled = true
++        reject(error)
++      })()
++    }
++
++    const makeError = (name, message) => Object.assign(new Error(message), { name })
++    const start = () => {
++      if (!guardActive) {
++        startViolation ??= makeError('ChildStartGuardExpiredError', 'start is no longer valid')
++        return undefined
++      }
++      if (started) {
++        const error = makeError('ChildStartGuardReuseError', 'start may be called at most once')
++        startViolation ??= error
++        throw error
++      }
++      started = true
++      let fd
++      try {
++        fd = fs.openSync(log, 'a', 0o600)
++        child = spawn(file, args, { cwd, env, detached: true,
++          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
++      } finally {
++        if (fd !== undefined) fs.closeSync(fd)
++      }
++      pgid = child.pid ?? null
++      child.once('error', error => { void settle(127, error.message) })
++      child.once('close', code => { void settle(code) })
++      try {
++        if (pgid) {
++          const bookkeeping = onSpawn({ pid: pgid, pgid })
++          if (startGuard !== null && bookkeeping != null && typeof bookkeeping.then === 'function')
++            throw makeError('ChildStartAsyncBookkeepingError', 'guarded onSpawn must finish synchronously')
++        }
++      } catch (error) {
++        if (startGuard !== null) { guardedFailure = error; throw error }
++        spawnError = error
++        try { process.kill(-pgid, 'SIGKILL') } catch {}
++      }
++      return child
++    }
++
++    if (startGuard !== null) {
++      if (typeof startGuard !== 'function') {
++        reject(makeError('ChildStartGuardTypeError', 'startGuard must be a function')); return
++      }
++      if (startGuard.constructor?.name === 'AsyncFunction') {
++        reject(makeError('ChildStartGuardAsyncFunctionError', 'startGuard must not be async')); return
++      }
++      guardActive = true
++      let value
++      let thrown = null
++      try { value = startGuard(start) } catch (error) { thrown = error }
++      guardActive = false
++      let thenable = false
++      if (!thrown) {
++        try { thenable = value != null && typeof value.then === 'function' }
++        catch (error) { thrown = error }
++      }
++      const failure = guardedFailure ?? thrown ?? startViolation ??
++        (thenable ? makeError('ChildStartGuardThenableError', 'startGuard must not return a thenable') : null) ??
++        (!started ? makeError('ChildStartGuardMissingStartError', 'startGuard must call start synchronously') : null)
++      if (failure) {
++        if (started && pgid !== null) { guardedFailure = null; rejectAfterCleanup(failure) } else reject(failure)
++        return
++      }
++    } else start()
++
++    timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
++      expired = true
++      if (!pgid) return
++      try { process.kill(-pgid, 'SIGTERM') } catch {}
++      setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch {} }, 3000).unref()
++    }, timeoutMs)
+   })
+ }
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d237f0460a9ab611a90dc36bba0af83b240bf146
+--- /dev/null
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -0,0 +1,161 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { spawn } from 'node:child_process'
++import { createRequire, syncBuiltinESMExports } from 'node:module'
++import { runChild, processGroupAlive } from './run-child.mjs'
++
++const node = process.execPath
++const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
++
++function fixture(t) {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-child-test-'))
++  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
++  return { dir, log: path.join(dir, 'child.log') }
++}
++
++test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn', async t => {
++  const { log } = fixture(t); const seen = []
++  const promise = runChild(node, ['-e', "console.log('OUT_nonce');console.error('ERR_nonce')"],
++    { log, onSpawn: value => seen.push(value) })
++  assert.equal(seen.length, 1)
++  const result = await promise
++  assert.deepEqual(Object.keys(result), ['code', 'pid', 'pgid', 'group_gone'])
++  assert.equal(result.code, 0); assert.equal(result.pid, result.pgid); assert.equal(result.group_gone, true)
++  assert.deepEqual(seen, [{ pid: result.pid, pgid: result.pgid }])
++  assert.equal(fs.readFileSync(log, 'utf8'), 'OUT_nonce\nERR_nonce\n')
++})
++
++test('L2 legacy nonzero, null timeout and real timeout outcomes', async t => {
++  const { dir } = fixture(t)
++  assert.equal((await runChild(node, ['-e', 'process.exit(7)'], { log: path.join(dir, 'a') })).code, 7)
++  assert.equal((await runChild(node, ['-e', 'setTimeout(()=>{},30)'], { log: path.join(dir, 'b'), timeoutMs: null })).code, 0)
++  const timed = await runChild(node, ['-e', 'setInterval(()=>{},1000)'],
++    { log: path.join(dir, 'c'), timeoutMs: 20, groupGraceMs: 3000 })
++  assert.equal(timed.code, 124); assert.equal(timed.group_gone, true)
++})
++
++test('L3 legacy failures retain rejection identity, async error 127, and onSpawn 127', async t => {
++  const { dir } = fixture(t)
++  const openError = await runChild(node, ['-e', ''], { log: dir }).catch(error => error)
++  assert.equal(openError.code, 'EISDIR')
++  const originalOpen = fs.openSync; const syncError = new Error('open sentinel')
++  fs.openSync = () => { throw syncError }
++  const rejected = await runChild(node, [], { log: path.join(dir, 'sync') }).catch(error => error)
++  fs.openSync = originalOpen
++  assert.equal(rejected, syncError)
++  const spawnError = new Error('spawn sentinel'); const childProcess = createRequire(import.meta.url)('node:child_process')
++  const originalSpawn = childProcess.spawn
++  childProcess.spawn = () => { throw spawnError }; syncBuiltinESMExports()
++  const spawnRejected = await runChild(node, [], { log: path.join(dir, 'spawn-sync') }).catch(error => error)
++  childProcess.spawn = originalSpawn; syncBuiltinESMExports()
++  assert.equal(spawnRejected, spawnError)
++  const missing = await runChild(path.join(dir, 'does-not-exist'), [], { log: path.join(dir, 'missing') })
++  assert.equal(missing.code, 127); assert.match(missing.error, /ENOENT/)
++  const sentinel = new Error('legacy onSpawn')
++  const callback = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], {
++    log: path.join(dir, 'callback'), onSpawn: () => { throw sentinel }, groupGraceMs: 3000 })
++  assert.equal(callback.code, 127); assert.equal(callback.error, sentinel.message); assert.equal(callback.group_gone, true)
++})
++
++test('L4 inherited fd, surviving descendant result, and pgid protection', async t => {
++  const { dir } = fixture(t); const shared = path.join(dir, 'shared')
++  const fd = fs.openSync(shared, 'w+')
++  t.after(() => fs.closeSync(fd))
++  const inherited = await runChild(node, ['-e', "require('fs').writeSync(3,'child')"],
++    { log: path.join(dir, 'fdlog'), inheritedFd: fd })
++  assert.equal(inherited.code, 0); fs.writeSync(fd, 'parent')
++  assert.equal(fs.readFileSync(shared, 'utf8'), 'childparent')
++  let descendant
++  const wrapper = await runChild(node, ['-e',
++    "const{spawn}=require('child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});c.unref();console.log(c.pid)"],
++  { log: path.join(dir, 'group'), groupGraceMs: 30, onSpawn: ({ pgid }) => { descendant = pgid } })
++  assert.equal(wrapper.group_gone, false); assert.equal(processGroupAlive(descendant), true)
++  try { process.kill(-descendant, 'SIGKILL') } catch {}
++  for (let i = 0; i < 20 && processGroupAlive(descendant); i++) await sleep(25)
++  assert.equal(processGroupAlive(0), true); assert.equal(processGroupAlive(-1), true)
++})
++
++test('G1 guard encloses actual start and synchronous bookkeeping only', async t => {
++  const { log } = fixture(t); const events = []
++  const result = await runChild(node, ['-e', "console.log('child')"], { log,
++    startGuard(start) { events.push('entry'); const child = start(); events.push(`guardexit:${child.pid}`) },
++    onSpawn({ pid }) { assert.equal(fs.existsSync(log), true); events.push(`spawn:${pid}`) } })
++  events.push('exit')
++  assert.deepEqual(events, ['entry', `spawn:${result.pid}`, `guardexit:${result.pid}`, 'exit'])
++})
++
++test('G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects', async t => {
++  const { dir } = fixture(t)
++  const sentinel = new Error('source sentinel'); const abort = new DOMException('cancelled', 'AbortError')
++  for (const name of ['throw', 'abort', 'missing']) {
++    let saved
++    const guard = name === 'throw' ? () => { throw sentinel }
++      : name === 'abort' ? () => { throw abort }
++        : start => { saved = start }
++    const expected = name === 'throw' ? sentinel : name === 'abort' ? abort : 'ChildStartGuardMissingStartError'
++    const log = path.join(dir, name); if (name === 'throw') fs.writeFileSync(log, 'keep')
++    const before = name === 'throw' ? fs.statSync(log) : null; let calls = 0
++    const error = await runChild(node, ['-e', ''], { log, startGuard: guard, onSpawn: () => calls++ }).catch(e => e)
++    if (typeof expected === 'string') assert.equal(error.name, expected); else assert.equal(error, expected)
++    if (saved) { queueMicrotask(saved); setTimeout(saved, 0); await sleep(20) }
++    assert.equal(calls, 0)
++    if (before) { assert.equal(fs.readFileSync(log, 'utf8'), 'keep'); assert.equal(fs.statSync(log).mtimeMs, before.mtimeMs) }
++    else assert.equal(fs.existsSync(log), false)
++  }
++})
++
++test('G4 reuse, AsyncFunction and ordinary thenables reject and clean started group', async t => {
++  const { dir } = fixture(t); let count = 0; let pid
++  const reuse = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'reuse'),
++    onSpawn: value => { count++; pid = value.pid }, groupGraceMs: 3000,
++    startGuard(start) { start(); try { start() } catch {} } }).catch(e => e)
++  assert.equal(reuse.name, 'ChildStartGuardReuseError'); assert.equal(count, 1); assert.equal(processGroupAlive(pid), false)
++  for (const guard of [async () => {}, () => Promise.resolve()]) {
++    const error = await runChild(node, ['-e', ''], { log: path.join(dir, Math.random().toString()), startGuard: guard }).catch(e => e)
++    assert.match(error.name, /AsyncFunction|Thenable/)
++  }
++  const after = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'after'), groupGraceMs: 3000,
++    startGuard(start) { start(); return { then() {} } } }).catch(e => e)
++  assert.equal(after.name, 'ChildStartGuardThenableError')
++})
++
++test('G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping', async t => {
++  const { dir } = fixture(t)
++  for (const mode of ['guard', 'onSpawn']) {
++    const sentinel = new Error(mode); let pid
++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, mode), groupGraceMs: 3000,
++      onSpawn: value => { pid = value.pid; if (mode === 'onSpawn') throw sentinel },
++      startGuard(start) { start(); if (mode === 'guard') throw sentinel } }).catch(e => e)
++    assert.equal(error, sentinel); assert.equal(processGroupAlive(pid), false)
++  }
++  const asyncError = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'async'),
++    groupGraceMs: 3000, onSpawn: () => Promise.resolve(), startGuard: start => start() }).catch(e => e)
++  assert.equal(asyncError.name, 'ChildStartAsyncBookkeepingError')
++})
++
++async function driftBarrier(t, label, guardFactory) {
++  const { dir, log } = fixture(t); const source = path.join(dir, 'source'); fs.writeFileSync(source, 'original')
++  const request = path.join(dir, 'request'); const ack = path.join(dir, 'ack')
++  const writer = spawn(node, ['-e', `const fs=require('fs');while(!fs.existsSync(${JSON.stringify(request)})){};fs.writeFileSync(${JSON.stringify(source)},'drift');fs.writeFileSync(${JSON.stringify(ack)},'ack')`])
++  t.after(() => { if (writer.exitCode === null) writer.kill('SIGKILL') })
++  fs.writeFileSync(request, 'go'); while (!fs.existsSync(ack)) await sleep(5)
++  const transcript = ['original', fs.readFileSync(source, 'utf8'), label]; let spawned = 0
++  const error = await runChild(node, ['-e', ''], { log, onSpawn: () => spawned++,
++    startGuard: guardFactory(source, transcript) }).catch(e => e)
++  assert.equal(error.message, 'source drift'); assert.deepEqual(transcript.slice(0, 2), ['original', 'drift'])
++  assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false)
++}
++
++test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t, 'beforeguard', source => () => {
++  if (fs.readFileSync(source, 'utf8') !== 'original') throw new Error('source drift')
++}))
++
++test('B2 transparent OS barrier rechecks bytes immediately before actual start', t => driftBarrier(t, 'beforestart',
++  (source, transcript) => start => {
++    transcript.push('guard-check')
++    if (fs.readFileSync(source, 'utf8') !== 'original') throw new Error('source drift')
++    start()
++  }))

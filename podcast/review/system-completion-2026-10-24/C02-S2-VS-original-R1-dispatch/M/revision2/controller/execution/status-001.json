@@ -1,0 +1,26 @@
+{
+  "owner": "M",
+  "task_id": "task_e_6adcffdc34148323a2bd8d1fe1c692b8",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adcffdc34148323a2bd8d1fe1c692b8"
+  ],
+  "pid": 65647,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T19:12:05.057420+00:00",
+  "started_at_ns": 1792869125057415148,
+  "completed_at_utc": "2026-10-24T19:12:05.805662+00:00",
+  "completed_at_ns": 1792869125805516356,
+  "elapsed_ns": 748101208,
+  "exit": 1,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/status-001.stdout",
+  "stdout_bytes": 93,
+  "stdout_sha256": "ee2502ccd5555980c79e8cb4940538522014296456b888dd755aff783176332c",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Implement transport correction for original R1",
+  "READY": false
+}

@@ -1,0 +1,10 @@
+## M caller 允用的原 API 與實際缺口
+
+M1：原 buildTrackingUniverseSnapshot／readCurrentTrackingUniverseSnapshot／trackingSnapshotFile 可在M caller組原持久化，保current/noop/locator/readback；private writeAtomic不是export，不能只guard spawn冒已封。
+M2：既有同步 preparePriorDebt({podcastDir,episodeArg,phase,write:true}) 可在caller leaf，保consumed/writing/manual。
+M3：既有同步exported main([...原args,'--podcast-dir',ROOT]) 可在caller leaf，保CAS與0/非0/raw/preconditions。
+M4：原公開compileSharedResearch／validatePacket／writePacket組原local packet/immutable/latest/publish receipt；conditional child／publisher等待在leaf外，不whole prepareSharedResearch包leaf，不新增publication authorization，未授外child具名交Root。
+M5：remote freeze與exit2 defer同家族，保原IMAP outer→等待完→source leaf→public protect/read/write；whole remote planner或自取outer的deferIndustryMap不可包leaf，source-critical不當普通exit2 defer後繼續。沒有現成guarded commit export；缺真seam就停在該actual mutation前具名回Root，不自派callee票或新stagewrapper。
+F13只用原最小pinned input-view／owned attempt stage，四真financial/history/doc/news producer輸入closure保；不copy全WT/authority bank/credential、不新wrapper。standalone financial canonical bound target無governed port時在fetch/raw/manifest前拒絕，算法／generic writeJsonAtomic不改。
+29-source notes僅M1–M5及同defer必要API段作閱讀地圖；不授S-B七port staging。其他readonlycallee只能原同步API／原既定最小stage。真V/S正常不足具名dependency，不能改外owner或省context跑mutating legacy。
+

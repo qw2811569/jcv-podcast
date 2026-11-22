@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "--help"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "PID": 2092530,
+  "start_UTC": "2026-10-24T21:43:19.468920+00:00",
+  "start_ns": 1792878199468935245,
+  "end_UTC": "2026-10-24T21:43:19.551221+00:00",
+  "end_ns": 1792878199551243067,
+  "exit": 0,
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/help-status.stdout",
+    "bytes": 919,
+    "sha256": "f2ecbfd491cdea70fb82d6a26161933a13d523a31a68e18b1ef203f20f98bb56"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/help-status.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "direct_HTTP": false,
+  "diff_exec_apply_calls": 0,
+  "new_model_calls": 0,
+  "no_retry": true
+}

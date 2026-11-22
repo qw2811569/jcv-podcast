@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/dependencies.mjs",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/normal-chain.mjs"
+  ],
+  "node_version": "v24.13.1",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024",
+  "env": {
+    "NODE_OPTIONS": "--import=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/dependencies.mjs",
+    "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/tmp"
+  },
+  "exit": 0,
+  "seconds": 3.1058435440063477,
+  "streams": {
+    "stdout": {
+      "path": "normal.stdout",
+      "bytes": 12841,
+      "sha256": "e3c678440c72d0ba2122e9e7afd070373fc15ac3f1e0a34c958cb7125d90cc6f"
+    },
+    "stderr": {
+      "path": "normal.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

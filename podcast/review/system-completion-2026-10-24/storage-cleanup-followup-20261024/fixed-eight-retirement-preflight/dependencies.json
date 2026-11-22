@@ -1,0 +1,45 @@
+{
+  "schema": "p3-final-eight-live-references/v1",
+  "euid": 0,
+  "started_at": "2026-10-24T06:09:55.285166+00:00",
+  "alias": {
+    "symlinks_examined": 1270,
+    "errors": [],
+    "inbound": []
+  },
+  "runtime_source": {
+    "roots": 287,
+    "files": 83395,
+    "bytes": 1623402535,
+    "errors_count": 0,
+    "oversize": 0,
+    "matches": []
+  },
+  "process": {
+    "at": "2026-10-24T06:13:35.588393+00:00",
+    "pids": 381,
+    "read_counts": {
+      "cwd": 379,
+      "root": 379,
+      "exe": 207,
+      "cmdline": 379,
+      "environ": 207,
+      "maps": 379,
+      "fd": 3909
+    },
+    "errors": {
+      "exe-vanished": 174,
+      "environ-vanished": 174,
+      "cwd-vanished": 2,
+      "root-vanished": 2,
+      "cmdline-vanished": 2,
+      "maps-vanished": 2,
+      "fd-vanished": 2
+    },
+    "external_matches": [],
+    "own_current_audit_matches": [],
+    "live_argv_input_matches": [],
+    "no_raw_env_argv_values_saved": true
+  },
+  "ended_at": "2026-10-24T06:13:35.990960+00:00"
+}

@@ -1,0 +1,47 @@
+{
+  "status": "INCOMPLETE_RUNTIME_RED",
+  "coordinator": {
+    "worker_deadline_ms": 45000,
+    "term_deadline_ms": 3000,
+    "kill_and_postkill_drain_deadline_ms": 5000,
+    "worker_start_new_session": true,
+    "polls_and_waits_bounded": true
+  },
+  "author": {
+    "exit": 1,
+    "inner_cases": 14,
+    "pass": 13,
+    "fail": 1,
+    "owned_wrapper_pgid": 6081,
+    "owned_descendant": 6088,
+    "original_same_pgid_strict_gone": false,
+    "facts": {
+      "worker_exit": 1,
+      "timeout": false,
+      "owned_reap": [],
+      "term_pgid": [],
+      "kill_pgid": [],
+      "drained": true,
+      "cause": null
+    }
+  },
+  "controller": {
+    "exit": 1,
+    "inner_cases": 14,
+    "pass": 13,
+    "fail": 1,
+    "owned_wrapper_pgid": 6282,
+    "owned_descendant": 6289,
+    "original_same_pgid_strict_gone": false,
+    "facts": {
+      "worker_exit": 1,
+      "timeout": false,
+      "owned_reap": [],
+      "term_pgid": [],
+      "kill_pgid": [],
+      "drained": true,
+      "cause": null
+    }
+  },
+  "outer_file_pass": false
+}

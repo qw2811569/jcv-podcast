@@ -1,0 +1,1309 @@
+<title>韭菜之聲工作台｜成品導覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: one calm column, one screen per step; dark-green band on top, cream paper below, persimmon marks only what to click. */
+:root{
+  --gd-band:#1f3d2f; --gd-band-ink:#f7f1e3; --gd-band-soft:#c9d8c4;
+  --gd-cream:#f6efdf; --gd-paper:#fffaf0; --gd-ink:#1d2a22; --gd-muted:#56665b; --gd-line:#dccfb4;
+  --gd-green:#2c5a43; --gd-green-soft:#e3ece0;
+  --gd-accent:#d9531e; --gd-accent-ink:#ffffff; --gd-accent-soft:#fbe3d6;
+  --gd-shot:#ffffff; --gd-shot-2:#efe8d8; --gd-bar:#d6ccb6;
+  --gd-f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --gd-f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --gd-band:#0f1f17; --gd-band-ink:#f1e9d6; --gd-band-soft:#9fb59f;
+  --gd-cream:#15211b; --gd-paper:#1c2a22; --gd-ink:#efe7d4; --gd-muted:#b3bdae; --gd-line:#3b4b41;
+  --gd-green:#8cc3a1; --gd-green-soft:#22352a;
+  --gd-accent:#ff8a57; --gd-accent-ink:#1a120c; --gd-accent-soft:#3d2519;
+  --gd-shot:#24342b; --gd-shot-2:#2c3e33; --gd-bar:#475a4e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --gd-band:#0f1f17; --gd-band-ink:#f1e9d6; --gd-band-soft:#9fb59f;
+  --gd-cream:#15211b; --gd-paper:#1c2a22; --gd-ink:#efe7d4; --gd-muted:#b3bdae; --gd-line:#3b4b41;
+  --gd-green:#8cc3a1; --gd-green-soft:#22352a;
+  --gd-accent:#ff8a57; --gd-accent-ink:#1a120c; --gd-accent-soft:#3d2519;
+  --gd-shot:#24342b; --gd-shot-2:#2c3e33; --gd-bar:#475a4e; color-scheme:dark}
+body{background:var(--gd-cream);color:var(--gd-ink)}
+html{scroll-padding-bottom:110px}
+body.on-tour{scroll-padding-bottom:0}
+.gd-top{background:var(--gd-band);color:var(--gd-band-ink)}
+.gd-top .in{max-width:880px;margin:0 auto;padding-block:20px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gd-kicker{margin:0;font:700 15px/1.5 var(--gd-f-body);letter-spacing:.12em;color:var(--gd-band-soft)}
+.gd-top h1{margin:6px 0 4px;font:900 clamp(30px,6vw,44px)/1.2 var(--gd-f-display);text-wrap:balance;color:var(--gd-band-ink)}
+.gd-top .sub{margin:0 0 16px;font:400 18px/1.7 var(--gd-f-body);color:var(--gd-band-soft)}
+.gd-switch{display:flex;gap:8px;flex-wrap:wrap}
+.gd-switch button{min-height:48px;padding:10px 20px;border:0;border-radius:12px 12px 0 0;font:700 18px/1.3 var(--gd-f-body);background:transparent;color:var(--gd-band-soft);cursor:pointer}
+.gd-switch button[aria-selected="true"]{background:var(--gd-cream);color:var(--gd-ink)}
+body.on-tour .gd-switch button[aria-selected="true"]{background:var(--bg,var(--gd-cream))}
+.gd{font-family:var(--gd-f-body);font-size:18px;line-height:1.8;color:var(--gd-ink)}
+.gd-wrap{max-width:880px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gd *{box-sizing:border-box}
+.gd h2{font:900 clamp(26px,5vw,34px)/1.3 var(--gd-f-display);margin:0 0 8px;text-wrap:balance;color:var(--gd-ink)}
+.gd h3{font:700 21px/1.45 var(--gd-f-body);margin:0 0 6px;color:var(--gd-ink)}
+.gd p{margin:0 0 12px}
+.gd .muted{color:var(--gd-muted)}
+.gd a{color:var(--gd-green);text-underline-offset:3px}
+.gd :focus-visible{outline:3px solid var(--gd-accent);outline-offset:3px}
+/* progress */
+.gd-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.gd-progress button{width:100%;min-height:56px;display:grid;gap:2px;justify-items:start;text-align:left;padding:8px 12px;border:2px solid var(--gd-line);border-radius:12px;background:var(--gd-paper);color:var(--gd-muted);font:500 16px/1.35 var(--gd-f-body);cursor:pointer}
+.gd-progress b{font:900 15px/1 var(--gd-f-body);letter-spacing:.06em}
+.gd-progress button[aria-current="step"]{border-color:var(--gd-green);background:var(--gd-green-soft);color:var(--gd-ink)}
+.gd-progress button.done b::after{content:" ✓ 你已勾選";font-weight:700;color:var(--gd-green)}
+/* screens */
+.gd-screen{display:grid;gap:22px}
+.gd-lead{font-size:20px}
+.gd-block{background:var(--gd-paper);border:1px solid var(--gd-line);border-radius:16px;padding:20px;min-width:0}
+.gd-why{border-left:6px solid var(--gd-green)}
+.gd-label{display:inline-block;margin:0 0 6px;font:700 18px/1.4 var(--gd-f-body);letter-spacing:.1em;color:var(--gd-green)}
+.gd-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.gd-steps>li{display:grid;gap:10px;align-content:start;min-width:0}
+.gd-num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gd-accent);color:var(--gd-accent-ink);font:900 18px/1 var(--gd-f-body);flex:none}
+.gd-steptext{display:flex;gap:10px;align-items:flex-start}
+.gd-steptext p{margin:2px 0 0}
+.gd-kbd{font-family:var(--gd-f-body);font-weight:700;background:var(--gd-shot-2);border:1px solid var(--gd-line);border-radius:6px;padding:0 6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+figure.gd-fig{margin:0;border:1px solid var(--gd-line);border-radius:14px;background:var(--gd-shot-2);padding:10px;min-width:0}
+figure.gd-fig svg{display:block;width:100%;height:auto;max-width:100%}
+figure.gd-fig figcaption{margin-top:6px;font-size:16px;line-height:1.5;color:var(--gd-muted)}
+.gd-tagdemo{display:inline-block;font:700 14px/1.6 var(--gd-f-body);color:var(--gd-accent);border:1.5px solid var(--gd-accent);border-radius:999px;padding:0 10px;margin-bottom:6px;background:var(--gd-paper)}
+.gd-see{background:var(--gd-green-soft);border-radius:14px;padding:16px 18px}
+details.gd-help{border:2px dashed var(--gd-line);border-radius:14px;background:var(--gd-paper)}
+details.gd-help summary{min-height:52px;display:flex;align-items:center;gap:10px;padding:10px 16px;font-weight:700;cursor:pointer;list-style:none}
+details.gd-help summary::-webkit-details-marker{display:none}
+details.gd-help summary::before{content:"＋";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gd-shot-2);flex:none}
+details.gd-help[open] summary::before{content:"－"}
+details.gd-help .body{padding:0 18px 14px}
+details.gd-help ul{margin:0;padding-left:1.2em} details.gd-help li+li{margin-top:8px}
+.gd-check{display:flex;gap:14px;align-items:flex-start;min-height:56px;padding:14px 18px;border:2px solid var(--gd-green);border-radius:14px;background:var(--gd-paper);cursor:pointer}
+.gd-check input{width:28px;height:28px;margin:2px 0 0;accent-color:var(--gd-green);flex:none}
+.gd-check small{display:block;font-size:16px;color:var(--gd-muted);line-height:1.6}
+.gd-btn{min-height:52px;padding:12px 22px;border-radius:12px;border:2px solid var(--gd-green);background:var(--gd-paper);color:var(--gd-ink);font:700 18px/1.3 var(--gd-f-body);cursor:pointer}
+.gd-btn.primary{background:var(--gd-green);color:var(--gd-paper)}
+.gd-btn.accent{background:var(--gd-accent);border-color:var(--gd-accent);color:var(--gd-accent-ink);font-size:20px;min-height:60px;padding:14px 26px}
+.gd-btn:disabled{opacity:.45;cursor:default}
+.gd-nav{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--gd-cream) 75%,transparent)}
+.gd-nav .gd-btn{flex:1 1 0;max-width:260px}
+.gd-dl{display:grid;gap:12px;justify-items:start}
+.gd-direct{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0}
+.gd-direct .muted{flex:1 1 240px}
+.gd-linkbtn{display:inline-flex;align-items:center;text-decoration:none;color:var(--gd-ink)}
+.gd-dlstatus{font-size:18px;margin:0}
+.gd-dlstatus.ok{color:var(--gd-green);font-weight:700}
+.gd-dlstatus.bad{color:var(--gd-accent);font-weight:700}
+.gd-ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.gd-ab h3 .ab{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--gd-band);color:var(--gd-band-ink);margin-right:8px;font:900 18px/1 var(--gd-f-body)}
+.gd-say{font:900 26px/1.5 var(--gd-f-display);background:var(--gd-paper);border:3px solid var(--gd-accent);border-radius:16px;padding:16px 20px;margin:4px 0 10px}
+.gd-intro-list{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}
+.gd-intro-list li{display:flex;gap:14px;align-items:center;background:var(--gd-paper);border:1px solid var(--gd-line);border-radius:14px;padding:14px 16px;font-size:20px;font-weight:700}
+.gd-intro-list li small{display:block;font-size:16px;font-weight:400;color:var(--gd-muted)}
+.gd-note{font-size:18px;border-radius:12px;padding:12px 16px;background:var(--gd-accent-soft)}
+.gd-foot{border-top:1px solid var(--gd-line);margin-top:28px;padding-top:18px}
+.gd-foot ul{margin:6px 0 0;padding-left:1.2em}
+.gd-foot li{margin:6px 0}
+.gd-foot a{display:inline-block;min-height:44px;padding:8px 0}
+/* svg diagram parts */
+.s-screen{fill:var(--gd-shot);stroke:var(--gd-bar);stroke-width:1.5}
+.s-side{fill:var(--gd-shot-2)}
+.s-bar{fill:var(--gd-bar)}
+.s-t{fill:var(--gd-ink);font:500 13px var(--gd-f-body)}
+.s-tb{fill:var(--gd-ink);font:700 14px var(--gd-f-body)}
+.s-tm{fill:var(--gd-muted);font:400 12px var(--gd-f-body)}
+.s-hit{fill:none;stroke:var(--gd-accent);stroke-width:3}
+.s-hitfill{fill:var(--gd-accent-soft);stroke:var(--gd-accent);stroke-width:2.5}
+.s-badge{fill:var(--gd-accent)} .s-badget{fill:var(--gd-accent-ink);font:900 13px var(--gd-f-body)}
+.s-arrow{stroke:var(--gd-accent);stroke-width:2.5;fill:none}
+.s-arrowhead{fill:var(--gd-accent)}
+.s-on{fill:var(--gd-green)} .s-knob{fill:#ffffff}
+.s-off{fill:var(--gd-bar)}
+.s-pop{fill:var(--gd-paper);stroke:var(--gd-bar);stroke-width:1.5}
+.s-demo{fill:var(--gd-accent);font:700 11px var(--gd-f-body)}
+.s-google{fill:var(--gd-paper);stroke:var(--gd-muted);stroke-width:1.5;stroke-dasharray:5 4}
+@media (prefers-reduced-motion:reduce){.gd *{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:520px){.gd-progress button{font-size:14px;padding:8px}.gd-progress button.done b::after{content:" ✓"}.gd-say{font-size:22px}}
+/* ---- 之後怎麼用（V5） ---- */
+.gd-status{display:grid;gap:6px;margin:0 0 16px;max-width:560px}
+.gd-st{display:flex;align-items:center;gap:12px;margin:0;font:400 18px/1.5 var(--gd-f-body)}
+.gd-st b{min-width:5.5em;color:var(--gd-band-soft);font-weight:700}
+.gd-st span{border-radius:999px;padding:2px 14px;font-weight:700}
+.gd-st.ok span{background:var(--gd-band-ink);color:var(--gd-band)}
+.gd-st.ok span::before{content:"✓ "}
+.gd-st.wip span{border:2px dashed var(--gd-band-ink);color:var(--gd-band-ink)}
+.gd-st.none span{border:2px solid var(--gd-band-soft);color:var(--gd-band-soft)}
+.gd-st-note{margin:4px 0 0;font:400 16px/1.6 var(--gd-f-body);color:var(--gd-band-soft)}
+.gd-daily{display:grid;gap:34px}
+.gd-sec{display:grid;gap:16px;min-width:0}
+.gd-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:none}
+.gd-flow>li{display:grid;gap:10px;align-content:start;min-width:0;position:relative}
+.gd-demo-reply{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gd-demo-msg{flex:1 1 260px;margin:0!important;background:var(--gd-green-soft);border-radius:16px 16px 4px 16px;padding:12px 16px;font-weight:700}
+.gd-cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.gd-cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.gd-facts ul,.gd-notyet ul{margin:0 0 12px;padding-left:1.2em} .gd-facts li+li,.gd-notyet li+li{margin-top:6px}
+.gd-notyet{border-left:6px solid var(--gd-accent)}
+.gd-done-banner{margin:0 0 18px;padding:14px 18px;border-radius:14px;background:var(--gd-green-soft);border:2px solid var(--gd-green)}
+.gd-tournote{max-width:1080px;margin:0 auto;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font:400 18px/1.7 var(--gd-f-body);color:var(--gd-ink);background:var(--gd-accent-soft)}
+@media (max-width:520px){.gd-switch button{padding:10px 14px;font-size:17px}.gd-st b{min-width:4.8em}}
+</style>
+
+<header class="gd-top">
+  <div class="in">
+    <p class="gd-kicker">韭菜之聲 × Claude</p>
+    <h1 id="gd-title">之後，用手機就能跟 Claude 討論稿件</h1>
+    <p class="sub">這頁說明以後每一次製稿怎麼走、你在手機上看哪裡、怎麼回覆修改。</p>
+    <div class="gd-status" aria-label="目前狀態">
+      <p class="gd-st ok"><b>帳號設定</b><span>已完成</span></p>
+      <p class="gd-st wip"><b>自動製稿</b><span>系統串接中</span></p>
+      <p class="gd-st none"><b>排程</b><span>尚未建立</span></p>
+      <p class="gd-st-note">更新於 2026-10-24。這三行是我們寫上去的，這頁看不到你的帳號，也不會自己更新。</p>
+    </div>
+    <div class="gd-switch" role="tablist" aria-label="切換頁面">
+      <button type="button" role="tab" id="sw-daily" aria-controls="page-daily" aria-selected="true" data-page="daily">之後怎麼用</button>
+      <button type="button" role="tab" id="sw-setup" aria-controls="page-setup" aria-selected="false" data-page="setup">第一次設定（已完成）</button>
+      <button type="button" role="tab" id="sw-tour" aria-controls="page-tour" aria-selected="false" data-page="tour">成品導覽</button>
+    </div>
+  </div>
+</header>
+
+<main class="gd" id="page-daily" role="tabpanel" aria-labelledby="sw-daily">
+<div class="gd-wrap gd-daily">
+
+  <section class="gd-sec" aria-labelledby="h-flow">
+    <h2 id="h-flow">一次製稿，會這樣走</h2>
+    <p class="gd-lead">三個畫面：時間到了 Claude 先檢查資料，你打開那一次的任務看結果，再用手機回覆要改哪裡。</p>
+    <ol class="gd-flow">
+      <li>
+        <div class="gd-steptext"><span class="gd-num">1</span><p><strong>到了設定的時間，Claude 自己開一個新任務，先檢查這次的資料到了沒。</strong></p></div>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 220" role="img" aria-label="操作示意圖：到了設定時間，任務清單多了一個新的製稿任務，正在檢查資料">
+            <rect class="s-screen" x="1" y="1" width="298" height="218" rx="12"/>
+            <circle cx="46" cy="52" r="26" fill="var(--gd-green-soft)" stroke="var(--gd-green)" stroke-width="2.5"/>
+            <path d="M46 36 V52 L58 60" stroke="var(--gd-green)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text class="s-tb" x="84" y="46">到了設定的時間</text>
+            <text class="s-tm" x="84" y="66">時間由我們之後一起決定</text>
+            <rect class="s-hitfill" x="16" y="96" width="268" height="52" rx="10"/>
+            <text class="s-tb" x="30" y="119">韭菜之聲製稿（這一次）</text>
+            <text class="s-t" x="30" y="139">檢查這次的資料到了沒……</text>
+            <rect class="s-bar" x="16" y="160" width="268" height="20" rx="8"/>
+            <rect class="s-bar" x="16" y="188" width="268" height="20" rx="8"/>
+            <circle class="s-badge" cx="284" cy="96" r="11"/><text class="s-badget" x="284" y="96" text-anchor="middle" dominant-baseline="central">1</text>
+            <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>每一次排程，都會開它自己的一個新任務（灰色條是以前幾次）。資料還沒到，它會寫「資料尚未送到」，不會硬寫。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <div class="gd-steptext"><span class="gd-num">2</span><p><strong>手機登入同一個 Claude 帳號，打開「那一次」的任務看結果。</strong></p></div>
+        <figure class="gd-fig">
+          <svg viewBox="60 -16 180 236" role="img" aria-label="操作示意圖：手機上的 Claude 任務清單，點最上面這一次的任務">
+            <rect class="s-screen" x="61" y="-15" width="178" height="234" rx="12"/>
+            <rect x="80" y="10" width="140" height="200" rx="18" fill="var(--gd-shot-2)" stroke="var(--gd-muted)" stroke-width="2"/>
+            <text class="s-tb" x="96" y="38">Claude</text>
+            <rect class="s-hitfill" x="90" y="54" width="120" height="44" rx="8"/>
+            <text class="s-tb" x="98" y="73">這一次的任務</text>
+            <circle cx="102" cy="87" r="4" fill="var(--gd-accent)"/>
+            <text class="s-tm" x="110" y="91">有新結果</text>
+            <rect class="s-bar" x="90" y="108" width="120" height="30" rx="8"/>
+            <rect class="s-bar" x="90" y="146" width="120" height="30" rx="8"/>
+            <text class="s-tm" x="150" y="196" text-anchor="middle">以前幾次</text>
+            <circle class="s-badge" cx="212" cy="54" r="11"/><text class="s-badget" x="212" y="54" text-anchor="middle" dominant-baseline="central">2</text>
+            <text class="s-demo" x="232" y="2" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>點最上面「這一次」的任務（2）。要討論哪一次，就打開哪一次；不是永遠同一個聊天室。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <div class="gd-steptext"><span class="gd-num">3</span><p><strong>直接在手機上回覆要改哪裡。</strong></p></div>
+        <figure class="gd-fig">
+          <svg viewBox="60 -16 180 236" role="img" aria-label="操作示意圖：在那一次任務的輸入框打字回覆修改意見，再按送出">
+            <rect class="s-screen" x="61" y="-15" width="178" height="234" rx="12"/>
+            <rect x="80" y="10" width="140" height="200" rx="18" fill="var(--gd-shot-2)" stroke="var(--gd-muted)" stroke-width="2"/>
+            <rect class="s-pop" x="90" y="28" width="110" height="46" rx="10"/>
+            <text class="s-t" x="98" y="48">初稿好了，</text>
+            <text class="s-t" x="98" y="66">第二段請你看看</text>
+            <rect class="s-hitfill" x="88" y="140" width="124" height="58" rx="12"/>
+            <text class="s-t" x="96" y="160">這段太繞，請照</text>
+            <text class="s-t" x="96" y="178">原資料再講白話</text>
+            <text class="s-t" x="96" y="194" style="font-size:12px">一點</text>
+            <circle cx="198" cy="184" r="9" fill="var(--gd-green)"/>
+            <path d="M194 184 L202 184 M198 180 L202 184 L198 188" stroke="#fff" stroke-width="2" fill="none"/>
+            <circle class="s-badge" cx="216" cy="140" r="11"/><text class="s-badget" x="216" y="140" text-anchor="middle" dominant-baseline="central">3</text>
+            <text class="s-demo" x="232" y="2" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>在輸入框打字（3），按送出。就像平常傳訊息。</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+
+  <section class="gd-sec gd-block" aria-labelledby="h-try">
+    <h3 id="h-try">試試看：這樣回覆就可以</h3>
+    <p>回覆時講清楚「哪一段」和「想改成怎樣」就好。例如：</p>
+    <div class="gd-demo-reply" role="group" aria-label="回覆示範">
+      <p class="gd-demo-msg">這段太繞，請照原資料再講白話一點</p>
+      <button type="button" class="gd-btn primary" id="demo-send">按按看（示範）</button>
+    </div>
+    <p class="gd-dlstatus" id="demo-status" role="status" aria-live="polite"></p>
+    <p class="muted" style="margin:0">這個按鈕只會在這頁顯示說明，不會送出訊息、不會叫 Claude，也不會改任何稿子。</p>
+  </section>
+
+  <section class="gd-sec" aria-labelledby="h-states">
+    <h2 id="h-states">你可能會看到這三句話</h2>
+    <div class="gd-cards3">
+      <div class="gd-block"><h3>「資料尚未送到」</h3><p style="margin:0">這次要用的資料還沒準備好。等資料到了才會開始寫，你不用自己去補檔。</p></div>
+      <div class="gd-block"><h3>「這次仍在處理」</h3><p style="margin:0">Claude 還在研究或寫稿，晚一點再打開這一次的任務看。</p></div>
+      <div class="gd-block"><h3>「請等上一個工作結束」</h3><p style="margin:0">同一時間只讓一個製稿工作跑。上一個還沒結束，新的就先等。</p></div>
+    </div>
+    <p class="gd-note">「同時只跑一個」是我們系統還在串接的規則，Claude 本身不會自動替我們擋，所以現在標「系統串接中」。接好之前，如果你看到兩個製稿任務同時在跑，跟我們說一聲就好。</p>
+  </section>
+
+  <section class="gd-sec" aria-labelledby="h-where">
+    <h2 id="h-where">排程在哪裡設定（先看看就好）</h2>
+    <p class="gd-lead">現在<strong>還不用建立</strong>。時間和多久跑一次，等系統接好後我們再跟你一起定。這頁不會替你建立或打開任何排程。</p>
+    <ol class="gd-steps">
+      <li>
+        <div class="gd-steptext"><span class="gd-num">A</span><p>新版：在對話裡用一般的話描述要做什麼、多久一次，Claude 會提議一個排程。</p></div>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：在對話裡描述工作和頻率，Claude 回一張排程提議卡">
+            <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+            <rect class="s-pop" x="110" y="30" width="176" height="34" rx="12"/>
+            <text class="s-t" x="120" y="52">描述工作、多久一次……</text>
+            <rect class="s-hitfill" x="14" y="80" width="230" height="96" rx="10"/>
+            <text class="s-tb" x="26" y="104">排程提議</text>
+            <text class="s-t" x="26" y="126">名稱：……</text>
+            <text class="s-t" x="26" y="146">時間：……</text>
+            <text class="s-t" x="26" y="166">內容：……</text>
+            <circle class="s-badge" cx="244" cy="80" r="11"/><text class="s-badget" x="244" y="80" text-anchor="middle" dominant-baseline="central">A</text>
+            <text class="s-demo" x="14" y="20">操作示意圖</text>
+          </svg>
+          <figcaption>Claude 會列出名稱、時間、內容。這裡的「……」是故意留白，我們還沒定。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <div class="gd-steptext"><span class="gd-num">B</span><p>逐項看過名稱、時間、內容都對了，才按 <span class="gd-kbd">Schedule</span>。</p></div>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：檢查排程提議後按 Schedule 按鈕">
+            <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+            <rect class="s-pop" x="14" y="30" width="272" height="110" rx="10"/>
+            <text class="s-tb" x="26" y="54">排程提議</text>
+            <text class="s-t" x="26" y="78">✓ 名稱對</text>
+            <text class="s-t" x="26" y="100">✓ 時間對</text>
+            <text class="s-t" x="26" y="122">✓ 內容對</text>
+            <rect class="s-hitfill" x="176" y="150" width="110" height="36" rx="10"/>
+            <text class="s-tb" x="231" y="173" text-anchor="middle">Schedule</text>
+            <circle class="s-badge" cx="176" cy="150" r="11"/><text class="s-badget" x="176" y="150" text-anchor="middle" dominant-baseline="central">B</text>
+            <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>有一項不對就先別按，回覆 Claude 要怎麼改。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <div class="gd-steptext"><span class="gd-num">C</span><p>如果你的畫面左邊有 Cowork 的選單：點 <span class="gd-kbd">Scheduled</span> → <span class="gd-kbd">New task</span> 也可以建立。</p></div>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：左側選單 Scheduled，右上 New task">
+            <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+            <rect class="s-side" x="2" y="2" width="96" height="196" rx="9"/>
+            <rect class="s-bar" x="12" y="26" width="60" height="8" rx="4"/>
+            <rect class="s-bar" x="12" y="44" width="70" height="8" rx="4"/>
+            <rect class="s-hitfill" x="6" y="64" width="88" height="28" rx="6"/>
+            <text class="s-tb" x="14" y="83">Scheduled</text>
+            <rect class="s-bar" x="12" y="106" width="54" height="8" rx="4"/>
+            <text class="s-tb" x="112" y="40">Scheduled</text>
+            <rect class="s-hitfill" x="196" y="22" width="92" height="28" rx="8"/>
+            <text class="s-tb" x="242" y="41" text-anchor="middle">New task</text>
+            <rect class="s-bar" x="112" y="70" width="176" height="24" rx="8"/>
+            <rect class="s-bar" x="112" y="102" width="176" height="24" rx="8"/>
+            <circle class="s-badge" cx="94" cy="64" r="11"/><text class="s-badget" x="94" y="64" text-anchor="middle" dominant-baseline="central">1</text>
+            <circle class="s-badge" cx="196" cy="22" r="11"/><text class="s-badget" x="196" y="22" text-anchor="middle" dominant-baseline="central">2</text>
+            <text class="s-demo" x="290" y="190" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>Scheduled（1）→ New task（2）。沒有這個選單也沒關係，用 A、B 的方式就好。</figcaption>
+        </figure>
+      </li>
+    </ol>
+    <div class="gd-block gd-facts">
+      <h3>官方說明重點</h3>
+      <ul>
+        <li>排程要付費方案才有。</li>
+        <li>每一次執行，都是它自己的一個新任務。</li>
+        <li>新的雲端排程，在你電腦睡著或沒開 Claude 桌面版時也會照跑。如果那個工作要用到你電腦裡的檔案，電腦就得開著。</li>
+      </ul>
+      <p class="gd-direct"><a class="gd-btn gd-linkbtn" href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork" target="_blank" rel="noopener">官方說明：排程 ↗</a></p>
+    </div>
+    <details class="gd-help">
+      <summary>找不到這些選項？</summary>
+      <div class="body"><ul>
+        <li>你的畫面可能還不是新版，或方案沒有這個功能。先看上面的官方說明對照。</li>
+        <li>不用一直登出再登入，也不要另外開一個新帳號。看完說明還是找不到，回原對話跟我們說「找不到排程」就好。</li>
+        <li>現在本來就還不用建立排程，找不到也不影響其他事。</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <section class="gd-sec" aria-labelledby="h-phone">
+    <h2 id="h-phone">手機上怎麼開</h2>
+    <div class="gd-cards2">
+      <div class="gd-block">
+        <h3>同一個帳號就好</h3>
+        <p>手機上的 Claude 登入你原本那個帳號，打開「那一次」的任務，就能接著電腦上的進度討論。不用另外的網站，也不用另外登入。</p>
+        <p style="margin:0">Pro、Max 方案可以用；Team（測試中）和 Enterprise 要那邊的管理員開啟。2026-10-06 以後，Pro／Max 新建的任務是在雲端跑。</p>
+      </div>
+      <div class="gd-block">
+        <h3>有些事還是要電腦</h3>
+        <p>要用到電腦裡的檔案、只裝在電腦上的連接工具，或讓 Claude 操作電腦上的瀏覽器時，還是要從電腦版開。</p>
+        <p style="margin:0">以前的一般聊天不會自動變成任務；這種導覽頁在手機 App 裡也不一定打得開。</p>
+      </div>
+    </div>
+    <p class="gd-direct"><a class="gd-btn gd-linkbtn" href="https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile" target="_blank" rel="noopener">官方說明：網頁、電腦與手機 ↗</a></p>
+    <div class="gd-block">
+      <h3>Google Drive：你已經連好了</h3>
+      <p>Claude 可以把做好的檔案上傳、另存到你的 Google Drive，這需要「Code execution and file creation」開著，你在第一次設定時已經開了。不用再加其他工具或登入。</p>
+      <p class="gd-direct" style="margin:0"><a class="gd-btn gd-linkbtn" href="https://support.claude.com/en/articles/10166901-use-google-workspace-connectors" target="_blank" rel="noopener">官方說明：Google Workspace ↗</a></p>
+    </div>
+  </section>
+
+  <section class="gd-sec gd-block gd-notyet" aria-labelledby="h-notyet">
+    <h3 id="h-notyet">還沒好的部分</h3>
+    <ul>
+      <li>自動製稿、自動送 Notion、通知，以及還沒錄的那幾集，整條流程都還在串接，還沒驗通。</li>
+      <li>排程還沒建立。</li>
+      <li>這頁只是說明，不會建立排程、不會送訊息、不會改稿。Claude 有這些功能，不代表我們這邊已經全部接好。</li>
+    </ul>
+  </section>
+</div>
+</main>
+
+<main class="gd" id="page-setup" role="tabpanel" aria-labelledby="sw-setup" hidden>
+<div class="gd-wrap">
+
+  <p class="gd-done-banner"><strong>這三步你已經完成了，不用重做。</strong>Google Drive 的讀檔和另存也已經測過。下面留著，方便以後對照。</p>
+
+  <ol class="gd-progress" aria-label="三步進度">
+    <li><button type="button" data-goto="1"><b>第 1 步</b>開工具</button></li>
+    <li><button type="button" data-goto="2"><b>第 2 步</b>裝寫稿包</button></li>
+    <li><button type="button" data-goto="3"><b>第 3 步</b>連 Google Drive</button></li>
+  </ol>
+
+  <!-- 0 intro -->
+  <section class="gd-screen" data-screen="0" aria-labelledby="h-s0">
+    <div>
+      <h2 id="h-s0" tabindex="-1">只要做三件事</h2>
+      <p class="gd-lead">大約十分鐘。照順序做，每一步都會告訴你：為什麼要做、點哪裡、做完會看到什麼、找不到怎麼辦。</p>
+    </div>
+    <ol class="gd-intro-list">
+      <li><span class="gd-num">1</span><span>打開「讓 Claude 能處理資料、做檔案」的開關<small>在 Claude 的設定裡</small></span></li>
+      <li><span class="gd-num">2</span><span>裝上我們準備好的寫稿包<small>下載一個檔案，原樣上傳</small></span></li>
+      <li><span class="gd-num">3</span><span>連上你的 Google Drive<small>連一次帳號，再在製稿的對話裡打開</small></span></li>
+    </ol>
+    <p class="gd-note">這頁只是教你怎麼設定，不會替你打開 Claude 帳號裡的任何開關。你在這頁打勾，只代表你自己已經照做，不代表我們已經確認接通。</p>
+    <p class="muted">圖片都是我們畫的「操作示意圖」，用來指出大概的位置，不是你帳號的真實截圖。Claude 的畫面偶爾會改，對不上時看最下面的官方說明。</p>
+  </section>
+
+  <!-- 1 tools -->
+  <section class="gd-screen" data-screen="1" aria-labelledby="h-s1" hidden>
+    <div>
+      <p class="gd-label">第 1 步／共 3 步</p>
+      <h2 id="h-s1" tabindex="-1">打開「處理資料、做檔案」的開關</h2>
+    </div>
+    <div class="gd-block gd-why">
+      <h3>為什麼要做</h3>
+      <p>寫稿包要讀研究資料，也要把寫好的稿做成檔案交回來。這個開關打開，Claude 才能處理資料、做檔案。沒打開的話，第 2 步的寫稿包裝不上去，也用不了。</p>
+    </div>
+    <div class="gd-block">
+      <h3>點哪裡</h3>
+      <ol class="gd-steps">
+        <li>
+          <div class="gd-steptext"><span class="gd-num">1</span><p>在 Claude 網頁版<strong>左下角點你的名字</strong>，選 <span class="gd-kbd">Settings</span>（設定）。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：左下角帳號名稱，點開後選單裡的 Settings">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <rect class="s-side" x="2" y="2" width="110" height="196" rx="9"/>
+              <text class="s-tb" x="14" y="26">Claude</text>
+              <rect class="s-bar" x="14" y="40" width="80" height="8" rx="4"/>
+              <rect class="s-bar" x="14" y="56" width="64" height="8" rx="4"/>
+              <rect class="s-pop" x="10" y="80" width="150" height="66" rx="8"/>
+              <rect class="s-bar" x="20" y="92" width="70" height="7" rx="3.5"/>
+              <rect class="s-hitfill" x="14" y="108" width="140" height="26" rx="6"/>
+              <text class="s-tb" x="24" y="126">Settings</text>
+              <rect class="s-hitfill" x="8" y="156" width="98" height="34" rx="8"/>
+              <circle class="s-bar" cx="26" cy="173" r="10"/>
+              <text class="s-t" x="42" y="178">你的名字</text>
+              <rect class="s-bar" x="128" y="60" width="150" height="9" rx="4.5"/>
+              <rect class="s-bar" x="170" y="80" width="108" height="9" rx="4.5"/>
+              <rect class="s-bar" x="128" y="160" width="150" height="24" rx="10"/>
+              <circle class="s-badge" cx="112" cy="160" r="11"/><text class="s-badget" x="112" y="160" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle class="s-badge" cx="160" cy="108" r="11"/><text class="s-badget" x="160" y="108" text-anchor="middle" dominant-baseline="central">2</text>
+              <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>先點左下角的名字（1），再點選單裡的 Settings（2）。</figcaption>
+          </figure>
+        </li>
+        <li>
+          <div class="gd-steptext"><span class="gd-num">2</span><p>設定頁左邊選 <span class="gd-kbd">Capabilities</span>。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：設定頁左邊清單裡的 Capabilities">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <text class="s-tb" x="14" y="28">Settings</text>
+              <rect class="s-bar" x="14" y="48" width="70" height="8" rx="4"/>
+              <rect class="s-bar" x="14" y="66" width="56" height="8" rx="4"/>
+              <rect class="s-bar" x="14" y="84" width="76" height="8" rx="4"/>
+              <rect class="s-hitfill" x="8" y="100" width="108" height="28" rx="6"/>
+              <text class="s-tb" x="16" y="119">Capabilities</text>
+              <rect class="s-bar" x="14" y="142" width="62" height="8" rx="4"/>
+              <line x1="128" y1="40" x2="128" y2="186" stroke="var(--gd-bar)" stroke-width="1.5"/>
+              <text class="s-tb" x="142" y="58">Capabilities</text>
+              <rect class="s-bar" x="142" y="74" width="136" height="8" rx="4"/>
+              <rect class="s-bar" x="142" y="92" width="110" height="8" rx="4"/>
+              <rect class="s-bar" x="142" y="122" width="136" height="30" rx="8"/>
+              <circle class="s-badge" cx="118" cy="100" r="11"/><text class="s-badget" x="118" y="100" text-anchor="middle" dominant-baseline="central">3</text>
+              <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>左邊一排選項裡，找到 Capabilities（3）。其他灰色條是別的選項，不用管。</figcaption>
+          </figure>
+        </li>
+        <li>
+          <div class="gd-steptext"><span class="gd-num">3</span><p>找到 <span class="gd-kbd">Code execution and file creation</span>，把旁邊的開關打開。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：Code execution and file creation 這一行右邊的開關，打開">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <text class="s-tb" x="14" y="28">Capabilities</text>
+              <rect class="s-pop" x="10" y="48" width="280" height="66" rx="10"/>
+              <text class="s-tb" x="22" y="76">Code execution and</text>
+              <text class="s-tb" x="22" y="96">file creation</text>
+              <rect class="s-hit" x="224" y="64" width="58" height="36" rx="18"/>
+              <rect class="s-on" x="232" y="71" width="42" height="22" rx="11"/>
+              <circle class="s-knob" cx="263" cy="82" r="8"/>
+              <rect class="s-bar" x="10" y="128" width="280" height="22" rx="8"/>
+              <text class="s-tm" x="22" y="172">其他開關照原樣，不用動</text>
+              <circle class="s-badge" cx="282" cy="62" r="11"/><text class="s-badget" x="282" y="62" text-anchor="middle" dominant-baseline="central">4</text>
+              <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>把這一行右邊的開關打開（4）。</figcaption>
+          </figure>
+        </li>
+      </ol>
+    </div>
+    <p class="gd-direct"><a class="gd-btn gd-linkbtn" href="https://claude.ai/settings/capabilities" target="_blank" rel="noopener">直接打開 Capabilities 設定頁 ↗</a><span class="muted">會在新分頁打開 Claude 的設定頁；只是幫你開頁面，這頁看不到你的帳號。</span></p>
+    <div class="gd-see">
+      <h3>做完應該看到</h3>
+      <p>Code execution and file creation 那一行的開關是打開的（通常圓點會跑到右邊、顏色變亮）。重新整理頁面後，它還是開著。</p>
+    </div>
+    <details class="gd-help">
+      <summary>找不到 Capabilities，或開關是灰的、按不動？</summary>
+      <div class="body"><ul>
+        <li>如果你登入的是<strong>公司或學校給的 Claude 帳號</strong>，這個開關可能要那邊的管理員先開放。請跟管理員說：「請幫我開 Claude 的 Code execution and file creation」。用自己的個人帳號通常看得到。</li>
+        <li>左下角沒看到名字：先確認已經登入 Claude 網頁版；手機上要先點左上角的選單才會出現。</li>
+        <li>畫面和圖不一樣：Claude 偶爾改版，看最下面「畫面不一樣？看官方說明」。</li>
+      </ul></div>
+    </details>
+    <label class="gd-check" for="ck-1"><input type="checkbox" id="ck-1" data-ck="1"><span>我已經把這個開關打開了<small>這只是幫你記得做到哪。這頁看不到你的帳號，不會因此知道開關真的開了。</small></span></label>
+  </section>
+
+  <!-- 2 skill -->
+  <section class="gd-screen" data-screen="2" aria-labelledby="h-s2" hidden>
+    <div>
+      <p class="gd-label">第 2 步／共 3 步</p>
+      <h2 id="h-s2" tabindex="-1">裝上韭菜之聲寫稿包</h2>
+    </div>
+    <div class="gd-block gd-why">
+      <h3>為什麼要做</h3>
+      <p>寫稿包是我們已經準備好的一套寫稿規則：韭菜之聲的用語、怎麼跟同業和過去比較、寫完怎麼自己審。裝上以後，Claude 在網頁版寫稿時才會照節目的規矩來。</p>
+    </div>
+    <div class="gd-block">
+      <h3>點哪裡：下載 → 上傳 → 打開</h3>
+      <ol class="gd-steps">
+        <li>
+          <div class="gd-steptext"><span class="gd-num">1</span><p><strong>下載。</strong>按下面的「下載寫稿包」，存下 <span class="gd-kbd">jcv-podcast-writer-0.4.2.zip</span>。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：按下載寫稿包，檔案存到你的下載資料夾">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <rect class="s-hitfill" x="50" y="34" width="200" height="44" rx="10"/>
+              <text class="s-tb" x="150" y="61" text-anchor="middle">下載寫稿包</text>
+              <path class="s-arrow" d="M150 84 V112"/><path class="s-arrowhead" d="M143 108 L150 120 L157 108 Z"/>
+              <rect class="s-pop" x="24" y="126" width="252" height="46" rx="8"/>
+              <path d="M36 136 h14 l6 6 v20 h-20 z" fill="var(--gd-shot-2)" stroke="var(--gd-muted)" stroke-width="1.5"/>
+              <text class="s-t" x="64" y="154">jcv-podcast-writer-0.4.2.zip</text>
+              <text class="s-tm" x="150" y="190" text-anchor="middle">直接存好就行，不用解壓縮</text>
+              <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>存到你的「下載」資料夾。不用解壓縮，也不用自己整理資料夾。</figcaption>
+          </figure>
+        </li>
+        <li>
+          <div class="gd-steptext"><span class="gd-num">2</span><p><strong>上傳。</strong>Claude 左邊點 <span class="gd-kbd">Customize</span> → <span class="gd-kbd">Skills</span> → 按 <span class="gd-kbd">＋</span>（或 Create skill）→ <span class="gd-kbd">Upload a skill</span>，選剛剛那個 ZIP 檔。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：左邊 Customize，上方 Skills，右上加號，選單裡 Upload a skill，再選 ZIP 檔">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <rect class="s-side" x="2" y="2" width="88" height="196" rx="9"/>
+              <rect class="s-bar" x="12" y="24" width="56" height="8" rx="4"/>
+              <rect class="s-bar" x="12" y="42" width="66" height="8" rx="4"/>
+              <rect class="s-hitfill" x="6" y="62" width="80" height="26" rx="6"/>
+              <text class="s-tb" x="13" y="80">Customize</text>
+              <rect class="s-bar" x="12" y="102" width="50" height="8" rx="4"/>
+              <rect class="s-hitfill" x="100" y="20" width="58" height="26" rx="6"/>
+              <text class="s-tb" x="111" y="38">Skills</text>
+              <rect class="s-bar" x="166" y="29" width="40" height="8" rx="4"/>
+              <rect class="s-hitfill" x="238" y="20" width="32" height="26" rx="6"/>
+              <text class="s-tb" x="254" y="39" text-anchor="middle">＋</text>
+              <rect class="s-pop" x="140" y="54" width="150" height="64" rx="8"/>
+              <text class="s-t" x="152" y="76">Create skill</text>
+              <rect class="s-hitfill" x="146" y="84" width="138" height="26" rx="6"/>
+              <text class="s-tb" x="154" y="102">Upload a skill</text>
+              <rect x="100" y="132" width="192" height="56" rx="8" class="s-google"/>
+              <text class="s-t" x="112" y="154">選檔案：</text>
+              <text class="s-t" x="112" y="176" style="font-size:12px">jcv-podcast-writer-0.4.2.zip</text>
+              <circle class="s-badge" cx="86" cy="62" r="11"/><text class="s-badget" x="86" y="62" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle class="s-badge" cx="158" cy="20" r="11"/><text class="s-badget" x="158" y="20" text-anchor="middle" dominant-baseline="central">2</text>
+              <circle class="s-badge" cx="226" cy="22" r="11"/><text class="s-badget" x="226" y="22" text-anchor="middle" dominant-baseline="central">3</text>
+              <circle class="s-badge" cx="140" cy="97" r="11"/><text class="s-badget" x="140" y="97" text-anchor="middle" dominant-baseline="central">4</text>
+              <circle class="s-badge" cx="100" cy="132" r="11"/><text class="s-badget" x="100" y="132" text-anchor="middle" dominant-baseline="central">5</text>
+              <text class="s-demo" x="292" y="126" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>Customize（1）→ Skills（2）→ ＋（3）→ Upload a skill（4）→ 選 ZIP 檔（5）。</figcaption>
+          </figure>
+        </li>
+        <li>
+          <div class="gd-steptext"><span class="gd-num">3</span><p><strong>打開。</strong>上傳後清單會多一個寫稿包，把它旁邊的開關打開。</p></div>
+          <figure class="gd-fig">
+            <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：Skills 清單裡的 jcv-podcast-desktop-writer，說明寫著韭菜之聲寫稿入口，右邊開關打開">
+              <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+              <text class="s-tb" x="14" y="28">Skills</text>
+              <rect class="s-pop" x="10" y="44" width="280" height="70" rx="10"/>
+              <text class="s-tb" x="20" y="70">jcv-podcast-desktop-writer</text>
+              <text class="s-t" x="20" y="94">韭菜之聲寫稿入口……</text>
+              <rect class="s-hit" x="226" y="78" width="58" height="34" rx="17"/>
+              <rect class="s-on" x="234" y="84" width="42" height="22" rx="11"/>
+              <circle class="s-knob" cx="265" cy="95" r="8"/>
+              <rect class="s-bar" x="10" y="128" width="280" height="22" rx="8"/>
+              <rect class="s-bar" x="10" y="160" width="280" height="22" rx="8"/>
+              <circle class="s-badge" cx="284" cy="76" r="11"/><text class="s-badget" x="284" y="76" text-anchor="middle" dominant-baseline="central">6</text>
+              <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+            </svg>
+            <figcaption>清單上的英文名字是 jcv-podcast-desktop-writer，說明開頭寫「韭菜之聲寫稿入口」。把開關打開（6）。</figcaption>
+          </figure>
+        </li>
+      </ol>
+    </div>
+    <p class="gd-direct"><a class="gd-btn gd-linkbtn" href="https://claude.ai/customize/skills" target="_blank" rel="noopener">直接打開 Skills 頁 ↗</a><span class="muted">會在新分頁打開 Claude 的設定頁；只是幫你開頁面，這頁看不到你的帳號。</span></p>
+    <div class="gd-block gd-dl">
+      <h3>下載寫稿包</h3>
+      <p>這是已經準備好的規則包，直接選它上傳就好，不用解壓縮、不用自己整理資料夾。</p>
+      <button type="button" class="gd-btn accent" id="dl-btn">下載寫稿包（ZIP，約 157 KB）</button>
+      <p class="gd-dlstatus" id="dl-status" role="status" aria-live="polite"></p>
+      <p class="muted" style="margin:0">在 Claude 裡打開這頁時，按下去會先跳出 Claude 的存檔確認，按同意才會存。按了沒反應，或畫面說不能下載，就回原對話說「寫稿包下載不了」，我們會直接把同一個檔案傳給你。</p>
+    </div>
+    <div class="gd-see">
+      <h3>做完應該看到</h3>
+      <p>Customize → Skills 的清單裡有 <strong>jcv-podcast-desktop-writer</strong>（說明寫著「韭菜之聲寫稿入口」），旁邊的開關是打開的。</p>
+    </div>
+    <details class="gd-help">
+      <summary>找不到 Skills 或上傳按鈕？上傳失敗？</summary>
+      <div class="body"><ul>
+        <li>看不到 Skills：先回第 1 步，確認「Code execution and file creation」已經打開，沒打開時寫稿包裝不上去。</li>
+        <li>上傳時說檔案不對：確認選的是剛下載的 .zip 原檔，沒有先解壓縮，也沒有改過檔名以外的內容。必要時重新下載一次。</li>
+        <li>沒看到 ＋：找 Create skill，點開後一樣有 Upload a skill。</li>
+        <li>公司或學校帳號：管理員可能限制自己上傳寫稿包，要請那邊開放。</li>
+      </ul></div>
+    </details>
+    <label class="gd-check" for="ck-2"><input type="checkbox" id="ck-2" data-ck="2"><span>我已經上傳寫稿包，也把它打開了<small>這只是你的備忘，這頁不會檢查你的 Claude 帳號。</small></span></label>
+  </section>
+
+  <!-- 3 drive -->
+  <section class="gd-screen" data-screen="3" aria-labelledby="h-s3" hidden>
+    <div>
+      <p class="gd-label">第 3 步／共 3 步</p>
+      <h2 id="h-s3" tabindex="-1">連上你的 Google Drive</h2>
+    </div>
+    <div class="gd-block gd-why">
+      <h3>為什麼要做</h3>
+      <p>製稿時，Claude 要透過你的 Google Drive 拿到當集資料、交回寫好的稿。這是一次性的設定，不是要你每集自己搬檔案。</p>
+      <p style="margin:0">這一步有兩件事，<strong>兩件都要做</strong>：A 是把 Google 帳號接上 Claude；B 是讓「你要製稿的那個對話」可以用它。只做 A，那個對話裡可能還是關著的。</p>
+    </div>
+    <div class="gd-ab">
+      <div class="gd-block">
+        <h3><span class="ab">A</span>連上帳號（做一次）</h3>
+        <p>Claude 左邊點 <span class="gd-kbd">Customize</span> → <span class="gd-kbd">Connectors</span>，找到 <span class="gd-kbd">Google Drive</span> 按連接。接著會跳到 Google 自己的畫面，選你要用的那個 Google 帳號、按允許。</p>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：Customize，Connectors，Google Drive 那一行的連接按鈕，然後跳到 Google 的帳號選擇畫面">
+            <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+            <rect class="s-side" x="2" y="2" width="88" height="196" rx="9"/>
+            <rect class="s-bar" x="12" y="24" width="56" height="8" rx="4"/>
+            <rect class="s-hitfill" x="6" y="44" width="80" height="26" rx="6"/>
+            <text class="s-tb" x="13" y="62">Customize</text>
+            <rect class="s-bar" x="12" y="84" width="50" height="8" rx="4"/>
+            <rect class="s-hitfill" x="100" y="20" width="92" height="26" rx="6"/>
+            <text class="s-tb" x="110" y="38">Connectors</text>
+            <rect class="s-pop" x="100" y="56" width="190" height="44" rx="8"/>
+            <text class="s-tb" x="110" y="83">Google Drive</text>
+            <rect class="s-hitfill" x="216" y="64" width="66" height="28" rx="8"/>
+            <text class="s-tb" x="249" y="83" text-anchor="middle">連接</text>
+            <path class="s-arrow" d="M196 104 V122"/><path class="s-arrowhead" d="M189 118 L196 130 L203 118 Z"/>
+            <rect class="s-google" x="100" y="134" width="190" height="56" rx="8"/>
+            <text class="s-tb" x="110" y="156">Google 自己的畫面</text>
+            <text class="s-t" x="110" y="178">選你的帳號 → 按允許</text>
+            <circle class="s-badge" cx="86" cy="44" r="11"/><text class="s-badget" x="86" y="44" text-anchor="middle" dominant-baseline="central">1</text>
+            <circle class="s-badge" cx="192" cy="20" r="11"/><text class="s-badget" x="192" y="20" text-anchor="middle" dominant-baseline="central">2</text>
+            <circle class="s-badge" cx="216" cy="64" r="11"/><text class="s-badget" x="216" y="64" text-anchor="middle" dominant-baseline="central">3</text>
+            <circle class="s-badge" cx="100" cy="134" r="11"/><text class="s-badget" x="100" y="134" text-anchor="middle" dominant-baseline="central">4</text>
+            <text class="s-demo" x="290" y="20" text-anchor="end">操作示意圖</text>
+          </svg>
+          <figcaption>Customize（1）→ Connectors（2）→ Google Drive 的連接按鈕（3）→ 在 Google 的畫面選帳號、按允許（4）。按鈕上的字可能是英文 Connect。</figcaption>
+        </figure>
+      </div>
+      <div class="gd-block">
+        <h3><span class="ab">B</span>在製稿的對話裡打開</h3>
+        <p>回到你實際要製稿的那個 Claude 對話，點輸入框旁邊的 <span class="gd-kbd">＋</span> → <span class="gd-kbd">Connectors</span>，確認 <span class="gd-kbd">Google Drive</span> 的開關是打開的。</p>
+        <figure class="gd-fig">
+          <svg viewBox="0 0 300 200" role="img" aria-label="操作示意圖：對話輸入框左邊的加號，選單裡的 Connectors，再把 Google Drive 開關打開">
+            <rect class="s-screen" x="1" y="1" width="298" height="198" rx="10"/>
+            <rect class="s-bar" x="140" y="18" width="146" height="20" rx="10"/>
+            <rect class="s-bar" x="14" y="46" width="160" height="9" rx="4.5"/>
+            <rect class="s-pop" x="10" y="64" width="136" height="76" rx="8"/>
+            <rect class="s-bar" x="20" y="78" width="80" height="7" rx="3.5"/>
+            <rect class="s-hitfill" x="14" y="96" width="128" height="28" rx="6"/>
+            <text class="s-tb" x="22" y="115">Connectors ›</text>
+            <rect class="s-pop" x="150" y="76" width="146" height="56" rx="8"/>
+            <text class="s-t" x="157" y="109">Google Drive</text>
+            <rect class="s-hit" x="252" y="90" width="38" height="28" rx="14"/>
+            <rect class="s-on" x="256" y="95" width="30" height="18" rx="9"/>
+            <circle class="s-knob" cx="277" cy="104" r="6.5"/>
+            <rect class="s-pop" x="10" y="150" width="280" height="40" rx="12"/>
+            <circle class="s-hitfill" cx="30" cy="170" r="13"/>
+            <text class="s-tb" x="30" y="175" text-anchor="middle">＋</text>
+            <text class="s-tm" x="52" y="175">輸入訊息……</text>
+            <circle class="s-badge" cx="48" cy="152" r="11"/><text class="s-badget" x="48" y="152" text-anchor="middle" dominant-baseline="central">1</text>
+            <circle class="s-badge" cx="142" cy="96" r="11"/><text class="s-badget" x="142" y="96" text-anchor="middle" dominant-baseline="central">2</text>
+            <circle class="s-badge" cx="282" cy="84" r="11"/><text class="s-badget" x="282" y="84" text-anchor="middle" dominant-baseline="central">3</text>
+            <text class="s-demo" x="20" y="22">操作示意圖</text>
+          </svg>
+          <figcaption>輸入框旁的 ＋（1）→ Connectors（2）→ Google Drive 開關打開（3）。</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="gd-direct"><a class="gd-btn gd-linkbtn" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">直接打開 Connectors 頁（做 A 用） ↗</a><span class="muted">會在新分頁打開 Claude 的設定頁；只是幫你開頁面，這頁看不到你的帳號。</span></p>
+    <p class="gd-note">我們不會跟你要 Google 密碼或任何代碼。帳號授權只在 Google 自己的畫面裡做，也只有你本人能按。</p>
+    <div class="gd-see">
+      <h3>做完應該看到</h3>
+      <p>A：Customize → Connectors 裡，Google Drive 顯示已連接。B：在製稿對話的 ＋ → Connectors 裡，Google Drive 的開關是打開的。</p>
+    </div>
+    <details class="gd-help">
+      <summary>找不到 Google Drive，或連不上？</summary>
+      <div class="body"><ul>
+        <li>連接後沒反應：瀏覽器可能擋了跳出視窗，允許後再按一次連接。</li>
+        <li>用公司或學校的 Google 帳號被擋：那邊的管理員可能限制連接，換成你要用的帳號，或請管理員開放。</li>
+        <li>B 的選單裡沒有 Google Drive：先確定 A 已經連好，再重新整理那個對話。</li>
+        <li>不用另外連 Google Docs、Gmail 或其他工具，這次只要 Google Drive。</li>
+      </ul></div>
+    </details>
+    <label class="gd-check" for="ck-3"><input type="checkbox" id="ck-3" data-ck="3"><span>A 和 B 我都做了<small>這只是你的備忘。資料讀不讀得到，要等我們確認。</small></span></label>
+  </section>
+
+  <!-- 4 done -->
+  <section class="gd-screen" data-screen="4" aria-labelledby="h-s4" hidden>
+    <div>
+      <h2 id="h-s4" tabindex="-1">三步都已經完成</h2>
+      <p class="gd-lead" id="done-count"></p>
+    </div>
+    <div class="gd-block">
+      <h3>現在的狀態（更新於 2026-10-24）</h3>
+      <p>帳號設定已完成，Google Drive 的讀檔和另存也測過了，這三步不用再做一次。</p>
+      <p style="margin:0">接下來怎麼用，請看上方「之後怎麼用」分頁。</p>
+    </div>
+    <p class="gd-note">自動製稿還在系統串接中，排程也還沒建立。現在還不能自動製稿、送 Notion、發通知或幫你收尾。</p>
+  </section>
+
+  <nav class="gd-nav" aria-label="上一步／下一步">
+    <button type="button" class="gd-btn" id="nav-prev">← 上一步</button>
+    <button type="button" class="gd-btn primary" id="nav-next">開始第 1 步 →</button>
+  </nav>
+
+  <footer class="gd-foot">
+    <h3>畫面不一樣？看官方說明</h3>
+    <p class="muted">這頁的圖是我們畫的示意圖。Claude 改版後位置可能不同，以官方說明為準：</p>
+    <ul>
+      <li><a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">怎麼開工具、裝寫稿包（Use Skills in Claude）</a></li>
+      <li><a href="https://support.claude.com/en/articles/10166901-use-google-workspace-connectors" target="_blank" rel="noopener">怎麼連 Google Drive（Use Google Workspace connectors）</a></li>
+    </ul>
+  </footer>
+</div>
+</main>
+
+<div id="page-tour" role="tabpanel" aria-labelledby="sw-tour" hidden>
+<p class="gd-tournote">這是 2026-10-23 的成品示範，保留原樣。裡面有些狀態已經過時，請以最上面的三行狀態為準。</p>
+<style>
+/* Layout: phone-first column that widens into a workbench; status is told by fill + border style + label, never color alone. */
+:root{
+  --bg:#f3f5f0; --surface:#ffffff; --sunk:#e8ece4; --ink:#1b2620; --muted:#55645a; --line:#d3dacf;
+  --ok:#2f6b45; --ok-soft:#e1efe4; --ok-ink:#ffffff;
+  --wip:#9a5512; --wip-soft:#fbeedd;
+  --host:#2e5a8a; --host-soft:#e3ecf7;
+  --demo:#6c4fa3; --demo-soft:#eee8f8;
+  --shadow:0 10px 30px rgba(27,38,32,.08);
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131915; --surface:#1b231e; --sunk:#232d27; --ink:#e7ede8; --muted:#a3b2a8; --line:#33413a;
+  --ok:#6fb98a; --ok-soft:#1f3527; --ok-ink:#0f1a13;
+  --wip:#e0a35e; --wip-soft:#3a2b19;
+  --host:#8db4e2; --host-soft:#1d2a3a;
+  --demo:#b9a0ea; --demo-soft:#2b2440; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131915; --surface:#1b231e; --sunk:#232d27; --ink:#e7ede8; --muted:#a3b2a8; --line:#33413a;
+  --ok:#6fb98a; --ok-soft:#1f3527; --ok-ink:#0f1a13;
+  --wip:#e0a35e; --wip-soft:#3a2b19;
+  --host:#8db4e2; --host-soft:#1d2a3a;
+  --demo:#b9a0ea; --demo-soft:#2b2440; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--host);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.shell{max-width:1080px;margin:0 auto;padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.phone .shell,body.phone .demo-bar .in{max-width:390px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--demo-soft)}
+.demo-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--demo-soft);color:var(--demo);border-bottom:1px solid var(--line)}
+.demo-bar .in{max-width:1080px;margin:0 auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:.86rem}
+.chipbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.86rem}
+.chipbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+header.top{padding-block:22px 4px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--ok);font-weight:700;margin:0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:.2em 0 .3em;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 .35em;text-wrap:balance}
+h3{font-size:1.02rem;margin:0 0 .25em}
+p{margin:0 0 .6em}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px}
+nav.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:500}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.view{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.phone .grid3,body.phone .grid2{grid-template-columns:1fr}
+@media (max-width:720px){.grid3,.grid2{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+ul.plain{margin:.3em 0 0;padding-left:1.2em} ul.plain li+li{margin-top:4px}
+/* status tags: fill + border style + text */
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap;border:1.5px solid transparent}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.tag.wip{background:var(--wip-soft);color:var(--wip);border-color:var(--wip);border-style:dashed}
+.tag.host{background:var(--host-soft);color:var(--host);border-color:var(--host);border-style:double;border-width:3px;padding:0 9px}
+.tag.demo{background:var(--demo-soft);color:var(--demo)}
+.tag.none{background:var(--sunk);color:var(--muted)}
+/* role panels */
+.role{border-top:5px solid var(--line)}
+.role.prog{border-top-color:var(--muted)}
+.role.ai{border-top-color:var(--ok)}
+.role.you{border-top-color:var(--host)}
+.role .k{font-size:.78rem;letter-spacing:.12em;font-weight:700;color:var(--muted)}
+.say{display:grid;gap:8px}
+.bubble{justify-self:end;max-width:min(100%,340px);background:var(--host-soft);border:1px solid var(--host);border-radius:16px 16px 4px 16px;padding:8px 14px;font-weight:700}
+.reply{justify-self:start;max-width:min(100%,460px);background:var(--sunk);border-radius:16px 16px 16px 4px;padding:8px 14px;font-size:.92rem}
+.nodo{display:flex;flex-wrap:wrap;gap:8px}
+.nodo span{border:1px dashed var(--line);border-radius:8px;padding:4px 10px;text-decoration:line-through;color:var(--muted);font-size:.9rem}
+/* timeline */
+.days{display:flex;gap:6px}
+.tl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.tl button{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
+.tl button[aria-pressed="true"]{border-color:var(--ink);box-shadow:var(--shadow)}
+.tl .t{font-weight:900;font-variant-numeric:tabular-nums;font-size:.95rem}
+.tl .n{min-width:0}
+.tl .tag{justify-self:start}
+body.phone .tl button{grid-template-columns:minmax(0,1fr)}
+@media (max-width:520px){.tl button{grid-template-columns:minmax(0,1fr)}}
+.detail{display:grid;gap:10px;align-self:start}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.phone .who{grid-template-columns:1fr}
+@media (max-width:720px){.who{grid-template-columns:1fr}}
+.who>div{border-radius:10px;padding:10px 12px;background:var(--bg);min-width:0}
+.block{border:1.5px dashed var(--wip);background:var(--wip-soft);border-radius:10px;padding:10px 12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+body.phone .split{grid-template-columns:1fr}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+/* research flow */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.phone .flow{grid-template-columns:1fr}
+@media (max-width:720px){.flow{grid-template-columns:1fr}}
+.flow>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.arrow{text-align:center;color:var(--muted);font-size:.9rem}
+.ladder{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+body.phone .ladder{grid-template-columns:minmax(0,1fr)}
+@media (max-width:720px){.ladder{grid-template-columns:minmax(0,1fr)}}
+.rung{border-radius:8px;padding:8px;font-size:.84rem;text-align:center;border:1.5px solid var(--line);background:var(--sunk);color:var(--muted)}
+.rung.known{background:var(--ok-soft);border-color:var(--ok);color:var(--ink);font-weight:700}
+.rung.todo{background:var(--wip-soft);border-color:var(--wip);border-style:dashed;color:var(--ink)}
+.rung.na{background:var(--surface);color:var(--muted);border-style:dotted}
+.rule{display:flex;gap:10px;align-items:baseline;border-bottom:1px dashed var(--line);padding:6px 0}
+.rule:last-child{border-bottom:0}
+.rule b{white-space:nowrap}
+/* status board */
+.status{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.status li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border-radius:10px;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface)}
+.status li.ok{border-color:var(--ok)}
+.status li.wip{border-color:var(--wip);border-style:dashed}
+.status li.host{border-color:var(--host);border-style:double;border-width:4px}
+ol.setup{display:grid;gap:10px;margin:8px 0 0;padding-left:1.4em}
+ol.setup li{padding-left:4px}
+ol.setup li .row{gap:6px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:.9rem;max-width:calc(100% - 32px);text-align:center}
+</style>
+
+<div class="demo-bar" role="region" aria-label="導覽說明">
+  <div class="in">
+    <span><strong>導覽展示</strong>　按鈕只換這頁的畫面，不會產稿、選稿或發通知</span>
+    <span class="row" style="gap:6px">
+      <button class="chipbtn" id="vw-phone" aria-pressed="false" type="button">手機寬度</button>
+      <button class="chipbtn" id="vw-desk" aria-pressed="true" type="button">桌機寬度</button>
+    </span>
+  </div>
+</div>
+
+<div class="shell">
+  <header class="top">
+    <p class="eyebrow">韭菜之聲・每週三、週五・2026/10/23 更新</p>
+    <h1>韭菜之聲工作台｜成品導覽</h1>
+    <p class="muted">做完之後長怎樣、你怎麼用、每天幾點誰在做什麼、研究怎麼查，還有今天真正做到哪裡。</p>
+    <div class="legend" aria-label="圖例">
+      <span class="tag ok">✓ 目前已核</span>
+      <span class="tag wip">施工中</span>
+      <span class="tag host">主持人動作</span>
+      <span class="tag demo">導覽展示</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="主要頁面">
+    <button role="tab" id="tab-use" aria-controls="v-use" aria-selected="true" data-view="use" type="button">成品與用法</button>
+    <button role="tab" id="tab-week" aria-controls="v-week" aria-selected="false" data-view="week" type="button">錄音日時間軸</button>
+    <button role="tab" id="tab-research" aria-controls="v-research" aria-selected="false" data-view="research" type="button">研究怎麼查</button>
+    <button role="tab" id="tab-today" aria-controls="v-today" aria-selected="false" data-view="today" type="button">今天實況</button>
+  </nav>
+
+  <!-- USE -->
+  <section class="view" id="v-use" role="tabpanel" aria-labelledby="tab-use">
+    <div class="card">
+      <div class="row between"><h2>先設定一次</h2><span class="tag wip">施工中・網頁版接線還在驗</span></div>
+      <p class="muted small">主要在 Claude 網頁版用。下面三步只要做一次，之後每集不用重來。</p>
+      <ol class="setup">
+        <li><div class="row between"><strong>裝上「韭菜之聲寫稿入口」</strong><span class="tag wip">安裝包做好・還沒裝</span></div><span class="small muted">在網頁版的 Customize → Skills 上傳安裝包。新版安裝包已做好，等審過才會裝到你的帳號。</span></li>
+        <li><div class="row between"><strong>開啟程式執行與檔案建立</strong><span class="tag host">主持人動作</span></div><span class="small muted">網頁版設定裡的 Code execution and file creation，寫稿入口要靠它讀檔、交檔。</span></li>
+        <li><div class="row between"><strong>連上你授權的私人交換區</strong><span class="tag wip">接線施工中</span></div><span class="small muted">程式把當集資料放進去，Claude 寫好的三份稿也從這裡交回。範圍只開給這件事用。</span></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>之後每集，你只要開口說一句</h2><span class="tag wip">施工中・還沒接通</span></div>
+      <p class="muted small">打開 Claude 網頁版，講下面兩句其中一句就開工。下面的對話是示意，不是真的對話紀錄。程式還沒把當集資料送進交換區時，Claude 只會回「待接線」，不會叫你自己補檔。</p>
+      <div class="grid2">
+        <div class="say card" style="background:var(--bg)">
+          <span class="tag demo" style="justify-self:start">示意・錄音前</span>
+          <div class="bubble">現在開始做Podcast</div>
+          <div class="reply">好，這集是第幾集、資料截到哪一天、研究包是哪一版，程式已經準備好了。我先讀研究包，研究完寫稿、自己審一遍，交三份原件給程式檢查。有缺的資料我會直接講缺哪一份。</div>
+        </div>
+        <div class="say card" style="background:var(--bg)">
+          <span class="tag demo" style="justify-self:start">示意・錄音後</span>
+          <div class="bubble">錄完了該收尾</div>
+          <div class="reply">收到。稿件現在鎖住不再改，接著接音檔、做逐字稿，對照你實際講的內容整理回饋。要不要發布，還是你決定。</div>
+        </div>
+      </div>
+      <h3 style="margin-top:14px">你不用再做的事</h3>
+      <div class="nodo"><span>每集搬檔案</span><span>核對檔案指紋</span><span>自己跑檢查程式</span><span>猜哪份稿是最新版</span></div>
+    </div>
+
+    <div class="grid3">
+      <div class="card role prog">
+        <p class="k">程式負責</p>
+        <h3>算得準、守得住</h3>
+        <ul class="plain small">
+          <li>準備固定的研究包：同一集、同一版資料，大家讀的都一樣。</li>
+          <li>數字、排行、日期、圖表位置都由程式算出來再畫圖卡，不靠 AI 估。</li>
+          <li>保存來源原頁和抓取日期，控制模型呼叫次數，斷線後從原地接續。</li>
+        </ul>
+      </div>
+      <div class="card role ai">
+        <p class="k">Claude 網頁版負責</p>
+        <h3>想清楚、講白話</h3>
+        <ul class="plain small">
+          <li>從交換區讀程式送來的研究包，判斷證據撐得到哪一步。</li>
+          <li>寫稿、下標題，再自己從頭審一遍。</li>
+          <li>交出三份原件給程式收件檢查；檔案指紋由程式算。</li>
+        </ul>
+      </div>
+      <div class="card role you">
+        <p class="k">主持人決定</p>
+        <h3>只做真的要你做的事</h3>
+        <ul class="plain small">
+          <li>確認本週有沒有交易、交易內容。</li>
+          <li>選稿、錄音。</li>
+          <li>要不要發布，一集一集決定。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>這頁和正式系統的差別</h2>
+      <ul class="plain small">
+        <li>這頁只是導覽，沒有連到正式資料或任何程式。按任何按鈕都不會產稿、選稿或傳訊息。</li>
+        <li>手機操作、Notion 全文讀回、Telegram 提醒、正式排程自動觸發，<strong>都還沒驗收完成</strong>，這頁不代表它們已經可用。</li>
+        <li>網頁版的寫稿入口安裝包（新版）已經做好，正在等審查；<strong>還沒安裝到你的帳號，交換區和收件也還沒接通</strong>。</li>
+        <li class="muted">桌面版相容：同一個寫稿入口之後也能在 Claude 桌面版用，交換區換成你授權的本機資料夾。這是之後的相容選項，現在不用設定。</li>
+        <li>新集「兩份稿比較」那條線，上一版驗證被退回，<strong>接線還在重驗</strong>；頁面上任何按鈕都不算真的製稿、通知或選稿。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WEEK -->
+  <section class="view" id="v-week" role="tabpanel" aria-labelledby="tab-week" hidden>
+    <div class="card">
+      <div class="row between">
+        <h2>錄音日當天，誰在什麼時候做什麼</h2>
+        <div class="days" role="group" aria-label="選擇錄音日">
+          <button class="chipbtn" data-day="wed" aria-pressed="true" type="button">週三</button>
+          <button class="chipbtn" data-day="fri" aria-pressed="false" type="button">週五</button>
+        </div>
+      </div>
+      <p class="muted small" id="day-note"></p>
+      <div class="block small"><strong>先講清楚：</strong>下面的時間是現有排程寫好的時間，本輪的調整還在施工，不是已經上線的保證。研究和寫稿要花多久每次不一樣，所以這裡不寫「幾點一定交稿」。</div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3>點一個時間點</h3>
+        <ol class="tl" id="tl" aria-label="時間軸"></ol>
+      </div>
+      <div class="card detail" id="step-detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section class="view" id="v-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+    <div class="card">
+      <h2>研究從哪裡開始</h2>
+      <div class="flow">
+        <div><h3>產業地圖</h3><p class="small">週三要講哪個產業，從產業地圖和當季催化事件排；漲完才回頭湊題目不算。</p></div>
+        <div><h3>全市場</h3><p class="small">週五「下週誰先表態」從全市場和產業研究挑，不拿固定追蹤名單代替。</p></div>
+        <div><h3>前集欠帳</h3><p class="small">前一兩集答應要追的事先列出來；上集講過的數字，沒有新用途就不再重講。</p></div>
+      </div>
+      <p class="arrow" aria-hidden="true">↓ 再往下挖到公司層級 ↓</p>
+      <p class="small">每一家公司都要回答：技術或產品變了什麼、做到哪一步（送樣、驗證、量產、訂單、出貨）、會不會反映在營收和獲利，以及<strong>下一次可以驗證的日子</strong>是哪天。</p>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>本週例子：800V 電源</h2><span class="tag wip">EP66 稿件互審中</span></div>
+      <p class="muted small">這三個是不同公司、不同階段的里程碑，用來說明研究怎麼分階段，不是買進排序。點一個看已知到哪、還缺什麼。</p>
+      <div class="row" role="group" aria-label="選擇案例" id="case-btns"></div>
+      <div id="case-body" style="margin-top:12px" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>資料從哪來</h2>
+        <div class="rule"><b><span class="tag ok">已在用</span></b><span class="small">FinMind 目前透過既有資料管理程式，提供股價、本益比、月營收、法人買賣這類行情與財務數字。錄音日當天程式不再向 FinMind 抓新資料，只讀已存好的。</span></div>
+        <div class="rule"><b><span class="tag ok">已在用</span></b><span class="small">公司原頁、法說會簡報 PDF、交易所公告：里程碑要回到這些原件才算數。</span></div>
+        <div class="rule"><b><span class="tag wip">施工中</span></b><span class="small">新聞只用固定版本原文的那條鏈已經驗過；即時抓 FinMind 原始資料的傳輸<strong>還沒接上</strong>。原本只有兩個新聞來源的問題，<strong>還不能說已經解決</strong>。</span></div>
+      </div>
+      <div class="card">
+        <h2>研究守的規矩</h2>
+        <div class="rule"><b>轉載</b><span class="small">同一篇新聞被多家轉載，只算一個來源，不算兩個獨立證據。</span></div>
+        <div class="rule"><b>送樣</b><span class="small">送樣、展示、驗證通過，都不等於接到訂單。</span></div>
+        <div class="rule"><b>取不到</b><span class="small">當天抓不到的報價就是缺，不當成零，也不用猜的補。</span></div>
+        <div class="rule"><b>交易</b><span class="small">只講你確認過的交易。10/21 之後沒有新交易。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODAY -->
+  <section class="view" id="v-today" role="tabpanel" aria-labelledby="tab-today" hidden>
+    <div class="card">
+      <div class="row between"><h2>2026/10/23（週五）真實進度</h2><span class="tag none">非即時・本頁更新時寫入</span></div>
+      <p class="muted small">這一頁不會自己更新，是導覽改版時照當下紀錄寫的。可以只看某一類：</p>
+      <div class="row" role="group" aria-label="篩選" id="today-filter"></div>
+    </div>
+    <ul class="status" id="today-list"></ul>
+  </section>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TAG={ok:"✓ 目前已核",wip:"施工中",host:"主持人動作",demo:"導覽展示",none:"未定"};
+const tag=(k,t)=>`<span class="tag ${k}">${esc(t||TAG[k])}</span>`;
+
+/* ---- timeline: times are the existing schedule; adjustments still under construction ---- */
+const DAYS={
+  wed:{note:"週三主講產業：題目從產業地圖排。圖卡兩組，各自完成，不卡錄音。",data:"15:01",topic:"產業地圖題目",cards:"兩組"},
+  fri:{note:"週五主講開獎和「下週誰先表態」：從全市場挑。圖卡三組，各自完成，不卡錄音。",data:"15:30",topic:"下週誰先表態",cards:"三組"}};
+function steps(d){const D=DAYS[d];return [
+  {t:"前一天",n:"備料",st:"wip",
+   p:"存好原文、來源日期、疑似同一事件的新聞群、前集還沒交代的事、資料和上次的差異。",
+   a:"先讀技術、訂單、公司和同業比較，提出可以被反駁的主張。",
+   h:"有特別想講的或本週交易，可以先補。",
+   b:"缺原文就列出缺哪一份，不用猜的補。"},
+  {t:"當天上午",n:"核對今天能不能用",st:"wip",
+   p:"核對集數、今天實際有沒有開盤、最新能拿到的是哪天的資料。",
+   a:"把"+D.topic+"的上游研究和主要反證做完。",
+   h:"不需要為了缺資料去補交易，也不用硬選股。",
+   b:"颱風臨時休市要看交易所實際公告，只看年度行事曆會判錯。"},
+  {t:D.data,n:"資料窗開啟",st:"wip",
+   p:"補今天的新資料、核對上市上櫃兩邊、把來源凍結成固定版本。之後 16:00、17:00、17:30、18:00 會再補抓還沒成功的部分。",
+   a:"只處理新事件造成的改判，不整篇重寫。",
+   h:"不用動作。",
+   b:"抓不到今天的報價時就停在缺口，不當成零。"},
+  {t:"16:30",n:"寫稿窗開啟（18:30 補跑）",st:"wip",
+   p:"資料齊了才叫 Claude 開工；寫完馬上接下一步，不等下一輪排程。",
+   a:"在同一包研究上研究、寫稿、自審，交出三份原件。",
+   h:"兩份稿比較、每份稿一次修改機會，照原本規則。",
+   b:"網頁版要真的接通、測過可以用，才會換成網頁版主筆。現在還沒接通。"},
+  {t:"17:30／18:15",n:"截止前備援檢查",st:"wip",
+   p:"看目前卡在哪一段，能合法續做就續做，不能就回報缺什麼。",
+   a:"不另外寫第三份稿，也不多花模型次數。",
+   h:"看得到卡在哪、誰負責、下一步是什麼。",
+   b:"已經錄過的集數不會被重新啟動。"},
+  {t:"稿件完成時",n:"檢查與互審",st:"wip",
+   p:"當場跑檢查、留收件紀錄，接著往下走。排程只當保險巡查。",
+   a:"整篇全文、圖卡原圖和縮圖互相審過。",
+   h:"選稿一定要你本人確認，系統不會替你選。",
+   b:"沒通過檢查就不會標成可錄。"},
+  {t:"21:00／22:00",n:"圖卡回報與截止",st:"wip",
+   p:"回報"+D.cards+"圖卡做到哪、缺什麼；22:00 之後不再開新的圖卡製作。",
+   a:"不會因為趕不上就換選股或改成空手。",
+   h:"通知要真的送到你的手機才算數，程式說「送出」不等於你已經看到。",
+   b:"真的提醒通知還沒驗收。"},
+  {t:"錄完",n:"停止改稿、轉錄、回饋",st:"wip",
+   p:"立刻停止改稿；接音檔、做逐字稿、整理口吻回饋候選。",
+   a:"對照你實際講的，哪裡跳過、哪裡自己加、哪裡改講，提出下集可以驗證的改善。",
+   h:"要不要發布，你決定。",
+   b:"沒有實際錄音檔，就不能拿草稿當成你講過的內容。"},
+  {t:"每六小時",n:"既有清理",st:"ok",
+   p:"既有的每六小時清理照常在跑，只清可以重新產生的暫存；證據要先保存、讀回核對過才會刪。",
+   a:"不需要 Claude 一直開著盯排程。",
+   h:"不用動作。",
+   b:"已錄原件、凍結的研究包、證據和鎖都不算暫存，不會被清掉。"}
+];}
+let day="wed", stepI=3;
+
+function renderWeek(){
+  $$("[data-day]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.day===day));
+  $("#day-note").textContent=DAYS[day].note;
+  const S=steps(day);
+  $("#tl").innerHTML=S.map((s,i)=>`<li><button type="button" data-step="${i}" aria-pressed="${i===stepI}"><span class="t">${esc(s.t)}</span><span class="n">${esc(s.n)}</span>${tag(s.st,s.st==="ok"?"✓ 已在跑":"施工中")}</button></li>`).join("");
+  const s=S[stepI];
+  $("#step-detail").innerHTML=`<div class="row between"><h2 style="margin:0">${esc(s.t)}・${esc(s.n)}</h2>${tag(s.st,s.st==="ok"?"✓ 已在跑":"施工中")}</div>
+    <div class="who">
+      <div class="role prog" style="border-top-width:4px"><p class="small" style="margin:0 0 4px;font-weight:700">程式</p><p class="small" style="margin:0">${esc(s.p)}</p></div>
+      <div class="role ai" style="border-top-width:4px"><p class="small" style="margin:0 0 4px;font-weight:700">Claude</p><p class="small" style="margin:0">${esc(s.a)}</p></div>
+      <div class="role you" style="border-top-width:4px"><p class="small" style="margin:0 0 4px;font-weight:700">主持人 ${tag("host","你")}</p><p class="small" style="margin:0">${esc(s.h)}</p></div>
+    </div>
+    <div class="block small"><strong>卡點：</strong>${esc(s.b)}</div>`;
+}
+
+/* ---- research cases: only stages backed by original pages; next dates as known ---- */
+const RUNGS=["技術展示","送樣","驗證認證","量產","訂單","出貨","營收獲利"];
+const CASES={
+  theme:{name:"800V 主題",known:-1,
+    sum:"既有機房的電源往 800V 升級，是本週研究方向（已通過獨立審查的方向，稿件本身還在互審）。",
+    has:["這是整個產業的方向，不是單一公司的訂單。"],
+    todo:["哪一家台廠真的拿到客戶驗收、交貨、產品營收，要一家一家看原頁。"],
+    counter:"採用開放標準的廠商有八十多家，展示或驗證合格都不能直接說成接單。",
+    next:"看各公司法說會原件"},
+  delta:{name:"台達",known:0,
+    sum:"10/15 在 OCP 大會做了整合展示。",
+    has:["原頁看得到的是「整合展示」這一步。"],
+    todo:["客戶有沒有驗收、何時交貨、會不會變成產品營收。"],
+    counter:"展示不等於訂單，也不等於這季就有營收。",
+    next:"10/29 15:00 法說會"},
+  liteon:{name:"光寶",known:2,
+    sum:"SiC 元件在驗證（qualification）階段。",
+    has:["原頁看得到的是元件驗證這一步。"],
+    todo:["有沒有進量產、接單、出貨。"],
+    counter:"驗證合格不等於接單或出貨，也不是和台達比高下。",
+    next:"時段原頁還沒實際打開核對，先列待核"}};
+let caseK="delta";
+function renderResearch(){
+  $("#case-btns").innerHTML=Object.entries(CASES).map(([k,c])=>`<button class="chipbtn" data-case="${k}" aria-pressed="${k===caseK}" type="button">${esc(c.name)}</button>`).join("");
+  const c=CASES[caseK];
+  const ladder=RUNGS.map((r,i)=>{let cls="na",lab="未逐一核";
+    if(c.known<0){cls="todo";lab="待驗";}
+    else if(i===c.known){cls="known";lab="已知";}
+    else if(i>c.known){cls="todo";lab="待驗";}
+    return `<div class="rung ${cls}">${esc(r)}<br><span style="font-size:.74rem">${lab}</span></div>`;}).join("");
+  $("#case-body").innerHTML=`<p><strong>${esc(c.name)}：</strong>${esc(c.sum)}</p>
+    <div class="ladder" aria-label="${esc(c.name)} 的階段">${ladder}</div>
+    <div class="grid2" style="margin-top:12px">
+      <div><p class="small" style="margin:0 0 4px">${tag("ok","✓ 已知")}</p><ul class="plain small">${c.has.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><p class="small" style="margin:0 0 4px">${tag("wip","待驗")}</p><ul class="plain small">${c.todo.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <p class="small" style="margin-top:8px"><strong>反例提醒：</strong>${esc(c.counter)}</p>
+    <p class="small"><strong>下一個驗證日：</strong>${esc(c.next)}</p>
+    <p class="small muted">「未逐一核」是指前面的階段這次沒有逐一找到原頁，不代表沒發生。</p>`;
+}
+
+/* ---- today: plain-language status as recorded 2026-10-23 ---- */
+const TODAY=[
+  {k:"ok",t:"EP65 已經發布",d:"官方 RSS 已確認上架。"},
+  {k:"ok",t:"10/21 之後沒有新交易",d:"你本人確認過。稿件不會補造成交日、張數或成本。"},
+  {k:"ok",t:"舊來源壓縮檔已存證回收",d:"五個舊檔先存成不公開版本、下載回來核對一致，才從機器上回收約 1.31GiB。最新版和驗收證據仍保留；每六小時清理照原樣在跑。"},
+  {k:"ok",t:"新聞固定版本原文鏈",d:"只用固定版本新聞原文的那條路已經驗過。"},
+  {k:"wip",t:"網頁版寫稿入口（Skill 0.4）",d:"改成以 Claude 網頁版為主的安裝包已做好，等審查；還沒安裝到你的帳號，也還沒實際用過。桌面版之後一樣能用，但不是這次的前提。"},
+  {k:"wip",t:"交換區與收件接線",d:"程式送當集資料、收回三份稿的那段還在接，沒接通前兩句口令只會回「待接線」。"},
+  {k:"wip",t:"新集兩份稿比較",d:"上一版驗證被退回，接線還在重驗，沒有算通過。"},
+  {k:"wip",t:"EP66 稿件",d:"主題是 800V 電源，稿件正在互審，還不是可錄版。"},
+  {k:"wip",t:"休市資料來源",d:"颱風臨時休市要看交易所實際公告，這部分的程式還在修。"},
+  {k:"wip",t:"即時行情原始資料接線",d:"即時抓 FinMind 原始資料的傳輸還沒接，來源擴充還不能說完工。"},
+  {k:"wip",t:"EP65 實際逐字稿",d:"還缺。雲端連 Firstory 被擋，拿不到實際音檔；不會拿草稿冒充你實際講的內容。"},
+  {k:"wip",t:"手機、Notion、Telegram、正式排程",d:"都還沒驗收完成。"},
+  {k:"host",t:"EP66：選稿、錄音、發布",d:"等稿件互審完成後由你決定。"}];
+let filt="all";
+function renderToday(){
+  const F=[["all","全部"],["ok","目前已核"],["wip","施工中"],["host","主持人動作"]];
+  $("#today-filter").innerHTML=F.map(([k,n])=>`<button class="chipbtn" data-filt="${k}" aria-pressed="${k===filt}" type="button">${n}</button>`).join("");
+  $("#today-list").innerHTML=TODAY.filter(x=>filt==="all"||x.k===filt).map(x=>`<li class="${x.k}">${tag(x.k)}<div><strong>${esc(x.t)}</strong><div class="small muted">${esc(x.d)}</div></div></li>`).join("");
+}
+
+/* ---- view switching (page-local only) ---- */
+const VIEWS=["use","week","research","today"];
+let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"use";
+function renderTabs(){
+  $$("nav.tabs [role=tab]").forEach(b=>{const on=b.dataset.view===view;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+  VIEWS.forEach(v=>$("#v-"+v).hidden=v!==view);
+  if(view==="week")renderWeek(); if(view==="research")renderResearch(); if(view==="today")renderToday();
+}
+let tt=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200);}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.view){view=b.dataset.view;renderTabs();return;}
+  if(b.dataset.day){day=b.dataset.day;renderWeek();toast(day==="wed"?"已切換到週三（導覽展示）":"已切換到週五（導覽展示）");return;}
+  if(b.dataset.step!==undefined){stepI=+b.dataset.step;renderWeek();return;}
+  if(b.dataset.case){caseK=b.dataset.case;renderResearch();return;}
+  if(b.dataset.filt){filt=b.dataset.filt;renderToday();return;}
+});
+document.addEventListener("keydown",e=>{
+  const tab=e.target.closest&&e.target.closest('nav.tabs [role="tab"]');
+  if(tab&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const t=$$('nav.tabs [role="tab"]');let i=t.indexOf(tab)+(e.key==="ArrowRight"?1:-1);i=(i+t.length)%t.length;view=t[i].dataset.view;renderTabs();t[i].focus();}
+});
+function setDev(d){document.body.classList.toggle("phone",d==="phone");$("#vw-phone").setAttribute("aria-pressed",d==="phone");$("#vw-desk").setAttribute("aria-pressed",d!=="phone");}
+$("#vw-phone").addEventListener("click",()=>{setDev("phone");toast("手機寬度（390px）預覽");});
+$("#vw-desk").addEventListener("click",()=>{setDev("desk");toast("桌機寬度");});
+renderTabs();
+})();
+</script>
+
+
+</div>
+<style>
+/* 導覽頁的全頁底色與頂端安全區色帶；成品導覽分頁仍用 V3 自己的底色。 */
+body{background:var(--gd-cream)}
+body::before{background:var(--gd-band)}
+body.on-tour{background:var(--bg)}
+body.on-tour::before{background:var(--demo-soft)}
+</style>
+<script>
+(function(){
+const ZIP_B64="[OMITTED EXACT ZIP bytes=160116 SHA256=99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c; REVIEW_ONLY_NOT_PUBLISHABLE]";
+const ZIP_NAME="jcv-podcast-writer-0.4.2.zip", ZIP_BYTES=160116;
+const ZIP_SHA="99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const KEY="jcv-setup-guide-v4";
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return {}}},
+  set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}}};
+const checks=store.get();
+
+/* ---- 頁面切換：之後怎麼用（預設）／第一次設定（已完成）／成品導覽（V3 原樣） ---- */
+const PAGES=["daily","setup","tour"];
+const TOUR_VIEWS=["tour","use","week","research","today"];
+function showPage(page){
+  PAGES.forEach(p=>{
+    const on=p===page;
+    $("#page-"+p).hidden=!on;
+    $("#sw-"+p).setAttribute("aria-selected",String(on));
+    $("#sw-"+p).tabIndex=on?0:-1;
+  });
+  document.body.classList.toggle("on-tour",page==="tour");
+}
+$$(".gd-switch [data-page]").forEach(b=>b.addEventListener("click",()=>{showPage(b.dataset.page);window.scrollTo(0,0)}));
+$(".gd-switch").addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const cur=PAGES.findIndex(p=>$("#sw-"+p).getAttribute("aria-selected")==="true");
+  const next=PAGES[(cur+(e.key==="ArrowRight"?1:-1)+PAGES.length)%PAGES.length];
+  showPage(next);$("#sw-"+next).focus();
+});
+
+/* ---- 回覆示範：只在這頁顯示說明，不送出任何東西 ---- */
+$("#demo-send").addEventListener("click",()=>{
+  const s=$("#demo-status");
+  s.textContent="這只是示範：沒有送出、沒有叫 Claude，稿子也沒改。真的要改，請到那一次的任務裡打字送出。";
+  s.className="gd-dlstatus ok";
+});
+
+/* ---- 一步一畫面 ---- */
+let screen=0;
+const NEXT_LABEL=["開始第 1 步 →","下一步：裝寫稿包 →","下一步：連 Google Drive →","看最後一步 →","回到第 1 步"];
+function render(focus){
+  $$(".gd-screen").forEach(s=>s.hidden=Number(s.dataset.screen)!==screen);
+  $$(".gd-progress [data-goto]").forEach(b=>{
+    const n=Number(b.dataset.goto);
+    if(n===screen)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");
+    b.classList.toggle("done",Boolean(checks[n]));
+  });
+  $("#nav-prev").disabled=screen===0;
+  $("#nav-next").textContent=NEXT_LABEL[screen];
+  $$("[data-ck]").forEach(c=>c.checked=Boolean(checks[c.dataset.ck]));
+  const n=[1,2,3].filter(i=>checks[i]).length;
+  $("#done-count").textContent=n?`你之前在這頁勾了 ${n}／3 步。勾選只是你自己的備忘。`:"";
+  if(focus){const h=$(`[data-screen="${screen}"] h2`);if(h){h.focus({preventScroll:true});}
+    $("#page-setup").scrollIntoView({block:"start"});}
+}
+function go(n){screen=Math.max(0,Math.min(4,n));render(true)}
+$("#nav-prev").addEventListener("click",()=>go(screen-1));
+$("#nav-next").addEventListener("click",()=>go(screen===4?1:screen+1));
+$$(".gd-progress [data-goto]").forEach(b=>b.addEventListener("click",()=>go(Number(b.dataset.goto))));
+$$("[data-ck]").forEach(c=>c.addEventListener("change",()=>{checks[c.dataset.ck]=c.checked;store.set(checks);render(false)}));
+
+/* ---- 下載寫稿包：內嵌原 ZIP bytes，先核對大小與內容再交給瀏覽器 ---- */
+function zipBytes(){const bin=atob(ZIP_B64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+async function digest(bytes){
+  if(!(window.crypto&&crypto.subtle))return null;
+  const d=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+/* Claude 原生頁面會擋一般網頁下載，要經 Claude 自己的「存檔」確認（downloads）；
+   本機瀏覽器開這個檔時沒有它，才退回一般下載。開頁就先取得，按鈕按下時不用等。 */
+const hostReady=(window.claude&&typeof window.claude.use==="function")
+  ?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+const say=(text,cls)=>{const s=$("#dl-status");s.textContent=text;s.className="gd-dlstatus"+(cls?" "+cls:"")};
+$("#dl-btn").addEventListener("click",async()=>{
+  const btn=$("#dl-btn");btn.disabled=true;say("準備檔案中……");
+  try{
+    const bytes=zipBytes();
+    const sum=await digest(bytes);
+    if(bytes.length!==ZIP_BYTES||(sum!==null&&sum!==ZIP_SHA)){say("檔案核對沒過，先不要上傳。回原對話說「寫稿包下載不了」。","bad");return}
+    const blob=new Blob([bytes],{type:"application/zip"});
+    const viaHost=await Promise.race([hostReady,new Promise(r=>setTimeout(()=>r(null),3000))]);
+    if(viaHost){
+      try{const r=await viaHost.save({filename:ZIP_NAME,data:blob});
+        say(r&&r.status==="saved"?"你按了同意，檔案已交給你的瀏覽器存檔："+ZIP_NAME+"。到「下載」資料夾找它。":"已處理下載請求。","ok")}
+      catch(e){say(e&&e.code==="declined"?"你按了取消，沒有下載。要下載再按一次。":e&&e.code==="rate_limited"?"已經有一個存檔確認開著，先處理那個視窗再按一次。":"這個畫面不能下載。回原對話說「寫稿包下載不了」。","bad")}
+      return;
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=ZIP_NAME;a.rel="noopener";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    say("已請瀏覽器下載 "+ZIP_NAME+"（檔案完整）。到「下載」資料夾找它；如果沒出現，看下面的說明。","ok");
+  }catch(e){say("下載沒成功。回原對話說「寫稿包下載不了」。","bad")}
+  finally{btn.disabled=false}
+});
+
+/* ---- 開頁：#setup 打開第一次設定；#tour 或成品導覽的分頁代號打開成品導覽；其他一律打開「之後怎麼用」 ---- */
+const pageFromHash=()=>{const h=location.hash.slice(1);return TOUR_VIEWS.includes(h)?"tour":h==="setup"?"setup":h==="daily"?"daily":null};
+showPage(pageFromHash()||"daily");
+window.addEventListener("hashchange",()=>{const p=pageFromHash();if(p)showPage(p)});
+render(false);
+})();
+</script>

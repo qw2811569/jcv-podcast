@@ -1,0 +1,10 @@
+{
+  "binding_ref": {
+    "bytes": 1525,
+    "path": "data/calendar-source-bindings/ep69/binding.json",
+    "sha256": "9faa65f350bd19784966934210347069261613cbce123746bb3d26585667aba3"
+  },
+  "contract": "calendar-source-binding-pin/v1",
+  "episode": "ep69",
+  "view_generation": "e136803251229e669830cb7176344d7b4e341bc29a251f0c01cc90cec58c360c"
+}

@@ -1,0 +1,1836 @@
+
+===== BEGIN PREFACE =====
+原Pi唯一初審：M supplied-text；0tools、0執行、0寫檔。此檔只是Root待pin的PREPARED_NOT_SENT原件，不曾送Pi。
+請現在獨立讀下列當前工單、全部產品/測試diff與必要同版context；不要以Root或作者摘要代碼判，不預設任何finding/verdict。
+只審M11產品/11原tests、F10–F19全部21最低groups。依完整工單獨立判caller接線、四真producer輸入closure與each-await/raw/manifest、金融口徑/日期、closed transport/private K/typed cause、fresh同步actual effect/ownlocks/cap/resume。九產品九tests無native delta不能當已完成，也不能把資料pending當免做frozen正常正例。
+所有authority與changed code完整內嵌；其餘未完整inline的Git/path只作readonly provenance，非要求外找的必讀材料。若實質判定仍缺context或raw，精確列缺項，不猜PASS或沒跑。
+U3只裁native U24多餘unchanged context，原ordered added/deleted raw byte lines全保；逐檔in-memory重建已等candidate整檔/blob/SHA。context補全段只省已在U3新側出現的行；依hunk +L行號與FILE L範圍合讀，每個requested range逐行exact全供。未列的unchanged部分並未宣稱全文inline。
+請回明確ACCEPT/REJECT/INCOMPLETE與範圍，按嚴重度列檔/行、現行契約與真碼因果；分清source問題、缺證、legacy既有行為。不要新增原工單以外的門，不提出自動修/重跑/新模型。
+
+===== END PREFACE =====
+
+===== BEGIN FULL_ACTIVE_WORK_ORDER_EXACT =====
+# M：原首次 source/test 作者工單
+
+## 本票作者現在要做的事
+
+這是 source/test 實作工單。收到含現在式 Root EXECUTE_NOW／current SUBMIT_RELEASE 與 exact seed 的實際 Cloud task 後，立即修改本票原 allowlist 並真採證，不停在 metadata／DRAFT，也不要求 Root 再放行一次。此時序只授候選開發，source 接受與最後 normal／整合門另計。你不是唯一作者，不 revert 他人，不改外部 checkout。
+
+一次首次 Cloud 實作、一次原獨立初審、原最多一次 targeted fix 不重置；後者仍須 Root 另具名派送。首次同一 Cloud 內最多3個有原件的開發驗證命令，只本票原 test paths（可選既有case）或 owned source 的 Node --check；0新 harness/probe/suite/shared recorder，不能用 shell 迴圈包更多組。每次先封該版 source pins、PID/實際argv/cwd/runtime/UTC/ns/exit/完整stdout/stderr與failure原件；dev RED 可以在此次原allowlist內修，但不能抹第一個失敗。純 read/Git/version/installed-manifest依賴盤點不算驗證命令。
+
+開發後 freeze final source-before/executed bytes，再跑本票原 selected 全部 paths／concurrency1／無filter 的 final focused 恰一次（總max4）。final 首次RED／partial／missing保原即停，跑後0source/test/expected/fixture改版、0重跑／probe；PASS亦不擴suite。normal／兩OS／effect groups 只認此完整final同版原件，不加多版footers。
+
+## 相對原 readiness 的精確 authoritative 覆蓋
+
+1. 原 READINESS_DRAFT／等待K接受／Root另RELEASE 是製備期歷史時序。執行時以當次實際prompt開頭的Root現在式grant及下列新ruling為準；未接受唯讀API可供候選開發，不冒已接受。此工單不授作者另開Cloud或改seed/refs。
+2. 原『首次RED即停』現在專指freeze後唯一final。開發最多3命令按新ruling分帳，所有RED/source版本/raw保原；不外推到V/S/K2或任何已用票。
+3. Cloud僅去原C04 --import及其dependencies.mjs兩個argv。原paths／順序／concurrency1／final無filter全部保。作者解析native真正絕對Node executable及真version，不執行literal placeholder、不借controller main node_modules、不install／造loader／降gate；真Node22仍記22。Root最終Node24/C04 focused、43union/fullK2/C14/四required同樹CI全保。
+4. 原表格accepted84 bytes只是歷史baseline；actual before/input只認Root本次新remote seed Git及作者native readback。舊V reader:117–124等dependency定位不是新candidate current版本宣稱。
+5. 原41/43rows/90最低groups與本票全部normal／金融／日期／legacy／兩OS／caps／typedcause／ownlocks義務不減。pending不能免frozen fixture能做的正常正例；不拿CASH/MISSED/WAITING/安全拒絕代STOCK正常，不捏交易／financial approval。K剩2與V/S已用R1不授修改。
+
+## 本票唯一 allowlist
+
+production:
+
+- podcast/tools/lib/trading-checkpoint.mjs
+- podcast/tools/run-cowork-handoff.mjs
+- podcast/tools/prepare-cowork-materials.mjs
+- podcast/tools/build-cowork-brief.mjs
+- podcast/tools/check-cowork-brief.mjs
+- podcast/tools/lib/podcast-source-freeze.mjs
+- podcast/tools/run-podcast-author-job.mjs
+- podcast/tools/promote-audience-brief.mjs
+- podcast/tools/promote-friday-events.mjs
+- podcast/tools/lib/audience-brief-revision.mjs
+- podcast/tools/collect-candidate-financials.mjs
+
+tests（final順序）:
+
+- podcast/tools/lib/trading-checkpoint.test.mjs
+- podcast/tools/run-cowork-handoff.test.mjs
+- podcast/tools/prepare-cowork-materials.test.mjs
+- podcast/tools/build-cowork-brief.test.mjs
+- podcast/tools/check-cowork-brief.test.mjs
+- podcast/tools/lib/podcast-source-freeze.test.mjs
+- podcast/tools/run-podcast-author-job.test.mjs
+- podcast/tools/promote-audience-brief.test.mjs
+- podcast/tools/promote-friday-events.test.mjs
+- podcast/tools/lib/audience-brief-revision.test.mjs
+- podcast/tools/collect-candidate-financials.test.mjs
+
+Cloud final argv template:
+
+[
+  "$ACTUAL_NODE_BIN",
+  "--test",
+  "--test-concurrency=1",
+  "podcast/tools/lib/trading-checkpoint.test.mjs",
+  "podcast/tools/run-cowork-handoff.test.mjs",
+  "podcast/tools/prepare-cowork-materials.test.mjs",
+  "podcast/tools/build-cowork-brief.test.mjs",
+  "podcast/tools/check-cowork-brief.test.mjs",
+  "podcast/tools/lib/podcast-source-freeze.test.mjs",
+  "podcast/tools/run-podcast-author-job.test.mjs",
+  "podcast/tools/promote-audience-brief.test.mjs",
+  "podcast/tools/promote-friday-events.test.mjs",
+  "podcast/tools/lib/audience-brief-revision.test.mjs",
+  "podcast/tools/collect-candidate-financials.test.mjs"
+]
+
+## 當前候選與 normal 邊界
+
+Root新seed將含三原R1完整native失敗與證據：V63/59/4/0skip；S-C16/15/1/0skip（產品async main已修，shell test regexp SyntaxError）；S-A67/64/3/0skip（legacy外部--out被無條件containment擋住）。三票未接受且R1均已用，V首metadata no-op負件亦保。它們只供唯讀dependency，不在本票補修。normal／雙OS仍缺必具名；依原frozen fixture可做的正例不能因pending省掉，不偽造accepted issuance／companion／owner交易／STOCK／金融核准。實際seed/branch/tree稍後由Root完整release固定；不得猜或把physical overlay當remote輸入。
+
+K2old34204/4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f、prepare-calendar、fixture／官方／PQ、K3a129與四legacy完整declaration/body全readonly；不採c836/U1failedprefix。不新加K→V→K gate、平台、schema、stagewrapper或callee票。共用closed4、closed7 companion與each-process真K private handle照原contract；descriptor/sidecar不是brand/lease/authority。所有source-critical保原typed object/code/critical/cause與K3cleanup，在business恢復／retry／receipt／下一actual write或start前停止；leaf最後且純同步，await在外，保原ownlock/cap/resume，source invalid不盲rollback canonical。
+
+## M caller 允用的原 API 與實際缺口
+
+M1：原 buildTrackingUniverseSnapshot／readCurrentTrackingUniverseSnapshot／trackingSnapshotFile 可在M caller組原持久化，保current/noop/locator/readback；private writeAtomic不是export，不能只guard spawn冒已封。
+M2：既有同步 preparePriorDebt({podcastDir,episodeArg,phase,write:true}) 可在caller leaf，保consumed/writing/manual。
+M3：既有同步exported main([...原args,'--podcast-dir',ROOT]) 可在caller leaf，保CAS與0/非0/raw/preconditions。
+M4：原公開compileSharedResearch／validatePacket／writePacket組原local packet/immutable/latest/publish receipt；conditional child／publisher等待在leaf外，不whole prepareSharedResearch包leaf，不新增publication authorization，未授外child具名交Root。
+M5：remote freeze與exit2 defer同家族，保原IMAP outer→等待完→source leaf→public protect/read/write；whole remote planner或自取outer的deferIndustryMap不可包leaf，source-critical不當普通exit2 defer後繼續。沒有現成guarded commit export；缺真seam就停在該actual mutation前具名回Root，不自派callee票或新stagewrapper。
+F13只用原最小pinned input-view／owned attempt stage，四真financial/history/doc/news producer輸入closure保；不copy全WT/authority bank/credential、不新wrapper。standalone financial canonical bound target無governed port時在fetch/raw/manifest前拒絕，算法／generic writeJsonAtomic不改。
+29-source notes僅M1–M5及同defer必要API段作閱讀地圖；不授S-B七port staging。其他readonlycallee只能原同步API／原既定最小stage。真V/S正常不足具名dependency，不能改外owner或省context跑mutating legacy。
+
+## 當前 Root ruling 全文
+
+BEGIN CURRENT ROOT RULING
+# Root：剩餘 M/T/R/X 候選開發與首次派送裁示
+
+這是本人原「繼續直到完成」、真Cloud平行與Root/Pi覆核施工範圍內的時序裁示，不是source接受。只授M11/T3/R4/X2各原scope、原selected20tests的候選source/test開發；四票各原首次實作尚未開始。K剩2先等closed-v3 producer seam/初始shell bootstrap/具名integration交接，不外推；新native schedule/Drive/grant/consumer也不塞入這20檔。實際作者仍須Root核新seed/prompt後各自具名SUBMIT。
+
+## 唯讀候選依賴與負件
+
+Root會以原4ddf/tree d586作parent，只把三張原R1的完整native delta原byte封成新Git候選。V container2 task_e_6adcd662df908323a7a516694738626f真63/59/4/0skip；S-C task_e_6adcd52fb9a88323ae2d815d765cc995真16/15/1/0skip，新shell test regexp SyntaxError，產品async main已修；S-A task_e_6adcd9d5901483239e21b51f948497c1真67/64/3/0skip，legacy外部--out被無條件containment擋住。原正常/雙OS仍缺，三R1全部已用、未接受、沒有新作者修輪。V首metadata no-op及其負件也保。新候選包含完整失敗測試和證據，不把它們丟掉或聲稱成功；不能以M/T/R/X開發替別票補修、改外owner或把foreign gate複製成自己checker。
+
+這只把已讀核、未接受的API版本給後續consumer唯讀開發；不套Root/K2 physical tree/index，不改main，不新WT，不部署。K2old4d64、prepare-calendar、fixture/官方/PQ、K3a129與四legacy全frozen；不採c836或U1failedprefix。Source接受、合法STOCK/normal資料、原92/43rows/90分類/fullK2/C14/同版四required CI/native/formal全部held。
+
+## 尚未派送四票的開發檢查與唯一封版
+
+只對尚未執行的M/T/R/X首次作者工單改採有限開發檢查；不追溯放寬任何已執行票，也不是新增Cloud修輪。每票仍一次Cloud實作、一次原獨立初審、最多一輪原targeted fix；後續修正仍須Root具名派送，不自行重送或擴scope。
+
+每票首次Cloud內最多 **3個作者啟動的開發驗證命令**，只用本票原test paths（可選既有case）或自有source的Node --check；0新testpath/suite/standalone probe/harness/sharedrecorder。每命令先封實際source版，再保PID/argv/cwd/runtime/UTC/ns/exit/完整stdout/stderr及失敗原件，不能用最終成功覆舊失敗或捏before。讀檔/git/版本/installed manifest的純依賴盤點不算產品驗證。Node test runner內建workers/原tests的兩OS子程序不另計作者命令，但逐原件採證；不以一個shell迴圈包多組額外驗證規避三次上限。
+
+開發完成後封final source-before/executed bytes，跑 **原selected全部paths、concurrency1、無filter的focused恰一次**。這是第四個最多命令，與開發檢查分帳；封版首次RED保原/partial/missing即停，跑後source/test/expected/fixture不得改一byte、不重跑、不多probe。通過亦不擴suite。unique效應/normal/兩OS只認此完整封版同版原件，不加多版footers充90分類/coverage。真依賴無法使用，具名交缺項與未驗範圍；不能先啟已知會越界的producer、不省context跑mutating legacy、不用stub/fake K/Node/行情/金融核准冒正例。
+
+## 原接口與命令、Done保持
+
+原operation selectors先選E；closed4 context/descriptor fulltriple、ownB/G/root/date/purpose/實際range union、最後同步fresh leaf、typed原物件/cause、K3cleanup、durable cap/resume與ownlock全照已封contract。共用JSON或companion不是authority；每process真K private handle；source-critical後下一實際mutation停止、不得business rollback/FAIL receipt洗回。原legacy assertions、金融/日期/已錄發布/原source authority不改。
+
+M可用原caller已採的pure/synchronous公開API按effect包leaf，不新增不必要callee票；異步/remote/內含child的callee不得整段包leaf。原既定最小pinned input-view/stage只做真readonly producer資料轉運，不copy全WT/authority bank/credential；必要缺port回Root。S-B七Node ports staging解釋尚待獨立設計裁定，不自動外推。
+
+Native Cloud實際執行命令只移除原C04 --import dependencies.mjs：它硬指controller main node_modules/ajv，不能拿去remote或另造loader。其餘本票原selected paths/concurrency/cases不變，第一executable記native實際絕對Node及真version，不把Node22冒Node24、不install/borrow其他checkout。Root/controller原Node24/C04必要focused、完整43union/fullK2/C14/四required同一整合樹CI不因此縮減。
+
+每票正常publiccaller和原最低effect groups逐actual phase/await/catch/resume展開；A/B真兩OS在leaf外barrier，foreign改已bound ref後下一actual start/write counter0，保先前合法effects/budget、target bytes/SHA/inode/missing與actualtyped error/cause/cleanup。V/S/M/R資料整合未具就具名PENDING，不以CASH/MISSED/WAITING/safe拒絕代normal，也不以pending免frozen fixture可做的正例。T真now與不回填來源、M/R/X資料/費用/Notion邊界全照原工單。
+
+這些新派送工單需用現在式Root執行grant作actualprompt開頭、完整fresh共同頁及所有not-in-seed必讀authority全文inline；製備metadata的DRAFT不得讓實際作者停等。Source/code只由具名真Cloud作者改原allowlist；Root只封metadata/原件和新候選Gitobjects，原Pi只supplied-text 0tools語意覆核。完整失敗/未驗原件不刪、不歪改，所有最終接受門保持。
+END CURRENT ROOT RULING
+
+## 本次唯一 exact source 與 actual before
+
+Cloud branch p3/s2-consumer-candidate-r1-20261025；seed 5af50c29b1391e99cf8d309ae2acbcc87597a45d；tree 9c3626d556b17c8c3c2957d3f247f10e42909e37；parent4ddf。Git source identity github.com/qw2811569/jcv-podcast.git。每票只本票allowlist，其他20檔owner／V/S/K/fixture全readonly。
+
+RootR2／K2 physical HEAD及overlay是controller觀測，不是Cloud source；不要求它們等seed、不切它們refs。作者先在native Cloud workspace核本票Git輸入與actual runtime，再做own source/test；每個dev／final before採該次實際bytes，不把controller歷史pin冒本次before。
+
+## 歷史原工單全文：scope／Done原件，舊派送時序由上方裁示覆蓋
+
+BEGIN FULL HISTORICAL ORIGINAL WORK ORDER
+# M：剩餘S2 readiness草案
+
+READINESS_DRAFT_NOT_RELEASED。owner＝Root後續具名的原M單一source worker；本文件不seed/submit，不授Cloud/Pi/WT/source/test執行。你不是唯一作業者，不revert他人。先讀README.md共同contract、source-test-pins.json及dependency-pins.json；原一次實作/一次獨立審/至多一次定點修正不重置，已耗/剩餘由Root ledger封定。
+
+## 唯一source與真實before pins
+
+基底 RootR2 84ee22d780edcc1f1f0a15dc93d5d7c6d4645458；下列working bytes逐件等該Git blob，未實作本票S2 hunks。完整blob/test pins見source-test-pins.json，其餘產品／tests／fixture／policy／credentials唯讀。
+
+| source（前綴podcast/tools/） | bytes | SHA256 |
+|---|---:|---|
+| `lib/trading-checkpoint.mjs` | 20890 | `f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8` |
+| `run-cowork-handoff.mjs` | 23694 | `c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e` |
+| `prepare-cowork-materials.mjs` | 25928 | `a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543` |
+| `build-cowork-brief.mjs` | 158930 | `fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207` |
+| `check-cowork-brief.mjs` | 13694 | `3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306` |
+| `lib/podcast-source-freeze.mjs` | 7886 | `bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e` |
+| `run-podcast-author-job.mjs` | 85115 | `9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc` |
+| `promote-audience-brief.mjs` | 25777 | `796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f` |
+| `promote-friday-events.mjs` | 12111 | `ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575` |
+| `lib/audience-brief-revision.mjs` | 34851 | `e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5` |
+| `collect-candidate-financials.mjs` | 61373 | `7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2` |
+
+只可編輯下列原existing/已准new test；不刪／弱原assert、不新增testpath：
+
+- `podcast/tools/lib/trading-checkpoint.test.mjs`（原34）
+- `podcast/tools/run-cowork-handoff.test.mjs`（原34）
+- `podcast/tools/prepare-cowork-materials.test.mjs`（原34）
+- `podcast/tools/build-cowork-brief.test.mjs`（原34）
+- `podcast/tools/check-cowork-brief.test.mjs`（原34）
+- `podcast/tools/lib/podcast-source-freeze.test.mjs`（原34）
+- `podcast/tools/run-podcast-author-job.test.mjs`（原34）
+- `podcast/tools/promote-audience-brief.test.mjs`（原34）
+- `podcast/tools/promote-friday-events.test.mjs`（原34）
+- `podcast/tools/lib/audience-brief-revision.test.mjs`（原34）
+- `podcast/tools/collect-candidate-financials.test.mjs`（原34）
+
+## 精確施工與正常路線
+
+F10/11保 checkpoint/event outer、consumed ownership及各集 own B；audience canonical/marker/companion、Friday原pair各 actual write最後fresh。F12 revision record與pointer分開守，保durable cap/accepted lineage，late drift不refund/rebuy。
+
+F13在四個await前建立最小pinned input view／owned attempt stage，原financial/history/doc/news真producer只寫stage；parent持primary root私有handle，回來按每raw/material/receipt canonical群fresh同步採用。stage不是authority；不copy全WT/source bank/credentials。collect-candidate-financials直呼bound canonical root須在fetch/raw/manifest write前拒無治理port，財務計算/格式及generic writeJsonAtomic不改。
+
+F14/15正常research/writing builder真寫JSON/MD/companion，required_inputs/source_policy帶同B/G及既有frozen research集合。F16純authorContext唯讀，真atomic(contextPath)及brief/prompt在author parent守。F17 method snapshots/source-freeze兩群各守；不晚收未bound來源、不重寫consumed freeze。F18各stage/attempt/active PID/await後state、unknown/failure逐群fresh。F19 runAuthorChild:184/191自己direct spawn，需guard真syscall＋同步onSpawn；只接lib/run-child不能封此洞，等待在leaf外。
+
+正常正例：同一合法V P1→真handoff/materials/research checker→writing/checker→author context/freeze，全部從正常public入口達effect；隔離fixture/party與價格明標synthetic，不造owner/官方原件或交易。
+
+## CLI/API
+
+保各檔原operation --episode/--phase research|writing/--mode/--write/--check/--podcast-dir；author只原--check或--resume-authority FILE --authority-sha256 SHA，實際E由原registry/role決定。新profile CLI才加共同closed4；pure checkpoint/freeze/revision helper只收parent已驗typed context，不能另創CLI/JSON authority。
+共同closed4、descriptor closed3/fulltriple、companion closed7/refs closed3/generations closed1及raw duplicate-key拒絕全照README；不得第二品牌/schema/error/lock，四個V legacy function declaration/body bytefrozen。source critical/code/cause與CHILD_START_CLEANUP_INCOMPLETE不得降business成功/重購。
+
+## 原rows／有限effect群
+
+F10, F11, F12, F13, F14, F15, F16, F17, F18, F19，21個最低分類不是case數或coverage。逐actual stage/iteration/phase/await/resume/catch/finalcleanup展開，不能一helper例抵全群。
+
+| group | 原effect義務 |
+|---|---|
+| F10-E01 | audience canonical/marker/companion pair |
+| F11-E01 | event review/forward pair + companion |
+| F12-E01 | accepted revision record |
+| F12-E02 | accepted revision pointer |
+| F13-E01 | minimal pinned input-view create/compare before any subproducer |
+| F13-E02 | financial staged material canonical port + receipts |
+| F13-E03 | history staged material canonical port + receipts |
+| F13-E04 | documents staged material canonical port + receipts |
+| F13-E05 | news staged material canonical port + receipts |
+| F13-E06 | standalone financial bound-root guard before fetch/raw/manifest write |
+| F14-E01 | research brief JSON/Markdown/companion group |
+| F15-E01 | writing brief JSON/Markdown/companion group |
+| F16-E01 | author parent atomic contextPath |
+| F16-E02 | author parent atomic brief/prompt |
+| F17-E01 | bound method snapshot group |
+| F17-E02 | source-freeze group |
+| F18-E01 | author planned stage/state |
+| F18-E02 | author durable budget/attempt reservation |
+| F18-E03 | author active-child/PID bookkeeping |
+| F18-E04 | author post-child/unknown/failure state |
+| F19-E01 | runAuthorChild actual spawn syscall + synchronous onSpawn bookkeeping |
+
+每群都要同normal public caller真抵effect，另兩獨立OS A/B：A固定ownB/G、leaf外barrier→B漂移已bound ref→A下一真effect delta0，exact typed code/cause＋獨立counter＋target bytes/SHA/inode或missing狀態自barrier不變；PID/start/argv/runtime/clock/stdout/stderr/exit全保。每actual子phase及async返回後展開，已合法effects/budget不抹掉，own stage/lock cleanup另列。只讀checker/plan不冒normal effect。
+
+## 依賴阻點／停止線
+
+- True normal research/writing/freeze requires same-tree S inputs and V legal same-subject issuance/ownB/G, not fabricated accepted issuance/companion. Candidate source work requires new Root release; old V/S-only ruling does not authorize M.
+- prepareCoworkMaterials awaits financial/history/doc/news producers that write before return. Minimal pinned input view + owned stage must preserve each real readonly producer input closure; unknown dynamic files/ports go to Root, no full checkout or authority copy.
+- run-cowork-handoff also dispatches readonly writers (sync-tracking-universe, prepare-prior-debt, prepare-industry-map-week, prepare-shared-research/prepare-industry-map when selected); matching profile ports are not authorized by these 11 hunks. Enumerate actual selected branch and report exact missing port before mutating child.
+- Current V loadResearchMainlineCalendarForIssuance:117-124 only handles v2/v3 and returns null for v4; V-owned v4 reader/semantic gate must be completed/sealed before full normal consumption; do not patch V from M.
+
+## 交付／Done／拒收／rollback
+
+Root另RELEASE且source完成後，作者與controller各一次必要focused，既有Node24/C04 dependency loader，不install/stub/改runtime lists；命令是 `ACTUAL_NODE_BIN --import ./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs --test --test-concurrency=1` 後接本票上述tests。原34之外的regression不可因此取得編輯權，43union不在子票跑。
+
+交本票完整native source/test diff、真task/status/READY、同版pins/protected readback、每actualeffect census及normal/兩OS原件；首次RED保留，未過就INCOMPLETE，不自修/重派/重跑洗綠。Done＝所有列群展開並有正負真證＋legacy全保＋Root/原獨立審同subject窄接受；data/readonly port未到仍交具名PENDING，不能關整包Done或免做正例。API必要變動回原owner一次修/重封，不在本包改readonly依賴。任何越scope、fake B/issuance/companion、弱assert或把安全拒絕當normal均拒收。rollback只不採own hunks，保raw與既有refs/locks/額度/已錄發布事實，不回退別人。
+
+本草案0產品/tests/index/refs/Cloud/Pi/seed/submit；原92、41existing+1new、43rows/90minimumgroups、同版fullK2/C14/CI、native/formal與final source接受仍held。
+END FULL HISTORICAL ORIGINAL WORK ORDER
+
+## 現在式執行界線再次確認
+
+現在執行本票原source/test首次實作；歷史DRAFT／0source／等Root另RELEASE／舊C04 import／第一個dev RED停是歷史製備限制，不能作本次停等理由。最多3 dev＋freeze後原unfiltered selected final一次，final後0改版／重跑；不增加Cloud／review／targetedfix輪數。source接線與真normal全部義務照原，沒有授予範圍之外修正。
+
+===== END FULL_ACTIVE_WORK_ORDER_EXACT =====
+
+===== BEGIN COMMON_CONTRACT_EXACT_README_LINES_9_25_CURRENT_TIMING_OVERRIDDEN_BY_ACTIVE_WORK_ORDER =====
+新profile consumer整組：`--podcast-root ABS --calendar-source-episode epN --selection-date DATE --calendar-source-json JSON`。ABS=physical repo/podcast，DATE只B.selection_date。JSON單一argv、closed `{profile,binding_ref:{path,bytes,sha256},view_generation}`，拒unknown/duplicate/missing/wrongtype；按raw bytes辨重複key，不能JSON.parse覆寫後Object.keys才看。operation仍由原positional/--episode/registry/clock/scheduled選E再比context；context不選集、不豁免時間/金融門。--podcast-dir併存時physical root相同；writer不新增--now，scheduled不加operation --episode。
+
+每process取真K private handle；CLI JSON/companion不是brand/lease。缺descriptor、partial或已boundtarget缺owned B/PIN皆typed critical，不能補值、ambient換新B或fallback legacy。只真無owned bound evidence且沒選新branch保原legacy。已consumed/issued讀自己immutable B/G。root/E/date/purpose/actual demand union⊆B.range⊆G.scope/cutoff均核；exceptions=[]仍讀五refs及所有receipt/registry/policy/authority。沿K CalendarSourceBindingError code/critical/cause，effect自己的error保identity，K3 cleanup-incomplete/code/cause/log_fd_closed/group_gone真值不可被business127/catch/retry吞。
+
+companion固定actualPayloadPath+'.calendar-source.json'；closed7＝contract/artifact_ref/binding_ref/episode/date/purpose/generations。refs各closed3 path/bytes/sha256，generations closed1 view_generation。每fixedtarget各配自己的sidecar，原始bytes/fulltriple；checker前釘draft pair，等待外置，最後leaf重讀exact checked pair/ownB/fullrefs再同步promotion。final sidecar只artifact_ref.path語義轉canonical，不宣稱兩rename天然原子；半對不消費，source invalid不blind rollback。checker零寫，不補PIN/companion。
+
+## 共同source與鎖邊界
+
+K2 current8f2 helper34204/4d644e0…及prepare CLI/真官方資料為UNACCEPTED observation；K3 a129…僅窄接受待exact整合；VS87全部候選未accepted。所有exact SHA在dependency-pins.json，Root要freeze新的同版seed，不拿84ee冒已有K2/K3。既有K2 admission-order負件/捕獲未採helper不覆成green；calendar測試handoff未定不冒final test seal。
+
+source leaf最後取、不跨await，不在onSpawn/checker重入同leaf；sourceerror後下一actualmutation停止，不能先寫failure/rollback/index/receipt。outer依原job/writer/settlement ownership，BUSY不搶鎖/按age刪鎖。K2 current lock為data/calendar-source-bundles.lock，原default closure bundleRoot+'.lock'應為同實體；新closure-to-producer seam尚未封，見K票，不造第二bank/lock協議。
+
+四個V legacy function declaration/body逐byte封定：parseResearchMainlineTradingCalendar、loadResearchMainlinePolicyLineage、expectedResearchMainlinePolicyEntry、assertResearchMainlinePolicyRefIsEffective。body SHA及current exact declaration presence見dependency-pins；不得往其中/共用policy/date validators/module-init插K read/PIN/leaf形成遞迴。v4只能在原V高層/獨立dispatch完成，其他包不得順改V。issuance-v4是表示契約，不是policy-v4；v1–v3 closedkeys/raw/replay、P/Q authority、經濟/價格/sequence/party/time gates全部保。
+
+## source開發與正常資料證明分開
+
+Root另授時五包可在唯一source範圍候選開發，沒有M/T/R/X互改source的授權；fullnormal仍沿 K producer→V合法STOCK P1→S material inputs→M research/writing/author freeze→R cards/release→X delivery/web，T用V自己issuance做terminal/settlement/verdict。未accepted不是免做normal的理由；資料未具明列PENDING，不造acceptedissuance/owner交易/未來公告/companion、不以CASH/MISSED/WAITING安全拒絕代STOCK。F34保真now/no backfill，V的futureclock injection不轉授T。每run真normal及兩OS各actualphase證明照原43row/90分類展開；分類數不當case/coverage相加。
+
+===== END COMMON_CONTRACT_EXACT_README_LINES_9_25_CURRENT_TIMING_OVERRIDDEN_BY_ACTIVE_WORK_ORDER =====
+
+===== BEGIN NATIVE_VERSION_AND_EVIDENCE_FACTS =====
+{"owner":"M","task_id":"task_e_6adce5b8f368832393104aa711879ad0","seed":"5af50c29b1391e99cf8d309ae2acbcc87597a45d","tree":"9c3626d556b17c8c3c2957d3f247f10e42909e37","READY_original":"[READY] Execute initial Cloud implementation task\njcv-p3-review  •  8m ago\n+114/-3 • 4 files\n","READY_observed_at_utc":"2026-10-24T17:15:33.977416+00:00","full_once":{"bytes":26696,"sha256":"06d7a8b3844372ff55f7320d85809bc537b71f0b9db4e84505270273490d5bcd","exit":0,"at_utc":"2026-10-24T17:16:40.206941+00:00"},"native_files":4,"scope_or_decode_negatives":[],"raw_readbacks":[],"author_metadata_readbacks":[],"author_dev_commands_raw":"NOT_DELIVERED; count/runtime/argv/source-before/exit/failures UNKNOWN","author_final_focused_raw":"NOT_DELIVERED; TAP/footer/first-RED/runtime/before-executed-after UNKNOWN","normal_and_two_OS_actual_effect_raw":"NOT_DELIVERED; effect counters/typed cause/cleanup/target-byte-SHA-inode-time receipts UNKNOWN","interpretation":"READY/diff CLI exit0 proves retrieval only. Missing delivery does not prove commands were not run. No self-report is treated as raw execution evidence.","budget":"One original initial Cloud implementation used; this is preparation for its one original independent INITIAL review. No review call or targeted-fix release here; no reset.","acceptance":"ALL_UNACCEPTED; source adoption/normal/STOCK/integration/43rows90groups/fullK2/C14/same-tree required CI/native/formal held.","controller_this_preparation":{"product_tests":0,"model_Pi_Cloud_calls":0,"apply":false,"source_test_index_refs_writes":0}}
+
+===== END NATIVE_VERSION_AND_EVIDENCE_FACTS =====
+
+===== BEGIN ALL_OWNED_VERSION_PINS =====
+{"columns_changed":["path","seed_blob","seed_bytes","seed_sha256","native_blob","native_bytes","native_sha256"],"changed_native_blobs_not_runtime_proof":[["podcast/tools/lib/trading-checkpoint.mjs","a604296fe83582475e506b8bbf951da607e8f523",20890,"f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8","6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f",24328,"cfad2c67bebe6e6be3eb50c1ba944ef975b29983db384128df40e688132bbdcb"],["podcast/tools/collect-candidate-financials.mjs","62280c577c3ca2e42d8499ce0cac6454b24537ab",61373,"7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2","a5cf8ff5163b64a7261494e269b283e860da68bc",62893,"bafffac7657ede00c1c65e3152555627cb74535c01065ec40d5c798c78d00ad6"],["podcast/tools/lib/trading-checkpoint.test.mjs","8d5eeaa92320cffa65d1735acc8457b2f0e00220",30643,"d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2","9044b180b47a9a656fe3d5103ef573eb1f30bb1f",31658,"db5d89d4a293e8d1395a42893d1cdcd0c76460716fc100c1dae5842eea810ab9"],["podcast/tools/collect-candidate-financials.test.mjs","c336ecc88a396466c971889dd283eb74e60e50e6",54494,"1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4","ca087e0543432e2a083deaf463163212cc3eb9d7",55156,"d56b135ad19ad73736c66e25dc0d0a205f6a40e4e248415e8d2727c6e54f3be2"]],"columns_unchanged":["path","seed_blob","seed_bytes","seed_sha256"],"unchanged_or_undelivered_exact_seed_only":[["podcast/tools/run-cowork-handoff.mjs","42f498a1fb2d14949ade30b50bcef6d17153550a",23694,"c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"],["podcast/tools/prepare-cowork-materials.mjs","4f416be46236eb6144b9dbc5427ea46ed771d0e6",25928,"a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"],["podcast/tools/build-cowork-brief.mjs","19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",158930,"fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"],["podcast/tools/check-cowork-brief.mjs","bdb6279989acd527b501488a6a06bdbe53d2565f",13694,"3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"],["podcast/tools/lib/podcast-source-freeze.mjs","25316484ddb319f3f484829528f76bf04c855132",7886,"bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"],["podcast/tools/run-podcast-author-job.mjs","943c354a89da3e0d6a14d070c26bd8fa45219927",85115,"9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"],["podcast/tools/promote-audience-brief.mjs","5134d6fea0ddf2170949720e5dd24380a64b6271",25777,"796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"],["podcast/tools/promote-friday-events.mjs","4655a5c92ee210f8da9d55934a61ae417855798b",12111,"ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"],["podcast/tools/lib/audience-brief-revision.mjs","7bda2c03694823613b5eba1e4c87e9330caaebfe",34851,"e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"],["podcast/tools/run-cowork-handoff.test.mjs","c7dd3e11b8128c3ead2e2215d948a22056415b76",40485,"94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"],["podcast/tools/prepare-cowork-materials.test.mjs","c56f7e3e88ed9df4ea757f95eee23f82353f6003",28438,"1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2"],["podcast/tools/build-cowork-brief.test.mjs","4fcf4c71dfde15d805cafeb5b64d11afe5463725",251694,"3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"],["podcast/tools/check-cowork-brief.test.mjs","24a944201be86287c186e86c22afeacb1fe3adca",19364,"e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"],["podcast/tools/lib/podcast-source-freeze.test.mjs","1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",16710,"781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"],["podcast/tools/run-podcast-author-job.test.mjs","1fbc383ce6cf749791c1bd7f723e1c36f6965702",144391,"2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"],["podcast/tools/promote-audience-brief.test.mjs","ce25582d9ba3dea42094709a4df398ca103dee94",47314,"debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40"],["podcast/tools/promote-friday-events.test.mjs","f83cd4765fd44c8ae9529cd3025ee45051b08796",51270,"3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b"],["podcast/tools/lib/audience-brief-revision.test.mjs","67ec2407bb2d277fb916cb89f68e532cbc41817d",30124,"f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a"]]}
+
+===== END ALL_OWNED_VERSION_PINS =====
+
+===== BEGIN ALL_PRODUCT_AND_TEST_HUNKS_EXACT_ORDERED_CHANGED_BYTES =====
+diff --git a/podcast/tools/collect-candidate-financials.mjs b/podcast/tools/collect-candidate-financials.mjs
+index 62280c577c3ca2e42d8499ce0cac6454b24537ab..a5cf8ff5163b64a7261494e269b283e860da68bc 100644
+--- a/podcast/tools/collect-candidate-financials.mjs
++++ b/podcast/tools/collect-candidate-financials.mjs
+@@ -44,6 +44,10 @@
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { fileURLToPath } from 'node:url'
++import {
++  parseCalendarSourceTransport, openCalendarSourceTransport, withCalendarSourceEffect,
++} from './lib/trading-checkpoint.mjs'
++import { readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+ 
+ import { sha256 } from './lib/market-fetch.mjs'
+ import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+@@ -831,6 +835,7 @@
+   politeDelayMs = 1200,
+   mopsFetchOptions = {},
+   allowSystemicGap = false,
++  calendarSourceHandle = null,
+ } = {}) {
+   ensure(typeof episodeArg === 'string' && /^ep\d+$/u.test(episodeArg), `--episode 要是 ep<N>，收到 ${episodeArg}`)
+   ensure(/^\d{4}-\d{2}-\d{2}$/u.test(String(asOfDate ?? '')), `--as-of 要是 YYYY-MM-DD，收到 ${asOfDate}`)
+@@ -840,6 +845,15 @@
+   ensure(new Set(ids).size === ids.length, 'stockIds 有重複')
+   if (selectionContext !== undefined) validateSelectionContext(podcastRoot, selectionContext)
+ 
++  // A bound canonical root may only be written through a process-private
++  // handle.  This check precedes fetch and every raw/manifest mutation; a JSON
++  // descriptor alone can never authorize financial collection.
++  if (write) {
++    const pin = readCalendarSourceBindingPin({ podcastDir: podcastRoot, episode: episodeArg, required: false })
++    if (pin && !calendarSourceHandle) throw new CollectorError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED')
++    if (calendarSourceHandle) refreshCalendarSourceBinding({ podcastDir: podcastRoot, handle: calendarSourceHandle })
++  }
++
+   const resolvedFetch = fetchImpl ?? globalThis.fetch
+   ensure(typeof resolvedFetch === 'function', '環境缺 fetch，且沒有注入 fetchImpl')
+   const retrievedInstant = fetchedAt ? new Date(fetchedAt) : new Date()
+@@ -1171,7 +1185,8 @@
+ 
+   if (write) {
+     manifest.output = { path: manifestRelative, bytes: null }
+-    const bytes = writeJsonAtomic(manifestPath, manifest)
++    const bytes = withCalendarSourceEffect({ podcastDir: podcastRoot, handle: calendarSourceHandle },
++      () => writeJsonAtomic(manifestPath, manifest))
+     manifest.output.bytes = bytes
+   }
+   return { manifest, manifestPath }
+@@ -1193,7 +1208,8 @@
+ 
+ export function parseArgs(argv) {
+   const options = { podcastRoot: DEFAULT_PODCAST_ROOT, write: false }
+-  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms'])
++  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms',
++    '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
+   for (let index = 0; index < argv.length; index += 1) {
+     const flag = argv[index]
+     if (flag === '--write') { options.write = true; continue }
+@@ -1207,6 +1223,7 @@
+     if (flag === '--podcast-dir') options.podcastRoot = path.resolve(value)
+     if (flag === '--polite-delay-ms') options.politeDelayMs = Number(value)
+   }
++  options.calendarSourceTransport = parseCalendarSourceTransport(argv)
+   return options
+ }
+ 
+@@ -1216,6 +1233,11 @@
+     process.stdout.write(`${usage()}\n`)
+     return
+   }
++  if (options.calendarSourceTransport) {
++    if (options.calendarSourceTransport.podcastRoot !== options.podcastRoot) throw new CollectorError('--podcast-root 與 --podcast-dir 必須一致')
++    options.calendarSourceHandle = openCalendarSourceTransport({ transport: options.calendarSourceTransport,
++      podcastDir: options.podcastRoot, episode: options.episodeArg, selectionDate: options.asOfDate })
++  }
+   const { manifest, manifestPath } = await collectCandidateFinancials(options)
+   const complete = manifest.candidates.filter((candidate) => candidate.complete).length
+   process.stdout.write(
+diff --git a/podcast/tools/lib/trading-checkpoint.mjs b/podcast/tools/lib/trading-checkpoint.mjs
+index a604296fe83582475e506b8bbf951da607e8f523..6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f 100644
+--- a/podcast/tools/lib/trading-checkpoint.mjs
++++ b/podcast/tools/lib/trading-checkpoint.mjs
+@@ -6,6 +6,12 @@
+   parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay,
+   RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT,
+ } from './research-mainline-strategy.mjs'
++import {
++  CALENDAR_SOURCE_PROFILE,
++  readCalendarSourceBinding,
++  readCalendarSourceBindingPin,
++  consumeCalendarSourceBindingLeaf,
++} from './calendar-source-binding.mjs'
+ 
+ export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
+ export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 保留原日，不要求同年交易日曆；同樣採有限全句句型（例如美國PMI公布、台積電法說會舉行、台股休市），不可後接反彈／追隨等動作，未知事件請簡化重交。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
+@@ -18,6 +24,64 @@
+ const FOREIGN_MARKET = /美股|美債|港股|日股|歐股|陸股|A股|ADR|美國市場/u
+ const TAIWAN_MARKET = /台股|\bTWSE\b/u
+ 
++// M consumers deliberately share one strict decoder.  The JSON descriptor is
++// transport, never authority: every process reconstructs its own private K
++// handle from the referenced bytes before it can reach a source-sensitive
++// effect.
++export function parseCalendarSourceTransport(argv) {
++  const names = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
++  const values = new Map()
++  for (let index = 0; index < argv.length; index += 1) {
++    if (!names.includes(argv[index])) continue
++    if (values.has(argv[index])) throw Error(`${argv[index]} 不可重複`)
++    const value = argv[index + 1]
++    if (!value || value.startsWith('--')) throw Error(`${argv[index]} 缺少值`)
++    values.set(argv[index], value)
++    index += 1
++  }
++  if (values.size === 0) return null
++  if (values.size !== names.length) throw Error('calendar source transport 必須完整提供四個欄位')
++  let descriptor
++  try { descriptor = JSON.parse(values.get('--calendar-source-json')) } catch { throw Error('--calendar-source-json 必須是 JSON') }
++  if (!descriptor || Array.isArray(descriptor) || typeof descriptor !== 'object' ||
++      !isDeepStrictEqual(Object.keys(descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])) {
++    throw Error('--calendar-source-json 不是 closed K descriptor')
++  }
++  return Object.freeze({
++    podcastRoot: values.get('--podcast-root'),
++    episode: values.get('--calendar-source-episode'),
++    selectionDate: values.get('--selection-date'),
++    descriptor: Object.freeze(descriptor),
++  })
++}
++
++export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, requiredRange = null }) {
++  const root = fs.realpathSync(podcastDir)
++  const pin = readCalendarSourceBindingPin({ podcastDir: root, episode, required: Boolean(transport) })
++  if (!transport) {
++    if (pin) throw Error('owned calendar source PIN requires explicit transport')
++    return null
++  }
++  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) throw Error('--podcast-root 與 physical podcast root 不一致')
++  if (transport.episode !== episode || transport.selectionDate !== selectionDate) throw Error('calendar source transport 與 selected target 不一致')
++  const descriptor = transport.descriptor
++  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE ||
++      !descriptor.binding_ref || !isDeepStrictEqual(Object.keys(descriptor.binding_ref).sort(), ['bytes', 'path', 'sha256']) ||
++      typeof descriptor.view_generation !== 'string') throw Error('calendar source descriptor 無效')
++  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode, requiredRange })
++  if (handle.view_generation !== descriptor.view_generation) throw Error('calendar source view_generation drift')
++  return handle
++}
++
++export function calendarSourceDescriptor(handle) {
++  return handle ? { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation } : null
++}
++
++export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null }, effect) {
++  if (!handle) return effect(null)
++  return consumeCalendarSourceBindingLeaf({ podcastDir, handle, requiredRange, effect })
++}
++
+ export function checkpointDateLabel(value) {
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) throw Error(`checkpoint 日期必須含完整年份：${String(value)}`)
+   const date = new Date(`${value}T00:00:00Z`)
+diff --git a/podcast/tools/collect-candidate-financials.test.mjs b/podcast/tools/collect-candidate-financials.test.mjs
+index c336ecc88a396466c971889dd283eb74e60e50e6..ca087e0543432e2a083deaf463163212cc3eb9d7 100644
+--- a/podcast/tools/collect-candidate-financials.test.mjs
++++ b/podcast/tools/collect-candidate-financials.test.mjs
+@@ -42,6 +42,16 @@
+   unitCrossCheck,
+ } from './collect-candidate-financials.mjs'
+ 
++test('C02-S2-F13-E06 financial CLI requires complete governed source transport', () => {
++  assert.throws(() => parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  const parsed = parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-dir', '/tmp', '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66',
++    '--selection-date', '2026-10-23', '--calendar-source-json',
++    '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}'])
++  assert.equal(parsed.calendarSourceTransport.episode, 'ep66')
++})
++
+ test('財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源', async () => {
+   let calls = 0
+   const url = SOURCES.monthly_revenue_tpex.url
+diff --git a/podcast/tools/lib/trading-checkpoint.test.mjs b/podcast/tools/lib/trading-checkpoint.test.mjs
+index 8d5eeaa92320cffa65d1735acc8457b2f0e00220..9044b180b47a9a656fe3d5103ef573eb1f30bb1f 100644
+--- a/podcast/tools/lib/trading-checkpoint.test.mjs
++++ b/podcast/tools/lib/trading-checkpoint.test.mjs
+@@ -6,12 +6,27 @@
+ import test from 'node:test'
+ import {
+   CHECKPOINT_RULE, checkpointDateLabel, loadCheckpointCalendar, nextCheckpointTradingDay,
+-  normalizeCheckpointDocument, inspectCheckpointDocument,
++  normalizeCheckpointDocument, inspectCheckpointDocument, parseCalendarSourceTransport,
+ } from './trading-checkpoint.mjs'
+ import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+ 
+ const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'))
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
++
++test('C02-S2-M transport is all-or-none and closed before authority lookup', () => {
++  assert.equal(parseCalendarSourceTransport(['--episode', 'ep66']), null)
++  assert.throws(() => parseCalendarSourceTransport(['--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  assert.throws(() => parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{},"view_generation":"x","extra":true}',
++  ]), /closed K descriptor/u)
++  const transport = parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}',
++  ])
++  assert.deepEqual(Object.keys(transport.descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])
++  assert.equal(transport.episode, 'ep66')
++})
+ function fixture(t, airDate = '2026-10-23') {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+
+===== END ALL_PRODUCT_AND_TEST_HUNKS_EXACT_ORDERED_CHANGED_BYTES =====
+
+===== BEGIN SOURCE_CONTEXT_COMPLETION_EXACT_EXCERPTS =====
+
+FILE podcast/tools/lib/trading-checkpoint.mjs | NATIVE_CANDIDATE | blob=6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f | bytes=24328 | SHA256=cfad2c67bebe6e6be3eb50c1ba944ef975b29983db384128df40e688132bbdcb
+Requested complete source ranges L1-84; candidate lines already present on the U3 new side are not repeated.
+--- L1-5 exact bytes ---
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+import {
+--- L18-23 exact bytes ---
+const PIN_PREFIX = 'checkpoint CALENDAR 原件：'
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const TRADING = /收盤|開盤|交易|股價|量價|價量|市場反應|觀察|比較|反映|領先|落後|漲|跌|相對強弱|走勢|外資|投信|法人|買賣超|量能|成交|驗證|追蹤/u
+const ANNOUNCEMENT = /公布|發布|發佈|公告|舉行|召開|演說|投票|生效|到期|休市|補假|放假/u
+const EVENT = /公布|發布|發佈|公告|法說|財報|PMI|PPI|GDP|CPI|PCE|FOMC|非農|利率決議|演說|會議|選舉/u
+
+FILE podcast/tools/collect-candidate-financials.mjs | NATIVE_CANDIDATE | blob=a5cf8ff5163b64a7261494e269b283e860da68bc | bytes=62893 | SHA256=bafffac7657ede00c1c65e3152555627cb74535c01065ec40d5c798c78d00ad6
+Requested complete source ranges L193-249,L825-914,L975-1006,L1085-1112,L1132-1193,L1230-1260; candidate lines already present on the U3 new side are not repeated.
+--- L193-249 exact bytes ---
+const canonicalJsonValue = (value) => {
+  if (Array.isArray(value)) return value.map(canonicalJsonValue)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalJsonValue(value[key])]))
+  }
+  return value
+}
+
+// 為什麼不直接用 `lib/market-fetch.mjs` 的 `freezeRaw`：那支的 RAW_DIR 綁在
+// 模組自己的 `podcastDir`，測試沒有辦法把它導到 temp root，跑一次測試就會往
+// 真的 `data/raw/` 寫檔。本輪派工範圍明文「不改 market-fetch.mjs」，所以這裡
+// 收一個 root 參數自己寫，canonical 與原子語意刻意逐字對齊那一支。
+//
+// `write=false` 時這支**只算 receipt，不碰磁碟**——不 mkdir、不 existsSync、
+// 不 writeFileSync、不 renameSync、不 unlinkSync。sha256／bytes 是從 payload
+// 在記憶體裡算出來的，不需要先落地才能知道。之前的版本不管 `write` 一律先
+// mkdir 再寫檔，等於「未寫檔」的宣稱是假的——dry run 也會真的把 raw 塞進
+// `data/raw/`。
+export function freezeRawUnder(podcastRoot, payload, { write } = {}) {
+  const canonical = JSON.stringify(canonicalJsonValue(payload))
+  const digest = sha256(canonical)
+  const bytes = Buffer.byteLength(canonical)
+  const relative = `data/raw/${digest}.json`
+  if (!write) return { sha256: digest, path: relative, bytes, written: false }
+
+  const rawDir = path.join(podcastRoot, 'data/raw')
+  fs.mkdirSync(rawDir, { recursive: true })
+  const dest = path.join(rawDir, `${digest}.json`)
+  if (fs.existsSync(dest) && sha256(fs.readFileSync(dest)) === digest) {
+    return { sha256: digest, path: relative, bytes, written: false }
+  }
+  const temporary = `${dest}.tmp-${process.pid}-${crypto.randomBytes(6).toString('hex')}`
+  try {
+    fs.writeFileSync(temporary, canonical, { flag: 'wx', mode: 0o600 })
+    fs.renameSync(temporary, dest)
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary)
+  }
+  if (sha256(fs.readFileSync(dest)) !== digest) throw new CollectorError(`raw freeze SHA 重驗失敗：${digest}`)
+  return { sha256: digest, path: relative, bytes, written: true }
+}
+
+export function writeJsonAtomic(file, payload) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const body = `${JSON.stringify(payload, null, 2)}\n`
+  const temporary = path.join(
+    path.dirname(file),
+    `.${path.basename(file)}.tmp-${process.pid}-${crypto.randomBytes(6).toString('hex')}`,
+  )
+  try {
+    fs.writeFileSync(temporary, body, { flag: 'wx', mode: 0o600 })
+    fs.renameSync(temporary, file)
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary)
+  }
+  return Buffer.byteLength(body)
+}
+--- L825-834 exact bytes ---
+export async function collectCandidateFinancials({
+  podcastRoot = DEFAULT_PODCAST_ROOT,
+  episodeArg,
+  asOfDate,
+  stockIds,
+  fetchedAt,
+  fetchImpl,
+  write = false,
+  refresh = false,
+  selectionContext,
+--- L842-844 exact bytes ---
+  ensure(Array.isArray(stockIds) && stockIds.length > 0, '缺 stockIds（候選由呼叫端注入，不硬編任何一集）')
+  const ids = stockIds.map((id) => String(id).trim())
+  ensure(ids.every((id) => /^\d{4,6}[A-Z]?$/u.test(id)), `stockIds 有不合法代號：${ids.join(',')}`)
+--- L860-914 exact bytes ---
+  ensure(Number.isFinite(retrievedInstant.getTime()), `fetchedAt 不合法：${fetchedAt}`)
+
+  const manifestRelative = manifestRelativePath(episodeArg)
+  const manifestPath = path.join(podcastRoot, manifestRelative)
+  const fingerprint = requestFingerprint({ episodeArg, asOfDate, stockIds: ids, selectionContext })
+
+  // refresh=true 是呼叫端的明示旗標：不管指紋跟 raw 有沒有變，都當成 cache miss。
+  const cached = refresh ? null : readCachedManifest(podcastRoot, manifestPath, fingerprint)
+  if (cached) {
+    return {
+      manifest: {
+        ...cached,
+        cache: { hit: true, checked_at: taipeiTimestamp(retrievedInstant), reused_retrieved_at: cached.retrieved_at },
+      },
+      manifestPath,
+    }
+  }
+
+  const retrievedAt = taipeiTimestamp(retrievedInstant)
+  const retrievedDate = taipeiDate(retrievedInstant)
+  // 補抓的界線由日期比較決定，不由呼叫端宣告。retrieved_at 永遠是真的抓取時刻。
+  const retroCollected = retrievedDate > asOfDate
+
+  const warnings = []
+  const warn = (code, message, extra = {}) => { warnings.push({ code, message, ...extra }) }
+  if (retroCollected) {
+    warn('RETRO_BACKFILL',
+      `本批於 ${retrievedDate} 抓取，晚於資料截點 ${asOfDate}；只能當事後回填證據，`
+      + '不得當成截點當日的事前可交易資訊。')
+  }
+
+  const receipts = []
+  const datasets = {}
+  for (const key of ['monthly_revenue_twse', 'monthly_revenue_tpex', 'quarterly_income_twse', 'quarterly_income_tpex']) {
+    const source = SOURCES[key]
+    const { json, bytes, transport } = await fetchJson(resolvedFetch, source.url)
+    const indexed = indexOpenApiRows(json, source.dataset)
+    datasets[key] = { source, indexed }
+    const frozen = freezeRawUnder(podcastRoot, json, { write })
+    receipts.push({
+      dataset: source.dataset,
+      source_url: source.url,
+      market: source.market,
+      kind: source.kind,
+      period_basis: source.period_basis,
+      unit: source.unit,
+      path: frozen.path,
+      sha256: frozen.sha256,
+      bytes: frozen.bytes,
+      response_bytes: bytes,
+      ...(transport ? { transport } : {}),
+      row_count: indexed.rowCount,
+      fetched_at: retrievedAt,
+    })
+  }
+--- L975-1006 exact bytes ---
+    } else if (quarterly?.roc_year && quarterly?.season) {
+      try {
+      // MOPS 是逐檔 POST，11 檔就是 11 次。官方站禮貌間隔跟 `lib/market-fetch.mjs:166`
+      // 同一個量級；測試注入 fetch 時由呼叫端設 0，不讓禮貌成本落在單元測試上。
+      if (politeDelayMs > 0 && receipts.some((receipt) => receipt.stock_id)) {
+        await new Promise((resolve) => { setTimeout(resolve, politeDelayMs) })
+      }
+      const { html, form, bytes } = await fetchMopsIncome(resolvedFetch, {
+        ...mopsFetchOptions,
+        stockId, rocYear: quarterly.roc_year, season: quarterly.season,
+      })
+      transportSummary.transport_success_count++
+      const frozen = freezeRawUnder(podcastRoot, { source: SOURCES.mops_income_statement.dataset, request: form, html }, { write })
+      const parsed = parseMopsIncomeStatement(html, { stockId })
+      receipts.push({
+        dataset: SOURCES.mops_income_statement.dataset,
+        source_url: SOURCES.mops_income_statement.url,
+        stock_id: stockId,
+        market,
+        kind: SOURCES.mops_income_statement.kind,
+        request: form,
+        period_basis: SOURCES.mops_income_statement.period_basis,
+        statement_scope: parsed.statement_scope,
+        unit: SOURCES.mops_income_statement.unit,
+        path: frozen.path,
+        sha256: frozen.sha256,
+        bytes: frozen.bytes,
+        response_bytes: bytes,
+        fetched_at: retrievedAt,
+      })
+      if (parsed.statement_scope === null) {
+        gaps.push({ field: 'mops_statement_scope', reason: 'SCOPE_UNDECLARED' })
+--- L1085-1112 exact bytes ---
+      } catch (error) {
+        if (error.retriable !== true) throw error
+        const gap = {
+          field: 'mops_income_statement', reason: 'MOPS_TRANSPORT_EXHAUSTED',
+          status: error.status ?? null, attempts: error.attempt ?? null, location: error.location ?? null,
+          source_url: SOURCES.mops_income_statement.url, last_error: error.message,
+        }
+        gaps.push(gap)
+        warn('MOPS_TRANSPORT_EXHAUSTED', `${stockId} MOPS暫時傳輸失敗重試耗盡；單季財務未知，不得用累計或其他公司補值`, { stock_id: stockId, ...gap })
+        transportSummary.count++
+        transportSummary.stock_ids.push(stockId)
+        if (transportSummary.count >= transportSummary.threshold) {
+          if (allowSystemicGap) {
+            systemicMopsUnavailable = true
+            warn('MOPS_SYSTEMIC_UNAVAILABLE', `MOPS 單季損益 ${transportSummary.count}/${plannedMops} 檔傳輸耗盡；後續候選明列缺口，禁止引用單季口徑`)
+          } else {
+          const systemic = new CollectorError(`MOPS_SYSTEMIC_UNAVAILABLE exhausted=${transportSummary.count} planned=${plannedMops} threshold=${transportSummary.threshold} stock_ids=${transportSummary.stock_ids.join(',')}`)
+          systemic.mops_transport_summary = { ...transportSummary }
+          throw systemic
+          }
+        }
+      }
+    } else if (!quarterly) {
+      gaps.push({ field: 'mops_income_statement', reason: 'NO_QUARTER_ANCHOR' })
+    }
+
+    const crossCheck = unitCrossCheck({
+      monthly,
+--- L1132-1184 exact bytes ---
+
+    candidates.push({
+      stock_id: stockId,
+      company_name: monthly?.company_name ?? quarterly?.company_name ?? null,
+      market,
+      monthly_revenue: monthly,
+      quarterly_income_cumulative: quarterly,
+      quarterly_income_mops: mops,
+      unit_cross_check: crossCheck,
+      gaps,
+      // 有東西才算 complete。空 gaps 不是「沒問題」的同義詞，是「每個欄位都拿到了」。
+      complete: gaps.length === 0,
+    })
+    if (write && (candidates.length % 25 === 0 || candidates.length === ids.length)) {
+      console.error(`[candidate-financials] completed=${candidates.length}/${ids.length} latest_stock=${stockId} mops_transport_exhausted=${transportSummary.count}/${transportSummary.threshold}`)
+    }
+  }
+
+  transportSummary.transport_success_ratio = plannedMops > 0 ? transportSummary.transport_success_count / plannedMops : null
+  const manifest = {
+    version: MANIFEST_VERSION,
+    episode: episodeArg,
+    as_of_date: asOfDate,
+    retrieved_at: retrievedAt,
+    retro_collected: retroCollected,
+    request_fingerprint: fingerprint,
+    requested_stock_ids: ids,
+    unit_policy: {
+      monthly_revenue: 'TWD_thousand',
+      quarterly_income: 'TWD_thousand',
+      note: '公開 TWSE／TPEx 與 MOPS 都以新台幣仟元申報；不與 FinMind 的元（amountNTD）混用。',
+    },
+    period_basis_policy: {
+      monthly_revenue: 'monthly',
+      quarterly_income_cumulative: 'cumulative_ytd',
+      quarterly_income_mops: 'single_quarter_and_cumulative_ytd',
+      statement_scope: 'MOPS表題明標 consolidated／individual；缺失或衝突為null。個別與合併口徑不得直接跨公司排名；單檔同文件的同期比較仍保留原值，跨來源累計分歧須先釐清。',
+      note: '開放 API 的季損益是年初至季末累計；單季只從 MOPS 的單季欄取，禁止用累計冒充單季。',
+    },
+    timing_policy: {
+      note: 'retro_collected 只比較 retrieved_at 的西曆日期與 as_of_date，是否同一天不代表也不證明'
+        + '抓取當下的實際時刻早於或晚於任何盤中／盤後截點；同日不等於「事前已知」。公告可用時間未知時'
+        + '本檔不猜，manifest 只記官方出表日／抓取時刻。',
+    },
+    selection_context: selectionContext
+      ? { coverage: selectionContext.coverage, membership: selectionContext.membership, source_refs: selectionContext.source_refs }
+      : null,
+    candidates,
+    mops_transport_summary: transportSummary,
+    source_receipts: receipts,
+    warnings,
+    cache: { hit: false },
+  }
+--- L1193-1193 exact bytes ---
+}
+--- L1230-1232 exact bytes ---
+async function main() {
+  const options = parseArgs(process.argv.slice(2))
+  if (options.help) {
+--- L1244-1260 exact bytes ---
+    `${manifest.warnings.length === 0 ? 'PASS' : 'PASS-WITH-WARNINGS'} ${manifest.episode}：`
+    + `候選 ${complete}/${manifest.candidates.length} 檔欄位齊全、`
+    + `raw receipt ${manifest.source_receipts.length} 份、warnings ${manifest.warnings.length} 筆；`
+    + `as_of ${manifest.as_of_date} / retrieved ${manifest.retrieved_at}`
+    + `${manifest.retro_collected ? '（retro_collected）' : ''}\n`
+    + `${options.write ? `已寫 ${manifestPath}` : '（未加 --write，未寫檔）'}\n`,
+  )
+  for (const warning of manifest.warnings) process.stdout.write(`  ⚠ ${warning.code} ${warning.message}\n`)
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(THIS_FILE)
+if (isMain) {
+  main().catch((error) => {
+    process.stderr.write(`FAIL ${error.message}\n`)
+    process.exitCode = 1
+  })
+}
+
+FILE podcast/tools/run-cowork-handoff.mjs | UNCHANGED_SEED_READONLY | blob=42f498a1fb2d14949ade30b50bcef6d17153550a | bytes=23694 | SHA256=c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e
+Requested complete source ranges L267-331; candidate lines already present on the U3 new side are not repeated.
+--- L267-331 exact bytes ---
+export function executeCoworkHandoffPlan({
+  podcastDir,
+  plan,
+  runner = spawnSync,
+}) {
+  const root = path.resolve(podcastDir)
+  const mutating = plan.steps.some(step => step.args.includes('--write') || /^(prepare-|promote-)/u.test(step.tool))
+  const protectRecording = () => {
+    if (!mutating) return
+    // Any existing recording evidence, including malformed files or dangling
+    // symlinks, stops producers. Read-only checks remain available for diagnosis.
+    for (const relative of ['recording-binding.json', 'cowork/recording-completed.json']) {
+      let present
+      try { present = fs.lstatSync(path.join(root, plan.episode, relative)) }
+      catch (error) { if (error.code !== 'ENOENT') fail(`無法確認錄後保護：${error.message}`) }
+      if (present) fail(`RECORDED_PROTECTED ${plan.episode}/${relative} 已存在，停止錄前原料／brief 寫入`)
+    }
+  }
+  const preparesIndustryWeek = plan.steps.some(step => step.tool === 'prepare-industry-map-week.mjs')
+  const protectConsumedResearch = () => {
+    if (!preparesIndustryWeek) return
+    for (const relative of ['brief.research.json', 'staged/research-pack.md']) {
+      const target = path.join(root, plan.episode, 'cowork', relative)
+      let present
+      try { present = fs.lstatSync(target) } catch (error) {
+        if (error.code !== 'ENOENT') fail(`無法確認已交接研究來源：${error.message}`)
+      }
+      if (present) fail(`已交接研究來源 ${plan.episode}/cowork/${relative}；保留原資料，請用 --mode check 驗證交付`)
+    }
+  }
+  protectRecording()
+  protectConsumedResearch()
+  for (const step of plan.steps) {
+    protectRecording()
+    protectConsumedResearch()
+    const toolPath = path.join(root, 'tools', step.tool)
+    const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
+    const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+      cwd: root,
+      encoding: 'utf8',
+      ...(transcriptReview ? { timeout: 30000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } } : {}),
+    })
+    if (child.stdout) process.stdout.write(child.stdout)
+    if (child.stderr) process.stderr.write(child.stderr)
+    if (transcriptReview) {
+      const passed = !child.error && child.status === 0
+      console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
+      if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
+      continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
+    }
+    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
+      fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
+    }
+    if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
+      deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
+      console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
+      continue
+    }
+    if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
+    if (child.status !== 0) {
+      fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
+    }
+  }
+  return plan
+}
+
+FILE podcast/tools/prepare-cowork-materials.mjs | UNCHANGED_SEED_READONLY | blob=4f416be46236eb6144b9dbc5427ea46ed771d0e6 | bytes=25928 | SHA256=a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543
+Requested complete source ranges L290-355; candidate lines already present on the U3 new side are not repeated.
+--- L290-355 exact bytes ---
+export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay = false, supplementalNews = null } = {}) {
+  requireExplicitReplayMode(podcastRoot, replay)
+  if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
+  // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
+  // 移除 receipt 才能重建，避免 replay 變成正式原料的繞道。
+  assertResearchSourcesWritable({ podcastRoot, episodeArg })
+  assertEpisodeNotRecorded({ podcastRoot, episodeArg })
+  const selection = resolveMaterialCandidates({ podcastRoot, episodeArg })
+  const producer = collect ?? (await import('./collect-candidate-financials.mjs')).collectCandidateFinancials
+  const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
+  const result = await producer({
+    podcastRoot: path.resolve(podcastRoot), episodeArg,
+    asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt, write: true,
+    // 休市錄音日遇 MOPS 單季端點整批 307：保留月營收／累計季報，
+    // 單季逐檔標缺，不把缺件假作 complete；一般交易日仍照原政策熔斷。
+    allowSystemicGap: Boolean(confirmedDualMarketClosure(selection.asOfDate)),
+    // 海外同業一路帶到 collector 的 selectionContext：它不進 stockIds，但必須留在原料裡，
+    // 否則「同層有誰」在下游只剩台股，海外角色會靜默消失。
+    selectionContext: {
+      coverage: selection.coverage,
+      membership: selection.membership,
+      external_peers: selection.externalPeers ?? [],
+      source_refs: selection.sourceRefs,
+    },
+  })
+  const documentSources = resolveMaterialDocuments({ podcastRoot, selection })
+  let marketResult = null
+  if (fs.existsSync(path.join(podcastRoot, 'data/sector-taxonomy.json'))) {
+    const { collectResearchMarketHistory, buildResearchMarketHistory } = await import('./build-research-market-history.mjs')
+    await collectResearchMarketHistory({ podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds, transport: marketTransport })
+    marketResult = buildResearchMarketHistory({ podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds })
+  }
+  let documentResult = null
+  if (documentSources.length) {
+    const documentProducer = collectDocuments ?? (await import('./collect-research-documents.mjs')).collectResearchDocuments
+    documentResult = await documentProducer({
+      podcastRoot, episodeArg, asOfDate: selection.asOfDate, sources: documentSources,
+      selectionContext: { coverage: '本期已綁定 MOPS 名冊中研究對象的所有已登錄中文簡報（無中文時用英文）；保留同公司不同場次，供增量比對，並非完整歷年法說。', source_refs: selection.sourceRefs },
+    })
+  }
+  let newsResult = null
+  if (replay || Number(episodeArg.slice(2)) >= 53) {
+    const newsProducer = collectNews ?? (await import('./collect-research-news.mjs')).collectResearchNews
+    newsResult = await newsProducer({
+      podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt,
+      supplemental: supplementalNews,
+      selectionContext: {
+        coverage: selection.coverage,
+        external_peers: selection.externalPeers ?? [],
+        source_refs: selection.sourceRefs,
+      },
+    })
+  }
+  const resultPath = candidate => {
+    const relative = candidate?.manifestPath
+    return typeof relative === 'string' && relative.startsWith(`${episodeArg}/`) && fs.existsSync(path.join(podcastRoot, relative)) ? relative : null
+  }
+  const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(fetchedAt))
+  const eventRuntimeScopeReceipt = writeEventRuntimeScope({
+    podcastRoot, episodeArg, researchCutoff: taipeiDate,
+    marketAsOf: resolveActualMarketAsOf(marketResult?.manifest),
+    newsPath: resultPath(newsResult), documentsPath: resultPath(documentResult),
+    intakePaths: selection.sourceRefs.map(ref => ref.path).filter(relative => /^ep[1-9][0-9]*\/editorial-intake\.(?:preclose|late-start|postclose-delta)\.json$/u.test(relative)),
+  })
+  return { ...result, selection, documentResult, marketResult, newsResult, eventRuntimeScopeReceipt }
+}
+
+FILE podcast/tools/build-cowork-brief.mjs | UNCHANGED_SEED_READONLY | blob=19ff9cc83eb5150925b20e6fa4fcdd9865b1f360 | bytes=158930 | SHA256=fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207
+Requested complete source ranges L2325-2410,L2456-2490; candidate lines already present on the U3 new side are not repeated.
+--- L2325-2410 exact bytes ---
+function writeAtomicJson(podcastDir, target, value) {
+  const root = path.resolve(podcastDir)
+  const parent = path.dirname(target)
+  if (!isWithin(root, path.resolve(target))) fail(`brief output 越出 podcast root：${target}`)
+  const episodeDirectory = path.dirname(parent)
+  const episodeStats = fs.lstatSync(episodeDirectory)
+  if (episodeStats.isSymbolicLink() || !episodeStats.isDirectory()) {
+    fail(`brief episode parent 必須是實體目錄：${episodeDirectory}`)
+  }
+  fs.mkdirSync(parent, { recursive: true })
+
+  const parentStats = fs.lstatSync(parent)
+  if (parentStats.isSymbolicLink() || !parentStats.isDirectory()) {
+    fail(`brief output parent 必須是實體目錄：${parent}`)
+  }
+  const rootReal = fs.realpathSync(root)
+  const parentReal = fs.realpathSync(parent)
+  if (!isWithin(rootReal, parentReal)) fail(`brief output parent 越出 podcast root：${parent}`)
+  if (fs.existsSync(target)) {
+    const stats = fs.lstatSync(target)
+    if (stats.isSymbolicLink() || !stats.isFile()) fail(`brief output 不得是 symlink／非檔案：${target}`)
+  }
+
+  const source = `${JSON.stringify(value, null, 2)}\n`
+  if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === source) return false
+
+  const temporary = path.join(parent, `.brief-${process.pid}-${Date.now()}.tmp`)
+  let descriptor
+  try {
+    descriptor = fs.openSync(temporary, 'wx', 0o600)
+    fs.writeFileSync(descriptor, source, 'utf8')
+    fs.fsyncSync(descriptor)
+    fs.closeSync(descriptor)
+    descriptor = undefined
+    fs.renameSync(temporary, target)
+    if (fs.readFileSync(target, 'utf8') !== source) fail(`brief atomic write readback 不一致：${target}`)
+  } catch (error) {
+    if (descriptor !== undefined) {
+      try { fs.closeSync(descriptor) } catch {}
+    }
+    try { fs.unlinkSync(temporary) } catch {}
+    if (error instanceof CoworkBriefError) throw error
+    fail(`brief atomic write 失敗：${error.message}`)
+  }
+  return true
+}
+
+export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
+  const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
+  if (industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })) {
+    const binding = resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
+    if (JSON.stringify(binding) !== JSON.stringify(brief.industry_map)) fail('IMAP_BINDING_PROPOSED_BRIEF_DRIFT')
+    for (const [role, file] of [['industry_map_freeze_receipt', binding.receiptPath], ...(binding.state === 'ready' ? [['industry_map_packet', binding.packetPath]] : [])]) {
+      const actual = receiptFor(podcastDir, role, file, { lane: 'none' }, null)
+      const proposed = brief.required_inputs.find(input => input.role === role)
+      if (!proposed || proposed.path !== file || proposed.sha256 !== actual.sha256 || proposed.bytes !== actual.bytes) fail('IMAP_BINDING_PROPOSED_RECEIPT_DRIFT')
+    }
+  }
+
+  if (brief.phase === 'writing' && brief.slot_type === 'wed' && brief.episode_number >= 62
+    && fs.existsSync(target)) {
+    const statePath = path.join(podcastDir, 'data/author-jobs', brief.episode, 'latest.json')
+    if (fs.existsSync(statePath)) {
+      const { value: state } = readJsonInput(podcastDir, `data/author-jobs/${brief.episode}/latest.json`, 'author_state')
+      if (state.episode !== brief.episode) fail('writing brief 消費 state 跨集')
+      if (state.source_sha256?.writing_brief) {
+        const current = fs.readFileSync(target, 'utf8')
+        if (current !== `${JSON.stringify(brief, null, 2)}\n`) fail(`已消費 writing brief 不得無聲刷新：${brief.episode}；須受控修訂與當版互審`)
+        return { target, changed: false }
+      }
+    }
+  }
+  // Once an author has consumed an EP58+ research brief, its exact bytes are
+  // part of the episode's source freeze. A later producer run may verify the
+  // same payload, but must not silently rebind it to newer root methods.
+  if (brief.phase === 'research' && Number(brief.episode.slice(2)) >= 58
+    && hasBoundSourceFreeze({ podcastDir, episode: brief.episode })) {
+    readActiveBoundMethodSnapshots({ podcastDir, episode: brief.episode })
+    const proposed = `${JSON.stringify(brief, null, 2)}\n`
+    if (fs.readFileSync(target, 'utf8') !== proposed) {
+      fail(`已消費 research brief 不得重綁：${brief.episode}；保留當集方法快照，變更交下一集或明確重開研究`)
+    }
+    return { target, changed: false }
+  }
+  return { target, changed: writeAtomicJson(podcastDir, target, brief) }
+}
+--- L2456-2490 exact bytes ---
+function main() {
+  try {
+    const options = parseCli(process.argv.slice(2))
+    if (options.mode === 'check') {
+      const checkerArgs = [
+        path.join(import.meta.dirname, 'check-cowork-brief.mjs'),
+        '--episode', options.episodeArg,
+        '--phase', options.phase,
+        '--check',
+        '--podcast-dir', options.podcastDir,
+      ]
+      if (options.dailyAnalysis) checkerArgs.push('--daily-analysis', options.dailyAnalysis)
+      const child = spawnSync(process.execPath, checkerArgs, { encoding: 'utf8' })
+      if (child.stdout) process.stdout.write(child.stdout)
+      if (child.stderr) process.stderr.write(child.stderr)
+      if (child.error) throw new CoworkBriefError(`checker 啟動失敗：${child.error.message}`)
+      if (child.signal) throw new CoworkBriefError(`checker 被 signal ${child.signal} 中止`)
+      if (child.status !== 0) process.exit(child.status ?? 1)
+      return
+    }
+
+    // Do not even rebuild a consumed research brief: canonical producer reads
+    // can have side effects before writeCoworkBrief would reject a rebind.
+    if (options.phase === 'research' && Number(options.episodeArg.slice(2)) >= 58
+      && hasBoundSourceFreeze({ podcastDir: options.podcastDir, episode: options.episodeArg })) {
+      readActiveBoundMethodSnapshots({ podcastDir: options.podcastDir, episode: options.episodeArg })
+      fail(`已消費 research brief 不得重跑 producer：${options.episodeArg}；請改用 --check`)
+    }
+    // research --write 是唯一的 producer 入口（Mac，canonical 在）；writing --write 由本機 author runner 跑，
+    // 只綁 folder-local snapshot。兩種 authority 產出的 brief bytes 相同——receipt 綁的是 snapshot 檔本身。
+    const brief = buildCoworkBrief({
+      ...options,
+      trackingUniverseAuthority: options.phase === 'research' ? 'canonical' : 'bound',
+    })
+    const result = writeCoworkBrief({ podcastDir: options.podcastDir, brief })
+
+FILE podcast/tools/check-cowork-brief.mjs | UNCHANGED_SEED_READONLY | blob=bdb6279989acd527b501488a6a06bdbe53d2565f | bytes=13694 | SHA256=3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306
+Requested complete source ranges L200-301; candidate lines already present on the U3 new side are not repeated.
+--- L200-301 exact bytes ---
+export function checkCoworkBrief({
+  podcastDir = DEFAULT_PODCAST_DIR,
+  episodeArg,
+  phase,
+  dailyAnalysis = null,
+  // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
+  // 預設 null＝用 tools/selection-validation.mjs 的匯出。
+  verifySelectionValidation = null,
+}) {
+  const errors = []
+  let actualRecord
+  try {
+    actualRecord = readActualBrief(podcastDir, episodeArg, phase)
+  } catch (error) {
+    return {
+      ok: false,
+      errors: [error.message],
+      inputCount: 0,
+      relativePath: `${episodeArg}/cowork/brief.${phase}.json`,
+    }
+  }
+
+  try {
+    errors.push(...schemaErrors(actualRecord.value))
+  } catch (error) {
+    errors.push(error.message)
+  }
+  if (errors.length) {
+    return {
+      ok: false,
+      errors,
+      inputCount: Array.isArray(actualRecord.value?.required_inputs)
+        ? actualRecord.value.required_inputs.length
+        : 0,
+      relativePath: actualRecord.relativePath,
+    }
+  }
+
+  let expected
+  try {
+    const frozen = Number(episodeArg?.slice(2)) >= 58
+      && hasBoundSourceFreeze({ podcastDir, episode: episodeArg })
+      ? readActiveBoundMethodSnapshots({ podcastDir, episode: episodeArg }) : null
+    expected = buildCoworkBrief({
+      podcastDir, episodeArg, phase, dailyAnalysis, verifySelectionValidation,
+      boundMethodSnapshots: frozen,
+      resumeRecording: Object.hasOwn(actualRecord.value, 'recording_resume'),
+      replay: Object.hasOwn(actualRecord.value, 'replay'),
+      validatedAt: actualRecord.value.recording_resume?.validated_at,
+      // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
+      // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
+      trackingUniverseAuthority: 'bound',
+      priorDebtRef: actualRecord.value.required_inputs.find(input => input.role === 'previous_review_context_generated')?.path ?? null,
+      eventRuntimeScopeReceipt: actualRecord.value.required_inputs.find(input => input.role === 'event_runtime_scope') ?? null,
+    })
+  } catch (error) {
+    errors.push(error.message)
+  }
+  if (!expected) {
+    return {
+      ok: false,
+      errors,
+      inputCount: actualRecord.value.required_inputs.length,
+      relativePath: actualRecord.relativePath,
+    }
+  }
+
+  const codeFirst = isCodeFirst({ episode: expected.episode_number, coworkReplay: expected.replay })
+  if (phase === 'research') {
+    const eventOutputs = actualRecord.value.required_inputs.filter((receipt) => ['event_review_verdicts', 'event_forward_register'].includes(receipt.role))
+    if (eventOutputs.length) errors.push('research phase 不得把本集事件裁決輸出當raw前置：event_review_verdicts／event_forward_register')
+    // 允許清單只准有一份。原本這裡自己寫死 ['voice_profile', 'audience_and_tone']，
+    // builder 那邊一綁 voice_lexicon 就會在這裡被判 leak，兩邊各寫一次＝下一次漂移的位置。
+    const leaked = researchVoiceRoleLeaks(
+      actualRecord.value.required_inputs.map((receipt) => receipt.role),
+      { episode: expected.episode_number, coworkReplay: expected.replay },
+    )
+    if (leaked.length) errors.push(`research phase 禁止 audience／voice inputs：${leaked.join('、')}`)
+  }
+  if (phase === 'writing') {
+    for (const role of ['staged_research_pack', 'audience_and_tone', 'voice_profile', ...(codeFirst ? [] : ['audience_brief'])]) {
+      if (!actualRecord.value.required_inputs.some((receipt) => receipt.role === role)) {
+        errors.push(`writing phase 缺必要 role=${role}`)
+      }
+    }
+  }
+  errors.push(...compareReceipts(actualRecord.value, expected, { podcastDir, episodeArg }))
+  errors.push(...compareForbiddenBaseline(
+    actualRecord.value.guardrails.forbidden_path_baseline,
+    expected.guardrails.forbidden_path_baseline,
+  ))
+  errors.push(...comparePayload(actualRecord.value, expected))
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    ...(errors.length && latePreviewOnly(actualRecord.value, expected) ? { late_preview_only: true } : {}),
+    inputCount: actualRecord.value.required_inputs.length,
+    relativePath: actualRecord.relativePath,
+  }
+}
+
+
+FILE podcast/tools/lib/podcast-source-freeze.mjs | UNCHANGED_SEED_READONLY | blob=25316484ddb319f3f484829528f76bf04c855132 | bytes=7886 | SHA256=bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e
+Requested complete source ranges L25-79; candidate lines already present on the U3 new side are not repeated.
+--- L25-79 exact bytes ---
+export function freezeResearchSources({
+  root, episode: ep, entry, windowId, attempt, expectedSha = null,
+  sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
+}) {
+  let existing = null
+  try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
+    if (error.code !== 'ENOENT') throw fail(`AUTHOR_SOURCE_FREEZE_INVALID ${error.message}`)
+  }
+  const briefSha = fingerprint(root, researchBriefRelative(ep))
+  if (!briefSha) throw fail('AUTHOR_SOURCE_FREEZE_MISSING_RESEARCH_BRIEF')
+  if (expectedSha && briefSha !== expectedSha) throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+  // EP58+ preserves the exact method/ruling bytes before a model reads the
+  // brief. Root method docs can evolve for the next episode, but the version
+  // that shaped this one must remain recoverable even if it was uncommitted.
+  if (Number(ep.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
+    let methodSnapshot
+    try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
+    catch (error) { throw fail(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
+    if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
+  }
+  const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
+  const imapRefs = industryMap ? JSON.parse(fs.readFileSync(safeFile(root, researchBriefRelative(ep)))).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role)) : null
+  if (existing) {
+    if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw fail('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
+    if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
+      throw fail('AUTHOR_SOURCE_FREEZE_DRIFT')
+    }
+    return false
+  }
+  const receipt = {
+    schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
+    ...(imapRefs ? { input_refs: imapRefs } : {}),
+    brief_research_sha256: briefSha, created_at: new Date().toISOString(),
+    created_by: 'claude-code-author', window: windowId, attempt,
+    note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
+  }
+  atomic(sourceFreezeFile, receipt)
+  try {
+    if (fingerprint(root, researchBriefRelative(ep)) !== briefSha) {
+      throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+    }
+    record('source-freeze', { path: sourceFreezeRelative(ep), brief_research_sha256: briefSha })
+  } catch (error) {
+    fs.unlinkSync(sourceFreezeFile)
+    throw error
+  }
+  return true
+}
+
+// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。
+function atomic(file, value) {
+  const temp = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
+  fs.renameSync(temp, file)
+}
+
+FILE podcast/tools/run-podcast-author-job.mjs | UNCHANGED_SEED_READONLY | blob=943c354a89da3e0d6a14d070c26bd8fa45219927 | bytes=85115 | SHA256=9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc
+Requested complete source ranges L119-124,L184-215,L420-435,L659-671,L705-760,L810-841,L890-996,L1206-1243; candidate lines already present on the U3 new side are not repeated.
+--- L119-124 exact bytes ---
+function atomic(file, value) {
+  const temp = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
+  fs.renameSync(temp, file)
+}
+
+--- L184-215 exact bytes ---
+export function runAuthorChild(file, args, {
+  cwd, log, env = process.env, timeoutMs = DEFAULT_TIMEOUT_MS,
+  onSpawn = () => {}, sleep = defaultSleep, groupGraceMs = 15_000,
+} = {}) {
+  return new Promise(resolve => {
+    const fd = fs.openSync(log, 'a', 0o600)
+    let child
+    try { child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] }) }
+    finally { fs.closeSync(fd) }
+    const pgid = child.pid ?? null
+    if (pgid) onSpawn({ pid: child.pid, pgid })
+    let expired = false
+    const timer = setTimeout(() => {
+      if (!pgid) return
+      expired = true
+      try { process.kill(-pgid, 'SIGTERM') } catch { /* 已經沒了就算了 */ }
+      setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch { /* 同上 */ } }, 3000).unref()
+    }, timeoutMs)
+    timer.unref?.()
+    child.on('error', error => {
+      clearTimeout(timer)
+      resolve({ code: 127, error: error.message, pid: pgid, pgid, group_gone: pgid === null })
+    })
+    child.on('close', code => {
+      clearTimeout(timer)
+      const settle = pgid === null
+        ? Promise.resolve(true)
+        : waitGroupGone(pgid, { deadline: Date.now() + groupGraceMs, sleep })
+      settle.then(gone => resolve({ code: expired ? 124 : code ?? 1, pid: pgid, pgid, group_gone: gone }))
+    })
+  })
+}
+--- L420-435 exact bytes ---
+async function runAuthorJobUnlocked({
+  podcastDir = ROOT,
+  workspaceRoot = null,
+  now = new Date(),
+  check = false,
+  inspect = inspectCoworkHandoff,
+  acquire = acquireGuard,
+  release = releaseGuard,
+  runner = runAuthorChild,
+  handoff = runHandoffStep,
+  authorRole = podcastAuthorRole,
+  reconcile = reportAutomaticReconcile,
+  transactionMarker = DEFAULT_TRANSACTION_MARKER,
+  cardsProtected = true,
+  model = DEFAULT_MODEL,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+--- L659-671 exact bytes ---
+  // 必須在拿鎖前失敗，不能留下沒有 token 可回收的殘鎖。
+  const jobDir = path.dirname(stateFile)
+  fs.mkdirSync(jobDir, { recursive: true })
+
+  let guard
+  try { guard = acquire({ podcastDirArg: root, episodeArg: ep, actor: 'claude-code' }) }
+  catch (error) {
+    if (String(error.message).includes('BUSY')) {
+      return {
+        ...base,
+        status: 'GUARD_BUSY',
+        lock_dir: `${ep}/cowork/.session-lock`,
+        next_action: 'writer guard BUSY：不搶鎖、不按年齡清除；交 Code 核對持鎖程序與 owner，下一個 tick 再試。',
+--- L705-760 exact bytes ---
+  }
+  let state = resume ? { ...resumeSnapshot, attempt: resumeSnapshot.attempt + 1, status: 'RESUMING',
+    steps: [...resumeSnapshot.steps],
+    model_usage_history: Array.isArray(resumeSnapshot.model_usage_history) ? [...resumeSnapshot.model_usage_history] : [],
+    resume_runs: [...(resumeSnapshot.resume_runs ?? []), { authorization_id: resume.value.authorization_id,
+      authority_sha256: resume.sha256, receipt: resumeReceipt, started_at: resumeNow().toISOString() }],
+  } : sameWindow ? prior : {
+    ...base, status: 'STARTING', window: window.id, attempt: (prior?.episode === ep ? prior.attempt ?? 0 : 0) + 1,
+    model_calls: 0, steps: [], started_at: now.toISOString(),
+    // The 18:30 NOOP is a new window, not a new episode. Keep the actual
+    // 16:30 usage receipt so the next tick cannot erase the cost baseline.
+    model_usage: prior?.episode === ep ? prior.model_usage ?? {} : {},
+    model_usage_history: prior?.episode === ep ? prior.model_usage_history ?? [] : [],
+    ...(prior?.resume_runs ? { resume_runs: prior.resume_runs } : {}),
+    handled_rejection_sha256: prior?.episode === ep ? prior.handled_rejection_sha256 ?? null : null,
+    // A failed or interrupted prepare stays pending even if reconcile or a
+    // later repair receipt overwrites status. Only prepare exit 0 clears it.
+    ...(pendingPrepare ? { writing_prepare_pending: true } : {}),
+    ...(prior?.episode === ep ? {
+      prepare_digests: prior.prepare_digests ?? [],
+      prepare_recovery_calls: prior.prepare_recovery_calls ?? 0,
+    } : {}),
+    // 16:30 研究呼叫交的 brief 可能在 18:30 才升格；產出者紀錄跨 window 保留，不然升格時認不出來源。
+    ...(prior?.episode === ep && prior.audience_brief ? { audience_brief: prior.audience_brief } : {}),
+  }
+  // An older attempt can be re-run after telemetry was introduced. Carry the
+  // gap forward; a newly populated history cannot account for those calls.
+  if (prior?.episode === ep && (prior.model_usage_history_incomplete || !Array.isArray(prior.model_usage_history))) {
+    state.model_usage_history_incomplete = true
+  }
+  // A new window may take over after the prior parent died mid-model. The
+  // unfinished child is a real call even if no CLI usage footer survived.
+  const priorCallPhase = prior?.child?.phase ?? prior?.phase
+  const accountedIndex = prior?.child?.usage_history_index
+  const childUsageAccounted = Number.isSafeInteger(accountedIndex) && accountedIndex >= 0 &&
+    Boolean(state.model_usage_history?.[accountedIndex]) &&
+    digest(state.model_usage_history[accountedIndex]) === prior.child.usage_history_sha256
+  const unfinishedModel = prior?.child ? !prior.child.finished_at : prior?.status === 'AUTHORING'
+  if (prior?.episode === ep && unfinishedModel && (!sameWindow || resume) && !childUsageAccounted &&
+      ['research', 'writing'].includes(priorCallPhase)) {
+    state.model_usage_history.push({
+      window: prior.window ?? null, attempt: prior.attempt ?? null,
+      phase: priorCallPhase,
+      usage_status: 'missing_parent_died', usage: null,
+    })
+    if (resume) {
+      const index = state.model_usage_history.length - 1
+      state.child = { ...(prior.child ?? {}), phase: priorCallPhase,
+        usage_history_index: index, usage_history_sha256: digest(state.model_usage_history[index]) }
+    }
+  }
+  // A zero-model preflight failure can retry in the same window. Do not carry
+  // its stale error into a later successful receipt.
+  if (sameWindow && (state.model_calls ?? 0) === 0) delete state.error
+  state.checked_at = now.toISOString()
+  const persist = () => atomic(stateFile, state)
+--- L810-841 exact bytes ---
+    }
+    persist()
+    return { ...context, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
+      reused: false, captured_at: state.public_release_context.captured_at,
+      checked_at: state.public_release_context.checked_at } }
+  }
+  // 接手自己上一輪留下的 marker：收尾成功才移除，失敗仍然留著擋 consumer。
+  let markerHeld = ownMarker
+  let guardStuck = null
+
+  const sourceFreezeFile = safeFile(root, sourceFreezeRelative(ep))
+  const freezeResearchSources = (expectedSha = null) => freezeSharedResearchSources({
+    root, episode: ep, entry, windowId: window.id, attempt: state.attempt, expectedSha,
+    sourceFreezeFile, safeFile, fingerprint, record, fail: message => new AuthorJobError(message),
+  })
+
+  const record = (label, value) => { state.steps.push({ label, ...value, at: new Date().toISOString() }); persist() }
+  const markerBody = () => ({
+    schema_version: AUTHOR_SCHEMA_VERSION, episode: ep, window: window.id, attempt: state.attempt,
+    opened_at: new Date().toISOString(), state_file: stateRelative,
+    note: '本機 Claude Code 主筆交易進行中；所有 consumer 停止消費 staged，直到 Code 核對後移除。',
+  })
+  const openTransaction = () => { if (!markerHeld) { atomic(markerFile, markerBody()); markerHeld = true } }
+  const closeTransaction = () => {
+    if (!markerHeld) return
+    try { fs.unlinkSync(markerFile) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    markerHeld = false
+  }
+
+  const contextRelative = phase => `data/author-jobs/${ep}/context-${state.attempt}-${window.slug}-${phase}.json`
+
+  // EP59+ 受眾 brief。這一整組只記錄與升格，任何失敗都不得讓研究或寫稿變紅；缺件只讓圖卡等。
+--- L890-996 exact bytes ---
+  const callModel = async (phase, briefText) => {
+    if (resume) {
+      assertResumeTime(resume.value, resumeNow())
+      verifyResumeSources(resumeSnapshot)
+      if (phase !== 'writing' || state.model_calls !== prior.model_calls) throw new AuthorJobError('AUTHOR_RESUME_CALL_LIMIT')
+      briefText = `本次一次性補寫授權（只供範圍核對，不覆蓋方法或來源 gate）：${JSON.stringify(resume.value)}\n${briefText}`
+    }
+    const logRelative = `data/author-jobs/${ep}/attempt-${state.attempt}-${window.slug}-${phase}.log`
+    const briefFile = path.join(jobDir, `brief-${state.attempt}-${window.slug}-${phase}.md`)
+    const sourceRelative = `${ep}/cowork/brief.${phase}.json`
+    const sourceSha = fingerprint(root, sourceRelative)
+    if (!sourceSha) throw new AuthorJobError(`AUTHOR_CONTEXT_BRIEF_MISSING ${sourceRelative}`)
+    // Validate the compact view before freezing the source. A malformed or
+    // drifting document manifest must not freeze an unusable brief or spend a
+    // model call; the same window can retry after the input is repaired.
+    const context = authorContext(root, ep, phase, sourceSha)
+    const contextPath = contextRelative(phase)
+    atomic(safeFile(root, contextPath), `${JSON.stringify(context)}\n`)
+    const contextSha = fingerprint(root, contextPath)
+    if (fingerprint(root, sourceRelative) !== sourceSha || !contextSha) throw new AuthorJobError('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+    const boardIndex = context.sector_board_index
+    const sectorBoardReceipt = phase === 'research' ? {
+      status: boardIndex === null ? 'NULL' : boardIndex.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'PRESENT',
+      bytes: boardIndex === null ? 0 : Buffer.byteLength(JSON.stringify(boardIndex)),
+      ...(boardIndex?.status === 'UNAVAILABLE' ? { reason: boardIndex.reason } : {}),
+    } : null
+    state.contexts = { ...(state.contexts ?? {}), [phase]: {
+      path: contextPath, sha256: contextSha, source_sha256: sourceSha,
+      ...(sectorBoardReceipt ? { sector_board_index: sectorBoardReceipt } : {}),
+    } }
+    state.source_sha256 = { ...(state.source_sha256 ?? {}), [`${phase}_brief`]: sourceSha }
+    atomic(briefFile, `${briefText}\n`)
+    // All writable preflight artifacts and drift checks precede the durable
+    // source freeze. A failure before the model is invoked rolls back only the
+    // freeze created by this call; an existing research freeze is never stolen.
+    const callsBefore = state.model_calls ?? 0
+    const usageHistoryBefore = (state.model_usage_history ?? []).length
+    let frozenHere = false
+    let runnerCalled = false
+    try {
+      frozenHere = freezeResearchSources(phase === 'research' ? sourceSha : null)
+      state.status = 'AUTHORING'
+      state.phase = phase
+      state.model_calls = callsBefore + 1
+      state.child = null
+      persist()
+      openTransaction()
+      const audienceBefore = tracksAudience ? audienceFingerprint(STAGED_AUDIENCE_BRIEF).sha256 ?? null : null
+      runnerCalled = true
+      const result = await runner('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', briefFile], {
+        cwd: workspaceRoot, log: safeFile(root, logRelative), timeoutMs,
+        env: { ...process.env, CLAUDE_MODEL: model, CLAUDE_CODE_EFFORT_LEVEL: 'medium', CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' },
+        onSpawn: child => { state.child = { ...child, phase, started_at: new Date().toISOString() }; persist() },
+      })
+      state.child = { ...(state.child ?? {}), ...result, finished_at: new Date().toISOString() }
+      const usage = modelUsageFromLog(safeFile(root, logRelative))
+      state.model_usage = { ...(state.model_usage ?? {}), [phase]: usage }
+      state.model_usage_history = [
+        ...(state.model_usage_history ?? []),
+        { window: window.id, attempt: state.attempt, phase, usage },
+      ]
+      record(`author-${phase}`, {
+        code: result.code, group_gone: result.group_gone, log: logRelative, usage,
+        ...(sectorBoardReceipt ? { sector_board_index: sectorBoardReceipt } : {}),
+      })
+      if (!result.group_gone) {
+        state.status = 'AUTHOR_GROUP_ALIVE'
+        state.next_action = '主筆子程序群組在 timeout 之後仍未消失：保留 guard 與交易 marker，不釋鎖，交 Code 人工處置。'
+        persist()
+        throw new AuthorJobError('AUTHOR_GROUP_ALIVE')
+      }
+      if (result.code !== 0) {
+        state.status = 'AUTHOR_CHILD_FAILED'
+        state.error = result.error ?? `exit ${result.code}`
+        state.next_action = `主筆子程序未成功（${state.error}）；看 ${logRelative}。本 window 額度已用掉，不重叫模型。`
+        persist()
+        throw new AuthorJobError('AUTHOR_CHILD_FAILED')
+      }
+      if (fingerprint(root, contextPath) !== contextSha || fingerprint(root, sourceRelative) !== sourceSha) {
+        throw new AuthorJobError(`AUTHOR_CONTEXT_POSTMODEL_DRIFT ${phase}`)
+      }
+      if (tracksAudience) noteAudienceProducer(phase, logRelative, audienceBefore)
+    } catch (error) {
+      if (resume && runnerCalled && (state.model_usage_history ?? []).length === usageHistoryBefore) {
+        const usage = { status: 'UNAVAILABLE' }
+        state.model_usage = { ...(state.model_usage ?? {}), [phase]: usage }
+        state.model_usage_history = [...(state.model_usage_history ?? []), {
+          window: window.id, attempt: state.attempt, phase, usage, usage_status: 'runner_failed',
+        }]
+        if (state.child) {
+          const index = state.model_usage_history.length - 1
+          state.child = { ...state.child, usage_history_index: index,
+            usage_history_sha256: digest(state.model_usage_history[index]) }
+        }
+        record(`author-${phase}-interrupted`, { error: error.message, log: logRelative, usage })
+      }
+      if (!runnerCalled) {
+        state.model_calls = callsBefore
+        if (frozenHere) {
+          fs.unlinkSync(sourceFreezeFile)
+          if (state.steps.at(-1)?.label === 'source-freeze') state.steps.pop()
+        }
+        if (!ownMarker && markerHeld) closeTransaction()
+      }
+      throw error
+    }
+  }
+--- L1206-1243 exact bytes ---
+  } catch (error) {
+    if (!state) throw error
+    if (!/^AUTHOR_(GROUP_ALIVE|CHILD_FAILED)$/u.test(error.message)) {
+      state.status = 'AUTHOR_REPAIR_REQUIRED'
+      state.error = error.message
+      state.next_action = (state.model_calls ?? 0) === 0 && !markerHeld
+        ? '模型尚未啟動；修好本輪輸入後可在同一 window 重試，未留下交易 marker。'
+        : '主筆流程中止，保留交易 marker 與現場，交 Code 核對；本 window 不重叫模型。'
+      persist()
+    }
+    return state
+  } finally {
+    // group 還活著就不釋鎖：釋鎖等於把一個還在寫 staged 的孫程序放進無保護狀態。
+    if (resume && authorChildAlive(state?.child)) {
+      state.status = 'AUTHOR_GROUP_ALIVE'
+      state.next_action = 'child PID／PGID 仍存活；保留 session guard 與 transaction，不自動接管。'
+      persist()
+    }
+    if (guard && state?.status !== 'AUTHOR_GROUP_ALIVE') {
+      try {
+        release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
+        reconcile({
+          podcastDir: root, episode: ep, trigger: 'guard-release',
+          // launchd 的 author.out.log 要保持一行一筆 JSON；對帳文字寫進 durable
+          // state.steps，不把裸文字混進主程序 stdout。自訂 reconcile 仍可忽略此欄。
+          log: { log: line => record('automatic-reconcile', { line }) },
+        })
+      } catch (error) {
+        guardStuck = error.message
+        state.status = 'AUTHOR_GUARD_STUCK'
+        state.error = guardStuck
+        state.lock_dir = `${ep}/cowork/.session-lock`
+        state.next_action = `guard 無法釋放（${guardStuck}）：不自動清除，交 Code 人工核對 ${state.lock_dir}。`
+        persist()
+      }
+    }
+  }
+}
+
+FILE podcast/tools/promote-audience-brief.mjs | UNCHANGED_SEED_READONLY | blob=5134d6fea0ddf2170949720e5dd24380a64b6271 | bytes=25777 | SHA256=796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f
+Requested complete source ranges L243-274,L331-397; candidate lines already present on the U3 new side are not repeated.
+--- L243-274 exact bytes ---
+function createExclusive(target, bytes, link) {
+  const temp = path.join(path.dirname(target), `.${path.basename(target)}.promote-${process.pid}-${crypto.randomBytes(4).toString('hex')}.tmp`)
+  const fd = fs.openSync(temp, 'wx', 0o644)
+  try {
+    try { fs.writeSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+    link(temp, target)
+  } finally {
+    fs.rmSync(temp, { force: true })
+  }
+}
+
+// 升格。回傳結構化結果、不因「不能升格」丟例外：呼叫端是 author job，缺件或拒絕都只能讓卡片等，
+// 不能讓研究或寫稿變紅。只有參數錯誤才丟。
+export function promoteAudienceBrief({
+  podcastDir = DEFAULT_PODCAST_DIR,
+  episodeArg,
+  guardToken,
+  producers = [],
+  trigger,
+  caller = 'run-podcast-author-job',
+  now = () => new Date(),
+  link = fs.linkSync,
+  briefChecker = checkCoworkBrief,
+}) {
+  const root = path.resolve(podcastDir)
+  const episode = episodeNumber(episodeArg)
+  if (typeof trigger !== 'string' || !trigger) throw new AudienceBriefPromotionError('trigger 必填', 2)
+  const staged = `${episodeArg}/${STAGED_AUDIENCE_BRIEF}`
+  const canonical = `${episodeArg}/${CANONICAL_AUDIENCE_BRIEF}`
+  const receiptPath = `${episodeArg}/${AUDIENCE_BRIEF_PROMOTION_RECEIPT}`
+  const result = (status, extra = {}) => ({ status, episode: episodeArg, trigger, staged_path: staged, canonical_path: canonical, receipt_path: receiptPath, ...extra })
+  const refuse = (reason, extra = {}) => result('REFUSED', { reason, ...extra })
+--- L331-397 exact bytes ---
+  if (canonicalState.state !== 'absent') return refuse(canonicalState.reason ?? `${canonical} 不是一般檔`)
+  if (receiptState.state !== 'absent') return refuse(`${receiptPath} 已存在但 canonical 不在：保留現場交 Code`)
+
+  // 升格前後各跑一次真 research brief check：前紅就不碰，後紅就撤回自己剛建的 canonical。
+  const researchCheck = () => {
+    try { return briefChecker({ podcastDir: root, episodeArg, phase: 'research' }) } catch (error) { return { ok: false, errors: [error.message] } }
+  }
+  const before = researchCheck()
+  if (!before.ok) return refuse('升格前 research brief check 已不過：不在壞掉的研究基準上加檔', { errors: before.errors })
+
+  const promotedAt = now().toISOString()
+  try {
+    createExclusive(canonicalState.lexical, stagedState.bytes, link)
+  } catch (error) {
+    return refuse(`canonical 寫入失敗（不覆寫）：${error.message}`)
+  }
+  const written = pathState(root, canonical)
+  const rollback = reason => {
+    const current = pathState(root, canonical)
+    if (current.state === 'file' && current.sha256 === stagedState.sha256) fs.rmSync(current.lexical)
+    return refuse(reason)
+  }
+  if (written.state !== 'file' || !written.bytes.equals(stagedState.bytes) || written.nlink !== 1) return rollback('canonical 寫入後 bytes／nlink 與 staged 不符，已撤回')
+  const after = researchCheck()
+  if (!after.ok) return { ...rollback('升格後 research brief check 轉紅，已撤回 canonical'), errors: after.errors }
+
+  const receipt = {
+    schema_version: AUDIENCE_BRIEF_PROMOTION_SCHEMA,
+    episode: episodeArg,
+    air_date: contract.registry.air_date,
+    slot_type: contract.slotType,
+    promoted_at: promotedAt,
+    trigger,
+    staged: { path: staged, sha256: stagedState.sha256, bytes: stagedState.bytes.length },
+    canonical: { path: canonical, sha256: written.sha256, bytes: written.bytes.length },
+    producer: {
+      lane: caller,
+      phase: producer.phase ?? null,
+      attempt: producer.attempt ?? null,
+      window: producer.window ?? null,
+      model_call: producer.model_call ?? null,
+      log: producer.log ?? null,
+      recorded_at: producer.recorded_at ?? null,
+    },
+    author_transaction: {
+      path: `${episodeArg}/${AUTHOR_TRANSACTION_RELATIVE}`, sha256: transaction.sha256,
+      attempt: marker.attempt ?? null, window: marker.window ?? null,
+    },
+    writer_guard: { owner_path: `${episodeArg}/${GUARD_OWNER}`, owner_token_sha256: sha256(Buffer.from(guardToken)) },
+    gates: {
+      registry_status: contract.registry.status,
+      recording_markers: 'absent',
+      delivery_job_dir: 'absent',
+      audience_schema: 'PASS',
+      carousel_scopes: expectedCarouselScopes(root, contract.slotType, episode),
+      research_brief_check: { before: 'PASS', after: 'PASS' },
+    },
+    ...(checkpoint.provenance ? { checkpoint_normalization: checkpoint.provenance } : {}),
+    note: '主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。',
+  }
+  try {
+    createExclusive(path.join(root, receiptPath), Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), link)
+  } catch (error) {
+    return rollback(`升格收據寫入失敗，已撤回 canonical：${error.message}`)
+  }
+  return result('PROMOTED', { staged_sha256: stagedState.sha256, canonical_sha256: written.sha256, producer: receipt.producer })
+}
+
+FILE podcast/tools/promote-friday-events.mjs | UNCHANGED_SEED_READONLY | blob=4655a5c92ee210f8da9d55934a61ae417855798b | bytes=12111 | SHA256=ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575
+Requested complete source ranges L109-145,L178-230; candidate lines already present on the U3 new side are not repeated.
+--- L109-145 exact bytes ---
+function writePairAtomically(pair, staged, { link }) {
+  const created = []
+  const temps = []
+  try {
+    for (const name of FRIDAY_EVENT_FILES) {
+      const target = pair.states[name].lexical
+      const temp = path.join(path.dirname(target), `.${name}.promote-${process.pid}-${crypto.randomBytes(4).toString('hex')}.tmp`)
+      const fd = fs.openSync(temp, 'wx', 0o644)
+      temps.push(temp)
+      try {
+        fs.writeSync(fd, staged.states[name].bytes)
+        fs.fsyncSync(fd)
+      } finally {
+        fs.closeSync(fd)
+      }
+    }
+    for (const [index, name] of FRIDAY_EVENT_FILES.entries()) {
+      const target = pair.states[name].lexical
+      try {
+        link(temps[index], target)
+      } catch (error) {
+        for (const done of created) fs.rmSync(done, { force: true })
+        fail(`canonical 寫入失敗，已回滾 ${created.length} 個檔：${error.message}`)
+      }
+      created.push(target)
+    }
+  } finally {
+    for (const temp of temps) fs.rmSync(temp, { force: true })
+  }
+  return created
+}
+
+export function promoteFridayEvents({
+  podcastDir = DEFAULT_PODCAST_DIR, episodeArg, write = false, link = fs.linkSync,
+}) {
+  const root = path.resolve(podcastDir)
+  let rootReal
+--- L178-230 exact bytes ---
+    const normalized = [], rejected = []
+    for (const name of FRIDAY_EVENT_FILES) {
+      try {
+        normalized.push([name, normalizeCheckpointDocument(staged.states[name].bytes, {
+          kind: 'events', podcastDir: root, episodeArg: episode, airDate: contract.registry.air_date,
+        }).bytes])
+      } catch (error) {
+        const blocked = new FridayEventPromotionError(`staged ${name} checkpoint：${error.message}`)
+        if (error.checkpoint_normalization) blocked.checkpoint_normalization = error.checkpoint_normalization
+        rejected.push(blocked)
+      }
+    }
+    // 整對先證明語意／市場／年份，不能由前一檔休市短路而給下一檔錯誤的TWSE提案。
+    if (rejected.length) throw rejected.find(error => !error.checkpoint_normalization) ?? rejected[0]
+    for (const [name, bytes] of normalized) staged.states[name].bytes = bytes
+  }
+  const receipt = (state, extra = {}) => ({
+    status: 'PASS', episode, state, files: FRIDAY_EVENT_FILES.map((name) => `${episode}/${name}`), ...extra,
+  })
+
+  if (canonical.all) {
+    validatePair(canonical, 'canonical', contract, root)
+    if (staged.none) return receipt('canonical_kept')
+    if (!staged.all) {
+      fail(`staged 只有一半（${staged.present.join('、')}），canonical 已存在且保留；補齊或移除 staged 再跑`)
+    }
+    const drift = FRIDAY_EVENT_FILES.filter(
+      (name) => !canonical.states[name].bytes.equals(staged.states[name].bytes),
+    )
+    if (drift.length) {
+      fail(
+        `canonical 與 staged 內容不同（${drift.join('、')}），不覆寫既有 canonical；` +
+        '要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged',
+      )
+    }
+    return receipt('idempotent')
+  }
+  if (!canonical.none) {
+    fail(`canonical pair 不完整（只有 ${canonical.present.join('、')}），不補另一半也不覆寫；請人工核對後移除或補齊`)
+  }
+  if (staged.none) {
+    fail(
+      `缺 ${episode}/${STAGED_DIR}/${FRIDAY_EVENT_FILES.join('、')}：主筆研究階段尚未交事件裁決，` +
+      'Code 不憑空生成 canonical 事件檔',
+    )
+  }
+  if (!staged.all) fail(`staged 只有一半（${staged.present.join('、')}），兩檔必須一起交`)
+  validatePair(staged, 'staged', contract, root)
+  const digests = Object.fromEntries(FRIDAY_EVENT_FILES.map((name) => [name, sha256(staged.states[name].bytes)]))
+  if (!write) return receipt('would_promote', { sha256: digests })
+  const created = writePairAtomically(canonical, staged, { link })
+  return receipt('promoted', { sha256: digests, written: created.map((file) => path.relative(root, file)) })
+}
+
+FILE podcast/tools/lib/audience-brief-revision.mjs | UNCHANGED_SEED_READONLY | blob=7bda2c03694823613b5eba1e4c87e9330caaebfe | bytes=34851 | SHA256=e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5
+Requested complete source ranges L60-72,L314-328,L337-357,L383-419; candidate lines already present on the U3 new side are not repeated.
+--- L60-72 exact bytes ---
+function createOnce(root, relative, bytes) {
+  const file = path.join(root, relative)
+  if (fs.existsSync(file)) {
+    if (!regularBytes(root, relative).equals(bytes)) throw Error(`AUDIENCE_REVISION_CONFLICT ${relative}`)
+  } else {
+    const temporary = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o444 })
+    try { fs.linkSync(temporary, file) } catch (error) {
+      if (error.code !== 'EEXIST' || !regularBytes(root, relative).equals(bytes)) throw error
+    } finally { fs.rmSync(temporary, { force: true }) }
+  }
+  return { path: relative, sha256: sha(bytes), bytes: bytes.length }
+}
+--- L314-328 exact bytes ---
+export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),
+  prepared = null, onPrepared = () => {}, rounds = [] }) {
+  const promotionPath = `${ep}/cowork/audience-brief-promotion.json`
+  const audiencePath = `${ep}/audience-brief.json`
+  const item = accepted?.proposal?.['audience-brief.json']
+  if (!item || !fs.existsSync(path.join(root, promotionPath))) return null
+  const promotionBytes = regularBytes(root, promotionPath)
+  const promotion = JSON.parse(promotionBytes)
+  const audienceBytes = regularBytes(root, audiencePath)
+  validateAudienceRevisionCheckpoint({ root, ep, bytes: audienceBytes, airDate })
+  const audienceSha = sha(audienceBytes)
+  if (audienceSha !== item.after) throw Error('AUDIENCE_REVISION_ADOPTED_MISMATCH')
+  if (promotion.canonical?.sha256 === audienceSha) return null
+  const reviewFiles = accepted.reviews ?? []
+  const shapeIssue = acceptedShapeIssue(accepted, ep, attempt, inputs, root)
+--- L337-357 exact bytes ---
+  // A unit correction and a review revision are never chained: the correction's own source and
+  // corrected bytes cannot be re-verified offline, so the combination is refused (owner decision needed).
+  if (fs.existsSync(path.join(root, `${ep}/cowork/audience-brief-correction.json`))) throw Error('AUDIENCE_REVISION_CORRECTION_UNSUPPORTED')
+
+  const dir = `${revisionDir(ep)}/${audienceSha}-${accepted.subject}`
+  const recordPath = `${dir}/record.json`
+  const previous = readPointer(root, ep)
+  if (previous && previous.path === recordPath) {
+    // Same version again: re-verify the whole archive before handing the old record back.
+    const again = verifyRecordChain(root, ep, recordPath, previous.sha256, { airDate })
+    if (!again.ok || JSON.parse(regularBytes(root, recordPath, dir)).acceptance?.accepted_sha256 !== acceptedSha256) {
+      throw Error(`AUDIENCE_REVISION_CONFLICT ${again.issues?.join('；') ?? 'accepted 不同'}`)
+    }
+    return { path: previous.path, sha256: previous.sha256 }
+  }
+  fs.mkdirSync(path.join(root, dir), { recursive: true })
+  safePath(root, dir)
+  const snapshot = (name, bytes, extra = {}) => ({ ...extra, ...createOnce(root, `${dir}/${name}`, bytes) })
+  const scriptSource = Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
+  const voiceSource = accepted.voice_candidates?.path
+  const reviews = reviewFiles.map((source, index) => snapshot(`review-${index}.json`, regularBytes(root, source), { role: REVIEW_ROLES[index], source_path: source }))
+--- L383-419 exact bytes ---
+      correction: null,
+      author_authority: { role: expectedRoles(root, ep)?.author ?? null },
+      previous_revision: previous ? { path: previous.path, sha256: previous.sha256 } : null,
+      audience: { path: audiencePath, sha256: audienceSha, bytes: audienceBytes.length, snapshot: snapshot('audience-brief.json', audienceBytes) },
+      acceptance: {
+        subject: accepted.subject, accepted_sha256: acceptedSha256, inputs,
+        accepted_snapshot: snapshot('accepted.json', Buffer.from(JSON.stringify(accepted))),
+        reviews,
+        script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
+        voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
+        inputs_snapshots: inputsSnapshots,
+        baseline_reviews: Object.entries(baselineEntry?.archived_reviews ?? {}).map(([source, declared], index) => {
+          const bytes = regularBytes(root, source)
+          if (sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
+          return snapshot(`baseline-review-${index}${path.posix.extname(source)}`, bytes, { source_path: source })
+        }),
+        baseline_round_record: Number.isInteger(accepted.review_scope?.baseline_round)
+          && (accepted.review_scope?.diff !== undefined || accepted.review_scope?.mode === 'diff' || accepted.review_scope?.claude_mode === 'diff')
+          ? snapshot('baseline-round.json', Buffer.from(JSON.stringify((rounds ?? []).find(entry => entry?.round === accepted.review_scope.baseline_round) ?? null)))
+          : null,
+        review_finished_at: new Date(finished).toISOString(),
+      },
+      recorded_at: recordedAt.toISOString(),
+    }
+    const bytes = Buffer.from(`${JSON.stringify(record, null, 2)}\n`)
+    if (expected && sha(bytes) !== expected.sha256) throw Error('AUDIENCE_REVISION_ORPHAN 重建結果與預期紀錄不同')
+    if (!expected) onPrepared({ path: recordPath, sha256: sha(bytes), recorded_at: record.recorded_at })
+    createOnce(root, recordPath, bytes)
+  }
+  const recordSha = sha(regularBytes(root, recordPath, dir))
+  const result = verifyRecordChain(root, ep, recordPath, recordSha)
+  if (!result.ok) throw Error(`AUDIENCE_REVISION_SELF_CHECK ${result.issues.join('；')}`)
+  const temporary = path.join(root, `${pointerPath(ep)}.${process.pid}.tmp`)
+  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
+  fs.renameSync(temporary, path.join(root, pointerPath(ep)))
+  return { path: recordPath, sha256: recordSha }
+}
+
+FILE podcast/tools/lib/calendar-source-binding.mjs | UNCHANGED_SEED_READONLY | blob=efc06c5319f3801504dc9dac3f2c911b509af1be | bytes=34204 | SHA256=4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f
+Requested complete source ranges L23-28,L225-228; candidate lines already present on the U3 new side are not repeated.
+--- L23-28 exact bytes ---
+export class CalendarSourceBindingError extends Error {
+  constructor(code, message, options = {}) { super(message, options); this.name = 'CalendarSourceBindingError'; this.code = code; this.critical = true }
+}
+const fail = (code, message, cause) => { throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause }) }
+function boundary(code, effect) { try { return effect() } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail(code, error?.message || String(error), error) } }
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+--- L225-228 exact bytes ---
+function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}
+export function refreshCalendarSourceBinding({podcastDir,handle,requiredRange=null}){const p=provenance(podcastDir,handle);return readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange})}
+export function consumeCalendarSourceBindingLeaf({podcastDir,handle,requiredRange=null,effect}){if(typeof effect!=='function')fail('EFFECT_INVALID','effect must be synchronous function');const p=provenance(podcastDir,handle);return withLock(p.root,()=>{const current=readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange});const out=effect(current);if(out&&typeof out.then==='function')fail('ASYNC_EFFECT_UNSUPPORTED','source leaf effect must initiate synchronously');return out})}
+export function readCalendarSourceBindingPin({podcastDir,episode,required=false}){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir));return boundary('PIN_INVALID',()=>{if(!/^ep\d+$/u.test(episode))fail('PIN_INVALID','episode is invalid');const paths=pathsFor(episode),p=paths.pin,owned=[paths.import,paths.adoption,paths.registry,paths.view,paths.binding,paths.intent];if(!fs.existsSync(safe(root,p))){if(required||owned.some(rel=>fs.existsSync(safe(root,rel))))fail('BOUND_ARTIFACT_MISSING','owned binding PIN is missing');return null}const pin=readRef(root,refForExisting(root,p),'pin',{json:true}).value;exact(pin,PIN_KEYS,'pin');if(pin.contract!=='calendar-source-binding-pin/v1'||pin.episode!==episode||pin.binding_ref?.path!==paths.binding||pin.view_generation!==readRef(root,pin.binding_ref,'pin.binding_ref',{json:true}).value.view_ref.sha256)fail('PIN_INVALID','PIN semantics are invalid');return deepFreeze(pin)})}
+
+===== END SOURCE_CONTEXT_COMPLETION_EXACT_EXCERPTS =====
+
+===== BEGIN REVIEW_FOOTER =====
+
+初審至此。全文changed code及active work-order未裁；原Root 3 dev＋freeze後unfiltered final一次/first-final-RED停、source/test跑後凍結、所有normal/兩OS/legacy/金融/原43rows90groups義務均照工單。缺raw不得推沒跑；窄測試/READY不得代整票Done。本檔0送Pi，僅Root原唯一串行review入口可後續具名使用。
+
+===== END REVIEW_FOOTER =====

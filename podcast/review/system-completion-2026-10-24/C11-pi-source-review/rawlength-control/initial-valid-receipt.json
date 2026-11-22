@@ -1,0 +1,76 @@
+{
+  "_purpose": "卡圖 ↔ 資料源的綁定。只 hash PNG／JPEG 檔案的話，用錯資料 render 的圖只要沒人動它就永遠通過。",
+  "_decoded_note": "output hash 用解碼後的像素，不是檔案 bytes——PNG 重壓縮或 JPEG metadata 改寫會換 bytes但畫面可能不變，用檔案 hash 會製造假警報。",
+  "schema_version": 2,
+  "card_roles": {
+    "cards/card.png": "weekly_taiwan_watch",
+    "cards/cover.png": "weekly_taiwan_watch",
+    "cards/matrix.png": "weekly_taiwan_watch",
+    "cards/reveal.png": "weekly_taiwan_watch"
+  },
+  "render_fingerprint": {
+    "shared": [
+      "tools/render-card.mjs:absent",
+      "tools/lib/card-render.mjs:absent",
+      "tools/lib/episode-artifacts.mjs:04e45807fbce090c",
+      "tools/collect-weekly-taiwan-watch-calendar.mjs:0da287df512f5442",
+      "tools/build-weekly-taiwan-watch.mjs:a4f56224497f6890",
+      "tools/render-weekly-taiwan-watch.mjs:3409b73ca334d837",
+      "tools/lib/weekly-taiwan-watch.mjs:28136432af848950",
+      "tools/lib/weekly-taiwan-watch-render.mjs:5732de980bf788b5"
+    ],
+    "episode_local": [],
+    "font_files": [],
+    "shared_dependency_paths": [
+      "tools/build-weekly-taiwan-watch.mjs",
+      "tools/collect-weekly-taiwan-watch-calendar.mjs",
+      "tools/lib/card-render.mjs",
+      "tools/lib/episode-artifacts.mjs",
+      "tools/lib/weekly-taiwan-watch-render.mjs",
+      "tools/lib/weekly-taiwan-watch.mjs",
+      "tools/render-card.mjs",
+      "tools/render-weekly-taiwan-watch.mjs"
+    ]
+  },
+  "episode": "EP52",
+  "recorded_at": "2026-10-24 10:28:33",
+  "source_hashes": {
+    "deliverables.json": "712fcb7c83f3b9d85737a5af99599cffb72a2c1ce65dd24072abfb0035514eee",
+    "published-calls.json": "d343af6f8052867a31175b60d5809e33f56d69ba72abfd0f59f58c1d33b07223",
+    "cards/card-data.json": "50208d78350a7a160dec59a82df1499b6ca7da33e54c5eb11c97e342118e68bb"
+  },
+  "template_hashes": {
+    "cards/card.html": "53cfe344cebf142c2606265b2777ca3e2b51513b0157436d4c33776e9302c891"
+  },
+  "cards": [
+    {
+      "rel": "cards/card.png",
+      "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "size": "2x2",
+      "method": "rgba_pixels",
+      "raw_length": 16
+    },
+    {
+      "rel": "cards/cover.png",
+      "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "size": "2x2",
+      "method": "rgba_pixels",
+      "raw_length": 16
+    },
+    {
+      "rel": "cards/matrix.png",
+      "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "size": "2x2",
+      "method": "rgba_pixels",
+      "raw_length": 16
+    },
+    {
+      "rel": "cards/reveal.png",
+      "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+      "size": "2x2",
+      "method": "rgba_pixels",
+      "raw_length": 16
+    }
+  ],
+  "audit_history": []
+}

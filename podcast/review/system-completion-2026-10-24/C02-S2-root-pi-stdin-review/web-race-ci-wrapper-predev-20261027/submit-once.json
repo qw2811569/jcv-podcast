@@ -1,0 +1,23 @@
+{
+  "owner": "web-race-ci-wrapper-predev-20261027",
+  "controller_PID": 2326599,
+  "at_utc": "2026-10-27T11:38:59.879293+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/web-race-ci-wrapper-predev-20261027/root-release.json",
+    "bytes": 1269,
+    "sha256": "3f4483a0ba5fdaa79b89aa6c9a58b2f4d4e269bf3719c2f4c398713315332f78",
+    "dev": 2049,
+    "inode": 12677263,
+    "mtime_ns": 1793101138695222126
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/web-race-ci-wrapper-predev-20261027/actualstdin.txt",
+    "bytes": 190805,
+    "sha256": "78cc711bcc0ac1baf7f2bc1d314d3dedb62f4a917f3eb3605b234844288ec34d",
+    "dev": 2049,
+    "inode": 12677262,
+    "mtime_ns": 1793101138490674767
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

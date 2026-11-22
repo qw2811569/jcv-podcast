@@ -1,0 +1,12 @@
+{
+  "schema": "public-share-root-interpretation/v1",
+  "at": "2026-10-24T01:24:14.456489+00:00",
+  "decision": "PUBLIC_SNAPSHOT_BLOCKED_AUTHENTICATED_BROWSER_NEEDED",
+  "snapshot_status": 403,
+  "page_title": "Just a moment...",
+  "native_tool_content_observed": false,
+  "D2": false,
+  "D3": false,
+  "harness_classification_error": "original browser harness checked body regex but omitted title/snapshot HTTP status; misleading LOADED string in original receipt retained; HTTP200 shell is not chat content",
+  "new_claude_conversations": 0
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "VS-initial-source-review-release/v1",
+  "at": "2026-10-24T14:41:30.638260+00:00",
+  "owner": "V",
+  "decision": "SUBMIT_UNIQUE_INITIAL_READONLY_REVIEW",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "packet_bytes": 97957,
+  "packet_sha256": "04ef04c0d71a68b184803358285cb178fb5e8ee99d8c816c9dd38bd536f9fcde",
+  "Root_read_all_packet_lines": [
+    1,
+    1627
+  ],
+  "Pi_tools": 0,
+  "Pi_filesystem_IO": 0,
+  "Pi_shell_tests_agents": 0,
+  "initial_review_number": 1,
+  "automatic_resubmit": false,
+  "source_accepted": false,
+  "note": "Root verified full v4 validator still has policy-v3 expectedContract gate and legacy branded calendar path; reviewer must assess full original V Done, not only first environment import RED."
+}

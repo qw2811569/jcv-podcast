@@ -1,0 +1,45 @@
+{
+  "id": "F2-scope",
+  "kind": "real-cli",
+  "consumer": "scope",
+  "issue": "leading-zero-size",
+  "synthetic": true,
+  "formal": false,
+  "probe": {
+    "exit": 2,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "cb22de693c601e67f9658bf0042938c5854c0f7beca92fba58e3a85cf739ddc1",
+    "stderrSha256": "6083359753a7aa0e6cd09a70d3056f3104ab6d6b30ffc2559626cc97e1fb9301"
+  },
+  "syntheticReviewMarkersOnly": true,
+  "cli": {
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "01e29bb3cf4c15312598bd659ac6177c6b974fa278d0e423b9b63fb71e6ae7be",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiptByteExact": false,
+  "receiptBeforeSha256": "b04a57eb5e11a912fae62b1a8ddbd126560bfe9338e9bfa9c3633702619a3102",
+  "receiptAfterSha256": "26dce87e2b3a24ebaf97802a198b1b48ca4bc4c094a30f9cb93d41cc4fa692e1",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "02x2",
+    "method": "rgba_pixels",
+    "raw_length": 16
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "rgba_pixels",
+    "raw_length": 16
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 6,
+  "expectedByContract": "reject (contract violation if CLI exits 0)",
+  "counterexampleReproduced": true,
+  "harnessChecksPassed": true
+}

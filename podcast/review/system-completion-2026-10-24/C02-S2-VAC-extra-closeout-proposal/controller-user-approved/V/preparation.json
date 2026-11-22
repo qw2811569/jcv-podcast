@@ -1,0 +1,78 @@
+{
+  "schema": "VAC-owner-extra-approved-preparation/v1",
+  "status": "OWNER_APPROVED_METADATA_READY_WAIT_ROOT_ACTUAL_SEED_NO_COMPOSE_NO_SUBMIT",
+  "owner": "V",
+  "owner_approval_call": "call_2481c44989f8421297485175da393187",
+  "at_utc": "2026-10-24T19:55:02.352335+00:00",
+  "current_grant": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/current-author-grant.md",
+    "bytes": 2062,
+    "sha256": "3621fa9527d37a8d90b3a726deaf9c4298aa1baf0bd4b9081e05dde435536789"
+  },
+  "delta_work_order": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/owner-delta-work-order.md",
+    "bytes": 6808,
+    "sha256": "5f8279280135e986247139e504c7c1b0c35e4aa976113ec88b6a79d07cdb65af"
+  },
+  "required_normative_inputs": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/required-normative-inputs.json",
+    "bytes": 39483,
+    "sha256": "fd0041377f0b696e530f1f799161d33ef999f13b970e4a95ebe5aa22d75d84ad"
+  },
+  "global_union": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/normative-union.json",
+    "bytes": 76200,
+    "sha256": "894b81c95582aacb5ac4b7b761dbdca4ffb4c4f5ecd4654655f038761b2acf1f"
+  },
+  "original_latest_R1_report": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/pi-r1-recheck/report.md",
+    "bytes": 3795,
+    "sha256": "39081712fb5f2179e79f352d403f7e556f9cc35a7eaa75ea55bb12be5384b724"
+  },
+  "owned_products": [
+    "podcast/tools/lib/research-mainline-job.mjs",
+    "podcast/tools/run-research-mainline-job.mjs",
+    "podcast/tools/lib/research-mainline-strategy.mjs",
+    "podcast/tools/lib/research-mainline-lineage.mjs",
+    "podcast/tools/check-research-mainline-strategy.mjs"
+  ],
+  "original_selected_tests_in_final_order": [
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs"
+  ],
+  "actual_seed": null,
+  "actual_branch": null,
+  "actual_tree": null,
+  "old_base_only": "d340 plus Root-proposed exact B53-native overlay, not yet one sealed actual seed",
+  "new_author_raw_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/owner-extra/",
+  "new_source_or_testpaths": false,
+  "budget": {
+    "additional_Cloud": 1,
+    "attempts": 1,
+    "dev_author_commands_max": 3,
+    "final_unfiltered_original_selected_commands": 1,
+    "original_Pi_same_final_review": 1,
+    "old_initial_R1_and_Pi_used_preserved": true,
+    "final_after_run_edit_rerun_probe": false,
+    "automatic_next_Cloud": false,
+    "other_owner_integration_budget_reset": false
+  },
+  "browser_exception": "Only approved own-task installed/lock-pinned Chromium once into temporary cache if genuinely missing/needed; full raw; no OS/package/VM install; not Core",
+  "new_AGENTS_read_in_full": {
+    "path": "AGENTS.md",
+    "bytes": 2690,
+    "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33"
+  },
+  "CLAUDE_same_rules_read": {
+    "path": "CLAUDE.md",
+    "bytes": 1152,
+    "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef"
+  },
+  "M_T_X_posterior_candidates_not_accepted": true,
+  "Core_R_original_ERROR_execution_and_cause_UNKNOWN_preserved": true,
+  "actual_payload": null,
+  "fresh_compose": false,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "product_test_model_Cloud_Pi_seed_index_refs_newWT": 0
+}

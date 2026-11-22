@@ -1,0 +1,3070 @@
+TAP version 13
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep59 exit=1 summary_target=ep59/cowork/review.md
+# Subtest: 週三正例：主筆 staged 原位元組升格，收據記 episode／兩端 SHA／時間／實際 producer，research check 前後各跑一次
+ok 1 - 週三正例：主筆 staged 原位元組升格，收據記 episode／兩端 SHA／時間／實際 producer，research check 前後各跑一次
+  ---
+  duration_ms: 87.275623
+  type: 'test'
+  ...
+# Subtest: 週五正例：三組系列目錄＝下週族群風向＋兩個固定動態系列，照樣升格
+ok 2 - 週五正例：三組系列目錄＝下週族群風向＋兩個固定動態系列，照樣升格
+  ---
+  duration_ms: 23.673169
+  type: 'test'
+  ...
+# Subtest: 缺 staged：MISSING，不寫 canonical 也不寫收據
+ok 3 - 缺 staged：MISSING，不寫 canonical 也不寫收據
+  ---
+  duration_ms: 9.732073
+  type: 'test'
+  ...
+# Subtest: 錄後一律拒絕：recording-binding／recording-completed，含壞檔與 dangling symlink
+ok 4 - 錄後一律拒絕：recording-binding／recording-completed，含壞檔與 dangling symlink
+  ---
+  duration_ms: 40.651735
+  type: 'test'
+  ...
+# Subtest: 已發布集不升格
+ok 5 - 已發布集不升格
+  ---
+  duration_ms: 9.483521
+  type: 'test'
+  ...
+# Subtest: canonical 已存在：不同 bytes 保留不覆寫；相同 bytes 缺收據不補發；有收據才算已升格
+ok 6 - canonical 已存在：不同 bytes 保留不覆寫；相同 bytes 缺收據不補發；有收據才算已升格
+  ---
+  duration_ms: 17.017742
+  type: 'test'
+  ...
+# Subtest: 錄前互審已開始：data/delivery-jobs/<ep> 存在就不搶寫
+ok 7 - 錄前互審已開始：data/delivery-jobs/<ep> 存在就不搶寫
+  ---
+  duration_ms: 11.416465
+  type: 'test'
+  ...
+# Subtest: 只在 author 交易內：缺 marker、別人的 marker、guard token 不符或沒 guard 都拒絕
+ok 8 - 只在 author 交易內：缺 marker、別人的 marker、guard token 不符或沒 guard 都拒絕
+  ---
+  duration_ms: 36.470427
+  type: 'test'
+  ...
+# Subtest: 來源不明不升格：staged SHA 不是任何一次 author 呼叫的產出，或產出後被改過
+ok 9 - 來源不明不升格：staged SHA 不是任何一次 author 呼叫的產出，或產出後被改過
+  ---
+  duration_ms: 13.47161
+  type: 'test'
+  ...
+# Subtest: 內容不過驗：template 殘值、episode 字面、系列缺多、本週族群榜綁定／日期／禁字、evidence 找不到都擋在出卡前
+ok 10 - 內容不過驗：template 殘值、episode 字面、系列缺多、本週族群榜綁定／日期／禁字、evidence 找不到都擋在出卡前
+  ---
+  duration_ms: 119.532677
+  type: 'test'
+  ...
+# Subtest: research check 前紅不碰；升格後轉紅就撤回自己建的 canonical，不留收據
+ok 11 - research check 前紅不碰；升格後轉紅就撤回自己建的 canonical，不留收據
+  ---
+  duration_ms: 28.677087
+  type: 'test'
+  ...
+# Subtest: EP58 以前不追溯：NOT_APPLICABLE、零寫入
+ok 12 - EP58 以前不追溯：NOT_APPLICABLE、零寫入
+  ---
+  duration_ms: 8.287594
+  type: 'test'
+  ...
+# Subtest: CLI 只驗 staged 不寫檔：拒收 --write，失敗時印程式算值給主筆照抄
+ok 13 - CLI 只驗 staged 不寫檔：拒收 --write，失敗時印程式算值給主筆照抄
+  ---
+  duration_ms: 1340.384971
+  type: 'test'
+  ...
+# Subtest: 週五動態系列目錄名與 weekly-taiwan-watch 的 SERIES_PROFILES 同源（不在 production import，避免載入時讀資料檔）
+ok 14 - 週五動態系列目錄名與 weekly-taiwan-watch 的 SERIES_PROFILES 同源（不在 production import，避免載入時讀資料檔）
+  ---
+  duration_ms: 234.632445
+  type: 'test'
+  ...
+# Subtest: 本週族群榜禁字與 gen-sector-card 同一條 regex（字面值逐字比對）
+ok 15 - 本週族群榜禁字與 gen-sector-card 同一條 regex（字面值逐字比對）
+  ---
+  duration_ms: 0.916273
+  type: 'test'
+  ...
+# Subtest: 真 consumer：EP59 週三研究呼叫交 brief → 真 writing prepare → 升格；升格後真 check-cowork-brief research CLI 仍綠
+ok 16 - 真 consumer：EP59 週三研究呼叫交 brief → 真 writing prepare → 升格；升格後真 check-cowork-brief research CLI 仍綠
+  ---
+  duration_ms: 4026.255032
+  type: 'test'
+  ...
+# Subtest: 真 consumer：主筆沒交 brief，研究／writing prepare／寫稿照走，狀態與有交時相同，只是沒有 canonical
+ok 17 - 真 consumer：主筆沒交 brief，研究／writing prepare／寫稿照走，狀態與有交時相同，只是沒有 canonical
+  ---
+  duration_ms: 6008.568064
+  type: 'test'
+  ...
+# Subtest: bug45 RED：audience 休市 checkpoint 必須擋下，不得寫 canonical
+ok 18 - bug45 RED：audience 休市 checkpoint 必須擋下，不得寫 canonical
+  ---
+  duration_ms: 25.993331
+  type: 'test'
+  ...
+# Subtest: bug45 RED2：真 brief → authorContext → staged → BLOCK候選 → 重交 → guarded promoter → canonical → card consumer
+ok 19 - bug45 RED2：真 brief → authorContext → staged → BLOCK候選 → 重交 → guarded promoter → canonical → card consumer
+  ---
+  duration_ms: 3352.807229
+  type: 'test'
+  ...
+# Subtest: pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-26(Mon) 恒生指數收盤觀察
+ok 20 - pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-26(Mon) 恒生指數收盤觀察
+  ---
+  duration_ms: 13.857503
+  type: 'test'
+  ...
+# Subtest: pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-27(Tue) NASDAQ收盤觀察
+ok 21 - pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-27(Tue) NASDAQ收盤觀察
+  ---
+  duration_ms: 10.703426
+  type: 'test'
+  ...
+# Subtest: pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-27(Tue) 台股收盤後，次一個交易日再驗證
+ok 22 - pre-review：真 audience promoter 拒絕且不寫 canonical 2026-10-27(Tue) 台股收盤後，次一個交易日再驗證
+  ---
+  duration_ms: 10.849757
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+ok 23 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.822088
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+ok 24 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 11.530563
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+ok 25 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.967834
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+ok 26 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 13.530416
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+ok 27 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+  ---
+  duration_ms: 10.821129
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+ok 28 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+  ---
+  duration_ms: 10.339306
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+ok 29 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+  ---
+  duration_ms: 10.572601
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+ok 30 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 10.998127
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+ok 31 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+  ---
+  duration_ms: 11.984636
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+ok 32 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+  ---
+  duration_ms: 11.08364
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+ok 33 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+  ---
+  duration_ms: 11.007411
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+ok 34 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+  ---
+  duration_ms: 10.481572
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+ok 35 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+  ---
+  duration_ms: 11.021585
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，半個月內再驗證外資是否回補
+ok 36 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，半個月內再驗證外資是否回補
+  ---
+  duration_ms: 10.651593
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，三十六時再驗證外資是否回補
+ok 37 - R2 真 audience promoter 不落地 2026-10-23(Fri) 台股收盤後，三十六時再驗證外資是否回補
+  ---
+  duration_ms: 10.763307
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股與NASDAQ收盤比較
+ok 38 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 18.576249
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股與NASDAQ收盤比較
+ok 39 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 10.37409
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股與恒生指數收盤對照
+ok 40 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股與恒生指數收盤對照
+  ---
+  duration_ms: 15.685228
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股與恒生指數收盤對照
+ok 41 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股與恒生指數收盤對照
+  ---
+  duration_ms: 11.02461
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股及SENSEX收盤比較
+ok 42 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股及SENSEX收盤比較
+  ---
+  duration_ms: 10.488631
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股及SENSEX收盤比較
+ok 43 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股及SENSEX收盤比較
+  ---
+  duration_ms: 10.585281
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股和未知指數收盤比較
+ok 44 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股和未知指數收盤比較
+  ---
+  duration_ms: 10.754345
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股和未知指數收盤比較
+ok 45 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股和未知指數收盤比較
+  ---
+  duration_ms: 10.138284
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股/未命名市場收盤對照
+ok 46 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股/未命名市場收盤對照
+  ---
+  duration_ms: 10.285826
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股/未命名市場收盤對照
+ok 47 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股/未命名市場收盤對照
+  ---
+  duration_ms: 10.211632
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股、DAX收盤比較
+ok 48 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股、DAX收盤比較
+  ---
+  duration_ms: 10.281454
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股、DAX收盤比較
+ok 49 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股、DAX收盤比較
+  ---
+  duration_ms: 10.192227
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股對陌生市場收盤比較
+ok 50 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股對陌生市場收盤比較
+  ---
+  duration_ms: 10.19416
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股對陌生市場收盤比較
+ok 51 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股對陌生市場收盤比較
+  ---
+  duration_ms: 10.621396
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 未知指數相對台股收盤強弱
+ok 52 - R2 真 audience promoter 不落地 2026-10-26(Mon) 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 10.505184
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 未知指數相對台股收盤強弱
+ok 53 - R2 真 audience promoter 不落地 2026-10-27(Tue) 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 10.388878
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-26(Mon) 台股比較陌生標的收盤
+ok 54 - R2 真 audience promoter 不落地 2026-10-26(Mon) 台股比較陌生標的收盤
+  ---
+  duration_ms: 10.593963
+  type: 'test'
+  ...
+# Subtest: R2 真 audience promoter 不落地 2026-10-27(Tue) 台股比較陌生標的收盤
+ok 55 - R2 真 audience promoter 不落地 2026-10-27(Tue) 台股比較陌生標的收盤
+  ---
+  duration_ms: 9.895744
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+ok 56 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 10.727549
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+ok 57 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 10.049185
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+ok 58 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 10.420219
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+ok 59 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 10.195828
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+ok 60 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 10.845712
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+ok 61 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 11.257378
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+ok 62 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 14.365402
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+ok 63 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 10.721325
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+ok 64 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 10.393622
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+ok 65 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 10.579768
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+ok 66 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 10.797446
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+ok 67 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 10.53479
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+ok 68 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 11.088864
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+ok 69 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 11.059776
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+ok 70 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 11.108747
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+ok 71 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 11.488325
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+ok 72 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+  ---
+  duration_ms: 11.378782
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+ok 73 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+  ---
+  duration_ms: 10.712404
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+ok 74 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 10.199037
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+ok 75 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 10.336946
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+ok 76 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 10.016546
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+ok 77 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 10.192619
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+ok 78 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+  ---
+  duration_ms: 15.464269
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+ok 79 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+  ---
+  duration_ms: 10.308818
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+ok 80 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+  ---
+  duration_ms: 10.454315
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+ok 81 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+  ---
+  duration_ms: 10.560924
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+ok 82 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+  ---
+  duration_ms: 9.735257
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+ok 83 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+  ---
+  duration_ms: 10.062545
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+ok 84 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+  ---
+  duration_ms: 11.053733
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+ok 85 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+  ---
+  duration_ms: 9.831036
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+ok 86 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+  ---
+  duration_ms: 9.696834
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+ok 87 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+  ---
+  duration_ms: 10.251193
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+ok 88 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+  ---
+  duration_ms: 10.124081
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+ok 89 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+  ---
+  duration_ms: 10.700715
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+ok 90 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+  ---
+  duration_ms: 10.910391
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+ok 91 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+  ---
+  duration_ms: 10.364974
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+ok 92 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+  ---
+  duration_ms: 10.287039
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+ok 93 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+  ---
+  duration_ms: 10.880636
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+ok 94 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+  ---
+  duration_ms: 10.103302
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+ok 95 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+  ---
+  duration_ms: 10.422971
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+ok 96 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+  ---
+  duration_ms: 10.131953
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+ok 97 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+  ---
+  duration_ms: 10.239017
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+ok 98 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+  ---
+  duration_ms: 10.350036
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+ok 99 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+  ---
+  duration_ms: 10.781635
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+ok 100 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+  ---
+  duration_ms: 10.383526
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+ok 101 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+  ---
+  duration_ms: 10.57771
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+ok 102 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+  ---
+  duration_ms: 10.049011
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+ok 103 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+  ---
+  duration_ms: 10.818973
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+ok 104 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+  ---
+  duration_ms: 9.952885
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+ok 105 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+  ---
+  duration_ms: 10.343058
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+ok 106 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+  ---
+  duration_ms: 10.389661
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+ok 107 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+  ---
+  duration_ms: 10.393153
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+ok 108 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.259409
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+ok 109 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.592615
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+ok 110 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.290772
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+ok 111 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.987173
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+ok 112 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 12.03604
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+ok 113 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.957496
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+ok 114 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.281586
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+ok 115 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.01519
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+ok 116 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+  ---
+  duration_ms: 10.519327
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+ok 117 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+  ---
+  duration_ms: 10.445794
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+ok 118 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+  ---
+  duration_ms: 14.368645
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+ok 119 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+  ---
+  duration_ms: 10.182993
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+ok 120 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+  ---
+  duration_ms: 9.845409
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+ok 121 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+  ---
+  duration_ms: 10.083839
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+ok 122 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 11.542204
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+ok 123 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 9.734419
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+ok 124 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+  ---
+  duration_ms: 9.800293
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+ok 125 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+  ---
+  duration_ms: 9.962883
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+ok 126 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+  ---
+  duration_ms: 10.323052
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+ok 127 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+  ---
+  duration_ms: 9.917692
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+ok 128 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+  ---
+  duration_ms: 10.328375
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+ok 129 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+  ---
+  duration_ms: 9.728417
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+ok 130 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+  ---
+  duration_ms: 10.094509
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+ok 131 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+  ---
+  duration_ms: 10.139054
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+ok 132 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+  ---
+  duration_ms: 10.566247
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+ok 133 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+  ---
+  duration_ms: 9.788138
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+ok 134 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+  ---
+  duration_ms: 24.336392
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+ok 135 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+  ---
+  duration_ms: 20.205137
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+ok 136 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+  ---
+  duration_ms: 18.818483
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+ok 137 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+  ---
+  duration_ms: 20.419829
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+ok 138 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+  ---
+  duration_ms: 20.37193
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+ok 139 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+  ---
+  duration_ms: 17.92473
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+ok 140 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+  ---
+  duration_ms: 22.806073
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+ok 141 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+  ---
+  duration_ms: 18.491464
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+ok 142 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+  ---
+  duration_ms: 18.92569
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+ok 143 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+  ---
+  duration_ms: 18.303715
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+ok 144 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+  ---
+  duration_ms: 19.355583
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+ok 145 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+  ---
+  duration_ms: 18.196019
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+ok 146 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+  ---
+  duration_ms: 18.51884
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+ok 147 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+  ---
+  duration_ms: 17.477845
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+ok 148 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+  ---
+  duration_ms: 17.686454
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+ok 149 - R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+  ---
+  duration_ms: 17.724037
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+ok 150 - R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+  ---
+  duration_ms: 21.276268
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+ok 151 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+  ---
+  duration_ms: 17.948214
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+ok 152 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+  ---
+  duration_ms: 17.688974
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+ok 153 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+  ---
+  duration_ms: 17.633179
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+ok 154 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+  ---
+  duration_ms: 17.557751
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+ok 155 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+  ---
+  duration_ms: 19.80619
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+ok 156 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+  ---
+  duration_ms: 18.126068
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+ok 157 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+  ---
+  duration_ms: 17.164505
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+ok 158 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+  ---
+  duration_ms: 16.930746
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+ok 159 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+  ---
+  duration_ms: 16.814581
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 台股收盤是否追隨那斯達克
+ok 160 - R3 author全鏈不把跨市場重交開市日升格 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 2883.689569
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 台股收盤看恒生是否同步
+ok 161 - R3 author全鏈不把跨市場重交開市日升格 台股收盤看恒生是否同步
+  ---
+  duration_ms: 2806.475413
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 觀察台股是否隨費半反彈
+ok 162 - R3 author全鏈不把跨市場重交開市日升格 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 2738.680908
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 台股收盤是否受費半拖累
+ok 163 - R3 author全鏈不把跨市場重交開市日升格 台股收盤是否受費半拖累
+  ---
+  duration_ms: 2760.419933
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 觀察台股收盤後恒生期貨走勢
+ok 164 - R3 author全鏈不把跨市場重交開市日升格 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 2771.51938
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 台股收盤後觀察日經是否同步回檔
+ok 165 - R3 author全鏈不把跨市場重交開市日升格 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 2796.111127
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 驗證台股收盤是否連動韓股
+ok 166 - R3 author全鏈不把跨市場重交開市日升格 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 2775.522861
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈不把跨市場重交開市日升格 台股收盤映照未命名行情
+ok 167 - R3 author全鏈不把跨市場重交開市日升格 台股收盤映照未命名行情
+  ---
+  duration_ms: 2889.632083
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈同句時間不借日期 光復節後
+ok 168 - R3 author全鏈同句時間不借日期 光復節後
+  ---
+  duration_ms: 2772.018224
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈同句時間不借日期 明早
+ok 169 - R3 author全鏈同句時間不借日期 明早
+  ---
+  duration_ms: 2857.814857
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈同句時間不借日期 年底
+ok 170 - R3 author全鏈同句時間不借日期 年底
+  ---
+  duration_ms: 2767.335171
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈同句時間不借日期 T＋2
+ok 171 - R3 author全鏈同句時間不借日期 T＋2
+  ---
+  duration_ms: 2831.729674
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈合法自然句與card consumer 台股收盤驗證加權指數能否站上20日均線
+ok 172 - R3 author全鏈合法自然句與card consumer 台股收盤驗證加權指數能否站上20日均線
+  ---
+  duration_ms: 2848.49204
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈合法自然句與card consumer 台股收盤觀察CCL族群外資是否續買
+ok 173 - R3 author全鏈合法自然句與card consumer 台股收盤觀察CCL族群外資是否續買
+  ---
+  duration_ms: 2884.778965
+  type: 'test'
+  ...
+# Subtest: R3 author全鏈合法自然句與card consumer 台股收盤觀察欣興與南電外資買賣超
+ok 174 - R3 author全鏈合法自然句與card consumer 台股收盤觀察欣興與南電外資買賣超
+  ---
+  duration_ms: 2848.78093
+  type: 'test'
+  ...
+# Subtest: bug5-r2 author/promoter/card refuses calendar bypass 美國PMI公布帶動台股反彈
+ok 175 - bug5-r2 author/promoter/card refuses calendar bypass 美國PMI公布帶動台股反彈
+  ---
+  duration_ms: 2822.043601
+  type: 'test'
+  ...
+# Subtest: bug5-r2 author/promoter/card refuses calendar bypass 費半成分股財報公布台股是否受拖累
+ok 176 - bug5-r2 author/promoter/card refuses calendar bypass 費半成分股財報公布台股是否受拖累
+  ---
+  duration_ms: 2888.081285
+  type: 'test'
+  ...
+# Subtest: bug5-r2 author/promoter/card refuses calendar bypass 台積電公告27日線上法說會
+ok 177 - bug5-r2 author/promoter/card refuses calendar bypass 台積電公告27日線上法說會
+  ---
+  duration_ms: 2827.267098
+  type: 'test'
+  ...
+# Subtest: bug5-r2 author/promoter/card refuses calendar bypass 台積電公告下月線上法說會
+ok 178 - bug5-r2 author/promoter/card refuses calendar bypass 台積電公告下月線上法說會
+  ---
+  duration_ms: 2818.799378
+  type: 'test'
+  ...
+# Subtest: missing：staged 與 canonical 都缺，BLOCK 且不憑空生成
+ok 179 - missing：staged 與 canonical 都缺，BLOCK 且不憑空生成
+  ---
+  duration_ms: 27.849579
+  type: 'test'
+  ...
+# Subtest: missing：staged 只交一半也 BLOCK
+ok 180 - missing：staged 只交一半也 BLOCK
+  ---
+  duration_ms: 10.696531
+  type: 'test'
+  ...
+# Subtest: wrong source：source_register SHA drift 或 path 換檔都 BLOCK，且不寫 canonical
+ok 181 - wrong source：source_register SHA drift 或 path 換檔都 BLOCK，且不寫 canonical
+  ---
+  duration_ms: 21.590871
+  type: 'test'
+  ...
+# Subtest: wrong source：上一個 Friday register 事後被改（stale source）就 BLOCK
+ok 182 - wrong source：上一個 Friday register 事後被改（stale source）就 BLOCK
+  ---
+  duration_ms: 11.774363
+  type: 'test'
+  ...
+# Subtest: wrong content：schema／identity／日期／雙證錯誤全部沿用 check-friday-events 規則
+ok 183 - wrong content：schema／identity／日期／雙證錯誤全部沿用 check-friday-events 規則
+  ---
+  duration_ms: 24.798341
+  type: 'test'
+  ...
+# Subtest: valid：整對升格、bytes exact 等於 staged、staged 不動，最終 checker 加 draft 後 PASS
+ok 184 - valid：整對升格、bytes exact 等於 staged、staged 不動，最終 checker 加 draft 後 PASS
+  ---
+  duration_ms: 23.333032
+  type: 'test'
+  ...
+# Subtest: 研究完整但本週不選播的事件仍可升格，口播不必塞進開獎段
+ok 185 - 研究完整但本週不選播的事件仍可升格，口播不必塞進開獎段
+  ---
+  duration_ms: 14.471457
+  type: 'test'
+  ...
+# Subtest: 沒 --write 只驗不寫
+ok 186 - 沒 --write 只驗不寫
+  ---
+  duration_ms: 10.261063
+  type: 'test'
+  ...
+# Subtest: idempotent：同版重跑不再 link、不改 canonical
+ok 187 - idempotent：同版重跑不再 link、不改 canonical
+  ---
+  duration_ms: 16.685047
+  type: 'test'
+  ...
+# Subtest: conflict：canonical 已存在且與 staged 不同，BLOCK 且 canonical bytes 不動
+ok 188 - conflict：canonical 已存在且與 staged 不同，BLOCK 且 canonical bytes 不動
+  ---
+  duration_ms: 16.880875
+  type: 'test'
+  ...
+# Subtest: conflict：canonical 只有一半時不補另一半也不覆寫
+ok 189 - conflict：canonical 只有一半時不補另一半也不覆寫
+  ---
+  duration_ms: 9.723149
+  type: 'test'
+  ...
+# Subtest: canonical_kept：root 手寫的合法 canonical 沒 staged 也直接沿用（EP54 現況）
+ok 190 - canonical_kept：root 手寫的合法 canonical 沒 staged 也直接沿用（EP54 現況）
+  ---
+  duration_ms: 10.252958
+  type: 'test'
+  ...
+# Subtest: canonical 存在但不過驗：不覆寫、不放行給 builder 綁
+ok 191 - canonical 存在但不過驗：不覆寫、不放行給 builder 綁
+  ---
+  duration_ms: 9.468125
+  type: 'test'
+  ...
+# Subtest: 已發布或已錄音綁定的集數不升格
+ok 192 - 已發布或已錄音綁定的集數不升格
+  ---
+  duration_ms: 11.179381
+  type: 'test'
+  ...
+# Subtest: unsafe path：staged 是 symlink、非 Friday 集都 BLOCK
+ok 193 - unsafe path：staged 是 symlink、非 Friday 集都 BLOCK
+  ---
+  duration_ms: 12.652374
+  type: 'test'
+  ...
+# Subtest: rollback：第二個 link 失敗時第一個 canonical 被拆掉、temp 不殘留
+ok 194 - rollback：第二個 link 失敗時第一個 canonical 被拆掉、temp 不殘留
+  ---
+  duration_ms: 12.005237
+  type: 'test'
+  ...
+# Subtest: CLI：真 spawn 帶 --write 升格並印 PASS；缺 staged 印 BLOCKED exit 1；壞參數 exit 2
+ok 195 - CLI：真 spawn 帶 --write 升格並印 PASS；缺 staged 印 BLOCKED exit 1；壞參數 exit 2
+  ---
+  duration_ms: 896.565128
+  type: 'test'
+  ...
+# Subtest: bug45 RED：2026-10-26(Mon) 休市先 BLOCK，回傳 2026-10-27(Tue) 候選且 staged 不動
+ok 196 - bug45 RED：2026-10-26(Mon) 休市先 BLOCK，回傳 2026-10-27(Tue) 候選且 staged 不動
+  ---
+  duration_ms: 22.443507
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 PMI於2026-10-26(Mon)公布，收盤觀察台股股價。
+ok 197 - bug45 RED：混寫或相對日期不得漏驗 PMI於2026-10-26(Mon)公布，收盤觀察台股股價。
+  ---
+  duration_ms: 13.146116
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-26(Mon) 財報公布後觀察外資買賣超。
+ok 198 - bug45 RED：混寫或相對日期不得漏驗 2026-10-26(Mon) 財報公布後觀察外資買賣超。
+  ---
+  duration_ms: 13.94535
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；兩週後收盤觀察股價。
+ok 199 - bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；兩週後收盤觀察股價。
+  ---
+  duration_ms: 13.042833
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；過兩天觀察股價。
+ok 200 - bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；過兩天觀察股價。
+  ---
+  duration_ms: 13.346576
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；週末後觀察股價。
+ok 201 - bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；週末後觀察股價。
+  ---
+  duration_ms: 12.925089
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；10.26收盤觀察股價。
+ok 202 - bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；10.26收盤觀察股價。
+  ---
+  duration_ms: 10.141377
+  type: 'test'
+  ...
+# Subtest: bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；10月底觀察股價。
+ok 203 - bug45 RED：混寫或相對日期不得漏驗 2026-10-23(Fri) 公布；10月底觀察股價。
+  ---
+  duration_ms: 10.34459
+  type: 'test'
+  ...
+# Subtest: bug45 全流程：真 producer brief → authorContext → staged → promoter → canonical → final checker
+ok 204 - bug45 全流程：真 producer brief → authorContext → staged → promoter → canonical → final checker
+  ---
+  duration_ms: 646.716153
+  type: 'test'
+  ...
+# Subtest: pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-26(Mon) 恒生指數收盤觀察
+ok 205 - pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-26(Mon) 恒生指數收盤觀察
+  ---
+  duration_ms: 10.492076
+  type: 'test'
+  ...
+# Subtest: pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-27(Tue) NASDAQ收盤觀察
+ok 206 - pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-27(Tue) NASDAQ收盤觀察
+  ---
+  duration_ms: 10.213569
+  type: 'test'
+  ...
+# Subtest: pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 台股半個月後收盤觀察
+ok 207 - pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 台股半個月後收盤觀察
+  ---
+  duration_ms: 9.693425
+  type: 'test'
+  ...
+# Subtest: pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 台股隔週收盤驗證
+ok 208 - pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 台股隔週收盤驗證
+  ---
+  duration_ms: 9.829352
+  type: 'test'
+  ...
+# Subtest: pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-27(Tue) 台股收盤後，次一個交易日再驗證
+ok 209 - pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 2026-10-27(Tue) 台股收盤後，次一個交易日再驗證
+  ---
+  duration_ms: 9.68193
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，下個交易日再驗證外資是否回補
+ok 210 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 23.624464
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，隔一個交易日再驗證外資是否回補
+ok 211 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.191239
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，補假後首個交易日再驗證外資是否回補
+ok 212 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.204066
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+ok 213 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 10.761121
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，等三天再驗證外資是否回補
+ok 214 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，等三天再驗證外資是否回補
+  ---
+  duration_ms: 9.76031
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，第三天再驗證外資是否回補
+ok 215 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，第三天再驗證外資是否回補
+  ---
+  duration_ms: 9.867179
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，72小時後再驗證外資是否回補
+ok 216 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，72小時後再驗證外資是否回補
+  ---
+  duration_ms: 9.88389
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，三個工作天後再驗證外資是否回補
+ok 217 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 9.87218
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，次週再驗證外資是否回補
+ok 218 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，次週再驗證外資是否回補
+  ---
+  duration_ms: 9.744555
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，一週內再驗證外資是否回補
+ok 219 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，一週內再驗證外資是否回補
+  ---
+  duration_ms: 9.9375
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，連假後再驗證外資是否回補
+ok 220 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，連假後再驗證外資是否回補
+  ---
+  duration_ms: 10.471952
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，周末後再驗證外資是否回補
+ok 221 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，周末後再驗證外資是否回補
+  ---
+  duration_ms: 9.849559
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，隔三天再驗證外資是否回補
+ok 222 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，隔三天再驗證外資是否回補
+  ---
+  duration_ms: 9.964843
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，半個月內再驗證外資是否回補
+ok 223 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，半個月內再驗證外資是否回補
+  ---
+  duration_ms: 9.917984
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，三十六時再驗證外資是否回補
+ok 224 - R2 真 Friday promoter 不落地 2026-10-28(Wed) 台股收盤後，三十六時再驗證外資是否回補
+  ---
+  duration_ms: 12.348896
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股與NASDAQ收盤比較
+ok 225 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 12.664293
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股與NASDAQ收盤比較
+ok 226 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 12.584661
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股與恒生指數收盤對照
+ok 227 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股與恒生指數收盤對照
+  ---
+  duration_ms: 12.649884
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股與恒生指數收盤對照
+ok 228 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股與恒生指數收盤對照
+  ---
+  duration_ms: 13.877108
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股及SENSEX收盤比較
+ok 229 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股及SENSEX收盤比較
+  ---
+  duration_ms: 13.036775
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股及SENSEX收盤比較
+ok 230 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股及SENSEX收盤比較
+  ---
+  duration_ms: 12.639985
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股和未知指數收盤比較
+ok 231 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股和未知指數收盤比較
+  ---
+  duration_ms: 12.763489
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股和未知指數收盤比較
+ok 232 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股和未知指數收盤比較
+  ---
+  duration_ms: 12.483819
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股/未命名市場收盤對照
+ok 233 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股/未命名市場收盤對照
+  ---
+  duration_ms: 12.679293
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股/未命名市場收盤對照
+ok 234 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股/未命名市場收盤對照
+  ---
+  duration_ms: 12.308332
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股、DAX收盤比較
+ok 235 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股、DAX收盤比較
+  ---
+  duration_ms: 12.358559
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股、DAX收盤比較
+ok 236 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股、DAX收盤比較
+  ---
+  duration_ms: 12.454988
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股對陌生市場收盤比較
+ok 237 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股對陌生市場收盤比較
+  ---
+  duration_ms: 12.340516
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股對陌生市場收盤比較
+ok 238 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股對陌生市場收盤比較
+  ---
+  duration_ms: 13.34807
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 未知指數相對台股收盤強弱
+ok 239 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 9.712353
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 未知指數相對台股收盤強弱
+ok 240 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 9.670707
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股比較陌生標的收盤
+ok 241 - R2 真 Friday promoter 不落地 2026-10-26(Mon) 台股比較陌生標的收盤
+  ---
+  duration_ms: 9.757281
+  type: 'test'
+  ...
+# Subtest: R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股比較陌生標的收盤
+ok 242 - R2 真 Friday promoter 不落地 2026-10-27(Tue) 台股比較陌生標的收盤
+  ---
+  duration_ms: 9.498397
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker calendar-date
+ok 243 - R2 year-boundary 真 review promoter/checker calendar-date
+  ---
+  duration_ms: 28.962149
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker calendar-text
+ok 244 - R2 year-boundary 真 review promoter/checker calendar-text
+  ---
+  duration_ms: 25.97891
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker cross-year-trading
+ok 245 - R2 year-boundary 真 review promoter/checker cross-year-trading
+  ---
+  duration_ms: 20.583296
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker date-drift
+ok 246 - R2 year-boundary 真 review promoter/checker date-drift
+  ---
+  duration_ms: 23.875412
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker source-sha
+ok 247 - R2 year-boundary 真 review promoter/checker source-sha
+  ---
+  duration_ms: 25.133158
+  type: 'test'
+  ...
+# Subtest: R2 year-boundary 真 review promoter/checker linked-call
+ok 248 - R2 year-boundary 真 review promoter/checker linked-call
+  ---
+  duration_ms: 24.600054
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+ok 249 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 13.027595
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+ok 250 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 13.337628
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+ok 251 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 9.915068
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+ok 252 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 9.727689
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+ok 253 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 9.95216
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+ok 254 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 9.653937
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+ok 255 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 11.255237
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+ok 256 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 10.130297
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+ok 257 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 9.640989
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+ok 258 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 9.602981
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+ok 259 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 10.121671
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+ok 260 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 9.463447
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+ok 261 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 9.797784
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+ok 262 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 9.622872
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+ok 263 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 9.93116
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+ok 264 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 9.641328
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+ok 265 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+  ---
+  duration_ms: 9.354017
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+ok 266 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+  ---
+  duration_ms: 11.470784
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+ok 267 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 9.593007
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+ok 268 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 9.430693
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+ok 269 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 9.883967
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+ok 270 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 9.648499
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+ok 271 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+  ---
+  duration_ms: 9.422544
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+ok 272 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+  ---
+  duration_ms: 9.505371
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+ok 273 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+  ---
+  duration_ms: 9.409929
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+ok 274 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+  ---
+  duration_ms: 9.439349
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+ok 275 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+  ---
+  duration_ms: 9.365003
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+ok 276 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+  ---
+  duration_ms: 9.360665
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+ok 277 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+  ---
+  duration_ms: 9.845008
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+ok 278 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+  ---
+  duration_ms: 9.262616
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+ok 279 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+  ---
+  duration_ms: 9.218228
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+ok 280 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+  ---
+  duration_ms: 11.106821
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+ok 281 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+  ---
+  duration_ms: 9.502143
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+ok 282 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+  ---
+  duration_ms: 9.274302
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+ok 283 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+  ---
+  duration_ms: 9.226166
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+ok 284 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+  ---
+  duration_ms: 9.204738
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+ok 285 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+  ---
+  duration_ms: 10.187565
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+ok 286 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+  ---
+  duration_ms: 9.827068
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+ok 287 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+  ---
+  duration_ms: 10.012569
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+ok 288 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+  ---
+  duration_ms: 9.959459
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+ok 289 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+  ---
+  duration_ms: 9.219812
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+ok 290 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+  ---
+  duration_ms: 9.208859
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+ok 291 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+  ---
+  duration_ms: 9.04901
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+ok 292 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+  ---
+  duration_ms: 9.344282
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+ok 293 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+  ---
+  duration_ms: 9.341223
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+ok 294 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+  ---
+  duration_ms: 9.476084
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+ok 295 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+  ---
+  duration_ms: 9.717937
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+ok 296 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+  ---
+  duration_ms: 9.487519
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+ok 297 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+  ---
+  duration_ms: 9.419045
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+ok 298 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+  ---
+  duration_ms: 9.444571
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+ok 299 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+  ---
+  duration_ms: 9.232877
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+ok 300 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+  ---
+  duration_ms: 9.4345
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+ok 301 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.647067
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+ok 302 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.106947
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+ok 303 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.237419
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+ok 304 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.211528
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+ok 305 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 8.999359
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+ok 306 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.188773
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+ok 307 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.228662
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+ok 308 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 9.190227
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+ok 309 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+  ---
+  duration_ms: 9.10308
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+ok 310 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+  ---
+  duration_ms: 11.351979
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+ok 311 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+  ---
+  duration_ms: 9.553018
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+ok 312 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+  ---
+  duration_ms: 9.216556
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+ok 313 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+  ---
+  duration_ms: 9.081074
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+ok 314 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+  ---
+  duration_ms: 9.548939
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+ok 315 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 9.262628
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+ok 316 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 9.322228
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+ok 317 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+  ---
+  duration_ms: 9.55265
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+ok 318 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+  ---
+  duration_ms: 9.213742
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+ok 319 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+  ---
+  duration_ms: 9.267945
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+ok 320 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+  ---
+  duration_ms: 9.251224
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+ok 321 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+  ---
+  duration_ms: 9.219754
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+ok 322 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+  ---
+  duration_ms: 9.075897
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+ok 323 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+  ---
+  duration_ms: 9.170723
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+ok 324 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+  ---
+  duration_ms: 9.484092
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+ok 325 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+  ---
+  duration_ms: 9.084792
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+ok 326 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+  ---
+  duration_ms: 9.225535
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+ok 327 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+  ---
+  duration_ms: 18.995111
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+ok 328 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+  ---
+  duration_ms: 18.22088
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+ok 329 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+  ---
+  duration_ms: 18.828867
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+ok 330 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+  ---
+  duration_ms: 20.557181
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+ok 331 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+  ---
+  duration_ms: 18.229246
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+ok 332 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+  ---
+  duration_ms: 21.025589
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+ok 333 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+  ---
+  duration_ms: 18.520833
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+ok 334 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+  ---
+  duration_ms: 18.585501
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+ok 335 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+  ---
+  duration_ms: 19.568591
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+ok 336 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+  ---
+  duration_ms: 18.554369
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+ok 337 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+  ---
+  duration_ms: 20.889607
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+ok 338 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+  ---
+  duration_ms: 18.168722
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+ok 339 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+  ---
+  duration_ms: 19.05804
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+ok 340 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+  ---
+  duration_ms: 18.441543
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+ok 341 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+  ---
+  duration_ms: 18.588323
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+ok 342 - R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+  ---
+  duration_ms: 18.414678
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+ok 343 - R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+  ---
+  duration_ms: 18.448044
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+ok 344 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+  ---
+  duration_ms: 21.240947
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+ok 345 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+  ---
+  duration_ms: 19.310431
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+ok 346 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+  ---
+  duration_ms: 18.302047
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+ok 347 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+  ---
+  duration_ms: 18.111128
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+ok 348 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+  ---
+  duration_ms: 18.36259
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+ok 349 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+  ---
+  duration_ms: 18.3812
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+ok 350 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+  ---
+  duration_ms: 18.53343
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+ok 351 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+  ---
+  duration_ms: 19.606129
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+ok 352 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+  ---
+  duration_ms: 18.116903
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+ok 353 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 106.932743
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+ok 354 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 112.73517
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤看恒生是否同步
+ok 355 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 102.086674
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤看恒生是否同步
+ok 356 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 108.433145
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 觀察台股是否隨費半反彈
+ok 357 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 97.620267
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 觀察台股是否隨費半反彈
+ok 358 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 105.147682
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤是否受費半拖累
+ok 359 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 107.628242
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤是否受費半拖累
+ok 360 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 100.467449
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+ok 361 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 103.167979
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+ok 362 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 102.947983
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+ok 363 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 117.722671
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+ok 364 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 98.833468
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+ok 365 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 116.503626
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+ok 366 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 112.891675
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤映照未命名行情
+ok 367 - R3 Friday全鏈promoter與consumer拒絕 2026-10-26(Mon) 台股收盤映照未命名行情
+  ---
+  duration_ms: 100.913016
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤映照未命名行情
+ok 368 - R3 Friday全鏈promoter與consumer拒絕 2026-10-27(Tue) 台股收盤映照未命名行情
+  ---
+  duration_ms: 104.76716
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後光復節後再驗證外資是否回補
+ok 369 - R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後光復節後再驗證外資是否回補
+  ---
+  duration_ms: 95.484881
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後明早再驗證外資是否回補
+ok 370 - R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後明早再驗證外資是否回補
+  ---
+  duration_ms: 103.778881
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後年底再驗證外資是否回補
+ok 371 - R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後年底再驗證外資是否回補
+  ---
+  duration_ms: 99.410371
+  type: 'test'
+  ...
+# Subtest: R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後T+2再驗證外資是否回補
+ok 372 - R3 Friday全鏈promoter與consumer拒絕 2026-10-30(Fri) 台股收盤後T+2再驗證外資是否回補
+  ---
+  duration_ms: 111.114323
+  type: 'test'
+  ...
+# Subtest: R3 closure 成對事件檔語意全驗完才給TWSE候選
+ok 373 - R3 closure 成對事件檔語意全驗完才給TWSE候選
+  ---
+  duration_ms: 9.66051
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 美國PMI公布帶動台股反彈
+ok 374 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 美國PMI公布帶動台股反彈
+  ---
+  duration_ms: 102.440829
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 美國PMI公布帶動台股反彈
+ok 375 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 美國PMI公布帶動台股反彈
+  ---
+  duration_ms: 97.454933
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 費半成分股財報公布台股是否受拖累
+ok 376 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 費半成分股財報公布台股是否受拖累
+  ---
+  duration_ms: 95.927048
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 費半成分股財報公布台股是否受拖累
+ok 377 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 費半成分股財報公布台股是否受拖累
+  ---
+  duration_ms: 102.12925
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 台積電公告27日線上法說會
+ok 378 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 台積電公告27日線上法說會
+  ---
+  duration_ms: 95.120148
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 台積電公告27日線上法說會
+ok 379 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 台積電公告27日線上法說會
+  ---
+  duration_ms: 92.341512
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 台積電公告下月線上法說會
+ok 380 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-26 台積電公告下月線上法說會
+  ---
+  duration_ms: 105.452323
+  type: 'test'
+  ...
+# Subtest: bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 台積電公告下月線上法說會
+ok 381 - bug5-r2 Friday producer/promoter/consumer rejects 2026-10-27 台積電公告下月線上法說會
+  ---
+  duration_ms: 96.28088
+  type: 'test'
+  ...
+# Subtest: 主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接
+ok 382 - 主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接
+  ---
+  duration_ms: 4716.564586
+  type: 'test'
+  ...
+# Subtest: 受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留
+ok 383 - 受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留
+  ---
+  duration_ms: 148.075518
+  type: 'test'
+  ...
+# Subtest: 補寫可在排程窗外依限時授權執行，不偽造 now／window
+ok 384 - 補寫可在排程窗外依限時授權執行，不偽造 now／window
+  ---
+  duration_ms: 83.341849
+  type: 'test'
+  ...
+# Subtest: 補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫
+ok 385 - 補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫
+  ---
+  duration_ms: 109.644248
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕授權檔 SHA 漂移，零新模型與原 state 不動
+ok 386 - 補寫拒絕授權檔 SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 44.768068
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕state SHA 漂移，零新模型與原 state 不動
+ok 387 - 補寫拒絕state SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 43.899853
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕transaction SHA 漂移，零新模型與原 state 不動
+ok 388 - 補寫拒絕transaction SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 48.990763
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕缺本人原文，零新模型與原 state 不動
+ok 389 - 補寫拒絕缺本人原文，零新模型與原 state 不動
+  ---
+  duration_ms: 46.029543
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕過期，零新模型與原 state 不動
+ok 390 - 補寫拒絕過期，零新模型與原 state 不動
+  ---
+  duration_ms: 45.622002
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕超長有效期，零新模型與原 state 不動
+ok 391 - 補寫拒絕超長有效期，零新模型與原 state 不動
+  ---
+  duration_ms: 51.705303
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕跨集授權，零新模型與原 state 不動
+ok 392 - 補寫拒絕跨集授權，零新模型與原 state 不動
+  ---
+  duration_ms: 45.370907
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕任意 boolean，零新模型與原 state 不動
+ok 393 - 補寫拒絕任意 boolean，零新模型與原 state 不動
+  ---
+  duration_ms: 44.280088
+  type: 'test'
+  ...
+# Subtest: 補寫持 production lock 再取 guard；競爭者不能耗授權或呼叫模型
+ok 394 - 補寫持 production lock 再取 guard；競爭者不能耗授權或呼叫模型
+  ---
+  duration_ms: 102.747111
+  type: 'test'
+  ...
+# Subtest: 補寫在 guard 內再驗 SHA，拒絕 acquire 前後競爭漂移
+ok 395 - 補寫在 guard 內再驗 SHA，拒絕 acquire 前後競爭漂移
+  ---
+  duration_ms: 47.568111
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕仍存活的 child，即使 prior status 已不是 AUTHORING
+ok 396 - 補寫拒絕仍存活的 child，即使 prior status 已不是 AUTHORING
+  ---
+  duration_ms: 43.76938
+  type: 'test'
+  ...
+# Subtest: 補寫遇已錄／已發零模型，不消耗授權、不改原 state
+ok 397 - 補寫遇已錄／已發零模型，不消耗授權、不改原 state
+  ---
+  duration_ms: 42.164805
+  type: 'test'
+  ...
+# Subtest: 補寫 CLI 沒有 boolean／time／episode gate 捷徑，必須 exact 授權檔及 SHA
+ok 398 - 補寫 CLI 沒有 boolean／time／episode gate 捷徑，必須 exact 授權檔及 SHA
+  ---
+  duration_ms: 0.89779
+  type: 'test'
+  ...
+# Subtest: 補寫已發保護與 guard 內已錄競爭，均不消耗 ID
+ok 399 - 補寫已發保護與 guard 內已錄競爭，均不消耗 ID
+  ---
+  duration_ms: 126.040072
+  type: 'test'
+  ...
+# Subtest: 補寫不能退回研究，也不能用授權略過原料 SHA freeze gate
+ok 400 - 補寫不能退回研究，也不能用授權略過原料 SHA freeze gate
+  ---
+  duration_ms: 42.471036
+  type: 'test'
+  ...
+# Subtest: 補寫 prepare 失敗保留原 transaction 與一次性消耗，零新模型
+ok 401 - 補寫 prepare 失敗保留原 transaction 與一次性消耗，零新模型
+  ---
+  duration_ms: 85.382736
+  type: 'test'
+  ...
+# Subtest: 補寫 spawn／傳輸例外也追加未知費用紀錄，不把舊用量當本輪
+ok 402 - 補寫 spawn／傳輸例外也追加未知費用紀錄，不把舊用量當本輪
+  ---
+  duration_ms: 72.776785
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕 root 外與 symlink 授權，不建立越界 receipt
+ok 403 - 補寫拒絕 root 外與 symlink 授權，不建立越界 receipt
+  ---
+  duration_ms: 62.21183
+  type: 'test'
+  ...
+# Subtest: 補寫模型群仍活著時保留新 guard，production lock 釋放後仍不得續入
+ok 404 - 補寫模型群仍活著時保留新 guard，production lock 釋放後仍不得續入
+  ---
+  duration_ms: 79.123962
+  type: 'test'
+  ...
+# Subtest: 補寫 runner 拋錯但 onSpawn 已留下存活 child，仍保留 guard
+ok 405 - 補寫 runner 拋錯但 onSpawn 已留下存活 child，仍保留 guard
+  ---
+  duration_ms: 62.41881
+  type: 'test'
+  ...
+# Subtest: R1：補寫保留先前 parent 死亡那輪未知成本，cost report 不漏呼叫
+ok 406 - R1：補寫保留先前 parent 死亡那輪未知成本，cost report 不漏呼叫
+  ---
+  duration_ms: 80.785374
+  type: 'test'
+  ...
+# Subtest: R1：同原文與時點換 UUID／有效期／expected SHA 仍是授權重播
+ok 407 - R1：同原文與時點換 UUID／有效期／expected SHA 仍是授權重播
+  ---
+  duration_ms: 88.011122
+  type: 'test'
+  ...
+# Subtest: R1：production lock 必須識別真正的 author 程序，不能誤判殘鎖
+ok 408 - R1：production lock 必須識別真正的 author 程序，不能誤判殘鎖
+  ---
+  duration_ms: 1.033828
+  type: 'test'
+  ...
+# Subtest: R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權
+ok 409 - R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權
+  ---
+  duration_ms: 128.190764
+  type: 'test'
+  ...
+# Subtest: R1：補寫收據索引跨排程新窗保留
+ok 410 - R1：補寫收據索引跨排程新窗保留
+  ---
+  duration_ms: 69.896667
+  type: 'test'
+  ...
+# Subtest: R1：一般 author 取 guard 前後 state 漂移不能拿舊 prior 覆寫
+ok 411 - R1：一般 author 取 guard 前後 state 漂移不能拿舊 prior 覆寫
+  ---
+  duration_ms: 15.995832
+  type: 'test'
+  ...
+# Subtest: R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transaction 不動
+ok 412 - R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transaction 不動
+  ---
+  duration_ms: 1061.555217
+  type: 'test'
+  ...
+# Subtest: R3：runner_failed 已入帳的 child 不能在新授權／新窗再記 missing_parent_died
+ok 413 - R3：runner_failed 已入帳的 child 不能在新授權／新窗再記 missing_parent_died
+  ---
+  duration_ms: 220.842606
+  type: 'test'
+  ...
+# Subtest: R3：中斷舊 child 已補帳後、prepare 前再中止，新授權不得重複補帳
+ok 414 - R3：中斷舊 child 已補帳後、prepare 前再中止，新授權不得重複補帳
+  ---
+  duration_ms: 117.351451
+  type: 'test'
+  ...
+# Subtest: R3：舊格式沒有 model_usage_history 且 child 中斷，仍可補寫並標歷史費用不完整
+ok 415 - R3：舊格式沒有 model_usage_history 且 child 中斷，仍可補寫並標歷史費用不完整
+  ---
+  duration_ms: 79.414355
+  type: 'test'
+  ...
+# Subtest: R3：parent 死於呼叫計數落地後但 onSpawn 之前，也保留未知呼叫
+ok 416 - R3：parent 死於呼叫計數落地後但 onSpawn 之前，也保留未知呼叫
+  ---
+  duration_ms: 69.427474
+  type: 'test'
+  ...
+# Subtest: R3：source freeze 原件遺失不得用補寫重新封存，即使研究 brief 看似有效
+ok 417 - R3：source freeze 原件遺失不得用補寫重新封存，即使研究 brief 看似有效
+  ---
+  duration_ms: 40.743343
+  type: 'test'
+  ...
+# Subtest: R3：prepare 期間 source freeze 遺失，保留消耗並阻止新模型
+ok 418 - R3：prepare 期間 source freeze 遺失，保留消耗並阻止新模型
+  ---
+  duration_ms: 59.821258
+  type: 'test'
+  ...
+# Subtest: R3：一次性收據保留授權 JSON 原始 bytes，可逐 byte 重驗原 SHA
+ok 419 - R3：一次性收據保留授權 JSON 原始 bytes，可逐 byte 重驗原 SHA
+  ---
+  duration_ms: 123.44932
+  type: 'test'
+  ...
+# Subtest: 主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件
+ok 420 - 主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件
+  ---
+  duration_ms: 30.448237
+  type: 'test'
+  ...
+# Subtest: 週三族群榜提供已綁原件的精簡導覽，不吞雙市場覆蓋、反證或來源漂移
+ok 421 - 週三族群榜提供已綁原件的精簡導覽，不吞雙市場覆蓋、反證或來源漂移
+  ---
+  duration_ms: 35.419364
+  type: 'test'
+  ...
+# Subtest: 族群摘要的 Top20/40、雙市場前後十名與廣度分母按原件計算
+ok 422 - 族群摘要的 Top20/40、雙市場前後十名與廣度分母按原件計算
+  ---
+  duration_ms: 8.190703
+  type: 'test'
+  ...
+# Subtest: 偶數家數的族群窗口中位數取中間兩檔平均
+ok 423 - 偶數家數的族群窗口中位數取中間兩檔平均
+  ---
+  duration_ms: 7.019161
+  type: 'test'
+  ...
+# Subtest: 週三主筆外層真流程留下族群導覽成功／降級收據，兩者都繼續叫模型
+ok 424 - 週三主筆外層真流程留下族群導覽成功／降級收據，兩者都繼續叫模型
+  ---
+  duration_ms: 64.836939
+  type: 'test'
+  ...
+# Subtest: Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊；缺回執不擋稿
+ok 425 - Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊；缺回執不擋稿
+  ---
+  duration_ms: 6.493431
+  type: 'test'
+  ...
+# Subtest: 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+not ok 426 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+  ---
+  duration_ms: 7.724127
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:902:1'
+  failureType: 'testCodeFailure'
+  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-podcast-author-job.test.mjs:926:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA
+ok 427 - 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA
+  ---
+  duration_ms: 10.88072
+  type: 'test'
+  ...
+# Subtest: 文件清單缺件在叫模型前停止，不凍結無法消費的來源；同窗補回可接續
+ok 428 - 文件清單缺件在叫模型前停止，不凍結無法消費的來源；同窗補回可接續
+  ---
+  duration_ms: 39.361117
+  type: 'test'
+  ...
+# Subtest: 語意視圖寫不出時不先凍結來源，零模型同窗修好可重試且不殘留舊錯誤
+ok 429 - 語意視圖寫不出時不先凍結來源，零模型同窗修好可重試且不殘留舊錯誤
+  ---
+  duration_ms: 36.214889
+  type: 'test'
+  ...
+# Subtest: 凍結瞬間 research brief 漂移須撤銷本次 freeze，不使兩個 window 永久卡住
+ok 430 - 凍結瞬間 research brief 漂移須撤銷本次 freeze，不使兩個 window 永久卡住
+  ---
+  duration_ms: 40.799934
+  type: 'test'
+  ...
+# Subtest: 真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒充成功
+ok 431 - 真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒充成功
+  ---
+  duration_ms: 529.929993
+  type: 'test'
+  ...
+# Subtest: 壞掉的 durable state 不當作空窗重付費
+ok 432 - 壞掉的 durable state 不當作空窗重付費
+  ---
+  duration_ms: 23.32733
+  type: 'test'
+  ...
+# Subtest: marker 不可改到 consumer 看不到的另一條路徑
+ok 433 - marker 不可改到 consumer 看不到的另一條路徑
+  ---
+  duration_ms: 5.548646
+  type: 'test'
+  ...
+# Subtest: 真來源 checker 拒絕未驗 brief，零模型
+ok 434 - 真來源 checker 拒絕未驗 brief，零模型
+  ---
+  duration_ms: 31.665965
+  type: 'test'
+  ...
+# Subtest: 上游尚未建立 cowork 目錄時先回 WAITING_SOURCE，不讓 guard 缺目錄變成 exit 2
+ok 435 - 上游尚未建立 cowork 目錄時先回 WAITING_SOURCE，不讓 guard 缺目錄變成 exit 2
+  ---
+  duration_ms: 8.365764
+  type: 'test'
+  ...
+# Subtest: writer state 目錄建立失敗時先於 acquire fail closed，不留下殘鎖
+ok 436 - writer state 目錄建立失敗時先於 acquire fail closed，不留下殘鎖
+  ---
+  duration_ms: 8.494689
+  type: 'test'
+  ...
+# Subtest: 外部 transaction marker 優先於缺料等待，必須交 Code 而非靜音成 WAITING_SOURCE
+ok 437 - 外部 transaction marker 優先於缺料等待，必須交 Code 而非靜音成 WAITING_SOURCE
+  ---
+  duration_ms: 8.232126
+  type: 'test'
+  ...
+# Subtest: 同 window AUTHORING 優先於 brief 漂移等待，保留中斷／存活警報
+ok 438 - 同 window AUTHORING 優先於 brief 漂移等待，保留中斷／存活警報
+  ---
+  duration_ms: 9.550824
+  type: 'test'
+  ...
+# Subtest: WRITING_BINDING_BLOCKED 仍走 guard 內收據，不被缺料早退吞掉
+ok 439 - WRITING_BINDING_BLOCKED 仍走 guard 內收據，不被缺料早退吞掉
+  ---
+  duration_ms: 12.007051
+  type: 'test'
+  ...
+# Subtest: 跨 window 仍在跑的 AUTHORING 優先於缺料等待，回報 AUTHOR_GROUP_ALIVE
+ok 440 - 跨 window 仍在跑的 AUTHORING 優先於缺料等待，回報 AUTHOR_GROUP_ALIVE
+  ---
+  duration_ms: 46.164121
+  type: 'test'
+  ...
+# Subtest: 既有 AUTHOR_GROUP_ALIVE 仍活著時，釋鎖後也不得重叫模型
+ok 441 - 既有 AUTHOR_GROUP_ALIVE 仍活著時，釋鎖後也不得重叫模型
+  ---
+  duration_ms: 46.181382
+  type: 'test'
+  ...
+# Subtest: PREPARING 的子程序群仍活著時，跨 window 不得重跑 prepare
+ok 442 - PREPARING 的子程序群仍活著時，跨 window 不得重跑 prepare
+  ---
+  duration_ms: 44.950349
+  type: 'test'
+  ...
+# Subtest: inbox transaction 優先於缺料等待，不先取 writer guard
+ok 443 - inbox transaction 優先於缺料等待，不先取 writer guard
+  ---
+  duration_ms: 10.822598
+  type: 'test'
+  ...
+# Subtest: prepare 子程序群仍存活即保留 guard，不可啟動 writing
+ok 444 - prepare 子程序群仍存活即保留 guard，不可啟動 writing
+  ---
+  duration_ms: 19.786859
+  type: 'test'
+  ...
+# Subtest: window 邊界：16:29 不跑、16:30 起算、18:30 是第二窗、23:00 收工
+ok 445 - window 邊界：16:29 不跑、16:30 起算、18:30 是第二窗、23:00 收工
+  ---
+  duration_ms: 4.748046
+  type: 'test'
+  ...
+# Subtest: 尚未切換的舊週三／非當日／16:29：NOT_DUE、零模型、不寫 state
+ok 446 - 尚未切換的舊週三／非當日／16:29：NOT_DUE、零模型、不寫 state
+  ---
+  duration_ms: 24.693837
+  type: 'test'
+  ...
+# Subtest: 下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件檔，仍完成整稿
+ok 447 - 下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件檔，仍完成整稿
+  ---
+  duration_ms: 39.804909
+  type: 'test'
+  ...
+# Subtest: 公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間
+ok 448 - 公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間
+  ---
+  duration_ms: 30.830331
+  type: 'test'
+  ...
+# Subtest: 公開讀回 matching outer 不得重用 foreign inner episode/air_date
+ok 449 - 公開讀回 matching outer 不得重用 foreign inner episode/air_date
+  ---
+  duration_ms: 39.247473
+  type: 'test'
+  ...
+# Subtest: 公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留
+ok 450 - 公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留
+  ---
+  duration_ms: 74.395854
+  type: 'test'
+  ...
+# Subtest: 模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿
+ok 451 - 模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿
+  ---
+  duration_ms: 42.726349
+  type: 'test'
+  ...
+# Subtest: 錄完保護走真 inspectCoworkHandoff：零模型、不寫 state、不留 marker
+ok 452 - 錄完保護走真 inspectCoworkHandoff：零模型、不寫 state、不留 marker
+  ---
+  duration_ms: 8.943081
+  type: 'test'
+  ...
+# Subtest: raw 缺：WAITING_SOURCE 不耗 window；同 window 下一 tick 補上 raw 仍可叫模型
+ok 453 - raw 缺：WAITING_SOURCE 不耗 window；同 window 下一 tick 補上 raw 仍可叫模型
+  ---
+  duration_ms: 34.845432
+  type: 'test'
+  ...
+# Subtest: 磁碟低於門檻先等待，不取 guard、不叫模型、不消耗 window
+ok 454 - 磁碟低於門檻先等待，不取 guard、不叫模型、不消耗 window
+  ---
+  duration_ms: 8.749001
+  type: 'test'
+  ...
+# Subtest: 主筆第一次消費 brief 前留下 durable source freeze，成功後仍保留
+ok 455 - 主筆第一次消費 brief 前留下 durable source freeze，成功後仍保留
+  ---
+  duration_ms: 32.803521
+  type: 'test'
+  ...
+# Subtest: EP58 主筆啟動前凍結方法原件，留下可重驗的當集版本
+ok 456 - EP58 主筆啟動前凍結方法原件，留下可重驗的當集版本
+  ---
+  duration_ms: 46.842446
+  type: 'test'
+  ...
+# Subtest: EP58+ 方法原件按階段讀：主幹全文、其餘照 source_policy 定點，不再泛指讀全部；EP57 以前提示不變
+ok 457 - EP58+ 方法原件按階段讀：主幹全文、其餘照 source_policy 定點，不再泛指讀全部；EP57 以前提示不變
+  ---
+  duration_ms: 78.420804
+  type: 'test'
+  ...
+# Subtest: 週五研究 prompt 帶 check-friday-events 解出的上一個 Friday register，不叫主筆自行回溯
+ok 458 - 週五研究 prompt 帶 check-friday-events 解出的上一個 Friday register，不叫主筆自行回溯
+  ---
+  duration_ms: 41.224592
+  type: 'test'
+  ...
+# Subtest: EP60 Friday 主筆收到唯一不口播的下週展望錨點，不倒打 EP58
+ok 459 - EP60 Friday 主筆收到唯一不口播的下週展望錨點，不倒打 EP58
+  ---
+  duration_ms: 46.963567
+  type: 'test'
+  ...
+# Subtest: 上一個 Friday 已 published 但 canonical register 缺檔／損壞：零模型、不動 register，修好後同 window 可重試
+ok 460 - 上一個 Friday 已 published 但 canonical register 缺檔／損壞：零模型、不動 register，修好後同 window 可重試
+  ---
+  duration_ms: 59.389477
+  type: 'test'
+  ...
+# Subtest: 上一個 Friday 尚未證明 published：零模型、不凍結、不留 marker，對帳後同 window 可重試
+ok 461 - 上一個 Friday 尚未證明 published：零模型、不凍結、不留 marker，對帳後同 window 可重試
+  ---
+  duration_ms: 41.36635
+  type: 'test'
+  ...
+# Subtest: 週三不解上一個 Friday：Friday 未上架不擋週三研究
+ok 462 - 週三不解上一個 Friday：Friday 未上架不擋週三研究
+  ---
+  duration_ms: 31.308585
+  type: 'test'
+  ...
+# Subtest: 真 guard 競爭：BUSY 不耗 window、不寫 state；鎖放掉之後同 window 仍可跑
+ok 463 - 真 guard 競爭：BUSY 不耗 window、不寫 state；鎖放掉之後同 window 仍可跑
+  ---
+  duration_ms: 35.232237
+  type: 'test'
+  ...
+# Subtest: 同 window 不重叫：第二次 tick 是 WINDOW_ATTEMPT_USED，模型呼叫數不變
+ok 464 - 同 window 不重叫：第二次 tick 是 WINDOW_ATTEMPT_USED，模型呼叫數不變
+  ---
+  duration_ms: 32.035564
+  type: 'test'
+  ...
+# Subtest: 18:30 補跑同集：attempt 遞增、只跑寫稿輪、registry bytes 不變
+ok 465 - 18:30 補跑同集：attempt 遞增、只跑寫稿輪、registry bytes 不變
+  ---
+  duration_ms: 46.877422
+  type: 'test'
+  ...
+# Subtest: 研究已由別輪完成：直接寫稿仍自行讀公開內容；公開站失敗不阻稿
+ok 466 - 研究已由別輪完成：直接寫稿仍自行讀公開內容；公開站失敗不阻稿
+  ---
+  duration_ms: 22.972241
+  type: 'test'
+  ...
+# Subtest: 兩事件檔缺：研究模型只跑一次，writing prepare 擋下、不進寫稿輪、marker 留著
+ok 467 - 兩事件檔缺：研究模型只跑一次，writing prepare 擋下、不進寫稿輪、marker 留著
+  ---
+  duration_ms: 22.273524
+  type: 'test'
+  ...
+# Subtest: child 非零離開：AUTHOR_CHILD_FAILED、marker 留著、guard 已釋放、不寫成功狀態
+ok 468 - child 非零離開：AUTHOR_CHILD_FAILED、marker 留著、guard 已釋放、不寫成功狀態
+  ---
+  duration_ms: 19.189516
+  type: 'test'
+  ...
+# Subtest: process group 未消失：AUTHOR_GROUP_ALIVE 且不釋鎖
+ok 469 - process group 未消失：AUTHOR_GROUP_ALIVE 且不釋鎖
+  ---
+  duration_ms: 20.089834
+  type: 'test'
+  ...
+# Subtest: AUTHORING 中斷且 group 已消失：AUTHOR_INTERRUPTED，不叫模型、不自動接管
+ok 470 - AUTHORING 中斷且 group 已消失：AUTHOR_INTERRUPTED，不叫模型、不自動接管
+  ---
+  duration_ms: 34.155576
+  type: 'test'
+  ...
+# Subtest: writing prepare 失敗：PREPARE_FAILED、不進寫稿輪、marker 留著
+ok 471 - writing prepare 失敗：PREPARE_FAILED、不進寫稿輪、marker 留著
+  ---
+  duration_ms: 29.171624
+  type: 'test'
+  ...
+# Subtest: writing prepare 輸入修復後：同窗只補跑程式，不重叫研究模型，成功後接寫稿
+ok 472 - writing prepare 輸入修復後：同窗只補跑程式，不重叫研究模型，成功後接寫稿
+  ---
+  duration_ms: 39.570672
+  type: 'test'
+  ...
+# Subtest: writing prepare 同 digest 跨窗不重撞，換 input 才可續接
+ok 473 - writing prepare 同 digest 跨窗不重撞，換 input 才可續接
+  ---
+  duration_ms: 51.47556
+  type: 'test'
+  ...
+# Subtest: writing prepare 重試時拿鎖後研究狀態漂移：不重叫研究模型
+ok 474 - writing prepare 重試時拿鎖後研究狀態漂移：不重叫研究模型
+  ---
+  duration_ms: 34.843853
+  type: 'test'
+  ...
+# Subtest: writing prepare 失敗留下無效 brief：綁定受阻時仍先補 prepare
+ok 475 - writing prepare 失敗留下無效 brief：綁定受阻時仍先補 prepare
+  ---
+  duration_ms: 45.906372
+  type: 'test'
+  ...
+# Subtest: writing prepare 跨窗來源漂移且真對帳寫 state：下一 tick 不消費失敗 brief
+ok 476 - writing prepare 跨窗來源漂移且真對帳寫 state：下一 tick 不消費失敗 brief
+  ---
+  duration_ms: 45.764074
+  type: 'test'
+  ...
+# Subtest: writing prepare 跨窗研究漂移且真對帳寫 state：下一 tick 不重叫研究模型
+ok 477 - writing prepare 跨窗研究漂移且真對帳寫 state：下一 tick 不重叫研究模型
+  ---
+  duration_ms: 41.991945
+  type: 'test'
+  ...
+# Subtest: writing prepare 補跑時 handoff 拋錯：後一窗仍先重跑 prepare
+ok 478 - writing prepare 補跑時 handoff 拋錯：後一窗仍先重跑 prepare
+  ---
+  duration_ms: 133.534455
+  type: 'test'
+  ...
+# Subtest: writing prepare 中途被殺：舊 PREPARING 收據在後一窗仍須補 prepare
+ok 479 - writing prepare 中途被殺：舊 PREPARING 收據在後一窗仍須補 prepare
+  ---
+  duration_ms: 40.772037
+  type: 'test'
+  ...
+# Subtest: writing prepare 內容持續改變仍有跨窗四次續接上限
+ok 480 - writing prepare 內容持續改變仍有跨窗四次續接上限
+  ---
+  duration_ms: 62.36156
+  type: 'test'
+  ...
+# Subtest: 上一個週五資料夾的備註／低層 ASR／新候選都不算修復、不耗續接額度；綁定實錄改了才算；真正修復仍可續跑
+ok 481 - 上一個週五資料夾的備註／低層 ASR／新候選都不算修復、不耗續接額度；綁定實錄改了才算；真正修復仍可續跑
+  ---
+  duration_ms: 65.207973
+  type: 'test'
+  ...
+# Subtest: writing prepare 成功補跑後清掉待補旗標與舊錯誤
+ok 482 - writing prepare 成功補跑後清掉待補旗標與舊錯誤
+  ---
+  duration_ms: 44.644504
+  type: 'test'
+  ...
+# Subtest: SELF_REVIEWED_DRAFT 無新退稿就 NOOP；退稿要綁本版 input_sha256 才在 18:30 續叫模型一次
+ok 483 - SELF_REVIEWED_DRAFT 無新退稿就 NOOP；退稿要綁本版 input_sha256 才在 18:30 續叫模型一次
+  ---
+  duration_ms: 44.504032
+  type: 'test'
+  ...
+# Subtest: 同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code
+ok 484 - 同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code
+  ---
+  duration_ms: 50.585044
+  type: 'test'
+  ...
+# Subtest: 錄前驗收類的 review.md 追加不是退稿訊號（pendingCodeRejection 只認 delivery state）
+ok 485 - 錄前驗收類的 review.md 追加不是退稿訊號（pendingCodeRejection 只認 delivery state）
+  ---
+  duration_ms: 19.517589
+  type: 'test'
+  ...
+# Subtest: 退稿訊號四個條件各自 fail closed：少任何一條都不叫模型
+ok 486 - 退稿訊號四個條件各自 fail closed：少任何一條都不叫模型
+  ---
+  duration_ms: 47.64149
+  type: 'test'
+  ...
+# Subtest: 非本 job 寫的 marker：停下交 Code，不自動清除、不叫模型
+ok 487 - 非本 job 寫的 marker：停下交 Code，不自動清除、不叫模型
+  ---
+  duration_ms: 9.861991
+  type: 'test'
+  ...
+# Subtest: --check 唯讀：不取鎖、不寫檔，印出當日時段與 state 現況
+ok 488 - --check 唯讀：不取鎖、不寫檔，印出當日時段與 state 現況
+  ---
+  duration_ms: 9.582487
+  type: 'test'
+  ...
+# Subtest: staged 祖先目錄是 symlink：逐層拒絕，零寫入
+ok 489 - staged 祖先目錄是 symlink：逐層拒絕，零寫入
+  ---
+  duration_ms: 10.953467
+  type: 'test'
+  ...
+# Subtest: EP59 週五：研究同一輪交 brief，writing prepare 時在 guard＋marker 內原位元組升格；仍只兩次模型
+ok 490 - EP59 週五：研究同一輪交 brief，writing prepare 時在 guard＋marker 內原位元組升格；仍只兩次模型
+  ---
+  duration_ms: 76.89073
+  type: 'test'
+  ...
+# Subtest: EP59 缺 brief 不阻稿：升格兩次都 MISSING、仍 SELF_REVIEWED_DRAFT、模型次數不變，寫稿 prompt 允許同一次補交
+ok 491 - EP59 缺 brief 不阻稿：升格兩次都 MISSING、仍 SELF_REVIEWED_DRAFT、模型次數不變，寫稿 prompt 允許同一次補交
+  ---
+  duration_ms: 56.409929
+  type: 'test'
+  ...
+# Subtest: EP59 研究交 template 殘值：INVALID 不擋稿；寫稿那一次既有呼叫補交後升格，producer 記 writing
+ok 492 - EP59 研究交 template 殘值：INVALID 不擋稿；寫稿那一次既有呼叫補交後升格，producer 記 writing
+  ---
+  duration_ms: 59.25636
+  type: 'test'
+  ...
+# Subtest: EP59 跨 window：16:30 研究交 brief 但 prepare 失敗，18:30 補跑 prepare 仍認得 16:30 那次呼叫
+ok 493 - EP59 跨 window：16:30 研究交 brief 但 prepare 失敗，18:30 補跑 prepare 仍認得 16:30 那次呼叫
+  ---
+  duration_ms: 65.117227
+  type: 'test'
+  ...
+# Subtest: EP59 staged brief 在研究呼叫之後被別人改：來源不明，不升格也不阻稿
+ok 494 - EP59 staged brief 在研究呼叫之後被別人改：來源不明，不升格也不阻稿
+  ---
+  duration_ms: 48.325236
+  type: 'test'
+  ...
+# Subtest: EP59 canonical 已存在：不覆寫、寫稿 prompt 標已存在，不阻稿
+ok 495 - EP59 canonical 已存在：不覆寫、寫稿 prompt 標已存在，不阻稿
+  ---
+  duration_ms: 51.902857
+  type: 'test'
+  ...
+# Subtest: EP59 錄前互審已開始的修訂輪：寫稿 prompt 不邀補交，就算模型寫了也不升格、不動 delivery state
+ok 496 - EP59 錄前互審已開始的修訂輪：寫稿 prompt 不邀補交，就算模型寫了也不升格、不動 delivery state
+  ---
+  duration_ms: 41.02095
+  type: 'test'
+  ...
+# Subtest: EP58 不追溯：prompt 不提受眾 brief、不呼叫升格、output 不多欄位
+ok 497 - EP58 不追溯：prompt 不提受眾 brief、不呼叫升格、output 不多欄位
+  ---
+  duration_ms: 23.206367
+  type: 'test'
+  ...
+# Subtest: tools 修復：兩次額度用完的 legacy 收據先建基準，再改 checker 即同入口續接
+ok 498 - tools 修復：兩次額度用完的 legacy 收據先建基準，再改 checker 即同入口續接
+  ---
+  duration_ms: 23.290365
+  type: 'test'
+  ...
+# Subtest: 回到已嘗試 digest 不重撞；log／review／tests 改動不算修復
+ok 499 - 回到已嘗試 digest 不重撞；log／review／tests 改動不算修復
+  ---
+  duration_ms: 21.3868
+  type: 'test'
+  ...
+# Subtest: prepare 自己產生部分 canonical 後失敗不算外部修復
+ok 500 - prepare 自己產生部分 canonical 後失敗不算外部修復
+  ---
+  duration_ms: 11.687501
+  type: 'test'
+  ...
+# Subtest: prepare digest 追蹤 declared missing input 與 frozen snapshot；拒絕 symlink
+ok 501 - prepare digest 追蹤 declared missing input 與 frozen snapshot；拒絕 symlink
+  ---
+  duration_ms: 3.290221
+  type: 'test'
+  ...
+# Subtest: digest 綁 source freeze／可消費 optional／禁止寫入路徑，方法 root 更新不冒充凍結輸入修復
+ok 502 - digest 綁 source freeze／可消費 optional／禁止寫入路徑，方法 root 更新不冒充凍結輸入修復
+  ---
+  duration_ms: 7.22971
+  type: 'test'
+  ...
+# Subtest: R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用
+ok 503 - R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用
+  ---
+  duration_ms: 0.362698
+  type: 'test'
+  ...
+# Subtest: C08 共用 source-freeze 抽出後：主筆收據欄位／step 順序不變，C05 public context 原碼 byte-identical
+ok 504 - C08 共用 source-freeze 抽出後：主筆收據欄位／step 順序不變，C05 public context 原碼 byte-identical
+  ---
+  duration_ms: 13.385508
+  type: 'test'
+  ...
+1..504
+# tests 504
+# suites 0
+# pass 503
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90670.400226

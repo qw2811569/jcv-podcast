@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add1b37f55c8323851682c1351f7cae"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "PID": 2092610,
+  "start_UTC": "2026-10-24T21:43:19.627813+00:00",
+  "start_ns": 1792878199627841387,
+  "end_UTC": "2026-10-24T21:43:20.880451+00:00",
+  "end_ns": 1792878200880472856,
+  "exit": 0,
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/target-status-once.stdout",
+    "bytes": 92,
+    "sha256": "9cad053791b1b947eb4def0446797ddb77751ff543666a0d7792a8eb0f605332"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/target-status-once.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "direct_HTTP": false,
+  "diff_exec_apply_calls": 0,
+  "new_model_calls": 0,
+  "no_retry": true
+}

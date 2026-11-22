@@ -1,0 +1,26 @@
+{
+  "schema": "Root-native-entry-guide-private-content-publish-release/v1",
+  "at": "2026-10-24T14:56:51.237587+00:00",
+  "decision": "PUBLISH_EXACT_REVIEWED_CORE_SAME_PRIVATE_ARTIFACT",
+  "artifact_id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+  "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+  "expected_current_version": "1792771998-0c27",
+  "source_commit": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+  "source_bytes": 310094,
+  "source_sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+  "Root_review": "complete changed UI/CSS/JS diff versus accepted V5 plus desktop and390 screenshots; byte-exact Git source readback",
+  "author_browser_evidence": "Chromium43/43 at1280 and43/43 at390; local-file not native viewer",
+  "Root_browser_rerun": false,
+  "same_ZIP160116_sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c",
+  "private_sharing_unchanged": true,
+  "capabilities_exact": {
+    "downloads": {}
+  },
+  "contract": "0.2.89",
+  "allowed_path": "index.html",
+  "schedule_create_allowed": false,
+  "engineering_source_write_allowed": false,
+  "same_Claude_session_only": true,
+  "source_runtime_acceptance": false,
+  "formal": false
+}

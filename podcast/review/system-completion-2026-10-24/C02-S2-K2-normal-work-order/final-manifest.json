@@ -1,0 +1,80 @@
+{
+  "schema": "c02-s2-k2-normal-final-package/v1",
+  "at": "2026-10-24T05:48:21.891822+00:00",
+  "status": "FINAL_SEALED_PACKAGE_WAIT_EXPLICIT_ROOT_RELEASE",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "files": [
+    {
+      "path": "closed-contract-draft.json",
+      "bytes": 5195,
+      "sha256": "5c913e4b006f2fbf2f4b4a3b2ee15efdd9e1cfe0dcc5d0a6c9a11eb21fbc4ba9"
+    },
+    {
+      "path": "diagnostic-public-final-receipt.json",
+      "bytes": 1269,
+      "sha256": "5d65a16777c77f0cc9a416b6b02bffe2d1006e54599de5c27f0669232e595e9e"
+    },
+    {
+      "path": "diagnostic-public-final.txt",
+      "bytes": 3382,
+      "sha256": "d6080d55bc577c8b002a4749a469dcb68001f64e18bbcad9db6f8367ad8505c8"
+    },
+    {
+      "path": "draft-manifest.json",
+      "bytes": 1378,
+      "sha256": "92455cdafa0ec299f82fdb36cf514627e7f4afde6f3ab53c8e7dba4f32c873f1"
+    },
+    {
+      "path": "final-dispatch-note.md",
+      "bytes": 3742,
+      "sha256": "63feeafc21c840650250c88e2c0e7ad56166e2fcf91cf7eceab5b24f56ac46e8"
+    },
+    {
+      "path": "inputs-and-references.json",
+      "bytes": 7156,
+      "sha256": "97c68788ef6dbfccb71ec50d4f5751bf3856fa43e69a3d788229507f237a30e0"
+    },
+    {
+      "path": "root-auxiliary-addendum.md",
+      "bytes": 3278,
+      "sha256": "647520fdb0ca737ef2296ffed68337b0509b180b95838d76fbe208db72dc4b3f"
+    },
+    {
+      "path": "scope-pins.json",
+      "bytes": 32063,
+      "sha256": "0ebff06b30427ba568939707b166c626ff3ccd4a232d924d66d829533fc8377c"
+    },
+    {
+      "path": "work-order-draft.md",
+      "bytes": 13819,
+      "sha256": "6f35a844d0805f9352eb8b60501a9b70874c7a3638bcd0be45a239b053fa7b6b"
+    }
+  ],
+  "precedence": [
+    "root-auxiliary-addendum.md",
+    "final-dispatch-note.md",
+    "work-order-draft.md",
+    "closed-contract-draft.json"
+  ],
+  "original_draft_files_unchanged": true,
+  "source_test_protected_checks": 97,
+  "auxiliary_schema_owner": "nativeCloud author one engineering finalization withinaddendum, no furtherRootkey-by-keydesignwait",
+  "closed_top_keys": {
+    "YearView": 7,
+    "Binding": 14,
+    "Descriptor": 15
+  },
+  "production_scope": [
+    "podcast/tools/prepare-research-mainline-calendar.mjs new explicitforward branch only",
+    "podcast/tools/lib/calendar-source-binding.mjs new"
+  ],
+  "readonly_legacyclosure_runChild_shell": true,
+  "focused_unique5_not_run": true,
+  "source_written": false,
+  "Cloud": false,
+  "Pi": false,
+  "newWT_or_refs": false,
+  "source_accepted": false,
+  "full_K_S2_accepted": false,
+  "root_release_required": true
+}

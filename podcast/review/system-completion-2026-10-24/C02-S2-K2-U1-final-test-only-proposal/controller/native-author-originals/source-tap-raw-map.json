@@ -1,0 +1,107 @@
+{
+  "status": "FAIL",
+  "subtests": [
+    {
+      "name": "SYNC_TIME",
+      "tap_status": "ok",
+      "tap_ordinal": 1,
+      "stdout_line": 16
+    },
+    {
+      "name": "O16-P0-normal-default-clock",
+      "tap_status": "ok",
+      "tap_ordinal": 2,
+      "stdout_line": 22
+    },
+    {
+      "name": "O16-N1",
+      "tap_status": "ok",
+      "tap_ordinal": 3,
+      "stdout_line": 28
+    },
+    {
+      "name": "O16-N2",
+      "tap_status": "ok",
+      "tap_ordinal": 4,
+      "stdout_line": 34
+    },
+    {
+      "name": "O16-N3",
+      "tap_status": "ok",
+      "tap_ordinal": 5,
+      "stdout_line": 40
+    },
+    {
+      "name": "O16-N4",
+      "tap_status": "ok",
+      "tap_ordinal": 6,
+      "stdout_line": 46
+    },
+    {
+      "name": "O16-N5",
+      "tap_status": "ok",
+      "tap_ordinal": 7,
+      "stdout_line": 52
+    },
+    {
+      "name": "O16-N6",
+      "tap_status": "ok",
+      "tap_ordinal": 8,
+      "stdout_line": 58
+    },
+    {
+      "name": "O16-N7",
+      "tap_status": "ok",
+      "tap_ordinal": 9,
+      "stdout_line": 64
+    },
+    {
+      "name": "O16-A-market-census",
+      "tap_status": "not ok",
+      "tap_ordinal": 10,
+      "stdout_line": 70
+    },
+    {
+      "name": "O16-B-status-progress",
+      "tap_status": "ok",
+      "tap_ordinal": 11,
+      "stdout_line": 98
+    },
+    {
+      "name": "O16-C-sameintent-active-progress",
+      "tap_status": "ok",
+      "tap_ordinal": 12,
+      "stdout_line": 104
+    },
+    {
+      "name": "O16-D-alternate-binding",
+      "tap_status": "ok",
+      "tap_ordinal": 13,
+      "stdout_line": 110
+    },
+    {
+      "name": "O16-E-previous-binding",
+      "tap_status": "ok",
+      "tap_ordinal": 14,
+      "stdout_line": 116
+    },
+    {
+      "name": "O16-F-month13",
+      "tap_status": "ok",
+      "tap_ordinal": 15,
+      "stdout_line": 122
+    },
+    {
+      "name": "O16-API-data",
+      "tap_status": "ok",
+      "tap_ordinal": 16,
+      "stdout_line": 128
+    },
+    {
+      "name": "O16-RANGE-generic-Friday",
+      "tap_status": "ok",
+      "tap_ordinal": 17,
+      "stdout_line": 134
+    }
+  ]
+}

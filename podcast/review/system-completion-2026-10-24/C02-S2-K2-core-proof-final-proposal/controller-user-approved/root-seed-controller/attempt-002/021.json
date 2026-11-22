@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/ep58/下週族群風向/twse-holiday-schedule.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845291,
+  "start_utc": "2026-10-24T18:42:13.892465+00:00",
+  "start_ns": 1792867333892479534,
+  "end_utc": "2026-10-24T18:42:13.900485+00:00",
+  "end_ns": 1792867333900511078,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 3774,
+  "stdout_sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

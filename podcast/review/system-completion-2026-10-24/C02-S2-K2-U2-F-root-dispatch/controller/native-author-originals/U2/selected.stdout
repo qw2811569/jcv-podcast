@@ -1,0 +1,720 @@
+TAP version 13
+# Subtest: C02-S2-K2-U2 finite executable cases
+    # Subtest: API-triples
+    not ok 1 - API-triples
+      ---
+      duration_ms: 218.947114
+      type: 'test'
+      location: '/tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:83:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + {
+        +   closed_dates: [
+        +     '2026-01-01',
+        +     '2026-02-12',
+        +     '2026-02-13',
+        +     '2026-02-15',
+        +     '2026-02-16',
+        +     '2026-02-17',
+        +     '2026-02-18',
+        +     '2026-02-19',
+        +     '2026-02-20',
+        +     '2026-02-27',
+        +     '2026-02-28',
+        +     '2026-04-03',
+        +     '2026-04-04',
+        +     '2026-04-05',
+        +     '2026-04-06',
+        +     '2026-05-01',
+        +     '2026-06-19',
+        +     '2026-09-25',
+        +     '2026-09-28',
+        +     '2026-10-09',
+        +     '2026-10-10',
+        +     '2026-10-25',
+        +     '2026-10-26',
+        +     '2026-12-25'
+        +   ],
+        +   market: 'TWSE',
+        +   sha256: '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117',
+        +   trading_exception_dates: [
+        +     '2026-01-02',
+        +     '2026-02-11',
+        +     '2026-02-23'
+        +   ],
+        +   year: 2026
+        + }
+        - [
+        -   {
+        -     Date: '1150101',
+        -     Description: '依規定放假1日。',
+        -     Name: '中華民國開國紀念日',
+        -     Weekday: '四'
+        -   },
+        -   {
+        -     Date: '1150102',
+        -     Description: '國曆新年開始交易。',
+        -     Name: '國曆新年開始交易日',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150211',
+        -     Description: '農曆春節前最後交易。<br>',
+        -     Name: '農曆春節前最後交易日',
+        -     Weekday: '三'
+        -   },
+        -   {
+        -     Date: '1150212',
+        -     Description: '',
+        -     Name: '市場無交易，僅辦理結算交割作業',
+        -     Weekday: '四'
+        -   },
+        -   {
+        -     Date: '1150213',
+        -     Description: '',
+        -     Name: '市場無交易，僅辦理結算交割作業',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150215',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '日'
+        -   },
+        -   {
+        -     Date: '1150216',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '一'
+        -   },
+        -   {
+        -     Date: '1150217',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。<br><br><br>',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '二'
+        -   },
+        -   {
+        -     Date: '1150218',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '三'
+        -   },
+        -   {
+        -     Date: '1150219',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '四'
+        -   },
+        -   {
+        -     Date: '1150220',
+        -     Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。',
+        -     Name: '農曆除夕及春節',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150223',
+        -     Description: '農曆春節後開始交易。',
+        -     Name: '農曆春節後開始交易日',
+        -     Weekday: '一'
+        -   },
+        -   {
+        -     Date: '1150227',
+        -     Description: '和平紀念日為2月28日適逢星期六，於2月27日（星期五）補假。',
+        -     Name: '和平紀念日',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150228',
+        -     Description: '依規定放假1日。',
+        -     Name: '和平紀念日',
+        -     Weekday: '六'
+        -   },
+        -   {
+        -     Date: '1150403',
+        -     Description: '兒童節為4月4日適逢星期六，於4月3日（星期五）補假。',
+        -     Name: '兒童節及民族掃墓節',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150404',
+        -     Description: '依規定放假1日。',
+        -     Name: '兒童節及民族掃墓節',
+        -     Weekday: '六'
+        -   },
+        -   {
+        -     Date: '1150405',
+        -     Description: '依規定放假1日。',
+        -     Name: '兒童節及民族掃墓節',
+        -     Weekday: '日'
+        -   },
+        -   {
+        -     Date: '1150406',
+        -     Description: '民族掃墓節為4月5日適逢星期日，於4月6日（星期一）補假。',
+        -     Name: '兒童節及民族掃墓節',
+        -     Weekday: '一'
+        -   },
+        -   {
+        -     Date: '1150501',
+        -     Description: '依規定放假1日。',
+        -     Name: '勞動節',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150619',
+        -     Description: '依規定放假1日。',
+        -     Name: '端午節',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150925',
+        -     Description: '依規定放假1日。',
+        -     Name: '中秋節',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1150928',
+        -     Description: '依規定放假1日。',
+        -     Name: '孔子誕辰紀念日/ 教師節',
+        -     Weekday: '一'
+        -   },
+        -   {
+        -     Date: '1151009',
+        -     Description: '國慶日為10月10日適逢星期六，於10月9日（星期五）補假。',
+        -     Name: '國慶日',
+        -     Weekday: '五'
+        -   },
+        -   {
+        -     Date: '1151010',
+        -     Description: '依規定放假1日。',
+        -     Name: '國慶日',
+        -     Weekday: '六'
+        -   },
+        -   {
+        -     Date: '1151025',
+        -     Description: '依規定放假1日。',
+        -     Name: '臺灣光復暨金門古寧頭大捷紀念日',
+        -     Weekday: '日'
+        -   },
+        -   {
+        -     Date: '1151026',
+        -     Description: '臺灣光復暨金門古寧頭大捷紀念日為10月25日適逢星期日，於10月26日（星期一）補假。',
+        -     Name: '臺灣光復暨金門古寧頭大捷紀念日',
+        -     Weekday: '一'
+        -   },
+        -   {
+        -     Date: '1151225',
+        -     Description: '依規定放假1日。',
+        -     Name: '行憲紀念日',
+        -     Weekday: '五'
+        -   }
+        - ]
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0:
+          Name: '中華民國開國紀念日'
+          Date: '1150101'
+          Weekday: '四'
+          Description: '依規定放假1日。'
+        1:
+          Name: '國曆新年開始交易日'
+          Date: '1150102'
+          Weekday: '五'
+          Description: '國曆新年開始交易。'
+        2:
+          Name: '農曆春節前最後交易日'
+          Date: '1150211'
+          Weekday: '三'
+          Description: '農曆春節前最後交易。<br>'
+        3:
+          Name: '市場無交易，僅辦理結算交割作業'
+          Date: '1150212'
+          Weekday: '四'
+          Description: ''
+        4:
+          Name: '市場無交易，僅辦理結算交割作業'
+          Date: '1150213'
+          Weekday: '五'
+          Description: ''
+        5:
+          Name: '農曆除夕及春節'
+          Date: '1150215'
+          Weekday: '日'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。'
+        6:
+          Name: '農曆除夕及春節'
+          Date: '1150216'
+          Weekday: '一'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。'
+        7:
+          Name: '農曆除夕及春節'
+          Date: '1150217'
+          Weekday: '二'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。<br><br><br>'
+        8:
+          Name: '農曆除夕及春節'
+          Date: '1150218'
+          Weekday: '三'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。'
+        9:
+          Name: '農曆除夕及春節'
+          Date: '1150219'
+          Weekday: '四'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。'
+        10:
+          Name: '農曆除夕及春節'
+          Date: '1150220'
+          Weekday: '五'
+          Description: '依規定於2月15日至2月19日放假5日。2月15日適逢星期日，於2月20日（星期五）補假。'
+        11:
+          Name: '農曆春節後開始交易日'
+          Date: '1150223'
+          Weekday: '一'
+          Description: '農曆春節後開始交易。'
+        12:
+          Name: '和平紀念日'
+          Date: '1150227'
+          Weekday: '五'
+          Description: '和平紀念日為2月28日適逢星期六，於2月27日（星期五）補假。'
+        13:
+          Name: '和平紀念日'
+          Date: '1150228'
+          Weekday: '六'
+          Description: '依規定放假1日。'
+        14:
+          Name: '兒童節及民族掃墓節'
+          Date: '1150403'
+          Weekday: '五'
+          Description: '兒童節為4月4日適逢星期六，於4月3日（星期五）補假。'
+        15:
+          Name: '兒童節及民族掃墓節'
+          Date: '1150404'
+          Weekday: '六'
+          Description: '依規定放假1日。'
+        16:
+          Name: '兒童節及民族掃墓節'
+          Date: '1150405'
+          Weekday: '日'
+          Description: '依規定放假1日。'
+        17:
+          Name: '兒童節及民族掃墓節'
+          Date: '1150406'
+          Weekday: '一'
+          Description: '民族掃墓節為4月5日適逢星期日，於4月6日（星期一）補假。'
+        18:
+          Name: '勞動節'
+          Date: '1150501'
+          Weekday: '五'
+          Description: '依規定放假1日。'
+        19:
+          Name: '端午節'
+          Date: '1150619'
+          Weekday: '五'
+          Description: '依規定放假1日。'
+        20:
+          Name: '中秋節'
+          Date: '1150925'
+          Weekday: '五'
+          Description: '依規定放假1日。'
+        21:
+          Name: '孔子誕辰紀念日/ 教師節'
+          Date: '1150928'
+          Weekday: '一'
+          Description: '依規定放假1日。'
+        22:
+          Name: '國慶日'
+          Date: '1151009'
+          Weekday: '五'
+          Description: '國慶日為10月10日適逢星期六，於10月9日（星期五）補假。'
+        23:
+          Name: '國慶日'
+          Date: '1151010'
+          Weekday: '六'
+          Description: '依規定放假1日。'
+        24:
+          Name: '臺灣光復暨金門古寧頭大捷紀念日'
+          Date: '1151025'
+          Weekday: '日'
+          Description: '依規定放假1日。'
+        25:
+          Name: '臺灣光復暨金門古寧頭大捷紀念日'
+          Date: '1151026'
+          Weekday: '一'
+          Description: '臺灣光復暨金門古寧頭大捷紀念日為10月25日適逢星期日，於10月26日（星期一）補假。'
+        26:
+          Name: '行憲紀念日'
+          Date: '1151225'
+          Weekday: '五'
+          Description: '依規定放假1日。'
+      actual:
+        market: 'TWSE'
+        sha256: '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'
+        year: 2026
+        closed_dates:
+          0: '2026-01-01'
+          1: '2026-02-12'
+          2: '2026-02-13'
+          3: '2026-02-15'
+          4: '2026-02-16'
+          5: '2026-02-17'
+          6: '2026-02-18'
+          7: '2026-02-19'
+          8: '2026-02-20'
+          9: '2026-02-27'
+          10: '2026-02-28'
+          11: '2026-04-03'
+          12: '2026-04-04'
+          13: '2026-04-05'
+          14: '2026-04-06'
+          15: '2026-05-01'
+          16: '2026-06-19'
+          17: '2026-09-25'
+          18: '2026-09-28'
+          19: '2026-10-09'
+          20: '2026-10-10'
+          21: '2026-10-25'
+          22: '2026-10-26'
+          23: '2026-12-25'
+        trading_exception_dates:
+          0: '2026-01-02'
+          1: '2026-02-11'
+          2: '2026-02-23'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:83:353)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:83:11)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+      ...
+    # Subtest: API-deepfreeze
+    ok 2 - API-deepfreeze
+      ---
+      duration_ms: 79.886331
+      type: 'test'
+      ...
+    # Subtest: API-clone
+    ok 3 - API-clone
+      ---
+      duration_ms: 88.94712
+      type: 'test'
+      ...
+    # Subtest: API-spread
+    ok 4 - API-spread
+      ---
+      duration_ms: 74.510972
+      type: 'test'
+      ...
+    # Subtest: API-data-only
+    ok 5 - API-data-only
+      ---
+      duration_ms: 72.482926
+      type: 'test'
+      ...
+    # Subtest: API-crossroot
+    ok 6 - API-crossroot
+      ---
+      duration_ms: 159.859824
+      type: 'test'
+      ...
+    # Subtest: API-refresh-leaf-data
+    ok 7 - API-refresh-leaf-data
+      ---
+      duration_ms: 118.382187
+      type: 'test'
+      ...
+    # Subtest: PQ-P3-missing
+    ok 8 - PQ-P3-missing
+      ---
+      duration_ms: 115.891612
+      type: 'test'
+      ...
+    # Subtest: PQ-P3-drift
+    ok 9 - PQ-P3-drift
+      ---
+      duration_ms: 126.07331
+      type: 'test'
+      ...
+    # Subtest: PQ-P2-missing
+    ok 10 - PQ-P2-missing
+      ---
+      duration_ms: 113.143534
+      type: 'test'
+      ...
+    # Subtest: PQ-P2-drift
+    ok 11 - PQ-P2-drift
+      ---
+      duration_ms: 114.331033
+      type: 'test'
+      ...
+    # Subtest: PQ-BASE-missing
+    ok 12 - PQ-BASE-missing
+      ---
+      duration_ms: 129.946688
+      type: 'test'
+      ...
+    # Subtest: PQ-BASE-drift
+    ok 13 - PQ-BASE-drift
+      ---
+      duration_ms: 140.533592
+      type: 'test'
+      ...
+    # Subtest: PQ-Q-v2-missing
+    ok 14 - PQ-Q-v2-missing
+      ---
+      duration_ms: 157.553703
+      type: 'test'
+      ...
+    # Subtest: PQ-Q-v2-drift
+    ok 15 - PQ-Q-v2-drift
+      ---
+      duration_ms: 140.059923
+      type: 'test'
+      ...
+    # Subtest: PQ-Q-v3-missing
+    ok 16 - PQ-Q-v3-missing
+      ---
+      duration_ms: 117.731227
+      type: 'test'
+      ...
+    # Subtest: PQ-Q-v3-drift
+    ok 17 - PQ-Q-v3-drift
+      ---
+      duration_ms: 124.214308
+      type: 'test'
+      ...
+    # Subtest: PQ-duplicate-authority
+    ok 18 - PQ-duplicate-authority
+      ---
+      duration_ms: 99.685134
+      type: 'test'
+      ...
+    # Subtest: PQ-missing-authority
+    ok 19 - PQ-missing-authority
+      ---
+      duration_ms: 80.489735
+      type: 'test'
+      ...
+    # Subtest: REG-episode-missing
+    ok 20 - REG-episode-missing
+      ---
+      duration_ms: 112.979114
+      type: 'test'
+      ...
+    # Subtest: REG-row-episode
+    ok 21 - REG-row-episode
+      ---
+      duration_ms: 116.557809
+      type: 'test'
+      ...
+    # Subtest: REG-air-date
+    ok 22 - REG-air-date
+      ---
+      duration_ms: 122.621032
+      type: 'test'
+      ...
+    # Subtest: REG-slot
+    ok 23 - REG-slot
+      ---
+      duration_ms: 123.833174
+      type: 'test'
+      ...
+    # Subtest: REG-weekday
+    ok 24 - REG-weekday
+      ---
+      duration_ms: 126.625578
+      type: 'test'
+      ...
+    # Subtest: REG-first-inactive
+    ok 25 - REG-first-inactive
+      ---
+      duration_ms: 38.712276
+      type: 'test'
+      ...
+    # Subtest: PATH-view
+    ok 26 - PATH-view
+      ---
+      duration_ms: 107.487854
+      type: 'test'
+      ...
+    # Subtest: PATH-registry
+    ok 27 - PATH-registry
+      ---
+      duration_ms: 97.185923
+      type: 'test'
+      ...
+    # Subtest: PATH-import
+    ok 28 - PATH-import
+      ---
+      duration_ms: 99.310442
+      type: 'test'
+      ...
+    # Subtest: PATH-adoption
+    ok 29 - PATH-adoption
+      ---
+      duration_ms: 91.581878
+      type: 'test'
+      ...
+    # Subtest: AUX-issuer
+    ok 30 - AUX-issuer
+      ---
+      duration_ms: 105.077612
+      type: 'test'
+      ...
+    # Subtest: AUX-url
+    ok 31 - AUX-url
+      ---
+      duration_ms: 133.235262
+      type: 'test'
+      ...
+    # Subtest: AUX-id
+    ok 32 - AUX-id
+      ---
+      duration_ms: 106.758897
+      type: 'test'
+      ...
+    # Subtest: AUX-receipt-census
+    not ok 33 - AUX-receipt-census
+      ---
+      duration_ms: 69.219018
+      type: 'test'
+      location: '/tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'SCHEMA_INVALID'
+        - 'RECEIPT_INVALID'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'RECEIPT_INVALID'
+      actual: 'SCHEMA_INVALID'
+      operator: 'strictEqual'
+      stack: |-
+        capture (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:79:292)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:614)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        runNegative (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:102:43)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: AUX-audit-record
+    not ok 34 - AUX-audit-record
+      ---
+      duration_ms: 67.931183
+      type: 'test'
+      location: '/tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'LINKAGE_INVALID'
+        - 'EXTRACTION_INVALID'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'EXTRACTION_INVALID'
+      actual: 'LINKAGE_INVALID'
+      operator: 'strictEqual'
+      stack: |-
+        capture (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:79:292)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:614)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        runNegative (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:102:43)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: AUX-import-entry
+    ok 35 - AUX-import-entry
+      ---
+      duration_ms: 121.770142
+      type: 'test'
+      ...
+    # Subtest: AUX-closed-keys
+    ok 36 - AUX-closed-keys
+      ---
+      duration_ms: 126.29829
+      type: 'test'
+      ...
+    # Subtest: AUX-raw-text
+    not ok 37 - AUX-raw-text
+      ---
+      duration_ms: 68.629518
+      type: 'test'
+      location: '/tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'RECEIPT_INVALID'
+        - 'SOURCE_ADMISSION_INVALID'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'SOURCE_ADMISSION_INVALID'
+      actual: 'RECEIPT_INVALID'
+      operator: 'strictEqual'
+      stack: |-
+        capture (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:79:292)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:614)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        runNegative (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:81:95)
+        TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:103:9)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..37
+not ok 1 - C02-S2-K2-U2 finite executable cases
+  ---
+  duration_ms: 4119.656013
+  type: 'test'
+  location: '/tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:70:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    33 !== 37
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 37
+  actual: 33
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/jcv-k2-u2-proof-20261024-5785/podcast/tools/lib/calendar-source-binding.test.mjs:104:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 38
+# suites 0
+# pass 33
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4449.918045

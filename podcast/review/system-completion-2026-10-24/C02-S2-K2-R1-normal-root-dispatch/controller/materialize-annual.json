@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T06:03:31.261471+00:00",
+  "known_exact_dependency": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+  "bytes": 3774,
+  "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+  "source_Git_blob_read_only_materialization": true,
+  "head_unchanged": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "staged_changes": [],
+  "required_physical_count": 36,
+  "Cloud_submitted": false
+}

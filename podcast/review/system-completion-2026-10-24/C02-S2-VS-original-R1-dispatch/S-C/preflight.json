@@ -1,0 +1,109 @@
+{
+  "schema": "SC-original-R1-metadata-preflight/v1",
+  "at": "2026-10-24T15:15:22.418779+00:00",
+  "status": "METADATA_PREFLIGHT_PASS_NOT_PRODUCT_TEST_OR_SUBMIT",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "local_commit_parent_tree_exact": true,
+  "remote_receipt": {
+    "at": "2026-10-24T14:52:33.660020+00:00",
+    "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "remote": [
+      "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+      "refs/heads/p3/calendar-vs-r1-20261024"
+    ],
+    "exact": true,
+    "HEAD_index_unchanged": true
+  },
+  "remote_receipt_is_historical_exact_readback_no_new_network": true,
+  "seed_census": {
+    "original": 539,
+    "native": 87,
+    "overlap": 16,
+    "unique": 610,
+    "native_exact": true,
+    "unexpected": []
+  },
+  "owned": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "role": "S-C_R1_WRITABLE_PRODUCTION",
+      "bytes": 56253,
+      "sha256": "c5c30bd14eee0a965bbd3015007352126b530b378ab9ea12f8a917a52a230da9",
+      "git_blob": "75b2d14a68377db581d6397c02f396383d26fef0"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "role": "S-C_R1_WRITABLE_PRODUCTION",
+      "bytes": 19907,
+      "sha256": "922c6359882ec9de8c68e00e61d993c907635bbfec112498f56cd95b28078399",
+      "git_blob": "5f74bb51f1131286acec555ceeb5d958c7f06bd5"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "role": "S-C_R1_WRITABLE_TEST",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "git_blob": "56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "role": "S-C_R1_WRITABLE_TEST",
+      "bytes": 7956,
+      "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb",
+      "git_blob": "c2dd9872ba4838d48cf4d068b510ef3bfb5cdc20"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "role": "S-C_R1_WRITABLE_TEST",
+      "bytes": 7589,
+      "sha256": "fd1a1e3f0d67b7fa08789271747ed0d685be8a469ad960f1f7f0dfcdd91a0e62",
+      "git_blob": "6f0f8695405c9fb6c551bf6a46a8d53bd37454a9"
+    }
+  ],
+  "legacy_four_whole_declaration_and_body_exact": true,
+  "real18_anchor_raw_lines_exact": 36,
+  "initial_focus_raw": {
+    "tests": 117,
+    "pass_count": 17,
+    "fail": 100,
+    "skipped": 0,
+    "preserved_not_rerun": true,
+    "other_assertion_attribution_not_invented": true
+  },
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "before": {
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "hostname": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+      "bytes": 1998109,
+      "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    "Root_refs_sha256": "3e70d4a08e9d57183637e798e4e5130acb36f7b766b0e14b6491e556698b36d4",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0"
+  },
+  "execution": {
+    "product_or_test_writes": 0,
+    "product_import_or_probe": 0,
+    "tests": 0,
+    "Cloud": 0,
+    "Pi": 0,
+    "models": 0,
+    "index_edits": 0,
+    "ref_edits": 0,
+    "seed_edits_or_pushes": 0
+  },
+  "source_accepted": false,
+  "Root_SUBMIT_RELEASE_required": true
+}

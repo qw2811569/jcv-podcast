@@ -1,0 +1,50 @@
+{
+  "schema": "SB-original-R1-revision2-root-submit-release/v1",
+  "at_utc": "2026-10-24T17:58:25.996177+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "owner": "S-B",
+  "source_scope": {
+    "owned_prod": [
+      "podcast/tools/run-slot.mjs",
+      "podcast/tools/scan_biaotai.py",
+      "podcast/tools/prepare-reveal-inputs.mjs",
+      "podcast/tools/run-podcast-release-job.mjs"
+    ],
+    "owned_tests": [
+      "podcast/tools/run-slot.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/run-podcast-release-job.test.mjs"
+    ],
+    "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/R1/",
+    "new_source_test_or_helper_paths_allowed": false,
+    "initial_B_source_already_in_seed": true,
+    "additional_overlay": false
+  },
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "actual_prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/actual-author-prompt.md",
+  "actual_prompt_bytes": 122494,
+  "actual_prompt_sha256": "9bbe55945f0fe14b5f1874af76fc8d518c0df2924ae5d2a21a7688a932b66dc8",
+  "native_prefix_compose_repeated_stdout_exact": true,
+  "prefix_plus_fulltask_actual_exact": true,
+  "full_old_task_65495_exact_once": true,
+  "all_old7_and_new_ruling_full_inline_once": true,
+  "all40_seed_inputs_independently_exact": true,
+  "root_read": "Original full initial workorder/author-task/initial Pi report and all design packet source snippets read; full current workorder six-point map read (including E02-E06); Root finite ruling/common R1 ruling authored and full revision2 preamble/amendment read.",
+  "original_targeted_fix_number": 1,
+  "Cloud_attempts": 1,
+  "allowed_submits": 1,
+  "dev_commands_max": 3,
+  "final_focused_unfiltered": 1,
+  "final_RED_stop_after_no_edit_or_rerun": true,
+  "Pi_recheck_original_once": 1,
+  "automatic_retry": false,
+  "reset_other_tickets": false,
+  "product_apply": false,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "remote_readback": "5af50c29b1391e99cf8d309ae2acbcc87597a45d\trefs/heads/p3/s2-consumer-candidate-r1-20261025\n"
+}

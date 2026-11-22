@@ -1,0 +1,19 @@
+{
+  "schema": "M-first-review-root-disposition/v1",
+  "at_utc": "2026-10-24T18:00:13.673148+00:00",
+  "decision": "REJECT_SOURCE_AND_PROOF_INCOMPLETE",
+  "report_bytes": 6655,
+  "report_sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2",
+  "root_full_report_read": true,
+  "initial_implementation_used": true,
+  "initial_Pi_used": true,
+  "original_R1_used": false,
+  "source_accepted": false,
+  "native_changed_products": 2,
+  "native_changed_tests": 2,
+  "other_owned_products_unchanged": 9,
+  "other_owned_tests_unchanged": 9,
+  "raw_delivery_missing_not_no_execution": true,
+  "next": "prepare original M R1 full original11prod11tests and initial Pi7-point map on exact a193 native candidate; no source edit yet",
+  "all_final_gates_held": true
+}

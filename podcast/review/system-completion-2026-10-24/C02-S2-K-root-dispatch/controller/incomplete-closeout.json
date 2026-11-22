@@ -1,0 +1,105 @@
+{
+  "schema": "c02-s2-k-incomplete-closeout/v1",
+  "at": "2026-10-24T05:24:20.987179+00:00",
+  "verdict": "REJECT_INCOMPLETE_K_0SOURCE_ADOPTION",
+  "task": "task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+  "native_full_diff": {
+    "bytes": 67106,
+    "sha256": "56e02cabc32a815bb9783dce677e3f1f7b99836823e745d061f6f33668bb78a3"
+  },
+  "candidate_tree": "cdf28cec311a797717d8e071458b07e4b48e47d0",
+  "native_blobs_exact": 18,
+  "protected_exact": 91,
+  "author_originals_exact": 8,
+  "author_manifest_checks": [
+    {
+      "path": "API-CONTRACT.md",
+      "bytes": 2708,
+      "sha256": "055b1fa3b4baa527b235e0ee1b341aee3baaf2171838298d47fc9a28ab23416f"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 1884,
+      "sha256": "c3c4317d8156544fc876b210aa2e6d15a404be4d83ac8db0a8ea2d42bf1681c0"
+    },
+    {
+      "path": "api-contract.json",
+      "bytes": 1213,
+      "sha256": "f1fff07446f0010b33fadd7e7931e99595cb1ec14de64aca0dcc194fb554ac9d"
+    },
+    {
+      "path": "case-results.json",
+      "bytes": 659,
+      "sha256": "b71fddc98e152d9319034cd30ef805ec2383f718fd5731d7dac7af158de33d61"
+    },
+    {
+      "path": "focused-test.json",
+      "bytes": 458,
+      "sha256": "7a598b6cad0900b84793923b79f006d8ea310eb8cde691dd856a263df9ace8dc"
+    },
+    {
+      "path": "focused-test.raw",
+      "bytes": 6851,
+      "sha256": "a5724c965327c69532b9c83d37ca103c5d4f23044637f4f221a3e2db41d4ceee"
+    },
+    {
+      "path": "required-ref-census.json",
+      "bytes": 562,
+      "sha256": "536b469dcd2d26688bbcde47906df401fc63fbd35c4f5952907c6ff348c329d5"
+    }
+  ],
+  "manifest_mismatches": [],
+  "author_claimed_passes": "31 on6files Nodev22.22.2; rawTAP preserved notuniquecoverage",
+  "controller_tests_run": 0,
+  "focused10_started": false,
+  "test_pid": null,
+  "Pi_called": false,
+  "newCloud": false,
+  "seed_and_remote_exact": true,
+  "ref_advanced": false,
+  "root_main_previous_partial_before_after_exact": {
+    "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "root_branch": "p3/system-completion-r2-20261024",
+    "main_head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "partial_HEAD": "0cf979c049f30248f7e658f479c2dc046aeec1d5",
+    "partial_index": "bf5f522ca36e8f073593fb466a97de0cf69d48e3a66c1b614dc12b441a79d8ec"
+  },
+  "core_API_accepted": false,
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 7447,
+      "sha256": "52ed3ee97dbc9a4487a6411b77c539db90b138db3597eb27a794108bd783a889",
+      "git_blob": "363522e8f79cefc558ae4f6c3ce527b168ddc434"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 14261,
+      "sha256": "94672d80bafee383f1c318d1763598acd167e80db37ae39fdd77173bed9cd0db",
+      "git_blob": "c4ccbf75e80f5522089579fd2d4b5ac1f3cee13c"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 3274,
+      "sha256": "325109f361b96969889942c9eaceac8e0e4545feeb4ac97d8fb752b7b1f3ad34",
+      "git_blob": "0ee41cad41b53b9788002ec9ddf7a1c7ac828e92"
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "bytes": 2564,
+      "sha256": "31b83e9444da66afc5475c25d75acb6797aa5238ecf0b3df0803f033a66ea70d",
+      "git_blob": "92015e128c8e79a0500ecc3b78ecc0cc13f23c9d"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 25161,
+      "sha256": "0dd07dc3c1132738480db87d9257604df86fb7a8bc6ee8b250b2d385521b9690",
+      "git_blob": "ed1bb2b91d8a094d6961660013ad41e07d7ecc02"
+    }
+  ],
+  "static_findings_only_no_dynamic_RED": true,
+  "closeout_doc": {
+    "bytes": 4895,
+    "sha256": "3be4c0742acc4b1ead758a4f11d3b75dc254e6158d72d08afacb3f6e141ef8cd"
+  }
+}

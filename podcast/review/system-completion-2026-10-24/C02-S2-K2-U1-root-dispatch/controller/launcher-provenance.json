@@ -1,0 +1,6 @@
+{
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "a8fa8df3b643b338b510f9292122fe06070cedb28a048004e1f994dc37a89ca9",
+  "controller_delta": "U1 task/exact release SHA/seed/prompt5544/required131+native11; same native P3 preflight/exec/status/diff",
+  "source_authorship": false
+}

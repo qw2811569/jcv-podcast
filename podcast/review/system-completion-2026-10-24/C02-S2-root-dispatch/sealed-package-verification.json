@@ -1,0 +1,34 @@
+{
+  "schema": "c02-s2-root-release-preflight/v1",
+  "at": "2026-10-24T04:40:56.646819+00:00",
+  "status": "VERIFIED_PENDING_ROOT_RELEASE",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "package": {
+    "bytes": 2732,
+    "sha256": "b227526ee9e1f3e18f9c6a0ccb1be902e8d8f8db7daf5d8b507ca6ff54fddab7"
+  },
+  "manifest": {
+    "bytes": 8869,
+    "sha256": "dc9a4e4e23d0e8fe830d4472b746bd1071f23b4ec461864554e8c318f5598934"
+  },
+  "sealed_files_exact": 15,
+  "original_references_exact": 21,
+  "source_test_protected_checks_exact": 139,
+  "source_test_protected_unique": 121,
+  "sparse_git_blob_pins_exact": 609,
+  "large_candidates_git_blob_pins_exact": 8,
+  "external_runtime_dependency_pins_exact": 4,
+  "bounded_seed_inputs_exact": 14,
+  "seed_input_bytes": 430137,
+  "existing_source_hunks": 41,
+  "new_production": 1,
+  "test_unique_files": 43,
+  "fence_rows": 43,
+  "minimum_effect_groups_not_coverage": 90,
+  "old_H_E_exact": true,
+  "product_source_mutations": 0,
+  "product_tests_run": 0,
+  "r0": "release-preflight-r0.json",
+  "r0_resolved_without_weakening_pins": true,
+  "known_C14_mechanical_closure": "Root C14-final-closure-preflight: VM511 misses eventruntime/sourcefreeze/pngdecoder, Friday196 misses eventhelper/decoder and8SHAstale. Author must not edit manifest/runtimelists/selectors beyond41 or fake modules. Preserve exact error/caller; Root mechanics afteractualS2accepted then onlynecessary remaining checks."
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "c02-s2-pi-readonly-design-review/v2",
+  "at": "2026-10-24T04:14:52.439190+00:00",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "verdict": "ADOPT_WITH_MODIFICATIONS",
+  "source_acceptance": false,
+  "decisions": [
+    {
+      "item": 1,
+      "verdict": "ADOPT_WITH_MODIFICATIONS",
+      "subject": "closed forward bundle-v3; truthful publication precision/retrieval; old v2/S1 strict"
+    },
+    {
+      "item": 2,
+      "verdict": "ADOPT_WITH_MODIFICATIONS",
+      "subject": "closed v3-policy compatibility, availability/purpose, issuance-v4 not policy-v4; no 10/16 backfill"
+    },
+    {
+      "item": 3,
+      "verdict": "REJECT",
+      "subject": "sealed 41-path closure claim misses real promote-draft writer/direct financial entry; propose remove2/add2 still41"
+    },
+    {
+      "item": 4,
+      "verdict": "ADOPT_WITH_MODIFICATIONS",
+      "subject": "43 obligations, actual start/write guards, F26/F43, new F07 async branch, author own spawn and missing F35 outer"
+    }
+  ],
+  "fixed_accepted_design_subject": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "observed_closing_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "external_head_drift": true,
+  "e498_reference_only": true,
+  "current_C14_all12_adopted_exact": true,
+  "C04_nine_preserved": true,
+  "S1_narrow_acceptance_preserved": true,
+  "historical23_blob_exact": 23,
+  "historical23_current_equal": 18,
+  "original_package_entry": {
+    "exists": true,
+    "bytes": 10765,
+    "sha256": "c6260e50739e9b45f325ee4c03ae11f416f5579df545861808cb86e358e608b7"
+  },
+  "existing_production_paths_proposed": 41,
+  "new_production_paths_proposed": 1,
+  "proposed_removed_readonly": [
+    "podcast/tools/lib/recording-market-pack.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs"
+  ],
+  "proposed_added_existing": [
+    "podcast/tools/promote-draft.mjs",
+    "podcast/tools/collect-candidate-financials.mjs"
+  ],
+  "fence_rows": 43,
+  "fence_design_verdict_counts": {
+    "ADOPT": 21,
+    "ADOPT_WITH_MODIFICATIONS": 18,
+    "REJECT": 4
+  },
+  "fence_rows_claimed_tested": 0,
+  "product_tests_run": 0,
+  "full_suite_rerun": false,
+  "models_agents_Cloud_CI_network_VM_install_provider_calls": false,
+  "source_test_fixture_policy_annual_authority_original_edits": false,
+  "git_checkout_commit_push": false,
+  "dispatch_authorized": false,
+  "requires_new_root_sealed_design_adoption_and_fresh_pins": true,
+  "blockers": [
+    "Adopt modified source precision/availability/purpose and explicit effective-v3 compatibility gate.",
+    "Reseal actual writer allowlist: promote-draft and financial collector; move F16 to parent writer.",
+    "Specify F13 staging provenance, F07 async orchestration, author own direct spawn, F35 same shared outer, per-send/save F26.",
+    "Then independent local normal-chain positives and all required two-process nextMutationStopped tests, regressions and fixed source/dependency/raw pins.",
+    "Native adoption, source mutator/lock census, same-version CI, staging/deployment/formal remain separate.",
+    "External HEAD advanced to 84ee22d; Root must verify accepted fresh base and transitive dependency intersection, not assume old 971 dispatch pins."
+  ],
+  "Done": {
+    "design": "recommended modifications, pending Root adoption",
+    "local_fixture_source": "NOT_IMPLEMENTED_NOT_TESTED_NOT_ACCEPTED",
+    "native": "NOT_ACCEPTED",
+    "formal": "NOT_ACCEPTED",
+    "C02_done": false
+  },
+  "report": {
+    "path": "report.md",
+    "exists": true,
+    "bytes": 26415,
+    "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+  },
+  "own_audit_setup_failure": {
+    "first_attempt_exit": 1,
+    "error": "AttributeError: 'list' object has no attribute 'items'",
+    "cause": "review helper assumed originals map; corrected to original list; not product evidence"
+  },
+  "own_first_finalizer_exit": 1,
+  "own_first_finalizer_cause": "External HEAD drift detected; not a product test failure.",
+  "handoff": "Root adopts modified contracts/scope, reseals fresh dispatch from accepted root; no source implementation in this review."
+}

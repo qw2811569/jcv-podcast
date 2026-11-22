@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-24T07:16:18.060067+00:00",
+  "root_source_accepted": false,
+  "candidate_seed": "5ec97fa61caf7bc8279687403f26100913c09b8c",
+  "native_index_tree": "6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6",
+  "task": "task_e_6adc577f7388832389244c8458fb9cb3",
+  "package_files_root_sha_exact": 23,
+  "cumulative_native_sources_root_WT_index_blob_exact": 6,
+  "root_fullread_helper_bytes": 27738,
+  "helper_sha256": "3dd559d79eb8ae3e5e16247d5a10a68fee63567e7bdcc0a271533718497e25fe",
+  "static_confirmed": [
+    "read/refresh/leaf exposes no validated G/annual/B/PQ data to V",
+    "validateRequest still hardcodes 11/02 through 11/06 coverage"
+  ],
+  "static_hypotheses_for_single_independent_review": [
+    {
+      "id": "MARKET_CENSUS",
+      "observation": "fresh enforces two descriptor rows but no unique twse/tpex set; validateDescriptor reconstructs expected by each supplied d.market; fresh does not call validateSources to read all five regardless descriptors",
+      "not_yet_dynamic_red": true
+    },
+    {
+      "id": "REGISTRY_STATUS",
+      "observation": "fresh deep-compares entire snapshot episode row to current row; approved contract permits status/active progress while fixed E/date/slot identity persists",
+      "not_yet_dynamic_red": true
+    },
+    {
+      "id": "SAME_INTENT_ACTIVE",
+      "observation": "prepare validates registry requireActive=true before checking existing intent, potentially denying legitimate same-intent resume after unrelated active episode moves",
+      "not_yet_dynamic_red": true
+    },
+    {
+      "id": "FIXED_BINDING_PATH",
+      "observation": "fresh uses caller bindingRef and matches PIN/intent but lacks explicit equality to pathsFor(E).binding; a same-byte alternate B path may be accepted",
+      "not_yet_dynamic_red": true
+    },
+    {
+      "id": "PREVIOUS_BINDING",
+      "observation": "B.previous_binding_ref is never validated though additional generation/rebinding declared unsupported",
+      "not_yet_dynamic_red": true
+    },
+    {
+      "id": "TYPED_DATE",
+      "observation": "date() calls invalid Date.toISOString without catch; month13 may escape as untyped RangeError despite public typed-critical contract",
+      "not_yet_dynamic_red": true
+    }
+  ],
+  "next": "one original05a bounded review of complete finite missing set; no controller source fix, focused5 remains not started"
+}

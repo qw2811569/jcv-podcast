@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-24T16:07:51.850002+00:00",
+  "task_id": "task_e_6adcd662df908323a7a516694738626f",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6adcd662df908323a7a516694738626f",
+    "--attempt",
+    "1"
+  ],
+  "READY_receipt": "status-20261024T160658Z.json",
+  "collection_number": 1,
+  "same_original_R1": 1,
+  "container_number": 2,
+  "automatic_retry": false
+}

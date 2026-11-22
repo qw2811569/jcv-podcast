@@ -1,0 +1,116 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root 唯讀方向審核，0tools/Sourceexec/write/再派工
+
+原七Source component review 已沿原05a恢復完成，兩必要P1與W recovery仍保。本包僅審下一個具體修正架構，**不求SourceReady、不授execution**。請判斷是否有必要P1阻止以下具名Source-only平行施工，回ADOPT或ADOPT_MODS＋exact必要改動；不添加可選架構。舊T100/產品4dev+final1仍全0，Claude不加新對話。
+
+Root已修W/P packet inventory候選（W1024a74d/P7f0a1466，未採），本包固定私有readonlycontext、module-local facade、實際callee閉包與兩市場checker同原core in-process；避免只補單leaf或用callback換掉業務。正常EP>=63Wed仍由凍結T及之後原suite證，不宣稱現在通過。
+
+# P0 native readonly context：具名 Source-only 閉包修正
+
+Root 2026-10-27。承接原 P0 product，並非新測試票或額度。目的為關閉原 Pi `p0-seven-component-source-audit-recovery/report.md` P1-1；W/P packet inventory P1-2 已有候選，須一起全文覆核。未授 launch。
+
+## 不變的授權與驗收
+
+- 產品原 4 dev＋唯一 final 1 均 0 used；封版獨立 T 的 11 selectors／100 IDs／6 goldens 原樣，product 必須 all PASS。BEFORE 用完不重開。
+- 所有作者本次 Source-only：0 Node/Python SUT、AST、syntax、import、probe、suite、Cloud retry、CI、模型或再派工。讀檔、Git objects、編輯、純 byte/hash metadata 可以；不得把 compile 當 metadata。
+- 私有候選在 `local-products/desktop-p0-normal-product/draft/`，只補下表具名檔。原 upstream Source/負件不刪。main/R2/K2 HEAD/index 不動。不得建完整歷史工作樹。
+- 不改業務裁決、M 六 write mechanics、W 十 public APIs、IMAP 原規則、frozen T、Q packet schema、H1、capture 或驗收 gate。現有入口不接受 caller reader callback 或新增 authority。
+- W 最新起點 107075B `1024a74d9e3d9972af27a4ce99e89b9926c825cddfbb98ee87573cbba748e867`；P 19928B `7f0a1466c053205819e741297750cca154657e7a91db40d862007c2003e85581`。selection4 的舊 b3/fb 不得覆蓋。
+
+## Root 架構裁定（待原 Pi 方向覆核，不等於 Source 採用）
+
+根因是 native W 安全捕獲之後，builder/checker 仍另行 `fs.readFileSync(pathname)`；外層 guard 不能防那次 FIFO open，也不能把已讀 foreign bytes 變成合法原件。必須在 discovery 首次實際讀取前接入同一 private readonly context，覆蓋確實可達的 callee，不做全域 `node:fs` replacement。
+
+採具名模組的 **module-local fs facade**，僅在固定 native build/check 同步動作內啟用 opaque context。各原模組把自身 `import fs from 'node:fs'` 換成 facade；沒有 native context 時逐項委派原 `fs`，legacy 業務原樣。facade 每次呼叫才查當前 context，不能在 module initialization 綁住原 method 而繞過。不得改 `node:fs` export、process global、process.argv、console 或 process.exit。
+
+### 固定內部 ABI
+
+新 `lib/podcast-native-read-context.mjs` 私有 WeakMap 持有 handle；偽造、跨 PID、已 release、root/episode 不符均 typed fail。只在 W/P 內部 mint，不加入任何 public input。
+
+- `createNativeReadContext({podcastDir, episodeArg, assertFresh, ownedFiles, ownedDirectories, namespaces}) -> opaque handle`。`assertFresh` 僅為已存在 freshness guard，不是 reader callback；后三參數是 W 已驗真 own-write facts 的私有 Map 參照，不接受 caller 對外傳入。
+- `enterNativeReadContext(handle, {podcastDir, episodeArg, phase:'research'}) -> opaque restore token` 與 `leaveNativeReadContext(token)`。固定 builder/checker entry 以 try/finally 使用；context 只跨同步 callee，不留 ambient state 給後續任務。AsyncLocalStorage 可用，不能以全域 fs patch 代替。
+- `hasNativeReadContext() -> boolean`，供固定市場 normalizer 選擇同一原 checker core 的 in-process 路徑。
+- `assertNativeReadContext(handle) -> undefined`、`releaseNativeReadContext(handle) -> undefined`。
+- `nativeReadSourceSnapshot(handle, relative) -> private {fd,raw,stat,parent,...}` 僅 W 將既有 required-input capture 接到同一 held descriptor／bytes，不是對 public caller 提供讀檔功能。context owns FD，W 不得 double-close。
+- `isNativeReadContextError(error) -> boolean`：WeakSet 標記原 freshness/native IO error。caller catch 必須原物件重拋；不能轉成一般 BLOCKED/缺料或字串。不要用 caller 可仿造的 `code` 清單判斷。
+
+新 `lib/podcast-native-read-fs.mjs` 提供上述 module-local facade。實作實際被具名 callee 使用的同步 read/meta/FD read lease 方法；constants 等 immutable 值沿原 fs。native 中未支援的 IO 要 typed fail，不可 fallback live path。write 操作在 context 中拒絕；native build/check 本來是 readonly，M 六 mechanics 在該 scoped 動作外由 W 執行。
+
+### 讀取與 freshness 的硬條件
+
+1. root 與實際 callee 使用的 code-relative policy root 分別釘住；runtime policy/registry/calendar/calibration 不因在 code root 就當 immutable。工具 Source/schema 可按 closure immutable 身分另釘，不能直接跳過資料校驗。
+2. 安全逐祖先 held directory、`NOFOLLOW|NONBLOCK`、regular nlink1、finite bytes、full nanosecond generation、whole EOF 與路徑/FD identity 比較。先 pathname 讀完再簽入不成立。初次 ENOENT 保存明確 absence；已存在來源消失/替換是 critical。
+3. 所有來源 FD、absence 祖先與所有實際枚舉 directory 的完整 names/full generation 保持到最後使用／交易完成；每個 read 前後及外層接受前都核。不可只核檔 SHA。加入、刪除、同 bytes 換 inode、FIFO、symlink 均不能被 business catch 洗成缺料。
+4. private 硬界：單 file 32MiB、總 bytes 256MiB、1024 regular files、256 directories、depth32。這些承接已封 native packet 合法容量；超出回 typed capacity，不能偷偷截斷。RLIMIT_NOFILE 本機實讀1048576，這裡不提高系統上限。
+5. `openSync`/`readSync`/`fstatSync`/`closeSync` 等若在 loader 使用，僅提供 private read lease，callee close 不得關掉 context 的原 held FD；支援傳入 options/encoding/Dirent/bigint/realpathSync.native 的實際既有語義。unsupported native path/options typed fail。
+6. mutable cowork 輸出只可由 W 既有 `creatingFiles`／`scope.createdDirs`／`namespaces` 真 own O_EXCL/mkdir/inode/FD facts 校準。不得用 pathname 最新 bytes、布林 `isOwn` 或後讀同 SHA 擅自接納。W/context 借用同 held snapshot，沒有 read-then-adopt。避免 guard→assert context→guard 遞迴；重入只跳過自身重入，不能跳過原 W/source checks。
+7. build entry、materialize 的第二次 build、真正 check 及 expected rebuild 共用同 context；P 無料診斷也只在既有 writer mutex 內使用純 readonly context並finally release。不能先無鎖 preflight 與合法 W 自寫競速，再把它誤報 foreign drift。
+8. native P0 固定 research / bound / replay=false / resume=false。W 保持既有錄完 marker absence 驗證，context 也 seed/守同 absence，不能因 marker後加而進 recording-only 深層路徑。未走到的 writing/replay/canonical producer 不擴此票。
+
+### 市場子程序的實際 producer→consumer
+
+`wednesday-market-projection.mjs` 在 native context 中不得 spawn 兩個另讀 live paths 的 CLI。把 **同一份原 checker 業務 body** 提成 exported sync structured core，固定 normalizer 直接呼叫，所有 runtime reads 經 facade。同一 CLI legacy wrapper 在 context 外維持原 stdout/stderr/status/判準與 args；不能另造簡化 validator、硬回 PASS、patch process/console，或只核 hash 而略過原市場數學。
+
+## 三個不重疊施工 owner
+
+### A：context 與 W/P 交易接線
+
+- 新 `podcast/tools/lib/podcast-native-read-context.mjs`
+- 新 `podcast/tools/lib/podcast-native-read-fs.mjs`
+- `podcast/tools/lib/podcast-native-writer.mjs`
+- `podcast/tools/lib/podcast-native-phases.mjs`
+
+從最新 draft W/P 起，保已修 packet inventory、W cleanup-only recovery 與全部 authority guards。與 B/C 僅按固定 ABI 對接；需改 ABI 先具體回報 Root，不能跨 owner 編輯。
+
+### B：builder 與實際 runtime loader
+
+- `podcast/tools/build-cowork-brief.mjs`
+- `podcast/tools/lib/episode-contract.mjs`
+- `podcast/tools/check-post-close-witness.mjs`
+- `podcast/tools/check-replay-isolation.mjs`
+- `podcast/tools/lib/shared-research.mjs`
+- `podcast/tools/lib/event-runtime-scope.mjs`
+- `podcast/tools/lib/recording-checker-boundaries.mjs`
+- `podcast/tools/check-industry-map-curriculum.mjs`
+- `podcast/tools/sync-tracking-universe.mjs`
+- `podcast/tools/lib/transcript-authority.mjs`
+- `podcast/tools/lib/transcript-tiers.mjs`
+- `podcast/tools/lib/biaotai-preview-complete.mjs`
+- `podcast/tools/check-editorial-intake.mjs`
+- `podcast/tools/prepare-cowork-materials.mjs`
+- `podcast/tools/lib/research-news-sources.mjs`
+- `podcast/tools/lib/trading-checkpoint.mjs`
+- `podcast/tools/selection-validation.mjs`
+- `podcast/tools/lib/biaotai-seat-policy.mjs`
+- `podcast/tools/lib/friday-copy-amendment.mjs`
+- `podcast/tools/lib/ep62-reselection.mjs`
+- `podcast/tools/lib/ep62-promotion-state.mjs`
+- `podcast/tools/lib/ep62-copy-cleanup.mjs`
+- `podcast/tools/lib/research-card-lane.mjs`
+- `podcast/tools/lib/friday-card-generation.mjs`
+- `podcast/tools/lib/friday-source-bindings.mjs`
+- `podcast/tools/check-research-mainline-strategy.mjs`
+- `podcast/tools/lib/research-mainline-lineage.mjs`
+- `podcast/tools/lib/research-mainline-price-evidence.mjs`
+- `podcast/tools/lib/reveal-daily-contract.mjs`
+
+僅 fixed native entry、module-local read facade、branded catch passthrough 必要 hunk。M 六 write mechanics 已接 W finite view，保原。`industry-map-binding.mjs` 另有安全 held scope及四cap，維持實 fs，不換 facade以免遞迴；其已知業務callee若真另可達未列，先具名回 Root。
+
+### C：checker 與市場 gate
+
+- `podcast/tools/check-cowork-brief.mjs`
+- `podcast/tools/lib/bound-method-snapshots-read.mjs`
+- `podcast/tools/lib/card-registry-source.mjs`
+- `podcast/tools/lib/wednesday-market-projection.mjs`
+- `podcast/tools/check-market-pack.mjs`
+- `podcast/tools/check-sector-board.mjs`
+
+接 fixed native checker entry，expected builder 繼承同 context，所有原 market checker body 判準原樣。與 B 不共編 recording-checker-boundaries。
+
+## 交回與 Root gate
+
+各作者：精確改檔/bytes/SHA、完整 delta、每個 runtime read/catch/child path 接線清單、0exec 命令帳、未閉依賴；不可報 GREEN。用已存在 Git objects 保存 baseline，不複製歷史集數。Root 逐字節核非 owner、Source closure及完整差異，原 Pi 整包實質審後才可 new projection/seal/GO；未接受依賴只限 private Source-only。任何 scope/API 阻點具名停該 hunk，其他獨立線續行。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-read-context-direction

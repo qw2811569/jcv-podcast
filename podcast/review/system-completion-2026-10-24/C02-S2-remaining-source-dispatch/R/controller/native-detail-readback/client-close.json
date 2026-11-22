@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-24T17:39:57.641817+00:00",
+  "purpose": "Close only own completed read-only R native public detail client; no task/server cancel",
+  "script_pid": 3475868,
+  "process_tree": [
+    {
+      "pid": 3475868,
+      "ppid": 276928,
+      "argv0": "script",
+      "argv_last": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/controller/native-detail-readback/tui.raw"
+    },
+    {
+      "pid": 3475872,
+      "ppid": 3475868,
+      "argv0": "node",
+      "argv_last": "cloud"
+    },
+    {
+      "pid": 3475886,
+      "ppid": 3475872,
+      "argv0": "/home/chenkuichen/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+      "argv_last": "cloud"
+    }
+  ],
+  "native_client_pid": 3475886,
+  "signal": "SIGTERM",
+  "task_id": "task_e_6adce5b9a7288323b27b657928bcda23",
+  "apply": 0,
+  "new_task": 0,
+  "second_diff": 0,
+  "thinking_view": 0,
+  "restarts": 0
+}

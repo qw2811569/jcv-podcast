@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "06b1dc59287794168869ce8227c48c079bf2a98c:podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845594,
+  "start_utc": "2026-10-24T18:42:15.600407+00:00",
+  "start_ns": 1792867335600421756,
+  "end_utc": "2026-10-24T18:42:15.609647+00:00",
+  "end_ns": 1792867335609670097,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 476,
+  "stdout_sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

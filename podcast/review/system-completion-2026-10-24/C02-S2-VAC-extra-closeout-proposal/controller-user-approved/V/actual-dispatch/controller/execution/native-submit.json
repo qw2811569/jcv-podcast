@@ -1,0 +1,40 @@
+{
+  "schema": "Delegated-native-single-submission/v1",
+  "owner": "V",
+  "start_utc": "2026-10-24T20:55:15.604081+00:00",
+  "start_ns": 1792875315604100946,
+  "end_utc": "2026-10-24T20:55:21.522182+00:00",
+  "end_ns": 1792875321522205806,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 1165764,
+  "exit": 0,
+  "argv_file": "native-submit-argv.json",
+  "argv_prefix": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/s2-vabc-owner-extra-20261025",
+    "--attempts",
+    "1"
+  ],
+  "actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/actual-author-prompt.md",
+    "bytes": 83462,
+    "sha256": "f58cbeaa6cb9b61f90143e911173043b7d3fe68d619c8626da4892c6ee3c91db"
+  },
+  "release_sha256": "9ad75e9e5a84dcbf4a0962b5277cb9b848468efdc498fd9500c3580acdba3541",
+  "verification_actor": "/root/external_owner_readback",
+  "Root_full_unread_review_claimed": false,
+  "stdout_bytes": 72,
+  "stdout_sha256": "05c7881f479616b9ca8e5694742917644e77613e5c4a065d4232389c635b80a7",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "task_id": "task_e_6add1b37ccfc8323b130e891c21c7f74",
+  "state": "NATIVE_TASK_CREATED_NOT_ACCEPTED",
+  "automatic_retry": false,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

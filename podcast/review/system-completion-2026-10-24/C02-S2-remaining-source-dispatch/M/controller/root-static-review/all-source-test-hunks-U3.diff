@@ -1,0 +1,215 @@
+diff --git a/podcast/tools/collect-candidate-financials.mjs b/podcast/tools/collect-candidate-financials.mjs
+index 62280c577c3ca2e42d8499ce0cac6454b24537ab..a5cf8ff5163b64a7261494e269b283e860da68bc 100644
+--- a/podcast/tools/collect-candidate-financials.mjs
++++ b/podcast/tools/collect-candidate-financials.mjs
+@@ -44,6 +44,10 @@
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { fileURLToPath } from 'node:url'
++import {
++  parseCalendarSourceTransport, openCalendarSourceTransport, withCalendarSourceEffect,
++} from './lib/trading-checkpoint.mjs'
++import { readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+ 
+ import { sha256 } from './lib/market-fetch.mjs'
+ import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+@@ -831,6 +835,7 @@
+   politeDelayMs = 1200,
+   mopsFetchOptions = {},
+   allowSystemicGap = false,
++  calendarSourceHandle = null,
+ } = {}) {
+   ensure(typeof episodeArg === 'string' && /^ep\d+$/u.test(episodeArg), `--episode 要是 ep<N>，收到 ${episodeArg}`)
+   ensure(/^\d{4}-\d{2}-\d{2}$/u.test(String(asOfDate ?? '')), `--as-of 要是 YYYY-MM-DD，收到 ${asOfDate}`)
+@@ -840,6 +845,15 @@
+   ensure(new Set(ids).size === ids.length, 'stockIds 有重複')
+   if (selectionContext !== undefined) validateSelectionContext(podcastRoot, selectionContext)
+ 
++  // A bound canonical root may only be written through a process-private
++  // handle.  This check precedes fetch and every raw/manifest mutation; a JSON
++  // descriptor alone can never authorize financial collection.
++  if (write) {
++    const pin = readCalendarSourceBindingPin({ podcastDir: podcastRoot, episode: episodeArg, required: false })
++    if (pin && !calendarSourceHandle) throw new CollectorError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED')
++    if (calendarSourceHandle) refreshCalendarSourceBinding({ podcastDir: podcastRoot, handle: calendarSourceHandle })
++  }
++
+   const resolvedFetch = fetchImpl ?? globalThis.fetch
+   ensure(typeof resolvedFetch === 'function', '環境缺 fetch，且沒有注入 fetchImpl')
+   const retrievedInstant = fetchedAt ? new Date(fetchedAt) : new Date()
+@@ -1171,7 +1185,8 @@
+ 
+   if (write) {
+     manifest.output = { path: manifestRelative, bytes: null }
+-    const bytes = writeJsonAtomic(manifestPath, manifest)
++    const bytes = withCalendarSourceEffect({ podcastDir: podcastRoot, handle: calendarSourceHandle },
++      () => writeJsonAtomic(manifestPath, manifest))
+     manifest.output.bytes = bytes
+   }
+   return { manifest, manifestPath }
+@@ -1193,7 +1208,8 @@
+ 
+ export function parseArgs(argv) {
+   const options = { podcastRoot: DEFAULT_PODCAST_ROOT, write: false }
+-  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms'])
++  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms',
++    '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
+   for (let index = 0; index < argv.length; index += 1) {
+     const flag = argv[index]
+     if (flag === '--write') { options.write = true; continue }
+@@ -1207,6 +1223,7 @@
+     if (flag === '--podcast-dir') options.podcastRoot = path.resolve(value)
+     if (flag === '--polite-delay-ms') options.politeDelayMs = Number(value)
+   }
++  options.calendarSourceTransport = parseCalendarSourceTransport(argv)
+   return options
+ }
+ 
+@@ -1216,6 +1233,11 @@
+     process.stdout.write(`${usage()}\n`)
+     return
+   }
++  if (options.calendarSourceTransport) {
++    if (options.calendarSourceTransport.podcastRoot !== options.podcastRoot) throw new CollectorError('--podcast-root 與 --podcast-dir 必須一致')
++    options.calendarSourceHandle = openCalendarSourceTransport({ transport: options.calendarSourceTransport,
++      podcastDir: options.podcastRoot, episode: options.episodeArg, selectionDate: options.asOfDate })
++  }
+   const { manifest, manifestPath } = await collectCandidateFinancials(options)
+   const complete = manifest.candidates.filter((candidate) => candidate.complete).length
+   process.stdout.write(
+diff --git a/podcast/tools/lib/trading-checkpoint.mjs b/podcast/tools/lib/trading-checkpoint.mjs
+index a604296fe83582475e506b8bbf951da607e8f523..6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f 100644
+--- a/podcast/tools/lib/trading-checkpoint.mjs
++++ b/podcast/tools/lib/trading-checkpoint.mjs
+@@ -6,6 +6,12 @@
+   parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay,
+   RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT,
+ } from './research-mainline-strategy.mjs'
++import {
++  CALENDAR_SOURCE_PROFILE,
++  readCalendarSourceBinding,
++  readCalendarSourceBindingPin,
++  consumeCalendarSourceBindingLeaf,
++} from './calendar-source-binding.mjs'
+ 
+ export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
+ export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 保留原日，不要求同年交易日曆；同樣採有限全句句型（例如美國PMI公布、台積電法說會舉行、台股休市），不可後接反彈／追隨等動作，未知事件請簡化重交。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
+@@ -18,6 +24,64 @@
+ const FOREIGN_MARKET = /美股|美債|港股|日股|歐股|陸股|A股|ADR|美國市場/u
+ const TAIWAN_MARKET = /台股|\bTWSE\b/u
+ 
++// M consumers deliberately share one strict decoder.  The JSON descriptor is
++// transport, never authority: every process reconstructs its own private K
++// handle from the referenced bytes before it can reach a source-sensitive
++// effect.
++export function parseCalendarSourceTransport(argv) {
++  const names = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
++  const values = new Map()
++  for (let index = 0; index < argv.length; index += 1) {
++    if (!names.includes(argv[index])) continue
++    if (values.has(argv[index])) throw Error(`${argv[index]} 不可重複`)
++    const value = argv[index + 1]
++    if (!value || value.startsWith('--')) throw Error(`${argv[index]} 缺少值`)
++    values.set(argv[index], value)
++    index += 1
++  }
++  if (values.size === 0) return null
++  if (values.size !== names.length) throw Error('calendar source transport 必須完整提供四個欄位')
++  let descriptor
++  try { descriptor = JSON.parse(values.get('--calendar-source-json')) } catch { throw Error('--calendar-source-json 必須是 JSON') }
++  if (!descriptor || Array.isArray(descriptor) || typeof descriptor !== 'object' ||
++      !isDeepStrictEqual(Object.keys(descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])) {
++    throw Error('--calendar-source-json 不是 closed K descriptor')
++  }
++  return Object.freeze({
++    podcastRoot: values.get('--podcast-root'),
++    episode: values.get('--calendar-source-episode'),
++    selectionDate: values.get('--selection-date'),
++    descriptor: Object.freeze(descriptor),
++  })
++}
++
++export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, requiredRange = null }) {
++  const root = fs.realpathSync(podcastDir)
++  const pin = readCalendarSourceBindingPin({ podcastDir: root, episode, required: Boolean(transport) })
++  if (!transport) {
++    if (pin) throw Error('owned calendar source PIN requires explicit transport')
++    return null
++  }
++  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) throw Error('--podcast-root 與 physical podcast root 不一致')
++  if (transport.episode !== episode || transport.selectionDate !== selectionDate) throw Error('calendar source transport 與 selected target 不一致')
++  const descriptor = transport.descriptor
++  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE ||
++      !descriptor.binding_ref || !isDeepStrictEqual(Object.keys(descriptor.binding_ref).sort(), ['bytes', 'path', 'sha256']) ||
++      typeof descriptor.view_generation !== 'string') throw Error('calendar source descriptor 無效')
++  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode, requiredRange })
++  if (handle.view_generation !== descriptor.view_generation) throw Error('calendar source view_generation drift')
++  return handle
++}
++
++export function calendarSourceDescriptor(handle) {
++  return handle ? { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation } : null
++}
++
++export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null }, effect) {
++  if (!handle) return effect(null)
++  return consumeCalendarSourceBindingLeaf({ podcastDir, handle, requiredRange, effect })
++}
++
+ export function checkpointDateLabel(value) {
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) throw Error(`checkpoint 日期必須含完整年份：${String(value)}`)
+   const date = new Date(`${value}T00:00:00Z`)
+diff --git a/podcast/tools/collect-candidate-financials.test.mjs b/podcast/tools/collect-candidate-financials.test.mjs
+index c336ecc88a396466c971889dd283eb74e60e50e6..ca087e0543432e2a083deaf463163212cc3eb9d7 100644
+--- a/podcast/tools/collect-candidate-financials.test.mjs
++++ b/podcast/tools/collect-candidate-financials.test.mjs
+@@ -42,6 +42,16 @@
+   unitCrossCheck,
+ } from './collect-candidate-financials.mjs'
+ 
++test('C02-S2-F13-E06 financial CLI requires complete governed source transport', () => {
++  assert.throws(() => parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  const parsed = parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-dir', '/tmp', '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66',
++    '--selection-date', '2026-10-23', '--calendar-source-json',
++    '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}'])
++  assert.equal(parsed.calendarSourceTransport.episode, 'ep66')
++})
++
+ test('財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源', async () => {
+   let calls = 0
+   const url = SOURCES.monthly_revenue_tpex.url
+diff --git a/podcast/tools/lib/trading-checkpoint.test.mjs b/podcast/tools/lib/trading-checkpoint.test.mjs
+index 8d5eeaa92320cffa65d1735acc8457b2f0e00220..9044b180b47a9a656fe3d5103ef573eb1f30bb1f 100644
+--- a/podcast/tools/lib/trading-checkpoint.test.mjs
++++ b/podcast/tools/lib/trading-checkpoint.test.mjs
+@@ -6,12 +6,27 @@
+ import test from 'node:test'
+ import {
+   CHECKPOINT_RULE, checkpointDateLabel, loadCheckpointCalendar, nextCheckpointTradingDay,
+-  normalizeCheckpointDocument, inspectCheckpointDocument,
++  normalizeCheckpointDocument, inspectCheckpointDocument, parseCalendarSourceTransport,
+ } from './trading-checkpoint.mjs'
+ import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+ 
+ const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'))
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
++
++test('C02-S2-M transport is all-or-none and closed before authority lookup', () => {
++  assert.equal(parseCalendarSourceTransport(['--episode', 'ep66']), null)
++  assert.throws(() => parseCalendarSourceTransport(['--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  assert.throws(() => parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{},"view_generation":"x","extra":true}',
++  ]), /closed K descriptor/u)
++  const transport = parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}',
++  ])
++  assert.deepEqual(Object.keys(transport.descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])
++  assert.equal(transport.episode, 'ep66')
++})
+ function fixture(t, airDate = '2026-10-23') {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))

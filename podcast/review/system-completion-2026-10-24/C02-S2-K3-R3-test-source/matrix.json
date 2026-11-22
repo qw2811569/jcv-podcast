@@ -1,0 +1,31 @@
+{
+  "T1": {
+    "implemented": true,
+    "same_original_group": true,
+    "owned_pgid": "diagnostic added; run was suppressed by inherited node:test context",
+    "descendant": "diagnostic added; not observed",
+    "bounded_reap_ms": 3000,
+    "strict_gone_assertion": true,
+    "proof": "INCOMPLETE"
+  },
+  "T2": {
+    "implemented": true,
+    "close_promise_registered_at_spawn": true,
+    "closed_state": true,
+    "normal_deadline_ms": 1000,
+    "post_kill_deadline_ms": 1000,
+    "finally_deadline_ms": 1000,
+    "proof": "INCOMPLETE"
+  },
+  "T3": {
+    "implemented": true,
+    "modes": [
+      "open",
+      "spawn"
+    ],
+    "per_mode_deadline_ms": 350,
+    "timer_finally_clear": true,
+    "identity_and_onSpawn_assertions_preserved": true,
+    "proof": "INCOMPLETE"
+  }
+}

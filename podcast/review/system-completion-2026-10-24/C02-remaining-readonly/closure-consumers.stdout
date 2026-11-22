@@ -1,0 +1,38 @@
+podcast/tools/check-editorial-intake.mjs:9:import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
+podcast/tools/check-editorial-intake.mjs:440:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/check-editorial-intake.mjs:523:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/selection-validation.mjs:10:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/selection-validation.mjs:96:    || confirmedDualMarketClosure(new Date(baselineMs).toISOString().slice(0, 10))) baselineMs -= 86_400_000
+podcast/tools/selection-validation.mjs:109:  if (calendar === undefined && weekdays.some(day => confirmedDualMarketClosure(day))) {
+podcast/tools/selection-validation.mjs:132:      if (row.status === 'CLOSED' && !confirmedDualMarketClosure(day)) {
+podcast/tools/selection-validation.mjs:135:      if (row.status === 'COMPLETE' && confirmedDualMarketClosure(day)) {
+podcast/tools/lib/wednesday-market-projection.mjs:8:import { confirmedDualMarketClosure } from './market-closure.mjs'
+podcast/tools/lib/wednesday-market-projection.mjs:45:const tradingDay = iso => ![0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay()) && !confirmedDualMarketClosure(iso)
+podcast/tools/lib/wednesday-market-projection.mjs:152:    const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/collect-market-pack.mjs:37:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/collect-market-pack.mjs:70:candidateDates = candidateDates.filter((date) => !confirmedDualMarketClosure(date))
+podcast/tools/run-slot.mjs:36:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/run-slot.mjs:664:        const closure = confirmedDualMarketClosure(asOfDate)
+podcast/tools/lib/editorial-intake.mjs:2:import { confirmedDualMarketClosure, requiredClosureRecheck } from './market-closure.mjs'
+podcast/tools/lib/editorial-intake.mjs:445:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/prepare-reveal-inputs.mjs:12:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/prepare-reveal-inputs.mjs:40:  const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
+podcast/tools/podcast-biaotai-preview.mjs:12:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/podcast-biaotai-preview.mjs:75:  const closure = confirmedDualMarketClosure(target.airDate)
+podcast/tools/lib/hybrid-quadrant-selection.mjs:21:import { confirmedDualMarketClosure } from './market-closure.mjs'
+podcast/tools/lib/hybrid-quadrant-selection.mjs:417:    const closure = confirmedDualMarketClosure(slotEnd)
+podcast/tools/run-podcast-release-job.mjs:8:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/run-podcast-release-job.mjs:52:  const baselineClosure = confirmedDualMarketClosure(scheduledBaseline)
+podcast/tools/resolve-market-baseline.mjs:3:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/resolve-market-baseline.mjs:17:const closure = confirmedDualMarketClosure(candidate)
+podcast/tools/testlib/research-card-integration-fixture.mjs:1:import { confirmedDualMarketClosure } from '../lib/market-closure.mjs'
+podcast/tools/testlib/research-card-integration-fixture.mjs:333:    const n = 40 + i * 2, start = plus(end, -4); let baseline=plus(end,-7); while(confirmedDualMarketClosure(baseline))baseline=plus(baseline,-1); const sessions=[0,1,2,3,4].map(k=>plus(start,k)).filter(d=>!confirmedDualMarketClosure(d)); const observations=[0,1,2,3,4].map(k=>({date:plus(start,k),status:confirmedDualMarketClosure(plus(start,k))?'CLOSED':'COMPLETE',twse_source_sha256:'a'.repeat(64),tpex_source_sha256:'b'.repeat(64)}));const payload={contract_version:'dual-market-session-calendar-v1',selection_slot_date:end,market_as_of_date:sessions.at(-1),observations};const market_calendar={...payload,snapshot_sha256:canonicalSha256(payload)}
+podcast/tools/testlib/research-card-integration-fixture.mjs:343:    write(root, `ep${n}/published-calls.json`, { episode: `EP${n}`, window: { start: confirmedDualMarketClosure(plus(end,3))?plus(end,4):plus(end,3), end: confirmedDualMarketClosure(plus(end,7))?plus(end,6):plus(end,7) }, published_at: null,
+podcast/tools/testlib/research-card-integration-fixture.mjs:357: const payload={contract_version:'dual-market-session-calendar-v1',selection_slot_date:'2026-10-02',market_as_of_date:'2026-10-02',observations:dates.map(date=>({date,status:confirmedDualMarketClosure(date)?'CLOSED':'COMPLETE',twse_source_sha256:'a'.repeat(64),tpex_source_sha256:'b'.repeat(64)}))}
+podcast/tools/testlib/research-card-integration-fixture.mjs:358: current.metadata={...current.metadata,episode:60,week_start:dateLabel('2026-09-28'),week_end:dateLabel('2026-10-02'),price_start:dateLabel('2026-09-24'),trading_days:dates.filter(d=>!confirmedDualMarketClosure(d)).map(dateLabel)}
+podcast/tools/lib/market-closure.mjs:17:export function confirmedDualMarketClosure(airDate, sourceBundle = null) {
+podcast/tools/lib/market-closure.mjs:28:  const closure = confirmedDualMarketClosure(airDate)
+podcast/tools/check-research-mainline-strategy.mjs:38:import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+podcast/tools/check-research-mainline-strategy.mjs:426:  const expectedRevealEnd = confirmedDualMarketClosure(current.air_date)?.last_complete_session
+podcast/tools/prepare-cowork-materials.mjs:272:  const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
+podcast/tools/prepare-cowork-materials.mjs:278:    allowSystemicGap: Boolean(confirmedDualMarketClosure(selection.asOfDate)),

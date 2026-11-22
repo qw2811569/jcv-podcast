@@ -1,0 +1,9 @@
+{
+  "schema": "jcv-podcast-private-drive-capability-probe/v1",
+  "probe_id": "dd10175e-4557-43f5-8650-b352fd17391e",
+  "created_at": "2026-10-24T01:29:19.327160+00:00",
+  "purpose": "只驗證原Claude製稿對話的Google Drive真讀寫能力；不是正式稿件或可錄標記",
+  "verification_sentence": "請把這份原文逐byte保存為echo-input.txt，另建readback.json回報讀到的probe_id與這句話。",
+  "canonical": false,
+  "episode_state_mutation": false
+}

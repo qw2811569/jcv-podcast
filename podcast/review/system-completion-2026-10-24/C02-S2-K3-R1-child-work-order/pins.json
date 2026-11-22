@@ -1,0 +1,91 @@
+{
+  "schema": "c02-s2-k3-r1-child-draft-pins/v1",
+  "at": "2026-10-24T06:08:52.864070+00:00",
+  "status": "DRAFT_ONLY_WAIT_ROOT_REVIEW",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "existing_branch": "p3/calendar-child-k3-20261024",
+  "existing_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "candidate_head": "f06898bf7cf794b088ac269fea9aa62de4b51d72",
+  "native_task": "task_e_6adc46b2720083238d7a2a7814a46a1f",
+  "candidate_index_tree": "ae38202b219eef0aa9bd5eb0a6f12bd994f7ae4f",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 4887,
+      "sha256": "e1f86403985edf111becfebd256e75289ad83c718cf01e0fde8c37c19dda01a2",
+      "git_blob": "166b2436f674f6b0ff5e946f2fb751b166a5053c",
+      "classification": "UNACCEPTED_NATIVE_STARTINGPOINT_NOT_ACCEPTED"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 9813,
+      "sha256": "c83f954563ad6e762759a53507db4a12551c716d894ce8f2915bad895c6a3a01",
+      "git_blob": "d237f0460a9ab611a90dc36bba0af83b240bf146",
+      "classification": "UNACCEPTED_NATIVE_STARTINGPOINT_NOT_ACCEPTED"
+    }
+  ],
+  "reference_pins": [
+    {
+      "role": "native_recovery",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-root-dispatch/controller/candidate-recovery.json",
+      "bytes": 4613,
+      "sha256": "523c041c050a0bb9fc2b2bf4bc2525f55044c77072a591c731270127ce801033"
+    },
+    {
+      "role": "original_native_diff",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-root-dispatch/controller/native-full.diff",
+      "bytes": 31304,
+      "sha256": "fe920e834273336076365985c69eacbbfdbf686226e869427b50d12be8cea398"
+    },
+    {
+      "role": "original_author_report",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md",
+      "bytes": 1811,
+      "sha256": "f3523503e26595107ef61e254f060c259eae24b3886c0b1e06aee631b9a40675"
+    },
+    {
+      "role": "diagnostic_report",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/report.md",
+      "bytes": 4965,
+      "sha256": "59e4775308631bb8a029f0a4e484d0cd06b2b429c8ab293d493860b2b0aa4ccf"
+    },
+    {
+      "role": "diagnostic_matrix",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/matrix.json",
+      "bytes": 6144,
+      "sha256": "3004bbbefc67664461c9f79805ab33a584cbdabde56958059c87b18bea06ed22"
+    },
+    {
+      "role": "diagnostic_after_pins",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/pins-after.json",
+      "bytes": 4940,
+      "sha256": "ace40b6762bfa9d1f2014c136c50d4440dd2d8e71df43d020b69760610c4f755"
+    }
+  ],
+  "release_gates": [
+    "SEED_RELEASE required before any seed/source-metadata/ref mutation",
+    "Root independent gitshow of all promptrefs and source then explicit SUBMIT_RELEASE required before native Cloud submit"
+  ],
+  "cleanup_failure_contract": {
+    "name": "ChildStartCleanupError",
+    "code": "CHILD_START_CLEANUP_INCOMPLETE",
+    "cause": "exact original source/guard error identity",
+    "pid_pgid": "actual owned child",
+    "group_gone": false,
+    "success": "reject exact original error when drained",
+    "no_guard": "unchanged"
+  },
+  "performed": {
+    "source_edits": 0,
+    "refs_mutations": 0,
+    "index_mutations": 0,
+    "new_worktrees": 0,
+    "cloud": 0,
+    "pi": 0,
+    "tests": 0
+  },
+  "draft": {
+    "bytes": 11154,
+    "sha256": "f09dd656718f58b01177b4e8affd0ed10455792f3e0db0513d1e9d1fb23cee42"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "at": "2026-10-24T01:43:52.071628+00:00",
+  "files": [
+    {
+      "path": "drive-echo-input.txt",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84"
+    },
+    {
+      "path": "drive-readback.json",
+      "bytes": 365,
+      "sha256": "9c5b7414f1497cb067089b90a9a16aa96163dde11e98f199fd28c7a6ba736aca"
+    },
+    {
+      "path": "download-probe-readback.py",
+      "bytes": 1830,
+      "sha256": "33658b6c82c245a32f7ad47208787b275cf7ceba71cfba768c3495ab3df3b9f1"
+    },
+    {
+      "path": "drive-probe-native-metadata-redacted.json",
+      "bytes": 12925,
+      "sha256": "b68d03b7ff16f5fdd1c2088b73d5e9093ba94fca9339ac17ceaed1c31d97bc51"
+    },
+    {
+      "path": "drive-probe-download-receipt.json",
+      "bytes": 872,
+      "sha256": "3c3c85e8a782da12947c6e9c6a3647f777972debf4c6e2d72aee1596adae1056"
+    },
+    {
+      "path": "drive-probe-smoke-decision.json",
+      "bytes": 7619,
+      "sha256": "798d4613d10b14c6a1dbad5af3bb42b0e77a774ce460b1cd448caa8dc7888f10"
+    },
+    {
+      "path": "drive-probe-smoke-report.md",
+      "bytes": 2814,
+      "sha256": "c9f9a44e00007d582f59ad3e60fa531e8cf17b1437a20091909beada323a7b60"
+    }
+  ],
+  "totalBytes": 26904,
+  "signed_url_pattern_audit": "PASS no known signed-capability query patterns in persisted new artifacts"
+}

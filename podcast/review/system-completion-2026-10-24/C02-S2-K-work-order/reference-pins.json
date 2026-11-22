@@ -1,0 +1,89 @@
+{
+  "schema": "c02-s2-k-reference-pins/v1",
+  "references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/incomplete-closeout.json",
+      "bytes": 14188,
+      "sha256": "76da71fc80dbad704ef48c7be3987bd177cca1351151f165c1cbfdd4341feedb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/candidate-recovery.json",
+      "bytes": 17069,
+      "sha256": "49640b855b1ff974056ccdde4af2d501e03b73aa924439cf479c6e7795e20f19"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/native-full.diff",
+      "bytes": 38186,
+      "sha256": "0e08d9b2b9e5c9c55837212b6a7eefaba6e3370b3b41ac667674e12c7e8150c5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/manifest.json",
+      "bytes": 8869,
+      "sha256": "dc9a4e4e23d0e8fe830d4472b746bd1071f23b4ec461864554e8c318f5598934"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/adopted-yearview-contract.json",
+      "bytes": 4341,
+      "sha256": "a5d3b58b2eed8e3f622dd843c535b84b5014b78c7525873b46f2ec36524c33f5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/suggested-sparse-core.txt",
+      "bytes": 27787,
+      "sha256": "f5d0cf5f99cb35e1ced8196bf2f3a4250fac21cd98f994d6f027ce5a1aebcd29"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/sparse-file-pins-draft.json",
+      "bytes": 191159,
+      "sha256": "b2b13020945fc34e7f7979e3c27d4dfc20a62aca842e02e29e2991493d416270"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/report.md",
+      "bytes": 26415,
+      "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/proposed-scope.json",
+      "bytes": 51027,
+      "sha256": "361309b4e6e34e78a73c4d893ec79db1ac89f25f8637948345eca13ea8250e8c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/fence-review.json",
+      "bytes": 66021,
+      "sha256": "b9fa1d2454d303b8ac2d534925adab2f143aa3d32e0b04d76ce1c065e56769a0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/controller-root-decision.json",
+      "bytes": 2376,
+      "sha256": "022fa0cb17d7667133210d783cfb61534e06d4518f4b8795cabc8ea0e1b71702"
+    }
+  ],
+  "reference_only_no_original_rewrite": true,
+  "full90group_json_prompt_copy": false,
+  "partial_reference_status": "UNACCEPTED, not a core baseline; preserve15blobs/tree/allraw/runtime contradictions",
+  "actual_source_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458"
+}

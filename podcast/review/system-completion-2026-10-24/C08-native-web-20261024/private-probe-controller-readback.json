@@ -1,0 +1,16 @@
+{
+  "schema": "web-private-drive-probe-controller-readback/v1",
+  "at": "2026-10-24T01:31:23.828044+00:00",
+  "file_id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+  "folder_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+  "http_status": 200,
+  "bytes": 479,
+  "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+  "native_remote_bytes_exact": true,
+  "acl": "two inherited user entries owner+writer; no public/domain ACL observed",
+  "claude_web_read": false,
+  "claude_web_write": false,
+  "canonical": false,
+  "formal": false,
+  "signed_url_persisted": false
+}

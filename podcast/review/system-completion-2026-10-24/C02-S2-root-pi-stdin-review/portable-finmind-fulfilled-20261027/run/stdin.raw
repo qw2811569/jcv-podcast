@@ -1,0 +1,406 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi Portable FinMind條件履行窄驗
+
+0工具/執行/寫入/派工，請只核原條件是否由實際回件履行並給ACCEPT_NARROW或具體未滿項。此次不重跑Source。37fixture及唯一setup hunk immutable pins不變，不簽root package test:ci/required4/H2/整樹。Root親核919 Source、1563installed regular+5 containedlinks完整bytes/mode/nlink1、full actual46footer/stdio/fullruntime before-after及truewait/ownPGIDempty。所有原negative/caps保原。
+
+## 原conditional裁定
+本輪僅文靜讀，**0工具／執行／寫入／派工**；SHA／Git blob核回屬Root實核，非本人重算。
+
+## 裁定：ACCEPT_NARROW_CONDITIONAL—僅portable fixture接線
+
+限定：
+
+- `podcast/tools/finmind-research-guard.test.mjs` 唯一setup hunk；
+- `podcast/tools/fixtures/portable-finmind-governor/` 固定37檔。
+
+供示hunk以釘SHA的manifest逐檔核bytes／SHA，複製實碼及`type:module` package，再連至**該fixture自己的**installed dependencies；沒有新增P1 fallback、替換collector或放寬assertions。依Root的prefix／suffix核回，原case bodies完整保留。**這不是stub，亦不因原34檔未改而拒收。**
+
+package兩個exact direct versions、nested `mime@3.0.0`及optional encoding缺席的處理，供示資料未見新增具體矛盾。96 records／127 edges只採為Root的靜態圖核回，**不稱npm已接受或installed**。
+
+### 生效條件與唯一必要補封
+
+**本hunk未見必改碼項。** 執行前須把以下封入同一Root admission：
+
+1. 固定private projection、Node24／npm實體與SHA、完整closure及安裝前無既存`node_modules`；不借P1或其他安裝樹。
+2. npm使用無credential／user-config污染的固定環境與有界capture。**一次npm invocation不等於一次HTTP attempt**；npm內建fetch retry須明封／記帳，不暗稱物理零重試。
+3. install非零／timeout／UNKNOWN即停，不啟suite、不重裝；成功後保存實際installed inventory與nested mime解析所需原件，再唯一完整guard suite。46只是Source預期，runtime footer／零skip／完整stdio／reap另核。
+
+本裁定**不授執行**，也不包含尚未供示的root `test:ci` prefix hunk；該hunk之後須單獨核exact diff。
+
+## 未擴大接受的部分
+
+未讀34檔正文，故不簽完整P1政策／computed-resource closure。若Root要求把這部分也升為Source接受，只需補以下具體段落，無須重貼379KB：
+
+- 原guard的imports、`write()`、before/after及`run()` child env；
+- ABF的workspace resolution、`loadDataset`及CLI main啟動guard；
+- `gcs-storage.js`的SDK／computed mime載入段；
+- `local-data-root.js` root選擇段及storage remote啟用條件。
+
+原P1 dirty package保留；局部suite即使通過，仍不代最終同T required4／H2、M1或sevenpins。
+
+## Root逐byte核
+```json
+{
+  "utc": "2026-10-27T13:30:19.353356+00:00",
+  "status": "ROOT_ACCEPT_NARROW_PORTABLE_FIXTURE_AND_ONLY_SETUP_HUNK",
+  "scope": "37 fixture files plus immutable original guard setup hunk only; root package test:ci/required4/H2/full final tree not accepted",
+  "original_Pi": "triad/portable-finmind-source-and-once-plan/report.md ACCEPT_NARROW_CONDITIONAL",
+  "install_invocations": 1,
+  "guard_invocations": 1,
+  "actual_footer": {
+    "tests": 46,
+    "pass": 46,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "raw_receipt_sha256": "41f61399ffd3041cb7a3aff2f79dae659cbf8a397a1098056797f266b32da79c",
+  "source_919_fresh_all_bytes_mode_nlink_one": true,
+  "installed_1563_fresh_all_bytes_mode_nlink_one": true,
+  "installed_5_contained_links_exact": true,
+  "runtime_full_before_after_equal": true,
+  "installed_full_before_after_equal": true,
+  "actual_exit": 0,
+  "direct_reaped": true,
+  "own_pgid_residual": [],
+  "execution_unknown": false,
+  "controller_unchanged": "de5752852a4965277e6edd6d759b1b0b1ea9221b3e1a67e0f1f11d9abd7b5cfb",
+  "stdout": {
+    "bytes": 4376,
+    "sha256": "b51f682a716181158ce9a1bf8beb28fb37061320d8dcd558330aa520267e5ca9",
+    "mode": "0600"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0600"
+  },
+  "cleanup_scope": "ONLY_VERIFIED_OWN_PGID; GLOBAL_ESCAPES_NOT_PROVEN",
+  "main_P1_R2_K2_mutations": false
+}
+```
+
+## 實際guard回件(大型full inventories僅以Root全核及SHA綁定，非虛構Pi自行重算)
+```json
+{
+  "schema": "portable-root-legacy-capture/v1",
+  "stage": "guard-final",
+  "started_utc": "2026-10-27T13:24:28.255455+00:00",
+  "total_seconds_including_reserves": 900,
+  "execution_deadline_reserve_seconds": 40,
+  "cleanup_scope": "ONLY_VERIFIED_OWN_PGID; GLOBAL_ESCAPES_NOT_PROVEN",
+  "suite_or_install_invocations": 1,
+  "launch_attempted": true,
+  "direct_reaped": true,
+  "execution_unknown": false,
+  "acceptance": "NONE_RAW_PENDING_ROOT_REVIEW",
+  "scene_deleted": false,
+  "cwd": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/source",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/finmind-research-guard.test.mjs"
+  ],
+  "environment_exact_allowlist": {
+    "PATH": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+    "HOME": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/guard-home",
+    "TMPDIR": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-tmp",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "CI": "true"
+  },
+  "commands_sha256": "01c00911b4b1bc4e55fd25f5f6c71b9eaf204078a8614127d572a1c40b3100bc",
+  "source_manifest_sha256": "c6c9c6917ceb86f7abeb06a8d92d434e93ee7facf04e8b53621b83754cc2ccf8",
+  "root_utility_sha256": "e88c6106fe8a78f0d68c38217e6ff480ffc3eeb82bc08c080ab408642d325ca3",
+  "controller_sha256": "de5752852a4965277e6edd6d759b1b0b1ea9221b3e1a67e0f1f11d9abd7b5cfb",
+  "installed_admission_sha256": "63fcc740968f6fff6913dd4d111e40b07a419256c2a3f1852cde420d9ad0d848",
+  "pid": 2634505,
+  "start_ticks": 132522613,
+  "initial_identity": {
+    "pid": 2634505,
+    "ticks": 132522613,
+    "ppid": 2634232,
+    "pgid": 2634505,
+    "sid": 2634505,
+    "state": "R"
+  },
+  "launched_utc": "2026-10-27T13:24:36.292288+00:00",
+  "actual_proc_argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/finmind-research-guard.test.mjs"
+  ],
+  "exit": 0,
+  "own_pgid_residual": [],
+  "proc_unknown": [],
+  "pins_unchanged": true,
+  "primary": null,
+  "secondary": [],
+  "finished_utc": "2026-10-27T13:26:09.564063+00:00",
+  "elapsed_seconds": 101.30866987397894,
+  "stop_signals": [],
+  "retained_paths": [
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/raw/guard-final",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/source/podcast/tools/fixtures/portable-finmind-governor/node_modules"
+  ],
+  "status": "CAPTURE_COMPLETE_EXIT_ZERO",
+  "streams": {
+    "stdout.bin": {
+      "bytes": 4376,
+      "sha256": "b51f682a716181158ce9a1bf8beb28fb37061320d8dcd558330aa520267e5ca9",
+      "mode": "0600"
+    },
+    "stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0600"
+    }
+  }
+}
+```
+
+## 真完整stdout
+```text
+✔ monthly: ordinary day sends; Wed/Fri/registry exception block before transport (1841.915707ms)
+✔ monthly: missing/invalid/schema registry fail closed with cache advice (1775.332689ms)
+✔ relay: ordinary day sends; Wed/Fri/registry exception block before transport (1813.627328ms)
+✔ relay: missing/invalid/schema registry fail closed with cache advice (1743.193049ms)
+✔ stock: ordinary day sends; Wed/Fri/registry exception block before transport (1806.620103ms)
+✔ stock: missing/invalid/schema registry fail closed with cache advice (1814.312228ms)
+✔ fundamental: ordinary day sends; Wed/Fri/registry exception block before transport (1764.226113ms)
+✔ fundamental: missing/invalid/schema registry fail closed with cache advice (1790.181135ms)
+✔ batch: ordinary day sends; Wed/Fri/registry exception block before transport (1976.432786ms)
+✔ batch: missing/invalid/schema registry fail closed with cache advice (1822.894646ms)
+✔ ep37: ordinary day sends; Wed/Fri/registry exception block before transport (1804.836466ms)
+✔ ep37: missing/invalid/schema registry fail closed with cache advice (1857.710486ms)
+✔ ep39: ordinary day sends; Wed/Fri/registry exception block before transport (1880.820488ms)
+✔ ep39: missing/invalid/schema registry fail closed with cache advice (2056.45654ms)
+✔ ep58: ordinary day sends; Wed/Fri/registry exception block before transport (5029.635948ms)
+✔ ep58: missing/invalid/schema registry fail closed with cache advice (5140.329462ms)
+✔ r066: ordinary day sends; Wed/Fri/registry exception block before transport (4950.410149ms)
+✔ r066: missing/invalid/schema registry fail closed with cache advice (4717.253681ms)
+✔ abf: ordinary day sends; Wed/Fri/registry exception block before transport (3106.45235ms)
+✔ abf: missing/invalid/schema registry fail closed with cache advice (3005.748278ms)
+✔ analyze: ordinary day sends; Wed/Fri/registry exception block before transport (2103.235996ms)
+✔ analyze: missing/invalid/schema registry fail closed with cache advice (1912.443142ms)
+✔ recompute: ordinary day sends; Wed/Fri/registry exception block before transport (2034.053911ms)
+✔ recompute: missing/invalid/schema registry fail closed with cache advice (1763.884928ms)
+✔ monthly: retriable failure enters recording day, no retry send; registry re-read (1973.840766ms)
+✔ monthly: cache remains readable on recording day with broken registry (397.270514ms)
+✔ relay: retriable failure enters recording day, no retry send; registry re-read (3984.276276ms)
+✔ relay: cache remains readable on recording day with broken registry (389.413008ms)
+✔ analyze: retriable failure enters recording day, no retry send; registry re-read (1307.366884ms)
+✔ analyze: cache remains readable on recording day with broken registry (503.38678ms)
+✔ abf: cache remains readable on recording day with broken registry (741.869775ms)
+✔ recording-essential scorecard and preflight still send on recording day (983.630435ms)
+✔ official provider remains allowed with broken registry on recording day (431.330172ms)
+✔ Taipei midnight and trailing-dot hostname are protected in JS and Python (1929.755882ms)
+✔ real urllib and fetch 3xx never follow redirects or retry (1049.634722ms)
+✔ weekday constants agree with formal timer (runtime does not parse systemd) (2.757722ms)
+✔ stock: real collector cache on recording day; each batch send rechecks clock (1013.050954ms)
+✔ fundamental: real collector cache on recording day; each batch send rechecks clock (952.968809ms)
+✔ ep58: multi-send entry stops when clock enters recording day (1243.279691ms)
+✔ batch: multi-send entry stops when clock enters recording day (540.431081ms)
+✔ r066: multi-send entry stops when clock enters recording day (1275.320822ms)
+✔ batch range cache and R066 pinned responses remain readable in recording window (1808.298998ms)
+✔ R066 caller preserves original refusal even when evaluator rejects DataError (1182.08639ms)
+✔ ABF governor/collector has no transparent retry after an upstream error (767.237398ms)
+✔ real relay Node entry and analyze Python entry race for one remaining shared debit (814.186038ms)
+✔ real monthly collector retries each debit against the shared cap (2074.298146ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85088.828702
+```
+
+## 安裝與實裝全核摘要
+```json
+{
+  "schema": "portable-finmind-installed-root-review/v1",
+  "status": "INSTALL_READBACK_COMPLETE_INVENTORY_READY_ROOT_GUARD_GO_NOT_WRITTEN",
+  "reviewed_utc": "2026-10-27T13:23:50.386432+00:00",
+  "source_execution_by_reviewer": 0,
+  "network_by_reviewer": 0,
+  "guard_execution_by_reviewer": 0,
+  "shared_context": {
+    "status": "PASS",
+    "revision": 106,
+    "state_sha256": "c1084829fb8354b95c56c5bff6a531c17d082c0a4800d5c1bfaf5593b84c6612"
+  },
+  "receipt": {
+    "bytes": 368574,
+    "sha256": "45ef5d1eafd85da619e0dc492526914da79b679f2546499e430fdd8cf6bd718e",
+    "mode": "0600"
+  },
+  "outcome": {
+    "bytes": 368574,
+    "sha256": "45ef5d1eafd85da619e0dc492526914da79b679f2546499e430fdd8cf6bd718e",
+    "mode": "0600"
+  },
+  "receipt_outcome_byte_exact": true,
+  "install": {
+    "status": "CAPTURE_COMPLETE_EXIT_ZERO",
+    "exit": 0,
+    "suite_or_install_invocations": 1,
+    "direct_reaped": true,
+    "execution_unknown": false,
+    "pins_unchanged": true,
+    "started_utc": "2026-10-27T13:16:09.098414+00:00",
+    "finished_utc": "2026-10-27T13:16:19.420404+00:00",
+    "elapsed_seconds": 10.322045979788527,
+    "pid": 2606314,
+    "start_ticks": 132472315,
+    "initial_identity": {
+      "pid": 2606314,
+      "ticks": 132472315,
+      "ppid": 2606263,
+      "pgid": 2606314,
+      "sid": 2606314,
+      "state": "R"
+    },
+    "argv": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+      "ci",
+      "--prefix",
+      "podcast/tools/fixtures/portable-finmind-governor",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--fetch-retries=0",
+      "--fetch-timeout=20000",
+      "--maxsockets=8",
+      "--registry=https://registry.npmjs.org/",
+      "--userconfig=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-user.npmrc",
+      "--globalconfig=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-global.npmrc",
+      "--cache=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/npm-cache"
+    ],
+    "actual_proc_argv": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+      "ci",
+      "--prefix",
+      "podcast/tools/fixtures/portable-finmind-governor",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--fetch-retries=0",
+      "--fetch-timeout=20000",
+      "--maxsockets=8",
+      "--registry=https://registry.npmjs.org/",
+      "--userconfig=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-user.npmrc",
+      "--globalconfig=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-global.npmrc",
+      "--cache=/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/npm-cache"
+    ],
+    "actual_proc_cmdline_hex": "2f686f6d652f6368656e6b75696368656e2f2e6c6f63616c2f73686172652f6e6f64652d7632342e31332e312d6c696e75782d7836342f62696e2f6e6f6465002f686f6d652f6368656e6b75696368656e2f2e6c6f63616c2f73686172652f6e6f64652d7632342e31332e312d6c696e75782d7836342f6c69622f6e6f64655f6d6f64756c65732f6e706d2f62696e2f6e706d2d636c692e6a73006369002d2d70726566697800706f64636173742f746f6f6c732f66697874757265732f706f727461626c652d66696e6d696e642d676f7665726e6f72002d2d69676e6f72652d73637269707473002d2d6e6f2d6175646974002d2d6e6f2d66756e64002d2d66657463682d726574726965733d30002d2d66657463682d74696d656f75743d3230303030002d2d6d6178736f636b6574733d38002d2d72656769737472793d68747470733a2f2f72656769737472792e6e706d6a732e6f72672f002d2d75736572636f6e6669673d2f686f6d652f6368656e6b75696368656e2f6170702f6a63762d706f64636173742f706f64636173742f7265766965772f73797374656d2d636f6d706c6574696f6e2d323032362d31302d32362f6465736b746f702d72656164792f6c6f63616c2d636f6e666f726d616e63652f706f727461626c652d66696e6d696e642d666978747572652f6d657461646174612f73656c65637465642d72756e74696d652f696e7374616c6c2d757365722e6e706d7263002d2d676c6f62616c636f6e6669673d2f686f6d652f6368656e6b75696368656e2f6170702f6a63762d706f64636173742f706f64636173742f7265766965772f73797374656d2d636f6d706c6574696f6e2d323032362d31302d32362f6465736b746f702d72656164792f6c6f63616c2d636f6e666f726d616e63652f706f727461626c652d66696e6d696e642d666978747572652f6d657461646174612f73656c65637465642d72756e74696d652f696e7374616c6c2d676c6f62616c2e6e706d7263002d2d63616368653d2f686f6d652f6368656e6b75696368656e2f6170702f6a63762d706f64636173742f706f64636173742f7265766965772f73797374656d2d636f6d706c6574696f6e2d323032362d31302d32362f6465736b746f702d72656164792f6c6f63616c2d636f6e666f726d616e63652f706f727461626c652d66696e6d696e642d666978747572652f6d657461646174612f73656c65637465642d72756e74696d652f6e706d2d636163686500",
+    "cwd": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/source",
+    "environment_exact_allowlist": {
+      "PATH": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+      "HOME": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-home",
+      "TMPDIR": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-tmp",
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "CI": "true",
+      "NPM_CONFIG_USERCONFIG": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-user.npmrc",
+      "NPM_CONFIG_GLOBALCONFIG": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/install-global.npmrc",
+      "NPM_CONFIG_CACHE": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/npm-cache",
+      "NPM_CONFIG_FETCH_RETRIES": "0",
+      "NPM_CONFIG_FETCH_TIMEOUT": "20000"
+    },
+    "own_pgid_residual": [],
+    "proc_unknown": [],
+    "primary": null,
+    "secondary": [],
+    "cleanup_scope": "ONLY_VERIFIED_OWN_PGID; GLOBAL_ESCAPES_NOT_PROVEN",
+    "controller_sha256": "de5752852a4965277e6edd6d759b1b0b1ea9221b3e1a67e0f1f11d9abd7b5cfb"
+  },
+  "streams": {
+    "stdout.bin": {
+      "bytes": 25,
+      "sha256": "9b5aab76ab13ad855cf20d5cc24edb9c0d19d0dfcea02936de9dd9113dd2a9bd",
+      "mode": "0600",
+      "full_utf8": "\nadded 96 packages in 2s\n"
+    },
+    "stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0600",
+      "full_utf8": ""
+    }
+  },
+  "source_pins": {
+    "manifest": {
+      "bytes": 529942,
+      "sha256": "c6c9c6917ceb86f7abeb06a8d92d434e93ee7facf04e8b53621b83754cc2ccf8",
+      "mode": "0600"
+    },
+    "full_source_count": 919,
+    "full_source_bytes": 22355670,
+    "fresh_919_match_manifest_and_install_before_after": true,
+    "all_regular_nlink_one": true
+  },
+  "runtime_receipt": {
+    "before_after_equal": true,
+    "npm_regular_records_verified": 1772,
+    "actual_node": {
+      "bytes": 122523096,
+      "sha256": "d95de52ccb76fb2c5775bf176f29f3025e4b19352c092aad51ce5d930717359f",
+      "mode": "0700"
+    },
+    "fresh_runtime_execution": false
+  },
+  "installed": {
+    "inventory": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/portable-finmind-fixture/metadata/selected-runtime/installed-inventory.json",
+      "bytes": 299080,
+      "sha256": "a3d24026aca67a7966ac82501029c226effa99cdf009ec73e88dabef5997b08a"
+    },
+    "regular_files": 1563,
+    "symlinks": 5,
+    "directories": 281,
+    "logical_bytes": 11852899,
+    "regular_allocated_bytes": 16044032,
+    "all_regular_nlink_one": true,
+    "no_directory_symlink_or_other_file_type": true,
+    "all_links_to_contained_inventoried_regular": true,
+    "package_count": 96,
+    "package_sets_versions_equal_frozen_lock": true,
+    "hidden_lock_96_records_exact": true,
+    "fixture_lock_pin": {
+      "bytes": 41054,
+      "sha256": "fe20bf988d7169f12e97e7eb59fd3ac47c94ef30bb500f66dbc952b387d7e6a1",
+      "mode": "0644"
+    },
+    "versions": {
+      "@google-cloud/storage": "7.19.0",
+      "@vercel/blob": "2.3.1",
+      "@google-cloud/storage/node_modules/mime": "3.0.0"
+    },
+    "bin_links_exact_lock": {
+      "@google-cloud/storage/node_modules/.bin/mime": "../mime/cli.js",
+      ".bin/fxparser": "../fast-xml-parser/src/cli/cli.js",
+      "gaxios/node_modules/.bin/uuid": "../uuid/dist/bin/uuid",
+      "teeny-request/node_modules/.bin/uuid": "../uuid/dist/bin/uuid",
+      ".bin/uuid": "../uuid/dist/bin/uuid"
+    },
+    "no_unowned_regular_files": true,
+    "tree_generation_stable_during_full_read": true,
+    "scope": "Filesystem inventory and frozen-lock package/versions/bin link census; npm registry tarball integrity is receipt/npm enforcement, not independently refetched or recomputed here."
+  },
+  "guard_admission_written_by_reviewer": false,
+  "guard_intent_present_at_review": false,
+  "guard_stage_not_started_by_reviewer": true,
+  "remaining_gate": "Root review actual install/inventory then separate immutable admission/fresh guard GO; original full46 zero-skip guard and required4/H2 remain unexecuted here."
+}
+```
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_portable-finmind-fulfilled-20261027

@@ -1,0 +1,159 @@
+{
+  "schema": "M-original-R1-native-official-compose/v1",
+  "at_utc": "2026-10-24T18:29:41.172900+00:00",
+  "status": "PASS_METADATA_ONLY_NOT_SUBMITTED",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3680043,
+  "started_at_utc": "2026-10-24T18:29:41.039293+00:00",
+  "started_at_ns": 1792866581039309125,
+  "completed_at_utc": "2026-10-24T18:29:41.172900+00:00",
+  "completed_at_ns": 1792866581172923652,
+  "exit": 0,
+  "stdin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-task.md",
+    "bytes": 80135,
+    "sha256": "7b5cc4484b4723ac6d0fbe1a40f47f3763552b73894b183085de57f6874dee89"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/author-preamble.md",
+    "bytes": 644,
+    "sha256": "7ab1a92647f7d093e06bb8f286e9e37613d7e45920ba90c8249e717eed147789"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/actual-author-prompt.md",
+    "bytes": 124739,
+    "sha256": "637ade500013d364a024458487c5c6791e15d2648a6da90b3600c57934f10b3b"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_context": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "shared_check": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "started_at_utc": "2026-10-24T18:29:40.917075+00:00",
+    "completed_at_utc": "2026-10-24T18:29:41.037772+00:00",
+    "exit": 0,
+    "stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    "stderr": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    }
+  },
+  "exact_official_formatter_reconstruction": true,
+  "native_identity_insertion_expected": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。",
+  "one_context_body_and_preamble": true,
+  "all_9_missing_authorities_full_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e",
+      "offset": 6890,
+      "full_once": true,
+      "actual_offset": 51494
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "offset": 30163,
+      "full_once": true,
+      "actual_offset": 74767
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "offset": 35662,
+      "full_once": true,
+      "actual_offset": 80266
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "offset": 42328,
+      "full_once": true,
+      "actual_offset": 86932
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "offset": 50665,
+      "full_once": true,
+      "actual_offset": 95269
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2",
+      "offset": 16125,
+      "full_once": true,
+      "actual_offset": 60729
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/root-disposition.json",
+      "bytes": 776,
+      "sha256": "e2562ddab7988a70091a936ebeb8d5fd35fbc501c7dae772ed434606493fe749",
+      "offset": 22816,
+      "full_once": true,
+      "actual_offset": 67420
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "offset": 23651,
+      "full_once": true,
+      "actual_offset": 68255
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8",
+      "offset": 28834,
+      "full_once": true,
+      "actual_offset": 73438
+    }
+  ],
+  "M_API1735_notes4783_full_once": true,
+  "original_M9211_report6655_ruling5127_receipt1278_full_once": true,
+  "hard_single_argv_limit": 131071,
+  "Root_limit": 125000,
+  "remaining_Root_header_bytes": 261,
+  "official_compose_invocations": 1,
+  "Git_invocations": 0,
+  "source_test_product_commands": 0,
+  "Cloud_Pi_model_submit": 0,
+  "Git_seed_index_refs_writes": 0,
+  "source_accepted": false
+}

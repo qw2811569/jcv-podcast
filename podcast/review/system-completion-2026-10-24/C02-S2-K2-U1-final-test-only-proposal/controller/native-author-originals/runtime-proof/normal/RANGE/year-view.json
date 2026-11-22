@@ -1,0 +1,129 @@
+{
+  "annual_ref": {
+    "bytes": 3774,
+    "path": "input/official/annual.json",
+    "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+  },
+  "contract": "closure-bundle/v3",
+  "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+  "exceptions": [
+    {
+      "closure": "FULL_DAY",
+      "date": "2026-10-23",
+      "sources": [
+        {
+          "adoption_ref": {
+            "bytes": 1510,
+            "path": "data/calendar-source-bindings/ep69/profile-adoption.json",
+            "sha256": "3033290f62d02c65263ca251f8afb147a6f93e42d5bab5039395bba4af7bea2c"
+          },
+          "affected_date": "2026-10-23",
+          "extraction": {
+            "method": "PDF.js extraction reused from pinned audit",
+            "record_id": "twse_pdf",
+            "ref": {
+              "bytes": 183535,
+              "path": "input/receipts/extraction-audit.json",
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+            }
+          },
+          "id": "8a8216d6a0fa351b01a1638507a10203",
+          "import_ref": {
+            "bytes": 1366,
+            "path": "data/calendar-source-bindings/ep69/normal-import.json",
+            "sha256": "889f012bbe714d2317e46a5fc25ed78588db20102c5d9158dcd123b9fd97357d"
+          },
+          "issuer": "Taiwan Stock Exchange",
+          "market": "twse",
+          "published": {
+            "at": null,
+            "date": "2026-10-22",
+            "precision": "date"
+          },
+          "raw_ref": {
+            "bytes": 113085,
+            "path": "input/official/twse.pdf",
+            "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+          },
+          "retrieval": {
+            "market": "twse",
+            "ref": {
+              "bytes": 1903,
+              "path": "input/receipts/direct-readback.json",
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+            }
+          },
+          "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+          "scope": "FULL_DAY",
+          "source_type": "TWSE_CLOSURE_PDF",
+          "text_ref": {
+            "bytes": 363,
+            "path": "input/official/twse.txt",
+            "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+          },
+          "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+        },
+        {
+          "adoption_ref": {
+            "bytes": 1510,
+            "path": "data/calendar-source-bindings/ep69/profile-adoption.json",
+            "sha256": "3033290f62d02c65263ca251f8afb147a6f93e42d5bab5039395bba4af7bea2c"
+          },
+          "affected_date": "2026-10-23",
+          "extraction": {
+            "method": "UTF8 JSON data.content",
+            "record_id": "tpex_detail",
+            "ref": {
+              "bytes": 183535,
+              "path": "input/receipts/extraction-audit.json",
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+            }
+          },
+          "id": "23117",
+          "import_ref": {
+            "bytes": 1366,
+            "path": "data/calendar-source-bindings/ep69/normal-import.json",
+            "sha256": "889f012bbe714d2317e46a5fc25ed78588db20102c5d9158dcd123b9fd97357d"
+          },
+          "issuer": "Taipei Exchange",
+          "market": "tpex",
+          "published": {
+            "at": null,
+            "date": "2026-10-22",
+            "precision": "date"
+          },
+          "raw_ref": {
+            "bytes": 703,
+            "path": "input/official/tpex.json",
+            "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+          },
+          "retrieval": {
+            "market": "tpex",
+            "ref": {
+              "bytes": 1903,
+              "path": "input/receipts/direct-readback.json",
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+            }
+          },
+          "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+          "scope": "FULL_DAY",
+          "source_type": "TPEX_CLOSURE_JSON",
+          "text_ref": {
+            "bytes": 470,
+            "path": "input/official/tpex.html",
+            "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+          },
+          "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+        }
+      ]
+    }
+  ],
+  "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+  "scope": {
+    "calendar_year": 2026,
+    "from": "2026-01-01",
+    "market": "TWSE",
+    "through": "2026-12-31"
+  },
+  "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+}

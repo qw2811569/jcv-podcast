@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Prepare V R1 for root review  • 99%──────────────────╮       │
+│  jcv-p│                                                              │       │
+│  no di│  Conversation                                                │       │
+│       │  │ • 本訊息明確標示為「派送草稿」，並要求 Root **另行      │       │
+│  [READ│  │   `SUBMIT_RELEASE`**；因此本輪未開始 R1 施工、未執行    │       │
+│  jcv-p│  │   focused tests、未修改任何檔案，也未操作         │       │
+│  +4146│  │   Cloud、VM、CI、外部 API、模型或其他 agent。       │       │
+│       │  │ • 工作樹目前乾淨；因沒有程式碼變更，依規定未建立空     │       │
+│  [READ│  │   commit，亦未呼叫 `make_pr`。               │       │
+│  jcv-p│  │ • 後續若收到獨立、明確的 Root`SUBMIT           │       │
+│  +4463│  │   _RELEASE`，才會依本票限定的五個 production 檔、兩個既   │       │
+│       │  │   test 檔及唯一 focused run 執行。Repo 規範亦要求僅透過   │       │
+│  [READ│  │   workspace                                  │       │
+│  jcv-p│  │   設定存取外部專案，且不得把檢查成功誤稱為正式環境完成。  │       │
+│  +90/−│  │                                │       │
+│       │  │                                │       │
+│       │  │                                │       │
+│       │  │ Testing                          │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

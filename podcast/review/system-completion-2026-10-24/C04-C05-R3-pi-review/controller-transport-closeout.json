@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-24T02:12:23.006583+00:00",
+  "nativeFinalAt": "2026-10-24T02:05:00.919Z",
+  "nativeVerdict": "REJECT",
+  "mcpIsError": true,
+  "mcpError": [
+    "pi exited null: (no output)"
+  ],
+  "mcpCell": "447",
+  "mcpCellCompleted": true,
+  "idleCleanupReceipt": "root-idle-process-cleanup.json",
+  "noReviewRerun": true
+}

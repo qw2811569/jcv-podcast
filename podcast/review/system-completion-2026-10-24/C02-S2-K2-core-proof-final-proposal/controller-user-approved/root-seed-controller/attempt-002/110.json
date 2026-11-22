@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "06b1dc59287794168869ce8227c48c079bf2a98c:podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845565,
+  "start_utc": "2026-10-24T18:42:15.396387+00:00",
+  "start_ns": 1792867335396404130,
+  "end_utc": "2026-10-24T18:42:15.408169+00:00",
+  "end_ns": 1792867335408193799,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 183535,
+  "stdout_sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

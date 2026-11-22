@@ -1,0 +1,22 @@
+{
+  "state": "SEALED_BEFORE_ROUTINE_CONTROLLER_CONTINUATION",
+  "reason": "R2 zero-unique passed but ignored empty __pycache__ marker was incorrectly treated as content; no source/unique guard relaxed",
+  "previous_result_sha256": "57965e8621a17a17042d0f86bb0c9658fe3fdabc4586309ec7a69a5a306985ee",
+  "files": [
+    {
+      "path": "execute-seven.py",
+      "bytes": 15930,
+      "sha256": "3d56c96046cdb00348d64929eec39ff30b165708a5e771370064c371fce5b56e"
+    },
+    {
+      "path": "live-gate.py",
+      "bytes": 3033,
+      "sha256": "b6ffb2b886302cc54f428629a0220a786a4e26dc85c7b54a7298115bde39466e"
+    },
+    {
+      "path": "guard-inputs.json",
+      "bytes": 16975,
+      "sha256": "d89494b2314db09881c8da18ca5f0ae90a3eda2ad39c6564177fa6f51d19bd7d"
+    }
+  ]
+}

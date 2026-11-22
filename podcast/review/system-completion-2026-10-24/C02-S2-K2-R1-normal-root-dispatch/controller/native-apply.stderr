@@ -1,0 +1,3 @@
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/native-full.diff:491: trailing whitespace.
+  if (!auditText.includes(expected.record_id) || !auditText.includes(rawRef.sha256) || (twse && !auditText.includes(request.inputs[expected.text].sha256))) fail('EXTRACTION_INVALID',`${market} extraction audit does not bind the original extraction`) 
+warning: 1 line adds whitespace errors.

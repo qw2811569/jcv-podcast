@@ -1,0 +1,2 @@
+# PREPARED ONLY; Root performs this readonly native identity refresh. NOT EXECUTED HERE.
+gcloud compute instances describe jcv-dev --project=jcv-dev-joyce-20260605 --zone=asia-east1-b '--format=json(name,id,zone,selfLink)'

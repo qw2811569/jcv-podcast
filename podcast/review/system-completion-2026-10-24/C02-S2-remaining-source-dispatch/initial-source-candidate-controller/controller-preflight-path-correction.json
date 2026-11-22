@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-24T17:51:47.004496+00:00",
+  "observed_failure": "Root prevalidation assumed X native-full.diff alias; native inventory actually provides native-full.stdout; FileNotFoundError before read-tree/index/ref/commit/push",
+  "previous_native_tool_session": 28829,
+  "previous_tool_output_chunk": "e39c7b",
+  "previous_logged_commands": 17,
+  "temporary_index_created_before_failure": false,
+  "product_tests": 0,
+  "all_native_originals_unchanged": true,
+  "correction": "Use each native inventory stdout_path. Reuse successful immutable old blobs captured by original git show commands; no original patch edit."
+}

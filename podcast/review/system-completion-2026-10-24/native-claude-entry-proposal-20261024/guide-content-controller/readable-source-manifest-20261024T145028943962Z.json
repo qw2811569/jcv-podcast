@@ -1,0 +1,31 @@
+{
+  "schema": "guide-review-readable-source/v1",
+  "at_utc": "2026-10-24T14:50:28.944023+00:00",
+  "status": "REVIEW_ONLY_NOT_PUBLISHABLE",
+  "original_html": {
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+    "bytes": 310094,
+    "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+    "preserved": true
+  },
+  "decoded_embedded_zip": {
+    "bytes": 160116,
+    "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c",
+    "exact_work_order_pin": true
+  },
+  "only_replacement": {
+    "original_byte_range_half_open": [
+      90488,
+      303976
+    ],
+    "base64_bytes": 213488,
+    "placeholder": "[OMITTED EXACT ZIP bytes=160116 SHA256=99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c; REVIEW_ONLY_NOT_PUBLISHABLE]",
+    "restore_original_literal_equals_full_original": true
+  },
+  "derived": {
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/readable-source.txt",
+    "bytes": 96739,
+    "sha256": "a519594d6b64e959a4b2092b6bcb2e9466009d2e415199d52ca17387eb7f3fa8"
+  },
+  "source_edits_publish_approval_browser_model": 0
+}

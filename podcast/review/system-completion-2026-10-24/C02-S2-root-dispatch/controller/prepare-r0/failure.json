@@ -1,0 +1,8 @@
+{
+  "stage": "controller metadata protection read before worktree creation",
+  "exit": 1,
+  "error": "refs/heads/main does not exist in this independent P3 repo; protected main physical checkout is /home/chenkuichen/app/jcv-podcast",
+  "WT_created": false,
+  "source_or_ref_mutated": false,
+  "resolution": "read original physical checkout HEAD through git -C; no guessed main ref, pin rules unchanged"
+}

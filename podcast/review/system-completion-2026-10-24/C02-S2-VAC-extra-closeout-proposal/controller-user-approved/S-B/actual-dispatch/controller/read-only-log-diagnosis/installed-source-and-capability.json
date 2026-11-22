@@ -1,0 +1,134 @@
+{
+  "schema": "installed-native-cloud-readonly-capability-source/v1",
+  "at_UTC": "2026-10-24T21:47:12.412254+00:00",
+  "CLI_symlink": "/home/chenkuichen/.local/bin/codex",
+  "JS_source": {
+    "path": "/home/chenkuichen/.local/lib/node_modules/@openai/codex/bin/codex.js",
+    "bytes": 8790,
+    "sha256": "61b0194f3bb6534439c8d26a3ed57d0805f84b884588b761795323eeb92fcf70"
+  },
+  "package": {
+    "path": "/home/chenkuichen/.local/lib/node_modules/@openai/codex/package.json",
+    "bytes": 1082,
+    "sha256": "66977445fa766ffe4639ec5440e4b351f2cb882407bd296415211df3af001398"
+  },
+  "native_binary": {
+    "path": "/home/chenkuichen/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "bytes": 292309256,
+    "sha256": "9a820c17865fa825d04db416818679a9d63bd72e50835c396f496e5684626c9c"
+  },
+  "package_version": "0.161.0",
+  "installed_Rust_or_OpenAPI_sources_found": [],
+  "graph_coverage": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "installed_paths": "outside_project / unavailable; filesystem source fallback used"
+  },
+  "entrypoint_behavior": "findCodexExecutable() resolves optional platform package vendor and spawn(binaryPath, process.argv.slice(2), stdio:inherit); no JS logs/detail operation.",
+  "cloud_help_commands": [
+    "exec",
+    "status",
+    "list",
+    "apply",
+    "diff",
+    "help"
+  ],
+  "supported_readonly_CLI_surfaces": [
+    "status <TASK_ID>",
+    "list --limit 1..20 --cursor <returned cursor> --json",
+    "cloud TUI known public Conversation"
+  ],
+  "not_exposed_by_observed_cloud_status_list_help": [
+    "execution-log command",
+    "raw shell command stdout/stderr option",
+    "error-reason/detail flag",
+    "JSON mode for status"
+  ],
+  "negative_boundary": "Help confirms exposed CLI surfaces only; missing help entries and bounded binary excerpts do not prove backend API has no logs or error fields. No arbitrary endpoint was guessed or called.",
+  "bounded_compiled_anchors": [
+    {
+      "literal": "cloud-tasks/src/lib.rs",
+      "offset": 236318539,
+      "excerpt_range": [
+        236318419,
+        236318821
+      ],
+      "exact_excerpt_sha256": "630ae1d2266133fd1bb028d00b964ea8c32d804554090fff4783b7735d1a8c6d",
+      "printable_excerpt": "v: /environments (raw):    GET    failed:   ; content-type=  ; body=   Decode error for   :   ; content-type=  ; body=  cloud-tasks/src/lib.rs  startup: base_url=   path_style=   auth: mode=ChatGPT account_id=  %auth: set ChatGPT-Account-Id header:    codex cloud list --cursor='  '   To fetch the next page, run      No diff available for task   ; it may still be running.  environment ' =' not found;",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "cloud-tasks/src/app.rs",
+      "offset": 236358043,
+      "excerpt_range": [
+        236357923,
+        236358325
+      ],
+      "exact_excerpt_sha256": "0517408e8dcd2b2161be85a36f9ee30fe4ac00f92487296d42f4e58be4e1fb55",
+      "printable_excerpt": " after outbound queue filled:   .dropping message for disconnected connection:   $MASQUE CONNECT rejected with status   cloud-tasks/src/app.rs  [  ]      attempts.load failed for   :    get_task_diff failed for   :   \"failed to write websocket ping to   :    JSON-RPC message from    exceeds maximum length of    bytes 0failed to parse websocket JSON-RPC message from   :   /failed to read websocket JS",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "get_task_details failed:",
+      "offset": 236398001,
+      "excerpt_range": [
+        236397881,
+        236398285
+      ],
+      "exact_excerpt_sha256": "d8632bb2e1c537b2d256854177e7ac7fdb8b669b843d743f8ad596ad4e1c6bce",
+      "printable_excerpt": "     stdout_tail=    stderr_tail=      ----- PATCH BEGIN -----    ----- PATCH END -----   No diff available for task    get_task_details failed:    git apply failed to run:    http.list_tasks: env=   limit=   cursor_in=   cursor_out=   items=   list_tasks failed:    new_task: created id=   env=   prompt_chars=   new_task: create failed env=   prompt_chars=  :    create_task failed:   'Task metadata mi",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "http.list_tasks:",
+      "offset": 236398057,
+      "excerpt_range": [
+        236397937,
+        236398333
+      ],
+      "exact_excerpt_sha256": "5bdad4a6dd6c3586cb750b97c2cbf46f94de6d5ca244a8adfd838d50b699ce62",
+      "printable_excerpt": " -----    ----- PATCH END -----   No diff available for task    get_task_details failed:    git apply failed to run:    http.list_tasks: env=   limit=   cursor_in=   cursor_out=   items=   list_tasks failed:    new_task: created id=   env=   prompt_chars=   new_task: create failed env=   prompt_chars=  :    create_task failed:   'Task metadata missing from details for    Task failed:   ,No ass",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "No assistant text messages in response.",
+      "offset": 236398327,
+      "excerpt_range": [
+        236398207,
+        236398626
+      ],
+      "exact_excerpt_sha256": "5dd79a519a8cb66028bb46de8e00990526c76b7844480b1799a87606bc04419f",
+      "printable_excerpt": "eate failed env=   prompt_chars=  :    create_task failed:   'Task metadata missing from details for    Task failed:   ,No assistant text messages in response. GET   ; content-type=  ; body=   list_sibling_turns failed:    patch_summary: kind=   lines=   chars=   cwd=   ; head=    unimplemented:    http error:    io error:   code-mode/src/grpc_session/operations.rs /home/runner/work/codex/codex/.cargo-home/registry/",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "CodeTaskDetailsResponse",
+      "offset": 239711995,
+      "excerpt_range": [
+        239711875,
+        239712278
+      ],
+      "exact_excerpt_sha256": "72c782af44b6fe6368976e5f1528a4e0194b4c5e8bf2c275a3b0bb2d2f0f2abd",
+      "printable_excerpt": "ofilestruct ChatGptAccountInfostruct ChatGptAccountEntrystruct CodexWorkspaceMessagestruct TokenUsageProfileStatsstruct CodeTaskDetailsResponsemessagestruct RawAccountsCheckResponsestruct RateLimitResetCreditDetailsstruct RateLimitResetCreditsDetailsstruct RateLimitResetCreditsSummarystruct TokenUsageProfileDailyBucketvariant identifierstruct CodexWorkspaceMessagesResponsestruct RateLimitStatusWithRe",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    },
+    {
+      "literal": "Assistant response",
+      "offset": 239848721,
+      "excerpt_range": [
+        239848601,
+        239848999
+      ],
+      "exact_excerpt_sha256": "cbc68f86bcb4ff244cc7dadbb5acac57aa5f171063b325e6f5d4682555e84a48",
+      "printable_excerpt": "se, 1-4 jumpattempt           CurrentEnv: none (press ctrl-o to choose)PendingIn progressCompletedFailedCancelled promptAssistant responseCloud Tasks%b %e %H:%Mcodex_cloud_tasks_tuicodex-cliinternal error: entered unreachable codehttpschatgpt.comchatgpt.com:443chat.openai.com:443chatgpt-staging.com:443CODEX_CLOUD_TASKS_BASE_URL must use a trusted HTTPS origin on port 443, without user informatio",
+      "binary_strings_are_not_complete_Rust_source_or_HTTP_method_proof": true
+    }
+  ],
+  "proven_route_basis": "prior native V/T public-Conversation receipt plus exact target list association; task status/list invoked with existing CLI only.",
+  "direct_HTTP_requests": 0,
+  "POST_task_actions": 0,
+  "cloud_diff_calls": 0,
+  "exec_apply_calls": 0,
+  "author_command_reexecutions": 0,
+  "model_calls": 0
+}

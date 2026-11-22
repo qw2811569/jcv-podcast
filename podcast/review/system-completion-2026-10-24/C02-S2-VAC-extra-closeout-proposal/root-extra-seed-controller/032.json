@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "git",
+    "hash-object",
+    "-w",
+    "--stdin"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574209,
+  "start_utc": "2026-10-24T20:00:29.383818+00:00",
+  "start_ns": 1792872029383826881,
+  "end_utc": "2026-10-24T20:00:29.387754+00:00",
+  "end_ns": 1792872029387768861,
+  "exit": 0,
+  "stdin_bytes": 3630,
+  "stdin_sha256": "dfb5a93a495968298796f479c0d334c6d43e965111d53ede61c97df5dfad8ce8",
+  "stdout_bytes": 41,
+  "stdout_sha256": "1b6bc5a0f323d560577c34a0df78bad15a4e478226ac02bc6ea3893eec40f872",
+  "temporary_index_only": false
+}

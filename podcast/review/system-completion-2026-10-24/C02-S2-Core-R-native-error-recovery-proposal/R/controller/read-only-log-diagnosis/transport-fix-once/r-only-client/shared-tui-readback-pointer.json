@@ -1,0 +1,7 @@
+{
+  "source": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/read-only-log-diagnosis/transport-fix-once/r-only-client/tui-close-and-public-pins.json",
+  "raw_TTY_sha256": "f1d9ab7c1a50d1a18f49ac55e05aa0cbb1688234c9b435e08516ee79654dde12",
+  "raw_TTY_bytes": 12667089,
+  "TUI_openings": 1,
+  "no_diff_exec_apply_or_model": true
+}

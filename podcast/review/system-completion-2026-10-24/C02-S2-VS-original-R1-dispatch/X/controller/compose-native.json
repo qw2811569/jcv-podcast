@@ -1,0 +1,146 @@
+{
+  "schema": "X-original-R1-official-compose/v1",
+  "at_utc": "2026-10-24T19:14:06.498911+00:00",
+  "status": "PASS_METADATA_ONLY_NOT_SUBMITTED",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 84306,
+  "started_at_utc": "2026-10-24T19:14:06.298568+00:00",
+  "started_at_ns": 1792869246298599852,
+  "completed_at_utc": "2026-10-24T19:14:06.498911+00:00",
+  "completed_at_ns": 1792869246498935643,
+  "exit": 0,
+  "stdin": {
+    "bytes": 49828,
+    "sha256": "ae9cdf41fe7891964e7e698ebd6ad644c36175a3e425ffa5f2f9626ed3f5cadd"
+  },
+  "preamble": {
+    "bytes": 975,
+    "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/actual-author-prompt.md",
+    "bytes": 94763,
+    "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 94763,
+    "Unicode_codepoints": 75581,
+    "UTF16_code_units": 75581
+  },
+  "limits": {
+    "UTF8_bytes": 125000,
+    "Unicode_codepoints": 99000,
+    "UTF16_code_units": 99000,
+    "native_hard_characters": 100000,
+    "native_hard_single_argv_bytes": 131071
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "shared_check": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "exit": 0,
+    "stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    "stderr": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    }
+  },
+  "source_context": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "exact_official_formatter_reconstructed": true,
+  "one_runtime_context_identity_insertion": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。",
+  "all_8_missing_authorities_full_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/X-work-order.md",
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1",
+      "actual_offset": 64956,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "actual_offset": 58675,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/work-order-final.md",
+      "bytes": 18770,
+      "sha256": "b1f43f4d872afc62a942bf4fdab332ab8fe02c31eddefad738c073449e1ed136",
+      "actual_offset": 53956,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/pi-initial-review-preparation/report.md",
+      "bytes": 4614,
+      "sha256": "dfc4f2c5d2b760e369ed566a5e7bbf656c30b0aecb27dff4733ccbbddb36dd23",
+      "actual_offset": 72750,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/pi-initial-review-preparation/root-disposition.json",
+      "bytes": 1282,
+      "sha256": "79aada3221aa96a70d534cbc2c55fff8413a7b5644a437b80cbe84a3422af2e1",
+      "actual_offset": 87010,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/root-original-r1-boundary-ruling.md",
+      "bytes": 4374,
+      "sha256": "ec08d71a440f66b0f820394f02e16b9f9e6e34580edc6f233c3ceab735c68da4",
+      "actual_offset": 77414,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "actual_offset": 81847,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5",
+      "actual_offset": 88355,
+      "full_once": true
+    }
+  ],
+  "original_X7299_and_old_ruling_nested_once": true,
+  "full_X_initial_Pi4614_boundary4374_unspent5127_receipt2643_once": true,
+  "11_full_Git_authority_reads_required": true,
+  "official_compose_invocations": 1,
+  "product_tests_Cloud_Pi_models": 0,
+  "source_test_Git_index_refs_writes": 0,
+  "submit": 0
+}

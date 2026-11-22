@@ -1,0 +1,28 @@
+**裁定：本票INCOMPLETE；有真code artifact及正常窄進展，但純raw契約尚未閉合，原AUX動態證明亦未完成。**
+
+### 1．c836的實際code判讀
+插入點正確：在fresh既有import/adoption links後、descriptor前；原annual parser位置及後續驗證保留。對**合法JSON的原AUX-raw-text變體**，靜態上已可先到SOURCE_ADMISSION_INVALID。
+
+但`assertAdmittedInputs`仍對annual／tpex_raw使用`readRef(json:true)`，**先解析、後比admitted bytes，實質違反本票明定的純raw要求**。例如完整ref吻合、但非admitted的無效TPEx JSON，會先拋JSON_INVALID，而非執行純byte admission。這是靜態不符合，不是本次實測RED。
+
+本次唯一run在寫mutation前停止；「token was not unique」只證明字串needle未唯一命中，不足判定是真重複或根本未命中。不能稱已到guard或已有mutated-bank。
+
+### 2．可映射為未接受候選input
+**可以。** Root可具名記錄native blob／c836 SHA／來源path→產品candidate path的逐bytes mapping，供既有U2-R1合法測試使用；移置後相對imports及依賴也須封清楚。
+
+這不是第二helper實作、不是重跑本票proof，也不是原native已有產品diff或helper接受。正常13inputs／7artifacts對seed exact可保留，但不能抵反例。
+
+U2-R1須自行依原mutation改owned JSON的`data.content`、保text及其他語義欄位，完整合法重簽DAG；不必沿用失敗的raw字串needle算法。不得改expected或偷改c836。
+
+### 3．最小缺口與後續收件
+**若要滿足純raw契約，仍需source變更：**
+- 新早期`assertAdmittedInputs`全部以raw `readRef`讀五ref，再核ADMITTED bytes/SHA，不解析JSON。
+- `validateSources`保原JSON讀取／解析位置，可共用純bytes predicate；不要直接改回傳形狀而破壞其`.annual.raw`等使用。
+  
+這只是精確缺口說明，**不授第二helper修改或新票**；現有c836不能靠後來PASS消除此靜態差異。
+
+缺的原AUX動態證據，可由**相同c836 bytes**的後續合法U2-R1補：真正常baseline、完整非目標links、mutated實件、API前後pins、actual error及零delta。新run歸新來源，不回填舊FAIL／before，也不拿其他ID抵92。
+
+本次source判斷固定為：**合法JSON目標變體的次序已具備，純raw規格未符合**。Root後續可直接依此核同bytes的新收據，無須重做這份source判斷；仍不能宣稱本helper票完整Done或接受。
+
+U1 test-only／手機方案與此無關；92／43／S2／CI／nativeformal均held。

@@ -1,0 +1,10 @@
+{
+  "at_utc": "2026-10-24T19:15:08.058665+00:00",
+  "scope": "controller metadata parser only",
+  "actual_error": "AssertionError missing full native OIDs podcast/tools/build-cowork-brief.mjs",
+  "cause": "native evidence includes added textual diff headers; unanchored split misidentified embedded +diff as a native outer section",
+  "correction": "split only original line-start ^diff --git boundaries",
+  "native_full_changed": false,
+  "second_native_diff": false,
+  "product_or_test_edits": false
+}

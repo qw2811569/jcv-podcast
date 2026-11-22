@@ -1,0 +1,43 @@
+{
+  "output_exists": false,
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/final-readiness-84ee/readiness.md",
+      "sha256": "93ec88a23ee55bc58709ab99c9ad2b4d6719e95e9557a711627921d2598311b6",
+      "bytes": 17691
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/report.md",
+      "sha256": "40273d3e430539c9f0ee10cbc765a9140224ea394a6d032b917eb0f01c669338",
+      "bytes": 5685
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/status-refresh.json",
+      "sha256": "e7db1d31a82fb57e99be78c8665702b289d6b1f57caa0f15f1ddca1d0b324e80",
+      "bytes": 29921
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/manifest.json",
+      "sha256": "a6de488f1f2140547576f0ce10b3691d919663a88c816a456ba2bfaa27fa5cf3",
+      "bytes": 7881
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/P2-owner-current-readback/pr5-metadata.json",
+      "sha256": "dbef2d55f261666108668e051edb5ccc1478dede78ea8b049c42edce10669392",
+      "bytes": 4867
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/progress.md",
+      "sha256": "4fac1144a2c37c96fb0e39b97492969755856d022580d083ea83f979fff3683f",
+      "bytes": 54239
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/matrix.json",
+      "sha256": "ea342e3cbf81ec995cc512a3d82a12d7c45ae25a56bb12943f33721e7100785b",
+      "bytes": 1195046
+    }
+  ]
+}

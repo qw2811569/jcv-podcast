@@ -1,0 +1,241 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi 同CI唯一final前兩P1閉合
+
+0工具/執行/寫入/派工。續上次完整3Source169207B review，不另派或增加執行額度。請只核以下兩精確diff是否閉合所述wx撞檔/Node setup stdout阻塞P1，給PREDEV_SOURCE_READY_CONDITIONAL或具體未閉。原unit/manifest/dependencies/cases/12IDs2golden/4dev4/4永久不變，原uniqueFinal0/1尚未freeze/未GO。只有Root＋本次Source接受才用原唯一final，任何final RED/UNKNOWN永久STOP。先前四dev所有負件、原process immutable evidence保留，五後案未到仍不預簽。
+
+Root已完整讀兩delta並核before/after精確SHA。wrapper變更只setupFailure/channel，不改正常execve/H1/deadlines/frames/catalog。main原start monotonic deadline原值傳failure，先保存所有local originals，stdout僅驗真FIFO/socket+setBlocking(false)+fdinfo O_NONBLOCK後分≤64K chunk，EAGAIN await只原剩餘budget；unsupported/timeup/partial均本地INCOMPLETE/exit1、無blocking stderr fallback、不重置1800。selftest只另存run-N.fd1-resolution.json並保UNRESOLVED原error，不改livepending資格/H1/原assertions。
+
+## 原Pi阻點
+本輪僅文靜讀，**0工具／執行／寫入／派工**。
+
+## 裁定：ADOPT_MODS—尚非PREDEV_SOURCE_READY_CONDITIONAL
+
+兩hunk已閉所述live-unknown洗綠：現在資格與最終reconcile均要求該次`identity_after`具終場轉移證據；兩次仍live的fd error不能靠日後reap轉CLOSED。原error仍保存，EACCES未當absence。此改善承認。
+
+但完整Source仍有兩個具體P1：
+
+### P1-1．terminal reconcile必撞既有process證據檔，造成HARNESS
+
+檔案：`podcast/tools/test-desktop-ci-contracts.test.mjs` → `run()`。
+
+前段finally已寫：
+
+```js
+context.object('run-' + context.runs + '.process.json', processProof)
+context.runs++
+```
+
+後段`PENDING_FD_RECONCILE`的finally又寫：
+
+```js
+context.object('run-' + (context.runs - 1) + '.process.json', processProof)
+```
+
+`context.object→save→write`使用`flag:'wx'`。因此**任何走到pending reconcile的run，第二次寫同檔均EEXIST**，觸發`frameworkError`、global STOP；即使terminal closure全部成立仍不能PASS。
+
+須將resolution另存固定、不同名的immutable artifact，保留原process snapshot；不得改成覆寫原證據，也不能吞EEXIST。
+
+### P1-2．Node setup失敗出口仍可能無界阻塞
+
+檔案：`podcast/tools/test-desktop-ci-contracts.mjs` → `setupFailure()`。
+
+輸出frames使用同步：
+
+```js
+fs.writeSync(1, output, at, output.length - at)
+```
+
+沒有nonblocking／backpressure期限；若stdout pipe停止被消費，可能卡在Python execve之前，**1800s monotonic budget無法介入**。該路徑也沒有承接原deadline。
+
+須封有界失敗輸出：先保local originals，channel不能於剩餘期限完成即INCOMPLETE／非零，不以阻塞write保證footer。不可重置另一個1800s期限。
+
+## final-only邊界
+
+原4dev永久用完；以上只屬**原唯一final freeze前的Source修訂缺項**，不授dev或final launch。修閉後仍須Root封完整Source／runtime／closure及具名final-only GO。
+
+五個未到達cases仍未證；唯一final須原12案／兩goldens完整通過、0HARNESS／UNKNOWN，才可申請窄採。任何final RED／UNKNOWN永久STOP。H1舊GitHub成功不補本票新證據。
+
+## wrapper.full.delta.patch
+```text
+--- before/test-desktop-ci-contracts.mjs
++++ after/test-desktop-ci-contracts.mjs
+@@ -19,6 +19,7 @@
+ const CLEANUP_MS = 15000
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ let artifactRootForFailure = null
++let setupDeadlineForFailure = null
+ const setupState = { source_commit: null, tree_commit: null, private_input: null }
+ const setupSecondary = []
+ const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+@@ -362,7 +363,7 @@
+   } catch { return null }
+ }
+ 
+-function setupFailure(error) {
++async function setupFailure(error, deadline) {
+   const failures = [{ code: error.code ?? 'CI_WRAPPER_SETUP_REFUSED',
+     detail: { name: error.name, message: error.message, stack: error.stack } }, ...setupSecondary]
+   const footer = { type: 'FOOTER', schema: FRAME_SCHEMA, complete: false, execution_unknown: false,
+@@ -399,21 +400,54 @@
+       output = make() // Preserve original primary; include every later IO failure.
+     }
+   }
++  // All local originals above are sealed before touching the outward channel.
++  // Use only the already-started whole budget; setup failure gets no new clock.
++  let sent = 0
++  const channel = { deadline_monotonic: Number.isFinite(deadline) ? deadline / 1000 : null,
++    complete: false, bytes_planned: output.length, bytes_sent: 0 }
+   try {
+-    for (let at = 0; at < output.length;) {
+-      const written = fs.writeSync(1, output, at, output.length - at)
+-      if (!written) throw new Error('SETUP_CHANNEL_SHORT')
+-      at += written
+-    }
++    if (!Number.isFinite(deadline)) fail('SETUP_CHANNEL_DEADLINE_UNAVAILABLE')
++    before(deadline)
++    const info = fs.fstatSync(1), handle = process.stdout._handle
++    if ((!info.isFIFO() && !info.isSocket()) || typeof handle?.setBlocking !== 'function') fail('SETUP_CHANNEL_NONBLOCK_UNSUPPORTED')
++    const changed = handle.setBlocking(false)
++    if (typeof changed === 'number' && changed !== 0) fail('SETUP_CHANNEL_NONBLOCK_FAILED')
++    const fdinfo = fs.readFileSync('/proc/self/fdinfo/1', 'utf8')
++    const flags = /^flags:\s+([0-7]+)$/mu.exec(fdinfo)
++    if (!flags || !(parseInt(flags[1], 8) & fs.constants.O_NONBLOCK)) fail('SETUP_CHANNEL_NONBLOCK_UNVERIFIED')
++    channel.fdinfo = fdinfo; channel.identity = { dev: info.dev, ino: info.ino, mode: info.mode }
++    while (sent < output.length) {
++      before(deadline)
++      try {
++        const written = fs.writeSync(1, output, sent, Math.min(65536, output.length - sent))
++        if (!written) fail('SETUP_CHANNEL_SHORT')
++        sent += written; channel.bytes_sent = sent
++      } catch (secondary) {
++        if (!['EAGAIN', 'EWOULDBLOCK'].includes(secondary.code)) throw secondary
++        before(deadline)
++        await new Promise(resolve => setTimeout(resolve, Math.max(1, Math.min(5, Math.floor(deadline - mono())))))
++      }
++    }
++    channel.complete = true
+   } catch (secondary) {
+-    process.stderr.write(JSON.stringify({ code: 'SETUP_CHANNEL_INCOMPLETE', message: secondary.message,
+-      primary: failures[0], secondary: failures.slice(1), artifact_root: artifactRootForFailure }) + '\n')
++    channel.error = { code: secondary.code, name: secondary.name, message: secondary.message, stack: secondary.stack }
++    failures.push({ code: 'SETUP_CHANNEL_INCOMPLETE', detail: { ...channel, primary: failures[0], artifact_root: artifactRootForFailure } })
++  }
++  // Never fall back to a potentially blocking stderr write. Retain immutable
++  // local completion/INCOMPLETE facts and the original primary on every exit.
++  if (artifactRootForFailure) {
++    try { writeVerified(path.join(artifactRootForFailure, 'node-failure.channel.json'), json(channel), 0o600) }
++    catch (secondary) { failures.push({ code: 'SETUP_CHANNEL_PROOF_SAVE', detail: { message: secondary.message } }) }
++    try { writeVerified(path.join(artifactRootForFailure, 'node-failure.final.json'), json({ complete: false, export_incomplete: true,
++      primary: failures[0], secondary: failures.slice(1), channel }), 0o600) }
++    catch (secondary) { setupSecondary.push({ code: 'SETUP_FINAL_PROOF_SAVE', detail: { message: secondary.message } }) }
+   }
+   return 1
+ }
+ 
+ export async function main() {
+   const started = mono(); const deadline = started + TOTAL_MS
++  setupDeadlineForFailure = deadline
+   const notices = [], handlers = new Map()
+   for (const name of ['SIGTERM', 'SIGINT', 'SIGHUP']) { const handler = () => notices.push(name); handlers.set(name, handler); process.on(name, handler) }
+   try {
+@@ -492,5 +526,5 @@
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+-  main().catch(error => { process.exitCode = setupFailure(error) })
+-}
++  main().catch(async error => { process.exitCode = await setupFailure(error, setupDeadlineForFailure) })
++}
+
+```
+
+## selftest.full.delta.patch
+```text
+--- before/test-desktop-ci-contracts.test.mjs
++++ after/test-desktop-ci-contracts.test.mjs
+@@ -651,8 +651,14 @@
+       channel.proof.terminal_resolution = { status: 'CLOSED_TERMINAL_OBSERVATION', prior_live_fd1: prior,
+         after, h1_reap_groups: innerReaps.map(item => item.group_id), utc: utc() }
+       for (const pending of channel.proof.pending_fd1) pending.status = 'CLOSED_TERMINAL_OBSERVATION'
+-    } catch (error) { context.unreaped = true; throw error }
+-    finally { context.tryProof('RESOLVED_PROCESS_SAVE', () => context.object('run-' + (context.runs - 1) + '.process.json', processProof)) }
++    } catch (error) {
++      channel.proof.terminal_resolution = { status: 'UNRESOLVED', error: errorRecord(error), utc: utc() }
++      context.unreaped = true; throw error
++    } finally {
++      context.tryProof('FD_RESOLUTION_SAVE', () => context.object('run-' + (context.runs - 1) + '.fd1-resolution.json', {
++        immutable_process: 'run-' + (context.runs - 1) + '.process.json', channel: channel.proof,
++        exit, close, residual: resource.residual }))
++    }
+   })
+   if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
+   return { raw, stderr, exit, ...decoded, catalog: expected.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
+
+```
+
+## source-pins-and-delta.json
+```text
+{
+  "schema": "ci-wrapper-pi-two-p1-correction/v1",
+  "utc": "2026-10-27T14:02:02.534144+00:00",
+  "status": "SOURCE_ONLY_PENDING_ROOT_PI_NOT_GO",
+  "products": [
+    {
+      "owner": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/draft/podcast/tools/test-desktop-ci-contracts.mjs",
+      "before": {
+        "bytes": 34948,
+        "sha256": "dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4"
+      },
+      "after": {
+        "bytes": 37340,
+        "sha256": "e0fe4cff777f84daae27c17a1488993b67ea4123615dfce5c21c910dcf8df653"
+      },
+      "delta": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/metadata/runtime3/final-only-pi-two-p1-correction/wrapper.full.delta.patch",
+        "bytes": 4815,
+        "sha256": "27b3057ff9d5a84b007ce9bc1578e6ae50b7addc3c0cdea6bb040940432e2937"
+      }
+    },
+    {
+      "owner": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/draft/podcast/tools/test-desktop-ci-contracts.test.mjs",
+      "before": {
+        "bytes": 69067,
+        "sha256": "99176aa94193823ba8b9c99e1500d8e8d5fbcc181513589ef8ae058cceb5ab93"
+      },
+      "after": {
+        "bytes": 69331,
+        "sha256": "ed4ce233e870e7f27594a0eb4181dcc04c8e7a0b1c8d3e9bd77f18b674c1f750"
+      },
+      "delta": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/metadata/runtime3/final-only-pi-two-p1-correction/selftest.full.delta.patch",
+        "bytes": 1363,
+        "sha256": "3721de3c638c1203bd075547fdf4751a520b36b5047f6969539829b179d9fcc3"
+      }
+    }
+  ],
+  "python_adapter_sha256": "732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6",
+  "source_execution": 0,
+  "dev_used": 4,
+  "dev_limit": 4,
+  "final_used": 0,
+  "final_limit": 1,
+  "runtime_unchanged": true,
+  "notes": [
+    "Selftest original process snapshot stays O_EXCL immutable; new distinct fixed fd1-resolution artifact carries successful or UNRESOLVED closure.",
+    "Wrapper local failure originals precede stdout. stdout only uses verified nonblocking FIFO/socket via fixed Node24 handle capability and actual fdinfo; EAGAIN retries use original monotonic remaining deadline. Unsupported/backpressure/deadline stays INCOMPLETE/nonzero/local proof, no potentially blocking stderr fallback.",
+    "No API/Source/Node/AST/import/compile/probe/controller/suite/model launched. Python/H1/frames/cases/other assertions/runtime/raw/manifest/unit and old four dev proofs untouched."
+  ],
+  "physical_source_pins": {
+    "podcast/tools/test-desktop-ci-contracts.mjs": "dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4",
+    "podcast/tools/test-desktop-ci-contracts.test.mjs": "f66a31f6c88d40589ae6ac94267caa762d070741165150683a50a17ba8f1f35c",
+    "scripts/ci/desktop-ci-capture-adapter.py": "732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6"
+  }
+}
+
+```
+
+不要求再工具/測試，Source條件採用不代本票final全12PASS、required4/H2/native/formal。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_ci-helper-two-p1-closure-20261027

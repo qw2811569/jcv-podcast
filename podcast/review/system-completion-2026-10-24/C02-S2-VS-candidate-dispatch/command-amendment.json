@@ -1,0 +1,117 @@
+{
+  "schema": "root-vs-cloud-command-amendment/v1",
+  "status": "ROOT_MESSAGE_RULING_TRANSCRIBED_BY_CONTROLLER_NOT_SUBMIT_RELEASE",
+  "at": "2026-10-24T12:38:04.270801+00:00",
+  "authority": "Root explicit message: S-A/B/C author focused argv remove the controller-only absolute-main dependencies.mjs --import; V stays direct. Root SUBMIT_RELEASE still required.",
+  "original_common_pins_preserved": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+    "bytes": 46181,
+    "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+  },
+  "commands": {
+    "V": {
+      "before_common_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/tools/research-mainline-strategy.test.mjs"
+      ],
+      "author_Cloud_focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/tools/research-mainline-strategy.test.mjs"
+      ],
+      "runs": 1,
+      "tests_concurrency_cases_and_first_RED_unchanged": true
+    },
+    "S-A": {
+      "before_common_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/recording-market-pack.test.mjs",
+        "podcast/tools/collect-editorial-intake.test.mjs",
+        "podcast/tools/lib/editorial-intake.test.mjs",
+        "podcast/tools/check-editorial-intake.test.mjs"
+      ],
+      "author_Cloud_focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/recording-market-pack.test.mjs",
+        "podcast/tools/collect-editorial-intake.test.mjs",
+        "podcast/tools/lib/editorial-intake.test.mjs",
+        "podcast/tools/check-editorial-intake.test.mjs"
+      ],
+      "runs": 1,
+      "tests_concurrency_cases_and_first_RED_unchanged": true
+    },
+    "S-B": {
+      "before_common_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-slot.test.mjs",
+        "podcast/tools/prepare-reveal-inputs.test.mjs",
+        "podcast/tools/run-podcast-release-job.test.mjs"
+      ],
+      "author_Cloud_focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-slot.test.mjs",
+        "podcast/tools/prepare-reveal-inputs.test.mjs",
+        "podcast/tools/run-podcast-release-job.test.mjs"
+      ],
+      "runs": 1,
+      "tests_concurrency_cases_and_first_RED_unchanged": true
+    },
+    "S-C": {
+      "before_common_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/post-close-producer-lock.test.mjs",
+        "podcast/tools/check-post-close-witness.test.mjs"
+      ],
+      "author_Cloud_focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/post-close-producer-lock.test.mjs",
+        "podcast/tools/check-post-close-witness.test.mjs"
+      ],
+      "runs": 1,
+      "tests_concurrency_cases_and_first_RED_unchanged": true
+    }
+  },
+  "reason": "The unchanged old loader resolves Ajv from controller absolute main checkout. Cloud uses actual native checkout repo-local normal dependencies.",
+  "dependency_preflight": {
+    "allowed": [
+      "read actual checkout package.json and lock",
+      "read installed repo-local node_modules package manifests, paths and versions",
+      "read actual runtime path/version"
+    ],
+    "forbidden": [
+      "product import/probe",
+      "shim or new loader",
+      "another checkout or controller dependency borrowing",
+      "credential transfer",
+      "implicit installation or upgrade"
+    ],
+    "if_missing": "Deliver exact missing dependency, source candidate and 0 focused runs; do not claim Cloud green or substitute mock."
+  },
+  "controller_future_local_loader": "Original separately sealed controller-only loader remains unchanged; no controller run authorized here.",
+  "Cloud_submitted": false
+}

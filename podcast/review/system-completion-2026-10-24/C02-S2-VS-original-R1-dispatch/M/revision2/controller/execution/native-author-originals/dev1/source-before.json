@@ -1,0 +1,68 @@
+[
+  {
+    "path": "podcast/tools/lib/trading-checkpoint.mjs",
+    "bytes": 27075,
+    "sha256": "f42604d177bae2b740479d45480ac7bc7460433f12afe8cb1e581b5bd8c8fdae",
+    "seed_blob": "6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f"
+  },
+  {
+    "path": "podcast/tools/run-cowork-handoff.mjs",
+    "bytes": 24354,
+    "sha256": "3695435afb12ce2dd01149bc5bea98a034086e42c6414f86cc204e5c0bad3b79",
+    "seed_blob": "42f498a1fb2d14949ade30b50bcef6d17153550a"
+  },
+  {
+    "path": "podcast/tools/prepare-cowork-materials.mjs",
+    "bytes": 26455,
+    "sha256": "b6e5798d165990ad19d55396b89ef6928113b12b29acee6121a2c36d7013bc21",
+    "seed_blob": "4f416be46236eb6144b9dbc5427ea46ed771d0e6"
+  },
+  {
+    "path": "podcast/tools/build-cowork-brief.mjs",
+    "bytes": 158985,
+    "sha256": "3373ad00017c87243126c4803d1a8cce27fedbc73a7cce0f24aeb2244b11abca",
+    "seed_blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360"
+  },
+  {
+    "path": "podcast/tools/check-cowork-brief.mjs",
+    "bytes": 13888,
+    "sha256": "02dad776ad3f65d23f6282bbe20aa631d6affe7e9fbbd05d0ceb9c0a8f983162",
+    "seed_blob": "bdb6279989acd527b501488a6a06bdbe53d2565f"
+  },
+  {
+    "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+    "bytes": 7963,
+    "sha256": "a201bef481bf3b836d09b5ea0356dccc860ed5cfb98d19b1607d9d911ece001e",
+    "seed_blob": "25316484ddb319f3f484829528f76bf04c855132"
+  },
+  {
+    "path": "podcast/tools/run-podcast-author-job.mjs",
+    "bytes": 85492,
+    "sha256": "1b5e12797de8b6072993d2f8fa51edc45526b19e1ba877b7f299a09ac55a7d34",
+    "seed_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927"
+  },
+  {
+    "path": "podcast/tools/promote-audience-brief.mjs",
+    "bytes": 25854,
+    "sha256": "1d5a1cd4ebb92e92cb384a1f997c1ead2a245e7f9ab3ccfdbf8a653639add9e8",
+    "seed_blob": "5134d6fea0ddf2170949720e5dd24380a64b6271"
+  },
+  {
+    "path": "podcast/tools/promote-friday-events.mjs",
+    "bytes": 12168,
+    "sha256": "f2fac427c367b87087f3c40176453bc93b77e7fa9e9223195c0bdae7f722ea8a",
+    "seed_blob": "4655a5c92ee210f8da9d55934a61ae417855798b"
+  },
+  {
+    "path": "podcast/tools/lib/audience-brief-revision.mjs",
+    "bytes": 34938,
+    "sha256": "4eca3340e162619c432751afda54e9bbb2d12c213b35e924d02b49bc65415f27",
+    "seed_blob": "7bda2c03694823613b5eba1e4c87e9330caaebfe"
+  },
+  {
+    "path": "podcast/tools/collect-candidate-financials.mjs",
+    "bytes": 62897,
+    "sha256": "4118dafcf94ca19c98b91ece25df8db30ee7945a3154a50c319cbe99c8cbe815",
+    "seed_blob": "a5cf8ff5163b64a7261494e269b283e860da68bc"
+  }
+]

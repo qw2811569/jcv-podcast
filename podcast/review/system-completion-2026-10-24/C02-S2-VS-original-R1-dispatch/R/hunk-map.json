@@ -1,0 +1,271 @@
+{
+  "schema": "R-original-R1-six-finding-source-map/v1",
+  "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "all_source_unaccepted": true,
+  "fixed_API_ruling_full_inline": true,
+  "source_map": [
+    {
+      "finding": 1,
+      "F": [
+        "F38"
+      ],
+      "scope": "separate true start/sync PID from await; each receipt/promotion/retire/comparison actual effect fresh; preserve legacy sync API via owned guarded async branch",
+      "anchors": [
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 317,
+          "raw_line": "function retireRevisionFreezeOutputs(root, paths, revision) {",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 496,
+          "raw_line": "export function defaultFreezeRunner({ root, episodeArg, htmlRel, calendarSourceHandle = null }) {",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 507,
+          "raw_line": "export function defaultIssuanceFreezer({ root, episodeArg, now, calendarSourceHandle = null }) {",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 574,
+          "raw_line": "function applyPlan(plan, onWrite, source = null) {",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 598,
+          "raw_line": "export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mode = 'check', now = new Date(),",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 728,
+          "raw_line": "      freeze = sourceEffect(() => freezeRunner({ root, episodeArg, htmlRel: paths.htmlRel, calendarSourceHandle: source?.handle }))",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 751,
+          "raw_line": "    try { issuance = issuanceFreezer({ root, episodeArg, now: clock(), calendarSourceHandle: source?.handle }) }",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        }
+      ]
+    },
+    {
+      "finding": 2,
+      "F": [
+        "F20",
+        "F21"
+      ],
+      "scope": "all owner/accounting/state/continuation/prompt writes; same start leaf synchronous PID/persist no nested leaf; cap and C06 attribution preserved",
+      "anchors": [
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1178,
+          "raw_line": "export async function runCardJob(options = {}) {",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1350,
+          "raw_line": "async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1370,
+          "raw_line": "  const persistState=(file,value)=>{",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1385,
+          "raw_line": "      atomic(ownerPath,accounting)",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1407,
+          "raw_line": "  if(calendarSourceHandle) {",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1965,
+          "raw_line": "    persistState(statePath, result)",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 2003,
+          "raw_line": "      fs.appendFileSync(args.at(-1), futureFriday ? `\\n完成本次獨立核對後，ACCEPT或REJECT都必須在自己的原文附唯一 CARD_REVIEW_RUN_NONCE: ${nonce}；REJECT另寫CARD_DEFECT: 檔案:定位與真缺陷，不得複製另一方簽名。\\n` : `\\n只在你實際看過同版 1080/240 並接受後，原文另附 CARD_REVIEW_RUN_NONCE: ${nonce}。不得複製另一方簽名。\\n`)",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 2007,
+          "raw_line": "      ...(sourceContext?{startGuard:start=>consumeCalendarSourceBindingLeaf({podcastDir:root,handle:sourceContext.handle,",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 2009,
+          "raw_line": "      onSpawn: child => { result.active_child = { ...child, label }; persist() } })",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        }
+      ]
+    },
+    {
+      "finding": 3,
+      "F": [
+        "F22"
+      ],
+      "scope": "post-import actual promotion, canonical adoption, archive and human/receipt readback source leaves, separate two original groups; helper readonly",
+      "anchors": [
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 2196,
+          "raw_line": "      const proof=api.promoteFridayCompanionCandidate({podcastDir:root,episode:ep,role:companionRole,candidateManifest:result.candidate_manifest,trustedLedger:ledger})",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        }
+      ]
+    },
+    {
+      "finding": 4,
+      "F": [
+        "F20",
+        "F21",
+        "F22",
+        "F38",
+        "F39",
+        "F40",
+        "F41"
+      ],
+      "scope": "four public APIs/CLI required/residue/own immutable B/G/operation selector/partial/existing/check/resume; preserve genuinely unbound legacy",
+      "anchors": [
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 347,
+          "raw_line": "export function resolveReleaseCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 598,
+          "raw_line": "export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mode = 'check', now = new Date(),",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "seed_line": 42,
+          "raw_line": "async function main() {",
+          "native_input_blob": "b845baead14e111eeb53c3e0d30253e809fdfde5"
+        },
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "seed_line": 76,
+          "raw_line": "let calendarSourceHandle = null",
+          "native_input_blob": "b845baead14e111eeb53c3e0d30253e809fdfde5"
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "seed_line": 308,
+          "raw_line": "export function resolveSelectionCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {",
+          "native_input_blob": "dd8d9d29cda8a9e3ed3011796efcea0dc5b19830"
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "seed_line": 329,
+          "raw_line": "export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null,",
+          "native_input_blob": "dd8d9d29cda8a9e3ed3011796efcea0dc5b19830"
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "seed_line": 553,
+          "raw_line": "export function main(argv = process.argv.slice(2)) {",
+          "native_input_blob": "dd8d9d29cda8a9e3ed3011796efcea0dc5b19830"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 1178,
+          "raw_line": "export async function runCardJob(options = {}) {",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        }
+      ]
+    },
+    {
+      "finding": 5,
+      "F": [
+        "F39",
+        "F40",
+        "F41"
+      ],
+      "scope": "browser then published atomic; direct/caller issuance; JSON/MD targets own exact closed7 checked pair/final fresh/readback/partial",
+      "anchors": [
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "seed_line": 912,
+          "raw_line": "let freezeSelectionValidation",
+          "native_input_blob": "b845baead14e111eeb53c3e0d30253e809fdfde5"
+        },
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "seed_line": 936,
+          "raw_line": "if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect: publishSnapshot })",
+          "native_input_blob": "b845baead14e111eeb53c3e0d30253e809fdfde5"
+        },
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "seed_line": 951,
+          "raw_line": "    freezeResult = freezeSelectionValidation({ podcastDir, episodeArg: epArg, calendarSourceHandle })",
+          "native_input_blob": "b845baead14e111eeb53c3e0d30253e809fdfde5"
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "seed_line": 329,
+          "raw_line": "export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null,",
+          "native_input_blob": "dd8d9d29cda8a9e3ed3011796efcea0dc5b19830"
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "seed_line": 534,
+          "raw_line": "export function writeSelectionValidationReport({ podcastDir = ROOT, episodeArg, now, calendarSourceHandle = null }) {",
+          "native_input_blob": "dd8d9d29cda8a9e3ed3011796efcea0dc5b19830"
+        }
+      ]
+    },
+    {
+      "finding": 6,
+      "F": [
+        "F20",
+        "F21",
+        "F22",
+        "F38",
+        "F39",
+        "F40",
+        "F41"
+      ],
+      "scope": "source critical and K3 cleanup object/code/critical/cause before business recovery/failed receipt/new mutation; true public normal/twoOS evidence in original tests",
+      "anchors": [
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "seed_line": 751,
+          "raw_line": "    try { issuance = issuanceFreezer({ root, episodeArg, now: clock(), calendarSourceHandle: source?.handle }) }",
+          "native_input_blob": "44b0deb266fc5825a544d2b1973255ca5899f4a4"
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "seed_line": 3243,
+          "raw_line": "      try { persistState(statePath, failed) }",
+          "native_input_blob": "945cb013db826300aefb80ed5239488839a82a16"
+        }
+      ]
+    }
+  ],
+  "not_new_design_or_implementation": true,
+  "no_product_executions": true
+}

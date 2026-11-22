@@ -1,0 +1,49 @@
+{
+  "status": "SEALED_ROOT_FULL_REVIEW_NOT_SUBMITTED",
+  "owner": "S-B",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
+  "branch": "p3/s2-vabc-owner-extra-20261025",
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/actual-author-prompt.md",
+    "bytes": 91443,
+    "sha256": "7cbc192ccff82810ebca17d846362e76bee7a6d5da4b574db3fd07e947b92ade",
+    "Unicode_codepoints": 80721,
+    "UTF16_units": 80721,
+    "UTF8_max": 125000,
+    "char_max": 99000
+  },
+  "grant": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/author-preamble.md",
+    "bytes": 1476,
+    "sha256": "892902a5bc196cee8adad832cc601eef74a48f66d7128058ddcd465386eaacaf"
+  },
+  "full_body": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/author-task.md",
+    "bytes": 46007,
+    "sha256": "b9b63564d24b4bd195597df3af85d8320e08fa5f886dca613c9f8aff5bf2f21f"
+  },
+  "required_Git_authorities": 38,
+  "runtime_inputs": 55,
+  "owned_inputs": 7,
+  "Root_adopted_inline_clarification": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/root-stage-boundary-clarification.md",
+    "bytes": 5631,
+    "sha256": "da49ed6b62430f31643ea2e2ba4f519965ea9d18623da137584f0f41d7276777"
+  },
+  "full_clarification_grant_delta_actualreceipt_raw_count": 1,
+  "clarification_before_historical_docs": true,
+  "input_pins": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/input-pins.json",
+    "bytes": 28624,
+    "sha256": "500b023d69ad0ad7be482863b5592e21cef662b7ff4b1f1d766ea7d3e5001e50"
+  },
+  "official_compose": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/compose-native.json",
+    "bytes": 2346,
+    "sha256": "251b274f0ab23779f3e4384ae3cbc22726c74cf46ce2681148388fb040a8754c"
+  },
+  "source_accepted": false,
+  "submit": false,
+  "controller_source_tests_model_Cloud_Pi_seed_ref_index_newWT": 0
+}

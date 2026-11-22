@@ -1,0 +1,84 @@
+TAP version 13
+# Subtest: L1 legacy success preserves streams, shape, pid and synchronous onSpawn
+ok 1 - L1 legacy success preserves streams, shape, pid and synchronous onSpawn
+  ---
+  duration_ms: 163.917157
+  type: 'test'
+  ...
+# Subtest: L2 legacy nonzero, null timeout and real timeout outcomes
+ok 2 - L2 legacy nonzero, null timeout and real timeout outcomes
+  ---
+  duration_ms: 335.763499
+  type: 'test'
+  ...
+# Subtest: L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
+ok 3 - L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
+  ---
+  duration_ms: 20.720221
+  type: 'test'
+  ...
+# Subtest: L4 inherited fd, surviving descendant result, and pgid protection
+ok 4 - L4 inherited fd, surviving descendant result, and pgid protection
+  ---
+  duration_ms: 567.838437
+  type: 'test'
+  ...
+# Subtest: G1 guard encloses actual start and synchronous bookkeeping only
+ok 5 - G1 guard encloses actual start and synchronous bookkeeping only
+  ---
+  duration_ms: 159.058318
+  type: 'test'
+  ...
+# Subtest: S1 incomplete guarded cleanup is explicit and retains the original cause and ownership
+ok 6 - S1 incomplete guarded cleanup is explicit and retains the original cause and ownership
+  ---
+  duration_ms: 285.833399
+  type: 'test'
+  ...
+# Subtest: S2 guarded log-fd close failure owns, observes, and drains the real child
+ok 7 - S2 guarded log-fd close failure owns, observes, and drains the real child
+  ---
+  duration_ms: 259.882144
+  type: 'test'
+  ...
+# Subtest: G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
+ok 8 - G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
+  ---
+  duration_ms: 63.966719
+  type: 'test'
+  ...
+# Subtest: G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
+ok 9 - G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
+  ---
+  duration_ms: 520.59709
+  type: 'test'
+  ...
+# Subtest: G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
+ok 10 - G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
+  ---
+  duration_ms: 777.825889
+  type: 'test'
+  ...
+# Subtest: B1 transparent OS barrier detects drift before guard
+ok 11 - B1 transparent OS barrier detects drift before guard
+  ---
+  duration_ms: 149.458839
+  type: 'test'
+  ...
+# barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":3332.193654},{"event":"request","monotonic_ms":3343.957734},{"event":"ack","monotonic_ms":3468.974815},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":3469.034196}]
+# Subtest: B2 transparent OS barrier rechecks bytes immediately before actual start
+ok 12 - B2 transparent OS barrier rechecks bytes immediately before actual start
+  ---
+  duration_ms: 145.044482
+  type: 'test'
+  ...
+# barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":3479.230189},{"event":"request","monotonic_ms":3487.747215},{"event":"ack","monotonic_ms":3615.185318},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":3615.316084},{"event":"guard-check","monotonic_ms":3615.659022}]
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3701.317383

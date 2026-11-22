@@ -1,0 +1,638 @@
+[2026-10-24T00:40:49.288316506+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T00:40:49.288774887+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T00:40:49.290762419+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T00:40:49.324233811+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T00:40:51.085399709+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T00:40:51.431891809+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T00:40:51.886450815+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhna5l4DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMuqzsjEzMjEys3QysXOys7K087OxM7O//qKnYuTn5mfyJ2anZiZzM3HmsrGxsvMy8XOnMzMmM2amsyZyJrGms7/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T09:39:12.855889834+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T09:39:12.857020174+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T09:39:12.858371088+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T09:39:12.869641022+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T09:39:12.928102592+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T09:39:12.928191275+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T09:39:12.928301870+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T09:39:12.976753711+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T09:39:13.364104127+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdfl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzszEzcnEzMzQxsjJzsXN087OxM7O//qKnYuTn5mfyJ2am83KnJ2amsrKxsvMy52dncadysbFzM7Nyc7MnMr/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T09:39:13.366221942+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T09:39:14.822212378+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T09:39:14.830785358+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T09:39:14.830893177+00:00] env: single environment available; selecting it
+[2026-10-24T09:39:14.830999820+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T09:39:14.831105003+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T09:39:14.877323638+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T09:39:15.227854950+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T09:39:15.287404345+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdfl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzszEzcnEzMzQxsjJzsXN087OxM7O//qKnYuTn5mfyJ2am83KnJ2amsrKxsvMy52dncadysbFzM7Nyc7MnMr/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T09:39:15.287761985+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T09:39:16.660676718+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T09:39:16.978542770+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T09:40:50.826655847+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T09:40:50.826803962+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T09:40:50.826859582+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T09:40:51.283414895+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdfl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzszEzcnEzMzQxsjJzsXN087OxM7O//qKnYuTn5mfyJ2am83KnJ2amsrKxsvMy52dncadysbFzM7Nyc7MnMr/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T09:40:51.418983967+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T09:40:51.420661506+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T09:40:51.420743555+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:21:40.882957866+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:21:40.884092437+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:21:40.884266997+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:21:40.921505264+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:21:42.542321110+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:21:42.860180850+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:21:43.360618570+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhnakl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsfEzs7EzcnQysnNxczK087OxM7O//qKnYuTn5mfyJ2am8nHx5jHy8bGxsvMy8bFzMrKm8bKycaYnMWbnMv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T15:21:44.118610502+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:21:44.118715786+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:21:44.118792829+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:21:44.158931357+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:21:45.939435816+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:21:46.422105694+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:21:50.768037873+00:00] new_task: created id=task_e_6adccd0ce710832394289fd55a7f0f11 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=78467
+[2026-10-24T15:24:06.006290804+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:24:06.006386701+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:24:06.006436180+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:24:43.989336079+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:24:43.989439113+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:24:43.989488908+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:31:51.141685271+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:31:51.141792314+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:31:51.141962213+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:31:51.171275848+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:31:52.969776583+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:31:53.307219328+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:31:53.822727910+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdlF8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsfEzcbEzMzQzszMyc3O087OxM7O//qKnYuTn5mfyJ2am8mcnJnOycXGxsvMy8bOnMeYxs7LmcrKxs6ZmMb/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T15:32:22.500106736+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:32:22.500236198+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:32:22.500294687+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:32:22.510536489+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T15:32:22.561684778+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T15:32:22.561749368+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:32:22.561781342+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T15:32:22.598230651+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:32:23.046834618+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdlF8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsfEzcbEzMzQzszMyc3O087OxM7O//qKnYuTn5mfyJ2am8mcnJnOycXGxsvMy8bOnMeYxs7LmcrKxs6ZmMb/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T15:32:23.048721817+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T15:32:24.153354517+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:32:24.233184551+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:32:24.233301579+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T15:32:24.233316044+00:00] env: single environment available; selecting it
+[2026-10-24T15:32:24.233506271+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T15:32:24.258589412+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:32:24.528704368+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:32:24.637699586+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmdlF8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsfEzcbEzMzQzszMyc3O087OxM7O//qKnYuTn5mfyJ2am8mcnJnOycXGxsvMy8bOnMeYxs7LmcrKxs6ZmMb/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T15:32:24.637846184+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T15:32:26.400329850+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:32:26.857092293+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:56:27.295351659+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:56:27.295494639+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:56:27.295578592+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:56:27.339514886+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T15:56:29.044097230+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:56:29.519237342+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T15:56:33.671282425+00:00] new_task: created id=task_e_6adcd52fb9a88323ae2d815d765cc995 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=92966
+[2026-10-24T15:57:02.405617713+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:57:02.405721127+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:57:02.405772849+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:59:05.767363188+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T15:59:05.767458770+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T15:59:05.767508770+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:00:27.645682488+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:00:27.645787582+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:00:27.645837185+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:01:32.742813006+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:01:32.742925676+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:01:32.742976665+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:01:32.772170614+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T16:01:34.513732415+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:01:34.856053571+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:01:35.314448821+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhnall8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsfEysXEy8bQyMvMy8zF087OxM7O//qKnYuTn5mfyJ2am8jLzcydzcXKxsvMy8aam8bKysuanMzNxZvNnJz/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T16:01:35.568061595+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:01:35.568357397+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:01:35.568418410+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:01:35.595695676+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T16:01:37.316860315+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:01:37.666518844+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:01:41.069517093+00:00] new_task: created id=task_e_6adcd662df908323a7a516694738626f env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=81848
+[2026-10-24T16:03:29.302938906+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:03:29.303086688+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:03:29.303238713+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:04:21.807409528+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:04:21.807499249+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:04:21.807548293+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:05:06.998968309+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:05:06.999055692+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:05:06.999104827+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:06:58.923409739+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:06:58.923499008+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:06:58.923548227+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:07:19.794673779+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:07:19.794780251+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:07:19.794844568+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:07:51.958792147+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:07:51.958885850+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:07:51.958932422+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:16:17.642861879+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:16:17.643031290+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:16:17.643097070+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:16:17.671559026+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T16:16:19.530337238+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:16:19.857738734+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T16:16:23.307466874+00:00] new_task: created id=task_e_6adcd9d5901483239e21b51f948497c1 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=85541
+[2026-10-24T16:18:18.629615695+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:18:18.629714646+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:18:18.629763902+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:19:40.095046527+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:19:40.095164166+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:19:40.095225437+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:21:32.547898624+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:21:32.547993625+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:21:32.548045397+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:21:54.466033399+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T16:21:54.466148935+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T16:21:54.466210290+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:06:58.916356847+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:06:58.917448819+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:06:58.917511604+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:06:58.944905630+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:07:00.667510650+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:00.992575854+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:01.436076137+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhnhmV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzsbEy87EzsbQyMnIzcvM087OxM7O//qKnYuTn5mfyJ2am8ibxc6dx5zGxsvMy8WczsnMm8nGzsmdxcvFy8v/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:07:01.580078175+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:07:01.580189814+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.580237949+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.580240631+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:07:01.580323777+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.580367750+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.580369791+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:07:01.580441210+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.580479421+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.582199955+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:07:01.582286942+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.582340254+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:07:01.606194865+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:07:01.606316823+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:07:01.616492883+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:07:01.617845777+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:07:03.156932794+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.168668623+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.415589969+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.540530461+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.613863408+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.622805192+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.757240198+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:03.947264836+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:07:07.043979995+00:00] new_task: created id=task_e_6adce5b947148323b02c5c35203538e6 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=91243
+[2026-10-24T17:07:07.226215250+00:00] new_task: created id=task_e_6adce5b8f368832393104aa711879ad0 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=95664
+[2026-10-24T17:07:07.430677694+00:00] new_task: created id=task_e_6adce5b9aaf08323a321e1c96c68c243 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=90245
+[2026-10-24T17:07:07.815167992+00:00] new_task: created id=task_e_6adce5b9a7288323b27b657928bcda23 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=91191
+[2026-10-24T17:08:26.300069402+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:08:26.300209696+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[[2026-10-24T17:08:26.300234636+00:002026-10-24T17:08:26.300264589+00:00] ] startup: base_url=https://chatgpt.com/backend-api path_style=whamauth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+
+[2026-10-24T17:08:26.300325874+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:08:26.300372688+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[[2026-10-24T17:08:26.320108126+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+2026-10-24T17:08:26.320107153+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[[2026-10-24T17:08:26.320249521+00:002026-10-24T17:08:26.320251461+00:00] ] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+
+[[2026-10-24T17:08:26.320316424+00:002026-10-24T17:08:26.320316452+00:00] ] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+
+[2026-10-24T17:10:44.501204859+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:10:44.501301223+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.501352420+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.510284406+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:10:44.510390993+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.510468585+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.514894529+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:10:44.514989077+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.515045433+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.519959290+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:10:44.520034034+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:44.520086548+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:57.474643539+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:10:57.474727844+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:10:57.474773030+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426079569+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:12:24.426203580+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426254888+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426438224+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:12:24.426515429+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426559342+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426838890+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:12:24.426901646+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:12:24.426943341+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:13:04.164492752+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:13:04.164599415+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:13:04.164649557+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:13:04.191945230+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:13:05.811370783+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:06.118768448+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:06.607400760+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:13:13.279634363+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:13:13.279740216+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:13:13.279802903+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:13:13.282388999+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T17:13:13.343985319+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T17:13:13.344043766+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:13:13.344065888+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T17:13:13.346370188+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:13:13.756050025+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:13:13.756394795+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T17:13:15.127589337+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:15.192643126+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:15.192807929+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T17:13:15.192825237+00:00] env: single environment available; selecting it
+[2026-10-24T17:13:15.193038937+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T17:13:15.222235244+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:13:15.760788240+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:15.922424820+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:13:15.922544778+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T17:13:16.866608906+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:13:17.151594163+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:15:32.523818813+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:15:32.523912665+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:15:32.523960883+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:15:32.536841816+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:15:32.536944070+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:15:32.537010099+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:15:32.538663013+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:15:32.538763577+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:15:32.538825250+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:16:34.926957673+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:16:34.927056194+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:16:34.927107123+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:16:34.937728439+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:16:34.937817765+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:16:34.937865228+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:18:15.925655199+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:18:15.925756079+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:18:15.925805141+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:19:11.908248719+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:19:11.908368425+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:19:11.908432572+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:32:03.097942127+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:32:03.098161503+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:32:03.098231685+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:32:03.137318833+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:32:04.927938116+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:05.282065180+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:05.666670673+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:32:39.730961021+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T17:32:39.731066452+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:32:39.731218471+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T17:32:39.738091813+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T17:32:39.850531608+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:32:39.852891241+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T17:32:39.852943860+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:32:39.852968192+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T17:32:40.219400803+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:32:40.219544092+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T17:32:41.344624582+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:41.345044096+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T17:32:41.345181739+00:00] env: single environment available; selecting it
+[2026-10-24T17:32:41.345320503+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T17:32:41.400016847+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T17:32:41.586875376+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:41.740883664+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmZq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQzcbOzsXJ087OxM7O//qKnYuTn5mfyJ2am8WamZ3MmpmbxsvMy8bOm5uZx8fJyczHmMnImc3/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T17:32:41.741042276+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T17:32:41.945752463+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:42.815457622+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T17:32:43.133492661+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:02:52.782069379+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:02:52.783256878+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:02:52.783339568+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:02:52.809209766+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:02:54.622926611+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:02:55.013808955+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:02:55.427260221+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmbq18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEzs7EyszQxcrMxszO087OxM7O//qKnYuTn5mfyJ2am8WamZ2YzczGxsvMy8WYnMvFzcrFy83Fm8mczJn/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T18:02:56.582984222+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:02:56.583068040+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:02:56.583111894+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:02:56.610368988+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:02:58.223153654+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:02:58.548295475+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:03:01.863574821+00:00] new_task: created id=task_e_6adcf2d3cb2c8323bb9dc65e67c731e8 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=95356
+[2026-10-24T18:05:49.000922883+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:05:49.001027083+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:05:49.001077854+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:07:16.368206257+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:07:16.368304452+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:07:16.368352959+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:09:07.579400830+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:09:07.579493723+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:09:07.579549698+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:10:09.694192960+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:10:09.694297714+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:10:09.694347706+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:11:44.007591797+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:11:44.007687067+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:11:44.007737793+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:13:02.287438678+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:13:02.287545784+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:13:02.287595323+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:13:18.182867931+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:13:18.182957690+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:13:18.183004275+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:27:09.876996314+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:27:09.878073139+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:27:09.878179018+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:27:09.915522286+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:27:11.407369415+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:27:11.708453967+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:27:12.088428132+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlZsV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzczEycrEycvQysXMxcjO087OxM7O//qKnYuTn5mfyJ2am52dxZrHmpjKxsvMy8acyMedm8XIxZmax8fJy5n/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T18:27:13.366882707+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:27:13.366991050+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:27:13.367054202+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:27:13.407927081+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:27:15.196726470+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:27:15.498571502+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:27:18.049942772+00:00] new_task: create failed env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=103809: POST https://chatgpt.com/backend-api/wham/tasks failed: 413 Payload Too Large; content-type=application/json; body={"detail":"Prompt exceeds 100000 characters"}
+[2026-10-24T18:58:32.130052182+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:58:32.132019353+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:58:32.132102636+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:58:32.196615263+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:58:33.753917421+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:58:34.239430502+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:58:38.363631840+00:00] new_task: created id=task_e_6adcffdc34148323a2bd8d1fe1c692b8 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=73926
+[2026-10-24T18:59:49.232034494+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T18:59:49.232184635+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:59:49.233406223+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T18:59:49.325381210+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T18:59:50.831843902+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:59:51.131457878+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T18:59:57.088702552+00:00] new_task: created id=task_e_6add002946008323bbc0dc593591d160 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=72411
+[2026-10-24T19:03:38.063916823+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:03:38.064008013+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:03:38.064066488+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:03:38.100430222+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:03:39.959647471+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:03:40.269866382+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:03:45.309176885+00:00] new_task: created id=task_e_6add010f113c8323b17e0593934608b1 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=73722
+[2026-10-24T19:12:05.317464009+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:12:05.317851786+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:05.318096209+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:05.324350655+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:12:05.324449539+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:05.324506619+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:05.356080684+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:12:05.356201413+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:05.356259408+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:21.543644088+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:12:21.543727547+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:12:21.543784276+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:17.708514107+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:13:17.708617537+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:17.708677532+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:26.672017687+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:13:26.672149606+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:26.672224766+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:31.842934055+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:13:31.843037998+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:31.843111669+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:13:31.874603277+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:13:33.957373785+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:13:34.277338033+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:13:37.530564600+00:00] new_task: created id=task_e_6add035f8268832386540ab3e2680985 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=85150
+[2026-10-24T19:15:29.326677295+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:15:29.326804174+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:15:29.326880277+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:15:29.378882201+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:15:31.279581592+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:15:31.613526294+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:15:32.090570437+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhm+tl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcvEysrEy87QyMvKzs7G087OxM7O//qKnYuTn5mfyJ2am5zIy5mdzM3GxsvMy52ZzsbLmZrLmMyZzczOx5j/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:16:21.045303934+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:16:21.045408364+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:16:21.045474571+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:16:21.058718144+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T19:16:21.167583422+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T19:16:21.167654495+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:16:21.167679673+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T19:16:21.216841303+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:16:21.521398582+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhm+tl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcvEysrEy87QyMvKzs7G087OxM7O//qKnYuTn5mfyJ2am5zIy5mdzM3GxsvMy52ZzsbLmZrLmMyZzczOx5j/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:16:21.523614599+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T19:16:22.758082256+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:16:23.007831091+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:16:23.007958989+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T19:16:23.007983617+00:00] env: single environment available; selecting it
+[2026-10-24T19:16:23.009299203+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T19:16:23.057325866+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:16:23.074420535+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:16:23.387319793+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhm+tl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcvEysrEy87QyMvKzs7G087OxM7O//qKnYuTn5mfyJ2am5zIy5mdzM3GxsvMy52ZzsbLmZrLmMyZzczOx5j/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:16:23.387668593+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T19:16:24.951556130+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:16:25.333995878+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:20:27.943372778+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:20:27.943494516+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:20:27.943559259+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:20:27.979960838+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:20:29.566748640+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:20:29.874251324+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:20:33.748336951+00:00] new_task: created id=task_e_6add05000eb4832395c9a37137f6daf1 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=75581
+[2026-10-24T19:21:06.429631320+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:21:06.429718494+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:21:06.429763164+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:22:00.997810196+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:22:00.997927678+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:22:00.997995691+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:22:38.876186885+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:22:38.876274052+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:22:38.876322588+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:25:07.103771299+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:25:07.103899500+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:25:07.103954444+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:28:06.650326813+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:28:06.650444229+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:28:06.650608150+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:28:06.690334883+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:28:09.194186893+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:09.497550005+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:09.928643542+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlau18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcrEzMrEy8vQxcvFzsvI087OxM7O//qKnYuTn5mfyJ2am5yYnc2YzsybxsvMy5ydmpnNnMecy5qZmp3Mzpv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:28:11.487212277+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:28:11.487293997+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:28:11.487341278+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:28:11.491303830+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) dumb (codex_cloud_tasks_tui)
+[2026-10-24T19:28:11.561092640+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T19:28:11.561173101+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:28:11.561214620+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T19:28:11.568386618+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:28:11.907703546+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlau18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcrEzMrEy8vQxcvFzsvI087OxM7O//qKnYuTn5mfyJ2am5yYnc2YzsybxsvMy5ydmpnNnMecy5qZmp3Mzpv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:28:11.907929014+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T19:28:13.261069496+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:13.261226112+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T19:28:13.261253835+00:00] env: single environment available; selecting it
+[2026-10-24T19:28:13.261320504+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T19:28:13.301474772+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T19:28:13.529862807+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:13.665427728+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlau18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcrEzMrEy8vQxcvFzsvI087OxM7O//qKnYuTn5mfyJ2am5yYnc2YzsybxsvMy5ydmpnNnMecy5qZmp3Mzpv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T19:28:13.665717386+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T19:28:13.823186094+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:14.748114493+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:28:15.032426143+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T19:29:23.782713689+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:29:23.782821911+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:29:23.782886150+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:30:58.269040742+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:30:58.269188348+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:30:58.269285595+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:31:44.235790363+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:31:44.235897309+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:31:44.235962393+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:39:05.196652221+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:39:05.196746590+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:39:05.196830004+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:40:44.269665604+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:40:44.269905342+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:40:44.270060447+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:40:57.545243570+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T19:40:57.545359410+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T19:40:57.545459689+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:10:32.436204494+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:10:32.436368695+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:10:32.436459709+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:10:32.465025966+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:10:34.078774874+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:10:34.389145740+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:10:38.439003937+00:00] new_task: created id=task_e_6add10bc46a88323b3c8794e174ccc59 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=82964
+[2026-10-24T20:10:40.237964738+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:10:40.238055271+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:10:40.238103510+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:10:40.265862604+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:10:42.301985879+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:10:42.637456429+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:10:46.616258871+00:00] new_task: created id=task_e_6add10c4d46483238ac6be17033d390f env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=95830
+[2026-10-24T20:52:57.127936662+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:52:57.129588227+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:52:57.129674228+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:52:57.131223814+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:52:57.131327676+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:52:57.131395308+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:53:18.200187729+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:53:18.200315080+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:53:18.200376840+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:10.488449362+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:55:10.488535373+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:10.488585936+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:10.517763518+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:55:11.922338521+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:12.215217969+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:12.618175281+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhkWxF8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcnEysvEzMrQyMXIzMjO087OxM7O//qKnYuTn5mfyJ2am5rMzZuczM6bxsvMy5ybxseazcfIzczJxZrGm8v/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T20:55:15.792460709+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:55:15.792562722+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.792626866+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.799500347+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:55:15.799602305+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.799661457+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.815098911+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:55:15.815236361+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.815301118+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.820240609+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:55:15.820333959+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.820393976+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:55:15.833645831+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:55:15.849456737+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:55:15.852419827+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:55:15.865194410+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T20:55:17.183667969+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:17.213597674+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:17.522889723+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:17.539971649+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:17.540245183+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:17.962837649+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:18.006599379+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:18.267168621+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T20:55:21.307434068+00:00] new_task: created id=task_e_6add1b3742188323a1078831e8fcf92d env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=74483
+[2026-10-24T20:55:21.504007379+00:00] new_task: created id=task_e_6add1b37ccfc8323b130e891c21c7f74 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=74406
+[2026-10-24T20:55:22.118565733+00:00] new_task: created id=task_e_6add1b37f55c8323851682c1351f7cae env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=80721
+[2026-10-24T20:55:22.531739645+00:00] new_task: created id=task_e_6add1b38524483239eebca79fd635267 env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=74173
+[2026-10-24T20:57:05.603491182+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:57:05.603740862+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:05.603822095+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:05.613249277+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:57:05.613328504+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:05.613374986+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:05.628568193+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:57:05.628682025+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:05.628745174+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:06.195549633+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T20:57:06.195626119+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T20:57:06.195676656+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.070570959+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:21.070703824+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.070777109+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.076756067+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:21.076877459+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.076949997+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.077036636+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:21.077145177+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:21.077211536+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:22.504302893+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:22.504403912+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:22.504466885+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.112098718+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:43.112226133+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.112349260+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.118383580+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:43.118483455+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.118546884+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.126792556+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:00:43.126889676+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:00:43.126954781+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:03:59.879254914+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:03:59.880149579+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:03:59.881488297+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:04:29.106577594+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:04:29.106685480+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:04:29.106734430+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:19.741410033+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:43:19.742674221+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:19.742749857+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:21.021982089+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:43:21.022086934+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:21.022177903+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:21.563003857+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:43:21.563111773+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:21.563203878+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:43:21.985683337+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlby18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcjEysbEy8zQxszGzM3G087OxM7O//qKnYuTn5mfyJ2am5nNyM6ay5rKxsvMy8XInMycxsjFnJiYmsiZncv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T21:44:40.152098386+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:44:40.152215819+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:44:40.152263349+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:50:05.116910564+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T21:50:05.117003072+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:50:05.117048571+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T21:50:05.120807795+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) xterm-256color (codex_cloud_tasks_tui)
+[2026-10-24T21:50:05.207220951+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T21:50:05.207330373+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T21:50:05.207383698+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T21:50:05.207411889+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T21:50:05.847745440+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlby18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcjEysbEy8zQxszGzM3G087OxM7O//qKnYuTn5mfyJ2am5nNyM6ay5rKxsvMy8XInMycxsjFnJiYmsiZncv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T21:50:05.847881802+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T21:50:06.583245318+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T21:50:06.931152587+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T21:50:07.353678761+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T21:50:07.353826201+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T21:50:07.353853089+00:00] env: single environment available; selecting it
+[2026-10-24T21:50:07.354016101+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T21:50:07.388500472+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T21:50:07.745509995+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlby18DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcjEysbEy8zQxszGzM3G087OxM7O//qKnYuTn5mfyJ2am5nNyM6ay5rKxsvMy8XInMycxsjFnJiYmsiZncv/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T21:50:07.745681267+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T21:50:08.784905914+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T21:50:09.111902093+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T22:01:30.502535691+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-10-24T22:01:30.502708874+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T22:01:30.502758603+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-10-24T22:01:30.506255094+00:00] startup: wham_force_internal=false ua=codex_vscode/0.161.0 (Ubuntu 24.4.0; x86_64) xterm-256color (codex_cloud_tasks_tui)
+[2026-10-24T22:01:30.581456587+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T22:01:30.581718152+00:00] env: git origins: [SanitizedGitUrl("https://github.com/qw2811569/jcv-podcast.git")]
+[2026-10-24T22:01:30.581773844+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T22:01:30.581800443+00:00] env: GET https://chatgpt.com/backend-api/wham/environments/by-repo/github/qw2811569/jcv-podcast
+[2026-10-24T22:01:30.980722756+00:00] http.list_tasks: env=<all> limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlezV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcfEzsfEzsrQxcnNysfF087OxM7O//qKnYuTn5mfyJ2am5nJnMaYy8jGxsvMy8XLzc7KnZ3Hzc3Gx8Wdms7/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T22:01:30.980889634+00:00] refresh.apply: env=<all> count=20
+[2026-10-24T22:01:32.116631913+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T22:01:32.301036531+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T22:01:32.301185226+00:00] env: by-repo returned 1 env(s) for qw2811569/jcv-podcast
+[2026-10-24T22:01:32.301206658+00:00] env: single environment available; selecting it
+[2026-10-24T22:01:32.301350804+00:00] env.select: autodetected id=6ad1968ccfd48191988f35f28ba7b8a8 label=jcv-p3-review
+[2026-10-24T22:01:32.329293723+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-10-24T22:01:32.409272577+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T22:01:32.648783074+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhlezV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzcfEzsfEzsrQxcnNysfF087OxM7O//qKnYuTn5mfyJ2am5nJnMaYy8jGxsvMy8XLzc7KnZ3Hzc3Gx8Wdms7/#ISV:2#IEO:65567#QCF:8#CID:2 items=20
+[2026-10-24T22:01:32.648918553+00:00] refresh.apply: env=6ad1968ccfd48191988f35f28ba7b8a8 count=20
+[2026-10-24T22:01:34.558062211+00:00] env: status=200 OK content-type=application/json
+[2026-10-24T22:01:34.874086422+00:00] env: status=200 OK content-type=application/json

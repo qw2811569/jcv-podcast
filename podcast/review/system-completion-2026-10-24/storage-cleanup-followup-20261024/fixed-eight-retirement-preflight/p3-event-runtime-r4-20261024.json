@@ -1,0 +1,60 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+  "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+  "branch": "refs/heads/p3/event-runtime-r4-20261024",
+  "branch_ref_head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "tracked_changes": [],
+  "porcelain_entries_count": 2,
+  "porcelain_sha256": "1aa5831083831a9e25c5e40c15e9e705734f2ea7b757d4f621d2e325a905278e",
+  "unique_leaves": [
+    {
+      "path": "error.log",
+      "git_class": "untracked",
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 13168875,
+      "device": 2049,
+      "bytes": 3112,
+      "allocated_bytes": 4096,
+      "mtime_ns": 1792808691097278287,
+      "ctime_ns": 1792808691097278287,
+      "atime_ns": 1792808117929311871,
+      "nlink": 1,
+      "type": "file",
+      "sha256": "994c4c5500be2c8e92827737be938af3bded5474239d114f47398dd2842fd6c5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/__pycache__/dispatch.cpython-312.pyc",
+      "git_class": "ignored",
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 13168937,
+      "device": 2049,
+      "bytes": 12386,
+      "allocated_bytes": 16384,
+      "mtime_ns": 1792808195483259464,
+      "ctime_ns": 1792808195483259464,
+      "atime_ns": 1792808357562297983,
+      "nlink": 1,
+      "type": "file",
+      "sha256": "dc900ed7d5efbbb257d3d66800bb8301c0af67aee128a04dee376fd6c6a60086"
+    }
+  ],
+  "unique_leaf_count": 2,
+  "unique_payload_regular_bytes": 15498,
+  "unique_symlink_count": 0,
+  "owner_status": "closed-or-active status must be joined to actual root adoption/proc/source locator; filename alone is not proof",
+  "restore_exact_commit_argv": [
+    "git",
+    "--git-dir",
+    "/home/chenkuichen/app/jcv-podcast/.git",
+    "worktree",
+    "add",
+    "--detach",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+    "5b616ce097494199655bf7bc1e06bbf6aaeff8a9"
+  ]
+}

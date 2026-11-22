@@ -1,0 +1,95 @@
+{
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024",
+  "node": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+  "verification_commands": [
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/audit.py",
+        "before"
+      ],
+      "exit": 0,
+      "output": "before.json initially; exact lossless bytes archived as before.json.gz, see initial-snapshot-compression.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/prepare-witness.py"
+      ],
+      "exit": 0,
+      "output": "witness-diffs.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/prepare-boundary-retry.py"
+      ],
+      "exit": 0,
+      "output": "positive-boundaries-fixture-diff.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/controller-audit.py"
+      ],
+      "exit": 0,
+      "stdout": "controller-audit.stdout",
+      "stderr": "controller-audit.stderr"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/results.py"
+      ],
+      "exit": 0,
+      "stdout": "results.stdout",
+      "stderr": "results.stderr"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/audit.py",
+        "after"
+      ],
+      "exit": 0,
+      "stdout": "audit-after.stdout",
+      "stderr": "audit-after.stderr"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/finalize.py"
+      ],
+      "exit": 0,
+      "output": "final-verification.json / evidence-manifest.json; stdout in tool transcript"
+    }
+  ],
+  "test_and_dependency_actual_argv_env_streams_exit": [
+    "consumers.invocation.json",
+    "dependency-verification.invocation.json",
+    "friday-compatibility.invocation.json",
+    "matrix.invocation.json",
+    "normal.invocation.json",
+    "positive-boundaries-complete-fixture.invocation.json",
+    "positive-boundaries.invocation.json"
+  ],
+  "failed_read_attempts": [
+    {
+      "command": "initial grouped git diff / snippets / review-candidate / author after-normal invocation exploration",
+      "exit": 1,
+      "caveat": "pre-compaction tool output truncated; not a successful verification receipt, no recreated raw or invented exact argv"
+    },
+    {
+      "argv": [
+        "cat",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/report.md",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/summary.json"
+      ],
+      "exit": 1,
+      "reason": "Reports are sealed in candidate evidence, not controller directory; subsequently read real candidate copies",
+      "raw_location": "tool transcript only"
+    }
+  ],
+  "read_only_exploration": "Other pwd/hostname/shared-context check, cat/sed/rg/git diff/show/ls/head/wc/du commands are in tool transcript; they are not test invocations and truncated output is not asserted complete. No unavailable initial raw has been fabricated.",
+  "historical_negative_evidence": "Old R1/R2 and B7 failed setup streams retained at original paths/reference; no writes outside this own output root. No rerun or repair of old failures."
+}

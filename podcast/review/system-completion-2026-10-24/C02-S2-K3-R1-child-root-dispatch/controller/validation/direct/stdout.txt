@@ -1,0 +1,22 @@
+✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (59.643695ms)
+✔ L2 legacy nonzero, null timeout and real timeout outcomes (142.904527ms)
+✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (12.100722ms)
+✔ L4 inherited fd, surviving descendant result, and pgid protection (350.945474ms)
+✔ G1 guard encloses actual start and synchronous bookkeeping only (49.648512ms)
+✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (283.48494ms)
+✔ S2 guarded log-fd close failure owns, observes, and drains the real child (256.115912ms)
+✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (66.623427ms)
+✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (511.393486ms)
+✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (765.755619ms)
+✔ B1 transparent OS barrier detects drift before guard (56.162644ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2581.273759},{"event":"request","monotonic_ms":2585.4161},{"event":"ack","monotonic_ms":2622.73768},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2622.8388}]
+✔ B2 transparent OS barrier rechecks bytes immediately before actual start (54.027402ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2636.392326},{"event":"request","monotonic_ms":2642.249487},{"event":"ack","monotonic_ms":2685.221536},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2685.294826},{"event":"guard-check","monotonic_ms":2685.507487}]
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2734.785972

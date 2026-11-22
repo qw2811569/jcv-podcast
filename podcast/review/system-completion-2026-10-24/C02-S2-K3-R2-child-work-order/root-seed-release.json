@@ -1,0 +1,44 @@
+{
+  "schema": "k3-r2-root-seed-release/v1",
+  "issued_at": "2026-10-24T06:44:11.936807+00:00",
+  "decision": "SEED_RELEASE",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "candidate_branch": "p3/calendar-child-k3-20261024",
+  "candidate_head": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "accepted_root": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "starting_source_status": "NATIVE_R1_UNACCEPTED_PRESERVED_PROGRESS",
+  "verified_source_worktree_and_index": 2,
+  "verified_prior_refs": 4,
+  "verified_addendum_files": 5,
+  "approved_inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/draft.md",
+      "bytes": 4017,
+      "sha256": "49146f26590214c331f0fc4cd2e75d154b01dc2f9d8702785b115d3ba4519ca0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/pins.json",
+      "bytes": 1950,
+      "sha256": "dbc8fb4d22a50ba8c564220bb272de475bd6b40b9573128ed6585d7e8ae87c25"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/manifest.json",
+      "bytes": 949,
+      "sha256": "fdf857c32205c6bed10d724bc2b48acf9deecd270425a0f0c141677130d1d360"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-work-order/addendum/addendum.md",
+      "bytes": 1399,
+      "sha256": "e31afa3de0ac67df92642466433c98b3332a5ab15baf24855352275c08510144"
+    }
+  ],
+  "product_scope": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "seed_permission": "same existing worktree only; preserve current two native source bytes and exact necessary refs, work order, addendum and this release in one explicit seed commit; push; deliver complete required-input census and remote commit to root. No product implementation by controller. No new worktree. No Cloud submit until separate SUBMIT_RELEASE after root independently git-shows all required seed files.",
+  "source_permission_after_submit": "Real Cloud author may immediately implement the two approved files; seed-phase waiting language must not stop authorized author.",
+  "cleanup_facts": "When FD cleanup cannot safely finish, use stable CHILD_START_CLEANUP_INCOMPLETE with cause===originalError and log_fd_closed:false; group_gone must report actual child-group result, including true if child gone. Normal clean drain preserves original error identity. Never close foreign/reused/inherited FD or claim gone from zombie alone. Cooperative guard and FD ownership boundary; no unlimited retries.",
+  "mandatory_addendum": "Latch every guarded start failure, including no-child openSync/synchronous spawn throw. Swallowed start errors must reject bounded with original Error identity, no pending/127/false cleanup wrapper for no-child.",
+  "validation": "Preserve all historical raw RED and per-version PASS; after source complete one Node24 direct, card and rescue focused run each, then original Pi source review; no acceptance/full K/S2/native claims before root decision."
+}

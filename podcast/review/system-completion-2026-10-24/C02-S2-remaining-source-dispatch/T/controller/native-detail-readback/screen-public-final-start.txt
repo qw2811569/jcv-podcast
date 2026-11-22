@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 96%───────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  ╭ Assistant response  • Completed                 │       │
+│  [PEND│  │ ### Summary                                     │       │
+│  jcv-p│  │                                                 │       │
+│  no di│  │ • Added closed calendar-source descriptor parsingand   │       │
+│       │  │   binding validation to the MISSED issuance consumer,th  │       │
+│  [PEND│  │   fenced settlement/index publication behind a fresh     │       │
+│  jcv-p│  │   synchronous source leaf while retaining the existing    │       │
+│  no di│  │   settlement lock and authority rechecks.                 │       │
+│       │  │                                                           │       │
+│  [PEND│  │                                                           │       │
+│  jcv-p│  │ • Added canonical shared settlement locking, locked inde  │       │
+│  no di│  │   /issuance/definition readback, and source-leaf fencing  │       │
+│       │  │   the research-mainline settlement writer.                │       │
+│       │  │                                                           │       │
+│       │  │                                                           │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

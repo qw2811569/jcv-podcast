@@ -1,0 +1,27 @@
+{
+  "contract": "k2-admission-order-proof/v1",
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs",
+    "/workspace/jcv-podcast"
+  ],
+  "cwd": "/workspace/jcv-podcast",
+  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node": "v22.22.2",
+  "pid": 5817,
+  "ppid": 5193,
+  "platform": "linux",
+  "arch": "x64",
+  "hostname": "488a81298ada",
+  "started_at": "2026-10-24T13:34:12.022Z",
+  "status": "FAIL",
+  "finished_at": "2026-10-24T13:34:12.131Z",
+  "error": {
+    "name": "Error",
+    "code": null,
+    "critical": null,
+    "message": "TPEx content token was not unique",
+    "stack": "Error: TPEx content token was not unique\n    at assert (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:21:64)\n    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:69:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+    "cause": null
+  }
+}

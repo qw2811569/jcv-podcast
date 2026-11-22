@@ -1,0 +1,25 @@
+{
+  "schema": "V-original-R1-final-root-disposition/v1",
+  "at": "2026-10-24T16:50:53.067158+00:00",
+  "decision": "REJECT_V_R1_RED_AND_INCOMPLETE",
+  "Pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "Pi_recheck_used": 1,
+  "report_sha256": "39081712fb5f2179e79f352d403f7e556f9cc35a7eaa75ea55bb12be5384b724",
+  "report_bytes": 3795,
+  "root_read_full_report": true,
+  "initial_container_metadata_noop_retained": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "actual_R1_container": "task_e_6adcd662df908323a7a516694738626f",
+  "actual_focused": {
+    "tests": 63,
+    "pass": 59,
+    "fail": 4,
+    "skip": 0
+  },
+  "all_six_original_points": "OPEN, local improvements retained as unaccepted evidence",
+  "original_R1_used": true,
+  "automatic_third_container": false,
+  "automatic_repair": false,
+  "source_accepted": false,
+  "physical_apply": false,
+  "all_final_gates_held": true
+}

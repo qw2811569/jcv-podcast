@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-24T07:43:58.224714+00:00",
+  "status": "PASS_NECESSARY_LOCAL_CAPABILITIES",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "platform": "Linux-7.0.0-1014-gcp-x86_64-with-glibc2.39",
+  "physical_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "controller_preflight_pid": 8627,
+  "own_proc_children_path": "/proc/8627/task/8627/children",
+  "own_proc_children_read": "",
+  "proc_mounted": true,
+  "get_child_subreaper_exit": 0,
+  "current_subreaper_flag": 0,
+  "prctl_query_only_no_set": true,
+  "node": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+  "node_version": "v24.13.1",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 23537,
+      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e",
+      "git_blob": "52e10de7f03903a7ae1a9f800c38d211041b8696",
+      "exact": true
+    }
+  ],
+  "readonly_regions_exact": true,
+  "sealed109_package_untouched": true,
+  "capability_limit": "Readable current own children file and supported GET_CHILD_SUBREAPER prove necessary local access only; do not establish historical Cloud child visibility or explain CloudRED."
+}

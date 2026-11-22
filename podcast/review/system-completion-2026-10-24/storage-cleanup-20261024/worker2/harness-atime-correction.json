@@ -1,0 +1,6 @@
+{
+  "initialScriptSha256": "8417232e6ad9cc698c2cf20c8d494aa7a550e710b4a62e3ee53253913d75f437",
+  "error": "stat_result equality included atime; read_bytes updated atime on AGENTS.md",
+  "scope": "audit harness mistake before any deletion; no source defect claimed",
+  "correction": "compare dev/inode/mode/uid/gid/nlink/size/blocks/mtime_ns/ctime_ns; access-time is expected to change while reading"
+}

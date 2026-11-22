@@ -1,0 +1,31 @@
+{
+  "owner": "CoreRecovery",
+  "task_id": "task_e_6add10bc46a88323b3c8794e174ccc59",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6add10bc46a88323b3c8794e174ccc59",
+    "--attempt",
+    "1"
+  ],
+  "pid": 1121235,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T20:53:18.066591+00:00",
+  "started_at_ns": 1792875198066585562,
+  "completed_at_utc": "2026-10-24T20:53:20.580925+00:00",
+  "completed_at_ns": 1792875200580312270,
+  "elapsed_ns": 2513726708,
+  "exit": 0,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/native-full.stdout",
+  "stdout_bytes": 672158,
+  "stdout_sha256": "a545cf2a5d9ca6b8d60ed3af5985f370759b6bbe746d56750ad3389f61f4b479",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/native-full.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+  "attempt": 1,
+  "one_full_only": true,
+  "physical_apply": false,
+  "source_accepted": false
+}

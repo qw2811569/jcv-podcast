@@ -1,0 +1,17 @@
+{
+  "schema": "p3-one-use-fixed-seven-execution/v1",
+  "started_at": "2026-10-24T06:35:11.082305+00:00",
+  "private_archived_trees": 0,
+  "private_payload_bytes": 0,
+  "removed_trees": [],
+  "private_manifests": [],
+  "restores": [],
+  "force_or_git_clean": false,
+  "other_worktrees_retired": false,
+  "status": "STOPPED_NO_FORCE_PRESERVED",
+  "finished_at": "2026-10-24T06:35:25.948262+00:00",
+  "error": {
+    "name": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024'"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644,098800eea69cc20b0b42c9d37ee268b26f100262,podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md"
+  ],
+  "temporary_index": true,
+  "at_utc": "2026-10-24T18:33:24.257879+00:00",
+  "ended_at_utc": "2026-10-24T18:33:24.317934+00:00",
+  "elapsed_ns": "60062113",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

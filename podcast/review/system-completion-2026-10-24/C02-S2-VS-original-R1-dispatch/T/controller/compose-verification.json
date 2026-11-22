@@ -1,0 +1,108 @@
+{
+  "schema": "T-original-R1-compose-exact-verification/v1",
+  "at_utc": "2026-10-24T18:06:13.524382+00:00",
+  "status": "PASS_METADATA_ONLY_NO_SUBMIT",
+  "actual_bytes": 124529,
+  "actual_sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777",
+  "official_compose_invocations": 1,
+  "official_compose_exit": 0,
+  "first_controller_assertion_note": "Initial controller verification expected the AI_CONTEXT file as a contiguous substring. Official compose intentionally inserts native launcher identity before its END marker (shared-context.py:254-266). That assertion failed after successful compose; original compose-native.json preserved. This verification exactly reconstructs official formatter output and recovers the source context bytes by removing only that single documented identity insertion. No recompose/product test/model/Cloud call.",
+  "exact_official_output_reconstructed": true,
+  "complete_source_context_recovered_exact": {
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "one_shared_context_block": true,
+  "native_launcher_identity": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。",
+  "body_once": true,
+  "preamble_once": true,
+  "all_missing_authorities_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/T-work-order.md",
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05",
+      "actual_offset": 69608,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "actual_offset": 63327,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "actual_offset": 85939,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "actual_offset": 92605,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "actual_offset": 100942,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa",
+      "actual_offset": 58460,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/report.md",
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+      "actual_offset": 76176,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/root-disposition.json",
+      "bytes": 639,
+      "sha256": "f32fc0d27f3a71d56878bfb1cb544940e0f0ba11a6b5cd246e507934c6150e65",
+      "actual_offset": 78619,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "actual_offset": 79317,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8",
+      "actual_offset": 84500,
+      "full_once": true
+    }
+  ],
+  "new_workorder_once": true,
+  "hard_native_argv_utf8_limit": 131071,
+  "Root_actual_max_bytes": 125000,
+  "additional_Root_header_budget": 471,
+  "NUL_free": true,
+  "UTF8_roundtrip": true,
+  "source_test_product_commands": 0,
+  "Cloud_Pi_model_submit": 0,
+  "Git_seed_index_refs_writes": 0,
+  "3HEAD_2index_unchanged": true,
+  "protected_after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "c02-s2-forward-971-appendix-manifest/v1",
+  "at": "2026-10-24T03:44:10.118618+00:00",
+  "current_head": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "accepted_reference": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "v2_package_original_exact": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/review-package-v2.json",
+    "bytes": 10765,
+    "sha256": "c6260e50739e9b45f325ee4c03ae11f416f5579df545861808cb86e358e608b7"
+  },
+  "v2_sealed_own_pin_count_exact": 15,
+  "all75_current_exact_971": true,
+  "only_shared_two_changed_from_e498": true,
+  "source_gitref_progress_mutations": 0,
+  "Cloud_Pi_new_WT_calls": 0,
+  "historical_raw_copies": 0,
+  "runtime_dependency_validation": "NOT_RUN; static proposed sparse only",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/README.md",
+      "bytes": 4267,
+      "sha256": "62bda01ff8b4791787db46006eb629ca9c8fece6d9c6d3b13a37955c9d8b0af2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/build-forward-readback.py",
+      "bytes": 12603,
+      "sha256": "409ece0ba7cd5b19d9a5103d82aa755a0dae4dca43ba51dae9766770ebff5d80"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/closure-initial-stop.json",
+      "bytes": 453,
+      "sha256": "25eb0871293d7dab99c9e8505366e327c55b40df8db331fa4521849ac8326e1c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/dependency-closure-pins.json",
+      "bytes": 360859,
+      "sha256": "da6fe1da6c5fc77fc3f082685b1a8084b998345cdcfb2c79411075e8bc82c68d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/forward-source-pins.json",
+      "bytes": 44762,
+      "sha256": "09583af84a9bf78fb9f731229a5ba90bdff0fedd49dbc6c6675a6fa72344a234"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/shared-two-accepted.diff",
+      "bytes": 6996,
+      "sha256": "554a98a3d1835099bbc6786a9a51ecc256b5fa62b680d470eed9a6122d061636"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/sparse-dependency-recommendation.json",
+      "bytes": 11778,
+      "sha256": "50fbdeeb1e453cc7b9cd5a9663191296b531fab3c5605c64c4cf768cc903d581"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/suggested-sparse-patterns.txt",
+      "bytes": 26684,
+      "sha256": "aba7f66b7d0245577aade53c9f5374ea9fd679d6c1320bd993f4ee536e6b1fd5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/forward-971/suggested-sparse-with-known-large-patterns.txt",
+      "bytes": 26948,
+      "sha256": "ac03ff178289eab7905cc2f7889dc62014a59610fca50020a452ae6590897452"
+    }
+  ],
+  "total_appendix_bytes": 495350
+}

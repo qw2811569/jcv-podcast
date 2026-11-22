@@ -1,0 +1,35 @@
+{
+  "schema": "SC-current-execution-original-round-limits/v1",
+  "at": "2026-10-24T15:52:13.721202+00:00",
+  "authoritative_lines": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "line": 27,
+      "text": "原一次實作、一次獨立初審、至多一輪 targeted fix／原整合額度不重置。這是原 S-C 唯一 R1，原初票與獨立初審已用；目前 R1 尚未使用。不能把五組缺陷拆成多輪、只修語法跑一次再補其他 source，也不能買新 probe／harness／大 suite 重試。"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "line": 94,
+      "text": "Root command-amendment **只移 controller-only --import loader**，其餘 test path／concurrency／cases／firstRED規則保。未收到本票 SUBMIT_RELEASE 不執行；收到後 final source/tests/proof 靜態全齊才跑唯一："
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "line": 102,
+      "text": "原 R1 本票 focused 至多一次；第一個新 RED 保完整 stdout/stderr/footer/partial/missing 即停，**執行後不再改任何 source/test/expected/fixture**、不重跑、不擴 suite、不額外 syntax probe。保17 OTHER_ASSERTION 未歸因者的真失敗block，改後實際結果如實記，不能用原 syntax 解釋剩失敗或硬寫全綠。成功也不擴測。"
+    }
+  ],
+  "original_budget": {
+    "initial_implementation_used": true,
+    "unique_initial_Pi_completed": 1,
+    "initial_Pi_verdict": "REJECT",
+    "original_targeted_fix_used": false,
+    "original_targeted_fix_max": 1,
+    "first_new_RED_stop": true,
+    "budgets_reset": false,
+    "Root_SUBMIT_RELEASE_required": true
+  },
+  "metadata_empty_delivery_does_not_authorize_reexecution": true,
+  "Root_decides_actual_run_and_budget_from_receipts": true,
+  "no_budget_reset": true,
+  "PREPARE_ONLY": true
+}

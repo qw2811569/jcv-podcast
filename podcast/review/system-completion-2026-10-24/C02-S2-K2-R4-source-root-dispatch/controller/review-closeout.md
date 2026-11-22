@@ -1,0 +1,13 @@
+# R4-SOURCE native封件／source靜態門
+
+唯一task `task_e_6adc6739a060832393a4fa348548eb28`。整體 **SOURCE_STATIC_INCOMPLETE_PENDING_ROOT／0接受**；SC01 SOURCE_STATIC_COMPLETE_PENDING_TEST，SC02仍具名source缺口。不是Pi判決或動態RED，不新R5，不補產品。
+
+08:07:16.690355Z唯一native submit CLI0/attempt1；seed6aedc34c59e8fd6b7478b98dfc7be18d97c05f0c。08:11:52Z真READY；08:12:05Z單次full.diff52238B，SHA2394ec1200432a4cab48ff46de369d3cc628e4682ff27f0f60100fc8e3351735。逐blob回收13native，只有helper產品實變，另12作者原件。candidate index tree0b59b426fe37715d752a23e3b00543b2524caf86；HEAD不變，六readonly/94protected/requiredinputs exact。
+
+helper33714B SHA686c5a298a346cb59657b2a8f47a4fc409e958684cd37da0d60fc6ae2b04d0ee。SC01已從同次已驗callerQ raw取得bytes輸出fulltriple，BASE null/P3→P2順序/wire不變。其API/data shape沿既定；實際API-CONTRACT與code-table原件已封。尚不冒全core已採。
+
+SC02具體靜態未完：withLock:88 mkdirSync沒有boundary，consumeLeaf:224直接呼它；若先read後祖先data成regularfile，會nativeEEXIST/ENOTDIR，不是acquire時BUSY。:93 lock metadata write失敗亦與effect共primary裸拋；sourcewrite應typed、caller effect應原identity，仍未完全分開。:209 refForExisting catch丟原fs error、BOUND_ARTIFACT_MISSING無cause。全部只source推導，controller未跑probe，不冒動態RED。精確source line見source-static-gate.json。
+
+作者REPORT明示INCOMPLETE。syntax一次exit0；唯一focused小harness Node22.22.2/exit1，在第一SC01比較錯把callerQ P2→P3當lineage P3→P2。raw actual是正確fulltriples，這是harness expectation錯，不是SC01產品失敗；後續cases未到。作者承認之後改harness但未重跑，native保的是修正後7280B檔，執行版原bytes沒保，不補造。raw stdout0B/stderr2215B/argv/runtime/exit與REPORT全保，不能把修正後檔當已跑綠。完整finite矩陣仍是後TEST票。
+
+controller只讀source/native原件與封pins，tests0，未focused5/新Pi/Cloud二派/新WT/VM/CI/API；prepare owncatch靜態門與R1同byte保持。final-source-pins.json封七產品＋finalAPI/code refs，author12原件全native-author-originals。Root裁source與後續TEST前置；不自行seed TEST或整合，fullK2/S2等均未Done。

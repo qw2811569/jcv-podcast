@@ -1,0 +1,9 @@
+{
+  "kind": "CONTROLLER_RELEASE_SCHEMA_ASSERTION",
+  "error": "AssertionError: gate decision expected SUBMIT_RELEASE but actual exact release is SUBMIT_RELEASE_UNIQUE_NATIVE_CLOUD_ATTEMPTS_1",
+  "native_exec_called": 0,
+  "preflight_called": 0,
+  "dispatch_created": false,
+  "source_or_refs_mutated": false,
+  "correction": "Use actual R4 exact signed release schema fields; same release SHA, seed, attempts and every pin rule preserved"
+}

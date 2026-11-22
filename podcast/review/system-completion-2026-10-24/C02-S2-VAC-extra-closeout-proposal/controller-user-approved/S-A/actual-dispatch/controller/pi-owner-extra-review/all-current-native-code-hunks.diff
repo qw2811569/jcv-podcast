@@ -1,0 +1,122 @@
+diff --git a/podcast/tools/collect-market-pack.mjs b/podcast/tools/collect-market-pack.mjs
+index 69973dc692cc91c2afd53444e88eac0c4f9dcee2..110fa50315fdb32b897906a028f54953e97e467d 100644
+--- a/podcast/tools/collect-market-pack.mjs
++++ b/podcast/tools/collect-market-pack.mjs
+@@ -73,92 +73,100 @@ const isoAddDays = (iso, n) => {
+ }
+ const weekdayIndex = (iso) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
+ 
+ // --week 展開成該 ISO 週的週一到週五（實際有沒有開盤由抓取結果決定）
+ let candidateDates
+ if (sessionsArg) candidateDates = sessionsArg.split(',').map((s) => s.trim()).filter(Boolean).sort()
+ else {
+   const mon = isoAddDays(weekArg, -weekdayIndex(weekArg))
+   candidateDates = [0, 1, 2, 3, 4].map((i) => isoAddDays(mon, i))
+ }
+ // 只排除已由上市、上櫃官方雙重確認的休市日；來源故障不得推成休市。
+ candidateDates = candidateDates.filter((date) => !confirmedDualMarketClosure(date))
+ 
+ // The operation, including its real requested range, is fixed before the first
+ // official read.  Re-reading with requiredRange binds this invocation rather
+ // than merely proving that some calendar binding exists.
+ if (calendarHandle && candidateDates.length) {
+   calendarHandle = readCalendarSourceBinding({
+     podcastDir: fs.realpathSync(sourceRoot),
+     bindingRef: calendarHandle.binding_ref,
+     episode: sourceEpisode,
+     requiredRange: { from: candidateDates[0], through: candidateDates.at(-1) },
+   })
+ }
+ 
+-// First official fetch occurs only after explicit context and operation range validation.
+-{
+-  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
+-  for (const r of json) {
+-    const c = String(r.SecuritiesCompanyCode ?? '').trim()
+-    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
+-  }
+-}
+-
+ const requestedOutDir = arg('--out', path.join(podcastDir, `ep${episode}`))
+ const outDir = path.resolve(requestedOutDir)
+-const physicalRoot = fs.realpathSync(podcastDir)
+-const relativeOut = path.relative(physicalRoot, outDir)
+-if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
+-let outCursor = physicalRoot
+-for (const part of relativeOut.split(path.sep)) {
+-  outCursor = path.join(outCursor, part)
+-  if (fs.existsSync(outCursor) && fs.lstatSync(outCursor).isSymbolicLink()) throw new Error('CALENDAR_SOURCE_OUTPUT_SYMLINK')
+-}
+ const provisional = process.argv.includes('--provisional')
+ const recording = process.argv.includes('--recording')
+ const recordingInstitutionalFallbackDate = arg('--recording-institutional-fallback-date')
+ if (recordingInstitutionalFallbackDate !== null) {
+   if (!recording) {
+     console.error('--recording-institutional-fallback-date 只能與 --recording 併用；full release pack 不得放寬法人資料')
+     process.exit(2)
+   }
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(recordingInstitutionalFallbackDate)) {
+     console.error('--recording-institutional-fallback-date 必須是 YYYY-MM-DD')
+     process.exit(2)
+   }
+   const parsed = new Date(`${recordingInstitutionalFallbackDate}T00:00:00Z`)
+   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== recordingInstitutionalFallbackDate) {
+     console.error(`--recording-institutional-fallback-date 不是有效日期：${recordingInstitutionalFallbackDate}`)
+     process.exit(2)
+   }
+   if (!candidateDates.includes(recordingInstitutionalFallbackDate)) {
+     console.error(`--recording-institutional-fallback-date ${recordingInstitutionalFallbackDate} 不在本次請求日期內`)
+     process.exit(2)
+   }
+ }
+ 
++// A legacy caller may intentionally publish into an external scratch directory.
++// Calendar-bound operations, however, must be contained before the first fetch
++// (and therefore before their first possible write).  Do not impose the new
++// source-binding policy on the pre-existing unbound CLI contract.
++if (calendarHandle) {
++  const physicalRoot = fs.realpathSync(podcastDir)
++  const relativeOut = path.relative(physicalRoot, outDir)
++  if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
++  let outCursor = physicalRoot
++  for (const part of relativeOut.split(path.sep)) {
++    outCursor = path.join(outCursor, part)
++    if (fs.existsSync(outCursor) && fs.lstatSync(outCursor).isSymbolicLink()) throw new Error('CALENDAR_SOURCE_OUTPUT_SYMLINK')
++  }
++}
++
++// First official fetch occurs only after explicit context, operation range,
++// output containment, and legacy business-option validation.
++{
++  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
++  for (const r of json) {
++    const c = String(r.SecuritiesCompanyCode ?? '').trim()
++    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
++  }
++}
++
+ // 盤後才算 final：13:30 收盤，官方全表約 14:30 後才齊。
+ // R31 §B3 定案：provisional 不進 canonical，final 蓋過先跑的。
+ const nowTaipei = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'medium' }).format(new Date())
+ const todayTaipei = nowTaipei.slice(0, 10)
+ const hourTaipei = Number(nowTaipei.slice(11, 13))
+ 
+ // 官方同一交易日會在盤後修訂。2026-07-29(Wed) 實際發生 BFI82U／TPEx
+ // 法人數值改版，而舊 HTTP cache 因 key 日期相同仍回舊 payload。
+ // 每次重建 pack 都強制刷新最近 7 個日曆日；更早的歷史 raw 仍由 content hash 重現。
+ const mutableSessionFloor = isoAddDays(todayTaipei, -7)
+ const fetchSessionOfficial = (url, cacheKey, iso) => fetchOfficial(url, cacheKey, {
+   forceRefresh: iso >= mutableSessionFloor && iso <= todayTaipei,
+ })
+ 
+ const errors = []
+ const rows = []
+ const evidence = []
+ 
+ const addEvidence = (sourceId, role, market, endpoint, returnedDate, rawSha256, metricPaths, extra = {}) => {
+   evidence.push({
+     source_id: sourceId, role, market,
+     metric_paths: metricPaths,
+     endpoint, returned_date: returnedDate,
+     raw_sha256: rawSha256,
+     fetched_at: nowTaipei,

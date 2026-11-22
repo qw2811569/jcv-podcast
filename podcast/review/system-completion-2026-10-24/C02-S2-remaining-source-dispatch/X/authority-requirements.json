@@ -1,0 +1,250 @@
+{
+  "schema": "remaining-source-authority-preparation/v1",
+  "status": "PREPARED_NOT_FINAL_PAYLOAD_NOT_DISPATCHED",
+  "at_utc": "2026-10-24T16:46:41.577057+00:00",
+  "owner": "X",
+  "current_ruling": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+    "bytes": 5475,
+    "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+  },
+  "required_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/X-work-order.md",
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1",
+      "role": "ORIGINAL_TICKET_FULL_TEXT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "role": "CURRENT_AUTHORITY",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "role": "ORIGINAL_COMMON_CONTRACT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "role": "ORIGINAL_PARTITION_BUDGET",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d",
+      "role": "ORIGINAL_SCOPE_DONE",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "21aac90349f63a7167e8230a668f5575036a804c",
+        "bytes": 27413,
+        "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3",
+      "role": "ORIGINAL_41_SCOPE",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b",
+        "bytes": 71247,
+        "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d",
+      "role": "ORIGINAL_CONTRACT",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "43257fa0eac86e31b400972a71826b50d3828e10",
+        "bytes": 12673,
+        "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63",
+      "role": "ORIGINAL_43_ROWS_90_GROUPS",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "d382857a535a17d763d7e602da10163026ae2c60",
+        "bytes": 142588,
+        "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "role": "ORIGINAL_TEST_UNION",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": false
+      },
+      "historical_4ddf_equals_physical": false,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+      "bytes": 3998,
+      "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34",
+      "role": "FIXED_FLAGS_SELECTOR",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd",
+        "bytes": 3998,
+        "sha256": "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "role": "ADOPTED_CLOSED7",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "c635c59072c7b491ec644767cdbc5da048e4edbc",
+        "bytes": 3869,
+        "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+      "bytes": 4441,
+      "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011",
+      "role": "READONLY_BODY_BOUNDARY",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "7369fb1bcf0af0057ac16f956f90981ac82e43d4",
+        "bytes": 4441,
+        "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+      "bytes": 46181,
+      "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8",
+      "role": "HISTORICAL_INPUT_LOCATOR_NOT_ACTUAL_SEED",
+      "accepted84_git": {
+        "exists": false
+      },
+      "historical_4ddf_git": {
+        "exists": true,
+        "git_blob": "1b409cd2306785b2532a7eb95dbb74bd88bf3df0",
+        "bytes": 46181,
+        "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+      },
+      "historical_4ddf_equals_physical": true,
+      "actual_new_seed_git": "PENDING_ROOT_EXACT_SEED",
+      "payload_requirement": "Read exact pin in exact new seed Git; if absent inline ENTIRE required authority text; never external checkout pointer"
+    }
+  ],
+  "future_required_full_text": [
+    "Root current per-ticket SUBMIT_RELEASE/EXECUTE_NOW",
+    "Root exact new seed release and native remote readback",
+    "fresh shared-context complete native composed page at actual cwd"
+  ],
+  "new_seed": null,
+  "new_branch": null,
+  "new_tree": null,
+  "final_context": null,
+  "actual_payload_bytes": null,
+  "actual_payload_sha256": null,
+  "notes": [
+    "4ddf Git presence is historical only; must recheck exact new seed, not claim current compiled input.",
+    "All not-in-new-seed required authority must be full inline; do not silently trim contracts/financial/normal duties.",
+    "Current grant at actual prompt start overrides historical DRAFT/old first development RED/old --import clauses.",
+    "M limited API reading map is not a new stage design or authorisation for callee edits."
+  ],
+  "M_only_API_reading_map": []
+}

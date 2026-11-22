@@ -1,0 +1,3 @@
+Root現在正式放行X原唯一R1 targeted fix，立即實作原2prod/2tests全部修正及25groups並交真raw，不停在metadata。唯一source是d3406a716b22b4da42b5c589d7a9ade867fff59b/tree222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268/branch p3/s2-original-r1-author-inputs-20261025；code與a193原20native同byte，只加3份完整readonly authority，須依新receipt在本checkout Git全文exact讀。歷史source身份/表格/首次DRAFT等待由本current grant覆蓋，scope/Done/負件不減。
+
+完整初Pi4614、Root X boundary ruling、common R1 ruling全部有效；保Notion同步initiation在leaf/await在外成立方向，不因async字樣亂改。3dev＋freeze後原兩paths/concurrency1/unfiltered final恰一次，final首RED/partial/missing保原停，跑後0改版/重跑。0自派/新Cloud/Pi/外owner，0新schedule/Drive/prewritegrant；你不是唯一作業者，不revert他人。原一次R1/一次Pi與全部normal/兩OS/接受門不增不reset。

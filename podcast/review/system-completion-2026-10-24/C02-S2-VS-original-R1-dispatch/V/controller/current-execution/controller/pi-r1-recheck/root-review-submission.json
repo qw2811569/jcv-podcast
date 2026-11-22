@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-24T16:28:48.340227+00:00",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "kind": "unique_original_R1_recheck",
+  "base_bytes": 114882,
+  "base_sha256": "68a642a220c47d1f99e5c76ef311011e4bcca849724623f84a7ab5f5f78a6d62",
+  "actual_bytes": 115159,
+  "actual_sha256": "59ee297e7daca336adbd5ef0cac53b93ff494394fec5e2b6fa72684c262343e4",
+  "root_read_all_new_hunks_tests_raw_guards": true,
+  "tools_allowed": false,
+  "new_implementation_authorized": false
+}

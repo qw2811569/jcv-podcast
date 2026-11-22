@@ -1,0 +1,104 @@
+{
+  "schema": "p3-root-two-review-worktree-retirement/v1",
+  "started_at": "2026-10-24T06:08:38.724044+00:00",
+  "status": "COMPLETED_NO_FORCE_BRANCHES_PRESERVED",
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+      "branch": "refs/heads/p3/event-runtime-r4-review-20261024",
+      "allocated_bytes": 936501248,
+      "inodes": 12930,
+      "fresh_tracked_exact": 11820,
+      "census_sha256": "5308092f48af79aa884ac749cd79ba41efca8b4f51b9fc21af6d84a5f00828c8",
+      "commands": {
+        "root_fresh_no_force_remove_argv": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024"
+        ],
+        "restore_preserved_branch_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+          "p3/event-runtime-r4-review-20261024"
+        ],
+        "restore_exact_detached_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "--detach",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+          "f690c0978cf92c3b2551b7a54842fc52f9210163"
+        ]
+      },
+      "remove_exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+      "branch": "refs/heads/p3/calendar-fresh-s1-review-20261024",
+      "allocated_bytes": 934273024,
+      "inodes": 12788,
+      "fresh_tracked_exact": 11684,
+      "census_sha256": "7f07510040cb636f09dce7bd442862c58cca4e90f7713cff63f2a9f74348a2fa",
+      "commands": {
+        "root_fresh_no_force_remove_argv": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+        ],
+        "restore_preserved_branch_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+          "p3/calendar-fresh-s1-review-20261024"
+        ],
+        "restore_exact_detached_argv": [
+          "git",
+          "--git-dir",
+          "/home/chenkuichen/app/jcv-podcast/.git",
+          "worktree",
+          "add",
+          "--detach",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+          "3333a607522f625708b7eaf38a8f5399feda29cb"
+        ]
+      },
+      "remove_exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "available_before": {
+    "/": 33921171456,
+    "/mnt/data": 11208536064
+  },
+  "finished_at": "2026-10-24T06:08:41.768939+00:00",
+  "reclaimed_allocated_bytes": 1870774272,
+  "unique_inode_count": 25718,
+  "protected_sources_unchanged": 12,
+  "available_after": {
+    "/": 35795689472,
+    "/mnt/data": 11208536064
+  },
+  "previous_reported_cleanup_bytes": 12615839744,
+  "cumulative_reported_cleanup_bytes": 14486614016,
+  "accounting": "allocated target bytes; df is concurrent net change and not attributed wholesale"
+}

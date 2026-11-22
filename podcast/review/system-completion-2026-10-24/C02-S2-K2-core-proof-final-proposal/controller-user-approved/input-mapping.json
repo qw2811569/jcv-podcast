@@ -1,0 +1,193 @@
+{
+  "schema": "K2-core-three-native-input-mapping-plan/v1",
+  "at": "2026-10-24T18:28:43.370748+00:00",
+  "status": "ROOT_MAPPING_PLAN_NO_NEW_SEED_CREATED",
+  "approved_parent": {
+    "commit": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3"
+  },
+  "native_three_inputs": [
+    {
+      "source_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+      "source_bytes": 34358,
+      "source_sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "native_task_id": "task_e_6adcb3630b508323a91a62b4782cbe6b",
+      "native_blob_id": "c2f2b046787899f1421d4c1ae321811c99559ef7",
+      "native_blob_recomputed_exact": true,
+      "local_object_present_at_readback": false,
+      "old_native_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/executed-helper.mjs",
+      "old_native_product_path_was_absent": true,
+      "new_product_path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "parent_before": {
+        "path": "podcast/tools/lib/calendar-source-binding.mjs",
+        "bytes": 34204,
+        "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+        "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+        "exact_original_catalog": true
+      },
+      "difference_bytes": 154,
+      "diff_hunks": [
+        "@@ -125 +125 @@\n",
+        "@@ -127,0 +128,4 @@\n",
+        "@@ -202,0 +207 @@\n"
+      ],
+      "added_lines": 6,
+      "deleted_lines": 1,
+      "source_artifact_stat": {
+        "dev": "2049",
+        "inode": "12589126",
+        "nlink": 1
+      },
+      "classification": "USER_AUTHORIZED_UNACCEPTED_REVIEW_INPUT_FOR_ROOT_EXACT_MAPPING",
+      "Root_may_create_missing_object_from_preserved_bytes_then_verify_native_oid": true,
+      "controller_product_apply_or_object_write": false,
+      "transport_sizes": {
+        "utf8_bytes": 34358,
+        "unicode_codepoints": 34358,
+        "utf16_units": 34358,
+        "UTF8_text": true
+      }
+    },
+    {
+      "source_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+      "source_bytes": 33632,
+      "source_sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "native_task_id": "task_e_6adcbfa1f02c8323bade1b7b3deda20c",
+      "native_blob_id": "bb927caf7ff7bfca9499e04acd95434b2d29ed7e",
+      "native_blob_recomputed_exact": true,
+      "local_object_present_at_readback": false,
+      "old_native_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "old_native_product_path_was_absent": false,
+      "new_product_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "parent_before": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 28041,
+        "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "git_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca",
+        "exact_original_catalog": true
+      },
+      "difference_bytes": 5591,
+      "diff_hunks": [
+        "@@ -3,0 +4 @@\n",
+        "@@ -24 +25,2 @@\n",
+        "@@ -26,2 +28 @@\n",
+        "@@ -33 +34 @@\n",
+        "@@ -36,3 +37,13 @@\n",
+        "@@ -41,2 +52,2 @@\n",
+        "@@ -45,21 +56,15 @@\n"
+      ],
+      "added_lines": 35,
+      "deleted_lines": 30,
+      "source_artifact_stat": {
+        "dev": "2049",
+        "inode": "12589336",
+        "nlink": 1
+      },
+      "classification": "USER_AUTHORIZED_UNACCEPTED_REVIEW_INPUT_FOR_ROOT_EXACT_MAPPING",
+      "Root_may_create_missing_object_from_preserved_bytes_then_verify_native_oid": true,
+      "controller_product_apply_or_object_write": false,
+      "prefix_suffix": {
+        "parent_prefix_bytes": 12820,
+        "review_input_prefix_bytes": 18411,
+        "review_input_prefix_sha256": "091a1174d330fc3bfe06f9f278e2ce430830231fea7b6574822937b52b46a741",
+        "protected_suffix_bytes": 15221,
+        "protected_suffix_sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+        "suffix_exact_parent_bytes": true,
+        "suffix_must_stay_to_EOF": true,
+        "U2_local_binding_parameter_return_shapes_preserved": true
+      },
+      "transport_sizes": {
+        "utf8_bytes": 33632,
+        "unicode_codepoints": 33628,
+        "utf16_units": 33628,
+        "UTF8_text": true
+      }
+    },
+    {
+      "source_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+      "source_bytes": 22072,
+      "source_sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "native_task_id": "task_e_6adcc5a0fda483239feef1b3c3ab058c",
+      "native_blob_id": "be62ffc9aa5d314d3c040495e374a9e200f0a5c5",
+      "native_blob_recomputed_exact": true,
+      "local_object_present_at_readback": false,
+      "old_native_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "old_native_product_path_was_absent": false,
+      "new_product_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "parent_before": {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 19979,
+        "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb",
+        "git_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af",
+        "exact_original_catalog": true
+      },
+      "difference_bytes": 2093,
+      "diff_hunks": [
+        "@@ -11 +11 @@\n",
+        "@@ -32 +32 @@\n",
+        "@@ -40 +40 @@\n",
+        "@@ -43 +43 @@\n",
+        "@@ -53,3 +53,3 @@\n",
+        "@@ -56,0 +57,2 @@\n"
+      ],
+      "added_lines": 9,
+      "deleted_lines": 7,
+      "source_artifact_stat": {
+        "dev": "2049",
+        "inode": "12589535",
+        "nlink": 1
+      },
+      "classification": "USER_AUTHORIZED_UNACCEPTED_REVIEW_INPUT_FOR_ROOT_EXACT_MAPPING",
+      "Root_may_create_missing_object_from_preserved_bytes_then_verify_native_oid": true,
+      "controller_product_apply_or_object_write": false,
+      "transport_sizes": {
+        "utf8_bytes": 22072,
+        "unicode_codepoints": 22072,
+        "utf16_units": 22072,
+        "UTF8_text": true
+      }
+    }
+  ],
+  "product_diff_scope_exactly": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "prior5af_two_row_observation_not_a_readonly_amendment": [
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "selected8f2": {
+        "bytes": 6550,
+        "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+      },
+      "observed5af_not_adopted": {
+        "bytes": 6632,
+        "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85"
+      }
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "selected8f2": {
+        "bytes": 84746,
+        "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+      },
+      "observed5af_not_adopted": {
+        "bytes": 85432,
+        "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96"
+      }
+    }
+  ],
+  "new_seed_oid": null,
+  "old_statuses_and_negatives_not_rewritten": true,
+  "scope_guard": "Only Root creates verified native objects and substitutes exactly three product paths in a new immutable candidate; physical/index are not seed.",
+  "future_actual_prompt_gates": {
+    "actual_UTF8_bytes_max": 125000,
+    "actual_unicode_codepoints_max": 99000,
+    "actual_UTF16_units_max": 99000,
+    "native_backend_hard_characters": 100000,
+    "native_OS_hard_single_argument_bytes": 131071,
+    "counts_apply_to_complete_actual_prompt_including_current_grant_full_context_and_task": true,
+    "no_actual_prompt_composed_yet": true,
+    "Root_transport_evidence": "T native413 Prompt exceeds100000characters; no task/source. This does not change Core source/Done/rounds."
+  }
+}

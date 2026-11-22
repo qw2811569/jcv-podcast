@@ -1,0 +1,74 @@
+{
+  "schema": "F-original-R1-root-submit/v1",
+  "at": "2026-10-24T14:48:28.645019+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "original_task": "task_e_6adc9dea2dec832380cce775527f56e1",
+  "original_targeted_fix_number": 1,
+  "source_seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "seed_tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "controller_index_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "required_seed_count": 539,
+  "frozen_path_checks": 539,
+  "VS_native_preserved": 87,
+  "eleven_anchors_line_checks": 24,
+  "actual_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/author-prompt.md",
+    "bytes": 97703,
+    "sha256": "b58815a258a3549b5f7f984815f20216dbc8041cf1442b4100b463535704a1a2"
+  },
+  "actual_task": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/author-task.md",
+    "bytes": 53325,
+    "sha256": "42c7041b9e025b8f29b60d1d5b937f439e376e2f2431b086622f950ae7e650bc"
+  },
+  "preflight": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/source-input-preflight.json",
+    "bytes": 15484,
+    "sha256": "4d9e32579a955f92c4fad1475de17256fb27c4cb1a5f67bcb038fb17dddcaa83"
+  },
+  "provenance": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/author-brief-provenance.json",
+    "bytes": 7445,
+    "sha256": "156fb737f790401a5d5b292af47706798b035750f608b0d21785362a8efd2da1"
+  },
+  "amendment": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-execution-amendment.md",
+    "bytes": 2732,
+    "sha256": "635e32e2c9b3ece14219bbf6a9b4b4ef646890c12ab42f557e0201d769ef5191"
+  },
+  "branch": "p3/calendar-normal-k2-20261024",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "attempts": 1,
+  "focused_runs_max": 1,
+  "focused_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "write_allowlist": [
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-R1-source",
+  "old_helper_4d64_readonly": true,
+  "unit_U1_not_runtime_dependency": true,
+  "new_helper_c836_not_applied_or_accepted": true,
+  "automatic_retry": false,
+  "original_budget_reset": false,
+  "product_accepted": false,
+  "controller_product_authorship": false,
+  "controller_tests": 0,
+  "full92_full5_CI_formal_gates_unchanged": true
+}

@@ -1,0 +1,146 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root具名一次 producer→consumer read boundary計畫
+
+0工具/執行/寫入/派工。K產品LOCAL作者仍0launch、只W/JSON；原依賴web-session為accepted84、不可作者自改。作者靜讀找到具體剩餘窗口，未實跑exploit：gitRead L347 spawnSync無timeout；resolveLineageAuthority L393/398 lstat後L400/L407兩次pathname readFileSync binding；L419 readRegularIn L160–163亦先lstat/realpath再defaultblocking readFileSync authority.json。W已先pinned fd/原bytes並在helper後核named/fd/stat，但helper reopen前若不守mutex程序換FIFO可卡死，post核未及執行。regular替換可post拒，FIFO bounded問題仍在。
+
+請裁最小方案：在K產品第一次suite前由Root明確擴轉同一LOCAL產品owner的有限ownership，原W/JSON＋podcast-web-session.mjs【只readRegularIn、resolveLineageAuthority binding單次fd讀、gitRead timeout三個既有函式及私有safe-read primitive】。不改public API/authority root/identity/signature/schema/r0r1/phase/export/raw3/consumer，不加caller snapshot/source override或checker callback，不複製另套authority。reader從pin祖先descriptor進regular/O_NOFOLLOW/NONBLOCK/同fd before-read-after，binding parse與hash同一次raw；原error/status保持typed既有語意，gitRead只加有界timeout/原錯誤處理，正常outputs不變。保原critical/cause identity。所有原bytes/current sevenpins仍沿Root規範。
+
+Root sourceScope變更在0launch階段，不重設舊票/cap，該產品單仍最多4dev+final1。同版全部原59診斷＋原Pi所需獨立K acceptance supplement（exact/deep-owned/today/slot/valid-outer-tamper/typed identity，test owner另製）＋原web-session/source-freeze完整suite不減；另需具名真helper FIFO讀界線/timeout負件，沒有原件不稱已證實。Root封新完整closure/manifest/ledger後才GO；舊tests v2 frozen不改，新觀察版本由獨立test作者控。Source全版最後仍原Pi審，不由局部綠升formal。
+
+若認為原controller-only authority是已明確trusted producer界線、可暫窄接受K own journal而不包其內部讀取，請明說保留限制；Root不願把未測的read-hang當wholeK已關。必要新scope不交本人重問，這是原安全正常鏈的有界修補且非不可逆/正式發布。
+
+
+## accepted84 exact source 150-175 SHA256 whole=733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd
+```js
+150:   for (const part of relativeParts) {
+151:     if (!part || part === '.' || part === '..' || part.includes('/') || part.includes('\\')) fail('STAGING_UNSAFE_PATH', relativeParts.join('/'))
+152:     current = path.join(current, part)
+153:     try { fs.mkdirSync(current, { mode: 0o700 }) } catch (error) { if (error.code !== 'EEXIST') throw error }
+154:     const stat = fs.lstatSync(current)
+155:     if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', current)
+156:   }
+157:   return current
+158: }
+159: 
+160: function readRegularIn(root, file) {
+161:   const stat = fs.lstatSync(file)
+162:   if (stat.isSymbolicLink() || !stat.isFile() || !within(root, fs.realpathSync(file))) fail('STAGING_UNSAFE_PATH', file)
+163:   return fs.readFileSync(file)
+164: }
+165: 
+166: // 不可變寫入：O_EXCL 建檔＋fsync；已存在時 bytes 必須逐位元相同，否則保留現場 fail closed。
+167: function writeOnce(file, bytes) {
+168:   try {
+169:     const fd = fs.openSync(file, 'wx', 0o600)
+170:     try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+171:     return 'written'
+172:   } catch (error) {
+173:     if (error.code !== 'EEXIST') throw error
+174:     const stat = fs.lstatSync(file)
+175:     if (stat.isSymbolicLink() || !stat.isFile() || !fs.readFileSync(file).equals(bytes)) fail('FOREIGN_MUTATION_PRESERVED', file)
+```
+
+
+## accepted84 exact source 330-425 SHA256 whole=733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd
+```js
+330: 
+331: export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {
+332:   return stableSha({ schema: AUTHORITY_BINDING_SCHEMA, podcast_root: podcastRoot, repo_root: repoRoot, repo_identity: repoIdentity,
+333:     authority_root: authorityRoot, approved_by: approvedBy, approved_at: approvedAt })
+334: }
+335: 
+336: // origin 身分：只認 github.com 的 https／ssh／git／scp 形式，去掉 .git 與結尾斜線後取 owner/repo（大小寫保留）。
+337: export function normalizeOriginIdentity(url) {
+338:   const value = String(url ?? '').trim()
+339:   const match = /^(?:https?|ssh|git):\/\/(?:[^@/\s]+@)?github\.com(?::\d+)?\/([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/iu.exec(value) ??
+340:     /^(?:[^@/\s]+@)?github\.com:([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/iu.exec(value)
+341:   return match ? `${match[1]}/${match[2]}` : null
+342: }
+343: 
+344: // git 只讀查詢：清掉 GIT_* 環境，避免 GIT_DIR／GIT_WORK_TREE 改變選址。失敗回 null。
+345: function gitRead(repoRoot, args) {
+346:   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+347:   const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })
+348:   return child.status === 0 ? child.stdout.replace(/\r?\n$/u, '') : null
+349: }
+350: 
+351: // B1 固定選址：只由 P 推出 R 與 A；不向上另找 repo、不用 MODULE_REPO_ROOT、不收 stateBase／authority override。
+352: export function resolveFixedAuthorityRoot({ podcastDir }) {
+353:   if (typeof podcastDir !== 'string' || !podcastDir || podcastDir.includes('\0')) fail('AUTHORITY_LAYOUT_INVALID', String(podcastDir))
+354:   let podcastRoot
+355:   try { podcastRoot = fs.realpathSync(path.resolve(podcastDir)) } catch (error) { fail('AUTHORITY_LAYOUT_INVALID', `${podcastDir} ${error.code ?? ''}`) }
+356:   if (path.basename(podcastRoot) !== 'podcast') fail('AUTHORITY_LAYOUT_INVALID', `${podcastRoot} 不是 <repo>/podcast`)
+357:   const repoRoot = path.dirname(podcastRoot)
+358:   let stat
+359:   try { stat = fs.lstatSync(path.join(repoRoot, '.git')) } catch { fail('AUTHORITY_REPO_INVALID', `${repoRoot}/.git 不存在`) }
+360:   if (stat.isSymbolicLink() || !(stat.isFile() || stat.isDirectory())) fail('AUTHORITY_REPO_INVALID', `${repoRoot}/.git 必須是 regular file 或 directory`)
+361:   const top = gitRead(repoRoot, ['rev-parse', '--show-toplevel'])
+362:   let topReal = null
+363:   try { topReal = top ? fs.realpathSync(top) : null } catch { topReal = null }
+364:   if (topReal !== repoRoot) fail('AUTHORITY_REPO_INVALID', `git top-level=${top} ≠ ${repoRoot}`)
+365:   const origin = gitRead(repoRoot, ['config', '--local', '--get', 'remote.origin.url'])
+366:   if (normalizeOriginIdentity(origin) !== AUTHORITY_REPO_IDENTITY) fail('AUTHORITY_REPO_IDENTITY_MISMATCH', `origin=${origin} 不是 ${AUTHORITY_REPO_IDENTITY}`)
+367:   const authorityRoot = path.join(path.dirname(repoRoot), AUTHORITY_STATE_DIR, AUTHORITY_NAMESPACE, sha(Buffer.from(podcastRoot, 'utf8')))
+368:   return { podcast_root: podcastRoot, repo_root: repoRoot, repo_identity: AUTHORITY_REPO_IDENTITY, authority_root: authorityRoot }
+369: }
+370: 
+371: function bindingDocument(location, approvedBy, approvedAt) {
+372:   const bindingId = authorityBindingId({ podcastRoot: location.podcast_root, repoRoot: location.repo_root, repoIdentity: location.repo_identity,
+373:     authorityRoot: location.authority_root, approvedBy, approvedAt })
+374:   return {
+375:     binding: { schema: AUTHORITY_BINDING_SCHEMA, binding_id: bindingId, podcast_root: location.podcast_root, repo_root: location.repo_root,
+376:       repo_identity: location.repo_identity, authority_root: location.authority_root, approved_by: approvedBy, approved_at: approvedAt,
+377:       scope: AUTHORITY_SCOPE, canonical_consumer_enabled: false },
+378:     anchor: { schema: AUTHORITY_ANCHOR_SCHEMA, binding_id: bindingId, podcast_root: location.podcast_root, authority_root: location.authority_root },
+379:   }
+380: }
+381: 
+382: const authorityResult = (status, errors) => ({ status, errors: [].concat(errors), writes: 0, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
+383: 
+384: // 唯一額度 authority（consumer 端）：先算固定 A，再讀 P 內 binding 與 A 內 anchor 互綁。
+385: // 本函式不建立、不修復、不改指；partial、指向他處或 v1 binding 都在任何寫入前回具名狀態。
+386: export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {
+387:   let location
+388:   try { location = resolveFixedAuthorityRoot({ podcastDir }) }
+389:   catch (error) { if (!(error instanceof WebSessionError)) throw error; return authorityResult(error.code, error.message) }
+390:   const { podcast_root: podcastRoot, authority_root: fixedRoot } = location
+391:   const file = path.join(podcastRoot, AUTHORITY_BINDING_FILE)
+392:   let stat
+393:   try { stat = fs.lstatSync(file) } catch (error) {
+394:     if (error.code !== 'ENOENT') return authorityResult('AUTHORITY_BINDING_INVALID', error.message)
+395:     if (lexists(fixedRoot)) return authorityResult('AUTHORITY_PARTIAL_INITIALIZATION', `${fixedRoot} 已存在但 ${AUTHORITY_BINDING_FILE} 未發佈；不自動刪除或重建`)
+396:     return authorityResult(AUTHORITY_BINDING_WAITING, `${AUTHORITY_BINDING_FILE} 不存在；未經 controller provision 前不寫 packet、不保留額度`)
+397:   }
+398:   if (stat.isSymbolicLink() || !stat.isFile()) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_BINDING_FILE} 必須是 regular file`)
+399:   let binding
+400:   try { binding = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
+401:   if (binding?.schema === LEGACY_AUTHORITY_BINDING_SCHEMA) return authorityResult(AUTHORITY_MIGRATION_REQUIRED, 'v1 binding 指向舊 authority；搬遷不在本票，舊原件不動')
+402:   if (binding?.authority_root !== fixedRoot) {
+403:     return authorityResult(AUTHORITY_MIGRATION_REQUIRED, `binding authority_root=${binding?.authority_root} ≠ 固定 ${fixedRoot}；不跟隨舊指標`)
+404:   }
+405:   const expected = bindingDocument(location, binding.approved_by, binding.approved_at)
+406:   if (!exactKeys(binding, AUTHORITY_BINDING_KEYS) || typeof binding.approved_by !== 'string' || !binding.approved_by.trim() ||
+407:       !Number.isFinite(Date.parse(binding.approved_at)) || !fs.readFileSync(file).equals(jsonBytes(expected.binding))) {
+408:     return authorityResult('AUTHORITY_BINDING_INVALID', 'binding schema／root／repo／binding_id／scope／canonical_consumer_enabled 不符')
+409:   }
+410:   let authorityRoot
+411:   try {
+412:     authorityRoot = resolveStagingRoot({ outputRoot: fixedRoot, podcastDir: podcastRoot,
+413:       protectedRoots: [...protectedRoots, location.repo_root, ...(stagingRoot ? [stagingRoot] : [])] })
+414:   } catch (error) {
+415:     if (!(error instanceof WebSessionError)) throw error
+416:     return authorityResult('AUTHORITY_BINDING_INVALID', `authority_root ${error.message}`)
+417:   }
+418:   let anchorBytes
+419:   try { anchorBytes = readRegularIn(authorityRoot, path.join(authorityRoot, AUTHORITY_ANCHOR_FILE)) }
+420:   catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE}：${error.message}`) }
+421:   if (!anchorBytes.equals(jsonBytes(expected.anchor))) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE} 未與 binding 互綁`)
+422:   return { status: 'AUTHORITY_BOUND', root: authorityRoot, binding_id: binding.binding_id }
+423: }
+424: 
+425: // 受控 provision（只給 controller；export／stage／readback／plan 不呼叫）。不接受可選 A。
+```
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_K-AUTHORITY-READ-PLAN-20261027

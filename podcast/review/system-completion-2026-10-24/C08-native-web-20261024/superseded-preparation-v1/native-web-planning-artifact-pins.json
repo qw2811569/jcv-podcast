@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "path": "remaining-native-web-work-order.md",
+      "bytes": 12379,
+      "sha256": "b2bed52f0460bf94f7f0eb82708993709ee1f9a236f89cf6a22aa17e10140c62"
+    },
+    {
+      "path": "next-native-packet-proposal.json",
+      "bytes": 7516,
+      "sha256": "2b5f333a2103b60ef5eaa0e830197ff12f9050e211d9bad1cc967d9eac60d5c7"
+    },
+    {
+      "path": "native-web-planning-source-pins.json",
+      "bytes": 3176,
+      "sha256": "afe6a0ed70f037ad027f5c69cb192805f72db657417a44d53309fccff57f8617"
+    },
+    {
+      "path": "inspect-real-normal-source.mjs",
+      "bytes": 936,
+      "sha256": "e94c63bb450a089711030d4202f73b174e3b284b004018291d219862fb823a90"
+    },
+    {
+      "path": "current-normal-source-inspect.json",
+      "bytes": 1588,
+      "sha256": "a900495f14f95ffc65d0ffb500bd906d506df612ae2b26285b1c9eaca7c8c4ab"
+    },
+    {
+      "path": "current-normal-source-inspect-command.json",
+      "bytes": 642,
+      "sha256": "6cea450925838ab4183ad1999d941ebd397a9def65eb2ea1044d57d407422b91"
+    },
+    {
+      "path": "current-normal-source-inspect.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "current-normal-source-inspect-attempt1.json",
+      "bytes": 673,
+      "sha256": "9bfdfb7e09ce9a7bfea8397a0f87d07d79b37ca55891bfcd839ddf8a8b7865d2"
+    },
+    {
+      "path": "current-normal-source-inspect-attempt1-empty.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "totalBytes": 26910
+}

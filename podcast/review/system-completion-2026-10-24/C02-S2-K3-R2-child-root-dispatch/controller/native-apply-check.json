@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "git",
+    "apply",
+    "--check",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:51:55.530894+00:00"
+}

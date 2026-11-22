@@ -1,0 +1,38 @@
+{
+  "schema": "user-approved-recovery-docs-only-seed/v1",
+  "owner": "R",
+  "at_utc": "2026-10-24T19:50:11.816469+00:00",
+  "seed": "4b9718f1d685edfaaf9d081a4b267917fa3fcbbb",
+  "tree": "bc32301d12d2104dc50f250c0ce5b6fad8b1f346",
+  "branch": "p3/s2-r-recovery-20261025",
+  "parent": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "changed_paths_exact": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "source_test_fixture_and_all_other_authorities_unchanged": true,
+  "rules_docs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 3721,
+      "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+      "git_blob": "d5eb1165ed0da119fe6aa027b45ff5f5b3779a8d",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/AGENTS.md"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 2183,
+      "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+      "git_blob": "72834d846524f416fd6e03b2034583deafa6c4ea",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md"
+    }
+  ],
+  "native_remote_readback": "4b9718f1d685edfaaf9d081a4b267917fa3fcbbb\trefs/heads/p3/s2-r-recovery-20261025\n",
+  "owner_approval_call": "call_2481c44989f8421297485175da393187",
+  "old_ERROR_and_commands_UNKNOWN_preserved": true,
+  "new_worktrees": 0,
+  "physical_source_adoption": false,
+  "root_product_hand_edits_tests": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

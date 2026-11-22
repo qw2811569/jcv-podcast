@@ -1,0 +1,235 @@
+沿原05a，這次僅有限工程裁定，非第二接受審/非重開設計。現行shared context rev89規定Pi MCP唯讀語意：0工具、0檔案讀寫、0shell、0tests、0agent，只根據下列提供原文答覆；不得自行開工具補查。Root保存你的原回覆。helper34204B/SHA4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2a6bd7707a5f（SHA文字若一字不同以原pin為準；本次不審helper源碼）。K3已窄接受，Root仍84ee、K2 unaccepted。U1唯一targetedfix已用，不自授U1R2/重置票或更改92unique義務。實際原作者Node22唯一focused5=52PASS/0fail/0skip、原16每項真TAP PASS，Root已核49nativefiles/9executedversions exact；缺口為提供closeout5項，非動態RED。後U2=37、F=39仍未派，兩票互斥tests、fixture/helper readonly、只補原有限未實作case，不另修產品。
+
+只答3個具體問題、約1500中文字：
+1 U2/F能否以明示『未接受候選』固定fixture/source seal為輸入獨立實作與測選定37/39，而不冒前置accepted/不縮92？若不能，指一項不可繞具體依賴；若能，列不可變界線。
+2 按原U1 Done與實際code，缺項哪些可由Root真獨立public-API supplemental proof/完整原始raw映射閉合，哪些一定需另有授權的source/test改動？區分code assertion缺失、元資料可補、不可補造的before。不要把52PASS或fixturesignatures當全部Done，不以其他ID數量抵原16。
+3 固定evidence path是以import.meta.url相對位置決定。為防後次full5覆本R1原件，Root能否在單一小型『逐bytes精確source/input proof view』執行（只copy實際required source/tests/officialinput，不新GitWT，不patch/stub/preload/envwrapper，不改code），對每檔SHA執行前後核，cwd/Node24/raw新prefix如實保存、原native回收件保immutable？這是合法隔離run evidence還是仍需先修test？請直接裁定理由，不准skip/降assert/假before/宣稱歷史修好。若source必改，僅給最小具體hunk而不自授新票。
+最後一行給 verdict (例如 ALLOW_TEST_ONLY_CANDIDATE_WITH_U1_STILL_INCOMPLETE / BLOCK... 等)，保持fullK/S2/43rows/nativeformal未接受。不得自行工具呼叫。
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/work-order-draft.md
+# K2-U1-R1：原16與缺證一次窄修
+
+DRAFT／僅Root review，未SEED_RELEASE／SUBMIT_RELEASE。Owner=真Codex Cloud；controller只管metadata。沿sameWT `p3-calendar-normal-k2-20261024` 現HEAD `a40549dd`、U1 index tree `91ce6a2c`；tree不是commit，不從84重寫。你不獨占repo，保他人dirty／untracked與全部負件。
+
+先讀本票 `targeted-fix-map.json`、`source-readonly-pins.json`、`evidence-delivery.json`；原U1 `work-order-draft.md`／`case-map.json`、原89 census、Pi16 report／harness及R5 projection仍是逐案權威。原U1兩source native已回收；作者TUI final聲稱Node v22.22.2唯一focused5為33pass／1filefail、API-data parse錯後停止，但raw／執行版缺交，16實跑未證。
+
+只准unit `podcast/tools/lib/calendar-source-binding.test.mjs`、既有fixture `podcast/tools/testlib/calendar-source-binding-fixture.mjs` 必要hunks；九pins內其餘七檔唯讀，含34204B helper與R5 fence三directcases。原94protected、required inputs／P/Q／官方／registry／其他source/tests全保；不改helper配合錯測試。
+
+本輪唯一targeted fix，一次補齊：
+
+- API-data `effect=current=>` 改合法property。fixture三處newline逐byte已核是合法 `5c6e`，照原樣保留；先前錯判見controller readback。
+- B identity期待字串 `ep68`；P/Q版本用原全名，按path／當次raw核P3→P2→BASE與Q完整triple。
+- 恢復原assert本義：首check `IMPORT_REQUIRED`＋owned零寫、B實際bytes、sameintent descriptor／reused／bound不變；舊同步TIME回歸及原data／default-range／Friday身份assert保，不能用名稱抵。
+- 完整保原16同點mutation／exact guard；每案先正常baseline，實際mutation與非目標前置assert，再必要DAG重簽。setup另列fail，不以任意throw／OR碼抵guard。
+- pins加實際inode；每API前後canonical集合／bytes／SHA／inode真比較。sameintent七件及bound不變；診斷另存，不能把canonical改叫診斷。
+- cleanup前持久保存逐case receipts；P0、RANGE producer返回立即直接存七artifact實際bytes／JSON／refs及request，勿prose重建。API-data交真read／refresh／leaf完整data、深freeze／新handle／callback1。
+- 依實際named exports封FIXTURE-CONTRACT.md/json，列signature、參回、side effect、ref／receipt形狀及source seal；只補本16所需，不造generic平台或後票case。
+
+原16不變：P0真default Date／空exceptions；N1–7依原map，N5同步request/B原v2＋intentSHA→POLICY_INVALID；N6只B cutoff→LINKAGE。A雙TWSE＋TPEx text漂移／五refs保；B只status成功；C只合法active推進READY；D真alternate完整caller/PIN/intent→PATH；E真previous檔triple→REBIND；F月13→DATE。RANGE維持ep69／11-13／11-09–20與caller11-16–20。API保annual週末例外與全G/B/PQ/range。舊回歸不算新增finiteID。
+
+靜態寫齊才封九檔完整執行版與before pins；只一次原focused5（兩legacy在內），不另syntax／probe／harness／重跑：
+
+```sh
+"$NODE_BIN" --import ./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs --test --test-concurrency=1 podcast/tools/prepare-research-mainline-calendar.test.mjs podcast/tools/lib/closure-witness.test.mjs podcast/tools/lib/calendar-source-binding.test.mjs podcast/tools/calendar-source-binding.integration.test.mjs podcast/tools/calendar-source-binding-fence.integration.test.mjs
+```
+
+交actual argv／execPath/version/PID/cwd、UTC起訖/hrtime ns、stdout/stderr/exit/footer；16完整subtest名→source/raw位置→receipt，逐案actual mutation/refs/entry/guard/error/cause/callback/setup/clock/canonical delta。after pins／完整版本必等before與native交付版。失敗保raw立即停，不run後補改或再跑。
+
+evidence只本票具名前綴／清單；正常 `git add --` 精確檔案，只有check-ignore命中的本票小檔可 `git add -f --`；不add-A／整review／secret／大raw。Done=原16真assert/receipt/setup0、兩normal真原件、fixture契約、唯一focused5綠、scope/pins exact且證據在native diff。缺任一就INCOMPLETE／0採，僅不採候選hunks，保raw與他人。
+
+Root兩階段：SEED_RELEASE→同WT actual seed/push／gitshow census→SUBMIT_RELEASE才一真Cloud attempts1。0新WT/Claude/Pi、0外部checkout/搬憑證/網路金融API/VM/CI/部署/Notion/通知/install。U2=37／F=39仍待本16真proof＋exports後另由Root平行派；92 Done及K2/S2/V/S/nativeformal不縮不關。
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/review-closeout.md
+# U1-R1 native收件：INCOMPLETE／0接受
+
+作者原16已真執行且TAP全PASS；Node v22.22.2原focused5為52pass／0fail／0skip。這是原件可確認的真進展，並非完整U1 Done，也不冒Node24或全92。收件門為REJECT_INCOMPLETE_ORIGINAL_ASSERTIONS_AND_RECEIPT_CONTRACT，不是動態RED或Pi判決。
+
+唯一task task_e_6adc88ef42188323b1166f255e5b0991；10:31:07.044350Z native submit CLI0／attempt1；10:35:42Z READY，10:36:12Z唯一full.diff 811937B／SHAd7576ecccb7b44fd28685a5f80668b36de7c7884dd934d9fbb24f8c0714357d3。49native檔=unit＋fixture2及原列47 evidence，逐blob回收；index tree a4b6c72db521168453123273869bd8402dd7b8f7不是commit。HEAD仍74749ef36a3e4c31b74999f7401c950c12749668，Root仍84ee22d7；7readonly／94protected／其他168required exact。
+
+已核真進展：effect語法、ep68字串／policy三代全名已修；IMPORT_REQUIRED零寫、實際B bytes、sameintent descriptor/reused/bound及七件inode assert已補。九檔完整before/after執行版本與交付版byte-exact；兩normal均在producer返回直接存七件actual JSON/request，bytes/SHA/inode與相互links核過。API-data完整payload及P3→P2→BASE/Q refs對原raw也吻合。八exports及fixture source seal真存在；三處合法newline原bytes保留。47 evidence已在native patch；delivery-manifest排除自身的46列均實檔hash吻合。
+
+未閉合的仍是本輪既定義務，細項／source行在u1-r1-proof-gate.json：
+
+1. 原同步request+B TIME與omitted-range full B等assert未恢復；annual/effective policy-B、read/refresh freeze／leaf新handle等也未完整assert。
+2. 多數逐case receipt只有mutation ID／expected guard，沒捕actual error/name/code/critical/cause/callback與完整mutation合法前置；16列皆缺精確subtest/source/raw位置及每案runtime/clock/UTC/ns。
+3. C/API/RANGE record的before與after都在API後取pins。C另有真七件before/after inode assert，保其窄進展，不能當全bank receipt。
+4. normal truth缺明列P2／BASE full refs；fixture contract有八簡簽名，未封reseal state欄位與receipt protocol/schema。完整API JSON不是缺失assert的替代物。
+5. unit的save固定寫同一R1歷史evidence prefix，任何後續執行會覆case/api/normal原件。本輪沒跑controller；47份另存native-author-originals保原件，不用wrapper掩此side effect。
+
+唯一targeted fix已用，未再補產品、controller suite、Pi或二Cloud；tests_run=0是controller值，不能拿來說作者沒跑。U2/F不把本版fixture當accepted前置；原92、K2/S2/V/S/nativeformal不縮不關。交Root判讀，這份回收不自授下一票或採用。
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.test.mjs
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
+import {
+  prepareCalendarSourceBinding as prepare,
+  readCalendarSourceBinding as read,
+  refreshCalendarSourceBinding as refresh,
+  consumeCalendarSourceBindingLeaf as leaf,
+  CalendarSourceBindingError,
+} from './calendar-source-binding.mjs'
+import {
+  makeCalendarSourceBindingFixture as factory,
+  readCalendarBindingJSON as json,
+  putCalendarBindingJSON as put,
+  snapshotCalendarBindingBank as snapshot,
+  pinCalendarBindingBank as pins,
+  resetCalendarBindingBank as reset,
+  resealCalendarBindingState as reseal,
+} from '../testlib/calendar-source-binding-fixture.mjs'
+
+const evidence=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source')
+const save=(rel,value)=>{const dest=path.join(evidence,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,Buffer.isBuffer(value)||typeof value==='string'?value:JSON.stringify(value,null,2)+'\n')}
+const receipts=[]
+const record=(finiteID,value)=>{receipts.push({finiteID,source:'podcast/tools/lib/calendar-source-binding.test.mjs',raw:'focused5.stdout',setup_error:null,...value});save('case-receipts.json',{schema:'k2-u1-r1-case-receipts/v1',cases:receipts})}
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..')
+const range={from:'2026-11-02',through:'2026-11-06'}
+const base='data/calendar-source-bindings/ep68/'
+const prepareArgs=f=>({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.ref(f.requestPath).sha256,write:true})
+const state=f=>({episode:'ep68',request:json(f,f.requestPath),binding:json(f,base+'binding.json'),view:json(f,base+'year-view.json'),adoption:json(f,base+'profile-adoption.json')})
+const assertCritical=(code)=>(error)=>{assert.ok(error instanceof CalendarSourceBindingError);assert.equal(error.code,code);assert.equal(error.critical,true);return true}
+const assertNoCanonicalWrite=(before,after)=>assert.deepEqual(after,before)
+const frozen=value=>{assert.ok(Object.isFrozen(value));if(value&&typeof value==='object')for(const child of Object.values(value))frozen(child)}
+function normal(){const f=factory(repo);const zero=pins(f),check=prepare({...prepareArgs(f),write:false});assert.equal(check.status,'IMPORT_REQUIRED');assertNoCanonicalWrite(zero,pins(f));const made=prepare(prepareArgs(f));assert.equal(made.descriptor.binding_ref.bytes,f.ref(base+'binding.json').bytes);assert.equal(made.status,'WRITTEN');return {f,made,bank:snapshot(f)}}
+function persist(label,f,made){const prefix=`data/calendar-source-bindings/${f.request.episode}/`;save(`normal/${label}/request.json`,fs.readFileSync(path.join(f.root,f.requestPath)));const rows=artifacts(f,f.request.episode);for(const row of rows)save(`normal/${label}/${row.name}`,fs.readFileSync(path.join(f.root,row.ref.path)));save(`normal/${label}/truth.json`,{producer:made,request_ref:f.ref(f.requestPath),artifacts:rows,inputs:f.request.inputs,retrieval_ref:f.request.retrieval_ref,extraction_ref:f.request.extraction_ref,policy_ref:f.request.policy_ref,authority_refs:f.request.authority_refs});return rows}
+function artifacts(f,episode='ep68') { const prefix=`data/calendar-source-bindings/${episode}/`; return ['normal-import.json','profile-adoption.json','registry-snapshot.json','year-view.json','binding.json','intent.json','pin.json'].map(name=>({name,value:json(f,prefix+name),ref:f.ref(prefix+name),pin:pins(f)[prefix+name]})) }
+
+// The two original smoke checks remain independent of the named Pi finite projection.
+test('C02-S2-K2-normal source creates and freshly reads an immutable binding',()=>{const f=factory(repo);try{const zero=pins(f),check=prepare({...prepareArgs(f),write:false});assert.equal(check.status,'IMPORT_REQUIRED');assertNoCanonicalWrite(zero,pins(f));const made=prepare({...prepareArgs(f),clock:()=>new Date('2026-10-24T06:30:00.123Z')});assert.deepEqual(read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range}).applied_exceptions,[]);const again=prepare({...prepareArgs(f),clock:()=>new Date('2026-10-25T00:00:00Z')});assert.equal(again.reused,true);assert.equal(again.bound_at,made.bound_at);assert.equal(again.reused,true);assert.deepEqual(again.descriptor,made.descriptor)}finally{f.cleanup()}})
+test('C02-S2-K2 caller triple and deleted PIN fail critically',()=>{const {f,made}=normal();try{assert.throws(()=>read({podcastDir:f.root,bindingRef:{...made.descriptor.binding_ref,bytes:1},episode:'ep68'}),e=>e instanceof CalendarSourceBindingError&&e.critical);fs.unlinkSync(path.join(f.root,base+'pin.json'));assert.throws(()=>prepare({...prepareArgs(f),write:false}),/PIN is missing/u)}finally{f.cleanup()}})
+
+test('C02-S2-K2-U1 original Pi16 executable finite projection',async t=>{
+  await t.test('O16-P0-normal-default-clock',()=>{const f=factory(repo);try{const before=pins(f), made=prepare(prepareArgs(f));persist('P0',f,made);assert.equal(made.status,'WRITTEN');const actual=artifacts(f);assert.equal(actual.length,7);for(const item of actual){assert.equal(item.ref.bytes,fs.readFileSync(path.join(f.root,item.ref.path)).length);assert.equal(typeof item.value,'object')}const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range});assert.deepEqual(handle.applied_exceptions,[]);assert.equal(handle.data.B.source_cutoff_at,f.request.source_cutoff_at);assert.notDeepEqual(pins(f),before);record('O16-P0',{mutation:'normal/default Date',actual:{status:made.status},before,after:pins(f)})}finally{f.cleanup()}})
+
+  const negatives=[
+    ['O16-N1','PROFILE_INVALID',s=>{s.binding.purpose='INVALID_PURPOSE'}],
+    ['O16-N2','VIEW_INVALID',s=>{s.view.scope.calendar_year=2027}],
+    ['O16-N3','VIEW_INVALID',s=>{s.view.exception_inventory=[]}],
+    ['O16-N4','DESCRIPTOR_INVALID',s=>{s.view.exceptions[0].sources[0].published={date:'2026-10-22',at:'2026-10-22T00:00:00+08:00',precision:'date'}}],
+    ['O16-N5','POLICY_INVALID',(s,f)=>{const v2=f.ref('data/strategy-evaluation/research-mainline-shadow-policy-v2.json');s.request.policy_ref=v2;s.binding.policy_ref=v2;s.requestDirty=true}],
+    ['O16-N6','LINKAGE_INVALID',s=>{s.binding.source_cutoff_at='2026-10-24T01:55:00.844666+00:00'}],
+    ['O16-N7','ADOPTION_INVALID',s=>{s.adoption.entry='OWNER_FINANCIAL_APPROVAL'}],
+  ]
+  for(const [id,code,mutate] of negatives)await t.test(id,()=>{const {f,bank}=normal();try{const s=state(f);mutate(s,f);const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical(code));assertNoCanonicalWrite(before,pins(f));assert.ok(bank[base+'binding.json']);record(id,{mutation:id,entry:'read',expected_guard:code,caller,before,after:pins(f),request_ref:f.ref(f.requestPath),view_ref:s.binding.view_ref})}finally{f.cleanup()}})
+
+  await t.test('O16-A-market-census',()=>{const {f}=normal();try{const s=state(f);const twse=s.view.exceptions[0].sources.find(x=>x.market==='twse');s.view.exceptions[0].sources=[structuredClone(twse),structuredClone(twse)];assert.equal(Object.keys(s.request.inputs).length,5);fs.appendFileSync(path.join(f.root,s.request.inputs.tpex_text.path),'owned foreign drift\n');const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('VIEW_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-A-market-census',{mutation:'O16-A-market-census',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-B-status-progress',()=>{const {f,made}=normal();try{const registry=json(f,'episode-registry.json');registry.episodes.ep68.status='recorded';put(f,'episode-registry.json',registry);const before=pins(f),handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range});assert.equal(handle.data.registry_identity.episode,'ep68');record('O16-B-status-progress',{mutation:'only status=recorded',actual:{outcome:'SUCCESS',identity:handle.data.registry_identity},before,after:pins(f)});assertNoCanonicalWrite(before,pins(f))}finally{f.cleanup()}})
+  await t.test('O16-C-sameintent-active-progress',()=>{const {f,made}=normal();try{const registry=json(f,'episode-registry.json');registry.active_episode='ep69';registry.episodes.ep69={...registry.episodes.ep68,episode:69,air_date:'2026-11-06'};put(f,'episode-registry.json',registry);const before=artifacts(f),ready=prepare(prepareArgs(f)),after=artifacts(f);assert.equal(ready.status,'READY');assert.equal(ready.reused,true);assert.equal(ready.bound_at,made.bound_at);assert.deepEqual(ready.descriptor,made.descriptor);assert.deepEqual(after,before);record('O16-C-sameintent-active-progress',{mutation:'active ep69',actual:ready,before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-D-alternate-binding',()=>{const {f}=normal();try{const s=state(f);s.callerPath=base+'alternate-binding.json';fs.writeFileSync(path.join(f.root,s.callerPath),fs.readFileSync(path.join(f.root,base+'binding.json')));const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('PATH_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-D-alternate-binding',{mutation:'O16-D-alternate-binding',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-E-previous-binding',()=>{const {f,bank}=normal();try{const previous=base+'previous-binding.json';fs.writeFileSync(path.join(f.root,previous),bank[base+'binding.json']);const s=state(f);s.binding.previous_binding_ref=f.ref(previous);const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('REBIND_UNSUPPORTED'));assertNoCanonicalWrite(before,pins(f));record('O16-E-previous-binding',{mutation:'O16-E-previous-binding',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-F-month13',()=>{const {f,made}=normal();try{const before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:{from:'2026-13-01',through:'2026-11-06'}}),assertCritical('DATE_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-F-month13',{mutation:'O16-F-month13',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-API-data',()=>{const {f,made}=normal();try{const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range}),next=refresh({podcastDir:f.root,handle,requiredRange:range});assert.notEqual(next,handle);let callbacks=0;const observed=leaf({podcastDir:f.root,handle,requiredRange:range,effect:current=>{callbacks++;frozen(current.data);return current.data}});assert.equal(callbacks,1);assert.deepEqual(Object.keys(observed),['G','B','annual_view','policy','registry_identity','range']);assert.ok(observed.annual_view.trading_exception_dates.length>0);assert.deepEqual(observed.policy.lineage.map(row=>row.version),['research-mainline-shadow-v3','research-mainline-shadow-v2','research-mainline-shadow-v1']);assert.deepEqual(observed.range.requested,range);const api={read:handle,refresh:next,leaf:observed,callback_calls:callbacks};save('api-data.json',api);record('O16-API-data',{mutation:'read/refresh/leaf',entry:'read/refresh/leaf',actual:api,before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-RANGE-generic-Friday',()=>{const f=factory(repo);try{const request=structuredClone(f.request),registry=json(f,'episode-registry.json');request.episode='ep69';request.selection_date='2026-11-13';request.required_calendar_range={from:'2026-11-09',through:'2026-11-20'};request.source_cutoff_at='2026-11-13T20:00:00+08:00';registry.active_episode='ep69';registry.episodes={ep69:{...registry.episodes.ep68,episode:69,air_date:'2026-11-13'}};put(f,'episode-registry.json',registry);f.request=request;f.requestPath='requests/ep69.json';put(f,f.requestPath,request);const made=prepare(prepareArgs(f));persist('RANGE',f,made);assert.equal(made.status,'WRITTEN');assert.equal(artifacts(f,'ep69').length,7);const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep69',requiredRange:{from:'2026-11-16',through:'2026-11-20'}});assert.equal(handle.data.registry_identity.air_date,'2026-11-13');assert.deepEqual(handle.data.range.requested,{from:'2026-11-16',through:'2026-11-20'});record('O16-RANGE-generic-Friday',{mutation:'ep69 legal Friday',actual:{producer:made,range:handle.data.range},before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+})
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+const ref = (root, rel) => { const raw=fs.readFileSync(path.join(root,rel)); return {path:rel,bytes:raw.length,sha256:sha(raw)} }
+const copy = (source, root, rel) => { const dest=path.join(root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.copyFileSync(source,dest); return ref(root,rel) }
+
+const ordered = value => Array.isArray(value) ? value.map(ordered) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])) : value
+export const calendarBindingMaterialJSON = value => Buffer.from(`${JSON.stringify(ordered(value),null,2)}\n`)
+export const readCalendarBindingJSON = (fixture, rel) => JSON.parse(fs.readFileSync(path.join(fixture.root,rel)))
+export function putCalendarBindingJSON(fixture, rel, value) {
+  const dest=path.join(fixture.root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true})
+  fs.writeFileSync(dest,calendarBindingMaterialJSON(value)); return fixture.ref(rel)
+}
+const walk = root => fs.readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(root,entry.name)):[path.join(root,entry.name)])
+export const snapshotCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).map(file=>[path.relative(fixture.root,file),fs.readFileSync(file)]))
+export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>{const rel=path.relative(fixture.root,file),stat=fs.statSync(file);return [rel,{...ref(fixture.root,rel),device:String(stat.dev),inode:String(stat.ino),nlink:stat.nlink}]}))
+export function resetCalendarBindingBank(fixture, bank) {
+  for(const file of walk(fixture.root)) if(!Object.hasOwn(bank,path.relative(fixture.root,file))) fs.unlinkSync(file)
+  for(const [rel,raw] of Object.entries(bank)){const dest=path.join(fixture.root,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,raw)}
+}
+export function resealCalendarBindingState(fixture, state) {
+  const base=`data/calendar-source-bindings/${state.episode??'ep68'}/`
+  if(state.requestDirty) putCalendarBindingJSON(fixture,fixture.requestPath,state.request)
+  if(state.adoption){const adoptionRef=putCalendarBindingJSON(fixture,base+'profile-adoption.json',state.adoption);for(const descriptor of state.view.exceptions[0].sources)descriptor.adoption_ref=adoptionRef}
+  state.binding.view_ref=putCalendarBindingJSON(fixture,base+'year-view.json',state.view)
+  const bindingRef=putCalendarBindingJSON(fixture,state.callerPath??base+'binding.json',state.binding)
+  const intent=readCalendarBindingJSON(fixture,base+'intent.json'), pin=readCalendarBindingJSON(fixture,base+'pin.json')
+  intent.request_sha256=fixture.ref(fixture.requestPath).sha256; intent.binding_ref=bindingRef
+  pin.binding_ref=bindingRef; pin.view_generation=state.binding.view_ref.sha256
+  putCalendarBindingJSON(fixture,base+'intent.json',intent); putCalendarBindingJSON(fixture,base+'pin.json',pin)
+  return bindingRef
+}
+
+export function makeCalendarSourceBindingFixture(repoRoot) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'calendar-binding-'))
+  const source=(...parts)=>path.join(repoRoot,'podcast',...parts)
+  const inputs={
+    annual:copy(source('ep58','下週族群風向','twse-holiday-schedule.json'),root,'input/official/annual.json'),
+    twse_raw:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body'),root,'input/official/twse.pdf'),
+    twse_text:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt'),root,'input/official/twse.txt'),
+    tpex_raw:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body'),root,'input/official/tpex.json'),
+    tpex_text:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html'),root,'input/official/tpex.html'),
+  }
+  const retrieval_ref=copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json'),root,'input/receipts/direct-readback.json')
+  const extraction_ref=copy(source('review/system-completion-2026-10-23/cloud/closure-authority-audit.json'),root,'input/receipts/extraction-audit.json')
+  const profile='review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md'
+  copy(source(profile),root,profile)
+  for(const name of ['research-mainline-shadow-policy-v1.json','research-mainline-shadow-policy-v2.json','research-mainline-shadow-policy-v3.json','research-mainline-shadow-v2-amendment-authority-2026-09-25.json','research-mainline-shadow-v3-amendment-authority-2026-09-26.json']) copy(source('data/strategy-evaluation',name),root,`data/strategy-evaluation/${name}`)
+  const registry={schema_version:1,active_episode:'ep68',episodes:{ep68:{episode:68,air_date:'2026-10-30',weekday:'fri',slot_type:'fri',previous_published_episode:'ep67',status:'planned',exception:null}}}
+  fs.writeFileSync(path.join(root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\n`)
+  const policy_ref=ref(root,'data/strategy-evaluation/research-mainline-shadow-policy-v3.json')
+  const authority_refs=['research-mainline-shadow-v2-amendment-authority-2026-09-25.json','research-mainline-shadow-v3-amendment-authority-2026-09-26.json'].map(name=>ref(root,`data/strategy-evaluation/${name}`))
+  const request={contract:'calendar-source-binding-request/v1',episode:'ep68',selection_date:'2026-10-30',purpose:'FORWARD_ISSUANCE',required_calendar_range:{from:'2026-10-26',through:'2026-11-06'},source_cutoff_at:'2026-10-30T20:00:00+08:00',inputs,retrieval_ref,extraction_ref,policy_ref,authority_refs}
+  const requestPath='requests/ep68.json'; fs.mkdirSync(path.join(root,'requests')); fs.writeFileSync(path.join(root,requestPath),`${JSON.stringify(request,null,2)}\n`)
+  return {root,request,requestPath,expectedSha256:ref(root,requestPath).sha256,cleanup:()=>fs.rmSync(root,{recursive:true,force:true}),ref:rel=>ref(root,rel)}
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/U2-prompt.md
+DRAFT／NOT DISPATCHED。這是既定92 finite證明的實作分包，不是新產品/設計。先全文讀 case-partition.json、原C02-S2-K2-finite-tests-work-order的work-order/case-census及05a report/harness16、R5 case-appendix/code-map。原89/92檔與全部negative raw只讀不覆。你不是單獨在codebase，勿回退他人。
+前置：U1真完成原16 executable、shared fixture factory/actual-seal/receipt exports後，Root封實際export名/參數/implementation/output pins與同一frozen seed。現在名字/簽章PENDING，不自己猜或新寫第二seal/factory/receipt framework。helper R5三hunks來源只讀，維持candidate/accepted分層，不能補產品。Root另授後兩票才同seed真Cloud並行；本draft沒有source/seed/Cloud/WT/refs/測試操作授權。
+
+U2唯一可改：podcast/tools/lib/calendar-source-binding.test.mjs。本票37 finiteIDs由case-partition.json U2名單限定：API7、PQ12、REG6、PATH4、AUX8。U1原16及其unit blocks維持exact；fixture/helper/fence/integration與legacy prepare/closure tests全部readonly。只新增自己的可執行table-driven cases及必要既有helper imports，不新增source/testpath/framework。original89內API舊F/REG-first-inactive舊I placement，依最新root分配移入unit；mutation/expected guard不變，原census不改。每ID要實際t.test/assert/receipt，不抄92名字當Done。
+
+只用U1已封真exports建立正常isolated baseline、copy-owned mutation與actual link reseal：
+• API：read/refresh/leaf.data真G/B/annual/policy/ranges；projected refs含同次raw bytes完整triple，BASE authority null，clone原P/Qwire不補欄。recursive freeze每node、nested mutation與原bytes；clone/spread/data-only/真第二physical root provenance拒；callback與fresh新handle按原guard。不可只測Object.keys或純JSON造brand。
+• PQ：P3/P2/BASE及兩Q各真missing/drift，原pins保，每fresh入口都驗；authority duplicate/missing census原expectedcode。只改owned copies，canonical原P/Q/effective_from/owner簽章不動。
+• REG：E缺/row episode/date/slot/weekday拒；first inactive案在真正首建root驗REGISTRY_INVALID與零寫；合法status/sameintent active成功仍由U1原16保，不重算成U2。current/snapshot身份分層不鬆。
+• PATH：view/registry/import/adoption複製到真alternate leaf，同步所有必要D/G/B/intent/PIN完整triples，確到固定path guard；不以不存在/錯SHA冒PATH。
+• AUX：issuer/url/id、receipt census、audit record、raw-text admitted bytes、import entry/closed keys，按原expectedcode到真guard。AUX-raw-text指定SOURCE_ADMISSION_INVALID，只證admission，不能冒較後raw→text guard。
+
+每mutation前證正常；語意案用actual seal依DAG同步所有link bytes/SHA；drift案刻意保原pin。exact CalendarSourceBindingError instance/code/critical及entry/expected guard、callback、cause語意都按原census/code-map，禁OR/任意throw/setup錯算綠。未碰預期guard或產品RED就保存原件停，不能改helper、改expected或自動補fixture重跑。
+每ID actual receipt要factoryinput refs、原mutation前後refs/值、resealDAG、call args、subtest/assert、actualoutcome/error/callback/setup_error、clock及真runtime/argv/PID/start/end/ns、canonical SHA/bytes/inode/零額外寫。normal source_only不冒STOCK/native/fullS2。U1 normal artifacts可精確引用frozen refs，不重構JSON；本票用到的新baseline artifacts仍真讀實檔封ref。
+
+新增top test名固定 C02-S2-K2-U2 finite executable cases，下為37原finiteID。只跑case-partition作者U2 selected argv一次，其他U1/legacy filter skips如實記；不要跑focused5或F cases，不以selectedfooter宣稱全92/0skip。保原assert本義、所有raw/actualruntime/exit/footer；Node22就寫Node22，不label24。
+交本unit完整native diff及作者原件、37 executableID→exact source/subtest/assert/receipt定位、fixture/helper/seed before-after pins；無其他product/test變更。Done僅37真case完整，不能用45PASS或完整ID清單抵mutation。完整diff回收後Root單一writer依序apply與F合版，只同一candidate一次focused5，兩author footers不相加。rollback不採本unit delta、保raw、不退他人。
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/F-prompt.md
+DRAFT／NOT DISPATCHED。這是既定92 finite證明的實作分包，不是新產品/設計。先全文讀 case-partition.json、原C02-S2-K2-finite-tests-work-order的work-order/case-census及05a report/harness16、R5 case-appendix/code-map。原89/92檔與全部negative raw只讀不覆。你不是單獨在codebase，勿回退他人。
+前置：U1真完成原16 executable、shared fixture factory/actual-seal/receipt exports後，Root封實際export名/參數/implementation/output pins與同一frozen seed。現在名字/簽章PENDING，不自己猜或新寫第二seal/factory/receipt framework。helper R5三hunks來源只讀，維持candidate/accepted分層，不能補產品。Root另授後兩票才同seed真Cloud並行；本draft沒有source/seed/Cloud/WT/refs/測試操作授權。
+
+F唯一可改：podcast/tools/calendar-source-binding-fence.integration.test.mjs。本票39 IDs＝原REF10/PART7/PIN4/TIME5/BUSY1/TYPED5/EFFECT3/A-raw-companion1共36＋R5 append3。unit/U1 blocks、fixture/helper/integration/legacy tests全部readonly，不新增source/testpath/framework，不把U2 API/PQ等37算Done。
+
+全用U1 frozen actual factory/seal/receipt exports；scope內新增可執行subtests與精確assert/receipts：
+• REF10：五input各真unlink/byte drift，保原pin，各案對sameintent check/read/refresh/leaf逐entry真結果與callback；不能只測一個source或依descriptor缺TPEx省census。
+• PART7/PIN4：六種只有一immutable owned residue、完整baseline刪PIN與PIN contract/E/path/G語義；partial optional不降null，check不寫，target bytes/inode/missing態保。setup刪檔是注入，API自barrier新增寫必0。
+• TIME5：offset不同但same instant真成功；cutoff比bound早1µs、import比asof早1µs、import晚adopt1µs、adopt晚bound1µs，按原DAG同步request/B/import/adoption/D/G/intent/PIN每link，確到TIME_ORDER_INVALID，不是LINKAGE/REF。原O16-N6 B-only仍由U1保，不混稱孤立1µs。
+• BUSY：foreign own-fixture source lock真atomic contention，inode/bytes不改、callback0；owned ref drift後只由fixture owner移除自己的foreign lock，再refresh/leaf retry真REF_DRIFT/callback0，不借cachedbrand。
+• TYPED5：date rollover、真不存在root、sameintent invalidJSON、完整link重封後真annual parser error、InvalidDate clock；exact DATE/ROOT/JSON/ANNUAL slots照R5 finalcode，source錯不能raw leak/setup替代。
+• EFFECT3：effect Error/EEXIST/已typed sentinel按原object strictEqual，callback實際執行、錯誤不誤BUSY/重包；不宣稱rollback已開始的effect。
+• A-raw-companion：duplicate TWSE＋owned TPEx RAW drift，request/import仍真五refs，按原census VIEW_INVALID；原A TEXT mutation在U1保，不偷換同件或拿本合成guard冒fullraw census。
+• append3已是R5真test：LOCK-parent-regularfile、LOCK-metadata-writefail、MISSING-owned-cause，原top名 C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes 及3subtests/assert保。只補完整truth receipt/actualmeta，不改稱原未實作；existingNode22/45PASS原件不覆。LOCK metadata故障僅exact own wx path/fd的EIO sentinel，其他fs真delegate、finally復原hooks；parentfile cause EEXIST單一期望、ENOENT cause與canonical0都保，禁OR/actual-driven改碼。
+
+每案先正常baseline，再真mutation及U1 actual seal；semantic links全同步後才entry，drift保pins。每finiteID收actual subtest/assert/call/input/mutation/ref/clock/runtime/PID/start/end/ns/outcome/errorcode/critical/cause/callback/setup_error與canonical前後SHA/bytes/inode。expected guard錯/未到/產品RED保第一次raw停，不補helper/放寬assert/自動重跑。own-lock cleanup/stage diagnostics分層，不能canonical改叫diagnostic；clock只合法局部注入，不mock全域Date/改官方時間/PQ。
+
+新增top名 C02-S2-K2-F finite executable cases，36subtests沿原ID；append3保既有top與sub名。case-partition作者F selected argv一次同時選新36與原append3，舊legacy filter skips如實記，不能報全92/完整focused5；不要執行U1/U2 case。作者真runtime/exit/stream/footer完整保，Node22不冒24。
+交fence完整native diff＋39可執行ID定位（新增36/既有3分層）、每案truth receipts與readonly seed/fixture/helper pins，其他檔0改。Done只39；Root回收兩全diff與作者原件後單一writer依序unit→fence套同一candidate，最後一次focused5，不把各author counts相加。沒有新本機WT/自派Cloud/Pi，rollback不採own fence delta、保負件、不回退他人。
+

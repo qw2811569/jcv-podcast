@@ -1,0 +1,14 @@
+{
+  "start": "2026-10-24T08:27:39.361079+00:00",
+  "end": "2026-10-24T08:27:39.416475+00:00",
+  "argv": [
+    "git",
+    "status",
+    "--porcelain=v2",
+    "--untracked-files=all",
+    "--branch"
+  ],
+  "exit": 0,
+  "stdout_sha256": "20a008e5271f3a2cfe0e2b07e5ed3ef3930120903f21b149706c7ac5aa3d286a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

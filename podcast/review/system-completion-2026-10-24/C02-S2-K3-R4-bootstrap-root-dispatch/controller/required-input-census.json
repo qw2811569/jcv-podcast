@@ -1,0 +1,76 @@
+{
+  "seed": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "count": 10,
+  "entries": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 21758,
+      "sha256": "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de",
+      "git_blob": "80a4a41945448f3be37bec7bb96dbdbd54d4275a",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/draft.md",
+      "bytes": 1273,
+      "sha256": "bad6b5c6e10e4db6f86e98cb2fec40eaa6e20f5f9c118cacd886ddf2846a1256",
+      "git_blob": "812cd85dd9894ce4bc0bf492b3ee18596bb9e189",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/pins.json",
+      "bytes": 727,
+      "sha256": "efa8389a1ddc1dcda41bb61f4bc89b92b0d31167118baf49ec9b4f4dbf1f07a6",
+      "git_blob": "38e8eddb905f0fd0e9da41f813820c902c6d1f34",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-work-order/root-seed-release.json",
+      "bytes": 2458,
+      "sha256": "3396f919fdc34efcf5ca18148ecdd06b848cc94e97680162b2aba7b0fdbaebe0",
+      "git_blob": "df4c868db136b64d5b4a310ff452045d28cdfe0f",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/coordinate.py",
+      "bytes": 4963,
+      "sha256": "3b876bc2b15cceb580bf079bd2cabd5e03b20cc9da11ab4b5a6d0f7772fea2e8",
+      "git_blob": "623bc0ce83fd74ca9178204e61b2d26e40c3a6ad",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/controller/REPORT.md",
+      "bytes": 3373,
+      "sha256": "1049cc6b92779d47a6d2d2e0af8343dbd9fdee29380739527fc058aad2d8d675",
+      "git_blob": "2e0c39f829d7f589f8598cc645653837aa64c24f",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/controller/static-closure.json",
+      "bytes": 2158,
+      "sha256": "ffeb4f74cd52513effa9bc57b7cc3eedd2b3e21b4fd4f693b9d0d3cf71914632",
+      "git_blob": "e924e36c772af7cd71a28bc60f2fe8019089504f",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/seed-inputs/provenance.json",
+      "bytes": 5712,
+      "sha256": "70dc6c9109d1ef17952cdff22b57ec9b566b5065f666683f60e169568b2045c4",
+      "git_blob": "b0d15f0af4bf51fccd841072a45a6cfdf4454741",
+      "gitshow_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/seed-inputs/author-prompt.md",
+      "bytes": 3992,
+      "sha256": "688e81047b0a235ffe672f247de75749d681118557d1f88c18e9e9717019698e",
+      "git_blob": "78b3a2e07bc3bae088739d850decc03ea724f6c7",
+      "gitshow_exact": true
+    }
+  ]
+}

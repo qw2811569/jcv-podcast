@@ -1,0 +1,10 @@
+{
+  "owner": "T",
+  "at_utc": "2026-10-24T17:07:01.462992+00:00",
+  "at_ns": 1792861621463009740,
+  "release_sha256": "a30989dbe176500e35c05aba120b18cf5211abe81fccd51bff3199500edde04f",
+  "attempts": 1,
+  "state": "RESERVED_ONCE_NO_RESUBMIT_EVEN_IF_UNCERTAIN",
+  "prompt_bytes": 104171,
+  "prompt_sha256": "cd99144a3b80acd5b2a8b638d3961281da775e654c86989a70fce67be07f5150"
+}

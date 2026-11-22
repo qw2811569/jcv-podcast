@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: 真 OS 子程序：非零碼與逾時回傳，不把 wrapper exit冒稱成功
+ok 1 - 真 OS 子程序：非零碼與逾時回傳，不把 wrapper exit冒稱成功
+  ---
+  duration_ms: 216.107364
+  type: 'test'
+  ...
+# Subtest: 直接子程序退出、孫程序仍在同一 group：不能宣稱整輪已停
+ok 2 - 直接子程序退出、孫程序仍在同一 group：不能宣稱整輪已停
+  ---
+  duration_ms: 446.439242
+  type: 'test'
+  ...
+# Subtest: 圖卡前輪子程序尚存活時不啟動新 checker 或模型；消失後才續接
+ok 3 - 圖卡前輪子程序尚存活時不啟動新 checker 或模型；消失後才續接
+  ---
+  duration_ms: 183.42077
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1352.933753

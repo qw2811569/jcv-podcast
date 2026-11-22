@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-10-24T06:18:15.434710+00:00",
+  "finished_at": "2026-10-24T06:18:16.333511+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/calendar-child-k3-20261024"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/baseline-remote.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/baseline-remote.stderr",
+  "stdout_sha256": "eee207aa67b5c9b3750858936a30e6ec6f56374dad3e18b3dec3ef3ed8edc521",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

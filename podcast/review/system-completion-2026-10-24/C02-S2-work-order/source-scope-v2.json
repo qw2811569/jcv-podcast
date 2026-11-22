@@ -1,0 +1,713 @@
+{
+  "schema": "c02-s2-expanded-scope-for-root-original-pi/v2",
+  "status": "PROPOSED_FOR_ROOT_PI_NOT_DISPATCHED",
+  "reference_accepted_base": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+  "future_dispatch_base": "WAIT_C14_SHARED_TWO_ROOT_ADOPTION_AND_FRESH_PIN",
+  "root_C04_adopted": true,
+  "source_existing_count": 41,
+  "original_necessary_24": [
+    "podcast/tools/prepare-research-mainline-calendar.mjs",
+    "podcast/tools/podcast-mainline-preflight-trigger.sh",
+    "podcast/tools/collect-market-pack.mjs",
+    "podcast/tools/check-market-pack.mjs",
+    "podcast/tools/lib/recording-market-pack.mjs",
+    "podcast/tools/collect-editorial-intake.mjs",
+    "podcast/tools/lib/editorial-intake.mjs",
+    "podcast/tools/check-editorial-intake.mjs",
+    "podcast/tools/run-slot.mjs",
+    "podcast/tools/scan_biaotai.py",
+    "podcast/tools/prepare-reveal-inputs.mjs",
+    "podcast/tools/lib/trading-checkpoint.mjs",
+    "podcast/tools/lib/research-mainline-job.mjs",
+    "podcast/tools/check-research-mainline-strategy.mjs",
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/check-post-close-witness.mjs",
+    "podcast/tools/run-cowork-handoff.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/lib/podcast-source-freeze.mjs",
+    "podcast/tools/run-podcast-author-job.mjs",
+    "podcast/tools/run-podcast-release-job.mjs"
+  ],
+  "required_additions_17": [
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "minimal_hunk": "新增明示forward bundle-v3及private provenance reader/append/fresh；truthful date-only publication及10/24真retrieved可表示；舊v2/S1分支不變。",
+      "caller_trace": "真雙issuer原件→normal calendar producer→G；現v2 metadata雙反例。",
+      "anchors": [
+        {
+          "needle": "validateDescriptor",
+          "lines": [
+            62,
+            94
+          ]
+        },
+        {
+          "needle": "appendClosureBundle",
+          "lines": [
+            115
+          ]
+        },
+        {
+          "needle": "readClosureBundle",
+          "lines": [
+            162,
+            197
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "minimal_hunk": "新增forward calendar-view brand/resolver、issuance-v4 early dispatch及同v3經濟尺相容；old parser/resolver/policy validators保。",
+      "caller_trace": "job.buildIssuance→shared validator→checker/settlement/verdict/hybrid只讀consumer。",
+      "anchors": [
+        {
+          "needle": "validateResearchMainlineIssuance",
+          "lines": [
+            1005,
+            1282
+          ]
+        },
+        {
+          "needle": "validateResearchMainlineSettlement",
+          "lines": [
+            1224,
+            1712
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "minimal_hunk": "只新增v4 reader：同root讀issuance B/G＋annual ref/fullrefs及原v3 policy lineage；v1/v2/v3路徑不改。",
+      "caller_trace": "checker/settle/compute/hybrid共同唯一calendar reader。",
+      "anchors": [
+        {
+          "needle": "loadResearchMainlineCalendarForIssuance",
+          "lines": [
+            117
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "minimal_hunk": "把actual-spawn guard傳至runChild真spawn點；CLI profile/B ref參數只做transport。",
+      "caller_trace": "mainline-preflight→CLI→lib job modelRunner→runChild.spawn。",
+      "anchors": [
+        {
+          "needle": "launcherModelRunner",
+          "lines": [
+            22,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "minimal_hunk": "new-profile前門/source-aware window及settlement outer→source leaf→terminal/index寫前fresh；保不補發/不造CASH。",
+      "caller_trace": "獨立MISSED真writer；現只annual bytes，write settlement/index。",
+      "anchors": [
+        {
+          "needle": "recordMissedIssuance",
+          "lines": [
+            31,
+            114
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "minimal_hunk": "v4經central reader/validator；settlement/index publish前在原outer協定下fresh source issuer B/G；orphan/idempotent保。",
+      "caller_trace": "reveal來源issuance→settle真canonical settlement/index。",
+      "anchors": [
+        {
+          "needle": "settleResearchMainline",
+          "lines": [
+            323,
+            491
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "minimal_hunk": "new-profile source binding傳讀/寫前fresh，守verdicts.computed/scoring-population，不改報酬/命中率算法。",
+      "caller_trace": "正常開獎→central issuance/calendar reader→兩個write flags。",
+      "anchors": [
+        {
+          "needle": "doWrite",
+          "lines": [
+            61,
+            1215
+          ]
+        },
+        {
+          "needle": "doSyncScoringPopulation",
+          "lines": [
+            63,
+            1226
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "minimal_hunk": "新增forward profile window分支及card lease→source leaf的本地promotion/receipt gate；child CLI不跨leaf持鎖。",
+      "caller_trace": "release/run-slot→accepted draft→frozen roster/contracts→freeze runner。",
+      "anchors": [
+        {
+          "needle": "validateForecastWindow",
+          "lines": [
+            65,
+            206
+          ]
+        },
+        {
+          "needle": "prepareFridayRelease",
+          "lines": [
+            570,
+            748
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "minimal_hunk": "browser/DOM await全在leaf外，published snapshot及同步selection freeze前同B/G fresh；不更改DOM/視覺或公開事實語意。",
+      "caller_trace": "prepareFridayRelease.defaultFreezeRunner→此真CLI canonical writer。",
+      "anchors": [
+        {
+          "needle": "fs.writeFileSync(tmpOut",
+          "lines": [
+            909
+          ]
+        },
+        {
+          "needle": "fs.renameSync(tmpOut",
+          "lines": [
+            910
+          ]
+        },
+        {
+          "needle": "freezeSelectionValidation({ podcastDir, episodeArg: epArg })",
+          "lines": [
+            924
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "minimal_hunk": "direct --freeze與parent調用均new-profile gate；canonical issuance寫前fresh，維持既有策略/評分/歷史schema。",
+      "caller_trace": "freeze-published/prepareFridayRelease及direct CLI→selection issuance。",
+      "anchors": [
+        {
+          "needle": "freezeSelectionValidation",
+          "lines": [
+            306,
+            536
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "minimal_hunk": "同guard內checkpoint B/range/fresh→audience canonical及marker/receipt成對升格；staged exact bytes保。",
+      "caller_trace": "author job→normalizer→真audience升格writer。",
+      "anchors": [
+        {
+          "needle": "promoteAudienceBrief",
+          "lines": [
+            19,
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "minimal_hunk": "checkpoint使用bound view；寫canonical event pair前source leaf full reread，保new-only／pair atomic/rollback。",
+      "caller_trace": "handoff writing prepare→normalizer→canonical pair。",
+      "anchors": [
+        {
+          "needle": "promoteFridayEvents",
+          "lines": [
+            141,
+            257
+          ]
+        },
+        {
+          "needle": "writePairAtomically",
+          "lines": [
+            109,
+            228
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "minimal_hunk": "原delivery writer guard內revision record/pointer前fresh B/G；不改C06 receipt/statement內容。",
+      "caller_trace": "delivery接受→accepted audience revision record→pointer writer。",
+      "anchors": [
+        {
+          "needle": "recordAudienceBriefRevision",
+          "lines": [
+            314
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "minimal_hunk": "同既有card writer lease內budget/attempt/state/每次spawn/promotion需new-profile gate；沿lib/run-child實際spawn hook，不改review輪數/namespace/renderer。",
+      "caller_trace": "normal card job讀research/source-freeze→模型/候選採用/prepareFridayRelease。",
+      "anchors": [
+        {
+          "needle": "exec",
+          "lines": [
+            964,
+            967,
+            978,
+            1126,
+            1425,
+            1958,
+            2072,
+            2104
+          ]
+        },
+        {
+          "needle": "persist",
+          "lines": [
+            1367,
+            1867,
+            1949,
+            1954,
+            1956,
+            1960,
+            1983,
+            1993
+          ]
+        },
+        {
+          "needle": "const response = await runner",
+          "lines": [
+            1995
+          ]
+        },
+        {
+          "needle": "promoteFridayCompanionCandidate",
+          "lines": [
+            2183
+          ]
+        },
+        {
+          "needle": "friday-release-prepare",
+          "lines": [
+            2405,
+            2420
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "minimal_hunk": "原writer guard內budget/attempt/每次spawn/recording adoption及外部dispatch initiation前fresh；等待SDK/模型在leaf外，不發真Notion。 delivery-local guarded client adapter必包每一個client.call實際同步發送點（create、每批append、resume），不是只sync函式入口一次；save callback亦每次fresh，等待outsideleaf。既有Notionstdio call在第一await前同步request→stdin.write，可唯讀保證adapter邊界，不改外部模組。",
+      "caller_trace": "author staged→delivery模型互審→audience revision/recording-ready writer。",
+      "anchors": [
+        {
+          "needle": "exec",
+          "lines": [
+            462,
+            496,
+            641,
+            743,
+            783,
+            847
+          ]
+        },
+        {
+          "needle": "persist",
+          "lines": [
+            155,
+            371,
+            381,
+            462,
+            482,
+            502,
+            521,
+            525
+          ]
+        },
+        {
+          "needle": "syncRecordingNotion({ client",
+          "lines": [
+            723,
+            888
+          ]
+        },
+        {
+          "needle": "state.status = 'NOTION_PENDING'",
+          "lines": [
+            885
+          ]
+        },
+        {
+          "needle": "adoptDelivery(root",
+          "lines": [
+            177,
+            822,
+            853,
+            891
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "minimal_hunk": "new-profile B/G穿packet/context；export及reservation/context/commit前fresh原fixed root bound refs；保C08權威/nonce/raw3/frozen context。",
+      "caller_trace": "inspectSourceFreeze→web packet export→raw3 lineage staging真writer。",
+      "anchors": [
+        {
+          "needle": "exportWebNormalPacket",
+          "lines": [
+            499
+          ]
+        },
+        {
+          "needle": "stageWebNormalRaw3",
+          "lines": [
+            911
+          ]
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "minimal_hunk": "新增可選同步startGuard(fn=>spawn) hook於真正spawn邊界，沒有hook時legacy全不變；source lock不包Promise等待/timeout/group cleanup。",
+      "caller_trace": "mainline CLI與card/delivery共用actual spawn backend。",
+      "anchors": [
+        {
+          "needle": "child = spawn(file, args",
+          "lines": [
+            26
+          ]
+        }
+      ]
+    }
+  ],
+  "production_hunk_allowlist_proposed": [
+    "podcast/tools/prepare-research-mainline-calendar.mjs",
+    "podcast/tools/podcast-mainline-preflight-trigger.sh",
+    "podcast/tools/collect-market-pack.mjs",
+    "podcast/tools/check-market-pack.mjs",
+    "podcast/tools/lib/recording-market-pack.mjs",
+    "podcast/tools/collect-editorial-intake.mjs",
+    "podcast/tools/lib/editorial-intake.mjs",
+    "podcast/tools/check-editorial-intake.mjs",
+    "podcast/tools/run-slot.mjs",
+    "podcast/tools/scan_biaotai.py",
+    "podcast/tools/prepare-reveal-inputs.mjs",
+    "podcast/tools/lib/trading-checkpoint.mjs",
+    "podcast/tools/lib/research-mainline-job.mjs",
+    "podcast/tools/check-research-mainline-strategy.mjs",
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/check-post-close-witness.mjs",
+    "podcast/tools/run-cowork-handoff.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/lib/podcast-source-freeze.mjs",
+    "podcast/tools/run-podcast-author-job.mjs",
+    "podcast/tools/run-podcast-release-job.mjs",
+    "podcast/tools/lib/closure-witness.mjs",
+    "podcast/tools/lib/research-mainline-strategy.mjs",
+    "podcast/tools/lib/research-mainline-lineage.mjs",
+    "podcast/tools/run-research-mainline-job.mjs",
+    "podcast/tools/record-research-mainline-missed.mjs",
+    "podcast/tools/settle-research-mainline.mjs",
+    "podcast/tools/compute-verdicts.mjs",
+    "podcast/tools/prepare-friday-release.mjs",
+    "podcast/tools/freeze-published-calls.mjs",
+    "podcast/tools/selection-validation.mjs",
+    "podcast/tools/promote-audience-brief.mjs",
+    "podcast/tools/promote-friday-events.mjs",
+    "podcast/tools/lib/audience-brief-revision.mjs",
+    "podcast/tools/run-podcast-card-job.mjs",
+    "podcast/tools/run-podcast-delivery-job.mjs",
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/run-child.mjs"
+  ],
+  "new_paths": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "doc_paths": [
+    "docs/contracts/trading-calendar-sources-v2.md"
+  ],
+  "existing_direct_tests": [
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/check-editorial-intake.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs",
+    "podcast/tools/collect-editorial-intake.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs",
+    "podcast/tools/freeze-published-calls.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/editorial-intake.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/prepare-friday-release.test.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/prepare-reveal-inputs.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/recording-market-pack.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/run-podcast-card-job.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/run-podcast-release-job.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/run-slot.test.mjs",
+    "podcast/tools/selection-validation.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs"
+  ],
+  "proposed_new_direct_tests": [
+    "podcast/tools/lib/podcast-author-context.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "reference_source_pins": [
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 20148,
+      "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "bytes": 1652,
+      "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb"
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 38314,
+      "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 39459,
+      "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76"
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-pack.mjs",
+      "bytes": 2596,
+      "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "bytes": 50427,
+      "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 10935,
+      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "bytes": 20890,
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 57195,
+      "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52036,
+      "sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 8460,
+      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "bytes": 6244,
+      "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 6247,
+      "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790"
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "bytes": 7640,
+      "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "bytes": 19896,
+      "sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "bytes": 74163,
+      "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "bytes": 54622,
+      "sha256": "7f660a4f6c73a5220a470ac18ff81211fdb8c006cd0fb60ae1f391c69e246323"
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "bytes": 45227,
+      "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "bytes": 39872,
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "bytes": 25777,
+      "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "bytes": 12111,
+      "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "bytes": 34851,
+      "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "bytes": 279867,
+      "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 2278,
+      "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57"
+    }
+  ],
+  "actual_author_allowlist_requires_original_Pi_design_adoption": true,
+  "legacy_unchanged": [
+    "v1/v2/v3 annual parser/resolver/policy raw/authority/index/issued/consumed bytes",
+    "S1 v2 strict issuer/raw/text/root/path/full-ref/private brand APIs",
+    "C14 raw-first baseline order and shared2 accepted hunks",
+    "M1/SOURCE/native/Permit/launchers/review budgets/scoring/renderers"
+  ],
+  "Cloud_Pi_calls": 0,
+  "production_source_edits": 0
+}

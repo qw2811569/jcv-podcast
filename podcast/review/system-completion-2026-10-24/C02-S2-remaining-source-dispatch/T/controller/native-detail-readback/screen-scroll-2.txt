@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 38%───────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  │                                          │       │
+│  [PEND│  │ 這只把已讀核、未接受的API版本給後續consumer唯讀開發；不   │       │
+│  jcv-p│  │ oot/K2 physicaltree                          │       │
+│  no di│  │ /index，不改main，不新WT，不部署。K2old4d64、prepare    │       │
+│       │  │ -calendar、fixture/官方                           │       │
+│  [PEND│  │ /PQ、K3a129與四legacy全frozen；不採c836或U1failedprefix   │       │
+│  jcv-p│  │ ource接受、合法STOCK/normal資料、原92/43rows/90分類       │       │
+│  no di│  │ /fullK2/C14/同版四required CI/native/formal全部held。     │       │
+│       │  │                                                     │       │
+│  [PEND│  │ ## 尚未派送四票的開發檢查與唯一封版                    │       │
+│  jcv-p│  │                                        │       │
+│  no di│  │ 只對尚未執行的M/T/R                            │       │
+│       │  │ /X首次作者工單改採有限開發檢查；不追溯放寬任何已執行票，  │       │
+│       │  │ 不是新增Cloud修輪。每票仍一次Cloud實作、一次原獨立初審、  │       │
+│       │  │ 多一輪原targeted                        │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

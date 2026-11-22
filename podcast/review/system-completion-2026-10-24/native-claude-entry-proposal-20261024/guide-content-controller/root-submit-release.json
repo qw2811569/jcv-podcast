@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-24T14:26:27.485288+00:00",
+  "decision": "SUBMIT_SAME_EXISTING_CLAUDE_CONTENT_TASK",
+  "session": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "native_status_before": "active/idle/identityMatched/http200",
+  "work_order_bytes": 5799,
+  "work_order_sha256": "d5a755f334fd7a355367159845de7bc93fea27f78334f450059bca331aff5144",
+  "prompt_bytes": 50114,
+  "prompt_sha256": "6766424cf3ed52a4849949a70aea10e98c7b1c8be41397bc3cb3dfb30d93916c",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "new_session": false,
+  "publish_released": false,
+  "engineering_budget_reset": false,
+  "attempts": 1,
+  "automatic_retry": false
+}

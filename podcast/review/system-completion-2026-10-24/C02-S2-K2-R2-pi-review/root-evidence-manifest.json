@@ -1,0 +1,83 @@
+{
+  "schema": "root-evidence-manifest/v1",
+  "at": "2026-10-24T07:55:48.518721+00:00",
+  "original_pi_manifest_unchanged": true,
+  "original_pi_files_verified": 8,
+  "files": [
+    {
+      "path": "boundedpins-after.json",
+      "bytes": 23850,
+      "sha256": "da442c944303d8abf8648005ff2aa5998bbc6796856d27cda8114f91c7e88a37"
+    },
+    {
+      "path": "boundedpins-before.json",
+      "bytes": 23491,
+      "sha256": "086264bca39e7045784882a9289ff222fccf0a5d63d22095d7d072ea822bd001"
+    },
+    {
+      "path": "harness.mjs",
+      "bytes": 9892,
+      "sha256": "72ae74b723cbbb586c18c02d2fbee93449586e18f04193a5b17956a9a6667f6e"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 1577,
+      "sha256": "662af221fd0beb9ff990353e5479c0a28d7b47444e0f115f262aaa1c699c7e6c"
+    },
+    {
+      "path": "native-public-final.md",
+      "bytes": 806,
+      "sha256": "5de8d4fe31bf7e38a4a749d1115f2d3592250a3098196f00360c4bf235e58316"
+    },
+    {
+      "path": "raw.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw.stdout",
+      "bytes": 129319,
+      "sha256": "cdf892a1dc5764f252bc63b3f9eda086cce88802bb637a82de4a81cc8ec9a3bc"
+    },
+    {
+      "path": "report.md",
+      "bytes": 11987,
+      "sha256": "f94ad2763c97f77806b4e7b6931962a16c0b5294fe1e32050d0e96d529d62b89"
+    },
+    {
+      "path": "results.json",
+      "bytes": 210676,
+      "sha256": "2040fca3ad6fcdf09eda058ee757052f50a8900a72440aa5384f9f4f419c62bf"
+    },
+    {
+      "path": "root-mcp-envelope.json",
+      "bytes": 206,
+      "sha256": "a2030dc52f71e82b73df4b351ca5eb3c5ebeaeba16e5928a6e68d70e22e98a26"
+    },
+    {
+      "path": "root-native-transport-decision.json",
+      "bytes": 833,
+      "sha256": "220ddc22dea040aeebffd9ab12ee22a2f180a9c0be977fd328e38a9656f9504b"
+    },
+    {
+      "path": "root-review-prompt.txt",
+      "bytes": 5147,
+      "sha256": "db85f9e226146b2c6111d3d9ff7ff6e5587294c21e9ccf87be79e39d2d6048c6"
+    },
+    {
+      "path": "root-transport-pretermination.json",
+      "bytes": 472,
+      "sha256": "59b9455d0fe48b14a1cf767977e005de72e50b46928dbd8d1296fc4403f7e093"
+    },
+    {
+      "path": "root-transport-stop-result.json",
+      "bytes": 265,
+      "sha256": "1991d3bf96217ecf9a29a23a95dc5726ad7bdc83ab4dc9ad736a2664be810fa7"
+    },
+    {
+      "path": "runtime.json",
+      "bytes": 1361,
+      "sha256": "3638ff1365f1a6ad160aa32cca349c77367eb3d80c2dcf382a607ad9c23c5646"
+    }
+  ]
+}

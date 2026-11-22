@@ -1,0 +1,198 @@
+{
+  "schema": "c02-s2-v3-sealed-draft-manifest/v1",
+  "at": "2026-10-24T04:38:34.840730+00:00",
+  "subject": "Root reviewable v3 draft; no Cloud RELEASE/sourceacceptance",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/adopted-yearview-contract.json",
+      "bytes": 4341,
+      "sha256": "a5d3b58b2eed8e3f622dd843c535b84b5014b78c7525873b46f2ec36524c33f5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/build-draft.py",
+      "bytes": 18882,
+      "sha256": "5c50d4c78a9cde5f84e89a1f215ff7e2827860fa23e385971946f127242f10b0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/dependency-readback-draft.json",
+      "bytes": 10037,
+      "sha256": "2164882c9ee0ca179d78254bc1eb14a863268f733971c73b3501e9cc0388f807"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/integrity-check.json",
+      "bytes": 5849,
+      "sha256": "463b74bd195e2b149c2926d2102be187d4397cacfbc7f4fff1fe87e44545a236"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/protected-and-intersections-draft.json",
+      "bytes": 36495,
+      "sha256": "2a720d780df3a0033d9b9b0c7bb5dbc75b97bc34dd79c988388d073479522e09"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/review-package.json",
+      "bytes": 2732,
+      "sha256": "b227526ee9e1f3e18f9c6a0ccb1be902e8d8f8db7daf5d8b507ca6ff54fddab7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/seed-input-plan-draft.json",
+      "bytes": 7935,
+      "sha256": "7fc713ed2b8b95bb276398d93025136890aea2bc3bd59ecc32fc6fc135a6bf2d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/sparse-file-pins-draft.json",
+      "bytes": 191159,
+      "sha256": "b2b13020945fc34e7f7979e3c27d4dfc20a62aca842e02e29e2991493d416270"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/suggested-sparse-core.txt",
+      "bytes": 27787,
+      "sha256": "f5d0cf5f99cb35e1ced8196bf2f3a4250fac21cd98f994d6f027ce5a1aebcd29"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/suggested-sparse-full-focused-candidates.txt",
+      "bytes": 28051,
+      "sha256": "80bd5115ad54db1f2008d1054eb8ccc7d29e8e985fd7218c0354e703aef93f94"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/work-order-draft.md",
+      "bytes": 11558,
+      "sha256": "3a4647e914acd80fc06ba74e55fb2b4df257bd7a6f73e00e132dbc4c677df637"
+    }
+  ],
+  "new_docs_bytes": 591495,
+  "original_references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/report.md",
+      "bytes": 26415,
+      "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/proposed-scope.json",
+      "bytes": 51027,
+      "sha256": "361309b4e6e34e78a73c4d893ec79db1ac89f25f8637948345eca13ea8250e8c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/fence-review.json",
+      "bytes": 66021,
+      "sha256": "b9fa1d2454d303b8ac2d534925adab2f143aa3d32e0b04d76ce1c065e56769a0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/controller-native-closeout.json",
+      "bytes": 633,
+      "sha256": "49d85d450224ad35c227e2911a5373ee215be56814ba65c004edeeb90dba44c0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/native-final-public-projection.json",
+      "bytes": 1050,
+      "sha256": "734e10b0a99fd05967b8198eb853f641da925a40d384ed654169ce9bc76919c1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/evidence-manifest.json",
+      "bytes": 2728,
+      "sha256": "7252d2a1df9f9d934f1ae6ec5155741b218f81d57f8d9a4682dbfffcd824a5fc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/controller-root-decision.json",
+      "bytes": 2376,
+      "sha256": "022fa0cb17d7667133210d783cfb61534e06d4518f4b8795cabc8ea0e1b71702"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/native-pi-envelope.json",
+      "bytes": 1650,
+      "sha256": "5a21e2e98119b089f450036a966131449efbba261c65ca16861e349f7227df48"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/native-final-public-projection.json",
+      "bytes": 1035,
+      "sha256": "904bb4d80943796313ce8642ceb48bc73ac95ac02a26d6a94018f20c3e38b30e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-R4-root-adoption/root-decision.json",
+      "bytes": 2099,
+      "sha256": "fd12e6000d19dccc13fc9b7306c6d3e2c91f31e7da865f592e4bd1b6778811d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-R4-root-adoption/adoption-commit.json",
+      "bytes": 211,
+      "sha256": "96686a714a19531ec4617540a4584dc6c3235caddbc4cb948cf091a4accc1083"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4-root-adoption/root-decision.json",
+      "bytes": 5056,
+      "sha256": "8ea6e38b6937c1492072f7f6cf993f5f6dceeb430e630c062e143709f5cb858f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-R5-root-adoption/root-decision.json",
+      "bytes": 3631,
+      "sha256": "696325aea5e4ded7b82ebf48b4d8b9244c25de5498b07e3c631f59e9ab5dc841"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S1-root-adoption/root-decision.json",
+      "bytes": 3619,
+      "sha256": "a6e67b9e1a0126825191dfa2e490f09d364c124b92bd727fc716430cc1a8e55e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C08-root-decision.json",
+      "bytes": 2099,
+      "sha256": "45320f2c2660a9efd18f28c15e1f73fb207ba85b6e70b14a7ca1177939c55096"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/review-package-v2.json",
+      "bytes": 10765,
+      "sha256": "c6260e50739e9b45f325ee4c03ae11f416f5579df545861808cb86e358e608b7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/package-check-v2.json",
+      "bytes": 846,
+      "sha256": "bd0329320fd27dd974a597c35d52c3eadfbd177c1e0ac2d886f7cdf306454a52"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.execution.json",
+      "bytes": 940,
+      "sha256": "356b55043ed2dd95fbbfd5d23da55e1cc5393c2b563dcbc068ecae3ad1e5dc5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.stdout",
+      "bytes": 2564,
+      "sha256": "87a2df7944f39d74517d828ed6f0d90ff6fd483c2baaf188ef9bd4b704df8b5c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/truthful-metadata-boundary.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "old_v2_exact": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/review-package-v2.json",
+    "bytes": 10765,
+    "sha256": "c6260e50739e9b45f325ee4c03ae11f416f5579df545861808cb86e358e608b7"
+  },
+  "no_external_or_source_mutation": true,
+  "root_explicit_RELEASE_received": false
+}

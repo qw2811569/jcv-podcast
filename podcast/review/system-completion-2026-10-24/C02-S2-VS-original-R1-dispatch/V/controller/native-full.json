@@ -1,0 +1,28 @@
+{
+  "schema": "V-original-R1-native-full-readback/v1",
+  "started_at": "2026-10-24T15:24:43.880315+00:00",
+  "finished_at": "2026-10-24T15:24:45.226633+00:00",
+  "elapsed_ns": "1346014609",
+  "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6adccd0ce710832394289fd55a7f0f11",
+    "--attempt",
+    "1"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 1,
+  "stdout_path": "native-full.diff",
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_path": "native-full.stderr",
+  "stderr_bytes": 100,
+  "stderr_sha256": "111349e90d46c3ee6a46510fdc51fdbc328b5d863a461c2778c86422f99152ce",
+  "native_diff_sections": 0,
+  "unique_full_collection": 1,
+  "product_apply": false,
+  "controller_tests": 0,
+  "automatic_retry": false
+}

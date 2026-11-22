@@ -1,0 +1,86 @@
+{
+  "state": "SOURCE_SCOPE_GATE_PASS_CONTROLLER_PROOF_NOT_RUN",
+  "at": "2026-10-24T08:26:29.354001+00:00",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 24006,
+      "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a",
+      "git_blob": "d5cfd5491d56b28c98f592774cb285bcf2d18a84"
+    }
+  ],
+  "native_paths": 18,
+  "author_evidence_paths": 17,
+  "author_manifest_entries_exact": 16,
+  "raw_originals_exact": 18,
+  "readonly_regions": [
+    {
+      "name": "prefix",
+      "offset": 0,
+      "bytes": 811,
+      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
+    },
+    {
+      "name": "suffix",
+      "offset": 4251,
+      "bytes": 19755,
+      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
+    },
+    {
+      "name": "testbody",
+      "offset": 4506,
+      "bytes": 19500,
+      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
+    }
+  ],
+  "only_editable_python_span": [
+    811,
+    4251
+  ],
+  "helper_readonly": true,
+  "JS_and_all_14_assertions_readonly": true,
+  "static_failclosed": {
+    "children_error_sticky_never_reset": true,
+    "prePopen_own_children_check": true,
+    "known_recorded_alive_worker_only": true,
+    "finally_observation_error_forces_drained_false": true,
+    "cause_contains_OWN_CHILDREN_UNAVAILABLE": true,
+    "facts_emit_children_error": true,
+    "existing_nonzero125_preserved": true,
+    "45_3_5_60_deadlines_unchanged": true
+  },
+  "author_proof": {
+    "origin": "native Cloud author",
+    "declared_invocations": 1,
+    "full_suite_invocations": 0,
+    "outer_exit": 0,
+    "coordinator_exit": 125,
+    "popen_calls": 0,
+    "facts": {
+      "cause": "RuntimeError(\"OWN_CHILDREN_UNAVAILABLE: FileNotFoundError(2, 'test-only exact own-proc-children injection')\")",
+      "children_error": "FileNotFoundError(2, 'test-only exact own-proc-children injection')",
+      "drained": false,
+      "kill_pgid": [],
+      "owned_reap": [],
+      "term_pgid": [],
+      "timeout": false,
+      "worker_exit": null
+    },
+    "raw_outer_streams_preserved": true,
+    "inner_streams": "author harness parsed coordinator output; no separate full inner stdout artifact supplied",
+    "no_controller_rerun": true
+  },
+  "controller_direct_runs": 0,
+  "controller_unavailable_runs": 0,
+  "source_accepted": false,
+  "prior_Cloud_two_RED_preserved": true,
+  "prior_local14PASS_preserved": true,
+  "environment_cause_claimed": false,
+  "fullK_S2_native_formal": false
+}

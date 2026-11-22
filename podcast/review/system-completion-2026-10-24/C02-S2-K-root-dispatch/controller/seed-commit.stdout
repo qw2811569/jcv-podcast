@@ -1,0 +1,17 @@
+[p3/calendar-source-k-20261024 e80a640a] docs: seed released C02 S2 K core source task
+ 15 files changed, 1498 insertions(+)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-root-dispatch/root-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/api-contract.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/reference-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/scope-and-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/seed-reference-plan.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/verification-plan.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/work-order.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/controller-root-decision.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt

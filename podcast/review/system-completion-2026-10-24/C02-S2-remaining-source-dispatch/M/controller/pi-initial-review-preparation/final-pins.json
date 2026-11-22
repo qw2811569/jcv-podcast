@@ -1,0 +1,72 @@
+{
+  "schema": "remaining-first-review-final-pins/v1",
+  "owner": "M",
+  "at_utc": "2026-10-24T17:45:24.646519+00:00",
+  "status": "PREPARED_NOT_SENT",
+  "packet_sha256": "a87620a22ec53c5f3583a8035c4d7db3bf021419021d86a3503ca34705be8971",
+  "packet_bytes": 122553,
+  "packet_plus_header_limit": 125000,
+  "maximum_Root_header_bytes": 2447,
+  "files": {
+    "all-owned-version-pins.json": {
+      "bytes": 5342,
+      "sha256": "fbbb237fe81be01dae53e3ee1b0379c1939a8565780174fcb97981438ead70cc"
+    },
+    "build-review-metadata.py": {
+      "bytes": 15365,
+      "sha256": "f3a1ec415b7359bdb160ac82892ed0ad861e90e98dbec19b332220f23d35eeaf"
+    },
+    "context-range-map.json": {
+      "bytes": 12748,
+      "sha256": "ad6cb61e99ce9b6a5b25a294a889ff515cd5876049cab6ccd239c2c8be956f8e"
+    },
+    "final-reading-map.json": {
+      "bytes": 9242,
+      "sha256": "13bd551bfded895afb749a6554f311c702c08857267867e7810c34b6fcadf60a"
+    },
+    "final-reading-map.md": {
+      "bytes": 2471,
+      "sha256": "ca846b041389d03eb3caade2e265b19b5eed7632ea73b71d0d5a577debcc48b3"
+    },
+    "final-review-preface.txt": {
+      "bytes": 1495,
+      "sha256": "5e0d9deb67cb48cf53243988cf654839c56f33596fe9701d0b41152a6bc2ec2c"
+    },
+    "native-evidence-facts.json": {
+      "bytes": 1680,
+      "sha256": "72dc0d8c1f7755e909ac94d65af33c84262ee160454065b1f5234491d6d5a54a"
+    },
+    "reading-map.json": {
+      "bytes": 5149,
+      "sha256": "144e5fb514d999e76d40df3ed9999cd83be6e64f35c63eb0af9c0f52b6158048"
+    },
+    "review-footer.txt": {
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    },
+    "review-preface.txt": {
+      "bytes": 1444,
+      "sha256": "0d28db46d3370c02ee3e0c98c0a9392f8345520ebc78483891490522b883e634"
+    },
+    "root-limit-clarification.json": {
+      "bytes": 2767,
+      "sha256": "fcdce4f9b4e07697bbbd2153e5bb3c1d05de161a229c463fa2447c4cb853af97"
+    },
+    "source-context-completion.txt": {
+      "bytes": 73086,
+      "sha256": "ddc5df88b03e2feb132c5497ee08a84d1428ed7044ff648d586a9cc7278a6015"
+    },
+    "supplied-text-initial-review.SIZE_CONFLICT.txt": {
+      "bytes": 122502,
+      "sha256": "8fdb9ef768a6bb75ebdbc87b4f402f69307f1cfde01d54eed05eb1e54b8fba39"
+    },
+    "supplied-text-initial-review.txt": {
+      "bytes": 122553,
+      "sha256": "a87620a22ec53c5f3583a8035c4d7db3bf021419021d86a3503ca34705be8971"
+    }
+  },
+  "required_byte_assertions": "full active WO exact; all U3 exact; all first draft context exact; new-side actual positions exact; all requested source spans exact; every source version pin matches exact Git/native blob",
+  "model_Pi_Cloud_calls": 0,
+  "product_test_executions": 0,
+  "source_test_index_refs_writes": 0
+}

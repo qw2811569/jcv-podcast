@@ -1,0 +1,87 @@
+{
+  "schema": "SC-R1-native-firstRED-factual-readback/v1",
+  "at": "2026-10-24T16:12:22.313246+00:00",
+  "task": "task_e_6adcd52fb9a88323ae2d815d765cc995",
+  "native_full": {
+    "bytes": 284001,
+    "sha256": "aa170ffd458528450a2f1ba8db80b53dc4e446c75e933695921ad602194ab8d0",
+    "reads": 1
+  },
+  "scope": {
+    "owned_source": 2,
+    "owned_test": 3,
+    "evidence": 16,
+    "unexpected": 0
+  },
+  "raw_footer": [
+    "# tests 16",
+    "# suites 0",
+    "# pass 15",
+    "# fail 1",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 2984.071471"
+  ],
+  "first_failure": "New post-close-trigger.test.mjs line1969 regexp SyntaxError; test file does not load",
+  "test_line1969": "  assert.match(source, /atomic_write\\(alert_path, witness\\)\\nPY\\n}\\n\\n# Bound execution/u)",
+  "final_before_sealed_at": "2026-10-24T15:59:51.105348+00:00",
+  "actual_run_start": "2026-10-24T15:59:51.116591077Z",
+  "final_before_precedes_run": true,
+  "same_final_before_executed_after_native5": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 56668,
+      "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 27449,
+      "sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110791,
+      "sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 8490,
+      "sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 9420,
+      "sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85"
+    }
+  ],
+  "author_execution": {
+    "schema": "SC-R1-execution/v1",
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/post-close-trigger.test.mjs",
+      "podcast/tools/post-close-producer-lock.test.mjs",
+      "podcast/tools/check-post-close-witness.test.mjs"
+    ],
+    "cwd": "/workspace/jcv-podcast",
+    "node_exec_path": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "node_version": "v22.22.2",
+    "started_at": "2026-10-24T15:59:51.116591077Z",
+    "ended_at": "2026-10-24T15:59:54.146291221Z",
+    "exit_code": 1,
+    "result": "FIRST_NEW_RED_STOPPED",
+    "tests": 16,
+    "pass": 15,
+    "fail": 1,
+    "failure": "post-close-trigger.test.mjs SyntaxError: invalid regular expression (lone quantifier bracket) at line 1969",
+    "rerun": false,
+    "post_run_source_or_test_edits": false,
+    "same_final_before_after": true
+  },
+  "normal_effect_runtime": "NOT_PRODUCED_FIRST_RED; no full normal/twoOS acceptance",
+  "controller_tests": 0,
+  "product_apply": 0,
+  "source_accepted": false
+}

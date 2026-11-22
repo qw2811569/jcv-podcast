@@ -1,0 +1,278 @@
+{
+  "schema": "c02-s2-v-readonly-preflight/v1",
+  "status": "PENDING_K_ENGINEERING_ACCEPTANCE",
+  "created_at_utc": "2026-10-24T05:17:40.787158+00:00",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "head_start": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "head_end": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "all_five_source_exact": true,
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 57195,
+      "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce",
+      "git_blob": "d0c8a8c3e5ded410dda0baed0a744f5bca0e34c8",
+      "current_equals_84ee": true,
+      "matches_sealed_scope": true,
+      "sealed_hunk": "Thread B/G from preflight through all stages; enforce startGuard in launcherModelRunner to actual runChild spawn. Reserve/unknown budget never rebuy. commitIssuance: settlement outer then source leaf around synchronous journal/issuance/index/check/readback group."
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32",
+      "git_blob": "0a8012b6d64c3b9d8b813c1f5da2f7a80f9b344f",
+      "current_equals_84ee": true,
+      "matches_sealed_scope": true,
+      "sealed_hunk": "Recognize v4 only through own B and validated v3 policy lineage, same record invariants; no v4-to-v3 field stripping. Pure checker stays synchronous/read-only, no nested source lock."
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "current_equals_84ee": true,
+      "matches_sealed_scope": true,
+      "sealed_hunk": "Explicit v4 dispatch before legacy exactKeys, separately branded forward calendar view + closed v3-policy compatibility table. Reuse same v3 economic/sequence/deadline/call/price rules; no manufactured legacy brand or policy-v4. Separate annualG scope/B demand range/originalpolicywindow; valid10/30P1 entry11/02exit11/06 with applied_exceptions=[]; reject N1/N2/relabel."
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "current_equals_84ee": true,
+      "matches_sealed_scope": true,
+      "sealed_hunk": "v4 reads issuance own exact B/G and referenced effective v3 authority chain; v1/2/3 remain exact. Typed source errors rethrow, not legacy/CASH/MISSED fallbacks."
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 6247,
+      "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790",
+      "git_blob": "ce572793ba105550a295eceab622865a32f3fc22",
+      "current_equals_84ee": true,
+      "matches_sealed_scope": true,
+      "sealed_hunk": "Normal CLI profile and expected binding transport into preflight/job/model stages; active bound target missing companion cannot take old default."
+    }
+  ],
+  "authority_document_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/report.md",
+      "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+    }
+  ],
+  "test_membership": [
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "exists": true,
+      "sha256": "85a05b04a9707847158229b4c869352ee607308270b02190df1f087c8c9a4c27",
+      "bytes": 53123,
+      "original_34_modifiable": true,
+      "in_43_union": true,
+      "current_equals_84ee": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "exists": true,
+      "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e",
+      "bytes": 53115,
+      "original_34_modifiable": true,
+      "in_43_union": true,
+      "current_equals_84ee": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-v2-first-trading-day.test.mjs",
+      "exists": true,
+      "sha256": "5898291c793ab538302fbae5a270914986b253c95b747012d37097284611a0ef",
+      "bytes": 37466,
+      "original_34_modifiable": false,
+      "in_43_union": false,
+      "current_equals_84ee": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-v3-last-trading-day.test.mjs",
+      "exists": true,
+      "sha256": "c859e12e2b86f89e79b8cd9c48176119f5824cf3c5c914c18417d8104eae06ac",
+      "bytes": 8207,
+      "original_34_modifiable": false,
+      "in_43_union": false,
+      "current_equals_84ee": true
+    }
+  ],
+  "original_modifiable_count": 34,
+  "full_union_reference": {
+    "total": 43,
+    "existing": 39,
+    "future": 4,
+    "not_executed": true
+  },
+  "graph_coverage": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "requested_paths": [
+      "podcast/tools/lib/research-mainline-job.mjs",
+      "podcast/tools/check-research-mainline-strategy.mjs",
+      "podcast/tools/lib/research-mainline-strategy.mjs",
+      "podcast/tools/lib/research-mainline-lineage.mjs",
+      "podcast/tools/run-research-mainline-job.mjs",
+      "podcast/tools/run-research-mainline-job.test.mjs",
+      "podcast/tools/research-mainline-strategy.test.mjs"
+    ],
+    "all_status": "excluded/not_tracked",
+    "method": "precise source read/rg; no reindex"
+  },
+  "fence_rows": [
+    {
+      "id": "F31",
+      "groups": [
+        "F31-E01",
+        "F31-E02",
+        "F31-E03",
+        "F31-E04"
+      ],
+      "actual_stage_dimension": [
+        "codex_memo",
+        "claude_memo",
+        "claude_proposal",
+        "claude_mutual",
+        "codex_mutual",
+        "claude_proposal_r2",
+        "claude_mutual_r2",
+        "codex_mutual_r2"
+      ],
+      "minimum_only_not_casecount": true
+    },
+    {
+      "id": "F32",
+      "groups": [
+        "F32-E01"
+      ],
+      "actual_stage_dimension": [
+        "codex_memo",
+        "claude_memo",
+        "claude_proposal",
+        "claude_mutual",
+        "codex_mutual",
+        "claude_proposal_r2",
+        "claude_mutual_r2",
+        "codex_mutual_r2"
+      ],
+      "minimum_only_not_casecount": true
+    },
+    {
+      "id": "F33",
+      "groups": [
+        "F33-E01"
+      ],
+      "actual_stage_dimension": null,
+      "minimum_only_not_casecount": true
+    }
+  ],
+  "canonical_preconditions": {
+    "index": {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-index.json",
+      "sha256": "5b47df16942cdb09683d3dc97173c9ac1f46dd18f525cab8e7c3a69fddc7878f",
+      "active_policy_ref": {
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "version": "research-mainline-shadow-v3",
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+      },
+      "weekly_entries": [
+        {
+          "episode": "ep52",
+          "sequence": 1,
+          "selection_date": "2026-09-04",
+          "has_issuance": true,
+          "has_settlement": true
+        },
+        {
+          "episode": "ep54",
+          "sequence": 2,
+          "selection_date": "2026-09-11",
+          "has_issuance": true,
+          "has_settlement": true
+        },
+        {
+          "episode": "ep56",
+          "sequence": 3,
+          "selection_date": "2026-09-18",
+          "has_issuance": false,
+          "has_settlement": true
+        },
+        {
+          "episode": "ep58",
+          "sequence": 4,
+          "selection_date": "2026-09-25",
+          "has_issuance": false,
+          "has_settlement": true
+        },
+        {
+          "episode": "ep60",
+          "sequence": 5,
+          "selection_date": "2026-10-02",
+          "has_issuance": false,
+          "has_settlement": true
+        },
+        {
+          "episode": "ep62",
+          "sequence": 6,
+          "selection_date": "2026-10-09",
+          "has_issuance": false,
+          "has_settlement": true
+        }
+      ],
+      "reviews": [
+        {
+          "start_sequence": 1,
+          "end_sequence": 4,
+          "review_ref": {
+            "path": "data/strategy-evaluation/research-mainline-review-0001-0004-2026-09-26.json",
+            "sha256": "defb1895ee6bd2fdbd50bf06b03669116226ad0eb1105577cb5f8e43f57ffb78"
+          }
+        }
+      ]
+    },
+    "registry": {
+      "path": "podcast/episode-registry.json",
+      "sha256": "8bc8add195310003b8430af3d53f5d8f3a1ebe0380a0d6ca6d56c137c73e8b6e",
+      "active_episode": "ep62",
+      "rows_for_2026_10_23_10_30_11_06": []
+    },
+    "p1_target_sequence": 9,
+    "missing_existing_fixture_inputs": [
+      "weekly sequence7 and sequence8 terminal history",
+      "review5-8 valid receipt/reference",
+      "isolated registry/episode for target10/30",
+      "normal STOCK complete source/universe/decision/mutual fixture",
+      "accepted K API and true G/B normal producer receipt"
+    ],
+    "not_permission_for_fabrication": true
+  },
+  "primer": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-preflight/primer.md",
+    "bytes": 18131,
+    "sha256": "8b176555613178147ab65e8feec26e92a4c3c822208e22b9b5a9583433e3e32f"
+  },
+  "source_edits": false,
+  "tests_executed": false,
+  "cloud_pi_ci_vm_network_refs_wt": false,
+  "prepared_closure_touched": false
+}

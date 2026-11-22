@@ -1,0 +1,295 @@
+{
+  "schema": "k2-u1-r1-normal-actual-artifact-readback/v1",
+  "at": "2026-10-24T10:44:52.383292+00:00",
+  "normal_cases": [
+    {
+      "case": "P0",
+      "episode": "ep68",
+      "actual_seven_files": [
+        {
+          "name": "normal-import.json",
+          "path": "data/calendar-source-bindings/ep68/normal-import.json",
+          "bytes": 1366,
+          "sha256": "100e485e5d892a135793cefeea27e8a373af209f08eace002ff22b5a14f9d6c4",
+          "author_device": "27",
+          "author_inode": "533034",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "profile-adoption.json",
+          "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+          "bytes": 1510,
+          "sha256": "1d92e2b1117a0e990b224ebe9fc040890d6a4ee1893be693ee52665896a9eec5",
+          "author_device": "27",
+          "author_inode": "533035",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "registry-snapshot.json",
+          "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+          "bytes": 293,
+          "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+          "author_device": "27",
+          "author_inode": "533037",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "year-view.json",
+          "path": "data/calendar-source-bindings/ep68/year-view.json",
+          "bytes": 4702,
+          "sha256": "3694a5e49fbaffe23ccfb3b999067471b8e1ecd067b698650c67ae64eefb03de",
+          "author_device": "27",
+          "author_inode": "533036",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "binding.json",
+          "path": "data/calendar-source-bindings/ep68/binding.json",
+          "bytes": 1525,
+          "sha256": "418398ca1629243fa0c52c7a675bfca1f2217be54ee13358e1feea4e8efaa180",
+          "author_device": "27",
+          "author_inode": "533038",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "intent.json",
+          "path": "data/calendar-source-bindings/ep68/intent.json",
+          "bytes": 390,
+          "sha256": "fb0fe282cc1a9f531382c1baf797d50c177e39b3cc3472dbbda4e7976bbf881e",
+          "author_device": "27",
+          "author_inode": "533039",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "pin.json",
+          "path": "data/calendar-source-bindings/ep68/pin.json",
+          "bytes": 348,
+          "sha256": "6b66bc33ace1be4d55c6b48a89fd8c578e67e79748880b3f2aca910f28b04a9f",
+          "author_device": "27",
+          "author_inode": "533040",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        }
+      ],
+      "request_bytes": 2189,
+      "request_sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+      "request_range": {
+        "from": "2026-10-26",
+        "through": "2026-11-06"
+      },
+      "producer_bound_at": "2026-10-24T10:33:41.028+00:00",
+      "seven_JSON_bytes_refs_inodes_and_links_exact": true,
+      "source_directly_copies_at_producer_return": true,
+      "missing_required_parent_policy_refs": [
+        "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "data/strategy-evaluation/research-mainline-shadow-policy-v1.json"
+      ]
+    },
+    {
+      "case": "RANGE",
+      "episode": "ep69",
+      "actual_seven_files": [
+        {
+          "name": "normal-import.json",
+          "path": "data/calendar-source-bindings/ep69/normal-import.json",
+          "bytes": 1366,
+          "sha256": "b9898bce2c6f08ac788c3bf63c213c84b44299088141696781ac8bed9de618e4",
+          "author_device": "27",
+          "author_inode": "533045",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "profile-adoption.json",
+          "path": "data/calendar-source-bindings/ep69/profile-adoption.json",
+          "bytes": 1510,
+          "sha256": "20e4c9af80583286c8ef51334eafc6ed228bb29ae27c88435285e09f929f3031",
+          "author_device": "27",
+          "author_inode": "533046",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "registry-snapshot.json",
+          "path": "data/calendar-source-bindings/ep69/registry-snapshot.json",
+          "bytes": 293,
+          "sha256": "3d068e8340db49f31dbb76db0d2c64e72fea2207251920d3fe9de1276e70e96e",
+          "author_device": "27",
+          "author_inode": "533048",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "year-view.json",
+          "path": "data/calendar-source-bindings/ep69/year-view.json",
+          "bytes": 4702,
+          "sha256": "163cb88b82905b5c022a60bb6e2299127762dd7c2eec0286377950bc92822bc3",
+          "author_device": "27",
+          "author_inode": "533047",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "binding.json",
+          "path": "data/calendar-source-bindings/ep69/binding.json",
+          "bytes": 1525,
+          "sha256": "5e320e8aa69fe2023755c36b5279ae3dbae62731b4d02d93e3cd7755e8cc3c18",
+          "author_device": "27",
+          "author_inode": "533049",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "intent.json",
+          "path": "data/calendar-source-bindings/ep69/intent.json",
+          "bytes": 390,
+          "sha256": "b188606014de41c3494fb51616e31c20f4da10f1b072175cf84e965e49e4a722",
+          "author_device": "27",
+          "author_inode": "533050",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        },
+        {
+          "name": "pin.json",
+          "path": "data/calendar-source-bindings/ep69/pin.json",
+          "bytes": 348,
+          "sha256": "ded2218cf01583fa176554f4ee0d34bffca631f3c75c8866884ed031d3dfe184",
+          "author_device": "27",
+          "author_inode": "533051",
+          "author_nlink": 1,
+          "JSON_ref_pin_exact": true
+        }
+      ],
+      "request_bytes": 2189,
+      "request_sha256": "44325c286ca166ba72ea96ac927d5a8d87c0f0b949892f5249d6c1a8a0bd018f",
+      "request_range": {
+        "from": "2026-11-09",
+        "through": "2026-11-20"
+      },
+      "producer_bound_at": "2026-10-24T10:33:42.251+00:00",
+      "seven_JSON_bytes_refs_inodes_and_links_exact": true,
+      "source_directly_copies_at_producer_return": true,
+      "missing_required_parent_policy_refs": [
+        "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "data/strategy-evaluation/research-mainline-shadow-policy-v1.json"
+      ]
+    }
+  ],
+  "API_data": [
+    {
+      "entry": "read",
+      "data_keys": [
+        "G",
+        "B",
+        "annual_view",
+        "policy",
+        "registry_identity",
+        "range"
+      ],
+      "actual_policy_refs_exact_to_original_raw": [
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "bytes": 2156,
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+          "bytes": 2091,
+          "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+          "bytes": 1285,
+          "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+        }
+      ],
+      "annual_market": "TWSE",
+      "trading_exception_dates_count": 3,
+      "requested": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "full_payload_present": true
+    },
+    {
+      "entry": "refresh",
+      "data_keys": [
+        "G",
+        "B",
+        "annual_view",
+        "policy",
+        "registry_identity",
+        "range"
+      ],
+      "actual_policy_refs_exact_to_original_raw": [
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "bytes": 2156,
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+          "bytes": 2091,
+          "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+          "bytes": 1285,
+          "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+        }
+      ],
+      "annual_market": "TWSE",
+      "trading_exception_dates_count": 3,
+      "requested": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "full_payload_present": true
+    },
+    {
+      "entry": "leaf",
+      "data_keys": [
+        "G",
+        "B",
+        "annual_view",
+        "policy",
+        "registry_identity",
+        "range"
+      ],
+      "actual_policy_refs_exact_to_original_raw": [
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "bytes": 2156,
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+          "bytes": 2091,
+          "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+        },
+        {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+          "bytes": 1285,
+          "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+        }
+      ],
+      "annual_market": "TWSE",
+      "trading_exception_dates_count": 3,
+      "requested": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "full_payload_present": true
+    }
+  ],
+  "callback_calls": 1,
+  "truth_refs_contract_complete": false,
+  "no_reconstruction_or_new_execution": true,
+  "controller_tests": 0
+}

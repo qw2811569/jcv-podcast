@@ -1,0 +1,53 @@
+{
+  "schema": "k2-u1-r1-newline-static-correction/v1",
+  "at": "2026-10-24T09:51:57.970009+00:00",
+  "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+  "source_bytes": 6182,
+  "source_sha256": "24722c18e05581ddf336cbda6b534a262b158f2a00d11dbdd0f596dcb8a20228",
+  "seed": "a40549dd3ed53f2f99e9dc1a66611bb4f0540c26",
+  "current": [
+    {
+      "line": 12,
+      "exact_source_line": "export const calendarBindingMaterialJSON = value => Buffer.from(`${JSON.stringify(ordered(value),null,2)}\\n`)",
+      "tail_hex": "286f7264657265642876616c7565292c6e756c6c2c32297d5c6e6029",
+      "single_backslash_n_count": 1,
+      "double_backslash_n_count": 0,
+      "conclusion": "VALID_JS_NEWLINE_ESCAPE_PRESERVE_BYTES"
+    },
+    {
+      "line": 54,
+      "exact_source_line": "  fs.writeFileSync(path.join(root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\\n`)",
+      "tail_hex": "696e676966792872656769737472792c6e756c6c2c32297d5c6e6029",
+      "single_backslash_n_count": 1,
+      "double_backslash_n_count": 0,
+      "conclusion": "VALID_JS_NEWLINE_ESCAPE_PRESERVE_BYTES"
+    },
+    {
+      "line": 58,
+      "exact_source_line": "  const requestPath='requests/ep68.json'; fs.mkdirSync(path.join(root,'requests')); fs.writeFileSync(path.join(root,requestPath),`${JSON.stringify(request,null,2)}\\n`)",
+      "tail_hex": "72696e6769667928726571756573742c6e756c6c2c32297d5c6e6029",
+      "single_backslash_n_count": 1,
+      "double_backslash_n_count": 0,
+      "conclusion": "VALID_JS_NEWLINE_ESCAPE_PRESERVE_BYTES"
+    }
+  ],
+  "seed_factory": [
+    {
+      "line": 26,
+      "exact_source_line": "  fs.writeFileSync(path.join(root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\\n`)",
+      "tail_hex": "696e676966792872656769737472792c6e756c6c2c32297d5c6e6029",
+      "conclusion": "SAME_VALID_JS_NEWLINE_ESCAPE"
+    },
+    {
+      "line": 30,
+      "exact_source_line": "  const requestPath='requests/ep68.json'; fs.mkdirSync(path.join(root,'requests')); fs.writeFileSync(path.join(root,requestPath),`${JSON.stringify(request,null,2)}\\n`)",
+      "tail_hex": "72696e6769667928726571756573742c6e756c6c2c32297d5c6e6029",
+      "conclusion": "SAME_VALID_JS_NEWLINE_ESCAPE"
+    }
+  ],
+  "previous_controller_finding": "WITHDRAWN: tool JSON rendering of Python repr was overinterpreted; actual bytes have a single backslash followed by n, a valid JavaScript newline escape.",
+  "required_action": "Do not change these three suffixes. Retain this correction and original source pins.",
+  "product_edits": 0,
+  "tests_or_probe": 0,
+  "dynamic_verdict": null
+}

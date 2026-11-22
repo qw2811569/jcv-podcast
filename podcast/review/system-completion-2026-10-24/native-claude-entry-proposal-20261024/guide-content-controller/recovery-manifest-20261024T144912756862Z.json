@@ -1,0 +1,173 @@
+{
+  "schema": "guide-content-exact-recovery/v1",
+  "started_at_utc": "2026-10-24T14:49:12.756862+00:00",
+  "finished_at_utc": "2026-10-24T14:49:12.922389+00:00",
+  "commit": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+  "native_branch": "claude/native-entry-guide-cvehsm",
+  "owned_prefix": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/",
+  "status": "RECOVERED_EXACT_FOR_ROOT_REVIEW_NOT_PUBLISHED",
+  "author_file_count": 19,
+  "author_total_bytes": 1733436,
+  "under3MiB": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-result.json",
+      "blob": "36bd896fe42cb3c7e48a3b2ae86cb34a352ce6e1",
+      "bytes": 15831,
+      "sha256": "41f6790030f17106d8c96e5d3d1e4081733a98bb9cdea243252cfa54d9845b86",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-test.command",
+      "blob": "abca6ed5b7588582bcab78885d8623277fd6f449",
+      "bytes": 149,
+      "sha256": "a0c56559348e4e850f7aa66e23c6e9e22e6ca8750a6af8cd0091588a7e6dd74e",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-test.exit",
+      "blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-test.mjs",
+      "blob": "8cbf188b06b6edd6bcbf53856aa68bfad78856ac",
+      "bytes": 14323,
+      "sha256": "97ba5b67844f0646218ed8e33c4a7aaeb693f866e2c4f1b944bacd7e61f96c05",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-test.stderr",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/browser-test.stdout",
+      "blob": "c7908912d7a311640403ef4012e64038a06f45d8",
+      "bytes": 68,
+      "sha256": "a87f06ebd36d9fca81ba2836377a49b6f4fbcccf56f1f59b795e05a4d9e32563",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+      "blob": "1b6ebe359c13dbbcf5fd866e30b6e84926830490",
+      "bytes": 310094,
+      "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-pre-read.md",
+      "blob": "5ed94e2fddaba7199bb2752be1a70220b0c68946",
+      "bytes": 1633,
+      "sha256": "14913a80d60e84a7f4a7c9901d2dd09791b7d8f53fcd0a3177951da25874282f",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/receipt.json",
+      "blob": "f54da48791275dc35ea537f3bb7cd2cbe18aa5e2",
+      "bytes": 3032,
+      "sha256": "e2a844deac99eaa4a6f80838b03ee832d568826ed3ec885da04f30a69c67eac1",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/desktop-1280-1-daily-help-open.jpg",
+      "blob": "691195f324ca759ef0dfdb5080b7e078653ff0df",
+      "bytes": 23957,
+      "sha256": "12fc0c20bef19be018149c0fb9246bb663df69e17c593596a18a1768e67711a2",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/desktop-1280-1-daily.jpg",
+      "blob": "ef51c85e320fddccdbfff704ffb48843b39c0458",
+      "bytes": 274776,
+      "sha256": "f67a6ead7964d8df1ff7c3b223fa76cc4c27843a409e01fbcf9e13bb90eb84c4",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/desktop-1280-2-setup-step2.jpg",
+      "blob": "ebdb3aa4f2103fac1719f57bd5e35e31b9c16e34",
+      "bytes": 162136,
+      "sha256": "f72857351aa3149efdc679ecbd0d02427fcf395a86e7d1753aee76484ebd75d3",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/desktop-1280-3-tour.jpg",
+      "blob": "e8df92928d1401e7ce214110a348481d9a88e9ee",
+      "bytes": 111574,
+      "sha256": "9d53f33c41cf31749d4c49640927b0785f6b7bcd634230973318b4f6d4a018e1",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-1-daily-help-open.jpg",
+      "blob": "cc661d968d4b397ffe09e3ab1e5ae373e7d2e9b6",
+      "bytes": 24324,
+      "sha256": "881c0e28725aeb908226cfdf4c4ccbcafad1974ef9afa76b5830fd9d567e869e",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-1-daily-viewport.jpg",
+      "blob": "6f976e9b77d982b8502eb271f9c9e8746310faec",
+      "bytes": 48256,
+      "sha256": "44d16a26cfdbed1e6b4840111f6928ca1412b7ec4972fc8da159b65f21991d03",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-1-daily.jpg",
+      "blob": "2548277b2e94ae03cea70cfc4b47ff14f0e81be0",
+      "bytes": 260043,
+      "sha256": "87c373747edc8655b69b939850507f9cdc507101a3c60dbb90ecf6715e5457c5",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-2-setup-step2.jpg",
+      "blob": "7af4b13a130906634634812694c0924288ae3573",
+      "bytes": 149941,
+      "sha256": "c25714d110caf2f3a5c6386978747f1115ba1ca8e6fe8e46ad72c3156ad8a57a",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-3-tour.jpg",
+      "blob": "da86c0de9012f7b97acee33be581b2a3f1d681fa",
+      "bytes": 92007,
+      "sha256": "e762cc25c0a92b4a6ff2f76bbf630c7d902d97d02a3e2b6bcf1fb26c9cc94e71",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/screenshots/mobile-390-dark-daily.jpg",
+      "blob": "a078d282c51f80917ff4a5b6d6ae34950a19d006",
+      "bytes": 241290,
+      "sha256": "9ed0a929dd57352fa681e5e32f109a4bc0f2ce78f55f518299d880f6910ad2c4",
+      "existing_exact": false,
+      "action": "materialized_new_exact"
+    }
+  ],
+  "HEAD_before_after": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "index_sha256_before_after": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+  "existing_conflicts": [],
+  "source_authorship_edits": 0,
+  "stage_index_refs_main_mutations": 0,
+  "fetches": 0,
+  "new_model_post_approval_publish_browser": 0
+}

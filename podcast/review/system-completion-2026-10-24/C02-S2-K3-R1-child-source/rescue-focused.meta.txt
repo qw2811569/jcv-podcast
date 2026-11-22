@@ -1,0 +1,4 @@
+node=v22.22.2
+argv=node --test --test-name-pattern=supervisor\ deadline\ drains\ its\ own\ detached\ descendants podcast/tools/ep64-card-rescue.test.mjs 
+started_utc=2026-10-24T06:21:06Z
+finished_utc=2026-10-24T06:21:09Z

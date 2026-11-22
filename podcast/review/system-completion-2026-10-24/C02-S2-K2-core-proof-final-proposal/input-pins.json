@@ -1,0 +1,719 @@
+{
+  "schema": "K2-core-proof-final-proposal-pins/v1",
+  "at": "2026-10-24T15:17:50.632345+00:00",
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "Root_can_decide_whether_to_seek_owner_exception": true,
+  "owner_approval": false,
+  "SEED_RELEASE": false,
+  "SUBMIT_RELEASE": false,
+  "actual_seed": null,
+  "actual_argv": null,
+  "work_order": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+    "bytes": 7163,
+    "sha256": "16ef7752c4d4d70350fa9e7427d94eb3bbab9b8fee087b3a3c72960c519359b6"
+  },
+  "owned_product_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "candidate_review_inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+      "bytes": 34358,
+      "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "proposed_product_mapping": "podcast/tools/lib/calendar-source-binding.mjs",
+      "native_blob": "c2f2b046787899f1421d4c1ae321811c99559ef7",
+      "classification": "UNACCEPTED_READONLY_REVIEW_INPUT_NOT_APPLIED",
+      "Root_mapping_release_now": false,
+      "native_product_path_was_absent": true,
+      "captured_evidence_native_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/executed-helper.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+      "bytes": 33632,
+      "sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "proposed_product_mapping": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "native_blob": "bb927caf7ff7bfca9499e04acd95434b2d29ed7e",
+      "classification": "UNACCEPTED_READONLY_REVIEW_INPUT_NOT_APPLIED",
+      "Root_mapping_release_now": false,
+      "U1_prefix": {
+        "bytes": 18411,
+        "sha256": "091a1174d330fc3bfe06f9f278e2ce430830231fea7b6574822937b52b46a741"
+      },
+      "U2_suffix": {
+        "offset_in_this_unaccepted_input": 18411,
+        "bytes": 15221,
+        "sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+        "must_remain_suffix_to_EOF": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+      "bytes": 22072,
+      "sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "proposed_product_mapping": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "native_blob": "be62ffc9aa5d314d3c040495e374a9e200f0a5c5",
+      "classification": "UNACCEPTED_READONLY_REVIEW_INPUT_NOT_APPLIED",
+      "Root_mapping_release_now": false
+    }
+  ],
+  "hunk_locators": [
+    {
+      "owner": "helper",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+      "label": "pure-raw-admission-and-original-validateSources-loaded-shape",
+      "line_start": 125,
+      "line_end": 132,
+      "span_bytes": 705,
+      "span_sha256": "b8cf10de9928c323bfc4a7c805516aeaddcded14f87eb9e4b33720f394dcd65f",
+      "source_sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "helper",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+      "label": "early-admission-placement-and-original-parser-order-readonly-surroundings",
+      "line_start": 200,
+      "line_end": 211,
+      "span_bytes": 3493,
+      "span_sha256": "32b49db58f6fa33a64740fe94205b0b2feb3fe6e9fc29f74af8d37421d142658",
+      "source_sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "unit",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+      "label": "local-recorder-baseline-API-data-hunks-U2-ABI-preserved",
+      "line_start": 26,
+      "line_end": 47,
+      "span_bytes": 4204,
+      "span_sha256": "fc76a2986073f88d920ab3576076e1a9756a5046f92713da4b7c3f5835edac67",
+      "source_sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "unit",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+      "label": "original16-and-three-legacy-assertions",
+      "line_start": 48,
+      "line_end": 71,
+      "span_bytes": 13324,
+      "span_sha256": "4ae47011d5109a235be96c0bfd00bd90e4bb04e9594163de376e86a887d909b7",
+      "source_sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "unit",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+      "label": "wrong-raw-annual-market-projection-before-original-census-mutation",
+      "line_start": 61,
+      "line_end": 61,
+      "span_bytes": 915,
+      "span_sha256": "43b3ac8c9a3832faec5fceede42b7e6fff466c9e605f11701805d307856ecc69",
+      "source_sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "fence",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+      "label": "local-recorder-and-case-before",
+      "line_start": 14,
+      "line_end": 20,
+      "span_bytes": 2329,
+      "span_sha256": "184dfdd27349ab5a158cc95df50214039a5f06f69527f223ac6cdd4dce5cb84f",
+      "source_sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "fence",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+      "label": "REF-PART-PIN-TIME-BUSY-root-variants",
+      "line_start": 29,
+      "line_end": 43,
+      "span_bytes": 8325,
+      "span_sha256": "23d46352bb24842dd2ab45c0d3bb673d05a67a8a87dfabb68ba3a9d5f13f73ef",
+      "source_sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "fence",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+      "label": "R5-actual-error-failure-handling",
+      "line_start": 53,
+      "line_end": 55,
+      "span_bytes": 3968,
+      "span_sha256": "fc661e3952a365458cdd17da4582fb4ab54299769f3a8544a4564991723a25d4",
+      "source_sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "locator_not_blanket_edit_authority": true
+    },
+    {
+      "owner": "unit",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "label": "exact-original-SYNC_TIME-cutoff",
+      "line_start": 50,
+      "line_end": 50,
+      "span_bytes": 150,
+      "span_sha256": "3c39c711ad51c81cbb8d597a921f301356aef5eb91cb1645ab351668932a7bb0",
+      "source_sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "restoration_authority_readonly": true
+    },
+    {
+      "owner": "unit",
+      "source": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "label": "original-six-data-keys-and-parsed-annual-assertions",
+      "line_start": 66,
+      "line_end": 68,
+      "span_bytes": 372,
+      "span_sha256": "36b7563f45be845bcffd4b9fbdee0524c679537860e11341e7beafe96cd0a2fe",
+      "source_sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "restoration_authority_readonly": true
+    }
+  ],
+  "reference_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+      "bytes": 5931,
+      "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+      "bytes": 2575,
+      "sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+      "bytes": 685,
+      "sha256": "02d1154d9deb3e34b0fc52aac3ede0da7e860ba9ce155c42cdda1d1844ad1fbf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-negative-closeout.json",
+      "bytes": 8110,
+      "sha256": "619acbc8c8b0f9f54dd9115ca2b325db567f5e3f3f5eaf9539a92b4064e6d714"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-scope-and-blob-readback.json",
+      "bytes": 14097,
+      "sha256": "51d9da9ce6283ced772c377dfd21c4661399b868b9bf8c703f2d2c3c7514f10a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+      "bytes": 4828,
+      "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+      "bytes": 2049,
+      "sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+      "bytes": 1374,
+      "sha256": "7080ce9fbd8cb885b463faac58537f2b2b7c90e28206070fea47bf0ec731447b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+      "bytes": 476,
+      "sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/receipt-readback.json",
+      "bytes": 5592,
+      "sha256": "a3153c6288f6b47ea7c973f9b8b818758021c10f88766fbca4de555ff9368119"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-review-submit.json",
+      "bytes": 905,
+      "sha256": "71401597203bfcdbe2e180242c1698d6e6cbb200a6df582c3955ca4b0952908f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/packet.md",
+      "bytes": 99963,
+      "sha256": "3bfcc0fa39aa7b8d842589147834282ca891e99ca553460af12205929fa83297"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-readback.json",
+      "bytes": 13468,
+      "sha256": "38f6107d89f8666f70c815df3a80200eabb472bca603a5e0f60b69b87a720efa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-schema-and-variants.json",
+      "bytes": 18155,
+      "sha256": "d0d2c993e8e393333146677d94c39c269c7b3306873f01aa4a4eb1f1c4698404"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+      "bytes": 3083,
+      "sha256": "7b5fb26edd685e25791088c496890b22805dc1f979c83cc6d8f9cf0ec7b92dc8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+      "bytes": 5538,
+      "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/work-order-draft.md",
+      "bytes": 5000,
+      "sha256": "5b38325e5d260912b87a289aa86895029726b7f15e1fcc9750d7e8b08bce2d24"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/case-map.json",
+      "bytes": 8486,
+      "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+      "bytes": 14201,
+      "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/prompt-referenced-seed-files.json",
+      "bytes": 215857,
+      "sha256": "3baf81715922b7be404550fa08553ce13317ecae7be22e54756ccaf290e25ade"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/candidate-recovery-ledger.json",
+      "bytes": 26418,
+      "sha256": "411bf89fb83f2804deeef90957877c6e15e235fcd826633d6c69ed64e1ada09c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+      "bytes": 2213,
+      "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/envelope.json",
+      "bytes": 4650,
+      "sha256": "0762aa5507958119b5b0a6f0292355bd450210a2cbc5cd2b99a76b923aa043d7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+      "bytes": 1142,
+      "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34"
+    }
+  ],
+  "original_unique_partition": {
+    "U1": 16,
+    "F": 39,
+    "this_proposal": 55,
+    "U2_readonly": 37,
+    "all92_unchanged": 92,
+    "U1_finiteIDs": [
+      "O16-P0",
+      "O16-N1",
+      "O16-N2",
+      "O16-N3",
+      "O16-N4",
+      "O16-N5",
+      "O16-N6",
+      "O16-N7",
+      "O16-A-market-census",
+      "O16-B-status-progress",
+      "O16-C-sameintent-active-progress",
+      "O16-D-alternate-binding",
+      "O16-E-previous-binding",
+      "O16-F-month13",
+      "O16-API-data",
+      "O16-RANGE-generic-Friday"
+    ],
+    "F_finiteIDs": [
+      "REF-annual-missing",
+      "REF-annual-drift",
+      "REF-twse_raw-missing",
+      "REF-twse_raw-drift",
+      "REF-twse_text-missing",
+      "REF-twse_text-drift",
+      "REF-tpex_raw-missing",
+      "REF-tpex_raw-drift",
+      "REF-tpex_text-missing",
+      "REF-tpex_text-drift",
+      "PART-only-normal-import.json",
+      "PART-only-profile-adoption.json",
+      "PART-only-registry-snapshot.json",
+      "PART-only-year-view.json",
+      "PART-only-binding.json",
+      "PART-only-intent.json",
+      "PART-delete-PIN",
+      "PIN-contract",
+      "PIN-episode",
+      "PIN-binding-path",
+      "PIN-generation",
+      "TIME-offset-equal",
+      "TIME-cutoff-minus1us",
+      "TIME-import-before-asof1us",
+      "TIME-import-after-adopt1us",
+      "TIME-adopt-after-bound1us",
+      "BUSY-then-drift-retry",
+      "TYPED-date-rollover",
+      "TYPED-root",
+      "TYPED-intent-JSON",
+      "TYPED-annual-parser",
+      "TYPED-invalid-clock",
+      "EFFECT-error",
+      "EFFECT-EEXIST",
+      "EFFECT-typed",
+      "A-raw-drift-companion",
+      "LOCK-parent-regularfile",
+      "LOCK-metadata-writefail",
+      "MISSING-owned-cause"
+    ],
+    "legacy_separate": [
+      "normal-source-smoke",
+      "caller-triple-and-deleted-PIN",
+      "SYNC_TIME"
+    ],
+    "legacy_not_finiteID": true,
+    "helper_original_AUX_proof_not_new_ID": true
+  },
+  "U1_old_Pi": {
+    "review_number": 167,
+    "status": "COMPLETE_INCOMPLETE_NOT_ACCEPTED",
+    "result_not_invented": true,
+    "release_receipt": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-review-submit.json",
+      "bytes": 905,
+      "sha256": "71401597203bfcdbe2e180242c1698d6e6cbb200a6df582c3955ca4b0952908f"
+    },
+    "old_packet_not_new_final_review": true,
+    "new_prefix_accepted": false,
+    "report.md": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+      "bytes": 2213,
+      "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582"
+    },
+    "envelope.json": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/envelope.json",
+      "bytes": 4650,
+      "sha256": "0762aa5507958119b5b0a6f0292355bd450210a2cbc5cd2b99a76b923aa043d7"
+    },
+    "root-disposition.json": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+      "bytes": 1142,
+      "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34"
+    }
+  },
+  "known_failure_origins": {
+    "helper": "setup token-not-unique before raw write; no mutated bank/guard; c836 pure-raw contract incomplete",
+    "U1": "Pi167 INCOMPLETE: raw annual array.market undefined before API; exact SYNC_TIME literal not restored; data six keys missing; measured P0/API/RANGE zero deltas not asserted; read/refresh full data and P/Q raw incomplete; failure-first case/closed invocations/fixture/history incomplete. Full-bank rows were not reviewed and are not claimed audited.",
+    "F": "39 PASS; footer41 includes2parents; 440 closed schema structural errors; per-call/TIME/normal raw/R5 parent cause/finally gaps"
+  },
+  "proposed_execution_exception": {
+    "same_real_Cloud_task": 1,
+    "attempts": 1,
+    "syntax_probes_also_consume_this_limit": true,
+    "every_success_failure_has_immutable_source_and_raw": true,
+    "final_batch_count": 1,
+    "first_final_RED_stops_remaining_command": true,
+    "source_or_proof_changes_after_freeze": 0,
+    "final_raw_argv_templates": [
+      [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 |C02-S2-K2-F finite executable cases$|C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes$)",
+        "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+      ],
+      [
+        "$ACTUAL_NODE_BIN",
+        "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs",
+        "$ACTUAL_PHYSICAL_PROOF_VIEW_ROOT"
+      ]
+    ],
+    "original_Pi_same_final_version_reviews": 1,
+    "automatic_next_Cloud_or_fix": false,
+    "max_author_started_development_verification_commands": 4,
+    "author_command_count_rule": "Each development verification command explicitly started by the author counts once; syntax and probe commands each count once.",
+    "internal_process_count_rule": {
+      "Node_test_builtin_workers_count_as_extra_author_commands": false,
+      "two_OS_children_required_by_existing_tests_count_as_extra_author_commands": false,
+      "per_PID_evidence_still_required": true,
+      "does_not_authorize_new_variants_or_extra_author_commands": true
+    },
+    "final_batch_direct_author_commands": 2
+  },
+  "selected_readonly_base_catalog": {
+    "classification": "8f2 base references only; three candidates require future explicit mapping and complete reseal",
+    "files": [
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 28041,
+        "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "git_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca"
+      },
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.mjs",
+        "bytes": 34204,
+        "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+        "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+      },
+      {
+        "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "bytes": 6268,
+        "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+        "git_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+      },
+      {
+        "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "bytes": 6550,
+        "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+        "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8"
+      },
+      {
+        "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+        "bytes": 84746,
+        "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+        "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a"
+      },
+      {
+        "path": "package.json",
+        "bytes": 12991,
+        "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+        "git_blob": "b5b24f6285e64766d08b46b518624702ff26d3ae"
+      },
+      {
+        "path": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+        "bytes": 3774,
+        "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+        "git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+        "bytes": 113085,
+        "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+        "git_blob": "31755b09dfed55e7474e317d90762f960a4b9a4f"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+        "bytes": 363,
+        "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+        "git_blob": "24957a1448c5eef8eed4e6e08b04aa95e372f9ed"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+        "bytes": 703,
+        "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+        "git_blob": "58b7d99fd24dd37ce7649348505a7819452f5c4f"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+        "bytes": 470,
+        "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+        "git_blob": "0ac591a3fb2736499bea671332bf21ec7e4d3d6b"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+        "bytes": 1903,
+        "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+        "git_blob": "246347847710f5cad165ffababc713ae207823a4"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+        "bytes": 183535,
+        "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+        "git_blob": "df5a2901f00af62511e5345611a66b07e44a42cf"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+        "bytes": 12174,
+        "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+        "git_blob": "556f1a405f5d8ae754f0843f7ec6cf270cdbe8f9"
+      },
+      {
+        "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+        "bytes": 1285,
+        "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+        "git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769"
+      },
+      {
+        "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "bytes": 2091,
+        "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+        "git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230"
+      },
+      {
+        "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "bytes": 2156,
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+        "git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab"
+      },
+      {
+        "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+        "bytes": 1404,
+        "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+        "git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab"
+      },
+      {
+        "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+        "bytes": 1336,
+        "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+        "git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd"
+      },
+      {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 19979,
+        "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb",
+        "git_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af"
+      }
+    ],
+    "count": 20,
+    "future_review_proof_adds_its_own_exact_regular_file": true,
+    "no_wrappers_preload_shim_install_env_redirect": true,
+    "future_actual_Cloud_runtime_version_recorded_not_claimed_Node24": true
+  },
+  "controller_readback": {
+    "same_WT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+    "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "index_exact_to_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "physical_product_pins": [
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.mjs",
+        "bytes": 34204,
+        "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+        "current_index_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+        "frozen8f2_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+      },
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 28041,
+        "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "current_index_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca",
+        "frozen8f2_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca"
+      },
+      {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 19979,
+        "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb",
+        "current_index_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af",
+        "frozen8f2_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af"
+      },
+      {
+        "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "bytes": 6268,
+        "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+        "current_index_blob": "678a014cff3364b987d13ff90334c51a044dd4df",
+        "frozen8f2_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+      }
+    ],
+    "shared_context": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6"
+    },
+    "ignore_check": {
+      "paths": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+        "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "ignored": false
+    }
+  },
+  "operations_this_proposal": {
+    "new_Cloud": 0,
+    "tests_or_probes": 0,
+    "Pi_or_Claude": 0,
+    "product_writes": 0,
+    "WT_index_refs_mutated": false,
+    "seed_push": 0,
+    "historical_originals_overwritten": 0,
+    "only_new_metadata": [
+      "work-order.md",
+      "input-pins.json"
+    ]
+  },
+  "held": [
+    "92",
+    "same-version full5",
+    "Node24",
+    "43rows",
+    "CI",
+    "K2",
+    "S2",
+    "phone-native",
+    "formal"
+  ],
+  "original_unit_restoration_authority": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+    "SYNC_TIME_literal": "2026-10-24T01:55:00.844666+00:00",
+    "rejected_substitute_literal": "2026-10-24T01:58:52.525576+00:00",
+    "data_keys_exact": [
+      "G",
+      "B",
+      "annual_view",
+      "policy",
+      "registry_identity",
+      "range"
+    ],
+    "P0_API_three_calls_RANGE_zero_delta_asserts_required": true,
+    "read_refresh_complete_data_and_PQ_raw_required": true
+  },
+  "metadata_amendment": {
+    "reason": "Root supplied completed original U1 Pi167; pending status replaced and exact original assertions made explicit. No product/test/Cloud action.",
+    "prior_draft_work_order_pin": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+      "bytes": 6993,
+      "sha256": "f9cfd2dff06d33b96c7cab24e85650da4b8f30f40724a0bbe9c4d5ae9390043d"
+    },
+    "old_author_source_or_evidence_rewritten": false,
+    "root_pre_owner_request_clarification": {
+      "at": "2026-10-24T15:24:57.457014+00:00",
+      "prior_work_order_bytes": 7028,
+      "prior_work_order_sha256": "a690b1c3de989d4dd14db585637964c2be7b659d58d713199e5fa565f855faa2",
+      "prior_input_pins_bytes": 31168,
+      "prior_input_pins_sha256": "ba13bf7750e379a13ec5a38f9b0f664ab0b5e1d18b3c6ca0ce0b911e00450616",
+      "changes": [
+        "Rejected prefix means the failed new18411B candidate; the WT still retains original12820B prefix.",
+        "Development budget counts author-started verification commands, not built-in workers or the two OS children required by tests; per-PID evidence remains."
+      ],
+      "final_two_direct_commands_once_no_edits_first_RED_stop_unchanged": true,
+      "new_budget_or_release": false
+    }
+  },
+  "final_metadata_readback": {
+    "reference_pins_exact": 30,
+    "candidate_origin_bytes_and_native_blobs_exact": 3,
+    "hunk_and_restore_anchors_exact": 10,
+    "protected_suffix_bytes": 15221,
+    "protected_suffix_sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+    "same_WT_index_unchanged": true,
+    "products_unmodified": true,
+    "proposal_only": true
+  }
+}

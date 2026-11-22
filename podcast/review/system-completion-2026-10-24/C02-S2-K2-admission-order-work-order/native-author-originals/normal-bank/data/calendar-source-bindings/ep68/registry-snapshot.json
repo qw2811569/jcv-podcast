@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "active_episode": "ep68",
+  "episodes": {
+    "ep68": {
+      "episode": 68,
+      "air_date": "2026-10-30",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep67",
+      "status": "planned",
+      "exception": null
+    }
+  }
+}

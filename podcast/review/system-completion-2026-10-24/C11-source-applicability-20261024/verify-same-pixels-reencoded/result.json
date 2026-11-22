@@ -1,0 +1,25 @@
+{
+  "id": "verify-same-pixels-reencoded",
+  "synthetic": true,
+  "cliExecuted": true,
+  "node": "v24.13.1",
+  "exit": 0,
+  "signal": null,
+  "error": null,
+  "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+  "receiptUnchanged": true,
+  "receiptBeforeSha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228",
+  "receiptAfterSha256": "40e60c0526d3a28c62d6a157ff01933ce490713dcaad9b4b92e87099d8911228",
+  "pngBytes": 132,
+  "pngSha256": "d5a75dd7c3420cf5b8129cd7ebd1cf84f158e558a1613e095f21db067d450ba2",
+  "pngIhdrSize": "2x2",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels"
+  },
+  "encodedPngChanged": true,
+  "encodedBeforeSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+  "observation": "same ffmpeg pixel path accepts harmless recompression/metadata without replacing original receipt"
+}

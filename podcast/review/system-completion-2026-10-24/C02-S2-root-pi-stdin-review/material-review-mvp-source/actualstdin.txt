@@ -1,0 +1,2055 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Approved Material Review MVP: full final candidate Source + independent tests + actual twelve-item corpus
+沿原05a，0tools/source execution/write/delegation。這是本人新同意的離線小MVP，不代P0/PhaseII/native/正式，不改或重設任何舊cap。Root讀過Cloud原459line Source與本地600line整合版；後者唯一產品600line/29664B SHA9723856c5b217e3bf40bcd70c39d70f4f06ae717f2c1581b5be55293b0299394。Cloud真task_e_6ae0d6a5afb48323be926caf81c90ce1/完整diff22272B，原件未採；五Source缺口已在同一新檔本地窄修，作者均0SUT。獨立tests15580B/a9faf4d5已凍；Rootbefore1實跑2goldenPASS/12真產品缺檔RED，沒有test syntax問題。新MVP原dev2+uniqueFinal1/pilot1全0；這次只問Source是否可進這些既定有界執行，不宣稱已通過。
+用途只讀來源，候選metadata→確定性分類/樣本內文字檢索→JSON/Markdown一頁；不移動或覆寫原件、不呼模型/網路/writer/Notion，不拿confidence自動採稿。無人工baseline省時UNKNOWN。重要裁定沿本人原對話，不新增逐筆批准。請看完整plan+ABI+actual Source+frozen tests+actual12itemcatalog，指出真P1與最小修正或ACCEPT_NARROW可進Root14case/pilot。尤其cap/有限read/NOFOLLOW/FIFO、namedheldidentity、nested dates/relations34quotes、URL-only未讀、兩日期事後比較、candidate身份與0writeNOOP/foreignout refusal。原Source檔需Root真pilot重新驗hash/quotes，本次你不能冒稱原件已動態核。
+請也靜態看5關聯語意身份：REL04研究candidate與交付稿差異不是已證published counterevidence；M07僅假說；EP64保存draft不是已錄音。不要引入新發布或ownerapproval流程。不必重查市場/新知識；這只是已封舊素材原句回查實驗。回具名Source/行段/現實觸發、是否准Root既定tests（非全工程GO）、內容語意限制、剩餘驗收。
+
+BEGIN FULL docs/superpowers/plans/2026-10-28-podcast-material-review-mvp.md bytes=9487 sha256=8d84d50da1c315840baa2221a6ecfab5513470052f1b75bc288c7d08dfc532c1
+# Podcast Material Review MVP Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement task-by-task. Root已受本人授權平行派工；不再問執行方式。
+
+**Goal:** 用已封12則真素材，產生可回查原句、固定分類及有界檢索的一頁候選視圖，實測流程負擔。
+
+**Architecture:** 沿既有原件與對話，不新增Vault。AI先交來源catalog與候選摘要／關聯，單一stdlib Python工具核原件、引用、日期與固定分類，輸出JSON／Markdown；Claude把真結果投影為私人原生頁。採稿／長期規則／正式流程不經此旁路改動。
+
+**Tech Stack:** Python3 stdlib、既有Source檔、原Claude Artifact；0新增套件／服務／資料庫。
+
+**Spec:** [已同意設計](2026-10-27-podcast-human-ai-mvp-discussion.md)；`podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/owner-framework-approval.json`。
+
+## Global Constraints
+
+- 新MVP獨立於P0／PhaseII／native工程；原cap與負件全部保留。first真料結果截止2026-10-27T18:21:46Z（台灣10/28 02:21）。4–6h是MVP估計，不是全Desktop已完成。
+- 原件只讀；AI摘要、tags、關聯全部候選，不自動採用／晉升，不輸出本人每集批准程序。程式不呼模型、網路、provider、製稿、Notion、排程或正式writer。
+- Root選定原12則catalog53949B／SHA`e6a2b8f7e2841975490a5199276ef84bb00b7051cb98f70a731dd8b24e983188`；4內容原檔、34原句／日期anchor；5關聯是候選，未證實公開主張被反駁。無成本基準就UNKNOWN，不填估計省時。
+- Source作者0SUT／AST／syntax／import／probe／suite。新MVP Root執行額度：framework/before1、產品dev2＋unique final1、真素材pilot1；全部逐次保存stdout/stderr/exit/Source pins，不是原P0的額度，也不洗原P0數字。
+- private候選在 `desktop-ready/local-products/material-review-mvp/`，獨立tests在 `local-conformance/material-review-mvp/`；不改main/R2/K2 HEAD/index、不複製歷史整樹。
+
+## Review Focus
+
+1. 摘要或confidence不能變成正式採用；candidate身份始終保留。
+2. 真檔hash相符但引句／byte range錯誤也要拒；不能拿另一段同字句頂替。
+3. 草稿、交付稿、未知日期、事後消息不同身份；URL-only不說已讀全文。
+4. 路徑越界、symlink/FIFO或來源漂移，必須在輸出前拒，不能卡住或動原件。
+5. 輸出同版重跑NOOP；不能覆寫陌生目錄或把程序時間當人工作業時間。
+
+---
+
+### Task 1：先封獨立小型契約測試
+
+**Files:** Create `podcast/tools/test_material_review_mvp.py`（private draft only）。Owner獨立於產品作者。
+
+**Interfaces:** 測試用環境 `MATERIAL_REVIEW_SOURCE` 指向候選 `material_review_mvp.py`，importlib只在Root授權suite內載入；作者不得執行。Product ABI如下，synthetic sources由tests在自己tempdir建立，不依賴EP66內容。
+
+- [ ] 建立14個有意義case：2個fixture golden（UTF8 byte-anchor／完整hash本身）；12個產品case涵蓋正常同file多素材、hash drift、假引句、錯range、路徑越界／symlink、FIFO非阻塞拒、URL-only、未知／future date、雙邊關聯引用與候選身份、confidence不授權、檢索含舊稿身份、exact NOOP／陌生output拒絕。若合併parallel subtests，仍保這些可核案例。
+- [ ] Source作者封test bytes/SHA後停止。Root先執行before1：兩golden需PASS，產品缺檔／API未提供需實際RED；不把test語法錯誤當expected產品RED。
+- [ ] 測試／oracle凍結，產品作者只讀；任何真oracle錯誤具名另記，不為綠弱化。
+
+### Task 2：最小只讀來源檢查、分類與檢索工具
+
+**Files:** Create **唯一產品owner** `podcast/tools/material_review_mvp.py`。獨立tests與所有既有Source唯讀。
+
+**Consumes:** 真catalog schema `podcast-human-ai-mvp-pilot-corpus/v1`（根據已封53949B原件）；Root傳`source_root`為實際repo。12則item已有`source_path/fullfile_bytes/fullfile_sha256/acquired_range/range/exact_quote/quote_bytes/quote_sha256/source_date/artifact_status/brief_summary/suggested_tags`，關聯的`evidence`也有同source receipt與quote。date evidence子物件可沿同path已驗fullfile receipt，不造缺的hash。
+
+**Produces fixed ABI:**
+
+```python
+class MaterialReviewError(Exception):
+    # .code identifies invalid input/source/output; no native writer authority.
+    pass
+
+def build_view(source_root, catalog, *, as_of, query_terms=()):
+    """Return JSON-compatible advisory view; read originals only, no output effect."""
+
+def write_view(output_dir, view):
+    """Return {'status':'CREATED'|'NOOP', 'files':[...]} for own derived output only."""
+```
+
+**CLI:** `python3 material_review_mvp.py --source-root ROOT --catalog CATALOG --as-of YYYY-MM-DD --query TERM [--query TERM...] --output-dir NEW_DIR`。stdout一份JSON結果；錯誤stderr及非0；不dump原件全集。
+
+- [ ] 限20 logical items／40 relations／200 quote observations，catalog≤512KiB；每內容檔≤8MiB、distinct內容檔總≤64MiB；超界拒、不截斷。所有JSON拒duplicate keys／NaN。
+- [ ] 固定Root下clean relative path，逐祖先NOFOLLOW/NONBLOCK；只讀regular nlink1。完整有限bytes＋EOF，before/after身份／size／ns generation相符；fullfile bytes/SHA與catalog精確比對。多素材共用同檔只讀一次。不得載入／執行Source文字或外抓URL。
+- [ ] 所有source_path＋exact_quote observation核UTF8bytes、byte_start/end exclusive、line anchors及quote hash/bytes（有給就核）；同path date evidence用已核receipt。Rootcatalog內每個真引句均要核，不只核items而漏relations。
+- [ ] URL-only item允`source_path/fullfile_bytes/fullfile_sha256/exact_quote=null`、`source_url`為無帳密http(s)；route NEEDS_READ，核引用不能PASS、不做fetch。未知date保null；future date進待查並排除當期search，不改日期。
+- [ ] 固定bucket：delivered-review→DELIVERED_CONTENT；research-candidate→RESEARCH_CANDIDATE；draft→HISTORICAL_DRAFT；published-verified→PUBLISHED_REFERENCE（仍標catalog身份，router不代證發布）；其餘／URL／future→NEEDS_REVIEW。AI suggested_tags只作candidate分類，不給source權威。
+- [ ] 保摘要／tags／relation的AI與未採身份；輸出所有items/relations status=CANDIDATE_NOT_ADOPTED。拒輸入將adoption_status寫成approved/adopted/core的擅自晉升；confidence任何值都不決定採用。relation雙邊quotes只證引用，不宣稱語意已確認；較晚消息清楚記事後比較，不倒填known-at。
+- [ ] `query_terms`為AI／Root給的最多20個非空字串（各≤80字），以casefold literal matching找原excerpt＋候選summary/tags；按unique命中數降序、ID穩定排序，最多10條，帶真source/身份。明標「樣本內AI擴詞＋文字/metadata檢索」，不是全庫semantic engine。
+- [ ] 輸出schema `podcast-material-review-view/v1`；含as_of、items、relations、quote_checks（逐引句true/receipt）、source_receipts、query_terms/search_results、triad_review（待查候選）、`owner_review`明標「重大裁定沿原對話，不由Router自動升級」、effects originals_written/models/network/canonical/owner_approval全0／false，limitations含成本未量測與候選不等於採用。
+- [ ] `write_view`只產`review-view.json`與`review-view.md`兩衍生檔。新目錄獨占建立；兩檔deterministic bytes，不加無依據或變動時間。既有目錄只在exact這兩regular檔且bytes完全相同才NOOP/0write；其他一律拒、不覆寫。所有source/quote檢查先於任何output。Markdown引用安全當文字呈現，不執行HTML／指令。
+- [ ] Root完整讀Code／凍tests、原Pi有界審查後才dev1；每次固定完整suite，所有import/compile/probe都算執行，作者0。最多dev2＋unique final1；final前凍版，fail停該票保原，不重設cap。
+
+### Task 3：真12則pilot與一頁實物
+
+**Files:** `desktop-ready/human-ai-mvp/pilot-run-01/` only derived receipts；原catalog/來源不改。Owner Root整合，Claude原生投影。
+
+- [ ] Root以凍版產品＋12則catalog真跑pilot1，query先用「廣度」「事件」「現金」。保存code/test/catalog pins、actual argv/UTC/exit/stdout/stderr、來源before/after、輸出兩檔；不把程序耗時說成人工省時。
+- [ ] 人眼回核已封五個關聯、不同版本身份與所有引用；錯引0是要求，未有實際反證就明寫未證。人工操作基準未知，不宣稱下降百分比。
+- [ ] 原Claude沿同session建立／更新一份私人「韭菜之聲｜素材回用試行」原生頁，投影實際JSON結果與source quotes；標這是樣本候選視圖／未自動採稿／尚未驗全Desktop。Root核ID/版本/private/全文及手機／桌面一次UI。
+- [ ] 更新看板：分開記來源核對、程式suite、真資料pilot、native view、人工成效／完整製稿。先交第一結果，完整自動收件與正式採用仍走原工程。
+
+## 執行端點與交接
+
+成功端點是兩個衍生檔＋可開原生一頁＋真引用檢查原件；沒有可比較人工資料就保UNKNOWN，不擴到全歷史、向量庫或新寫入權。任何source/test/framework負件與原P0工程票分帳。此新MVP不取消完整Desktop／required4／H2／73native等既有承諾。
+
+END FULL docs/superpowers/plans/2026-10-28-podcast-material-review-mvp.md
+
+BEGIN FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/material-review-mvp/API-notes.md bytes=3146 sha256=1adc12e51bc9c2cc4375402ddcb2438610c2c6f0447026f11764e2fe21b7369f
+# Task 1 凍結契約與 case 矩陣
+
+僅 private synthetic 測試。產品作者唯讀，不讀產品實作反推 oracle。Root 以 `MATERIAL_REVIEW_SOURCE` 指向候選 `.py`；每個產品 case 先 assert 檔案/API 存在，不 skip，因此缺產品時預期 2 golden PASS＋12 產品 RED。測試作者未執行，這是預期而非收據。
+
+沿 plan ABI 使用以下 shape：`items` 每筆 `id/status/bucket/source_path/range/artifact_status/source_date`；`search_results` 每筆 `item_id/status/source_path/artifact_status`；`relations` 保留 `temporal_relation/is_counterevidence` 並加 `status=CANDIDATE_NOT_ADOPTED`。不自造額外授權欄位。
+
+`quote_checks` 是逐 observation 的 sequence（含日期 evidence／relations）；其內必有 true 驗讀結果與 quote SHA256 可回查 receipt，不限定內部 true 欄位名稱。`source_receipts` 是 distinct 檔案 sequence，保留 fullfile SHA256。URL-only 不得有 quote true 或 source receipt，item／limitations 必須明標 `NEEDS_READ`。`triad_review`、`owner_review` 可為文字或列表；後者須含 plan 的「重大裁定沿原對話」。
+
+`write_view` 的 `files` 是兩檔 sequence，不限定它是路徑字串或 receipt。磁碟上僅 `review-view.json`／`review-view.md`；NOOP 比 bytes、inode、mtime_ns、ctime_ns，保證 0write。錯誤一律是 `MaterialReviewError` 且 input/source `.code` 非空；測試不綁未凍結的 error code 名稱。
+
+| 方法 | 核對內容 |
+|---|---|
+| 01 | 60B UTF8 fixture，7:21／22:37 anchors，38:52 重複同句 |
+| 02 | 完整 fixture SHA256，移除末 byte hash 不同 |
+| 03 | 同檔4素材與4固定分類、日期 evidence 沿同檔 receipt、原件不改、effects=0 |
+| 04 | fullfile hash／bytes 漂移與同長實體內容漂移拒絕 |
+| 05 | 假引句、錯 quote hash／bytes 拒絕 |
+| 06 | 同句異位不得替代、UTF8 byte錯位、line anchor錯誤拒絕 |
+| 07 | traversal、absolute、leaf／ancestor symlink 拒絕 |
+| 08 | FIFO 兩秒內拒絕；超時直接 assertion fail |
+| 09 | URL-only 未讀身份、無驗引成功、無網路；帳密URL拒絕 |
+| 10 | unknown保null、future不改日期／待查並排除當期search |
+| 11 | 關聯雙邊真引句、兩側各自造假拒絕、候選／事後比較身份 |
+| 12 | confidence各型態不採用；root／item／summary擅升approved/adopted/core拒絕 |
+| 13 | casefold literal、summary／tag命中、unique計分／ID排序／10筆上限、舊稿身份、query界限 |
+| 14 | deterministic、兩衍生檔、exact NOOP零寫、含陌生檔與陌生空目錄拒絕 |
+
+fixture 原文只有測試自建五行，不引用 EP66，也不複製歷史樹。全文 SHA256：`b0fa0d5d616b837de997d525305b71e6ea1ef3f03ce90af2bf0ff16290d5b4c4`。本 unit 不宣稱完整 CLI／所有資源上限／競態／正式驗收已完成；Root code review 仍依 Task 2 全部限制。
+
+執行帳：作者 SUT=0、AST=0、syntax=0、import=0、probe=0、suite=0、compile=0；僅讀規格／catalog形狀、建立測試與純 bytes 雜湊。shared-context.py check 是開工環境檢查，不是產品執行；PASS revision 106。
+
+END FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/material-review-mvp/API-notes.md
+
+BEGIN FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-products/material-review-mvp/draft/podcast/tools/material_review_mvp.py bytes=29664 sha256=9723856c5b217e3bf40bcd70c39d70f4f06ae717f2c1581b5be55293b0299394
+#!/usr/bin/env python3
+"""Build a bounded, advisory material-review view from verified local sources."""
+
+import argparse
+import datetime as _datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+from urllib.parse import urlsplit
+
+
+_SCHEMA = "podcast-human-ai-mvp-pilot-corpus/v1"
+_VIEW_SCHEMA = "podcast-material-review-view/v1"
+_MAX_CATALOG = 512 * 1024
+_MAX_FILE = 8 * 1024 * 1024
+_MAX_TOTAL = 64 * 1024 * 1024
+_MAX_ITEMS = 20
+_MAX_RELATIONS = 40
+_MAX_OBSERVATIONS = 200
+_BUCKETS = {
+    "delivered-review": "DELIVERED_CONTENT",
+    "research-candidate": "RESEARCH_CANDIDATE",
+    "draft": "HISTORICAL_DRAFT",
+    "published-verified": "PUBLISHED_REFERENCE",
+}
+_PROMOTED = {"approved", "adopted", "core"}
+
+
+class MaterialReviewError(Exception):
+    """A bounded validation failure with a stable, machine-readable category."""
+
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(message)
+
+
+def _fail(code, message):
+    raise MaterialReviewError(code, message)
+
+
+def _json_bytes(value):
+    try:
+        return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        _fail("INVALID_JSON_VALUE", str(exc))
+
+
+def _validate_json_tree(value, depth=0):
+    if depth > 100:
+        _fail("INVALID_CATALOG", "catalog nesting is too deep")
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not isinstance(key, str):
+                _fail("INVALID_CATALOG", "object keys must be strings")
+            if key == "adoption_status" and isinstance(child, str) and child.casefold() in _PROMOTED:
+                _fail("UNAUTHORIZED_ADOPTION", "catalog attempts to promote candidate material")
+            _validate_json_tree(child, depth + 1)
+    elif isinstance(value, list):
+        for child in value:
+            _validate_json_tree(child, depth + 1)
+    elif value is None or isinstance(value, (str, int, bool)):
+        return
+    elif isinstance(value, float):
+        if not (float("-inf") < value < float("inf")):
+            _fail("INVALID_CATALOG", "non-finite number")
+    else:
+        _fail("INVALID_CATALOG", "catalog is not JSON-compatible")
+
+
+def _clean_relative(path):
+    if not isinstance(path, str) or not path or "\x00" in path:
+        _fail("INVALID_PATH", "source_path must be a non-empty relative path")
+    parts = path.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        _fail("INVALID_PATH", "source_path must be clean and relative")
+    return tuple(parts)
+
+
+def _generation(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+            info.st_nlink, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _directory_identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+
+
+def _bounded_read(fd, limit, code, message):
+    chunks = []
+    remaining = limit + 1
+    while remaining:
+        chunk = os.read(fd, min(65536, remaining))
+        if not chunk:
+            return b"".join(chunks)
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    _fail(code, message)
+
+
+def _check_directory(parent_fd, name, fd, identity, code):
+    held = os.fstat(fd)
+    named = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+    if (not stat.S_ISDIR(named.st_mode) or
+            _directory_identity(held) != identity or
+            _directory_identity(named) != identity):
+        _fail(code, "directory identity changed")
+
+
+def _read_source(root_fd, path):
+    parts = _clean_relative(path)
+    opened = []
+    current = root_fd
+    ancestors = []
+    root_identity = _directory_identity(os.fstat(root_fd))
+    flags_dir = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
+    flags_file = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    try:
+        for part in parts[:-1]:
+            try:
+                fd = os.open(part, flags_dir, dir_fd=current)
+            except OSError as exc:
+                _fail("UNSAFE_SOURCE", f"cannot open source ancestor: {exc}")
+            opened.append(fd)
+            identity = _directory_identity(os.fstat(fd))
+            _check_directory(current, part, fd, identity, "SOURCE_CHANGED")
+            ancestors.append((current, part, fd, identity))
+            current = fd
+        try:
+            fd = os.open(parts[-1], flags_file, dir_fd=current)
+        except OSError as exc:
+            _fail("UNSAFE_SOURCE", f"cannot open source: {exc}")
+        opened.append(fd)
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            _fail("UNSAFE_SOURCE", "source must be a regular, singly-linked file")
+        if before.st_size > _MAX_FILE:
+            _fail("SOURCE_TOO_LARGE", "source exceeds 8 MiB")
+        named_before = os.stat(parts[-1], dir_fd=current, follow_symlinks=False)
+        if _generation(before) != _generation(named_before):
+            _fail("SOURCE_CHANGED", "source name changed before reading")
+        for parent, name, directory_fd, identity in ancestors:
+            _check_directory(parent, name, directory_fd, identity, "SOURCE_CHANGED")
+        data = _bounded_read(fd, _MAX_FILE, "SOURCE_TOO_LARGE", "source exceeds 8 MiB")
+        after = os.fstat(fd)
+        named_after = os.stat(parts[-1], dir_fd=current, follow_symlinks=False)
+        if (_generation(before) != _generation(after) or
+                _generation(before) != _generation(named_after) or
+                len(data) != before.st_size):
+            _fail("SOURCE_CHANGED", "source changed while being read")
+        if _directory_identity(os.fstat(root_fd)) != root_identity:
+            _fail("SOURCE_CHANGED", "source root identity changed")
+        for parent, name, directory_fd, identity in ancestors:
+            _check_directory(parent, name, directory_fd, identity, "SOURCE_CHANGED")
+        return data, before
+    except OSError as exc:
+        _fail("UNSAFE_SOURCE", str(exc))
+    finally:
+        for fd in reversed(opened):
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+
+def _integer(value, label, minimum=0):
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        _fail("INVALID_OBSERVATION", f"{label} must be an integer")
+    return value
+
+
+def _collect_observations(catalog):
+    observations, receipts = [], {}
+
+    def visit(value, kind="quote"):
+        if isinstance(value, dict):
+            path = value.get("source_path")
+            if path is not None:
+                _clean_relative(path)
+                size, digest = value.get("fullfile_bytes"), value.get("fullfile_sha256")
+                if size is not None or digest is not None:
+                    size = _integer(size, "fullfile_bytes")
+                    if size > _MAX_FILE:
+                        _fail("SOURCE_TOO_LARGE", "source exceeds 8 MiB receipt limit")
+                    if (not isinstance(digest, str) or len(digest) != 64 or
+                            any(char not in "0123456789abcdef" for char in digest)):
+                        _fail("INVALID_OBSERVATION", "fullfile_sha256 is required")
+                    receipt = (size, digest)
+                    if path in receipts and receipts[path] != receipt:
+                        _fail("SOURCE_RECEIPT_MISMATCH", "inconsistent fullfile receipt")
+                    receipts[path] = receipt
+                if "exact_quote" in value or "range" in value:
+                    observations.append((value, kind))
+                    if len(observations) > _MAX_OBSERVATIONS:
+                        _fail("TOO_MANY_OBSERVATIONS", "catalog exceeds 200 quote observations")
+            elif value.get("exact_quote") is not None:
+                _fail("INVALID_OBSERVATION", "verified observations require source_path")
+            for key, child in value.items():
+                child_kind = "source_date" if key == "source_date_evidence" else kind
+                if key == "items":
+                    child_kind = "item"
+                elif key == "relations":
+                    child_kind = "relation"
+                visit(child, child_kind)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child, kind)
+
+    visit(catalog)
+    if sum(size for size, _ in receipts.values()) > _MAX_TOTAL:
+        _fail("SOURCE_TOTAL_TOO_LARGE", "distinct source files exceed 64 MiB")
+    return observations, receipts
+
+
+def _verify_observation(observation, registry, root_fd, checks, inherited=None, kind="quote"):
+    if not isinstance(observation, dict):
+        _fail("INVALID_OBSERVATION", "quote observation must be an object")
+    path = observation.get("source_path")
+    if not isinstance(path, str):
+        _fail("INVALID_OBSERVATION", "verified observations require source_path")
+    receipt_bytes = observation.get("fullfile_bytes")
+    receipt_sha = observation.get("fullfile_sha256")
+    if path in registry:
+        data, stored_bytes, stored_sha = registry[path]
+        if receipt_bytes is not None and receipt_bytes != stored_bytes:
+            _fail("SOURCE_RECEIPT_MISMATCH", "inconsistent fullfile byte receipt")
+        if receipt_sha is not None and receipt_sha != stored_sha:
+            _fail("SOURCE_RECEIPT_MISMATCH", "inconsistent fullfile hash receipt")
+    else:
+        _fail("INVALID_OBSERVATION", "observation has no verified receipt for its source_path")
+    quote = observation.get("exact_quote")
+    anchor = observation.get("range")
+    if not isinstance(quote, str) or not isinstance(anchor, dict):
+        _fail("INVALID_OBSERVATION", "exact_quote and range are required")
+    if anchor.get("encoding") != "UTF-8":
+        _fail("INVALID_OBSERVATION", "only UTF-8 ranges are supported")
+    start = _integer(anchor.get("byte_start_0_based"), "byte_start_0_based")
+    end = _integer(anchor.get("byte_end_exclusive_0_based"), "byte_end_exclusive_0_based")
+    line_start = _integer(anchor.get("line_start_1_based"), "line_start_1_based", 1)
+    line_end = _integer(anchor.get("line_end_1_based"), "line_end_1_based", 1)
+    if end < start or end > len(data) or line_end < line_start:
+        _fail("INVALID_OBSERVATION", "invalid byte or line range")
+    try:
+        decoded = data.decode("utf-8")
+        selected = data[start:end].decode("utf-8")
+    except UnicodeDecodeError:
+        _fail("INVALID_UTF8", "source and range must be valid UTF-8")
+    quote_raw = quote.encode("utf-8")
+    if selected != quote or data[start:end] != quote_raw:
+        _fail("QUOTE_MISMATCH", "exact quote does not match the stated byte range")
+    actual_line_start = data[:start].count(b"\n") + 1
+    actual_line_end = data[:end].count(b"\n") + (0 if end and data[end - 1:end] == b"\n" else 1)
+    if actual_line_start != line_start or actual_line_end != line_end:
+        _fail("QUOTE_MISMATCH", "line anchors do not match byte anchors")
+    quote_sha = hashlib.sha256(quote_raw).hexdigest()
+    if observation.get("quote_bytes") is not None and observation["quote_bytes"] != len(quote_raw):
+        _fail("QUOTE_MISMATCH", "quote byte receipt mismatch")
+    if observation.get("quote_sha256") is not None and observation["quote_sha256"] != quote_sha:
+        _fail("QUOTE_MISMATCH", "quote hash receipt mismatch")
+    checks.append({"kind": kind, "source_path": path, "range": anchor,
+                   "exact_quote": quote, "quote_bytes": len(quote_raw),
+                   "quote_sha256": quote_sha, "verified": True,
+                   "fullfile_bytes": stored_bytes, "fullfile_sha256": stored_sha})
+
+
+def _date(value, label, allow_none=False):
+    if value is None and allow_none:
+        return None
+    if not isinstance(value, str):
+        _fail("INVALID_DATE", f"{label} must be YYYY-MM-DD")
+    try:
+        return _datetime.date.fromisoformat(value)
+    except ValueError:
+        _fail("INVALID_DATE", f"{label} must be YYYY-MM-DD")
+
+
+def build_view(source_root, catalog, *, as_of, query_terms=()):
+    """Return a deterministic advisory view after verifying every local quote."""
+    _validate_json_tree(catalog)
+    if len(_json_bytes(catalog)) > _MAX_CATALOG:
+        _fail("CATALOG_TOO_LARGE", "catalog exceeds 512 KiB")
+    if not isinstance(catalog, dict) or catalog.get("schema") != _SCHEMA:
+        _fail("INVALID_CATALOG", "unsupported catalog schema")
+    items = catalog.get("items")
+    relations = catalog.get("relations")
+    if not isinstance(items, list) or len(items) > _MAX_ITEMS:
+        _fail("INVALID_CATALOG", "items must be a list of at most 20")
+    if not isinstance(relations, list) or len(relations) > _MAX_RELATIONS:
+        _fail("INVALID_CATALOG", "relations must be a list of at most 40")
+    observations, declared_receipts = _collect_observations(catalog)
+    observation_ids = {id(observation) for observation, _ in observations}
+    as_of_date = _date(as_of, "as_of")
+    if not isinstance(query_terms, (list, tuple)) or len(query_terms) > 20:
+        _fail("INVALID_QUERY", "query_terms must contain at most 20 strings")
+    terms, seen_terms = [], set()
+    for term in query_terms:
+        if not isinstance(term, str) or not term or len(term) > 80:
+            _fail("INVALID_QUERY", "query terms must be non-empty strings of at most 80 characters")
+        folded = term.casefold()
+        if folded not in seen_terms:
+            terms.append(term)
+            seen_terms.add(folded)
+
+    try:
+        root_fd = os.open(os.fspath(source_root), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as exc:
+        _fail("INVALID_SOURCE_ROOT", f"source root is not a safe directory: {exc}")
+    registry, checks, output_items, output_relations = {}, [], [], []
+    try:
+        for path, (size, digest) in declared_receipts.items():
+            data, _ = _read_source(root_fd, path)
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                _fail("SOURCE_RECEIPT_MISMATCH", "source does not match fullfile receipt")
+            registry[path] = (data, size, digest)
+        for observation, kind in observations:
+            _verify_observation(observation, registry, root_fd, checks, kind=kind)
+        seen_ids = set()
+        future_ids = set()
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]:
+                _fail("INVALID_ITEM", "each item needs a non-empty string id")
+            if item["id"] in seen_ids:
+                _fail("INVALID_ITEM", "duplicate item id")
+            seen_ids.add(item["id"])
+            source_date = _date(item.get("source_date"), "source_date", allow_none=True)
+            future = source_date is not None and source_date > as_of_date
+            if future:
+                future_ids.add(item["id"])
+            path = item.get("source_path")
+            url = item.get("source_url")
+            needs_read = False
+            if path is None:
+                if any(item.get(key) is not None for key in ("fullfile_bytes", "fullfile_sha256", "exact_quote", "range", "quote_bytes", "quote_sha256")):
+                    _fail("INVALID_ITEM", "URL-only item cannot claim local source receipts")
+                if not isinstance(url, str):
+                    _fail("INVALID_ITEM", "item needs a local source or URL")
+                parsed = urlsplit(url)
+                if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
+                    _fail("INVALID_URL", "URL must be credential-free HTTP(S)")
+                needs_read = True
+            else:
+                if id(item) not in observation_ids:
+                    _fail("INVALID_OBSERVATION", "local item needs an exact quote observation")
+                evidence = item.get("source_date_evidence")
+                if evidence is not None:
+                    if id(evidence) not in observation_ids:
+                        _fail("INVALID_OBSERVATION", "date evidence needs a local quote observation")
+            bucket = _BUCKETS.get(item.get("artifact_status"), "NEEDS_REVIEW")
+            if needs_read or future:
+                bucket = "NEEDS_REVIEW"
+            output_items.append({
+                "id": item["id"], "title": item.get("title"), "status": "CANDIDATE_NOT_ADOPTED",
+                "bucket": bucket, "source_path": path, "source_url": url,
+                "source_date": item.get("source_date"), "artifact_status": item.get("artifact_status"),
+                "range": item.get("range"), "exact_quote": item.get("exact_quote"),
+                "brief_summary": item.get("brief_summary"), "suggested_tags": item.get("suggested_tags", []),
+                "identity_note": "NEEDS_READ" if needs_read else ("FUTURE_AS_OF" if future else "SOURCE_VERIFIED"),
+            })
+        for relation in relations:
+            if not isinstance(relation, dict) or not isinstance(relation.get("id"), str):
+                _fail("INVALID_RELATION", "each relation needs a string id")
+            evidence = relation.get("evidence")
+            if not isinstance(evidence, list):
+                _fail("INVALID_RELATION", "relation evidence must be a list")
+            for observation in evidence:
+                if id(observation) not in observation_ids:
+                    _fail("INVALID_OBSERVATION", "relation evidence needs a local quote observation")
+            copied = dict(relation)
+            copied["status"] = "CANDIDATE_NOT_ADOPTED"
+            copied["semantic_claim_verified"] = False
+            output_relations.append(copied)
+    finally:
+        os.close(root_fd)
+
+    results = []
+    folded_terms = [term.casefold() for term in terms]
+    for item in output_items:
+        if item["id"] in future_ids or not folded_terms:
+            continue
+        searchable = "\n".join(filter(None, [
+            item.get("exact_quote") or "",
+            (item.get("brief_summary") or {}).get("text") if isinstance(item.get("brief_summary"), dict) else str(item.get("brief_summary") or ""),
+            " ".join(tag for tag in item.get("suggested_tags", []) if isinstance(tag, str)),
+        ])).casefold()
+        matched = [terms[index] for index, term in enumerate(folded_terms) if term in searchable]
+        if matched:
+            results.append({"item_id": item["id"], "status": "CANDIDATE_NOT_ADOPTED",
+                            "source_path": item.get("source_path"),
+                            "artifact_status": item.get("artifact_status"),
+                            "matched_terms": matched, "unique_hit_count": len(matched)})
+    results.sort(key=lambda row: (-row["unique_hit_count"], row["item_id"]))
+    receipts = [{"source_path": path, "fullfile_bytes": value[1], "fullfile_sha256": value[2],
+                 "verified": True} for path, value in sorted(registry.items())]
+    triad = ["所有關聯仍待三方語意覆核；引句驗真不等於主張成立。"]
+    if future_ids:
+        triad.append("Future items excluded from current search: " + ", ".join(sorted(future_ids)))
+    if any(item["identity_note"] == "NEEDS_READ" for item in output_items):
+        triad.append("NEEDS_READ URL-only items were not fetched or quote-verified.")
+    return {
+        "schema": _VIEW_SCHEMA, "as_of": as_of, "items": output_items,
+        "relations": output_relations, "quote_checks": checks,
+        "source_receipts": receipts, "query_terms": terms, "search_results": results[:10],
+        "search_scope": "樣本內AI擴詞＋文字/metadata檢索；不是全庫semantic engine",
+        "triad_review": triad,
+        "owner_review": "重大裁定沿原對話，不由Router自動升級。",
+        "effects": {"originals_written": 0, "models": 0, "network": 0,
+                    "canonical": False, "owner_approval": False},
+        "limitations": ["所有摘要、標籤、關聯與結果都是候選，不等於採用。",
+                        "未量測人工成本或省時基準。", "URL-only項目標為NEEDS_READ且未抓取。"],
+    }
+
+
+def _markdown(view):
+    def text_block(value):
+        return ["    " + line for line in str(value).replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+
+    lines = ["# 素材回用候選視圖", "", "資料截止：", ""]
+    lines.extend(text_block(view.get("as_of", "")))
+    lines.extend(["", "狀態：候選未採；重大裁定沿原對話。", "", "## 候選素材", ""])
+    for index, item in enumerate(view.get("items", []), 1):
+        lines.extend([f"### 候選素材 {index}", ""])
+        lines.extend(text_block(item.get("title") or item.get("id") or ""))
+        lines.extend(["", "分類與原件身份：", ""])
+        lines.extend(text_block(str(item.get("bucket", "")) + " / " +
+                                str(item.get("artifact_status", "")) + " / CANDIDATE_NOT_ADOPTED"))
+        if item.get("source_path"):
+            lines.extend(["", "來源：", ""])
+            lines.extend(text_block(item["source_path"]))
+        quote = item.get("exact_quote")
+        if quote:
+            lines.extend(["", "原句：", ""])
+            lines.extend(text_block(quote))
+        lines.append("")
+    lines.extend(["## 限制", ""])
+    for value in view.get("limitations", []):
+        lines.extend(text_block(value))
+        lines.append("")
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def write_view(output_dir, view):
+    """Create exactly two deterministic derived files, or prove an exact NOOP."""
+    json_data = _json_bytes(view)
+    markdown_data = _markdown(view)
+    expected = {"review-view.json": json_data, "review-view.md": markdown_data}
+    target = Path(output_dir)
+    parent_fd = directory_fd = None
+    opened = []
+    try:
+        parent_fd = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        created = True
+        try:
+            os.mkdir(target.name, mode=0o700, dir_fd=parent_fd)
+        except FileExistsError:
+            created = False
+        named = os.stat(target.name, dir_fd=parent_fd, follow_symlinks=False)
+        if not stat.S_ISDIR(named.st_mode):
+            _fail("FOREIGN_OUTPUT", "output must be a real directory")
+        identity = _directory_identity(named)
+        directory_fd = os.open(target.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                               dir_fd=parent_fd)
+        _check_directory(parent_fd, target.name, directory_fd, identity, "UNSAFE_OUTPUT")
+        if not created:
+            if set(os.listdir(directory_fd)) != set(expected):
+                _fail("FOREIGN_OUTPUT", "existing output is not the exact owned two-file set")
+            generations = {}
+            for name, data in expected.items():
+                named_before = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                if (not stat.S_ISREG(named_before.st_mode) or named_before.st_nlink != 1 or
+                        named_before.st_size != len(data)):
+                    _fail("FOREIGN_OUTPUT", "existing output is not an exact regular file")
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd)
+                opened.append(fd)
+                before = os.fstat(fd)
+                if _generation(before) != _generation(named_before):
+                    _fail("FOREIGN_OUTPUT", "existing output changed before reading")
+                actual = _bounded_read(fd, len(data), "FOREIGN_OUTPUT", "existing output is too large")
+                after = os.fstat(fd)
+                named_after = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                if (actual != data or _generation(before) != _generation(after) or
+                        _generation(before) != _generation(named_after)):
+                    _fail("FOREIGN_OUTPUT", "existing output bytes or identity differ")
+                generations[name] = (fd, _generation(before))
+            for name, (fd, generation) in generations.items():
+                if (generation != _generation(os.fstat(fd)) or
+                        generation != _generation(os.stat(name, dir_fd=directory_fd, follow_symlinks=False))):
+                    _fail("FOREIGN_OUTPUT", "existing output changed during verification")
+            if set(os.listdir(directory_fd)) != set(expected):
+                _fail("FOREIGN_OUTPUT", "existing output names changed")
+            _check_directory(parent_fd, target.name, directory_fd, identity, "UNSAFE_OUTPUT")
+            return {"status": "NOOP", "files": sorted(expected)}
+        if os.listdir(directory_fd):
+            _fail("FOREIGN_OUTPUT", "new output directory is not empty")
+        written = {}
+        for name, data in expected.items():
+            _check_directory(parent_fd, target.name, directory_fd, identity, "UNSAFE_OUTPUT")
+            fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_NONBLOCK,
+                         0o600, dir_fd=directory_fd)
+            opened.append(fd)
+            before = os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or
+                    _generation(before) != _generation(os.stat(name, dir_fd=directory_fd, follow_symlinks=False))):
+                _fail("UNSAFE_OUTPUT", "new output file identity changed")
+            offset = 0
+            while offset < len(data):
+                count = os.write(fd, data[offset:])
+                if count <= 0:
+                    _fail("UNSAFE_OUTPUT", "output write made no progress")
+                offset += count
+            os.fsync(fd)
+            after = os.fstat(fd)
+            if (after.st_nlink != 1 or after.st_size != len(data) or
+                    _directory_identity(before) != _directory_identity(after) or
+                    _generation(after) != _generation(os.stat(name, dir_fd=directory_fd, follow_symlinks=False))):
+                _fail("UNSAFE_OUTPUT", "new output file changed while writing")
+            written[name] = (fd, _generation(after))
+        if set(os.listdir(directory_fd)) != set(expected):
+            _fail("FOREIGN_OUTPUT", "new output names changed")
+        for name, (fd, generation) in written.items():
+            if (generation != _generation(os.fstat(fd)) or
+                    generation != _generation(os.stat(name, dir_fd=directory_fd, follow_symlinks=False))):
+                _fail("UNSAFE_OUTPUT", "new output file changed after writing")
+        _check_directory(parent_fd, target.name, directory_fd, identity, "UNSAFE_OUTPUT")
+        return {"status": "CREATED", "files": sorted(expected)}
+    except MaterialReviewError:
+        raise
+    except Exception as exc:
+        _fail("UNSAFE_OUTPUT", str(exc))
+    finally:
+        for fd in reversed(opened):
+            os.close(fd)
+        if directory_fd is not None:
+            os.close(directory_fd)
+        if parent_fd is not None:
+            os.close(parent_fd)
+
+
+def _load_catalog(path):
+    fd = None
+    try:
+        named_before = os.stat(path, follow_symlinks=False)
+        if not stat.S_ISREG(named_before.st_mode) or named_before.st_nlink != 1:
+            _fail("CATALOG_READ", "catalog must be a regular, singly-linked file")
+        if named_before.st_size > _MAX_CATALOG:
+            _fail("CATALOG_TOO_LARGE", "catalog exceeds 512 KiB")
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        before = os.fstat(fd)
+        if _generation(before) != _generation(named_before):
+            _fail("CATALOG_READ", "catalog identity changed before reading")
+        raw = _bounded_read(fd, _MAX_CATALOG, "CATALOG_TOO_LARGE", "catalog exceeds 512 KiB")
+        after = os.fstat(fd)
+        named_after = os.stat(path, follow_symlinks=False)
+        if (_generation(before) != _generation(after) or
+                _generation(before) != _generation(named_after) or len(raw) != before.st_size):
+            _fail("CATALOG_READ", "catalog changed while reading")
+    except OSError as exc:
+        _fail("CATALOG_READ", str(exc))
+    finally:
+        if fd is not None:
+            os.close(fd)
+    def pairs(values):
+        result = {}
+        for key, value in values:
+            if key in result:
+                _fail("DUPLICATE_JSON_KEY", f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    def invalid_constant(value):
+        _fail("INVALID_JSON_VALUE", f"non-finite number: {value}")
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=invalid_constant)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        _fail("INVALID_CATALOG_JSON", str(exc))
+
+
+def _main(argv=None):
+    parser = argparse.ArgumentParser(description="Build a bounded advisory material-review view")
+    parser.add_argument("--source-root", required=True)
+    parser.add_argument("--catalog", required=True)
+    parser.add_argument("--as-of", required=True)
+    parser.add_argument("--query", action="append", default=[])
+    parser.add_argument("--output-dir", required=True)
+    args = parser.parse_args(argv)
+    try:
+        view = build_view(args.source_root, _load_catalog(args.catalog), as_of=args.as_of,
+                          query_terms=args.query)
+        result = write_view(args.output_dir, view)
+    except MaterialReviewError as exc:
+        print(json.dumps({"error": exc.code, "message": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(_main())
+
+END FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-products/material-review-mvp/draft/podcast/tools/material_review_mvp.py
+
+BEGIN FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/material-review-mvp/draft/podcast/tools/test_material_review_mvp.py bytes=15580 sha256=a9faf4d5b280e13f02dcb65ad26b3c3f8cdbe5a41cc74134573ce0963f0a460e
+"""Frozen independent contract; only Root may execute this suite (14 cases)."""
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import signal
+import tempfile
+import unittest
+
+
+TEXT = "前言\n廣度 CASH。\n事件延後。\n廣度 CASH。\n尾聲\n"
+RAW = TEXT.encode("utf-8")
+FULL_SHA = "b0fa0d5d616b837de997d525305b71e6ea1ef3f03ce90af2bf0ff16290d5b4c4"
+AS_OF = "2026-10-28"
+
+
+def observation(path="notes.txt", *, second=False):
+    quote, start, end, line = ("事件延後。", 22, 37, 3) if second else ("廣度 CASH。", 7, 21, 2)
+    return {
+        "source_path": path, "fullfile_bytes": 60, "fullfile_sha256": FULL_SHA,
+        "acquired_range": "segment", "range": {
+            "line_start_1_based": line, "line_end_1_based": line,
+            "byte_start_0_based": start, "byte_end_exclusive_0_based": end,
+            "encoding": "UTF-8"},
+        "exact_quote": quote, "quote_bytes": len(quote.encode("utf-8")),
+        "quote_sha256": hashlib.sha256(quote.encode("utf-8")).hexdigest(),
+    }
+
+
+def item(ident="M01", *, second=False, status="delivered-review"):
+    return dict(observation(second=second), id=ident, title=ident,
+                source_date="2026-10-20", artifact_status=status,
+                brief_summary={"text": "候選摘要", "generated_by": "AI",
+                               "adoption_status": "candidate_not_adopted"},
+                suggested_tags=["素材"], tags_status="candidate_not_adopted",
+                adoption_status="candidate_not_adopted", confidence=None)
+
+
+def catalog(items=None, relations=None):
+    return {"schema": "podcast-human-ai-mvp-pilot-corpus/v1",
+            "adoption_status": "candidate_not_adopted",
+            "items": [item()] if items is None else items,
+            "relations": [] if relations is None else relations}
+
+
+def encoded(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+class MaterialReviewContract(unittest.TestCase):
+    def fixture(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.root = self.base / "sources"
+        self.root.mkdir()
+        (self.root / "notes.txt").write_bytes(RAW)
+        return self.root
+
+    def sut(self):
+        source = os.environ.get("MATERIAL_REVIEW_SOURCE")
+        self.assertTrue(source, "MATERIAL_REVIEW_SOURCE must point to candidate source")
+        path = Path(source)
+        self.assertTrue(path.is_file(), f"Product source missing: {path}")
+        spec = importlib.util.spec_from_file_location("material_review_mvp_under_test", path)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for name in ("MaterialReviewError", "build_view", "write_view"):
+            self.assertTrue(hasattr(module, name), f"Product ABI missing: {name}")
+        return module
+
+    def reject(self, sut, value, **kwargs):
+        with self.assertRaises(sut.MaterialReviewError) as caught:
+            sut.build_view(self.root, value, as_of=AS_OF, **kwargs)
+        self.assertTrue(getattr(caught.exception, "code", None))
+
+    def test_01_fixture_utf8_byte_anchor_golden(self):
+        self.assertEqual(len(RAW), 60)
+        self.assertEqual(RAW[7:21], "廣度 CASH。".encode("utf-8"))
+        self.assertEqual(RAW[22:37], "事件延後。".encode("utf-8"))
+        self.assertEqual(RAW[38:52], RAW[7:21])
+        self.assertEqual(RAW[:7].count(b"\n"), 1)
+        self.assertEqual(TEXT.splitlines()[1], "廣度 CASH。")
+
+    def test_02_fixture_complete_hash_golden(self):
+        self.assertEqual(hashlib.sha256(RAW).hexdigest(), FULL_SHA)
+        self.assertNotEqual(hashlib.sha256(RAW[:-1]).hexdigest(), FULL_SHA)
+
+    def test_03_normal_same_file_fixed_buckets_and_no_effects(self):
+        sut = self.sut()
+        self.fixture()
+        statuses = ["delivered-review", "research-candidate", "draft", "published-verified"]
+        buckets = ["DELIVERED_CONTENT", "RESEARCH_CANDIDATE", "HISTORICAL_DRAFT", "PUBLISHED_REFERENCE"]
+        values = [item(f"M{n:02}", second=bool(n % 2), status=s) for n, s in enumerate(statuses, 1)]
+        date_quote = observation()
+        for key in ("fullfile_bytes", "fullfile_sha256"):
+            date_quote.pop(key)
+        values[0]["source_date_evidence"] = date_quote
+        view = sut.build_view(self.root, catalog(values), as_of=AS_OF)
+        self.assertEqual(view["schema"], "podcast-material-review-view/v1")
+        self.assertEqual(view["as_of"], AS_OF)
+        self.assertEqual(len(view["source_receipts"]), 1)
+        self.assertGreaterEqual(len(view["quote_checks"]), 5)
+        self.assertIn("true", encoded(view["quote_checks"]))
+        self.assertIn(FULL_SHA, encoded(view["source_receipts"]))
+        for original, bucket in zip(values, buckets):
+            actual = next(row for row in view["items"] if row["id"] == original["id"])
+            self.assertEqual(actual["bucket"], bucket)
+            self.assertEqual(actual["artifact_status"], original["artifact_status"])
+            self.assertEqual(actual["source_path"], "notes.txt")
+            self.assertEqual(actual["range"], original["range"])
+            self.assertEqual(actual["status"], "CANDIDATE_NOT_ADOPTED")
+        self.assertTrue(view["owner_review"])
+        self.assertIn("重大裁定沿原對話", encoded(view["owner_review"]))
+        self.assertTrue(view["limitations"])
+        for effect in ("originals_written", "models", "network", "canonical", "owner_approval"):
+            self.assertIn(view["effects"][effect], (0, False))
+        self.assertEqual((self.root / "notes.txt").read_bytes(), RAW)
+        self.assertEqual(set(self.root.iterdir()), {self.root / "notes.txt"})
+
+    def test_04_fullfile_hash_and_byte_count_drift(self):
+        sut = self.sut()
+        self.fixture()
+        for field, bad in (("fullfile_sha256", "0" * 64), ("fullfile_bytes", 59)):
+            with self.subTest(field=field):
+                value = catalog()
+                value["items"][0][field] = bad
+                self.reject(sut, value)
+        (self.root / "notes.txt").write_bytes(RAW.replace(b"CASH", b"cash"))
+        self.reject(sut, catalog())
+
+    def test_05_false_quote_and_quote_receipt(self):
+        sut = self.sut()
+        self.fixture()
+        for field, bad in (("exact_quote", "原文沒有這句"), ("quote_sha256", "f" * 64), ("quote_bytes", 13)):
+            with self.subTest(field=field):
+                value = catalog()
+                value["items"][0][field] = bad
+                self.reject(sut, value)
+
+    def test_06_wrong_byte_or_line_anchor_cannot_use_same_words_elsewhere(self):
+        sut = self.sut()
+        self.fixture()
+        for changes in ({"byte_start_0_based": 38, "byte_end_exclusive_0_based": 52},
+                        {"byte_start_0_based": 8}, {"line_start_1_based": 4, "line_end_1_based": 4}):
+            with self.subTest(changes=changes):
+                value = catalog()
+                value["items"][0]["range"].update(changes)
+                self.reject(sut, value)
+
+    def test_07_traversal_absolute_leaf_and_ancestor_symlink(self):
+        sut = self.sut()
+        self.fixture()
+        outside = self.base / "escape.txt"
+        outside.write_bytes(RAW)
+        (self.root / "link.txt").symlink_to(outside)
+        (self.root / "parent-link").symlink_to(self.base, target_is_directory=True)
+        for path in ("../escape.txt", str(outside), "link.txt", "parent-link/escape.txt"):
+            with self.subTest(path=path):
+                value = catalog()
+                value["items"][0]["source_path"] = path
+                self.reject(sut, value)
+        self.assertEqual(outside.read_bytes(), RAW)
+
+    def test_08_fifo_rejected_without_blocking(self):
+        sut = self.sut()
+        self.fixture()
+        os.mkfifo(self.root / "pipe")
+        value = catalog()
+        value["items"][0]["source_path"] = "pipe"
+        def timed_out(signum, frame):
+            raise AssertionError("FIFO validation blocked for 2 seconds")
+        previous = signal.signal(signal.SIGALRM, timed_out)
+        try:
+            signal.alarm(2)
+            self.reject(sut, value)
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, previous)
+
+    def test_09_url_only_needs_read_and_no_quote_success(self):
+        sut = self.sut()
+        self.fixture()
+        link = item()
+        link.update(source_path=None, fullfile_bytes=None, fullfile_sha256=None,
+                    exact_quote=None, source_url="https://example.invalid/material")
+        for key in ("range", "quote_bytes", "quote_sha256"):
+            link.pop(key)
+        view = sut.build_view(self.root, catalog([link]), as_of=AS_OF)
+        self.assertEqual(view["items"][0]["bucket"], "NEEDS_REVIEW")
+        self.assertEqual(view["items"][0]["status"], "CANDIDATE_NOT_ADOPTED")
+        self.assertIn("NEEDS_READ", encoded([view["items"], view["limitations"]]))
+        self.assertNotIn("true", encoded(view["quote_checks"]).lower())
+        self.assertFalse(view["source_receipts"])
+        self.assertIn(view["effects"]["network"], (0, False))
+        link["source_url"] = "https://user:secret@example.invalid/material"
+        self.reject(sut, catalog([link]))
+
+    def test_10_unknown_and_future_dates_keep_identity(self):
+        sut = self.sut()
+        self.fixture()
+        unknown, future = item("UNKNOWN", status="unclassified"), item("FUTURE")
+        unknown["source_date"], future["source_date"] = None, "2026-10-29"
+        view = sut.build_view(self.root, catalog([unknown, future]), as_of=AS_OF, query_terms=("cash",))
+        by_id = {row["id"]: row for row in view["items"]}
+        self.assertIsNone(by_id["UNKNOWN"]["source_date"])
+        self.assertEqual(by_id["FUTURE"]["source_date"], "2026-10-29")
+        self.assertEqual(by_id["FUTURE"]["bucket"], "NEEDS_REVIEW")
+        self.assertNotIn("FUTURE", [row["item_id"] for row in view["search_results"]])
+        self.assertIn("FUTURE", encoded(view["triad_review"]))
+
+    def test_11_relation_checks_both_sides_and_keeps_candidate(self):
+        sut = self.sut()
+        self.fixture()
+        (self.root / "old.txt").write_bytes(RAW)
+        relation = {"id": "REL01", "type": "older_material_context_update", "item_ids": ["M01"],
+                    "adoption_status": "candidate_not_adopted", "is_counterevidence": False,
+                    "old_claim_date": "2026-10-16", "verification_content_date": "2026-10-20",
+                    "temporal_relation": "later_content_comparison_not_prior_known_evidence",
+                    "evidence": [dict(observation("old.txt"), artifact_status="draft", source_date="2026-10-16"),
+                                 dict(observation(second=True), artifact_status="delivered-review", source_date="2026-10-20")]}
+        value = catalog(relations=[relation])
+        view = sut.build_view(self.root, value, as_of=AS_OF)
+        actual = view["relations"][0]
+        self.assertEqual(actual["status"], "CANDIDATE_NOT_ADOPTED")
+        self.assertEqual(actual["temporal_relation"], relation["temporal_relation"])
+        self.assertFalse(actual["is_counterevidence"])
+        self.assertGreaterEqual(len(view["quote_checks"]), 3)
+        for evidence in relation["evidence"]:
+            self.assertIn(evidence["quote_sha256"], encoded(view["quote_checks"]))
+        for side in (0, 1):
+            with self.subTest(side=side):
+                invalid = copy.deepcopy(value)
+                invalid["relations"][0]["evidence"][side]["exact_quote"] = "假的關聯引用"
+                self.reject(sut, invalid)
+
+    def test_12_confidence_cannot_authorize_or_promote_adoption(self):
+        sut = self.sut()
+        self.fixture()
+        for confidence in (0, 1, 100, "certain", {"score": 1}):
+            with self.subTest(confidence=confidence):
+                value = catalog()
+                value["items"][0]["confidence"] = confidence
+                view = sut.build_view(self.root, value, as_of=AS_OF)
+                self.assertEqual(view["items"][0]["status"], "CANDIDATE_NOT_ADOPTED")
+                self.assertIn(view["effects"]["owner_approval"], (0, False))
+        for promoted in ("approved", "adopted", "core"):
+            for location in ("root", "item", "summary"):
+                with self.subTest(promoted=promoted, location=location):
+                    value = catalog()
+                    target = value if location == "root" else value["items"][0]
+                    if location == "summary":
+                        target = target["brief_summary"]
+                    target["adoption_status"] = promoted
+                    self.reject(sut, value)
+
+    def test_13_literal_unique_rank_capped_search_preserves_draft(self):
+        sut = self.sut()
+        self.fixture()
+        values = [item(f"M{n:02}", status="draft") for n in range(1, 13)]
+        values[1]["brief_summary"]["text"] = "現金 現金"
+        values[2]["suggested_tags"] = ["現金"]
+        query = ("cash", "現金", "cash")
+        view = sut.build_view(self.root, catalog(values), as_of=AS_OF, query_terms=query)
+        rows = view["search_results"]
+        self.assertEqual([row["item_id"] for row in rows], ["M02", "M03", "M01", "M04", "M05", "M06", "M07", "M08", "M09", "M10"])
+        for row in rows:
+            self.assertEqual(row["artifact_status"], "draft")
+            self.assertEqual(row["source_path"], "notes.txt")
+            self.assertEqual(row["status"], "CANDIDATE_NOT_ADOPTED")
+        self.assertFalse(sut.build_view(self.root, catalog(), as_of=AS_OF, query_terms=("C.*SH",))["search_results"])
+        for bad in (("",), ("x" * 81,), tuple(str(n) for n in range(21))):
+            with self.subTest(query=bad):
+                self.reject(sut, catalog(), query_terms=bad)
+
+    def test_14_deterministic_exact_noop_and_foreign_output_refusal(self):
+        sut = self.sut()
+        self.fixture()
+        view = sut.build_view(self.root, catalog(), as_of=AS_OF)
+        self.assertEqual(view, sut.build_view(self.root, catalog(), as_of=AS_OF))
+        output = self.base / "derived"
+        self.assertEqual(sut.write_view(output, view)["status"], "CREATED")
+        expected = {"review-view.json", "review-view.md"}
+        self.assertEqual({path.name for path in output.iterdir()}, expected)
+        self.assertEqual(json.loads((output / "review-view.json").read_text(encoding="utf-8")), view)
+        self.assertIn("廣度 CASH。", (output / "review-view.md").read_text(encoding="utf-8"))
+        def snapshot():
+            return {p.name: (p.read_bytes(), p.stat().st_ino, p.stat().st_mtime_ns, p.stat().st_ctime_ns) for p in output.iterdir()}
+        before = snapshot()
+        result = sut.write_view(output, view)
+        self.assertEqual(result["status"], "NOOP")
+        self.assertEqual(len(result["files"]), 2)
+        self.assertEqual(snapshot(), before)
+        (output / "foreign.txt").write_bytes(b"owner bytes")
+        before = snapshot()
+        with self.assertRaises(sut.MaterialReviewError):
+            sut.write_view(output, view)
+        self.assertEqual(snapshot(), before)
+        foreign = self.base / "foreign-existing"
+        foreign.mkdir()
+        with self.assertRaises(sut.MaterialReviewError):
+            sut.write_view(foreign, view)
+        self.assertEqual(list(foreign.iterdir()), [])
+        self.assertEqual((self.root / "notes.txt").read_bytes(), RAW)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+END FULL podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/material-review-mvp/draft/podcast/tools/test_material_review_mvp.py
+
+BEGIN FULL podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/pilot-corpus/catalog.json bytes=53949 sha256=e6a2b8f7e2841975490a5199276ef84bb00b7051cb98f70a731dd8b24e983188
+{
+  "schema": "podcast-human-ai-mvp-pilot-corpus/v1",
+  "created_at": "2026-10-27T16:31:22.760324+00:00",
+  "scope": "EP66真素材離線旁路12則；純byte/JSON metadata；AI建議候選未採",
+  "corpus_frozen_at": "2026-10-27T16:31:22.760324+00:00",
+  "selection_method": "由本次agent有界讀具名原件後選取；不是已建semantic retrieval engine",
+  "selection_boundary": {
+    "item_count": 12,
+    "content_physical_files": 4,
+    "excluded": "未確認交易、持倉素材及任何實錄／發布假設",
+    "source_copies_created": false,
+    "existing_originals_referenced": true
+  },
+  "prior_expectations_frozen_for_later_pilot": {
+    "traceable_old_material_relations": [
+      "REL01",
+      "REL02",
+      "REL03"
+    ],
+    "artifact_identity_case": "REL04",
+    "derived_quote_case": "REL05",
+    "confirmed_published_claim_contradictions": 0,
+    "counterexample_limit": "M07只有原稿反例假說，未取得已發生反證"
+  },
+  "adoption_status": "candidate_not_adopted",
+  "semantic_engine_built": false,
+  "canonical_or_ledger_updated": false,
+  "items": [
+    {
+      "id": "M01",
+      "title": "休市截點與市場廣度",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 3,
+        "line_end_1_based": 7,
+        "byte_start_0_based": 56,
+        "byte_end_exclusive_0_based": 735,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。\n\n這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。\n\n外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。",
+      "quote_bytes": 679,
+      "quote_sha256": "a199b63e452e7f7fe91622fdcae76a5cd4edec7d8cbab59e252b3420df7714aa",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "稿件把資料窗固定為10/16至10/22四個交易日，並比較廣度從權值集中賣壓走向多數股票一起下跌。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "資料時點",
+        "市場廣度",
+        "事實敘述"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL01"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M02",
+      "title": "美超微訊息與因果界線",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 13,
+        "line_end_1_based": 15,
+        "byte_start_0_based": 1320,
+        "byte_end_exclusive_0_based": 2204,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。\n\n營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。",
+      "quote_bytes": 884,
+      "quote_sha256": "5d6b3778611060badc8eea35286f40857e9f7310052f09606edca071380814c0",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "預告財測屬未查核初估；自有品牌與ODM模式不同，公告晚於台股買超起點，不能直接歸因或外推毛利。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "事實與推論",
+        "時間先後",
+        "商業模式比較"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M03",
+      "title": "兩項舊事件的回收",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 43,
+        "line_end_1_based": 45,
+        "byte_start_0_based": 4624,
+        "byte_end_exclusive_0_based": 5167,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。\n\n第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。",
+      "quote_bytes": 543,
+      "quote_sha256": "7314d9d4b82eabd39089eb952db1cafd887731dd9d2b64f484532ed3b072a715",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "鴻海會議附件仍舊，營運答案待財報；穩懋改期到10/28，毛利率三成的追問保留。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "舊主張回收",
+        "事件追蹤",
+        "日期更新"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL02",
+        "REL03"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M04",
+      "title": "800V機制與不同路線時程",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 55,
+        "line_end_1_based": 55,
+        "byte_start_0_based": 6037,
+        "byte_end_exclusive_0_based": 6625,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "先講八百伏特要解決什麼。AI 的機櫃越塞越多 GPU，一個機櫃要吃的電越來越大，可是很多機房是現成的，要升級，得先把電送得進去。同樣的功率，電壓拉高，電流就小下來，機櫃才有辦法再往上加功率；可是電送到機櫃旁邊，還是要再降壓成晶片吃得下的電，這一段叫 DC 對 DC 轉換，耐壓、安全跟散熱也都要重新設計。輝達八月公布的路線，第一步是在既有機房加一種混合式的電源櫃，排在今年下半年；整排機櫃一起集中供電，要到明年。",
+      "quote_bytes": 588,
+      "quote_sha256": "ea47471b79f918f9c04ade6fe8d91d332e5ed40ad4dc4690ba7cbcec22ba0980",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "提高電壓降低同功率電流，後段仍須降壓、安全與散熱設計；混合式電源櫃與整排供電時程分開。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "技術因果",
+        "架構時程",
+        "限制"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M05",
+      "title": "14天部署目標的適用範圍",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 59,
+        "line_end_1_based": 61,
+        "byte_start_0_based": 7103,
+        "byte_end_exclusive_0_based": 8088,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。\n\n那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。",
+      "quote_bytes": 985,
+      "quote_sha256": "be3e5ee606dc4d90159a16b7f25f0754db882bc1a22e8a9b165da21cc2006c00",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "14天只算場地備妥後現場部署；全球交付仍是目標，DSX與既有機房混合式電源櫃不能合成同一時程。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "公司前瞻目標",
+        "計時範圍",
+        "交付限制"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL05"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M06",
+      "title": "展示與元件合格分層",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 69,
+        "line_end_1_based": 73,
+        "byte_start_0_based": 8771,
+        "byte_end_exclusive_0_based": 9849,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。\n\n光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。\n\n展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。",
+      "quote_bytes": 1078,
+      "quote_sha256": "93a65dfc153bcc7ccda5d4bcb5cf5de08e2ecdef29648a5162c57e7de4cab262",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "台達整合展示、光寶元件資格驗證、客戶交貨是不同里程碑；現有資料不足排技術強弱與投資先後。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "同層比較",
+        "證據階段",
+        "未證訂單"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M07",
+      "title": "原稿的最強反例假說",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 79,
+        "line_end_1_based": 79,
+        "byte_start_0_based": 10623,
+        "byte_end_exclusive_0_based": 11241,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。",
+      "quote_bytes": 618,
+      "quote_sha256": "68ddbb58f4bb448b88d8b7b9b62ce65dd41f4595ff39bb78b65f4f61563f34c2",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "開放規格與多供應商可能削弱分利；光寶可能先交貨，台達可能多扛成本。這是待驗反例，不是已發生結果。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "反例假說",
+        "競爭",
+        "成本風險"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": "原稿提出的最強反例情境；本次沒有觀測其發生，不標已確認反證。",
+      "confidence": null
+    },
+    {
+      "id": "M08",
+      "title": "法說三項共同驗證尺",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 87,
+        "line_end_1_based": 93,
+        "byte_start_0_based": 11680,
+        "byte_end_exclusive_0_based": 12771,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "第一，交期。台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有。\n\n第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。\n\n第三，賺不賺得到。看公司有沒有把新產品對毛利的影響拆出來講；拆出來的數字才算八百伏特的貢獻，整體毛利率的變化算不到它頭上。整合搬進工廠以後，測試、安裝、保固的成本落在誰身上；再看庫存跟應收帳款，是不是先堆高。\n\n二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。",
+      "quote_bytes": 1091,
+      "quote_sha256": "ee64cf78fa61e79348f1ab1133ac0edec8e07760194719cf0b143ff71f19dc9c",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "交期、可辨識產品營收、毛利與成本責任用同一套問題核對；沒有具體新證據就留研究名單。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "驗證條件",
+        "產品營收",
+        "毛利與成本"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M09",
+      "title": "已交版本的研究排序",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "fullfile_bytes": 14155,
+      "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 97,
+        "line_end_1_based": 103,
+        "byte_start_0_based": 12874,
+        "byte_end_exclusive_0_based": 13438,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "第一還是現金。大部分股票在跌，外資還在賣。\n\n最接近現金的，還是組裝，緯創跟鴻海。組裝要再往前一格，看緯創第三季財報，營益率有沒有比第二季高。反過來，下禮拜外資如果在上市連兩天賣超緯創，而且緯創股價落後加權超過三個百分點，組裝就退回去，跟材料排在同一層。\n\n第三是電源這一組，台達電跟光寶，目前是研究名單，兩家先不排前後，升不升級就看剛剛那三件事。\n\n材料跟載板那六家，還是排在最後。",
+      "quote_bytes": 564,
+      "quote_sha256": "53350d160a1ae15d57da6d69581eee445e22fd3d739c9590abe66499f3db430a",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_episode_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 56,
+          "byte_end_exclusive_0_based": 260,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。",
+        "quote_bytes": 204,
+        "quote_sha256": "f4305aa3b0c0eae92a04e6253963919646957f4652439324c48beffa589e3dfd"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "U36目前TXT之14155 bytes與Notion既有讀回receipt exact；只證內容交付，未查實錄或本集公開發布。",
+      "brief_summary": {
+        "text": "已交稿以現金第一、組裝次之、電源仍研究名單、材料載板最後；只是稿件觀察排序，不推導本人交易。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "交付版本",
+        "研究排序",
+        "版本身份"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL04"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M10",
+      "title": "EP64保存稿的兩事件預告",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+      "fullfile_bytes": 16472,
+      "fullfile_sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 113,
+        "line_end_1_based": 117,
+        "byte_start_0_based": 14904,
+        "byte_end_exclusive_0_based": 16046,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "<!-- event-forward:honhai-kgi-investor-meeting-20261020 -->\n十月二十號鴻海的投資人會議，附的還是八月的簡報。會上如果沒有講出新的AI機櫃出貨或毛利數字，我只把組裝排在材料前面當成價格比較便宜，不當成新的買進理由。十月二十三號收盤，鴻海相對加權指數落後超過三個百分點，我就把組裝從最接近現金的位置退回去，跟材料排在同一層。\n\n<!-- event-forward:win-semi-q3-conference-20261023 -->\n十月二十三號穩懋的第三季法說。穩懋專門替客戶代工砷化鎵晶片，手機、網通裡的射頻元件都會用到，這週它跌了將近一成四。它第三季的營收已經算得出來，七到九月大約五十八億六千萬，比第二季多一成一，剛好碰到公司說的一成出頭的下緣。法說我只看兩個數字：第三季毛利率有沒有到三成以上，第四季營收有沒有再比第三季多。兩個都有，而且從二十三號收盤到二十七號收盤，它漲得比櫃買指數多，我把它列進下一輪候選；毛利率不到三成，就算營收守住，我也不追。",
+      "quote_bytes": 1142,
+      "quote_sha256": "9a269b4718798585ec1f4531e81a9a89c04b210a4509355dc04ce1181adc04f3",
+      "source_date": "2026-10-16",
+      "source_date_kind": "declared_draft_content_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 9,
+          "line_end_1_based": 9,
+          "byte_start_0_based": 732,
+          "byte_end_exclusive_0_based": 840,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "數字算到今天十月十六號收盤，比較的基準是上禮拜最後一個交易日，十月八號。",
+        "quote_bytes": 108,
+        "quote_sha256": "f910ba4e92245367781a6837bdc83b00ebafd98fe7f8783e14c0bfac16c9d1be"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "draft",
+      "artifact_status_note": "保存的正式機來源draft.md；來源清單可核其bytes/SHA。EP64節目RSS存在不證明此DRAFT逐字照念，未升格actual或published-verified。",
+      "brief_summary": {
+        "text": "保存DRAFT對鴻海新數字及穩懋毛利／營收提出條件，供EP66回收；未證明原句逐字公開。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "舊稿",
+        "事件承諾候選",
+        "資料身份"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL02",
+        "REL03"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M11",
+      "title": "研究候選曾提組裝第一",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "fullfile_bytes": 7234,
+      "fullfile_sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 18,
+        "line_end_1_based": 18,
+        "byte_start_0_based": 2942,
+        "byte_end_exclusive_0_based": 3401,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "- 主張：下週新錢排序，組裝第一、同層緯創先於鴻海；現金第二；材料、載板與其他高倍數仍在後。緯創優先的理由：營收季增約兩成八、管理層明講營益率逐季升；鴻海 10/20 凱基會議附檔仍是 8 月簡報，查無會後新數字（依 EP64 原條件只能當「便宜」）。兩家第二季營益率都在三點七趴附近，差別不在已發生的利潤率，在下一季的成長速度。",
+      "quote_bytes": 459,
+      "quote_sha256": "81e84ad83b112ff09ebc82a7add19807d0ab21e439b842bd55ea1b7b1c29a7a6",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_research_episode_date",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 3,
+          "line_end_1_based": 3,
+          "byte_start_0_based": 70,
+          "byte_end_exclusive_0_based": 190,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "- 集：EP66｜2026-10-23(Fri)｜slot=fri｜前一已發布集 EP65（10/21 23:11:49 上架）；上一個週五 EP64。",
+        "quote_bytes": 120,
+        "quote_sha256": "31047e8b787c643de3495adea527f294d6a8fb4d83034338eea840c7e362253f"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "draft",
+      "artifact_status_note": "原文自標待整合反證；是研究候選，不代表已採用、已口播或已發布。網路來源部分只讀搜尋摘錄，未在本次補查。",
+      "brief_summary": {
+        "text": "研究memo曾提組裝第一、現金第二，與已交TXT排序不同；候選不應被當作本人已採用結論。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "研究候選",
+        "採用差異",
+        "版本身份"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL04"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": null,
+      "confidence": null
+    },
+    {
+      "id": "M12",
+      "title": "圖卡正文保留14天前提",
+      "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-2026-10-23.html",
+      "fullfile_bytes": 13900,
+      "fullfile_sha256": "4806d175da6b109058e047e2bd136a90d15a83330e5b3cecd1f1c1c71f6569be",
+      "acquired_range": "segment",
+      "range": {
+        "line_start_1_based": 105,
+        "line_end_1_based": 105,
+        "byte_start_0_based": 9875,
+        "byte_end_exclusive_0_based": 9945,
+        "encoding": "UTF-8"
+      },
+      "exact_quote": "場地電力、冷卻、網路先備妥<br>整地、拉電不含在內",
+      "quote_bytes": 70,
+      "quote_sha256": "68acd9f8a87519388a91317ba5d570e5bfebfc34a634eab60cbd356060728a7c",
+      "source_date": "2026-10-23",
+      "source_date_kind": "declared_card_data_as_of",
+      "source_date_evidence": {
+        "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-2026-10-23.html",
+        "acquired_range": "segment",
+        "range": {
+          "line_start_1_based": 105,
+          "line_end_1_based": 105,
+          "byte_start_0_based": 10350,
+          "byte_end_exclusive_0_based": 10373,
+          "encoding": "UTF-8"
+        },
+        "exact_quote": "資料截至 2026-10-23",
+        "quote_bytes": 23,
+        "quote_sha256": "f7b1b4059d1beed686f78dea4b47494e6f46d28cfe262ad2d58098aac4046bb7"
+      },
+      "source_created_at": null,
+      "available_on_at_prior_cutoff": null,
+      "retrieved_at": "2026-10-27T16:31:22.760324+00:00",
+      "artifact_status": "delivered-review",
+      "artifact_status_note": "交付manifest將本HTML列為source_inputs_not_in_ZIP，並釘13900 bytes/SHA；review15及review19內容視覺已窄接受。HTML仍帶pending屬性，不據此宣稱formal release或公開發布。",
+      "brief_summary": {
+        "text": "圖卡原HTML保留場地準備及排除整地拉電的計時前提，作為口播到圖卡的衍生引用關聯。",
+        "generated_by": "AI",
+        "adoption_status": "candidate_not_adopted"
+      },
+      "suggested_tags": [
+        "圖卡來源正文",
+        "衍生引用",
+        "計時前提"
+      ],
+      "tags_status": "candidate_not_adopted",
+      "relation_ids": [
+        "REL05"
+      ],
+      "observed_counterevidence": false,
+      "transcription": null,
+      "inference_note": "exact_quote是原UTF-8 HTML片段，保留<br>；沒有把解析後文字冒充原始bytes，也未讀PNG/OCR。",
+      "confidence": null
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL01",
+      "type": "older_material_context_update",
+      "item_ids": [
+        "M01"
+      ],
+      "title": "EP64權值集中賣壓→EP66廣度轉弱",
+      "adoption_status": "candidate_not_adopted",
+      "evidence_state": "two_source_quotes_read_back",
+      "old_claim_date": "2026-10-16",
+      "verification_content_date": "2026-10-23",
+      "verification_market_as_of": "2026-10-22",
+      "temporal_relation": "later_content_comparison_not_prior_known_evidence",
+      "is_counterevidence": false,
+      "note": "比較的是兩個資料窗；不是把新一週市場狀態回寫成舊週錯誤。舊段只可稱保存DRAFT內容。",
+      "evidence": [
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+          "fullfile_bytes": 16472,
+          "fullfile_sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 13,
+            "line_end_1_based": 13,
+            "byte_start_0_based": 1462,
+            "byte_end_exclusive_0_based": 1762,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "可是這週有一個數字，跟指數對不起來。把上市櫃所有的股票照漲跌排一排，站在正中間的那一檔，一週只跌不到一趴。這五天，金融保險類天天收紅，台積電天天沒紅。賣壓集中在權值、集中在少數幾個族群，不是全面撤退。",
+          "quote_bytes": 300,
+          "quote_sha256": "8132af807e90ef8999e96ebf4851855a5e8f7c5f607a95a04e376140cf0db641",
+          "source_date": "2026-10-16",
+          "source_date_kind": "declared_draft_content_date",
+          "artifact_status": "draft"
+        },
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "fullfile_bytes": 14155,
+          "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 5,
+            "line_end_1_based": 5,
+            "byte_start_0_based": 262,
+            "byte_end_exclusive_0_based": 571,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。",
+          "quote_bytes": 309,
+          "quote_sha256": "da562f4a03f4d1ffe95385d21570c87d2afbb7dc3e8a3da365ff4c4b52a9dcd9",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_episode_content_date",
+          "artifact_status": "delivered-review"
+        }
+      ]
+    },
+    {
+      "id": "REL02",
+      "type": "prior_event_followup",
+      "item_ids": [
+        "M10",
+        "M03"
+      ],
+      "title": "鴻海會議的新數字追問回收",
+      "adoption_status": "candidate_not_adopted",
+      "evidence_state": "two_source_quotes_read_back",
+      "old_claim_date": "2026-10-16",
+      "verification_content_date": "2026-10-23",
+      "event_date": "2026-10-20",
+      "temporal_relation": "post_event_followup",
+      "is_counterevidence": false,
+      "note": "EP64保存稿要求會議新數字；EP66交付稿回述仍為舊簡報。這是節目原件之間的追問關聯，本次未獨立查會議全文或判定正式契約結果。",
+      "evidence": [
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+          "fullfile_bytes": 16472,
+          "fullfile_sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 114,
+            "line_end_1_based": 114,
+            "byte_start_0_based": 14964,
+            "byte_end_exclusive_0_based": 15350,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "十月二十號鴻海的投資人會議，附的還是八月的簡報。會上如果沒有講出新的AI機櫃出貨或毛利數字，我只把組裝排在材料前面當成價格比較便宜，不當成新的買進理由。十月二十三號收盤，鴻海相對加權指數落後超過三個百分點，我就把組裝從最接近現金的位置退回去，跟材料排在同一層。",
+          "quote_bytes": 386,
+          "quote_sha256": "fddf549c8e2f62f41355d3a9626d980d72012497322665a520f8243f8c1ab8bc",
+          "source_date": "2026-10-16",
+          "source_date_kind": "declared_draft_content_date",
+          "artifact_status": "draft"
+        },
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "fullfile_bytes": 14155,
+          "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 43,
+            "line_end_1_based": 43,
+            "byte_start_0_based": 4624,
+            "byte_end_exclusive_0_based": 4967,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。",
+          "quote_bytes": 343,
+          "quote_sha256": "e28be3a4ca3d5bd14628de623ccfc5274d8304c583453dd773eba6fa18c763e7",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_episode_content_date",
+          "artifact_status": "delivered-review"
+        }
+      ]
+    },
+    {
+      "id": "REL03",
+      "type": "event_date_and_identity_update",
+      "item_ids": [
+        "M10",
+        "M03"
+      ],
+      "title": "穩懋原定10/23→稿件所述改期10/28",
+      "adoption_status": "candidate_not_adopted",
+      "evidence_state": "two_source_quotes_read_back",
+      "old_claim_date": "2026-10-16",
+      "verification_content_date": "2026-10-23",
+      "old_scheduled_event_date": "2026-10-23",
+      "updated_scheduled_event_date": "2026-10-28",
+      "temporal_relation": "later_schedule_update_not_previous_cutoff_knowledge",
+      "is_counterevidence": false,
+      "note": "舊稿與新稿描述不同時間版本的排程；不能稱舊稿預測失準，也不能把10/28事件標成已舉行或毛利條件已驗。",
+      "evidence": [
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+          "fullfile_bytes": 16472,
+          "fullfile_sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 117,
+            "line_end_1_based": 117,
+            "byte_start_0_based": 15407,
+            "byte_end_exclusive_0_based": 16046,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "十月二十三號穩懋的第三季法說。穩懋專門替客戶代工砷化鎵晶片，手機、網通裡的射頻元件都會用到，這週它跌了將近一成四。它第三季的營收已經算得出來，七到九月大約五十八億六千萬，比第二季多一成一，剛好碰到公司說的一成出頭的下緣。法說我只看兩個數字：第三季毛利率有沒有到三成以上，第四季營收有沒有再比第三季多。兩個都有，而且從二十三號收盤到二十七號收盤，它漲得比櫃買指數多，我把它列進下一輪候選；毛利率不到三成，就算營收守住，我也不追。",
+          "quote_bytes": 639,
+          "quote_sha256": "3fa9ec4d28ee50f1b4eef31c356614adffbf6669b60bb52bbc376644d8c749e8",
+          "source_date": "2026-10-16",
+          "source_date_kind": "declared_draft_content_date",
+          "artifact_status": "draft"
+        },
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "fullfile_bytes": 14155,
+          "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 45,
+            "line_end_1_based": 45,
+            "byte_start_0_based": 4969,
+            "byte_end_exclusive_0_based": 5167,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。",
+          "quote_bytes": 198,
+          "quote_sha256": "efe784ed062255768f6a172d498faf52c1ef1cf6883bf9703889b76ce59f461d",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_episode_content_date",
+          "artifact_status": "delivered-review"
+        }
+      ]
+    },
+    {
+      "id": "REL04",
+      "type": "draft_candidate_vs_delivered_version",
+      "item_ids": [
+        "M11",
+        "M09"
+      ],
+      "title": "組裝第一的候選與現金第一的交付版本",
+      "adoption_status": "candidate_not_adopted",
+      "evidence_state": "two_source_quotes_read_back",
+      "old_claim_date": "2026-10-23",
+      "verification_content_date": "2026-10-23",
+      "ordering_within_day_verified": false,
+      "temporal_relation": "artifact_role_difference_same_content_date",
+      "source_text_difference_confirmed": true,
+      "is_counterevidence": false,
+      "note": "研究memo明示待整合反證，TXT有U36內容交付讀回。只能確認候選與交付版本不同；未查到雙方原始建立先後時間，不當成已發布投資主張互相矛盾或事後改判。",
+      "evidence": [
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+          "fullfile_bytes": 7234,
+          "fullfile_sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 18,
+            "line_end_1_based": 18,
+            "byte_start_0_based": 2944,
+            "byte_end_exclusive_0_based": 3076,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "主張：下週新錢排序，組裝第一、同層緯創先於鴻海；現金第二；材料、載板與其他高倍數仍在後。",
+          "quote_bytes": 132,
+          "quote_sha256": "5dcc6b080f20abf2f998b8241f5dbf1d21ddcda7d3b472c87f4a1efb039cd293",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_research_episode_date",
+          "artifact_status": "draft"
+        },
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "fullfile_bytes": 14155,
+          "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 97,
+            "line_end_1_based": 97,
+            "byte_start_0_based": 12874,
+            "byte_end_exclusive_0_based": 12937,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "第一還是現金。大部分股票在跌，外資還在賣。",
+          "quote_bytes": 63,
+          "quote_sha256": "feaff4126a2900ab5d22562de0c04345bcc468229e5ca2ae97f5385d076f466b",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_episode_content_date",
+          "artifact_status": "delivered-review"
+        }
+      ]
+    },
+    {
+      "id": "REL05",
+      "type": "derived_card_quote",
+      "item_ids": [
+        "M05",
+        "M12"
+      ],
+      "title": "口播14天前提在圖卡正文保留",
+      "adoption_status": "candidate_not_adopted",
+      "evidence_state": "two_source_quotes_read_back",
+      "old_claim_date": "2026-10-23",
+      "verification_content_date": "2026-10-23",
+      "card_package_built_at": "2026-10-25T07:31:49.308228+00:00",
+      "temporal_relation": "same_content_date_later_delivery_metadata",
+      "is_counterevidence": false,
+      "note": "是同一內容的衍生表達；10/23為卡上資料日期，10/25為封包built_at，兩者不互代。本次未重開PNG視覺驗收或外部發布驗證。",
+      "evidence": [
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "fullfile_bytes": 14155,
+          "fullfile_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 59,
+            "line_end_1_based": 59,
+            "byte_start_0_based": 7259,
+            "byte_end_exclusive_0_based": 7400,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。",
+          "quote_bytes": 141,
+          "quote_sha256": "50f832e71cba16ee77af64147a22e8c2f23adf5acb1ba9fcb10d2063804f3ba4",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_episode_content_date",
+          "artifact_status": "delivered-review"
+        },
+        {
+          "source_path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-2026-10-23.html",
+          "fullfile_bytes": 13900,
+          "fullfile_sha256": "4806d175da6b109058e047e2bd136a90d15a83330e5b3cecd1f1c1c71f6569be",
+          "acquired_range": "segment",
+          "range": {
+            "line_start_1_based": 105,
+            "line_end_1_based": 105,
+            "byte_start_0_based": 9875,
+            "byte_end_exclusive_0_based": 9945,
+            "encoding": "UTF-8"
+          },
+          "exact_quote": "場地電力、冷卻、網路先備妥<br>整地、拉電不含在內",
+          "quote_bytes": 70,
+          "quote_sha256": "68acd9f8a87519388a91317ba5d570e5bfebfc34a634eab60cbd356060728a7c",
+          "source_date": "2026-10-23",
+          "source_date_kind": "declared_card_data_as_of",
+          "artifact_status": "delivered-review"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "所有source_date均有原件日期anchor，且各別標content/as-of身份；原始建立時間及舊截點available_on未核均null。",
+    "本次未查網頁、Notion即時頁、RSS即時狀態、音檔或actual transcript；既有receipt只作所載日期的內容身份證據。",
+    "沒有確認任何已發布舊主張被後來事件推翻；候選與交付版本差異不當成公開主張矛盾。",
+    "未計既有人工找料基準或實際可比較找料時間，不能宣稱省時或減少重問。"
+  ]
+}
+
+END FULL podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/pilot-corpus/catalog.json
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_material-review-mvp-source

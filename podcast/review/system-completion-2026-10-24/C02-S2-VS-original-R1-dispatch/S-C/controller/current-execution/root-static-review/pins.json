@@ -1,0 +1,126 @@
+{
+  "schema": "SC-R1-full-owned-hunks-static-review/v1",
+  "at": "2026-10-24T16:17:45.035380+00:00",
+  "task_id": "task_e_6adcd52fb9a88323ae2d815d765cc995",
+  "source_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/s-c-native-full.diff",
+    "bytes": 284001,
+    "sha256": "aa170ffd458528450a2f1ba8db80b53dc4e446c75e933695921ad602194ab8d0",
+    "calls": 1
+  },
+  "source_test_scope": [
+    {
+      "product_path": "podcast/tools/check-post-close-witness.mjs",
+      "candidate_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/check-post-close-witness.mjs",
+      "candidate_bytes": 27449,
+      "candidate_sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8",
+      "full_hunks_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/check-post-close-witness.mjs.diff",
+      "full_hunks_bytes": 26345,
+      "full_hunks_sha256": "68be77a469395bc9862c40671e2414e30755741cfb57b42065bed9f902cbee1b",
+      "native_patch_unmodified": true
+    },
+    {
+      "product_path": "podcast/tools/check-post-close-witness.test.mjs",
+      "candidate_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/check-post-close-witness.test.mjs",
+      "candidate_bytes": 9420,
+      "candidate_sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85",
+      "full_hunks_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/check-post-close-witness.test.mjs.diff",
+      "full_hunks_bytes": 3633,
+      "full_hunks_sha256": "9622163226660faeac745da70e3a07a6756e2428dc04e6847f6a9469be6955c9",
+      "native_patch_unmodified": true
+    },
+    {
+      "product_path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "candidate_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-producer-lock.test.mjs",
+      "candidate_bytes": 8490,
+      "candidate_sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d",
+      "full_hunks_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-producer-lock.test.mjs.diff",
+      "full_hunks_bytes": 2312,
+      "full_hunks_sha256": "7c5019d1047bed433130152274935ea8e353a7a5db1278dc795c0015c6d641e2",
+      "native_patch_unmodified": true
+    },
+    {
+      "product_path": "podcast/tools/post-close-trigger.sh",
+      "candidate_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "candidate_bytes": 56668,
+      "candidate_sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a",
+      "full_hunks_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-trigger.sh.diff",
+      "full_hunks_bytes": 10609,
+      "full_hunks_sha256": "301343767001df26e71f3971800f15efa5a4f7135079879f410e2b3bd86c0615",
+      "native_patch_unmodified": true
+    },
+    {
+      "product_path": "podcast/tools/post-close-trigger.test.mjs",
+      "candidate_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.test.mjs",
+      "candidate_bytes": 110791,
+      "candidate_sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37",
+      "full_hunks_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-trigger.test.mjs.diff",
+      "full_hunks_bytes": 2635,
+      "full_hunks_sha256": "001f85e9b1fc042827666355fce2217c3bddc2491a82b283f33f077044ae9662",
+      "native_patch_unmodified": true
+    }
+  ],
+  "exact_first_red_facts_copy": true,
+  "controller_tests": 0,
+  "product_apply": 0,
+  "new_models": 0,
+  "source_accepted": false,
+  "original_R1_stopped": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/2-products-full-hunks.diff",
+      "bytes": 36954,
+      "sha256": "4060e68c2d522c68dca5b3eb71f82bf07efd2e61fb82498cdcc3b33fdc7ccc7a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/3-tests-full-hunks.diff",
+      "bytes": 8580,
+      "sha256": "714ee865679c5d8597857064124966c6bda73378e9a0d6e7b85600348e4641fa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/all5-full-hunks.diff",
+      "bytes": 45534,
+      "sha256": "222094d66864b103be2b54045f7c5f642459992a304072f59fb85f875e915e0e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/first-failure-and-footer.raw.txt",
+      "bytes": 1626,
+      "sha256": "fb46a84deaf6f9dac2a769aed04f2bc330f88b502de96d5742bf33d2cc0bb4ae"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/first-red-facts.json",
+      "bytes": 2987,
+      "sha256": "edc7b332ce72a10551c18ecb719805295c0257df045d33d071a9c7d57954be08"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/check-post-close-witness.mjs.diff",
+      "bytes": 26345,
+      "sha256": "68be77a469395bc9862c40671e2414e30755741cfb57b42065bed9f902cbee1b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/check-post-close-witness.test.mjs.diff",
+      "bytes": 3633,
+      "sha256": "9622163226660faeac745da70e3a07a6756e2428dc04e6847f6a9469be6955c9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-producer-lock.test.mjs.diff",
+      "bytes": 2312,
+      "sha256": "7c5019d1047bed433130152274935ea8e353a7a5db1278dc795c0015c6d641e2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-trigger.sh.diff",
+      "bytes": 10609,
+      "sha256": "301343767001df26e71f3971800f15efa5a4f7135079879f410e2b3bd86c0615"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/hunks/post-close-trigger.test.mjs.diff",
+      "bytes": 2635,
+      "sha256": "001f85e9b1fc042827666355fce2217c3bddc2491a82b283f33f077044ae9662"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/reading-map.md",
+      "bytes": 1333,
+      "sha256": "a6324f7d3c86abc43ec925eda1e455b7a0be320996560d78daa1df9f272a6e7e"
+    }
+  ]
+}

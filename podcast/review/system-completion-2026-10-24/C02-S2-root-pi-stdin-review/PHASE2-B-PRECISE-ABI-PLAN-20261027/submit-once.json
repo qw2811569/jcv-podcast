@@ -1,0 +1,23 @@
+{
+  "owner": "PHASE2-B-PRECISE-ABI-PLAN-20261027",
+  "controller_PID": 2038582,
+  "at_utc": "2026-10-27T09:31:51.312570+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/PHASE2-B-PRECISE-ABI-PLAN-20261027/root-release.json",
+    "bytes": 1242,
+    "sha256": "35a6065c5a5160ed656e47cad13b36b1ac96d709a254d466c4c33319ed84fa09",
+    "dev": 2049,
+    "inode": 12929188,
+    "mtime_ns": 1793093510086986172
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/PHASE2-B-PRECISE-ABI-PLAN-20261027/actualstdin.txt",
+    "bytes": 92818,
+    "sha256": "6232611f17e2c2172f5849c77c38529a5a4695a036cbdc88d0a776f1996733a2",
+    "dev": 2049,
+    "inode": 12929187,
+    "mtime_ns": 1793093509899987920
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

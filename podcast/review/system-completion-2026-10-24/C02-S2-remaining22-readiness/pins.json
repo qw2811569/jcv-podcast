@@ -1,0 +1,74 @@
+{
+  "schema": "remaining22-readiness-artifact-pins/v1",
+  "created_at_utc": "2026-10-24T14:37:59.517201+00:00",
+  "status": "READINESS_DRAFT_NOT_RELEASED",
+  "artifacts": [
+    {
+      "path": "K-remaining-work-order.md",
+      "bytes": 5986,
+      "sha256": "a823f0fc04130cdbc29846e3c8ba70caad13566faf29f24affd1cb1ac30099c2"
+    },
+    {
+      "path": "M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e"
+    },
+    {
+      "path": "T-work-order.md",
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05"
+    },
+    {
+      "path": "R-work-order.md",
+      "bytes": 6958,
+      "sha256": "4d3964b4018aeca66dee33d6e90e70135fb5579b292db1cb8880f3b366a733be"
+    },
+    {
+      "path": "X-work-order.md",
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "path": "source-test-pins.json",
+      "bytes": 19881,
+      "sha256": "97772da7c9ac92aa31e2eaae845fea22870599219032c790e53c89f504a12e57"
+    },
+    {
+      "path": "dependency-pins.json",
+      "bytes": 35086,
+      "sha256": "14a3ef8b6c872b3fca421b579f120d284c34f589961cd3fccd981886a8ec2c88"
+    },
+    {
+      "path": "readiness.json",
+      "bytes": 44021,
+      "sha256": "5ef717125db84353fe15e1e2b9be6b08cc3f59031e43dccbb08539954ba063d3"
+    }
+  ],
+  "operations": {
+    "product_source_writes": 0,
+    "test_writes": 0,
+    "product_execution": 0,
+    "product_tests": 0,
+    "index_writes": 0,
+    "refs_writes": 0,
+    "cloud": 0,
+    "pi": 0,
+    "new_worktrees": 0,
+    "seed": 0,
+    "submit": 0
+  },
+  "ownership": {
+    "source_count": 22,
+    "source_unique": true,
+    "source_intersections": [],
+    "tests_count": 22,
+    "original34_tests": 21,
+    "approved_new_test": 1,
+    "test_intersections": []
+  }
+}

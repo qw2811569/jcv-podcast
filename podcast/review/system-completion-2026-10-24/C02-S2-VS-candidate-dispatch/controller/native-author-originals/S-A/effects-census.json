@@ -1,0 +1,39 @@
+{
+  "schema": "s-a-effects-census/v1",
+  "groups": {
+    "F04-E01": {
+      "source": "podcast/tools/collect-market-pack.mjs",
+      "guard": "context before first fetch; fresh private handle leaf around draft+companion",
+      "actual_run": "pending focused"
+    },
+    "F05-E01": {
+      "source": "podcast/tools/promote-draft.mjs",
+      "guard": "checker outside leaf; exact payload+companion re-read and paired publication inside leaf",
+      "actual_run": "pending focused"
+    },
+    "F06-E01": {
+      "source": "podcast/tools/collect-editorial-intake.mjs",
+      "phase": "preclose",
+      "guard": "recovery and final transaction guarded"
+    },
+    "F06-E02": {
+      "source": "podcast/tools/collect-editorial-intake.mjs",
+      "phase": "postclose",
+      "guard": "recovery and final transaction guarded"
+    },
+    "F06-E03": {
+      "source": "podcast/tools/collect-editorial-intake.mjs",
+      "phase": "late-start",
+      "guard": "recovery and final transaction guarded"
+    }
+  },
+  "claim_boundary": "No actual effect is marked PASS until the single focused run.",
+  "focused_result": {
+    "status": "FIRST_RED_STOP",
+    "tests": 67,
+    "pass": 66,
+    "fail": 1,
+    "cause": "Copied legacy promote fixture omits readonly tools/lib/calendar-source-binding.mjs; ERR_MODULE_NOT_FOUND before legacy promotion assertion.",
+    "nextMutation": 0
+  }
+}

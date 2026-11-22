@@ -1,0 +1,116 @@
+{
+  "accepted_base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "c08_six_source_test_pins_exact": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "exact": true
+    }
+  ],
+  "c08_all_15_accepted_reference_and_source_pins_exact": true,
+  "author_manifest_all_files_exact": 32,
+  "author_invocations": [
+    {
+      "invocation": "raw/after-consumers.invocation.json",
+      "node": "v22.22.2",
+      "exit": 0,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/after-matrix.invocation.json",
+      "node": "v22.22.2",
+      "exit": 0,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/after-normal.invocation.json",
+      "node": "v22.22.2",
+      "exit": 0,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/before-consumers.invocation.json",
+      "node": "v22.22.2",
+      "exit": 1,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/before-normal.invocation.json",
+      "node": "v22.22.2",
+      "exit": 1,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/focused-union.invocation.json",
+      "node": "v22.22.2",
+      "exit": 0,
+      "streams_exact": true
+    },
+    {
+      "invocation": "raw/owned-tests.invocation.json",
+      "node": "v22.22.2",
+      "exit": 0,
+      "streams_exact": true
+    }
+  ],
+  "author_node22_not_pi_node24_evidence": true,
+  "current_consumer_removed_lines": [
+    "-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false) {",
+    "-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))"
+  ],
+  "review": "Only documents helper signature/call are replaced; every pre-existing C06/method/IMAP line in builder/checker/context otherwise retained, with new event receipt/context fields additive. Whole accepted-root delta is restricted to the 10 allowlist paths plus this R3 evidence.",
+  "controller_current_layer_test_names": [
+    "✔ EP51 Wednesday research brief 只從 registry 取 slot/air_date，並綁 current tracking snapshot (945.09523ms)",
+    "✔ Wed：canonical 漂移後 producer（sync --check／research --write）BLOCK 且不動舊 brief；consumer check 只綁 folder-local snapshot，照過 (1388.662218ms)",
+    "✔ Friday current semantic：缺盤後 snapshot、單市場 delta 或偽造 preclose 皆阻擋 resume (42.050851ms)",
+    "✔ 人工 prior-debt 只有具名 contextual review metadata 才綁入同一 brief (44.048597ms)",
+    "✔ portable consumer：Mac producer 綁 canonical 後，VM 掛載形狀用真 CLI 走完 research check → writing prepare → writing check，不改 snapshot／research brief (2869.440362ms)",
+    "✔ portable consumer negative：VM 形狀下 snapshot 被改、換 symlink 或刪除，research check 與 writing prepare 都 BLOCK；還原原 bytes 才回綠 (5596.088238ms)",
+    "✔ EP61 起 brief 帶前瞻估值政策，並先確認 editorial-method 那一節還在；EP60 不倒打 (122.631365ms)",
+    "✔ IMAP 真 builder／brief checker／staged checker 綁同版 packet，marker 先於 brief (4188.726657ms)",
+    "✔ IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 brief 缺 frozen 阻擋 (3294.486349ms)",
+    "✔ canonical-empty producer and bound reader freeze the same version comparison (47.493152ms)",
+    "IMAP_RANKING_DEFERRED ep63 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。",
+    "{\"status\":\"IMAP_NOT_YET\",\"retryable\":true}",
+    "✔ research prepare 將週三 snapshot、witness 與 brief 收成單一入口 (1.065487ms)",
+    "✔ 週三接續只重驗 snapshot，不同步改寫已存在的研究來源 (0.365189ms)",
+    "✔ EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible (0.646676ms)",
+    "✔ IMAP EP63 週三 freeze 排在 writers 前，exit 2 仍走主筆 (301.569833ms)",
+    "✔ IMAP 舊集、週五、replay、resume 不開真 reader (0.46435ms)",
+    "✔ IMAP_NOT_YET exit 75 可重試，停止所有 writer／brief／deferred (1.384741ms)",
+    "✔ EP55–57 舊收據沒有 snapshot 仍可讀，不追套 EP59 口吻候選 (78.220015ms)"
+  ],
+  "controller_union_not_rerun": true,
+  "no_claim_of_live_IMAP_C08_native_or_full_C06_acceptance": true
+}

@@ -1,0 +1,24 @@
+{
+  "owner": "R",
+  "task_id": "task_e_6adce5b9a7288323b27b657928bcda23",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b9a7288323b27b657928bcda23"
+  ],
+  "pid": 3439931,
+  "started_at_utc": "2026-10-24T17:08:26.187835+00:00",
+  "started_at_ns": 1792861706187855934,
+  "completed_at_utc": "2026-10-24T17:08:26.823814+00:00",
+  "completed_at_ns": 1792861706823836753,
+  "exit": 1,
+  "stdout_path": "status-001.stdout",
+  "stdout_bytes": 98,
+  "stdout_sha256": "30e03b85bcf9520c062da53e6119e6669d747f68bfdec99c4da9dc5ab1d22f72",
+  "stderr_path": "status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Execute initial source/test for Cloud implementation",
+  "READY": false
+}

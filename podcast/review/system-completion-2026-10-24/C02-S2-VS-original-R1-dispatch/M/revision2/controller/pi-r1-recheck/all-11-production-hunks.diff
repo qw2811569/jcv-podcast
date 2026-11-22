@@ -1,0 +1,1477 @@
+diff --git a/podcast/tools/build-cowork-brief.mjs b/podcast/tools/build-cowork-brief.mjs
+index 19ff9cc83eb5150925b20e6fa4fcdd9865b1f360..0d3b224de85a903f93044450032408bfaebee191 100644
+--- a/podcast/tools/build-cowork-brief.mjs
++++ b/podcast/tools/build-cowork-brief.mjs
+@@ -2347,88 +2347,88 @@ function writeAtomicJson(podcastDir, target, value) {
+ 
+   const source = `${JSON.stringify(value, null, 2)}\n`
+   if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === source) return false
+ 
+   const temporary = path.join(parent, `.brief-${process.pid}-${Date.now()}.tmp`)
+   let descriptor
+   try {
+     descriptor = fs.openSync(temporary, 'wx', 0o600)
+     fs.writeFileSync(descriptor, source, 'utf8')
+     fs.fsyncSync(descriptor)
+     fs.closeSync(descriptor)
+     descriptor = undefined
+     fs.renameSync(temporary, target)
+     if (fs.readFileSync(target, 'utf8') !== source) fail(`brief atomic write readback 不一致：${target}`)
+   } catch (error) {
+     if (descriptor !== undefined) {
+       try { fs.closeSync(descriptor) } catch {}
+     }
+     try { fs.unlinkSync(temporary) } catch {}
+     if (error instanceof CoworkBriefError) throw error
+     fail(`brief atomic write 失敗：${error.message}`)
+   }
+   return true
+ }
+ 
+-export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
++export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief, sourceEffect = effect => effect() }) {
+   const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
+   if (industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })) {
+     const binding = resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
+     if (JSON.stringify(binding) !== JSON.stringify(brief.industry_map)) fail('IMAP_BINDING_PROPOSED_BRIEF_DRIFT')
+     for (const [role, file] of [['industry_map_freeze_receipt', binding.receiptPath], ...(binding.state === 'ready' ? [['industry_map_packet', binding.packetPath]] : [])]) {
+       const actual = receiptFor(podcastDir, role, file, { lane: 'none' }, null)
+       const proposed = brief.required_inputs.find(input => input.role === role)
+       if (!proposed || proposed.path !== file || proposed.sha256 !== actual.sha256 || proposed.bytes !== actual.bytes) fail('IMAP_BINDING_PROPOSED_RECEIPT_DRIFT')
+     }
+   }
+ 
+   if (brief.phase === 'writing' && brief.slot_type === 'wed' && brief.episode_number >= 62
+     && fs.existsSync(target)) {
+     const statePath = path.join(podcastDir, 'data/author-jobs', brief.episode, 'latest.json')
+     if (fs.existsSync(statePath)) {
+       const { value: state } = readJsonInput(podcastDir, `data/author-jobs/${brief.episode}/latest.json`, 'author_state')
+       if (state.episode !== brief.episode) fail('writing brief 消費 state 跨集')
+       if (state.source_sha256?.writing_brief) {
+         const current = fs.readFileSync(target, 'utf8')
+         if (current !== `${JSON.stringify(brief, null, 2)}\n`) fail(`已消費 writing brief 不得無聲刷新：${brief.episode}；須受控修訂與當版互審`)
+         return { target, changed: false }
+       }
+     }
+   }
+   // Once an author has consumed an EP58+ research brief, its exact bytes are
+   // part of the episode's source freeze. A later producer run may verify the
+   // same payload, but must not silently rebind it to newer root methods.
+   if (brief.phase === 'research' && Number(brief.episode.slice(2)) >= 58
+     && hasBoundSourceFreeze({ podcastDir, episode: brief.episode })) {
+     readActiveBoundMethodSnapshots({ podcastDir, episode: brief.episode })
+     const proposed = `${JSON.stringify(brief, null, 2)}\n`
+     if (fs.readFileSync(target, 'utf8') !== proposed) {
+       fail(`已消費 research brief 不得重綁：${brief.episode}；保留當集方法快照，變更交下一集或明確重開研究`)
+     }
+     return { target, changed: false }
+   }
+-  return { target, changed: writeAtomicJson(podcastDir, target, brief) }
++  return { target, changed: sourceEffect(() => writeAtomicJson(podcastDir, target, brief)) }
+ }
+ 
+ function parseCli(argv) {
+   const options = {
+     podcastDir: DEFAULT_PODCAST_DIR,
+     episodeArg: null,
+     phase: null,
+     dailyAnalysis: null,
+     resumeRecording: false,
+     replay: false,
+     priorDebtRef: null,
+     mode: null,
+   }
+   for (let index = 0; index < argv.length; index += 1) {
+     const token = argv[index]
+     if (token === '--replay') { if (options.replay) fail('--replay 重複'); options.replay = true; continue }
+     if (token === '--resume-recording') {
+       if (options.resumeRecording) fail('--resume-recording 重複')
+       options.resumeRecording = true
+       continue
+     }
+     if (token === '--write' || token === '--check') {
+       if (options.mode) fail('--write 與 --check 只能擇一')
+       options.mode = token.slice(2)
+       continue
+diff --git a/podcast/tools/check-cowork-brief.mjs b/podcast/tools/check-cowork-brief.mjs
+index bdb6279989acd527b501488a6a06bdbe53d2565f..77a6c6d8c9b7f78f88a70db1a63b9ee5335b4426 100644
+--- a/podcast/tools/check-cowork-brief.mjs
++++ b/podcast/tools/check-cowork-brief.mjs
+@@ -183,67 +183,71 @@ function compareForbiddenBaseline(actual, current) {
+   const actualPaths = new Set(actual.map((item) => item.path))
+   for (const now of current) {
+     if (!actualPaths.has(now.path)) errors.push(`forbidden path baseline 缺 path=${now.path}`)
+   }
+   return errors
+ }
+ 
+ // EP62 2026-10-09：週五早版 16:10 起才產，可能晚於寫稿 brief。寫稿 brief 與重算結果只差早版從 absent
+ // 變 present 時，交主筆 job 重跑 writing prepare 綁早版；其餘任何差異仍是 WRITING_BINDING_BLOCKED。
+ export function latePreviewOnly(actual, expected) {
+   const was = actual?.input_dispositions?.biaotai_preview
+   const now = expected?.input_dispositions?.biaotai_preview
+   if (actual?.phase !== 'writing' || was?.state !== 'absent' || now?.state !== 'present') return false
+   const rebound = { ...actual, input_dispositions: { ...actual.input_dispositions, biaotai_preview: now } }
+   return JSON.stringify(rebound) === JSON.stringify(expected)
+ }
+ 
+ export function checkCoworkBrief({
+   podcastDir = DEFAULT_PODCAST_DIR,
+   episodeArg,
+   phase,
+   dailyAnalysis = null,
+   // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
+   // 預設 null＝用 tools/selection-validation.mjs 的匯出。
+   verifySelectionValidation = null,
++  verifyCalendarSource = null,
+ }) {
+   const errors = []
+   let actualRecord
+   try {
+     actualRecord = readActualBrief(podcastDir, episodeArg, phase)
+   } catch (error) {
++    if (error?.critical === true) throw error
+     return {
+       ok: false,
+       errors: [error.message],
+       inputCount: 0,
+       relativePath: `${episodeArg}/cowork/brief.${phase}.json`,
+     }
+   }
+ 
+   try {
+     errors.push(...schemaErrors(actualRecord.value))
++    if (verifyCalendarSource) verifyCalendarSource(actualRecord.value)
+   } catch (error) {
++    if (error?.critical === true) throw error
+     errors.push(error.message)
+   }
+   if (errors.length) {
+     return {
+       ok: false,
+       errors,
+       inputCount: Array.isArray(actualRecord.value?.required_inputs)
+         ? actualRecord.value.required_inputs.length
+         : 0,
+       relativePath: actualRecord.relativePath,
+     }
+   }
+ 
+   let expected
+   try {
+     const frozen = Number(episodeArg?.slice(2)) >= 58
+       && hasBoundSourceFreeze({ podcastDir, episode: episodeArg })
+       ? readActiveBoundMethodSnapshots({ podcastDir, episode: episodeArg }) : null
+     expected = buildCoworkBrief({
+       podcastDir, episodeArg, phase, dailyAnalysis, verifySelectionValidation,
+       boundMethodSnapshots: frozen,
+       resumeRecording: Object.hasOwn(actualRecord.value, 'recording_resume'),
+       replay: Object.hasOwn(actualRecord.value, 'replay'),
+       validatedAt: actualRecord.value.recording_resume?.validated_at,
+       // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
+diff --git a/podcast/tools/collect-candidate-financials.mjs b/podcast/tools/collect-candidate-financials.mjs
+index a5cf8ff5163b64a7261494e269b283e860da68bc..63deca862c7cc8d734c2e2942546d7dbaabc2608 100644
+--- a/podcast/tools/collect-candidate-financials.mjs
++++ b/podcast/tools/collect-candidate-financials.mjs
+@@ -23,53 +23,53 @@
+ //      而且每一檔候選缺列都要顯式進 `gaps`，不是靜默丟掉。
+ //
+ //   3. **rolling endpoint 不 freeze 就等於沒綁。** `t187ap05`／`t187ap06` 是同一支 URL
+ //      下週回不同期。所以每一份回應都 content-address 進既有 `data/raw/<sha>.json`，
+ //      receipt 記 sha256／bytes／來源 URL／fetched_at／period_basis／unit。
+ //      補抓的日期一律寫實際 `retrieved_at`，`retro_collected` 自己算，
+ //      **不得把今天回填寫成事前凍結日**。`retro_collected` 只是日期比較，
+ //      同一天不代表「事前已知」——本檔沒有任何欄位宣稱抓取時刻早於任何盤中／盤後截點。
+ //
+ //   4. **候選池會在同一天內變（收盤後事件、法說增量），指紋不能只認 episode／
+ //      as-of／stockIds。** 呼叫端（`prepare-cowork-materials.mjs`）傳入的
+ //      `selectionContext.source_refs` 是它據以選出候選的證據（universe／postclose
+ //      delta 等）；這批 sha 要併進 `request_fingerprint`，同一天但證據變了就必須
+ //      重抓，不能沿用 10:00 抓的舊值。這批 ref 一律驗過 lstat／symlink／realpath
+ //      圍籬與實體 sha／bytes 才採信，不接受宣稱。呼叫端也可以用 `refresh: true`
+ //      明示略過 cache。
+ //
+ // 這支不改 `collect-editorial-intake.mjs`、不改 `lib/market-fetch.mjs`、不做 gate、
+ // 不動 builder／runner／schema／稿／卡／預測／成績。
+ 
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { fileURLToPath } from 'node:url'
+ import {
+-  parseCalendarSourceTransport, openCalendarSourceTransport, withCalendarSourceEffect,
++  parseCalendarSourceTransport, openCalendarSourceTransport,
+ } from './lib/trading-checkpoint.mjs'
+-import { readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
++import { CalendarSourceBindingError, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
+ 
+ import { sha256 } from './lib/market-fetch.mjs'
+ import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
+ 
+ const THIS_FILE = fileURLToPath(import.meta.url)
+ const DEFAULT_PODCAST_ROOT = path.resolve(path.dirname(THIS_FILE), '..')
+ 
+ export const MANIFEST_VERSION = 'candidate-financials/1'
+ 
+ // 單一入口的來源表。每一支的 `dataset` 是 receipt 上的名字，不從 URL 反推。
+ export const SOURCES = {
+   monthly_revenue_twse: {
+     dataset: 'twse_opendata_t187ap05_L',
+     url: 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L',
+     market: 'TWSE',
+     kind: 'monthly_revenue',
+     period_basis: 'monthly',
+     unit: 'TWD_thousand',
+   },
+   monthly_revenue_tpex: {
+     dataset: 'tpex_openapi_mopsfin_t187ap05_O',
+     url: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O',
+     market: 'TPEx',
+     kind: 'monthly_revenue',
+     period_basis: 'monthly',
+@@ -828,52 +828,54 @@ export async function collectCandidateFinancials({
+   asOfDate,
+   stockIds,
+   fetchedAt,
+   fetchImpl,
+   write = false,
+   refresh = false,
+   selectionContext,
+   politeDelayMs = 1200,
+   mopsFetchOptions = {},
+   allowSystemicGap = false,
+   calendarSourceHandle = null,
+ } = {}) {
+   ensure(typeof episodeArg === 'string' && /^ep\d+$/u.test(episodeArg), `--episode 要是 ep<N>，收到 ${episodeArg}`)
+   ensure(/^\d{4}-\d{2}-\d{2}$/u.test(String(asOfDate ?? '')), `--as-of 要是 YYYY-MM-DD，收到 ${asOfDate}`)
+   ensure(Array.isArray(stockIds) && stockIds.length > 0, '缺 stockIds（候選由呼叫端注入，不硬編任何一集）')
+   const ids = stockIds.map((id) => String(id).trim())
+   ensure(ids.every((id) => /^\d{4,6}[A-Z]?$/u.test(id)), `stockIds 有不合法代號：${ids.join(',')}`)
+   ensure(new Set(ids).size === ids.length, 'stockIds 有重複')
+   if (selectionContext !== undefined) validateSelectionContext(podcastRoot, selectionContext)
+ 
+   // A bound canonical root may only be written through a process-private
+   // handle.  This check precedes fetch and every raw/manifest mutation; a JSON
+   // descriptor alone can never authorize financial collection.
+   if (write) {
+     const pin = readCalendarSourceBindingPin({ podcastDir: podcastRoot, episode: episodeArg, required: false })
+-    if (pin && !calendarSourceHandle) throw new CollectorError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED')
+-    if (calendarSourceHandle) refreshCalendarSourceBinding({ podcastDir: podcastRoot, handle: calendarSourceHandle })
++    if (pin || calendarSourceHandle) {
++      throw new CalendarSourceBindingError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED',
++        'bound financial canonical target has no governed staged-adoption port; stopped before fetch/raw/manifest')
++    }
+   }
+ 
+   const resolvedFetch = fetchImpl ?? globalThis.fetch
+   ensure(typeof resolvedFetch === 'function', '環境缺 fetch，且沒有注入 fetchImpl')
+   const retrievedInstant = fetchedAt ? new Date(fetchedAt) : new Date()
+   ensure(Number.isFinite(retrievedInstant.getTime()), `fetchedAt 不合法：${fetchedAt}`)
+ 
+   const manifestRelative = manifestRelativePath(episodeArg)
+   const manifestPath = path.join(podcastRoot, manifestRelative)
+   const fingerprint = requestFingerprint({ episodeArg, asOfDate, stockIds: ids, selectionContext })
+ 
+   // refresh=true 是呼叫端的明示旗標：不管指紋跟 raw 有沒有變，都當成 cache miss。
+   const cached = refresh ? null : readCachedManifest(podcastRoot, manifestPath, fingerprint)
+   if (cached) {
+     return {
+       manifest: {
+         ...cached,
+         cache: { hit: true, checked_at: taipeiTimestamp(retrievedInstant), reused_retrieved_at: cached.retrieved_at },
+       },
+       manifestPath,
+     }
+   }
+ 
+   const retrievedAt = taipeiTimestamp(retrievedInstant)
+   const retrievedDate = taipeiDate(retrievedInstant)
+@@ -1163,98 +1165,98 @@ export async function collectCandidateFinancials({
+     },
+     period_basis_policy: {
+       monthly_revenue: 'monthly',
+       quarterly_income_cumulative: 'cumulative_ytd',
+       quarterly_income_mops: 'single_quarter_and_cumulative_ytd',
+       statement_scope: 'MOPS表題明標 consolidated／individual；缺失或衝突為null。個別與合併口徑不得直接跨公司排名；單檔同文件的同期比較仍保留原值，跨來源累計分歧須先釐清。',
+       note: '開放 API 的季損益是年初至季末累計；單季只從 MOPS 的單季欄取，禁止用累計冒充單季。',
+     },
+     timing_policy: {
+       note: 'retro_collected 只比較 retrieved_at 的西曆日期與 as_of_date，是否同一天不代表也不證明'
+         + '抓取當下的實際時刻早於或晚於任何盤中／盤後截點；同日不等於「事前已知」。公告可用時間未知時'
+         + '本檔不猜，manifest 只記官方出表日／抓取時刻。',
+     },
+     selection_context: selectionContext
+       ? { coverage: selectionContext.coverage, membership: selectionContext.membership, source_refs: selectionContext.source_refs }
+       : null,
+     candidates,
+     mops_transport_summary: transportSummary,
+     source_receipts: receipts,
+     warnings,
+     cache: { hit: false },
+   }
+ 
+   if (write) {
+     manifest.output = { path: manifestRelative, bytes: null }
+-    const bytes = withCalendarSourceEffect({ podcastDir: podcastRoot, handle: calendarSourceHandle },
+-      () => writeJsonAtomic(manifestPath, manifest))
++    const bytes = writeJsonAtomic(manifestPath, manifest)
+     manifest.output.bytes = bytes
+   }
+   return { manifest, manifestPath }
+ }
+ 
+ // ── CLI ─────────────────────────────────────────────────────────────────────
+ 
+ export function usage() {
+   return [
+     '用法：node tools/collect-candidate-financials.mjs --episode ep<N> --as-of YYYY-MM-DD',
+     '      --stocks 3026,2327,... [--podcast-dir path] [--write] [--refresh]',
+     '',
+     '候選清單由呼叫端注入（--stocks 或 collectCandidateFinancials({ stockIds })），不硬編任何一集。',
+     '--refresh 略過 cache 強制重抓。沒有 --fetched-at：live CLI 一律用真正的現在時刻，',
+     '不接受任何人為回填抓取時刻（測試注入走 collectCandidateFinancials({ fetchedAt }) 直接呼叫）。',
+     '輸出：<episode>/editorial-intake-sources/research/candidate-financials.json',
+   ].join('\n')
+ }
+ 
+ export function parseArgs(argv) {
+   const options = { podcastRoot: DEFAULT_PODCAST_ROOT, write: false }
+   const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms',
+     '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
+   for (let index = 0; index < argv.length; index += 1) {
+     const flag = argv[index]
+     if (flag === '--write') { options.write = true; continue }
+     if (flag === '--refresh') { options.refresh = true; continue }
+     if (flag === '--help' || flag === '-h') { options.help = true; continue }
+     if (!valueFlags.has(flag) || argv[index + 1] === undefined) throw new CollectorError(usage())
+     const value = argv[++index]
+     if (flag === '--episode') options.episodeArg = value
+     if (flag === '--as-of') options.asOfDate = value
+     if (flag === '--stocks') options.stockIds = value.split(',').map((id) => id.trim()).filter(Boolean)
+     if (flag === '--podcast-dir') options.podcastRoot = path.resolve(value)
+     if (flag === '--polite-delay-ms') options.politeDelayMs = Number(value)
+   }
+   options.calendarSourceTransport = parseCalendarSourceTransport(argv)
+   return options
+ }
+ 
+ async function main() {
+   const options = parseArgs(process.argv.slice(2))
+   if (options.help) {
+     process.stdout.write(`${usage()}\n`)
+     return
+   }
+   if (options.calendarSourceTransport) {
+     if (options.calendarSourceTransport.podcastRoot !== options.podcastRoot) throw new CollectorError('--podcast-root 與 --podcast-dir 必須一致')
+     options.calendarSourceHandle = openCalendarSourceTransport({ transport: options.calendarSourceTransport,
+-      podcastDir: options.podcastRoot, episode: options.episodeArg, selectionDate: options.asOfDate })
++      podcastDir: options.podcastRoot, episode: options.episodeArg,
++      selectionDate: options.calendarSourceTransport.selectionDate })
+   }
+   const { manifest, manifestPath } = await collectCandidateFinancials(options)
+   const complete = manifest.candidates.filter((candidate) => candidate.complete).length
+   process.stdout.write(
+     `${manifest.warnings.length === 0 ? 'PASS' : 'PASS-WITH-WARNINGS'} ${manifest.episode}：`
+     + `候選 ${complete}/${manifest.candidates.length} 檔欄位齊全、`
+     + `raw receipt ${manifest.source_receipts.length} 份、warnings ${manifest.warnings.length} 筆；`
+     + `as_of ${manifest.as_of_date} / retrieved ${manifest.retrieved_at}`
+     + `${manifest.retro_collected ? '（retro_collected）' : ''}\n`
+     + `${options.write ? `已寫 ${manifestPath}` : '（未加 --write，未寫檔）'}\n`,
+   )
+   for (const warning of manifest.warnings) process.stdout.write(`  ⚠ ${warning.code} ${warning.message}\n`)
+ }
+ 
+ const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(THIS_FILE)
+ if (isMain) {
+   main().catch((error) => {
+-    process.stderr.write(`FAIL ${error.message}\n`)
++    process.stderr.write(`FAIL ${error.code ?? 'COLLECTOR_ERROR'} critical=${error.critical === true} ${error.message}\n`)
+     process.exitCode = 1
+   })
+ }
+diff --git a/podcast/tools/lib/audience-brief-revision.mjs b/podcast/tools/lib/audience-brief-revision.mjs
+index 7bda2c03694823613b5eba1e4c87e9330caaebfe..baae5939201774a9a6bdcf1ef547c87f396339aa 100644
+--- a/podcast/tools/lib/audience-brief-revision.mjs
++++ b/podcast/tools/lib/audience-brief-revision.mjs
+@@ -290,51 +290,51 @@ function checkAcceptance(root, ep, record, dir) {
+     const file = safePath(root, review.path, dir)
+     if (sha(fs.readFileSync(file)) !== review.sha256) throw Error(`審查原文快照不符：${review.role}`)
+     if (!signedDeliveryReview(file, acceptance.subject, ep, scriptFile, candidateReceipt, accepted.review_scope)) throw Error(`審查原文未通過 delivery 簽名契約：${review.role}`)
+   })
+   const baselineArchive = acceptance.baseline_round_record
+   const baselineRecord = round => {
+     if (!baselineArchive) return null
+     const raw = regularBytes(root, baselineArchive.path, dir)
+     if (sha(raw) !== baselineArchive.sha256) throw Error('基準輪次紀錄快照不符')
+     const entry = JSON.parse(raw)
+     return entry?.round === round ? entry : null
+   }
+   // The archived baseline originals are exactly the ones the baseline round record lists, no extras.
+   const baselineSources = (acceptance.baseline_reviews ?? []).map(item => item.source_path).sort()
+   const listed = baselineArchive ? Object.keys(baselineRecord(accepted.review_scope?.baseline_round)?.archived_reviews ?? {}).sort() : []
+   if (JSON.stringify(baselineSources) !== JSON.stringify(listed)) throw Error('基準審查原文封存與基準輪次紀錄不符')
+   const scopeProblem = scopeIssue(accepted, JSON.parse(regularBytes(root, reviews[0].path, dir)), ep, archivedFile, baselineRecord)
+   if (scopeProblem) throw Error(scopeProblem)
+   const finished = reviewFinishedAt(accepted)
+   if (Number.isNaN(finished) || finished !== Date.parse(acceptance.review_finished_at)) throw Error('三階段審查執行紀錄不符')
+   return accepted
+ }
+ 
+ // delivery 呼叫點：雙方接受已複驗、仍持 writer guard、採用該次 accepted 的當輪。
+ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),
+-  prepared = null, onPrepared = () => {}, rounds = [] }) {
++  prepared = null, onPrepared = () => {}, rounds = [], sourceEffect = effect => effect() }) {
+   const promotionPath = `${ep}/cowork/audience-brief-promotion.json`
+   const audiencePath = `${ep}/audience-brief.json`
+   const item = accepted?.proposal?.['audience-brief.json']
+   if (!item || !fs.existsSync(path.join(root, promotionPath))) return null
+   const promotionBytes = regularBytes(root, promotionPath)
+   const promotion = JSON.parse(promotionBytes)
+   const audienceBytes = regularBytes(root, audiencePath)
+   validateAudienceRevisionCheckpoint({ root, ep, bytes: audienceBytes, airDate })
+   const audienceSha = sha(audienceBytes)
+   if (audienceSha !== item.after) throw Error('AUDIENCE_REVISION_ADOPTED_MISMATCH')
+   if (promotion.canonical?.sha256 === audienceSha) return null
+   const reviewFiles = accepted.reviews ?? []
+   const shapeIssue = acceptedShapeIssue(accepted, ep, attempt, inputs, root)
+     ?? (accepted.claude_memo ? memoAdoptionIssue(accepted, regularBytes(root, accepted.claude_memo)) : null)
+     ?? (accepted.reviews?.[0] ? scopeIssue(accepted, JSON.parse(regularBytes(root, accepted.reviews[0])), ep, relative => {
+       try { return regularBytes(root, relative) } catch { return null }
+     }, round => (Array.isArray(rounds) ? rounds : []).find(entry => entry?.round === round) ?? null) : null)
+   if (shapeIssue) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${shapeIssue}`)
+   if (digest(accepted) !== acceptedSha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('AUDIENCE_REVISION_SUBJECT_MISMATCH')
+   const finished = reviewFinishedAt(accepted)
+   if (Number.isNaN(finished)) throw Error('AUDIENCE_REVISION_REVIEW_INVALID')
+   // A unit correction and a review revision are never chained: the correction's own source and
+   // corrected bytes cannot be re-verified offline, so the combination is refused (owner decision needed).
+   if (fs.existsSync(path.join(root, `${ep}/cowork/audience-brief-correction.json`))) throw Error('AUDIENCE_REVISION_CORRECTION_UNSUPPORTED')
+ 
+@@ -385,58 +385,60 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
+       previous_revision: previous ? { path: previous.path, sha256: previous.sha256 } : null,
+       audience: { path: audiencePath, sha256: audienceSha, bytes: audienceBytes.length, snapshot: snapshot('audience-brief.json', audienceBytes) },
+       acceptance: {
+         subject: accepted.subject, accepted_sha256: acceptedSha256, inputs,
+         accepted_snapshot: snapshot('accepted.json', Buffer.from(JSON.stringify(accepted))),
+         reviews,
+         script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
+         voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
+         inputs_snapshots: inputsSnapshots,
+         baseline_reviews: Object.entries(baselineEntry?.archived_reviews ?? {}).map(([source, declared], index) => {
+           const bytes = regularBytes(root, source)
+           if (sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
+           return snapshot(`baseline-review-${index}${path.posix.extname(source)}`, bytes, { source_path: source })
+         }),
+         baseline_round_record: Number.isInteger(accepted.review_scope?.baseline_round)
+           && (accepted.review_scope?.diff !== undefined || accepted.review_scope?.mode === 'diff' || accepted.review_scope?.claude_mode === 'diff')
+           ? snapshot('baseline-round.json', Buffer.from(JSON.stringify((rounds ?? []).find(entry => entry?.round === accepted.review_scope.baseline_round) ?? null)))
+           : null,
+         review_finished_at: new Date(finished).toISOString(),
+       },
+       recorded_at: recordedAt.toISOString(),
+     }
+     const bytes = Buffer.from(`${JSON.stringify(record, null, 2)}\n`)
+     if (expected && sha(bytes) !== expected.sha256) throw Error('AUDIENCE_REVISION_ORPHAN 重建結果與預期紀錄不同')
+     if (!expected) onPrepared({ path: recordPath, sha256: sha(bytes), recorded_at: record.recorded_at })
+-    createOnce(root, recordPath, bytes)
++    sourceEffect(() => createOnce(root, recordPath, bytes))
+   }
+   const recordSha = sha(regularBytes(root, recordPath, dir))
+   const result = verifyRecordChain(root, ep, recordPath, recordSha)
+   if (!result.ok) throw Error(`AUDIENCE_REVISION_SELF_CHECK ${result.issues.join('；')}`)
+   const temporary = path.join(root, `${pointerPath(ep)}.${process.pid}.tmp`)
+-  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
+-  fs.renameSync(temporary, path.join(root, pointerPath(ep)))
++  sourceEffect(() => {
++    fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
++    fs.renameSync(temporary, path.join(root, pointerPath(ep)))
++  })
+   return { path: recordPath, sha256: recordSha }
+ }
+ 
+ // Content-addressed method snapshots the reviewer context was redirected to; bound into card sources.
+ function methodSnapshotFiles(root, ep, record, dir) {
+   const manifest = (record.acceptance?.inputs_snapshots ?? []).find(item => item.source_path === `${ep}/cowork/method-snapshots/manifest.json`)
+   if (!manifest) return []
+   return (JSON.parse(regularBytes(root, manifest.path, dir)).inputs ?? []).map(input => input.snapshot_path)
+ }
+ 
+ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current = true } = {}) {
+   const files = []
+   const visited = new Set()
+   let promotionSha = null
+   let later = null
+   let ref = { path: recordPath, sha256: recordSha }
+   let first = null
+   try {
+     for (let depth = 0; ref; depth++) {
+       if (depth >= MAX_LINEAGE || visited.has(ref.path)) throw Error('修訂來源鏈過長或循環')
+       visited.add(ref.path)
+       const recordBytes = regularBytes(root, ref.path, revisionDir(ep))
+       if (!HEX64.test(ref.sha256 ?? '') || sha(recordBytes) !== ref.sha256) throw Error('修訂收據與參照 SHA 不符')
+       const dir = path.posix.dirname(ref.path)
+       const record = JSON.parse(recordBytes)
+diff --git a/podcast/tools/lib/podcast-source-freeze.mjs b/podcast/tools/lib/podcast-source-freeze.mjs
+index 25316484ddb319f3f484829528f76bf04c855132..33dcba915c3bc821b2b08677351f0af6dc4d7fe0 100644
+--- a/podcast/tools/lib/podcast-source-freeze.mjs
++++ b/podcast/tools/lib/podcast-source-freeze.mjs
+@@ -3,84 +3,85 @@
+ // freezeResearchSources 是由 run-podcast-author-job.mjs 原 closure 逐行抽出的同一段寫入邏輯：
+ // 主筆 job 在 model 消費研究 brief 前呼叫，語意、錯誤字串、收據欄位與 rollback 責任都不變；
+ // 錯誤類別、safeFile／fingerprint 與 step 記錄由 caller 注入，這裡不新增主筆權限或另一種 proof。
+ //
+ // inspectSourceFreeze 是唯讀消費端：web normal staging 只能讀「已有效」的凍結，缺件回
+ // WAITING_SOURCE_FREEZE，絕不為了出 packet 先凍結正在製作的研究原料。
+ import fs from 'node:fs'
+ import path from 'node:path'
+ 
+ import { resolveIndustryMapBinding } from './industry-map-binding.mjs'
+ import { freezeBoundMethods, readActiveBoundMethodSnapshots } from './bound-method-snapshots.mjs'
+ import { SHA, hash, regularWithin } from './bound-method-snapshots-read.mjs'
+ 
+ export const SOURCE_FREEZE_SCHEMA = 'podcast-source-freeze/v1'
+ export const METHOD_SNAPSHOT_FIRST_EPISODE = 58
+ export const IMAP_FREEZE_ROLES = Object.freeze(['industry_map_packet', 'industry_map_freeze_receipt'])
+ 
+ export const sourceFreezeRelative = episode => `${episode}/cowork/source-freeze.json`
+ const researchBriefRelative = episode => `${episode}/cowork/brief.research.json`
+ 
+ // sourceFreezeFile 由 caller 在原位置（取 guard 後、任何 model 呼叫前）以自己的 safeFile 解析一次，
+ // 失敗前 rollback 也由 caller 對同一路徑負責；這裡不重解析，避免改變原檢查時點。
+ export function freezeResearchSources({
+   root, episode: ep, entry, windowId, attempt, expectedSha = null,
+   sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
++  sourceEffect = effect => effect(),
+ }) {
+   let existing = null
+   try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
+     if (error.code !== 'ENOENT') throw fail(`AUTHOR_SOURCE_FREEZE_INVALID ${error.message}`)
+   }
+   const briefSha = fingerprint(root, researchBriefRelative(ep))
+   if (!briefSha) throw fail('AUTHOR_SOURCE_FREEZE_MISSING_RESEARCH_BRIEF')
+   if (expectedSha && briefSha !== expectedSha) throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+   // EP58+ preserves the exact method/ruling bytes before a model reads the
+   // brief. Root method docs can evolve for the next episode, but the version
+   // that shaped this one must remain recoverable even if it was uncommitted.
+   if (Number(ep.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
+     let methodSnapshot
+-    try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
++    try { methodSnapshot = sourceEffect(() => freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha })) }
+     catch (error) { throw fail(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
+     if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
+   }
+   const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
+   const imapRefs = industryMap ? JSON.parse(fs.readFileSync(safeFile(root, researchBriefRelative(ep)))).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role)) : null
+   if (existing) {
+     if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw fail('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
+     if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
+       throw fail('AUTHOR_SOURCE_FREEZE_DRIFT')
+     }
+     return false
+   }
+   const receipt = {
+     schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
+     ...(imapRefs ? { input_refs: imapRefs } : {}),
+     brief_research_sha256: briefSha, created_at: new Date().toISOString(),
+     created_by: 'claude-code-author', window: windowId, attempt,
+     note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
+   }
+-  atomic(sourceFreezeFile, receipt)
++  sourceEffect(() => atomic(sourceFreezeFile, receipt))
+   try {
+     if (fingerprint(root, researchBriefRelative(ep)) !== briefSha) {
+       throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+     }
+     record('source-freeze', { path: sourceFreezeRelative(ep), brief_research_sha256: briefSha })
+   } catch (error) {
+     fs.unlinkSync(sourceFreezeFile)
+     throw error
+   }
+   return true
+ }
+ 
+ // 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。
+ function atomic(file, value) {
+   const temp = `${file}.${process.pid}.tmp`
+   fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
+   fs.renameSync(temp, file)
+ }
+ 
+ // 唯讀：驗既有凍結仍綁同一份 research brief bytes（含 EP58+ 方法快照與 IMAP refs），
+ // 回傳可 readback 的 SHA／bytes。任何寫入、補凍結、修復都不在這裡。
+ export function inspectSourceFreeze({ podcastDir, episode, entry }) {
+   const root = path.resolve(podcastDir)
+   if (!/^ep[1-9][0-9]*$/u.test(String(episode ?? ''))) return { status: 'SOURCE_FREEZE_INVALID', errors: [`episode ${String(episode)}`] }
+   let freezeFile
+diff --git a/podcast/tools/lib/trading-checkpoint.mjs b/podcast/tools/lib/trading-checkpoint.mjs
+index 6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f..dca6968a1972d3ab178bc98704049ad336b1ff64 100644
+--- a/podcast/tools/lib/trading-checkpoint.mjs
++++ b/podcast/tools/lib/trading-checkpoint.mjs
+@@ -1,106 +1,158 @@
+ import crypto from 'node:crypto'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { isDeepStrictEqual } from 'node:util'
+ import {
+   parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay,
+   RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT,
+ } from './research-mainline-strategy.mjs'
+ import {
+   CALENDAR_SOURCE_PROFILE,
++  CalendarSourceBindingError,
+   readCalendarSourceBinding,
+   readCalendarSourceBindingPin,
+   consumeCalendarSourceBindingLeaf,
+ } from './calendar-source-binding.mjs'
+ 
++const sourceFail = (code, message, cause) => {
++  throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause })
++}
++
++// JSON.parse silently keeps the last occurrence of a duplicate member.  That
++// is unacceptable for the source descriptor because the argv bytes are the
++// transport receipt.  This deliberately small scanner only identifies object
++// member strings; JSON.parse remains the canonical syntax/value decoder.
++function rejectDuplicateJsonMembers(raw) {
++  const stack = []
++  let index = 0
++  const whitespace = () => { while (/\s/u.test(raw[index] ?? '')) index += 1 }
++  const string = () => {
++    const start = index++
++    while (index < raw.length) {
++      if (raw[index] === '\\') { index += 2; continue }
++      if (raw[index++] === '"') return JSON.parse(raw.slice(start, index))
++    }
++    sourceFail('CONTEXT_INVALID', '--calendar-source-json string 未閉合')
++  }
++  while (index < raw.length) {
++    whitespace()
++    const char = raw[index]
++    if (char === '{') { stack.push({ object: true, keys: new Set(), key: true }); index += 1; continue }
++    if (char === '[') { stack.push({ object: false }); index += 1; continue }
++    if (char === '}' || char === ']') { stack.pop(); index += 1; continue }
++    if (char === ',') { if (stack.at(-1)?.object) stack.at(-1).key = true; index += 1; continue }
++    if (char === ':') { if (stack.at(-1)?.object) stack.at(-1).key = false; index += 1; continue }
++    if (char === '"') {
++      const value = string()
++      whitespace()
++      const frame = stack.at(-1)
++      if (frame?.object && frame.key && raw[index] === ':') {
++        if (frame.keys.has(value)) sourceFail('CONTEXT_INVALID', `--calendar-source-json duplicate key：${value}`)
++        frame.keys.add(value)
++      }
++      continue
++    }
++    index += 1
++  }
++}
++
+ export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
+ export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 保留原日，不要求同年交易日曆；同樣採有限全句句型（例如美國PMI公布、台積電法說會舉行、台股休市），不可後接反彈／追隨等動作，未知事件請簡化重交。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
+ const PIN_PREFIX = 'checkpoint CALENDAR 原件：'
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+ const TRADING = /收盤|開盤|交易|股價|量價|價量|市場反應|觀察|比較|反映|領先|落後|漲|跌|相對強弱|走勢|外資|投信|法人|買賣超|量能|成交|驗證|追蹤/u
+ const ANNOUNCEMENT = /公布|發布|發佈|公告|舉行|召開|演說|投票|生效|到期|休市|補假|放假/u
+ const EVENT = /公布|發布|發佈|公告|法說|財報|PMI|PPI|GDP|CPI|PCE|FOMC|非農|利率決議|演說|會議|選舉/u
+ const FOREIGN_MARKET = /美股|美債|港股|日股|歐股|陸股|A股|ADR|美國市場/u
+ const TAIWAN_MARKET = /台股|\bTWSE\b/u
+ 
+ // M consumers deliberately share one strict decoder.  The JSON descriptor is
+ // transport, never authority: every process reconstructs its own private K
+ // handle from the referenced bytes before it can reach a source-sensitive
+ // effect.
+ export function parseCalendarSourceTransport(argv) {
+   const names = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+   const values = new Map()
+   for (let index = 0; index < argv.length; index += 1) {
+     if (!names.includes(argv[index])) continue
+-    if (values.has(argv[index])) throw Error(`${argv[index]} 不可重複`)
++    if (values.has(argv[index])) sourceFail('CONTEXT_INVALID', `${argv[index]} 不可重複`)
+     const value = argv[index + 1]
+-    if (!value || value.startsWith('--')) throw Error(`${argv[index]} 缺少值`)
++    if (!value || value.startsWith('--')) sourceFail('CONTEXT_INVALID', `${argv[index]} 缺少值`)
+     values.set(argv[index], value)
+     index += 1
+   }
+   if (values.size === 0) return null
+-  if (values.size !== names.length) throw Error('calendar source transport 必須完整提供四個欄位')
++  if (values.size !== names.length) sourceFail('CONTEXT_REQUIRED', 'calendar source transport 必須完整提供四個欄位')
+   let descriptor
+-  try { descriptor = JSON.parse(values.get('--calendar-source-json')) } catch { throw Error('--calendar-source-json 必須是 JSON') }
++  const descriptorRaw = values.get('--calendar-source-json')
++  rejectDuplicateJsonMembers(descriptorRaw)
++  try { descriptor = JSON.parse(descriptorRaw) } catch (error) { sourceFail('CONTEXT_INVALID', '--calendar-source-json 必須是 JSON', error) }
+   if (!descriptor || Array.isArray(descriptor) || typeof descriptor !== 'object' ||
+       !isDeepStrictEqual(Object.keys(descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])) {
+-    throw Error('--calendar-source-json 不是 closed K descriptor')
++    sourceFail('CONTEXT_INVALID', '--calendar-source-json 不是 closed K descriptor')
+   }
+   return Object.freeze({
+     podcastRoot: values.get('--podcast-root'),
+     episode: values.get('--calendar-source-episode'),
+     selectionDate: values.get('--selection-date'),
+     descriptor: Object.freeze(descriptor),
+   })
+ }
+ 
+-export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, requiredRange = null }) {
++export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, purpose = null, requiredRange = null }) {
+   const root = fs.realpathSync(podcastDir)
+   const pin = readCalendarSourceBindingPin({ podcastDir: root, episode, required: Boolean(transport) })
+   if (!transport) {
+-    if (pin) throw Error('owned calendar source PIN requires explicit transport')
++    if (pin) sourceFail('CONTEXT_REQUIRED', 'owned calendar source PIN requires explicit transport')
+     return null
+   }
+-  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) throw Error('--podcast-root 與 physical podcast root 不一致')
+-  if (transport.episode !== episode || transport.selectionDate !== selectionDate) throw Error('calendar source transport 與 selected target 不一致')
++  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) sourceFail('CONTEXT_INVALID', '--podcast-root 與 physical podcast root 不一致')
++  if (transport.episode !== episode || transport.selectionDate !== selectionDate) sourceFail('CONTEXT_INVALID', 'calendar source transport 與 selected target 不一致')
+   const descriptor = transport.descriptor
+   if (descriptor.profile !== CALENDAR_SOURCE_PROFILE ||
+       !descriptor.binding_ref || !isDeepStrictEqual(Object.keys(descriptor.binding_ref).sort(), ['bytes', 'path', 'sha256']) ||
+-      typeof descriptor.view_generation !== 'string') throw Error('calendar source descriptor 無效')
++      !Number.isSafeInteger(descriptor.binding_ref.bytes) || descriptor.binding_ref.bytes < 0 ||
++      typeof descriptor.binding_ref.path !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.binding_ref.sha256 ?? '') ||
++      typeof descriptor.view_generation !== 'string') sourceFail('CONTEXT_INVALID', 'calendar source descriptor 無效')
+   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode, requiredRange })
+-  if (handle.view_generation !== descriptor.view_generation) throw Error('calendar source view_generation drift')
++  if (handle.view_generation !== descriptor.view_generation) sourceFail('SOURCE_DRIFT', 'calendar source view_generation drift')
++  if (handle.data.B.selection_date !== selectionDate) sourceFail('CONTEXT_INVALID', 'B.selection_date 與 caller selection date 不一致')
++  if (purpose !== null && handle.data.B.purpose !== purpose) sourceFail('CONTEXT_INVALID', 'B.purpose 與 caller operation 不一致')
+   return handle
+ }
+ 
+ export function calendarSourceDescriptor(handle) {
+   return handle ? { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation } : null
+ }
+ 
+-export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null }, effect) {
+-  if (!handle) return effect(null)
++export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null, owned = false }, effect) {
++  if (!handle) {
++    if (owned) sourceFail('CONTEXT_REQUIRED', 'owned calendar source effect requires a private handle')
++    return effect(null)
++  }
+   return consumeCalendarSourceBindingLeaf({ podcastDir, handle, requiredRange, effect })
+ }
+ 
+ export function checkpointDateLabel(value) {
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) throw Error(`checkpoint 日期必須含完整年份：${String(value)}`)
+   const date = new Date(`${value}T00:00:00Z`)
+   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw Error(`checkpoint invalid date：${value}`)
+   return `${value}(${DAYS[date.getUTCDay()]})`
+ }
+ 
+ function readRegular(root, relative) {
+   let cursor = root
+   for (const part of relative.split('/')) {
+     if (!part || part === '.' || part === '..') throw Error('checkpoint calendar path invalid')
+     cursor = path.join(cursor, part)
+     let stat
+     try { stat = fs.lstatSync(cursor) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+     if (stat.isSymbolicLink()) throw Error(`checkpoint calendar 不接受 symlink：${relative}`)
+   }
+   if (!fs.statSync(cursor).isFile()) throw Error(`checkpoint calendar 必須是一般檔案：${relative}`)
+   return fs.readFileSync(cursor)
+ }
+ 
+ function researchBrief(root, episodeArg) {
+   if (!/^ep[1-9]\d*$/u.test(episodeArg)) throw Error('checkpoint episode invalid')
+diff --git a/podcast/tools/prepare-cowork-materials.mjs b/podcast/tools/prepare-cowork-materials.mjs
+index 4f416be46236eb6144b9dbc5427ea46ed771d0e6..2e6ab0eb3427efaf256e648fd867ca850d275a96 100644
+--- a/podcast/tools/prepare-cowork-materials.mjs
++++ b/podcast/tools/prepare-cowork-materials.mjs
+@@ -266,50 +266,59 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
+     }
+   }
+   return [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename))
+ }
+ 
+ export function resolveActualMarketAsOf(manifest) {
+   const target = typeof manifest?.as_of_date === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(manifest.as_of_date)
+     ? manifest.as_of_date : null
+   if (!target) return null
+   const usable = (manifest.candidates ?? []).flatMap(candidate => candidate?.series ?? [])
+     // The market-history producer retains a row even when an official table
+     // contains "--" for every OHLC field.  Such a row describes coverage, not
+     // an observed trading day.  A finite positive close is the producer's
+     // minimum usable price evidence (and deliberately excludes arrays and
+     // numeric-looking strings).
+     .filter(row => /^\d{4}-\d{2}-\d{2}$/u.test(row?.date ?? '') &&
+       row?.price !== null && typeof row.price === 'object' && !Array.isArray(row.price) &&
+       typeof row.price.close === 'number' && Number.isFinite(row.price.close) && row.price.close > 0)
+     .map(row => row.date)
+   if (usable.includes(target)) return target
+   if (!(manifest.official_closed_dates ?? []).includes(target)) return null
+   return usable.filter(date => date < target).sort().at(-1) ?? null
+ }
+ 
+ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay = false, supplementalNews = null } = {}) {
++  // A bound source cannot be handed to the legacy producers: they write their
++  // primary paths before returning and expose no governed stage/adopt seam.
++  // Stop before the first dynamic import/fetch/write rather than pretending a
++  // final manifest fence can undo those effects.
++  if (marketTransport?.calendarSourceHandle) {
++    const error = new Error('F13_STAGED_ADOPTION_PORT_REQUIRED financial/history/documents/news')
++    error.code = 'BOUND_MATERIAL_STAGE_PORT_REQUIRED'; error.critical = true
++    throw error
++  }
+   requireExplicitReplayMode(podcastRoot, replay)
+   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
+   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
+   // 移除 receipt 才能重建，避免 replay 變成正式原料的繞道。
+   assertResearchSourcesWritable({ podcastRoot, episodeArg })
+   assertEpisodeNotRecorded({ podcastRoot, episodeArg })
+   const selection = resolveMaterialCandidates({ podcastRoot, episodeArg })
+   const producer = collect ?? (await import('./collect-candidate-financials.mjs')).collectCandidateFinancials
+   const { confirmedDualMarketClosure } = await import('./lib/market-closure.mjs')
+   const result = await producer({
+     podcastRoot: path.resolve(podcastRoot), episodeArg,
+     asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt, write: true,
+     // 休市錄音日遇 MOPS 單季端點整批 307：保留月營收／累計季報，
+     // 單季逐檔標缺，不把缺件假作 complete；一般交易日仍照原政策熔斷。
+     allowSystemicGap: Boolean(confirmedDualMarketClosure(selection.asOfDate)),
+     // 海外同業一路帶到 collector 的 selectionContext：它不進 stockIds，但必須留在原料裡，
+     // 否則「同層有誰」在下游只剩台股，海外角色會靜默消失。
+     selectionContext: {
+       coverage: selection.coverage,
+       membership: selection.membership,
+       external_peers: selection.externalPeers ?? [],
+       source_refs: selection.sourceRefs,
+     },
+   })
+   const documentSources = resolveMaterialDocuments({ podcastRoot, selection })
+diff --git a/podcast/tools/promote-audience-brief.mjs b/podcast/tools/promote-audience-brief.mjs
+index 5134d6fea0ddf2170949720e5dd24380a64b6271..5e86fffd0a666a5f9ffdb49da7fd70f67339107e 100644
+--- a/podcast/tools/promote-audience-brief.mjs
++++ b/podcast/tools/promote-audience-brief.mjs
+@@ -241,50 +241,51 @@ function tokensMatch(stored, given) {
+ // 寫檔不覆寫：temp 用 wx 開、link 到目標（既有檔 EEXIST），最後拆 temp 讓 nlink 回到 1；
+ // audience artifact discovery 拒收 hardlink，所以不能直接 link staged → canonical。
+ function createExclusive(target, bytes, link) {
+   const temp = path.join(path.dirname(target), `.${path.basename(target)}.promote-${process.pid}-${crypto.randomBytes(4).toString('hex')}.tmp`)
+   const fd = fs.openSync(temp, 'wx', 0o644)
+   try {
+     try { fs.writeSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+     link(temp, target)
+   } finally {
+     fs.rmSync(temp, { force: true })
+   }
+ }
+ 
+ // 升格。回傳結構化結果、不因「不能升格」丟例外：呼叫端是 author job，缺件或拒絕都只能讓卡片等，
+ // 不能讓研究或寫稿變紅。只有參數錯誤才丟。
+ export function promoteAudienceBrief({
+   podcastDir = DEFAULT_PODCAST_DIR,
+   episodeArg,
+   guardToken,
+   producers = [],
+   trigger,
+   caller = 'run-podcast-author-job',
+   now = () => new Date(),
+   link = fs.linkSync,
+   briefChecker = checkCoworkBrief,
++  sourceEffect = effect => effect(),
+ }) {
+   const root = path.resolve(podcastDir)
+   const episode = episodeNumber(episodeArg)
+   if (typeof trigger !== 'string' || !trigger) throw new AudienceBriefPromotionError('trigger 必填', 2)
+   const staged = `${episodeArg}/${STAGED_AUDIENCE_BRIEF}`
+   const canonical = `${episodeArg}/${CANONICAL_AUDIENCE_BRIEF}`
+   const receiptPath = `${episodeArg}/${AUDIENCE_BRIEF_PROMOTION_RECEIPT}`
+   const result = (status, extra = {}) => ({ status, episode: episodeArg, trigger, staged_path: staged, canonical_path: canonical, receipt_path: receiptPath, ...extra })
+   const refuse = (reason, extra = {}) => result('REFUSED', { reason, ...extra })
+ 
+   if (episode < AUDIENCE_BRIEF_PROMOTION_FIRST_EPISODE) return result('NOT_APPLICABLE', { reason: `EP${AUDIENCE_BRIEF_PROMOTION_FIRST_EPISODE} 起才由主筆 staged 升格；已消費的舊集不追溯` })
+ 
+   let contract
+   try { contract = loadEpisodeContract({ podcastDir: root, episodeArg }) } catch (error) { return refuse(`episode contract：${error.message}`) }
+   if (!WRITABLE_STATUSES.has(contract.registry.status)) return refuse(`registry status=${String(contract.registry.status)}：已錄／已發布集不升格`)
+   if (!['wed', 'fri'].includes(contract.slotType)) return refuse(`slot_type=${String(contract.slotType)} 不在週三／週五主筆範圍`)
+ 
+   for (const marker of RECORDING_MARKERS) {
+     const observed = pathState(root, `${episodeArg}/${marker}`)
+     if (observed.state !== 'absent') return refuse(`${episodeArg}/${marker} 已存在（${observed.state === 'file' ? '已錄' : observed.reason ?? observed.state}）：錄後不產生錄前 brief`)
+   }
+   const deliveryDir = pathState(root, `data/delivery-jobs/${episodeArg}`)
+   if (deliveryDir.state !== 'absent') return refuse(`data/delivery-jobs/${episodeArg} 已存在：錄前互審已開始，brief 變動會讓互審對象改變而重算額度`)
+   const inbox = pathState(root, `${episodeArg}/${INBOX_TRANSACTION}`)
+   if (inbox.state !== 'absent') return refuse(`${episodeArg}/${INBOX_TRANSACTION} 存在：免 VM 採用未完成，停止寫入`)
+@@ -318,100 +319,100 @@ export function promoteAudienceBrief({
+   const receiptState = pathState(root, receiptPath)
+   if (canonicalState.state === 'file') {
+     if (!canonicalState.bytes.equals(stagedState.bytes)) {
+       return result('CANONICAL_KEPT', { reason: `${canonical} 已存在且與 staged 不同：不覆寫`, staged_sha256: stagedState.sha256, canonical_sha256: canonicalState.sha256 })
+     }
+     if (receiptState.state !== 'file') return refuse(`${canonical} 已存在但缺升格收據：不補發收據，交 Code 核對來源`, { canonical_sha256: canonicalState.sha256 })
+     let receipt
+     try { receipt = JSON.parse(receiptState.bytes.toString('utf8')) } catch { receipt = null }
+     if (receipt?.schema_version !== AUDIENCE_BRIEF_PROMOTION_SCHEMA || receipt.episode !== episodeArg || receipt.canonical?.sha256 !== canonicalState.sha256) {
+       return refuse(`${receiptPath} 與 canonical 不符`, { canonical_sha256: canonicalState.sha256 })
+     }
+     return result('ALREADY_PROMOTED', { staged_sha256: stagedState.sha256, canonical_sha256: canonicalState.sha256 })
+   }
+   if (canonicalState.state !== 'absent') return refuse(canonicalState.reason ?? `${canonical} 不是一般檔`)
+   if (receiptState.state !== 'absent') return refuse(`${receiptPath} 已存在但 canonical 不在：保留現場交 Code`)
+ 
+   // 升格前後各跑一次真 research brief check：前紅就不碰，後紅就撤回自己剛建的 canonical。
+   const researchCheck = () => {
+     try { return briefChecker({ podcastDir: root, episodeArg, phase: 'research' }) } catch (error) { return { ok: false, errors: [error.message] } }
+   }
+   const before = researchCheck()
+   if (!before.ok) return refuse('升格前 research brief check 已不過：不在壞掉的研究基準上加檔', { errors: before.errors })
+ 
+   const promotedAt = now().toISOString()
+   try {
+-    createExclusive(canonicalState.lexical, stagedState.bytes, link)
++    sourceEffect(() => createExclusive(canonicalState.lexical, stagedState.bytes, link))
+   } catch (error) {
+     return refuse(`canonical 寫入失敗（不覆寫）：${error.message}`)
+   }
+   const written = pathState(root, canonical)
+   const rollback = reason => {
+     const current = pathState(root, canonical)
+     if (current.state === 'file' && current.sha256 === stagedState.sha256) fs.rmSync(current.lexical)
+     return refuse(reason)
+   }
+   if (written.state !== 'file' || !written.bytes.equals(stagedState.bytes) || written.nlink !== 1) return rollback('canonical 寫入後 bytes／nlink 與 staged 不符，已撤回')
+   const after = researchCheck()
+   if (!after.ok) return { ...rollback('升格後 research brief check 轉紅，已撤回 canonical'), errors: after.errors }
+ 
+   const receipt = {
+     schema_version: AUDIENCE_BRIEF_PROMOTION_SCHEMA,
+     episode: episodeArg,
+     air_date: contract.registry.air_date,
+     slot_type: contract.slotType,
+     promoted_at: promotedAt,
+     trigger,
+     staged: { path: staged, sha256: stagedState.sha256, bytes: stagedState.bytes.length },
+     canonical: { path: canonical, sha256: written.sha256, bytes: written.bytes.length },
+     producer: {
+       lane: caller,
+       phase: producer.phase ?? null,
+       attempt: producer.attempt ?? null,
+       window: producer.window ?? null,
+       model_call: producer.model_call ?? null,
+       log: producer.log ?? null,
+       recorded_at: producer.recorded_at ?? null,
+     },
+     author_transaction: {
+       path: `${episodeArg}/${AUTHOR_TRANSACTION_RELATIVE}`, sha256: transaction.sha256,
+       attempt: marker.attempt ?? null, window: marker.window ?? null,
+     },
+     writer_guard: { owner_path: `${episodeArg}/${GUARD_OWNER}`, owner_token_sha256: sha256(Buffer.from(guardToken)) },
+     gates: {
+       registry_status: contract.registry.status,
+       recording_markers: 'absent',
+       delivery_job_dir: 'absent',
+       audience_schema: 'PASS',
+       carousel_scopes: expectedCarouselScopes(root, contract.slotType, episode),
+       research_brief_check: { before: 'PASS', after: 'PASS' },
+     },
+     ...(checkpoint.provenance ? { checkpoint_normalization: checkpoint.provenance } : {}),
+     note: '主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。',
+   }
+   try {
+-    createExclusive(path.join(root, receiptPath), Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), link)
++    sourceEffect(() => createExclusive(path.join(root, receiptPath), Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), link))
+   } catch (error) {
+     return rollback(`升格收據寫入失敗，已撤回 canonical：${error.message}`)
+   }
+   return result('PROMOTED', { staged_sha256: stagedState.sha256, canonical_sha256: written.sha256, producer: receipt.producer })
+ }
+ 
+ function parseCli(argv) {
+   const options = { podcastDir: DEFAULT_PODCAST_DIR, episodeArg: null }
+   const seen = new Set()
+   for (let index = 0; index < argv.length; index += 1) {
+     const token = argv[index]
+     if (seen.has(token)) throw new AudienceBriefPromotionError(`${token} 重複`, 2)
+     seen.add(token)
+     if (!['--episode', '--podcast-dir'].includes(token)) {
+       throw new AudienceBriefPromotionError(`未知參數：${token}（這支 CLI 只驗 staged，不寫檔；升格只由 author job 做）`, 2)
+     }
+     const value = argv[index + 1]
+     if (!value || value.startsWith('--')) throw new AudienceBriefPromotionError(`${token} 缺值`, 2)
+     index += 1
+     if (token === '--episode') options.episodeArg = value
+     if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
+   }
+   episodeNumber(options.episodeArg)
+   return options
+ }
+diff --git a/podcast/tools/promote-friday-events.mjs b/podcast/tools/promote-friday-events.mjs
+index 4655a5c92ee210f8da9d55934a61ae417855798b..1034053a12c96f193db5886a7d1a68544c225ff1 100644
+--- a/podcast/tools/promote-friday-events.mjs
++++ b/podcast/tools/promote-friday-events.mjs
+@@ -118,50 +118,51 @@ function writePairAtomically(pair, staged, { link }) {
+       try {
+         fs.writeSync(fd, staged.states[name].bytes)
+         fs.fsyncSync(fd)
+       } finally {
+         fs.closeSync(fd)
+       }
+     }
+     for (const [index, name] of FRIDAY_EVENT_FILES.entries()) {
+       const target = pair.states[name].lexical
+       try {
+         link(temps[index], target)
+       } catch (error) {
+         for (const done of created) fs.rmSync(done, { force: true })
+         fail(`canonical 寫入失敗，已回滾 ${created.length} 個檔：${error.message}`)
+       }
+       created.push(target)
+     }
+   } finally {
+     for (const temp of temps) fs.rmSync(temp, { force: true })
+   }
+   return created
+ }
+ 
+ export function promoteFridayEvents({
+   podcastDir = DEFAULT_PODCAST_DIR, episodeArg, write = false, link = fs.linkSync,
++  sourceEffect = effect => effect(),
+ }) {
+   const root = path.resolve(podcastDir)
+   let rootReal
+   try {
+     rootReal = fs.realpathSync(root)
+   } catch (error) {
+     fail(`podcast root 無法解析：${error.message}`)
+   }
+   let contract
+   try {
+     contract = loadEpisodeContract({ podcastDir: root, episodeArg })
+   } catch (error) {
+     fail(`episode contract：${error.message}`)
+   }
+   if (contract.slotType !== 'fri') fail(`${contract.episodeArg} 不是 Friday 集型，沒有事件檔可升格`)
+   const episode = contract.episodeArg
+   if (!WRITABLE_STATUSES.has(contract.registry.status)) {
+     fail(`${episode} registry status=${String(contract.registry.status)}，已錄／已發布集不升格、不覆寫`)
+   }
+   const episodeDir = path.join(root, episode)
+   let episodeDirStats
+   try {
+     episodeDirStats = fs.lstatSync(episodeDir)
+   } catch (error) {
+     fail(`${episode} 目錄無法讀取：${error.message}`)
+@@ -203,51 +204,51 @@ export function promoteFridayEvents({
+     }
+     const drift = FRIDAY_EVENT_FILES.filter(
+       (name) => !canonical.states[name].bytes.equals(staged.states[name].bytes),
+     )
+     if (drift.length) {
+       fail(
+         `canonical 與 staged 內容不同（${drift.join('、')}），不覆寫既有 canonical；` +
+         '要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged',
+       )
+     }
+     return receipt('idempotent')
+   }
+   if (!canonical.none) {
+     fail(`canonical pair 不完整（只有 ${canonical.present.join('、')}），不補另一半也不覆寫；請人工核對後移除或補齊`)
+   }
+   if (staged.none) {
+     fail(
+       `缺 ${episode}/${STAGED_DIR}/${FRIDAY_EVENT_FILES.join('、')}：主筆研究階段尚未交事件裁決，` +
+       'Code 不憑空生成 canonical 事件檔',
+     )
+   }
+   if (!staged.all) fail(`staged 只有一半（${staged.present.join('、')}），兩檔必須一起交`)
+   validatePair(staged, 'staged', contract, root)
+   const digests = Object.fromEntries(FRIDAY_EVENT_FILES.map((name) => [name, sha256(staged.states[name].bytes)]))
+   if (!write) return receipt('would_promote', { sha256: digests })
+-  const created = writePairAtomically(canonical, staged, { link })
++  const created = sourceEffect(() => writePairAtomically(canonical, staged, { link }))
+   return receipt('promoted', { sha256: digests, written: created.map((file) => path.relative(root, file)) })
+ }
+ 
+ function parseCli(argv) {
+   const options = { podcastDir: DEFAULT_PODCAST_DIR, episodeArg: null, write: false }
+   const seen = new Set()
+   for (let index = 0; index < argv.length; index += 1) {
+     const token = argv[index]
+     if (seen.has(token)) fail(`${token} 重複`, 2)
+     seen.add(token)
+     if (token === '--write') {
+       options.write = true
+       continue
+     }
+     if (!['--episode', '--podcast-dir'].includes(token)) fail(`未知參數：${token}`, 2)
+     const value = argv[index + 1]
+     if (!value || value.startsWith('--')) fail(`${token} 缺值`, 2)
+     index += 1
+     if (token === '--episode') options.episodeArg = value
+     if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
+   }
+   if (!/^ep[1-9][0-9]*$/u.test(String(options.episodeArg ?? ''))) fail('缺 --episode ep<N>', 2)
+   return options
+ }
+ 
+diff --git a/podcast/tools/run-cowork-handoff.mjs b/podcast/tools/run-cowork-handoff.mjs
+index 42f498a1fb2d14949ade30b50bcef6d17153550a..4a5248e2ca0232f1d03c930f34b814b8b7a5b3d9 100644
+--- a/podcast/tools/run-cowork-handoff.mjs
++++ b/podcast/tools/run-cowork-handoff.mjs
+@@ -246,83 +246,94 @@ export function buildCoworkHandoffPlan({
+     }
+     steps.push({ tool: 'prepare-cowork-materials.mjs', args: ['--episode', episode, '--write', ...(replay ? ['--replay'] : [])] })
+     if (Number(episode.slice(2)) >= 55 && !replay) {
+       steps.push({ tool: 'prepare-shared-research.mjs', args: ['--episode', episode, '--write', '--publish'] })
+     }
+   }
+   if (phase === 'research' && !replay && !resumeRecording && industryMapEnabled({ episode: episode.slice(2), slotType: entry.slot_type, registry: entry })) {
+     // IMAP_NOT_YET must stop before any research producer or brief writes.
+     steps.unshift({ tool: 'prepare-industry-map.mjs', args: ['--episode', episode, '--mode', 'freeze', '--expected-date', entry.air_date,
+       '--expected-judgment-sha', IMAP_POLICY.expectedJudgmentSha256, '--expected-rubric-sha', IMAP_POLICY.expectedRubricSha256] })
+   }
+   if (resumeRecording) builderArgs.push('--resume-recording')
+   if (replay) builderArgs.push('--replay')
+   if (typeof dailyAnalysis === 'string' && dailyAnalysis.trim()) {
+     builderArgs.push('--daily-analysis', dailyAnalysis)
+   }
+   builderArgs.push('--write')
+   steps.push({ tool: 'build-cowork-brief.mjs', args: builderArgs })
+   return { episode, steps }
+ }
+ 
+ export function executeCoworkHandoffPlan({
+   podcastDir,
+   plan,
+   runner = spawnSync,
++  calendarSourceContext = null,
+ }) {
+   const root = path.resolve(podcastDir)
+   const mutating = plan.steps.some(step => step.args.includes('--write') || /^(prepare-|promote-)/u.test(step.tool))
+   const protectRecording = () => {
+     if (!mutating) return
+     // Any existing recording evidence, including malformed files or dangling
+     // symlinks, stops producers. Read-only checks remain available for diagnosis.
+     for (const relative of ['recording-binding.json', 'cowork/recording-completed.json']) {
+       let present
+       try { present = fs.lstatSync(path.join(root, plan.episode, relative)) }
+       catch (error) { if (error.code !== 'ENOENT') fail(`無法確認錄後保護：${error.message}`) }
+       if (present) fail(`RECORDED_PROTECTED ${plan.episode}/${relative} 已存在，停止錄前原料／brief 寫入`)
+     }
+   }
+   const preparesIndustryWeek = plan.steps.some(step => step.tool === 'prepare-industry-map-week.mjs')
+   const protectConsumedResearch = () => {
+     if (!preparesIndustryWeek) return
+     for (const relative of ['brief.research.json', 'staged/research-pack.md']) {
+       const target = path.join(root, plan.episode, 'cowork', relative)
+       let present
+       try { present = fs.lstatSync(target) } catch (error) {
+         if (error.code !== 'ENOENT') fail(`無法確認已交接研究來源：${error.message}`)
+       }
+       if (present) fail(`已交接研究來源 ${plan.episode}/cowork/${relative}；保留原資料，請用 --mode check 驗證交付`)
+     }
+   }
+   protectRecording()
+   protectConsumedResearch()
+   for (const step of plan.steps) {
+     protectRecording()
+     protectConsumedResearch()
+     const toolPath = path.join(root, 'tools', step.tool)
+     const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
++    if (calendarSourceContext && !transcriptReview) {
++      const family = step.tool === 'prepare-industry-map.mjs' ? 'M5_INNER_COMMIT'
++        : step.tool === 'sync-tracking-universe.mjs' ? 'M1_SNAPSHOT'
++          : step.tool === 'prepare-prior-debt.mjs' ? 'M2_PRIOR_DEBT'
++            : step.tool === 'prepare-industry-map-week.mjs' ? 'M3_INDUSTRY_WEEK'
++              : step.tool === 'prepare-shared-research.mjs' ? 'M4_SHARED_RESEARCH' : 'M_CHILD'
++      const error = new Error(`${family}_SOURCE_PORT_REQUIRED before ${step.tool}`)
++      error.code = 'BOUND_CHILD_PORT_REQUIRED'; error.critical = true
++      throw error
++    }
+     const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+       cwd: root,
+       encoding: 'utf8',
+       ...(transcriptReview ? { timeout: 30000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } } : {}),
+     })
+     if (child.stdout) process.stdout.write(child.stdout)
+     if (child.stderr) process.stderr.write(child.stderr)
+     if (transcriptReview) {
+       const passed = !child.error && child.status === 0
+       console.log(`COWORK_TRANSCRIPT_REVIEW_${passed ? 'READY' : 'GAP'} ${plan.episode} exit=${child.status ?? 'error'} summary_target=${plan.episode}/cowork/review.md`)
+       if (child.error) console.error(`回看工具未完成：${child.error.message}；記缺件，寫稿繼續。`)
+       continue // 缺逐字稿不是研究／錄音 blocker；人工摘要由主筆寫進既有 review。
+     }
+     if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 75) {
+       fail(`IMAP_NOT_YET ${plan.episode} 16:45（台北）前尚無合格當日 packet；下個 post-close／author tick 重試，不產 research brief。`, 75)
+     }
+     if (step.tool === 'prepare-industry-map.mjs' && !child.error && child.status === 2) {
+       deferIndustryMap({ podcastDir: root, episode: plan.episode, expectedDate: step.args[step.args.indexOf('--expected-date') + 1], reason: 'freeze-exit-2' })
+       console.log(`IMAP_RANKING_DEFERRED ${plan.episode} 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。`)
+       continue
+     }
+     if (child.error) fail(`${step.tool} 無法執行：${child.error.message}`)
+     if (child.status !== 0) {
+       fail(`${step.tool} 失敗（exit ${String(child.status)}）`, child.status ?? 1)
+     }
+diff --git a/podcast/tools/run-podcast-author-job.mjs b/podcast/tools/run-podcast-author-job.mjs
+index 943c354a89da3e0d6a14d070c26bd8fa45219927..54862d2a44db9aac52f1a4fc5f8cb6f30f4a3cb3 100644
+--- a/podcast/tools/run-podcast-author-job.mjs
++++ b/podcast/tools/run-podcast-author-job.mjs
+@@ -162,58 +162,65 @@ function authorChildAlive(child) {
+   return false
+ }
+ 
+ async function withAuthorWorkerLock(root, fn) {
+   // Match the Linux trigger's flock on the SAME persistent inode. The child
+   // locks our inherited open-file description; the parent fd retains that
+   // lock until after guard-release reconciliation. Never unlink worker.lock.
+   if (process.platform !== 'linux') throw new AuthorJobError('AUTHOR_RESUME_WORKER_LOCK_UNSUPPORTED_PLATFORM')
+   const file = safeFile(root, 'data/author-jobs/worker.lock')
+   fs.mkdirSync(path.dirname(file), { recursive: true })
+   const fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600)
+   try {
+     if (!fs.fstatSync(fd).isFile()) throw new AuthorJobError('AUTHOR_WORKER_LOCK_INVALID')
+     const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
+       stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
+     })
+     if (locked.status === 75) return { status: 'AUTHOR_WORKER_BUSY', lock: file }
+     if (locked.status !== 0) throw new AuthorJobError(`AUTHOR_WORKER_LOCK_FAILED ${locked.error?.code ?? locked.status}`)
+     return await fn()
+   } finally { fs.closeSync(fd) }
+ }
+ 
+ export function runAuthorChild(file, args, {
+   cwd, log, env = process.env, timeoutMs = DEFAULT_TIMEOUT_MS,
+   onSpawn = () => {}, sleep = defaultSleep, groupGraceMs = 15_000,
++  startGuard = effect => effect(),
+ } = {}) {
+   return new Promise(resolve => {
+     const fd = fs.openSync(log, 'a', 0o600)
+     let child
+-    try { child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] }) }
++    try {
++      // The syscall and synchronous PID persistence are one guarded start
++      // effect.  The guard is released before any child event/await.
++      startGuard(() => {
++        child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] })
++        if (child.pid) onSpawn({ pid: child.pid, pgid: child.pid })
++      })
++    }
+     finally { fs.closeSync(fd) }
+     const pgid = child.pid ?? null
+-    if (pgid) onSpawn({ pid: child.pid, pgid })
+     let expired = false
+     const timer = setTimeout(() => {
+       if (!pgid) return
+       expired = true
+       try { process.kill(-pgid, 'SIGTERM') } catch { /* 已經沒了就算了 */ }
+       setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch { /* 同上 */ } }, 3000).unref()
+     }, timeoutMs)
+     timer.unref?.()
+     child.on('error', error => {
+       clearTimeout(timer)
+       resolve({ code: 127, error: error.message, pid: pgid, pgid, group_gone: pgid === null })
+     })
+     child.on('close', code => {
+       clearTimeout(timer)
+       const settle = pgid === null
+         ? Promise.resolve(true)
+         : waitGroupGone(pgid, { deadline: Date.now() + groupGraceMs, sleep })
+       settle.then(gone => resolve({ code: expired ? 124 : code ?? 1, pid: pgid, pgid, group_gone: gone }))
+     })
+   })
+ }
+ 
+ // Claude --output-format json emits one final result object. Keep only usage
+ // counters in the durable receipt; never copy the model's full response there.
+ export function modelUsageFromLog(file) {
+@@ -406,50 +413,51 @@ export function writingBriefText({ root, episode, airDate, slotType, workspaceRo
+   return lines.join('\n')
+ }
+ 
+ export async function runAuthorJob(options = {}) {
+   if (options.resumeAuthorityFile !== undefined || options.resumeAuthoritySha256 !== undefined) {
+     if (options.check) throw new AuthorJobError('AUTHOR_RESUME_AUTHORITY_INVALID_CHECK_COMBINATION')
+     safeFile(path.resolve(options.podcastDir ?? ROOT), 'data/.production-tick.lock')
+     const locked = await withProductionLock(options.podcastDir ?? ROOT, () =>
+       withAuthorWorkerLock(path.resolve(options.podcastDir ?? ROOT), () => runAuthorJobUnlocked(options)))
+     return locked.busy ? { status: 'PRODUCTION_BUSY', lock: locked.lock, holder: locked.holder } : locked.value
+   }
+   return runAuthorJobUnlocked(options)
+ }
+ 
+ async function runAuthorJobUnlocked({
+   podcastDir = ROOT,
+   workspaceRoot = null,
+   now = new Date(),
+   check = false,
+   inspect = inspectCoworkHandoff,
+   acquire = acquireGuard,
+   release = releaseGuard,
+   runner = runAuthorChild,
+   handoff = runHandoffStep,
+   authorRole = podcastAuthorRole,
++  sourceEffect = effect => effect(),
+   reconcile = reportAutomaticReconcile,
+   transactionMarker = DEFAULT_TRANSACTION_MARKER,
+   cardsProtected = true,
+   model = DEFAULT_MODEL,
+   timeoutMs = DEFAULT_TIMEOUT_MS,
+   rejectionSource = pendingCodeRejection,
+   diskSpace = null,
+   promoteAudienceBrief = promoteStagedAudienceBrief,
+   publicContext = readPublicReleaseContext,
+   resumeAuthorityFile,
+   resumeAuthoritySha256,
+ } = {}) {
+   const root = path.resolve(podcastDir)
+   workspaceRoot ??= resolveWorkspaceRoot(root)
+   const diskSpaceCheck = diskSpace ?? (() => diskSpaceSnapshot(
+     [root, scratchTempDir()], Number(process.env.PODCAST_AUTHOR_MIN_FREE_BYTES ?? DEFAULT_MIN_FREE_BYTES),
+   ))
+   if (transactionMarker !== AUTHOR_TRANSACTION_RELATIVE) throw new AuthorJobError('AUTHOR_MARKER_CONTRACT_MISMATCH')
+   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+   const ep = contract.episodeArg
+   const entry = contract.registry
+   const clock = taipeiClock(now)
+   let window = resolveAuthorWindow(now)
+   const role = authorRole(entry)
+   const stateRelative = `data/author-jobs/${ep}/latest.json`
+@@ -735,51 +743,51 @@ async function runAuthorJobUnlocked({
+   // A new window may take over after the prior parent died mid-model. The
+   // unfinished child is a real call even if no CLI usage footer survived.
+   const priorCallPhase = prior?.child?.phase ?? prior?.phase
+   const accountedIndex = prior?.child?.usage_history_index
+   const childUsageAccounted = Number.isSafeInteger(accountedIndex) && accountedIndex >= 0 &&
+     Boolean(state.model_usage_history?.[accountedIndex]) &&
+     digest(state.model_usage_history[accountedIndex]) === prior.child.usage_history_sha256
+   const unfinishedModel = prior?.child ? !prior.child.finished_at : prior?.status === 'AUTHORING'
+   if (prior?.episode === ep && unfinishedModel && (!sameWindow || resume) && !childUsageAccounted &&
+       ['research', 'writing'].includes(priorCallPhase)) {
+     state.model_usage_history.push({
+       window: prior.window ?? null, attempt: prior.attempt ?? null,
+       phase: priorCallPhase,
+       usage_status: 'missing_parent_died', usage: null,
+     })
+     if (resume) {
+       const index = state.model_usage_history.length - 1
+       state.child = { ...(prior.child ?? {}), phase: priorCallPhase,
+         usage_history_index: index, usage_history_sha256: digest(state.model_usage_history[index]) }
+     }
+   }
+   // A zero-model preflight failure can retry in the same window. Do not carry
+   // its stale error into a later successful receipt.
+   if (sameWindow && (state.model_calls ?? 0) === 0) delete state.error
+   state.checked_at = now.toISOString()
+-  const persist = () => atomic(stateFile, state)
++  const persist = () => sourceEffect(() => atomic(stateFile, state))
+   const publicContextIdentity = (context, expectedReceipt = null) => {
+     if (!context || typeof context !== 'object' || context.episode !== ep || context.air_date !== entry.air_date) return false
+     if (context.current_cutoff !== undefined && context.current_cutoff !== clock.date) return false
+     if (context.window !== undefined && context.window !== window.id) return false
+     if (context.attempt !== undefined && context.attempt !== state.attempt) return false
+     if (context.captured_at !== undefined) {
+       const captured = new Date(context.captured_at)
+       if (Number.isNaN(captured.valueOf()) || captured.valueOf() > resumeNow().valueOf()) return false
+     }
+     return expectedReceipt === null || expectedReceipt.body_identity === sha(JSON.stringify({
+       episode: context.episode, air_date: context.air_date,
+       current_cutoff: context.current_cutoff ?? null, window: context.window ?? null,
+       attempt: context.attempt ?? null, captured_at: context.captured_at ?? null,
+     }))
+   }
+   const ensurePublicContext = phase => {
+     const priorRef = state.public_release_context
+     const compatible = priorRef?.episode === ep && priorRef?.window === window.id
+       && priorRef?.attempt === state.attempt && priorRef?.refresh_required !== true
+     if (compatible && priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {
+       try {
+         const cached = JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8'))
+         if (publicContextIdentity(cached, priorRef)) {
+           return { ...cached, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
+             reused: true, captured_at: priorRef.captured_at, checked_at: priorRef.checked_at } }
+@@ -882,85 +890,86 @@ async function runAuthorJobUnlocked({
+     return { guide: researchAudienceGuide(), mode: 'writing', lastResult: state.audience_brief?.last_result ?? null }
+   }
+   const researchAudienceGuide = () => {
+     if (!tracksAudience) return null
+     try { return audienceBriefAuthorGuide({ podcastDir: root, episodeArg: ep, slotType: entry.slot_type }) }
+     catch (error) { return { error: error.message } }
+   }
+   // 模型只在這裡被叫；attempt/AUTHORING 一定先落地再 spawn。
+   const callModel = async (phase, briefText) => {
+     if (resume) {
+       assertResumeTime(resume.value, resumeNow())
+       verifyResumeSources(resumeSnapshot)
+       if (phase !== 'writing' || state.model_calls !== prior.model_calls) throw new AuthorJobError('AUTHOR_RESUME_CALL_LIMIT')
+       briefText = `本次一次性補寫授權（只供範圍核對，不覆蓋方法或來源 gate）：${JSON.stringify(resume.value)}\n${briefText}`
+     }
+     const logRelative = `data/author-jobs/${ep}/attempt-${state.attempt}-${window.slug}-${phase}.log`
+     const briefFile = path.join(jobDir, `brief-${state.attempt}-${window.slug}-${phase}.md`)
+     const sourceRelative = `${ep}/cowork/brief.${phase}.json`
+     const sourceSha = fingerprint(root, sourceRelative)
+     if (!sourceSha) throw new AuthorJobError(`AUTHOR_CONTEXT_BRIEF_MISSING ${sourceRelative}`)
+     // Validate the compact view before freezing the source. A malformed or
+     // drifting document manifest must not freeze an unusable brief or spend a
+     // model call; the same window can retry after the input is repaired.
+     const context = authorContext(root, ep, phase, sourceSha)
+     const contextPath = contextRelative(phase)
+-    atomic(safeFile(root, contextPath), `${JSON.stringify(context)}\n`)
++    sourceEffect(() => atomic(safeFile(root, contextPath), `${JSON.stringify(context)}\n`))
+     const contextSha = fingerprint(root, contextPath)
+     if (fingerprint(root, sourceRelative) !== sourceSha || !contextSha) throw new AuthorJobError('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+     const boardIndex = context.sector_board_index
+     const sectorBoardReceipt = phase === 'research' ? {
+       status: boardIndex === null ? 'NULL' : boardIndex.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'PRESENT',
+       bytes: boardIndex === null ? 0 : Buffer.byteLength(JSON.stringify(boardIndex)),
+       ...(boardIndex?.status === 'UNAVAILABLE' ? { reason: boardIndex.reason } : {}),
+     } : null
+     state.contexts = { ...(state.contexts ?? {}), [phase]: {
+       path: contextPath, sha256: contextSha, source_sha256: sourceSha,
+       ...(sectorBoardReceipt ? { sector_board_index: sectorBoardReceipt } : {}),
+     } }
+     state.source_sha256 = { ...(state.source_sha256 ?? {}), [`${phase}_brief`]: sourceSha }
+-    atomic(briefFile, `${briefText}\n`)
++    sourceEffect(() => atomic(briefFile, `${briefText}\n`))
+     // All writable preflight artifacts and drift checks precede the durable
+     // source freeze. A failure before the model is invoked rolls back only the
+     // freeze created by this call; an existing research freeze is never stolen.
+     const callsBefore = state.model_calls ?? 0
+     const usageHistoryBefore = (state.model_usage_history ?? []).length
+     let frozenHere = false
+     let runnerCalled = false
+     try {
+       frozenHere = freezeResearchSources(phase === 'research' ? sourceSha : null)
+       state.status = 'AUTHORING'
+       state.phase = phase
+       state.model_calls = callsBefore + 1
+       state.child = null
+       persist()
+       openTransaction()
+       const audienceBefore = tracksAudience ? audienceFingerprint(STAGED_AUDIENCE_BRIEF).sha256 ?? null : null
+       runnerCalled = true
+       const result = await runner('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', briefFile], {
+         cwd: workspaceRoot, log: safeFile(root, logRelative), timeoutMs,
+         env: { ...process.env, CLAUDE_MODEL: model, CLAUDE_CODE_EFFORT_LEVEL: 'medium', CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' },
++        startGuard: sourceEffect,
+         onSpawn: child => { state.child = { ...child, phase, started_at: new Date().toISOString() }; persist() },
+       })
+       state.child = { ...(state.child ?? {}), ...result, finished_at: new Date().toISOString() }
+       const usage = modelUsageFromLog(safeFile(root, logRelative))
+       state.model_usage = { ...(state.model_usage ?? {}), [phase]: usage }
+       state.model_usage_history = [
+         ...(state.model_usage_history ?? []),
+         { window: window.id, attempt: state.attempt, phase, usage },
+       ]
+       record(`author-${phase}`, {
+         code: result.code, group_gone: result.group_gone, log: logRelative, usage,
+         ...(sectorBoardReceipt ? { sector_board_index: sectorBoardReceipt } : {}),
+       })
+       if (!result.group_gone) {
+         state.status = 'AUTHOR_GROUP_ALIVE'
+         state.next_action = '主筆子程序群組在 timeout 之後仍未消失：保留 guard 與交易 marker，不釋鎖，交 Code 人工處置。'
+         persist()
+         throw new AuthorJobError('AUTHOR_GROUP_ALIVE')
+       }
+       if (result.code !== 0) {
+         state.status = 'AUTHOR_CHILD_FAILED'
+         state.error = result.error ?? `exit ${result.code}`
+         state.next_action = `主筆子程序未成功（${state.error}）；看 ${logRelative}。本 window 額度已用掉，不重叫模型。`
+         persist()
+         throw new AuthorJobError('AUTHOR_CHILD_FAILED')

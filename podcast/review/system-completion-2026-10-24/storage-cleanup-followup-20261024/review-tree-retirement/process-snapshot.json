@@ -1,0 +1,54 @@
+{
+  "observed_pids": 377,
+  "owned_uid": 1001,
+  "own_process_chain": [
+    1,
+    235222,
+    235228,
+    1942902,
+    1944325,
+    3985189,
+    3985194
+  ],
+  "component_read_counts": {
+    "cmdline": 376,
+    "maps": 348,
+    "cwd": 179,
+    "root": 179,
+    "exe": 179,
+    "environ": 179,
+    "fd": 3473
+  },
+  "permission_denied_counts": {
+    "cwd": 197,
+    "root": 197,
+    "exe": 197,
+    "environ": 197,
+    "maps": 28,
+    "fd_dir": 197
+  },
+  "vanished_counts": {
+    "cwd": 1,
+    "root": 1,
+    "exe": 1,
+    "cmdline": 1,
+    "environ": 1,
+    "maps": 1
+  },
+  "external_target_matches": [],
+  "own_audit_matches": [
+    {
+      "pid": 3985189,
+      "matches": [
+        {
+          "component": "cmdline",
+          "targets": [
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+          ]
+        }
+      ]
+    }
+  ],
+  "live_argv_file_target_matches": []
+}

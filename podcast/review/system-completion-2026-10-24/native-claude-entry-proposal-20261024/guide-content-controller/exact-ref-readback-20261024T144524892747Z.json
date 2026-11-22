@@ -1,0 +1,27 @@
+{
+  "schema": "guide-native-exact-ref-readback/v1",
+  "started_at_utc": "2026-10-24T14:45:24.892747+00:00",
+  "finished_at_utc": "2026-10-24T14:45:25.816360+00:00",
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/claude/native-entry-guide-cvehsm"
+  ],
+  "ref_source": "status-20261024T144435Z.json gitBranches external_metadata.current_branches",
+  "exit_code": 0,
+  "refs": [
+    {
+      "sha": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+      "ref": "refs/heads/claude/native-entry-guide-cvehsm"
+    }
+  ],
+  "stdout_bytes": 85,
+  "stdout_sha256": "6e31a6ab3baf4d1f0d14ff55847dc39fccd6d52e2138265cbae3d94d28cb0d6f",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "checkout_fetch_publish": false,
+  "refs_mutated": false,
+  "new_session": false
+}

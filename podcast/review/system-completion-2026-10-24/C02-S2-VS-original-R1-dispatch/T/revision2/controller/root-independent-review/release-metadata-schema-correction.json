@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-24T18:59:25.253438+00:00",
+  "error": "T pins uses code_identity rather than M pins source; Root release constructor KeyError after all input/compose checks",
+  "first_verification_completed": true,
+  "fresh_native_compose_reused_byte_exact": true,
+  "source_or_test_failure": false,
+  "Cloud_submit": 0,
+  "only_metadata_schema_corrected": true
+}

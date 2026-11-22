@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "required_release": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/root-release.json",
+      "exit": 128,
+      "stderr": "fatal: path 'podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/root-release.json' does not exist in 'HEAD'\n"
+    },
+    "wrong_old_release": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-root-dispatch/root-release.json",
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "source_diff": "",
+  "current_HEAD": "bcf40c7a3b2231d7fd9abff3043c0e764a0c94c4",
+  "full_diff_success": false,
+  "product_source_or_tests_run": 0,
+  "native_UI_raw": {
+    "path": "native-tui-widescreen.raw",
+    "bytes": 46003,
+    "sha256": "80306626d3b9568de12dedc551c3bd8a9c3450c1a8554796daa03333245cb0fa"
+  }
+}

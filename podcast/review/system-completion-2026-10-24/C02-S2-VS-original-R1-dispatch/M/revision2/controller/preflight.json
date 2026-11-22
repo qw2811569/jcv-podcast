@@ -1,0 +1,33 @@
+{
+  "schema": "M-R1-revision2-transport-preflight/v1",
+  "status": "READY_FOR_ROOT_PIN_NOT_SUBMITTED",
+  "at_utc": "2026-10-24T18:53:54.119549+00:00",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/actual-author-prompt.md",
+    "bytes": 91586,
+    "sha256": "fff095c475d3cc34f3245cc11bdd4e3911d2a22cea2674975b9bba81f4a49856"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 91586,
+    "Unicode_codepoints": 73926,
+    "UTF16_code_units": 73926
+  },
+  "all_transport_limits_PASS": true,
+  "source_test_fixture_unchanged_from_a193": true,
+  "only_three_metadata_docs_added": true,
+  "all_other_original_words_sections_exact": true,
+  "original_body_nonedit_segments_verified": true,
+  "current_grant_source_precedence": true,
+  "three_full_authorities_exact_Git_read_required": true,
+  "Root_release_pending": true,
+  "M_R1_used": false,
+  "M_submits": 0,
+  "models_Pi_product_tests_Git_writes": 0,
+  "all_final_gates_held": true
+}

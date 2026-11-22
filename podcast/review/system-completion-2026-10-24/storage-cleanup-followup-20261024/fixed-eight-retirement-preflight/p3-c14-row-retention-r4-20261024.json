@@ -1,0 +1,68 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+  "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+  "branch": "refs/heads/p3/c14-row-retention-r4-20261024",
+  "branch_ref_head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "tracked_changes": [],
+  "porcelain_entries_count": 2,
+  "porcelain_sha256": "c0375be1ea55e1bec73c33e48fc350a932d82998758e2c75ff6ac6d755e1e5b7",
+  "unique_leaves": [
+    {
+      "path": "error.log",
+      "git_class": "untracked",
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 13168967,
+      "device": 2049,
+      "bytes": 3407,
+      "allocated_bytes": 4096,
+      "mtime_ns": 1792808549424286654,
+      "ctime_ns": 1792808549424286654,
+      "atime_ns": 1792808299351301420,
+      "nlink": 1,
+      "type": "file",
+      "sha256": "4172f73ae7994fa431da06c18ace5a28286fc177f5cfe5971b5db2aff9e8050d"
+    },
+    {
+      "path": "node_modules",
+      "git_class": "untracked",
+      "mode_octal": "0o777",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 13168858,
+      "device": 2049,
+      "bytes": 46,
+      "allocated_bytes": 0,
+      "mtime_ns": 1792808101118312814,
+      "ctime_ns": 1792808101118312814,
+      "atime_ns": 1792808124299311514,
+      "nlink": 1,
+      "type": "symlink",
+      "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+      "target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "physical_target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "target_not_read_or_copied": true,
+      "resolved_target_identity": {
+        "device": 2049,
+        "inode": 8183631,
+        "type": "directory"
+      }
+    }
+  ],
+  "unique_leaf_count": 2,
+  "unique_payload_regular_bytes": 3407,
+  "unique_symlink_count": 1,
+  "owner_status": "closed-or-active status must be joined to actual root adoption/proc/source locator; filename alone is not proof",
+  "restore_exact_commit_argv": [
+    "git",
+    "--git-dir",
+    "/home/chenkuichen/app/jcv-podcast/.git",
+    "worktree",
+    "add",
+    "--detach",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+    "809575dbdce57b6681f5e8318a1cd68f76767981"
+  ]
+}

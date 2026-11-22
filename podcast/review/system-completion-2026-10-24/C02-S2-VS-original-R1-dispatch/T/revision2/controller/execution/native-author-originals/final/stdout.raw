@@ -1,0 +1,333 @@
+TAP version 13
+# FIXTURE_IMPORT_CLOSURE ["tools/collect-reveal-scan.mjs","tools/compute-verdicts.mjs","tools/init-reveal-adjudication.mjs","tools/lib/biaotai-seat-policy.mjs","tools/lib/calendar-source-binding.mjs","tools/lib/card-artifact-classification.mjs","tools/lib/card-output-applicability.mjs","tools/lib/card-registry-source.mjs","tools/lib/card-writer-lease.mjs","tools/lib/disclosure-stock-name.mjs","tools/lib/ep62-copy-cleanup.mjs","tools/lib/ep62-promotion-state.mjs","tools/lib/ep62-reselection.mjs","tools/lib/episode-contract.mjs","tools/lib/evaluation-plan.mjs","tools/lib/friday-archive-write-once.mjs","tools/lib/friday-card-generation.mjs","tools/lib/friday-cards-policy.mjs","tools/lib/friday-copy-amendment.mjs","tools/lib/friday-copy-cleanup-text.mjs","tools/lib/friday-release-markers.mjs","tools/lib/friday-repair-transaction.mjs","tools/lib/friday-review-pair-journal.mjs","tools/lib/friday-source-bindings.mjs","tools/lib/friday-typed-repair-findings.mjs","tools/lib/market-fetch.mjs","tools/lib/model-usage.mjs","tools/lib/official-vm-transport.mjs","tools/lib/q1-sector-confirmation.mjs","tools/lib/q4-return-band.mjs","tools/lib/research-card-completion.mjs","tools/lib/research-card-lane.mjs","tools/lib/research-mainline-lineage.mjs","tools/lib/research-mainline-price-evidence.mjs","tools/lib/research-mainline-settlement-profile.mjs","tools/lib/research-mainline-statuses.mjs","tools/lib/research-mainline-strategy.mjs","tools/lib/reveal-daily-contract.mjs","tools/lib/strategy-governance.mjs","tools/lib/strict-number.mjs","tools/lib/threshold-grammar.mjs","tools/lib/workspace-roots.mjs","tools/preflight-new-call.mjs"]
+# FIXTURE_MISSING_DEPENDENCY_BLOCKED tools/lib/official-vm-transport.mjs
+# FIXTURE_MISSING_DEPENDENCY_BLOCKED tools/lib/threshold-grammar.mjs
+# FIXTURE_MISSING_DEPENDENCY_BLOCKED tools/lib/card-writer-lease.mjs
+# FIXTURE_MISSING_DEPENDENCY_BLOCKED tools/lib/research-mainline-statuses.mjs
+# Subtest: fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失敗
+ok 1 - fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失敗
+  ---
+  duration_ms: 1934.622835
+  type: 'test'
+  ...
+# Subtest: EP46 uses source per-call issuance profiles, then auditable target rulings
+ok 2 - EP46 uses source per-call issuance profiles, then auditable target rulings
+  ---
+  duration_ms: 284.584612
+  type: 'test'
+  ...
+# Subtest: Q4 return-band profile is wired through the runner and disables large-hit upgrade
+ok 3 - Q4 return-band profile is wired through the runner and disables large-hit upgrade
+  ---
+  duration_ms: 278.331037
+  type: 'test'
+  ...
+# Subtest: EP38 legacy post-hoc snapshot matches the origin/main authority bytes and strip
+ok 4 - EP38 legacy post-hoc snapshot matches the origin/main authority bytes and strip
+  ---
+  duration_ms: 1.353731
+  type: 'test'
+  ...
+# Subtest: EP38 missing contract triplet aborts explicitly instead of pretending a recompute
+ok 5 - EP38 missing contract triplet aborts explicitly instead of pretending a recompute
+  ---
+  duration_ms: 236.697827
+  type: 'test'
+  ...
+# Subtest: EP49+ missing reveal-adjudication blocks even when target forecast-contracts exists
+ok 6 - EP49+ missing reveal-adjudication blocks even when target forecast-contracts exists
+  ---
+  duration_ms: 257.405853
+  type: 'test'
+  ...
+# Subtest: EP49 valid reveal-adjudication computes without target forecast-contracts
+ok 7 - EP49 valid reveal-adjudication computes without target forecast-contracts
+  ---
+  duration_ms: 717.59402
+  type: 'test'
+  ...
+# Subtest: EP49 reveal-adjudication rejects agent authority
+ok 8 - EP49 reveal-adjudication rejects agent authority
+  ---
+  duration_ms: 467.502498
+  type: 'test'
+  ...
+# Subtest: EP49 reads owner rulings and target-side profiles only from reveal-adjudication
+ok 9 - EP49 reads owner rulings and target-side profiles only from reveal-adjudication
+  ---
+  duration_ms: 501.023234
+  type: 'test'
+  ...
+# Subtest: EP49 reveal-adjudication cannot carry current-episode call contracts
+ok 10 - EP49 reveal-adjudication cannot carry current-episode call contracts
+  ---
+  duration_ms: 487.343755
+  type: 'test'
+  ...
+# Subtest: EP48 keeps explicit legacy combined compatibility
+ok 11 - EP48 keeps explicit legacy combined compatibility
+  ---
+  duration_ms: 277.504327
+  type: 'test'
+  ...
+# Subtest: quadrant display cannot select a scoring profile
+ok 12 - quadrant display cannot select a scoring profile
+  ---
+  duration_ms: 267.58231
+  type: 'test'
+  ...
+# Subtest: --write is byte-for-byte deterministic across repeated runs
+ok 13 - --write is byte-for-byte deterministic across repeated runs
+  ---
+  duration_ms: 525.346253
+  type: 'test'
+  ...
+# Subtest: --write creates missing scoring-population only from frozen card-first authority
+ok 14 - --write creates missing scoring-population only from frozen card-first authority
+  ---
+  duration_ms: 272.048016
+  type: 'test'
+  ...
+# Subtest: --sync-scoring-population preserves evidence fields and deterministically aligns verdict fields
+ok 15 - --sync-scoring-population preserves evidence fields and deterministically aligns verdict fields
+  ---
+  duration_ms: 524.855402
+  type: 'test'
+  ...
+# Subtest: decay qualifier without its dedicated owner ruling fails closed
+ok 16 - decay qualifier without its dedicated owner ruling fails closed
+  ---
+  duration_ms: 267.019127
+  type: 'test'
+  ...
+# Subtest: decay qualifier without its dedicated profile fails closed
+ok 17 - decay qualifier without its dedicated profile fails closed
+  ---
+  duration_ms: 281.503143
+  type: 'test'
+  ...
+# Subtest: effect_on_host 與 aggregate favorable disclosure 必須機械重算
+ok 18 - effect_on_host 與 aggregate favorable disclosure 必須機械重算
+  ---
+  duration_ms: 265.43053
+  type: 'test'
+  ...
+# Subtest: aggregate favorable disclosure 單獨漂移也 fail-closed
+ok 19 - aggregate favorable disclosure 單獨漂移也 fail-closed
+  ---
+  duration_ms: 272.907505
+  type: 'test'
+  ...
+# Subtest: decay qualifier 數值與 source 必須 grounding
+ok 20 - decay qualifier 數值與 source 必須 grounding
+  ---
+  duration_ms: 262.801676
+  type: 'test'
+  ...
+# Subtest: source 與 target mirror 同改仍被 definition-lock authority pin 擋下
+ok 21 - source 與 target mirror 同改仍被 definition-lock authority pin 擋下
+  ---
+  duration_ms: 256.694782
+  type: 'test'
+  ...
+# Subtest: evaluation_order 宣告 runner 沒實作的步驟 → BLOCK，不得靜默跳過
+ok 22 - evaluation_order 宣告 runner 沒實作的步驟 → BLOCK，不得靜默跳過
+  ---
+  duration_ms: 256.170022
+  type: 'test'
+  ...
+# Subtest: invalidation 觸發 → 該檔判失準，不再走 threshold
+ok 23 - invalidation 觸發 → 該檔判失準，不再走 threshold
+  ---
+  duration_ms: 498.716537
+  type: 'test'
+  ...
+# Subtest: invalidation 算不出來 → data_pending，且不產出命中率（不得當成沒觸發）
+ok 24 - invalidation 算不出來 → data_pending，且不產出命中率（不得當成沒觸發）
+  ---
+  duration_ms: 259.074556
+  type: 'test'
+  ...
+# Subtest: 逐日檔整份不見 → BLOCK（那是 producer 沒跑，不是資料還沒到）
+ok 25 - 逐日檔整份不見 → BLOCK（那是 producer 沒跑，不是資料還沒到）
+  ---
+  duration_ms: 256.963528
+  type: 'test'
+  ...
+# Subtest: official_trading_days 被拿掉 → BLOCK，不得 fallback 成「抓到幾天」
+ok 26 - official_trading_days 被拿掉 → BLOCK，不得 fallback 成「抓到幾天」
+  ---
+  duration_ms: 281.769338
+  type: 'test'
+  ...
+# Subtest: threshold 帶修飾語的散文 → BLOCK，不得只截取裸比較
+ok 27 - threshold 帶修飾語的散文 → BLOCK，不得只截取裸比較
+  ---
+  duration_ms: 277.597092
+  type: 'test'
+  ...
+# Subtest: --verify 也要驗對外印的兩個數字：expected_strip 與 hit_rate_pct
+ok 28 - --verify 也要驗對外印的兩個數字：expected_strip 與 hit_rate_pct
+  ---
+  duration_ms: 545.075284
+  type: 'test'
+  ...
+# Subtest: --verify 反向也要掃：現有母體多出來的列不得被忽略
+ok 29 - --verify 反向也要掃：現有母體多出來的列不得被忽略
+  ---
+  duration_ms: 285.003677
+  type: 'test'
+  ...
+# Subtest: applies_to.call_ids: [] 的 ruling 不得靜默失效（驗證段與消費段必須同一個 predicate）
+ok 30 - applies_to.call_ids: [] 的 ruling 不得靜默失效（驗證段與消費段必須同一個 predicate）
+  ---
+  duration_ms: 271.9669
+  type: 'test'
+  ...
+# Subtest: production 契約缺 verdict_if_fired → BLOCK，runner 不替契約發明觸發後判什麼
+ok 31 - production 契約缺 verdict_if_fired → BLOCK，runner 不替契約發明觸發後判什麼
+  ---
+  duration_ms: 277.055039
+  type: 'test'
+  ...
+# Subtest: invalidation atom 缺 value → 不得當成沒觸發，該檔走 data_pending
+ok 32 - invalidation atom 缺 value → 不得當成沒觸發，該檔走 data_pending
+  ---
+  duration_ms: 270.263519
+  type: 'test'
+  ...
+# Subtest: evaluation_order 少一步（threshold 被刪）也要 BLOCK，不得照跑
+ok 33 - evaluation_order 少一步（threshold 被刪）也要 BLOCK，不得照跑
+  ---
+  duration_ms: 285.039748
+  type: 'test'
+  ...
+# Subtest: evaluation_order 換順序也要 BLOCK
+ok 34 - evaluation_order 換順序也要 BLOCK
+  ---
+  duration_ms: 279.815645
+  type: 'test'
+  ...
+# Subtest: evaluation_order 重複步驟也要 BLOCK
+ok 35 - evaluation_order 重複步驟也要 BLOCK
+  ---
+  duration_ms: 267.499852
+  type: 'test'
+  ...
+# Subtest: target 明文作廢 source 的失效線 → 該檔只走期末超額，且作廢有留痕
+ok 36 - target 明文作廢 source 的失效線 → 該檔只走期末超額，且作廢有留痕
+  ---
+  duration_ms: 321.060526
+  type: 'test'
+  ...
+# Subtest: invalidation_void 缺 authority=owner → BLOCK（作廢不是 runner 能決定的）
+ok 37 - invalidation_void 缺 authority=owner → BLOCK（作廢不是 runner 能決定的）
+  ---
+  duration_ms: 300.726235
+  type: 'test'
+  ...
+# Subtest: invalidation_void 的範圍必須互斥且指到真的存在的 call
+ok 38 - invalidation_void 的範圍必須互斥且指到真的存在的 call
+  ---
+  duration_ms: 2101.105139
+  type: 'test'
+  ...
+# Subtest: preview is read-only; write appends a real MISSED record, never CASH or fake calls
+ok 39 - preview is read-only; write appends a real MISSED record, never CASH or fake calls
+  ---
+  duration_ms: 94.066023
+  type: 'test'
+  ...
+# Subtest: bound MISSED rejects source drift before any settlement effect
+ok 40 - bound MISSED rejects source drift before any settlement effect
+  ---
+  duration_ms: 115.533579
+  type: 'test'
+  ...
+# Subtest: cutoff, missing reason, non-Friday, skipped sequence and policy drift are rejected
+ok 41 - cutoff, missing reason, non-Friday, skipped sequence and policy drift are rejected
+  ---
+  duration_ms: 7.788317
+  type: 'test'
+  ...
+# Subtest: existing issuance, orphan settlement, symlink, or live lock cannot be overwritten
+ok 42 - existing issuance, orphan settlement, symlink, or live lock cannot be overwritten
+  ---
+  duration_ms: 5.605208
+  type: 'test'
+  ...
+# Subtest: concurrent index edit is preserved and an interrupted settlement is never silently overwritten
+ok 43 - concurrent index edit is preserved and an interrupted settlement is never silently overwritten
+  ---
+  duration_ms: 5.27083
+  type: 'test'
+  ...
+# Subtest: v2 休市週不能被過期漏發工具自動寫成 MISSED
+ok 44 - v2 休市週不能被過期漏發工具自動寫成 MISSED
+  ---
+  duration_ms: 7.912597
+  type: 'test'
+  ...
+# Subtest: v3 週五休市但週四開市時仍有選股週；逾期未發可記 MISSED，不能誤判規則缺口
+ok 45 - v3 週五休市但週四開市時仍有選股週；逾期未發可記 MISSED，不能誤判規則缺口
+  ---
+  duration_ms: 6.824508
+  type: 'test'
+  ...
+# Subtest: reveal episode lock 推回 source issuance，機械結算 Monday open 到 Friday close 並更新 index SHA
+ok 46 - reveal episode lock 推回 source issuance，機械結算 Monday open 到 Friday close 並更新 index SHA
+  ---
+  duration_ms: 91.819505
+  type: 'test'
+  ...
+# Subtest: source episode 未被 index 登記時是成功 SKIP，不建立 MISSED 或 settlement
+ok 47 - source episode 未被 index 登記時是成功 SKIP，不建立 MISSED 或 settlement
+  ---
+  duration_ms: 3.911516
+  type: 'test'
+  ...
+# Subtest: 已標 settlement 的 index 只有 current canonical bytes 通過才准 SKIP
+ok 48 - 已標 settlement 的 index 只有 current canonical bytes 通過才准 SKIP
+  ---
+  duration_ms: 4.530971
+  type: 'test'
+  ...
+# Subtest: EP50 window 尚未發生時整筆拒絕，不能預造價格或改 index
+ok 49 - EP50 window 尚未發生時整筆拒絕，不能預造價格或改 index
+  ---
+  duration_ms: 5.515405
+  type: 'test'
+  ...
+# Subtest: 已登記 cohort 缺官方 raw 或 reveal-daily 時 fail closed 且零 mutation
+ok 50 - 已登記 cohort 缺官方 raw 或 reveal-daily 時 fail closed 且零 mutation
+  ---
+  duration_ms: 6.521844
+  type: 'test'
+  ...
+# Subtest: pinned official raw 漂移時不得相信 reveal-daily current JSON
+ok 51 - pinned official raw 漂移時不得相信 reveal-daily current JSON
+  ---
+  duration_ms: 10.97021
+  type: 'test'
+  ...
+# Subtest: adjustment 只有已驗 scan 明確無公司行動才准填 0/1
+ok 52 - adjustment 只有已驗 scan 明確無公司行動才准填 0/1
+  ---
+  duration_ms: 0.541978
+  type: 'test'
+  ...
+# Subtest: CASH cohort 不需要價格 fallback，但仍等 Friday close 後才正式結算
+ok 53 - CASH cohort 不需要價格 fallback，但仍等 Friday close 後才正式結算
+  ---
+  duration_ms: 4.537356
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16884.026701

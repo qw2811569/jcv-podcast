@@ -1,0 +1,51 @@
+{
+  "schema": "k3-r4-bootstrap-root-seed-release/v1",
+  "decision": "SEED_RELEASE",
+  "at": "2026-10-24T07:30:12.234998+00:00",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "branch": "p3/calendar-child-k3-20261024",
+  "current_head": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+  "starting_status": "R3_NATIVE_UNACCEPTED_PROGRESS",
+  "only_product_path": "podcast/tools/lib/run-child.test.mjs",
+  "only_editable_region": "Python string bytes [811,2003) in exact R3 test; byte-length may change, all prefix and complete suffix must stay byte exact",
+  "test_before": [
+    21758,
+    "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de"
+  ],
+  "readonly_helper": [
+    7368,
+    "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+  ],
+  "readonly_regions": [
+    [
+      "prefix",
+      0,
+      811,
+      "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
+    ],
+    [
+      "suffix",
+      2003,
+      19755,
+      "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
+    ],
+    [
+      "testbody",
+      2258,
+      19500,
+      "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
+    ]
+  ],
+  "R3_fixed_artifacts_verified": 104,
+  "reference_recipe": [
+    "C02-S2-K3-R2-pi-review/coordinate.py",
+    "3b876bc2b15cceb580bf079bd2cabd5e03b20cc9da11ab4b5a6d0f7772fea2e8"
+  ],
+  "draft_sha256": "bad6b5c6e10e4db6f86e98cb2fec40eaa6e20f5f9c118cacd886ddf2846a1256",
+  "approved": "Exactly bounded coordinator own-worker lifetime/finally drain. All actual test bodies/G6/T2/L4 asserts unchanged. No helper/API/caller changes. No claim outer file pass proves inner14.",
+  "seed_permission": "Same WT only preserve R3 native originals/progress and correct current R4 release/draft/pins/recipe/requiredrefs/prompt in explicit seed; push and census; root independently git-shows actual seed before separate SUBMIT_RELEASE. Controller source edits zero.",
+  "source_permission_after_submit": "Receiving native task immediately authorizes only stated Python string hunk; no waiting on old seed-stage headings.",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "validation": "After source-completeness/region/own bounded cleanup gates, author and controller each one entire direct run; emit actual nested14 results and original ownedPGID strictgone. No card/rescue/extra probes/Pi/new WT or Claude; original05a root acceptance later."
+}

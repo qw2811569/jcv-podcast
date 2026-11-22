@@ -1,0 +1,872 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021021Z.json",
+    "bytes": 730,
+    "sha256": "89598d385b19999cd9482605a84491e0d8d58c09f73ea469410043b8340b536c"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021021Z.stderr",
+    "bytes": 100,
+    "sha256": "bbf1af985cb173918ecac56152a845dfc31b6d9bd5cda93d463377bd8b7dc5d9"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021021Z.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021134Z.json",
+    "bytes": 730,
+    "sha256": "17a4f6bdb80cae8f0874a16c34921eb13a563b58cbebd907b46f80cb69a6fd0d"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021134Z.stderr",
+    "bytes": 100,
+    "sha256": "bbf1af985cb173918ecac56152a845dfc31b6d9bd5cda93d463377bd8b7dc5d9"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-diff-20261024T021134Z.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-prompt.md",
+    "bytes": 517,
+    "sha256": "34ecf7b9365fb34ae16f76b4581160dea73f050751f6433069d45aff3eceb79b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-ready-full-diff-20261024T022029Z.json",
+    "bytes": 752,
+    "sha256": "5915d1b4e14775cc85e6d08f6069b80dc4712d4985ed817824ec393d9fd65a79"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-ready-full-diff-20261024T022029Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-ready-full-diff-20261024T022029Z.stdout",
+    "bytes": 132582,
+    "sha256": "ca1fdd426101cb5cf3e85bb62f8ad277c5ee9ba58e321f05d8f70f4ff360cc8d"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021021Z.json",
+    "bytes": 710,
+    "sha256": "7ef8d916549d5eb196c7f47dbdc27716efa1336da986ae84c1e0374799bc11c8"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021021Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021021Z.stdout",
+    "bytes": 77,
+    "sha256": "32b541c3ef53d9a13d7765da1baddd78f120b85472a8aa1b8f72941e21285916"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021134Z.json",
+    "bytes": 710,
+    "sha256": "f52473d65cde1b72f24794f37df57d27fbe42292d6c06d92fcaec44816741bb3"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021134Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-20261024T021134Z.stdout",
+    "bytes": 77,
+    "sha256": "c63dd328cdfccc8496919333973e37a7fe8ffe4290c4627d347dc5ba00affb4c"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021349Z.json",
+    "bytes": 720,
+    "sha256": "e6b09060fa3fc873367a2aebae94d0b39856ca1fa12084367d3cccf05aa6df82"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021349Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021349Z.stdout",
+    "bytes": 77,
+    "sha256": "8e6f9ae8065c08328ec95dc86ae1f79711bdaef1e3419c31d4c6112f32faf8fd"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021603Z.json",
+    "bytes": 720,
+    "sha256": "b57abb16f1787625d9b6f79d591035a3c905c23c0c28bd20939cbe4d9075cab6"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021603Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021603Z.stdout",
+    "bytes": 77,
+    "sha256": "4a26eb70e55e8185856a07ba16e5ee151d044e26a38e5d06f9e35e84dc1f1d1c"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021811Z.json",
+    "bytes": 720,
+    "sha256": "ef1bcba608be27dd9e960b7c80085b86d25db1060328fde8a1939322e44051c3"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021811Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T021811Z.stdout",
+    "bytes": 78,
+    "sha256": "b7c9cd52c755089637483b93803ceacce1ad56b96d062687c83ff6cc9eaff1d5"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T022029Z.json",
+    "bytes": 720,
+    "sha256": "ba576829f996db2cb507757777c7cf9bfcf449b34442a5659d6051532ff338bc"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T022029Z.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-status-only-20261024T022029Z.stdout",
+    "bytes": 91,
+    "sha256": "e4fe2e929c21de2f0a192d93fe992d985fb6bf055643d23aa94686f96533dd58"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-submit.json",
+    "bytes": 858,
+    "sha256": "968ca4cd775ff1d79a262ba418faa5a3b118ec909577d1877a20992ed6ea170a"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-submit.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/C11-submit.stdout",
+    "bytes": 72,
+    "sha256": "3746dcb7953f97bbce1980330a98481b03a0346e8caa7623e4b3df6db8a29df4"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/__pycache__/dispatch.cpython-312.pyc",
+    "bytes": 12327,
+    "sha256": "8825718b4b096d60ec1611e6626400918d538c4fda8480d113ea94ae0d96138b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/raw/external-oracle-environment.txt",
+    "bytes": 292,
+    "sha256": "d0e5896045b11f2b6347589119123e8fdeec7a9d5454b2256f2546ba330bc8c2"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/raw/four-path.diff",
+    "bytes": 34137,
+    "sha256": "1307eaad75843225e36034de650e29d4625fd8bed71fde082e56915c2655c8cc"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/raw/green-direct-suites.txt",
+    "bytes": 35079,
+    "sha256": "03a901a6655361da7f54a4bff58dd324cde5c72ae4449bd0611a3e7730fa7157"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/raw/red-decoder.txt",
+    "bytes": 1474,
+    "sha256": "3078684e58155849575224ffdce921c9ebb3c2eacf666c06760abac2de31ffee"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/report.json",
+    "bytes": 4389,
+    "sha256": "c10375d6fead0075a0f3f6d04759e4b470eb26a83290e0e2f32b109fc5eaa156"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/author/report.md",
+    "bytes": 4102,
+    "sha256": "c9d9a54158246d20ff59367dab3ccaeced55ca6cd877bece828f3a281add8f00"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-dirty.json",
+    "bytes": 653,
+    "sha256": "dec27b9e1d660780a3041fae5dcef11781182a93e41b0e63c329973734509fe0"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-dirty.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-dirty.stdout",
+    "bytes": 809,
+    "sha256": "f642947da0d5061de3884fae716ecf4a48309644e7f7e9f92290dbeae7786fc3"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-local.json",
+    "bytes": 637,
+    "sha256": "831b76c9441c7590bac3aa66a53817d07661bb5cc07989b3bcd2493d83ce4697"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-local.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-local.stdout",
+    "bytes": 41,
+    "sha256": "b4c6985d77eee969f3da2dfcaf449bcb7f112d926ed3d48cea24b5671cb3e699"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-remote.json",
+    "bytes": 695,
+    "sha256": "5c328dfd2f413b85d6bd8da942a2c11b675176c5d7bdfdd0318da705bc7eeb4b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-remote.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/baseline-remote.stdout",
+    "bytes": 84,
+    "sha256": "0382263574bb690c96c869de823ceff4028d403e1ddf9d73ed2df276eb3eb1ba"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/candidate-test-helpers.diagnostic.mjs",
+    "bytes": 144728,
+    "sha256": "2e9d70e06fbc22459af7fc301068a56e9d0e850d5d32ddb8373f0862bdc0eed2"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/cloud-list-preflight.json",
+    "bytes": 661,
+    "sha256": "84838aa77f1b2161a995cb3c53426e1172ed62f0a615a4047069cd4eeddf2a99"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/cloud-list-preflight.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/cloud-list-preflight.stdout",
+    "bytes": 10959,
+    "sha256": "74f9cc8abb94231bb7121753026f7d1eb391cd50af49ee29c3e278c924b93d43"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/codex-version.json",
+    "bytes": 625,
+    "sha256": "ae70af601df237ebd57f118f48ec8fbaa5708eeb0414080642fc4a36c7832f57"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/codex-version.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/codex-version.stdout",
+    "bytes": 18,
+    "sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-oracle.mjs",
+    "bytes": 5527,
+    "sha256": "ec8f924e549218af7e56264b7a98d5eaddce45208c1dbdc188e1fd298cf86887"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-oracle.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-oracle.stdout",
+    "bytes": 10057,
+    "sha256": "5fe86a01b8c66e4b5fe11658ec02a67c5395784a4b37c726375ba92968e23a8b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-oracles.json",
+    "bytes": 10057,
+    "sha256": "5fe86a01b8c66e4b5fe11658ec02a67c5395784a4b37c726375ba92968e23a8b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_card.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_cover.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_matrix.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cards_reveal.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cli.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/cli.stdout",
+    "bytes": 292,
+    "sha256": "fab68cacbecb1c0c9d5938b00f510c60d564dc49845ab322867af82cede758e4"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/legacy-prior.json",
+    "bytes": 2886,
+    "sha256": "1766fe33825d59e23cb4a7dd864abdcd992c08ca02619fea7ae6ba80d0959e10"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/portable-baseline.json",
+    "bytes": 2858,
+    "sha256": "cdb9238a3c1f9c4f208db6101f9e680b4210d30652977bdf5c70393bb7eba0b0"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/receipt-after.json",
+    "bytes": 2886,
+    "sha256": "1766fe33825d59e23cb4a7dd864abdcd992c08ca02619fea7ae6ba80d0959e10"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-ordinary-no-external/result.json",
+    "bytes": 3555,
+    "sha256": "edc90eb4029ca66a2b41d402cbd7c0f2a9057c4cc0fa55a7ff712250e44f8d4b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-postcondition-audit.json",
+    "bytes": 1416,
+    "sha256": "1c4dc1ba2af2cef1ecba5ec2d00c08b8523a601e2097ded6d3ac78391eb0b2f6"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-postcondition-audit.py",
+    "bytes": 3580,
+    "sha256": "95cf7571ab1ccf4d01ffe4c47b96ee231040d7fea521d665c442f07dace1e020"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_card.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_cover.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_matrix.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.ffmpeg.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.ffmpeg.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.ffmpeg.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.pillow.rgba",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.pillow.stderr",
+    "bytes": 6,
+    "sha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.pillow.stdout",
+    "bytes": 16,
+    "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cards_reveal.png.png",
+    "bytes": 84,
+    "sha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cli.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/cli.stdout",
+    "bytes": 466,
+    "sha256": "01e29bb3cf4c15312598bd659ac6177c6b974fa278d0e423b9b63fb71e6ae7be"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/controller-synthetic-0.md",
+    "bytes": 146,
+    "sha256": "dd466c475ba9a1655072c1ac5265397d83a2e4abcafe1c872457ca73bf7d7676"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/controller-synthetic-1.md",
+    "bytes": 151,
+    "sha256": "f6bc53e9632aab72088418d51bae4afc0c1dc432d1498847117807eafa888704"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/legacy-prior.json",
+    "bytes": 2886,
+    "sha256": "46c798f03b139cf8b0ff89d24f2c32525e24f9dfae81938cd8f512d86ff659ad"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/portable-baseline.json",
+    "bytes": 2858,
+    "sha256": "311439c3703b27ee77733d179c4b1efa5fc0bacb789c505c23ca4ee865ced9bd"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/receipt-after.json",
+    "bytes": 7829,
+    "sha256": "21f1ab468e9d9b645ef5619dd568f11c56b11e4cfa0054cc1cf90c52e6aaefba"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/result.json",
+    "bytes": 5514,
+    "sha256": "66c7c1f323abc80aaeaec9398ee71fcad8da23882d147033da5d92e8b5786b16"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/review-probe.stderr",
+    "bytes": 109,
+    "sha256": "6083359753a7aa0e6cd09a70d3056f3104ab6d6b30ffc2559626cc97e1fb9301"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-cli-scope-no-external/review-probe.stdout",
+    "bytes": 96,
+    "sha256": "cb22de693c601e67f9658bf0042938c5854c0f7beca92fba58e3a85cf739ddc1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-direct-suite.json",
+    "bytes": 1660,
+    "sha256": "16a51fa045b4fba66148d9a50a011c899505d1448efb2f1b0c0a980c5b9eca92"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-direct-suite.py",
+    "bytes": 1739,
+    "sha256": "8bb6239818bf417924eaf13c2e3e515a48418b920236b25f99524b1a0c3f6ce6"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-direct-suite.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-direct-suite.stdout",
+    "bytes": 14884,
+    "sha256": "464c28560d36eb5fb63b2c1cf2b31f716af1c241c8c18994ee3202dec4756c7b"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-final.json",
+    "bytes": 2674,
+    "sha256": "f6a488d9b54110ba13e316365b6e19ff410e6d92389e75c161741a9ac4561799"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-helper-extraction.json",
+    "bytes": 741,
+    "sha256": "e4716e9a6e201f1e6d29e263bb722c86eb8f22eaaa9f5a9d61fac1300859c7ea"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-native-verification.json",
+    "bytes": 4411,
+    "sha256": "e7e6d25cf815776c6a4252cc5094e1941c8354b12e2bca6152e897ca1ebcdb43"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-preparation.json",
+    "bytes": 777,
+    "sha256": "c4f8f496bec7f487b4d770af43c6674cd68e15cc41cab661b6702798c2b39b02"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-recover.py",
+    "bytes": 2805,
+    "sha256": "dcfbb9197a37171dcf20761d9b86f7dea53b00f2fecba33c93a00caad349a971"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-source-before.json",
+    "bytes": 760,
+    "sha256": "55b2caa60015266a81456b5b9fcd76721589d0a9e75c59429a9d50517f5e9a0e"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-status-only.py",
+    "bytes": 1853,
+    "sha256": "ef1e0567930b6438dd222d1e9d68921b629cf4bc7590276e5ed17e9c30bb2b59"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/dispatch.json",
+    "bytes": 3633,
+    "sha256": "a75ba5ec658648c9e81a867efd29bcbf65700e1e479126bf41e98be7821a8039"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/dispatch.py",
+    "bytes": 8117,
+    "sha256": "6619da9bbe9a54ab0fe635e2d758055cc67346f682043b67374fc6653337fb73"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/evidence-manifest.json",
+    "bytes": 28688,
+    "sha256": "9823e524d78373de8e9ce94dc601ea1e6951e34ee2977adbcda82d1c24c76b9c"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/native-full.diff",
+    "bytes": 132582,
+    "sha256": "ca1fdd426101cb5cf3e85bb62f8ad277c5ee9ba58e321f05d8f70f4ff360cc8d"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/preflight.json",
+    "bytes": 1682,
+    "sha256": "989b6a2f3c447293256c17c16e6a94dd5a04461f6cd0780d35d91affda970b51"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference-pins.json",
+    "bytes": 2366,
+    "sha256": "d83d152dca620f962ce88619d21c013154d02ba69de939da365d832e9bccff40"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/current-diagnostic-results.json",
+    "bytes": 7733,
+    "sha256": "f2c4d849f4736311fbe55974e1df511c1a7393223836fea9a985cd50dff14797"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/historical-reference-pins.json",
+    "bytes": 1709,
+    "sha256": "4003d4455122a2af44c6c175c054e3ca478e16a5be14b4c7466b7ad17f6be694"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/pi-design-report.json",
+    "bytes": 3338,
+    "sha256": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/pi-design-report.md",
+    "bytes": 13128,
+    "sha256": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/rejected-r6-png-rgba-decoder.mjs.source",
+    "bytes": 5169,
+    "sha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/rejected-r6-png-rgba-decoder.test.mjs.source",
+    "bytes": 4908,
+    "sha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/reference/root-design-decision.json",
+    "bytes": 1254,
+    "sha256": "0f7f89d85bb078e99b6d4b37c1feeface460fe3a573f3357f4d5536618429936"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/review-package.json",
+    "bytes": 1393,
+    "sha256": "f51f8043986342ced4bfddd2a947254ce382202b7cc45ba3beb14dcb8ee4c36f"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/review-package.md",
+    "bytes": 1703,
+    "sha256": "08b6f806019258d751a9edb7a161350ec0211c1b395a4ac58778bced560ac197"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/shared-context.json",
+    "bytes": 692,
+    "sha256": "4707b0e5abd14fc0744b57dac0e0abdb46b1add22e478edf6f20052b7d5c4652"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/shared-context.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/shared-context.stdout",
+    "bytes": 221,
+    "sha256": "a330ed18e3dc15ad486094142a0088c9c0cec3aef552e9b7ad3387e3c1f36d98"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/source-only.diff",
+    "bytes": 48912,
+    "sha256": "16cac851b6f3489f0381d93fd8958eea1b130c27233a30143625d2efbf934f60"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/source-seal.json",
+    "bytes": 5134,
+    "sha256": "191aead3bc7d6670d931b0697464e32057b340139ef50d1c622788dd0774ca4e"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/work-order.md",
+    "bytes": 5613,
+    "sha256": "812b6930578ba993a3a1834c8a42c00b81fe93a6c4a16230fcd8fe910dd7f0c7"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+    "bytes": 143210,
+    "sha256": "eb825de2d56b9390a53579e9280f73918544e53821eed4269ca7bc89845ca364"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+    "bytes": 143983,
+    "sha256": "b4801235a9d99b34cb1a3f5bdb8fa3f8bdb20a569120107fad5cebfd9fbaa799"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.mjs",
+    "bytes": 7945,
+    "sha256": "b8219cce6c23ee39a17974dab7bc8abd15d891c5c9ff4c5e001524afe694d643"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.test.mjs",
+    "bytes": 6945,
+    "sha256": "948e0517d709100537dfd956ab5b86ede71d8565b14ad96e5985866672fb543e"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/report.json",
+    "bytes": 3338,
+    "sha256": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/report.md",
+    "bytes": 13128,
+    "sha256": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/root-design-decision.json",
+    "bytes": 1254,
+    "sha256": "0f7f89d85bb078e99b6d4b37c1feeface460fe3a573f3357f4d5536618429936"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-source-review/prompt.md",
+    "bytes": 5815,
+    "sha256": "da58e6648fec6a5aeeeb577b02807323e758505b2d906e14ddc1a86f309eef40"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+    "bytes": 139924,
+    "sha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+    "bytes": 141297,
+    "sha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b"
+  }
+]

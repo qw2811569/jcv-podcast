@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-10-24T16:01:32.612834+00:00",
+  "finished_at": "2026-10-24T16:01:32.749060+00:00",
+  "elapsed_ns": "136235457",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "check"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "stdout_path": "context-preflight.stdout",
+  "stdout_bytes": 221,
+  "stdout_sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904",
+  "stderr_path": "context-preflight.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

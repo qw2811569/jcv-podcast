@@ -1,0 +1,80 @@
+{
+  "schema": "SC-original-R1-metadata-package-manifest/v1",
+  "at": "2026-10-24T15:29:39.093707+00:00",
+  "status": "METADATA_READY_FOR_ROOT_FULL_READ_NOT_SUBMITTED",
+  "excludes_self": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-preamble.md",
+      "bytes": 541,
+      "sha256": "0337c743850fbba6ee45467efd085f5970bd16d34b8c99d8376dcacde0db1692"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-prompt.md",
+      "bytes": 109141,
+      "sha256": "8d84f7567a8513b5707f0e302985767996b8a7880585d801b7017d924a9c626b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-task.md",
+      "bytes": 64638,
+      "sha256": "56a301232798ff9885da50e6120679a20b7e4380f15890d675141561a5ae247b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/compose.stdout",
+      "bytes": 44501,
+      "sha256": "3160be9a61dbba23b8d11e6e22ed1a75c5fba30234d954cf475a3fda4eba48e8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/final-metadata-readback.json",
+      "bytes": 5961,
+      "sha256": "410cf5bf595970b670d1590bdcdbdf1d4b2c2c68bd8f953ecfcf09489e394c30"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/input-pins.json",
+      "bytes": 40476,
+      "sha256": "5380cd82d3ec5b781425f3e030befb8b13e90a66cb3552a374b50a273928238a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/preflight.json",
+      "bytes": 3906,
+      "sha256": "a7364505a49d96074fafc59f43ea485607faf5b024fe9b411cf01d4d6a5491c0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/prompt-composition-receipt.json",
+      "bytes": 6780,
+      "sha256": "73ac93cf26b638ec7244de1026005a3b15a91c7474e94c1404e2e19ece1a3208"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/readiness.md",
+      "bytes": 2156,
+      "sha256": "af3b378bc5b7e8d28170fdd5a99c5a5a734d4777bf5cdc021fa01dff5a70130a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/reading-map.md",
+      "bytes": 2158,
+      "sha256": "6770b89105cedff9cff38d8613f0722353bd7cd8812a55d1587406dafee4286c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/seed-census.json",
+      "bytes": 324079,
+      "sha256": "d47c9cbf0c868a036ed766b09ac9126d5ef759b9c74ea445c746a932c64b5808"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/source-anchor-readback.json",
+      "bytes": 64957,
+      "sha256": "736748116190756c37e8994118e03385b9929e7ed4cf0bf2761d4a46a3411afc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "bytes": 19369,
+      "sha256": "0d17224d6d3ade0dba84d9ddec478825fee15c0e8f0f10c686b4ccff55fbeeea"
+    }
+  ],
+  "file_count_without_self": 14,
+  "total_bytes_without_self": 688663
+}

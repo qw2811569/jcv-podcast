@@ -1,0 +1,25 @@
+{
+  "label": "card-focused",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/capture-owned-fixture.mjs",
+    "--test",
+    "--test-name-pattern=真 OS 子程序|直接子程序退出、孫程序仍在同一 group|圖卡前輪子程序尚存活時",
+    "podcast/tools/run-podcast-card-job.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "started_at": "2026-10-24T06:53:21.381426+00:00",
+  "finished_at": "2026-10-24T06:53:22.521064+00:00",
+  "elapsed_ns": 1139653363,
+  "exit": 0,
+  "run_number": 1,
+  "environment_overrides_only": {
+    "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/card-focused/tmp",
+    "JCV_DIAG_TMP": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/card-focused/tmp",
+    "JCV_DIAG_OUTPUT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/card-focused"
+  },
+  "capture": "observation-only copy before original fixture cleanup; no tests or assertions edited"
+}

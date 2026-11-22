@@ -1,0 +1,40 @@
+{
+  "schema": "p3-system-completion-cloud-dispatch/v1",
+  "created_at": "2026-10-24T07:00:10.662068+00:00",
+  "environment": "jcv-p3-review",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "source_head": "5ec97fa61caf7bc8279687403f26100913c09b8c",
+  "max_implementation_rounds": 1,
+  "max_targeted_correction_rounds": 0,
+  "tasks": [
+    {
+      "name": "calendar-normal-k2-r2",
+      "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+      "branch": "p3/calendar-normal-k2-20261024",
+      "source_head": "5ec97fa61caf7bc8279687403f26100913c09b8c",
+      "submitted_at": "2026-10-24T07:00:10.662448+00:00",
+      "prompt_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/author-prompt.md",
+      "prompt_sha256": "775257d58a306c42b59fe39cc3f0e4e88e82d5355126e9d0bee34900153ab7ce",
+      "submission_exit": 0,
+      "task_id": "task_e_6adc577f7388832389244c8458fb9cb3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc577f7388832389244c8458fb9cb3",
+      "status": "submitted",
+      "accepted": false,
+      "last_status": {
+        "at": "2026-10-24T07:04:58.797442+00:00",
+        "exit": 0,
+        "native_stdout": "[READY] Implement K2-R2 Narrow Ticket as Specified\njcv-p3-review  •  4m ago\n+878/-24 • 13 files\n"
+      },
+      "native_full_diff": {
+        "at": "2026-10-24T07:05:09.112774+00:00",
+        "exit": 0,
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-root-dispatch/controller/native-full.diff",
+        "bytes": 74394,
+        "sha256": "9fe7da28659e2ba16010e94cfc5d1ffa84504180fc42dffa8c9cb4e7e5d57b59"
+      }
+    }
+  ],
+  "root_integration": false,
+  "formal": false
+}

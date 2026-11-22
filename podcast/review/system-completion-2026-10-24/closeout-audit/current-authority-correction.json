@@ -1,0 +1,217 @@
+{
+  "schema": "p3-closeout-audit-correction/v1",
+  "at": "2026-10-24T01:10:32.381000+00:00",
+  "error": "v1 read R2-carried historical progress/cc910 as latest source authority; failed to read later main continuation",
+  "withdrawn": "No longer claim current Native source still has cc910 nextManagerMutationStopped=false or needs repeat reader repair ticket. C11 four historical gaps are not all unimplemented.",
+  "history_retained": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/superseded-audit-v1",
+  "latest_source_authorities": [
+    "/home/chenkuichen/app/jcv-podcast/.superpowers/sdd/2026-10-20-p3-completion/progress.md",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/active-state.json",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-native-consumer/final-ci-acceptance.json",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-stage-sixth-20261023/native-install-handoff.md"
+  ],
+  "current_native_source_compare": [
+    {
+      "path": "scripts/friday-operator/native_adapter.py",
+      "cc910_sha256": "55c90e89abe30c79562b7da25419c50f0e0b3a760e3b079964e18cbf71a2b145",
+      "accepted_CI6_ee1_sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+      "actual_R2_sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/native_capture.py",
+      "cc910_sha256": "cd84a057833be605c2bb91a9ef692d5a360035dd5790185f0841c338a0f2fe05",
+      "accepted_CI6_ee1_sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+      "actual_R2_sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/native_entry.py",
+      "cc910_sha256": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+      "accepted_CI6_ee1_sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+      "actual_R2_sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/native_systemd.py",
+      "cc910_sha256": "6753dd690e22e6655ebc67d8d6ef083c864f8cf10fe2f9027e23eb79bba8a0c7",
+      "accepted_CI6_ee1_sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89",
+      "actual_R2_sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/native_transaction.py",
+      "cc910_sha256": "60f471e80c6953feaf2178c1a9b45c1422c9f902783b5989b073494d6bba75cf",
+      "accepted_CI6_ee1_sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+      "actual_R2_sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/native_trust.py",
+      "cc910_sha256": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+      "accepted_CI6_ee1_sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+      "actual_R2_sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    },
+    {
+      "path": "scripts/friday-operator/SOURCE.json",
+      "cc910_sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+      "accepted_CI6_ee1_sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+      "actual_R2_sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": true
+    },
+    {
+      "path": "scripts/friday-operator/NATIVE-SOURCE.json",
+      "cc910_sha256": "0ddb6792dba253be6a1f93e8b917c1369cdc95e8d7566db20750f31e7cc64dec",
+      "accepted_CI6_ee1_sha256": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1",
+      "actual_R2_sha256": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1",
+      "R2_equal_CI6_ee1": true,
+      "cc910_same_as_accepted": false
+    }
+  ],
+  "source_narrow_acceptance": {
+    "B1_B2": "ACCEPT_NARROW_B1_B2 source; final integrated full matrix pending",
+    "R3": "Production correction narrowly accepted by Pi; both independent envelope probes GREEN0calls on8cd7 SHA exact",
+    "C1": "Delivered/applied ACCEPT_NARROW_C1_WIRE_Q2, root old5 PASS",
+    "same_injection_fixed": "PASS actual same injection final6sha,9.910s,seq9durable/rootprefix/zeroIO18,foreignbytesinodeexact,nextManagerMutationStopped true"
+  },
+  "CI6": {
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+    "status": "PASS_FOUR_SAME_TREE_CI_NATIVE_CONSUMER_AND_CLEANUP",
+    "jobs": [
+      {
+        "id": 119916335684,
+        "name": "fast",
+        "runnerId": 118,
+        "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+        "rawLogSha256": "55e3bcd0d1c7bf4be783fb198ccea87fc1a80c530d3568d39dd829c88fd15085"
+      },
+      {
+        "id": 119916334984,
+        "name": "friday-cards",
+        "runnerId": 116,
+        "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+        "rawLogSha256": "d9a5401abf5501d63e373dd1dd0e4d96adb3710e8a272de45e54a68a9eb8b87b"
+      },
+      {
+        "id": 119916335388,
+        "name": "bug45",
+        "runnerId": 117,
+        "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+        "rawLogSha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12"
+      },
+      {
+        "id": 119916335004,
+        "name": "friday-operator",
+        "runnerId": 115,
+        "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+        "rawLogSha256": "67f4680556f52792c688a7e7ae96b6e6f79ab49580e5d6e329605f3de145a4a1"
+      }
+    ],
+    "native_apply_accepted": false
+  },
+  "remaining": "Actual staging owner repo/config/protected/locks and P2 same-source native delivery; original Root TTY/bootstrap/fixture/operator-release/INDEX_ADVANCE/apply/fresh restore/close gates. New H2 full CI separately required after new product deltas.",
+  "cards_bounded_refresh": {
+    "read_main_ledger_sha256": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99",
+    "rows": [
+      {
+        "id": 50,
+        "original_status": "施工中",
+        "latest_stored_review_excerpt": "原正式05接受不簽新decoder；待R5新同版真雙審，不冒診斷子線為跨模型簽字。 R23 Codex有限元件source/證據核對通過、可送審；graph2026-10-07不涵蓋新worktree，按實際source fallback核decoder與兩comparison caller。只認RGBA兩method family且像素/尺寸/prior gates保留，非整包R5或完整decoder安全簽字；原owner最後same-source Codex/Claude及FROZEN完整entry終局尚待，不升待部署。 R28原owner最後R5已實際送636subject a511f025…8f7b，Codex真REJECT/launcher0指出獨立新#59 finally恢復缺freshaudit/dirty/pins；Claude同subject仍在途。一方接受不足、R5原上限用滿，未具部署資格。 R28補原Claude終局：同a511/636首末exact真ACCEPT/launcher0/1334秒，但Codex同版真REJECT/477秒仍有效，原root19:49已WAITING_OWNER，沒有雙ACCEPT/真releasegates。 R33已收最後R6真Codex REJECT/launcher0/255秒、1160首末0drift與原root21:00:15 ACK：新#61是phase6 aggregate/reviewer roundR6/runAllowed漏驗，並非decoder或原finally缺口本身未修；六組guard/離線五gate綠不代全包接受。當版無雙ACCEPT，R6 source凍結，禁止自開R7。 R33續收原R6終局：Claude真ACCEPT/727.1秒/launcher0、Codex真REJECT/255.4秒/launcher0，同1160首末0drift；相同phase6缺口的嚴重度判斷分歧保留。原root21:07:56 CARDS_BLOCKED，未改碼或開R7。 R33補原R6真終局：同1160/3d58 Claude ACCEPT/launcher0/727.1秒，Codex REJECT/launcher0/255.4秒；Claude亦指出相同round/runAllowed缺口但判非blocking，兩者嚴重度分歧完整保留，不由總帳推翻Codex REJECT或冒雙ACCEPT。原root21:07:56 CARDS_BLOCKED、source未改/未開R7/未造真gates。",
+        "construction_execution": {
+          "observed_at": "2026-10-21T03:10:12.389903+08:00",
+          "plan": "docs/superpowers/plans/2026-10-20-p3-completion.md",
+          "primary_task": "B2",
+          "owner": "Original EP64 binding / ASR owner; R6 STOP",
+          "M1_role": "defer",
+          "M2_role": "defer",
+          "task_status": "preserved_waiting_owner",
+          "evidence": [
+            "podcast/review/construction-execution-2026-10-21/B2/receipt.json"
+          ],
+          "acceptance": "issue status unchanged; local/source/CI/native/product receipts are distinct"
+        },
+        "source_status": "REFRESH_REQUIRED_NOT_CONFIRMED_UNIMPLEMENTED"
+      },
+      {
+        "id": 56,
+        "original_status": "施工中",
+        "latest_stored_review_excerpt": "最後R5工程審尚未送，未有新同subject雙ACCEPT；字面ACCEPT/timeout124不當真wrapper簽字。原root保留最後一輪，同packet補簽與operator封版後才送。 R28原owner最後R5已實際送636subject a511f025…8f7b，Codex真REJECT/launcher0指出獨立新#59 finally恢復缺freshaudit/dirty/pins；Claude同subject仍在途。一方接受不足、R5原上限用滿，未具部署資格。 R28補原Claude終局：同a511/636首末exact真ACCEPT/launcher0/1334秒，但Codex同版真REJECT/477秒仍有效，原root19:49已WAITING_OWNER，沒有雙ACCEPT/真releasegates。 R33已收最後R6真Codex REJECT/launcher0/255秒、1160首末0drift與原root21:00:15 ACK：新#61是phase6 aggregate/reviewer roundR6/runAllowed漏驗，並非decoder或原finally缺口本身未修；六組guard/離線五gate綠不代全包接受。當版無雙ACCEPT，R6 source凍結，禁止自開R7。 R33續收原R6終局：Claude真ACCEPT/727.1秒/launcher0、Codex真REJECT/255.4秒/launcher0，同1160首末0drift；相同phase6缺口的嚴重度判斷分歧保留。原root21:07:56 CARDS_BLOCKED，未改碼或開R7。 R33補原R6真終局：同1160/3d58 Claude ACCEPT/launcher0/727.1秒，Codex REJECT/launcher0/255.4秒；Claude亦指出相同round/runAllowed缺口但判非blocking，兩者嚴重度分歧完整保留，不由總帳推翻Codex REJECT或冒雙ACCEPT。原root21:07:56 CARDS_BLOCKED、source未改/未開R7/未造真gates。",
+        "construction_execution": {
+          "observed_at": "2026-10-21T03:10:12.389903+08:00",
+          "plan": "docs/superpowers/plans/2026-10-20-p3-completion.md",
+          "primary_task": "B2",
+          "owner": "Original EP64 binding / ASR owner; R6 STOP",
+          "M1_role": "defer",
+          "M2_role": "defer",
+          "task_status": "preserved_waiting_owner",
+          "evidence": [
+            "podcast/review/construction-execution-2026-10-21/B2/receipt.json"
+          ],
+          "acceptance": "issue status unchanged; local/source/CI/native/product receipts are distinct"
+        },
+        "source_status": "REFRESH_REQUIRED_NOT_CONFIRMED_UNIMPLEMENTED"
+      },
+      {
+        "id": 59,
+        "original_status": "施工中",
+        "latest_stored_review_excerpt": "最後R5 Codex真REJECT/launcher0/636files首末exact，subject a511f025…8f7b。Claude原同subject審仍在途，沿原worker自然收結果、不重派。一方接受也不能覆蓋此blocking。20GREEN是最小修正提案，不是新工程雙ACCEPT。 R28補原Claude終局：同a511/636首末exact真ACCEPT/launcher0/1334秒，但Codex同版真REJECT/477秒仍有效，原root19:49已WAITING_OWNER，沒有雙ACCEPT/真releasegates。 R33已收最後R6真Codex REJECT/launcher0/255秒、1160首末0drift與原root21:00:15 ACK：新#61是phase6 aggregate/reviewer roundR6/runAllowed漏驗，並非decoder或原finally缺口本身未修；六組guard/離線五gate綠不代全包接受。當版無雙ACCEPT，R6 source凍結，禁止自開R7。 R33續收原R6終局：Claude真ACCEPT/727.1秒/launcher0、Codex真REJECT/255.4秒/launcher0，同1160首末0drift；相同phase6缺口的嚴重度判斷分歧保留。原root21:07:56 CARDS_BLOCKED，未改碼或開R7。 R33補原R6真終局：同1160/3d58 Claude ACCEPT/launcher0/727.1秒，Codex REJECT/launcher0/255.4秒；Claude亦指出相同round/runAllowed缺口但判非blocking，兩者嚴重度分歧完整保留，不由總帳推翻Codex REJECT或冒雙ACCEPT。原root21:07:56 CARDS_BLOCKED、source未改/未開R7/未造真gates。",
+        "construction_execution": {
+          "observed_at": "2026-10-21T03:10:12.389903+08:00",
+          "plan": "docs/superpowers/plans/2026-10-20-p3-completion.md",
+          "primary_task": "B2",
+          "owner": "Original EP64 binding / ASR owner; R6 STOP",
+          "M1_role": "defer",
+          "M2_role": "defer",
+          "task_status": "preserved_waiting_owner",
+          "evidence": [
+            "podcast/review/construction-execution-2026-10-21/B2/receipt.json"
+          ],
+          "acceptance": "issue status unchanged; local/source/CI/native/product receipts are distinct"
+        },
+        "source_status": "REFRESH_REQUIRED_NOT_CONFIRMED_UNIMPLEMENTED"
+      },
+      {
+        "id": 61,
+        "original_status": "施工中",
+        "latest_stored_review_excerpt": "真Codex R6 REJECT，launcher exit0/255.435秒，同subject3d58cb64def5f34bd559646a9b55e8d222534ab9f8d5dbf2cd0e6baf9dc936b6、1160檔首末0drift；原root ACK未改source。Claude同subject仍由原owner收自然終局，一方ACCEPT也不覆蓋blocking；尚無新同版雙ACCEPT。 R33續收原R6終局：Claude真ACCEPT/727.1秒/launcher0、Codex真REJECT/255.4秒/launcher0，同1160首末0drift；相同phase6缺口的嚴重度判斷分歧保留。原root21:07:56 CARDS_BLOCKED，未改碼或開R7。 R33補原R6真終局：同1160/3d58 Claude ACCEPT/launcher0/727.1秒，Codex REJECT/launcher0/255.4秒；Claude亦指出相同round/runAllowed缺口但判非blocking，兩者嚴重度分歧完整保留，不由總帳推翻Codex REJECT或冒雙ACCEPT。原root21:07:56 CARDS_BLOCKED、source未改/未開R7/未造真gates。",
+        "construction_execution": {
+          "observed_at": "2026-10-21T03:10:12.389903+08:00",
+          "plan": "docs/superpowers/plans/2026-10-20-p3-completion.md",
+          "primary_task": "B2",
+          "owner": "Original EP64 binding / ASR owner; R6 STOP",
+          "M1_role": "defer",
+          "M2_role": "defer",
+          "task_status": "preserved_waiting_owner",
+          "evidence": [
+            "podcast/review/construction-execution-2026-10-21/B2/receipt.json"
+          ],
+          "acceptance": "issue status unchanged; local/source/CI/native/product receipts are distinct"
+        },
+        "source_status": "REFRESH_REQUIRED_NOT_CONFIRMED_UNIMPLEMENTED"
+      }
+    ],
+    "R6_outcome": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r7-final-r6/engineering-r6-final-outcome.json",
+      "head": "a28a299e8c356300115ce63ee5e92895ea8b008b",
+      "status": "CARDS_BLOCKED",
+      "blockingReason": "phase6 gate omits aggregate/reviewer round R6 and runAllowed checks",
+      "offline": {
+        "resultSha256": "d3e16838a4fef7da8a085ce4aaaf5dd6962dae1ff8bfe4fb27cd4ede99652b22",
+        "fiveGates": 0,
+        "c1c2": 0,
+        "runtimeFilesPreserved": 6185,
+        "newModels": 0
+      }
+    },
+    "meaning": "Stored ledger explicitly says decoder and original finally were repaired; R6 blocker was phase6 authority. No fresh mapping of those cards candidate source files to actual R2 was established here; do not label four components unimplemented or automatically redispatch."
+  }
+}

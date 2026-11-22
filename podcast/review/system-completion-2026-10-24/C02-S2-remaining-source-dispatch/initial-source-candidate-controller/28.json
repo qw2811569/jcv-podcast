@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--cached",
+    "--name-only",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d"
+  ],
+  "temporary_index": true,
+  "started_at_utc": "2026-10-24T17:51:48.230447+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.240878+00:00",
+  "elapsed_ns": "10454656",
+  "exit": 0,
+  "stdout_bytes": 889,
+  "stdout_sha256": "43309271cf2e86527d09d9c9a0c94b3b294154da55660552dee5eebb0ff4d32a",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,1295 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+Root續原Pi，唯讀exact ABI v2覆核，不讀外部、不用工具、不寫不派。現K unique final UNKNOWN未接受、P0新Source候選因缺durable grant/freeze已Root REJECT，執行上游門不鬆。請只核v2是否落實你前5mods，特別6th fixedstep API、Wmutex/await/freshpermit、完整閉schema/Doc UTF16/strictUSTAR/sameverifiedbytes、正常producer→consumer機械可行。原formal own UID1001 get_document完整＋原CSE GET200都已真讀回，舊401保，不新user依賴。
+請裁ADOPT_MODS或REJECT；只點仍實質阻斷Source-only獨立T施工的exact介面缺項，無新增平台/泛型callback/泛IO API。Source-only T可在上游未接受時私有施工，0exec、tests不由產品作者改；之後T與產品各4dev+final1仍0proposal，不授提前執行/採用/CI/native製稿。Root已實讀v2plan全與所有API/fs/archive/doc/backend/normaldomainbridge，schema全部以下附。尤其原W withNativeWriterMutex(async permit=>...)是否足夠作M ownnamespace效果每批admission？不收caller effects，originalWprivate WeakMap只W內可核；如欠具体readpermit核API，請只封最小接縫不要新writer。
+
+FULL desktop-native-normal-route-v2-plan.md 12166B SHA5cdad94dee09afc70d0a3d969ff1572f9f843e703132a2d03eb7b80b636cd37f
+# Native normal route v2：exact ABI／Source-only
+
+Root 已採原兩個產品檔內新增固定 `runNativeDeliveryStep`，總共六個 exports。本文與同名 `abi.json` 是下一張獨立測試工單的介面；現在 **0 Source、0 執行、0 API、0 模型**，不等於 Native 正常製稿已通。
+
+產品 proposal 仍僅 `podcast/tools/lib/podcast-native-desktop-route.mjs`、`podcast/tools/native-desktop-packet-verify.py`。W/P/Q/Inbox/舊 RawSDK 不在本票 owner。v1 原件與負件保留，所有 nested exact keys、return union、數字錯碼以 v2 JSON 為機器可讀權威。舊 RawSDK 14 IO PASS／Source REJECT 不接回本方案。
+
+## 六個固定 API
+
+| API | 型別與 options | 效果與完成條件 |
+|---|---|---|
+| `sealNativeDelivery` | async；`{podcastDir,writerRef,phaseRef,packetRef,stagingRoot,routeRef}` | 原 full reader 核完整 packet；安全建 archive／fragments／verifier／immutable delivery。`NATIVE_DELIVERY_SEALED`，精確既有 closure 回 `NATIVE_DELIVERY_NOOP`。無網路或模型。 |
+| `bindNativeUploadResults` | async；`{deliveryRef,uploadResultsRef}` | 只接受同 namespace、同 committed attempts 的完整 fragment＋verifier results；產 final manifest。manifest 自身成功上傳後 attachments 才完整。`NATIVE_UPLOADS_BOUND/NOOP`，不自行上傳。 |
+| `buildNativeManufactureRequest` | async；`{deliveryRef,ingressReceiptRef}` | 真 ingress ACK＋完整 0turn terminal、原 CSE idle 才產 Root 封存 prompt 與固定 launcher argv；`NATIVE_MANUFACTURE_REQUEST_READY/NOOP`，不 launch。 |
+| `decodeNativePrimaryProposal` | async；`{deliveryRef,nativeCreateInputRef,fullDocumentResponseRef,docMetadataRef}` | 所有 input 必須是 own read-primary 步驟的固定 artifact，從同一實際 native events 找 create result；驗全 Doc／字串／context 後產 proposal／精確 UTF8 files。`PRIMARY_PROPOSAL_VERIFIED/NOOP`；不代 W adopt。 |
+| `readNativeDeliveryState` | **sync readonly**；`{routeRef,writerRef,phase,revision}` | 錨定固定 namespace，只讀完整 journal；回 closed 四欄 state refs 或 `NATIVE_ROUTE_UNKNOWN`。無 lock creation、auth、spawn、HTTP；不宣稱 remote fresh 或授新 attempt。 |
+| `runNativeDeliveryStep` | async；`{routeRef,writerRef,deliveryRef,step}` | 唯一 external attempt owner。step closed union 見下；回 `NATIVE_STEP_COMMITTED/NOOP`、`NATIVE_QUERY_SUBMITTED`、`AUTH_WAITING`、`NATIVE_ROUTE_BUSY/UNKNOWN`。不收 callbacks、host、URL、path、env、credential 或 arbitrary payload。 |
+
+除 readonly inspect 外，所有 local writes 也有 immutable fixed intent；任何 unsafe path、半成品、未知 attempt 優先停。輸入錯誤為 `NativeRouteError`，own code／operation／local_status 與固定訊息 `NATIVE_ROUTE_<number>`，沒有 provider exception cause／str。各 exact return keys 與 null 規則在 JSON，不以解說字串代 union。
+
+## 單一 attempt owner 與 durable cursor
+
+`step` 僅 `{kind:'upload-fragment',index:0|1}`、`{kind:'upload-verifier'}`、`{kind:'upload-manifest'}`、`{kind:'ingress'}`、`{kind:'query'}`、`{kind:'read-primary'}`，或 `{kind:'reconcile-known',operation,index}`（非 fragment 的 index 必 null）。target／payload／event UUID／promptRef 全由 own sealed artifacts 推導；caller 不能換 namespace 或提供新身份。
+
+固定 journal：Root-sealed `journal_root/<authority_binding_id>/<owner_id>/{research,writing-r0,writing-r1}`。葉集合 `binding.json,delivery.json,transport.lock,objects/,intents/,receipts/`。writer/request/output root 首次 pin，config hash、nonce、requestId 改變不能換根重做。cursor 為 seal→fragment0→可選 fragment1→verifier→bind(final manifest)→manifest upload→ingress→build request→query submitted→真 terminal→read primary→decode。前一完整 immutable receipt 才能推下一步；不能 caller status 直接跳步。
+
+所有效果批次 **先取 own anchored transport flock，再短持原 W worker mutex＋fresh checked permit**。transport flock 用真正 numeric fd 形式，跨單 step await 持有；等待網路／原 launcher 時放 W mutex。完成另取 **新的** W permit，核同 original PENDING intent、host、UID、namespace generation；不復用 await 前的過期 handle，不自行仿造 W journal。
+
+每個 intent／artifact `O_EXCL|O_RDWR|O_NOFOLLOW|O_NONBLOCK`、nlink=1。同 fd write→file fsync→explicit offset0 完整讀回＋EOF＋size/SHA／generation/name identity→parent dir fsync，fd 全程保留；祖先 dirfd 持有 fresh check。immutable receipt append，不覆原 intent。crash、timeout、斷線、未知或部分成功先 UNKNOWN，禁止按 absence 重傳／換 UUID／換 Doc／重 query／換根。只在已驗 own private namespace 記安全 audit；W drift 後不能用 audit 推進 W。cleanup 必 finally、有界、次錯不得遮主錯。
+
+完整 NOOP 先核原 local closure，**0 auth／spawn／HTTP／mutation**。NOOP 只證本機既有 step，不能當 Doc remote fresh。known-ID reconcile 最多一次 logical group，無 ID 不能 title search；不能用讀不到當重送理由。query ACK 僅 `SUBMITTED`，不能 complete W；真正 terminal＋verifier＋create result 才能 query COMMITTED。
+
+missing／expired own OAuth 在新 attempt 前 `AUTH_WAITING`；原 PENDING 優先 UNKNOWN。v2 **不自動 refresh**。Root 可另記帳授一次既有 own `claude mcp list` metadata 沿原 grant 續期；本票不新 OAuth／login／搬 credential。已發出 request 的 401 仍 UNKNOWN，不能因 token 變新重送。
+
+## 完整閉合資料鏈
+
+JSON 逐件封 `context/request_ref`、delivery、member、fragment、upload result/result set、UUID manifest、attachment、ingress input/receipt、native events、query ACK、manufacture result、verifier receipt、native create input/result、Doc metadata/full body/tab/paragraph/run、primary envelope、proposal、intent/receipt、安全 error。每個 exact_keys recursively closed，arrays 完整有序；未知 provider 欄只在 RAM 解析，不整包存 journal。
+
+context 始終同原 writer owner／subject／A、phase／原 packet ID、provider correlation、revision／parent、首次 requestId／nonce。`request_ref` 必取原 W raw artifact：raw bytes/SHA 與 parse 後原 canonical request digest 分帳，不能把 pretty JSON SHA 硬比 canonical SHA。P0/P1 原 packet ID 不重造；transport manifest digest 只辨傳輸。providerRef 的 correlation 不冒平台 native runID；平台未供仍 null。
+
+upload 只從官方 HTTP201 `file_uuid` 投影，known UUID GET 完整 bytes 比 held source；exact fragments＋verifier＋final manifest 一個不少、不重複。ingress 固定原 CSE/session、`shouldQuery:false`、actual UUID/file names/hash/size。此旗標不保證整段服務端 0model，須真 terminal/usage，非預期工作停止下一 query。
+
+原 native create seq270／result271 真 profile：`tool_result.content` 是完整 JSON **string**；strict parse 只投影 `id,mimeType,parentId`，並以 actual tool_use.id／tool_result.tool_use_id 綁定。禁止從助理文字猜 DocID、保存 owner／viewUrl／resourceUri。create input exact 四欄 `contentMimeType,parentId,textContent,title`；parent 固定 exchange，actual textContent 是新生成 primary 的權威。research `files` 恰 research-pack.md；writing 恰三份 raw，不能丟欄／裁 source。
+
+## Archive 與同 bytes 執行
+
+維持 compressed **32MiB**、regular file payload 合計 **256MiB**、**1024** members、單 member **32MiB**，fragment≤16MiB／最多二份。合法來源超限整拒，不能截輸入。gzip 僅單 stream，CRC/ISIZE/EOF／後綴都核；每次產出解壓 bytes 即計量，不能等解完才算。
+
+USTAR regular-only，512-byte header checksum／magic／octal sizes 嚴核；禁 links、PAX/GNU/sparse/special/directory、alias／traversal／重複或額外 member。每份 data exact size，0..511 padding 全零；恰兩個512零 end blocks，再只允到**第一個10240-byte record boundary**的零 padding（0..9728），後面即使全零也拒。payload、header、padding、end 另計。保守 stream ceiling `ceil512(268435456+1024*(512+511)+1024+10239)=269494272`，各分項仍獨立更嚴。
+
+Root bootstrap 已存在的正確形式必保：held ancestor/fd 完整核 verifier bytes＋EOF＋generation，再 `exec(compile(verified_bytes,constant_label,'exec'),fixed_globals)` **執行同份 bytes**。不能 hash 後改 `python <pathname>`。先 private spool 完整驗 gzip/tar/member closure 再依 anchored dirfd 抽至 private native root，全 member/hash 完成才 publish；不是第二 W/Q authority。
+
+## Full Doc 與文字 byte 規則
+
+真 installed RPC：`mcpServer/tool/call`、server 由已封 inventory 實得 `codex_apps`。`google_drive.get_file_metadata({fileId:id,fields:'id,name,mimeType,parents'})`；`google_drive.get_document({document_id:id})`，**omit fields/document_url** 取 full resource。依真 flattened `tabs[].body` profile，不猜 REST documentTab；若 raw top body 與 tab body 都有，整個 parsed body 必相等才投影，兩份不得優先選一份或串接。normalized UTF16 ranges 無 hole/overlap，nonBMP 算兩 units；不支援節點或缺頁拒。
+
+全文必等於 **actual native create input textContent＋恰一個獨立 structural LF**；不 trim/rstrip、不 normalize Unicode/CRLF/BOM/尾 LF。parse JSON 一次、字串 encode UTF8 一次。原 input bytes、外層結構 LF、inner files 分帳。原模型 create 前把 NFD 改 NFC 的負件保留；新正例必從 actual input 本身保留 NFD、CRLF、inner BOM、尾 LF、nonBMP，再驗 Doc UTF16／UTF8 exact，不能用 earlier expected 代 actual input。
+
+第一次完整 DocID/revision freeze；後續 revision/body 改變拒，不能更新 receipt 或覆寫 Doc。client cap：1,000,000 UTF16 units、primary JSON／inner UTF8 合計各4MiB、full provider response256MiB。**服務端完整回覆容量仍 UNKNOWN**；小 Doc 正例不能代容量，超量／不完整 UNKNOWN，不重買模型生成小版。
+
+## 錯誤、證據與有限驗收
+
+journal error 只封 local numeric code、operation、HTTP/RPC numeric status、固定類別、body byte count、`body_saved:false`。範圍1000–1600見 JSON enum。raw provider body／URL／header／exception str／stack／token／秘密 hash 不入 journal；完整 safe projection 失敗 typed 缺件，不能暗降 schema。approved primary 商業內容另按精確 schema 保存。
+
+新正式原件：own UID1001 full get_document／full UTF16／三份 UTF8 SHA 已 exact；既有 own CLI metadata 沿原 grant 續期後 expired=false，原 same CSE GET HTTP200/idexact/active/idle，0model／0新 session／0新 login。舊401／expired原件保留。此為 **formal headless fullDoc＋own sameCSE metadata access**，不代部署版本、runtime、正式製稿或手機排程成功。具名原件及SHA在JSON formal_evidence。
+
+獨立 T／product 各 `4dev+final1` 僅待 Root 封的新 scope 提案，現在全0；不重置舊 UNKNOWN/RED。先 genuine 正常完整 P0→研究 primary→原 T/W accepted→同 parent P1→raw3→lineage→complete→真 B normal/future；golden 不能 reference 代 SUT。包括 twoOS 實競、intent後 crash→upload/query0、NOOP0auth/spawn、samebytes swap、USTAR bomb/end/trailing、所有 context closure、Doc mirrors／revision／Unicode、完整 source容量邊界。dev/final 同完整 suite，final 前 freeze、final後停，Source問題不能只補弱測。
+
+Done：Root/Pi exact ABI＋獨立 frozen tests 採納、同 source 全套 final、原 domain/full same-tree CI、真 native normal whole-byte/Doc/member/return receipts。製稿仍沿原 launcher／原 CSE 單 writer；P.stageNativeResearchReturn、W.stageNativeWritingRaw3／complete、真 B consume 的原界線保留。拒件／rollback：停該 scope，保 immutable intent／negative／old caps，只 readonly known-ID reconcile；不 rollback 已發生服務端 mutation、不自刪 Doc／UUID、不改 W/P／正式 state。全部採納與製稿執行仍等 Root 具名 GO。
+
+END
+
+FULL desktop-native-normal-route-v2-abi.json 50991B SHA50ea0f8fde6beccbe1438afd260b32aa810f3dacb8d964bac62236f7a1cbf7dd
+{
+  "schema": "podcast-native-normal-route-exact-plan/v2",
+  "status": "METADATA_EXACT_SOURCEONLY_DISPATCH_PROPOSAL_ROOT_SIX_APIS_ADOPTED_EXECUTION_NOT_GRANTED",
+  "utc": "2026-10-27T11:41:37.742502+00:00",
+  "v1_preserved": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-native-normal-route-v1-plan.md",
+      "bytes": 12972,
+      "sha256": "716c3e92120e313806fc5fcf9cd3586bbbba9dc4365e11d11d9fc6929eacd61d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-native-normal-route-v1-abi.json",
+      "bytes": 27429,
+      "sha256": "f83c7a48ac1c1b12a7916ccd284e40e3226d7ba93a18bd419a4a5a51e91de712"
+    }
+  ],
+  "Root_Pi_modifications": "triad/k-inode-product-source-and-native-adapter-plan/report.md Part2 items1..5",
+  "owner_files": [
+    "podcast/tools/lib/podcast-native-desktop-route.mjs",
+    "podcast/tools/native-desktop-packet-verify.py"
+  ],
+  "owner_boundary": "M only existing proposed lib/podcast-native-desktop-route.mjs + native-desktop-packet-verify.py. No W/P/Q/Inbox/P1/P2/oldRawSDK edits. Root retains launch/cap decisions, backend uses only own existing endpoint/auth; Source-only tests proposed separately before product.",
+  "extra_api_decision": "Root adopted exactly runNativeDeliveryStep, total6 within same2 proposed files. No Source/execute GO; no additional lifecycle writer/pathname journal.",
+  "schemas": {
+    "file_ref": {
+      "exact_keys": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "types": {
+        "path": "role-derived physical absolute private file",
+        "bytes": "nonnegative safe integer; zero legal only explicitly allowed business blob",
+        "sha256": "lower hex64 actual entire bytes"
+      }
+    },
+    "context": {
+      "exact_keys": [
+        "route_ref",
+        "writer_ref",
+        "request_ref",
+        "phase_ref",
+        "packet_ref",
+        "provider_ref",
+        "delivery_request_id",
+        "revision",
+        "parent_digest",
+        "nonce"
+      ],
+      "binding": "request_ref is exact actual readonly W raw request artifact. Independently hash its complete original raw bytes; parse then original canonical request digest must equal writer.request_sha256, never compare raw prettyJSON SHA directly with canonical digest. All writer owner/subject/A, phase_ref.packet_ref==packet_ref. Research revision/parent=null; writing r0 parent=null; r1 exact actual r0 digest. First delivery_request_id, outputRoot and actual request_ref pin before effects. Provider correlation is not actual native run attestation; native runID stays null."
+    },
+    "route": {
+      "exact_keys": [
+        "schema",
+        "host",
+        "uid",
+        "podcast_root",
+        "authority_binding_id",
+        "launcher",
+        "native_cse",
+        "local_session",
+        "native_base",
+        "exchange_id",
+        "journal_root",
+        "packet_root"
+      ],
+      "schema_value": "podcast-native-route/v2",
+      "launcher_keys": [
+        "path",
+        "version",
+        "binary_sha256"
+      ],
+      "policy": "Root-sealed existing host metadata, no auth values/config writes. Fixed journal/packet roots outside all P3/authority/source/external checkout protected roots; semantic identity cannot change with route file hash/nonce. Existing CSE/session only. Root fixed route path is outside caller API; root protected policy includes all authority/P3/externalcheckout/source roots and ancestor/descendant overlap. Host/UID must be actual own endpoint. No auth values in route."
+    },
+    "delivery": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "archive_ref",
+        "members",
+        "fragments",
+        "verifier_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-delivery/v2",
+      "members": "ordered member[]",
+      "fragments": "ordered local_fragment[]",
+      "immutable": "pre-UUID snapshot; final packet manifest is a distinct immutable receipt, never overwrite this descriptor"
+    },
+    "member": {
+      "exact_keys": [
+        "index",
+        "archive_path",
+        "bytes",
+        "sha256"
+      ],
+      "types": {
+        "index": "0..N-1 integer",
+        "archive_path": "relative packet/ safe USTAR path, unique incl alias/casefold/NFC collision key",
+        "bytes": "0..32MiB integer",
+        "sha256": "full actual bytes"
+      }
+    },
+    "local_fragment": {
+      "exact_keys": [
+        "index",
+        "offset",
+        "file_ref"
+      ],
+      "types": {
+        "index": "0..1",
+        "offset": "0 then previous end",
+        "file_ref": "exact same-fd archive slice bytes <=16MiB"
+      }
+    },
+    "uploaded_file": {
+      "exact_keys": [
+        "role",
+        "index",
+        "file_uuid",
+        "file_name",
+        "bytes",
+        "sha256"
+      ],
+      "role": [
+        "fragment",
+        "verifier",
+        "manifest"
+      ],
+      "identity": "UUID from one HTTP201 parsed field file_uuid, knownUUID GET full length/hash/bytes equal original held snapshot; UUID unique; role/index/name/header match predeclared closure"
+    },
+    "upload_result": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "operation",
+        "ordinal",
+        "http_status",
+        "file",
+        "known_get",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-upload-result/v2",
+      "operation": [
+        "upload-fragment",
+        "upload-verifier",
+        "upload-manifest"
+      ],
+      "http_status": 201,
+      "known_get_keys": [
+        "http_status",
+        "bytes",
+        "sha256",
+        "equal"
+      ],
+      "known_get_values": {
+        "http_status": 200,
+        "equal": true
+      },
+      "policy": "Only fixed backend runNativeDeliveryStep may create this artifact in its derived role path; extra/unclassified body not persisted."
+    },
+    "upload_results": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "results"
+      ],
+      "schema_value": "podcast-native-upload-results/v2",
+      "closure": "Before bind: exact fragment count + exactly one verifier, no manifest yet. After final manifest upload: exact original fragments + verifier + manifest. No duplicate index/UUID/name or extra member; compare each result to committed attempt/ref, never trust a free-standing caller receipt."
+    },
+    "packet_manifest": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "native_cse",
+        "local_session",
+        "archive",
+        "members",
+        "fragments",
+        "verifier"
+      ],
+      "schema_value": "podcast-native-uuid-packet/v2",
+      "archive_keys": [
+        "format",
+        "bytes",
+        "sha256",
+        "expanded_file_bytes",
+        "tar_bytes",
+        "member_count"
+      ],
+      "fragment_keys": [
+        "index",
+        "offset",
+        "file_uuid",
+        "file_name",
+        "bytes",
+        "sha256"
+      ],
+      "verifier_keys": [
+        "file_uuid",
+        "file_name",
+        "bytes",
+        "sha256"
+      ],
+      "binding": "context includes request_ref exact from delivery. members exact original P0/P1 manifest+all copies. Final manifest generated only from genuine committed upload closure; native CSE/session equal route; outer digest is transport only, never new packet/subject/counter."
+    },
+    "attachment": {
+      "exact_keys": [
+        "file_uuid",
+        "file_name",
+        "is_image",
+        "sha256",
+        "file_size"
+      ],
+      "is_image": false
+    },
+    "ingress_input": {
+      "exact_keys": [
+        "uuid",
+        "session_id",
+        "type",
+        "parent_tool_use_id",
+        "message",
+        "shouldQuery",
+        "file_attachments"
+      ],
+      "type": "user",
+      "parent_tool_use_id": null,
+      "shouldQuery": false,
+      "message_keys": [
+        "role",
+        "content"
+      ],
+      "closure": "ordered exact fragments then verifier then final manifest; all actual returned UUIDs/whole bytes; no extra attachment or arbitrary filename. event UUID pinned once in durable intent."
+    },
+    "ingress_receipt": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "event_uuid",
+        "session_id",
+        "sequence",
+        "duplicate",
+        "terminal",
+        "attachments_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-ingress-receipt/v2",
+      "terminal_keys": [
+        "sequence",
+        "num_turns",
+        "duration_api_ms"
+      ],
+      "types": {
+        "sequence": "nonnegative integer actual native event",
+        "duplicate": "boolean actual ACK field",
+        "terminal.num_turns": "nonnegative integer actual result"
+      },
+      "rule": "shouldQueryfalse not a free/no-model guarantee. Unexpected model/tool work or missing full result -> UNKNOWN stop next query, retain actual numeric usage, no resend."
+    },
+    "native_event": {
+      "exact_keys": [
+        "sequence",
+        "event_uuid",
+        "session_id",
+        "kind",
+        "parent_tool_use_id",
+        "tool_id",
+        "tool_name",
+        "input_ref",
+        "result_ref",
+        "num_turns",
+        "duration_api_ms"
+      ],
+      "kinds": [
+        "submitted-user",
+        "bash-verifier-use",
+        "bash-verifier-result",
+        "drive-create-use",
+        "drive-create-result",
+        "terminal"
+      ],
+      "nulls": "Non-applicable fields explicitly null; tool_name enum Bash or mcp__Google_Drive__create_file only for relevant events; no assistant private thinking/raw text/unknown payload persists."
+    },
+    "native_events": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "events",
+        "complete",
+        "page_count",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-events/v2",
+      "complete": "actual bounded original-CSE authenticated readback; chronological unique IDs/seq, exact prompt nonce/hash and tool-use/result parents. Gaps/missing terminal/unexpected mutation reject UNKNOWN, no inferred source/paid0."
+    },
+    "native_create_input": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "event_sequence",
+        "tool_id",
+        "tool_name",
+        "arguments"
+      ],
+      "schema_value": "podcast-native-create-input/v2",
+      "tool_name": "mcp__Google_Drive__create_file",
+      "arguments_keys": [
+        "contentMimeType",
+        "parentId",
+        "textContent",
+        "title"
+      ],
+      "contentMimeType": "text/plain",
+      "parentId": "original exchange",
+      "title": "Root-derived unique immutable phase/revision title",
+      "textContent": "actual native tool argument string; newly generated primary, not assumed earlier local bytes"
+    },
+    "native_create_result": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "event_sequence",
+        "parent_tool_id",
+        "document_id",
+        "mime_type",
+        "parent_ids"
+      ],
+      "schema_value": "podcast-native-create-result/v2",
+      "rule": "Actual pinned native seq271 tool_result.content is complete JSON STRING. Strict parse, project only id->document_id,mimeType->mime_type,parentId->[parent_ids]; parent_tool_id equals seq270 tool_use.id. Reject ambiguous/malformed/missing result, no assistant-prose ID/search. Match actual metadata/get_document ID, GoogleDoc MIME and singleton exchange. Never persist owner/resourceUri/viewUrl/provider extras."
+    },
+    "doc_metadata": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "document_id",
+        "mime_type",
+        "parent_ids",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-doc-metadata/v2",
+      "mime_type": "application/vnd.google-apps.document",
+      "parent_ids": "exact singleton exchange",
+      "projection": "Known get_file_metadata structuredContent id; parent_ids or parents declared aliases, mimeType or mime_type declared aliases; if both present require equal. Unknown/missing/typed mismatch -> numeric schema error. Do not store URLs/permissions/arbitrary fields."
+    },
+    "text_run": {
+      "exact_keys": [
+        "start",
+        "end",
+        "text"
+      ],
+      "types": {
+        "start": "nonnegative safe integer UTF16 index",
+        "end": "safe integer greater than start",
+        "text": "Unicode scalar string; UTF16 unit count==end-start"
+      }
+    },
+    "paragraph": {
+      "exact_keys": [
+        "start",
+        "end",
+        "runs"
+      ],
+      "coverage": "runs contiguous start..end; no empty holes/overlaps; run text ends with actual document paragraph LF where supplied, no fabricated text"
+    },
+    "body": {
+      "exact_keys": [
+        "section_end",
+        "paragraphs"
+      ],
+      "section_end": 1,
+      "coverage": "section break only before index1, no tables/inline objects or extra nontext nodes; text paragraphs contiguous from1 to complete end; no duplicate/body mirror concatenation"
+    },
+    "tab": {
+      "exact_keys": [
+        "tab_id",
+        "index",
+        "parent_tab_id",
+        "body"
+      ],
+      "profile": "observed flattened get_document tabs; exactly one intended text-bearing tab; Root ID/index pinned from actual response, parent null for sole tab"
+    },
+    "full_document": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "document_id",
+        "revision_id",
+        "top_body",
+        "tabs",
+        "raw_mirrors_equal",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-full-document/v2",
+      "rule": "Fixed full get_document, no fields selector. top_body null or body; tabs exactly sole tab. If original raw top body and tab body both nonnull, compare their ENTIRE original parsed body in RAM for equality before projection; store raw_mirrors_equal true only then. Canonical safe body/range projections must also equal. If one only present use it, not arbitrary preference. No provider raw JSON/URLs/style free text stored; known formatting attributes may be ignored only after raw mirror equality and unsupported node/text population validation."
+    },
+    "primary_envelope": {
+      "exact_keys": [
+        "schema",
+        "nonce",
+        "native_cse",
+        "writer_ref",
+        "phase_ref",
+        "provider_ref",
+        "delivery_request_id",
+        "revision",
+        "parent_digest",
+        "files"
+      ],
+      "schema_value": "podcast-native-primary-return/v1",
+      "files": "research exact research-pack.md; writing exact broadcast-script.md/title-and-description.md/candidate-review.md; string values only, recursive Unicode scalar validation; parse original JSON once then UTF8 once; no NFC/CRLF/BOM-inner/tailLF normalization"
+    },
+    "proposal": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "create_input_ref",
+        "create_result_ref",
+        "native_events_ref",
+        "doc_metadata_ref",
+        "full_document_ref",
+        "doc_ref",
+        "files",
+        "primary_json_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-primary-proposal/v2",
+      "doc_ref_keys": [
+        "id",
+        "revision_id",
+        "parent_id"
+      ],
+      "files": "exact role->file_ref object for phase, all hashes computed by code from actual create input strings; primary_json_ref actual textContent UTF8 bytes; proposal alone cannot grant W/source authority"
+    },
+    "attempt_intent": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "operation",
+        "ordinal",
+        "target",
+        "payload_ref",
+        "prior_step_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-attempt-intent/v2",
+      "target": "Exact schemas.attempt_target union; all values derived original closed context and artifacts, no target URL/path/env/callback. Fragment index0/1 actual; roles fixed by kind; reconciliation requires known actual ID.",
+      "payload_ref": "held immutable own bytes for upload/ingress/prompt; null only fixed readonly operations",
+      "policy": "O_EXCL exact derived intent name; same fd kept O_RDWR/NOFOLLOW/NONBLOCK through write,filefsync,explicitpos0 fullread+EOF/name identity,parentfsync; no pathname reopen accepted"
+    },
+    "step_receipt": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "operation",
+        "ordinal",
+        "intent_ref",
+        "outcome",
+        "result_ref",
+        "safe_error",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-step-receipt/v2",
+      "outcome": [
+        "COMMITTED",
+        "SUBMITTED",
+        "UNKNOWN",
+        "REJECTED"
+      ],
+      "result_ref": "Known fixed role artifact or null; SUBMITTED only actual query ACK; COMMITTED query requires genuine manufacture_result.",
+      "safe_error": "null or closed numeric local_error"
+    },
+    "local_error": {
+      "exact_keys": [
+        "code",
+        "operation",
+        "http_status",
+        "rpc_code",
+        "provider_error_class",
+        "body_bytes",
+        "body_saved"
+      ],
+      "types": {
+        "code": "fixed local integer enum",
+        "operation": "fixed enum",
+        "http_status": "null or100..599 int",
+        "rpc_code": "null or safe integer",
+        "provider_error_class": "enum NONE/AUTH/HTTP/RPC/PROTOCOL/TIMEOUT/INCOMPLETE/LOCAL_IO",
+        "body_bytes": "nonnegative safeinteger",
+        "body_saved": "always false"
+      },
+      "forbidden": "no raw provider body/URL/message/reason/exception str/stack/header/token/secret hash. Business primary/Doc content separately stored only after exact approved schema projection."
+    },
+    "query_ack": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "submitted_event_uuid",
+        "ack_sequence",
+        "duplicate",
+        "launcher_exit_code",
+        "prompt_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-query-ack/v2",
+      "rule": "Actual existing launcher ACK only; not terminal/Doc/Wcomplete. Absent terminal never authorizes another query."
+    },
+    "manufacture_result": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "query_ack_ref",
+        "native_events_ref",
+        "terminal_sequence",
+        "num_turns",
+        "duration_api_ms",
+        "verifier_receipt_ref",
+        "create_input_ref",
+        "create_result_ref",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-manufacture-result/v2",
+      "rule": "Complete actual sameCSE terminal, exact query nonce/prompt,parent tool IDs, actual verifier success/create result; actual usage not fabricated0."
+    },
+    "verifier_receipt": {
+      "exact_keys": [
+        "schema",
+        "context",
+        "archive_sha256",
+        "compressed_bytes",
+        "expanded_file_bytes",
+        "tar_bytes",
+        "members",
+        "publish_root",
+        "observed_at"
+      ],
+      "schema_value": "podcast-native-packet-verification/v2",
+      "rule": "Actual same-verifiedbytes execution output; all original ordered members/whole hashes exact. Fixed native private publishroot, never a W authority."
+    },
+    "attempt_target": {
+      "upload-fragment": {
+        "exact_keys": [
+          "role",
+          "index",
+          "file_name"
+        ]
+      },
+      "upload-verifier": {
+        "exact_keys": [
+          "role",
+          "file_name"
+        ]
+      },
+      "upload-manifest": {
+        "exact_keys": [
+          "role",
+          "file_name"
+        ]
+      },
+      "ingress": {
+        "exact_keys": [
+          "native_cse",
+          "local_session",
+          "event_uuid"
+        ]
+      },
+      "query": {
+        "exact_keys": [
+          "native_cse",
+          "local_session",
+          "event_uuid",
+          "prompt_ref"
+        ]
+      },
+      "read-primary": {
+        "exact_keys": [
+          "native_cse",
+          "document_id",
+          "create_result_ref"
+        ]
+      },
+      "reconcile-known": {
+        "exact_keys": [
+          "original_intent_ref",
+          "original_result_ref"
+        ]
+      }
+    },
+    "state_rows": {
+      "exact_keys": [
+        "state",
+        "required_refs"
+      ],
+      "states": [
+        "ABSENT",
+        "SEALED",
+        "UPLOADING",
+        "BOUND",
+        "INGRESSED",
+        "REQUEST_READY",
+        "SUBMITTED",
+        "TERMINAL",
+        "PRIMARY_READ",
+        "PROPOSAL_VERIFIED",
+        "UNKNOWN"
+      ],
+      "rule": "Internal state derived from immutable intents/receipts, not extra public readstate keys. PENDING anywhere overrides display UNKNOWN; SUBMITTED is known ACK but noncomplete and cannot resend."
+    }
+  },
+  "api": [
+    {
+      "name": "sealNativeDelivery",
+      "async": true,
+      "options_exact_keys": [
+        "podcastDir",
+        "writerRef",
+        "phaseRef",
+        "packetRef",
+        "stagingRoot",
+        "routeRef"
+      ],
+      "returns_union": {
+        "ready": {
+          "status": "NATIVE_DELIVERY_SEALED",
+          "keys": [
+            "status",
+            "delivery_ref",
+            "archive_ref",
+            "member_refs",
+            "fragment_refs",
+            "verifier_ref"
+          ]
+        },
+        "noop": {
+          "status": "NATIVE_DELIVERY_NOOP",
+          "keys": [
+            "status",
+            "delivery_ref",
+            "archive_ref",
+            "member_refs",
+            "fragment_refs",
+            "verifier_ref"
+          ],
+          "rule": "Same keys as sealed, original refs only; no invented observedAt key or refreshed timestamp. Exact complete original local closure,0writes/auth/spawn/network."
+        },
+        "busy": {
+          "status": "NATIVE_ROUTE_BUSY",
+          "keys": [
+            "status"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        }
+      },
+      "effects": "ASYNC local FS effects; own transport flock first, then short original W mutex+fresh checked permit. Genuine P/full Web reader first; archive+data+descriptor O_EXCL samefd/write/fsync/readback/dirfsync; no network/auth/model.",
+      "state_rules": "ABSENT->SEALED once. Fixed phase/revision namespace already PENDING or partial -> UNKNOWN, no absence reconstruction/second root.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    },
+    {
+      "name": "bindNativeUploadResults",
+      "async": true,
+      "options_exact_keys": [
+        "deliveryRef",
+        "uploadResultsRef"
+      ],
+      "returns_union": {
+        "bound": {
+          "status": "NATIVE_UPLOADS_BOUND",
+          "keys": [
+            "status",
+            "bound_manifest_ref",
+            "attachments_ref"
+          ]
+        },
+        "noop": {
+          "status": "NATIVE_UPLOADS_NOOP",
+          "keys": [
+            "status",
+            "bound_manifest_ref",
+            "attachments_ref"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        },
+        "busy": {
+          "status": "NATIVE_ROUTE_BUSY",
+          "keys": [
+            "status"
+          ]
+        }
+      },
+      "effects": "ASYNC local FS effects, own transport flock first then short original W mutex; only exact committed fragment/verifier attempt closure within own namespace accepted; creates immutable final manifest/binding. Does not call upload.",
+      "state_rules": "SEALED + all fragment/verifier COMMITTED -> BOUND; after manifest committed attachments exact complete closure. UUID values cannot be accepted from arbitrary caller JSON.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    },
+    {
+      "name": "buildNativeManufactureRequest",
+      "async": true,
+      "options_exact_keys": [
+        "deliveryRef",
+        "ingressReceiptRef"
+      ],
+      "returns_union": {
+        "ready": {
+          "status": "NATIVE_MANUFACTURE_REQUEST_READY",
+          "keys": [
+            "status",
+            "argv",
+            "prompt_ref"
+          ]
+        },
+        "noop": {
+          "status": "NATIVE_MANUFACTURE_REQUEST_NOOP",
+          "keys": [
+            "status",
+            "argv",
+            "prompt_ref"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        },
+        "busy": {
+          "status": "NATIVE_ROUTE_BUSY",
+          "keys": [
+            "status"
+          ]
+        }
+      },
+      "effects": "ASYNC local FS effects, own transport flock first then short original W mutex; fixed original CLI argv and prompt artifact; no launch. Ingress receipt must be own recognized committed backend artifact.",
+      "state_rules": "INGRESSED actualzeroquery terminal0turn + current originalCSE idle -> REQUEST_READY. Current actualinit/session + UUIDs derive expected paths; actual mounted bytes only proved in subsequent fixed Bash verifier, no circular preread requirement.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    },
+    {
+      "name": "decodeNativePrimaryProposal",
+      "async": true,
+      "options_exact_keys": [
+        "deliveryRef",
+        "nativeCreateInputRef",
+        "fullDocumentResponseRef",
+        "docMetadataRef"
+      ],
+      "returns_union": {
+        "verified": {
+          "status": "PRIMARY_PROPOSAL_VERIFIED",
+          "keys": [
+            "status",
+            "proposal_ref",
+            "file_refs",
+            "doc_ref"
+          ]
+        },
+        "noop": {
+          "status": "PRIMARY_PROPOSAL_NOOP",
+          "keys": [
+            "status",
+            "proposal_ref",
+            "file_refs",
+            "doc_ref"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        },
+        "busy": {
+          "status": "NATIVE_ROUTE_BUSY",
+          "keys": [
+            "status"
+          ]
+        }
+      },
+      "effects": "ASYNC local FS effects, own transport flock first then short original W mutex; inputs must equal recognized own read-primary committed capture refs, actual native create result/events recovered from same step closure; validates and writes exact primary/file/proposal blobs once. No W adoption or provider attestation mint.",
+      "state_rules": "PRIMARY_READ->PROPOSAL_VERIFIED only; same ID/revision exact full bytes NOOP; any change conflicts, never refresh receipt or editDoc.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    },
+    {
+      "name": "readNativeDeliveryState",
+      "async": false,
+      "options_exact_keys": [
+        "routeRef",
+        "writerRef",
+        "phase",
+        "revision"
+      ],
+      "returns_union": {
+        "read": {
+          "status": "NATIVE_DELIVERY_STATE",
+          "keys": [
+            "status",
+            "delivery_ref",
+            "last_complete_receipt_ref",
+            "pending_intent_ref"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        },
+        "absent": {
+          "status": "NATIVE_DELIVERY_STATE",
+          "keys": [
+            "status",
+            "delivery_ref",
+            "last_complete_receipt_ref",
+            "pending_intent_ref"
+          ],
+          "values": {
+            "delivery_ref": null,
+            "last_complete_receipt_ref": null,
+            "pending_intent_ref": null
+          },
+          "rule": "Only fixed namespace truly absent and all ancestors safe; no partial artifact. Does not authorize attempt."
+        }
+      },
+      "effects": "SYNC readonly own anchored exact namespace, no W/source admission claim, no writes/lock creation/auth/spawn/network; full journal closure fresh physical snapshot.",
+      "state_rules": "Local status only. Pending/partial/foreign takes UNKNOWN priority. Cannot authorize a new external action or decide remoteDoc unchanged.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    },
+    {
+      "name": "runNativeDeliveryStep",
+      "async": true,
+      "options_exact_keys": [
+        "routeRef",
+        "writerRef",
+        "deliveryRef",
+        "step"
+      ],
+      "returns_union": {
+        "committed": {
+          "status": "NATIVE_STEP_COMMITTED",
+          "keys": [
+            "status",
+            "operation",
+            "step_receipt_ref",
+            "result_ref"
+          ]
+        },
+        "noop": {
+          "status": "NATIVE_STEP_NOOP",
+          "keys": [
+            "status",
+            "operation",
+            "step_receipt_ref",
+            "result_ref"
+          ]
+        },
+        "busy": {
+          "status": "NATIVE_ROUTE_BUSY",
+          "keys": [
+            "status"
+          ]
+        },
+        "unknown": {
+          "status": "NATIVE_ROUTE_UNKNOWN",
+          "keys": [
+            "status",
+            "error"
+          ]
+        },
+        "submitted": {
+          "status": "NATIVE_QUERY_SUBMITTED",
+          "keys": [
+            "status",
+            "operation",
+            "step_receipt_ref",
+            "result_ref"
+          ]
+        },
+        "auth_waiting": {
+          "status": "AUTH_WAITING",
+          "keys": [
+            "status",
+            "error"
+          ],
+          "rule": "Missing/expired own OAuth BEFORE new intent/send; no refresh/login. Existing PENDING first UNKNOWN. Attempted401 UNKNOWN/no replay; original authorized CLI refresh separate Root ledger."
+        }
+      },
+      "effects": "Fixed ASYNC sole external lifecycle owner. Own transport flock FIRST held across one bounded step; original W mutex only short fresh permit/admission/intent/final admission batches, RELEASE across external await. Completion reacquires NEW valid W permit and verifies old original PENDING intent/host/UID/generation, never expired handle. Fixed backend/auth/original launcher only; no caller callback/host/path/env/credential override.",
+      "state_rules": "Exact committed closure NOOP before auth/spawn. Existing PENDING/SUBMITTED/UNKNOWN priority prohibits resend. Single named known-ID readonly reconciliation only. Durable samefd intent/filefsync+dirfsync precedes external attempt. Actual ACK is SUBMITTED; genuine terminal known-read commits query. Approved audit-only capture after W drift cannot grant Source.",
+      "errors": "NativeRouteError with fixed numeric local_error; never arbitrary exception strings"
+    }
+  ],
+  "step_union": {
+    "upload-fragment": {
+      "exact_keys": [
+        "kind",
+        "index"
+      ],
+      "index": "actual original fragment index0/1 only"
+    },
+    "upload-verifier": {
+      "exact_keys": [
+        "kind"
+      ]
+    },
+    "upload-manifest": {
+      "exact_keys": [
+        "kind"
+      ]
+    },
+    "ingress": {
+      "exact_keys": [
+        "kind"
+      ]
+    },
+    "query": {
+      "exact_keys": [
+        "kind"
+      ]
+    },
+    "read-primary": {
+      "exact_keys": [
+        "kind"
+      ]
+    },
+    "reconcile-known": {
+      "exact_keys": [
+        "kind",
+        "operation",
+        "index"
+      ],
+      "operation": [
+        "upload-fragment",
+        "upload-verifier",
+        "upload-manifest",
+        "ingress",
+        "query",
+        "read-primary"
+      ],
+      "rule": "known UUID/event/Doc identity must already exist in original safe partial outcome; readonly only, one extra logical reconciliation per operation, not absence/title search or resend",
+      "index": "fragment actual integer0/1, allotherops explicitlynull"
+    }
+  },
+  "namespace": {
+    "root": "Root-sealed route.journal_root/<authority_binding_id>/<owner_id>/{research,writing-r0,writing-r1}; these identifiers come from original W request/phase, never a new caller nonce/config hash namespace",
+    "exact_leaves": [
+      "binding.json",
+      "delivery.json",
+      "transport.lock",
+      "objects/",
+      "intents/",
+      "receipts/"
+    ],
+    "objects": "content-addressed exact approved business/primary bytes or closed projected JSON; no unknown provider body",
+    "intents": "Fixed <operation>-<ordinal>.json; fragment ordinal actualindex0/1, others0. One reconcile-<originaloperation>-<ordinal>.json cannot overwrite originalreceipt. Local seal/bind/build/decode samefixedrule. Explicit operation/index not callerrequestId controls names.",
+    "receipts": "fixed matching intent ID json; only exact known completed/unknown refs may enumerate; no wildcard acceptance of foreign leaf",
+    "binding": "root semantic identity pinned by original writer/route on first use and verified every ancestor/leaf; changing confighash/root/request/nonce cannot move same writer into new namespace. Caller root immutable outside protected source/authority paths; reject index0 bypass/alias/links."
+  },
+  "fs_contract": {
+    "mutex": "original W worker mutex + checked read permit for all admission and local effect batches; separate anchored transport.lock uses actual inherited-fd flock, numericFD form, same physical inode, lifetime across bounded external await; lock acquisition0caller callback. Fixed lock order transport then original W; never reverse/reentrant nestedWlock. Transport contention BUSY0effect.",
+    "writes": "each new regular artifact O_EXCL|O_RDWR|O_NOFOLLOW|O_NONBLOCK, nlink1; same fd retained through all bytes/write, filefsync, explicit position0 readfull and EOF, actual returned bytes/hash/size + before/after/name devino/mode/uid/gid/nlink/mtime/ctime; parentdirfsync with fdheld; no check-then-pathname reopen. Ancestors held/rechecked bydirfd. Appendstate via immutable records, no in-place rewrite.",
+    "unknown": "unknown pendingintent/partial/outcome/unsafeleaf stops next external/local state advancement; keep primary actual objects; no auto delete/kill/recreate namespace/rollback/replay. Ownfd/process cleanup bounded and secondary only numeric audit, cannot replace primary.",
+    "audit_exception": "Only existing verified own transport namespace may preserve approved outcome or closed numeric UNKNOWN receipt after W state drift. This audit does not mutate W/P3/source nor authorize further step. If own namespace unsafe, do not write through changed path; return local numeric UNKNOWN and preserve held originals.",
+    "fresh_completion": "Fixed lockorder transport->W for every operation, never reverse. After await verify original host/UID/config/held originalintent generation and reacquire NEW W mutex+permit, not pre-await handle. Only safe original private namespace can receive audit after W drift; no W/source advancement.",
+    "attempt_cursor": "SEALED->fragment0->optionalfragment1->verifier->BOUND(finalmanifest)->manifest->ingress->REQUEST_READY->querySUBMITTED->actualterminal->read-primary->PROPOSAL_VERIFIED. Exact immutable priorstep refs. Local seal/bind/build/decode also own fixed durable intents, not external counts. Crash/partial cannot absence-reconstruct. Repeated completed original exact step NOOP; pending/changed params stop. No mutable caller pathname journal."
+  },
+  "archive": {
+    "compressed_max": 33554432,
+    "expanded_file_bytes_max": 268435456,
+    "members_max": 1024,
+    "member_max": 33554432,
+    "fragment_max": 16777216,
+    "fragments_max": 2,
+    "ustar_header_bytes": 512,
+    "tar_stream_max": 269494272,
+    "tar_stream_bound_formula": "ceil512(268435456+1024*(512+511)+1024+10239)=269494272 coarse ceiling. Independently enforce file256MiB/member32MiB/count1024/header512/eachpadding0..511zero/exact2zeroendblocks. Finalzero padding only FIRST10240 boundary (0..9728 by512); no sparebytes evenzeros beyond boundary.",
+    "gzip": "one stream only, CRC/ISIZE/trailer verified; compressed cap counted continuously; reject unused_data/concatenated member/afterEOF transportbytes. Decompressed stream counts every header/data/padding/end byte continuously; stop before exceeding bound even if no file produced.",
+    "ustar": "regular headers only; exact ustar magic/version and checksum, octal finite sizes, no link/PAX/GNU/sparse/special/directory entry; fixed member sequence/name/count/hash equals sealed Root table. Each file data consumes declaredsize, padding to512 mustallzero. Exactly two512 allzero end blocks; optional further allzero padding only to next20-block tar record boundary (<10240 bytes), no secondheader/nonzero/extra record after boundary. Forbid trailingbytes evenzero beyond this exact closure.",
+    "counters": "expanded_file_bytes is sum declared+actual regular file payload only; tar_stream_bytes separately includes headers+padding+end. Enforce perfile32MiB/wholefile256MiB/count1024 as streaming input arrives, no extractall or trustingdeclaredsum. Whole archive SHA+fragment contiguous EOF additionally exact.",
+    "publication": "first spool/read exactcompressed+validate whole tar membership/hash into private nonpublished held artifacts, then extract from same verified stream/immutable spool snapshot into own private root using dirfd/O_EXCL; rehash files/full originalP0/P1 manifest before atomic publish. Partial remains UNKNOWN; never crop required inputs."
+  },
+  "verifier_execution": {
+    "bootstrap": "Root fixed python3 -I -B heredoc safe-reads actual verifier UUID leaf and all ancestors; exact byte length+SHA+samefd complete payload+EOF/name generation; exec(compile(verified_bytes,constant_label,exec),fixed_globals) SAME BYTES. Never hash then python pathname/open again.",
+    "argv": "only pinned originalCSE/session/mount, final manifest expected bytes/SHA and fixed own publishroot; all fieldvalues escaped as data inRoot-pinned prompt; no executable data attachment",
+    "same_packet": "P0/P1 real sender reader complete beforearchive. Native exact original manifest/member bytes hash check, not a shadow W/Q authority or a second packetID."
+  },
+  "doc_wire": {
+    "rpc": "mcpServer/tool/call",
+    "server": "actual installed codex_apps inventory name from sealed descriptor, not guessed",
+    "metadata_tool": "google_drive.get_file_metadata",
+    "metadata_arguments": {
+      "fileId": "<actual native create-result raw ID>",
+      "fields": "id,name,mimeType,parents"
+    },
+    "document_tool": "google_drive.get_document",
+    "document_arguments": {
+      "document_id": "<same raw ID>"
+    },
+    "omitted": [
+      "document_url",
+      "fields"
+    ],
+    "full_document_request": "fields omitted returns full resource; do not set a partial selector or use preview/fetch substitutedbody",
+    "profile": "actual structuredContent flattened tabs, top body|null; typed arrays/UTF16 integer ranges, not Google REST documentTab shape guessed. Unsupported shape returns numeric protocol error.",
+    "body_exact": "whole validated text == actual native create input textContent + exactly one separately proven structural U+000A; no trim/rstrip/Unicode/newline normalization, even if JSONstring inner tailLF exists. primary_json_ref hashes actual input bytes, structuralLF separately measured; strings decodeJSONonce->UTF8once; reject unpaired surrogates/nonfinite/duplicates/escapeddup/extra garbage.",
+    "immutability": "documentID/revision firstcomplete frozen; sameDoc later revision/body mismatch conflicts, no overwrite/update/refresh receipt. Actual native model precreate NFDaltered negative stays negative for earlierfixture, not reclassified positive.",
+    "sizes": {
+      "primary_UTF16_client_cap": 1000000,
+      "primary_JSON_UTF8_client_cap": 4194304,
+      "inner_total_UTF8_client_cap": 4194304,
+      "full_response_client_cap": 268435456,
+      "service_full_response_size_cap": "UNKNOWN, never inferred from small read/CLI parser cap or claimed unlimited. Overbound/incomplete is numeric UNKNOWN, no Source adoption or regeneratedDoc."
+    }
+  },
+  "backend_and_caps": {
+    "native_upload": "existing own official https://api.anthropic.com/api/oauth/file_upload multipart; UUID only201 field; knownUUID wholeGET exact per held bytes. Own token RAM, no redirect/retry/newOAuth/config/transfer.",
+    "ingress": "official originalCSE user event shouldQueryfalse with exact four-or-fewer attachment closure and current local session metadata; authenticated fixed endpoint only.",
+    "query_argv": [
+      "/home/chenkuichen/.local/bin/claude",
+      "-p",
+      "--cloud",
+      "cse_018F8YnQM393vnvF5npzqFeN",
+      "--output-format",
+      "json"
+    ],
+    "query": "Root sealed promptRef/named original grant only. Same original launcher/CSE single writer, onequery. ACK is SUBMITTED not completion. Bounded known-event read may obtain actual terminal/doc; incomplete UNKNOWN/no newquery. No new sessions/childmodels/host/env/credential overrides. Actual native Doccreate allowance1 audit independent.",
+    "perdelivery": "uploads<=4, each knownGET1, ingress1, ordinaryquery1, nativeDoccreate allowance1, primarymeta1/getdoc1 plus atmost1 named readonly reconcile of knownidentity, events<=8 pages*100; querydeadline includes launch/poll/cleanup bounded10min default Root separately seals actualruntime. SDK implicit physical retries must be exposed if visible; logicalonce not physicalclaim.",
+    "NOOP": "complete exact original step localidentity/refs/configsemantics closes replay before auth/SDK/spawn. LocalNOOP does not certify remoteDocfreshness; knownidentity readonly read-primary/reconcile needed before new proposal acceptance.",
+    "status_error_enum": {
+      "1000": "INPUT_TYPE_OR_KEYS",
+      "1001": "CONTEXT_BINDING",
+      "1100": "UNSAFE_PATH_OR_ALIAS",
+      "1101": "PHYSICAL_GENERATION_DRIFT",
+      "1200": "JOURNAL_PARTIAL_OR_PENDING",
+      "1201": "OWN_MUTEX_BUSY",
+      "1300": "CLIENT_CAP_EXCEEDED",
+      "1301": "ARCHIVE_FORMAT",
+      "1302": "MEMBER_CLOSURE",
+      "1400": "PROVIDER_PROTOCOL",
+      "1401": "AUTH_WAITING_OR_ATTEMPTED_AUTH_FAILURE",
+      "1402": "PROVIDER_HTTP",
+      "1403": "DEADLINE",
+      "1404": "INCOMPLETE_CAPTURE",
+      "1500": "PRIMARY_JSON_SCHEMA",
+      "1501": "DOC_UTF16_RANGE_OR_MIRROR",
+      "1502": "DOC_CONTENT_MISMATCH",
+      "1503": "DOC_REVISION_CONFLICT",
+      "1600": "UPSTREAM_OR_HOST_BINDING_MISSING"
+    },
+    "error_class": "NativeRouteError own {name,code,operation,local_status,retryable:false}; message fixed NATIVE_ROUTE_<number>, no raw exception str/cause. Journal local_error only, raw body/URL/stack/header/auth no storage/hash; allowed primary business schema blobs separate.",
+    "readonly_budget": "Perdelivery eachUUID knownGET1; ingress terminal readgroup<=8pages*100 once; query terminal readgroup<=8pages*100 once. read-primary meta1/getdoc1. AtmostONE extra reconcile-known group per originaloperation/index: knownGET1 or events<=8pages*100 or meta1/getdoc1. No retries/redirect; pagination only actual returnedcursor/sameCSE. Missing ID/terminal is UNKNOWN not absence resend.",
+    "auth_preflight": "Existing PENDING/SUBMITTED/UNKNOWN first. Product v2 automatic CLI renewal DISABLED: missing/expired own OAuth before NEW attempt ->AUTH_WAITING, no intent/send/login/config. Root may separately authorize exactly one existing own CLI claude mcp list metadata command per blocked episode; no model/session/newOAuth/value transfer. On observed unexpired metadata, caller may resume only never-attempted step, checking no pending first. Attempted401 UNKNOWN/no replay. Original own grant renewal has separate no-value ledger; not a hidden request retry."
+  },
+  "formal_evidence": {
+    "full_doc_reader": "PASS actual formal ownUID1001 app-server inventory+metadata/getdoc sameDoc/fullUTF16/all3UTF8 exact, natural childexit/reap0models/writes/credentialtransfer",
+    "formal_CSE_caller": "PASS ownUID1001 existing CLI claude mcp list metadata once renewed own originalgrant: expiredtrue->false/entrychanged; subsequent known originalCSE GET HTTP200/idexact/active/idle. Prior401/expired receipts preserved separately. This proves formal own fullDocreader+sameCSE metadata access, not manufacturing/runtime/deployedversion.",
+    "no_user_action": "No new OAuth/three-step/Drive16/permission/login/session or credentialtransfer requested",
+    "refs": [
+      {
+        "path": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-native-doc-cse-readonly-20261027/readback.json",
+        "bytes": 7770,
+        "sha256": "0840a8b0cccfb3f07b841cead9a648b827b57e4cb70fe9847641d48e5cc08d81"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-native-auth-status-20261027/readback.json",
+        "bytes": 884,
+        "sha256": "870029fc2b96fcd8fb27c3632b3811f7dea912d7eb88c37d9d58dd0b344827ed"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-native-mcp-auth-metadata-20261027/readback.json",
+        "bytes": 1149,
+        "sha256": "efbba2281fb519f0ee54f6ec8e72ecb69709c6d54887271e0c55dc099b5ad834"
+      }
+    ]
+  },
+  "sourceonly_acceptance": {
+    "independent_positive": [
+      "true full frozenP0/archive/nativewholememberverification->new primaryresearchDoc actualinput/fullDoc->acceptedWresearch->originalparentP1/raw3/lineage->actualBnormal/future gate",
+      "source archive at32MiBcompressed/256MiBfilepayload/1024members/32MiBmember plus exactUSTARheaders/padding/end counters",
+      "literal actual create_input and fullDoc fixtures with decomposed NFD e+U0301, escapedNFD variant, CRLF, inner BOM, blankline/tailLF, nonBMP; actual inner UTF8 SHA exact; never replaceactual input with earlierexpected string",
+      "real twoOS contention and actual partialafterintent crash ->0resend/0auth-spawnNOOP, readonlyknownIDreconcile only; fake provider fixture physical subprocess/store/RPC, not referencevalidator asSUT"
+    ],
+    "negative": [
+      "every closednested/UUID/Doc/CSE/writer/request_ref/phase/revision/parent/closure mismatch ->noWmutation",
+      "samebytes verifier leaf/ancestor swap afterheldread, executeverifiedbytes notpathname; archivebomb/CRC/PAX/traversal/links/duplicate/extraheader/trailingzeros beyondrecordboundary",
+      "topbody+tabmirror differ, missing/overlap/lengthtype UTF16, partialpreview/oldrevision, duplicateescapedJSON/unpairedsurrogate, unsafefree providererror string/URL neverjournal",
+      "SourceCritical/unsafejournal/pendingreturn UNKNOWN, noabsencerepair/newroot/newUUID/newDoc/newquery"
+    ],
+    "caps": "Proposed new independent T4dev+final1 and product4dev+final1, all0 now. Root adopted total6 API only, still noSource/executeGO. OldRawSDK/K/P0UNKNOWN/RED/finals retained. Fullclosure/frozenfixtures/capture required."
+  },
+  "normal_domain_bridge": [
+    "Root accepted K/P0/PhaseII Source + full same-tree CI; read original registry and request W once; prepare P0 from absent research via accepted P.prepareNativePhasePacket; full Q/read",
+    "seal archive/fragment all P0 members; W grant originalP0 and STARTED same application provider correlation before any ingress/query; Root sender uses own existing OAuth UUID upload+knownGET exact; final manifest/verifier uploaded once; zeroquery ingress and actual event readback",
+    "original launcher sameCSE research request1: fixed verifier safe extracts P0 then existing author creates one primary research JSON Doc; ACK alone not completion; Root full actual event/Doc/metadata verification",
+    "Root constructs exact researchReturn={schema,phase_ref:P0,provider_ref,files:verified UTF8 Buffers}; P.stageNativeResearchReturn -> W.adoptNativeResearchReturn -> shared originalT/guard/checkers/W research receipt",
+    "P.prepareNativePhasePacket phase=writing -> W.prepareNativeWritingPacket; originalP1 export/read; parent=actual accepted research receipt; grant remains P0; seal/send P1 same UUID mechanism, original sameCSE writing request2 serially",
+    "Root full raw3 primary Doc verification; W.stageNativeWritingRaw3({podcastDir,writerRef,packetRef:P1,raw3,parentDigest,requestId:deliveryID,outputRoot:originalP1root}); read real original lineage. Optional r1 only exact current parent+remaining original cap; no model retry on transport ambiguity.",
+    "Root completion from actual latest lineage/provider/P1/digests/ref -> W.completeNativeWriter; future mode cannot canonical-adopt/Notion/notify. Normal-day Inbox/delivery/recording/release gates remain original; completing author is not published/native schedule/phone/formal success."
+  ],
+  "B_abi_ref": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-consumer-abi-addendum.json",
+    "bytes": 10122,
+    "sha256": "4b23a6c8bfc70291c8d8392016752f7a6db01e27da63d2b25b027652f86b6c9a"
+  },
+  "current_execution": {
+    "source": 0,
+    "tests": 0,
+    "models": 0,
+    "API": 0,
+    "config_or_credential_writes": 0,
+    "Cloud": 0
+  },
+  "remaining_gates": [
+    "Root reads exact6APIv2 then independently pins tests/SourceGO; accepted K/P0/PhaseII/B source/fullsame-tree CI stillrequired.",
+    "actual safe archive extraction/fullresearch/raw3primarycapacity and actual NFD-containing createinput livepositive not yet proven",
+    "Formal own fullDocreader and sameCSEmetadataaccess now PASS; deployed product/runtime/version/manufacturing notproved; fullDocservice sizecap UNKNOWN.",
+    "native manufacturing/phone/schedule/formal production gates separate"
+  ],
+  "schema_rules": {
+    "closed": "Every exact_keys recursively closed/options/artifacts; actual provider raw parsed only known profile inRAM. Reject duplicate escaped keys/nonfinite/wrongtypes/bool-as-int/unpairedsurrogate/unknowntextnodes. Own data policy no blanket plainprototype. All array completeness/order/counters exact.",
+    "refs": "Every *_ref is file_ref unless original W/P ref; sameheldfd completebytes/hash/EOF/generation. Full context owner/writer/request_ref/phase/revision/parent/provider/requestID/nonce exact across ALL artifacts. Original rawrequestSHA and canonicalrequestdigest distinct.",
+    "nulls": "COMMITTED/SUBMITTED result_ref nonnull/safe_errornull; UNKNOWN/REJECTED may preserve recognized partialresult ref and must safe_error nonnull. readstate delivery_ref null onlyABSENT,last_complete_ref null beforecomplete,pending_intent_ref null onlyno pending. Unknownpriority cannot produce ABSENT.",
+    "scalar_types": "schema/status/operation/kind exact enum strings; IDs/nonce/opaque revisions nonempty Unicode scalar strings with Root-pinned role and bounded UTF8<=4096, never URL. file_uuid canonical UUID; SHA lowerhex64; timestamps exact UTC ISO string; counters safe nonnegative integers (bool not int); equality flags actual booleans. References/arrays/role maps resolve only declared schemas. Every context and every result_ref branch required, null only explicitly listed."
+  }
+}
+
+END
+
+FULL report.md 4520B SHA86eba4ab6114da5300f5e8213ea2e00f06d6a17a3495372a8b39804db63f7978
+本輪僅文靜讀，**0工具／執行／寫入／派工**。
+
+## 一、K單檔窄修：ACCEPT_NARROW_CONDITIONAL_ON_ROOT_EXACT_FULL_FINAL
+
+限定檔案：
+
+`podcast/tools/lib/podcast-native-writer.mjs`  
+42438B／SHA256 `d3ceced12fdf811aa880d56aa2babdd80e621e9efe880625aff753b2b129bad2`
+
+供示diff已閉合原P1：
+
+- 原O_EXCL fd改O_RDWR，保留至驗回完成；
+- file＋parent-dir fsync均在原fd仍開啟時完成；
+- explicit position 0完整讀回，另核EOF；
+- 原created dev／ino連續，written→after→named比較完整`FILE_IDENTITY`；
+- snapshot取原fd回傳bytes／stat，不再關fd後重開pathname採入foreign inode；
+- 失敗直接UNKNOWN，沒有新增repair／rollback或清foreign路徑。
+
+三個供示after swap結果與Source一致：真typed UNKNOWN、`acceptedForeign:false`、無foreign read。未見本次diff的新具體阻斷P1。
+
+**cleanup限制明列：**原`closeFd`／`FileScope.close`在有primary時仍抑制secondary，沒有新增獨立cleanup audit。這不遮換primary，也不是本次inode修復新增的缺陷；**不阻此次窄修接受，但不簽「secondary另帳已完成」或一般cleanup契約接受。**
+
+### 生效條件
+
+Root須核唯一final：
+
+- exact同W及完整凍結792pins；
+- 同六selectors、107／107、74 IDs、四goldens；
+- 0HARNESS／NOT_REACHED／skip／UNKNOWN；
+- 完整stdio、archive、原件、reap及final seal。
+
+目前final仍pending，**不得先記整K已接受或交棒P0**。dev107PASS及3270archive屬Root實核，本人未重算。final後停寫停跑，unused3退休；原W5c7f拒收／101final負帳保留。
+
+## 二、native adapter方案：ADOPT_MODS；非exact ABI封版／Source GO
+
+承認最新technical正例已從273B推進至**原CSE真32MiB入站**及**actual create input→完整Doc→inner UTF8**核回。NFD在create前被模型改寫的負件保留；改以實際create input作新生成primary，語意成立，無須模型自算hash。
+
+仍須最小補封：
+
+### 1. 五API不是全pure，須清楚劃分效果owner
+
+`sealNativeDelivery`寫archive／journal，其他API返回`*_ref`也涉及落盤；不能總稱五個pure API。
+
+須封每API的sync／async、exact statuses／errors、寫入位置與NOOP／UNKNOWN狀態機。Root external mutation intent由誰安全落盤／互斥亦須明定；**不能留下Root自行用pathname寫journal的未審接縫。**
+
+### 2. ref輸入尚不是完整closed ABI
+
+須補`uploadResultsRef`、`ingressReceiptRef`、create input／result、Doc metadata／全文response、proposal及receipt的exact schemas與關聯規則：
+
+- UUID／DocID取真服務回件的固定欄位；
+- delivery／manifest／attachment全集一致；
+- research與writing r0／r1的request、revision、parent一致；
+- parsed receipt只供資料核對，不自授attestation。
+
+`delivery_descriptor`目前亦未明封原`request_ref`如何綁入最後packet manifest，須補推導／驗回規則。
+
+### 3. verifier不可hash後再以pathname重開執行
+
+bootstrap須安全讀取已釘verifier，**執行同一已核bytes／保持受驗descriptor的等價方案**；不能hash檔後再`python <pathname>`，留下替換窗。
+
+archive解壓亦須持續計量，分清file bytes總量與tar header／padding總量；封USTAR end blocks、允許padding及拒尾garbage規則。全部驗完才解包／publish，partial UNKNOWN不重買。
+
+### 4. Doc全文判準須落到真descriptor與結構schema
+
+保留「whole text＝actual create input＋恰一已證structural LF」，不得`trim`／`rstrip`。須封實際`get_document`參數、tabs/body mirror位置、revision及range型別；鏡像若同時存在須核相等，不能任選一份忽略差異。
+
+正例要含**actual create input本身含NFD、CRLF、inner BOM、尾LF及非BMP字符**；另保模型改寫早期fixture的負件。technical三短字串不代真研究/raw3容量。
+
+### 5. 安全error保存政策收窄
+
+「safe public error code/message/body」仍太泛。採本機closed分類／數字碼及必要安全欄位；未分類provider body、exception字串、URL不得因稱public便入journal。primary／Doc業務內容與credential／秘密body分流，redaction失敗維持UNKNOWN。
+
+以上可作**獨立Source-only測試工單的修訂方向**；不是施工或執行授權。既有headless全文reader、formal same-CSE caller、真P0/P1 archive／內容容量及B exact入口仍各自待驗，**不要求新OAuth／重設／新session，也不宣稱normal、手機或formal已完成。**
+END
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_native-route-v2-exact-pre-source

@@ -1,0 +1,46 @@
+{
+  "status": "OVERSIZE_COMPLETE_INPUT_ROOT_RULING_REQUIRED_NOT_SENT",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/pi-r1-recheck/packet-complete-oversize.md",
+    "bytes": 127187,
+    "sha256": "3b2a7bceefc23fc1a4bc3e61f7c1ff184de2b1eefe626bd2c2178127d30214f0"
+  },
+  "Unicode_code_points": 110343,
+  "UTF16_units": 110343,
+  "max_UTF8_bytes": 125000,
+  "hard_single_argument_bytes": 131071,
+  "within_policy_bytes": false,
+  "within_hard_native_arg_bytes": true,
+  "full_authority_documents": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-B-report.md",
+      "bytes": 7391,
+      "sha256": "7baa7806f8b4ed2d39355e4533ac653a44557cbaf57fa3a28537885306b9dcd9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/work-order.md",
+      "bytes": 16382,
+      "sha256": "6bb10cfa0f402d9ed146f9b2a7222b84854a7d898f6b812ca95167bf9257f880"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+      "bytes": 9066,
+      "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    }
+  ],
+  "all7_changed_source_test_code_complete": true,
+  "full_finalTAP": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/final/focused.stdout",
+    "bytes": 17676,
+    "sha256": "beb14fcd994e02e6d5f0b74fdbf5e30970f91372564319856993877c7a7ce620"
+  },
+  "original_R1_used": true,
+  "original_Pi_recheck_prepared_not_called": true,
+  "Pi_calls": 0,
+  "product_tests_edits_apply": 0
+}

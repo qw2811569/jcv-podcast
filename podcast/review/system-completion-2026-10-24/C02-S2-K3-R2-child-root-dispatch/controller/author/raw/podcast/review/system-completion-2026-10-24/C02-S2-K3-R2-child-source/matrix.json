@@ -1,0 +1,10 @@
+{
+  "status": "SOURCE_COMPLETE_VALIDATION_ENVIRONMENT_INCOMPLETE",
+  "rows": [
+    {"layer":"historical addendum probe","runtime":"Node 24.13.1","result":"RED exit 1","preserved":true,"fact":"swallowed no-child open failure remained pending before R2"},
+    {"layer":"historical R1 controller direct","runtime":"Node 24.13.1","result":"PASS 12/12","preserved":true},
+    {"layer":"current R2 direct","runtime":"Node 24.15.0","result":"PASS 14/14","exit":0},
+    {"layer":"current R2 card focused","runtime":"Node 24.15.0","result":"PASS 3/3","exit":0},
+    {"layer":"current R2 rescue focused","runtime":"Node 24.15.0","result":"RED expected 124 actual 1","exit":1,"classification":"separate environment/capability fact; no Node22 causality inferred"}
+  ]
+}

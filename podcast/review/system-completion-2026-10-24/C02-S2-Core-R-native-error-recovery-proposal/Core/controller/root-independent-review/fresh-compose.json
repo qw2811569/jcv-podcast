@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 670088,
+  "start_utc": "2026-10-24T20:10:31.230959+00:00",
+  "start_ns": 1792872631230993547,
+  "end_utc": "2026-10-24T20:10:31.342309+00:00",
+  "end_ns": 1792872631342328440,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdout_bytes": 48258,
+  "stdout_sha256": "7ea30c9add8af0e374ffe22d4b2d958a026ff05950a0d88d40c4fbb635aec386",
+  "prefix_plus_complete_body_exact": true
+}

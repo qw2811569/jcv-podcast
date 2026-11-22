@@ -1,0 +1,53 @@
+{
+  "status": "ADDITIONAL_CURRENT_APPROVED_AUTHORITY_FOR_ROOT_ACTUAL_SEED",
+  "base_union": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/normative-union.json",
+    "bytes": 76200,
+    "sha256": "894b81c95582aacb5ac4b7b761dbdca4ffb4c4f5ecd4654655f038761b2acf1f"
+  },
+  "scope_exact17prod12tests_no_overlap": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/current-author-grant.md",
+      "bytes": 2062,
+      "sha256": "3621fa9527d37a8d90b3a726deaf9c4298aa1baf0bd4b9081e05dde435536789"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/owner-delta-work-order.md",
+      "bytes": 6808,
+      "sha256": "5f8279280135e986247139e504c7c1b0c35e4aa976113ec88b6a79d07cdb65af"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/current-author-grant.md",
+      "bytes": 2064,
+      "sha256": "2c40ca88d501e36a6fa22ae51671fe6865c6b7ccbec19c35642585aca58db54b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/owner-delta-work-order.md",
+      "bytes": 6713,
+      "sha256": "5da2b44f707b2b6cc25b822f5c1f67cbabb637d969d5f07d30feecf59e70c49c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/current-author-grant.md",
+      "bytes": 2064,
+      "sha256": "c66b73e9e7d47b3d61a3cbae811032a88c4f20e26435a7b8b6a73a38f7d71868"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/owner-delta-work-order.md",
+      "bytes": 6560,
+      "sha256": "0c5e6744fd28b104bc575cf585091cb8d416a8a6a9c35025b573716ff2816f78"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/current-author-grant.md",
+      "bytes": 2064,
+      "sha256": "b51fe211adafd714ebfa810ed0d4a37591fd453fe9ac43d37e7c5a9d9ef6259e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/owner-delta-work-order.md",
+      "bytes": 6229,
+      "sha256": "36aab771c0461e085617218ee43a26f04564521aa1c669550125d583b2b8c06e"
+    }
+  ],
+  "actual_seed": null,
+  "no_compose_submit": true
+}

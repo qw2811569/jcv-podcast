@@ -1,0 +1,74 @@
+{
+  "schema": "R-native-public-final-readback/v1",
+  "at_utc": "2026-10-24T17:40:56.779826+00:00",
+  "task_id": "task_e_6adce5b9a7288323b27b657928bcda23",
+  "decision": "PUBLIC_FINAL_REPORTS_FROZEN_FINAL_RED_RAW_NOT_DELIVERED",
+  "native_task": {
+    "id": "task_e_6adce5b9a7288323b27b657928bcda23",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adce5b9a7288323b27b657928bcda23",
+    "title": "Execute initial source/test for Cloud implementation",
+    "status": "ready",
+    "updated_at": "2026-10-24T17:14:39.604366064Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 8,
+      "lines_added": 195,
+      "lines_removed": 32
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "role": "Assistant response • Completed",
+  "public_final_observed": true,
+  "evidence_level": "native public final self-report; not execution/TAP/source-before originals",
+  "author_reported_commands": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "author_result": "PASS",
+      "independent_command_stream_available": false
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "author_result": "PASS",
+      "independent_command_stream_available": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/prepare-friday-release.test.mjs",
+        "podcast/tools/freeze-published-calls.test.mjs",
+        "podcast/tools/selection-validation.test.mjs",
+        "podcast/tools/run-podcast-card-job.test.mjs"
+      ],
+      "author_result": "FINAL_RED",
+      "author_claimed_pass": 226,
+      "author_claimed_fail": 62,
+      "independent_command_stream_available": false
+    }
+  ],
+  "author_claimed_failure_cause": "environment lacked Playwright Chromium/Chrome executable required by existing browser-dependent freezer tests",
+  "author_claimed_no_final_rerun_or_postfinal_source_test_edits": true,
+  "author_claimed_commit": "361c51e",
+  "author_claimed_PR_metadata_tool": "make_pr title/body",
+  "commit_PR_and_runtime_not_independently_read_back": true,
+  "native_unique_diff_contains_evidence_files": false,
+  "normal_two_OS_companion_raw_missing": true,
+  "source_accepted": false,
+  "TUI_openings": 1,
+  "TUI_restarts": 0,
+  "hidden_reasoning_views": 0,
+  "second_diff_reads": 0,
+  "new_tasks": 0,
+  "client_closed": true
+}

@@ -1,0 +1,369 @@
+{
+  "schema": "k2-u1-r1-native-unaccepted-seed/v1",
+  "at": "2026-10-24T10:22:17.281263+00:00",
+  "seed_commit": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "parent_seed": "a40549dd3ed53f2f99e9dc1a66611bb4f0540c26",
+  "native_starting_index_tree": "91ce6a2c7d846b97e9cb1116b9f1c58de4c08a91",
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "native_authored_prior_paths": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 9345,
+      "sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+      "git_blob": "ab327feb910b7b3d500df2c46b6b0b36cef49e05"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6182,
+      "sha256": "24722c18e05581ddf336cbda6b534a262b158f2a00d11dbdd0f596dcb8a20228",
+      "git_blob": "53c13b243021a101a4f009fd3985e62b3d1847bc"
+    }
+  ],
+  "startingpoint_status": "U1_NATIVE_UNACCEPTED_NOT_ADOPTED",
+  "controller_product_delta": [],
+  "metadata_only_added": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/work-order-draft.md",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 4490,
+      "sha256": "db9953f9be1f41841c522e51ed04b78f6e242c0d2e6d441e26e739657834c90e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/targeted-fix-map.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 25706,
+      "sha256": "5b5808f8f39177d68132bef9a6f7d477aa88d24bd952134a169603d305d51f6d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/source-readonly-pins.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 83621,
+      "sha256": "10fd9e6e1348d7389aaa096a970312364e016ba5d8ef759e264dd0f8ca7f0845"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/evidence-delivery.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 10765,
+      "sha256": "c0d11ac5e6a8ef836838a2d7091c1b2d5c6bfc495131dbe9fa7d2e33385839ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/dispatch-draft.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 2132,
+      "sha256": "0286992ca42a9a386e32df07ff86bbf55ad6c5163ce0f625672ac2223e0939ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-final-readback.md",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 1222,
+      "sha256": "078342376b3cdbb63fc3c63d84f968623158fc042537f574fcfe2b017e14d4ea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-final-readback.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 2563,
+      "sha256": "ba44e04d4bb25fa017a8d1cccefa596b8aed45e9055d91069c660e32aa021b6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/newline-static-readback.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 2601,
+      "sha256": "5a19c6e99ac1606a0d28ceb197397a7acf80cad78ac4c3a59c4fa689a948c463"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-u1-tui.raw",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 32472,
+      "sha256": "31766b169db83ec5a16ea294c1f8508f91fd7ec870f6bfca2a1b8d477ff9f015"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 545,
+      "sha256": "983121c95a10e5497eaaff1ab07c4b299ddd9148ee0e786e068af694597d5de7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.stdout",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 100,
+      "sha256": "57b9aa98750eb11bc23e08088a6d7c6c456cf064583d63c03edad3a37073f703"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.stderr",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.json",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 510,
+      "sha256": "298d7913faa152de5accaaf6504a63e62ab962699453942174171edecdfe1403"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.stdout",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 10988,
+      "sha256": "f0079e9b4780d1a80e2d72cdc3b77cab2272c296a65574f8b4a825c1eb32e89a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.stderr",
+      "role": "Root-reviewed U1-R1 draft/readback package",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/draft-manifest.json",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 3970,
+      "sha256": "b2be5c13f83e2277cd75d380a18ef0845e2de2dca8cc4c3d275e15ed01fec484"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/root-seed-release.json",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 9483,
+      "sha256": "9ee5ed62fc7da9859f191eac4c260330a0ba3f5759c596848969ca528b3aa6f5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-preamble.md",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 371,
+      "sha256": "9f19260aa23e7854e0a8a9c48d3c316e9f139650d69421abf23a32a50b1cabd9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-task.md",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 4289,
+      "sha256": "6591d733d4d71239510ee951d030135f8b7ac240c07fbfa0afc8bfac23e24e0f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-prompt.md",
+      "role": "U1-R1 release/original assertion source and fresh actual prompt",
+      "bytes": 48618,
+      "sha256": "07768a9cc442c39309f2b8905af3cf4fb0c84664362b7a0d4ce9f16fb3919e70"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/launcher-brief-provenance.json",
+      "role": "Fresh checked shared-context compose provenance, no model submit",
+      "bytes": 2269,
+      "sha256": "c55aeaa2804b91b306076cb66a00659ecdf52713b2e0f0f30c402ef43f1b5b9c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/review-closeout.md",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 2139,
+      "sha256": "ee7b3b38239bcb2e0f1d80cb00caa4b67eb7d8e3561a5527277665d757c65047"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/u1-proof-gate.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 4541,
+      "sha256": "a627bdfbebdae77a46da6902dfe2d31d26b58ac8b7dcb19af65cc846a667a5c1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/fixture-exports-observed.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 1673,
+      "sha256": "1e92c42212baa7d976cc10671ead799b6320791d8cc02d7d0a14a619520f27eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/final-source-test-pins.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 2643,
+      "sha256": "a936edbeed8d73d896084781350726369a246dc763e9b33fe1e4b0a890c5c713"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/review-package.json",
+      "role": "Frozen original authority directly referenced by Root-reviewed pins",
+      "bytes": 2439,
+      "sha256": "c886ccee78116dc00765f88f7e278658f4cafd33121e3a15bc1dfb55c4cb6704"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/native-full.diff",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 24996,
+      "sha256": "f5832bc4b6fac4b546e97bea0d42886957290058fbd3d63dd0047f28fd7b2a27"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/candidate-recovery.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 16647,
+      "sha256": "368ed4b6433fd41c377ed4d2aa75dda5125d84011f0b650bb6355ab49ced4da0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/root-submit-release.json",
+      "role": "Frozen original authority directly referenced by Root-reviewed pins",
+      "bytes": 1741,
+      "sha256": "a217c48f830a377d2518de5ace0b1b96c971086c2f568f61c2610b71068c895f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/prompt-referenced-seed-files.json",
+      "role": "Frozen original authority directly referenced by Root-reviewed pins",
+      "bytes": 58348,
+      "sha256": "06e2a7d0d558bcb97f2d796779bebdbe876921102a639a9bccf23b59d3520813"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "role": "Frozen original authority directly referenced by Root-reviewed pins",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/dispatch.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 1872,
+      "sha256": "95d3e90d366662ac61a29aa0b8722f33a893dd8d84849c4d84a00cbfcbb3160d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/preflight.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 1837,
+      "sha256": "1709604fa9d4564bd01f518f143c76119e5587495c7e97338c70e167243ad70a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/calendar-test-k2-u1-submit.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 1181,
+      "sha256": "bfd1781dbc03db8986f8dc3a8c1c09d4a020a9d5b30c3a9b75af408845a1cd64"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/calendar-test-k2-u1-submit.stdout",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 72,
+      "sha256": "d337848c2f87a229f4e7bc5f7f285ffa85473ee84daadadd2dbdc5e52bada725"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/calendar-test-k2-u1-submit.stderr",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/native-full.json",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 905,
+      "sha256": "a354d4ba3ba8890e075636711358543642668bfada8150b7afd713f8e93c5d7f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-root-dispatch/controller/native-full.stderr",
+      "role": "Original U1 review-package native submit/diff/proof receipt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "new_metadata_bytes": 383771,
+  "branch": "p3/calendar-normal-k2-20261024",
+  "remote_exact": true,
+  "readonly": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "readonly": true,
+      "index_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "physical_inode": "13374325",
+      "physical_device": "2049",
+      "seed_bytes": 34204,
+      "seed_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "seed_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "readonly": true,
+      "index_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "physical_inode": "13374046",
+      "physical_device": "2049",
+      "seed_bytes": 1064,
+      "seed_sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "seed_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 6787,
+      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
+      "git_blob": "613f66a08d30a832c72466054002234f01855b05",
+      "readonly": true,
+      "index_blob": "613f66a08d30a832c72466054002234f01855b05",
+      "physical_inode": "13374324",
+      "physical_device": "2049",
+      "seed_bytes": 6787,
+      "seed_sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
+      "seed_blob": "613f66a08d30a832c72466054002234f01855b05"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true,
+      "index_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "physical_inode": "13374049",
+      "physical_device": "2049",
+      "seed_bytes": 21670,
+      "seed_sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "seed_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true,
+      "index_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "physical_inode": "13373694",
+      "physical_device": "2049",
+      "seed_bytes": 13541,
+      "seed_sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "seed_blob": "d573452378357467d984011f3a6f91aa2942e1c8"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 11223,
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "git_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79",
+      "readonly": true,
+      "index_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79",
+      "physical_inode": "13373898",
+      "physical_device": "2049",
+      "seed_bytes": 11223,
+      "seed_sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "seed_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "git_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8",
+      "readonly": true,
+      "index_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8",
+      "physical_inode": "13373695",
+      "physical_device": "2049",
+      "seed_bytes": 20895,
+      "seed_sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "seed_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8"
+    }
+  ],
+  "source_inodes_unchanged": true,
+  "preexisting_untracked_preserved": true,
+  "source_accepted": false,
+  "Cloud_submitted": false,
+  "SUBMIT_RELEASE_required": true,
+  "root_seed_release_sha256": "9ee5ed62fc7da9859f191eac4c260330a0ba3f5759c596848969ca528b3aa6f5"
+}

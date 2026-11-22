@@ -1,0 +1,14 @@
+{
+  "pid": 3331823,
+  "at": "2026-10-24T16:23:24.228004+00:00",
+  "actual_argv": [
+    "/home/chenkuichen/.local/bin/claude",
+    "-p",
+    "--cloud",
+    "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "--output-format",
+    "json"
+  ],
+  "stdin_bytes": 45185,
+  "stdin_sha256": "840fcfbebb2524b8cae2d3de3ba132f5e1badcfd45bb7d6479e21bf7291643a0"
+}

@@ -1,0 +1,2268 @@
+{
+  "nativeDiffBytes": 189734,
+  "nativeDiffSha256": "f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35",
+  "nativeExactPaths": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/READY",
+      "sha256": "64996199d255a998f26de25e6ecf9e5ff7555ac22864aa334033481ab2dd65a9",
+      "bytes": 30,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/REPORT.md",
+      "sha256": "bc0cd3eabdfbfe6972aa0891cf94557d8c9f537f6efff5922e1a6609d2aaf174",
+      "bytes": 1319,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.json",
+      "sha256": "a83fd6561de7b0402ffb4cb7581b25b118ee7df2c047d3cd7389239b2da1c7b3",
+      "bytes": 2426,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stdout",
+      "sha256": "89c8dbd4251ee761fbae02c8a4326854a02b1ded8de433307b718ceb222d57fb",
+      "bytes": 23744,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/full.diff",
+      "sha256": "6dcf50b8934d10640316155f674a8d0f003fee02dd3ed59dc1457653b14038e4",
+      "bytes": 19111,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/receipt.json",
+      "sha256": "02867ba9008c478218029f8a109c59a3f768ac6f824f5fff1322978e97eeb277",
+      "bytes": 3290,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/receipt.json",
+      "sha256": "704e7fd2e5e99627f238a94bebebdcae764f6b76532fea4408cb36caacc433fc",
+      "bytes": 3303,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/receipt.json",
+      "sha256": "57d9ddac52a2ea558af52b2810b598dab9706eb9f1c179c325b9214b10273b4e",
+      "bytes": 3293,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/receipt.json",
+      "sha256": "49fea606fabf6f4df758b4ffe615bd1b4edbd6ec6f30092e6d38cc88ff22d4ee",
+      "bytes": 3297,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/receipt.json",
+      "sha256": "55f2e140bc428cdc5558bb1c92855efb9bc755b278de895faafa11afadc50d96",
+      "bytes": 3295,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/canonical-pack.json",
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/current-pack.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/postclose.json",
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "bytes": 2487,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/preclose.json",
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "bytes": 2613,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/receipt.json",
+      "sha256": "570a0c87b6f3eacc6c7d07770295b98ad5b1150f1f1f338579aa933a5e7a40e4",
+      "bytes": 3301,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.json",
+      "sha256": "76b7f6883ac9eae6db31028a32a1416bb4556ef6b6a5ff046f09ee568301af2f",
+      "bytes": 4343,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stdout",
+      "sha256": "034a84146c1bb524dcb41a6f378dd2b5a45138bf4bf693fdef40c6723ec46906",
+      "bytes": 5164,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/native-task.json",
+      "sha256": "32b2c7879e85a6589577890a750222f915f750ae560c5f5cf064441098a08e3b",
+      "bytes": 876,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "bytes": 39589,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "bytes": 14835,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "bytes": 20957,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "bytes": 18010,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "bytes": 20455,
+      "nativeExact": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "bytes": 29329,
+      "nativeExact": true
+    }
+  ],
+  "protectedCount": 17,
+  "M1": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+  "cases": [
+    {
+      "source": "podcast/tools/friday-card-scope.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "81": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "82": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "88": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    },
+    {
+      "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "51": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "52": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "58": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    },
+    {
+      "source": "podcast/tools/friday-recovery-busy.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "47": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "48": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "54": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    },
+    {
+      "source": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "47": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "48": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "54": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    },
+    {
+      "source": "podcast/tools/friday-recovery-render.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "47": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "48": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "54": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    },
+    {
+      "source": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "canonicalSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "bytes": 565,
+      "canonicalSessions": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "canonicalAsOf": "2026-10-22",
+      "consumerError": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "sourceLines": {
+        "47": " const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))",
+        "48": " currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true",
+        "54": " for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}"
+      },
+      "nonemptyProbePass": true,
+      "canonicalConsumerPass": false
+    }
+  ],
+  "readReceipts": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/source-pins12.json",
+      "bytes": 3638,
+      "sha256": "e1d64127f08b726dbe5deebbe37908de6d30c5093582cb632ffeca17919b3344",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/six-paths.json",
+      "bytes": 318,
+      "sha256": "b03c44ded468f45148f37e6e35e7fa14cbd1a291018e2476674b506719644025",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/.github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "scope": "full source bytes; changed helper semantics reviewed separately"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/full.diff",
+      "bytes": 189734,
+      "sha256": "f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35",
+      "scope": "entire native diff, parsed every hunk in memory; source hunks semantically reviewed"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/READY",
+      "bytes": 30,
+      "sha256": "64996199d255a998f26de25e6ecf9e5ff7555ac22864aa334033481ab2dd65a9",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/REPORT.md",
+      "bytes": 1319,
+      "sha256": "bc0cd3eabdfbfe6972aa0891cf94557d8c9f537f6efff5922e1a6609d2aaf174",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.json",
+      "bytes": 2426,
+      "sha256": "a83fd6561de7b0402ffb4cb7581b25b118ee7df2c047d3cd7389239b2da1c7b3",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stdout",
+      "bytes": 23744,
+      "sha256": "89c8dbd4251ee761fbae02c8a4326854a02b1ded8de433307b718ceb222d57fb",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/full.diff",
+      "bytes": 19111,
+      "sha256": "6dcf50b8934d10640316155f674a8d0f003fee02dd3ed59dc1457653b14038e4",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/receipt.json",
+      "bytes": 3290,
+      "sha256": "02867ba9008c478218029f8a109c59a3f768ac6f824f5fff1322978e97eeb277",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/receipt.json",
+      "bytes": 3303,
+      "sha256": "704e7fd2e5e99627f238a94bebebdcae764f6b76532fea4408cb36caacc433fc",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/receipt.json",
+      "bytes": 3293,
+      "sha256": "57d9ddac52a2ea558af52b2810b598dab9706eb9f1c179c325b9214b10273b4e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/receipt.json",
+      "bytes": 3297,
+      "sha256": "49fea606fabf6f4df758b4ffe615bd1b4edbd6ec6f30092e6d38cc88ff22d4ee",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/receipt.json",
+      "bytes": 3295,
+      "sha256": "55f2e140bc428cdc5558bb1c92855efb9bc755b278de895faafa11afadc50d96",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/receipt.json",
+      "bytes": 3301,
+      "sha256": "570a0c87b6f3eacc6c7d07770295b98ad5b1150f1f1f338579aa933a5e7a40e4",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.json",
+      "bytes": 4343,
+      "sha256": "76b7f6883ac9eae6db31028a32a1416bb4556ef6b6a5ff046f09ee568301af2f",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stdout",
+      "bytes": 5164,
+      "sha256": "034a84146c1bb524dcb41a6f378dd2b5a45138bf4bf693fdef40c6723ec46906",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/native-task.json",
+      "bytes": 876,
+      "sha256": "32b2c7879e85a6589577890a750222f915f750ae560c5f5cf064441098a08e3b",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "scope": "native artifact/source byte match to fully reconstructed diff"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/protected-pins.json",
+      "bytes": 2865,
+      "sha256": "ad1649feaca4f450cd3b5639664505c93e05297aebae712a933acd9ce786bdcf",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/.github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs",
+      "bytes": 27173,
+      "sha256": "c8b006fd80d4894522faa76550f33594de6c33f4d6efe2236ca1e80613f78eef",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/forecast-role-rendered-text.mjs",
+      "bytes": 40262,
+      "sha256": "8a2649753b48ab3f49633eaed3d3f66af08bf74cfc6f08032475e852c5d681d7",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/friday-generation-integration.test.mjs",
+      "bytes": 25036,
+      "sha256": "06489d2970e31a2fb25a420735076f9d0e5d2efeef2a78dcec681deff9e44a67",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/scripts/friday-operator/native_trust.py",
+      "bytes": 82155,
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/scripts/friday-operator/test_native_trust.py",
+      "bytes": 90188,
+      "sha256": "08c2e9c02eb85e68f43d438f2abe6f1363374175a0829ffb698c5c08ef5fcd52",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "scope": "protected source pin"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.json",
+      "bytes": 13380,
+      "sha256": "9ff4db9766f5480daa6b59d304c298a6ed41ad0f8446fa9ef09d44754c5544c6",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/receipt.json",
+      "bytes": 3290,
+      "sha256": "99af89f048e7ab91ec0a78f62f9bfc7e0dc75e9c7bd703d902e1eae3367f2194",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/actual-canonical-consumer.json",
+      "bytes": 2120,
+      "sha256": "eb48fb70d992ecdb95ed44aec27dfa288ed9abcb1a52ddaacdfed44d1841537e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/receipt.json",
+      "bytes": 3303,
+      "sha256": "e74bc86a6a0613d48ad8d3d74d8f82d2004282f32a1fcefb1afeb1ea726757a1",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/actual-canonical-consumer.json",
+      "bytes": 2133,
+      "sha256": "6a85c6fa80ba84c855ebb994623c0c094b90d5d0609253e624135e1fb963c693",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/receipt.json",
+      "bytes": 3293,
+      "sha256": "6828a5fd2ee7c549ec8c34529631e7338150650ffc0a2d79c034d89759b8c367",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/actual-canonical-consumer.json",
+      "bytes": 2123,
+      "sha256": "33745926b010f24d4a53bfad24da40cb8dc887bf661d40f2f761c8eb71049e09",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/receipt.json",
+      "bytes": 3297,
+      "sha256": "5fd334fdf55f4cd4938623927bf2a4e1248e1fb510d8f234287c827727c4afd8",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/actual-canonical-consumer.json",
+      "bytes": 2127,
+      "sha256": "d2a3916c22036c883cef3e1133490640e193d286488675b49cb92b4a557de5b1",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/receipt.json",
+      "bytes": 3295,
+      "sha256": "f3d180e1e4712bc76beb99eb69feb381afdc96100b700b4dcd1f8021f066fcf3",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/actual-canonical-consumer.json",
+      "bytes": 2125,
+      "sha256": "aacfb3b7443ccac42299f74b208b26f7ee882fe49d4ced8ffea29cd20f70971f",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/receipt.json",
+      "bytes": 3301,
+      "sha256": "cc80456ad43e677f2b8d597e88e11047d333e1a73963d8c326d1218a27fd5e37",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/actual-canonical-consumer.json",
+      "bytes": 2131,
+      "sha256": "06e3b1fcdaa477e7c8c1d18d5bff6adf093c021e52adde9242e9cfdad3c0ad94",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "actual canonical bytes underlying consumer failure"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "selected original metadata/data semantics"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-diff-20261024T022227Z.json",
+      "bytes": 787,
+      "sha256": "78e6110097b693a4c2825d18f9f44aabb525a22d8ce4761d972db92929aa613f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-diff-20261024T022227Z.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-diff-20261024T022227Z.stdout",
+      "bytes": 189734,
+      "sha256": "f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-prompt.md",
+      "bytes": 5011,
+      "sha256": "c8b6ff140ff0ec7c0fb6f8945a2d8a5b1e47b6742ff51b33e149c239461dae2d",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-status-20261024T022227Z.json",
+      "bytes": 767,
+      "sha256": "be8b35a30ee7a038e2974b142da525a1acf0794a904e1d84cdfb740f8e072706",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-status-20261024T022227Z.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-status-20261024T022227Z.stdout",
+      "bytes": 102,
+      "sha256": "fb906e75ec696bee53bb8c6b95916367767579e6beb0a45d0181dc8c74e80fbf",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-submit.json",
+      "bytes": 944,
+      "sha256": "49dd77a4cb40c8fe21573843c39d902578d90c3a5fca604dfe09c0babdbbc6a8",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-submit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-submit.stdout",
+      "bytes": 72,
+      "sha256": "c0eb53a159f19dd7dca04d04dfbf3e4edebe65e170ef20f32bbf387ec1df7df7",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/REPORT.md",
+      "bytes": 4962,
+      "sha256": "4d05a0b631550f3c4601c0ccd431ac8a0e65bb09f403c8c9c6461d1ee649c2b6",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six-command.json",
+      "bytes": 257,
+      "sha256": "0869268c4d2fcc87aee0e59e2af7b7f8822118458e54eeb99a69fbf65928bf4a",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.json",
+      "bytes": 13380,
+      "sha256": "9ff4db9766f5480daa6b59d304c298a6ed41ad0f8446fa9ef09d44754c5544c6",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.mjs",
+      "bytes": 1456,
+      "sha256": "68a6b6d83539e4ebeedff60e7c3975f652f0bbd8511af059767debb7dbf15ec6",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.stdout",
+      "bytes": 7016,
+      "sha256": "58223dabf351fe636ef138758203050c0844f0372dd64a530aa26d99814fd879",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs",
+      "bytes": 3965,
+      "sha256": "1fcec1054adcff0ffb43479c84c7dbed1b440a281acac29fb6e96ccc46129f47",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/apply-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/apply-check.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/apply.stderr",
+      "bytes": 626,
+      "sha256": "e6526c7c89482b799170cdbea544e2aeb1a505e1ddc161d225e78f194c5ab903",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/apply.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/author-originals-verified.json",
+      "bytes": 251,
+      "sha256": "4d3e61da042f2ac0c3f75e370abd16a8b6242792d1b01a68eff32c1eca3d0bf2",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-dirty.json",
+      "bytes": 676,
+      "sha256": "8981f664f348cbbc02b15ca7fe4ee9fa82fc1254366f323044fcdb5aee09d396",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-dirty.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-dirty.stdout",
+      "bytes": 741,
+      "sha256": "583d7618c75948339e2fe5a27fa9e1d2809db1670b7e327c0c460ca149ab90bd",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-local.json",
+      "bytes": 660,
+      "sha256": "973f4a8d62390549e9c49fdf26543eca5cd9f02a60363ae7c3831edb4ee9252e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-local.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-local.stdout",
+      "bytes": 41,
+      "sha256": "cd86ea2e5f9966dc5da7c1154592933c78ce678f8ef5b5c8e1173ad3ad31a550",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-remote.json",
+      "bytes": 719,
+      "sha256": "c7d6040eff53ec7c88421a23e28025432b4524ecb4df1aceb593ff5a4ce1a0aa",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-remote.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/baseline-remote.stdout",
+      "bytes": 85,
+      "sha256": "a90c7e0f089521968f5524da90bfcb538cdfb4f24a3d4d4f057ec0177e807219",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/candidate-source-seal.json",
+      "bytes": 1606,
+      "sha256": "ee134de71e4844ce764691fba0e0a672aa5cc524b3c4b3cfe58298a88ffcf936",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/cloud-list-preflight.json",
+      "bytes": 737,
+      "sha256": "3acff85a19b35a82e65f24e722cf9d3b134df6840f1b89221539c6bfef2fc333",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/cloud-list-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/cloud-list-preflight.stdout",
+      "bytes": 10956,
+      "sha256": "810e8cae36c0000807df263a95fc44d70f618c2407269dbe2ada7116019bbe7d",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/codex-version.json",
+      "bytes": 648,
+      "sha256": "abdeac148811b3a1957558af785146a3d72e21d0a7638778b9dbfb0bd09f568c",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/codex-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/codex-version.stdout",
+      "bytes": 18,
+      "sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/actual-canonical-consumer.json",
+      "bytes": 2120,
+      "sha256": "eb48fb70d992ecdb95ed44aec27dfa288ed9abcb1a52ddaacdfed44d1841537e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/0/receipt.json",
+      "bytes": 3290,
+      "sha256": "99af89f048e7ab91ec0a78f62f9bfc7e0dc75e9c7bd703d902e1eae3367f2194",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/actual-canonical-consumer.json",
+      "bytes": 2133,
+      "sha256": "6a85c6fa80ba84c855ebb994623c0c094b90d5d0609253e624135e1fb963c693",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/1/receipt.json",
+      "bytes": 3303,
+      "sha256": "e74bc86a6a0613d48ad8d3d74d8f82d2004282f32a1fcefb1afeb1ea726757a1",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/actual-canonical-consumer.json",
+      "bytes": 2123,
+      "sha256": "33745926b010f24d4a53bfad24da40cb8dc887bf661d40f2f761c8eb71049e09",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/2/receipt.json",
+      "bytes": 3293,
+      "sha256": "6828a5fd2ee7c549ec8c34529631e7338150650ffc0a2d79c034d89759b8c367",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/actual-canonical-consumer.json",
+      "bytes": 2127,
+      "sha256": "d2a3916c22036c883cef3e1133490640e193d286488675b49cb92b4a557de5b1",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/3/receipt.json",
+      "bytes": 3297,
+      "sha256": "5fd334fdf55f4cd4938623927bf2a4e1248e1fb510d8f234287c827727c4afd8",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/actual-canonical-consumer.json",
+      "bytes": 2125,
+      "sha256": "aacfb3b7443ccac42299f74b208b26f7ee882fe49d4ced8ffea29cd20f70971f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/4/receipt.json",
+      "bytes": 3295,
+      "sha256": "f3d180e1e4712bc76beb99eb69feb381afdc96100b700b4dcd1f8021f066fcf3",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/actual-canonical-consumer.json",
+      "bytes": 2131,
+      "sha256": "06e3b1fcdaa477e7c8c1d18d5bff6adf093c021e52adde9242e9cfdad3c0ad94",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-helper-green-data/5/receipt.json",
+      "bytes": 3301,
+      "sha256": "cc80456ad43e677f2b8d597e88e11047d333e1a73963d8c326d1218a27fd5e37",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/controller-verify.py",
+      "bytes": 2843,
+      "sha256": "1fe49d355ce24aa87be9d5ef7b8486837d7daf8fcced890e7496e5f673b84bb0",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/direct-six-running.json",
+      "bytes": 825,
+      "sha256": "ac9d54e33f56eb4bcfcde499553c79266e80b3827c5cfb01e943eaf513b5c4c0",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/direct-six.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/direct-six.stdout",
+      "bytes": 19665,
+      "sha256": "e5488e5acd76f9558cc0cf92198349a87568873a1a949c579afdac3f7dda4cdf",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/dispatch-seed.json",
+      "bytes": 105,
+      "sha256": "b72b13bcb655cd1978d1831904b19e552e71ae91a28b7038da5e5ce247d0a05f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/dispatch.json",
+      "bytes": 7391,
+      "sha256": "a47d6bc7a3c49a17a25cf4077c097201ca9f7fc783081bcb50bf6f8782f57e97",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/dispatch.py",
+      "bytes": 8318,
+      "sha256": "5af339cf6a5e8bc46d844c1975e4640bd56bfecd31b63ee7dc18d20a5eb22dbb",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/full.diff",
+      "bytes": 189734,
+      "sha256": "f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-boundaries.json",
+      "bytes": 1825,
+      "sha256": "30e1191bc6c662b45195e26278d161dc9cacde4c996388aae55887d9c871f457",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs",
+      "bytes": 691,
+      "sha256": "a2ac6879fa2cdcc58fdc5d15e9a9c3350a7f94c51d6c7587f6891a99b33c1c2c",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-green-running.json",
+      "bytes": 893,
+      "sha256": "858d1f4c3d5051fa4779544d0186e8b3320c71dd5465ce3b7eb0f934fc663fe2",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-green.json",
+      "bytes": 1401,
+      "sha256": "3b46570c231567bb027ff571e19073a7aa54012bfbcdbe6fd6f0d02495e54b80",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-green.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-green.stdout",
+      "bytes": 4405,
+      "sha256": "e4f7389f3778845243443806ba60fd4b9a8f08f1395248d3ea91dd802df50011",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/READY",
+      "bytes": 30,
+      "sha256": "64996199d255a998f26de25e6ecf9e5ff7555ac22864aa334033481ab2dd65a9",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/REPORT.md",
+      "bytes": 1319,
+      "sha256": "bc0cd3eabdfbfe6972aa0891cf94557d8c9f537f6efff5922e1a6609d2aaf174",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.json",
+      "bytes": 2426,
+      "sha256": "a83fd6561de7b0402ffb4cb7581b25b118ee7df2c047d3cd7389239b2da1c7b3",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stdout",
+      "bytes": 23744,
+      "sha256": "89c8dbd4251ee761fbae02c8a4326854a02b1ded8de433307b718ceb222d57fb",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/full.diff",
+      "bytes": 19111,
+      "sha256": "6dcf50b8934d10640316155f674a8d0f003fee02dd3ed59dc1457653b14038e4",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/receipt.json",
+      "bytes": 3290,
+      "sha256": "02867ba9008c478218029f8a109c59a3f768ac6f824f5fff1322978e97eeb277",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/receipt.json",
+      "bytes": 3303,
+      "sha256": "704e7fd2e5e99627f238a94bebebdcae764f6b76532fea4408cb36caacc433fc",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/receipt.json",
+      "bytes": 3293,
+      "sha256": "57d9ddac52a2ea558af52b2810b598dab9706eb9f1c179c325b9214b10273b4e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/receipt.json",
+      "bytes": 3297,
+      "sha256": "49fea606fabf6f4df758b4ffe615bd1b4edbd6ec6f30092e6d38cc88ff22d4ee",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/receipt.json",
+      "bytes": 3295,
+      "sha256": "55f2e140bc428cdc5558bb1c92855efb9bc755b278de895faafa11afadc50d96",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/canonical-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/current-pack.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/postclose.json",
+      "bytes": 2487,
+      "sha256": "ae11dd0fea97b5278724e45d6e20a67ff02f05e1f534cdb7473d1de7377fda2e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/receipt.json",
+      "bytes": 3301,
+      "sha256": "570a0c87b6f3eacc6c7d07770295b98ad5b1150f1f1f338579aa933a5e7a40e4",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.json",
+      "bytes": 4343,
+      "sha256": "76b7f6883ac9eae6db31028a32a1416bb4556ef6b6a5ff046f09ee568301af2f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stdout",
+      "bytes": 5164,
+      "sha256": "034a84146c1bb524dcb41a6f378dd2b5a45138bf4bf693fdef40c6723ec46906",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/native-task.json",
+      "bytes": 876,
+      "sha256": "32b2c7879e85a6589577890a750222f915f750ae560c5f5cf064441098a08e3b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-full-diff-seal.json",
+      "bytes": 316,
+      "sha256": "4bdb9559ab5f092210654fba36556e1bfbfad8650120ba7bbe7411398518ce3d",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics-command.json",
+      "bytes": 251,
+      "sha256": "55b0924004e07d374d4e4603f0946e32a4c7d84f8dc1cb1d1b407ac9ff7fbb59",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics-harness-r0.json",
+      "bytes": 387,
+      "sha256": "8a1b2fc527093154f1b9bb5db8e9d787666cfa39f6988c46c60a5e6797ba3386",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics-harness-r0.mjs",
+      "bytes": 1779,
+      "sha256": "55b6b5d1d429f3fe65455c1274f8704e2d9a315cc529f796b9e82af87b772438",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics-harness-r0.stderr",
+      "bytes": 743,
+      "sha256": "12247d17ee2a85fc5f08f8ba7f219a6e27a892b326ecb61476558920e4f0c650",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics-harness-r0.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics.mjs",
+      "bytes": 1805,
+      "sha256": "14ec85bde51974f929b4eddc17e8e27c80165ea666166b616e1d2710c5572d01",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics.stderr",
+      "bytes": 1122,
+      "sha256": "eb21c5c217b485468ed0a107ea993c1ca3494bc095db2cdf1f0e5be161145f15",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/preflight.json",
+      "bytes": 1697,
+      "sha256": "ad3aaa160af7f0bb6a0097b7b874602011683e524171199a4c963791725ffaf5",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/protected-pins.json",
+      "bytes": 2865,
+      "sha256": "ad1649feaca4f450cd3b5639664505c93e05297aebae712a933acd9ce786bdcf",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/rejection-context.json",
+      "bytes": 2050,
+      "sha256": "64c57f03b38ffc73620ac019fe1f721b03d4ab8425b40204c128ac15dda5e02e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/native-task.json",
+      "bytes": 7391,
+      "sha256": "a47d6bc7a3c49a17a25cf4077c097201ca9f7fc783081bcb50bf6f8782f57e97",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/next-session-dates-work-order.md",
+      "bytes": 4206,
+      "sha256": "55349c0354191f72534edacc9c672c09a0a3264db0e0038c08567257ac45adc4",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/pi-review-prompt.md",
+      "bytes": 2399,
+      "sha256": "129ac97e12ea61acee9e62f060bb5043e75761482e64fa32e37be7ed283d81ec",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/review-state.json",
+      "bytes": 616,
+      "sha256": "05f142689c5b4712514a2e515bacb2da7c225bce902ae32f9263e4797a0e2d3f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/source-pins12.json",
+      "bytes": 3638,
+      "sha256": "e1d64127f08b726dbe5deebbe37908de6d30c5093582cb632ffeca17919b3344",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/0/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/0/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/0/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/0/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/0/receipt.json",
+      "bytes": 2403,
+      "sha256": "26d6d287ee3880be5f26def902f56db961737c964098a5102e493c8ad0781ec7",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/1/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/1/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/1/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/1/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/1/receipt.json",
+      "bytes": 2416,
+      "sha256": "c096657f1b374a452398352b212a48708045124e9f9766a0b4316943e1bc9b70",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/2/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/2/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/2/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/2/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/2/receipt.json",
+      "bytes": 2406,
+      "sha256": "5fccde147760db4e2b6fd01df4b6fec0ee395a8e46b43de5b3d8555aae2e3a7f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/3/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/3/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/3/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/3/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/3/receipt.json",
+      "bytes": 2410,
+      "sha256": "4eefe04b44c839747caef0b3e031ea43115e317b1f00f47ce1b1d5ce6d232f24",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/4/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/4/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/4/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/4/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/4/receipt.json",
+      "bytes": 2408,
+      "sha256": "92f847288b509302f36e2a23c8d29d3509be378a4af49f4bfd13a2f231aa3095",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/5/canonical-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/5/current-pack.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/5/postclose.json",
+      "bytes": 2487,
+      "sha256": "28ed64d2e251bdd50b6cd1006b0380b0e8637228ff5af3628e14d389dec76234",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/5/preclose.json",
+      "bytes": 2613,
+      "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red/5/receipt.json",
+      "bytes": 2414,
+      "sha256": "9ce2333636f6d64542fefab5fe8d37b29ac21d4ac64743529b73e25dbe2750c9",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red.json",
+      "bytes": 635,
+      "sha256": "41aa371a4584489185a8c9a0f74e75df3bceb90f94c7817f27338dd6a5e84fad",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-red.stdout",
+      "bytes": 10482,
+      "sha256": "7f420eb13ee192e2f308c7ff44af9640c05691a80b78f1d08b12a237d6159bb1",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/seed-six-red-summary.json",
+      "bytes": 1878,
+      "sha256": "c1aad199ca739d93296a2ab0a5ffffba31783ed9b62500b167dd3df2190b6b97",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/shared-context.json",
+      "bytes": 715,
+      "sha256": "848866793e7db2403f2a3cf9b674ada315773c5d4923b573bdb10b192ab47c7e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/shared-context.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/shared-context.stdout",
+      "bytes": 221,
+      "sha256": "a330ed18e3dc15ad486094142a0088c9c0cec3aef552e9b7ad3387e3c1f36d98",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/six-paths.json",
+      "bytes": 318,
+      "sha256": "b03c44ded468f45148f37e6e35e7fa14cbd1a291018e2476674b506719644025",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/startingpoint.json",
+      "bytes": 1014,
+      "sha256": "948a914da96dc54b9619740e21f1aad2cae758320b028abb4e02e8eb6e0893de",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T021933Z.json",
+      "bytes": 344,
+      "sha256": "35f52de1dbfd801854aac61885decc8ca43d0fa8834e97adb2df1d4d8b7c507e",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T021933Z.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T021933Z.stdout",
+      "bytes": 89,
+      "sha256": "9472c04d03c66ba03b8809babb56100a7f835d9f539fca6cddfde47f0b6937cb",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022101Z.json",
+      "bytes": 344,
+      "sha256": "dc248233a3bf4afc9ba6163d2f21ff0dc5847052af8f4f2fd6f94006fbe2ea08",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022101Z.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022101Z.stdout",
+      "bytes": 89,
+      "sha256": "98368d673655f7e4575af18e7e8f73d0ed14274d5380954e10b723f73a3ea9e6",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022216Z.json",
+      "bytes": 241,
+      "sha256": "003b76aefac9891e517d458f35647f81a8d4a624507aa0b7b8b765de403f886c",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022216Z.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/status-only-20261024T022216Z.stdout",
+      "bytes": 102,
+      "sha256": "d44763bddbdba1ccbdf5e251e6144a6b6f8f94695bed0a1de86c41cabb2725cc",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/unaccepted-startingpoint12.diff",
+      "bytes": 41268,
+      "sha256": "6072a7d068e8c187a6d8bfdd307ec2dfc02619d4870fb71ae0ecc7ddefd0dfb9",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/work-order.md",
+      "bytes": 4755,
+      "sha256": "66e8295b20efa7a0053764f55486b6bd159ab4431ad510b2966a73ed515aed82",
+      "scope": "byte inventory; not a claim of line-by-line semantic review"
+    }
+  ]
+}

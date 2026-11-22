@@ -1,0 +1,45 @@
+{
+  "schema": "root-submit-release/v1",
+  "at": "2026-10-24T10:27:52.169060+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "owner": "/root/calendar_test_resume",
+  "seed": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/author-prompt.md",
+    "role": "U1-R1 release/original assertion source and fresh actual prompt",
+    "expected_from": "Root exact U1-R1 metadata/originals/fresh actual prompt",
+    "bytes": 48618,
+    "sha256": "07768a9cc442c39309f2b8905af3cf4fb0c84664362b7a0d4ce9f16fb3919e70",
+    "git_blob": "cd878398a9334f9c8123a5dd72df44d5a3b858e5",
+    "Git_and_physical_exact": true
+  },
+  "required_count": 170,
+  "native_count": 2,
+  "protected_count": 94,
+  "author_attempts": 1,
+  "author_focused5_runs": 1,
+  "source_delta_vs_native_U1": [],
+  "remote_exact": true,
+  "shared_context": {
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "status": "PASS"
+  },
+  "full_context_composition_verified": "actual prompt contains exact current AI_CONTEXT plus exactly one declared launcher identity line; task/preamble read separately, full bytes git pinned",
+  "allow_product_paths": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "original_U1_single_targeted_fix": true,
+  "valid_newline_bytes_readonly": true,
+  "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/",
+  "on_ready": "single full.diff, recover only two products and exact originals; actual16 executable/receipt/truth/fixturecontract + original assertions/syntax/scope gate before new controller suite",
+  "on_failure": "preserve actual raw/executed sources/missing list, no second automatic correction",
+  "root_product_authorship": false,
+  "new_worktrees_claude_pi": 0,
+  "source_accepted": false,
+  "full92_K_S2_native_formal": false
+}

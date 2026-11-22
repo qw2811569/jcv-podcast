@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "worktree",
+    "add",
+    "--no-checkout",
+    "-b",
+    "p3/calendar-child-k3-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+    "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "at": "2026-10-24T05:47:58.919871+00:00"
+}

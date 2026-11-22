@@ -1,0 +1,277 @@
+{
+  "schema": "ep66-asr-addendum-verification/v1",
+  "at": "2026-10-24T02:36:28.353679+00:00",
+  "status": "PASS_EVIDENCE_INTEGRITY_ONLY",
+  "shared_context": {
+    "revision": 87,
+    "status": "PASS",
+    "sha256": "9c027d8d04f7b01f4acc9df13573b73b7831e655f4b5446b0b11c44bc70da737"
+  },
+  "row_count": 44,
+  "ids_unique": true,
+  "ids_exact_original_order": true,
+  "all_original_snapshot_actual_recording_verified_false": true,
+  "asr_segment_count": 433,
+  "asr_full_text_read": true,
+  "audio_duration_seconds_existing_receipt": 1459.416,
+  "srt_first_start": 4.08,
+  "srt_last_end": 1455.6,
+  "all_srt_within_audio": true,
+  "starts_monotonic": true,
+  "referenced_srt_quotes_and_timecodes_checked": 876,
+  "reference_count_includes_repeats": true,
+  "all_exact": true,
+  "script_quotes_checked": 169,
+  "all_script_quotes_exact": true,
+  "report_table_quote_timecode_checks": 35,
+  "report_table_all_exact": true,
+  "all_433_transcript_lines_equal_srt_quotes": true,
+  "source_six_pins_match_original_snapshot": true,
+  "asr_audio_expected_pins_match": true,
+  "all_protected_inputs_before_after_equal": true,
+  "inputs_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+      "bytes": 117088,
+      "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U36-manual-prior-calls-receipt.json",
+      "bytes": 2353,
+      "sha256": "a85709a0422403ece1c10799737806935a62c98a7d5c1eff273aff495d5e7e2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json",
+      "bytes": 4362,
+      "sha256": "ea8fd97b71d421b012015f9fdcfd9c19af3a3cb01da69a19517332bdeae34905"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/A03-ep53-to-ep66/comparison.json",
+      "bytes": 133615,
+      "sha256": "f0a77fb384f0c55315493f29680b5abbf9a2e878955591cff10a471012062239"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/A03-ep53-to-ep66/comparison.md",
+      "bytes": 21834,
+      "sha256": "6052bd009883c4a23dd3324a8904cf8c7ec02ed3d778de2245b6945a3ae92a8f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/ep66.mp3",
+      "bytes": 58377878,
+      "sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-invocation.json",
+      "bytes": 2240,
+      "sha256": "800a1a5ed3a263625d56beee661e141d5ccf8028a44cf8db91e3430143bfb046"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/download-receipt.json",
+      "bytes": 707,
+      "sha256": "d765e98de032b197ef73ae73e4525658d4cb2551805ffcded28135190d9cef3c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.srt",
+      "bytes": 36621,
+      "sha256": "b19685c1f9355cb93c298a9661088385a64578092a0b2e70f1c28e27a89f1247"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.逐字稿.txt",
+      "bytes": 21575,
+      "sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.txt",
+      "bytes": 25039,
+      "sha256": "e959635aaee5076a4fa3d37ca802f5cff359d382180b6452e4dd79ba90269957"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/invocation.json",
+      "bytes": 2280,
+      "sha256": "3b352eb0b7e0ad69ef3856fdaf8f5268ca0c54707f6f6a2536e27761700a9bea"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/existing-tool.stdout.json",
+      "bytes": 29126,
+      "sha256": "e2380aea1d08da04fa6b1ec28fbeb54e657dff54da4c3bddfc69180121857d16"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/existing-tool.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/timed-anchors.json",
+      "bytes": 23714,
+      "sha256": "8e2f4b6d2efec4341ce41ba5c6e8bfbce78865bba16c1c6f1b6efe3aa5be808f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    }
+  ],
+  "inputs_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+      "bytes": 117088,
+      "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U36-manual-prior-calls-receipt.json",
+      "bytes": 2353,
+      "sha256": "a85709a0422403ece1c10799737806935a62c98a7d5c1eff273aff495d5e7e2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json",
+      "bytes": 4362,
+      "sha256": "ea8fd97b71d421b012015f9fdcfd9c19af3a3cb01da69a19517332bdeae34905"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/A03-ep53-to-ep66/comparison.json",
+      "bytes": 133615,
+      "sha256": "f0a77fb384f0c55315493f29680b5abbf9a2e878955591cff10a471012062239"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/A03-ep53-to-ep66/comparison.md",
+      "bytes": 21834,
+      "sha256": "6052bd009883c4a23dd3324a8904cf8c7ec02ed3d778de2245b6945a3ae92a8f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/ep66.mp3",
+      "bytes": 58377878,
+      "sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-invocation.json",
+      "bytes": 2240,
+      "sha256": "800a1a5ed3a263625d56beee661e141d5ccf8028a44cf8db91e3430143bfb046"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/download-receipt.json",
+      "bytes": 707,
+      "sha256": "d765e98de032b197ef73ae73e4525658d4cb2551805ffcded28135190d9cef3c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.srt",
+      "bytes": 36621,
+      "sha256": "b19685c1f9355cb93c298a9661088385a64578092a0b2e70f1c28e27a89f1247"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.逐字稿.txt",
+      "bytes": 21575,
+      "sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.txt",
+      "bytes": 25039,
+      "sha256": "e959635aaee5076a4fa3d37ca802f5cff359d382180b6452e4dd79ba90269957"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/invocation.json",
+      "bytes": 2280,
+      "sha256": "3b352eb0b7e0ad69ef3856fdaf8f5268ca0c54707f6f6a2536e27761700a9bea"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/existing-tool.stdout.json",
+      "bytes": 29126,
+      "sha256": "e2380aea1d08da04fa6b1ec28fbeb54e657dff54da4c3bddfc69180121857d16"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/existing-tool.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/timed-anchors.json",
+      "bytes": 23714,
+      "sha256": "8e2f4b6d2efec4341ce41ba5c6e8bfbce78865bba16c1c6f1b6efe3aa5be808f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    }
+  ],
+  "output_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/report.md",
+      "bytes": 19221,
+      "sha256": "90ad4c44e664e3fddb3c38de5fac1e6c3bec11eeaa99d3e4889043b2064282b9"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/observations.json",
+      "bytes": 352576,
+      "sha256": "643c677ca9c514e99a200ca926a6305dacbbef6312c5d3a483ec8573a34bff8c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/build-addendum.py",
+      "bytes": 25975,
+      "sha256": "9b665fed1ea6ae96d39fcd650cec8b8910edfa8427a1760d3e91b7f43a809317"
+    }
+  ],
+  "status_counts": {
+    "ASR_CORE_ALIGNED_CANDIDATE": 8,
+    "ASR_EXTRA_CANDIDATE": 4,
+    "ASR_PARTIAL_OR_REWORDED_CANDIDATE": 12,
+    "SUPERSEDED_RULE_WITH_OPENER_CANDIDATE": 2,
+    "NOT_MATCHED_PENDING_LISTEN": 1,
+    "CONDITION_NOT_USED_IN_ASR": 5,
+    "PROCESS_OR_MAINTENANCE_NOT_PROVEN": 5,
+    "NOT_APPLICABLE_FRIDAY": 5,
+    "SCRIPT_ONLY_NOT_AUDIO_OBSERVABLE": 2
+  },
+  "commands_not_run": [
+    "ASR",
+    "script-vs-delivery comparator",
+    "model install",
+    "author",
+    "canonical binding or transcript selection",
+    "Notion or other external write"
+  ],
+  "audio_listening_performed": false,
+  "new_owner_rulings": 0,
+  "lexicon_edits": 0,
+  "canonical_writes": 0,
+  "scope_of_pass": "Only hash/quote/timecode/id integrity; no manual audio correctness, financial fact verification, owner preference/trade confirmation, binding or workflow acceptance."
+}

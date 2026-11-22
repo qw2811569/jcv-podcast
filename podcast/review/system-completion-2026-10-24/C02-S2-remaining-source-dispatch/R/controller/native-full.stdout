@@ -1,0 +1,1289 @@
+diff --git a/podcast/tools/freeze-published-calls.mjs b/podcast/tools/freeze-published-calls.mjs
+index 897d62d94cc4827fc675ae2408572502a4dbffb3..b845baead14e111eeb53c3e0d30253e809fdfde5 100644
+--- a/podcast/tools/freeze-published-calls.mjs
++++ b/podcast/tools/freeze-published-calls.mjs
+@@ -1,93 +1,116 @@
+ #!/usr/bin/env node
+ import { buildFridayPublishedSnapshot, publishedSnapshotBytes } from './lib/friday-published-snapshot.mjs'
+ import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
+ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
+ // freeze-published-calls.mjs — 出卡當下凍結公開母體（issuance snapshot）
+ //
+ // 為什麼要這支：開獎母體如果每次回頭 grep 可編輯的 HTML，就會每次結果不同（EP40 一晚吵四次的根因）。
+ // 出卡當下抽一次、連同 PNG 指紋一起凍結；下一集開獎只讀這份 json，永不再碰 HTML。
+ //
+ // 用法：node tools/freeze-published-calls.mjs ep40 [--force] [--policy <policy>]
+ // 產出：ep<N>/published-calls.json
+ //
+ // 母體邊界（§2.2.6 · 2026-07-25 R14 收窄）：
+ //   舊 lane：計分母體＝卡④四象限（data-role="quadrants"／"ranking"）點名的個股。
+ //   thesis-led lane：計分母體＝public finalization.exact_call_ids；比較股只進 disclosure[]。
+ import { loadReviewedEvaluationDisposition, readReviewedEvaluationRoleText, reviewedEvaluationWindow } from './lib/ep64-reviewed-evaluation.mjs'
+ import { disclosureStockName } from './lib/disclosure-stock-name.mjs'
+ import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { createRequire } from 'node:module'
+ import { pathToFileURL, fileURLToPath } from 'node:url'
+ import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
+ import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
++import { consumeCalendarSourceBindingLeaf, readCalendarSourceBinding,
++  readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
++import { isDeepStrictEqual } from 'node:util'
+ import { finalizationGapIssue } from './lib/finalization-gap.mjs'
+ import { extractForecastRoleStockCodes } from './lib/forecast-role-stock-codes.mjs'
+ import {
+   installCardFontResourceTracker,
+   readCardFontIntegrity,
+   validateCardFontIntegrity,
+ } from './lib/card-font-integrity.mjs'
+ import {
+   installForecastRoleAsyncTracker,
+   readForecastRoleRenderedText,
+   waitForForecastRoleReady,
+ } from './lib/forecast-role-rendered-text.mjs'
+ 
+ async function main() {
+ const inspect = process.argv.includes('--inspect')
+ const rootIndex = process.argv.indexOf('--inspect-root')
+ if ((rootIndex >= 0 && (!inspect || !process.argv[rootIndex + 1] || process.argv[rootIndex + 1].startsWith('--')))
+   || (inspect && process.argv.includes('--force'))) {
+   console.error('BLOCK: --inspect-root 僅供 --inspect；唯讀 inspection 不接受 --force')
+   process.exit(2)
+ }
+ const epArg = process.argv[2]
+ const episodeNumber = Number(String(epArg ?? '').replace(/\D/g, '')) || 0
+ const force = process.argv.includes('--force')
+ const policyOption = (() => {
+   const i = process.argv.indexOf('--policy')
+   return {
+     explicit: i !== -1,
+     value: i !== -1 ? process.argv[i + 1] : 'quadrants-v2',
+   }
+ })()
+ const policyArg = policyOption.value
+ const THESIS_LED_POLICY = 'thesis-led-public-issuance-v1'
+ if (!epArg) {
+   console.error('用法：node tools/freeze-published-calls.mjs ep40 [--force] [--policy <policy>]')
+   process.exit(2)
+ }
+ if (!policyArg || policyArg.startsWith('--')) {
+   console.error('BLOCK: --policy 必須帶明確值')
+   process.exit(2)
+ }
+ const podcastDir = inspect && rootIndex >= 0 ? path.resolve(process.argv[rootIndex + 1])
+   : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
++const sourceOption = flag => { const at = process.argv.indexOf(flag); return at < 0 ? null : process.argv[at + 1] }
++const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
++const sourceCount = sourceFlags.filter(flag => process.argv.includes(flag)).length
++if (sourceCount !== 0 && sourceCount !== 4) throw new Error('calendar source context requires all four flags')
++let calendarSourceHandle = null
++if (sourceCount) {
++  const sourceRoot = sourceOption('--podcast-root'), sourceEpisode = sourceOption('--calendar-source-episode')
++  const selectionDate = sourceOption('--selection-date')
++  if (!sourceRoot || !path.isAbsolute(sourceRoot) || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir)
++    || sourceEpisode !== epArg) throw new Error('calendar source context differs from freeze target')
++  let descriptor
++  try { descriptor = JSON.parse(sourceOption('--calendar-source-json')) } catch { throw new Error('--calendar-source-json must be JSON') }
++  const pin = readCalendarSourceBindingPin({ podcastDir, episode: epArg, required: true })
++  if (!descriptor || Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
++    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256'
++    || !isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
++  calendarSourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: epArg })
++  if (calendarSourceHandle.profile !== descriptor.profile || calendarSourceHandle.view_generation !== descriptor.view_generation
++    || calendarSourceHandle.data.B.selection_date !== selectionDate || calendarSourceHandle.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source descriptor semantic mismatch')
++}
+ const epDir = path.resolve(podcastDir, epArg)
+ if (!fs.existsSync(epDir)) {
+   console.error(`找不到 ${epArg}/`)
+   process.exit(2)
+ }
+ 
+ // R064 freezes the same calls once. Even --force cannot rewrite amended snapshots.
+ if (hasFridayCopy(podcastDir, epArg)) {
+   if (inspect) { console.error('BLOCK: inspection 不支援 copy amendment'); process.exit(1) }
+   try {
+     const copy = resolveFridayCopy({ podcastDir, episodeArg: epArg })
+     if (copy.snapshot.published_at) throw new Error('COPY_AMENDMENT BLOCK: 已發布不重凍')
+     const requested = process.argv.indexOf('--card')
+     if (requested >= 0 && process.argv[requested + 1] !== copy.html.slice(epArg.length + 1)) throw new Error('COPY_AMENDMENT BLOCK: --card 不是已修訂的固定來源')
+     if (policyArg !== copy.snapshot.forecast_role_policy) throw new Error('COPY_AMENDMENT BLOCK: policy 與原凍結版不同')
+     console.log(`FROZEN_COPY_VERIFIED: ${epArg} ${copy.latest.sha256}（calls 不重寫）`)
+     process.exit(0)
+   } catch (error) { console.error(error.message); process.exit(1) }
+ }
+ // 唯一性必須是**整集全域**的，不能只在「第一個命中的目錄」裡成立。
+ // 第一版用 `.find()` 挑一個目錄、再數該目錄內的 html：兩個候選目錄各放一份有效卡時，
+ // 檔案系統列舉順序就決定了凍哪一張，而且完全沒有 ambiguity 訊號
+ // （Codex Round 2 實跑：EXIT 0 FROZEN）。凍結會啟動 append-only 鎖，錯了不可逆。
+ const candidates = fs
+   .readdirSync(epDir, { withFileTypes: true })
+@@ -869,74 +892,78 @@ if (policyArg === 'quadrants-v2' && !reviewedDisclosureOnly) {
+     console.error('  （legacy 集請加 --policy legacy-card03-card04）')
+     process.exit(1)
+   }
+ }
+ 
+ const finalizedNoCall = Boolean(reviewedDisclosureOnly ||
+   publicIssuanceContext
+   && publicIssuanceContext.finalization.exact_call_ids.length === 0,
+ )
+ if (!calls.length && !finalizedNoCall) {
+   console.error('BLOCK: forecast role 抽不到任何個股 — DOM 結構可能已變，不寫出空 snapshot（fail-closed）')
+   process.exit(1)
+ }
+ if (evalWindow.source === 'PARSE_FAILED') {
+   console.error('BLOCK: 抽不到卡④觀察週日期 — 評估窗不明不得凍結')
+   process.exit(1)
+ }
+ // 新 shadow 需要原始契約，先驗來源與既存決策，再寫公開 snapshot。
+ // 缺件/漂移不能留下「公開檔已被覆寫，但 shadow 失敗」的半成品。
+ const SELECTION_VALIDATION_FIRST_EPISODE = 54
+ let freezeSelectionValidation
+ if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
+   try {
+     ;({ freezeSelectionValidation } = createRequire(import.meta.url)('./selection-validation.mjs'))
+     if (typeof freezeSelectionValidation !== 'function') throw new Error('未匯出 freezeSelectionValidation')
+-    freezeSelectionValidation({ podcastDir, episodeArg: epArg, previewCalls: snapshot })
++    freezeSelectionValidation({ podcastDir, episodeArg: epArg, previewCalls: snapshot, calendarSourceHandle })
+   } catch (error) {
+     console.error(`BLOCK: EP${episodeNumber} 需要 selection validation freeze，但 tools/selection-validation.mjs 載入或來源預驗失敗：${error.message}`)
+     console.error('  公開 snapshot 尚未寫入；先依最終名單建立 forecast-contracts.json 並備妥 scan，再重跑。不得手造 issuance 或回填時間。')
+     process.exit(1)
+   }
+ }
+ // Inspection shares every source/DOM/browser/font/selection preflight above.
+ // Return before either canonical writer; do not freeze issuance or manufacture a clock.
+ if (inspect) {
+   process.stdout.write(publishedSnapshotBytes(snapshot))
+   return
+ }
+ // tmp + rename：寫到一半崩潰不能留下截斷的公開 snapshot（下游 producer 會把它當來路不明而擋住）。
+ const tmpOut = `${outPath}.${process.pid}.tmp`
+-fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))
+-fs.renameSync(tmpOut, outPath)
++const publishSnapshot = () => {
++  fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))
++  fs.renameSync(tmpOut, outPath)
++}
++if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect: publishSnapshot })
++else publishSnapshot()
+ console.log(`FROZEN: ${path.relative(podcastDir, outPath)}`)
+ console.log(`  計分母體 ${calls.length} 檔${calls.length ? `：${calls.map((c) => `${c.name} ${c.code}`).join('、')}` : '（finalized no-call）'}`)
+ console.log(
+   `  ${publicIssuanceContext ? '比較脈絡' : '回顧層'} ${disclosure.length} 筆（不重複計分）· PNG ${assets.length} 張已存指紋`,
+ )
+ console.log('  ⚠ 卡實際發佈後，回填 published_at／published_urls 才算 freeze 完成')
+ 
+ // EP54 起，snapshot 寫成功之後才凍 selection validation issuance：先有實際卡面母體，
+ // 才有東西可以 pin。這不是另一支排程，是同一條 freeze 路徑上的第二個動作。
+ // 過窗第一次 freeze 由 root 的工具判成 MISSED 並明寫，這裡不回填時間、不重寫已凍結的決策。
+ if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
+   let freezeResult
+   try {
+-    freezeResult = freezeSelectionValidation({ podcastDir, episodeArg: epArg })
++    freezeResult = freezeSelectionValidation({ podcastDir, episodeArg: epArg, calendarSourceHandle })
+   } catch (error) {
+     // policy／source drift 走這條：凍結是不可逆的，寧可停在這裡也不留一份對不上來源的 issuance。
+     console.error(`BLOCK: selection validation freeze 失敗：${error.message}`)
+     console.error(`  公開 snapshot 已保留；修正後只跑 node tools/selection-validation.mjs --episode ${epArg} --freeze，不使用 --force 重凍公開檔。`)
+     process.exit(1)
+   }
+   const status = freezeResult?.status
+   if (typeof status !== 'string' || !status.trim()) {
+     console.error('BLOCK: freezeSelectionValidation 必須回傳 { status: <非空字串> }')
+     process.exit(1)
+   }
+   console.log(`  selection validation freeze：${status}`)
+ }
+ 
+ }
+ 
+ // Import is inert, including caller argv, browser launch and process.exit.
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main()
+diff --git a/podcast/tools/freeze-published-calls.test.mjs b/podcast/tools/freeze-published-calls.test.mjs
+index 5be1eb4e0590a91e58fb84dad7a9a1d8b90153c6..2c087033cf8c4a58be5e80b44d599b59dbf47356 100644
+--- a/podcast/tools/freeze-published-calls.test.mjs
++++ b/podcast/tools/freeze-published-calls.test.mjs
+@@ -1279,25 +1279,31 @@ test('R2 inspection keeps actual browser ticker and font gates before all writes
+     const tree=treeBytes(f.root)
+     const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+     assert.notEqual(result.status,0)
+     assert.match(result.stderr,/forecast role.*6670/u)
+     assert.deepEqual(treeBytes(f.root),tree)
+   })
+   await t.test('dynamic FontFace',st=>{
+     const f=publicFixture(st)
+     const before=fs.readFileSync(f.htmlPath,'utf8')
+     fs.writeFileSync(f.htmlPath,before.replace('</body>',`<script>document.fonts.add(new FontFace('R2Injected','local("Arial")'))</script></body>`))
+     const tree=treeBytes(f.root)
+     const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+     assert.notEqual(result.status,0)
+     assert.match(result.stderr,/動態 FontFace API 不允許/u)
+     assert.deepEqual(treeBytes(f.root),tree)
+   })
+   await t.test('selection preview only, never issuance writer',st=>{
+     const f=publicFixture(st), before=treeBytes(f.root)
+     const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+     assert.equal(result.status,0,result.stderr)
+     assert.equal(JSON.parse(result.stdout).public_issuance.policy.cli,'thesis-led-public-issuance-v1')
+     assert.deepEqual(treeBytes(f.root),before)
+     assert.deepEqual(stubFreezeCalls(f.root),[])
+   })
+ })
++test('C02-S2-F39 freeze CLI rejects partial source transport before browser or snapshot writes', () => {
++  const tool = path.join(import.meta.dirname, 'freeze-published-calls.mjs')
++  const run = spawnSync(process.execPath, [tool, 'ep60', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
++  assert.notEqual(run.status, 0)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
+diff --git a/podcast/tools/prepare-friday-release.mjs b/podcast/tools/prepare-friday-release.mjs
+index 6fc62976a0e77da868ff8d9522dcc408cd778e33..44b0deb266fc5825a544d2b1973255ca5899f4a4 100644
+--- a/podcast/tools/prepare-friday-release.mjs
++++ b/podcast/tools/prepare-friday-release.mjs
+@@ -10,50 +10,52 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
+ // freeze-published-calls.mjs) published-calls.json. It runs only after both
+ // reviewers accepted the exact draft bytes (so a rejected first round leaves
+ // nothing canonical and the second round can redraw), and before both sign
+ // read-only attestations of the promoted result. It never publishes and never
+ // sets published_at. EP58 keeps its one-time prepare-ep58-friday-release.mjs.
+ import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+ import { acquireCardWriter } from './lib/card-writer-lease.mjs'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { spawnSync } from 'node:child_process'
+ import { createRequire } from 'node:module'
+ import { fileURLToPath } from 'node:url'
+ import { isDeepStrictEqual } from 'node:util'
+ import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
+ import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
+ import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
+ import { resolveResearchMainlineEntry } from './lib/friday-selection-authority.mjs'
+ import { scopedCardRegistrySha } from './lib/card-registry-source.mjs'
+ import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage } from './lib/research-mainline-lineage.mjs'
+ import { isResearchMainlineTradingDay, parseResearchMainlineTradingCalendar,
+   resolveResearchMainlineExecutionWindow } from './lib/research-mainline-strategy.mjs'
+ import { assertNotSourcePreview } from './lib/card-source-preview.mjs'
+ import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT, releaseMarker } from './lib/friday-release-markers.mjs'
+ import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
++import { CalendarSourceBindingError, consumeCalendarSourceBindingLeaf, readCalendarSourceBinding,
++  readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+ 
+ export { FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT }
+ 
+ export const DRAFT_PROJECTION_SCHEMA = 'friday-draft-roster-projection-v1'
+ export const DRAFT_ACCEPTANCE_SCHEMA = 'friday-draft-acceptance-v1'
+ const FROZEN_STATUS = 'FROZEN — 尚未對外發布'
+ const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+ 
+ const shaBytes = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
+ const shaFile = (file) => shaBytes(fs.readFileSync(fridayArtifactFileForPath(file)))
+ const jsonBytes = (value) => `${JSON.stringify(value, null, 2)}\n`
+ class ReleaseBlocked extends Error {}
+ const insist = (condition, message) => { if (!condition) throw new ReleaseBlocked(message) }
+ function regularFile(file) {
+   try { const stat = fs.lstatSync(file); return stat.isFile() && !stat.isSymbolicLink() && stat.size > 0 }
+   catch { return false }
+ }
+ function readJson(file, label) {
+   insist(regularFile(file), `缺 ${label}`)
+   try { return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8')) }
+   catch (error) { throw new ReleaseBlocked(`${label} 無法解析：${error.message}`) }
+ }
+ function nextDate(value) {
+   const date = new Date(`${value}T00:00:00Z`)
+   date.setUTCDate(date.getUTCDate() + 1)
+@@ -320,50 +322,69 @@ function retireRevisionFreezeOutputs(root, paths, revision) {
+     // Every removed preimage is already a verified content-addressed archive object.
+     // A successor file produced before a crash is left for the normal freezer to verify.
+     if (regularFile(paths[key]) && shaFile(paths[key]) === old) fs.unlinkSync(paths[key])
+   }
+ }
+ function appendReceipt(file, entry) {
+   fs.mkdirSync(path.dirname(file), { recursive: true })
+   fs.appendFileSync(file, `${JSON.stringify(entry)}\n`)
+ }
+ function hashes(paths) {
+   const rel = (file) => path.relative(path.dirname(paths.epDir), file)
+   return Object.fromEntries(['projection', 'card', 'html', 'scan', 'finalization', 'frozen', 'forecast', 'published', 'disposition']
+     .map((key) => [rel(paths[key]), regularFile(paths[key]) ? shaFile(paths[key]) : null]))
+ }
+ // tmp + rename so a crash never leaves a truncated file. `create` uses link()
+ // so an existing target is never replaced.
+ function atomicWrite(file, bytes, { create = false } = {}) {
+   const temporary = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`
+   fs.writeFileSync(temporary, bytes, { flag: 'wx' })
+   try {
+     if (create) fs.linkSync(temporary, file)
+     else fs.renameSync(temporary, file)
+   } finally { fs.rmSync(temporary, { force: true }) }
+ }
+ 
++export function resolveReleaseCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {
++  const pin = readCalendarSourceBindingPin({ podcastDir, episode: episodeArg, required: Boolean(descriptor) })
++  if (!descriptor) {
++    if (pin) throw new CalendarSourceBindingError('CONTEXT_REQUIRED', 'calendar source context is required for an owned binding')
++    return null
++  }
++  if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
++    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256'
++    || !isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) {
++    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'calendar source descriptor differs from the owned PIN')
++  }
++  const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: episodeArg })
++  if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation
++    || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
++    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor differs from the selected release')
++  }
++  return handle
++}
++
+ const digestOf = (value) => shaBytes(JSON.stringify(value))
+ const SHA = /^[a-f0-9]{64}$/u
+ function singleLine(text, key) {
+   const found = [...text.matchAll(new RegExp(`^${key}:\\s*(\\S+)\\s*$`, 'gmu'))]
+   return found.length === 1 ? found[0][1] : null
+ }
+ function currentSha(root, relative) {
+   const file = path.join(root, relative)
+   return regularFile(file) ? shaFile(file) : null
+ }
+ 
+ // Both reviewers accepted these exact draft bytes before anything canonical
+ // exists. The runner writes the acceptance after checking the signatures;
+ // the producer re-verifies every claim it can recompute and never trusts the
+ // runner's summary alone. `promotable` lists files that may already carry
+ // this producer's planned bytes during a resumed promotion.
+ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acceptancePath = null, promotable = new Set() }) {
+   const rel = (file) => path.relative(root, file)
+   const cardDirRel = path.relative(root, path.dirname(paths.card))
+   let qaBinding=null
+   const v2=acceptance?.schema_version==='friday-draft-acceptance-v2'
+   insist(v2||acceptance?.schema_version === DRAFT_ACCEPTANCE_SCHEMA, `draft acceptance schema 須為 ${DRAFT_ACCEPTANCE_SCHEMA} 或受控V2`)
+   if(v2) {
+     insist(typeof acceptancePath==='string'&&acceptancePath.length>0,'V2 acceptance 須由producer固定原path讀入')
+     const checked=spawnSync(process.execPath,[path.join(root,'tools/lib/friday-signed-draft.mjs'),'--verify-acceptance','--episode',episodeArg,'--root',root,'--accepted',acceptancePath],{cwd:root,encoding:'utf8',timeout:120000})
+@@ -450,60 +471,64 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acc
+     `${file} 沒有對同一份草稿（subject／source／draft projection）簽 ACCEPT`)
+     if (names.some(name => name.startsWith('manual-'))) {
+       const provider = path.basename(file).includes('claude') ? 'Claude' : 'Codex'
+       const nonceSuffix = repairConfirmation ? /^manual-(?:claude|codex)-attested-[a-f0-9]{16}-([a-f0-9]{32})\.md$/u.exec(path.basename(file))?.[1] : null
+       insist(!nonceSuffix || nonceSuffix === singleLine(text, 'CARD_REVIEW_RUN_NONCE'), `${file} 檔名 nonce 與原文不同`)
+       insist(singleLine(text, 'REVIEWER') === provider
+         && /^[a-f0-9]{32}$/u.test(singleLine(text, 'CARD_REVIEW_RUN_NONCE') ?? ''),
+       `${file} 缺獨立覆核身份或本輪 nonce`)
+     }
+     reviewSha[file] = shaFile(path.join(root, file))
+     if (research) {
+       const proof = acceptance.review_provenance?.[file]
+       const state = readJson(path.join(root, resolveFridayCardLifecycle(root,episodeArg).directory, 'latest.json'), 'research launcher provenance')
+       const manual = path.basename(file).startsWith('manual-')
+       const provider = path.basename(file).includes('claude') ? 'claude' : 'codex'
+       const recorded = manual ? state.manual_draft_confirm_provenance?.[provider] : state.draft_review_provenance?.[file]
+       if (manual) insist(state.manual_draft_confirm_binding === digestOf([acceptance.subject,acceptance.source_digest,acceptance.draft_projection_digest]), 'research manual confirmation binding 不符')
+       insist(proof?.launcher_code === 0 && /^[a-f0-9]{32}$/u.test(proof.nonce ?? '')
+         && proof.review_sha256 === reviewSha[file] && singleLine(text, 'CARD_REVIEW_RUN_NONCE') === proof.nonce
+         && isDeepStrictEqual(recorded, proof), 'research review launcher provenance 不符')
+     }
+   }
+   return { reviewSha }
+ }
+ 
+-export function defaultFreezeRunner({ root, episodeArg, htmlRel }) {
++export function defaultFreezeRunner({ root, episodeArg, htmlRel, calendarSourceHandle = null }) {
++  const sourceArgs = calendarSourceHandle ? ['--podcast-root', root, '--calendar-source-episode', episodeArg,
++    '--selection-date', calendarSourceHandle.data.B.selection_date, '--calendar-source-json', JSON.stringify({
++      profile: calendarSourceHandle.profile, binding_ref: calendarSourceHandle.binding_ref,
++      view_generation: calendarSourceHandle.view_generation })] : []
+   const run = spawnSync(process.execPath, [path.join(root, 'tools/freeze-published-calls.mjs'), episodeArg,
+-    '--policy', 'quadrants-v2', '--card', htmlRel], { cwd: root, encoding: 'utf8', env: process.env })
++    '--policy', 'quadrants-v2', '--card', htmlRel, ...sourceArgs], { cwd: root, encoding: 'utf8', env: process.env })
+   return { code: run.status ?? 1, stdout: run.stdout ?? '', stderr: run.stderr ?? (run.error ? String(run.error.message) : '') }
+ }
+ // Validates an existing issuance, or freezes a missing one on the real clock
+ // (FROZEN before the window opens, MISSED_ISSUANCE after). Never backdates.
+-export function defaultIssuanceFreezer({ root, episodeArg, now }) {
++export function defaultIssuanceFreezer({ root, episodeArg, now, calendarSourceHandle = null }) {
+   const { freezeSelectionValidation } = createRequire(import.meta.url)('./selection-validation.mjs')
+-  const result = freezeSelectionValidation({ podcastDir: root, episodeArg, now })
++  const result = freezeSelectionValidation({ podcastDir: root, episodeArg, now, calendarSourceHandle })
+   if (Number(episodeArg.slice(2)) >= 64) {
+     const comparison = spawnSync(process.execPath, [
+       path.join(DEFAULT_ROOT, 'tools', 'biaotai-legacy-comparison.mjs'), 'issue',
+       '--episode', episodeArg, '--podcast-dir', root,
+     ], { cwd: root, encoding: 'utf8', timeout: 120000 })
+     if (comparison.error || comparison.status !== 0) {
+       const reason = comparison.error?.message ?? comparison.stderr?.trim() ?? String(comparison.status)
+       appendReceipt(path.join(root, episodeArg, 'biaotai-legacy-comparison-errors.jsonl'), {
+         stage: 'BACKGROUND_COMPARISON_FAILED', at: new Date().toISOString(), episode: episodeArg, reason,
+       })
+       console.error(`R065 background comparison failed: ${reason}`)
+     } else {
+       console.log(comparison.stdout.trim())
+     }
+   }
+   return result
+ }
+ 
+ // The planned bytes of every file promotion writes, derived from the accepted
+ // draft plus one issue timestamp. Recomputable after a crash from the same
+ // inputs, so a resumed run writes byte-identical files or blocks. A file that
+ // is already promoted (null draft input) is not regenerated.
+ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt, verifyDraftBytes = true }) {
+   const candidate = draftCard ?? (regularFile(paths.disposition) ? loadReviewedEvaluationDisposition(root, { required: true }).accepted_card : null)
+   // Resumes recompute from the same signed roster when card-data is promoted.
+@@ -524,75 +549,83 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt, ve
+     const releaseHtml = draftHtml.replace(DRAFT_MARKER, releaseMarker(issueDate))
+     const issues = htmlPromotionIssues(draftHtml, releaseHtml, issueDate)
+     insist(!issues.length, issues.join('；'))
+     plan.push({ key: 'html', file: paths.html, draft: shaBytes(draftHtml), bytes: Buffer.from(releaseHtml) })
+   }
+   if (draftCard !== null) {
+     insist(!verifyDraftBytes || jsonBytes(draftCard) === fs.readFileSync(fridayArtifactFileForPath(paths.card), 'utf8'), 'card-data.json 不是 canonical JSON 格式；無法證明升格只改預期欄位')
+     const releaseCard = { ...draftCard, draft: false, canonical_frozen_calls_sha256: shaBytes(frozenBytes),
+       generated_from: { ...draftCard.generated_from, 'frozen-calls.json': shaBytes(frozenBytes), 'forecast-contracts.json': shaBytes(forecastBytes) },
+       dates: { ...draftCard.dates, issued_at: issueDate } }
+     const issues = cardPromotionIssues(draftCard, releaseCard)
+     insist(!issues.length, issues.join('；'))
+     plan.push({ key: 'card', file: paths.card, draft: shaBytes(jsonBytes(draftCard)), bytes: jsonBytes(releaseCard) })
+   }
+   return plan.map((item) => ({ ...item, rel: path.relative(root, item.file), planned: shaBytes(item.bytes) }))
+ }
+ // Read-only recomputation for the bounded repair continuation. It never writes
+ // or trusts a mutable receipt's claimed output hashes in place of derivation.
+ export function expectedFridayReleasePlan({ root, episodeArg, projection, draftHtml, draftCard, issuedAt }) {
+   const paths=releasePaths(root,episodeArg)
+   return buildPlan({root,paths,projection,draftHtml,draftCard,issuedAt,verifyDraftBytes:false})
+ }
+ // Each file is either already the planned bytes (resume), or exactly the
+ // accepted draft state (absent for canonical files) and gets written. Any
+ // third state is unexplained data and is never overwritten.
+-function applyPlan(plan, onWrite) {
++function applyPlan(plan, onWrite, source = null) {
+   for (const item of plan) {
+     const current = regularFile(item.file) ? shaFile(item.file) : null
+     if (current === item.planned) continue
+     insist(current === item.draft, `${item.rel} 既不是雙方簽的草稿也不是本 producer 預寫的 planned bytes；不覆寫來路不明資料`)
+-    atomicWrite(item.file, item.bytes, { create: item.draft === null })
++    const effect = () => atomicWrite(item.file, item.bytes, { create: item.draft === null })
++    if (source?.handle) consumeCalendarSourceBindingLeaf({ podcastDir: source.root, handle: source.handle,
++      effect: fresh => { source.handle = fresh; return effect() } })
++    else effect()
+     onWrite(item.key)
+   }
+ }
+ const plannedOutputs = (plan) => Object.fromEntries(plan.map((item) => [item.rel, item.planned]))
+ 
+ /**
+  * mode 'check': read-only; reports READY / PREPARED / BLOCKED.
+  * mode 'promote': single writer. Requires the draft acceptance (both reviewers
+  * signed the exact draft), writes a PREPARING receipt with the planned SHA of
+  * every output, then writes them atomically, then freezes published-calls and
+  * the selection-validation issuance. A crash at any point resumes from the
+  * receipt; any file that is neither the accepted draft nor the planned bytes
+  * blocks. `onWrite` (called after each file write) and `validateDraft` (the
+  * authority/roster validation, which needs a full episode tree) are test seams.
+  */
+ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mode = 'check', now = new Date(),
+   clock = () => new Date(), acceptedPath = null, freezeRunner = defaultFreezeRunner,
+-  issuanceFreezer = defaultIssuanceFreezer, onWrite = () => {}, validateDraft = validateDraftProjection } = {}) {
++  issuanceFreezer = defaultIssuanceFreezer, onWrite = () => {}, validateDraft = validateDraftProjection,
++  calendarSourceHandle = null } = {}) {
+   const root = path.resolve(podcastDir)
++  const source = calendarSourceHandle ? { root, handle: refreshCalendarSourceBinding({ podcastDir: root, handle: calendarSourceHandle }) } : null
++  const sourceEffect = effect => source ? consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: source.handle,
++    effect: fresh => { source.handle = fresh; return effect() } }) : effect()
++  const persistReceipt = (file, entry) => sourceEffect(() => appendReceipt(file, entry))
+   if (!/^ep\d+$/.test(episodeArg ?? '')) throw new Error('需要明確 ep<N>')
+   if (!['check', 'promote'].includes(mode)) throw new Error(`未知 mode ${mode}`)
+   const writer = mode === 'promote' ? acquireCardWriter(root, episodeArg) : null
+   if (mode === 'promote' && !writer) return { episode: episodeArg, status: 'BLOCKED', error: 'CARD_WRITER_BUSY' }
+   let paths
+   try {
+     paths = releasePaths(root, episodeArg)
+     if (hasFridayCopy(root, episodeArg)) {
+       const copy = resolveFridayCopy({ podcastDir: root, episodeArg })
+       insist(copy.latest, '修訂鏈存在但沒有有效修訂')
+       insist(!copy.snapshot.published_at, '已發布不再升格')
+       return { episode: episodeArg, status: 'PREPARED', amendment: copy.latest.sha256,
+         calls: copy.snapshot.calls.map(row => row.call_id), outputs: copy.outputs,
+         issuance_status: copy.frozen.issuance_status }
+     }
+     const allReceipts = readReceipts(paths.receipt)
+     const revision = episodeArg === 'ep64' && allReceipts.some(row => row.stage === 'REVISION_READY') ? readActiveRepairRevision(root) : null
+     const receipts = activeRepairReleaseRows(allReceipts)
+     const prior = receipts.at(-1) ?? null
+     const preparing = [...receipts].reverse().find((entry) => entry.stage === 'PREPARING') ?? null
+     insist(regularFile(paths.html), `缺 ${paths.htmlRel}`)
+     const published = regularFile(paths.published) ? readJson(paths.published, 'published-calls.json') : null
+     insist(!published?.published_at, 'published-calls 已標 published_at；公開後只能 append 更正，不走本 producer')
+     const loadAcceptance = (relative) => {
+       insist(typeof relative === 'string' && !path.isAbsolute(relative) && !relative.split(/[\\/]/u).includes('..')
+@@ -602,151 +635,169 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
+     let promoted = null
+     if (!prior) {
+       // Fresh: nothing this producer owns may pre-exist.
+       const card = readJson(paths.card, 'card-data.json')
+       if (revision?.predecessor.outputs[REVIEWED_EVALUATION_PATH]) insist(isFormalReviewedEvaluation(card), 'owner revision requires formal_scoring；不得留下舊排除投影')
+       const html = fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8')
+       for (const key of ['frozen', 'forecast', 'published', 'issuance', 'disposition']) {
+         const expected = revision?.predecessor.outputs[path.relative(root, paths[key])] ?? null
+         const actual = regularFile(paths[key]) ? shaFile(paths[key]) : null
+         insist(revision ? actual === expected : !fs.existsSync(paths[key]), revision ? `${path.basename(paths[key])} 不是已保全 predecessor；不覆寫、不沿用` : `${path.basename(paths[key])} 已存在但沒有本 producer 的收據；不覆寫、不沿用`)
+ 
+       }
+       const projection = readJson(paths.projection, 'draft-roster-projection.json')
+       const checked = validateDraft({ root, episodeArg, paths, projection, card, html })
+       const windowOpen = Date.parse(`${checked.window.start}T09:00:00+08:00`)
+       insist(now.getTime() < windowOpen, `預測窗 ${checked.window.start} 已開盤；開盤後發行不是事前預測，需人工裁定，不自動凍結`)
+       const accepted = acceptedPath ? loadAcceptance(acceptedPath) : null
+       const verified = accepted ? verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value, acceptancePath:accepted.relative }) : null
+       const issuedAt = now.toISOString()
+       const plan = buildPlan({ root, paths, projection, draftHtml: html, draftCard: card, issuedAt })
+       const report = { status: 'READY', q1: checked.roster.q1_research_issuance.state,
+         calls: JSON.parse(plan.find(row => row.key === 'frozen').bytes).calls.map(row => row.call_id), window: checked.window, inputs: hashes(paths),
+         ...(accepted ? { draft_acceptance: accepted.relative } : {}) }
+       if (mode === 'check') return { episode: episodeArg, ...report }
+       insist(accepted, '升格需要 --accepted：兩位審核者對當版草稿的簽核收據；沒有就不寫任何 canonical')
+-      appendReceipt(paths.receipt, { stage: 'PREPARING', at: issuedAt, issued_at: issuedAt, episode: episodeArg,
++      persistReceipt(paths.receipt, { stage: 'PREPARING', at: issuedAt, issued_at: issuedAt, episode: episodeArg,
+         acceptance: { path: accepted.relative, sha256: accepted.sha, subject: accepted.value.subject,
+           source_digest: accepted.value.source_digest, draft_projection_digest: accepted.value.draft_projection_digest },
+         reviews: verified.reviewSha, draft: Object.fromEntries(plan.filter((item) => item.draft).map((item) => [item.rel, item.draft])),
+         inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan),
+         ...(revision ? { accepted_card: card } : {}) })
+-      applyPlan(plan, onWrite)
++      applyPlan(plan, onWrite, source)
+       promoted = { inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan) }
+-      appendReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, ...promoted })
++      persistReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, ...promoted })
+     } else if (prior.stage === 'PREPARING') {
+       // Crashed between the write-ahead receipt and PROMOTED. Rebuild the same
+       // plan from the same accepted draft and issue time, then finish it.
+       insist(clock().getTime() < Date.parse(`${prior.window?.start}T09:00:00+08:00`),
+         `升格中斷且預測窗 ${prior.window?.start} 已開盤；不在開盤後補寫事前名單，需人工裁定`)
+       const accepted = loadAcceptance(prior.acceptance?.path)
+       insist(accepted.sha === prior.acceptance.sha256, 'draft acceptance 在升格中途被改寫')
+       if (acceptedPath) insist(acceptedPath === accepted.relative, '續跑的 --accepted 與 PREPARING 收據不同')
+       const draftSha = prior.draft ?? {}
+       const state = (file) => {
+         const current = regularFile(file) ? shaFile(file) : null
+         if (current === prior.outputs?.[path.relative(root, file)]) return 'planned'
+         insist(current === draftSha[path.relative(root, file)], `${path.relative(root, file)} 既不是草稿也不是 planned bytes；不覆寫來路不明資料`)
+         return 'draft'
+       }
+       const htmlState = state(paths.html)
+       const cardState = state(paths.card)
+       const promotable = new Set([...(htmlState === 'planned' ? ['html'] : []), ...(cardState === 'planned' ? ['card'] : [])])
+       const verified = verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value, acceptancePath:accepted.relative, promotable })
+       insist(isDeepStrictEqual(verified.reviewSha, prior.reviews), '審核原文在升格中途被改寫')
+       const projection = readJson(paths.projection, 'draft-roster-projection.json')
+       // A promoted file cannot be turned back into its draft; regenerate its
+       // planned bytes from the accepted draft only while it is still a draft.
+       const draftHtml = htmlState === 'draft' ? fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8') : null
+       const draftCard = cardState === 'draft' ? readJson(paths.card, 'card-data.json') : null
+       const acceptedCard = revision ? prior.accepted_card : draftCard
+       if (revision) insist(acceptedCard && shaBytes(jsonBytes(acceptedCard)) === accepted.value.draft_projection[path.relative(root, paths.card)], 'revision accepted_card 與雙簽 SHA 不同')
+       const plan = buildPlan({ root, paths, projection, draftHtml, draftCard: acceptedCard, issuedAt: prior.issued_at, verifyDraftBytes: !revision })
+       for (const item of plan) {
+         insist(prior.outputs?.[item.rel] === item.planned, `${item.rel} 重算的 planned bytes 與 PREPARING 收據不同；不續寫`)
+       }
+       if (mode === 'check') return { episode: episodeArg, status: 'PROMOTION_INTERRUPTED', calls: prior.calls,
+         next_action: '升格中斷；--promote 會只補寫與 planned bytes 相同的檔。' }
+-      applyPlan(plan, onWrite)
++      applyPlan(plan, onWrite, source)
+       promoted = { inputs: prior.inputs, calls: prior.calls, q1: prior.q1, window: prior.window, outputs: prior.outputs }
+-      appendReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, resumed: true, ...promoted })
++      persistReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, resumed: true, ...promoted })
+     } else {
+       insist(['PROMOTED', 'FREEZE_FAILED', 'FROZEN'].includes(prior.stage), `release 收據最後一筆 ${prior.stage} 不是本 producer 可續跑的狀態`)
+       // The promoted card/HTML and canonical roster must be exactly the bytes
+       // this producer recorded. A re-render or hand edit blocks.
+       insist(preparing, '有升格收據卻沒有 PREPARING 預寫紀錄；不接手來路不明的發行')
+       for (const key of ['frozen', 'forecast', 'card', 'html', ...(preparing.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])]) {
+         const relative = path.relative(root, paths[key])
+         insist(regularFile(paths[key]) && prior.outputs?.[relative] === shaFile(paths[key]) && preparing.outputs?.[relative] === prior.outputs[relative],
+           `${relative} 與升格收據不同（升格後被改寫或重渲染）；fail closed，不沿用上一版`)
+       }
+       // Hash-consistent legacy receipts may predate the metadata preflight.
+       // Validate their actual promoted contract before either a check result or
+       // any freeze/issuance retry can treat the release as ready.
+       validateForecastMetadata(readJson(paths.forecast, 'forecast-contracts.json'), readJson(paths.card, 'card-data.json'))
+       promoted = prior
+     }
+     if (mode === 'check') {
+       return { episode: episodeArg, status: prior?.stage === 'FROZEN' ? 'PREPARED' : 'PROMOTED_AWAITING_FREEZE', calls: promoted.calls }
+     }
+     if (prior?.stage !== 'FROZEN') retireRevisionFreezeOutputs(root, paths, revision)
+     const frozen = readJson(paths.frozen, 'frozen-calls.json')
+     let freeze = null
+     if (!regularFile(paths.published)) {
+-      freeze = freezeRunner({ root, episodeArg, htmlRel: paths.htmlRel })
++      freeze = sourceEffect(() => freezeRunner({ root, episodeArg, htmlRel: paths.htmlRel, calendarSourceHandle: source?.handle }))
+       // freeze-published-calls writes the snapshot before the issuance; when
+       // only the issuance failed, the snapshot exists and the issuance step
+       // below retries it on the real clock.
+       if (freeze.code !== 0 && !regularFile(paths.published)) {
+-        appendReceipt(paths.receipt, { stage: 'FREEZE_FAILED', at: clock().toISOString(), episode: episodeArg,
++        persistReceipt(paths.receipt, { stage: 'FREEZE_FAILED', at: clock().toISOString(), episode: episodeArg,
+           inputs: promoted.inputs, calls: promoted.calls, q1: promoted.q1, window: promoted.window,
+           outputs: Object.fromEntries(['frozen', 'forecast', 'card', 'html', ...(promoted.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])].map((key) => [path.relative(root, paths[key]), promoted.outputs[path.relative(root, paths[key])]])),
+           freeze: { code: freeze.code, stderr: freeze.stderr.slice(-2000) } })
+         throw new ReleaseBlocked(`freeze-published-calls 失敗 (exit ${freeze.code})：${freeze.stderr.trim().split('\n').slice(-3).join(' / ')}`)
+       }
+     }
+     const current = readJson(paths.published, 'published-calls.json')
+     insist(current.published_at === null, 'published-calls 不是未公開狀態')
+     insist(current.card_html_sha256 === shaFile(paths.html), 'published-calls 釘的 HTML 不是當版升格 HTML')
+     insist(isDeepStrictEqual((current.calls ?? []).map((row) => row.call_id), frozen.calls.map((row) => row.call_id)),
+       'published-calls 母體與 frozen-calls 不是同一名單同一順序')
+     if (prior?.stage === 'FROZEN') {
+       insist(prior.outputs?.[path.relative(root, paths.published)] === shaFile(paths.published), 'published-calls 與 FROZEN 收據不同；不沿用')
+     }
+     // The snapshot alone is not a finished freeze: the issuance must exist and
+     // match, or be frozen now on the real clock (FROZEN/MISSED, never backdated).
+     let issuance
+-    try { issuance = issuanceFreezer({ root, episodeArg, now: clock() }) }
++    try { issuance = issuanceFreezer({ root, episodeArg, now: clock(), calendarSourceHandle: source?.handle }) }
+     catch (error) { throw new ReleaseBlocked(`selection-validation issuance 無法補凍或核對：${error.message}`) }
+     insist(typeof issuance?.status === 'string' && ['FROZEN', 'MISSED_ISSUANCE'].includes(issuance.status),
+       `selection-validation issuance 狀態 ${issuance?.status ?? '(none)'} 不是 FROZEN／MISSED_ISSUANCE`)
+     insist(regularFile(paths.issuance), 'selection-validation-issuance.json 不存在；不寫 FROZEN')
+     const outputs = Object.fromEntries(['frozen', 'forecast', 'card', 'html', 'published', 'issuance', ...(promoted.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])]
+       .map((key) => [path.relative(root, paths[key]), shaFile(paths[key])]))
+     if (prior?.stage === 'FROZEN') {
+       insist(isDeepStrictEqual(prior.outputs, outputs), 'canonical 與 FROZEN 收據不同；fail closed，不自動撤回')
+     } else {
+-      appendReceipt(paths.receipt, { stage: 'FROZEN', at: clock().toISOString(), episode: episodeArg,
++      persistReceipt(paths.receipt, { stage: 'FROZEN', at: clock().toISOString(), episode: episodeArg,
+         inputs: promoted.inputs, calls: promoted.calls, q1: promoted.q1, window: promoted.window, outputs,
+         issuance_status: issuance.status,
+         ...(freeze ? { freeze_code: freeze.code, freeze_stdout: freeze.stdout.trim().split('\n').slice(0, 6) } : {}) })
+     }
+     return { episode: episodeArg, status: 'PREPARED', calls: frozen.calls.map((row) => row.call_id), outputs,
+       issuance_status: issuance.status,
+       next_action: '兩位審核者以唯讀 attestation 簽升格後的卡圖與來源；本步不公開、不填 published_at。' }
+   } catch (error) {
+     if (error instanceof ReleaseBlocked || error.message?.startsWith('COPY_AMENDMENT BLOCK:') || error.message?.startsWith('EP64_REVIEWED_REPAIR_REVISION_')) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
+     throw error
+   } finally { writer?.release() }
+ }
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+   const [episodeArg, flag = '--check', ...rest] = process.argv.slice(2)
+   try {
+-    const acceptedPath = rest[0] === '--accepted' && rest.length === 2 ? rest[1] : null
+-    if (!/^ep\d+$/.test(episodeArg ?? '') || !['--check', '--promote'].includes(flag) || (rest.length && !acceptedPath)) {
++    const options = {}, allowed = new Set(['--accepted', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
++    for (let i = 0; i < rest.length; i += 2) {
++      if (!allowed.has(rest[i]) || !rest[i + 1] || rest[i + 1].startsWith('--') || Object.hasOwn(options, rest[i])) throw new Error('invalid or duplicate release option')
++      options[rest[i]] = rest[i + 1]
++    }
++    const acceptedPath = options['--accepted'] ?? null
++    if (!/^ep\d+$/.test(episodeArg ?? '') || !['--check', '--promote'].includes(flag)) {
+       throw new Error('用法：node tools/prepare-friday-release.mjs ep<N> [--check|--promote] [--accepted data/card-jobs/ep<N>/draft-acceptance-<n>.json]')
+     }
+-    const result = prepareFridayRelease({ episodeArg, mode: flag.slice(2), acceptedPath })
++    const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
++    const sourceCount = sourceFlags.filter(key => options[key] !== undefined).length
++    if (sourceCount !== 0 && sourceCount !== 4) throw new Error('calendar source context requires all four flags')
++    let calendarSourceHandle = null
++    if (sourceCount) {
++      const root = fs.realpathSync(DEFAULT_ROOT)
++      if (!path.isAbsolute(options['--podcast-root']) || fs.realpathSync(options['--podcast-root']) !== root
++        || options['--calendar-source-episode'] !== episodeArg) throw new Error('calendar source context differs from release target')
++      let descriptor
++      try { descriptor = JSON.parse(options['--calendar-source-json']) } catch { throw new Error('--calendar-source-json must be JSON') }
++      calendarSourceHandle = resolveReleaseCalendarSource({ podcastDir: root, episodeArg,
++        selectionDate: options['--selection-date'], descriptor })
++    }
++    const result = prepareFridayRelease({ episodeArg, mode: flag.slice(2), acceptedPath, calendarSourceHandle })
+     console.log(JSON.stringify(result, null, 2))
+     if (result.status === 'BLOCKED') process.exitCode = 1
+   } catch (error) { console.error(`FRIDAY_RELEASE_ERROR ${error.message}`); process.exitCode = 2 }
+ }
+diff --git a/podcast/tools/prepare-friday-release.test.mjs b/podcast/tools/prepare-friday-release.test.mjs
+index 8c51bb17b23640a016356afe1f2771ce3e73aa35..e2f2b3409720088e227dc581f4bcb2e7c2bf7a72 100644
+--- a/podcast/tools/prepare-friday-release.test.mjs
++++ b/podcast/tools/prepare-friday-release.test.mjs
+@@ -1,33 +1,41 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
++import { spawnSync } from 'node:child_process'
+ import { DRAFT_ACCEPTANCE_SCHEMA, prepareFridayRelease, validateForecastWindow } from './prepare-friday-release.mjs'
+ 
++test('C02-S2-F38 release CLI rejects an incomplete source descriptor before promotion', () => {
++  const tool = path.join(import.meta.dirname, 'prepare-friday-release.mjs')
++  const run = spawnSync(process.execPath, [tool, 'ep60', '--promote', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
++  assert.equal(run.status, 2)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
++
+ // The roster/authority validation needs a full episode tree and is exercised
+ // against the real EP60 fixture elsewhere; here it is stubbed so that the
+ // acceptance binding, write-ahead plan, atomic writes, crash resume and the
+ // issuance recovery are pinned against real files.
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+ const digest = value => sha(JSON.stringify(value))
+ const json = value => `${JSON.stringify(value, null, 2)}\n`
+ const DIR = '下週族群風向'
+ const MARKER = 'data-draft="true" data-release-ready="false"'
+ const PNGS = ['01-封面', '02-上週開獎', '03-籌碼矩陣', '04-排行'].map(name => `${DIR}/EP60-下週族群風向-${name}.png`)
+ const HTML = `${DIR}/EP60-下週族群風向.html`
+ const NOW = new Date('2026-09-25T13:00:00Z')
+ class Crash extends Error {}
+ 
+ test('EP60 週五休市：封面、card-data、contracts 均須與官方交易日曆獨立重算一致', () => {
+   const selectionDate = '2026-10-02'
+   const calendarBytes = fs.readFileSync(path.join(import.meta.dirname, '../ep58/下週族群風向/twse-holiday-schedule.json'))
+   const policy = JSON.parse(fs.readFileSync(path.join(import.meta.dirname,
+     '../data/strategy-evaluation/research-mainline-shadow-policy-v3.json')))
+   const calendarKey = `research-mainline-trading-calendar-${selectionDate}.json`
+   const card = { dates: { prediction_start: '2026-10-05', prediction_end: '2026-10-08',
+     prediction_sessions: ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'],
+     prediction_calendar_note: '2026-10-09 休市，觀察窗四個交易日' },
+   generated_from: { [calendarKey]: sha(calendarBytes) } }
+   const contracts = { window: { start: '2026-10-05', end: '2026-10-08' } }
+diff --git a/podcast/tools/run-podcast-card-job.mjs b/podcast/tools/run-podcast-card-job.mjs
+index 2ed0792fce223cc2982b4b7da768b9107ba0a0f1..945cb013db826300aefb80ed5239488839a82a16 100644
+--- a/podcast/tools/run-podcast-card-job.mjs
++++ b/podcast/tools/run-podcast-card-job.mjs
+@@ -20,50 +20,51 @@ import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
+ import fs from 'node:fs'
+ import { AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { isDeepStrictEqual } from 'node:util'
+ import { spawnSync } from 'node:child_process'
+ import { fileURLToPath } from 'node:url'
+ import { buildManifest, loadEpisodeContract, staticManifestDescriptorMatches } from './lib/episode-contract.mjs'
+ import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
+ import { DEFAULT_MIN_FREE_BYTES, diskSpaceSnapshot } from './lib/podcast-disk-space.mjs'
+ import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
+ import { loadVerifiedProcessTerminal, resolveResearchMainlineEntry } from './lib/friday-selection-authority.mjs'
+ import { fridayRoleQaBindingSha, fridaySourceBindingSha, effectiveCardPolicyRef, cardMainlineIndexProjection, cardMainlineIndexSha } from './lib/friday-source-bindings.mjs'
+ import { boundMethodRolesFor } from './lib/bound-method-roles.mjs'
+ import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
+ import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
+ import { audienceBriefRevisionFiles, verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+ import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
+ import { SECTOR_VERDICT_FORMAL_SINCE, SECTOR_VERDICT_OUTPUT_SINCE, formalSectorModes, sectorCardMode } from './lib/sector-card-mode.mjs'
+ import { DRAFT_ACCEPTANCE_SCHEMA, DRAFT_PROJECTION_SCHEMA, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './prepare-friday-release.mjs'
+ import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
+ import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
+ import { processGroupAlive, runChild } from './lib/run-child.mjs'
+ import { probeReleaseProducerLock, scratchTempDir } from './lib/platform-runtime.mjs'
+ import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
++import { consumeCalendarSourceBindingLeaf, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+ 
+ export { processGroupAlive, runChild } from './lib/run-child.mjs'
+ 
+ let carouselEquivalenceApi = null
+ const CAROUSEL_PROTOCOL = 'friday-single-draft/v2'
+ const DEFAULT_ROOT = path.resolve(import.meta.dirname, '..')
+ const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
+ const ROLES = ['weekly_scorecard', 'sector_board', 'friday_carousel', 'weekly_event_review', 'weekly_taiwan_watch']
+ const NON_CARD_ROLES = ['draft', 'title_and_description', 'research', 'rundown', 'market_pack', 'biaotai_scan', 'frozen_calls']
+ // Independent release invariant: a changed episode contract cannot silently
+ // shrink the card inventory and make a missing set look complete.
+ const CARD_ROLES_BY_SLOT = {
+   wed: ['weekly_scorecard', 'sector_board'],
+   fri: ['friday_carousel', 'weekly_taiwan_watch', 'weekly_event_review'],
+ }
+ const FIXED_CARD_ROLES_BY_SLOT = { wed: ['weekly_scorecard', 'sector_board'], fri: ['friday_carousel'] }
+ const CARD_GATES = ['check-card-source-alignment', 'check-card-process', 'check-visual-signoff', 'check-card-qa']
+ export const cardGatesFor = (slotType, episode) => slotType === 'fri' && episode >= 60
+   ? [...CARD_GATES, 'check-forecast-contracts'] : [...CARD_GATES]
+ const ATTESTATION_STEPS = ['claude-release-attestation', 'codex-release-attestation']
+ const MAX_ATTESTATION_AUTO_LAUNCHES = 2
+ const MAX_MANUAL_DRAFT_CONFIRM_TOTAL_LAUNCHES = 4
+ const MODEL_STEPS = new Set(['claude-card-production', 'claude-card-review', 'codex-card-review', 'claude-final-review',
+   'claude-manual-draft-confirm', 'codex-manual-draft-confirm', ...ATTESTATION_STEPS])
+ const AUTOMATIC_ROUNDS = 2
+@@ -1327,100 +1328,110 @@ export async function runCardJob(options = {}) {
+         } finally {
+           // This short transaction only seals research. The card writer lease
+           // and exact-source checks protect the long model run without blocking
+           // unrelated same-episode author/delivery/recording operations.
+           releaseGuard({podcastDirArg:root,episodeArg:ep,token:guard.token})
+           if (leaseWritten) fs.unlinkSync(leaseFile)
+         }
+         research = await runCardJobInternal(options, RESEARCH_EXECUTION)
+       }
+     } catch (error) { research = { ...summary, status: 'INPUT_BLOCKED', error: error.message, model_calls: 0 } }
+   }
+   return { ...base, model_calls: research.model_calls ?? research.steps?.filter(step => MODEL_STEPS.has(step.label)).length ?? 0, sets: inspectCardSets(root, current), status: marker ?? 'WAITING_CARD_INPUT',
+     research_lane: { ...research, ...summary, status: ['CARDS_VERIFIED', 'ALREADY_VERIFIED'].includes(research.status) ? 'RESEARCH_CARD_SCOPE_VERIFIED' : research.status,
+       receipt: owner.owner ? `${owner.directory}/latest.json` : null },
+     ...(!marker && regular(root,`${ep}/draft.md`) ? {full_episode_blocker:'FULL_EPISODE_IMPORT_REQUIRED'} : {}),
+     waiting_inputs: inventory.filter(s => s.role !== RESEARCH_CARD_ROLE).map(s => ({role:s.role,label:s.label,
+       missing:regular(root,`${ep}/draft.md`) ? ['full-episode dual review and remaining card production'] : ['adopted script and full-episode review']})),
+     next_action: !marker && regular(root,`${ep}/draft.md`)
+       ? 'FULL_EPISODE_IMPORT_REQUIRED：稿件已採用；另兩組仍缺整集雙審及卡片製作，主責須承接受控匯入。保留獨立研究卡收據與額度，不重畫、不 reset，不代表三組完成。'
+       : '研究卡獨立驗收；另兩組仍待採用稿及整集雙審，不代表三組完成、錄音、Notion 或發布。' }
+ }
+ 
+ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
+   episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null, reviewedRepairAuthority = null,
+   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
+-  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {}, clock = () => new Date() } = {}, capability = null) {
++  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {}, clock = () => new Date(),
++  calendarSourceHandle = null } = {}, capability = null) {
+   const companionRole=capability?.kind===FRIDAY_COMPANION_EXECUTION?capability.role:null
+   const futureFriday=capability===FRIDAY_RESEARCH_EXECUTION||Boolean(companionRole)
+   const researchOnly=capability===RESEARCH_EXECUTION||capability===FRIDAY_RESEARCH_EXECUTION
+   const scopeOnly=researchOnly||Boolean(companionRole)
+   const scopeRole=companionRole??RESEARCH_CARD_ROLE
+   const fullContinuation=capability===FULL_EXECUTION
+   const roundLimit=futureFriday?1:AUTOMATIC_ROUNDS
+   let generationContext=null
++  let sourceContext=null
+   const jobDirectory=ep=>futureFriday?resolveFridayCardGeneration(root,ep,scopeRole).evidenceDirectory:companionRole?capability.directory:researchOnly?resolveFridayCardLifecycle(root,ep).directory:fullContinuation?fullCardDirectory(ep):`data/card-jobs/${ep}`
+   const carouselSource=(root,ep)=>researchOnly&&regular(root,`${resolveFridayCardGeneration(root,ep,RESEARCH_CARD_ROLE).ownerDirectory}/equivalence-mode.json`)
+     ?fridayCarouselReviewSourceSnapshot(root,ep):cardSourceSnapshot(root,ep)
+   const currentSources=(root,ep)=>companionRole?fridayCompanionSourceSnapshot(root,ep,companionRole):fullContinuation?fullCardSourceSnapshot(root,ep):carouselSource(root,ep)
+   const currentReviewedSources=(root,ep,prior)=>companionRole?fridayCompanionSourceSnapshot(root,ep,companionRole):fullContinuation?fullCardSourceSnapshot(root,ep):prior?.review_protocol===CAROUSEL_PROTOCOL?fridayCarouselReviewSourceSnapshot(root,ep):reviewedCardSourceSnapshot(root,ep,prior)
+   const scopedState=value=>researchOnly&&value?{...value,status:value.status==='RESEARCH_CARD_SCOPE_VERIFIED'?'CARDS_VERIFIED':value.status}:value
+   const persistState=(file,value)=>{
+     if(generationContext?.generation===2){
+       const originalPath=path.join(root,generationContext.evidenceDirectory,'latest.json')
+       const original=fs.existsSync(originalPath)?read(originalPath):null
+       value={...value,generation_ref:generationContext.descriptor_ref,
+         generation_usage_start:value.generation_usage_start??original?.generation_usage_start,
+         repair_reservation_ref:value.repair_reservation_ref??original?.repair_reservation_ref,
+         repair_consume_intent_ref:value.repair_consume_intent_ref??original?.repair_consume_intent_ref}
+       const selection=resolveFridayCardGeneration(root,value.episode,scopeRole)
+       if(!isDeepStrictEqual(selection.descriptor_ref,generationContext.descriptor_ref))throw Error('FRIDAY_GENERATION_CURRENT_DRIFT')
+       const ownerPath=path.join(root,selection.ownerDirectory,'latest.json'),owner=read(ownerPath)
+       const oldHistory=owner.model_usage_history??[],newHistory=value.model_usage_history??[]
+       if(!isDeepStrictEqual(oldHistory,newHistory.slice(0,oldHistory.length)))throw Error('FRIDAY_GENERATION_ACCOUNTING_DRIFT')
+       const accounting={...owner,status:'GENERATION_SELECTED',formal:false,model_usage_history:newHistory,selected_generation_ref:selection.descriptor_ref}
+       for(const key of ['pending_model_launch','active_child','model_usage_history_incomplete']){if(value[key]!==undefined)accounting[key]=value[key];else delete accounting[key]}
+       atomic(ownerPath,accounting)
+     }
+-    return atomic(file,companionRole?{...value,schema_version:'friday-companion-card/v1',role:companionRole}:researchOnly?{...value,schema_version:RESEARCH_CARD_SCHEMA,role:RESEARCH_CARD_ROLE,status:value.status==='CARDS_VERIFIED'?'RESEARCH_CARD_SCOPE_VERIFIED':value.status}:value)
++    const effect=()=>atomic(file,companionRole?{...value,schema_version:'friday-companion-card/v1',role:companionRole}:researchOnly?{...value,schema_version:RESEARCH_CARD_SCHEMA,role:RESEARCH_CARD_ROLE,status:value.status==='CARDS_VERIFIED'?'RESEARCH_CARD_SCOPE_VERIFIED':value.status}:value)
++    return sourceContext ? consumeCalendarSourceBindingLeaf({podcastDir:root,handle:sourceContext.handle,
++      effect:fresh=>{sourceContext.handle=fresh;return effect()}}) : effect()
+   }
+   const inspectSets=(root,contract)=>inspectCardSets(root,contract).filter(s=>!scopeOnly||s.role===scopeRole)
+   const root = path.resolve(podcastDir)
+   if(futureFriday&&researchOnly)carouselEquivalenceApi ??= await import('./lib/friday-release-equivalence.mjs')
+   const rescue = rescueAuthority === null ? null
+     : (await import('./lib/ep64-card-rescue-authority.mjs')).requireEp64CardAuthority(rescueAuthority, root)
+   if (rescue && (episodeArg !== 'ep64' || check || verifyReviewedOnly)) throw Error('EP64_RESCUE_CAPABILITY_SCOPE')
+   const reviewedRepair = reviewedRepairAuthority === null ? null
+     : (await import('./lib/ep64-reviewed-repair-authority.mjs')).requireEp64ReviewedRepairAuthority(reviewedRepairAuthority, root)
+   if (reviewedRepair && (rescue || episodeArg !== 'ep64' || check || !verifyReviewedOnly)) throw Error('EP64_REVIEWED_REPAIR_CAPABILITY_SCOPE')
+   const producerIsBusy = () => rescue || reviewedRepair ? ((rescue ?? reviewedRepair).assertCurrent(), false) : producerBusy(root)
+   workspaceRoot ??= resolveWorkspaceRoot(root)
+   if (verifyReviewedOnly && (check || !/^ep\d+$/.test(episodeArg))) throw new Error('verify-reviewed 需要明確 ep<N>，不可與 --check 併用')
+   const diskSpaceCheck = diskSpace ?? (() => diskSpaceSnapshot(
+     [root, scratchTempDir()], Number(process.env.PODCAST_CARD_MIN_FREE_BYTES ?? DEFAULT_MIN_FREE_BYTES),
+   ))
+   const current = loadEpisodeContract({ podcastDir: root, episodeArg })
++  if(calendarSourceHandle) {
++    const fresh=refreshCalendarSourceBinding({podcastDir:root,handle:calendarSourceHandle})
++    if(fresh.data.registry_identity.episode!==current.episodeArg||fresh.data.B.selection_date!==current.registry.air_date
++      ||fresh.data.B.purpose!=='FORWARD_ISSUANCE')throw Error('calendar source binding does not match card target')
++    sourceContext={handle:fresh}
++  }
+   if(futureFriday)generationContext=resolveFridayCardGeneration(root,current.episodeArg,scopeRole)
+   if(generationContext?.generation===2){
+     try {
+       const stateName=`${generationContext.evidenceDirectory}/latest.json`
+       if(!regular(root,stateName))throw Error('FRIDAY_GENERATION_LAUNCH_OUTCOME_UNKNOWN')
+       const state=read(path.join(root,stateName)),owner=read(path.join(root,generationContext.ownerDirectory,'latest.json'))
+       const archive=readFridayGenerationArchive({root,episode:current.episodeArg,role:scopeRole,archiveRef:generationContext.descriptor.parent_archive_ref})
+       const parent=JSON.parse(archive.read(`${generationContext.ownerDirectory}/latest.json`))
+       if(!isDeepStrictEqual(state.generation_ref,generationContext.descriptor_ref)||state.generation_usage_start!==parent.model_usage_history.length
+         ||!isDeepStrictEqual(owner.model_usage_history,state.model_usage_history)||!isDeepStrictEqual(state.model_usage_history?.slice(0,state.generation_usage_start),parent.model_usage_history))throw Error('FRIDAY_GENERATION_ACCOUNTING_DRIFT')
+     }catch(error){return {episode:current.episodeArg,status:'REVIEW_REQUIRED',formal:false,reason:'generation_current_unverified',input_errors:[error.message],model_calls:0}}
+   }
+   if(researchOnly&&regular(root,`${resolveFridayCardGeneration(root,current.episodeArg,RESEARCH_CARD_ROLE).ownerDirectory}/equivalence-mode.json`))carouselEquivalenceApi ??= await import('./lib/friday-release-equivalence.mjs')
+   if (hasFridayCopy(root, current.episodeArg)) {
+     // Copy-only amendments have their own exact-byte dual acceptance. Re-run
+     // every existing card gate; no paid redraw or stale ALREADY_VERIFIED exit.
+     try {
+       const copy = resolveFridayCopy({ podcastDir: root, episodeArg: current.episodeArg })
+       const sets = inspectSets(root, current)
+       const gates = [...cardGatesFor(current.slotType, current.episode), ...(researchOnly ? [] : ['check-ep-deliverables'])].map(gate => {
+         const args = gate === 'check-ep-deliverables'
+           ? [path.join(root, current.episodeArg), '--slot', current.slotType]
+           : [current.episodeArg, ...(scopeOnly ? ['--research-role', scopeRole] : [])]
+         const run = spawnSync(process.execPath, [path.join(root, 'tools', `${gate}.mjs`), ...args], { cwd: root, encoding: 'utf8', env: process.env })
+         return { gate, code: run.status ?? 1, ...(run.status === 0 ? {} : { error: (run.stderr || run.stdout || run.error?.message || '').slice(-2500) }) }
+@@ -1971,50 +1982,52 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
+       const lockOwner=read(path.join(workerLock,'owner.json'))
+       if(lockOwner.pid!==process.pid||lockOwner.lease!==writerLease)throw Error('FRIDAY_MODEL_WRITER_LOCK_DRIFT')
+       if(generationContext.generation===2){
+         if(!isDeepStrictEqual(resolveFridayCardGeneration(root,ep,scopeRole).descriptor_ref,generationContext.descriptor_ref))throw Error('FRIDAY_GENERATION_CURRENT_DRIFT')
+         if(label==='claude-card-production'&&!repairLaunchAllowed)throw Error('FRIDAY_REPAIR_LAUNCH_OUTCOME_UNKNOWN')
+         if(result.pending_model_launch||result.active_child||result.model_usage_history_incomplete)throw Error('FRIDAY_REPAIR_UNSETTLED')
+         if(label==='claude-card-production'){repairAdmission.authorizeFridayRepairLaunch(repairAdmission.pairOptions,repairAdmission.consumed,{clock,writerLock:writerLease});repairLaunchAllowed=false}
+       }
+     }
+     const log = activeLog()
+     const offset = fs.existsSync(log) ? fs.statSync(log).size : 0
+     const started = Date.now()
+     if ((scopeOnly || fullContinuation) && MODEL_STEPS.has(label)) { result.pending_model_launch = {label,attempt,started_at:new Date().toISOString()}; persist() }
+     let draftLaunch = null
+     if (scopeOnly && ['claude-card-production', 'claude-card-review', 'codex-card-review', 'claude-final-review'].includes(label) && !((candidateReviewOnce||carouselReviewOnce) && label === 'claude-card-production')) {
+       const name = ['claude-card-production','claude-card-review'].includes(label) ? 'claude-review' : label === 'codex-card-review' ? 'codex-review' : 'claude-final-review'
+       const relative = path.relative(root, path.join(jobDir, `${name}-${attempt}.md`))
+       const nonce = crypto.randomBytes(16).toString('hex')
+       draftLaunch = { relative, nonce, before: regular(root,relative) ? sha(path.join(root,relative)) : null }
+       result.draft_review_provenance ??= {}
+       result.draft_review_provenance[relative] = { nonce, launcher_code: null, review_sha256: null }
+       fs.appendFileSync(args.at(-1), futureFriday ? `\n完成本次獨立核對後，ACCEPT或REJECT都必須在自己的原文附唯一 CARD_REVIEW_RUN_NONCE: ${nonce}；REJECT另寫CARD_DEFECT: 檔案:定位與真缺陷，不得複製另一方簽名。\n` : `\n只在你實際看過同版 1080/240 並接受後，原文另附 CARD_REVIEW_RUN_NONCE: ${nonce}。不得複製另一方簽名。\n`)
+       persist()
+     }
+     const response = await runner(file, args, { cwd, log, env: { ...env, JCV_CARD_WRITER_LEASE: writerLease },
++      ...(sourceContext?{startGuard:start=>consumeCalendarSourceBindingLeaf({podcastDir:root,handle:sourceContext.handle,
++        effect:fresh=>{sourceContext.handle=fresh;return start()}})}:{}),
+       onSpawn: child => { result.active_child = { ...child, label }; persist() } })
+     if (draftLaunch) {
+       const {relative,nonce,before} = draftLaunch
+       const actual = regular(root,relative) ? sha(path.join(root,relative)) : null
+       if (response.code === 0 && (!(candidateReviewOnce||carouselReviewOnce)||response.group_gone===true) && actual && actual !== before
+         && singleLine(fs.readFileSync(path.join(root,relative),'utf8'),'CARD_REVIEW_RUN_NONCE') === nonce) {
+         const original={ nonce, launcher_code: 0, review_sha256: actual, ...(candidateReviewOnce?{group_gone:true}:{}) }
+         if(carouselReviewOnce) {
+           const provider=label==='codex-card-review'?'codex':'claude'
+           const findings_path=path.relative(root,path.join(jobDir,`${provider}-findings-${attempt}.json`))
+           const launchBytes=fs.existsSync(log)?fs.readFileSync(log).subarray(offset):Buffer.alloc(0)
+           const launcherPath=path.relative(root,path.join(jobDir,`${provider}-review-launcher-${attempt}.log`))
+           const {writeFridayArchiveOnce}=await import('./lib/friday-signed-draft.mjs')
+           if(launchBytes.length)writeFridayArchiveOnce(root,launcherPath,launchBytes)
+           Object.assign(original,{provider,launcher_sha256:crypto.createHash('sha256').update(launchBytes).digest('hex'),findings_path,
+             findings_sha256:regular(root,findings_path)?sha(path.join(root,findings_path)):null,started_at:new Date(started).toISOString(),
+             finished_at:new Date().toISOString(),candidate_evidence_sha256:result.draft_evidence_sha256})
+         }
+         if(candidateReviewOnce) {
+           const provider=label==='codex-card-review'?'codex':'claude'
+           const findings_path=path.relative(root,path.join(jobDir,`${provider}-findings-${attempt}.json`))
+           if(regular(root,findings_path)) {
+             const findings_sha256=sha(path.join(root,findings_path))
+             const text=fs.readFileSync(path.join(root,relative),'utf8')
+             if(singleLine(text,'CARD_HUMAN_FINDINGS_SHA256')===findings_sha256) {
+diff --git a/podcast/tools/run-podcast-card-job.test.mjs b/podcast/tools/run-podcast-card-job.test.mjs
+index 52516c13b2afaf7f344ebd28f89db9f8e3234f0e..e3b7014096c8381be6c80854f8bbe86cfc01f200 100644
+--- a/podcast/tools/run-podcast-card-job.test.mjs
++++ b/podcast/tools/run-podcast-card-job.test.mjs
+@@ -2908,25 +2908,31 @@ test('post-child integrity rejection preserves actual paid usage before stopping
+       fs.appendFileSync(options.log, JSON.stringify({ type: 'result', usage: { input_tokens: 11, output_tokens: 7 }, total_cost_usd: 0.02 }) + '\n')
+     }
+     return pass(f, file, args)
+   }
+   await assert.rejects(runCardJob({ ...f.options, runner, afterChild: ({ label }) => {
+     if (label === 'claude-card-production') throw Error('POST_CHILD_PROTECTED_DRIFT')
+   } }), /POST_CHILD_PROTECTED_DRIFT/)
+   assert.equal(calls, 1)
+   const state = JSON.parse(fs.readFileSync(path.join(f.root, 'data/card-jobs', f.ep, 'latest.json')))
+   assert.equal(state.attempts, 1)
+   assert.equal(state.model_usage_history.length, 1)
+   assert.equal(state.model_usage_history[0].usage.total_cost_usd, 0.02)
+   assert.equal(state.active_child, undefined)
+ })
+ 
+ test('EP60 週五 producer brief 先交代完整 forecast metadata 與 exact 權威來源', async t => {
+   const { f, jobDir, runner } = ep60Round(t)
+   assert.equal((await runCardJob({ ...f.options, runner: runner() })).status, 'CARDS_VERIFIED')
+   const text = fs.readFileSync(path.join(jobDir, 'producer-1.md'), 'utf8')
+   for (const field of ['benchmark', 'evaluation_order', 'selection_policy.hybrid_selection_authority', 'profile_snapshots']) {
+     assert.ok(text.includes(field), `producer brief 缺 ${field}`)
+   }
+   assert.ok(text.includes('["data_pending","invalidation","threshold","large_hit_upgrade"]'))
+   assert.match(text, /不得.*預設/u)
+ })
++test('C02-S2-F20/F21 card source keeps state and child start inside fresh binding leaves', () => {
++  const source = fs.readFileSync(path.join(import.meta.dirname, 'run-podcast-card-job.mjs'), 'utf8')
++  assert.match(source, /persistState=[\s\S]*consumeCalendarSourceBindingLeaf/u)
++  assert.match(source, /startGuard:start=>consumeCalendarSourceBindingLeaf/u)
++  assert.match(source, /onSpawn: child => \{ result\.active_child = \{ \.\.\.child, label \}; persist\(\) \}/u)
++})
+diff --git a/podcast/tools/selection-validation.mjs b/podcast/tools/selection-validation.mjs
+index e32191b7d647b9e7547f9df7fe0a81bde227c3f8..dd8d9d29cda8a9e3ed3011796efcea0dc5b19830 100644
+--- a/podcast/tools/selection-validation.mjs
++++ b/podcast/tools/selection-validation.mjs
+@@ -1,35 +1,37 @@
+ #!/usr/bin/env node
+ // A small, offline warning-selection experiment. Never writes a public call or verdict.
+ import { resolveEP62ResearchSources } from './lib/friday-copy-amendment.mjs'
+ import { auditPublicSeatPolicy } from './lib/biaotai-seat-policy.mjs'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { isDeepStrictEqual } from 'node:util'
+ import { fileURLToPath } from 'node:url'
+ import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
++import { CalendarSourceBindingError, consumeCalendarSourceBindingLeaf,
++  readCalendarSourceBinding, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
+ 
+ export const POLICY_PATH = 'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
+ const ROOT = path.resolve(import.meta.dirname, '..')
+ const SELF = fileURLToPath(import.meta.url)
+ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+ const ARMS = ['A', 'B', 'C']
+ const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+ const stableJson = value => Array.isArray(value) ? `[${value.map(stableJson).join(',')}]`
+   : value && typeof value === 'object'
+     ? `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableJson(value[key])}`).join(',')}}`
+     : JSON.stringify(value)
+ const fail = message => { throw new Error(`selection validation: ${message}`) }
+ const finite = x => typeof x === 'number' && Number.isFinite(x)
+ const ratio = (a, b) => b ? a / b : null
+ const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null
+ const median = xs => {
+   if (!xs.length) return null
+   const s = [...xs].sort((a, b) => a - b), m = Math.floor(s.length / 2)
+   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+ }
+ const jsonBytes = value => `${JSON.stringify(value, null, 2)}\n`
+ const object = (x, label) => {
+   if (!x || typeof x !== 'object' || Array.isArray(x)) fail(`${label} must be an object`)
+   return x
+ }
+@@ -281,77 +283,101 @@ function resolveWarningIssuance(root, n, issuance, policyRef, projection, read)
+   if (!view) fail('R066 issuance requires sealed registration')
+   const entry = view.reselection, original = rel => entry.original_files[rel]
+   const originalRel = original('ep62/selection-validation-issuance.json')
+   const oldIssuance = read(originalRel)
+   if (issuance.original_issuance_sha256 !== sha(fs.readFileSync(localPath(root, originalRel)))) fail('R066 original issuance SHA drift')
+   const oldProjection = callsProjection(read(original('ep62/published-calls.json')), read(original('ep62/forecast-contracts.json')), read(original('ep62/biaotai-scan.json')))
+   validateIssuance(oldIssuance, { n, policyRef, projection: oldProjection })
+   if (!isDeepStrictEqual(issuance.calls, view.snapshot.calls)
+     || issuance.policy_sha256 !== entry.authority.policy_sha256
+     || issuance.preflight_sha256 !== entry.outputs['ep62/r066-preflight.json']
+     || !isDeepStrictEqual(projection, callsProjection(view.snapshot, view.forecast, read('ep62/biaotai-scan.json')))) fail('R066 validation issuance/projection binding drift')
+   // CANDIDATE is immutable producer bytes. Registration supplies the effective
+   // FROZEN timestamp; this normalized view is never written to the issuance file.
+   return { ...oldIssuance, status: 'FROZEN', frozen_at: entry.frozen_at, projection,
+     reselection: { ruling: 'R066', registered_at: entry.frozen_at, entry_sha256: entry.sha256,
+       original_issuance_sha256: issuance.original_issuance_sha256, public_codes: view.snapshot.calls.map(c => c.code) } }
+ }
+ function writeJson(root, relative, value, exclusive = false) {
+   const target = localPath(root, relative, { output: true })
+   fs.mkdirSync(path.dirname(target), { recursive: true })
+   const bytes = jsonBytes(value)
+   if (!exclusive && fs.existsSync(target) && fs.readFileSync(target, 'utf8') === bytes) return
+   fs.writeFileSync(target, bytes, { flag: exclusive ? 'wx' : 'w' })
+ }
+ 
+-export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null }) {
++export function resolveSelectionCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {
++  const pin = readCalendarSourceBindingPin({ podcastDir, episode: episodeArg, required: Boolean(descriptor) })
++  if (!descriptor) {
++    if (pin) throw new CalendarSourceBindingError('CONTEXT_REQUIRED', 'calendar source context is required for an owned binding')
++    return null
++  }
++  if (!descriptor || Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
++    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256') {
++    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor must be closed')
++  }
++  if (!isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) {
++    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'calendar source descriptor differs from the owned PIN')
++  }
++  const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: episodeArg })
++  if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation
++    || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
++    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor differs from the selected operation')
++  }
++  return handle
++}
++
++export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null,
++  calendarSourceHandle = null }) {
+   const n = episodeNumber(episodeArg), { read, refs } = sourceReader(podcastDir), policy = loadPolicy(read)
+   if (n < policy.effective_episode && n !== policy.pilot_episode) return { status: 'LEGACY_NOT_ENROLLED' }
+   if (n % 2 !== 0) fail('warning issuance requires a Friday episode, not a midweek episode')
+   const relative = `${episodeArg}/selection-validation-issuance.json`
+   const scan = read(`${episodeArg}/biaotai-scan.json`)
+   const projection = callsProjection(previewCalls ?? read(`${episodeArg}/published-calls.json`), read(`${episodeArg}/forecast-contracts.json`), scan)
+   const policyRef = refs.get(POLICY_PATH), decisionHash = sha(jsonBytes(projection))
+   const stamp = now instanceof Date ? now : new Date(now)
+   if (!Number.isFinite(stamp.getTime())) fail('invalid freeze clock')
+   if (fs.existsSync(path.join(podcastDir, relative))) {
+     const existing = read(relative)
+     const resolved = resolveWarningIssuance(podcastDir, n, existing, policyRef, projection, read)
+     return { status: resolved.status, existing: true, ...(resolved.reselection ? { reselection: resolved.reselection } : {}) }
+   }
+   if (previewCalls !== null) return { status: 'READY_TO_FREEZE', preview: true }
+   const status = stamp.getTime() < Date.parse(`${dateKey(projection.window.start)}T09:00:00+08:00`) ? 'FROZEN' : 'MISSED_ISSUANCE'
+   const issuance = {
+     schema_version: 'warning-confirmation-issuance/v1', episode: episodeArg,
+     kind: n === policy.pilot_episode ? 'PILOT' : 'WEEKLY',
+     sequence: n === policy.pilot_episode ? 0 : (n - policy.effective_episode) / 2 + 1,
+     status, frozen_at: stamp.toISOString(), policy_ref: policyRef,
+     decision_sha256: decisionHash, projection,
+     source_refs_at_freeze: [...refs.values()],
+     publication: 'internal shadow only; does not establish public publication',
+   }
+-  writeJson(podcastDir, relative, issuance, true)
++  const effect = () => writeJson(podcastDir, relative, issuance, true)
++  if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect })
++  else effect()
+   return { status, existing: false }
+ }
+ 
+ export function buildSelectionValidationReport({ podcastDir = ROOT, episodeArg, now = new Date() }) {
+   const target = episodeNumber(episodeArg), { read, refs } = sourceReader(podcastDir), policy = loadPolicy(read)
+   if (target < 52) fail('validation reports begin at ep52')
+   if (target % 2 !== 0) fail('warning report requires a Friday episode')
+   // Recording already has the original-call reveal. Do not wait for this week's full-market T86 scan.
+   const reveal = read(`${episodeArg}/reveal-scan-contract.json`)
+   const cutoff = dateKey(reveal.meta?.resolved_end), allCalls = [], population = [], gaps = [], weeks = []
+   if (dateKey(reveal.meta?.observation_window?.end) !== cutoff) fail('reveal cutoff mismatch')
+   if (Date.parse(`${cutoff}T13:30:00+08:00`) > new Date(now).getTime()) fail('outcome market session is not closed yet')
+   const sourceEpisodes = [...policy.historical_source_episodes]
+   for (let n = 52; n < target; n += 2) sourceEpisodes.push(n)
+   for (const n of sourceEpisodes) {
+     const ep = `ep${n}`, out = `ep${n + 2}`
+     const scan = read(`${ep}/biaotai-scan.json`)
+     const preMap = validateScan(scan, n)
+     const historical = policy.historical_source_episodes.includes(n)
+     const post = historical ? read(`${out}/biaotai-scan.json`) : null
+     const postMap = post ? validateScan(post, n + 2) : new Map()
+     const callSource = read(`${ep}/published-calls.json`), contracts = read(`${ep}/forecast-contracts.json`)
+     const projection = callsProjection(callSource, contracts, scan)
+     const outcomeWindow = post ? { start: post.metadata.week_start, end: post.metadata.week_end, baseline: post.metadata.price_start }
+       : (() => { const r = read(`${out}/reveal-scan-contract.json`).meta; return { ...r.observation_window, baseline: r.price_window.start } })()
+@@ -483,59 +509,78 @@ export function renderSelectionValidationReport(report) {
+   }
+   lines.push('', '效用：原警告命中 +1、失準 −1、平手與主動暫緩 0；分母保留全部原可比 calls。另列沉默成本 0.25／0.5 敏感度。這是警告品質的假說衡量，並非投資損益。', '', '## 實際研究決策', '',
+     '- 原有法人流向／分歧標籤仍可描述籌碼；要推導下週方向，須有價格承接、事件及同業證據。',
+     '- B、C 均保留反例與代價，不因保留組勝率好看就採用。下週仍保留四象限，不補假買進或放空訊號。',
+     '- Q2 單獨復盤已發動股票的延續／反轉，沒有修改其原契約；Q1 沿用獨立研究主線。', '',
+     '## 哪些地方值得帶回下週研究', '',
+     '| 象限與原始判定尺 | 原筆數 | 契約可比 | 命中 | 失準 | 平手 |', '|---|---:|---:|---:|---:|---:|')
+   for (const s of report.arms.A.by_profile) lines.push(`| ${s.key} | ${s.original_n} | ${s.comparable_n} | ${s.baseline_hit} | ${s.baseline_miss} | ${s.baseline_tie} |`)
+   lines.push('', '不同 profile 不合併成單一策略勝率。Q2 的問題是「已發動」如何區分延續與轉弱；Q3 的問題是雙賣後價格是否真的失去承接；Q4 的問題是法人分歧是否只是換手。每次研究須提出下一週的具名事件、價格與同業反證，不能只重述籌碼標籤。', '',
+     '| 歷史全母體訊號／前週價格 | stock-week | 次週漲逾10% | 次週下跌 | 次週平均／中位報酬 |', '|---|---:|---:|---:|---:|')
+   for (const g of report.population_diagnostic.groups.filter(x => !x.key.startsWith('other/') && !x.key.startsWith('unknown_flow/'))) lines.push(`| ${g.key} | ${g.n} | ${g.next_gt_10_n} | ${g.next_negative_n} | ${g.mean_next_return_pct.toFixed(2)}%／${g.median_next_return_pct.toFixed(2)}% |`)
+   lines.push('', '這張表涵蓋前週就合格的母體，依同一股票的下一完整收盤週觀察；不是事後挑飆股。它只提供研究反例與問題，不代表買進組合，也沒有證明法人行為造成價格變化。', '', '## 六週及後續資料覆蓋', '',
+     '| 來源→結果 | 結果週末 | 規則 | 事前合格 | 結果齊全 | 缺漏 | 發布時間證據 |', '|---|---|---|---:|---:|---:|---|')
+   for (const w of report.weeks) lines.push(`| ${w.source_episode}→${w.outcome_episode} | ${w.outcome_end} | ${w.rule_version} | ${w.pre_eligible_n ?? '—'} | ${w.complete_n ?? '—'} | ${w.missing_n ?? '—'} | ${w.publication_timing} |`)
+   lines.push('', `全母體診斷固定六週，共 ${report.population_diagnostic.complete_n} 個結果齊全 stock-week，${report.population_diagnostic.unique_stock_n} 檔不重複股票；不能把股票筆數當獨立週樣本。原 calls 另持續逐週結算。`, '', '## 原始契約異常與缺漏', '')
+   for (const c of report.calls.filter(x => !x.comparable)) lines.push(`- ${c.call_id}：${c.exclusion_reason}；原 ${c.issuance_profile}，結果 ${c.result_issuance_profile}。保留紀錄、排除可比摘要，原公開成績不回改。`)
+   for (const g of report.population_diagnostic.missing) lines.push(`- ${g.episode} ${g.code}：${g.reason}。`)
+   lines.push('', '## 真正事前追蹤', '')
+   for (const c of report.prospective.cohorts) lines.push(`- ${c.episode} ${c.kind}：${c.status}；${c.window ? `${c.window.start} 至 ${c.window.end}` : '尚無凍結窗口'}；${c.divergent === true ? '兩臂有差異' : '尚無已驗差異'}。`)
+   lines.push('', 'EP52 是管線 pilot；EP54 起正式逐週記錄。過窗漏發明列 MISSED，空手與漏發分開。滿足 20 個正式週、8 個差異週等條件才可送審，仍須分象限／profile 的前瞻證據及雙模型、主持人裁決。此刻不宣稱完成未來績效驗證。', '',
+     '逐筆來源 SHA、各象限、原 profile、版本、每週效用、敏感度與全母體動能分組見同名 JSON。', '',
+     '重播使用存檔的原始 verdict／baseline_verdict；不等於重新認證全部歷史裁決。舊契約的授權缺口須另列稽核，不能回填成當時已有授權。', '',
+     '[方法參考：Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/overfitting.pdf)。只固定 B/C 兩個候選，不反覆調參數挑贏家。', '')
+   return lines.join('\n')
+ }
+-export function writeSelectionValidationReport({ podcastDir = ROOT, episodeArg, now }) {
++export function writeSelectionValidationReport({ podcastDir = ROOT, episodeArg, now, calendarSourceHandle = null }) {
+   const report = buildSelectionValidationReport({ podcastDir, episodeArg, now })
+-  writeJson(podcastDir, `${episodeArg}/selection-validation-report.json`, report)
+-  fs.writeFileSync(localPath(podcastDir, `${episodeArg}/selection-validation-report.md`, { output: true }), renderSelectionValidationReport(report))
++  const effect = () => {
++    writeJson(podcastDir, `${episodeArg}/selection-validation-report.json`, report)
++    fs.writeFileSync(localPath(podcastDir, `${episodeArg}/selection-validation-report.md`, { output: true }), renderSelectionValidationReport(report))
++  }
++  if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect })
++  else effect()
+   return report
+ }
+ export function verifySelectionValidationReport({ podcastDir = ROOT, episodeArg, now }) {
+   const file = localPath(podcastDir, `${episodeArg}/selection-validation-report.json`)
+   const actual = JSON.parse(fs.readFileSync(file, 'utf8'))
+   const expected = buildSelectionValidationReport({ podcastDir, episodeArg, now })
+   if (!isDeepStrictEqual(actual, expected)) fail('report differs from current source replay; regenerate before handoff')
+   const markdown = fs.readFileSync(localPath(podcastDir, `${episodeArg}/selection-validation-report.md`), 'utf8')
+   if (markdown !== renderSelectionValidationReport(actual)) fail('report Markdown differs from verified JSON')
+   return { report: actual, sourceRefs: actual.source_refs }
+ }
+ export function main(argv = process.argv.slice(2)) {
+   const opts = { podcastDir: ROOT }, seen = new Set()
+   try {
+     for (let i = 0; i < argv.length; i++) {
+       const arg = argv[i]
+       if (seen.has(arg)) fail(`duplicate option ${arg}`)
+       seen.add(arg)
+       if (['--write', '--check', '--freeze'].includes(arg)) { opts.mode = arg; continue }
+-      if (!['--episode', '--podcast-dir'].includes(arg) || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`invalid option ${arg}`)
+-      opts[arg === '--episode' ? 'episodeArg' : 'podcastDir'] = argv[++i]
++      if (!['--episode', '--podcast-dir', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'].includes(arg) || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`invalid option ${arg}`)
++      const value = argv[++i]
++      if (arg === '--episode') opts.episodeArg = value
++      else if (arg === '--podcast-dir') opts.podcastDir = value
++      else opts[arg.slice(2).replaceAll('-', '_')] = value
+     }
+     if (['--write', '--check', '--freeze'].filter(x => seen.has(x)).length !== 1) fail('choose exactly one --write/--check/--freeze')
+     episodeNumber(opts.episodeArg)
++    const sourceKeys = ['podcast_root', 'calendar_source_episode', 'selection_date', 'calendar_source_json']
++    const sourceCount = sourceKeys.filter(key => opts[key] !== undefined).length
++    if (sourceCount !== 0 && sourceCount !== 4) fail('calendar source context requires all four flags')
++    if (sourceCount === 4) {
++      const root = fs.realpathSync(opts.podcastDir)
++      if (!path.isAbsolute(opts.podcast_root) || fs.realpathSync(opts.podcast_root) !== root
++        || opts.calendar_source_episode !== opts.episodeArg) fail('calendar source context differs from operation target')
++      let descriptor
++      try { descriptor = JSON.parse(opts.calendar_source_json) } catch { fail('--calendar-source-json must be JSON') }
++      opts.calendarSourceHandle = resolveSelectionCalendarSource({ podcastDir: root, episodeArg: opts.episodeArg,
++        selectionDate: opts.selection_date, descriptor })
++    }
+     const result = opts.mode === '--freeze' ? freezeSelectionValidation(opts) : opts.mode === '--check' ? verifySelectionValidationReport(opts).report : writeSelectionValidationReport(opts)
+     console.log(`SELECTION_VALIDATION_PASS ${opts.episodeArg} ${result.status ?? result.decision.status}`)
+     return 0
+   } catch (error) { console.error(`SELECTION_VALIDATION_BLOCKED ${error.message}`); return 1 }
+ }
+ if (process.argv[1] && path.resolve(process.argv[1]) === SELF) process.exitCode = main()
+diff --git a/podcast/tools/selection-validation.test.mjs b/podcast/tools/selection-validation.test.mjs
+index 4ca6fa6909b10ffc2e434f02257eabf65d6cbbe8..f9d04b0e7e6fe86fc82fc8a2ade6e588074dc988 100644
+--- a/podcast/tools/selection-validation.test.mjs
++++ b/podcast/tools/selection-validation.test.mjs
+@@ -1,38 +1,45 @@
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import { spawnSync } from 'node:child_process'
+ import test from 'node:test'
+ import {
+   armDecision, buildSelectionValidationReport, dateLabel, eventReturn,
+   freezeSelectionValidation, outcomeBaselineFromSelectionScan, POLICY_PATH, summarizeCalls,
+   validateScanTradingSessions, verifySelectionValidationReport, writeSelectionValidationReport,
+ } from './selection-validation.mjs'
+ import { canonicalSha256 } from './preflight-new-call.mjs'
+ 
++test('C02-S2-F40/F41 CLI rejects a partial calendar-source transport before any writer', () => {
++  const run = spawnSync(process.execPath, [TOOL, '--episode', 'ep60', '--freeze',
++    '--podcast-root', ROOT], { encoding: 'utf8' })
++  assert.equal(run.status, 1)
++  assert.match(run.stderr, /calendar source context requires all four flags/u)
++})
++
+ const ROOT = path.resolve(import.meta.dirname, '..')
+ const TOOL = path.join(import.meta.dirname, 'selection-validation.mjs')
+ const row = (v, d = 'RETAIN') => ({ comparable: true, baseline_verdict: v, decisions: { A: 'RETAIN', B: d, C: d } })
+ const write = (root, relative, value) => {
+   const file = path.join(root, relative)
+   fs.mkdirSync(path.dirname(file), { recursive: true })
+   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
+ }
+ const read = (root, relative) => JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'))
+ function fixture(t, extraWeeks = 0) {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'warning-validation-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+   write(root, POLICY_PATH, read(ROOT, POLICY_PATH))
+   const fridays = ['2026-07-24', '2026-07-31', '2026-08-07', '2026-08-14', '2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11', '2026-09-18'].slice(0, 7 + extraWeeks)
+   const plus = (d, days) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10) }
+   for (const [i, end] of fridays.entries()) {
+     const n = 40 + i * 2, baseline = plus(end, -7), start = plus(end, -4)
+     const scan = {
+       metadata: { episode: n, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline), trading_days: [0, 1, 2, 3, 4].map(k => dateLabel(plus(start, k))), rule_version: 'fixture-rule-v1' },
+       evidence: [
+         { stock_id: '1234', name: '甲', market: '上市', price: { raw_return_pct: -1, adjusted_return_pct: -1, corporate_actions: [] }, metrics: { foreign_lots: -1, trust_lots: -2, excess_pct_points: -2 }, benchmark: { name: '加權價指數 FMTQIK' }, gates: { liquidity_at_least_50m: true, close_at_least_5: true, corporate_action_verified: true } },
+         { stock_id: '5678', name: '乙', market: '上櫃', price: { raw_return_pct: 1, adjusted_return_pct: 1, corporate_actions: [] }, metrics: { foreign_lots: 1, trust_lots: -2, excess_pct_points: 2 }, benchmark: { name: '櫃買價指數 tradingIndex' }, gates: { liquidity_at_least_50m: true, close_at_least_5: true, corporate_action_verified: true } },
+       ],
+     }
+     write(root, `ep${n}/biaotai-scan.json`, scan)

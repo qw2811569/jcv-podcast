@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/cloud/C02-I1-root-acceptance.json",
+    "bytes": 3240,
+    "sha256": "6f3b8237c13d66fe730a9e784a00bba6e5cb3ae0bfa34a18476a71f15023bdf1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C03-live-default-feeds-20261024/root-decision.json",
+    "bytes": 2119,
+    "sha256": "f860ea71d94c9aadf69d1a6b88989f695c5c8b77e13dcea2f25f6ec1c7336ac1"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/claude/cli-update-receipt.json",
+    "bytes": 749,
+    "sha256": "7250b20c4b050b3cb42fe0a3d7dc4f799272ed86303c73d26b48c10f1c9e95af"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/pi-cost-r2-native.json",
+    "bytes": 3484,
+    "sha256": "5c23571f90380f5b57f69e2c3dec2c19c677061e0c7ad5ee5a40e117bc65684a"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/C09-correction-independent-review.json",
+    "bytes": 52336,
+    "sha256": "9682ba16f74f820ad5dd2c8f3a8df303ef98b432e05dd52aeb5d943c5ffa3ff8"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/storage-root-reclamation-readback.json",
+    "bytes": 1349,
+    "sha256": "749e21b9485fdef334e92e95152e6979b28d7ac253de5cbaf7d2f83826b0c694"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-internal-20261021/root-acceptance-final.json",
+    "bytes": 7419,
+    "sha256": "541609e0a7fa0b55e7ae7486b6f2d5fc761e72eb6ffc048c99fcfebaad5fd3e6"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-internal-20261021/R2-remaining-work-order.md",
+    "bytes": 3480,
+    "sha256": "3609664305dbabaef54edf82edbb2e73f8e38a05925c2f348e1e0c20dff0ffd4"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+    "bytes": 117088,
+    "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+    "bytes": 14155,
+    "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+  }
+]

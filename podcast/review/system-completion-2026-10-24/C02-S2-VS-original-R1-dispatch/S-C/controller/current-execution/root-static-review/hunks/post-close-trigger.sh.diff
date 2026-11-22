@@ -1,0 +1,210 @@
+diff --git a/podcast/tools/post-close-trigger.sh b/podcast/tools/post-close-trigger.sh
+index 75b2d14a68377db581d6397c02f396383d26fef0..e68bb17382fdcfcef14c89dc37074b571cb3fcd6 100755
+--- a/podcast/tools/post-close-trigger.sh
++++ b/podcast/tools/post-close-trigger.sh
+@@ -105,89 +105,91 @@ write_witness_legacy() {
+ import json
+ import os
+ import sys
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ run_path, latest_path, alert_path = map(Path, sys.argv[1:4])
+ witness = {
+     "schema_version": "post-close-operational-witness/v1",
+     "run_id": os.environ["PODCAST_WITNESS_RUN_ID"],
+     "started_at": os.environ["PODCAST_WITNESS_STARTED_AT"],
+     "updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+     "status": os.environ["PODCAST_WITNESS_STATUS"],
+     "phase": os.environ["PODCAST_WITNESS_PHASE"],
+     "exit_code": int(os.environ["PODCAST_WITNESS_EXIT"]),
+     "episode": "auto",
+     "node_path": os.environ["PODCAST_WITNESS_NODE_BIN"],
+     "node_version": os.environ["PODCAST_WITNESS_NODE_VERSION"],
+     "recording_lane_exit_code": int(os.environ["PODCAST_WITNESS_RECORDING_EXIT"]),
+     "release_lane_exit_code": int(os.environ["PODCAST_WITNESS_RELEASE_EXIT"]),
+     "strategy_evaluation_exit_code": int(os.environ["PODCAST_WITNESS_EVALUATION_EXIT"]),
+     "message": os.environ["PODCAST_WITNESS_MESSAGE"],
+     "log_path": os.environ["PODCAST_WITNESS_LOG"],
+ }
+ 
+-# Bound execution keeps JSON construction outside the K leaf.  The Node callee reads the
+-# complete raw payload before validation and owns every fixed publication/sidecar pair.
++def atomic_write(target, payload):
++    target.parent.mkdir(parents=True, exist_ok=True)
++    temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
++    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
++    os.replace(temporary, target)
++
++atomic_write(run_path, witness)
++atomic_write(latest_path, witness)
++if os.environ["PODCAST_WITNESS_ALERT"] == "1":
++    atomic_write(alert_path, witness)
++PY
++}
++
++# Bound execution keeps JSON construction outside the K leaf. The Node callee reads
++# the complete raw payload and exclusively owns every fixed publication/sidecar pair.
+ write_witness() {
+   if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
+     write_witness_legacy "$@"
+     return $?
+   fi
+   local status="$1" phase="$2" exit_code="$3" message="$4" alert="$5" payload
+   payload="$(PODCAST_WITNESS_STATUS="$status" PODCAST_WITNESS_PHASE="$phase" PODCAST_WITNESS_EXIT="$exit_code" PODCAST_WITNESS_MESSAGE="$message" \
+     PODCAST_WITNESS_RUN_ID="$RUN_ID" PODCAST_WITNESS_STARTED_AT="$STARTED_AT" PODCAST_WITNESS_NODE_BIN="$NODE_BIN" \
+     PODCAST_WITNESS_NODE_VERSION="$NODE_VERSION" PODCAST_WITNESS_RECORDING_EXIT="$RECORDING_RC" PODCAST_WITNESS_RELEASE_EXIT="$RELEASE_RC" \
+     PODCAST_WITNESS_EVALUATION_EXIT="$EVALUATION_RC" PODCAST_WITNESS_LOG="$LOG" /usr/bin/python3 - <<'PY'
+ import json, os
+ from datetime import datetime, timezone
+ print(json.dumps({
+  "schema_version":"post-close-operational-witness/v1","run_id":os.environ["PODCAST_WITNESS_RUN_ID"],
+  "started_at":os.environ["PODCAST_WITNESS_STARTED_AT"],"updated_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+  "status":os.environ["PODCAST_WITNESS_STATUS"],"phase":os.environ["PODCAST_WITNESS_PHASE"],"exit_code":int(os.environ["PODCAST_WITNESS_EXIT"]),
+  "episode":"auto","node_path":os.environ["PODCAST_WITNESS_NODE_BIN"],"node_version":os.environ["PODCAST_WITNESS_NODE_VERSION"],
+  "recording_lane_exit_code":int(os.environ["PODCAST_WITNESS_RECORDING_EXIT"]),"release_lane_exit_code":int(os.environ["PODCAST_WITNESS_RELEASE_EXIT"]),
+  "strategy_evaluation_exit_code":int(os.environ["PODCAST_WITNESS_EVALUATION_EXIT"]),"message":os.environ["PODCAST_WITNESS_MESSAGE"],"log_path":os.environ["PODCAST_WITNESS_LOG"]
+ },ensure_ascii=False,indent=2))
+ PY
+ )" || return $?
+   printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
+     --write-witness post-close --alert "$alert" "${CALENDAR_CONTEXT_ARGS[@]}"
+-}
+-
+-def atomic_write(target, payload):
+-    target.parent.mkdir(parents=True, exist_ok=True)
+-    temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+-    os.replace(temporary, target)
+-
+-atomic_write(run_path, witness)
+-atomic_write(latest_path, witness)
+-if os.environ["PODCAST_WITNESS_ALERT"] == "1":
+-    atomic_write(alert_path, witness)
+-PY
++  local writer_rc=$?
++  if [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
+ }
+ 
+ emit_alert() {
+   local message="$1"
+   local desktop_message="${2:-盤後流程需要檢查，請看本輪執行紀錄}"
+   echo "$(log_stamp) ALERT $message" >> "$LOG"
+   if [ "${PODCAST_DISABLE_DESKTOP_ALERT:-0}" != "1" ]; then
+     /usr/bin/logger -t jiucai-podcast-postclose "$message"
+     # 桌面通知只有 Mac 有；Linux 只留 logger（journald）與本輪 alert 回執。測試用 PODCAST_OSASCRIPT_BIN 明示時照跑。
+     if [ "$(uname -s)" = Darwin ] || [ -n "${PODCAST_OSASCRIPT_BIN:-}" ]; then
+       "${PODCAST_OSASCRIPT_BIN:-/usr/bin/osascript}" -e 'on run argv' -e 'display notification (item 1 of argv) with title "韭菜之聲 production alert"' -e 'end run' "$desktop_message" >/dev/null 2>&1 || true
+     fi
+   fi
+ }
+ 
+ prepare_weekly_scorecard() {
+   "$NODE_BIN" tools/run-weekly-scorecard.mjs --episode "$ACTIVE_EPISODE" --prepare >> "$LOG" 2>&1
+   local card_rc=$?
+   if [ "$card_rc" -ne 0 ]; then
+     emit_alert "每週對帳單需處理：${ACTIVE_EPISODE} exit=${card_rc}；請看 每週對帳單.html 與 .tmp/weekly-scorecard/last-attempt.json"
+   else
+     echo "$(log_stamp) 每週對帳單完成：${ACTIVE_EPISODE}；固定入口 每週對帳單.html" >> "$LOG"
+     if [ "${PODCAST_DISABLE_DESKTOP_ALERT:-0}" != "1" ] && [ "$(uname -s)" = Darwin ]; then
+       /usr/bin/osascript -e 'display notification "每週對帳單圖片已備妥，請看 podcast／每週對帳單.html" with title "韭菜之聲"' >/dev/null 2>&1 || true
+     fi
+@@ -281,86 +283,93 @@ write_preclose_receipt_legacy() {
+   /usr/bin/python3 - \
+     "$LOG_DIR/preclose-latest.json" "$ACTIVE_EPISODE" "$1" "$2" "$RUN_ID" "$TODAY" "$3" <<'PRECLOSE_RECEIPT_PY'
+ import json
+ import os
+ import sys
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ target = Path(sys.argv[1])
+ collect_rc, check_rc = int(sys.argv[3]), int(sys.argv[4])
+ # 沒跑過的 collector 不給它一個 exit code。0 代表「跑了而且成功」，跳過就是 null，
+ # 兩件事分開記，讀收據的人才分得出「盤前底這輪是新建的」還是「沿用已凍結的」。
+ disposition = sys.argv[7]
+ skipped = disposition == "skipped-existing"
+ receipt = {
+     "schema_version": "post-close-preclose-lane/v1",
+     "episode": sys.argv[2], "run_id": sys.argv[5], "ran_on": sys.argv[6],
+     "checked_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+     "status": "PRECLOSE_READY" if (skipped or collect_rc == 0) and check_rc == 0 else "BLOCKED",
+     "collect_disposition": disposition,
+     "collect_exit_code": None if skipped else collect_rc, "check_exit_code": check_rc,
+     "artifact_path": f"{sys.argv[2]}/editorial-intake.preclose.json",
+     "post_close_witness_written": False,
+ }
+ 
++temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
++temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
++os.replace(temporary, target)
++PRECLOSE_RECEIPT_PY
++}
++
+ write_preclose_receipt() {
+   if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
+     write_preclose_receipt_legacy "$@"
+     return $?
+   fi
+   local collect_rc="$1" check_rc="$2" disposition="$3" payload
+   payload="$(/usr/bin/python3 - "$ACTIVE_EPISODE" "$collect_rc" "$check_rc" "$RUN_ID" "$TODAY" "$disposition" <<'PY'
+ import json, sys
+ from datetime import datetime, timezone
+ episode, collect, check, run_id, today, disposition=sys.argv[1:]
+ skipped=disposition=="skipped-existing"
+ print(json.dumps({"schema_version":"post-close-preclose-lane/v1","episode":episode,"run_id":run_id,"ran_on":today,
+  "checked_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),"status":"PRECLOSE_READY" if (skipped or int(collect)==0) and int(check)==0 else "BLOCKED",
+  "collect_disposition":disposition,"collect_exit_code":None if skipped else int(collect),"check_exit_code":int(check),
+  "artifact_path":f"{episode}/editorial-intake.preclose.json","post_close_witness_written":False},ensure_ascii=False,indent=2))
+ PY
+ )" || return $?
+   printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
+     --write-witness preclose --alert 0 "${CALENDAR_CONTEXT_ARGS[@]}"
+-}
+-temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+-temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+-os.replace(temporary, target)
+-PRECLOSE_RECEIPT_PY
++  local writer_rc=$?
++  if [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
+ }
+ 
+ # 跑一個 producer／checker，非零就 block（寫 witness + alert + 用原 exit code 離開）。
+ # 前兩個參數是 witness phase 與人話說明，其餘原樣轉給 node。
+ run_or_block() {
+   local phase="$1"
+   local label="$2"
+   shift 2
+   COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
+   "$NODE_BIN" "$@" >> "$LOG" 2>&1
+   local rc=$?
+   if [ "$rc" -ne 0 ]; then
++    if tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -Eq 'critical=true|code=(REF_DRIFT|REF_MISSING|SOURCE_INVALID|PIN_INVALID|LINKAGE_INVALID|RANGE_INVALID|PRIVATE_HANDLE_REQUIRED)'; then
++      tail -n +"$COMMAND_LOG_START" "$LOG" >&2
++      exit "$rc"
++    fi
+     block_run "$phase" "$rc" "${label}（exit ${rc}）"
+   fi
+ }
+ 
+ # 保留 witness bytes 的 BLOCK，只給重試路徑用。
+ # 為什麼不能沿用 block_run：它會 write_witness，而重試的整個重點就是不動 latest.json——
+ # 那份 bytes 正是已交接 brief 綁的 SHA，覆寫等於在 Cowork 背後把來源抽掉。
+ # 診斷寫進既有 log 的 RETRY_BLOCKED 行＋ emit_alert，不另開收據家族。
+ block_retry() {
+   local phase="$1"
+   local exit_code="$2"
+   local message="$3"
+   echo "$(log_stamp) RETRY_BLOCKED episode=${ACTIVE_EPISODE} mode=${RAW_FIRST_MODE} phase=${phase} exit=${exit_code} witness_preserved=true ${message}" >> "$LOG"
+   emit_alert "$message"
+   exit "$exit_code"
+ }
+ 
+ # run_or_block 的重試版：紅了走 block_retry，不寫 witness。
+ run_or_block_retry() {
+   local phase="$1"
+   local label="$2"
+   shift 2
+   "$NODE_BIN" "$@" >> "$LOG" 2>&1
+   local rc=$?
+   if [ "$rc" -ne 0 ]; then

@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-24T02:04:37.162488+00:00",
+  "nativeFinalAt": "2026-10-24T02:02:42.493Z",
+  "threadId": "5100e09c-1137-4974-871a-387a868e7cc5",
+  "nativeVerdict": "ADOPT_WITH_MODIFICATIONS",
+  "mcpIsError": false,
+  "mcpCellCompleted": "464",
+  "cleanupSignalSent": false,
+  "processAlreadyExitedNaturally": true,
+  "rootSourceReferenceRecheck": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/png-rgba-decoder.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/check-card-source-alignment.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r7-final-r6/engineering-r6-final-outcome.json",
+      "exact": true
+    }
+  ],
+  "controllerMetadataCaveat": "An unguarded ps check after native-final preservation returned exit1 because completed Pi process was already gone; report/final were preserved before this harmless metadata error. No source or review rerun."
+}

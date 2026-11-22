@@ -1,0 +1,13 @@
+{
+  "schema": "A03-readonly-comparison-verification/v1",
+  "G_ids": 31,
+  "supplementary_advice": 13,
+  "manuscript_line_citations_exact": 169,
+  "source_input_pins_before_after_equal": true,
+  "script_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+  "audio_verified": false,
+  "new_recording_binding_gate": false,
+  "source_edits": 0,
+  "manuscript_lexicon_audio_edits": 0,
+  "first_verification_attempt": "S10 exact source-locator whitespace mismatch stopped before any output write; own citation check corrected, not product RED"
+}

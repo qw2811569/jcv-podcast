@@ -1,0 +1,74 @@
+[
+  {
+    "name": "producer-consumer-symbols",
+    "argv": [
+      "rg",
+      "-n",
+      "readClosureBundle|appendClosureBundle|isVerifiedClosureBundle|source_generation|closure_generation|expectedGeneration|CONTRACT_AUTHORITY_REQUIRED",
+      "podcast/tools",
+      "--glob",
+      "*.mjs",
+      "--glob",
+      "!*.test.mjs",
+      "--glob",
+      "!testlib/**"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "stdout_bytes": 1797,
+    "stdout_sha256": "8ceb0f6256f0916bae5f43f5dd4dff4dfd94f96c5959e8e033a173833cc8a25a",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "closure-consumers",
+    "argv": [
+      "rg",
+      "-n",
+      "confirmedDualMarketClosure",
+      "podcast/tools",
+      "--glob",
+      "*.mjs",
+      "--glob",
+      "!*.test.mjs",
+      "--glob",
+      "!testlib/**"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "stdout_bytes": 5724,
+    "stdout_sha256": "19e79dd2906fbb05b28c225cabf7e321ffa3576113263ea80f79242b3316d57c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "annual-consumer-pins",
+    "argv": [
+      "rg",
+      "-n",
+      "calendar_sha256|calendar bytes changed after gate|pin\\(.CALENDAR|source_refs|window_key",
+      "podcast/tools/lib/research-mainline-job.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "stdout_bytes": 3158,
+    "stdout_sha256": "de845d0c9aea0d5abd19b3b2e5d4714bc1a67b770401c95353482877c4f75790",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "checkpoint-pins",
+    "argv": [
+      "rg",
+      "-n",
+      "CALENDAR pin|pinned calendar SHA drift|loadCheckpointCalendar|isResearchMainlineTradingDay",
+      "podcast/tools/lib/trading-checkpoint.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "stdout_bytes": 1073,
+    "stdout_sha256": "bf6039ebab9e0d3289e06c17e319ca771cf68bafa596f24fe0adb1e0fdce51f2",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

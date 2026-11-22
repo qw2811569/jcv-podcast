@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "read-tree",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d"
+  ],
+  "temporary_index": true,
+  "started_at_utc": "2026-10-24T17:51:48.025014+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.069338+00:00",
+  "elapsed_ns": "44346384",
+  "exit": 0,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

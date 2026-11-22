@@ -1,0 +1,381 @@
+TAP version 13
+# \# K2_F_R1_RECEIPT_DIR=/tmp/C02-S2-K2-F-R1-evidence-ZGAD4b
+# Subtest: C02-S2-K2-F finite executable cases
+    # Subtest: REF-annual-missing
+    ok 1 - REF-annual-missing
+      ---
+      duration_ms: 177.211507
+      type: 'test'
+      ...
+    # Subtest: REF-annual-drift
+    ok 2 - REF-annual-drift
+      ---
+      duration_ms: 99.685564
+      type: 'test'
+      ...
+    # Subtest: REF-twse_raw-missing
+    ok 3 - REF-twse_raw-missing
+      ---
+      duration_ms: 83.756508
+      type: 'test'
+      ...
+    # Subtest: REF-twse_raw-drift
+    ok 4 - REF-twse_raw-drift
+      ---
+      duration_ms: 77.759135
+      type: 'test'
+      ...
+    # Subtest: REF-twse_text-missing
+    ok 5 - REF-twse_text-missing
+      ---
+      duration_ms: 78.373198
+      type: 'test'
+      ...
+    # Subtest: REF-twse_text-drift
+    ok 6 - REF-twse_text-drift
+      ---
+      duration_ms: 78.703995
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_raw-missing
+    ok 7 - REF-tpex_raw-missing
+      ---
+      duration_ms: 77.003753
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_raw-drift
+    ok 8 - REF-tpex_raw-drift
+      ---
+      duration_ms: 90.914213
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_text-missing
+    ok 9 - REF-tpex_text-missing
+      ---
+      duration_ms: 92.046335
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_text-drift
+    ok 10 - REF-tpex_text-drift
+      ---
+      duration_ms: 78.834014
+      type: 'test'
+      ...
+    # Subtest: PART-only-normal-import.json
+    ok 11 - PART-only-normal-import.json
+      ---
+      duration_ms: 77.991712
+      type: 'test'
+      ...
+    # Subtest: PART-only-profile-adoption.json
+    ok 12 - PART-only-profile-adoption.json
+      ---
+      duration_ms: 86.832428
+      type: 'test'
+      ...
+    # Subtest: PART-only-registry-snapshot.json
+    ok 13 - PART-only-registry-snapshot.json
+      ---
+      duration_ms: 72.584965
+      type: 'test'
+      ...
+    # Subtest: PART-only-year-view.json
+    ok 14 - PART-only-year-view.json
+      ---
+      duration_ms: 68.220166
+      type: 'test'
+      ...
+    # Subtest: PART-only-binding.json
+    ok 15 - PART-only-binding.json
+      ---
+      duration_ms: 68.223005
+      type: 'test'
+      ...
+    # Subtest: PART-only-intent.json
+    ok 16 - PART-only-intent.json
+      ---
+      duration_ms: 72.789027
+      type: 'test'
+      ...
+    # Subtest: PART-delete-PIN
+    ok 17 - PART-delete-PIN
+      ---
+      duration_ms: 75.740525
+      type: 'test'
+      ...
+    # Subtest: PIN-contract
+    ok 18 - PIN-contract
+      ---
+      duration_ms: 66.697425
+      type: 'test'
+      ...
+    # Subtest: PIN-episode
+    ok 19 - PIN-episode
+      ---
+      duration_ms: 66.105759
+      type: 'test'
+      ...
+    # Subtest: PIN-binding-path
+    ok 20 - PIN-binding-path
+      ---
+      duration_ms: 62.285889
+      type: 'test'
+      ...
+    # Subtest: PIN-generation
+    ok 21 - PIN-generation
+      ---
+      duration_ms: 61.148613
+      type: 'test'
+      ...
+    # Subtest: TIME-offset-equal
+    ok 22 - TIME-offset-equal
+      ---
+      duration_ms: 80.422107
+      type: 'test'
+      ...
+    # Subtest: TIME-cutoff-minus1us
+    ok 23 - TIME-cutoff-minus1us
+      ---
+      duration_ms: 83.778622
+      type: 'test'
+      ...
+    # Subtest: TIME-import-before-asof1us
+    ok 24 - TIME-import-before-asof1us
+      ---
+      duration_ms: 79.745469
+      type: 'test'
+      ...
+    # Subtest: TIME-import-after-adopt1us
+    ok 25 - TIME-import-after-adopt1us
+      ---
+      duration_ms: 67.69147
+      type: 'test'
+      ...
+    # Subtest: TIME-adopt-after-bound1us
+    ok 26 - TIME-adopt-after-bound1us
+      ---
+      duration_ms: 80.172925
+      type: 'test'
+      ...
+    # Subtest: BUSY-then-drift-retry
+    ok 27 - BUSY-then-drift-retry
+      ---
+      duration_ms: 75.082321
+      type: 'test'
+      ...
+    # Subtest: TYPED-date-rollover
+    ok 28 - TYPED-date-rollover
+      ---
+      duration_ms: 78.346048
+      type: 'test'
+      ...
+    # Subtest: TYPED-root
+    ok 29 - TYPED-root
+      ---
+      duration_ms: 91.148957
+      type: 'test'
+      ...
+    # Subtest: TYPED-intent-JSON
+    ok 30 - TYPED-intent-JSON
+      ---
+      duration_ms: 62.328458
+      type: 'test'
+      ...
+    # Subtest: TYPED-annual-parser
+    ok 31 - TYPED-annual-parser
+      ---
+      duration_ms: 62.702524
+      type: 'test'
+      ...
+    # Subtest: TYPED-invalid-clock
+    ok 32 - TYPED-invalid-clock
+      ---
+      duration_ms: 9.928188
+      type: 'test'
+      ...
+    # Subtest: EFFECT-error
+    ok 33 - EFFECT-error
+      ---
+      duration_ms: 79.121828
+      type: 'test'
+      ...
+    # Subtest: EFFECT-EEXIST
+    ok 34 - EFFECT-EEXIST
+      ---
+      duration_ms: 79.337051
+      type: 'test'
+      ...
+    # Subtest: EFFECT-typed
+    ok 35 - EFFECT-typed
+      ---
+      duration_ms: 80.231029
+      type: 'test'
+      ...
+    # Subtest: A-raw-drift-companion
+    ok 36 - A-raw-drift-companion
+      ---
+      duration_ms: 63.868388
+      type: 'test'
+      ...
+    1..36
+ok 1 - C02-S2-K2-F finite executable cases
+  ---
+  duration_ms: 2795.148556
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+    # Subtest: LOCK-parent-regularfile
+    ok 1 - LOCK-parent-regularfile
+      ---
+      duration_ms: 62.242671
+      type: 'test'
+      ...
+    # Subtest: LOCK-metadata-writefail
+    ok 2 - LOCK-metadata-writefail
+      ---
+      duration_ms: 61.427662
+      type: 'test'
+      ...
+    # Subtest: MISSING-owned-cause
+    ok 3 - MISSING-owned-cause
+      ---
+      duration_ms: 46.968521
+      type: 'test'
+      ...
+    1..3
+ok 2 - C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+  ---
+  duration_ms: 171.286956
+  type: 'test'
+  ...
+# \# U1_PROOF_DIR=/tmp/c02-k2-u1-final-213Nt4
+# Subtest: C02-S2-K2-normal source creates and freshly reads an immutable binding
+ok 3 - C02-S2-K2-normal source creates and freshly reads an immutable binding
+  ---
+  duration_ms: 321.903292
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 caller triple and deleted PIN fail critically
+ok 4 - C02-S2-K2 caller triple and deleted PIN fail critically
+  ---
+  duration_ms: 82.444545
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-U1 original Pi16 executable finite projection
+    # Subtest: SYNC_TIME
+    ok 1 - SYNC_TIME
+      ---
+      duration_ms: 89.889941
+      type: 'test'
+      ...
+    # Subtest: O16-P0-normal-default-clock
+    ok 2 - O16-P0-normal-default-clock
+      ---
+      duration_ms: 100.593958
+      type: 'test'
+      ...
+    # Subtest: O16-N1
+    ok 3 - O16-N1
+      ---
+      duration_ms: 73.485356
+      type: 'test'
+      ...
+    # Subtest: O16-N2
+    ok 4 - O16-N2
+      ---
+      duration_ms: 67.319209
+      type: 'test'
+      ...
+    # Subtest: O16-N3
+    ok 5 - O16-N3
+      ---
+      duration_ms: 73.187708
+      type: 'test'
+      ...
+    # Subtest: O16-N4
+    ok 6 - O16-N4
+      ---
+      duration_ms: 77.521469
+      type: 'test'
+      ...
+    # Subtest: O16-N5
+    ok 7 - O16-N5
+      ---
+      duration_ms: 107.699125
+      type: 'test'
+      ...
+    # Subtest: O16-N6
+    ok 8 - O16-N6
+      ---
+      duration_ms: 105.588873
+      type: 'test'
+      ...
+    # Subtest: O16-N7
+    ok 9 - O16-N7
+      ---
+      duration_ms: 71.431477
+      type: 'test'
+      ...
+    # Subtest: O16-A-market-census
+    ok 10 - O16-A-market-census
+      ---
+      duration_ms: 88.066506
+      type: 'test'
+      ...
+    # Subtest: O16-B-status-progress
+    ok 11 - O16-B-status-progress
+      ---
+      duration_ms: 87.15429
+      type: 'test'
+      ...
+    # Subtest: O16-C-sameintent-active-progress
+    ok 12 - O16-C-sameintent-active-progress
+      ---
+      duration_ms: 85.259636
+      type: 'test'
+      ...
+    # Subtest: O16-D-alternate-binding
+    ok 13 - O16-D-alternate-binding
+      ---
+      duration_ms: 67.837958
+      type: 'test'
+      ...
+    # Subtest: O16-E-previous-binding
+    ok 14 - O16-E-previous-binding
+      ---
+      duration_ms: 68.355144
+      type: 'test'
+      ...
+    # Subtest: O16-F-month13
+    ok 15 - O16-F-month13
+      ---
+      duration_ms: 89.258117
+      type: 'test'
+      ...
+    # Subtest: O16-API-data
+    ok 16 - O16-API-data
+      ---
+      duration_ms: 148.081609
+      type: 'test'
+      ...
+    # Subtest: O16-RANGE-generic-Friday
+    ok 17 - O16-RANGE-generic-Friday
+      ---
+      duration_ms: 88.889914
+      type: 'test'
+      ...
+    1..17
+ok 5 - C02-S2-K2-U1 original Pi16 executable finite projection
+  ---
+  duration_ms: 1496.016677
+  type: 'test'
+  ...
+1..5
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5413.090156

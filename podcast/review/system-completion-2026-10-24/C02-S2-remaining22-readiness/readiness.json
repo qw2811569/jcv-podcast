@@ -1,0 +1,1009 @@
+{
+  "schema": "remaining22-readiness/v1",
+  "created_at_utc": "2026-10-24T14:37:59.517201+00:00",
+  "status": "READINESS_DRAFT_NOT_RELEASED",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "candidate_development_release": "REQUIRES_NEW_ROOT_RULING_AND_EXACT_SEED_AND_SUBMIT_RELEASE",
+  "all_s2_obligations_unchanged": {
+    "existing_sources": 41,
+    "new_binding": 1,
+    "rows": 43,
+    "minimum_groups_not_cases": 90,
+    "original92": "held",
+    "fullK2_C14_CI": "held",
+    "native_formal": "held"
+  },
+  "budgets": {
+    "implementation": "original one",
+    "independent_review": "original one",
+    "focused_fix": "original at most one",
+    "remaining_allowance": "ROOT_LEDGER_MUST_SEAL",
+    "reset": false
+  },
+  "packs": {
+    "K-remaining": {
+      "status": "READINESS_DRAFT_NOT_RELEASED",
+      "owner": "Root-designated original K worker",
+      "sources": [
+        "podcast/tools/podcast-mainline-preflight-trigger.sh",
+        "podcast/tools/lib/closure-witness.mjs"
+      ],
+      "tests": [
+        "podcast/tools/lib/closure-witness.test.mjs",
+        "podcast/tools/calendar-source-binding.integration.test.mjs"
+      ],
+      "rows": [
+        "F01"
+      ],
+      "groups": [
+        "F01-E01"
+      ],
+      "minimum_groups_not_coverage": 1,
+      "hunks": [
+        {
+          "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+          "original_minimal_hunk": "Carry explicit root/episode/date/B/G/profile into normal calendar/job argv. Binding errors stop before any model; no latest discovery or force/replay promotion.",
+          "original_location_index": []
+        },
+        {
+          "path": "podcast/tools/lib/closure-witness.mjs",
+          "original_minimal_hunk": "Add separate closed v3 append/read/refresh/consume brand/profile/provenance, never widen v2/S1 old branch. Full annual + two raw + two text refs, same physical bank lock, create-only generation and previousG. Closed YearView profile/scope/source_as_of/inventory/allrefs inside newG hash, date-only publication and exact microsecond receipt refs, never recording-only relabel.",
+          "original_location_index": [
+            {
+              "line": 98,
+              "source": "export function validateClosureManifest({ root, manifestPath, expectedSha256 }) {"
+            },
+            {
+              "line": 115,
+              "source": "export function appendClosureBundle({ root, manifestPath, expectedSha256, bundleRoot = 'data/calendar-source-bundles', beforeAppend = null }) {"
+            },
+            {
+              "line": 147,
+              "source": "    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 })"
+            },
+            {
+              "line": 162,
+              "source": "export function readClosureBundle({ root, bundlePath, expectedGeneration }) {"
+            },
+            {
+              "line": 188,
+              "source": "export function refreshVerifiedClosureBundle(snapshot, expectedRef = undefined) {"
+            }
+          ]
+        }
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/lib/closure-witness.test.mjs",
+        "podcast/tools/calendar-source-binding.integration.test.mjs"
+      ],
+      "flags": "shell第一位置Node保留；producer沿已存在 --source-binding-request REL --expected-sha256 SHA --podcast-root ABS (--check|--write)。producer後writer才傳共同closed4；legacy --scheduled不可與operation --episode併用、writer禁--now。closure新v3 API/producer seam及shell bootstrap接法待Root封，不發明旗標。",
+      "blocking_dependencies": [
+        "K2 prepare-calendar:296-297 dispatches prepareCalendarSourceBinding; helper:230+ directly writeCreate(v3 view), without closure v3 append/read/fresh/consume. Root must seal K2-to-closure true normal producer seam/ownership; K-remaining cannot edit readonly helper/prepare or replace F01 by helper proof.",
+        "Initial source-binding-request/expected-sha producer input versus post-producer closed4 writer descriptor transport must be sealed for the shell; no invented shell flag, no pre-created fake B.",
+        "K4 new-profile deadline/preflight can write MISSED via readonly deadline helper; wait T bound terminal port or stop before it. V actual job CLI/typed propagation still candidate.",
+        "K2 admission-order bug/U1/final helper pins unresolved; captured rejected helper is not substituted. Integration test handoff from calendar owner required; do not touch F-R1/fence file."
+      ],
+      "work_order": "K-remaining-work-order.md"
+    },
+    "M": {
+      "status": "READINESS_DRAFT_NOT_RELEASED",
+      "owner": "Root-designated original M worker",
+      "sources": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/run-cowork-handoff.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs",
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs",
+        "podcast/tools/promote-audience-brief.mjs",
+        "podcast/tools/promote-friday-events.mjs",
+        "podcast/tools/lib/audience-brief-revision.mjs",
+        "podcast/tools/collect-candidate-financials.mjs"
+      ],
+      "tests": [
+        "podcast/tools/lib/trading-checkpoint.test.mjs",
+        "podcast/tools/run-cowork-handoff.test.mjs",
+        "podcast/tools/prepare-cowork-materials.test.mjs",
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/check-cowork-brief.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs",
+        "podcast/tools/promote-audience-brief.test.mjs",
+        "podcast/tools/promote-friday-events.test.mjs",
+        "podcast/tools/lib/audience-brief-revision.test.mjs",
+        "podcast/tools/collect-candidate-financials.test.mjs"
+      ],
+      "rows": [
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19"
+      ],
+      "groups": [
+        "F10-E01",
+        "F11-E01",
+        "F12-E01",
+        "F12-E02",
+        "F13-E01",
+        "F13-E02",
+        "F13-E03",
+        "F13-E04",
+        "F13-E05",
+        "F13-E06",
+        "F14-E01",
+        "F15-E01",
+        "F16-E01",
+        "F16-E02",
+        "F17-E01",
+        "F17-E02",
+        "F18-E01",
+        "F18-E02",
+        "F18-E03",
+        "F18-E04",
+        "F19-E01"
+      ],
+      "minimum_groups_not_coverage": 21,
+      "hunks": [
+        {
+          "path": "podcast/tools/lib/trading-checkpoint.mjs",
+          "original_minimal_hunk": "Source-aware checkpoint reader/normal writer dispatch, same effective calendar view, final per-write leaf only; preserve old checkpoint contract.",
+          "original_location_index": [
+            {
+              "line": 21,
+              "source": "export function checkpointDateLabel(value) {"
+            },
+            {
+              "line": 47,
+              "source": "export function checkpointBriefPolicy({ podcastDir, episodeArg }) {"
+            },
+            {
+              "line": 52,
+              "source": "export function checkpointCalendarApplies(airDate, context) {"
+            },
+            {
+              "line": 59,
+              "source": "export function loadCheckpointCalendar({ podcastDir, episodeArg, airDate, required = true }) {"
+            },
+            {
+              "line": 97,
+              "source": "export function nextCheckpointTradingDay(calendar, value) {"
+            },
+            {
+              "line": 199,
+              "source": "export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeArg, airDate }) {"
+            },
+            {
+              "line": 262,
+              "source": "export function inspectCheckpointDocument(document, options) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/run-cowork-handoff.mjs",
+          "original_minimal_hunk": "Carry exact bound context to material/brief/promote children, recheck at each own receipt/state write; no fresh read cached across runner wait.",
+          "original_location_index": [
+            {
+              "line": 60,
+              "source": "export function inspectCoworkHandoff({"
+            },
+            {
+              "line": 165,
+              "source": "export function buildCoworkHandoffPlan({"
+            },
+            {
+              "line": 267,
+              "source": "export function executeCoworkHandoffPlan({"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/prepare-cowork-materials.mjs",
+          "original_minimal_hunk": "F13 mandatory output isolation: derive minimal pinned input view in owned attempt root; run existing async financial/history/doc/news producers only there; after awaits final full-ref leaf publishes each intended canonical port/receipt with consumed checks. Never wrap entire async producer.",
+          "original_location_index": [
+            {
+              "line": 25,
+              "source": "export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {"
+            },
+            {
+              "line": 43,
+              "source": "export function assertEpisodeNotRecorded({ podcastRoot = DEFAULT_ROOT, episodeArg } = {}) {"
+            },
+            {
+              "line": 135,
+              "source": "export function resolveMaterialCandidates({ podcastRoot = DEFAULT_ROOT, episodeArg }) {"
+            },
+            {
+              "line": 242,
+              "source": "export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection }) {"
+            },
+            {
+              "line": 271,
+              "source": "export function resolveActualMarketAsOf(manifest) {"
+            },
+            {
+              "line": 290,
+              "source": "export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, marketTransport, fetchedAt = new Date().toISOString(), replay ="
+            },
+            {
+              "line": 358,
+              "source": "export function formatFinancialCoverageSummary(manifest) {"
+            },
+            {
+              "line": 374,
+              "source": "export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSha256) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/build-cowork-brief.mjs",
+          "original_minimal_hunk": "Both research and writing brief builders bind required input receipts plus source_policy B/G and same dates; final synchronous write leaf. Preserve C04 event-runtime authority.",
+          "original_location_index": [
+            {
+              "line": 84,
+              "source": "export function isCodeFirst(contract) {"
+            },
+            {
+              "line": 414,
+              "source": "export function captureForbiddenPathBaseline(podcastDir, forbiddenPaths) {"
+            },
+            {
+              "line": 421,
+              "source": "export function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {"
+            },
+            {
+              "line": 458,
+              "source": "export function assertW04Q4Due(q4) {"
+            },
+            {
+              "line": 480,
+              "source": "export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {"
+            },
+            {
+              "line": 514,
+              "source": "export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {"
+            },
+            {
+              "line": 538,
+              "source": "export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {"
+            },
+            {
+              "line": 704,
+              "source": "export function selectPriorTranscriptPath({ root, contract, frozenMethods, resolve = resolvePriorActualTranscript }) {"
+            },
+            {
+              "line": 710,
+              "source": "export function resolvePriorActualTranscript(podcastDir, contract) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/check-cowork-brief.mjs",
+          "original_minimal_hunk": "All new-profile critical B/G errors fail closed before optional context projections; old schemas/legacy branch unchanged.",
+          "original_location_index": [
+            {
+              "line": 83,
+              "source": "export function compareReceipts(actual, expected, { podcastDir, episodeArg }) {"
+            },
+            {
+              "line": 192,
+              "source": "export function latePreviewOnly(actual, expected) {"
+            },
+            {
+              "line": 200,
+              "source": "export function checkCoworkBrief({"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+          "original_minimal_hunk": "Freeze source/method snapshot groups under final source leaf after author outer guard; previous consumed B/G immutable. No wrapper around model wait and no ambient late docs adoption.",
+          "original_location_index": [
+            {
+              "line": 25,
+              "source": "export function freezeResearchSources({"
+            },
+            {
+              "line": 61,
+              "source": "  atomic(sourceFreezeFile, receipt)"
+            },
+            {
+              "line": 74,
+              "source": "// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。"
+            },
+            {
+              "line": 75,
+              "source": "function atomic(file, value) {"
+            },
+            {
+              "line": 77,
+              "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })"
+            },
+            {
+              "line": 78,
+              "source": "  fs.renameSync(temp, file)"
+            },
+            {
+              "line": 83,
+              "source": "export function inspectSourceFreeze({ podcastDir, episode, entry }) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/run-podcast-author-job.mjs",
+          "original_minimal_hunk": "Actual F16 context write at authorContext(...) -> atomic(contextPath) and brief atomic; unchanged pure library already projects full brief. Fresh state/budget/write groups. runAuthorChild has its OWN direct spawn(:191), not lib/run-child: install startGuard at that real syscall too. Old C06 accounting/rollback only for own transaction.",
+          "original_location_index": [
+            {
+              "line": 70,
+              "source": "export function researchStageFiles(slotType) {"
+            },
+            {
+              "line": 81,
+              "source": "  const result = spawnSync('python3', [path.join(ROOT, 'tools/public-release-context.py'),"
+            },
+            {
+              "line": 119,
+              "source": "function atomic(file, value) {"
+            },
+            {
+              "line": 121,
+              "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\\n`, { mode: 0o600 })"
+            },
+            {
+              "line": 122,
+              "source": "  fs.renameSync(temp, file)"
+            },
+            {
+              "line": 126,
+              "source": "export function diskSpaceSnapshot(paths = [ROOT, scratchTempDir()], minFreeBytes = DEFAULT_MIN_FREE_BYTES) {"
+            },
+            {
+              "line": 130,
+              "source": "export function taipeiClock(now) {"
+            },
+            {
+              "line": 140,
+              "source": "export function resolveAuthorWindow(now) {"
+            },
+            {
+              "line": 175,
+              "source": "    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/promote-audience-brief.mjs",
+          "original_minimal_hunk": "Existing checkpoint outer then leaf around synchronous canonical promotion, consumed ownership and source/target B checks.",
+          "original_location_index": [
+            {
+              "line": 110,
+              "source": "export function expectedCarouselScopes(podcastDir, slotType, episode) {"
+            },
+            {
+              "line": 138,
+              "source": "export function audienceBriefAuthorGuide({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg, slotType }) {"
+            },
+            {
+              "line": 198,
+              "source": "export function inspectAudienceBriefBytes(bytes, { podcastDir, episodeArg, slotType }) {"
+            },
+            {
+              "line": 225,
+              "source": "export function inspectStagedAudienceBrief({ podcastDir = DEFAULT_PODCAST_DIR, episodeArg }) {"
+            },
+            {
+              "line": 256,
+              "source": "export function promoteAudienceBrief({"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/promote-friday-events.mjs",
+          "original_minimal_hunk": "Existing event writer ownership then leaf for canonical pair plus source companion, all C04 exact original checks retained.",
+          "original_location_index": [
+            {
+              "line": 141,
+              "source": "export function promoteFridayEvents({"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/lib/audience-brief-revision.mjs",
+          "original_minimal_hunk": "Keep durable revision cap/accepted lineage; guard accepted revision record and pointer at final writes. Source drift never refunds/rebuys cap.",
+          "original_location_index": [
+            {
+              "line": 33,
+              "source": "export function validateAudienceRevisionCheckpoint({ root, ep, bytes, airDate }) {"
+            },
+            {
+              "line": 66,
+              "source": "    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o444 })"
+            },
+            {
+              "line": 314,
+              "source": "export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),"
+            },
+            {
+              "line": 416,
+              "source": "  fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\\n`, { flag: 'wx' })"
+            },
+            {
+              "line": 417,
+              "source": "  fs.renameSync(temporary, path.join(root, pointerPath(ep)))"
+            },
+            {
+              "line": 487,
+              "source": "export function verifyAudienceBriefRevision(root, ep, { airDate } = {}) {"
+            },
+            {
+              "line": 499,
+              "source": "export function audienceBriefRevisionFiles(root, ep) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/collect-candidate-financials.mjs",
+          "original_minimal_hunk": "MISSING direct writable CLI/export: before fetch/write refuse canonical bound target without valid governed source port; F13 uses isolated attempt output root and wrapper promotion. Root-aware guard only; do NOT alter financial fetch/calculation/raw format or generic writeJsonAtomic API.",
+          "original_location_index": [
+            {
+              "line": 144,
+              "source": "export function parseAmount(raw) {"
+            },
+            {
+              "line": 156,
+              "source": "export function rocPeriodToIso(raw) {"
+            },
+            {
+              "line": 165,
+              "source": "export function rocDateToIso(raw) {"
+            },
+            {
+              "line": 173,
+              "source": "export function taipeiDate(instant) {"
+            },
+            {
+              "line": 179,
+              "source": "export function taipeiTimestamp(instant) {"
+            },
+            {
+              "line": 207,
+              "source": "export function freezeRawUnder(podcastRoot, payload, { write } = {}) {"
+            },
+            {
+              "line": 222,
+              "source": "    fs.writeFileSync(temporary, canonical, { flag: 'wx', mode: 0o600 })"
+            },
+            {
+              "line": 223,
+              "source": "    fs.renameSync(temporary, dest)"
+            },
+            {
+              "line": 231,
+              "source": "export function writeJsonAtomic(file, payload) {"
+            }
+          ]
+        }
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/lib/trading-checkpoint.test.mjs",
+        "podcast/tools/run-cowork-handoff.test.mjs",
+        "podcast/tools/prepare-cowork-materials.test.mjs",
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/check-cowork-brief.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs",
+        "podcast/tools/promote-audience-brief.test.mjs",
+        "podcast/tools/promote-friday-events.test.mjs",
+        "podcast/tools/lib/audience-brief-revision.test.mjs",
+        "podcast/tools/collect-candidate-financials.test.mjs"
+      ],
+      "flags": "保各檔原operation --episode/--phase research|writing/--mode/--write/--check/--podcast-dir；author只原--check或--resume-authority FILE --authority-sha256 SHA，實際E由原registry/role決定。新profile CLI才加共同closed4；pure checkpoint/freeze/revision helper只收parent已驗typed context，不能另創CLI/JSON authority。",
+      "blocking_dependencies": [
+        "True normal research/writing/freeze requires same-tree S inputs and V legal same-subject issuance/ownB/G, not fabricated accepted issuance/companion. Candidate source work requires new Root release; old V/S-only ruling does not authorize M.",
+        "prepareCoworkMaterials awaits financial/history/doc/news producers that write before return. Minimal pinned input view + owned stage must preserve each real readonly producer input closure; unknown dynamic files/ports go to Root, no full checkout or authority copy.",
+        "run-cowork-handoff also dispatches readonly writers (sync-tracking-universe, prepare-prior-debt, prepare-industry-map-week, prepare-shared-research/prepare-industry-map when selected); matching profile ports are not authorized by these 11 hunks. Enumerate actual selected branch and report exact missing port before mutating child.",
+        "Current V loadResearchMainlineCalendarForIssuance:117-124 only handles v2/v3 and returns null for v4; V-owned v4 reader/semantic gate must be completed/sealed before full normal consumption; do not patch V from M."
+      ],
+      "work_order": "M-work-order.md"
+    },
+    "T": {
+      "status": "READINESS_DRAFT_NOT_RELEASED",
+      "owner": "Root-designated original T worker",
+      "sources": [
+        "podcast/tools/record-research-mainline-missed.mjs",
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "tests": [
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "rows": [
+        "F34",
+        "F35",
+        "F36",
+        "F37"
+      ],
+      "groups": [
+        "F34-E01",
+        "F35-E01",
+        "F36-E01",
+        "F37-E01"
+      ],
+      "minimum_groups_not_coverage": 4,
+      "hunks": [
+        {
+          "path": "podcast/tools/record-research-mainline-missed.mjs",
+          "original_minimal_hunk": "Direct CLI own binding and existing settlement outer, full fresh refs immediately before issuance/index group; preserve real-clock/no backfill/no forced transaction.",
+          "original_location_index": [
+            {
+              "line": 31,
+              "source": "export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false }) {"
+            },
+            {
+              "line": 98,
+              "source": "      fs.writeFileSync(settlementPath, raw, { flag: 'wx' })"
+            },
+            {
+              "line": 99,
+              "source": "      fs.writeFileSync(temporary, bytes(updated), { flag: 'wx' })"
+            },
+            {
+              "line": 101,
+              "source": "      fs.renameSync(temporary, indexPath)"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/settle-research-mainline.mjs",
+          "original_minimal_hunk": "F35 currently has NO settlement lock: new-profile write branch must join SAME existing shared settlement-lock namespace before final source leaf and locked index revalidation; retain legacy API/math/price validation/idempotency.",
+          "original_location_index": [
+            {
+              "line": 127,
+              "source": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })"
+            },
+            {
+              "line": 142,
+              "source": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })"
+            },
+            {
+              "line": 143,
+              "source": "    renameSync(temporary, target)"
+            },
+            {
+              "line": 222,
+              "source": "export function deriveAdjustmentFromVerifiedScanRow(row, {"
+            },
+            {
+              "line": 323,
+              "source": "export function settleResearchMainline({"
+            },
+            {
+              "line": 483,
+              "source": "export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/compute-verdicts.mjs",
+          "original_minimal_hunk": "Separate --write verdict and --sync-scoring-population final leaves using own issuance B, not current ambient binding. Exact old financial outputs and price checks.",
+          "original_location_index": [
+            {
+              "line": 1217,
+              "source": "  fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\\n`)"
+            },
+            {
+              "line": 1221,
+              "source": "    fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\\n`)"
+            },
+            {
+              "line": 1284,
+              "source": "  fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\\n`)"
+            }
+          ]
+        }
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "flags": "record-missed原 positional epN --reason TEXT [--write]；settle原 positional epN [--write]；compute-verdicts原 epN [--write] [--verify] [--sync-scoring-population] [--daily JSON]。新profile加共同closed4，原selector先解E/own issuance再比context；不加writer --now、不把context E當source selector。",
+      "blocking_dependencies": [
+        "V same-subject legal issuance-v4/own immutable B/G and v4 lineage reader are not yet complete/accepted; normal settlement/verdict data needs actual price/source evidence, not WAITING_MAINLINE/CASH substitute.",
+        "F34 needs a genuinely due legitimate MISSED subject with source bound before cutoff. 10/24 source cannot be backfilled into 10/16/10/23; no future now override or owner transaction manufacture. Name any unavailable normal subject/receipt instead of removing the positive.",
+        "F35 baseline has no settlement lock; new-profile branch must join exactly data/strategy-evaluation/.process-settlement-lock, locked issuance/index read then source leaf. Any readonly caller transport gap is reported to Root."
+      ],
+      "work_order": "T-work-order.md"
+    },
+    "R": {
+      "status": "READINESS_DRAFT_NOT_RELEASED",
+      "owner": "Root-designated original R worker",
+      "sources": [
+        "podcast/tools/prepare-friday-release.mjs",
+        "podcast/tools/freeze-published-calls.mjs",
+        "podcast/tools/selection-validation.mjs",
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "tests": [
+        "podcast/tools/prepare-friday-release.test.mjs",
+        "podcast/tools/freeze-published-calls.test.mjs",
+        "podcast/tools/selection-validation.test.mjs",
+        "podcast/tools/run-podcast-card-job.test.mjs"
+      ],
+      "rows": [
+        "F20",
+        "F21",
+        "F22",
+        "F38",
+        "F39",
+        "F40",
+        "F41"
+      ],
+      "groups": [
+        "F20-E01",
+        "F20-E02",
+        "F20-E03",
+        "F20-E04",
+        "F21-E01",
+        "F22-E01",
+        "F22-E02",
+        "F38-E01",
+        "F38-E02",
+        "F38-E03",
+        "F39-E01",
+        "F40-E01",
+        "F40-E02",
+        "F41-E01"
+      ],
+      "minimum_groups_not_coverage": 14,
+      "hunks": [
+        {
+          "path": "podcast/tools/prepare-friday-release.mjs",
+          "original_minimal_hunk": "Guard each promotion/disposition/receipt canonical write group inside existing card writer; source leaf not around whole prepareFridayRelease (freezeRunner and comparison spawnSync wait). Pass B to actual child; fresh again for final FROZEN receipt.",
+          "original_location_index": [
+            {
+              "line": 65,
+              "source": "export function validateForecastWindow({ selectionDate, policy, calendarBytes, card, contracts, calls, html }) {"
+            },
+            {
+              "line": 111,
+              "source": "export function validateForecastMetadata(contracts, card) {"
+            },
+            {
+              "line": 157,
+              "source": "export function validateDraftProjection({ root, episodeArg, paths, projection, card, html }) {"
+            },
+            {
+              "line": 250,
+              "source": "export function releaseFiles(roster, contracts, nowIso, evaluation = null) {"
+            },
+            {
+              "line": 284,
+              "source": "export function htmlPromotionIssues(draftHtml, releaseHtml, issueDate) {"
+            },
+            {
+              "line": 295,
+              "source": "export function cardPromotionIssues(draftCard, releaseCard) {"
+            },
+            {
+              "line": 338,
+              "source": "  fs.writeFileSync(temporary, bytes, { flag: 'wx' })"
+            },
+            {
+              "line": 341,
+              "source": "    else fs.renameSync(temporary, file)"
+            },
+            {
+              "line": 361,
+              "source": "export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acceptancePath = null, promotable = new Set() }) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/freeze-published-calls.mjs",
+          "original_minimal_hunk": "Real CLI accepts explicit binding/fixture root only in new branch; source leaf after all browser awaits and immediately before published-calls write. Downstream selection issuance gets its own final leaf.",
+          "original_location_index": [
+            {
+              "line": 909,
+              "source": "fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))"
+            },
+            {
+              "line": 910,
+              "source": "fs.renameSync(tmpOut, outPath)"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/selection-validation.mjs",
+          "original_minimal_hunk": "Direct freeze and write-report each own final source leaf, preserve old API/result/clock and SOURCE/M1/Permit boundary. No diagnostic reclassification of canonical writes.",
+          "original_location_index": [
+            {
+              "line": 37,
+              "source": "export function dateLabel(value) {"
+            },
+            {
+              "line": 85,
+              "source": "export function validateScanTradingSessions(scan, n) {"
+            },
+            {
+              "line": 145,
+              "source": "export function outcomeBaselineFromSelectionScan(scan, n) {"
+            },
+            {
+              "line": 155,
+              "source": "export function eventReturn(row) {"
+            },
+            {
+              "line": 173,
+              "source": "export function armDecision(q, f, arm) {"
+            },
+            {
+              "line": 182,
+              "source": "export function verdictValue(verdict) {"
+            },
+            {
+              "line": 214,
+              "source": "export function summarizeCalls(rows, arm = 'C', silenceCost = 0) {"
+            },
+            {
+              "line": 303,
+              "source": "  fs.writeFileSync(target, bytes, { flag: exclusive ? 'wx' : 'w' })"
+            },
+            {
+              "line": 306,
+              "source": "export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null }) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/run-podcast-card-job.mjs",
+          "original_minimal_hunk": "C06 actual model accounting retained; state and budget groups fresh; exec/runChild guard at actual model/CLI spawn. Import/await promotion API before leaf, then synchronous promoteFridayCompanionCandidate call within leaf.",
+          "original_location_index": [
+            {
+              "line": 88,
+              "source": "  fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\\n`)"
+            },
+            {
+              "line": 89,
+              "source": "  fs.renameSync(temporary, file)"
+            },
+            {
+              "line": 94,
+              "source": "export function releaseProducerBusy(root, runner = spawnSync, platform = process.platform) {"
+            },
+            {
+              "line": 97,
+              "source": "export function cardModelUsage(text, label) {"
+            },
+            {
+              "line": 114,
+              "source": "export function reconcileOrphanedCardRun({ podcastDir = DEFAULT_ROOT, episode, now = new Date(), isAlive = pidAlive } = {}) {"
+            },
+            {
+              "line": 140,
+              "source": "      atomic(statePath, state)"
+            },
+            {
+              "line": 297,
+              "source": "export function fridayFinalizationInputError(root, episode) {"
+            },
+            {
+              "line": 325,
+              "source": "export function cardSourceSnapshot(root, ep) {"
+            },
+            {
+              "line": 509,
+              "source": "export function sectorVerdictInstruction(ep, label) {"
+            }
+          ]
+        }
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/prepare-friday-release.test.mjs",
+        "podcast/tools/freeze-published-calls.test.mjs",
+        "podcast/tools/selection-validation.test.mjs",
+        "podcast/tools/run-podcast-card-job.test.mjs"
+      ],
+      "flags": "prepare-friday-release原 positional epN [--check|--promote] [--accepted PATH]；freeze-published沿原CLI；selection原--episode/--freeze/--write等selectors；card原--check/--verify-reviewed epN及既有subject只讀分支保。新profile加共同closed4，不能為fixture鬆正式root/時鐘/日期門或盲傳unknown flags至readonly child。",
+      "blocking_dependencies": [
+        "Normal chain requires M/S/V same-tree legal reviewed artifacts, own B/G, source freeze and original financial gates; NOT_DUE/REVIEW_REQUIRED/safe rejection cannot replace normal promote/freeze.",
+        "Current prepareFridayRelease calls freezeRunner/comparison spawnSync and selection freezer; whole-function source leaf is invalid. Import/waits outside, exact per-write/child source handoff and final fresh receipt require readonly callee contracts; missing ports go to Root.",
+        "Actual freeze-published CLI browser/dependency closure must be available in the sealed candidate. Missing real module/browser proof is preserved, not stubbed or fixed in runtime/manifest outside four files."
+      ],
+      "work_order": "R-work-order.md"
+    },
+    "X": {
+      "status": "READINESS_DRAFT_NOT_RELEASED",
+      "owner": "Root-designated original X worker",
+      "sources": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "tests": [
+        "podcast/tools/run-podcast-delivery-job.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs"
+      ],
+      "rows": [
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28",
+        "F29",
+        "F30"
+      ],
+      "groups": [
+        "F23-E01",
+        "F23-E02",
+        "F23-E03",
+        "F23-E04",
+        "F24-E01",
+        "F25-E01",
+        "F25-E02",
+        "F25-E03",
+        "F25-E04",
+        "F26-E01",
+        "F26-E02",
+        "F26-E03",
+        "F26-E04",
+        "F26-E05",
+        "F26-E06",
+        "F26-E07",
+        "F27-E01",
+        "F27-E02",
+        "F28-E01",
+        "F28-E02",
+        "F29-E01",
+        "F29-E02",
+        "F30-E01",
+        "F30-E02",
+        "F30-E03"
+      ],
+      "minimum_groups_not_coverage": 25,
+      "hunks": [
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.mjs",
+          "original_minimal_hunk": "Fresh budget, state, adoption, delivery receipt writes. F26 every actual Notion .call via fixed guarded synchronous initiation adapter, every save via fresh persist, final blocks append included; waits outside leaf. Critical source error rethrows before retry/fork/NOTION_FAILED writes.",
+          "original_location_index": [
+            {
+              "line": 34,
+              "source": "export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {"
+            },
+            {
+              "line": 81,
+              "source": "export function reviewModelUsage(text, label) {"
+            },
+            {
+              "line": 85,
+              "source": "function atomic(file, value) {"
+            },
+            {
+              "line": 87,
+              "source": "  fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\\n', { mode: 0o600 })"
+            },
+            {
+              "line": 88,
+              "source": "  fs.renameSync(temp, file)"
+            },
+            {
+              "line": 112,
+              "source": "export function reviewerContext(root, ep, inputs) {"
+            },
+            {
+              "line": 157,
+              "source": "export function deliveryProposal(root, ep, proposalDir) {"
+            },
+            {
+              "line": 172,
+              "source": "export function deliverySubject(root, ep, attempt) {"
+            },
+            {
+              "line": 177,
+              "source": "export function adoptDelivery(root, ep, proposal) {"
+            }
+          ]
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.mjs",
+          "original_minimal_hunk": "Actual packet write, context/blob/subject write, O_EXCL reservation, derived/receipt/journal append groups all require own B/G before mutation, preserve normal shared r0/r1 budget/authority. Final journal append not exempt.",
+          "original_location_index": [
+            {
+              "line": 112,
+              "source": "export function resolveStagingRoot({ outputRoot, podcastDir, protectedRoots = [] }) {"
+            },
+            {
+              "line": 170,
+              "source": "    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }"
+            },
+            {
+              "line": 250,
+              "source": "export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {"
+            },
+            {
+              "line": 331,
+              "source": "export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {"
+            },
+            {
+              "line": 337,
+              "source": "export function normalizeOriginIdentity(url) {"
+            },
+            {
+              "line": 347,
+              "source": "  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })"
+            },
+            {
+              "line": 352,
+              "source": "export function resolveFixedAuthorityRoot({ podcastDir }) {"
+            },
+            {
+              "line": 386,
+              "source": "export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {"
+            },
+            {
+              "line": 428,
+              "source": "export function provisionWebNormalAuthority({ podcastDir, approvedBy, approvedAt, faults = null, ...options }) {"
+            }
+          ]
+        }
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-podcast-delivery-job.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs"
+      ],
+      "flags": "delivery原--check/--repair及registry/時鐘選E保，不另造必要--episode或新native任務flags；新profile才加共同closed4並比實際E。web-session是既有exported API，保enabled/default、固定root/authority及參數契約；API context只能由真K驗證，descriptor不是brand。",
+      "blocking_dependencies": [
+        "Delivery/web normal positives need M/R (and their S/V input lineage) same-tree artifacts. Web helper remains staging/canonicalConsumer=false; do not enable canonical/native gates to satisfy fencing.",
+        "Readonly notion-stdio-client:29-34 request executor writes stdin synchronously before call first await. Fixed local adapter must fence each client.call initiation and each save; changed client/SDK invalidates this proof and returns exact dependency to Root.",
+        "Native schedule/Drive request-grant/phone station/transport capability work is a separate owner task; it must not be inserted into X two-file S2 fencing scope. No real Notion/Drive dispatch in finite verification."
+      ],
+      "work_order": "X-work-order.md"
+    }
+  },
+  "metadata_assertions": {
+    "source_ownership_exactly22": true,
+    "source_and_VS17_intersection_empty": true,
+    "original41_exact_partition": true,
+    "tests21_original34_plus1_approved_new": true,
+    "test_ownership_unique_within5packs": true,
+    "all22_sources_base84_exact": true,
+    "all21_existing_tests_base84_exact": true,
+    "all17_VS_current_source_hashes_match_native_source_after": true,
+    "all4_legacy_declarations_bodies_exact_in_current_candidate": true,
+    "no_product_tests_run": true,
+    "no_seed_or_submit": true
+  }
+}

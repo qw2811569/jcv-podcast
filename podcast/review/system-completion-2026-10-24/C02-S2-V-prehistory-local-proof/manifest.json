@@ -1,0 +1,252 @@
+{
+  "schema": "c02-v-prehistory-proof-manifest/v1",
+  "entry_count": 49,
+  "scope": "All existing package files except this manifest itself; no archive/extract/source mutations",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 5113,
+      "sha256": "d4729182a5d9aebdf3c066186f7d5603a3dfe25faac28ce1a3723e154802dd1c"
+    },
+    {
+      "path": "controller/execution.json",
+      "bytes": 15289,
+      "sha256": "c02e4e1fb2a2ab97a5c0bd173b550bf7e46ce7377f87b3f7f0b125697aeb9d3d"
+    },
+    {
+      "path": "controller/harness.mjs",
+      "bytes": 12974,
+      "sha256": "7756ed8e48582628e81dab243cdabb519a3abf405f375ffe415ab751c3168e21"
+    },
+    {
+      "path": "controller/input-seal.json",
+      "bytes": 33071,
+      "sha256": "01d241fd6c8cd4818a0b906e9a366633854954d7c7f7160ae5ee781805811a15"
+    },
+    {
+      "path": "controller/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controller/stdout.log",
+      "bytes": 2585,
+      "sha256": "d23272679d16ebe09c3d9011484bbdfb095e6f7b82fcef4ab3673ebfd8a1efde"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-review-0001-0004-2026-10-24.json",
+      "bytes": 2727,
+      "sha256": "8b6686736ca5a80dea4416015d0c29480dcb642c951403f1f02fdc16de1237a6"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-review-0005-0008-2026-10-24.json",
+      "bytes": 2727,
+      "sha256": "8ac04485a9d5c7664bd7988eb36a586dfb2a824fba2e6be9c2f1c55f14dd23c1"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-index.json",
+      "bytes": 3655,
+      "sha256": "92dd64b119ac3f7c486c66f0f39e421c2b8c18e09a65856495cd645fd52c67a3"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-claude-0001-0004-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "110a03a0898ee320a59681fea276d4c9a4858ed563582d25212fbd42025fcafe"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-claude-0005-0008-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "78b92263cbc35891adce2c9d0936e0f49f14028b38bfd45438b57752488393d7"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-codex-0001-0004-2026-10-24.md",
+      "bytes": 186,
+      "sha256": "70f68f926dd64c9fe26b4e5aa07481394a7b8ba2f9bb10cb38e521c6b8b51f69"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-codex-0005-0008-2026-10-24.md",
+      "bytes": 186,
+      "sha256": "654f720fd44b366cf27b3183e8c064305c00c5637133854e1c904a5e56817e54"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-mutual-0001-0004-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "e01172f94c613c109e6c3f9724894eb38837d79b59b165db61edf121bafece82"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-mutual-0005-0008-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "a15ef7119009483cee73408bfd48e6aef4f5b24d573550ce9afcbb54dbfafb64"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-signoff-0001-0004-2026-10-24.json",
+      "bytes": 697,
+      "sha256": "5938c41ca7dc540cfa755f956f241e35f2fc45ca8d718dc9f500bfab65c6fdcc"
+    },
+    {
+      "path": "fixture/data/strategy-evaluation/reviews/research-mainline-signoff-0005-0008-2026-10-24.json",
+      "bytes": 697,
+      "sha256": "d1769ed80839991dd4aa6b0afcea9a74777bafe0b216634835cd6427272abcc3"
+    },
+    {
+      "path": "fixture/ep52/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "d0163c0749fc0285cff0b9cff8a7a9dfc900f322754dd57fd6c8e1a521b318d1"
+    },
+    {
+      "path": "fixture/ep54/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "e4779ddce0f950234c42aa049517f99972f01f53e952b730f58228bf6a2946ae"
+    },
+    {
+      "path": "fixture/ep56/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "ff9dece66eaa699170ebd600db0388c6ea694675960a0565e259e827cbafd401"
+    },
+    {
+      "path": "fixture/ep58/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "256aef0a236ba4a6c5683a475a87e26be11ef3a1d4c1426f018b49887cc34ac5"
+    },
+    {
+      "path": "fixture/ep58/research-mainline-trading-calendar-2026-09-25.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "fixture/ep60/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387"
+    },
+    {
+      "path": "fixture/ep60/research-mainline-trading-calendar-2026-10-02.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "fixture/ep62/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "e17f7dd875da194355709aef4cd4c6c1490ed1636e58d9a94aae1a3f39e41b74"
+    },
+    {
+      "path": "fixture/ep62/research-mainline-trading-calendar-2026-10-09.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "fixture/ep64/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "9c9fe7a09090637164ae945d50a43e3920838f4874657033ede2277e26d0fa3d"
+    },
+    {
+      "path": "fixture/ep64/research-mainline-trading-calendar-2026-10-16.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "fixture/ep66/research-mainline-shadow-settlement.json",
+      "bytes": 462,
+      "sha256": "ab76924e2ffb8b696f4e135b884b1614169993616dac341d572fc26f94ca7349"
+    },
+    {
+      "path": "fixture/ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "fixture/episode-registry.json",
+      "bytes": 675,
+      "sha256": "50ba1c0be06cacea7b517ced59f7d8cccc6c4aca8135edac558dde4086cd9a73"
+    },
+    {
+      "path": "readout.json",
+      "bytes": 1048,
+      "sha256": "a6a9e8ef862b92f5fc893445c0d4aed95d0347d411ee0e490abd4a6f8818470a"
+    },
+    {
+      "path": "receipts/final.json",
+      "bytes": 3740,
+      "sha256": "fd3b47b6b38a1d7339e47b88861c04d4dc8982bbbafa1b40da8270d46dcf3f9e"
+    },
+    {
+      "path": "receipts/producer-01.json",
+      "bytes": 2111,
+      "sha256": "93ea15db9d364200db59faadc9f55f03a46ba7f856f6c8274c1bea40b602b1f8"
+    },
+    {
+      "path": "receipts/producer-02.json",
+      "bytes": 2112,
+      "sha256": "bbf49972467e99d780152cc0060457a636b8b1a237c54e0c3a5fed90acb46cd5"
+    },
+    {
+      "path": "receipts/producer-03.json",
+      "bytes": 2113,
+      "sha256": "95254f0277a1451cb34ed9a8502e1e5de199d6e13ea886ec2262f0edf3ddb324"
+    },
+    {
+      "path": "receipts/producer-04.json",
+      "bytes": 2113,
+      "sha256": "0b9139770f653042f8e3ec324af6e4d9cc5446fb3bf320604ee331461d4274e7"
+    },
+    {
+      "path": "receipts/producer-05.json",
+      "bytes": 2155,
+      "sha256": "0306932cdbdb02e74f0bdeb0c8884953b7e1c3c9c2089444373943b66c25dd81"
+    },
+    {
+      "path": "receipts/producer-06.json",
+      "bytes": 2155,
+      "sha256": "0503b72e3da46a526d2748d5d907689781479988a860fdafbfe9b3e239772b3e"
+    },
+    {
+      "path": "receipts/producer-07.json",
+      "bytes": 2155,
+      "sha256": "3472102ce8ed0c30a78de009c33b58647edc1eddfbaf64efda1cde2eb31e9d40"
+    },
+    {
+      "path": "receipts/producer-08.json",
+      "bytes": 2155,
+      "sha256": "9627487026ce9138b698671c67a35c7cb7e7677d9deb6b9cdad1cad2c58d0842"
+    },
+    {
+      "path": "receipts/review-1-4.json",
+      "bytes": 5725,
+      "sha256": "b19a48c9b44c125c0c0931af10b22ac4def574b25dce6ce4128336b4902bd2c9"
+    },
+    {
+      "path": "receipts/review-5-8.json",
+      "bytes": 5767,
+      "sha256": "003c65d90ee0d18be46685c63993a3377f3a8b76adbbf17d42b59bfbf01dc3de"
+    },
+    {
+      "path": "receipts/setup.json",
+      "bytes": 1501,
+      "sha256": "74ce5b26f1ad3c6bbeac868b6a4581799134e434154d3d62ee52042493e7649e"
+    }
+  ]
+}

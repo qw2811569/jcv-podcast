@@ -1,0 +1,37 @@
+{
+  "id": "shape-control",
+  "kind": "real-cli",
+  "consumer": "ordinary",
+  "issue": "shape-control",
+  "synthetic": true,
+  "formal": false,
+  "cli": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "365f31ee0f057b3b108c61a24158b814006c30d1983f1df8f7b3e585a6da01f7",
+    "stderrSha256": "22be1bde411071b58d03a7ebc9ebb95dfcd16134e6f4be29077c3b86dd321ebd"
+  },
+  "receiptByteExact": true,
+  "receiptBeforeSha256": "6566159dd4b9f25f126a3a9485290829bb1114d203953385b2fd2effc4b84f97",
+  "receiptAfterSha256": "6566159dd4b9f25f126a3a9485290829bb1114d203953385b2fd2effc4b84f97",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "1x4",
+    "method": "rgba_pixels",
+    "raw_length": 16
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "1x4",
+    "method": "rgba_pixels",
+    "raw_length": 16
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 4,
+  "expectedByContract": "reject",
+  "counterexampleReproduced": false,
+  "harnessChecksPassed": true
+}

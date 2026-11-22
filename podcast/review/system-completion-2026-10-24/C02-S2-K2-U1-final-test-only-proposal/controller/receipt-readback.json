@@ -1,0 +1,137 @@
+{
+  "schema": "u1-extra-native-receipt-readback/v1",
+  "at": "2026-10-24T14:33:36.402877+00:00",
+  "verdict": "FAIL_PRESERVED_STOPPED_NOT_APPLIED",
+  "task": "task_e_6adcbfa1f02c8323bade1b7b3deda20c",
+  "full": {
+    "at": "2026-10-24T14:29:30.279341+00:00",
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-full.diff",
+    "bytes": 2159097,
+    "sha256": "cfa2ad6a38870e529417e48d344aab9e09611165a0f14af63e48358a552a1701",
+    "exit": 0
+  },
+  "native_file_count": 92,
+  "product_files": 1,
+  "author_evidence_files": 91,
+  "raw_counts": {
+    "finite16_PASS": 15,
+    "finite16_FAIL": 1,
+    "legacy_PASS": 3,
+    "footer_tests": 20,
+    "footer_pass": 18,
+    "footer_fail": 2,
+    "footer_skip": 0,
+    "parent_fail": 1
+  },
+  "failed_finiteID": "O16-A-market-census",
+  "raw_failure": {
+    "stdout_line": 71,
+    "actual": "undefined",
+    "expected": "TWSE",
+    "type": "AssertionError before market-census mutation/guard",
+    "source_line": 61,
+    "source_line_sha256": "43b3ac8c9a3832faec5fceede42b7e6fff466c9e605f11701805d307856ecc69",
+    "author_execution_claim_actual_twse": "Not supported by raw; preserve original claim without rewriting"
+  },
+  "receipt_count": 15,
+  "missing_receipts": [
+    "O16-A-market-census"
+  ],
+  "case_shape_required_missing": [
+    "baseline",
+    "cleanup_after_receipt",
+    "invocations",
+    "reseal"
+  ],
+  "case_shape_unknown": [
+    "calls",
+    "producer",
+    "runtime"
+  ],
+  "root_required_missing": [
+    "execution",
+    "fixture_ref",
+    "fixture_status",
+    "helper_ref",
+    "original_case_authorities",
+    "proof_view",
+    "seed",
+    "source_tree"
+  ],
+  "root_unknown": [
+    "status"
+  ],
+  "all15_cases_have_calls_but_no_invocations": true,
+  "narrow_progress": [
+    "exact U2 suffix preserved",
+    "P0 and RANGE each persisted real request and seven raw artifacts with metadata/truth; RANGE ep69/11-13 and 11-09..20 confirmed",
+    "three legacy receipts/TAP PASS including SYNC_TIME",
+    "true partial local API calls/before/after retained, not discarded"
+  ],
+  "other_delivered_negatives": [
+    "fixture-contract.json is MISSING_DUE_TO_PARENT_FAILURE",
+    "historical-before-after.json contains only links/status, no actual historical SHA/inode arrays",
+    "source ABI and remaining original assertion/evidence obligations require original Root/Pi review; no acceptance claim"
+  ],
+  "unit_boundary": {
+    "source_unit_in_native_diff": true,
+    "source_bytes": 33632,
+    "source_sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+    "protected_suffix_bytes": 15221,
+    "protected_suffix_sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+    "protected_suffix_exact": true,
+    "new_prefix_bytes": 18411,
+    "new_prefix_sha256": "091a1174d330fc3bfe06f9f278e2ce430830231fea7b6574822937b52b46a741"
+  },
+  "original_paths_manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-inventory.json",
+    "bytes": 75864,
+    "sha256": "aae6a8fd072287ddd587b8564140792d9f8ed0b3161d49e04a0ae3238d2e78d4"
+  },
+  "raw_and_metadata": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/selected.stdout",
+      "bytes": 4503,
+      "sha256": "16cddad80e23eec4bffa978d812c661770edaa0ba1dac4d2cb64e038dde6be59"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/selected.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/README.md",
+      "bytes": 374,
+      "sha256": "9229ed4232e18e933b07d1d883f9ffaa322c96749d075837badd821f05edb3aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/execution.json",
+      "bytes": 1081,
+      "sha256": "9bf829e7f8db39db2d114c9b4c7b5675a0878b2db662bc3b1065e7c17542e29e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/case-receipts.json",
+      "bytes": 660590,
+      "sha256": "a262e0323549063ae267b29be12315b00002a5681ec8ca4214aaae1cf5753962"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/legacy-receipts.json",
+      "bytes": 73125,
+      "sha256": "9fb88fd093d35583d92ad82d816b3d823d88db72a887d5b70de10df90369655e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/fixture-contract.json",
+      "bytes": 43,
+      "sha256": "18cc663aad4e76474831fd91d2899439b8405ae26b73f4c65b0b239f6fd788ad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-author-originals/historical-before-after.json",
+      "bytes": 304,
+      "sha256": "74a44353969a3ddca176d4c76c912ade769374a16e0738b0550031b0f2226762"
+    }
+  ],
+  "product_apply": false,
+  "controller_index_unchanged": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "new_test_or_Cloud_retry": 0,
+  "source_accepted": false
+}

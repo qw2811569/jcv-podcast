@@ -1,0 +1,1183 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root具名唯讀：K0launch source + 已收原Desktop對話capability + Root環境恢復
+原quote已實送，你仍原05a。現在2026-10-27T06:48Z，24h工程目標14:06Z；禁止宣稱已可用。請以實際source裁是否有阻斷P1，能否GO獨立baseline test-v3/同票product4dev+final1；不source接受、不弱化原native/requiredCI。
+K3檔0load/compile/test/probe，write-only。W/JSON新source完整下附，web僅readRegularIn/GitRead/lineage單Buffer三hunks；11caller/17site，FULL web/source-freeze+原59+9獨立acceptance完整同版。tester-v3先對原79ed/33f2/web84跑真golden+beforeRED，凍bytes後product owner3file只改source，68cases+FULL suites皆需真footer，總4dev+final1不重設。fixedroothelperlimit7000ms/Gittimeout5000SIGKILL maxBuffer65536。你原authority方案已採，這次新helper另審，舊7pins/84accepted保。
+原Desktop對話回件經原exchange和具名Doc真讀回，273B/hash完全合，原對話user已明確認貼。文件自述執行端Claude雲容器，非本機：Python/Bash可用；self-reported session/remoteSession/containerID不可當獨立nativeRun。Root打算沿現有Desktop UI→remote工具→Drive交換路線交sessionpacket/接真稿件，不能因executer是Cloud就要求本人重做Desktop或Mac安裝。原Desktop入口可用性、same-session grant/STARTED、mailbox/source/phone/natural/正式分帳。請裁這條producer→consumer最小下一工序，不新增Claudewriter。
+Root環境恢復兩負件：Raw產品Cloud原14在未改source前dev1因Cloud代理繼承10HARNESS/4RED，fullnative13commands證only1dev/0final/0產品改；舊1consumed+remaining3/final1。修Root測試子程序fixedenv -u六proxy與CODEX_CLOUD_TASKS_BASE_URL，保原HOME/config/liveproxy拒絕/ownHTTPS_PROXY負case/3frozenhelper不變；新immutablev2.1只擴max_dev合法集合1,4→1,2,3,4，manifest剩3並外ledgercarry1，CLI fakeoffline cap驗。這是環境恢復非Sourcecap重設，真Cloud單submit新continuation已授範圍內Root自行處理，不再問本人。
+Node24 LOCAL原64suite63PASS/1FAIL，唯一因投影漏ordinary-share-rule.json(原candidate有1867B29f3...)，舊CloudNode22 64PASS/LOCAL負件都保。Root先完整Python computedresource靜掃、具名closure修復，同candidate零source變另一次final-only，舊1final不洗。無反覆source修/過濾。請裁上述Root環境恢復方案及要求，回具體修改，不為Root自己的metadata失誤要求本人重授。
+
+
+## FULL podcast/tools/lib/podcast-native-writer.mjs 41741B SHA002fa5c3b5ee28cf7e0c487cee28f3ebc8408d8146e47395199e87caa4e499fa
+```js
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { hasExactKeys, parseNativeJson } from './podcast-native-json.mjs'
+import { loadEpisodeContract } from './episode-contract.mjs'
+import {
+  AUTHORITY_ANCHOR_FILE, AUTHORITY_BINDING_FILE,
+  normalSubject, resolveFixedAuthorityRoot, resolveLineageAuthority,
+} from './podcast-web-session.mjs'
+
+const REQUEST_KEYS = ['schema', 'request_id', 'episode', 'air_date', 'slot_type', 'mode']
+const REF_KEYS = ['schema', 'owner_id', 'request_id', 'request_sha256', 'authority_binding_id', 'subject_id']
+const FILE_KEYS = ['path', 'bytes', 'sha256']
+const CANCEL_KEYS = ['schema', 'reason']
+const INTENT_KEYS = ['schema', 'operation', 'writer_ref', 'request', 'observed_at', 'previous_record_ref', 'cancel']
+const RECORD_KEYS = ['schema', 'request_ref', 'writer_ref', 'state', 'sequence', 'event_ref', 'cancel', 'observed_at']
+const EVENT_KEYS = ['schema', 'owner_id', 'request_sha256', 'sequence', 'previous_ref', 'state', 'observed_at', 'transition']
+const ACTIVE_KEYS = ['schema', 'owner_id', 'request_id', 'record_ref']
+const SHA = /^[a-f0-9]{64}$/u
+const REQUEST_ID = /^\d{8}T\d{6}Z-[a-z0-9]{6,32}$/u
+const FILE_IDENTITY = ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink']
+const PERMITS = new WeakMap()
+let generation = 0
+
+export class NativeWriterError extends Error {
+  constructor(code, detail = '', cause) {
+    super(detail ? `${code} ${detail}` : code, { cause })
+    this.name = 'NativeWriterError'
+    this.code = code
+    this.critical = true
+  }
+}
+const fail = (code, detail = '', cause) => { throw new NativeWriterError(code, detail, cause) }
+const unknown = (detail = '', cause) => fail('NATIVE_WRITER_OWNERSHIP_UNKNOWN', detail, cause)
+const critical = (error, code) => error?.critical === true && typeof error.code === 'string'
+  ? error : new NativeWriterError(code, error?.message ?? String(error), error)
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value
+const digest = value => sha(Buffer.from(JSON.stringify(canonical(value)), 'utf8'))
+const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) freeze(child)
+    Object.freeze(value)
+  }
+  return value
+}
+const copy = value => freeze(structuredClone(value))
+const timestamp = () => new Date().toISOString()
+const fdPath = fd => `/proc/self/fd/${fd}`
+const childPath = (dir, name) => `${fdPath(dir.fd)}/${name}`
+const sameIdentity = (a, b) => FILE_IDENTITY.every(key => a[key] === b[key])
+const regular = stat => stat.isFile() && stat.nlink === 1
+
+function closeFd(fd, primary) {
+  try { fs.closeSync(fd) }
+  catch (error) { if (!primary) throw critical(error, 'NATIVE_WRITER_CLOSE_FAILED') }
+}
+
+// Use data properties only: getters, symbols and hidden own keys cannot disappear
+// during cloning and thereby turn an invalid wire object into a valid one.
+function fields(value, required, allowed, code) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) fail(code)
+  const keys = Reflect.ownKeys(value)
+  if (keys.some(key => typeof key !== 'string' || !allowed.includes(key)) ||
+      required.some(key => !keys.includes(key))) fail(code)
+  const entries = keys.map(key => {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) fail(code)
+    return [key, descriptor.value]
+  })
+  return Object.fromEntries(entries)
+}
+function ownWire(value, keys, validate, code) {
+  const result = fields(value, keys, keys, code)
+  validate(result, code)
+  return freeze(result)
+}
+function options(value, required, allowed, code) {
+  return fields(value, required, allowed, code)
+}
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
+  const date = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+function validTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value)) return false
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString() === value
+}
+function validateRequest(value, code = 'NATIVE_WRITER_REQUEST_INVALID') {
+  if (!hasExactKeys(value, REQUEST_KEYS) || value.schema !== 'podcast-native-writer-request/v1' ||
+      typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id) ||
+      !Number.isSafeInteger(value.episode) || value.episode <= 0 || !validDate(value.air_date) ||
+      !['wed', 'fri'].includes(value.slot_type) || !['normal', 'future-prepare'].includes(value.mode)) fail(code)
+}
+function validateRef(value, code = 'NATIVE_WRITER_REF_INVALID') {
+  if (!hasExactKeys(value, REF_KEYS) || value.schema !== 'podcast-native-writer-ref/v1' ||
+      typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id) ||
+      ['owner_id', 'request_sha256', 'authority_binding_id', 'subject_id'].some(key =>
+        typeof value[key] !== 'string' || !SHA.test(value[key]))) fail(code)
+}
+function validateCancel(value, code = 'NATIVE_WRITER_CANCEL_INVALID') {
+  if (!hasExactKeys(value, CANCEL_KEYS) || value.schema !== 'podcast-native-writer-cancel/v1' ||
+      typeof value.reason !== 'string' || !value.reason.trim() || [...value.reason].length > 500) fail(code)
+}
+function validateFileRef(value) {
+  if (!hasExactKeys(value, FILE_KEYS) || typeof value.path !== 'string' ||
+      !path.isAbsolute(value.path) || path.resolve(value.path) !== value.path || value.path.includes('\0') ||
+      !Number.isSafeInteger(value.bytes) || value.bytes <= 0 || typeof value.sha256 !== 'string' || !SHA.test(value.sha256)) unknown('file ref')
+}
+function parse(snapshot) {
+  try { return parseNativeJson(snapshot.raw, { code: 'NATIVE_WRITER_JSON_INVALID' }) }
+  catch (error) { throw critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN') }
+}
+function refMatches(value, snapshot) {
+  validateFileRef(value)
+  if (!equal(value, snapshot.ref)) unknown('derived file ref')
+}
+function assertRoot(input) {
+  if (typeof input !== 'string' || !path.isAbsolute(input) || path.resolve(input) !== input ||
+      input.includes('\0') || path.basename(input) !== 'podcast') fail('NATIVE_WRITER_PODCAST_ROOT_INVALID')
+  return input
+}
+function platform() {
+  if (process.platform !== 'linux' || ['O_NOFOLLOW', 'O_DIRECTORY', 'O_NONBLOCK'].some(key =>
+    typeof fs.constants[key] !== 'number')) fail('NATIVE_WRITER_PLATFORM_UNSUPPORTED')
+}
+
+// Node has no openat binding. Linux's own descriptor namespace gives the same
+// anchored parent lookup; every application ancestor remains open and verified.
+// Absolute names are used only in refs and readback identity checks.
+class FileScope {
+  constructor() { platform(); this.dirs = new Map(); this.resources = [] }
+  verifyDir(dir) {
+    const held = fs.fstatSync(dir.fd)
+    const named = fs.lstatSync(dir.parent ? childPath(dir.parent, dir.name) : '/')
+    if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
+        held.dev !== dir.dev || held.ino !== dir.ino || named.dev !== dir.dev || named.ino !== dir.ino ||
+        fs.readlinkSync(fdPath(dir.fd)) !== dir.path) unknown('directory identity')
+  }
+  verify() { for (const dir of this.dirs.values()) this.verifyDir(dir) }
+  dir(absolute, { create = false, guard = () => {} } = {}) {
+    if (typeof absolute !== 'string' || !path.isAbsolute(absolute) || path.resolve(absolute) !== absolute || absolute.includes('\0')) unknown('directory path')
+    if (this.dirs.has(absolute)) {
+      this.verify()
+      return this.dirs.get(absolute)
+    }
+    const parent = absolute === '/' ? null : this.dir(path.dirname(absolute), { create, guard })
+    const name = absolute === '/' ? '' : path.basename(absolute)
+    const file = parent ? childPath(parent, name) : '/'
+    let named, created = false
+    try { named = fs.lstatSync(file) }
+    catch (error) {
+      if (error.code !== 'ENOENT' || !create) throw error
+      guard(); this.verify()
+      // Never adopt an EEXIST race while creating a journal ancestor.
+      fs.mkdirSync(file, { mode: 0o700 })
+      created = true
+      fs.fsyncSync(parent.fd)
+      named = fs.lstatSync(file)
+    }
+    if (named.isSymbolicLink() || !named.isDirectory() || named.nlink < 1) unknown('directory alias')
+    let fd, primary
+    try {
+      fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const stat = fs.fstatSync(fd), after = fs.lstatSync(file)
+      if (!stat.isDirectory() || stat.dev !== named.dev || stat.ino !== named.ino ||
+          after.dev !== stat.dev || after.ino !== stat.ino || !after.isDirectory() ||
+          fs.readlinkSync(fdPath(fd)) !== absolute) unknown('directory drift')
+      const dir = { fd, path: absolute, name, parent, dev: stat.dev, ino: stat.ino }
+      this.resources.push(fd); this.dirs.set(absolute, dir); fd = undefined
+      if (created) { guard(); this.verify(); fs.fsyncSync(dir.fd); this.verifyDir(dir) }
+      return dir
+    } catch (error) { primary = error; throw error }
+    finally { if (fd !== undefined) closeFd(fd, primary) }
+  }
+  optionalDir(absolute) {
+    try { return this.dir(absolute) }
+    catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  }
+  exists(dir, name) {
+    this.verify()
+    try { fs.lstatSync(childPath(dir, name)); return true }
+    catch (error) { if (error.code === 'ENOENT') return false; throw error }
+  }
+  list(dir) {
+    this.verify()
+    const entries = fs.readdirSync(fdPath(dir.fd)).sort()
+    this.verify()
+    return entries
+  }
+  read(dir, name, { optional = false, keep = false } = {}) {
+    this.verify()
+    const file = childPath(dir, name), absolute = path.join(dir.path, name)
+    let named
+    try { named = fs.lstatSync(file) }
+    catch (error) { if (optional && error.code === 'ENOENT') return null; throw error }
+    if (!regular(named)) unknown('non-regular or aliased file')
+    let fd, primary
+    try {
+      // A FIFO substitution between lstat and open cannot block the process.
+      fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const before = fs.fstatSync(fd)
+      if (!regular(before) || !sameIdentity(named, before) || fs.readlinkSync(fdPath(fd)) !== absolute) unknown('file identity')
+      const raw = fs.readFileSync(fd), after = fs.fstatSync(fd), current = fs.lstatSync(file)
+      if (!regular(after) || !regular(current) || !sameIdentity(before, after) ||
+          !sameIdentity(after, current) || raw.length !== after.size || raw.length === 0) unknown('file drift')
+      this.verify()
+      const snapshot = { dir, name, stat: after, raw, ref: freeze({ path: absolute, bytes: raw.length, sha256: sha(raw) }) }
+      if (keep) { snapshot.fd = fd; this.resources.push(fd); fd = undefined }
+      return snapshot
+    } catch (error) { primary = error; throw error }
+    finally { if (fd !== undefined) closeFd(fd, primary) }
+  }
+  unchanged(snapshot) {
+    this.verify()
+    const stat = fs.lstatSync(childPath(snapshot.dir, snapshot.name))
+    if (!regular(stat) || !sameIdentity(snapshot.stat, stat)) unknown('file changed')
+    if (snapshot.fd !== undefined && !sameIdentity(snapshot.stat, fs.fstatSync(snapshot.fd))) unknown('held file changed')
+  }
+  close(primary) {
+    let cleanup
+    for (const fd of this.resources.reverse()) {
+      try { fs.closeSync(fd) } catch (error) { cleanup ??= error }
+    }
+    this.resources.length = 0; this.dirs.clear()
+    if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
+  }
+}
+
+function checkPermit(root, permit) {
+  const held = permit !== null && typeof permit === 'object' ? PERMITS.get(permit) : null
+  if (!held || !held.active || held.root !== root || held.pid !== process.pid ||
+      !Number.isSafeInteger(held.generation) || held.generation <= 0) fail('NATIVE_WRITER_MUTEX_PERMIT_INVALID')
+  try {
+    held.scope.verify()
+    const stat = fs.fstatSync(held.fd), named = fs.lstatSync(childPath(held.dir, 'worker.lock'))
+    if (!regular(stat) || !regular(named) || stat.dev !== held.dev || stat.ino !== held.ino ||
+        named.dev !== held.dev || named.ino !== held.ino || fs.readlinkSync(fdPath(held.fd)) !== held.lock) fail('NATIVE_WRITER_MUTEX_PERMIT_INVALID')
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_MUTEX_PERMIT_INVALID') }
+  return held
+}
+
+export async function withNativeWriterMutex(input, action) {
+  let scope, fd, primary, held, permit
+  try {
+    const { podcastDir } = options(input, ['podcastDir'], ['podcastDir'], 'NATIVE_WRITER_PODCAST_ROOT_INVALID')
+    const root = assertRoot(podcastDir)
+    if (typeof action !== 'function') fail('NATIVE_WRITER_MUTEX_ACTION_INVALID')
+    scope = new FileScope(); scope.dir(root)
+    const dir = scope.dir(path.join(root, 'data', 'author-jobs'), { create: true })
+    const lock = path.join(dir.path, 'worker.lock'), namedPath = childPath(dir, 'worker.lock')
+    let before
+    try { before = fs.lstatSync(namedPath) }
+    catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (before && !regular(before)) fail('NATIVE_WRITER_MUTEX_INVALID')
+    scope.verify()
+    fd = fs.openSync(namedPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    const stat = fs.fstatSync(fd), named = fs.lstatSync(namedPath)
+    if (!regular(stat) || !regular(named) || stat.dev !== named.dev || stat.ino !== named.ino ||
+        before && (before.dev !== stat.dev || before.ino !== stat.ino) || fs.readlinkSync(fdPath(fd)) !== lock) fail('NATIVE_WRITER_MUTEX_INVALID')
+    const child = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
+      stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
+    })
+    if (child.error) throw critical(child.error, 'NATIVE_WRITER_MUTEX_FAILED')
+    if (child.status === 75) return freeze({ status: 'AUTHOR_WORKER_BUSY' })
+    if (child.status !== 0) fail('NATIVE_WRITER_MUTEX_FAILED', child.stderr || String(child.status))
+    if (!Number.isSafeInteger(generation + 1)) fail('NATIVE_WRITER_MUTEX_FAILED', 'generation exhausted')
+    permit = Object.freeze({})
+    held = { root, fd, dir, lock, scope, dev: stat.dev, ino: stat.ino, pid: process.pid, generation: ++generation, active: true }
+    PERMITS.set(permit, held)
+    checkPermit(root, permit)
+    return await action(permit)
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_MUTEX_FAILED'); throw primary }
+  finally {
+    if (held) { held.active = false; PERMITS.delete(permit) }
+    let cleanup
+    if (fd !== undefined) { try { fs.closeSync(fd) } catch (error) { cleanup = error } }
+    try { scope?.close(primary || cleanup) } catch (error) { cleanup ??= error }
+    if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
+  }
+}
+
+function withPermit(root, permit, action) {
+  if (permit === undefined) return withNativeWriterMutex({ podcastDir: root }, action)
+  checkPermit(root, permit)
+  return action(permit)
+}
+
+function inContext(root, permit, action) {
+  const scope = new FileScope()
+  let primary
+  try {
+    const rootDir = scope.dir(root)
+    const location = resolveFixedAuthorityRoot({ podcastDir: root })
+    const binding = scope.read(rootDir, AUTHORITY_BINDING_FILE, { optional: true, keep: true })
+    if (!binding) fail('NATIVE_WRITER_AUTHORITY_WAITING')
+    parse(binding)
+    const authorityDir = scope.dir(location.authority_root)
+    const anchor = scope.read(authorityDir, AUTHORITY_ANCHOR_FILE, { keep: true })
+    parse(anchor)
+    const authority = resolveLineageAuthority({ podcastDir: root })
+    scope.unchanged(binding); scope.unchanged(anchor)
+    if (authority.status !== 'AUTHORITY_BOUND' || authority.root !== location.authority_root ||
+        typeof authority.binding_id !== 'string' || !SHA.test(authority.binding_id)) fail('NATIVE_WRITER_AUTHORITY_WAITING', authority.status)
+    const ctx = { root, rootDir, scope, authority, authorityDir, base: path.join(authority.root, 'native-writer'), permit, checks: [] }
+    ctx.guard = () => {
+      if (permit !== undefined) checkPermit(root, permit)
+      scope.unchanged(binding); scope.unchanged(anchor)
+      for (const check of ctx.checks) check()
+    }
+    ctx.guard()
+    return action(ctx)
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
+  finally { scope.close(primary) }
+}
+
+function writeOnce(ctx, dir, name, value) {
+  const body = jsonBytes(value), file = childPath(dir, name)
+  let fd, primary
+  try {
+    ctx.guard()
+    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    const created = fs.fstatSync(fd)
+    if (!regular(created) || fs.readlinkSync(fdPath(fd)) !== path.join(dir.path, name)) unknown('new file identity')
+    ctx.guard(); fs.writeFileSync(fd, body)
+    ctx.guard(); fs.fsyncSync(fd)
+    const written = fs.fstatSync(fd), named = fs.lstatSync(file)
+    if (!regular(written) || !sameIdentity(written, named) || written.dev !== created.dev || written.ino !== created.ino || written.size !== body.length) unknown('write drift')
+  } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
+  finally { if (fd !== undefined) closeFd(fd, primary) }
+  ctx.guard(); fs.fsyncSync(dir.fd)
+  const snapshot = ctx.scope.read(dir, name)
+  if (!snapshot.raw.equals(body)) unknown('write readback')
+  ctx.guard()
+  return snapshot
+}
+function syncExisting(ctx, snapshot) {
+  let current, primary
+  try {
+    ctx.guard(); ctx.scope.unchanged(snapshot)
+    current = ctx.scope.read(snapshot.dir, snapshot.name, { keep: true })
+    if (!equal(snapshot.ref, current.ref) || !sameIdentity(snapshot.stat, current.stat)) unknown('durability readback')
+    ctx.guard(); fs.fsyncSync(current.fd)
+    ctx.guard(); fs.fsyncSync(snapshot.dir.fd)
+    const after = ctx.scope.read(snapshot.dir, snapshot.name)
+    if (!after.raw.equals(snapshot.raw) || !sameIdentity(snapshot.stat, after.stat)) unknown('durability drift')
+  } catch (error) { primary = error; throw error }
+  finally {
+    if (current?.fd !== undefined) {
+      const index = ctx.scope.resources.indexOf(current.fd)
+      if (index >= 0) ctx.scope.resources.splice(index, 1)
+      closeFd(current.fd, primary)
+    }
+  }
+}
+function unlinkChecked(ctx, snapshot, beforeUnlink) {
+  ctx.guard(); beforeUnlink()
+  const current = ctx.scope.read(snapshot.dir, snapshot.name)
+  if (!sameIdentity(snapshot.stat, current.stat) || !snapshot.raw.equals(current.raw)) unknown('unlink target drift')
+  ctx.guard(); beforeUnlink()
+  fs.unlinkSync(childPath(snapshot.dir, snapshot.name))
+  ctx.guard(); fs.fsyncSync(snapshot.dir.fd)
+  if (ctx.scope.exists(snapshot.dir, snapshot.name)) unknown('unlink readback')
+}
+
+function exactNames(actual, expected) {
+  if (!equal(actual, [...expected].sort())) unknown('journal inventory')
+}
+function journal(ctx) {
+  const baseDir = ctx.scope.optionalDir(ctx.base)
+  if (!baseDir) return null
+  const names = ctx.scope.list(baseDir)
+  if (names.some(name => !['requests', 'active.json', 'intent.json'].includes(name))) unknown('namespace contents')
+  return baseDir
+}
+const sequenceName = sequence => `${String(sequence).padStart(8, '0')}.json`
+function ownerDirs(ctx, requestId, create = false) {
+  if (typeof requestId !== 'string' || !REQUEST_ID.test(requestId)) unknown('request directory')
+  const flags = { create, guard: ctx.guard }
+  const requests = ctx.scope.dir(path.join(ctx.base, 'requests'), flags)
+  const owner = ctx.scope.dir(path.join(requests.path, requestId), flags)
+  const events = ctx.scope.dir(path.join(owner.path, 'events'), flags)
+  const records = ctx.scope.dir(path.join(owner.path, 'records'), flags)
+  return { requests, owner, events, records }
+}
+function boundRef(ctx, writerRef, request) {
+  validateRef(writerRef, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  const subject = normalSubject({ episode: `ep${request.episode}`, airDate: request.air_date, slotType: request.slot_type })
+  if (writerRef.request_id !== request.request_id || writerRef.request_sha256 !== digest(request) ||
+      writerRef.authority_binding_id !== ctx.authority.binding_id || writerRef.subject_id !== subject.id) unknown('request / authority / subject binding')
+}
+
+// Load every immutable record and event belonging to this request, deriving each
+// path from its role. No mutable active pointer selects a historical record.
+function loadHistory(ctx, requestId, expectedRef) {
+  const dirs = ownerDirs(ctx, requestId)
+  exactNames(ctx.scope.list(dirs.owner), ['request.json', 'events', 'records'])
+  const recordNames = ctx.scope.list(dirs.records), eventNames = ctx.scope.list(dirs.events)
+  if (![1, 2].includes(recordNames.length)) unknown('record count')
+  const expectedNames = Array.from({ length: recordNames.length }, (_, index) => sequenceName(index + 1))
+  exactNames(recordNames, expectedNames); exactNames(eventNames, expectedNames)
+  const requestSnapshot = ctx.scope.read(dirs.owner, 'request.json'), request = parse(requestSnapshot)
+  validateRequest(request, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  if (request.request_id !== requestId) unknown('request directory identity')
+  let writerRef
+  const records = [], events = []
+  for (let sequence = 1; sequence <= recordNames.length; sequence++) {
+    const recordSnapshot = ctx.scope.read(dirs.records, sequenceName(sequence)), record = parse(recordSnapshot)
+    const eventSnapshot = ctx.scope.read(dirs.events, sequenceName(sequence)), event = parse(eventSnapshot)
+    const state = sequence === 1 ? 'PREPARING' : 'CANCELLED'
+    if (!hasExactKeys(record, RECORD_KEYS) || record.schema !== 'podcast-native-writer-record/v3' ||
+        record.state !== state || record.sequence !== sequence || !validTimestamp(record.observed_at)) unknown('record schema')
+    boundRef(ctx, record.writer_ref, request)
+    if (!writerRef) writerRef = record.writer_ref
+    else if (!equal(writerRef, record.writer_ref)) unknown('writer chain')
+    refMatches(record.request_ref, requestSnapshot); refMatches(record.event_ref, eventSnapshot)
+    if (!hasExactKeys(event, EVENT_KEYS) || event.schema !== 'podcast-native-writer-event/v3' ||
+        event.owner_id !== writerRef.owner_id || event.request_sha256 !== writerRef.request_sha256 ||
+        event.sequence !== sequence || event.state !== state || event.observed_at !== record.observed_at) unknown('event schema / record binding')
+    if (sequence === 1) {
+      if (record.cancel !== null || event.previous_ref !== null ||
+          !hasExactKeys(event.transition, ['request_ref']) || !equal(event.transition.request_ref, requestSnapshot.ref)) unknown('preparing transition')
+    } else {
+      validateCancel(record.cancel, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+      if (!hasExactKeys(event.transition, ['cancel', 'previous_record_ref']) ||
+          !equal(event.transition.cancel, record.cancel) || !equal(event.previous_ref, events[0].snapshot.ref) ||
+          !equal(event.transition.previous_record_ref, records[0].snapshot.ref) || record.observed_at < records[0].value.observed_at) unknown('cancelled transition')
+      refMatches(event.previous_ref, events[0].snapshot)
+      refMatches(event.transition.previous_record_ref, records[0].snapshot)
+    }
+    records.push({ snapshot: recordSnapshot, value: record })
+    events.push({ snapshot: eventSnapshot, value: event })
+  }
+  if (expectedRef && !equal(writerRef, expectedRef)) fail('NATIVE_WRITER_REF_INVALID')
+  exactNames(ctx.scope.list(dirs.owner), ['request.json', 'events', 'records'])
+  exactNames(ctx.scope.list(dirs.records), expectedNames); exactNames(ctx.scope.list(dirs.events), expectedNames)
+  for (const snapshot of [requestSnapshot, ...records.map(item => item.snapshot), ...events.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+  const latest = records.at(-1)
+  return { dirs, request, requestSnapshot, writerRef, records, events, record: latest.value, recordSnapshot: latest.snapshot }
+}
+function readPointer(ctx, baseDir) {
+  const snapshot = ctx.scope.read(baseDir, 'active.json', { optional: true })
+  if (!snapshot) return null
+  const value = parse(snapshot)
+  if (!hasExactKeys(value, ACTIVE_KEYS) || value.schema !== 'podcast-native-writer-active/v3' ||
+      typeof value.owner_id !== 'string' || !SHA.test(value.owner_id) || typeof value.request_id !== 'string' || !REQUEST_ID.test(value.request_id)) unknown('active schema')
+  validateFileRef(value.record_ref)
+  return { snapshot, value }
+}
+function pointerMatches(pointer, history) {
+  if (!pointer || pointer.value.owner_id !== history.writerRef.owner_id || pointer.value.request_id !== history.request.request_id ||
+      !equal(pointer.value.record_ref, history.records[0].snapshot.ref)) unknown('active preparing pointer')
+}
+function readIntent(ctx, baseDir) {
+  const snapshot = ctx.scope.read(baseDir, 'intent.json', { optional: true })
+  if (!snapshot) return null
+  const value = parse(snapshot)
+  if (!hasExactKeys(value, INTENT_KEYS) || value.schema !== 'podcast-native-writer-intent/v3' ||
+      !['reserve', 'cancel'].includes(value.operation) || !validTimestamp(value.observed_at)) unknown('intent schema')
+  validateRequest(value.request, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  boundRef(ctx, value.writer_ref, value.request)
+  if (value.operation === 'reserve') {
+    if (value.previous_record_ref !== null || value.cancel !== null) unknown('reserve intent')
+  } else {
+    validateFileRef(value.previous_record_ref)
+    validateCancel(value.cancel, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
+  }
+  return { snapshot, value }
+}
+function intentMatches(intent, history, operation) {
+  if (!intent || intent.value.operation !== operation || !equal(intent.value.writer_ref, history.writerRef) ||
+      !equal(intent.value.request, history.request) || intent.value.observed_at !== history.record.observed_at) unknown('intent history binding')
+  if (operation === 'cancel' && (history.record.state !== 'CANCELLED' ||
+      !equal(intent.value.previous_record_ref, history.records[0].snapshot.ref) || !equal(intent.value.cancel, history.record.cancel))) unknown('cancel intent history binding')
+  if (operation === 'reserve' && history.record.state !== 'PREPARING') unknown('reserve after-state')
+}
+function stableHistory(ctx, history) {
+  for (const snapshot of [history.requestSnapshot, ...history.events.map(item => item.snapshot), ...history.records.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+  exactNames(ctx.scope.list(history.dirs.owner), ['request.json', 'events', 'records'])
+  const expected = history.records.map((_item, index) => sequenceName(index + 1))
+  exactNames(ctx.scope.list(history.dirs.events), expected); exactNames(ctx.scope.list(history.dirs.records), expected)
+}
+function stableFiles(ctx, history) {
+  for (const snapshot of [history.requestSnapshot, ...history.events.map(item => item.snapshot), ...history.records.map(item => item.snapshot)]) ctx.scope.unchanged(snapshot)
+}
+
+// Only a new reservation examines all owners. A completed historical NOOP never
+// follows a newer owner's mutable active pointer or repeats current admission.
+function scanJournal(ctx, baseDir) {
+  if (readIntent(ctx, baseDir)) unknown('pending global intent')
+  const requestsDir = ctx.scope.dir(path.join(ctx.base, 'requests'))
+  const names = ctx.scope.list(requestsDir)
+  if (!names.length || names.some(name => !REQUEST_ID.test(name))) unknown('empty or unknown owners')
+  const histories = names.map(name => loadHistory(ctx, name))
+  const preparing = histories.filter(item => item.record.state === 'PREPARING')
+  const pointer = readPointer(ctx, baseDir)
+  if (preparing.length > 1 || preparing.length !== Number(Boolean(pointer))) unknown('orphan or multiple owners')
+  if (pointer) {
+    const active = histories.find(item => item.request.request_id === pointer.value.request_id)
+    if (!active || active.record.state !== 'PREPARING') unknown('terminal active pointer')
+    pointerMatches(pointer, active)
+    for (const history of histories) stableHistory(ctx, history)
+    return { histories, active, pointer }
+  }
+  for (const history of histories) stableHistory(ctx, history)
+  return { histories, active: null, pointer: null }
+}
+function existingRequest(ctx, requestId) {
+  const requestsDir = ctx.scope.optionalDir(path.join(ctx.base, 'requests'))
+  if (!requestsDir || !ctx.scope.exists(requestsDir, requestId)) return null
+  return loadHistory(ctx, requestId)
+}
+
+function admission(ctx, request) {
+  // Let the original contract helper validate the real registry and type bytes;
+  // its explicit source paths refer to our already verified regular descriptors.
+  const registry = ctx.scope.read(ctx.rootDir, 'episode-registry.json', { keep: true })
+  const tools = ctx.scope.dir(path.join(ctx.root, 'tools'))
+  const types = ctx.scope.read(tools, 'episode-types.json', { keep: true })
+  parse(registry); parse(types)
+  const contract = loadEpisodeContract({ podcastDir: ctx.root, episodeArg: 'auto',
+    episodeRegistryPath: fdPath(registry.fd), episodeTypesPath: fdPath(types.fd) })
+  ctx.scope.unchanged(registry); ctx.scope.unchanged(types)
+  if (contract.sources.episodeRegistry.sha256 !== registry.ref.sha256 || contract.sources.episodeTypes.sha256 !== types.ref.sha256) unknown('contract source drift')
+  if (request.episode !== contract.episode || request.air_date !== contract.registry.air_date ||
+      request.slot_type !== contract.registry.slot_type) fail('NATIVE_WRITER_REQUEST_INVALID')
+  if (!['planned', 'in_production'].includes(contract.registry.status)) fail('NATIVE_WRITER_EPISODE_INACTIVE')
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date())
+  const day = Object.fromEntries(parts.map(item => [item.type, item.value]))
+  const today = `${day.year}-${day.month}-${day.day}`
+  if (request.mode === 'normal' && request.air_date !== today) fail('NATIVE_WRITER_NORMAL_DATE_INVALID')
+  if (request.mode === 'future-prepare' && request.air_date <= today) fail('NATIVE_WRITER_FUTURE_DATE_INVALID')
+  const markers = [['recording-binding.json'], ['cowork', 'recording-completed.json'],
+    ['cowork', 'author-transaction.json'], ['cowork', 'inbox-transaction.json']]
+  const check = () => {
+    ctx.scope.unchanged(registry); ctx.scope.unchanged(types)
+    for (const relative of markers) {
+      const directory = ctx.scope.optionalDir(path.join(ctx.root, `ep${request.episode}`, ...relative.slice(0, -1)))
+      if (directory && ctx.scope.exists(directory, relative.at(-1))) fail('NATIVE_WRITER_ADMISSION_BLOCKED')
+    }
+  }
+  check()
+  ctx.checks.push(check)
+  return contract
+}
+function result(history, status) {
+  return freeze({ status, writer_ref: copy(history.writerRef), state: history.record.state, observed_at: history.record.observed_at })
+}
+
+function finishReservation(ctx, baseDir, history, intent, pointer, resync = false) {
+  intentMatches(intent, history, 'reserve'); pointerMatches(pointer, history)
+  const unchanged = () => {
+    stableHistory(ctx, history)
+    ctx.scope.unchanged(intent.snapshot); ctx.scope.unchanged(pointer.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value) || !equal(readPointer(ctx, baseDir)?.value, pointer.value)) unknown('reserve cleanup binding')
+  }
+  unchanged()
+  if (resync) {
+    for (const snapshot of [history.requestSnapshot, history.events[0].snapshot, history.records[0].snapshot, pointer.snapshot]) syncExisting(ctx, snapshot)
+  }
+  unchanged()
+  unlinkChecked(ctx, intent.snapshot, unchanged)
+}
+function finishCancellation(ctx, baseDir, history, intent, resync = false) {
+  intentMatches(intent, history, 'cancel')
+  const pointer = readPointer(ctx, baseDir)
+  if (pointer) pointerMatches(pointer, history)
+  const unchanged = () => {
+    stableHistory(ctx, history); ctx.scope.unchanged(intent.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value)) unknown('cancel cleanup intent')
+    const current = readPointer(ctx, baseDir)
+    if (pointer) {
+      if (!current || !sameIdentity(pointer.snapshot.stat, current.snapshot.stat) || !equal(pointer.value, current.value)) unknown('cancel cleanup pointer')
+    } else if (current) unknown('foreign pointer during cleanup')
+  }
+  unchanged()
+  if (resync) {
+    // A complete after-state can establish its durability on exact recovery;
+    // partial events/records cannot reach this path and are never reconstructed.
+    syncExisting(ctx, history.events[1].snapshot); syncExisting(ctx, history.records[1].snapshot)
+  }
+  unchanged()
+  if (pointer) unlinkChecked(ctx, pointer.snapshot, unchanged)
+  const released = () => {
+    stableHistory(ctx, history); ctx.scope.unchanged(intent.snapshot)
+    if (!equal(readIntent(ctx, baseDir)?.value, intent.value) || readPointer(ctx, baseDir)) unknown('cancel cleanup release')
+  }
+  released()
+  unlinkChecked(ctx, intent.snapshot, released)
+}
+
+export async function requestNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'request'], ['podcastDir', 'request', 'permit'], 'NATIVE_WRITER_REQUEST_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const request = ownWire(args.request, REQUEST_KEYS, validateRequest, 'NATIVE_WRITER_REQUEST_INVALID')
+    const requestSha = digest(request)
+    return await withPermit(root, args.permit, permit => inContext(root, permit, ctx => {
+      let baseDir = journal(ctx)
+      if (baseDir) {
+        const intent = readIntent(ctx, baseDir)
+        const prior = existingRequest(ctx, request.request_id)
+        if (prior) {
+          if (prior.writerRef.request_sha256 !== requestSha) fail('NATIVE_WRITER_REQUEST_CONFLICT')
+          if (intent) {
+            // A reserve is resumable only once its complete own after-state and
+            // active pointer already exist. No missing journal bytes are made up.
+            const pointer = readPointer(ctx, baseDir)
+            finishReservation(ctx, baseDir, prior, intent, pointer, true)
+          } else if (prior.record.state === 'PREPARING') {
+            const scanned = scanJournal(ctx, baseDir)
+            if (!scanned.active || !equal(scanned.active.writerRef, prior.writerRef)) unknown('own preparing owner')
+          }
+          return result(prior, 'WRITER_REUSED')
+        }
+        if (intent) unknown('pending global intent')
+        const scanned = scanJournal(ctx, baseDir)
+        if (scanned.active) return freeze({ status: 'WRITER_BUSY', model_counter: 0 })
+        ctx.checks.push(() => { for (const history of scanned.histories) stableHistory(ctx, history) })
+      }
+      admission(ctx, request)
+      ctx.guard()
+      if (!baseDir) baseDir = ctx.scope.dir(ctx.base, { create: true, guard: ctx.guard })
+      if (readIntent(ctx, baseDir) || readPointer(ctx, baseDir)) unknown('reservation pre-state changed')
+      const subject = normalSubject({ episode: `ep${request.episode}`, airDate: request.air_date, slotType: request.slot_type })
+      const writerRef = freeze({ schema: 'podcast-native-writer-ref/v1', owner_id: crypto.randomBytes(32).toString('hex'),
+        request_id: request.request_id, request_sha256: requestSha, authority_binding_id: ctx.authority.binding_id, subject_id: subject.id })
+      const at = timestamp()
+      const intentSnapshot = writeOnce(ctx, baseDir, 'intent.json', { schema: 'podcast-native-writer-intent/v3', operation: 'reserve',
+        writer_ref: writerRef, request, observed_at: at, previous_record_ref: null, cancel: null })
+      const intentCheck = () => ctx.scope.unchanged(intentSnapshot)
+      ctx.checks.push(intentCheck)
+      // The global intent is durable and read back before any request directory.
+      const dirs = ownerDirs(ctx, request.request_id, true)
+      const requestSnapshot = writeOnce(ctx, dirs.owner, 'request.json', request)
+      const eventSnapshot = writeOnce(ctx, dirs.events, sequenceName(1), { schema: 'podcast-native-writer-event/v3',
+        owner_id: writerRef.owner_id, request_sha256: requestSha, sequence: 1, previous_ref: null,
+        state: 'PREPARING', observed_at: at, transition: { request_ref: requestSnapshot.ref } })
+      const recordSnapshot = writeOnce(ctx, dirs.records, sequenceName(1), { schema: 'podcast-native-writer-record/v3',
+        request_ref: requestSnapshot.ref, writer_ref: writerRef, state: 'PREPARING', sequence: 1, event_ref: eventSnapshot.ref, cancel: null, observed_at: at })
+      const activeSnapshot = writeOnce(ctx, baseDir, 'active.json', { schema: 'podcast-native-writer-active/v3',
+        owner_id: writerRef.owner_id, request_id: request.request_id, record_ref: recordSnapshot.ref })
+      const history = loadHistory(ctx, request.request_id, writerRef)
+      ctx.checks.splice(ctx.checks.indexOf(intentCheck), 1)
+      finishReservation(ctx, baseDir, history, { snapshot: intentSnapshot, value: parse(intentSnapshot) },
+        { snapshot: activeSnapshot, value: parse(activeSnapshot) })
+      return result(history, 'WRITER_RESERVED')
+    }))
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_REQUEST_INVALID') }
+}
+
+export function readNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'writerRef'], ['podcastDir', 'writerRef', 'permit'], 'NATIVE_WRITER_REF_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const writerRef = ownWire(args.writerRef, REF_KEYS, validateRef, 'NATIVE_WRITER_REF_INVALID')
+    if (args.permit !== undefined) checkPermit(root, args.permit)
+    return inContext(root, args.permit, ctx => {
+      const history = loadHistory(ctx, writerRef.request_id, writerRef)
+      if (history.record.state === 'PREPARING') {
+        const baseDir = journal(ctx)
+        if (!baseDir) unknown('missing own active namespace')
+        pointerMatches(readPointer(ctx, baseDir), history)
+        const intent = readIntent(ctx, baseDir)
+        if (intent) intentMatches(intent, history, 'reserve')
+      }
+      ctx.guard()
+      return freeze({ status: 'WRITER_READ', writer_ref: copy(history.writerRef), request: copy(history.request),
+        state: history.record.state, sequence: history.record.sequence, request_ref: copy(history.requestSnapshot.ref),
+        event_ref: copy(history.events.at(-1).snapshot.ref), record_ref: copy(history.recordSnapshot.ref), observed_at: history.record.observed_at })
+    })
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN') }
+}
+
+export async function cancelNativeWriter(input) {
+  try {
+    const args = options(input, ['podcastDir', 'writerRef', 'cancel'], ['podcastDir', 'writerRef', 'cancel', 'permit'], 'NATIVE_WRITER_CANCEL_INVALID')
+    const root = assertRoot(args.podcastDir)
+    const writerRef = ownWire(args.writerRef, REF_KEYS, validateRef, 'NATIVE_WRITER_REF_INVALID')
+    const cancel = ownWire(args.cancel, CANCEL_KEYS, validateCancel, 'NATIVE_WRITER_CANCEL_INVALID')
+    return await withPermit(root, args.permit, permit => inContext(root, permit, ctx => {
+      const baseDir = journal(ctx)
+      if (!baseDir) unknown('missing journal')
+      const history = loadHistory(ctx, writerRef.request_id, writerRef)
+      if (history.record.state === 'CANCELLED') {
+        if (!equal(history.record.cancel, cancel)) fail('NATIVE_WRITER_CANCEL_CONFLICT')
+        const intent = readIntent(ctx, baseDir)
+        if (intent) finishCancellation(ctx, baseDir, history, intent, true)
+        return result(history, 'WRITER_REUSED')
+      }
+      const scanned = scanJournal(ctx, baseDir)
+      if (!scanned.active || !equal(scanned.active.writerRef, writerRef)) unknown('cancel foreign owner')
+      pointerMatches(scanned.pointer, history)
+      const at = timestamp()
+      const intentSnapshot = writeOnce(ctx, baseDir, 'intent.json', { schema: 'podcast-native-writer-intent/v3', operation: 'cancel',
+        writer_ref: writerRef, request: history.request, observed_at: at, previous_record_ref: history.records[0].snapshot.ref, cancel })
+      const appendCheck = () => {
+        stableFiles(ctx, history)
+        ctx.scope.unchanged(intentSnapshot); ctx.scope.unchanged(scanned.pointer.snapshot)
+      }
+      ctx.checks.push(appendCheck)
+      const eventSnapshot = writeOnce(ctx, history.dirs.events, sequenceName(2), { schema: 'podcast-native-writer-event/v3',
+        owner_id: writerRef.owner_id, request_sha256: writerRef.request_sha256, sequence: 2, previous_ref: history.events[0].snapshot.ref,
+        state: 'CANCELLED', observed_at: at, transition: { cancel, previous_record_ref: history.records[0].snapshot.ref } })
+      writeOnce(ctx, history.dirs.records, sequenceName(2), { schema: 'podcast-native-writer-record/v3', request_ref: history.requestSnapshot.ref,
+        writer_ref: writerRef, state: 'CANCELLED', sequence: 2, event_ref: eventSnapshot.ref, cancel, observed_at: at })
+      const terminal = loadHistory(ctx, writerRef.request_id, writerRef)
+      ctx.checks.splice(ctx.checks.indexOf(appendCheck), 1)
+      finishCancellation(ctx, baseDir, terminal, { snapshot: intentSnapshot, value: parse(intentSnapshot) })
+      return result(terminal, 'WRITER_CANCELLED')
+    }))
+  } catch (error) { throw critical(error, 'NATIVE_WRITER_CANCEL_INVALID') }
+}
+
+```
+
+## FULL podcast/tools/lib/podcast-native-json.mjs 2197B SHA3d4f628ca7e1326c2d0e7b5dd1bdb0214fb8e7bd43f9b969da6101793a9b8803
+```js
+import { TextDecoder } from 'node:util'
+
+const decoder = new TextDecoder('utf-8', { fatal: true })
+
+export function hasExactKeys(value, keys) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(keys)) return false
+  const actual = Reflect.ownKeys(value)
+  return new Set(keys).size === keys.length && actual.length === keys.length &&
+    actual.every(key => typeof key === 'string' && keys.includes(key))
+}
+
+export function parseNativeJson(bytes, { code = 'NATIVE_JSON_INVALID' } = {}) {
+  const bad = (detail, cause) => {
+    throw Object.assign(new Error(`${code}${detail ? ` ${detail}` : ''}`, { cause }), { code })
+  }
+  let source, result
+  try {
+    const raw = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes)
+    // TextDecoder consumes a leading UTF-8 BOM by default; inspect the bytes first.
+    if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) bad('BOM')
+    source = decoder.decode(raw)
+    // JSON.parse supplies the grammar, including precisely SP, HT, CR and LF.
+    // It preserves __proto__ as an own data property, without invoking a setter.
+    result = JSON.parse(source)
+  } catch (cause) {
+    if (cause?.code === code) throw cause
+    bad('syntax or UTF-8', cause)
+  }
+
+  // Inspect the same grammar-checked text with one decoded key set per object.
+  const stack = []
+  for (const match of source.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/gu)) {
+    const token = match[0], frame = stack.at(-1)
+    if (token === '{') stack.push({ keys: new Set(), expectingKey: true })
+    else if (token === '[') stack.push({ keys: null })
+    else if (token === '}' || token === ']') stack.pop()
+    else if (frame?.keys && token === ',') frame.expectingKey = true
+    else if (frame?.keys && token === ':') frame.expectingKey = false
+    else if (token.startsWith('"')) {
+      if (frame?.keys && frame.expectingKey) {
+        const key = JSON.parse(token)
+        if (frame.keys.has(key)) bad('duplicate key')
+        frame.keys.add(key)
+      }
+    } else if (/^[\d-]/u.test(token) && !Number.isFinite(Number(token))) bad('nonfinite number')
+  }
+  return result
+}
+
+```
+
+## web exact base→candidate delta, fulloriginal helper context in this hunk
+```diff
+--- accepted84/podcast/tools/lib/podcast-web-session.mjs
++++ candidate/podcast/tools/lib/podcast-web-session.mjs
+@@ -143,39 +143,99 @@
+   }
+   return real
+ }
+ 
+ // staging root 內的子目錄：逐層 lstat，已存在者必須是真目錄，缺的才 mkdir（不 recursive 跟隨別名）。
+ function stagingDir(stagingRoot, relativeParts) {
+   let current = stagingRoot
+   for (const part of relativeParts) {
+     if (!part || part === '.' || part === '..' || part.includes('/') || part.includes('\\')) fail('STAGING_UNSAFE_PATH', relativeParts.join('/'))
+     current = path.join(current, part)
+     try { fs.mkdirSync(current, { mode: 0o700 }) } catch (error) { if (error.code !== 'EEXIST') throw error }
+     const stat = fs.lstatSync(current)
+     if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', current)
+   }
+   return current
+ }
+ 
+ function readRegularIn(root, file) {
+-  const stat = fs.lstatSync(file)
+-  if (stat.isSymbolicLink() || !stat.isFile() || !within(root, fs.realpathSync(file))) fail('STAGING_UNSAFE_PATH', file)
+-  return fs.readFileSync(file)
++  if (process.platform !== 'linux' || ['O_DIRECTORY', 'O_NOFOLLOW', 'O_NONBLOCK'].some(key =>
++    typeof fs.constants[key] !== 'number')) fail('STAGING_READ_UNSUPPORTED', process.platform)
++  if (typeof root !== 'string' || typeof file !== 'string' || !path.isAbsolute(root) || !path.isAbsolute(file) ||
++      root.includes('\0') || file.includes('\0') || path.resolve(root) !== root || path.resolve(file) !== file ||
++      !within(root, file) || root === file) fail('STAGING_UNSAFE_PATH', String(file))
++  const descriptors = [], directories = []
++  const directoryFlags = fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK
++  const sameFile = (left, right) => ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink']
++    .every(key => left[key] === right[key])
++  const regular = stat => stat.isFile() && stat.nlink === 1
++  const verifyDirectories = () => {
++    for (const directory of directories) {
++      const held = fs.fstatSync(directory.fd)
++      const named = fs.lstatSync(directory.named)
++      if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
++          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== directory.stat[key] || named[key] !== directory.stat[key]) ||
++          fs.readlinkSync(`/proc/self/fd/${directory.fd}`) !== directory.path) fail('STAGING_UNSAFE_PATH', file)
++    }
++  }
++  let primary
++  try {
++    // Walk from / so a symlink above root cannot redirect the descriptor walk.
++    // Linux's descriptor namespace anchors each child lookup to its held parent.
++    let currentPath = '/', parent = null
++    for (const part of ['', ...path.dirname(file).slice(1).split('/').filter(Boolean)]) {
++      const named = parent === null ? '/' : `/proc/self/fd/${parent}/${part}`
++      if (parent !== null) currentPath = path.join(currentPath, part)
++      verifyDirectories()
++      const before = fs.lstatSync(named)
++      if (!before.isDirectory() || before.isSymbolicLink()) fail('STAGING_UNSAFE_PATH', file)
++      const fd = fs.openSync(named, directoryFlags)
++      descriptors.push(fd)
++      const held = fs.fstatSync(fd), after = fs.lstatSync(named)
++      if (!held.isDirectory() || held.nlink < 1 || !after.isDirectory() ||
++          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== before[key] || after[key] !== held[key]) ||
++          fs.readlinkSync(`/proc/self/fd/${fd}`) !== currentPath) fail('STAGING_UNSAFE_PATH', file)
++      directories.push({ fd, named, path: currentPath, stat: held })
++      parent = fd
++    }
++    verifyDirectories()
++    const named = `/proc/self/fd/${parent}/${path.basename(file)}`
++    const before = fs.lstatSync(named)
++    if (!regular(before)) fail('STAGING_UNSAFE_PATH', file)
++    const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
++    descriptors.push(fd)
++    // A swapped FIFO must be rejected before any read, rather than waiting for a writer.
++    const held = fs.fstatSync(fd)
++    if (!regular(held) || !sameFile(before, held) || fs.readlinkSync(`/proc/self/fd/${fd}`) !== file) fail('STAGING_UNSAFE_PATH', file)
++    verifyDirectories()
++    const bytes = fs.readFileSync(fd)
++    const after = fs.fstatSync(fd), current = fs.lstatSync(named)
++    if (!regular(after) || !regular(current) || !sameFile(held, after) || !sameFile(after, current) ||
++        bytes.length !== after.size) fail('STAGING_UNSAFE_PATH', file)
++    verifyDirectories()
++    return bytes
++  } catch (error) { primary = error; throw error }
++  finally {
++    let cleanup
++    for (const fd of descriptors.reverse()) {
++      try { fs.closeSync(fd) } catch (error) { cleanup ??= error }
++    }
++    if (!primary && cleanup) throw cleanup
++  }
+ }
+ 
+ // 不可變寫入：O_EXCL 建檔＋fsync；已存在時 bytes 必須逐位元相同，否則保留現場 fail closed。
+ function writeOnce(file, bytes) {
+   try {
+     const fd = fs.openSync(file, 'wx', 0o600)
+     try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+     return 'written'
+   } catch (error) {
+     if (error.code !== 'EEXIST') throw error
+     const stat = fs.lstatSync(file)
+     if (stat.isSymbolicLink() || !stat.isFile() || !fs.readFileSync(file).equals(bytes)) fail('FOREIGN_MUTATION_PRESERVED', file)
+     return 'existing'
+   }
+ }
+ 
+ function appendJournal(dir, event) {
+   const file = path.join(dir, 'journal.jsonl')
+@@ -329,38 +389,44 @@
+   JSON.stringify(Object.keys(value)) === JSON.stringify(keys)
+ 
+ export function authorityBindingId({ podcastRoot, repoRoot, repoIdentity, authorityRoot, approvedBy, approvedAt }) {
+   return stableSha({ schema: AUTHORITY_BINDING_SCHEMA, podcast_root: podcastRoot, repo_root: repoRoot, repo_identity: repoIdentity,
+     authority_root: authorityRoot, approved_by: approvedBy, approved_at: approvedAt })
+ }
+ 
+ // origin 身分：只認 github.com 的 https／ssh／git／scp 形式，去掉 .git 與結尾斜線後取 owner/repo（大小寫保留）。
+ export function normalizeOriginIdentity(url) {
+   const value = String(url ?? '').trim()
+   const match = /^(?:https?|ssh|git):\/\/(?:[^@/\s]+@)?github\.com(?::\d+)?\/([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/iu.exec(value) ??
+     /^(?:[^@/\s]+@)?github\.com:([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/iu.exec(value)
+   return match ? `${match[1]}/${match[2]}` : null
+ }
+ 
+ // git 只讀查詢：清掉 GIT_* 環境，避免 GIT_DIR／GIT_WORK_TREE 改變選址。失敗回 null。
+ function gitRead(repoRoot, args) {
+   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+-  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })
+-  return child.status === 0 ? child.stdout.replace(/\r?\n$/u, '') : null
++  const timeoutMs = 5000, maxOutputBytes = 64 * 1024
++  let child
++  try {
++    child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'],
++      timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: maxOutputBytes })
++  } catch { return null }
++  return !child.error && child.status === 0 && child.signal === null && typeof child.stdout === 'string'
++    ? child.stdout.replace(/\r?\n$/u, '') : null
+ }
+ 
+ // B1 固定選址：只由 P 推出 R 與 A；不向上另找 repo、不用 MODULE_REPO_ROOT、不收 stateBase／authority override。
+ export function resolveFixedAuthorityRoot({ podcastDir }) {
+   if (typeof podcastDir !== 'string' || !podcastDir || podcastDir.includes('\0')) fail('AUTHORITY_LAYOUT_INVALID', String(podcastDir))
+   let podcastRoot
+   try { podcastRoot = fs.realpathSync(path.resolve(podcastDir)) } catch (error) { fail('AUTHORITY_LAYOUT_INVALID', `${podcastDir} ${error.code ?? ''}`) }
+   if (path.basename(podcastRoot) !== 'podcast') fail('AUTHORITY_LAYOUT_INVALID', `${podcastRoot} 不是 <repo>/podcast`)
+   const repoRoot = path.dirname(podcastRoot)
+   let stat
+   try { stat = fs.lstatSync(path.join(repoRoot, '.git')) } catch { fail('AUTHORITY_REPO_INVALID', `${repoRoot}/.git 不存在`) }
+   if (stat.isSymbolicLink() || !(stat.isFile() || stat.isDirectory())) fail('AUTHORITY_REPO_INVALID', `${repoRoot}/.git 必須是 regular file 或 directory`)
+   const top = gitRead(repoRoot, ['rev-parse', '--show-toplevel'])
+   let topReal = null
+   try { topReal = top ? fs.realpathSync(top) : null } catch { topReal = null }
+   if (topReal !== repoRoot) fail('AUTHORITY_REPO_INVALID', `git top-level=${top} ≠ ${repoRoot}`)
+   const origin = gitRead(repoRoot, ['config', '--local', '--get', 'remote.origin.url'])
+   if (normalizeOriginIdentity(origin) !== AUTHORITY_REPO_IDENTITY) fail('AUTHORITY_REPO_IDENTITY_MISMATCH', `origin=${origin} 不是 ${AUTHORITY_REPO_IDENTITY}`)
+@@ -381,45 +447,46 @@
+ 
+ const authorityResult = (status, errors) => ({ status, errors: [].concat(errors), writes: 0, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
+ 
+ // 唯一額度 authority（consumer 端）：先算固定 A，再讀 P 內 binding 與 A 內 anchor 互綁。
+ // 本函式不建立、不修復、不改指；partial、指向他處或 v1 binding 都在任何寫入前回具名狀態。
+ export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {
+   let location
+   try { location = resolveFixedAuthorityRoot({ podcastDir }) }
+   catch (error) { if (!(error instanceof WebSessionError)) throw error; return authorityResult(error.code, error.message) }
+   const { podcast_root: podcastRoot, authority_root: fixedRoot } = location
+   const file = path.join(podcastRoot, AUTHORITY_BINDING_FILE)
+   let stat
+   try { stat = fs.lstatSync(file) } catch (error) {
+     if (error.code !== 'ENOENT') return authorityResult('AUTHORITY_BINDING_INVALID', error.message)
+     if (lexists(fixedRoot)) return authorityResult('AUTHORITY_PARTIAL_INITIALIZATION', `${fixedRoot} 已存在但 ${AUTHORITY_BINDING_FILE} 未發佈；不自動刪除或重建`)
+     return authorityResult(AUTHORITY_BINDING_WAITING, `${AUTHORITY_BINDING_FILE} 不存在；未經 controller provision 前不寫 packet、不保留額度`)
+   }
+   if (stat.isSymbolicLink() || !stat.isFile()) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_BINDING_FILE} 必須是 regular file`)
+-  let binding
+-  try { binding = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
++  let binding, bindingBytes
++  try { bindingBytes = readRegularIn(podcastRoot, file); binding = JSON.parse(bindingBytes) }
++  catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
+   if (binding?.schema === LEGACY_AUTHORITY_BINDING_SCHEMA) return authorityResult(AUTHORITY_MIGRATION_REQUIRED, 'v1 binding 指向舊 authority；搬遷不在本票，舊原件不動')
+   if (binding?.authority_root !== fixedRoot) {
+     return authorityResult(AUTHORITY_MIGRATION_REQUIRED, `binding authority_root=${binding?.authority_root} ≠ 固定 ${fixedRoot}；不跟隨舊指標`)
+   }
+   const expected = bindingDocument(location, binding.approved_by, binding.approved_at)
+   if (!exactKeys(binding, AUTHORITY_BINDING_KEYS) || typeof binding.approved_by !== 'string' || !binding.approved_by.trim() ||
+-      !Number.isFinite(Date.parse(binding.approved_at)) || !fs.readFileSync(file).equals(jsonBytes(expected.binding))) {
++      !Number.isFinite(Date.parse(binding.approved_at)) || !bindingBytes.equals(jsonBytes(expected.binding))) {
+     return authorityResult('AUTHORITY_BINDING_INVALID', 'binding schema／root／repo／binding_id／scope／canonical_consumer_enabled 不符')
+   }
+   let authorityRoot
+   try {
+     authorityRoot = resolveStagingRoot({ outputRoot: fixedRoot, podcastDir: podcastRoot,
+       protectedRoots: [...protectedRoots, location.repo_root, ...(stagingRoot ? [stagingRoot] : [])] })
+   } catch (error) {
+     if (!(error instanceof WebSessionError)) throw error
+     return authorityResult('AUTHORITY_BINDING_INVALID', `authority_root ${error.message}`)
+   }
+   let anchorBytes
+   try { anchorBytes = readRegularIn(authorityRoot, path.join(authorityRoot, AUTHORITY_ANCHOR_FILE)) }
+   catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE}：${error.message}`) }
+   if (!anchorBytes.equals(jsonBytes(expected.anchor))) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE} 未與 binding 互綁`)
+   return { status: 'AUTHORITY_BOUND', root: authorityRoot, binding_id: binding.binding_id }
+ }
+ 
+ // 受控 provision（只給 controller；export／stage／readback／plan 不呼叫）。不接受可選 A。
+
+```
+
+## triad/k-authority-read-boundary-plan/report.md
+## 裁定：ADOPT_WITH_MODIFICATIONS
+
+採在**0launch階段**，由Root將同一LOCAL產品owner有限擴至：
+
+`podcast/tools/lib/podcast-web-session.mjs`
+
+僅三個既有函式及必要private safe-read primitive；不新增public API或authority覆寫入口。這是方案採納，非source接受。
+
+**不採「trusted producer所以wholeK可略過read-hang」**：mutex不能約束所有置換者，post核也不能解除已阻塞的open。現有程式確有靜態窗口，但未有實跑exploit，不稱已證實。
+
+### 必要修訂
+
+1. **binding同一次raw驗到底**  
+   單次安全fd讀取，parse與既有exact-byte比較共用該Buffer；保原canonical bytes要求，不順帶放寬JSON／schema／identity。anchor沿同樣安全讀界線。
+
+2. **祖先與leaf都須受核**  
+   只對leaf加`O_NOFOLLOW`不足。封具體descriptor-relative走訪方法，保祖先／named path／fd身份；`O_NONBLOCK`後先fstat確認regular，再讀取，前後核identity與metadata。失敗零修復、原件保留、所有fd必close。unsupported平台明列fail-closed，不冒已跨平台。
+
+3. **`spawnSync timeout`不天然保證硬上界**  
+   預設timeout送SIGTERM，child若不退出仍可能等待。須具名封timeout、kill策略與輸出界限；若採SIGKILL，亦不能宣稱解決所有kernel不可中斷等待。超時仍沿`gitRead`失敗回null及原上層status，不洩露stderr或新增fallback。
+
+4. **共用reader的全部caller納回歸**  
+   `readRegularIn`不是K專用；須列其caller／closure，保持合法路徑與正常outputs，不因安全補丁意外改其他consumer契約。cleanup次錯不能遮原primary／cause。
+
+### 驗證與帳務
+
+採所提同版完整門：
+- 原59 frozen診斷；
+- 獨立acceptance supplement；
+- 原web-session／source-freeze完整suite；
+- 真helper FIFO置換、regular drift、祖先置換及Git timeout／拒TERM故障原件。
+
+每項須真抵達指定helper邊界；未達不背書。Root先封**新scope、完整closure、固定dev/final入口及ledger**才GO；仍同一產品票最多4dev＋final1，所有load／probe／compile照計。
+
+可先write、0launch；不需向本人重問Root工程scope。舊accepted84原件及七pins保留，新helper版本另審，不倒稱舊版已有此保證。
+
+## triad/conformance-v2-final-source-review/report.md
+## 分票裁定
+
+| 測試票 | SOURCE／FRAMEWORK |
+|---|---|
+| **K test-v2** | **ACCEPT_NARROW：獨立診斷框架；不接受為完整K驗收唯一門** |
+| **Raw test-v2** | **ACCEPT_NARROW：273B LOCAL IO checkpoint框架；不代完整transport驗收** |
+
+僅依所供source靜讀；Root的archive還原／SHA核驗另帳，不冒本人重做。0工具／執行／寫入／派工。兩產品仍UNACCEPTED。
+
+### 已成立的改善
+
+- **K**確有原fixture／provision、跨process A→B→C正常鏈、真public API與writer IO上的kill barrier，不再是regex預填結果。
+- **Raw**確有localhost HTTP PUT→另一SDK process GET→remote store→fetch；每輪相同control＋SUT邏輯，constructor採證先於supervisor清場。
+- 原v1缺陷不能沿用指控。K的31／22／6、Raw的2／8／4及各exit1依Root回報保留；**NOT_REACHED不背書**。
+
+## freeze的必要窄界
+
+### K：59 PASS也不能直接等於契約全閉
+
+1. **IO observer仍有限制。**  
+   `native-writer-contract-worker.mjs`未完整觀察`writeSync`、FileHandle寫入及其他合法IO途徑；role又依pathname辨認。產品若改用合法dirfd／其他寫法，可能缺trace，而非產品未持久化。不得逼作者為測試改回特定IO實作；遇到這類缺觀察須停交Root，不能自動判產品RED。
+
+2. **部分拒絕測項只能證外層拒絕。**  
+   如subject／authority被改後仍拿舊writerRef呼叫，可能先被ref不符擋住，不能據此證明subject重算或完整鏈閉合。`requireError()`無指定code的案例也不能代精確typed義務。
+
+3. **manifest承諾多於實際斷言。**  
+   exact輸出keys、完整deep-freeze／caller輸入隔離、正常「今日」成功、slot drift等未全部由現59項覆蓋。`K-REQUEST-CLOSED`也未完成所列全部owned-input/output義務。
+
+因此可凍為**不降級的診斷基線**，但完整K接受仍須source逐項對證，欠缺的必要行為另有具名證據，不能只看59綠。
+
+### Raw：只限第一段IO
+
+- 現14項不證大frame／memory、blocking send期限、完整RPC故障、durable winner／UNKNOWN／reconcile／NOOP／receive／CLI。
+- `reject_status`只實測pending／processing／missing，未覆所列error／其他unknown。
+- fixture未全面強制initialize／thread的所有golden欄位；不能把golden檔列值視為全部已斷言。
+- cleanup尾流是有界診斷讀取，不是lossless完整stdio；`stop_process`的argv比對是`proc.args`，不是冷讀OS cmdline。不得稱完整process-tree隔離／清場。
+
+以上不抹273B真local正例，但**14綠最多IO checkpoint**。
+
+## 施工分工：ADOPT_WITH_MODIFICATIONS
+
+可以採：
+- K：另一個非Claude **LOCAL產品owner**，只W／JSON兩產品。
+- Raw：真Cloud產品owner，只原SDK／README範圍。
+- tests／goldens／controller保持作者不可改；LOCAL不冒Cloud。
+- 可先write、**0launch**；Root封新產品票scope／closure／ledger後才GO，每票最多4dev＋final1，非舊票重設。
+
+**但不要把目前框架宣布為完整、排他的最終oracle。** Root先把上述覆蓋缺口與observer限制寫入接受邊界；若修產品時發現框架錯，停該票交Root具名裁，不自行改fixture救綠或續額。
+
+K v2真3dev＋final、Raw真2dev＋final及舊負件全保。16MB屬Root封件上限調整，不是本人hardcap變更；不需再問本人。P0／grant／STARTED及H2仍待各自原門。
+
+## cloud-workorders/desktop-k-product-corrective.md
+# K product corrective：只改 W／JSON
+
+**待 Root／原Pi凍獨立tests後才可派。** 本文件不代表source接受或新增執行。新票最多 **4dev＋final1**，同完整59 cases；舊K4dev/final37／36／1 RED、foundation6dev/RED、獨立tester1dev＋1baseline各自保帳。你不是唯一作者，不覆他人、不啟模型／Cloud／子作者、不自行重送。
+
+## Input與派工前硬檢查
+
+已知before：commit `381ff3e9be96c07ea98ce0d62d77a32580b517a3`／tree `d18e4d64045af70ba9d77a8eb777ecce96c22f27`；accepted84僅overlay未接受兩產品：
+
+| Path（podcast/tools/lib/） | before bytes／SHA256 |
+|---|---|
+| podcast-native-writer.mjs | 22361／79ed7d88766a5bbde0e3288a1ef7a911c004b5d9092dff3e97fb8f40927a67b5 |
+| podcast-native-json.mjs | 2713／33f2029c4af69fe37d834053308f73a301cd401409ef391dd19f1218b6fef044 |
+
+獨立tester真task `task_e_6adfb518f4248323aa75f8b906f5c797`；其READY／baseline RED不等tests接受。Root派本票前必填並核原件；以下 **PLACEHOLDER_ROOT_FREEZE，未填禁止dispatch**：
+
+- 四test/fixture之Root/Pi窄接受receipt、exact source commit/tree、各bytes／SHA：`podcast/tools/lib/podcast-native-{writer,json}.contract.test.mjs`；`podcast/tools/testlib/native-writer-contract-{fixture,worker}.mjs`。
+- baseline每case原件／golden PASS／無HARNESS_ERROR；缺的後段明列NOT_REACHED，不冒已驗。59項保完整語意與原wire；有test bug由Root具名修訂版本及重新凍結，產品作者不能改。
+- **SUT版本適用性**：W79ed…／JSON33f…只識別before-baseline，不得hardcode成所有未來產品必須相同的hash。合法修復版由Root當輪sealed capture的owner/source before-after pins界定。test可讀Root sealed manifest辨baseline/product，不能讀caller success flag；語意／golden／expected不變。若tests會把真改版判HARNESS_ERROR，先交Root修test版本，不能授產品作者解鎖。
+- 本票實際input commit/tree／dependency_ref（含已凍tests/expected/golden）、controller／bootstrap／capture manifest SHA與literal argv。dependency_ref不能只指沒有tests的before。現expected59來源 `desktop-k-contract-tests-expected-cases.json` 115343B／SHA `32bf8af910c9191877f82e0d7e3f495e0defe9445f99e96286d442ef2fcfcb0c`；若Root依法修test/metadata，用新版本全套，保此舊版原件。
+
+完整讀 `desktop-k-contract-tests.md`、input bundle、Root tester release及凍tests。原六檔只reference，舊kernel-* fixture／舊37不進entry。Root最後只overlay已接受四tests及必要metadata，不能帶其他未接受產品。
+
+## Ownership與不變部分
+
+**恰兩owner：**`podcast/tools/lib/podcast-native-writer.mjs`、`podcast/tools/lib/podcast-native-json.mjs`。可在兩檔內重整私有機械函式；不新增helper路徑／exports／通用平台。四tests／fixtures／expected／golden／accepted dependencies／controller／bootstrap／package／workflow唯讀。不得以改test、skip/filter/todo、改預期code或移除case救綠。
+
+保四入口/Error及兩JSON exports、原request/ref wire、同A namespace、原OS mutex inode。**不接P0／phase／grant/start/complete／producer route／日期政策切換**；不改原web/lineage/r0-r1、registry／已錄已發、Notion／通知／排程／外部checkout／憑證。只施工source，無provider／正式write。
+
+## 這兩檔必須一次閉合的P1
+
+1. **global intent與admission。** A為原`resolveLineageAuthority.root`，唯一`A/native-writer/intent.json`，intent/v3恰schema/operation/writer_ref/request/observed_at/previous_record_ref/cancel。先持鎖辨intent/owner/完整history，再新reservation的fresh authority／active E/date/slot/status／recording／author/inbox lexists gate；拒絕時零journal目錄／檔效果，mutex另列。通過才bootstrap；global intent O_EXCL、file＋dir fsync、同bytes讀回後才owner/request/event/record/active。bootstrap空dir邊界crash仍UNKNOWN，不換ID重買；old/partial/unknown全域HOLD，不自動migration／PID-age回收。
+2. **完整closed chain與terminal。** request／writer_ref／metadata／intent／event／record／active所有keys/types/原bytes/SHA、role-derived path、subject／authority／owner／request／sequence／previous／transition互綁；active也驗完整鏈，不能只驗單record。PREPARING1→CANCELLED2；歷史read為sync零寫。取消先驗完整own intent/before，再terminal event/record durable讀回，最後核exact own active／previous_record_ref→unlink＋dir fsync。terminal已成未釋可exact重試收尾，壞intent先拒而不是先unlink，foreign active保原。own歷史request/cancel NOOP與跨日／錄後收尾不重admission、不改bytes/time、不續權。
+3. **private permit與physical same-fd。** 同原`data/author-jobs/worker.lock`，NOFOLLOW逐祖先／末件、fd-only kernel flock，close不unlink。私有WeakMap綁root/PID/fd/dev/ino/generation/lifetime；nested只接受真live permit，每public mutation／機械leaf核held fd與named inode仍同。換named lock／alias／symlink／hardlink不得形成第二writer。所有regular讀沿已驗祖先fd，NOFOLLOW/NONBLOCK，核fd/named dev/ino/size/mtime/ctime/nlink與讀前後identity；SHA/parse同已驗Buffer，不reopen mutable pathname、FIFO不阻塞。建立各祖先亦dir-fsync/readback；unsupported平台typed拒，不靜默退回pathname。
+4. **strict JSON與typed失敗。** 沿accepted Friday機制取同raw UTF8／JSON.parse grammar＋decoded duplicate detection，不改Friday。BOM不能先被decoder吞掉；JSON外只允SP/HT/LF/CR；拒壞UTF8、nested/escaped duplicate、非finite，保合法pretty/key重排／escaped backslash與Unicode字串。合法`__proto__`保own-key／不污染prototype；K closed schema拒未知own key。`hasExactKeys`不靠繼承值過關。原request_id恰`/^\d{8}T\d{6}Z-[a-z0-9]{6,32}$/u`，不能沿before放寬。所有public critical按凍wire保name/code/critical/cause；cleanup保primary，無布林checker或clock/effect override。
+
+原resume O_EXCL/fsync、Friday同fd/parser、cowork own-token只供機械參考，不借其業務授權、不另journal。必須修真public producer→state/history consumer，不用新增拒絕分支遮合法正例。
+
+## 驗證／封版／交件
+
+Root封controller v2 **21301B／SHA73c6155703cb592c1be8ffb2ba8ffe983f1857b36a4cf6652cc7d4ece623125a**。本票獨立proof unit由Root填：**PLACEHOLDER_ROOT_UNIT**，不能沿tester unit洗輪。manifest max_dev4、dev_tests=final_tests兩新contract suite、required59／golden2、**require_all_cases_pass=true**；source_owner_paths/snapshot_paths恰W/JSON，tests/expected/accepted依賴由新dependency_ref Git pins凍結，不複製595份。
+
+- 每dev都跑同完整59，第一輪即真跨OS A reserve退出→B read/NOOP/cancel→C新owner→A history保C；同時涵蓋全部golden／durable barrier SIGKILL／terminal／drift／physical／JSON。不能只挑BOM或拒絕case，也不另跑compile/check/filter／舊37藏輪。所有suite指令只走Root固定capture；`node --version`是Root metadata，不增suite。
+- dev非零正常收至footer/exit，限剩明定額度修**產品**；HARNESS_ERROR／test bug交Root，不改tests、不自行加輪。EXECUTION_UNKNOWN／未reap／前intent無outcome先停launch，由Root核原件；metadata恢復不重跑source。超4dev或final後改版拒收。
+- freeze產品SHA後final只一次完整59。須全部PASS、0skip/filter/todo，EXPECTED_RED／NOT_REACHED／HARNESS_ERROR均不能Done。final前後產品pins一致，tests/fixture/expected自始至終同凍版。
+- 用既有test try/finally在teardown前留非空inventory／實際檔refs、PID/start/argv/真UTC/exit/cleanup、全部raw及59-case index。完整gzip/base64 payload／逐檔SHA與mode真還原，不只報archive hash。Root bootstrap先封精確raw exclude並核無tracked raw；只按v2 stage allowlist git add，跑metadata admission核cached bytes／outbound上限，禁止整proof樹或刪原件縮包。
+
+Done＝兩產品完整diff/API不變、所有59真PASS、同版final/case/raw/archive與source pins、Root／原Pi source窄接受；**只K checkpoint**，不簽P0／Desktop／同樹H2／native／正式。失敗保本票RED與具體斷點，無自動下一票；rollback只不採兩檔，已存在history／locks／原件不動。最後交Root，停改封版。
+
+
+## actual Desktop-provided capability Doc, converted正文metadata notrawUTF8 proof
+﻿{
+  "nonce": "fc9a6405e9b0",
+  "written_at_local": "2026-10-27 Asia/Taipei",
+  "scope": "一次接件能力讀回；未製稿、未開新對話、未改排程或登入設定",
+  "source_file": {
+    "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+    "file_id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+    "parent_folder_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+    "drive_metadata_mimeType": "application/json",
+    "drive_metadata_fileSize": 273
+  },
+  "tools_used": [
+    "mcp__Google_Drive__get_file_metadata",
+    "mcp__Google_Drive__download_file_content",
+    "Bash (base64 -d, wc -c, sha256sum, python3 -I)",
+    "mcp__Google_Drive__create_file"
+  ],
+  "raw_readback": {
+    "raw_bytes_obtained": true,
+    "method": "download_file_content 回傳 base64 原始內容，於容器內以 base64 -d 還原為檔案（非預覽、非轉換文字）",
+    "length_bytes": 273,
+    "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+    "sha256_prefix_matches_filename": true,
+    "length_matches_drive_metadata": true,
+    "trailing_newline": true,
+    "decoded_schema": "jcv-raw-preload-canary/v1",
+    "decoded_podcast_delivery_claim": false
+  },
+  "execution": {
+    "python": "可執行（python3 3.13.17）",
+    "bash": "可執行（GNU bash 5.2.21）",
+    "environment": "Anthropic 雲端容器（Claude Code remote，session origin = claude_ai_chat）；不是本機桌面版，也未連結本人電腦"
+  },
+  "native_ids": {
+    "run_id": null,
+    "session_id": "3233672d-c071-5353-afee-f01f6ba9abb8",
+    "remote_session_id": "cse_018F8YnQM393vnvF5npzqFeN",
+    "container_id": "container_01K1xdJHKJ2fFdgvCYPoAD6A",
+    "note": "ID 取自容器環境變數，屬平台自述，未經獨立驗證"
+  },
+  "limitations": [
+    "本文件依指示建立為 Google 文件，正文是轉換後格式，不等於原 UTF-8 bytes",
+    "沒有原生 run ID",
+    "寫稿交換區 session packet 仍未提供，本次不構成接線完成或可製稿"
+  ]
+}
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_K-PREDEV-ROUTE-20261027

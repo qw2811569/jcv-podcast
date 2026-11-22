@@ -1,0 +1,23 @@
+{
+  "owner": "CI-NATIVE-DESKTOP-20261026",
+  "controller_PID": 3155372,
+  "at_utc": "2026-10-26T15:23:16.524513+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-DESKTOP-20261026/root-release.json",
+    "bytes": 1225,
+    "sha256": "fb914d965eb6df72b28e00e62aa7f60c66a96975f68a6649f3e4070130fb0d15",
+    "dev": 2049,
+    "inode": 13658658,
+    "mtime_ns": 1793028193973821176
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-DESKTOP-20261026/actualstdin.txt",
+    "bytes": 86729,
+    "sha256": "9be9933f76b3cabb1db5e3e0b47ee20714cce40f87a68bbd2f61b51811426687",
+    "dev": 2049,
+    "inode": 13658655,
+    "mtime_ns": 1793028193645923413
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

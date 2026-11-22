@@ -1,0 +1,143 @@
+{
+  "schema": "c02-k2-normal-closed-contract-draft/v1",
+  "status": "ADOPTED_TOP_LEVELS_AND_RECIPE__AUXILIARY_REPRESENTATION_WAIT_ROOT_FINAL",
+  "ref_exact_keys": [
+    "path",
+    "bytes",
+    "sha256"
+  ],
+  "YearView": {
+    "exact_keys": [
+      "contract",
+      "profile",
+      "scope",
+      "source_as_of",
+      "exception_inventory",
+      "annual_ref",
+      "exceptions"
+    ],
+    "contract": "closure-bundle/v3",
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "scope": {
+      "market": "TWSE",
+      "calendar_year": 2026,
+      "from": "2026-01-01",
+      "through": "2026-12-31"
+    },
+    "source_as_of": "2026-10-24T01:58:52.525577+00:00",
+    "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+    "annual_ref": "actualunchanged3774Braw; parserandcoveragegate",
+    "exceptions": [
+      {
+        "date": "2026-10-23",
+        "closure": "FULL_DAY",
+        "sources": "exactlyoneTWSE+oneTPExdescriptorclosed15keys"
+      }
+    ],
+    "G": "SHA256 canonical producerYearViewbytes includingallrefs; nevercanonicalizeoldv2"
+  },
+  "Binding": {
+    "exact_keys": [
+      "contract",
+      "source_profile",
+      "view_ref",
+      "episode",
+      "registry_ref",
+      "registry_air_date",
+      "selection_date",
+      "purpose",
+      "required_calendar_range",
+      "policy_ref",
+      "authority_refs",
+      "source_cutoff_at",
+      "bound_at",
+      "previous_binding_ref"
+    ],
+    "contract": "episode-calendar-source-binding/v1",
+    "source_profile": "exactYearViewprofile",
+    "view_ref": "fulltripleG",
+    "episode": "ep68 syntheticfixture only",
+    "registry_ref": "normalproducerimmutable snapshot triple; see mainregistryproposal",
+    "registry_air_date": "2026-10-30",
+    "selection_date": "2026-10-30",
+    "purpose": [
+      "FORWARD_ISSUANCE",
+      "RECORDING_KNOWN_FACTS"
+    ],
+    "required_calendar_range": {
+      "from": "2026-10-26",
+      "through": "2026-11-06"
+    },
+    "policy_ref": "originaleffectivev3fulltriple; deriveoriginalversionfromJSONonlyforreadonlyAPIadapter",
+    "authority_refs": "exactoriginalauthoritytriples matched effectiveBASE→v2→v3lineage",
+    "source_cutoff_at": "2026-10-30T20:00:00+08:00 normalfixtureexample",
+    "bound_at": "actualnormalnow10/24, notfutureoverride",
+    "previous_binding_ref": "null firstbind; readonlypreviousref exactwhenused",
+    "B": "SHA256 canonical Binding bytes; immutable"
+  },
+  "Descriptor": {
+    "exact_keys": [
+      "issuer",
+      "market",
+      "source_type",
+      "id",
+      "url",
+      "affected_date",
+      "scope",
+      "published",
+      "retrieved_at",
+      "raw_ref",
+      "text_ref",
+      "retrieval",
+      "extraction",
+      "import_ref",
+      "adoption_ref"
+    ],
+    "published": {
+      "date": "2026-10-22",
+      "at": null,
+      "precision": "date"
+    },
+    "affected_date": "2026-10-23",
+    "scope": "FULL_DAY",
+    "TWSE": {
+      "issuer": "Taiwan Stock Exchange",
+      "market": "twse",
+      "source_type": "TWSE_CLOSURE_PDF",
+      "id": "8a8216d6a0fa351b01a1638507a10203",
+      "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf",
+      "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+      "retrieval": "ref pinned1903Breceipt, selector markets[market=twse], uniqueness+URL/status/bytes/SHA/freshRetrievedAt",
+      "extraction": "ref pinned183535Baudit, originals[id=twse_pdf] AND twse_pdf_extraction; rawPDFsha/text363Bsha/reuse relation exact"
+    },
+    "TPEx": {
+      "issuer": "Taipei Exchange",
+      "market": "tpex",
+      "source_type": "TPEX_CLOSURE_JSON",
+      "id": "23117",
+      "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117",
+      "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+      "retrieval": "samefullreceiptref selector markets[market=tpex], uniqueidentityandallfields",
+      "extraction": "audit originals[id=tpex_detail]; UTF8(JSONraw.data.content) exact470BHTMLtext/fullclosure semantics"
+    },
+    "import_ref": "normalcreateonlyfiveinputvalidatedreceipt, noG/Bcycle",
+    "adoption_ref": "normalexplicitprofilechosenreceipt+approvedprofilecontractref+fiveinputcensus+actualtime, noG/Bcycle; engineeringentry notowner/sourceaccepted"
+  },
+  "Consumer_descriptor": {
+    "exact_keys": [
+      "profile",
+      "binding_ref",
+      "view_generation"
+    ],
+    "binding_ref": "CALLERprovidedfulltriple; validatepath/bytes/SHA, do notstat-and-fill",
+    "view_generation": "B.view_ref.sha256 exactG"
+  },
+  "fresh_census": "G/B/pin/registry_snapshot + fixedcurrentregistryidentity + eachoriginalP/Qchainref + fiveinputs+retrieval/extraction/import/adoption+theirdependencies; fulltriplebeforeoriginalsemanticvalidators",
+  "Root_final_auxiliary_items": [
+    "retrieval/extraction nestedclosedrepresentation perselectors above",
+    "normalimport/adoptionreceipt exactkeys and deterministicpaths, noG/Bcycle",
+    "registry snapshot payload+fixedcurrentrowidentity rules",
+    "PIN exactschema/deterministicper-episode B path or ownedanchor supporting sameintent/deletedpin refusal",
+    "immutableG previous-generation append receipt representation outsideunchangedGtopkeys"
+  ]
+}

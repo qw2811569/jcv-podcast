@@ -1,0 +1,136 @@
+{
+  "schema": "k2-admission-order-native-negative-closeout/v1",
+  "at": "2026-10-24T13:45:34.657143+00:00",
+  "task": "task_e_6adcb3630b508323a91a62b4782cbe6b",
+  "native_status": "READY_IS_FINISHED_NOT_PROOF_PASS",
+  "full_fetch_count": 1,
+  "full_diff": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-full.diff",
+    "bytes": 515914,
+    "sha256": "a70c8aee2322e955987a481c6dc473f1300604bb80c6812eb425d612f1712d8f"
+  },
+  "native_blob_count": 34,
+  "all34_native_blobs_exact": true,
+  "delivery_manifest_33_files_exact": true,
+  "required_product_path_in_native_diff": false,
+  "scope": "all34 under authorized evidence prefix; no product helper path diff",
+  "proof_execution": {
+    "contract": "k2-admission-order-proof/v1",
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs",
+      "/workspace/jcv-podcast"
+    ],
+    "cwd": "/workspace/jcv-podcast",
+    "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "node": "v22.22.2",
+    "pid": 5817,
+    "ppid": 5193,
+    "platform": "linux",
+    "arch": "x64",
+    "hostname": "488a81298ada",
+    "started_at": "2026-10-24T13:34:12.022Z",
+    "status": "FAIL",
+    "finished_at": "2026-10-24T13:34:12.131Z",
+    "error": {
+      "name": "Error",
+      "code": null,
+      "critical": null,
+      "message": "TPEx content token was not unique",
+      "stack": "Error: TPEx content token was not unique\n    at assert (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:21:64)\n    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:69:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+      "cause": null
+    }
+  },
+  "actual_receipt": {
+    "contract": "k2-admission-order-actual-receipt/v1",
+    "status": "FAIL",
+    "actual": {
+      "name": "Error",
+      "code": null,
+      "critical": null,
+      "message": "TPEx content token was not unique",
+      "stack": "Error: TPEx content token was not unique\n    at assert (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:21:64)\n    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:69:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+      "cause": null
+    }
+  },
+  "proof_exit_code_numeric_receipt": null,
+  "proof_stop": "setup assertion proof.mjs:69 before raw write at70; no admission guard reached",
+  "normal_factory_inputs13_match_remote_seed": true,
+  "normal_five_inputs_and_receipt_audit_fullrefs_exact": true,
+  "normal_seven_artifact_refs": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/normal-import.json",
+      "bytes": 1366,
+      "sha256": "028d7a46c1e1cfdc43ba207e25a40fd32cef21f0ccff64d13b74a0d0e67f2fb0"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/profile-adoption.json",
+      "bytes": 1510,
+      "sha256": "af43b47b59fe30009c2eb9c694b5f991c9d913cd5b6e9600c493980aa723e9fe"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/registry-snapshot.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/year-view.json",
+      "bytes": 4702,
+      "sha256": "24eeff0dc70851cc675b3558eb9c8c232155cdbcaefbdb89571ce77e1686f9ba"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1525,
+      "sha256": "6c145bd86dd62859798daff1b51ab967dbea7c29123c64f8186b2d5cdc8df519"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/intent.json",
+      "bytes": 390,
+      "sha256": "14a2bc114e63e4f2629c5055c7b6dd82b0ee33fd59f3a332a1edca70100277b6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/normal-bank/data/calendar-source-bindings/ep68/pin.json",
+      "bytes": 348,
+      "sha256": "552574a4fef92f21cfff8c66e7c8532f042c8e5da4c3cbcfd11dd111dc55130c"
+    }
+  ],
+  "mutated_bank_present": false,
+  "mutated_counterexample_complete": false,
+  "README_claims_success_but_execution_FAIL": true,
+  "captured_helper": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+    "bytes": 34358,
+    "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc"
+  },
+  "captured_helper_equals_source_after": true,
+  "captured_proof": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/proof.mjs",
+    "bytes": 11475,
+    "sha256": "400980a4cf565f4811f70930d513356ca4dcbd1b83a4508cea7e4e295f9a5e7e"
+  },
+  "captured_proof_equals_executed_proof": true,
+  "captured_helper_diff_hunks": 2,
+  "pure_byte_requirement_review_concern": {
+    "predicate": "assertAdmittedInputs",
+    "calls_readRef_with_json_for_annual_and_tpex_raw": true,
+    "boundary": "Static concern against no-new-JSON pure-byte brief; Root/original Pi may review captured source. Not dynamically tested guard proof."
+  },
+  "recovery": "HELD_NO_HELPER_OR_EVIDENCE_APPLIED_TO_K2_WT; exact native originals retained in controller review directory",
+  "K2_helper_still_original": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.mjs",
+    "bytes": 34204,
+    "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f"
+  },
+  "preserved": {
+    "VS87_SHA_inode_and_index_exact": true,
+    "d586_index_file_SHA_unchanged": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "all17_authorized_physical_observations_unchanged": true,
+    "U2_28041_7560_exact": true,
+    "F_19979_b94a_exact": true,
+    "historical_U1_U2_F_original_directories_not_written": true
+  },
+  "controller_product_proof_tests": 0,
+  "self_fix_rerun_resubmit_Pi_newWT": 0,
+  "source_accepted": false,
+  "full92_S2_43_CI_native_formal": false
+}

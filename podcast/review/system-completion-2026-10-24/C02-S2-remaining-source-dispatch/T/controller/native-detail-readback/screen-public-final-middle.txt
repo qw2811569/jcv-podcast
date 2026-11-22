@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 100%──────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  │   -missed.mjs`                                            │       │
+│  [PEND│  │ • ✅ `node --check podcast/tools/settle-research-mainlin  │       │
+│  jcv-p│  │   .mjs`                                                   │       │
+│  no di│  │ • ✅ `node --check podcast/tools/compute-verdicts.mjs`    │       │
+│       │  │ • ❌ `node --test --test-concurrency=1 podcast/tools      │       │
+│  [PEND│  │   /record-research-mainline-missed.test.mjs podcast/tool  │       │
+│  jcv-p│  │   /settle-research-mainline.test.mjs podcast/tools/compu  │       │
+│  no di│  │   -verdicts.test.mjs` — final frozen run reported **17    │       │
+│       │  │   passed, 36 failed**. The failures are concentrated in   │       │
+│  [PEND│  │   `compute-verdicts`’ temporary dependency-closure fixtu  │       │
+│  jcv-p│  │   , which do not copy the newly imported `podcast/tools/  │       │
+│  no di│  │   /calendar-source-binding.mjs`; the bound MISSED drift   │       │
+│       │  │   regression and existing MISSED/settlement cases shown   │       │
+│       │  │   the final output passed. No post-final repair or rerun  │       │
+│       │  │   was performed, as required.                             │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+
