@@ -4227,3 +4227,33 @@ for (const [label, packet] of [
     assert.throws(() => methodBuild(fixture, 'fri', 'research'), /valuation_v1_stations 必須是/u)
   })
 }
+
+
+test('bug45 RED：真 producer brief 必須傳入已 pin TWSE 原件與完整休市日', t => {
+  const f = makeCodeFirstWedFixture(t)
+  const relative = `${f.episodeArg}/research-mainline-trading-calendar-2026-09-09.json`
+  fs.copyFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.root, relative))
+  const brief = buildCoworkBrief({ podcastDir: f.root, episodeArg: f.episodeArg, phase: 'research' })
+  assert.ok(brief.guardrails.source_policy.some(line => line.includes('checkpoint-policy/v1:')))
+  const input = brief.required_inputs.find(row => row.path === relative)
+  assert.equal(input?.sha256, sha256File(path.join(f.root, relative)))
+  assert.ok(brief.guardrails.source_policy.some(line => line.includes('2026-10-26(Mon)') && line.includes(input.sha256)))
+})
+
+
+test('bug45 legacy：consumed research brief 不帶 policy 時，晚到 calendar 仍可 exact bytes 重建', t => {
+  const f = makeCodeFirstWedFixture(t, 59)
+  fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(f.root, 'course-transfer-current.md'))
+  const options = { podcastDir: f.root, episodeArg: f.episodeArg, phase: 'research' }
+  const brief = buildCoworkBrief(options)
+  assert.equal(brief.guardrails.source_policy.some(line => line.startsWith('checkpoint-policy/v1:')), false)
+  writeCoworkBrief({ podcastDir: f.root, brief })
+  freezeResearch(f)
+  const original = fs.readFileSync(path.join(f.root, f.episodeArg, 'cowork/brief.research.json'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.root, f.episodeArg, 'research-mainline-trading-calendar-2026-09-09.json'))
+  const rebuilt = buildCoworkBrief(options)
+  assert.ok(original.equals(Buffer.from(`${JSON.stringify(rebuilt, null, 2)}\n`)))
+  assert.equal(writeCoworkBrief({ podcastDir: f.root, brief: rebuilt }).changed, false)
+  const checked = checkCoworkBrief(options)
+  assert.equal(checked.ok, true, checked.errors.join('\n'))
+})

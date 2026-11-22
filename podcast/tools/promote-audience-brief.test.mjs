@@ -311,11 +311,12 @@ async function briefFixtureHelpers(t) {
   return helpers
 }
 
-async function realWednesday(t, { authorWritesBrief }) {
+async function realWednesday(t, { authorWritesBrief, checkpointFlow = false }) {
   const helpers = await briefFixtureHelpers(t)
   const fixture = helpers.makeCodeFirstWedFixture(t, 59)
   const root = fixture.root
   const ep = 'ep59'
+  if (checkpointFlow) fs.copyFileSync(path.join(TOOLS, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(root, ep, 'research-mainline-trading-calendar-2026-09-09.json'))
   fs.copyFileSync(path.join(TOOLS, '../course-transfer-current.md'), path.join(root, 'course-transfer-current.md'))
   fs.writeFileSync(path.join(root, 'audience-and-tone.md'), CANONICAL_METHOD_DOCS['audience-and-tone.md'])
   writeCoworkBrief({ podcastDir: root, brief: buildCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research' }) })
@@ -324,13 +325,27 @@ async function realWednesday(t, { authorWritesBrief }) {
   const baseline = researchCli()
   assert.equal(baseline.status, 0, `基準線必須先綠：${baseline.stderr}`)
   const researchBriefBytes = fs.readFileSync(path.join(root, ep, 'cowork/brief.research.json'))
+  if (checkpointFlow) {
+    // 這是全新 brief：同年官方 calendar 原件合理啟 policy，不能靠舊 air_date 略過新 gate。
+    const research = JSON.parse(researchBriefBytes)
+    assert.equal(research.air_date, '2026-09-09')
+    assert.ok(research.guardrails.source_policy.some(line => line.startsWith('checkpoint-policy/v1:')))
+    const relative = `${ep}/research-mainline-trading-calendar-2026-09-09.json`
+    const input = research.required_inputs.find(row => row.path === relative)
+    assert.equal(input?.sha256, sha(fs.readFileSync(path.join(root, relative))))
+  }
 
   const prompts = []
+  const modelContexts = []
   const toolRuns = []
+  let checkpointAudience = null
   const model = async (file, args, options) => {
     assert.equal(file, '/bin/bash')
     const prompt = fs.readFileSync(args.at(-1), 'utf8')
     prompts.push(prompt)
+    const contextPath = /(\S+\/context-[^\s（]+?\.json)/u.exec(prompt)?.[1]
+    assert.ok(contextPath, '真 prompt 必須指向 authorContext 語意視圖')
+    modelContexts.push(JSON.parse(fs.readFileSync(contextPath, 'utf8')))
     options.onSpawn?.({ pid: 4242, pgid: 4242 })
     const staged = relative => path.join(root, ep, 'cowork/staged', relative)
     if (prompt.includes('本輪只交研究階段')) {
@@ -341,9 +356,16 @@ async function realWednesday(t, { authorWritesBrief }) {
       if (authorWritesBrief) {
         const values = audienceValuesFromPrompt(prompt, { root, episode: ep })
         assert.ok(values, 'research prompt 必須帶程式算值')
-        fs.writeFileSync(staged('audience-brief.json'), briefBytes(audienceBriefFromValues(values, { episode: ep })))
+        checkpointAudience = audienceBriefFromValues(values, { episode: ep, checkpoint: '2026-10-27(Tue) 收盤觀察台股量價' })
+        if (checkpointFlow) checkpointAudience.next_public_checkpoint = '2026-10-26(Mon) 收盤觀察台股股價'
+        fs.writeFileSync(staged('audience-brief.json'), briefBytes(checkpointAudience))
       }
     } else {
+      if (checkpointFlow) {
+        assert.match(prompt, /2026-10-27\(Tue\)/u, '真 author 必須把 BLOCK 與候選送回下一次模型呼叫')
+        checkpointAudience.next_public_checkpoint = '2026-10-27(Tue) 收盤觀察台股股價'
+        fs.writeFileSync(staged('audience-brief.json'), JSON.stringify(checkpointAudience))
+      }
       fs.writeFileSync(staged('broadcast-script.md'), '# 第一段 大盤週報\n')
       fs.writeFileSync(staged('title-and-description.md'), '# 標題\n')
     }
@@ -374,7 +396,7 @@ async function realWednesday(t, { authorWritesBrief }) {
     publicContext: () => ({ episode: ep, podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } }),
     diskSpace: () => ({ ok: true, min_free_bytes: 1, checks: [] }),
   })
-  return { root, ep, result, prompts, toolRuns, researchCli, researchBriefBytes }
+  return { root, ep, result, prompts, modelContexts, toolRuns, researchCli, researchBriefBytes }
 }
 
 test('真 consumer：EP59 週三研究呼叫交 brief → 真 writing prepare → 升格；升格後真 check-cowork-brief research CLI 仍綠', async t => {
@@ -429,3 +451,60 @@ test('真 consumer：主筆沒交 brief，研究／writing prepare／寫稿照�
   assert.equal(without.researchCli().status, 0)
   assert.match(without.prompts[1], /受眾 brief 尚未升格（上次升格結果 MISSING/u)
 })
+
+
+test('bug45 RED：audience 休市 checkpoint 必須擋下，不得寫 canonical', t => {
+  const f = unitRoot(t, { slot: 'fri', ep: 'ep66' })
+  const registry = JSON.parse(f.read('episode-registry.json'))
+  registry.episodes.ep66.air_date = '2026-10-23'
+  f.write('episode-registry.json', registry)
+  f.write('ep66/research-mainline-trading-calendar-2026-10-23.json', fs.readFileSync(path.join(TOOLS, 'fixtures/research-mainline/twse-holiday-schedule-2026.json')))
+  const brief = audienceBriefFromValues(f.values, { episode: 'ep66' })
+  brief.next_public_checkpoint = '2026-10-26(Mon) 收盤觀察台股股價'
+  const producer = f.stage(brief)
+  const blocked = f.promote({ producers: [producer] })
+  assert.equal(blocked.status, 'INVALID')
+  assert.equal(f.has(f.canonical), false)
+  assert.ok(blocked.errors.some(x => x.includes('2026-10-27(Tue)')))
+})
+
+
+test('bug45 RED2：真 brief → authorContext → staged → BLOCK候選 → 重交 → guarded promoter → canonical → card consumer', async t => {
+  const run = await realWednesday(t, { authorWritesBrief: true, checkpointFlow: true })
+  const promotions = run.result.steps.filter(step => step.label === 'audience-brief-promotion')
+  assert.deepEqual(promotions.map(step => step.status), ['INVALID', 'PROMOTED'], JSON.stringify(run.result))
+  assert.ok(run.modelContexts[0].contract.guardrails.source_policy.some(line => line.startsWith('checkpoint-policy/v1:')))
+  assert.ok(run.modelContexts[0].contract.guardrails.source_policy.some(line => line.includes('2026-10-26(Mon)')))
+  assert.ok(run.modelContexts[0].contract.required_inputs.some(input => input.role === 'checkpoint_trading_calendar'))
+  const canonical = fs.readFileSync(path.join(run.root, run.ep, 'audience-brief.json'))
+  const staged = fs.readFileSync(path.join(run.root, run.ep, 'cowork/staged/audience-brief.json'))
+  assert.ok(canonical.equals(staged), 'compact JSON 必須 exact bytes，不重排')
+  const receipt = JSON.parse(fs.readFileSync(path.join(run.root, run.ep, AUDIENCE_BRIEF_PROMOTION_RECEIPT)))
+  assert.equal(receipt.staged.sha256, receipt.canonical.sha256)
+  assert.equal(receipt.checkpoint_normalization.original_sha256, sha(canonical))
+  assert.equal(receipt.producer.phase, 'writing')
+  assert.equal(run.researchCli().status, 0)
+  const card = await runCardJob({ podcastDir: run.root, workspaceRoot: run.root, episodeArg: run.ep, now: new Date('2026-09-30T08:45:00Z'), check: true })
+  assert.notEqual(card.waiting_inputs?.[0]?.role, 'episode_editorial', JSON.stringify(card))
+})
+
+
+for (const text of ['2026-10-26(Mon) 恒生指數收盤觀察', '2026-10-27(Tue) NASDAQ收盤觀察', '2026-10-27(Tue) 台股收盤後，次一個交易日再驗證']) {
+  test(`pre-review：真 audience promoter 拒絕且不寫 canonical ${text}`, t => {
+    const f = unitRoot(t, { slot: 'fri', ep: 'ep66' })
+    const registry = JSON.parse(f.read('episode-registry.json'))
+    registry.episodes.ep66.air_date = '2026-10-23'
+    f.write('episode-registry.json', registry)
+    f.write('ep66/research-mainline-trading-calendar-2026-10-23.json', fs.readFileSync(path.join(TOOLS, 'fixtures/research-mainline/twse-holiday-schedule-2026.json')))
+    const brief = audienceBriefFromValues(f.values, { episode: 'ep66' })
+    brief.next_public_checkpoint = text
+    const producer = f.stage(brief)
+    const before = f.read(f.staged)
+    const result = f.promote({ producers: [producer] })
+    assert.equal(result.status, 'INVALID')
+    assert.equal(f.has(f.canonical), false)
+    assert.equal(f.has(f.receipt), false)
+    assert.ok(f.read(f.staged).equals(before))
+    assert.equal(result.checkpoint_normalization, undefined)
+  })
+}

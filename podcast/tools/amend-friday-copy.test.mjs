@@ -1,3 +1,4 @@
+import {bindResearchCardOwner} from './lib/research-card-lane.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -10,10 +11,10 @@ import { prepareFridayRelease } from './prepare-friday-release.mjs'
 import { inspectCardSets, runCardJob } from './run-podcast-card-job.mjs'
 const sha = b => crypto.createHash('sha256').update(b).digest('hex')
 const json = x => JSON.stringify(x, null, 2) + '\n'
-function fixture(t) {
+function fixture(t,{scoped=false}={}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'copy-amend-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const ep = 'ep62', dir = `${ep}/下週族群風向`, job = `data/card-jobs/${ep}`
+  const ep = 'ep62', dir = `${ep}/下週族群風向`, job = scoped ? bindResearchCardOwner(root,ep).directory : `data/card-jobs/${ep}`
   const write = (rel,b) => { fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true}); fs.writeFileSync(path.join(root,rel),b) }
   const read = rel => fs.readFileSync(path.join(root,rel))
   const html = `${dir}/EP62-下週族群風向.html`, card = `${dir}/card-data.json`, png = `${dir}/EP62-下週族群風向-01-封面.png`
@@ -205,4 +206,13 @@ test('來源 basename 固定綁當集路徑，根目錄同名檔不能遮蔽選�
  const card=JSON.parse(f.read(f.card));card.generated_from['selection-preflight.json']=sha(f.read(source));f.write(f.card,json(card))
  const release=JSON.parse(f.read(`${f.job}/friday-release.jsonl`));release.outputs[f.card]=sha(f.read(f.card));f.write(`${f.job}/friday-release.jsonl`,JSON.stringify(release)+'\n')
  const a=f.accept();assert.ok(Object.hasOwn(a.acceptance.protected_sha256,source));assert.ok(!Object.hasOwn(a.acceptance.protected_sha256,'selection-preflight.json'))
+})
+
+test('research lane release and later copy amendment share one fixed resolver and preserve original journal',t=>{
+ const f=fixture(t,{scoped:true}),a=f.accept(),original=f.read(`${f.job}/friday-release.jsonl`)
+ assert.equal(f.run(a).status,'AMENDED')
+ const view=resolveFridayCopy({podcastDir:f.root,episodeArg:f.ep})
+ assert.equal(view.chain_path,`${f.job}/friday-copy-amendments.jsonl`)
+ assert.deepEqual(f.read(`${f.job}/friday-release.jsonl`),original)
+ assert.equal(fs.existsSync(path.join(f.root,'data/card-jobs/ep62/friday-release.jsonl')),false)
 })

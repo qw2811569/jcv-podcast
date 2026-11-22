@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import {
+  CHECKPOINT_RULE, checkpointDateLabel, loadCheckpointCalendar, nextCheckpointTradingDay,
+  normalizeCheckpointDocument, inspectCheckpointDocument,
+} from './trading-checkpoint.mjs'
+import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+
+const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'))
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+function fixture(t, airDate = '2026-10-23') {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const write = (relative, value) => {
+    const file = path.join(root, relative)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, Buffer.isBuffer(value) || typeof value === 'string' ? value : JSON.stringify(value))
+  }
+  const context = { podcastDir: root, episodeArg: 'ep66', airDate }
+  const relative = `ep66/research-mainline-trading-calendar-${airDate}.json`
+  write(relative, OFFICIAL)
+  const load = () => loadCheckpointCalendar(context)
+  const pin = () => {
+    const { ref } = load()
+    const brief = { guardrails: { source_policy: [CHECKPOINT_RULE, `checkpoint CALENDAR 原件：${JSON.stringify(ref)}；原件`] }, required_inputs: [{ role: 'checkpoint_trading_calendar', path: ref.path, sha256: ref.sha256 }] }
+    write('ep66/cowork/brief.research.json', brief)
+    return brief
+  }
+  return { root, write, relative, context, load, pin,
+    audience: text => normalizeCheckpointDocument(Buffer.from(JSON.stringify({ next_public_checkpoint: text })), { ...context, kind: 'audience' }),
+    events: (text, checkpoint = '2026-10-26', date = '2026-10-26') => normalizeCheckpointDocument(Buffer.from(JSON.stringify({ schema_version: 'friday-event-forward/v1', events: [{ date, checkpoint, stance: text }] })), { ...context, kind: 'events' }),
+  }
+}
+
+test('TWSE 原件 2026-10-26(Mon) → 2026-10-27(Tue)，逐列以 Date 核對完整年星期', t => {
+  const f = fixture(t)
+  const { calendar } = f.load()
+  assert.equal(calendar.sha256, sha(OFFICIAL))
+  for (const row of JSON.parse(OFFICIAL)) {
+    const iso = `${Number(row.Date.slice(0, 3)) + 1911}-${row.Date.slice(3, 5)}-${row.Date.slice(5, 7)}`
+    assert.match(checkpointDateLabel(iso), /^2026-\d{2}-\d{2}\((?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\)$/u)
+    assert.equal('日一二三四五六'[new Date(`${iso}T00:00:00Z`).getUTCDay()], row.Weekday)
+  }
+  assert.equal(nextCheckpointTradingDay(calendar, '2026-10-26'), '2026-10-27')
+  assert.equal(nextCheckpointTradingDay(calendar, '2026-10-27'), '2026-10-27')
+  assert.throws(() => nextCheckpointTradingDay(calendar, '2027-01-01'), /只涵蓋/u)
+  assert.throws(() => nextCheckpointTradingDay({}, '2026-10-26'), /原始 bytes/u)
+})
+
+for (const raw of ['[]', '{}', '{invalid', JSON.stringify([{ Name: '未知', Date: '1151026', Weekday: '一', Description: '' }])]) {
+  test(`calendar 缺失／invalid failclosed ${raw}`, t => {
+    const f = fixture(t)
+    f.write(f.relative, raw)
+    assert.throws(f.load)
+  })
+}
+
+test('calendar 缺檔、缺年、symlink failclosed', t => {
+  const f = fixture(t)
+  fs.unlinkSync(path.join(f.root, f.relative))
+  assert.throws(f.load, /缺 TWSE/u)
+  f.write(f.relative, OFFICIAL.toString().replaceAll('115', '114'))
+  assert.throws(f.load)
+  fs.unlinkSync(path.join(f.root, f.relative))
+  f.write('calendar.json', OFFICIAL)
+  fs.symlinkSync(path.join(f.root, 'calendar.json'), path.join(f.root, f.relative))
+  assert.throws(f.load, /symlink/u)
+})
+
+test('已 pin 原件 path／SHA 不隨晚到同集檔換綁，來源漂移即 BLOCK', t => {
+  const f = fixture(t, '2026-10-21')
+  fs.unlinkSync(path.join(f.root, f.relative))
+  f.write('episode-registry.json', { episodes: { ep64: { slot_type: 'fri', air_date: '2026-10-16', status: 'published' } } })
+  const prior = 'ep64/research-mainline-trading-calendar-2026-10-16.json'
+  f.write(prior, OFFICIAL)
+  const brief = f.pin()
+  assert.equal(f.load().ref.path, prior)
+  f.write(f.relative, Buffer.from(`${OFFICIAL}\n`))
+  assert.equal(f.load().ref.path, prior)
+  f.write(prior, Buffer.from(`${OFFICIAL}\n`))
+  assert.throws(f.load, /SHA drift/u)
+  f.write(prior, OFFICIAL)
+  brief.guardrails.source_policy[1] = brief.guardrails.source_policy[1].replace('https://openapi.twse.com.tw', 'https://example.com')
+  f.write('ep66/cowork/brief.research.json', brief)
+  assert.throws(f.load, /ref invalid/u)
+})
+
+test('pin 缺來源、receipt SHA、年份或重複都拒絕，不退回 discovery', t => {
+  const f = fixture(t)
+  const brief = f.pin()
+  fs.unlinkSync(path.join(f.root, f.relative))
+  assert.throws(f.load, /原件缺失/u)
+  f.write(f.relative, OFFICIAL)
+  const missingInput = structuredClone(brief)
+  missingInput.required_inputs = []
+  f.write('ep66/cowork/brief.research.json', missingInput)
+  assert.throws(f.load, /required_inputs/u)
+  const missingPin = structuredClone(brief)
+  missingPin.guardrails.source_policy.pop()
+  f.write('ep66/cowork/brief.research.json', missingPin)
+  assert.throws(f.load, /缺 CALENDAR pin/u)
+  const duplicate = structuredClone(brief)
+  duplicate.guardrails.source_policy.push(duplicate.guardrails.source_policy[1])
+  f.write('ep66/cowork/brief.research.json', duplicate)
+  assert.throws(f.load, /不得重複/u)
+})
+
+test('Wednesday 最近同年度 Friday 缺件不可跳回更舊或跨年', t => {
+  const f = fixture(t, '2026-10-21')
+  fs.unlinkSync(path.join(f.root, f.relative))
+  f.write('episode-registry.json', { episodes: {
+    ep60: { slot_type: 'fri', air_date: '2025-12-26' }, ep62: { slot_type: 'fri', air_date: '2026-10-09' }, ep64: { slot_type: 'fri', air_date: '2026-10-16' },
+  } })
+  f.write('ep62/research-mainline-trading-calendar-2026-10-09.json', OFFICIAL)
+  assert.throws(f.load, /缺 TWSE/u)
+})
+
+for (const text of ['PMI於2026-10-26(Mon)公布', '2026-10-26(Mon) 選舉舉行', '2026-10-24(Sat) 公告', '2026-10-26(Mon) 休市補假']) {
+  test(`純公告日保留原日 ${text}`, t => {
+    const f = fixture(t)
+    const result = f.audience(text)
+    assert.equal(result.document.next_public_checkpoint, text)
+    assert.ok(result.bytes.equals(Buffer.from(JSON.stringify({ next_public_checkpoint: text }))))
+  })
+}
+
+test('event.date 保留公布日，checkpoint 明確另寫開市日，canonical 重算 provenance', t => {
+  const f = fixture(t)
+  const result = f.events('2026-10-26(Mon) PMI公布；2026-10-27(Tue) 收盤觀察台股股價。', '2026-10-27')
+  assert.equal(result.document.events[0].date, '2026-10-26')
+  assert.equal(result.document.events[0].checkpoint, '2026-10-27')
+  assert.deepEqual(inspectCheckpointDocument(result.document, f.context), [])
+  result.document.events[0].checkpoint = '2026-10-26'
+  assert.match(inspectCheckpointDocument(result.document, f.context).join(), /provenance drift/u)
+})
+
+for (const text of [
+  '2026-10-26(週一) 收盤觀察股價', '2026-10-26 (Mon) 收盤觀察股價', '2026-10-26(Monday) 收盤觀察股價',
+  '週一收盤觀察股價', '26日收盤觀察股價', '10-26收盤觀察股價', '２０２６－１０－２６收盤觀察股價',
+  '2026-10-23(Fri) 公布；兩週後收盤觀察股價', '2026-10-23(Fri) 公布；隔週一觀察股價',
+  '2026-10-23(Fri) 公布；過兩天觀察股價', '2026-10-23(Fri) 公布；週末後觀察股價',
+  '2026-10-23(Fri) 公布；10.26觀察股價', '2026-10-23(Fri) 公布；10月底觀察股價',
+  '2027-01-01(Fri) 公布', '2026-02-30(Mon) 公布', '2026-10-26(Tue) 公布',
+  '2026-10-26(Mon) 美股收盤觀察股價',
+  'PMI於2026-10-26(Mon)公布，收盤觀察台股股價',
+]) {
+  test(`非標準、混寫、相對或未知年 failclosed ${text}`, t => assert.throws(() => fixture(t).audience(text)))
+}
+
+for (const text of [
+  '2026-11-10(Tue) 前公布的十月營收',
+  '2026-10-27(Tue) 台股收盤比較九月營收與七、八月平均及十一月拉貨',
+  '2026-10-27(Tue) 台股收盤觀察20日均線、庫存週轉周期與10-20%成長區間',
+  '2026-10-27(Tue) 台股觀察法說後外資買賣超是否轉正',
+]) {
+  test(`期間及指標不誤當缺年份日期 ${text}`, t => assert.equal(fixture(t).audience(text).document.next_public_checkpoint, text))
+}
+
+test('事件 checkpoint 沒有對應日期動作不從另一公布日推斷', t => {
+  const f = fixture(t)
+  assert.throws(() => f.events('2026-10-23(Fri) 公布', '2026-10-26'), /必須明寫 checkpoint/u)
+  assert.throws(() => f.events('2026-10-26(Mon) 公布；收盤觀察股價'), /分句/u)
+})
+
+test('legacy brief 不帶 policy 原始 bytes 保留，不追改已消費歷史', t => {
+  const f = fixture(t)
+  f.write('ep66/cowork/brief.research.json', { guardrails: { source_policy: [] } })
+  const bytes = Buffer.from('{"next_public_checkpoint":"下週一"}')
+  fs.unlinkSync(path.join(f.root, f.relative))
+  const legacy = normalizeCheckpointDocument(bytes, { ...f.context, kind: 'audience' })
+  assert.ok(legacy.bytes.equals(bytes))
+  assert.equal(legacy.provenance, null)
+})
+
+
+for (const relative of ['下個月', '隔月', '明年', '月底', '月初', '兩個禮拜後', '明晚']) {
+  test(`bug45 RED3：同句相對時間也必須拒絕 ${relative}`, t => {
+    const f = fixture(t)
+    assert.throws(() => f.audience(`2026-10-27(Tue) 收盤觀察台股股價，${relative}再觀察股價`), /checkpoint/u)
+  })
+}
+
+for (const text of [
+  '2026-10-27(Tue) 台股收盤觀察EPS1.5元與毛利率10.2%',
+  '2026-10-27(Tue) 台股收盤觀察成交額10.26億元與本益比12.5倍',
+]) {
+  test(`bug45 RED4：小數金額與百分比不能當省年日期 ${text}`, t => {
+    assert.equal(fixture(t).audience(text).document.next_public_checkpoint, text)
+  })
+}
+
+
+for (const market of ['恒生指數', 'NASDAQ', '新加坡海峽指數', '']) {
+  for (const date of ['2026-10-26', '2026-10-27']) {
+    test(`pre-review：未有台股市場契約不得放行或提供 TWSE 候選 ${market || '市場不明'} ${checkpointDateLabel(date)}`, t => {
+      const f = fixture(t)
+      const text = `${checkpointDateLabel(date)} ${market}收盤觀察`
+      for (const run of [() => f.audience(text), () => f.events(text, date)]) {
+        assert.throws(run, error => {
+          assert.equal(error.checkpoint_normalization, undefined, '非台股不能取得 TWSE 順延提案')
+          assert.match(error.message, /台股|TWSE/u)
+          return true
+        })
+      }
+    })
+  }
+}
+
+for (const schema of ['friday-event-forward/v1', 'friday-event-review/v3']) {
+  for (const text of ['台股半個月後收盤觀察', '台股隔週收盤驗證', '台股收盤觀察']) {
+    test(`pre-review：每句自帶完整日期，不借獨立 checkpoint ${schema} ${text}`, t => {
+      const f = fixture(t)
+      const key = schema === 'friday-event-review/v3' ? 'updated_view' : 'stance'
+      const run = action => normalizeCheckpointDocument(Buffer.from(JSON.stringify({ schema_version: schema,
+        events: [{ date: '2026-10-26', checkpoint: '2026-10-27', [key]: action }],
+      })), { ...f.context, kind: 'events' })
+      assert.throws(() => run(text), /完整日期|日期缺年份/u)
+      assert.equal(run('2026-10-27(Tue) 台股收盤觀察').document.events[0].checkpoint, '2026-10-27')
+      assert.throws(() => run('2026-10-28(Wed) 台股收盤觀察'), /必須明寫 checkpoint/u)
+    })
+  }
+}
+
+for (const relative of ['次一個交易日', '下一個交易日', '半個月後', '隔週']) {
+  test(`pre-review：完整日期同句明確相對動作仍 BLOCK ${relative}`, t => {
+    const f = fixture(t)
+    const text = `2026-10-27(Tue) 台股收盤後，${relative}再驗證`
+    assert.throws(() => f.audience(text), /checkpoint/u)
+    assert.throws(() => f.events(text, '2026-10-27'), /checkpoint/u)
+  })
+}
+
+for (const market of ['台股', 'TWSE']) {
+  test(`pre-review：明確 ${market} 休市回候選、開市保留 exact bytes`, t => {
+    const f = fixture(t)
+    assert.throws(() => f.audience(`2026-10-26(Mon) ${market}收盤觀察`), error => {
+      assert.equal(error.checkpoint_normalization.candidates[0].if_trading_observation, '2026-10-27')
+      return true
+    })
+    const text = `2026-10-27(Tue) ${market}收盤觀察20日均線及法說後外資買賣超`
+    assert.equal(f.audience(text).document.next_public_checkpoint, text)
+  })
+}
+
+for (const text of ['2026-10-24(Sat) 美國PMI公布', '2026-10-25(Sun) Fed演說', '2026-10-26(Mon) NASDAQ公告']) {
+  test(`pre-review：純 calendar 含外國來源與週末仍保留原日 ${text}`, t => {
+    const f = fixture(t)
+    assert.equal(f.audience(text).document.next_public_checkpoint, text)
+    const date = text.slice(0, 10)
+    const result = f.events(text, date, date)
+    assert.equal(result.document.events[0].date, date)
+    assert.equal(result.document.events[0].checkpoint, date)
+  })
+}

@@ -5,3 +5,5 @@ export const FIRST_GENERIC_RELEASE_EPISODE = 60
 export const RELEASE_RECEIPT = 'friday-release.jsonl'
 export const DRAFT_MARKER = 'data-draft="true" data-release-ready="false"'
 export const releaseMarker = (issueDate) => `data-draft="false" data-release-ready="true" data-issued-at="${issueDate}"`
+
+export { resolveFridayCardLifecycle } from './research-card-lane.mjs'

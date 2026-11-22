@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { inspectCheckpointDocument } from './lib/trading-checkpoint.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './lib/previous-friday.mjs'
 
@@ -785,6 +786,9 @@ export function inspectFridayEventDocuments({ review, forward, contract, podcast
   if (draft !== null && typeof draft !== 'string') throw new TypeError('draft 必須是 string 或 null')
   const issues = []
   if (contract.slotType !== 'fri') return [`${contract.episodeArg} 不是 Friday 集型`]
+  for (const document of [review, forward]) issues.push(...inspectCheckpointDocument(document, {
+    podcastDir, episodeArg: contract.episodeArg, airDate: contract.registry.air_date,
+  }))
   inspectReview({ review, contract, podcastDir, draft, issues })
   inspectForward({ forward, contract, draft, issues })
   if (draft !== null) issues.push(...inspectFridayOutlookBlock(draft, contract))
