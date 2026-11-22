@@ -1,0 +1,35 @@
+{
+  "scope": "OFFLINE_ENTRY_ONLY_COUNTERFACTUAL; no source edit; not an accepted implementation",
+  "source_sha256": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7",
+  "entry": {
+    "card_source": "ep66/下週族群風向/EP66-下週族群風向.html",
+    "card_html_sha256": "b5cfad2f0324945cdb6a78e9a499d30d67c920513c84a2dd8e333cac57810357",
+    "card_data_sha256": "e4ca436c72acad94b5b18d3c52c61bcd2dbfbe274744ee9a2b80773c546b6f34",
+    "png_sha256": {
+      "EP66-下週族群風向-01-封面.png": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+      "EP66-下週族群風向-01-封面-240.png": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee",
+      "EP66-下週族群風向-02-上週開獎.png": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3",
+      "EP66-下週族群風向-02-上週開獎-240.png": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc",
+      "EP66-下週族群風向-03-籌碼矩陣.png": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c",
+      "EP66-下週族群風向-03-籌碼矩陣-240.png": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1",
+      "EP66-下週族群風向-04-排行.png": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c",
+      "EP66-下週族群風向-04-排行-240.png": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10"
+    }
+  },
+  "gate_function_byte_identical": true,
+  "ep60_unchanged": true,
+  "other_episodes_unchanged": [
+    "ep58",
+    "ep62",
+    "ep64",
+    "ep68",
+    "ep70"
+  ],
+  "actual_finalization_ref": {
+    "path": "ep66/selection-finalization.json",
+    "sha256": "8c906752a27791bf8036f8eb59fed79b08c40251a87cc13b329e5b7e277c0838"
+  },
+  "finalization_note_present": false,
+  "issue": "卡面沒有自己標明定案缺口",
+  "status": "STOPPED_GATE_LOGIC_CHANGE_REQUIRED"
+}

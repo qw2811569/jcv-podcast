@@ -1,0 +1,9 @@
+{
+  "status": "SHA256_MATCH_3_OF_3",
+  "folder": "https://drive.google.com/drive/folders/15PPF7K2OgiXB-It5v6Zpj3Zx62qJZxQ9",
+  "files": [
+    {"name": "EP68-事件卡部分審稿包-STOPPED.zip", "drive_id": "1YzqXNRM0dnIQIQGQAkoLoPZgT7oUbSiT", "bytes": 1579562, "sha256": "54ad101afa594e9b42fc0a70e30d98809b94c07dc153e66364fbbf5ef86709e9"},
+    {"name": "EP68-圖卡總覽.html", "drive_id": "111_wB-FJcWysy78k2KEoDa0JAh5O8CYI", "bytes": 909052, "sha256": "ec743c482ee23e2bf81741e1b855b6cff97cb29836edeee71851e10c4894e494"},
+    {"name": "EP68-圖卡總覽.png", "drive_id": "1NHGz5N8zLyUdooDtVXfH46nqNxOJjIg7", "bytes": 328816, "sha256": "a9fd6e5ce4945c4123c0643eda06fc4de72094ced5a597f6c78196c88ac33c4c"}
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "podcast-ep67-tonight-real-source-drive-handoff/v1",
+  "completed_at_utc": "2026-10-28T11:57:41.053Z",
+  "episode": "ep67",
+  "air_date": "2026-10-28",
+  "slot": "wed",
+  "data_as_of": "2026-10-27",
+  "inbox": {
+    "success": true,
+    "id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ",
+    "url": "https://drive.google.com/drive/folders/1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ",
+    "title": "inbox",
+    "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+  },
+  "outbox": {
+    "success": true,
+    "id": "1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM",
+    "url": "https://drive.google.com/drive/folders/1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM",
+    "title": "outbox",
+    "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+  },
+  "method": {
+    "success": true,
+    "id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW",
+    "url": "https://drive.google.com/drive/folders/1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW",
+    "title": "method",
+    "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+  },
+  "files": [
+    {
+      "name": "session-packet.json",
+      "id": "1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt",
+      "url": "https://drive.google.com/file/d/1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "START-HERE-EP67.md",
+      "id": "151AM6Pf1Q2jL06hcWCOfQ_mQVmaKHa-j",
+      "url": "https://drive.google.com/file/d/151AM6Pf1Q2jL06hcWCOfQ_mQVmaKHa-j/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "EP67-sources-asof-20261027.md",
+      "id": "1J_m97Qi_B7fktk1fHkRpJFzbvUvHSCy2",
+      "url": "https://drive.google.com/file/d/1J_m97Qi_B7fktk1fHkRpJFzbvUvHSCy2/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "CCL-chain-reference.json",
+      "id": "1AW9Y3VHV8KE90f4s-Owjyqzko6p-sk6d",
+      "url": "https://drive.google.com/file/d/1AW9Y3VHV8KE90f4s-Owjyqzko6p-sk6d/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "EP65-published-transcript.md",
+      "id": "12DWn92UVQn3x7EdeW00rf9VTJXfqLOKn",
+      "url": "https://drive.google.com/file/d/12DWn92UVQn3x7EdeW00rf9VTJXfqLOKn/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "EP66-delivered-script.txt",
+      "id": "1dVVBXJ6dHoLKqwisaB76XU14sjepu0Iw",
+      "url": "https://drive.google.com/file/d/1dVVBXJ6dHoLKqwisaB76XU14sjepu0Iw/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "parent_id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+    },
+    {
+      "name": "editorial-method.md",
+      "id": "1oAgYBRzhztv92gMhS6338bGHkIJuHKCY",
+      "url": "https://drive.google.com/file/d/1oAgYBRzhztv92gMhS6338bGHkIJuHKCY/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW"
+    },
+    {
+      "name": "voice-profile-奎叔.md",
+      "id": "125OattZxGQeVr6oN39U4E2pHTYF0JEi2",
+      "url": "https://drive.google.com/file/d/125OattZxGQeVr6oN39U4E2pHTYF0JEi2/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW"
+    },
+    {
+      "name": "voice-lexicon-奎叔.md",
+      "id": "1iNK8LMUCEm_x5H-gSRC4l2Mb5TTI3MBv",
+      "url": "https://drive.google.com/file/d/1iNK8LMUCEm_x5H-gSRC4l2Mb5TTI3MBv/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "parent_id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW"
+    }
+  ],
+  "files_uploaded": 9,
+  "canonical_registry_and_intake_program_writes": 0,
+  "formal_writes": 0,
+  "models_dispatched": 0,
+  "claude_web_started": false,
+  "recording_ready": false,
+  "scope": "one-off actual candidate writing handoff; not automated DT1/DT3 implementation acceptance"
+}

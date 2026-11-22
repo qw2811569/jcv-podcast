@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-31(Sat) 09:53:50 +0800",
+  "files": {
+    "podcast/tools/podcast-friday-author-trigger.sh": {
+      "sha256": "3fb8956b4526e8cc88baeb55136c83b9f1f472583d7277d195d9a0e3be96e0d3",
+      "source": "#!/bin/bash\n# 週三／週五本機 Claude Code 主筆入口；檔名保留以相容既有 LaunchAgent。\nset -uo pipefail\nPODCAST_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"\n# shellcheck source=lib/platform-runtime.sh\n. \"$PODCAST_DIR/tools/lib/platform-runtime.sh\" || exit 2\nmkdir -p \"$PODCAST_DIR/data/author-jobs\"\nLOCK=\"$PODCAST_DIR/data/author-jobs/worker.lock\"\nif [ -L \"$LOCK\" ] || { [ -e \"$LOCK\" ] && [ ! -f \"$LOCK\" ]; }; then exit 2; fi\nexec 9>> \"$LOCK\" || exit 2\nif podcast_is_darwin; then /usr/bin/lockf -s -t 0 9; else /usr/bin/flock -n 9; fi\nLOCK_RC=$?\nif [ \"$LOCK_RC\" -ne 0 ]; then echo \"AUTHOR_WORKER_BUSY\"; exit \"$LOCK_RC\"; fi\nNODE_BIN=\"$(podcast_resolve_node_bin \"${1:-}\" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)\" || exit 127\npodcast_export_runtime_path \"$NODE_BIN\" \"/opt/homebrew/bin:/Users/chenkuichen/.local/bin:/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin:/usr/bin:/bin:/usr/sbin:/sbin\"\nAUTHOR_RESULT=\"$(\"$NODE_BIN\" \"$PODCAST_DIR/tools/run-podcast-author-job.mjs\")\"\nAUTHOR_RC=$?\nprintf '%s\\n' \"$AUTHOR_RESULT\"\nif [ \"$AUTHOR_RC\" -ne 0 ]; then exit \"$AUTHOR_RC\"; fi\nAUTHOR_STATUS=\"$(printf '%s' \"$AUTHOR_RESULT\" | \"$NODE_BIN\" -e 'const r=JSON.parse(require(\"node:fs\").readFileSync(0,\"utf8\")); if (typeof r.status !== \"string\") process.exit(2); process.stdout.write(r.status === \"WINDOW_ATTEMPT_USED\" && [\"SELF_REVIEWED_DRAFT\", \"NOOP_SELF_REVIEWED_DRAFT\"].includes(r.previous_status) ? \"NOOP_SELF_REVIEWED_DRAFT\" : r.status)')\"\nif [ \"$?\" -ne 0 ]; then echo \"AUTHOR_HANDOFF_INVALID_RECEIPT\" >&2; exit 2; fi\n\n# A completed author window still retries delivery for its self-reviewed draft.\n# Once the author has released its writer guard, start the recording-delivery\n# lane immediately. The ten-minute production tick remains the retry path;\n# delivery takes that same production lock, so this cannot double-run a model.\ncase \"$AUTHOR_STATUS\" in\n  SELF_REVIEWED_DRAFT|NOOP_SELF_REVIEWED_DRAFT)\n    \"$NODE_BIN\" \"$PODCAST_DIR/tools/run-podcast-delivery-job.mjs\"\n    DELIVERY_RC=$?\n    if [ \"$DELIVERY_RC\" -eq 75 ]; then\n      echo \"AUTHOR_HANDOFF_PRODUCTION_BUSY; existing tick will continue or retry\"\n      exit 0\n    fi\n    exit \"$DELIVERY_RC\"\n    ;;\nesac\n"
+    },
+    "podcast/tools/podcast-card-trigger.sh": {
+      "sha256": "401ea01f4e9ac2abd4773276c3250160f6dd3096daf77b26c189cef771107b97",
+      "source": "#!/bin/bash\nset -uo pipefail\nPODCAST_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"\n# shellcheck source=lib/platform-runtime.sh\n. \"$PODCAST_DIR/tools/lib/platform-runtime.sh\" || exit 2\nNODE_BIN=\"$(podcast_resolve_node_bin \"${1:-}\" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)\" || exit 127\npodcast_export_runtime_path \"$NODE_BIN\" \"/opt/homebrew/bin:/Users/chenkuichen/.local/bin:/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin:/usr/bin:/bin:/usr/sbin:/sbin\"\n# The card worker can hold its lock for hours.  This read-only preflight must\n# still run on the next ten-minute launch and notify before the Q1 deadline.\nif [ -f \"$PODCAST_DIR/tools/run-research-mainline-preflight.mjs\" ]; then\n  \"$NODE_BIN\" \"$PODCAST_DIR/tools/run-research-mainline-preflight.mjs\"\n  PREFLIGHT_RC=$?\n  # 4 means the lane reported and notified a real block (for example,\n  # MISSED_ISSUANCE); it is not a crashed preflight. Keep the card tick alive.\n  if [ \"$PREFLIGHT_RC\" -ne 0 ] && [ \"$PREFLIGHT_RC\" -ne 4 ]; then\n    echo \"MAINLINE_PREFLIGHT_FAILED rc=$PREFLIGHT_RC\" >&2\n    # The card tick may still finish successfully. Surface this independent\n    # preflight failure now; launchd's nonzero exit alone is not a user alert.\n    podcast_desktop_alert -e 'display notification \"研究主線預檢程式出錯；請查看 mainline-preflight 與 cards 錯誤日誌。\" with title \"韭菜之聲｜研究待修\"'\n    # 同一則鏡像到 Telegram：只依賴 telegram-transport，主程式壞掉也送得出去；一小時內不重送。\n    # stdout 丟掉、stderr 保留：送不出去時 launchd 錯誤日誌留一行安全的錯誤種類。\n    podcast_ops_alert \"$NODE_BIN\" \"$PODCAST_DIR\" \"韭菜之聲｜研究待修\" \"研究主線預檢程式出錯（結束碼 ${PREFLIGHT_RC}）；請查看 mainline-preflight 與 cards 錯誤日誌。\"\n  fi\nfi\nmkdir -p \"$PODCAST_DIR/data/card-jobs\"\nLOCK=\"$PODCAST_DIR/data/card-jobs/worker.lock\"\nif [ -L \"$LOCK\" ] || { [ -e \"$LOCK\" ] && [ ! -f \"$LOCK\" ]; }; then exit 2; fi\nexec 9>> \"$LOCK\" || exit 2\nif podcast_is_darwin; then /usr/bin/lockf -s -t 0 9; else /usr/bin/flock -n 9; fi\nLOCK_RC=$?\nif [ \"$LOCK_RC\" -ne 0 ]; then echo \"CARD_WORKER_BUSY\"; exit \"$LOCK_RC\"; fi\n\"$NODE_BIN\" \"$PODCAST_DIR/tools/run-podcast-production-tick.mjs\"\nRC=$?\n# 4＝lane 卡關：tick 已依狀態逐則通知並去重，這裡不再每 10 分鐘重發通用訊息。\n# 其他非 0（tick 崩潰、node 載入失敗＝1、鎖）才發通用警示。\nif [ \"$RC\" -ne 0 ] && [ \"$RC\" -ne 4 ]; then\n  podcast_desktop_alert -e 'display notification \"請先看本輪 production tick 錯誤與通知紀錄；latest.json 可能仍是上輪成功回執，不能當成本輪完成。\" with title \"韭菜之聲｜製作待修\"'\n  # 同一則鏡像到 Telegram（桌面通知關掉不代表 Telegram 也關；它有自己的 PODCAST_DISABLE_TELEGRAM_ALERT）。\n  podcast_ops_alert \"$NODE_BIN\" \"$PODCAST_DIR\" \"韭菜之聲｜製作待修\" \"production tick 結束碼 ${RC}；請先看本輪 production tick 錯誤與通知紀錄（cards.out.log／cards.err.log）。\"\nfi\nexit \"$RC\"\n"
+    },
+    "podcast/tools/podcast-release-trigger.sh": {
+      "sha256": "21d6b1a41306f3f7440537902aa22b704de2f1ee83dd2e95e879124000d3f1a8",
+      "source": "#!/bin/bash\nset -uo pipefail\nPODCAST_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"\n# shellcheck source=lib/platform-runtime.sh\n. \"$PODCAST_DIR/tools/lib/platform-runtime.sh\" || exit 2\nLOCK=\"$PODCAST_DIR/.tmp/post-close/producer.lock\"\nmkdir -p \"$PODCAST_DIR/.tmp/post-close\"\nif [ -L \"$LOCK\" ] || { [ -e \"$LOCK\" ] && [ ! -f \"$LOCK\" ]; }; then exit 2; fi\nexec 9>> \"$LOCK\" || exit 2\nif podcast_is_darwin; then /usr/bin/lockf -s -t 0 9; else /usr/bin/flock -n 9; fi\nLOCK_RC=$?\nif [ \"$LOCK_RC\" -ne 0 ]; then echo 'RELEASE_PRODUCER_BUSY'; exit \"$LOCK_RC\"; fi\nNODE_BIN=\"$(podcast_resolve_node_bin \"${PODCAST_NODE_BIN:-}\" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)\" || exit 127\npodcast_export_runtime_path \"$NODE_BIN\" \"$(dirname \"$NODE_BIN\"):/opt/homebrew/bin:/Users/chenkuichen/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin\"\n\"$NODE_BIN\" \"$PODCAST_DIR/tools/run-podcast-release-job.mjs\"\nRC=$?\nif [ \"$RC\" -ne 0 ]; then\n  podcast_desktop_alert -e 'display notification \"週五 release 原料補跑失敗；請看 podcast/.tmp/post-close/release.err.log 與 release.out.log。\" with title \"韭菜之聲｜圖卡上游待修\"'\n  # Mac 只有桌面通知（原行為）；Linux 沒有桌面，改鏡像到 Telegram，送不到會在 stderr 留一行。\n  if ! podcast_is_darwin; then\n    podcast_ops_alert \"$NODE_BIN\" \"$PODCAST_DIR\" \"韭菜之聲｜圖卡上游待修\" \"週五 release 原料補跑失敗（結束碼 ${RC}）；請看 podcast/.tmp/post-close/release.err.log 與 release.out.log。\"\n  fi\nfi\nexit \"$RC\"\n"
+    },
+    "podcast/tools/podcast-recording-preflight.mjs": {
+      "sha256": "392bf09943df93780c84dc64cdaafc052e2446fb37b4e4e0253196499e44913a",
+      "source": null
+    },
+    "podcast/tools/refresh-recording-market-pack.mjs": {
+      "sha256": "ef28f8539ca39f2aee79df77fd54bb1fdf7170b46e6ffc833ca3059a2d2faa58",
+      "source": null
+    },
+    "podcast/tools/podcast-recording-deadline.mjs": {
+      "sha256": "c1ead1259cdf101996e1c70e03a710db8d7251d651eb9755836db9db33a8de08",
+      "source": null
+    }
+  },
+  "receipts": {
+    "podcast/ep68/cowork/staged-notion-sync.json": {
+      "exists": false
+    },
+    "podcast/ep68/recording-delivery-receipt.json": {
+      "exists": false
+    },
+    "podcast/data/delivery-jobs/ep68/state.json": {
+      "exists": false
+    }
+  }
+}

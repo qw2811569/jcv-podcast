@@ -1,0 +1,294 @@
+{
+  "at": "2026-10-31(Sat) 11:00:25 +0800",
+  "metadata": {
+    "instance/name": "jcv-dev",
+    "instance/id": "6713727124463636319",
+    "project/project-id": "jcv-dev-joyce-20260605"
+  },
+  "root": "/home/chenkuichen/app/jcv-podcast",
+  "shared_check": {
+    "rc": 3,
+    "stdout": "",
+    "stderr": "shared-context: fail-closed: 共用目錄不存在；拒絕使用猜測或舊快取\n"
+  },
+  "git_head": {
+    "rc": 0,
+    "stdout": "05e80e06458efb78c07e17915358c9bf1606d606\n",
+    "stderr": ""
+  },
+  "disk": {
+    "rc": 0,
+    "stdout": "Filesystem        1B-blocks        Used   Available Use% Mounted on\n/dev/root      103865303040 53007298560 50841227264  52% /\n/dev/root      103865303040 53007298560 50841227264  52% /\n",
+    "stderr": ""
+  },
+  "units": {
+    "jcv-podcast-author.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nWorkingDirectory=\nId=jcv-podcast-author.service\nTriggers=\nTriggeredBy=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "No files found for jcv-podcast-author.service."
+      }
+    },
+    "jcv-podcast-author.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 18:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 18:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 16:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 08:30:00 UTC }\nNextElapseUSecRealtime=Wed 2026-11-04 08:30:00 UTC\nLastTriggerUSec=Sat 2026-10-31 02:50:31 UTC\nId=jcv-podcast-author.timer\nTriggers=jcv-podcast@author.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-author.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-author.timer\n[Unit]\nDescription=Podcast production VM author schedule\n\n[Timer]\nUnit=jcv-podcast@author.service\nAccuracySec=1s\nPersistent=false\nOnActiveSec=600s\nOnUnitActiveSec=600s\nOnCalendar=Wed *-*-* 16:30:00 Asia/Taipei\nOnCalendar=Wed *-*-* 18:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 16:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:30:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-biaotai-preview.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 18:25:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:25:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 18:10:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:10:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 17:40:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:40:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 17:10:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:10:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:40:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:40:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:10:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:10:00 UTC }\nNextElapseUSecRealtime=Fri 2026-11-06 08:10:00 UTC\nLastTriggerUSec=Fri 2026-10-30 10:25:00 UTC\nId=jcv-podcast-biaotai-preview.timer\nTriggers=jcv-podcast@biaotai-preview.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-biaotai-preview.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-biaotai-preview.timer\n[Unit]\nDescription=Podcast production VM biaotai-preview schedule\n\n[Timer]\nUnit=jcv-podcast@biaotai-preview.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Fri *-*-* 16:10:00 Asia/Taipei\nOnCalendar=Fri *-*-* 16:40:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:10:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:40:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:10:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:25:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-cards.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nWorkingDirectory=\nId=jcv-podcast-cards.service\nTriggers=\nTriggeredBy=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "No files found for jcv-podcast-cards.service."
+      }
+    },
+    "jcv-podcast-cards.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "NextElapseUSecRealtime=\nLastTriggerUSec=Sat 2026-10-31 02:54:38 UTC\nId=jcv-podcast-cards.timer\nTriggers=jcv-podcast@cards.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-cards.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-cards.timer\n[Unit]\nDescription=Podcast production VM cards schedule\n\n[Timer]\nUnit=jcv-podcast@cards.service\nAccuracySec=1s\nPersistent=false\nOnActiveSec=20s\nOnUnitActiveSec=600s\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-drive-receive.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nWorkingDirectory=\nId=jcv-podcast-drive-receive.service\nTriggers=\nTriggeredBy=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "No files found for jcv-podcast-drive-receive.service."
+      }
+    },
+    "jcv-podcast-drive-receive.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "NextElapseUSecRealtime=\nLastTriggerUSec=\nId=jcv-podcast-drive-receive.timer\nTriggers=\nTriggeredBy=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "No files found for jcv-podcast-drive-receive.timer."
+      }
+    },
+    "jcv-podcast-ep64-asr-medium-v1.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-17 12:20:10 UTC\nExecMainExitTimestamp=Sat 2026-10-17 12:23:39 UTC\nExecMainStatus=128\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/ep64/asr-repair-receipts/medium-controller.mjs ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast-ep64-asr-medium-v1.service\nTriggers=\nTriggeredBy=\nLoadState=loaded\nActiveState=failed\nSubState=failed\nFragmentPath=/run/user/1001/systemd/transient/jcv-podcast-ep64-asr-medium-v1.service\nDropInPaths=\nUnitFileState=transient",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /run/user/1001/systemd/transient/jcv-podcast-ep64-asr-medium-v1.service\n# This is a transient unit file, created programmatically via the systemd API. Do not edit.\n[Unit]\nDescription=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/ep64/asr-repair-receipts/medium-controller.mjs\n\n[Service]\nCPUQuota=400%\nMemoryMax=8589934592\nNice=10\nRuntimeMaxSec=18min\nTimeoutStopSec=40s\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/ep64/asr-repair-receipts/medium-launcher.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/ep64/asr-repair-receipts/medium-launcher.stderr.log\nEnvironment=\"HF_HUB_OFFLINE=1\" \"PYTHONDONTWRITEBYTECODE=1\"\nExecStart=\nExecStart=\"/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node\" \"/home/chenkuichen/app/jcv-podcast/podcast/ep64/asr-repair-receipts/medium-controller.mjs\"",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-ep64-card-rescue-20261016.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Fri 2026-10-16 13:08:11 UTC\nExecMainExitTimestamp=Fri 2026-10-16 14:34:40 UTC\nExecMainStatus=1\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/ep64-card-rescue.mjs --expected-staged-script-sha 2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast-ep64-card-rescue-20261016.service\nTriggers=\nTriggeredBy=\nLoadState=loaded\nActiveState=failed\nSubState=failed\nFragmentPath=/run/user/1001/systemd/transient/jcv-podcast-ep64-card-rescue-20261016.service\nDropInPaths=\nUnitFileState=transient",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /run/user/1001/systemd/transient/jcv-podcast-ep64-card-rescue-20261016.service\n# This is a transient unit file, created programmatically via the systemd API. Do not edit.\n[Unit]\nDescription=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/ep64-card-rescue.mjs --expected-staged-script-sha 2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c\n\n[Service]\nType=exec\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nStandardOutput=append:/home/chenkuichen/p3-ep64-card-rescue-20261016-run2/one-shot.stdout.log\nStandardError=append:/home/chenkuichen/p3-ep64-card-rescue-20261016-run2/one-shot.stderr.log\nEnvironment=\"PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\" \"TZ=Asia/Taipei\" \"PODCAST_VM_MANIFEST_SHA256=489965557f3debf391c5a542e21190cbf369504ab4990084842a4da688c73c9b\" \"PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a\"\nExecStart=\nExecStart=\"/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node\" \"/home/chenkuichen/app/jcv-podcast/podcast/tools/ep64-card-rescue.mjs\" \"--expected-staged-script-sha\" \"2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c\"",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-mainline-deadline.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Sat *-*-* 01:35:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 17:35:00 UTC }\nTimersCalendar={ OnCalendar=Sat *-*-* 01:05:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 17:05:00 UTC }\nTimersCalendar={ OnCalendar=Sat *-*-* 00:35:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 16:35:00 UTC }\nTimersCalendar={ OnCalendar=Sat *-*-* 00:05:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 16:05:00 UTC }\nNextElapseUSecRealtime=Fri 2026-11-06 16:05:00 UTC\nLastTriggerUSec=Fri 2026-10-30 17:35:00 UTC\nId=jcv-podcast-mainline-deadline.timer\nTriggers=jcv-podcast@mainline-deadline.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-mainline-deadline.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-mainline-deadline.timer\n[Unit]\nDescription=Podcast production VM mainline-deadline schedule\n\n[Timer]\nUnit=jcv-podcast@mainline-deadline.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Sat *-*-* 00:05:00 Asia/Taipei\nOnCalendar=Sat *-*-* 00:35:00 Asia/Taipei\nOnCalendar=Sat *-*-* 01:05:00 Asia/Taipei\nOnCalendar=Sat *-*-* 01:35:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-mainline-preflight.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 18:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:30:00 UTC }\nNextElapseUSecRealtime=Fri 2026-11-06 08:30:00 UTC\nLastTriggerUSec=Sat 2026-10-31 02:50:31 UTC\nId=jcv-podcast-mainline-preflight.timer\nTriggers=jcv-podcast@mainline-preflight.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-mainline-preflight.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-mainline-preflight.timer\n[Unit]\nDescription=Podcast production VM mainline-preflight schedule\n\n[Timer]\nUnit=jcv-podcast@mainline-preflight.service\nAccuracySec=1s\nPersistent=false\nOnActiveSec=20s\nOnUnitActiveSec=600s\nOnCalendar=Fri *-*-* 16:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:30:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-postclose.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 18:00:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:00:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 17:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:30:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 17:00:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:00:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:00:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:00:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 15:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 07:30:00 UTC }\nTimersCalendar={ OnCalendar=Thu *-*-* 18:30:00 Asia/Taipei ; next_elapse=Thu 2026-11-05 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 18:00:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 10:00:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 17:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 09:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 17:00:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 09:00:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 16:00:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 08:00:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 15:01:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 07:01:00 UTC }\nTimersCalendar={ OnCalendar=Tue *-*-* 20:30:00 Asia/Taipei ; next_elapse=Tue 2026-11-03 12:30:00 UTC }\nTimersCalendar={ OnCalendar=Tue *-*-* 18:30:00 Asia/Taipei ; next_elapse=Tue 2026-11-03 10:30:00 UTC }\nNextElapseUSecRealtime=Tue 2026-11-03 10:30:00 UTC\nLastTriggerUSec=Fri 2026-10-30 10:00:00 UTC\nId=jcv-podcast-postclose.timer\nTriggers=jcv-podcast@postclose.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-postclose.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-postclose.timer\n[Unit]\nDescription=Podcast production VM postclose schedule\n\n[Timer]\nUnit=jcv-podcast@postclose.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Tue *-*-* 18:30:00 Asia/Taipei\nOnCalendar=Tue *-*-* 20:30:00 Asia/Taipei\nOnCalendar=Wed *-*-* 15:01:00 Asia/Taipei\nOnCalendar=Wed *-*-* 16:00:00 Asia/Taipei\nOnCalendar=Wed *-*-* 17:00:00 Asia/Taipei\nOnCalendar=Wed *-*-* 17:30:00 Asia/Taipei\nOnCalendar=Wed *-*-* 18:00:00 Asia/Taipei\nOnCalendar=Thu *-*-* 18:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 15:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 16:00:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:00:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:00:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-recording-deadline.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 18:15:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:15:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 17:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 18:15:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 10:15:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 17:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 09:30:00 UTC }\nNextElapseUSecRealtime=Wed 2026-11-04 09:30:00 UTC\nLastTriggerUSec=Fri 2026-10-30 10:15:00 UTC\nId=jcv-podcast-recording-deadline.timer\nTriggers=jcv-podcast@recording-deadline.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-recording-deadline.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-recording-deadline.timer\n[Unit]\nDescription=Podcast production VM recording-deadline schedule\n\n[Timer]\nUnit=jcv-podcast@recording-deadline.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Wed *-*-* 17:30:00 Asia/Taipei\nOnCalendar=Wed *-*-* 18:15:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 18:15:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-recording-preflight.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 12:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 04:30:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 09:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 01:30:00 UTC }\nTimersCalendar={ OnCalendar=Thu *-*-* 20:00:00 Asia/Taipei ; next_elapse=Thu 2026-11-05 12:00:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 12:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 04:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 09:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 01:30:00 UTC }\nTimersCalendar={ OnCalendar=Tue *-*-* 20:00:00 Asia/Taipei ; next_elapse=Tue 2026-11-03 12:00:00 UTC }\nNextElapseUSecRealtime=Tue 2026-11-03 12:00:00 UTC\nLastTriggerUSec=Fri 2026-10-30 04:30:00 UTC\nId=jcv-podcast-recording-preflight.timer\nTriggers=jcv-podcast@recording-preflight.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-recording-preflight.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-recording-preflight.timer\n[Unit]\nDescription=Podcast production VM recording-preflight schedule\n\n[Timer]\nUnit=jcv-podcast@recording-preflight.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Tue *-*-* 20:00:00 Asia/Taipei\nOnCalendar=Wed *-*-* 09:30:00 Asia/Taipei\nOnCalendar=Wed *-*-* 12:30:00 Asia/Taipei\nOnCalendar=Thu *-*-* 20:00:00 Asia/Taipei\nOnCalendar=Fri *-*-* 09:30:00 Asia/Taipei\nOnCalendar=Fri *-*-* 12:30:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-recording-refresh.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "TimersCalendar={ OnCalendar=Fri *-*-* 17:15:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 09:15:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 17:15:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 09:15:00 UTC }\nNextElapseUSecRealtime=Wed 2026-11-04 09:15:00 UTC\nLastTriggerUSec=Fri 2026-10-30 09:15:00 UTC\nId=jcv-podcast-recording-refresh.timer\nTriggers=jcv-podcast@recording-refresh.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-recording-refresh.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-recording-refresh.timer\n[Unit]\nDescription=Podcast production VM recording-refresh schedule\n\n[Timer]\nUnit=jcv-podcast@recording-refresh.service\nAccuracySec=1s\nPersistent=false\nOnCalendar=Wed *-*-* 17:15:00 Asia/Taipei\nOnCalendar=Fri *-*-* 17:15:00 Asia/Taipei\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    },
+    "jcv-podcast-release.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nWorkingDirectory=\nId=jcv-podcast-release.service\nTriggers=\nTriggeredBy=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "No files found for jcv-podcast-release.service."
+      }
+    },
+    "jcv-podcast-release.timer": {
+      "show": {
+        "rc": 0,
+        "stdout": "NextElapseUSecRealtime=\nLastTriggerUSec=Sat 2026-10-31 03:00:03 UTC\nId=jcv-podcast-release.timer\nTriggers=jcv-podcast@release.service\nTriggeredBy=\nLoadState=loaded\nActiveState=active\nSubState=waiting\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast-release.timer\nDropInPaths=\nUnitFileState=enabled",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast-release.timer\n[Unit]\nDescription=Podcast production VM release schedule\n\n[Timer]\nUnit=jcv-podcast@release.service\nAccuracySec=1s\nPersistent=false\nOnActiveSec=20s\nOnUnitActiveSec=300s\n\n[Install]\nWantedBy=timers.target",
+        "stderr": ""
+      }
+    }
+  },
+  "unit_files": {
+    "rc": 0,
+    "stdout": "jcv-podcast-ep64-asr-medium-v1.service        transient -\njcv-podcast-ep64-card-rescue-20261016.service transient -\njcv-podcast-author.timer                      enabled   enabled\njcv-podcast-biaotai-preview.timer             enabled   enabled\njcv-podcast-cards.timer                       enabled   enabled\njcv-podcast-mainline-deadline.timer           enabled   enabled\njcv-podcast-mainline-preflight.timer          enabled   enabled\njcv-podcast-postclose.timer                   enabled   enabled\njcv-podcast-recording-deadline.timer          enabled   enabled\njcv-podcast-recording-preflight.timer         enabled   enabled\njcv-podcast-recording-refresh.timer           enabled   enabled\njcv-podcast-release.timer                     enabled   enabled\n",
+    "stderr": ""
+  },
+  "jobs": {
+    "rc": 0,
+    "stdout": "JOB    UNIT                      TYPE  STATE\n303514 jcv-podcast@cards.service start running\n\n1 jobs listed.\n",
+    "stderr": ""
+  },
+  "timers": {
+    "rc": 0,
+    "stdout": "NEXT                        LEFT          LAST                        PASSED   UNIT                                  ACTIVATES\nSat 2026-10-31 03:00:31 UTC 5s left       Sat 2026-10-31 02:50:31 UTC 9min ago jcv-podcast-author.timer              jcv-podcast@author.service\nSat 2026-10-31 03:00:31 UTC 5s left       Sat 2026-10-31 02:50:31 UTC 9min ago jcv-podcast-mainline-preflight.timer  jcv-podcast@mainline-preflight.service\nSat 2026-10-31 03:05:03 UTC 4min 36s left Sat 2026-10-31 03:00:03 UTC 23s ago  jcv-podcast-release.timer             jcv-podcast@release.service\nTue 2026-11-03 10:30:00 UTC 3 days left   Fri 2026-10-30 10:00:00 UTC 17h ago  jcv-podcast-postclose.timer           jcv-podcast@postclose.service\nTue 2026-11-03 12:00:00 UTC 3 days left   Fri 2026-10-30 04:30:00 UTC 22h ago  jcv-podcast-recording-preflight.timer jcv-podcast@recording-preflight.service\nWed 2026-11-04 09:15:00 UTC 4 days left   Fri 2026-10-30 09:15:00 UTC 17h ago  jcv-podcast-recording-refresh.timer   jcv-podcast@recording-refresh.service\nWed 2026-11-04 09:30:00 UTC 4 days left   Fri 2026-10-30 10:15:00 UTC 16h ago  jcv-podcast-recording-deadline.timer  jcv-podcast@recording-deadline.service\nFri 2026-11-06 08:10:00 UTC 6 days left   Fri 2026-10-30 10:25:00 UTC 16h ago  jcv-podcast-biaotai-preview.timer     jcv-podcast@biaotai-preview.service\nFri 2026-11-06 16:05:00 UTC 6 days left   Fri 2026-10-30 17:35:00 UTC 9h ago   jcv-podcast-mainline-deadline.timer   jcv-podcast@mainline-deadline.service\nn/a                         n/a           Sat 2026-10-31 02:54:38 UTC 5min ago jcv-podcast-cards.timer               jcv-podcast@cards.service\n\n10 timers listed.\n",
+    "stderr": ""
+  },
+  "config": {
+    "exists": true,
+    "sha256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+    "mode": "production-vm",
+    "writerHost": "jcv-dev",
+    "keys": [
+      "enabledLanes",
+      "envFile",
+      "mode",
+      "workspaceRoot",
+      "writerHost"
+    ]
+  },
+  "manifest": {
+    "exists": true,
+    "sha256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+    "count": 420,
+    "mismatches": []
+  },
+  "pins_files": [
+    {
+      "path": "/home/chenkuichen/.config/jcv-podcast/runtime.env",
+      "sha256": "4147ce128edfb48c2f29821f23d83256055b0d22a26472ccc6fb49d70b0b9e47",
+      "sha_pins": {}
+    }
+  ],
+  "release_artifacts": [
+    "/home/chenkuichen/app/jcv-podcast/deploy/podcast-local.production.example.json",
+    "/home/chenkuichen/app/jcv-podcast/deploy/vm-runtime-manifest.json"
+  ],
+  "verify_entry_exists": false,
+  "candidate_roots": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-candidates",
+      "exists": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-received",
+      "exists": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-discovery",
+      "exists": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock",
+      "exists": false
+    }
+  ]
+}

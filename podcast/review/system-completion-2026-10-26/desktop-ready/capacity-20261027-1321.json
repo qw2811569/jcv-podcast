@@ -1,0 +1,10 @@
+{
+  "utc": "2026-10-27T13:21:58Z",
+  "available_bytes": {
+    "/": 27092701184,
+    "/mnt/data": 23603384320
+  },
+  "MemAvailable_kB": 7599312,
+  "source": "actual statvfs/proc meminfo",
+  "cleanup_performed": false
+}

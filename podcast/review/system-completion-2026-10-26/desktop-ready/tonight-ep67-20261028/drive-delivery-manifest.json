@@ -1,0 +1,40 @@
+{
+  "at_utc": "2026-10-28T11:54:35.266819+00:00",
+  "episode": "ep67",
+  "data_as_of": "2026-10-27",
+  "files": [
+    {
+      "name": "EP65-published-transcript.md",
+      "bytes": 34517,
+      "sha256": "787d64b4f056f6b23876ce068669ac168680791bc50ca6f89d077c97d2e5b30c"
+    },
+    {
+      "name": "EP66-delivered-script.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "name": "EP67-sources-asof-20261027.md",
+      "bytes": 40414,
+      "sha256": "391e1b58fddcdde1114bcd93be0158cd85b3754cf1d47bbf60f0b70c0bfab6e9"
+    },
+    {
+      "name": "START-HERE-EP67.md",
+      "bytes": 1812,
+      "sha256": "c679ad71870904182203584c2693549a739d7dbe060278d1d8a816900c1c3fbb"
+    },
+    {
+      "name": "session-packet.json",
+      "bytes": 121,
+      "sha256": "182e58c28bc2728d671ec009ff7ba013ee77226b3ef2f948b933c9a8018e7b68"
+    },
+    {
+      "name": "CCL-chain-reference.json",
+      "bytes": 20026,
+      "sha256": "15649cdc3e9c6a59fd9435908752a1834ab99ce0ef862e402aa2e1e584a96589"
+    }
+  ],
+  "canonical_registry_or_program_writes": 0,
+  "formal_writes": 0,
+  "models": 0
+}

@@ -1,0 +1,64 @@
+{
+  "ref": "2931452abbde90ee13b2c3ba5495e3eefca1402b",
+  "scope": "OFFLINE_EXACT_SOURCE_REPLAY_ONLY; no stub; no canonical or production write",
+  "tool_hashes": {
+    "podcast/tools/freeze-published-calls.mjs": "fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1",
+    "podcast/tools/lib/friday-copy-amendment.mjs": "8254a793e6894a64a9436c087226c7abe40e627e945e80424727cd2d307b5ad2",
+    "podcast/tools/lib/ep62-promotion-state.mjs": "7365892117f7310d48061d82d28b56ba81fbce226bc206e43fe6c489e9b84547",
+    "podcast/tools/lib/ep62-copy-cleanup.mjs": "5a0bb90cf9b670bca1b8b75693b29eec457e36e22319474e8efcb9b6ef74be7b",
+    "podcast/tools/lib/friday-copy-cleanup-text.mjs": "06441e9bb3937131da4b44ab70e008acd47eea0b18bfe22ae5fb696ebfef468c",
+    "podcast/tools/lib/ep62-reselection.mjs": "cc037c678baf6320f7f6d3283a12117336854ae6ef1e02a3b641f162bba64719",
+    "podcast/tools/lib/disclosure-stock-name.mjs": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9",
+    "podcast/tools/lib/biaotai-seat-policy.mjs": "a626153d0ae7f313ded0c854b2eb135ab2e97d2b70e67ac084abfeda271ed490",
+    "podcast/tools/preflight-new-call.mjs": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba",
+    "podcast/tools/lib/workspace-roots.mjs": "ed9463ba2fd41406db246cfb8821739e540dbcea1e6fe472932130dfea72e312",
+    "podcast/tools/lib/q1-sector-confirmation.mjs": "4f6cd25be8499b27a8e2346f2dd45596363b65faef9f452eb08d1f71ee0ac614",
+    "podcast/tools/lib/strategy-governance.mjs": "b2ad4f5e6db20728396b477ff0f41aa6cb5b3e06a025a8a6af0f4bf33f304683",
+    "podcast/tools/lib/friday-release-markers.mjs": "a7bd1520fc9aaa569efb1a411b55ac7b9f1655a7324331f8d354082edb55bdc1",
+    "podcast/tools/lib/biaotai-public-issuance.mjs": "ea0707126f44ae5f7226c40d1f12fc59f8a7c9f77a99f4a54d8585142f16c710",
+    "podcast/tools/lib/hybrid-quadrant-selection.mjs": "c8b006fd80d4894522faa76550f33594de6c33f4d6efe2236ca1e80613f78eef",
+    "podcast/tools/lib/research-mainline-strategy.mjs": "04695dbecf6c8cdfdf28e38a8532d832c6c1e8f37487498912c95236f7c77f38",
+    "podcast/tools/lib/research-mainline-lineage.mjs": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+    "podcast/tools/lib/market-closure.mjs": "d7f5883bf4b0495af6bceefab50ebe08c1a247fd0893dacde480ca0437f7dc12",
+    "podcast/tools/lib/finalization-gap.mjs": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7",
+    "podcast/tools/lib/forecast-role-stock-codes.mjs": "5bad420077434ba432a93bcd3960cb3b09be667b6a3324a66ab3bf0d6fbd9df9",
+    "podcast/tools/lib/card-font-integrity.mjs": "eb33bce1cdbd97afa31958c347ba7d9655775ce4a700761c715607df9a18dd4a",
+    "podcast/tools/lib/forecast-role-rendered-text.mjs": "32bc82ba714485b82297b1f4cf5ed8d16cf24eefc38c677f2ae4f6abc77a6664",
+    "podcast/tools/verify-published-calls.mjs": "f314f5d12e076369a400ba0f4b157498b02610d373e5db88c902d7c73b39abb2",
+    "podcast/tools/selection-validation.mjs": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+  },
+  "source_hashes": {
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-04-排行.png": "9ab6f2389bd2e3a0e9fb3d4f937036a7906259518e973fc176618f5596e11ebc",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向.html": "be5baef1133e8e585b49bc294406260865b54e746c45be024eb937d371d9dd4b",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-01-封面-240.png": "f35403d60f1a0dd2ea373a745d880551259f53b7c8a7d470ee9b1c72d55d9b43",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-02-上週開獎-240.png": "45a407f71988eda966b2f7ac42ac7591d9d2105c747cbb20d827c1c4447191fb",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-02-上週開獎.png": "e654b8af242cd2d98153a96af79471ea61ce7e103320d3be1a2c82d968da2708",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-04-排行-240.png": "9c777aa267dd1c1e968377be5f7d644ec692c585001d21d4bf6f00c2b55a74ea",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-01-封面.png": "e8feb391fe780a8e0040c581b3135850875cffa0b6f0e1c0a7976229215e9594",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-03-籌碼矩陣-240.png": "9727b2ef2fbaef098b5796442b7f34f1eb55c338ba68559c14633501578219bc",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向-03-籌碼矩陣.png": "5eb701cfb2c6240938bff868ed972c3fdbf6229349ffdb722d535d07d2c0615a",
+    "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/card-data.json": "9dcde91becb77e095068b40c12cd9b2a9a01fc4c243fcb18ae11e49f0d9067f1"
+  },
+  "freeze": {
+    "args": [
+      "node",
+      "podcast/tools/freeze-published-calls.mjs",
+      "ep68"
+    ],
+    "rc": 1,
+    "stdout": "",
+    "stderr": "BLOCK: freeze 前無法讀取 forecast role 的 rendered text：EP50+ 缺 card-qa.config.json\n"
+  },
+  "verify": {
+    "args": [
+      "node",
+      "podcast/tools/verify-published-calls.mjs",
+      "ep68"
+    ],
+    "rc": 2,
+    "stdout": "",
+    "stderr": "找不到 ep68/published-calls.json — 先跑 tools/freeze-published-calls.mjs ep68\n"
+  },
+  "snapshot_created": false,
+  "card_contains_observation_week_marker": false
+}

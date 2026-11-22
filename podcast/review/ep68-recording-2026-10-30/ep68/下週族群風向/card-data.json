@@ -1,0 +1,203 @@
+{
+  "episode": "EP68",
+  "status": "REVIEW_CANDIDATE",
+  "official_date_gate": "PASS",
+  "selected_prefix_preflight_gate": "PENDING",
+  "scan_sha256": "2d489c99d8e02b1dc074e6fe3af6f85f8f83c401dab10143bc3db28f069e8dcc",
+  "window": {
+    "flows": [
+      "2026-10-27",
+      "2026-10-30"
+    ],
+    "price": [
+      "2026-10-22",
+      "2026-10-30"
+    ]
+  },
+  "prior_reveal": {
+    "window": [
+      "2026-10-22",
+      "2026-10-29"
+    ],
+    "items": [
+      {
+        "code": "6902",
+        "name": "GOGOLOOK",
+        "quadrant": 2,
+        "price": "166→160",
+        "return": "−3.61%",
+        "verdict": "中"
+      },
+      {
+        "code": "1714",
+        "name": "和桐",
+        "quadrant": 3,
+        "price": "18.30→17.85",
+        "return": "−2.46%",
+        "verdict": "中"
+      },
+      {
+        "code": "6139",
+        "name": "亞翔",
+        "quadrant": 3,
+        "price": "640→665",
+        "return": "+3.91%",
+        "verdict": "失準"
+      },
+      {
+        "code": "2439",
+        "name": "美律",
+        "quadrant": 4,
+        "price": "79.40→79.30",
+        "return": "−0.13%",
+        "verdict": "中"
+      },
+      {
+        "code": "3227",
+        "name": "原相",
+        "quadrant": 4,
+        "price": "183→183",
+        "return": "0.00%",
+        "verdict": "中"
+      }
+    ],
+    "score": {
+      "hit": 4,
+      "miss": 1,
+      "rate_pct": 80,
+      "method": "EP62 profile thresholds applied to r3 S12 raw close changes; formal total-return settlement remains pending"
+    }
+  },
+  "roster": [
+    {
+      "stock_id": "4979",
+      "name": "華星光",
+      "market": "上櫃",
+      "industry": "通信網路",
+      "quadrant": 3,
+      "status": "流出要避",
+      "called_in_status": null,
+      "called_in_label": null,
+      "price_state": "latent",
+      "display_bucket": "flow_out",
+      "foreign_lots": -925.8,
+      "trust_lots": -276,
+      "previous_total_buy_lots": null,
+      "raw_return_pct": -0.666667,
+      "adjusted_return_pct": -0.666667,
+      "excess_pct_points": 2.32791,
+      "issued_common_shares": 142802027,
+      "weak_share_ratio": 0.001932746,
+      "ranking_score": 0.001933,
+      "raw_lane_score": 0.001933,
+      "display_score": 0.001933,
+      "trigger_streak_weeks": 1,
+      "last_day_fading": true,
+      "original_rank": 1,
+      "public_eligibility": "eligible"
+    },
+    {
+      "stock_id": "6805",
+      "name": "富世達",
+      "market": "上市",
+      "industry": "電子零組件",
+      "quadrant": 4,
+      "status": "看戲別當佈局",
+      "called_in_status": null,
+      "called_in_label": null,
+      "price_state": "latent",
+      "display_bucket": "divergence",
+      "foreign_lots": -554.658,
+      "trust_lots": 1143,
+      "previous_total_buy_lots": null,
+      "raw_return_pct": 2.141328,
+      "adjusted_return_pct": 2.141328,
+      "excess_pct_points": 3.943183,
+      "issued_common_shares": 68553896,
+      "weak_share_ratio": 0.008090831,
+      "ranking_score": 0.008091,
+      "raw_lane_score": 0.008091,
+      "display_score": 0.008091,
+      "trigger_streak_weeks": 1,
+      "last_day_fading": true,
+      "original_rank": 1,
+      "public_eligibility": "eligible"
+    },
+    {
+      "stock_id": "2355",
+      "name": "敬鵬",
+      "market": "上市",
+      "industry": "電子零組件",
+      "quadrant": 4,
+      "status": "看戲別當佈局",
+      "called_in_status": null,
+      "called_in_label": null,
+      "price_state": "latent",
+      "display_bucket": "divergence",
+      "foreign_lots": -2709.183,
+      "trust_lots": 700,
+      "previous_total_buy_lots": null,
+      "raw_return_pct": 0.591716,
+      "adjusted_return_pct": 0.591716,
+      "excess_pct_points": 2.393571,
+      "issued_common_shares": 397495420,
+      "weak_share_ratio": 0.001761027,
+      "ranking_score": 0.001761,
+      "raw_lane_score": 0.001761,
+      "display_score": 0.001761,
+      "trigger_streak_weeks": 1,
+      "last_day_fading": true,
+      "original_rank": 11,
+      "public_eligibility": "eligible"
+    }
+  ],
+  "editorial_order": [
+    "現金",
+    "台光電",
+    "組裝",
+    "電源",
+    "載板"
+  ],
+  "files": [
+    {
+      "path": "下週族群風向/EP68-下週族群風向-01-封面.png",
+      "bytes": 71388,
+      "sha256": "e8feb391fe780a8e0040c581b3135850875cffa0b6f0e1c0a7976229215e9594"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-01-封面-240.png",
+      "bytes": 12031,
+      "sha256": "f35403d60f1a0dd2ea373a745d880551259f53b7c8a7d470ee9b1c72d55d9b43"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-02-上週開獎.png",
+      "bytes": 96120,
+      "sha256": "e654b8af242cd2d98153a96af79471ea61ce7e103320d3be1a2c82d968da2708"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-02-上週開獎-240.png",
+      "bytes": 11908,
+      "sha256": "45a407f71988eda966b2f7ac42ac7591d9d2105c747cbb20d827c1c4447191fb"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-03-籌碼矩陣.png",
+      "bytes": 76536,
+      "sha256": "5eb701cfb2c6240938bff868ed972c3fdbf6229349ffdb722d535d07d2c0615a"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-03-籌碼矩陣-240.png",
+      "bytes": 10557,
+      "sha256": "9727b2ef2fbaef098b5796442b7f34f1eb55c338ba68559c14633501578219bc"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-04-排行.png",
+      "bytes": 73893,
+      "sha256": "9ab6f2389bd2e3a0e9fb3d4f937036a7906259518e973fc176618f5596e11ebc"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-04-排行-240.png",
+      "bytes": 9087,
+      "sha256": "9c777aa267dd1c1e968377be5f7d644ec692c585001d21d4bf6f00c2b55a74ea"
+    }
+  ]
+}

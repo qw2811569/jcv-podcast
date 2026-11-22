@@ -1,0 +1,62 @@
+[
+  {
+    "series": "每週台股大小事",
+    "rows": [
+      {
+        "card": 1,
+        "overflow": []
+      },
+      {
+        "card": 2,
+        "overflow": []
+      },
+      {
+        "card": 3,
+        "overflow": []
+      },
+      {
+        "card": 4,
+        "overflow": []
+      },
+      {
+        "card": 5,
+        "overflow": []
+      },
+      {
+        "card": 6,
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "series": "大小事後來呢",
+    "rows": [
+      {
+        "card": 1,
+        "overflow": []
+      },
+      {
+        "card": 2,
+        "overflow": []
+      },
+      {
+        "card": 3,
+        "overflow": []
+      },
+      {
+        "card": 4,
+        "overflow": []
+      }
+    ]
+  },
+  {
+    "galleryWidth": 1280,
+    "scrollWidth": 1280,
+    "loaded": 10
+  },
+  {
+    "galleryWidth": 390,
+    "scrollWidth": 390,
+    "loaded": 10
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-31(Sat) 03:02:37 +0000",
+  "shared_check": {
+    "rc": 0,
+    "stdout": "{\"status\": \"PASS\", \"revision\": 113, \"stateSha256\": \"280583282fa6f395eae5c0ff6b66124c62959987d1696a6271d9d51e1bbf921d\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n",
+    "stderr": ""
+  },
+  "services": {
+    "rc": 0,
+    "stdout": "MainPID=0\nExecMainStartTimestamp=Sat 2026-10-31 03:00:32 UTC\nExecMainExitTimestamp=Sat 2026-10-31 03:00:32 UTC\nExecMainStatus=0\nId=jcv-podcast@author.service\nActiveState=inactive\nSubState=dead\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=2706707\nExecMainStartTimestamp=Sat 2026-10-31 02:54:38 UTC\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nId=jcv-podcast@cards.service\nActiveState=activating\nSubState=start\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Sat 2026-10-31 03:00:03 UTC\nExecMainExitTimestamp=Sat 2026-10-31 03:00:03 UTC\nExecMainStatus=0\nId=jcv-podcast@release.service\nActiveState=inactive\nSubState=dead\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 10:00:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 10:00:05 UTC\nExecMainStatus=1\nId=jcv-podcast@postclose.service\nActiveState=failed\nSubState=failed\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 04:30:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 04:30:01 UTC\nExecMainStatus=1\nId=jcv-podcast@recording-preflight.service\nActiveState=failed\nSubState=failed\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 09:15:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 09:15:00 UTC\nExecMainStatus=0\nId=jcv-podcast@recording-refresh.service\nActiveState=inactive\nSubState=dead\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 10:15:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 10:15:01 UTC\nExecMainStatus=1\nId=jcv-podcast@recording-deadline.service\nActiveState=failed\nSubState=failed\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Sat 2026-10-31 03:00:32 UTC\nExecMainExitTimestamp=Sat 2026-10-31 03:00:34 UTC\nExecMainStatus=4\nId=jcv-podcast@mainline-preflight.service\nActiveState=failed\nSubState=failed\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 17:35:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 17:35:02 UTC\nExecMainStatus=4\nId=jcv-podcast@mainline-deadline.service\nActiveState=failed\nSubState=failed\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n\nMainPID=0\nExecMainStartTimestamp=Fri 2026-10-30 10:25:00 UTC\nExecMainExitTimestamp=Fri 2026-10-30 10:25:01 UTC\nExecMainStatus=0\nId=jcv-podcast@biaotai-preview.service\nActiveState=inactive\nSubState=dead\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n",
+    "stderr": ""
+  },
+  "processes": [
+    {
+      "pid": 2706707,
+      "cmd": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm cards "
+    },
+    {
+      "pid": 2706724,
+      "cmd": "/bin/bash /home/chenkuichen/app/jcv-podcast/podcast/tools/podcast-card-trigger.sh /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node "
+    },
+    {
+      "pid": 2706742,
+      "cmd": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-podcast-production-tick.mjs "
+    }
+  ],
+  "pin": {
+    "rc": 0,
+    "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a\n",
+    "stderr": ""
+  }
+}

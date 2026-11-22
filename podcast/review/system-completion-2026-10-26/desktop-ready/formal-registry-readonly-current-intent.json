@@ -1,0 +1,10 @@
+{
+  "at_utc": "2026-10-27T07:19:18.561042+00:00",
+  "authorization": "existing approved formal Bridge read-only same exact sealed registry reader",
+  "script": "formal-registry-readonly.py",
+  "target": "jcv-dev / jcv-dev-joyce-20260605 / instance6713727124463636319",
+  "purpose": "fresh current active/upcoming episode selection before real10/28 packet; no registry/recording/publication writes",
+  "source_executions_or_models": 0,
+  "gcp_vm_or_credentials_mutations": 0,
+  "P2_terminal_observation_logs": "may be written by existing service; do not claim whole-host zero writes"
+}

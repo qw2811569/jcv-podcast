@@ -1,0 +1,126 @@
+{
+  "episode": "EP68",
+  "issued_at": null,
+  "card_source": "review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向.html",
+  "card_html_sha256": "be5baef1133e8e585b49bc294406260865b54e746c45be024eb937d371d9dd4b",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "profile-specific; candidate only",
+  "benchmark": "profile-specific",
+  "window": {
+    "start": "2026-11-02",
+    "end": "2026-11-06",
+    "source": "EP68 候選卡④觀察週"
+  },
+  "reveal_episode": "EP70",
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "publication_state": "UNPUBLISHED_REVIEW_CANDIDATE",
+  "assets": [
+    {
+      "file": "EP68-下週族群風向-01-封面.png",
+      "sha256": "e8feb391fe780a8e0040c581b3135850875cffa0b6f0e1c0a7976229215e9594",
+      "bytes": 71388
+    },
+    {
+      "file": "EP68-下週族群風向-02-上週開獎.png",
+      "sha256": "e654b8af242cd2d98153a96af79471ea61ce7e103320d3be1a2c82d968da2708",
+      "bytes": 96120
+    },
+    {
+      "file": "EP68-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "5eb701cfb2c6240938bff868ed972c3fdbf6229349ffdb722d535d07d2c0615a",
+      "bytes": 76536
+    },
+    {
+      "file": "EP68-下週族群風向-04-排行.png",
+      "sha256": "9ab6f2389bd2e3a0e9fb3d4f937036a7906259518e973fc176618f5596e11ebc",
+      "bytes": 73893
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP68-4979",
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "foreign_lots": -925.8,
+        "trust_lots": -276.0
+      }
+    },
+    {
+      "call_id": "EP68-6805",
+      "code": "6805",
+      "name": "富世達",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "foreign_lots": -554.658,
+        "trust_lots": 1143.0
+      }
+    },
+    {
+      "call_id": "EP68-2355",
+      "code": "2355",
+      "name": "敬鵬",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "foreign_lots": -2709.183,
+        "trust_lots": 700.0
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "scored": false,
+      "is_recommendation": false
+    },
+    {
+      "code": "6805",
+      "name": "富世達",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "scored": false,
+      "is_recommendation": false
+    },
+    {
+      "code": "2355",
+      "name": "敬鵬",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "scored": false,
+      "is_recommendation": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "status": "SHA256_MATCH_4_OF_4",
+  "folder": "https://drive.google.com/drive/folders/15PPF7K2OgiXB-It5v6Zpj3Zx62qJZxQ9",
+  "files": [
+    {
+      "label": "ZIP",
+      "id": "1Z9uDa7aB1uQOlW_eeZvl_xPL0LPBR6aR",
+      "bytes": 2423033,
+      "sha256": "b6c9db87c1d0aa2703ff4c9d975c277cc46bc47036923b2a24ca396d19891b76",
+      "match": true
+    },
+    {
+      "label": "HTML",
+      "id": "1bJS8eNfAeggvv2Mf7y6MOzDZzeLqNKd8",
+      "bytes": 1398611,
+      "sha256": "c0596253248a3e38bf659e075245c2bf583cf45386427f444e9f27c6df1918d1",
+      "match": true
+    },
+    {
+      "label": "PNG",
+      "id": "1pgZV8WrzelqJGzvVbuLv0vVGJSAUu2c6",
+      "bytes": 475456,
+      "sha256": "e323ed650b6024a1bfb65b50e8e9197eed4be72aac9c534b4f58ba9b37bbe48c",
+      "match": true
+    },
+    {
+      "label": "check",
+      "id": "1rPpuwAk5oOM8s9nNI9CP-WhrnwjLSx0X",
+      "bytes": 7536,
+      "sha256": "5c74c45ba83c8c98a74127f943a0fd2502e302b29c84a7a6c1ba72a8af292e73",
+      "match": true
+    }
+  ]
+}

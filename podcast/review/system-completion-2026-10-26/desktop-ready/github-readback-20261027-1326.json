@@ -1,0 +1,124 @@
+{
+  "utc": "2026-10-27 13:25:07 UTC",
+  "repo": {
+    "id": "1408213190",
+    "name": "jcv-podcast",
+    "owner": {
+      "login": "qw2811569",
+      "id": 46075776,
+      "type": "User",
+      "avatar_url": "https://avatars.githubusercontent.com/u/46075776?v=4",
+      "url": "https://api.github.com/users/qw2811569"
+    },
+    "repository_full_name": "qw2811569/jcv-podcast",
+    "permissions": {
+      "admin": true,
+      "maintain": true,
+      "pull": true,
+      "push": true,
+      "triage": true
+    },
+    "allow_auto_merge": false,
+    "allow_merge_commit": true,
+    "allow_rebase_merge": true,
+    "allow_squash_merge": true,
+    "allow_update_branch": false,
+    "clone_url": "https://github.com/qw2811569/jcv-podcast.git",
+    "size": 333740,
+    "default_branch": "migration/podcast-standalone-20261007",
+    "git_commits_url": "https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}",
+    "git_refs_url": "https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}",
+    "git_url": "git://github.com/qw2811569/jcv-podcast.git",
+    "master_branch": null,
+    "visibility": "private",
+    "archived": false,
+    "is_code_search_indexed": null
+  },
+  "h1_latest_jobs": {
+    "jobs": [
+      {
+        "id": 121801950854,
+        "name": "native supplemental groups",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40388198750,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Identify native checkout and runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify focused supervisor contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run complete named supplemental groups",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "Fresh native GitHub read-only; H1 only; no required4/H2/final integrated acceptance."
+}

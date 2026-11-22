@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-26T18:21:49.403Z",
+  "base": "https://34-80-207-76.sslip.io/agent-bridge",
+  "name": "codex-p3-env-formal-apps-raw-readonly-ec66d849",
+  "sessionId": "proc_codex-p3-env-formal-apps-raw-readonly-ec66d849_1793038903970",
+  "sourceSha256": "6e25aaa34ed56ef20ae9078f51abbdcff908d41af467730cbd6f6ac5e1612f50",
+  "closedObserved": true,
+  "exitCode": 0,
+  "outputBytes": 4399,
+  "tokenPrinted": false,
+  "pinPrinted": false,
+  "cookiePrinted": false,
+  "dashboardLoginStatus": 200,
+  "method": "existing authenticated production Bridge operator terminal; no model dispatch, no credential copying"
+}
