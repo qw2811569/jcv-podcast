@@ -19,18 +19,39 @@ async function waitGroupGone(pgid, graceMs) {
 }
 
 export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
+  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null, startGuard = null } = {}) {
   return new Promise(resolve => {
-    const fd = fs.openSync(log, 'a', 0o600)
     let child
-    try { child = spawn(file, args, { cwd, env, detached: true,
-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
-    finally { fs.closeSync(fd) }
+    let guardError = null
+    const start = () => {
+      const fd = fs.openSync(log, 'a', 0o600)
+      try {
+        child = spawn(file, args, { cwd, env, detached: true,
+          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
+        const pgid = child.pid ?? null
+        if (pgid) onSpawn({ pid: pgid, pgid })
+      } finally { fs.closeSync(fd) }
+      return child
+    }
+    try {
+      if (startGuard === null) start()
+      else {
+        if (typeof startGuard !== 'function') throw Error('RUN_CHILD_START_GUARD_INVALID')
+        if (startGuard.constructor?.name === 'AsyncFunction') throw Error('RUN_CHILD_START_GUARD_ASYNC')
+        let invoked = 0
+        const guardedStart = () => { if (++invoked !== 1) throw Error('RUN_CHILD_START_THUNK_REUSED'); return start() }
+        const returned = startGuard(guardedStart)
+        if (returned && typeof returned.then === 'function') throw Error('RUN_CHILD_START_GUARD_ASYNC')
+        if (invoked !== 1 || returned !== child) throw Error('RUN_CHILD_START_GUARD_DID_NOT_START')
+      }
+    } catch (error) { guardError = error }
+    if (!child) {
+      resolve({ code: 127, error: String(guardError?.message ?? guardError), pid: null, pgid: null, group_gone: true })
+      return
+    }
     const pgid = child.pid ?? null
-    let spawnError = null
-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
-    catch (error) {
-      spawnError = error
+    let spawnError = guardError
+    if (spawnError) {
       try { process.kill(-pgid, 'SIGKILL') } catch {}
     }
     let expired = false

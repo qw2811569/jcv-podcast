@@ -1,0 +1,8 @@
+{
+  "schema": "c02-s2-k-case-results/v1",
+  "status": "INCOMPLETE",
+  "passing_local_cases": ["canonical-v2-readback", "private-handle", "optional-required-pin", "fresh-leaf-ref-drift", "same-lock-busy-retry", "normal-mini-fixture-G-B-pin", "actual-runChild-guard", "guard-rejection-zero-bookkeeping"],
+  "missing_required_cases": ["official-five-input-normal-cli", "F01-every-ref-two-OS", "F02-every-ref-two-OS", "F03-every-ref-two-OS", "registry-policy-authority-semantics", "precision-recordkey-matrix", "previous-consumed-matrix", "actual-forward-shell-case", "readonly-focused-four"],
+  "test_receipt": "focused-test.json",
+  "raw": "focused-test.raw"
+}

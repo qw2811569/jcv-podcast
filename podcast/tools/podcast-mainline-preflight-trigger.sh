@@ -8,6 +8,19 @@ PODCAST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$PODCAST_DIR/tools/lib/platform-runtime.sh" || exit 2
 NODE_BIN="$(podcast_resolve_node_bin "${1:-}" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)" || exit 127
 podcast_export_runtime_path "$NODE_BIN" "$(dirname "$NODE_BIN"):/opt/homebrew/bin:/Users/chenkuichen/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+if [ -n "${PODCAST_CALENDAR_FORWARD_PROFILE:-}" ]; then
+  : "${PODCAST_CALENDAR_ROOT:?PODCAST_CALENDAR_ROOT required}"
+  : "${PODCAST_CALENDAR_EPISODE:?PODCAST_CALENDAR_EPISODE required}"
+  : "${PODCAST_CALENDAR_SELECTION_DATE:?PODCAST_CALENDAR_SELECTION_DATE required}"
+  : "${PODCAST_CALENDAR_MANIFEST:?PODCAST_CALENDAR_MANIFEST required}"
+  : "${PODCAST_CALENDAR_MANIFEST_SHA256:?PODCAST_CALENDAR_MANIFEST_SHA256 required}"
+  "$NODE_BIN" "$PODCAST_DIR/tools/prepare-research-mainline-calendar.mjs" --write \
+    --forward-profile "$PODCAST_CALENDAR_FORWARD_PROFILE" --root "$PODCAST_CALENDAR_ROOT" \
+    --episode "$PODCAST_CALENDAR_EPISODE" --selection-date "$PODCAST_CALENDAR_SELECTION_DATE" \
+    --manifest "$PODCAST_CALENDAR_MANIFEST" --expected-sha256 "$PODCAST_CALENDAR_MANIFEST_SHA256" || exit $?
+  echo "FORWARD_ADAPTER_REQUIRED calendar source prepared; V adapter is not connected" >&2
+  exit 78
+fi
 "$NODE_BIN" "$PODCAST_DIR/tools/prepare-research-mainline-calendar.mjs" --write
 CALENDAR_RC=$?
 if [ "$CALENDAR_RC" -ne 0 ]; then echo "MAINLINE_CALENDAR_PREPARE_FAILED rc=$CALENDAR_RC" >&2; fi
