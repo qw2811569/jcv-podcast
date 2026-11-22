@@ -1,0 +1,178 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP62",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    },
+    {
+      "rel": "card-format-system.md",
+      "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+    }
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": [
+    "podcast",
+    "carousel"
+  ],
+  "carousel_scopes": [
+    {
+      "scope": "下週族群風向",
+      "audience_binding": "override",
+      "named_subject": "EP60 已發布六檔照原契約的正式開獎，以及播出日晚間掃描定案的下一輪正式名單",
+      "current_conflict": "上一輪六檔只中一檔，四檔失準裡有三檔是法人在賣或分歧、整個族群卻在漲；下一輪名單要按各格自己的契約重新驗證，不能因為這週錯了就反過來追法人在賣的股票。",
+      "stock_or_financial_payoff": "上一輪照原尺的結果與下一輪各格可採的行動分開看；EP60 研究主線未發行、埋伏格依本人裁示改放掃描主排行，照實標示。",
+      "next_public_checkpoint": "下一輪名單依 v3 契約，以 2026-10-12(Mon) 開盤至該週最後一個 TWSE 交易日收盤驗證（交易日以官方日曆為準）。"
+    },
+    {
+      "scope": "每週台股大小事",
+      "audience_binding": "override",
+      "named_subject": "加權指數守在高檔，但外資最後三天連賣、上市四天有三天跌多於漲",
+      "current_conflict": "美國十年期殖利率碰到百分之五點三、外資連賣三天，指數週線仍漲；錢沒有離開，是從權值與 IC 設計換到電路板材料、測試與被動元件。",
+      "stock_or_financial_payoff": "總量訊號只決定新錢放多少；各產業看自己的九月營收與法說，不把材料、測試、載板一起升降。",
+      "next_public_checkpoint": "2026-10-12(Mon) 九月營收期限、2026-10-15(Thu) 台積電第三季法說與第四季展望。"
+    },
+    {
+      "scope": "上週大小事開獎",
+      "audience_binding": "override",
+      "named_subject": "EP60 預告的台星科法說與大立光第三季財報",
+      "current_conflict": "台星科沒給營收數字，卻因兩奈米認證兩天漲兩成，我們設的門檻太嚴而錯過；大立光毛利率掉到四成二，升級條件沒出現。",
+      "stock_or_financial_payoff": "台星科升回候選但不追高；大立光照原判斷不追，光學留在觀察。",
+      "next_public_checkpoint": "2026-10-12(Mon) 收盤看大立光法說後第一個反應；2026-10-15(Thu) 台積電法說決定測試這一層是否續留候選。"
+    }
+  ],
+  "content_job_primary": "公開對帳",
+  "content_job_secondary": [
+    "交付判讀",
+    "留下下一步"
+  ],
+  "named_subject": "台星科、光頡與電路板材料（台光電、台燿、聯茂）：上週看錯的兩檔，和下週排第一的族群",
+  "current_conflict": "上週卡上叫大家避開或觀望的光頡、台星科，一個漲一成八、一個漲兩成七；同一週外資連賣三天，新錢該追這些已經漲的族群，還是等九月營收與台積電法說兩個關卡。",
+  "one_sentence_answer": "錯在只看法人買賣和財務數字、沒看整個族群與法說里程碑；下週新錢先留現金，族群順序電路板材料第一、測試第二、載板第三，十月十二日營收和十五日台積電法說各決定一次升降。",
+  "minimum_context_for_newcomer": "週五卡上的四個格子是公開研究名單與警示，照事先寫好的尺開獎，不是主持人的交易；主持人的持倉只講本人確認過的買賣。九月營收最晚十月十二日公布，台積電十月十五日開法說。",
+  "evidence": [
+    {
+      "claim": "EP60 六檔照原契約開獎：旺矽中、矽創平手，瑞昱、欣銓、光頡、台表科失準，原尺命中率 20%；光頡一週漲 17.85%、超額 16.12 個百分點。",
+      "source": "ep62/cowork/staged/research-pack.md#上次公開主張逐條開獎、原始尺度、結果與錯誤分類"
+    },
+    {
+      "claim": "台星科 10-06 法說稱 2 奈米產品完成認證、FCBGA 量產、資本支出累計 134.27 億；股價 10-06 收 197.5 元、10-08 收 238.5 元，同期矽格小跌約 1%。",
+      "source": "ep62/cowork/staged/research-pack.md#上次公開主張逐條開獎、原始尺度、結果與錯誤分類"
+    },
+    {
+      "claim": "大立光 2026Q3 毛利率 42.2%（Q2 49.4%）、為 2013Q1 以來單季新低，公司稱 11 月拉貨開始下滑。",
+      "source": "ep62/cowork/staged/research-pack.md#資料截點、來源台帳與互相矛盾的證據"
+    },
+    {
+      "claim": "加權 10-02→10-08 漲 1.73%、櫃買 −0.05%；美國十年期 10-05 收 5.31%，上市外資 10-06 至 10-08 連三天賣超、10-08 單日約 −758 億。",
+      "source": "ep62/cowork/staged/research-pack.md#第一段大盤走勢如何改變本集主張的優先順序"
+    }
+  ],
+  "stock_or_financial_payoff": "同一筆新錢先留現金；若九月營收守線，電路板材料排第一順位；若台積電第四季指引續增，矽格這一層排第二；台星科升回候選但現價已要一年賺九塊半，不追高。",
+  "next_public_checkpoint": "2026-10-12(Mon) 九月營收：台光電 197 億、台燿 59 億、聯茂 49 億，欣興 170 億、南電 54 億、景碩 47 億；2026-10-15(Thu) 台積電第四季營收指引，2026-10-16(Fri) 收盤複核。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "EP60 已發布六檔全部納入（scored=true），不排除失準與平手；EP60 研究主線為未發行，埋伏格兩檔依本人 2026-10-05 裁示取掃描主排行，照實標示，不稱研究主線選股。",
+      "basis": "ep60/forecast-contracts.json 原 profile（2026-10-09 依已發卡補登記）與 ep62/verdicts.computed.json 機械結果；計價 2026-10-02(Fri) 收盤至 2026-10-08(Thu) 收盤，除權息還原總報酬，基準 TAIEX 報酬指數。",
+      "tracking_vs_holdings_boundary": "六檔是公開研究名單，不是主持人交易；持倉只依本人 2026-10-09 確認的「2026-10-08 買進雙鴻」，未提供價格、股數與理由，也不代表沒有其他交易。"
+    },
+    "valuation": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "as_of": "2026-10-08（星期四）",
+      "method_by_subject": [
+        {
+          "ticker": "3265",
+          "name": "台星科",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 238.5,
+            "date": "2026-10-08(Thu)"
+          },
+          "gap": "沒有前瞻獲利模型、近一年本身倍數區間與同期間同業前瞻倍數；法說未給營收、毛利或稼動率數字，簡報 pptx 未取得。只以現價反推條件；對照的 Q2 年化約 8.4 元是本期淨利口徑近似，不是前瞻 EPS。",
+          "sensitivity": [
+            {
+              "multiple": 20,
+              "period": "未來四季",
+              "required_per_share": 11.93
+            },
+            {
+              "multiple": 25,
+              "period": "未來四季",
+              "required_per_share": 9.54
+            },
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 7.95
+            }
+          ]
+        },
+        {
+          "ticker": "6257",
+          "name": "矽格",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 283,
+            "date": "2026-10-08(Thu)"
+          },
+          "gap": "沒有前瞻獲利模型、近一年本身倍數區間與同期間同業前瞻倍數；九月營收只有公司簡報的 1–9 月累計。對照的 Q2 EPS 2.55 元年化約 10.2 元只當對照。",
+          "sensitivity": [
+            {
+              "multiple": 20,
+              "period": "未來四季",
+              "required_per_share": 14.15
+            },
+            {
+              "multiple": 25,
+              "period": "未來四季",
+              "required_per_share": 11.32
+            },
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 9.43
+            }
+          ]
+        }
+      ],
+      "financial_quality_check": "台星科、矽格 Q2 毛利率與營益率皆與去年同期並列（台星科 29.4%／24.0% vs 27.4%／21.4%；矽格 34.2%／25.6% vs 31.4%／23.5%）；季報淨利為本期淨利非歸母；大立光 Q3 EPS 含業外 13.57 億，本業利潤率下滑，不以 EPS 代表本業。",
+      "post_snapshot_evidence": "九月營收（2026-10-12）與台積電法說（2026-10-15）尚未發生，不倒灌為 10-08 的事前證據；本集不給合理價、目標價或情境價。"
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "EP60 實錄對台星科說「大家稍微觀望謹慎一點」，對光頡口頭說「下週可能重演欣興」，但卡上光頡是流出要避。",
+      "EP61 公開上架說明已寫出 CCL 三家九月營收守線 197／59／49 億。"
+    ],
+    "inferences": [
+      "INFERRED：這週的錢從權值與 IC 設計換到有法說或營收新高的中小型 AI 供應鏈，不是全面撤出。",
+      "INFERRED：聽眾最在意的是「錯過的兩檔還能不能追」，答案要先講現價在要求什麼。"
+    ],
+    "unknowns": [
+      "九月營收實際值、台積電第四季指引、10-12 開盤是否反映美股費半大跌。",
+      "EP60 下週族群風向卡在 IG 的公開網址與卡面本輪未能核對（IG 429）。"
+    ],
+    "forbidden_inferences": [
+      "不得把光頡口頭那句說成卡面命中，也不得把卡面失準改判。",
+      "不得把濾網重播剛好標出光頡、台表科說成濾網有效或勝率。",
+      "不得把本人買雙鴻接成本集產業序的結論或替本人補理由、價格。",
+      "不得把 EP60 研究主線未發行說成主動空手或研究主線選出瑞昱、矽創。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "開獎先講「錯在哪個判準」（只看法人、只認數字）再給下週兩個有日期的關卡，比逐檔念報酬更能讓聽眾記住下週要看什麼。",
+    "primary_metric": "EP62 實錄第二段中逐檔報酬句數，對照 EP60 實錄同段；以及是否完整說出 10-12、10-15 兩個日期。"
+  }
+}

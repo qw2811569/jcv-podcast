@@ -1,0 +1,154 @@
+[
+  {
+    "source_id": "twse_index_2026-10-05",
+    "role": "index_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-05,market=twse].index_close",
+      "rows[date=2026-10-05,market=twse].breadth"
+    ],
+    "endpoint": "TWSE MI_INDEX 價格指數",
+    "returned_date": "2026-10-05",
+    "raw_sha256": "910229d7876bbadad81162ddec2060b62cac1066137a684cf80f5b7d55327f1d",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_cross_2026-10-05",
+    "role": "index_cross",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-05,market=twse].index_close",
+      "rows[date=2026-10-05,market=twse].turnover_ntd"
+    ],
+    "endpoint": "TWSE FMTQIK",
+    "returned_date": "2026-10-05",
+    "raw_sha256": "ba73bb3056db554bf1d34c4d02a15a7178cdd7bb10ba1c8eb9b0fcae7a498b80",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_flow_2026-10-05",
+    "role": "flow_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-05,market=twse].institutional_flows"
+    ],
+    "endpoint": "TWSE BFI82U",
+    "returned_date": "2026-10-05",
+    "raw_sha256": "acf259e3a6682a1369b635cc5d6d476f95fe4638cb7fab8935c2943658f6a9da",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_2026-10-06",
+    "role": "index_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-06,market=twse].index_close",
+      "rows[date=2026-10-06,market=twse].breadth"
+    ],
+    "endpoint": "TWSE MI_INDEX 價格指數",
+    "returned_date": "2026-10-06",
+    "raw_sha256": "d4fe3d0265fbe09c646f336405e4d4c74749ea6ee49b55fad209090eafa50ad4",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_cross_2026-10-06",
+    "role": "index_cross",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-06,market=twse].index_close",
+      "rows[date=2026-10-06,market=twse].turnover_ntd"
+    ],
+    "endpoint": "TWSE FMTQIK",
+    "returned_date": "2026-10-06",
+    "raw_sha256": "7ffe3f5f1e6c8e84e3393d48f6951fb1432020d0699d804785e80d5ebea53a1e",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_flow_2026-10-06",
+    "role": "flow_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-06,market=twse].institutional_flows"
+    ],
+    "endpoint": "TWSE BFI82U",
+    "returned_date": "2026-10-06",
+    "raw_sha256": "5e607eded9976371f2a73650030dd09c6a1a9311a12d0134aec498a6b7fdcf1e",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_2026-10-07",
+    "role": "index_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-07,market=twse].index_close",
+      "rows[date=2026-10-07,market=twse].breadth"
+    ],
+    "endpoint": "TWSE MI_INDEX 價格指數",
+    "returned_date": "2026-10-07",
+    "raw_sha256": "e14292f4843c025418532bce517dbbe53f080f185d99e5c419e2b46247a07216",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_cross_2026-10-07",
+    "role": "index_cross",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-07,market=twse].index_close",
+      "rows[date=2026-10-07,market=twse].turnover_ntd"
+    ],
+    "endpoint": "TWSE FMTQIK",
+    "returned_date": "2026-10-07",
+    "raw_sha256": "98578b6a4599d6cdd2b6d0e14487a4620f111573f4ef3313d3e2eafe3e06e098",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_flow_2026-10-07",
+    "role": "flow_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-07,market=twse].institutional_flows"
+    ],
+    "endpoint": "TWSE BFI82U",
+    "returned_date": "2026-10-07",
+    "raw_sha256": "1f50af310944b6725f1a3d7b99563c18d4f905240628842504719f7ed22fe8b6",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_2026-10-08",
+    "role": "index_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-08,market=twse].index_close",
+      "rows[date=2026-10-08,market=twse].breadth"
+    ],
+    "endpoint": "TWSE MI_INDEX 價格指數",
+    "returned_date": "2026-10-08",
+    "raw_sha256": "4331ce93cec00b3e5d77d0eb7ecba3bd53f30ff80089123c54a56622e1278719",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_index_cross_2026-10-08",
+    "role": "index_cross",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-08,market=twse].index_close",
+      "rows[date=2026-10-08,market=twse].turnover_ntd"
+    ],
+    "endpoint": "TWSE FMTQIK",
+    "returned_date": "2026-10-08",
+    "raw_sha256": "67a02f7a074029436d522b4d2910354616d910bfa5e59f463ffd7bdcb8a1137e",
+    "fetched_at": "2026-10-09 16:38:31"
+  },
+  {
+    "source_id": "twse_flow_2026-10-08",
+    "role": "flow_primary",
+    "market": "twse",
+    "metric_paths": [
+      "rows[date=2026-10-08,market=twse].institutional_flows"
+    ],
+    "endpoint": "TWSE BFI82U",
+    "returned_date": "2026-10-08",
+    "raw_sha256": "e7aee4f8fdf93d2645ff0562061c4e778eecf7bd79fa71960db87aa1cfa0bc68",
+    "fetched_at": "2026-10-09 16:38:31"
+  }
+]

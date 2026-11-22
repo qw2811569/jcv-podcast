@@ -1,0 +1,77 @@
+[
+  {
+    "file": "mops-revenue-3037-11509.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "parameters": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "TYPEK": "sii",
+      "isnew": "false",
+      "co_id": "3037",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:07:01.595899+00:00",
+    "period": "2026-09",
+    "company_code": "3037",
+    "unit": "NTD thousand",
+    "monthly_revenue_thousand": 18650679,
+    "monthly_revenue_100m": 186.50679,
+    "sha256": "58478921850aa4d9e62682c500787a73e67a1d1a11310983e3b56dd55c742d62",
+    "bytes": 6468
+  },
+  {
+    "file": "mops-revenue-8046-11509.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "parameters": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "TYPEK": "sii",
+      "isnew": "false",
+      "co_id": "8046",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:07:01.608032+00:00",
+    "period": "2026-09",
+    "company_code": "8046",
+    "unit": "NTD thousand",
+    "monthly_revenue_thousand": 5585816,
+    "monthly_revenue_100m": 55.85816,
+    "sha256": "b5f3ca5fc242745aab1be6e88e4de15a3bf68be4e480e60ec39406c769900b36",
+    "bytes": 6474
+  },
+  {
+    "file": "mops-revenue-3189-11509.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "parameters": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "TYPEK": "sii",
+      "isnew": "false",
+      "co_id": "3189",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:07:01.804367+00:00",
+    "period": "2026-09",
+    "company_code": "3189",
+    "unit": "NTD thousand",
+    "monthly_revenue_thousand": 5181276,
+    "monthly_revenue_100m": 51.81276,
+    "sha256": "6eb023fa20c97f405d220d58abbb6db24fe1e6a38bcd5181a63c35f58a943bc9",
+    "bytes": 6441
+  }
+]
