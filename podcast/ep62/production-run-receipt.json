@@ -1,0 +1,128 @@
+{
+  "schema_version": "production-run-receipt/v2",
+  "episode": "ep62",
+  "slot_type": "fri",
+  "started_at": "2026-10-09T16:06:18.928Z",
+  "completed_at": "2026-10-09T16:08:50.561Z",
+  "node": {
+    "exec_path": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "version": "v24.13.1"
+  },
+  "runner": {
+    "path": "tools/run-slot.mjs",
+    "sha256": "3b3355116bb51541f6111dd5e79e8d08b079298e9fd91d94b0575ad17aad776d"
+  },
+  "contract": {
+    "episode_types_sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "episode_registry_sha256": "8bc8add195310003b8430af3d53f5d8f3a1ebe0380a0d6ca6d56c137c73e8b6e"
+  },
+  "disposition": "REVIEW_REQUIRED",
+  "requested_lane": "release",
+  "recording_data_status": "INCOMPLETE",
+  "release_data_status": "READY",
+  "ran": [
+    "collect-recording-market-pack",
+    "collect-market-pack",
+    "scan-biaotai",
+    "check-recording-market-pack",
+    "check-market-pack",
+    "check-ma20-coverage"
+  ],
+  "failures": [],
+  "artifacts": [
+    {
+      "id": "recordingMarketPack",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "recording-market-pack.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/recording-market-pack.json",
+          "sha256": "0185aee659e42fccfffd2b83cae198db966327880f7aa4d2f56163d1c0fa1371"
+        }
+      ]
+    },
+    {
+      "id": "revealScan",
+      "lane": "recording",
+      "state": "draft",
+      "patterns": [
+        "reveal-scan-contract.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/reveal-scan-contract.json",
+          "sha256": "1612ca16fb561534436263809c1d94656dcd9c9564f9892e2e0a511822a63a69"
+        }
+      ]
+    },
+    {
+      "id": "revealDaily",
+      "lane": "recording",
+      "state": "draft",
+      "patterns": [
+        "reveal-daily.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/reveal-daily.json",
+          "sha256": "1c23365689cb81db7c79f6d7b73c61c056bc36d80e080ee58f3e847f42743afb"
+        }
+      ]
+    },
+    {
+      "id": "verdicts",
+      "lane": "recording",
+      "state": "draft",
+      "patterns": [
+        "verdicts.computed.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/verdicts.computed.json",
+          "sha256": "aca18a6f5e53600fa24f563afde5eda7706beca41dabec81a4d752cf37391d3d"
+        }
+      ]
+    },
+    {
+      "id": "marketPack",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "market-pack.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/market-pack.json",
+          "sha256": "127041a66675b97214f9cac8b89ca52f9dcaeb057c08893128683c00b3dac50e"
+        }
+      ]
+    },
+    {
+      "id": "biaotaiScan",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "biaotai-scan.json",
+        "selection-preflight.json",
+        "selection-finalization.json"
+      ],
+      "files": [
+        {
+          "path": "ep62/biaotai-scan.json",
+          "sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379"
+        },
+        {
+          "path": "ep62/selection-finalization.json",
+          "sha256": "5ddc2b57384d63cbde168d0c45263c3bd4d6dd51fa39faa588e9271787be01cc"
+        },
+        {
+          "path": "ep62/selection-preflight.json",
+          "sha256": "62f701251fa27e9783cafa7e454ae872cb6f7d1d914b459f5326f14587659c29"
+        }
+      ]
+    }
+  ]
+}

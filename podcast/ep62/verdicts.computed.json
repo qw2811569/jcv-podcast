@@ -1,0 +1,182 @@
+{
+  "_purpose": "機械算出的開獎結果。verdict 由契約 ＋ 報酬掃描決定，不經 LLM。",
+  "_ruling": "baseline 一律取 source episode 每檔 issuance contract/profile，不用象限猜。ep62/reveal-adjudication.json（separate）沒有 post-result adjudication。",
+  "episode": "ep62",
+  "computed_at": null,
+  "parent_population": "ep60/published-calls.json",
+  "source_contracts": "ep60/forecast-contracts.json",
+  "reveal_adjudication": "ep62/reveal-adjudication.json",
+  "reveal_adjudication_mode": "separate",
+  "baseline_strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 4,
+    "平手": 1
+  },
+  "baseline_data_pending": 0,
+  "baseline_hit_rate_pct": 20,
+  "baseline_hit_rate_basis": "原尺（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 4,
+    "平手": 1
+  },
+  "data_pending": 0,
+  "hit_rate_pct": 20,
+  "hit_rate_basis": "（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "results": [
+    {
+      "call_id": "EP60-2379",
+      "code": "2379",
+      "name": "瑞昱",
+      "quadrant": 1,
+      "issuance_profile": "quadrants-v2.q1-latent@1",
+      "profile": "quadrants-v2.q1-latent@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": -2.3914,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -2.3914,
+        "individual_total_return_adjusted_pct": -0.66313,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": -0.66313,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = -2.3914 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-2379 → quadrants-v2.q1-latent@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（outperform）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP60-8016",
+      "code": "8016",
+      "name": "矽創",
+      "quadrant": 1,
+      "issuance_profile": "quadrants-v2.q1-latent@1",
+      "profile": "quadrants-v2.q1-latent@1",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "excess_pp": -1.7283,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -1.7283,
+        "individual_total_return_adjusted_pct": 0,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 0,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "平手",
+      "trace": [
+        "excess = -1.7283 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-8016 → quadrants-v2.q1-latent@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（outperform）→ 平手"
+      ]
+    },
+    {
+      "call_id": "EP60-3264",
+      "code": "3264",
+      "name": "欣銓",
+      "quadrant": 3,
+      "issuance_profile": "quadrants-v2.q3-flow-out@1",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 2.7615,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 2.7615,
+        "individual_total_return_adjusted_pct": 4.489796,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 4.489796,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 2.7615 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-3264 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP60-3624",
+      "code": "3624",
+      "name": "光頡",
+      "quadrant": 3,
+      "issuance_profile": "quadrants-v2.q3-flow-out@1",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 16.1168,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 16.1168,
+        "individual_total_return_adjusted_pct": 17.845118,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 17.845118,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 16.1168 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-3624 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP60-6223",
+      "code": "6223",
+      "name": "旺矽",
+      "quadrant": 4,
+      "issuance_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "中",
+      "post_result_ruling": null,
+      "excess_pp": 3.2623,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 3.2623,
+        "individual_total_return_adjusted_pct": 4.990584,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 4.990584,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "中",
+      "trace": [
+        "excess = 3.2623 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-6223 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=4.990584% → 中",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ]
+    },
+    {
+      "call_id": "EP60-6278",
+      "code": "6278",
+      "name": "台表科",
+      "quadrant": 4,
+      "issuance_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 12.5574,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 12.5574,
+        "individual_total_return_adjusted_pct": 14.285714,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 14.285714,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 12.5574 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-6278 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=14.285714% → 失準",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ]
+    }
+  ]
+}

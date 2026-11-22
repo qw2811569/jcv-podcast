@@ -1,0 +1,26 @@
+{
+  "schema_version": "ep62-friday-local-display-render-v1",
+  "episode": "EP62",
+  "status": "DRAFT_VISUAL_QA_PASS",
+  "renderer": {
+    "path": "data/card-jobs/ep62/friday-codex-final/render-final.mjs",
+    "sha256": "08a8122daa635de41c48bb034fa7664ab82781b9161abccd3f06bc76941b9e7a"
+  },
+  "inputs": {
+    "card_data_sha256": "fb5ef5a7c66c93f2b4c68a8186182ee685511d39795c9004b3cfc0a8d1d21d23",
+    "render_options_sha256": "5dd0b5ca92c9b993da46e6f92e624ff250d76c48151ab20c87ae8a8ec499fc8d"
+  },
+  "html_sha256": "b60d444920a9cb5b4f913f5fb0188dc5b2cd98cbcd95b184f0c5b9efef5f839c",
+  "png_sha256": {
+    "ep62/下週族群風向/EP62-下週族群風向-01-封面.png": "6b9c49b1936df2be91ed41264ede191e4b407b4320133ff9d00949c205ab01ca",
+    "ep62/下週族群風向/EP62-下週族群風向-02-上週開獎.png": "a963232787c33cc5d4ecfc6daba51500499adb0ddc820d041c3ceecf97a3be45",
+    "ep62/下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png": "8456517fe2db022eb3de55ed303ca607e4927e0680f85ca161e92f55f1285a8a",
+    "ep62/下週族群風向/EP62-下週族群風向-04-排行.png": "2cde3ee78ad6bd10d9c8ac6260fe2465ba9ff504313a1b68427ff527677b2770"
+  },
+  "capture_receipt": "data/card-jobs/ep62/friday-codex-final/draft-font-capture-receipt.json",
+  "claims_not_proven": [
+    "independent_review",
+    "release",
+    "publication"
+  ]
+}
