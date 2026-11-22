@@ -1,0 +1,28 @@
+{
+  "schema_version": "c04-c05-event-runtime-core-report/v1",
+  "status": "CORE_IMPLEMENTED_WAITING_CONSUMER_ADAPTER",
+  "base": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+  "branch": "codex/c04-c05-event-runtime-core",
+  "owned_tests": {
+    "command": "node --test podcast/tools/event-runtime-scope.test.mjs podcast/tools/prepare-cowork-materials.test.mjs",
+    "node": "v22.20.0",
+    "tests": 33,
+    "pass": 33,
+    "fail": 0,
+    "exit": 0,
+    "raw": "green.txt"
+  },
+  "behavior_red": {
+    "base_worktree": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+    "real_caller": "prepareCoworkMaterials",
+    "return_has_receipt": false,
+    "durable_exists": false,
+    "exit": 1,
+    "raw": "red.txt"
+  },
+  "output": {"schema": "podcast-event-runtime-scope/v1", "role": "event_runtime_scope", "path": "${episode}/cowork/event-runtime-scope.json"},
+  "consumer_adapter": "pending",
+  "whole_runtime_done": false,
+  "network_used": false,
+  "full_ci_run": false
+}

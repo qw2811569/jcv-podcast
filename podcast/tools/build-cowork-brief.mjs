@@ -38,6 +38,7 @@ import { resolvePriorFriday } from './lib/previous-friday.mjs'
 import { episodeFileNames, PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE, transcriptCandidateTiers } from './lib/transcript-tiers.mjs'
 import { FORWARD_VALUATION_METHOD_HEADING, FORWARD_VALUATION_SINCE_EPISODE } from './lib/forward-valuation-contract.mjs'
 import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
+import { EVENT_RUNTIME_SCOPE_ROLE, eventRuntimeScopePath, readEventRuntimeScope } from './lib/event-runtime-scope.mjs'
 
 import { CHECKPOINT_CALENDAR_SINCE, CHECKPOINT_RULE, checkpointBriefPolicy, loadCheckpointCalendar, checkpointDateLabel } from './lib/trading-checkpoint.mjs'
 
@@ -1987,6 +1988,9 @@ function makeBriefPayload(
           '每週檢討保留原 call、期限、分母與績效；將新教訓和適用範圍列入本次研究，不倒改舊規則。正式策略變更沿既有四週檢討、新 policy 向後生效。',
         ] : []),
         'required_inputs 每一筆都是鎖定來源；寫作前逐筆核對 path、sha256 與 bytes。',
+        ...(requiredInputs.some(input => input.role === EVENT_RUNTIME_SCOPE_ROLE) ? [
+          'event_runtime_scope 是同版已知事件與實際來源投影，不是編輯結論。對相關 due／overdue_unresolved row 在既有 research／review 留下採用／不採／待查及原句理由；不得把 resolved／due 當成 AI 已採用、READY、活動已舉行或 PDF 正文已讀。',
+        ] : []),
         'input_dispositions 中 consumable=true 的 optional input 也是鎖定來源；使用前逐筆核對 path、sha256 與 bytes。',
         'input_dispositions 中 consumable=false 的 path 不得讀取或引用；它只記錄不屬於本階段的邊界。',
         '所有市場日期寫完整西元年與星期；不同來源矛盾時保留矛盾並標出重驗點，不得替可疑數據編故事。',
@@ -2055,6 +2059,9 @@ export function buildCoworkBrief({
   // 預設 bound：checker（consumer）重算 expected 時不得碰掛載外；只有 CLI 的 research --write 明示 canonical。
   trackingUniverseAuthority = 'bound',
   boundMethodSnapshots = null,
+  // undefined follows the normal producer flow; null explicitly preserves a
+  // legacy/unbound brief when a scope happens to arrive later.
+  eventRuntimeScopeReceipt = undefined,
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
@@ -2062,6 +2069,36 @@ export function buildCoworkBrief({
     fail(`trackingUniverseAuthority 必須是 ${TRACKING_UNIVERSE_AUTHORITIES.join('|')}：${String(trackingUniverseAuthority)}`)
   }
   const root = path.resolve(podcastDir)
+  if (eventRuntimeScopeReceipt === undefined) {
+    if (phase === 'writing') {
+      try {
+        const research = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
+        eventRuntimeScopeReceipt = research.required_inputs?.find(input => input.role === EVENT_RUNTIME_SCOPE_ROLE) ?? null
+      } catch (error) {
+        if (error.code !== 'ENOENT') fail(`research brief event runtime ref 無法讀取：${error.message}`)
+        eventRuntimeScopeReceipt = null
+      }
+    } else {
+      const relative = eventRuntimeScopePath(episodeArg)
+      eventRuntimeScopeReceipt = fs.existsSync(path.join(root, relative))
+        ? readEventRuntimeScope({ podcastRoot: root, episodeArg }).receipt
+        : null
+    }
+  }
+  let eventRuntimeReceipt = null
+  if (eventRuntimeScopeReceipt !== null) {
+    let verified
+    try {
+      verified = readEventRuntimeScope({ podcastRoot: root, episodeArg, receipt: eventRuntimeScopeReceipt })
+    } catch (error) {
+      fail(`event runtime scope 驗證失敗：${error.message}`)
+    }
+    const receipt = receiptFor(root, EVENT_RUNTIME_SCOPE_ROLE, verified.receipt.path, { lane: 'none' }, null)
+    if (receipt.sha256 !== verified.receipt.sha256 || receipt.bytes !== verified.receipt.bytes) {
+      fail('event runtime scope receipt 漂移')
+    }
+    eventRuntimeReceipt = receipt
+  }
   requireExplicitReplayMode(root, replay)
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
   if (typeof replay !== 'boolean' || (replay && resumeRecording)) fail('replay 必須為 boolean，且不得與 resume-recording 混用')
@@ -2173,6 +2210,7 @@ export function buildCoworkBrief({
   const receipts = [
     ...pathPairs.map(([role, requestedPath]) => makeReceipt(role, requestedPath)),
     ...slotInputs.prebuiltReceipts,
+    ...(eventRuntimeReceipt ? [eventRuntimeReceipt] : []),
   ]
   const selectionValidation = resolveSelectionValidation(root, contract, verifySelectionValidation)
   if (selectionValidation) {

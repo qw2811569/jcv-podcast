@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { EVENT_RUNTIME_SCOPE_ROLE, readEventRuntimeScope } from './event-runtime-scope.mjs'
 
 export const AUTHOR_CONTEXT_SCHEMA = 'podcast-author-context/v1'
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
@@ -233,6 +234,10 @@ export function authorContext(root, episode, phase, expectedBriefSha = null) {
     throw Error(`AUTHOR_CONTEXT_BRIEF_INVALID ${relative}`)
   }
   const inputs = brief.required_inputs
+  const eventRuntimeInput = inputs.find(input => input.role === EVENT_RUNTIME_SCOPE_ROLE) ?? null
+  const eventRuntime = eventRuntimeInput
+    ? readEventRuntimeScope({ podcastRoot: root, episodeArg: episode, receipt: eventRuntimeInput }).projection
+    : null
   const projected = inputs.map(({ sha256, bytes, ...semantic }) => {
     if (typeof semantic.role !== 'string' || typeof semantic.path !== 'string') throw Error('AUTHOR_CONTEXT_SOURCE_INDEX_INVALID')
     // The research pack is the only new writing input and needs an explicit
@@ -245,6 +250,7 @@ export function authorContext(root, episode, phase, expectedBriefSha = null) {
     contract: { ...brief, required_inputs: projected },
     document_index: documentIndex(root, inputs),
     supplemental_news_index: supplementalNewsIndex(root, inputs),
+    event_runtime_scope: eventRuntime,
     sector_board_index: phase === 'research' || brief.wednesday_market_projection?.status === 'READY' ? safeSectorBoardIndex(root, inputs) : null,
   }
   if (context.contract.required_inputs.length !== inputs.length) throw Error('AUTHOR_CONTEXT_SOURCE_COUNT_DRIFT')
