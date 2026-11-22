@@ -1,0 +1,22 @@
+✖ research success then real manuscript adoption resumes original full lane without a third paid round (33953.134619ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34957.771537
+
+✖ failing tests:
+
+test at podcast/tools/research-card-integration.test.mjs:145:1
+✖ research success then real manuscript adoption resumes original full lane without a third paid round (33953.134619ms)
+  Error: check-card-process: REFUSE: carousel_scopes scope="上週大小事開獎" 不存在、不是一般系列目錄或是 symlink
+  
+      at run (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/testlib/research-card-full-fixture.mjs:55:160)
+      at drawRemainingSyntheticCards (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/testlib/research-card-full-fixture.mjs:72:3)
+      at async exerciseFullContinuation (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/testlib/research-card-full-fixture.mjs:114:7)
+      at async exerciseNaturalTick (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/research-card-integration.test.mjs:135:111)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

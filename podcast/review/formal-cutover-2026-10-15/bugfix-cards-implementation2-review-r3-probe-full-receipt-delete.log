@@ -1,0 +1,2 @@
+# run 2026-10-16(Fri) 22:36:09 +0800 on scratch copy of bugfix-cards-r3-pinned-auto (evidence dir untouched); full-episode/latest.json moved aside; offline runner
+{"check_before":"ALREADY_VERIFIED","after_delete":{"status":"CARDS_VERIFIED","reason":null,"error":null},"launches":["producer-2.md","reviewer-2.md"],"new_state":{"status":"CARDS_VERIFIED","attempts":2,"inherited_attempts":1}}

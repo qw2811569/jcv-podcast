@@ -1,0 +1,66 @@
+{
+  "_provenance": "測試用完整底稿。數字取自 2026-10-04(Sun) Codex 世芯查證檔（.tmp/asic-relative-pe-20261004/verified-followup.md、recalc/重算結果.md、year/chart-statistics.json、year/company-daily.json），經 pi 複核算術；不是本集已採用的口播數字，換集使用前要重抓。",
+  "subject": {
+    "ticker": "3661",
+    "name": "世芯-KY",
+    "status": "priced",
+    "ruler": "PE",
+    "price": { "close": 3810, "date": "2026-10-02(Fri)" },
+    "forward": {
+      "period": "FY2027",
+      "per_share": 186.69,
+      "basis": "named_source",
+      "source": "https://gfe-desktop.cnyes.com/news/id/6611574（鉅亨轉述 FactSet：2027 EPS 中位 186.69 元）",
+      "source_date": "2026-09-21(Mon)",
+      "extra_growth_on_source": false
+    },
+    "own_history": {
+      "basis": "TTM",
+      "start": "2025-10-02(Thu)",
+      "end": "2026-10-02(Fri)",
+      "low": 36.08,
+      "median": 48.805,
+      "high": 78.78,
+      "source": "TWSE BWIBBU_d 日資料 242 筆（公告本益比，已發生口徑，只作背景）"
+    },
+    "peers": [
+      {
+        "ticker": "3443",
+        "name": "創意",
+        "multiple": 71.03,
+        "period": "FY2027",
+        "as_of": "2026-10-02(Fri)",
+        "source": "ToAlpha FY2027 平均 EPS 111.22 元配當日收盤 7,900 元；預估更新批次未完全查核"
+      },
+      {
+        "ticker": "2454",
+        "name": "聯發科",
+        "multiple": 35.03,
+        "period": "FY2027",
+        "as_of": "2026-10-02(Fri)",
+        "source": "ToAlpha FY2027 平均 EPS 141.32 元配當日收盤 4,950 元；預估更新批次未完全查核"
+      }
+    ],
+    "premium_discount": {
+      "direction": "discount",
+      "reason": "同平台預期 2027 比 2026 的 EPS 成長，世芯約 +32%，創意約 +117%、聯發科約 +106%；成長較低是折價主因，客戶集中是另一個風險，所以不拿創意的倍數直接追平。"
+    },
+    "scenarios": [
+      {
+        "label": "共識 EPS×20 倍",
+        "multiple": 20,
+        "multiple_basis": "same_period_forward",
+        "multiple_source": "自選壓力幅度，略低於世芯六次公開前瞻樣本中位 21.06 倍",
+        "price": 3733.8
+      },
+      {
+        "label": "共識 EPS×25 倍",
+        "multiple": 25,
+        "multiple_basis": "same_period_forward",
+        "multiple_source": "自選參照，仍低於同期間同業聯發科 35.03 倍",
+        "price": 4667.25
+      }
+    ],
+    "probability": null
+  }
+}

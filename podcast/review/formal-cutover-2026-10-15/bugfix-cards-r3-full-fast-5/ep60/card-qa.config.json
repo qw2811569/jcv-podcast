@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "scopes": {
+    "friday_carousel": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "font_integrity": {
+        "declarations": "29e54bf88e30d4efdebdc37ea63a594893f0c763f47eb72b9fad857751b8e8ab",
+        "localFonts": "dd35e64006405d15a9c1e8d3c90326e4f9470428a5c62ba76c608b0bd5480799",
+        "platformFonts": "58554508fdf4d38c4be0478207738f6562ab794f8d51bda7cb0d8fb1c8d25dd7",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "WenQuanYiZenHei"
+            ],
+            "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9"
+          }
+        ]
+      }
+    },
+    "weekly_taiwan_watch": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "font_integrity": {
+        "declarations": "68e66afdecfc8b2168773767036c3cccec67ffb2ada09544def3e5d48984ea7f",
+        "localFonts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "platformFonts": "b5f911a2019ee0fbf116df37a5a9505d9344010690d45a3774c8738ea27fff34",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "WenQuanYiZenHei"
+            ],
+            "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9"
+          },
+          {
+            "postScriptNames": [
+              "LiberationSans"
+            ],
+            "path": "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "sha256": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144"
+          }
+        ]
+      }
+    },
+    "weekly_event_review": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "font_integrity": {
+        "declarations": "68e66afdecfc8b2168773767036c3cccec67ffb2ada09544def3e5d48984ea7f",
+        "localFonts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "platformFonts": "b5f911a2019ee0fbf116df37a5a9505d9344010690d45a3774c8738ea27fff34",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "WenQuanYiZenHei"
+            ],
+            "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9"
+          },
+          {
+            "postScriptNames": [
+              "LiberationSans"
+            ],
+            "path": "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "sha256": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144"
+          }
+        ]
+      }
+    }
+  },
+  "rhythm_groups": []
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "episode": 41,
+  "slot": "wed",
+  "artifacts": {
+    "draft": "draft.md",
+    "title_and_description": "title-and-description.md",
+    "research": "research.md",
+    "rundown": "rundown.md",
+    "weekly_scorecard": "EP41-每週對帳單-YYYY-MM-DD.jpg",
+    "sector_board": "EP41-本週族群榜-YYYY-MM-DD.jpg"
+  },
+  "segment_contract": [
+    {
+      "n": 1,
+      "must_include": [
+        "大盤週報"
+      ],
+      "note": "大盤週報｜依本週盤勢原因與下週情境安排，無三分鐘或900字硬上限；週三含族群榜與數據支持的定調"
+    },
+    {
+      "n": 2,
+      "must_include": [
+        "追蹤名單",
+        "追蹤清單"
+      ],
+      "note": "追蹤清單中場問責＋本集可反駁主張（12–18 分鐘，硬上限 20 分鐘）"
+    },
+    {
+      "n": 3,
+      "must_include": [
+        "持倉"
+      ],
+      "note": "持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+    }
+  ]
+}

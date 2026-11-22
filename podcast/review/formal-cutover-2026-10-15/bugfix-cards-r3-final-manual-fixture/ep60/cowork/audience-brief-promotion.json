@@ -1,0 +1,53 @@
+{
+  "schema_version": "audience-brief-promotion/v1",
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "slot_type": "fri",
+  "promoted_at": "2026-10-02T13:00:00.000Z",
+  "trigger": "fixture-research-complete",
+  "staged": {
+    "path": "ep60/cowork/staged/audience-brief.json",
+    "sha256": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+    "bytes": 3153
+  },
+  "canonical": {
+    "path": "ep60/audience-brief.json",
+    "sha256": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+    "bytes": 3153
+  },
+  "producer": {
+    "lane": "run-podcast-author-job",
+    "phase": "research",
+    "attempt": 1,
+    "window": null,
+    "model_call": null,
+    "log": null,
+    "recorded_at": null
+  },
+  "author_transaction": {
+    "path": "ep60/cowork/author-transaction.json",
+    "sha256": "5b946f366ec7fdac36193b96e36c096f1b7849d432f030c8dc4e135041dd65ae",
+    "attempt": 1,
+    "window": "18:30"
+  },
+  "writer_guard": {
+    "owner_path": "ep60/cowork/.session-lock/owner",
+    "owner_token_sha256": "a8badac6c3449bedc09ab26e0b02c0229aff2cc1f2d9696adca69416c2c66c09"
+  },
+  "gates": {
+    "registry_status": "in_production",
+    "recording_markers": "absent",
+    "delivery_job_dir": "absent",
+    "audience_schema": "PASS",
+    "carousel_scopes": [
+      "下週族群風向",
+      "每週台股大小事",
+      "上週大小事開獎"
+    ],
+    "research_brief_check": {
+      "before": "PASS",
+      "after": "PASS"
+    }
+  },
+  "note": "主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。"
+}

@@ -1,0 +1,28 @@
+{
+  "parent_population": "ep58/published-calls.json",
+  "source_contracts": "ep58/forecast-contracts.json",
+  "results": [
+    {
+      "call_id": "EP58-1234",
+      "code": "1234",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "baseline_verdict": "中",
+      "verdict": "中",
+      "published_return_pct": -1,
+      "excess_pp": -2,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "call_id": "EP58-5678",
+      "code": "5678",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "baseline_verdict": "失準",
+      "verdict": "平手",
+      "published_return_pct": 1,
+      "excess_pp": 2,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    }
+  ]
+}

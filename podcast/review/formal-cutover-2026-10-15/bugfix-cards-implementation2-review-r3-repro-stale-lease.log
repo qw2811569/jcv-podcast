@@ -1,0 +1,26 @@
+✖ R3-A crash between guard-lease wx and finally leaves a lease the next tick must recover (696.083346ms)
+ℹ {"first":{"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"INPUT_BLOCKED","error":"Cannot access 'leaseWritten' before initialization"},"leaseAfterFirst":true,"second":{"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"INPUT_BLOCKED","error":"Cannot access 'leaseWritten' before initialization"},"leaseAfterSecond":true,"launches":[]}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1762.812313
+
+✖ failing tests:
+
+test at podcast/review/formal-cutover-2026-10-15/bugfix-cards-implementation2-review-r3-repro-stale-lease.test.mjs:63:1
+✖ R3-A crash between guard-lease wx and finally leaves a lease the next tick must recover (696.083346ms)
+  AssertionError [ERR_ASSERTION]: stale-lease recovery must not throw a TDZ ReferenceError
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-implementation2-review-r3-repro-stale-lease.test.mjs:83:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "Cannot access 'leaseWritten' before initialization",
+    expected: /before initialization/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

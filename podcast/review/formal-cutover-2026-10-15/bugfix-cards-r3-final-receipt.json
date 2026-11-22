@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-10-16T14:23:58.703401+00:00",
+  "root": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate",
+  "source_matches": true,
+  "protected_same_as_HEAD": true,
+  "owned_patch_sha256": "0a8c3a6e78bdfecf3eb0ce99a3eacf43a20a06c776b8f1fe8ab755d8bf3e305b",
+  "native_fixture_pins": {
+    "bugfix-cards-r3-pinned-manual": {
+      "matched": 36,
+      "total": 36
+    },
+    "bugfix-cards-r3-pinned-auto": {
+      "matched": 36,
+      "total": 36
+    }
+  },
+  "archived_at": "2026-10-16(Fri) 22:39:08 +0800",
+  "status": "PARTIAL_R3_REJECT",
+  "review_verdict": "REJECT",
+  "review_exit": 0,
+  "tee_exit": 0,
+  "source_matches_after_review": true,
+  "source_modified_after_review": false,
+  "patch_sha256": "0a8c3a6e78bdfecf3eb0ce99a3eacf43a20a06c776b8f1fe8ab755d8bf3e305b",
+  "raw_last_equal": true,
+  "raw_last_sha256": "d5ca978194eb7c932ab4d2807fc0f2ccd0dc84534fbd09318e9c95fc8c167023",
+  "reviewer_regression": {
+    "core_pass": 231,
+    "rescue_pass": 23,
+    "adopt_before_scope_pass": 1,
+    "adopt_before_scope_total": 2,
+    "stale_lease_pass": 0,
+    "stale_lease_total": 1
+  }
+}

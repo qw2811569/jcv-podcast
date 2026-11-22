@@ -1,0 +1,24 @@
+{
+  "episode": "EP56",
+  "window": {
+    "start": "2026-09-21",
+    "end": "2026-09-24"
+  },
+  "published_at": null,
+  "calls": [
+    {
+      "call_id": "EP56-1234",
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "scored": true
+    },
+    {
+      "call_id": "EP56-5678",
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": "warning-confirmation-issuance/v1",
+  "episode": "ep60",
+  "kind": "WEEKLY",
+  "sequence": 4,
+  "status": "MISSED_ISSUANCE",
+  "frozen_at": "2026-10-16T14:11:00.058Z",
+  "policy_ref": {
+    "path": "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json",
+    "sha256": "950e1a3be6d587cb22dbfb004923d8d7dd8478d7ebd36d57bbc0d0eb5ef81f39"
+  },
+  "decision_sha256": "3a3de8d39e82447617d51a404af6a70b83b2159add836f0463370194373868a2",
+  "projection": {
+    "episode": "ep60",
+    "window": {
+      "start": "2026-10-05(Mon)",
+      "end": "2026-10-08(Thu)"
+    },
+    "rule_version": "fixture-rule-v1",
+    "calls": [
+      {
+        "call_id": "EP60-1234",
+        "code": "1234",
+        "name": "甲",
+        "quadrant": 3,
+        "issuance_profile": "quadrants-v2.q3-flow-out@1",
+        "issuance_contract": {
+          "call_id": "EP60-1234",
+          "contract_profile": "quadrants-v2.q3-flow-out@1",
+          "stance": "流出要避"
+        },
+        "profile_snapshot": {
+          "direction": "underperform",
+          "note": "③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。",
+          "threshold": {
+            "metric": "excess_return_vs_taiex_total_return_pp",
+            "hit": "excess < -2",
+            "partial": "-2 <= excess <= +2",
+            "miss": "excess > +2"
+          }
+        },
+        "feature": {
+          "prior_return_pct": -1,
+          "prior_excess_price_index_pp": -2,
+          "market": "上市",
+          "benchmark_name": "加權價指數 FMTQIK",
+          "benchmark_basis": "price_index",
+          "return_basis": "raw_no_corporate_action"
+        },
+        "decisions": {
+          "A": "RETAIN",
+          "B": "RETAIN",
+          "C": "RETAIN"
+        }
+      },
+      {
+        "call_id": "EP60-5678",
+        "code": "5678",
+        "name": "乙",
+        "quadrant": 4,
+        "issuance_profile": "quadrants-v2.q4-divergence-avoid@3",
+        "issuance_contract": {
+          "call_id": "EP60-5678",
+          "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+          "stance": "看戲別當佈局"
+        },
+        "profile_snapshot": {
+          "direction": "risk_reward_no_position_return_band",
+          "supersedes": "quadrants-v2.q4-divergence-avoid@2",
+          "issued_for_new_calls_from": "EP50",
+          "note": "④看戲別當佈局改按聽眾是否錯過值得進場的個股總報酬評分；公司行動一律採官方事件還原後、保留小數六位的 adj_pct，卡面 published_return_pct／raw return 只作顯示與附註。",
+          "tie_policy": "published_total_return_band",
+          "large_hit_policy": "none",
+          "threshold": {
+            "metric": "individual_total_return_adjusted_pct",
+            "hit_lt": 5,
+            "tie_gte": 5,
+            "tie_lte": 10,
+            "miss_gt": 10
+          },
+          "falsifiability_guard": "用 reveal row 保留小數六位的 adj_pct 判定：個股還原總報酬低於 5% 算中；5% 至 10%（含兩端）算平手；超過 10% 必須判失準。不得改用卡面四位或一位顯示值，也不得再用超額報酬升級大中。"
+        },
+        "feature": {
+          "prior_return_pct": 1,
+          "prior_excess_price_index_pp": 2,
+          "market": "上櫃",
+          "benchmark_name": "櫃買價指數 tradingIndex",
+          "benchmark_basis": "price_index",
+          "return_basis": "raw_no_corporate_action"
+        },
+        "decisions": {
+          "A": "RETAIN",
+          "B": "RESEARCH_NEEDED",
+          "C": "RESEARCH_NEEDED"
+        }
+      }
+    ]
+  },
+  "source_refs_at_freeze": [
+    {
+      "path": "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json",
+      "sha256": "950e1a3be6d587cb22dbfb004923d8d7dd8478d7ebd36d57bbc0d0eb5ef81f39"
+    },
+    {
+      "path": "ep60/biaotai-scan.json",
+      "sha256": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a"
+    },
+    {
+      "path": "ep60/published-calls.json",
+      "sha256": "a7f45dea75ac9b8e08a0e777d1bffe688b0f92578c87695c0226b10b2064ee9a"
+    },
+    {
+      "path": "ep60/forecast-contracts.json",
+      "sha256": "f6dcd5b70a68c2c8928d9be880c7a1d8c92a240b6817e95cf1e450c9fdf0b2c4"
+    }
+  ],
+  "publication": "internal shadow only; does not establish public publication"
+}

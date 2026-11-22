@@ -1,0 +1,13 @@
+{
+  "verdict": "ACCEPT",
+  "subject_sha256": "25778ff3ca835363e958d1280d2ce7461e6818fdc7aa4f88f122e3552fd96b7f",
+  "issues": [],
+  "reason": "Offline synthetic fixture only; no actual editorial or model visual acceptance. Offline synthetic fixture only; no actual editorial or model visual acceptance. Offline synthetic fixture only; no actual editorial or model visual acceptance. ",
+  "snapshot_sha256": "dbccab4d60133db45ed3fe420ae4230b10a13100e8f125d85d7929fe0a4e75b1",
+  "review_scope_sha256": "3acf460ce18625ea93e19b076e592e26ca8a17662c4eac166a4e2a4224d2cfdf",
+  "voice_defense_audit": {
+    "script_sha256": "2c7219f368a5cdd0f2457f16f18f55e22ebade7bf654ce53644e7a1ba155a44b",
+    "candidates_sha256": "36eeac0ed8b6452b3574b2ded4d1aafe311d3f92da5e58d65bfa43c984055575",
+    "dispositions": {}
+  }
+}

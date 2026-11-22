@@ -1,0 +1,41 @@
+{
+  "schema_version": "research-card-full-import/v1",
+  "episode": "ep60",
+  "receipt": {
+    "path": "data/research-card-jobs/ep60/latest.json",
+    "sha256": "f45e8221974c3a05864402cbc351db443107173cd46e383354a88d77d0dd5a0e"
+  },
+  "attempts": 1,
+  "shared": {
+    "ep60/card-process-receipt.json": {
+      "path": "data/card-jobs/ep60/full-episode/research-proof/card-process-receipt.json",
+      "sha256": "9c2067eee6b54a75254cca95dd7bd5e8f22de81214ad8e752c6ed4e503e3b908"
+    },
+    "ep60/card-render-receipt.json": {
+      "path": "data/card-jobs/ep60/full-episode/research-proof/card-render-receipt.json",
+      "sha256": "693c0e4c0c7183cdc0dad79046d3b8fc9f4a58d8c4e87a4f19b6a72464c46eac"
+    },
+    "ep60/visual-signoff.json": {
+      "path": "data/card-jobs/ep60/full-episode/research-proof/visual-signoff.json",
+      "sha256": "1fac935e61d35442febaed9ae1e6a66bf75b057ea5c0c99785b017fb6b93384f"
+    },
+    "ep60/card-qa.config.json": {
+      "path": "data/card-jobs/ep60/full-episode/research-proof/card-qa.config.json",
+      "sha256": "b4696f662967c09a5e628173b4cc0d3cce8bd148e35cfd5946d42e9099746076"
+    }
+  },
+  "protected_sha256": {
+    "ep60/下週族群風向/EP60-下週族群風向-01-封面.png": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458",
+    "ep60/下週族群風向/EP60-下週族群風向-02-上週開獎.png": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259",
+    "ep60/下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2",
+    "ep60/下週族群風向/EP60-下週族群風向-04-排行.png": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0",
+    "ep60/下週族群風向/EP60-下週族群風向.html": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6",
+    "data/research-card-jobs/ep60/latest.json": "f45e8221974c3a05864402cbc351db443107173cd46e383354a88d77d0dd5a0e",
+    "data/research-card-jobs/ep60/owner.json": "f02501b6e38312e63d88a01552e341a268c89caff12e8969bdeaa85a8ea2aa5d",
+    "data/research-card-jobs/ep60/friday-release.jsonl": "106d3d7e6be72a6bdeeae57bb5f4cf37a8040e5590a5e029ef5f77afbf23989a",
+    "ep60/reviews/claude-release-attest-1.md": "12637775f5698e7fcab232dc3ec4ad5f17beed14ff5030daba9dade32952f9f3",
+    "ep60/reviews/codex-release-attest-1.md": "bd0a4da34c8bdb42b66dabf82bbf6369468f61771ea29c08b9f921b71d167d21",
+    "data/research-card-jobs/ep60/claude-review-1.md": "e1047d74cbc1c597a67a8749fc0b29bd763c8efc4eccbb4e47d81a8c9a93658e",
+    "data/research-card-jobs/ep60/codex-review-1.md": "c07bcd7e6be849805891c77c7d2d3a6df3c47fcc6e471f9f471e4ac82ddedd7e"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "research-card-input-completion/v1",
+  "episode": "ep60",
+  "producer": "run-podcast-card-job",
+  "authority": "pinned-author-writing-input",
+  "ledger": {
+    "path": "data/research-card-inputs/ep60/author-writing-ledger.json",
+    "sha256": "2434c82c7032d4763ecaeaad044661b1f404622c8a40ce8f4cc99e5193a2c252"
+  },
+  "event": {
+    "label": "author-writing",
+    "code": 1,
+    "group_gone": true,
+    "log": "data/research-card-inputs/ep60/author-writing-model.log",
+    "log_sha256": "a52af18cecde5d5c1eb66a4efb29c906482236f206b53fdec50e01b71fc41415"
+  },
+  "sources": {
+    "ep60/cowork/brief.research.json": "3a72e24b51baf35bf14aa6975f057b154cc6adfd5f0e3e626ed4c23b64ffe92d",
+    "ep60/cowork/source-freeze.json": "3a28c79562484f7526f2ef894802f884cc4c32b1879b36d7eb1d0219856a4d75",
+    "ep60/cowork/staged/research-pack.md": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+    "ep60/cowork/staged/event-review-verdicts.json": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a",
+    "ep60/cowork/staged/event-forward-register.json": "52789d5799b546d1f4ccff9825fb0aed73ecb0514f8ff52622d7e087c4d32c0a"
+  }
+}

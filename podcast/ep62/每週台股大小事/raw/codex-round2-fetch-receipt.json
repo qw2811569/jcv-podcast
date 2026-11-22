@@ -1,0 +1,188 @@
+[
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-2383-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "2383",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6476,
+    "status": 200,
+    "sha256": "47d0e570c514c7b2f955b6d964caba402e1664d8c733d892a94e82abda6e926b"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-6274-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "6274",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6459,
+    "status": 200,
+    "sha256": "667c42019605ddaaebc29d9b40e3a3c95cdbfa2ab6967ce737157dc458d1d6de"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-6213-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "6213",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6485,
+    "status": 200,
+    "sha256": "a9744ffc975e554a0553e8114e8d925065df02498a5f17bcfc96f2aa5acf8594"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-3037-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "3037",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6468,
+    "status": 200,
+    "sha256": "58478921850aa4d9e62682c500787a73e67a1d1a11310983e3b56dd55c742d62"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-8046-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "8046",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6474,
+    "status": 200,
+    "sha256": "b5f3ca5fc242745aab1be6e88e4de15a3bf68be4e480e60ec39406c769900b36"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-3189-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "3189",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6441,
+    "status": 200,
+    "sha256": "6eb023fa20c97f405d220d58abbb6db24fe1e6a38bcd5181a63c35f58a943bc9"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-2330-11509.html",
+    "retrieved_at": "2026-10-09T20:00:45.676027+08:00",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "encodeURIComponent": "1",
+      "step": "1",
+      "firstin": "1",
+      "off": "1",
+      "isnew": "false",
+      "co_id": "2330",
+      "year": "115",
+      "month": "09"
+    },
+    "bytes": 6486,
+    "status": 200,
+    "sha256": "a728604f3b14d804c5bf449d3053375c15d7428b15a2fbb804416f70d7164063"
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-2330-11507.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "co_id": "2330",
+      "year": "115",
+      "month": "07"
+    },
+    "retrieved_at": "2026-10-09T20:01:43.544365+08:00",
+    "retrieval_note": "receipt recovered from file mtime after subsequent independent CNA fetch failed",
+    "sha256": "16422263803005adaecf14e064e6a7a9c10bb30bcb045a3efeb0f73f21ae8726",
+    "bytes": 6444,
+    "status": 200
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/mops-revenue-2330-11508.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "request": {
+      "co_id": "2330",
+      "year": "115",
+      "month": "08"
+    },
+    "retrieved_at": "2026-10-09T20:01:44.254391+08:00",
+    "retrieval_note": "receipt recovered from file mtime after subsequent independent CNA fetch failed",
+    "sha256": "21cbcfba20e3f21867d89067db7f405eeb3af9a1983c4dbb6fada212e9d8ede6",
+    "bytes": 6486,
+    "status": 200
+  },
+  {
+    "file": "ep62/每週台股大小事/raw/cna-20261008-market.html",
+    "url": "https://www.cna.com.tw/news/afe/202610080318.aspx",
+    "retrieved_at": "2026-10-09T20:01:44.290117+08:00",
+    "sha256": "d94af49febb00df6a933e411fb8c85b2c94c3377e8ab657d0e24c94a9adc7e9b",
+    "bytes": 125474,
+    "status": 200
+  },
+  {
+    "url": "https://www.cna.com.tw/news/afe/202610080191.aspx",
+    "status": 403,
+    "retrieval_status": "fetch_failed",
+    "note": "not used; CNA 080318 successfully archived and verifies close plus foreign selling"
+  },
+  {
+    "url": "https://www.cna.com.tw/news/afe/202610020135.aspx",
+    "retrieved_at": "2026-10-09T20:03:07.269604+08:00",
+    "retrieval_status": "fetch_failed",
+    "note": "403 Client Error: Forbidden for url: https://www.cna.com.tw/news/afe/202610020135.aspx"
+  },
+  {
+    "url": "https://tw.stock.yahoo.com/news/載板三雄休息誰接棒-台光電-聯茂逆勢紅-分析師揭補漲路線-路往上游-083824507.html",
+    "retrieved_at": "2026-10-09T20:03:07.416540+08:00",
+    "retrieval_status": "fetch_failed",
+    "note": "404 Client Error: Not Found for url: https://tw.stock.yahoo.com/news/%E8%BC%89%E6%9D%BF%E4%B8%89%E9%9B%84%E4%BC%91%E6%81%AF%E8%AA%B0%E6%8E%A5%E6%A3%92-%E5%8F%B0%E5%85%89%E9%9B%BB-%E8%81%AF%E8%8C%82%E9%80%86%E5%8B%A2%E7%B4%85-%E5%88%86%E6%9E%90%E5%B8%AB%E6%8F%AD%E8%A3%9C%E6%BC%B2%E8%B7%AF%E7%B7%9A-%E8%B7%AF%E5%BE%80%E4%B8%8A%E6%B8%B8-083824507.html"
+  },
+  {
+    "url": "https://www.cna.com.tw/news/afe/202610080167.aspx",
+    "retrieved_at": "2026-10-09T20:12:34.895898+08:00",
+    "status": 403,
+    "retrieval_status": "fetch_failed"
+  }
+]

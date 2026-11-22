@@ -1,0 +1,22 @@
+{
+  "parent_population": "ep54/published-calls.json",
+  "source_contracts": "ep54/forecast-contracts.json",
+  "results": [
+    {
+      "call_id": "EP54-1234",
+      "code": "1234",
+      "quadrant": 3,
+      "issuance_profile": "q3@1",
+      "baseline_verdict": "中",
+      "verdict": "中"
+    },
+    {
+      "call_id": "EP54-5678",
+      "code": "5678",
+      "quadrant": 4,
+      "issuance_profile": "q4@1",
+      "baseline_verdict": "失準",
+      "verdict": "平手"
+    }
+  ]
+}

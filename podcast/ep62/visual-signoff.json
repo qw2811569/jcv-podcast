@@ -1,0 +1,85 @@
+{
+  "_purpose": "人眼看過的憑證。綁在當時那幾張 PNG 的 sha256 上——重 render 後這份自動失效，不是靠人記得重看。",
+  "_scope_rule": "一次簽一個系列。沒被任何 scope 涵蓋的卡圖＝沒人看過，一律 FAIL；不得用「簽了整集」代替「看了那個系列」。",
+  "_what_human_checks": [
+    "bar 寬度比例看起來對不對（機械只驗數值，驗不了視覺平衡）",
+    "kicker 文案像不像韭菜之聲會講的話",
+    "同系列卡滑過去敘事連不連貫",
+    "品牌感：#F4EEE1/#F0501C、數字是主角"
+  ],
+  "episode": "EP62",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_by": "Codex",
+      "reviewed_at": "2026-10-10 01:27:09",
+      "note": "本輪實看current四張1080及四張240；friday第五版雙簽PNG升格不變，另兩组current SHA與原双签release相同。僅本機原圖視覺收據，不代簽本人或平台發布。",
+      "pngs": [
+        {
+          "rel": "上週大小事開獎/EP62-上週大小事開獎-01-cover.png",
+          "sha256": "a6379260ffbe7f549db6be0eacc3d6ed7f9bb3ce93f527cbabcfd50ca2ff1ea2"
+        },
+        {
+          "rel": "上週大小事開獎/EP62-上週大小事開獎-02-review-1.png",
+          "sha256": "55fb00b5a9ae088738cf7a0205a08732ab0614020d62b2bf60dc9624bbcfb629"
+        },
+        {
+          "rel": "上週大小事開獎/EP62-上週大小事開獎-03-review-2.png",
+          "sha256": "6c788f814903f1971bd2455e0f64fc3e2da773338439c05a956177209e255c7d"
+        },
+        {
+          "rel": "上週大小事開獎/EP62-上週大小事開獎-04-review-3.png",
+          "sha256": "a4ff2a7863b56404551dee5306c8bc8fba24651599e766707a34614262948ad1"
+        }
+      ]
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_by": "Codex",
+      "reviewed_at": "2026-10-10 01:27:09",
+      "note": "本輪實看current四張1080及四張240；friday第五版雙簽PNG升格不變，另兩组current SHA與原双签release相同。僅本機原圖視覺收據，不代簽本人或平台發布。",
+      "pngs": [
+        {
+          "rel": "下週族群風向/EP62-下週族群風向-01-封面.png",
+          "sha256": "6b9c49b1936df2be91ed41264ede191e4b407b4320133ff9d00949c205ab01ca"
+        },
+        {
+          "rel": "下週族群風向/EP62-下週族群風向-02-上週開獎.png",
+          "sha256": "a963232787c33cc5d4ecfc6daba51500499adb0ddc820d041c3ceecf97a3be45"
+        },
+        {
+          "rel": "下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png",
+          "sha256": "8456517fe2db022eb3de55ed303ca607e4927e0680f85ca161e92f55f1285a8a"
+        },
+        {
+          "rel": "下週族群風向/EP62-下週族群風向-04-排行.png",
+          "sha256": "2cde3ee78ad6bd10d9c8ac6260fe2465ba9ff504313a1b68427ff527677b2770"
+        }
+      ]
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_by": "Codex",
+      "reviewed_at": "2026-10-10 01:27:09",
+      "note": "本輪實看current四張1080及四張240；friday第五版雙簽PNG升格不變，另兩组current SHA與原双签release相同。僅本機原圖視覺收據，不代簽本人或平台發布。",
+      "pngs": [
+        {
+          "rel": "每週台股大小事/EP62-每週台股大小事-01-cover.png",
+          "sha256": "efb138dc66085c08674e3c2acd34194298771f399e18bf3a0ca698176cb76dec"
+        },
+        {
+          "rel": "每週台股大小事/EP62-每週台股大小事-02-preview-1.png",
+          "sha256": "cd94fde274bdf64c07762ff2601b7e4f2f3ad2c4020da95da44a8201f59b826b"
+        },
+        {
+          "rel": "每週台股大小事/EP62-每週台股大小事-03-preview-2.png",
+          "sha256": "6ad3dd8930a95422041a70cbf283ee619894570570140ed6239975cbb7c0611a"
+        },
+        {
+          "rel": "每週台股大小事/EP62-每週台股大小事-04-preview-3.png",
+          "sha256": "380e1f4f947cc36e53744511fc3649e9e2fa34f95dbbac2b81f5191ec211f458"
+        }
+      ]
+    }
+  ]
+}

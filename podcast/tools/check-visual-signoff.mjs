@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-visual-signoff.mjs — 人眼看過的 receipt（R33 §C3）
 //
@@ -28,6 +29,9 @@ const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname),
 const epArg = process.argv[2]
 if (!epArg) { console.error('用法：node tools/check-visual-signoff.mjs ep42 [--sign <人>]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
+let researchRole
+try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
+catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 const arg = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const signBy = arg('--sign')
@@ -40,6 +44,7 @@ const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArti
 let population
 try {
   population = inspectCardOutputApplicability(epDir, { receiptNames: ['visual-signoff.json'] })
+  population = restrictResearchPopulation(population, researchRole)
 } catch (error) {
   console.error(`REFUSE: card artifact discovery 失敗：${error.message}`)
   process.exit(2)
@@ -122,6 +127,7 @@ if (!r.reviews) {
 const now = new Map(pngs.map((p) => [p.rel, p.sha256]))
 const covered = new Map()
 for (const rev of r.reviews) {
+  if (researchRole && rev.scope !== researchRole.scope) continue
   if (!rev.reviewed_by) { console.error(`❌ ${rev.scope}: reviewed_by 是空的 — 沒有人負責就不是簽核`); fail += 1; continue }
   for (const p of rev.pngs) covered.set(p.rel, { sha: p.sha256, by: rev.reviewed_by, at: rev.reviewed_at, scope: rev.scope })
 }

@@ -1,0 +1,258 @@
+{
+  "episode": "EP62",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_at": "2026-10-10 01:25:18",
+      "reviewers": [
+        "Codex",
+        "Claude Code"
+      ],
+      "audited": [
+        "ep62/cowork/method-snapshots/manifest.json",
+        "ep62/cowork/method-snapshots/a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45.bin",
+        "ep62/cowork/method-snapshots/712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687.bin",
+        "ep62/cowork/method-snapshots/9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68.bin",
+        "ep62/audience-brief.json",
+        "data/card-jobs/ep62/weekly-review-codex/codex-current-review.md",
+        "data/card-jobs/ep62/weekly-review-codex/claude-font-recheck.log",
+        "data/card-jobs/ep62/weekly-review-codex/integration-handoff.md",
+        "ep62/上週大小事開獎/EP62-上週大小事開獎.html"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "實看 current 四頁1080＋240；沒有自我表態、製卡導語或工整格言。下週族群風向直接寫6檔判斷4檔失準，客觀計數無虛構本人經驗；原接受series內容不改。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有公開改尺製程、QA或作者查詢旁白；本人確認發布及URL待補是必要來源狀態。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "全數deterministic HTML字型與表格；AI生圖0輪。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "讀EP60卡資料／當版三組原圖、240與既有review原文；只讀上述audited的方法快照相關章節，非讀root代替本集快照。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex實看當版12張1080及12張240；friday與Claude第五版同subject ACCEPT，另兩scope原release接受原文與PNG當版SHA核對不變；沒有代簽奎叔。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：台星科兩天漲兩成，還值得追嗎？\n具體錨點：法說後197.5到238.5元、兩天20.8%。\n觀眾問題：認證量產先反映價格，現在還值得追嗎？\n淘汰平淡候選：上週大小事後來呢；只有系列名而無利害，原定稿已採具名價格鉤子。"
+        },
+        "CARD-AUD-01": {
+          "status": "blocked",
+          "note": "current三件事卡面已有Codex/Claude雙簽release；但不可把當前audience override舊『台星科沒給營收／大立光』填成對齊。本輪規定不可改ep62/audience-brief或cowork，故照實BLOCK，交整集owner修brief後重審此項。",
+          "blocker_ref": "data/card-jobs/ep62/friday-codex-final/integration-handoff.md"
+        }
+      },
+      "cards": [
+        {
+          "rel": "上週大小事開獎/EP62-上週大小事開獎.html",
+          "sha256": "c7d44e056e8b72bc43d62427b4b77a076d04bae64ee38bf68f34d848ee9f9880"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "820650306c6b2f1f320d5c902a9a7d32e7b79638a8f108828b79a0e92a646a5e",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "上週大小事開獎",
+        "audience_binding": "override",
+        "named_subject": "EP60 預告的台星科法說與大立光第三季財報",
+        "current_conflict": "台星科沒給營收數字，卻因兩奈米認證兩天漲兩成，我們設的門檻太嚴而錯過；大立光毛利率掉到四成二，升級條件沒出現。",
+        "stock_or_financial_payoff": "台星科升回候選但不追高；大立光照原判斷不追，光學留在觀察。",
+        "next_public_checkpoint": "2026-10-12(Mon) 收盤看大立光法說後第一個反應；2026-10-15(Thu) 台積電法說決定測試這一層是否續留候選。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_at": "2026-10-10 01:25:18",
+      "reviewers": [
+        "Codex",
+        "Claude Code"
+      ],
+      "audited": [
+        "ep62/cowork/method-snapshots/manifest.json",
+        "ep62/cowork/method-snapshots/a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45.bin",
+        "ep62/cowork/method-snapshots/712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687.bin",
+        "ep62/cowork/method-snapshots/9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68.bin",
+        "ep62/audience-brief.json",
+        "data/card-jobs/ep62/codex-review-5.md",
+        "data/card-jobs/ep62/claude-review-5.md",
+        "ep60/下週誰先表態-補發/card-data.json",
+        "ep60/finalization-gap-acceptance.json",
+        "ep62/下週族群風向/EP62-下週族群風向.html"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "實看 current 四頁1080＋240；沒有自我表態、製卡導語或工整格言。下週族群風向直接寫6檔判斷4檔失準，客觀計數無虛構本人經驗；原接受series內容不改。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有公開改尺製程、QA或作者查詢旁白；本人確認發布及URL待補是必要來源狀態。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "全數deterministic HTML字型與表格；AI生圖0輪。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "讀EP60卡資料／當版三組原圖、240與既有review原文；只讀上述audited的方法快照相關章節，非讀root代替本集快照。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex實看當版12張1080及12張240；friday與Claude第五版同subject ACCEPT，另兩scope原release接受原文與PNG當版SHA核對不變；沒有代簽奎叔。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：下週誰先表態？\n具體錨點：指數四天漲、上市三天跌多於漲；兩者同一四日窗。\n觀眾問題：指數漲但多數股票沒漲，下週哪一格需要看風險？\n淘汰平淡候選：週四兩市40%上漲之後；只說概況沒有本期矛盾，已淘汰。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "①固定主標＋指數／廣度矛盾，副標同窗四日、kicker明示週四；②上一輪6檔全攤開，4失準及計價窗／觀察窗分開；③下一輪5檔上市櫃法人張數與adjusted報酬；④Q1未發行留空，Q2–Q4分類與歷史24筆完整，預測週2026-10-12(Mon)至2026-10-16(Fri)回看。符合新客零前集背景與熟客公開對帳。EP60原Q1不是research issuance沒有混入本輪。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "下週族群風向/EP62-下週族群風向.html",
+          "sha256": "8c765e6da173ca48aafcb74335b605ad39710bc4b396d33b844ba58ecdf18f9e"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "820650306c6b2f1f320d5c902a9a7d32e7b79638a8f108828b79a0e92a646a5e",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "下週族群風向",
+        "audience_binding": "override",
+        "named_subject": "EP60 已發布六檔照原契約的正式開獎，以及播出日晚間掃描定案的下一輪正式名單",
+        "current_conflict": "上一輪六檔只中一檔，四檔失準裡有三檔是法人在賣或分歧、整個族群卻在漲；下一輪名單要按各格自己的契約重新驗證，不能因為這週錯了就反過來追法人在賣的股票。",
+        "stock_or_financial_payoff": "上一輪照原尺的結果與下一輪各格可採的行動分開看；EP60 研究主線未發行、埋伏格依本人裁示改放掃描主排行，照實標示。",
+        "next_public_checkpoint": "下一輪名單依 v3 契約，以 2026-10-12(Mon) 開盤至該週最後一個 TWSE 交易日收盤驗證（交易日以官方日曆為準）。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+          }
+        ]
+      },
+      "release_transition": {
+        "schema": "friday-release-rebind/v1",
+        "release_receipt": "data/card-jobs/ep62/friday-release.jsonl",
+        "from_sha256": "b60d444920a9cb5b4f913f5fb0188dc5b2cd98cbcd95b184f0c5b9efef5f839c",
+        "to_sha256": "8c765e6da173ca48aafcb74335b605ad39710bc4b396d33b844ba58ecdf18f9e",
+        "review_evidence": [
+          "reviews/friday-release-codex.md",
+          "reviews/friday-release-claude.md"
+        ]
+      }
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_at": "2026-10-10 01:25:18",
+      "reviewers": [
+        "Codex",
+        "Claude Code"
+      ],
+      "audited": [
+        "ep62/cowork/method-snapshots/manifest.json",
+        "ep62/cowork/method-snapshots/a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45.bin",
+        "ep62/cowork/method-snapshots/712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687.bin",
+        "ep62/cowork/method-snapshots/9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68.bin",
+        "ep62/audience-brief.json",
+        "data/card-jobs/ep62/codex-watch-release/codex-final-signoff.md",
+        "data/card-jobs/ep62/codex-watch-release/claude-release-transition.log",
+        "data/card-jobs/ep62/codex-watch-release/integration-handoff.md",
+        "ep62/每週台股大小事/EP62-每週台股大小事.html"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "實看 current 四頁1080＋240；沒有自我表態、製卡導語或工整格言。下週族群風向直接寫6檔判斷4檔失準，客觀計數無虛構本人經驗；原接受series內容不改。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有公開改尺製程、QA或作者查詢旁白；本人確認發布及URL待補是必要來源狀態。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "全數deterministic HTML字型與表格；AI生圖0輪。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "讀EP60卡資料／當版三組原圖、240與既有review原文；只讀上述audited的方法快照相關章節，非讀root代替本集快照。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex實看當版12張1080及12張240；friday與Claude第五版同subject ACCEPT，另兩scope原release接受原文與PNG當版SHA核對不變；沒有代簽奎叔。"
+        },
+        "CARD-COVER-02": {
+          "status": "n_a",
+          "note": "固定系列h1每週台股大小事依CARD-WEEKLY-H1-01豁免，當期矛盾與驗證點在cover context及三內頁。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "①固定系列與指數／外資矛盾；②材料投信兩個交易日；③台積電同美元Q4指引對Q3實績並列已公布Q3新台幣營收；④法說後收盘守2550及材料／測試排序。brief原營收期限已發生更新由同輪release交接承接，沒有將新數字倒灌成舊事前證據。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週台股大小事/EP62-每週台股大小事.html",
+          "sha256": "822ef28c9403423b0523a2a464b4f51737534c38193cc0d24b324f5d9ef883da"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "820650306c6b2f1f320d5c902a9a7d32e7b79638a8f108828b79a0e92a646a5e",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "每週台股大小事",
+        "audience_binding": "override",
+        "named_subject": "加權指數守在高檔，但外資最後三天連賣、上市四天有三天跌多於漲",
+        "current_conflict": "美國十年期殖利率碰到百分之五點三、外資連賣三天，指數週線仍漲；錢沒有離開，是從權值與 IC 設計換到電路板材料、測試與被動元件。",
+        "stock_or_financial_payoff": "總量訊號只決定新錢放多少；各產業看自己的九月營收與法說，不把材料、測試、載板一起升降。",
+        "next_public_checkpoint": "2026-10-12(Mon) 九月營收期限、2026-10-15(Thu) 台積電第三季法說與第四季展望。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}

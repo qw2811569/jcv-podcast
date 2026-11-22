@@ -1,0 +1,20 @@
+# Codex 升格後唯讀複核
+
+僅friday_carousel根製程收據升格轉接ACCEPT；其他scope與整集gate不代簽。
+雙方第五版當版草稿ACCEPT，subject271bd89f5b1eae497f4d06b6c5c8c5fc78d07141e2a63d66cacf42c256efc60a。正式prepare先check READY再promote PREPARED/FROZEN，真實發行2026-10-10(Sat)，不倒填。
+已驗accepted-draft HTML至current只差release marker；card-data只差工具允許的五個葉欄位。release-transition-verification.json的四張memory capture與storedPNG、雙簽draft PNG完全同SHA。當版四張1080及四張240第五版已實看，升格沒有換像素。
+正式canonical check-card-qa --html PASS，完整formal roster gate不再依賴scratch模擬。frozen/forecast/published三份calls IDs與原draft projection完全相同，5檔；Q1MISSED_ISSUANCE沒有补股。published_at仍null，不公開，不造URL。
+root card-process Friday scope保留升格前真實人審items/audited，release-rebind from=b60d444920a9cb5b4f913f5fb0188dc5b2cd98cbcd95b184f0c5b9efef5f839c to=8c765e6da173ca48aafcb74335b605ad39710bc4b396d33b844ba58ecdf18f9e。scope JSON digest經獨立canonical sort重算與工具相同。此原文只簽該scope轉接，不把全root已知event audience blocked寫成PASS。
+完整歷史揭露gate EP60 issued_at空值仍FAIL，strict carrier比較尚未證明；公共URL仍待補，與date不同。其他兩scope QA及四份稿件缺件如實交接。不改EP60/scanner/selection/原核准兩組。
+
+REVIEWER: Codex
+CARD_REVIEW_VERDICT: ACCEPT
+CARD_PROCESS_RELEASE_SHA256: 19e80140f7ec553546ae136375996f0d2f85cbdd81b9fd661bf4504576dd0447
+
+## root gate補充（非本scope轉接缺陷）
+
+正式root QA FAIL109，納入40份raw HTML及另兩scope未合配置；deliverables FAIL5含四稿件缺件和舊groups要求與generic frozen calls不符。此處不改tools、不補造groups；friday canonical QA PASS、四PNG不變，原scope轉接ACCEPT維持。
+
+## 讀Claude升格原文後互審
+
+Concede：actual四PNG與240 byte相同、native canonical QA PASS、from/to/五葉及雙實作digest19e80140…一致、issued_at真實Sat不倒填。Concede系統WenQuanYi部分glyph依賴實測主機binary，所以已pin實測系統字型hash，不宣稱全部custom或跨主機重畫已驗。Concede四份稿件、groups、raw母體、兩scope及EP60/strict carrier原件缺口不被本scopeACCEPT覆蓋。Refute其『原文內容改一處這scope都不PASS』的絕對說法：validator驗唯一身份/結論/digest行，不hash原文全部bytes；但本次Claude stdout仍忠實逐byte保存，沒有修改其結論/文字。

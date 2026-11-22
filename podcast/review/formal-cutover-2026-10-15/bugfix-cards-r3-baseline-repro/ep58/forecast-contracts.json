@@ -1,0 +1,26 @@
+{
+  "episode": "EP58",
+  "parent_population": "published-calls.json",
+  "profile_snapshots": {
+    "q3@1": {
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp"
+      }
+    },
+    "q4@1": {
+      "threshold": {
+        "metric": "absolute_return"
+      }
+    }
+  },
+  "contracts": [
+    {
+      "call_id": "EP58-1234",
+      "contract_profile": "q3@1"
+    },
+    {
+      "call_id": "EP58-5678",
+      "contract_profile": "q4@1"
+    }
+  ]
+}

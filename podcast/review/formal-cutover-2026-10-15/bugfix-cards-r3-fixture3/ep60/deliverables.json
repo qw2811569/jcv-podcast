@@ -1,0 +1,20 @@
+{
+  "episode": 60,
+  "slot": "fri",
+  "artifacts": {
+    "friday_carousel": {
+      "source_html": "下週族群風向/EP60-下週族群風向.html",
+      "cover": "下週族群風向/EP60-下週族群風向-01-封面.png",
+      "reveal": "下週族群風向/EP60-下週族群風向-02-上週開獎.png",
+      "matrix": "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png",
+      "ranking": "下週族群風向/EP60-下週族群風向-04-排行.png"
+    },
+    "weekly_taiwan_watch": {
+      "source_html": "每週台股大小事/cards.html",
+      "card1": "每週台股大小事/card-1.png",
+      "card2": "每週台股大小事/card-2.png",
+      "card3": "每週台股大小事/card-3.png",
+      "card4": "每週台股大小事/card-4.png"
+    }
+  }
+}

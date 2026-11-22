@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "resolved_end": "2026-09-24",
+    "observation_window": {
+      "start": "2026-09-21",
+      "end": "2026-09-24"
+    },
+    "price_window": {
+      "start": "2026-09-18",
+      "end": "2026-09-25"
+    }
+  }
+}

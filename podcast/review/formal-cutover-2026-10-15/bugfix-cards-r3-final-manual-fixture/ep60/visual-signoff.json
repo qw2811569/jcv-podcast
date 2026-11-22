@@ -1,0 +1,85 @@
+{
+  "_purpose": "人眼看過的憑證。綁在當時那幾張 PNG 的 sha256 上——重 render 後這份自動失效，不是靠人記得重看。",
+  "_scope_rule": "一次簽一個系列。沒被任何 scope 涵蓋的卡圖＝沒人看過，一律 FAIL；不得用「簽了整集」代替「看了那個系列」。",
+  "_what_human_checks": [
+    "bar 寬度比例看起來對不對（機械只驗數值，驗不了視覺平衡）",
+    "kicker 文案像不像韭菜之聲會講的話",
+    "同系列卡滑過去敘事連不連貫",
+    "品牌感：#F4EEE1/#F0501C、數字是主角"
+  ],
+  "episode": "EP60",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_by": "Offline fixture reviewer",
+      "reviewed_at": "2026-10-16 22:18:08",
+      "note": null,
+      "pngs": [
+        {
+          "rel": "上週大小事開獎/card-1.png",
+          "sha256": "096b079fb23a66a037ffdf7359971685aff242735f6fa8795220d925272ab097"
+        },
+        {
+          "rel": "上週大小事開獎/card-2.png",
+          "sha256": "8a4e584d30747159e6e5481ac7b860a01b4cff410d358bcf8d87fb07b664e654"
+        },
+        {
+          "rel": "上週大小事開獎/card-3.png",
+          "sha256": "7d0b7e4aa9757970778428ba0e9bc8906c3673660d13eb525def91040e7fb285"
+        },
+        {
+          "rel": "上週大小事開獎/card-4.png",
+          "sha256": "cac15c3ac7c8fc8465dedb80b795276f43871e2b591415a9f29bb3f5cbfe5035"
+        }
+      ]
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_by": "Offline fixture reviewer",
+      "reviewed_at": "2026-10-16 22:17:42",
+      "note": null,
+      "pngs": [
+        {
+          "rel": "下週族群風向/EP60-下週族群風向-01-封面.png",
+          "sha256": "d28beba595f3655c3edbb62f124efd92a8b5ae0ee73107c7d5a911d608bc8458"
+        },
+        {
+          "rel": "下週族群風向/EP60-下週族群風向-02-上週開獎.png",
+          "sha256": "e0000753597cf3a6e489fdb523fddc6a83fe4cb721add564f7a9078cc94bd259"
+        },
+        {
+          "rel": "下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png",
+          "sha256": "cf9cfcaa218f97a67769dc700c74776993ad8b230b67b6fc5b93d8f83fab76d2"
+        },
+        {
+          "rel": "下週族群風向/EP60-下週族群風向-04-排行.png",
+          "sha256": "fcf8186c18dca326d98f0e5c4518af4256b701216ac761cee33aa24012fe89d0"
+        }
+      ]
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_by": "Offline fixture reviewer",
+      "reviewed_at": "2026-10-16 22:18:07",
+      "note": null,
+      "pngs": [
+        {
+          "rel": "每週台股大小事/card-1.png",
+          "sha256": "e83baa61e27f27bffe044db179806e681c9ddd35c5652d81bc36526ea5a646c2"
+        },
+        {
+          "rel": "每週台股大小事/card-2.png",
+          "sha256": "02ffe214459634c91a7ef496946034acf7a27c0ffaee2fa5b433720051266bbc"
+        },
+        {
+          "rel": "每週台股大小事/card-3.png",
+          "sha256": "7ec857259ac06f8385bef781a160e1b06ecf3bf050a4369bdfdc42a17b855a08"
+        },
+        {
+          "rel": "每週台股大小事/card-4.png",
+          "sha256": "2664a3dbc87040f63f1dc2ff1143b0b6ef5c4062e8002da34f199cf3d23348f8"
+        }
+      ]
+    }
+  ]
+}

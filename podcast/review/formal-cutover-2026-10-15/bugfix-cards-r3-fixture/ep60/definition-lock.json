@@ -1,0 +1,26 @@
+{
+  "episode": "EP60",
+  "scoring_population": {
+    "source_episode": "EP58",
+    "codes": [
+      "1234",
+      "5678"
+    ],
+    "source_contract_snapshot": {
+      "path": "ep58/forecast-contracts.json",
+      "sha256": "e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f"
+    },
+    "source_published_snapshot": {
+      "path": "ep58/published-calls.json",
+      "sha256": "98fea18b12c648d25f828558e0062fc80fec686f464b8ddcebb13afdc7f8c3c0"
+    }
+  },
+  "evaluation_window": {
+    "start": "2026-09-29",
+    "end": "2026-10-02"
+  },
+  "price_window": {
+    "start_expected": "2026-09-24",
+    "end": "2026-10-02"
+  }
+}

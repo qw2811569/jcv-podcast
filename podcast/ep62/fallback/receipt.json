@@ -1,0 +1,9 @@
+{
+  "attempts": 1,
+  "checked_at": "2026-10-09T10:15:00.829Z",
+  "status": "FALLBACK_DRAFT_WRITTEN",
+  "draft_sha256": "1763b931b6edfd194f468d82c448dcd0a0f04f9974ab54c88e6f60e10630eab8",
+  "input_digest": "cd6a582d0456075f9a6325b2107d61628e9d43dcbca9a2ded26ba3994932c98e",
+  "model_exit": 0,
+  "check_issues": []
+}

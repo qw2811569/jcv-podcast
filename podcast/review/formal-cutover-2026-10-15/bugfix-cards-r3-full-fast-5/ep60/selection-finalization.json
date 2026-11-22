@@ -1,0 +1,8 @@
+{
+  "contract_version": "selected-prefix-finalization-v1",
+  "episode": "ep60",
+  "selection_slot_date": "2026-10-02",
+  "scan_sha256": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a",
+  "receipt_sha256": "938d3ebf66cc90052bb9d3df14fa4f8379596084b9ea9a3c74a73b2965e1833e",
+  "first_pass_sha256": "2b073671f6c68deda2dc6da68245c394fa6033a358d1bd55647e55c73f609c12"
+}

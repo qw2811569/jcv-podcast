@@ -1,3 +1,5 @@
+import { acquireCardWriter } from './card-writer-lease.mjs'
+import { resolveFridayCardLifecycle } from './research-card-lane.mjs'
 import { readPromotionState, promotionOriginalFile } from './ep62-promotion-state.mjs'
 import { resolveR066Reselection } from './ep62-reselection.mjs'
 // R064: append-only copy amendments. Selection snapshots remain immutable;
@@ -48,7 +50,7 @@ function verifyAcceptance(root,a) {
  demand(typeof a.amended_at==='string' && !Number.isNaN(Date.parse(a.amended_at)), '缺簽核修訂時間')
  demand(Array.isArray(a.reviews) && a.reviews.length===2 && isDeepStrictEqual(a.reviews.map(r=>r.reviewer).sort(),['Claude','Codex']), '須 Codex＋Claude 各一份 ACCEPT')
  for(const r of a.reviews){
-  demand(r.path.startsWith(`data/card-jobs/${a.episode}/`) && hash(root,r.path)===r.sha256, `review 原文 SHA ${r.path}`)
+  demand(r.path.startsWith(`${resolveFridayCardLifecycle(root,a.episode).directory}/`) && hash(root,r.path)===r.sha256, `review 原文 SHA ${r.path}`)
   const text=bytes(root,r.path).toString()
   demand(line(text,'REVIEWER')===r.reviewer && line(text,'CARD_REVIEW_VERDICT')==='ACCEPT' && line(text,'CARD_SUBJECT_SHA256')===a.subject && line(text,'COPY_VISUAL_1080_240')==='PASS', `缺 ${r.reviewer} 同 subject ACCEPT／1080＋240 實看`)
  }
@@ -104,7 +106,7 @@ export function copyDifferences(oldHtml,newHtml,oldCardBytes,newCardBytes) {
 }
 function baseState(root,ep,promotion=null) {
  const originalFile=rel=>promotionOriginalFile(promotion,rel)
- const receipt=`data/card-jobs/${ep}/${RELEASE_RECEIPT}`, raw=bytes(root,receipt)
+ const receipt=`${resolveFridayCardLifecycle(root,ep).directory}/${RELEASE_RECEIPT}`, raw=bytes(root,receipt)
  const lines=raw.toString().trimEnd().split('\n').map(JSON.parse),frozen=lines.at(-1)
  demand(frozen.stage==='FROZEN' && frozen.episode===ep,'原 release 尚未 FROZEN')
  const snapshot=read(root,originalFile(`${ep}/published-calls.json`)),html=snapshot.card_source,card=`${path.posix.dirname(html)}/card-data.json`
@@ -113,8 +115,8 @@ function baseState(root,ep,promotion=null) {
  for(const [rel,value] of Object.entries(frozen.inputs??{}))if(value && rel!==html && rel!==card)protectedHashes[rel]=value
  // All original generated source refs retain their exact bytes. This is in
  // addition to byte-comparing the full JSON outside presentation.
- const chain=`data/card-jobs/${ep}/${COPY_RECEIPT}`
- const archivedBase=`data/card-jobs/${ep}/copy-versions/base-${sha(raw)}/${path.basename(card)}`
+ const chain=`${resolveFridayCardLifecycle(root,ep).directory}/${COPY_RECEIPT}`
+ const archivedBase=`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/base-${sha(raw)}/${path.basename(card)}`
  const hasChain=fs.existsSync(path.join(root,chain))
  if(hasChain)demand(hash(root,archivedBase)===frozen.outputs[card], '封存原版 card-data SHA 不符 FROZEN')
  const originalCard=hasChain ? read(root,archivedBase) : read(root,card)
@@ -122,15 +124,15 @@ function baseState(root,ep,promotion=null) {
   if(!SHA.test(value))continue
   // Source identity comes from the schema, never from which file exists first.
   const rel=key.includes('/') ? key : /^research-mainline-shadow-policy-v\d+\.json$/u.test(key) ? `data/strategy-evaluation/${key}` : `${ep}/${key}`
-  const observed=rel && fs.existsSync(path.join(root,chain)) && !rel.startsWith(`${ep}/`) ? `data/card-jobs/${ep}/copy-versions/base-${sha(raw)}/sources/${rel}` : rel
+  const observed=rel && fs.existsSync(path.join(root,chain)) && !rel.startsWith(`${ep}/`) ? `${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/base-${sha(raw)}/sources/${rel}` : rel
   demand(rel && hash(root,originalFile(observed))===value,`來源 ref ${key} 不符原版`);protectedHashes[rel]=value
  }
  let publication_only=false
  for(const [rel,value] of Object.entries(protectedHashes)) {
   if(!rel.startsWith(`${ep}/`) && fs.existsSync(path.join(root,chain))) {
-   demand(hash(root,`data/card-jobs/${ep}/copy-versions/base-${sha(raw)}/sources/${rel}`)===value, `跨集原件 archive ${rel} 改變`)
+   demand(hash(root,`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/base-${sha(raw)}/sources/${rel}`)===value, `跨集原件 archive ${rel} 改變`)
   } else if(rel===`${ep}/published-calls.json` && hash(root,originalFile(rel))!==value) {
-   const originalRel=`data/card-jobs/${ep}/copy-versions/base-${sha(raw)}/published-calls.json`
+   const originalRel=`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/base-${sha(raw)}/published-calls.json`
    demand(hash(root,originalRel)===value, '原 published snapshot archive 不符 FROZEN')
    const original=read(root,originalRel),strip=p=>{const c=structuredClone(p);for(const k of ['published_at','published_urls','published_versions','scored_population_union'])delete c[k];return json(c)}
    demand(json(snapshot)===bytes(root,originalFile(rel)).toString() && strip(snapshot)===strip(original), 'published snapshot 除既有發布欄位外 bytes 改變')
@@ -147,10 +149,10 @@ export function resolveFridayCopyBase({podcastDir,episodeArg,verifyCurrent=true,
  const promotion=ep==='ep62'?readPromotionState(root,{allowPending:promotionRecovery,verifyLive:!promotionRecovery,copyCleanupRecovery}):null
  const original=rel=>promotionOriginalFile(promotion,rel)
  demand(/^ep[1-9]\d*$/u.test(ep??''),'集號非法')
- const chain=`data/card-jobs/${ep}/${COPY_RECEIPT}`
+ const chain=`${resolveFridayCardLifecycle(root,ep).directory}/${COPY_RECEIPT}`
  if(!fs.existsSync(path.join(root,chain))){
-  demand(!fs.existsSync(path.join(root,`data/card-jobs/${ep}/copy-versions`)), '修訂鏈消失，不退回原版')
-  const receipt=`data/card-jobs/${ep}/${RELEASE_RECEIPT}`
+  demand(!fs.existsSync(path.join(root,`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions`)), '修訂鏈消失，不退回原版')
+  const receipt=`${resolveFridayCardLifecycle(root,ep).directory}/${RELEASE_RECEIPT}`
   if(!fs.existsSync(path.join(root,receipt)))return {latest:null,entries:[],chain_path:chain}
   const raw=bytes(root,receipt),lines=raw.toString().trimEnd().split('\n').map(JSON.parse)
   if(lines.at(-1)?.stage!=='FROZEN')return {latest:null,entries:[],chain_path:chain}
@@ -160,7 +162,7 @@ export function resolveFridayCopyBase({podcastDir,episodeArg,verifyCurrent=true,
  const b=baseState(root,ep,promotion),raw=bytes(root,chain).toString()
  demand(raw.endsWith('\n'),'修訂链尾截斷')
  const entries=raw.trimEnd().split('\n').map(JSON.parse)
- const versionRoot=`data/card-jobs/${ep}/copy-versions`
+ const versionRoot=`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions`
  const indexed=fs.readdirSync(path.join(root,versionRoot),{withFileTypes:true}).filter(d=>d.isDirectory() && !d.name.startsWith('base-')).map(d=>d.name).sort()
  demand(isDeepStrictEqual(indexed,entries.map(e=>e.subject).sort()), '修訂版本索引與修訂鏈不同（截斷／回退／孤立版本）')
  let parent=b.base_receipt_sha256,outputs={...b.frozen.outputs}
@@ -196,12 +198,17 @@ export function resolveFridayCopyBase({podcastDir,episodeArg,verifyCurrent=true,
  const snapshot={...b.snapshot,card_html_sha256:outputs[b.html],assets:b.snapshot.assets.map(a=>({...a,sha256:outputs[`${path.posix.dirname(b.html)}/${a.file}`],bytes:bytes(root,latest.after_files[`${path.posix.dirname(b.html)}/${a.file}`]).length}))}
  return {...b,entries,latest,outputs,snapshot,chain_path:chain,promotion}
 }
-export function amendFridayCopy({podcastDir,episodeArg,acceptedPath,onWrite=()=>{},now=new Date()}={}) {
+export function amendFridayCopy(options = {}) {
+ const writer=acquireCardWriter(path.resolve(options.podcastDir),options.episodeArg)
+ if(!writer)return {status:'BLOCKED',error:'CARD_WRITER_BUSY'}
+ try{return amendFridayCopyUnlocked(options)}finally{writer.release()}
+}
+function amendFridayCopyUnlocked({podcastDir,episodeArg,acceptedPath,onWrite=()=>{},now=new Date()}={}) {
  const root=path.resolve(podcastDir),ep=episodeArg
  let lock
  try {
-  demand(acceptedPath?.startsWith(`data/card-jobs/${ep}/`),'--accepted 須本集 card-jobs 路徑')
-  const job=path.join(root,'data/card-jobs',ep);lock=path.join(job,'.copy-amendment-writer')
+  demand(acceptedPath?.startsWith(`${resolveFridayCardLifecycle(root,ep).directory}/`),'--accepted 須本集 card-jobs 路徑')
+  const job=path.join(root,resolveFridayCardLifecycle(root,ep).directory);lock=path.join(job,'.copy-amendment-writer')
   fs.mkdirSync(lock); // Own exclusive writer directory; never remove another writer's lock.
  }catch(error){return {status:'BLOCKED',error:error.message}}
  try {
@@ -237,13 +244,13 @@ export function amendFridayCopy({podcastDir,episodeArg,acceptedPath,onWrite=()=>
   const targets=[b.html,b.card,...assets].sort()
   demand(isDeepStrictEqual(Object.keys(a.outputs).sort(),targets) && isDeepStrictEqual(Object.keys(a.candidate_files).sort(),targets),'須 exact 同一 HTML／card-data／全部 PNG 集合')
   for(const rel of assets) if(!/-0[14]-(?:封面|排行)\.png$/u.test(rel)) demand(a.outputs[rel]===b.snapshot.assets.find(x=>`${path.posix.dirname(b.html)}/${x.file}`===rel).sha256, '卡②③不得改 PNG bytes')
-  for(const rel of targets){demand(SHA.test(a.outputs[rel]) && a.candidate_files[rel].startsWith(`data/card-jobs/${ep}/`) && hash(root,a.candidate_files[rel])===a.outputs[rel],`候選 ${rel} SHA 不符`)}
+  for(const rel of targets){demand(SHA.test(a.outputs[rel]) && a.candidate_files[rel].startsWith(`${resolveFridayCardLifecycle(root,ep).directory}/`) && hash(root,a.candidate_files[rel])===a.outputs[rel],`候選 ${rel} SHA 不符`)}
   // Verify original (or latest) current bytes before archiving or planning.
   const expected={...b.outputs,...Object.fromEntries(b.snapshot.assets.map(a=>[`${path.posix.dirname(b.html)}/${a.file}`,a.sha256]))}
   for(const rel of targets)demand(hash(root,rel)===expected[rel],`原件 ${rel} 非凍結當版`)
   const diffs=copyDifferences(bytes(root,b.html).toString(),bytes(root,a.candidate_files[b.html]).toString(),bytes(root,b.card),bytes(root,a.candidate_files[b.card]))
   demand(diffs.length>0,'沒有白名單文字差異')
-  const version=`data/card-jobs/${ep}/copy-versions/${a.subject}`
+  const version=`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/${a.subject}`
   const archive=(prefix,rel,source)=>{
    const destination=`${prefix}/${rel}`;fs.mkdirSync(path.dirname(path.join(root,destination)),{recursive:true})
    if(fs.existsSync(path.join(root,destination)))demand(hash(root,destination)===hash(root,source),'archive 已存在而 bytes 不同')
@@ -254,7 +261,7 @@ export function amendFridayCopy({podcastDir,episodeArg,acceptedPath,onWrite=()=>
    fs.mkdirSync(path.dirname(path.join(root,b.archivedBase)),{recursive:true})
    fs.copyFileSync(file(root,b.card),path.join(root,b.archivedBase),fs.constants.COPYFILE_EXCL)
    fs.copyFileSync(file(root,`${ep}/published-calls.json`),path.join(path.dirname(path.join(root,b.archivedBase)),'published-calls.json'),fs.constants.COPYFILE_EXCL)
-   for(const rel of Object.keys(b.protected_sha256)) archive(`data/card-jobs/${ep}/copy-versions/base-${b.base_receipt_sha256}/sources`,rel,rel)
+   for(const rel of Object.keys(b.protected_sha256)) archive(`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions/base-${b.base_receipt_sha256}/sources`,rel,rel)
   }
   const before_files=Object.fromEntries(targets.map(r=>[r,archive(`${version}/before`,r,r)]))
   const after_files=Object.fromEntries(targets.map(r=>[r,archive(`${version}/after`,r,a.candidate_files[r])]))
@@ -308,7 +315,7 @@ export function amendedVisualReceipt(root,ep,receipt) {
  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,reviewed_by:'Codex＋Claude',reviewed_at:v.latest.at,note:`R064 同 subject 1080／240 實看 ${v.latest.subject}`,pngs:v.snapshot.assets.map(a=>({rel:`${scope}/${a.file}`,sha256:a.sha256}))}:r)}
 }
 export function hasFridayCopy(root,ep) {
- return fs.existsSync(path.join(root,`data/card-jobs/${ep}/${COPY_RECEIPT}`)) || fs.existsSync(path.join(root,`data/card-jobs/${ep}/copy-versions`))
+ return fs.existsSync(path.join(root,`${resolveFridayCardLifecycle(root,ep).directory}/${COPY_RECEIPT}`)) || fs.existsSync(path.join(root,`${resolveFridayCardLifecycle(root,ep).directory}/copy-versions`))
 }
 
 // R066 preserves all original files and routes current readers to sealed new files.

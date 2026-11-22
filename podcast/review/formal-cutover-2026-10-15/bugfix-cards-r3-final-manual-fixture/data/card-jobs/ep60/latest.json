@@ -1,0 +1,11 @@
+{
+  "status": "LAUNCHER_UNAVAILABLE",
+  "attempts": 1,
+  "model_usage_history": [
+    {
+      "attempt": 1,
+      "label": "claude-card-production",
+      "usage_status": "not_started"
+    }
+  ]
+}

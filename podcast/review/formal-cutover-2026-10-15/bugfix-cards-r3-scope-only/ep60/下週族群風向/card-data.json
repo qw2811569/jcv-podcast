@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "episode": "EP60",
+  "friday_carousel_variant": "core4",
+  "draft": false,
+  "canonical_frozen_calls_sha256": "836cf1c266cedde42673fbfdd898bc49ad81ab6f4eeabc1b3e689dfa085f395c",
+  "generated_from": {
+    "market-pack.json": "cd16385d191c8be374bb81984a97703034aee6321fc5b22c11e2da5a1fa9bee1",
+    "biaotai-scan.json": "da4a7a262841d1840a8a7203683339269d15f57ded44d89577b44c6745f2172a",
+    "selection-finalization.json": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571",
+    "research-mainline-shadow-settlement.json": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c",
+    "definition-lock.json": "e79cc6de343bd947208ac76fcfe9fb52f83e7df3e4d9b4f3b91590902d339d84",
+    "verdicts.computed.json": "a923c1e5d6cc2189ac9836e8f49244098dce596d85de4c399ae2c1470dee4738",
+    "research-mainline-trading-calendar-2026-10-02.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "research-mainline-shadow-policy-v3.json": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+    "frozen-calls.json": "836cf1c266cedde42673fbfdd898bc49ad81ab6f4eeabc1b3e689dfa085f395c",
+    "forecast-contracts.json": "f6dcd5b70a68c2c8928d9be880c7a1d8c92a240b6817e95cf1e450c9fdf0b2c4"
+  },
+  "q1_research_issuance": {
+    "state": "MISSED_ISSUANCE",
+    "release_blocker": null,
+    "research_conclusion": {
+      "kind": "CASH",
+      "mutually_signed": false
+    },
+    "issuance_ref": null,
+    "process_settlement_ref": {
+      "path": "ep60/research-mainline-shadow-settlement.json",
+      "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+    }
+  },
+  "hybrid_selection_authority": {
+    "contract_version": "research-q1-scanner-q234-v2",
+    "copy_bindings": {
+      "cover_kicker": {
+        "metric": "both_markets_advancing_share_pct",
+        "value": 50
+      },
+      "cover_non_q1_count": {
+        "metric": "hybrid_roster_non_q1_count",
+        "value": 2
+      },
+      "cover_q1_count": {
+        "metric": "hybrid_roster_q1_count",
+        "value": 0
+      }
+    },
+    "q1": {
+      "lane": "research_mainline",
+      "capacity": 2,
+      "stock_ids": [],
+      "cash_slots": 2,
+      "issuance_ref": null,
+      "policy_ref": {
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "version": "research-mainline-shadow-v3",
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+      },
+      "process_settlement_ref": {
+        "path": "ep60/research-mainline-shadow-settlement.json",
+        "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+      }
+    },
+    "q2_q4": {
+      "lane": "formal_scanner",
+      "stock_ids_by_quadrant": {
+        "q2": [],
+        "q3": [
+          "1234"
+        ],
+        "q4": [
+          "5678"
+        ]
+      },
+      "finalization_ref": {
+        "path": "ep60/selection-finalization.json",
+        "sha256": "68c32616527689cd35aec42f42aab70c530df862997084b1e5c8c060f84ed571"
+      }
+    }
+  },
+  "ranking": [
+    {
+      "code": "1234",
+      "name": "甲",
+      "quadrant": 3,
+      "status": "流出要避",
+      "market": "上市",
+      "industry": "合成產業",
+      "foreign_lots": -1,
+      "trust_lots": -2,
+      "adjusted_return_pct": -1
+    },
+    {
+      "code": "5678",
+      "name": "乙",
+      "quadrant": 4,
+      "status": "看戲別當佈局",
+      "market": "上櫃",
+      "industry": "合成產業",
+      "foreign_lots": 1,
+      "trust_lots": -2,
+      "adjusted_return_pct": 1
+    }
+  ],
+  "matrix": [
+    {
+      "code": "1234"
+    },
+    {
+      "code": "5678"
+    }
+  ],
+  "empty_quadrants": [
+    1,
+    2
+  ],
+  "dates": {
+    "drafted_at": "2026-10-03T00:30:00+08:00",
+    "price_start": "2026-09-24",
+    "actual_start": "2026-09-29",
+    "as_of": "2026-10-02",
+    "selection_slot_date": "2026-10-02",
+    "prediction_start": "2026-10-05",
+    "prediction_end": "2026-10-08",
+    "prediction_sessions": [
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-08"
+    ],
+    "prediction_calendar_note": "2026-10-09 休市；四個交易日",
+    "issued_at": "2026-10-03"
+  },
+  "score": {
+    "source_episode": "EP58",
+    "items": [
+      {
+        "stock": "1234 甲",
+        "slot": "雙賣，流出要避",
+        "verdict": "中",
+        "published_return_pct": -1,
+        "excess_pp": -2,
+        "return_basis": "previous_close_to_friday_close_total_return"
+      },
+      {
+        "stock": "5678 乙",
+        "slot": "看戲別當佈局",
+        "verdict": "平手",
+        "published_return_pct": 1,
+        "excess_pp": 2,
+        "return_basis": "previous_close_to_friday_close_total_return"
+      }
+    ]
+  },
+  "q4_disclosure": {
+    "card_copy": "④ 合成歷史原件，兩筆分開對帳。"
+  }
+}

@@ -1,0 +1,13 @@
+Offline delivery model fixture; no model spend.
+Offline delivery model fixture; no model spend.
+Offline delivery model fixture; no model spend.
+BLOCKED EP60 slot=fri
+  BLOCK: research-codex.md 實質內容不足：460 字，至少 600 字
+  BLOCK: research-claude.md 實質內容不足：592 字，至少 600 字
+  BLOCK: draft.md 第1段缺 canonical heading token：大盤週報
+  BLOCK: 缺有效的 script-focus-contract.json（EP51 起錄音前必填）：JSON 解析失敗：Unexpected token 'O', "Offline sy"... is not valid JSON
+  BLOCK: authoring: lint-deliverable.mjs 未通過（exit 1）：Node.js v24.13.1
+  BLOCK: authoring: check-friday-events.mjs 未通過（exit 1）：BLOCK EP60 Friday events
+  BLOCK: revealScan: collect-reveal-scan.mjs 未通過（exit 1）：BLOCK: definition-lock.price_window.start_rule 必須是 previous_trading_session(evaluation_window.start)
+  BLOCK: revealDaily: check-reveal-daily.mjs 未通過（exit 1）：BLOCK: definition-lock.price_window.start_rule 必須是 previous_trading_session(evaluation_window.start)
+  BLOCK: verdicts: verdicts.computed.json.episode=undefined，應為 ep60

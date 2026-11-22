@@ -1,0 +1,23 @@
+{
+  "contract_version": "research-mainline-shadow-index-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "active_policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "entries": [
+    {
+      "episode": "ep60",
+      "cohort_kind": "WEEKLY",
+      "sequence": 1,
+      "selection_date": "2026-10-02",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep60/research-mainline-shadow-settlement.json",
+        "sha256": "a5cf5761612c60e0c2b71218553eb916d90ae6e3b16194019e0d59ea0a1b5f9c"
+      }
+    }
+  ],
+  "reviews": []
+}

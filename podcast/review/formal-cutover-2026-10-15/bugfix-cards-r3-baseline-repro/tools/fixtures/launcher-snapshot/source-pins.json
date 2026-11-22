@@ -1,0 +1,42 @@
+{
+  "schema_version": "readonly-launcher-fixture/v1",
+  "source_workspace": "/home/chenkuichen/app/test",
+  "scope": "test fake HOME CLI output format only; no identity handoff/live worker/runtime/credentials",
+  "files": [
+    {
+      "path": "scripts/launch-claude.sh",
+      "sha256": "9631438097be7f716f9505e34b2e550f398739984b572c39fd3f6dba2c3848fd",
+      "bytes": 8353
+    },
+    {
+      "path": "scripts/launch-preflight.sh",
+      "sha256": "45aa8cbb3c5a556e581249a2885e473466dbed9eb5a419873cf9ee9ebf6f879e",
+      "bytes": 2929
+    },
+    {
+      "path": "scripts/redact-secrets-stream.sh",
+      "sha256": "2d64faa24bf317ae43c0b759b921ed42013f736ca24f1c04342bf37291e84a62",
+      "bytes": 3473
+    },
+    {
+      "path": "scripts/ai-git-identity.sh",
+      "sha256": "25f79df1359663e0f5ffe129bcbc13d55ec3ef604d44b936734a3e4d3e6c42ef",
+      "bytes": 1272
+    },
+    {
+      "path": "scripts/lib/compose-agent-brief.sh",
+      "sha256": "2564150afff6f099e146bd5b284fd4febd7473e6e19db1e41837b80f9040f77a",
+      "bytes": 2854
+    },
+    {
+      "path": "scripts/lib/model-handoff-identity.sh",
+      "sha256": "c62bd7cffcd5ff1e9e1d49d370cfecf469f9732ccb4d2aea10d9d1dddd570b79",
+      "bytes": 5153
+    },
+    {
+      "path": "scripts/lib/agent-data-integrity-preamble.md",
+      "sha256": "aa8a5d3eb22d6b311f261824ba78516d7fcda5cdc9d75737e97c43633adba338",
+      "bytes": 2597
+    }
+  ]
+}

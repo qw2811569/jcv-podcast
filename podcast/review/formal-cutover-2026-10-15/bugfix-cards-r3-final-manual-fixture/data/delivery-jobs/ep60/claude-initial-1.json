@@ -1,0 +1,9 @@
+{
+  "round": 1,
+  "input_sha256": "2d1bcb3cae0c9449217fc177d38759625b41652332031409ffe68252e5f7dace",
+  "review_context_sha256": "51ce49191d7686344a017adedc6cf91f7229e9bddc7d2da2ee925fb084dc94ba",
+  "verdict": "ACCEPT",
+  "issues": [],
+  "snapshot_sha256": "dbccab4d60133db45ed3fe420ae4230b10a13100e8f125d85d7929fe0a4e75b1",
+  "review_scope_sha256": "3acf460ce18625ea93e19b076e592e26ca8a17662c4eac166a4e2a4224d2cfdf"
+}

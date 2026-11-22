@@ -1,0 +1,282 @@
+{
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "author": "本機 Claude Code",
+  "scope": "recording-script-and-notion; not cards or publishing",
+  "schema_version": "podcast-delivery/v1",
+  "input_sha256": "2d1bcb3cae0c9449217fc177d38759625b41652332031409ffe68252e5f7dace",
+  "attempts": 1,
+  "screen_rejects": 0,
+  "model_usage_history": [
+    {
+      "attempt": 1,
+      "label": "claude-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.383Z",
+      "finished_at": "2026-10-16T14:11:18.384Z",
+      "duration_ms": 1,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 0,
+      "log_offset_end": 48,
+      "log_truncated": false
+    },
+    {
+      "attempt": 1,
+      "label": "codex-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.406Z",
+      "finished_at": "2026-10-16T14:11:18.424Z",
+      "duration_ms": 18,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 48,
+      "log_offset_end": 96,
+      "log_truncated": false
+    },
+    {
+      "attempt": 1,
+      "label": "claude-final-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.447Z",
+      "finished_at": "2026-10-16T14:11:18.465Z",
+      "duration_ms": 18,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 96,
+      "log_offset_end": 144,
+      "log_truncated": false
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "attempt": 1,
+      "dir": "data/delivery-jobs/ep60/round-1",
+      "input_sha256": "2d1bcb3cae0c9449217fc177d38759625b41652332031409ffe68252e5f7dace",
+      "source_sha256": "e37c808b0825b0a114430069c5e1fa522e301fc3bcfa211ae33517f8f0439347",
+      "snapshot": {
+        "data/delivery-jobs/ep60/round-1/snapshot/research-pack.md": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+        "data/delivery-jobs/ep60/round-1/snapshot/broadcast-script.md": "2c7219f368a5cdd0f2457f16f18f55e22ebade7bf654ce53644e7a1ba155a44b",
+        "data/delivery-jobs/ep60/round-1/snapshot/title-and-description.md": "d6220b4748ad5e23697e3a18f331a56bfbc76b9d5f64917f93d6254bd8b86ba8"
+      },
+      "voice_candidates": {
+        "path": "data/delivery-jobs/ep60/round-1/voice-candidates.json",
+        "sha256": "36eeac0ed8b6452b3574b2ded4d1aafe311d3f92da5e58d65bfa43c984055575"
+      },
+      "reviewer_context": {
+        "path": "data/delivery-jobs/ep60/round-1/review-context.json",
+        "sha256": "51ce49191d7686344a017adedc6cf91f7229e9bddc7d2da2ee925fb084dc94ba"
+      },
+      "scope": {
+        "mode": "full",
+        "reason": "沒有被退回且封存完整的前一輪，無可驗基準"
+      },
+      "started_at": "2026-10-02T14:45:00.000Z",
+      "verdict": "ACCEPT",
+      "issues": [],
+      "archived_reviews": {
+        "data/delivery-jobs/ep60/round-1/reviews/claude-review-1.md": "649b292d8c511f2dad2e15a22f34a8f9f623ec1b70b7f0a892fbbdea4517ccab",
+        "data/delivery-jobs/ep60/round-1/reviews/claude-initial-1.json": "396b9b21042229a26885883ef2863d778ef3d5a5afde6d5974f61a88596d57de",
+        "data/delivery-jobs/ep60/round-1/reviews/codex-review-1.json": "ed1f42716107ae1cb86ce4bed34e715fca751abd6b9c993e9ac9ce0024790816",
+        "data/delivery-jobs/ep60/round-1/reviews/claude-final-1.json": "ed1f42716107ae1cb86ce4bed34e715fca751abd6b9c993e9ac9ce0024790816"
+      },
+      "record_sha256": "83d04562db3fa99f887bd50e865abab718391b2a78b681cf319412bf3c89d4a3"
+    }
+  ],
+  "superseded_acceptances": [],
+  "status": "RECORDING_REPAIR_REQUIRED",
+  "steps": [
+    {
+      "label": "claude-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.383Z",
+      "finished_at": "2026-10-16T14:11:18.384Z",
+      "duration_ms": 1,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 0,
+      "log_offset_end": 48,
+      "log_truncated": false
+    },
+    {
+      "label": "codex-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.406Z",
+      "finished_at": "2026-10-16T14:11:18.424Z",
+      "duration_ms": 18,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 48,
+      "log_offset_end": 96,
+      "log_truncated": false
+    },
+    {
+      "label": "claude-final-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.447Z",
+      "finished_at": "2026-10-16T14:11:18.465Z",
+      "duration_ms": 18,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 96,
+      "log_offset_end": 144,
+      "log_truncated": false
+    },
+    {
+      "label": "recording-ready",
+      "code": 1,
+      "started_at": "2026-10-16T14:11:18.502Z",
+      "finished_at": "2026-10-16T14:11:19.432Z",
+      "duration_ms": 930
+    }
+  ],
+  "event_files": {
+    "slot_type": "fri",
+    "applicable": true,
+    "files": [
+      "ep60/event-review-verdicts.json",
+      "ep60/event-forward-register.json"
+    ],
+    "checker": "tools/check-recording-ready.mjs → check-friday-events"
+  },
+  "review_checkpoint": {
+    "input_sha256": "2d1bcb3cae0c9449217fc177d38759625b41652332031409ffe68252e5f7dace",
+    "memo": {
+      "path": "data/delivery-jobs/ep60/claude-review-1.md",
+      "sha256": "649b292d8c511f2dad2e15a22f34a8f9f623ec1b70b7f0a892fbbdea4517ccab"
+    },
+    "initial": {
+      "path": "data/delivery-jobs/ep60/claude-initial-1.json",
+      "sha256": "396b9b21042229a26885883ef2863d778ef3d5a5afde6d5974f61a88596d57de"
+    },
+    "reviewer_context": {
+      "path": "data/delivery-jobs/ep60/round-1/review-context.json",
+      "sha256": "51ce49191d7686344a017adedc6cf91f7229e9bddc7d2da2ee925fb084dc94ba"
+    },
+    "step": {
+      "label": "claude-review",
+      "code": 0,
+      "started_at": "2026-10-16T14:11:18.383Z",
+      "finished_at": "2026-10-16T14:11:18.384Z",
+      "duration_ms": 1,
+      "usage_status": "missing_receipt",
+      "log_offset_start": 0,
+      "log_offset_end": 48,
+      "log_truncated": false
+    }
+  },
+  "accepted": {
+    "subject": "25778ff3ca835363e958d1280d2ce7461e6818fdc7aa4f88f122e3552fd96b7f",
+    "proposal": {
+      "research-claude.md": {
+        "source": "data/delivery-jobs/ep60/proposal-1/research-claude.md",
+        "before": null,
+        "after": "649b292d8c511f2dad2e15a22f34a8f9f623ec1b70b7f0a892fbbdea4517ccab"
+      },
+      "research-codex.md": {
+        "source": "data/delivery-jobs/ep60/proposal-1/research-codex.md",
+        "before": null,
+        "after": "fd441a5998184a9a4cc147722bf3f263c735e24cca28476641b76386701bff47"
+      },
+      "editorial-debate.md": {
+        "source": "data/delivery-jobs/ep60/proposal-1/editorial-debate.md",
+        "before": null,
+        "after": "fd441a5998184a9a4cc147722bf3f263c735e24cca28476641b76386701bff47"
+      },
+      "editorial-thesis.md": {
+        "source": "data/delivery-jobs/ep60/proposal-1/editorial-thesis.md",
+        "before": null,
+        "after": "fd441a5998184a9a4cc147722bf3f263c735e24cca28476641b76386701bff47"
+      },
+      "audience-brief.json": {
+        "source": "ep60/audience-brief.json",
+        "before": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+        "after": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3"
+      },
+      "rundown.md": {
+        "source": "data/delivery-jobs/ep60/proposal-1/rundown.md",
+        "before": null,
+        "after": "fd441a5998184a9a4cc147722bf3f263c735e24cca28476641b76386701bff47"
+      },
+      "script-focus-contract.json": {
+        "source": "data/delivery-jobs/ep60/proposal-1/script-focus-contract.json",
+        "before": null,
+        "after": "fd441a5998184a9a4cc147722bf3f263c735e24cca28476641b76386701bff47"
+      },
+      "research.md": {
+        "source": "ep60/cowork/staged/research-pack.md",
+        "before": null,
+        "after": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a"
+      },
+      "draft.md": {
+        "source": "ep60/cowork/staged/broadcast-script.md",
+        "before": null,
+        "after": "2c7219f368a5cdd0f2457f16f18f55e22ebade7bf654ce53644e7a1ba155a44b"
+      },
+      "title-and-description.md": {
+        "source": "ep60/cowork/staged/title-and-description.md",
+        "before": null,
+        "after": "d6220b4748ad5e23697e3a18f331a56bfbc76b9d5f64917f93d6254bd8b86ba8"
+      }
+    },
+    "reviews": [
+      "data/delivery-jobs/ep60/codex-review-1.json",
+      "data/delivery-jobs/ep60/claude-final-1.json"
+    ],
+    "reviewer_context": {
+      "path": "data/delivery-jobs/ep60/round-1/review-context.json",
+      "sha256": "51ce49191d7686344a017adedc6cf91f7229e9bddc7d2da2ee925fb084dc94ba"
+    },
+    "snapshot": {
+      "data/delivery-jobs/ep60/round-1/snapshot/research-pack.md": "f6d221e58a6c091a561f6c9954b3296771ccb3acb71719a4e4d1d0d8a3b0f95a",
+      "data/delivery-jobs/ep60/round-1/snapshot/broadcast-script.md": "2c7219f368a5cdd0f2457f16f18f55e22ebade7bf654ce53644e7a1ba155a44b",
+      "data/delivery-jobs/ep60/round-1/snapshot/title-and-description.md": "d6220b4748ad5e23697e3a18f331a56bfbc76b9d5f64917f93d6254bd8b86ba8"
+    },
+    "voice_candidates": {
+      "path": "data/delivery-jobs/ep60/round-1/voice-candidates.json",
+      "sha256": "36eeac0ed8b6452b3574b2ded4d1aafe311d3f92da5e58d65bfa43c984055575"
+    },
+    "review_mode": "post-writing-mutual-review",
+    "review_scope": {
+      "mode": "full",
+      "reason": "沒有被退回且封存完整的前一輪，無可驗基準"
+    },
+    "review_roles": {
+      "author": "claude-code",
+      "claude": "same-model-second-read",
+      "codex": "cross-model-independent-review"
+    },
+    "claude_memo": "data/delivery-jobs/ep60/claude-review-1.md",
+    "model_steps": [
+      {
+        "label": "claude-review",
+        "code": 0,
+        "started_at": "2026-10-16T14:11:18.383Z",
+        "finished_at": "2026-10-16T14:11:18.384Z",
+        "duration_ms": 1,
+        "usage_status": "missing_receipt",
+        "log_offset_start": 0,
+        "log_offset_end": 48,
+        "log_truncated": false
+      },
+      {
+        "label": "codex-review",
+        "code": 0,
+        "started_at": "2026-10-16T14:11:18.406Z",
+        "finished_at": "2026-10-16T14:11:18.424Z",
+        "duration_ms": 18,
+        "usage_status": "missing_receipt",
+        "log_offset_start": 48,
+        "log_offset_end": 96,
+        "log_truncated": false
+      },
+      {
+        "label": "claude-final-review",
+        "code": 0,
+        "started_at": "2026-10-16T14:11:18.447Z",
+        "finished_at": "2026-10-16T14:11:18.465Z",
+        "duration_ms": 18,
+        "usage_status": "missing_receipt",
+        "log_offset_start": 96,
+        "log_offset_end": 144,
+        "log_truncated": false
+      }
+    ]
+  },
+  "accepted_sha256": "3a38da1aa561dcf47a95dc51332b8ddcce000476148bd634f96324d3211439ce"
+}

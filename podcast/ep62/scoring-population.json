@@ -1,0 +1,229 @@
+{
+  "episode": "EP62",
+  "call_episode": "EP60",
+  "reveal_date": "2026-10-08",
+  "forecast_role_policy": "quadrants-v2",
+  "_forecast_role_note": "卡④四象限為計分角色；卡③籌碼具名不計分。",
+  "scoring_basis": "total_return_adjusted vs TAIEX 發行量加權股價報酬指數（TWSE MI_INDEX type=IND）",
+  "verification_status": "computed",
+  "publication_proof_level": "absent",
+  "publication_proof_note": "EP60 published-calls.json 沒有發布版本；母體與卡 bytes 可驗，但不得宣稱已公開。",
+  "note": "本檔由 tools/compute-verdicts.mjs --write 從 frozen published-calls、reveal scan、source issuance contract 與 reveal adjudication 建立；不得手改派生欄。",
+  "expected_strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 4,
+    "平手": 1
+  },
+  "hit_rate_pct": 20,
+  "hit_rate_basis": "（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "items": [
+    {
+      "id": "卡④-EP60-2379",
+      "stock": "2379 瑞昱",
+      "verdict": "失準",
+      "excess_pp": -2.3914,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q1",
+      "slot": "值得埋伏",
+      "raw_return_pct": -0.66313,
+      "published_return_pct": -0.6631,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -2.3914,
+        "individual_total_return_adjusted_pct": -0.66313,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q1-latent@1",
+      "verdict_trace": [
+        "excess = -2.3914 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-2379 → quadrants-v2.q1-latent@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（outperform）→ 失準"
+      ],
+      "effective_profile": "quadrants-v2.q1-latent@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP60-8016",
+      "stock": "8016 矽創",
+      "verdict": "平手",
+      "excess_pp": -1.7283,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q1",
+      "slot": "值得埋伏",
+      "raw_return_pct": 0,
+      "published_return_pct": 0,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -1.7283,
+        "individual_total_return_adjusted_pct": 0,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q1-latent@1",
+      "verdict_trace": [
+        "excess = -1.7283 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-8016 → quadrants-v2.q1-latent@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（outperform）→ 平手"
+      ],
+      "effective_profile": "quadrants-v2.q1-latent@1",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP60-3264",
+      "stock": "3264 欣銓",
+      "verdict": "失準",
+      "excess_pp": 2.7615,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q3",
+      "slot": "雙賣，流出要避",
+      "raw_return_pct": 4.489796,
+      "published_return_pct": 4.4898,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 2.7615,
+        "individual_total_return_adjusted_pct": 4.489796,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "verdict_trace": [
+        "excess = 2.7615 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-3264 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ],
+      "effective_profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP60-3624",
+      "stock": "3624 光頡",
+      "verdict": "失準",
+      "excess_pp": 16.1168,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q3",
+      "slot": "雙賣，流出要避",
+      "raw_return_pct": 17.845118,
+      "published_return_pct": 17.8451,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 16.1168,
+        "individual_total_return_adjusted_pct": 17.845118,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "verdict_trace": [
+        "excess = 16.1168 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-3624 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ],
+      "effective_profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP60-6223",
+      "stock": "6223 旺矽",
+      "verdict": "中",
+      "excess_pp": 3.2623,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q4",
+      "slot": "看戲別當佈局",
+      "raw_return_pct": 4.990584,
+      "published_return_pct": 4.9906,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 3.2623,
+        "individual_total_return_adjusted_pct": 4.990584,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "verdict_trace": [
+        "excess = 3.2623 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-6223 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=4.990584% → 中",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ],
+      "effective_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "中",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP60-6278",
+      "stock": "6278 台表科",
+      "verdict": "失準",
+      "excess_pp": 12.5574,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q4",
+      "slot": "看戲別當佈局",
+      "raw_return_pct": 14.285714,
+      "published_return_pct": 14.2857,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 12.5574,
+        "individual_total_return_adjusted_pct": 14.285714,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "verdict_trace": [
+        "excess = 12.5574 pp（total_return_adjusted）",
+        "issuance contract: ep60/forecast-contracts.json#EP60-6278 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=14.285714% → 失準",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ],
+      "effective_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    }
+  ],
+  "withdrawn": [],
+  "broadcast_disclosure": [],
+  "legacy_closure": [],
+  "observation_only": [],
+  "_verdict_vocab": [
+    "大中",
+    "中",
+    "失準",
+    "平手"
+  ],
+  "_ruleset": {
+    "benchmark": "TWSE MI_INDEX（type=IND）表內「發行量加權股價報酬指數」：2026-10-02(Fri) 112093.77 → 2026-10-08(Thu) 114031.08 ＝ 1.728294%。",
+    "evaluation_order": [
+      "data_pending",
+      "invalidation",
+      "threshold",
+      "large_hit_upgrade"
+    ]
+  },
+  "verdict_provenance": {
+    "source_contracts": "ep60/forecast-contracts.json",
+    "reveal_adjudication": "ep62/reveal-adjudication.json",
+    "reveal_adjudication_mode": "separate",
+    "post_result_adjudication": null
+  }
+}

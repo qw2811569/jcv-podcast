@@ -1,0 +1,53 @@
+✔ ordinary card entry rejects a forged rescue boolean or object before reading inputs (16.255088ms)
+✔ release audit stops before a second subprocess after a forbidden first-child write (140.4976ms)
+✔ normal CLI card path retains the author marker and weekend cutoff (54.347551ms)
+✔ missing market packs can use the original release producer without permitting manuscript writes (4.046826ms)
+✔ final selection must preserve pinned preview Q2-Q4 order and every displayed number (1.734731ms)
+✔ one rescue may use the existing second draft round, while source errors and exhausted budget stop (1.284657ms)
+✔ a killed rescue parent cannot release the producer lease while a detached descendant still writes (1382.697325ms)
+✔ scanner cache is an exact private copy of pinned generation sources and never overwrites originals (6.596707ms)
+✔ supervisor deadline drains its own detached descendants and records timeout with the lease held (341.500406ms)
+✔ renderer may save EP64 240px thumbnails and failure evidence without opening other tmp scopes (2.326588ms)
+✔ a remaining frozen attestation can resume without buying a third production round (1.369654ms)
+✔ wrong identity, pinned bytes or staged script cannot authorize the rescue (98.418861ms)
+✔ weekend exception expires at the actual Taipei Sunday end, with no invalid clock (0.745685ms)
+✔ reservation is append-once and failed first attempt remains consumed (4.153918ms)
+✔ producer flock stays held across awaits and is released only on completion (49.240344ms)
+✔ producer lock symlink is rejected without touching its target (2.076827ms)
+✔ each child stops on protected edit, addition, removal or symlink change (5.504289ms)
+✔ an allowlisted output cannot be replaced by a symlink into protected staged data (1.771381ms)
+✔ missing or mismatched production pins never mint a capability or start a child (2.38131ms)
+✔ an existing card worker lock is never reconciled or removed by the rescue (1.661983ms)
+✔ malformed active_child PGID is busy, never permission to start a new worker (1.828493ms)
+✔ an external existing alias is refused before any child can mutate its target (1.967141ms)
+✔ data parent alias cannot receive a production lock before authority rejection (1.639758ms)
+✔ R2-NEW optional author-research seal must not let the research lane bind during a normal, later successful 18:30 author run (1165.192225ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"WAITING_AUTHOR_SETTLED","tick_error":"BUSY：guard 已被持有，未寫入任何內容：/tmp/cowork-brief-fri-Cc9tcb/docs/self-media/podcast/ep60/cowork/.session-lock","launches":[],"boundDuringSuccess":false,"after_status":"INCOMPLETE","after_lane":null,"after_blocker":null}
+✔ R2-NEW control: same running/successful author state without the optional seal does not bind (683.993596ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"INPUT_BLOCKED","tick_error":"RESEARCH_COMPLETION_WRITING_LEDGER","launches":[]}
+✔ R3 L1 guard lease write failure releases only the acquired session guard (437.318192ms)
+✔ REPRO-1 normal author success (marker closed, 16:30 window, draft not yet adopted) must not bind the research owner or divert the full three-role lane (2137.558144ms)
+ℹ {"first_status":"REVIEW_REQUIRED","bound":false,"seen":[{"brief":"producer-1.md","same_episode_writer":"ACQUIRED"},{"brief":"reviewer-1.md","same_episode_writer":"ACQUIRED"}],"after_status":"REVIEW_REQUIRED","after_has_research_lane":false}
+✔ REPRO-2 interrupted 18:30 writing (contract case): during the paid card run the per-episode session guard must not be held (1107.932571ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"REVIEW_REQUIRED","seen":[{"brief":"producer-1.md","same_episode_writer":"ACQUIRED"},{"brief":"reviewer-1.md","same_episode_writer":"ACQUIRED"}]}
+✔ REPRO-3 corrupted owner receipt must yield structured INPUT_BLOCKED with all three roles, not a thrown WORKER_ERROR (399.980068ms)
+ℹ {"thrown":null,"status":"INPUT_BLOCKED","roles":["friday_carousel","weekly_taiwan_watch","weekly_event_review"]}
+✔ REPRO-4 an author-producer verified.json that no author code writes must not replace the settled writing ledger (research child failed, never reached writing) (364.816022ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"WAITING_AUTHOR_SETTLED","blockers":["AUTHOR_RESEARCH_SETTLEMENT_REQUIRED"],"launches":[]}
+✔ REPRO-5 (control) dispatcher --check is byte-for-byte read-only and keeps three roles (394.828262ms)
+ℹ {"status":"AUTHOR_TRANSACTION_BLOCKED","lane":"WAITING_CARD_INPUT","reason":"research_owner_not_bound"}
+✔ REPRO-6 after a bound research lane, author rescue + adoption (marker closed, draft.md adopted) must not keep reporting the other two roles as waiting for an adopted script (1035.662263ms)
+ℹ {"status":"WAITING_CARD_INPUT"}
+✔ REPRO-7 (drift R2 note) with the guard released, a legitimate same-episode author write during the paid run must not burn the research card round (1000.574761ms)
+ℹ {"wrote":"AUTHOR_WROTE_UNDER_GUARD","lane":"REVIEW_REQUIRED","attempts":1}
+✔ successful author writing with a leftover marker is not a final failed generation (353.065765ms)
+✔ research RUNNING check reads the shared writer owner without changing its receipt (1007.632794ms)
+✔ a caller test hook cannot pretend a real author process group is gone (392.365633ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9485.602266

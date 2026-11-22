@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "episode": 46,
+    "week_start": "2026-08-10(Mon)",
+    "week_end": "2026-08-14(Fri)",
+    "price_start": "2026-08-07(Fri)",
+    "trading_days": [
+      "2026-08-10(Mon)",
+      "2026-08-11(Tue)",
+      "2026-08-12(Wed)",
+      "2026-08-13(Thu)",
+      "2026-08-14(Fri)"
+    ],
+    "rule_version": "fixture-rule-v1"
+  },
+  "market_calendar": {
+    "contract_version": "dual-market-session-calendar-v1",
+    "selection_slot_date": "2026-08-14",
+    "market_as_of_date": "2026-08-14",
+    "observations": [
+      {
+        "date": "2026-08-10",
+        "status": "COMPLETE",
+        "twse_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tpex_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "date": "2026-08-11",
+        "status": "COMPLETE",
+        "twse_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tpex_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "date": "2026-08-12",
+        "status": "COMPLETE",
+        "twse_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tpex_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "date": "2026-08-13",
+        "status": "COMPLETE",
+        "twse_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tpex_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "date": "2026-08-14",
+        "status": "COMPLETE",
+        "twse_source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tpex_source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "snapshot_sha256": "87566985795da63da67debd2a3cf6263b7d20c5f4e651af9ea47b7cc47201fb0"
+  },
+  "evidence": [
+    {
+      "stock_id": "1234",
+      "name": "甲",
+      "market": "上市",
+      "price": {
+        "raw_return_pct": -1,
+        "adjusted_return_pct": -1,
+        "corporate_actions": []
+      },
+      "metrics": {
+        "foreign_lots": -1,
+        "trust_lots": -2,
+        "excess_pct_points": -2
+      },
+      "benchmark": {
+        "name": "加權價指數 FMTQIK"
+      },
+      "gates": {
+        "liquidity_at_least_50m": true,
+        "close_at_least_5": true,
+        "corporate_action_verified": true
+      }
+    },
+    {
+      "stock_id": "5678",
+      "name": "乙",
+      "market": "上櫃",
+      "price": {
+        "raw_return_pct": 1,
+        "adjusted_return_pct": 1,
+        "corporate_actions": []
+      },
+      "metrics": {
+        "foreign_lots": 1,
+        "trust_lots": -2,
+        "excess_pct_points": 2
+      },
+      "benchmark": {
+        "name": "櫃買價指數 tradingIndex"
+      },
+      "gates": {
+        "liquidity_at_least_50m": true,
+        "close_at_least_5": true,
+        "corporate_action_verified": true
+      }
+    }
+  ]
+}

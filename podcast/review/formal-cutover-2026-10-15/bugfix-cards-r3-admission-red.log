@@ -1,0 +1,37 @@
+✖ R2-NEW optional author-research seal must not let the research lane bind during a normal, later successful 18:30 author run (1454.326524ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"WAITING_AUTHOR_SETTLED","tick_error":"BUSY：guard 已被持有，未寫入任何內容：/tmp/cowork-brief-fri-NgsFXz/docs/self-media/podcast/ep60/cowork/.session-lock","launches":[],"boundDuringSuccess":true,"after_status":"WAITING_CARD_INPUT","after_lane":"INCOMPLETE","after_blocker":"FULL_EPISODE_IMPORT_REQUIRED"}
+✔ R2-NEW control: same running/successful author state without the optional seal does not bind (765.964554ms)
+ℹ {"tick_status":"AUTHOR_TRANSACTION_BLOCKED","tick_lane":"INPUT_BLOCKED","tick_error":"RESEARCH_COMPLETION_WRITING_LEDGER","launches":[]}
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4256.169465
+
+✖ failing tests:
+
+test at podcast/tools/research-card-admission-r3.test.mjs:64:1
+✖ R2-NEW optional author-research seal must not let the research lane bind during a normal, later successful 18:30 author run (1454.326524ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   full_lane_reachable_after_success: false,
+  +   research_owner_bound_during_normal_success: true
+  -   full_lane_reachable_after_success: true,
+  -   research_owner_bound_during_normal_success: false
+    }
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/tools/research-card-admission-r3.test.mjs:88:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { research_owner_bound_during_normal_success: true, full_lane_reachable_after_success: false },
+    expected: { research_owner_bound_during_normal_success: false, full_lane_reachable_after_success: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

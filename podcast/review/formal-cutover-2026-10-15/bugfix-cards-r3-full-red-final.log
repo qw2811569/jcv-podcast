@@ -1,0 +1,21 @@
+{"status":"WAITING_CARD_INPUT","full_episode_blocker":"FULL_EPISODE_IMPORT_REQUIRED","research":"RESEARCH_CARD_SCOPE_VERIFIED"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: adopted script must reach original producer, not a permanent import blocker
++ actual - expected
+
++ 'FULL_EPISODE_IMPORT_REQUIRED'
+- undefined
+
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-full-red.mjs:12:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'FULL_EPISODE_IMPORT_REQUIRED',
+  expected: undefined,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.13.1

@@ -1,0 +1,7 @@
+本集 ep60 (2026-10-02)，cwd=/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-full-fast-5。你是 Claude，只讀覆核已修好的週五草稿，這是 canonical 升格前的獨立確認，不繪圖、不修改任何來源。核對 data/card-jobs/ep60/full-episode/manual-claude-review.md 與 data/card-jobs/ep60/full-episode/manual-codex-review.md 的主張、四張 PNG、HTML、card-data 與 projection；對照當集正式研究主線，不拿前集代替。若不同意請在 /home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-full-fast-5/data/card-jobs/ep60/full-episode/manual-claude-attested-315f92482542a8f1.md 寫 REJECT 與理由。只有自己確實查完、接受當版才在 /home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/podcast/review/formal-cutover-2026-10-15/bugfix-cards-r3-full-fast-5/data/card-jobs/ep60/full-episode/manual-claude-attested-315f92482542a8f1.md 寫唯一各行：CARD_REVIEW_VERDICT: ACCEPT
+CARD_SUBJECT_SHA256: d68cd68ba98768f4fc3c8402bd949a536a21601b5315a191e1198bd9e1ad814b
+CARD_SOURCE_SHA256: fd217b7a027d6db12cc9dc456df07a97fafe5aae8473abdc2387368da535b444
+CARD_DRAFT_PROJECTION_SHA256: eb0db9be4c80d988e9ddc3a188bafb157f5f958d0cb66f09569bcc235e6c4ac4
+REVIEWER: Claude
+CARD_REVIEW_RUN_NONCE: 6f4fe674934c3ca2b6b257179e7698f8
+不得代另一位簽，也不得修改其他檔案。

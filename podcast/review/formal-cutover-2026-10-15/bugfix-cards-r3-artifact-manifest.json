@@ -1,0 +1,275 @@
+{
+  "status": "PARTIAL_R3_REJECT",
+  "files": [
+    {
+      "path": "bugfix-cards-final-r3-last.md",
+      "sha256": "d5ca978194eb7c932ab4d2807fc0f2ccd0dc84534fbd09318e9c95fc8c167023",
+      "bytes": 7915
+    },
+    {
+      "path": "bugfix-cards-final-source-pins.json",
+      "sha256": "06c6e4ffe2977691a4394b8b3bc4eab36ef7e48d7d196683475648ad90808781",
+      "bytes": 7793
+    },
+    {
+      "path": "bugfix-cards-implementation2-report.md",
+      "sha256": "90cc427d295fd026480e401fe2ffa54327d4e47daea5967f60978c2155758fc6",
+      "bytes": 8495
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-brief.md",
+      "sha256": "f3f6f2537f4a4fc0975118fe53a9ea2d1345b1285bcebcac3ef959664379fd5a",
+      "bytes": 4537
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-core-subset.log",
+      "sha256": "4d38cd8affa594b891fa512712f389d14db8bb89465ab15840556d5a2bd3f35c",
+      "bytes": 24392
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-probe-full-receipt-delete.log",
+      "sha256": "0095daa9ca11a33f09ea880ec2ed9ea90891b1a441f5161f7fd04dee8ddec95c",
+      "bytes": 390
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-probe-full-receipt-delete.mjs",
+      "sha256": "2fa2600001e57e3a9decbb17e53e8b308a50812c8e2a8c70a7f9762396c09fba",
+      "bytes": 1592
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-raw.log",
+      "sha256": "d5ca978194eb7c932ab4d2807fc0f2ccd0dc84534fbd09318e9c95fc8c167023",
+      "bytes": 7915
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-report.md",
+      "sha256": "8b0fb0c2d83da146fecdb2a9344560835ac52a0e8e9fd8e1e6098a25b5ad03ed",
+      "bytes": 12760
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-repro-adopt-before-scope.log",
+      "sha256": "cb0777ae50c3a9af82cb0118bbeca495f5aec7d1d09111c75f26e1d248074f03",
+      "bytes": 1893
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-repro-adopt-before-scope.test.mjs",
+      "sha256": "4f288b02741d4dbde622164f48f198b68106a8d249b2db0445b467c7d2d8ee3e",
+      "bytes": 12600
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-repro-stale-lease.log",
+      "sha256": "4fa114bad4692b0a7e608d79e46bd2d7068b55ac86f9f3fbe974eb41a6b985fa",
+      "bytes": 1482
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-repro-stale-lease.test.mjs",
+      "sha256": "6ddb3a8abb1c4aa06566c03c5cd4541fc675b4a9d8f294959407e75a0b6e438c",
+      "bytes": 8425
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-rescue.log",
+      "sha256": "1ea840ba9824231cbbfefa6833e6bc00c0f06a3a44f0a1ce26c9b99c196b6734",
+      "bytes": 2391
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3-source.json",
+      "sha256": "b0d9990b2a6ae123f711ca79ee12a69b48ab45e1eab23db0aa3a4af1ef62d705",
+      "bytes": 7578
+    },
+    {
+      "path": "bugfix-cards-implementation2-review-r3.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "bugfix-cards-r3-admission-green.log",
+      "sha256": "f4dd2733540ac8a2a71e5099515fb261448b5bdc90b1849ce4a6cef5ac7ed7c7",
+      "bytes": 3467
+    },
+    {
+      "path": "bugfix-cards-r3-admission-red.log",
+      "sha256": "7a10248f5c53c845cd2c5cea1344cf38064aae997dd244e9a2ef0ce0b2dfc006",
+      "bytes": 2090
+    },
+    {
+      "path": "bugfix-cards-r3-author-ledger-shape.log",
+      "sha256": "ba555d1c7ec5c0f7a93ba2513ec0e141612605534c6a582ecbb70626cdaa078a",
+      "bytes": 426
+    },
+    {
+      "path": "bugfix-cards-r3-before-source.mjs",
+      "sha256": "885eb1e4d1bb1119c88c9bab780d54853b3982b76831c5c8efceb6a4a968ad0f",
+      "bytes": 167256
+    },
+    {
+      "path": "bugfix-cards-r3-bundle-sha256.txt",
+      "sha256": "571024ee88cdc8d83a784eddfb77d153157efbd36795d5d718f8197e358db2c9",
+      "bytes": 65
+    },
+    {
+      "path": "bugfix-cards-r3-final-core.log",
+      "sha256": "76ee353b47d136fb0cc60cf0265e4d28da2d73ba84c5723be39116358e29fd73",
+      "bytes": 26410
+    },
+    {
+      "path": "bugfix-cards-r3-final-native-manual.log",
+      "sha256": "5277850e0a2876192dce2b84e706a659471b0a21ffaca99410cdd128f0afbd66",
+      "bytes": 403
+    },
+    {
+      "path": "bugfix-cards-r3-final-receipt.json",
+      "sha256": "4fdb44877951780f824f610d1f4589353f388ab0c2437501cf9b17936f684791",
+      "bytes": 1119
+    },
+    {
+      "path": "bugfix-cards-r3-final.patch",
+      "sha256": "0a8c3a6e78bdfecf3eb0ce99a3eacf43a20a06c776b8f1fe8ab755d8bf3e305b",
+      "bytes": 290541
+    },
+    {
+      "path": "bugfix-cards-r3-focused.log",
+      "sha256": "fc914b20d123a56b5944d1d4d078588ca513749b12b11be9b83df741db3817e0",
+      "bytes": 4304
+    },
+    {
+      "path": "bugfix-cards-r3-full-auto-native.log",
+      "sha256": "e399c351f682b3886eb1461c8116f876072babe945953efd62ad7a6858e5f909",
+      "bytes": 454
+    },
+    {
+      "path": "bugfix-cards-r3-full-fast.mjs",
+      "sha256": "c4c6699899ad59f9421b0767656514252f959aa9ddab7f75d2818a0e8bc5c478",
+      "bytes": 705
+    },
+    {
+      "path": "bugfix-cards-r3-full-fast5.log",
+      "sha256": "bc20b5fe02d951077bfeede22bde20e6503b3b51c4cbe162e115fc18a2cd84f6",
+      "bytes": 1239
+    },
+    {
+      "path": "bugfix-cards-r3-full-fast6.log",
+      "sha256": "1c795d0bcc692d59a10afba289e2e453515365841aee5aa0c2ad7ea6053d0add",
+      "bytes": 166
+    },
+    {
+      "path": "bugfix-cards-r3-full-native.log",
+      "sha256": "b4a8e327c02fc858601d15317f4630739a3e74c61835a5051f7362f39144cf3f",
+      "bytes": 1309
+    },
+    {
+      "path": "bugfix-cards-r3-full-native2.log",
+      "sha256": "5997abf1c7e30468c8ec0e1498fce42b365864c500bcc55260d286df9bf016a1",
+      "bytes": 1397
+    },
+    {
+      "path": "bugfix-cards-r3-full-native3.log",
+      "sha256": "f51a34ab6e5a1ef7d23042f6418fa1e4ca5b8354b728f3b93836164c80301f5a",
+      "bytes": 1415
+    },
+    {
+      "path": "bugfix-cards-r3-full-native4.log",
+      "sha256": "2383ddc6088f242214c5e63108ce81dbe987627a289aa687a9e5c3a7a2945639",
+      "bytes": 19153
+    },
+    {
+      "path": "bugfix-cards-r3-full-red-final.log",
+      "sha256": "d4d5b6bde891b31f82a3cfd15eb4c67f433d4de943a0cfbb9e22c6454ccc53f6",
+      "bytes": 715
+    },
+    {
+      "path": "bugfix-cards-r3-full-red.log",
+      "sha256": "59341761ee832276fb88519850b823750871885d37398883d2f8c5659fc44599",
+      "bytes": 751
+    },
+    {
+      "path": "bugfix-cards-r3-full-red.mjs",
+      "sha256": "e2483ef7f0d0121dc42ea3cbe639dc7f67374a49fd6eb1cc9b276dc6bb813075",
+      "bytes": 1107
+    },
+    {
+      "path": "bugfix-cards-r3-full-red2.log",
+      "sha256": "3a70affed0400c31615efb5674504632a577b9540f5654c68c61ac053f0def76",
+      "bytes": 733
+    },
+    {
+      "path": "bugfix-cards-r3-full-red3.log",
+      "sha256": "f0f49d7ace41ed86ad938bf52a477151c28c73eb09eca7c6a804a3c62e113794",
+      "bytes": 928
+    },
+    {
+      "path": "bugfix-cards-r3-import-cost-final.log",
+      "sha256": "e82d6a50ff0071cdd7217f22e4cb374e7ceb4df25b0247a9406404ff27979b93",
+      "bytes": 920
+    },
+    {
+      "path": "bugfix-cards-r3-import.log",
+      "sha256": "fe616e77fb4829e83f24e5920dc7e6449eedb07df0bc52fd3d2dc50ae46eb9e8",
+      "bytes": 523
+    },
+    {
+      "path": "bugfix-cards-r3-initial-integration.patch",
+      "sha256": "159a2e02ecde158623a6348ef5003615ac4473f1c8521b69c6c856bbd1461c99",
+      "bytes": 16336
+    },
+    {
+      "path": "bugfix-cards-r3-lease-green.log",
+      "sha256": "67b72e64966301e2c227356ccb0de66ce4221f872ac4fd570c43e6b37b5e8ea0",
+      "bytes": 208
+    },
+    {
+      "path": "bugfix-cards-r3-lease-red-final.log",
+      "sha256": "9bf4ee3c454c6a7aa43ba460936356dd7aa05500c3db24b200cb308a2419264e",
+      "bytes": 1162
+    },
+    {
+      "path": "bugfix-cards-r3-lease-red.log",
+      "sha256": "876e152cb9bfef837e71aa5867b75cefbce978b07f836a053573e758a89a2d50",
+      "bytes": 2165
+    },
+    {
+      "path": "bugfix-cards-r3-partial-handoff.md",
+      "sha256": "09640d3a3f3318633289048bcf2bf3305cc186c27e2f1b677702c4c7b4aa4c45",
+      "bytes": 1180
+    },
+    {
+      "path": "bugfix-cards-r3-pinned-core.log",
+      "sha256": "72b59fba2f851c16c3a93c316c9ca68f3ba7f0e4a42de89451c715366c215859",
+      "bytes": 23607
+    },
+    {
+      "path": "bugfix-cards-r3-pinned-native-auto.log",
+      "sha256": "6309149f2914b8160462e0668a77dd6ec3e97ea72019480d342b8e405d2e6859",
+      "bytes": 388
+    },
+    {
+      "path": "bugfix-cards-r3-pinned-native-manual.log",
+      "sha256": "1490091d81e970376ca59ce0ef0d4f58a350ad91fee3f7d4fbfe076f8cc4413b",
+      "bytes": 403
+    },
+    {
+      "path": "bugfix-cards-r3-rescue-dispatch-final.log",
+      "sha256": "ee71be41db0dfeeec612ea7d6f180991912a5923c07f41acd2fffdbee0d1022a",
+      "bytes": 5529
+    },
+    {
+      "path": "bugfix-cards-r3-runner-cost.log",
+      "sha256": "75edfba614a3db390df726f3a4325b73d9e84b66afabb6fa6c9d2c0dc35f2498",
+      "bytes": 14871
+    },
+    {
+      "path": "bugfix-cards-r3-worktree-numstat.txt",
+      "sha256": "60f433a66e6703e273ff3ffad5d25a883f367abcaa7920dcb2f4335d77a099f4",
+      "bytes": 239
+    },
+    {
+      "path": "bugfix-cards-rescue-8975c2e-runner.mjs",
+      "sha256": "92acdf554bf12d47db09fd52571268bbddb4f77c3a741e197aa7b1b400d7be49",
+      "bytes": 148758
+    },
+    {
+      "path": "bugfix-operator-decision.md",
+      "sha256": "1a175aa2719caad9b0658507eff9b91d17ee2bda3a9aec91175d7cbdf51d7a90",
+      "bytes": 2052
+    }
+  ]
+}

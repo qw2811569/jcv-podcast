@@ -1,0 +1,13 @@
+{
+  "episode": "EP48",
+  "calls": [
+    {
+      "call_id": "EP48-1234",
+      "contract_profile": "q3@1"
+    },
+    {
+      "call_id": "EP48-5678",
+      "contract_profile": "q4@1"
+    }
+  ]
+}

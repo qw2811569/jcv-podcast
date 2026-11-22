@@ -1,0 +1,241 @@
+{
+  "episode": "EP60",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_at": "2026-10-03(Sat) 00:35:00",
+      "reviewers": [
+        "Claude offline fixture",
+        "Codex offline fixture"
+      ],
+      "audited": [
+        "ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin",
+        "ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin",
+        "ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin",
+        "ep60/audience-brief.json"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "CARD-COPY-04 synthetic fixture; not actual model visual review. CARD-COPY-04 synthetic fixture; not actual model visual review. CARD-COPY-04 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "CARD-COPY-05 synthetic fixture; not actual model visual review. CARD-COPY-05 synthetic fixture; not actual model visual review. CARD-COPY-05 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-ILLO-02": {
+          "status": "pass",
+          "note": "CARD-ILLO-02 synthetic fixture; not actual model visual review. CARD-ILLO-02 synthetic fixture; not actual model visual review. CARD-ILLO-02 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "CARD-PROC-01 synthetic fixture; not actual model visual review. CARD-PROC-01 synthetic fixture; not actual model visual review. CARD-PROC-01 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "CARD-PROC-02 synthetic fixture; not actual model visual review. CARD-PROC-02 synthetic fixture; not actual model visual review. CARD-PROC-02 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：買盤上來，營收跟上了嗎？\n具體錨點：買盤與營收\n觀眾問題：獲利能否跟上\n淘汰平淡候選：事件總表；沒有觀眾衝突"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "CARD-AUD-01 synthetic fixture; not actual model visual review. CARD-AUD-01 synthetic fixture; not actual model visual review. CARD-AUD-01 synthetic fixture; not actual model visual review. "
+        }
+      },
+      "cards": [
+        {
+          "rel": "上週大小事開獎/cards.html",
+          "sha256": "6693b2fe7cddfea23c590637831bdb3aa2fc3c8b67305a457ca6bc68ca365ea9"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+        "audience_version": "3.1",
+        "primary_entry_state": "newcomer",
+        "scope": "上週大小事開獎",
+        "audience_binding": "override",
+        "named_subject": "已發生事件與個股結果",
+        "current_conflict": "新聞已發生，股價與獲利未同步",
+        "stock_or_financial_payoff": "連回營收與獲利",
+        "next_public_checkpoint": "2026-10-08(Thu) 收盤對帳",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_at": "2026-10-03(Sat) 00:30:00",
+      "reviewers": [
+        "Claude offline fixture",
+        "Codex offline fixture"
+      ],
+      "audited": [
+        "ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin",
+        "ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin",
+        "ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin",
+        "ep60/audience-brief.json"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "CARD-COPY-04 合成卡當版原件，fixture，不是實際模型看圖。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "CARD-COPY-05 合成卡當版原件，fixture，不是實際模型看圖。"
+        },
+        "CARD-ILLO-02": {
+          "status": "pass",
+          "note": "CARD-ILLO-02 合成卡當版原件，fixture，不是實際模型看圖。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "CARD-PROC-01 合成卡當版原件，fixture，不是實際模型看圖。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "CARD-PROC-02 合成卡當版原件，fixture，不是實際模型看圖。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：兩市一半上漲，主角仍在觀察？\n具體錨點：兩市廣度50%\n觀眾問題：上漲與買盤能否同步\n淘汰平淡候選：本週報告；缺少衝突"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "CARD-AUD-01 合成卡當版原件，fixture，不是實際模型看圖。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "下週族群風向/EP60-下週族群風向.html",
+          "sha256": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+        "audience_version": "3.1",
+        "primary_entry_state": "newcomer",
+        "scope": "下週族群風向",
+        "audience_binding": "episode",
+        "named_subject": "AI 伺服器供應鏈的交期",
+        "current_conflict": "訂單能見度與股價位置互相拉扯",
+        "stock_or_financial_payoff": "毛利率變化決定能否維持目前定價",
+        "next_public_checkpoint": "2026-10-07(Wed) 月營收公布",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3"
+          }
+        ]
+      },
+      "release_transition": {
+        "schema": "friday-release-rebind/v1",
+        "release_receipt": "data/research-card-jobs/ep60/friday-release.jsonl",
+        "from_sha256": "b44d53885a0f10871c835cba66ceff4f10fc2c27ec178710d61c6efa1d8da226",
+        "to_sha256": "edd648b6ccf7b672c1b761cf2d5e9676bf9733ef706d76f7a4d346d87a8008d6",
+        "review_evidence": [
+          "reviews/claude-release-attest-2.md",
+          "reviews/codex-release-attest-2.md"
+        ]
+      }
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_at": "2026-10-03(Sat) 00:35:00",
+      "reviewers": [
+        "Claude offline fixture",
+        "Codex offline fixture"
+      ],
+      "audited": [
+        "ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin",
+        "ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin",
+        "ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin",
+        "ep60/audience-brief.json"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "CARD-COPY-04 synthetic fixture; not actual model visual review. CARD-COPY-04 synthetic fixture; not actual model visual review. CARD-COPY-04 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "CARD-COPY-05 synthetic fixture; not actual model visual review. CARD-COPY-05 synthetic fixture; not actual model visual review. CARD-COPY-05 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-ILLO-02": {
+          "status": "pass",
+          "note": "CARD-ILLO-02 synthetic fixture; not actual model visual review. CARD-ILLO-02 synthetic fixture; not actual model visual review. CARD-ILLO-02 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "CARD-PROC-01 synthetic fixture; not actual model visual review. CARD-PROC-01 synthetic fixture; not actual model visual review. CARD-PROC-01 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "CARD-PROC-02 synthetic fixture; not actual model visual review. CARD-PROC-02 synthetic fixture; not actual model visual review. CARD-PROC-02 synthetic fixture; not actual model visual review. "
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：買盤上來，營收跟上了嗎？\n具體錨點：買盤與營收\n觀眾問題：獲利能否跟上\n淘汰平淡候選：事件總表；沒有觀眾衝突"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "CARD-AUD-01 synthetic fixture; not actual model visual review. CARD-AUD-01 synthetic fixture; not actual model visual review. CARD-AUD-01 synthetic fixture; not actual model visual review. "
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週台股大小事/cards.html",
+          "sha256": "c155120b0c56979f5b7d72eaf2c19bb02bf8b7ae1f06e04b5c85c2c0eaeeccb7"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "98fe91f41de834178fbe82e72c2581493d7f99f0a3642883ac754fdf7a11ece3",
+        "audience_version": "3.1",
+        "primary_entry_state": "newcomer",
+        "scope": "每週台股大小事",
+        "audience_binding": "override",
+        "named_subject": "已發生事件與個股結果",
+        "current_conflict": "新聞已發生，股價與獲利未同步",
+        "stock_or_financial_payoff": "連回營收與獲利",
+        "next_public_checkpoint": "2026-10-08(Thu) 收盤對帳",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}
