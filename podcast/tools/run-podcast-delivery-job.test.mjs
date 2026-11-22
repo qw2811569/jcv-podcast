@@ -935,7 +935,7 @@ test('canonical copy already identical to staged does not block delivery', async
   assert.equal(f.activity.models, 3)
 })
 test('REJECT without proposal preserves actual issues; malformed decisions never adopt', async t => {
-  for (const decision of [{ verdict: 'REJECT', issues: ['原始研究超過字數限制'] }, { verdict: 'REJECT', issues: [] }, { verdict: 'UNKNOWN' }, { verdict: 'ACCEPT' }]) {
+  for (const decision of [{ verdict: 'REJECT', issues: ['原始研究超過字數限制'] }, { verdict: 'REJECT', issues: [] }, { verdict: 'REJECT', issues: [{ id: 'I1', problem: 'same-version content issue' }] }, { verdict: 'REJECT', issues: ['   '] }, { verdict: 'UNKNOWN' }, { verdict: 'ACCEPT' }]) {
     const f = fixture(t), original = f.options.runner
     f.options.runner = async (file, args) => {
       if (path.basename(args.at(-1)) === 'codex-1.md') {
@@ -945,8 +945,9 @@ test('REJECT without proposal preserves actual issues; malformed decisions never
       return original(file, args)
     }
     const result = await runDeliveryJob(f.options)
-    assert.equal(result.status, decision.issues?.length ? 'WRITING_REVIEW_REQUIRED' : 'REVIEW_RETRY_REQUIRED')
-    if (decision.issues?.length) {
+    const validRejection = decision.verdict === 'REJECT' && decision.issues?.length > 0 && decision.issues.every(issue => typeof issue === 'string' && issue.trim())
+    assert.equal(result.status, validRejection ? 'WRITING_REVIEW_REQUIRED' : 'REVIEW_RETRY_REQUIRED')
+    if (validRejection) {
       assert.match(result.error, /DELIVERY_CODEX_REJECTED.*原始研究超過字數限制/u)
       assert.deepEqual(result.review_issues, decision.issues)
     } else if (decision.verdict === 'ACCEPT') assert.equal(result.error, 'DELIVERY_SUPPORT_MISSING research-codex.md')
