@@ -1,0 +1,14 @@
+{
+  "url": "https://www.cna.com.tw/news/afe/202610080167.aspx",
+  "retrieved_at": "2026-10-09T12:12:49.327Z",
+  "retrieval_method": "web.run search; indexed article excerpt only, not original HTML",
+  "published_at": "2026-10-08",
+  "title": "台股跌492.93點",
+  "verified_facts": {
+    "stock": "台積電",
+    "code": "2330",
+    "date": "2026-10-08",
+    "close_ntd": 2550
+  },
+  "limitation": "direct HTML fetch returned 403; news caption indexed by web search confirms price; original TWSE MI_INDEX separately archived"
+}

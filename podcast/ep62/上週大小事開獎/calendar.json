@@ -1,0 +1,540 @@
+{
+  "schema_version": "weekly-taiwan-watch-calendar/v2",
+  "episode": "EP62",
+  "series": "每週台股大小事",
+  "window": {
+    "start": "2026-10-05",
+    "end": "2026-10-09",
+    "timezone": "Asia/Taipei"
+  },
+  "generation": {
+    "adapter_id": "weekly-taiwan-watch-feed",
+    "adapter_version": 1,
+    "input_file": "calendar-feed.json",
+    "input_sha256": "9ea567c3b2ee8d527a6a081c7e6e755d1e9d83cf7d954f444b12af1165caacc5",
+    "generated_at": "2026-10-09T12:14:13Z",
+    "coverage": "configured",
+    "candidate_count": 3,
+    "emitted_count": 3
+  },
+  "sources": [
+    {
+      "source_id": "tsmc-calendar",
+      "kind": "official",
+      "authority_id": "tsmc",
+      "publisher": "Taiwan Semiconductor Manufacturing Company Limited",
+      "citation_label": "台積電",
+      "title": "2026-10-15(Thu)台積電3Q26法說；官方web.run readback",
+      "url": "https://investor.tsmc.com/english/financial-calendar",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-10-09T12:14:13Z",
+      "raw_sha256": "9a09c81fc33f7a0e8b64065d4611c7b48f81ae0d09e4743762e2f551d60920b4",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "ep60-revenue-lines",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "EP60凍結原尺：七八月平均四捨五入170／54／47億；八月彙總表只驗歷史門檻，不代表九月未公布",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "published_or_updated_at": "2026-09-17",
+      "retrieved_at": "2026-10-09T11:26:01Z",
+      "raw_sha256": "83480ff80b337e936821b45e2cef1c2a48ba92f112fb3e31027501810e8bccf5",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-osat-schedule",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "台星科2026-10-06(Tue)14:30法說日程",
+      "url": "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1",
+      "published_or_updated_at": "2026-10-09",
+      "retrieved_at": "2026-10-09T11:26:02Z",
+      "raw_sha256": "38bc8c1ebc84dd1394fbe91b2a5ef9820954be048d95085055cfdea52e23ed69",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-holidays",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-09(Fri)國慶補假休市",
+      "url": "https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-10-09T11:26:01Z",
+      "raw_sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-revenue-3037",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "欣興2026年9月合併營收；原件仟元、轉億元除100000；POST co_id=3037,year=115,month=09",
+      "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-10-09T12:07:01Z",
+      "raw_sha256": "58478921850aa4d9e62682c500787a73e67a1d1a11310983e3b56dd55c742d62",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-revenue-8046",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "南電2026年9月合併營收；原件仟元、轉億元除100000；POST co_id=8046,year=115,month=09",
+      "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-10-09T12:07:01Z",
+      "raw_sha256": "b5f3ca5fc242745aab1be6e88e4de15a3bf68be4e480e60ec39406c769900b36",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-revenue-3189",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "景碩2026年9月合併營收；原件仟元、轉億元除100000；POST co_id=3189,year=115,month=09",
+      "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-10-09T12:07:01Z",
+      "raw_sha256": "6eb023fa20c97f405d220d58abbb6db24fe1e6a38bcd5181a63c35f58a943bc9",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-abf-3037",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "MoneyDJ",
+      "citation_label": "MoneyDJ",
+      "title": "欣興115年9月營收186.51億、年增64.67%（2026-10-08(Thu)）",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1f0b0b99-082d-4ba2-a14e-17776c984ff0",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "e6e34aa52eb8a03f52d930b3509d38c7674e1962c328b78a0459acf1814ddb47",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-abf-8046",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "自由時報",
+      "citation_label": "自由時報",
+      "title": "南電9月55.86億、年增57.82%（2026-10-03(Sat)）",
+      "url": "https://stock.ltn.com.tw/article/phkrjhvswlha",
+      "published_or_updated_at": "2026-10-03",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "8076edc48cdc37d932316525ea32109248b2636b3978d6d0cae50a3bfbe32dc3",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-abf-3189",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "MoneyDJ",
+      "citation_label": "MoneyDJ",
+      "title": "景碩115年9月營收51.81億、年增44.47%（2026-10-06(Tue)）",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d605e548-e8a6-4272-8e08-13d351610966",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "f697017d8d5040ac89f23052d7a41ed0475fee9905b7a05175f9307a65f8b5d6",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-ardentec",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "台星科原簡報：p10歷史營收、p12累計核定資本支出預算134.27億、p13兩奈米認證與FCBGA量產",
+      "url": "https://mopsov.twse.com.tw/nas/STR/326520261006M001.pptx",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T12:01:48Z",
+      "raw_sha256": "4b60c24a85011d6624f20ae15e0c4c4f7e4fdd1cc1a7425e7fdbc96f6a5d53a1",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "mops-sigurd",
+      "kind": "official",
+      "authority_id": "mops",
+      "publisher": "公開資訊觀測站",
+      "citation_label": "公開資訊觀測站",
+      "title": "矽格法說原簡報：1–9月173.46億、年增21.2%",
+      "url": "https://mopsov.twse.com.tw/nas/STR/625720261006M001.pdf",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T12:01:48Z",
+      "raw_sha256": "6f801afc8914a43abac81e82bc337cf639770c9c17ae997edec7ff29bb1b4c88",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "cna-osat",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "中央社",
+      "citation_label": "中央社",
+      "title": "矽格客戶提前綁定測試產能 台星科看好AI ASIC動能（2026-10-06(Tue)）",
+      "url": "https://www.cna.com.tw/news/afe/202610060198.aspx",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T11:26:01Z",
+      "raw_sha256": "d892731e0336288982a7dd3d1f758c0d1b499200164983189ccbf8c90683eb2d",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-sigurd",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "經濟日報",
+      "citation_label": "經濟日報",
+      "title": "矽格1–9月173.46億、年增21.15%（一位小數21.2%）",
+      "url": "https://money.udn.com/money/amp/story/5710/9795941",
+      "published_or_updated_at": "2026-10-05",
+      "retrieved_at": "2026-10-09T12:05:39Z",
+      "raw_sha256": "d8178f041292efba72ae50302895eb4fb75b18e996103eef999a64d511d11aa7",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-ardentec-price",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "CMoney",
+      "citation_label": "CMoney",
+      "title": "2026-10-08(Thu)台星科238.5元；日期價格再與櫃買原件對照",
+      "url": "https://www.cmoney.tw/notes/note-detail.aspx?nid=1279707",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:09:14Z",
+      "raw_sha256": "a3e7e54c87593e3589e3c19140ca044582b2b2de2ca8e7e0785d6685d6998fc0",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "tpex-close-2026-10-06",
+      "kind": "official",
+      "authority_id": "tpex",
+      "publisher": "證券櫃檯買賣中心",
+      "citation_label": "櫃買中心",
+      "title": "2026-10-06(Tue)上櫃每日收盤：台星科",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/06",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "f797b9d4ebb0d8368a00851004f441ff67ecbaa984caacc74adc1b189e09dee5",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "tpex-close-2026-10-08",
+      "kind": "official",
+      "authority_id": "tpex",
+      "publisher": "證券櫃檯買賣中心",
+      "citation_label": "櫃買中心",
+      "title": "2026-10-08(Thu)上櫃每日收盤：台星科",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/08",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "65023a6204cb68246085e2a4a6fe6b81f5b9bec19d88422f8953e44c1772b15a",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-close-2026-10-02",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-02(Fri)上市每日收盤：載板與華新科",
+      "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261002&type=ALLBUT0999",
+      "published_or_updated_at": "2026-10-02",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "c2a26254e007a407e857121fb0a54301c9a48f1bdcbc7f58a20171089efec21f",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-close-2026-10-08",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-08(Thu)上市每日收盤：載板與華新科",
+      "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261008&type=ALLBUT0999",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:03:38Z",
+      "raw_sha256": "9582cdb07999aa1ea15292f54720a79a6944ae2aefaa2835e4608302b9393a8d",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "fed-release",
+      "kind": "official",
+      "authority_id": "federal-reserve",
+      "publisher": "Federal Reserve",
+      "citation_label": "聯準會",
+      "title": "紀要發布：2026-10-07(Wed)14:00 EDT＝2026-10-08(Thu)02:00台灣；不是美東10月8日",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "published_or_updated_at": "2026-10-07",
+      "retrieved_at": "2026-10-09T12:01:48Z",
+      "raw_sha256": "ddcaa221aeaddc95249a488d5ae1b19cf7ae7d72b741b2f11a4a8e43965fdd96",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "fed-minutes",
+      "kind": "official",
+      "authority_id": "federal-reserve",
+      "publisher": "Federal Reserve",
+      "citation_label": "聯準會",
+      "title": "2026年9月15–16日會議紀要：後續升息仍在討論",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm",
+      "published_or_updated_at": "2026-10-07",
+      "retrieved_at": "2026-10-09T12:01:47Z",
+      "raw_sha256": "5a1ee6e7a1caed629837d56ed86a13d8c2c516c6011956d731e0f232619620ea",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "treasury",
+      "kind": "official",
+      "authority_id": "us-treasury",
+      "publisher": "U.S. Department of the Treasury",
+      "citation_label": "美國財政部",
+      "title": "Daily Treasury Par Yield Curve Rates：2026-10-05(Mon)10 Yr 5.31%；2026-10-08(Thu)5.22%",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:03:55Z",
+      "raw_sha256": "53929f9c319b17394308fed7b944187215c2b0f0996d1efc4a2c923488eaa05b",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-foreign-2026-10-06",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-06(Tue)上市外資及陸資、不含外資自營商；買賣差額元",
+      "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261006&type=day",
+      "published_or_updated_at": "2026-10-06",
+      "retrieved_at": "2026-10-09T12:01:47Z",
+      "raw_sha256": "632c455d3ef0ea1dc386fa1bfb871b0c67b914e8d93a0c75017f2ded5c3eab8d",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-foreign-2026-10-07",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-07(Wed)上市外資及陸資、不含外資自營商；買賣差額元",
+      "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261007&type=day",
+      "published_or_updated_at": "2026-10-07",
+      "retrieved_at": "2026-10-09T12:01:47Z",
+      "raw_sha256": "cb950678804de8ed51d7d268596abfd9507fc6c8bf7843f5865926bc98b972a4",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "twse-foreign-2026-10-08",
+      "kind": "official",
+      "authority_id": "twse",
+      "publisher": "臺灣證券交易所",
+      "citation_label": "證交所",
+      "title": "2026-10-08(Thu)上市外資及陸資、不含外資自營商；買賣差額元",
+      "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261008&type=day",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:01:47Z",
+      "raw_sha256": "2c5b5e2ae19e0a5eaaa3ce53f0b6f1cd4649bc937f40d0c8778ae59f3098769a",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "ap-minutes",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "Associated Press",
+      "citation_label": "美聯社",
+      "title": "2026-10-07(Wed)紀要新聞；web.run原文readback，HTTP403另存失敗檔",
+      "url": "https://apnews.com/article/b7ed20e31e1a6fa5da6d78e5fe35b0c3",
+      "published_or_updated_at": "2026-10-07",
+      "retrieved_at": "2026-10-09T12:07:00Z",
+      "raw_sha256": "f7409583c8e5451c5bcd24205e3513e315076bd92f75897b10d9148dc60eba72",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "ap-yield",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "Associated Press",
+      "citation_label": "美聯社",
+      "title": "2026-10-05(Mon)當日新聞確認十年期5.31%；web.run原文readback",
+      "url": "https://apnews.com/article/7f89624b604f25f313502c77d4d0b010",
+      "published_or_updated_at": "2026-10-05",
+      "retrieved_at": "2026-10-09T12:07:00Z",
+      "raw_sha256": "0c8b04ab69b70906ff12528f1ebbfe0b4c933ebba98459e57257bec4c66fcc58",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-foreign",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "鉅亨網",
+      "citation_label": "鉅亨網",
+      "title": "外資連假前提款758億元：2026-10-08(Thu)連三賣",
+      "url": "https://anuenews.cnyes.com/news/id/6625823",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:09:15Z",
+      "raw_sha256": "5f0c23b193edb65b01cc2f1a7e4f17c2ecd789b1733e13702a94bf7fc7ea8e3d",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "news-passives",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "時報資訊",
+      "citation_label": "時報資訊",
+      "title": "2026-10-08(Thu)被動元件盤面仍有多檔漲停；元大新聞承載",
+      "url": "https://www.yuanta.com.tw/eYuanta/Securities/News/GetAPItem?Type=StockTodayNews&id=202610080121746",
+      "published_or_updated_at": "2026-10-08",
+      "retrieved_at": "2026-10-09T12:06:18Z",
+      "raw_sha256": "7e3220051ae4a27a9fc5a5b25c849377e199b1759cfa816ffc2864e852c438a9",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    }
+  ],
+  "events": [
+    {
+      "event_id": "us-fomc-minutes-20261008",
+      "event_type": "single",
+      "market": "global",
+      "category": "policy",
+      "local_date": "2026-10-08",
+      "time_precision": "exact",
+      "milestones": [
+        {
+          "label": "聯準會紀要與總量訊號",
+          "starts_at": "2026-10-08T02:00:00+08:00"
+        }
+      ],
+      "title": "聯準會紀要與總量訊號",
+      "fact": "紀要仍討論後續升息，發布早於台股開盤。",
+      "entity_names": [
+        "聯準會"
+      ],
+      "uncertainty": null,
+      "evidence_groups": [
+        {
+          "claim_id": "fomc-result",
+          "source_ids": [
+            "fed-release",
+            "fed-minutes",
+            "treasury",
+            "ap-minutes",
+            "ap-yield",
+            "twse-foreign-2026-10-06",
+            "twse-foreign-2026-10-07",
+            "twse-foreign-2026-10-08",
+            "news-foreign",
+            "twse-close-2026-10-02",
+            "twse-close-2026-10-08",
+            "news-passives",
+            "tsmc-calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "tw-revenue-september-20261005",
+      "event_type": "single",
+      "market": "taiwan",
+      "category": "earnings",
+      "local_date": "2026-10-05",
+      "time_precision": "date_only",
+      "milestones": [],
+      "title": "載板九月營收",
+      "fact": "欣興、南電、景碩九月營收均已公布。",
+      "entity_names": [
+        "欣興",
+        "南電",
+        "景碩"
+      ],
+      "uncertainty": null,
+      "evidence_groups": [
+        {
+          "claim_id": "abf-revenue-result",
+          "source_ids": [
+            "mops-revenue-3037",
+            "mops-revenue-8046",
+            "mops-revenue-3189",
+            "news-abf-3037",
+            "news-abf-8046",
+            "news-abf-3189",
+            "ep60-revenue-lines",
+            "tsmc-calendar"
+          ]
+        }
+      ],
+      "local_date_end": "2026-10-09"
+    },
+    {
+      "event_id": "tw-osat-conference-20261006",
+      "event_type": "single",
+      "market": "taiwan",
+      "category": "earnings",
+      "local_date": "2026-10-06",
+      "time_precision": "exact",
+      "milestones": [
+        {
+          "label": "矽格、台星科法說",
+          "starts_at": "2026-10-06T14:30:00+08:00"
+        }
+      ],
+      "title": "矽格、台星科法說",
+      "fact": "台星科（3265）兩奈米認證、覆晶封裝量產，股價兩天漲20.8%。",
+      "entity_names": [
+        "台星科",
+        "矽格"
+      ],
+      "uncertainty": null,
+      "evidence_groups": [
+        {
+          "claim_id": "osat-result",
+          "source_ids": [
+            "mops-ardentec",
+            "mops-sigurd",
+            "cna-osat",
+            "news-sigurd",
+            "news-ardentec-price",
+            "tpex-close-2026-10-06",
+            "tpex-close-2026-10-08",
+            "mops-osat-schedule",
+            "tsmc-calendar"
+          ]
+        }
+      ]
+    }
+  ]
+}

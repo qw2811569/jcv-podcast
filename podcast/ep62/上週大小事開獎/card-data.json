@@ -1,0 +1,166 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP62",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-10-05",
+    "end": "2026-10-09",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "9ea567c3b2ee8d527a6a081c7e6e755d1e9d83cf7d954f444b12af1165caacc5",
+    "calendar_sha256": "3698462e5b98312d86ceaf08228852afabe924dee26a8bedb04e674383c30b0c",
+    "editorial_sha256": "52e6c2ec6da745c37e1a64bcbc5282201795bf23b0c570f1d15770b00c3cb11e"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "利率警戒、載板營收、測試法說",
+    "scope": "收盤截至 2026-10-08(Thu)，十月九日休市",
+    "date_range": "2026-10-05(Mon) 至 2026-10-09(Fri)",
+    "headline": "台星科兩天漲兩成，\n還值得追嗎？",
+    "box_label": "這週的取捨",
+    "question": "認證、量產讓股價先跑；載板三家營收也守線。下一筆錢，還得分開看。",
+    "footer_left": "台灣事件 × 2",
+    "footer_right": "全球事件 × 1｜收盤截至 2026-10-08(Thu)",
+    "events": [
+      {
+        "date_label": "2026-10-08(Thu)",
+        "market_label": "全球",
+        "title": "聯準會紀要與總量訊號",
+        "lens_label": "訊號時間",
+        "lens_text": "2026-10-05(Mon)十年期5.31%；上市外資2026-10-06(Tue)起連賣三天。"
+      },
+      {
+        "date_label": "2026-10-05(Mon) 至 2026-10-09(Fri)",
+        "market_label": "台灣",
+        "title": "載板九月營收",
+        "lens_label": "九月實績",
+        "lens_text": "欣興186.51億、南電55.86億、景碩51.81億；守線為各自七、八月平均。"
+      },
+      {
+        "date_label": "2026-10-06(Tue)",
+        "market_label": "台灣",
+        "title": "矽格、台星科法說",
+        "lens_label": "矽格",
+        "lens_text": "1–9月營收173.46億，年增21.2%；營收已交到九月。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "us-fomc-minutes-20261008",
+      "evidence_claim_ids": [
+        "fomc-result"
+      ],
+      "market": "global",
+      "section": "review",
+      "date_label": "2026-10-08(Thu)",
+      "time_label": "台灣時間 02:00 聯準會紀要與總量訊號",
+      "title": "聯準會紀要與總量訊號",
+      "headline": "利率過線，兩條線卻不同路",
+      "fact": "紀要仍討論後續升息，發布早於台股開盤。",
+      "box_label": "消息之後",
+      "watch": "十年期5.31%＋外資連三賣，載板停住，被動元件續強。",
+      "details": [
+        {
+          "label": "訊號時間",
+          "text": "2026-10-05(Mon)十年期5.31%；上市外資2026-10-06(Tue)起連賣三天。"
+        },
+        {
+          "label": "盤面反應",
+          "text": "2026-10-02(Fri)至2026-10-08(Thu)：欣興跌2.7%，華新科漲16.2%。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "總量只決定新錢放多少；2026-10-15(Thu)台積電法說再看各產業需求。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：聯準會／美國財政部／證交所／台積電",
+        "交叉：美聯社／鉅亨網／時報資訊"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "tw-revenue-september-20261005",
+      "evidence_claim_ids": [
+        "abf-revenue-result"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-05(Mon) 至 2026-10-09(Fri)",
+      "time_label": null,
+      "title": "載板九月營收",
+      "headline": "欣興187億，載板三家守線",
+      "fact": "欣興、南電、景碩九月營收均已公布。",
+      "box_label": "消息之後",
+      "watch": "實績187、56、52億，守線170、54、47億，三家都過。",
+      "details": [
+        {
+          "label": "九月實績",
+          "text": "欣興186.51億、南電55.86億、景碩51.81億；守線為各自七、八月平均。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "三家留在候選；營收守線，追不追還要看獲利能否跟上。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-15(Thu)台積電法說，再驗先進封裝需求。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站／證交所／台積電",
+        "交叉：MoneyDJ／自由時報"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3",
+      "event_id": "tw-osat-conference-20261006",
+      "evidence_claim_ids": [
+        "osat-result"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-06(Tue)",
+      "time_label": "台灣時間 14:30 矽格、台星科法說",
+      "title": "矽格、台星科法說",
+      "headline": "台星科238.5元，還追嗎？",
+      "fact": "台星科（3265）兩奈米認證、覆晶封裝量產，股價兩天漲20.8%。",
+      "box_label": "消息之後",
+      "watch": "197.5→238.5元；資本支出核定預算134.27億。",
+      "details": [
+        {
+          "label": "矽格",
+          "text": "1–9月營收173.46億，年增21.2%；營收已交到九月。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "台星科升回候選、不追高；等營收貢獻進一步驗證。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-15(Thu)台積電法說；再看台星科十月營收。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站／櫃買中心／台積電",
+        "交叉：中央社／經濟日報／CMoney"
+      ],
+      "footer_note": null,
+      "tone": "dark"
+    }
+  ]
+}
