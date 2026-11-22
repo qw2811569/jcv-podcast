@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayFontConfig } from './lib/friday-prereview-qa.mjs'
 import { installCardFontResourceTracker, readCardFontIntegrity } from './lib/card-font-integrity.mjs'
 import { validateFridayQualitative, verifyFridayQualitativeSources } from './lib/friday-reviewed-qualitative.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
@@ -295,7 +296,7 @@ async function renderInStage({ stage, targets, card, html, launch, sourceOmissio
   const browser = await launch()
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1400 }, deviceScaleFactor: 1 })
-    const fontTracker = card.reviewed_presentation ? await installCardFontResourceTracker(page) : null
+    const fontTracker = await installCardFontResourceTracker(page)
     await page.goto(`file://${htmlStage}`, { waitUntil: 'networkidle' })
     const fonts = await page.evaluate(async ({ probes, families }) => {
       const text = document.body.innerText
@@ -326,7 +327,7 @@ async function renderInStage({ stage, targets, card, html, launch, sourceOmissio
     if (!isDeepStrictEqual(dom.matrix, roster)) errors.push(`卡③ 畫出 ${dom.matrix.join('、')}，card-data 名單 ${roster.join('、')}`)
     if (!isDeepStrictEqual(dom.quadrants, qualitative ? [] : roster)) errors.push(`卡④ 畫出 ${dom.quadrants.join('、')}，card-data 名單 ${roster.join('、')}`)
     const fontIntegrity = fontTracker ? await readCardFontIntegrity(page, fontTracker) : null
-    if (fontIntegrity) {
+    if (card.reviewed_presentation && fontIntegrity) {
       const fallback = fontIntegrity.platformFonts.filter(font => !font.isCustomFont)
       if (fallback.length) errors.push(`定性卡 painted font 出現系統fallback：${fallback.map(font => font.postScriptName).join('、')}`)
       if (fontIntegrity.remoteResources.length || fontIntegrity.dynamicFontFaces.length) errors.push('定性卡只允許bundled fonts，不收remote/dynamic FontFace')
@@ -566,7 +567,8 @@ async function renderFridayCarouselDraftUnlocked({ root = DEFAULT_ROOT, episodeA
         publication: { status: 'NOT_PROVEN', by: '本人發布確認；本 CLI 不發布、不寫 published_at' },
       },
     }
-    const files = [{ target: targets.html, bytes: html },
+    const fontConfig = fridayFontConfig({ root, episodeArg, actual: rendered.qa.font_integrity })
+    const files = [fontConfig, { target: targets.html, bytes: html },
       ...rendered.qa.pngs.map((png) => ({ target: path.join(cardDir, png.file), bytes: fs.readFileSync(path.join(stage, png.file)) })),
       { target: path.join(cardDir, RENDER_RECEIPT), bytes: jsonBytes(receipt) }]
     promoteDraftFiles(files)

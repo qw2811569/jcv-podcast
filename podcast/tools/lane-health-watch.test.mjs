@@ -197,3 +197,22 @@ test('review R2: native invocation identities stay distinct at an equal timestam
  }
  assert.equal(runtimeHistory(f.root,'cards','2026-10-16').length,2)
 })
+
+// The deadline watchdog uses the same formal @service hooks as the other lanes.
+test('Friday deadline watchdog: begin/stop hooks retain two real failures and notify once',async t=>{
+ const {HEALTH_LANES,beginLaneObservation,observeServiceResult,watchLaneHealth,runtimeHistory}=await import(modulePath)
+ const f=fixture(t),lane='friday-cards-deadline'
+ assert.ok(HEALTH_LANES.includes(lane))
+ for(const n of [1,2]) {
+  const invocation=`friday-deadline-${n}`
+  const begin=beginLaneObservation({podcastDir:f.root,lane,env:{INVOCATION_ID:invocation},now:new Date(`2026-10-16T07:0${n}:00Z`)})
+  const result=observeServiceResult({podcastDir:f.root,lane,begin,latest:null,env:{INVOCATION_ID:invocation,SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'1'},now:new Date(`2026-10-16T07:0${n}:30Z`)})
+  assert.equal(result.exit_code,1)
+ }
+ assert.equal(runtimeHistory(f.root,lane,'2026-10-16').length,2)
+ const calls=[],notify=async event=>{calls.push(event);return {outcome:'sent',semantics:'transport_accepted_not_read'}}
+ const run=()=>watchLaneHealth({podcastDir:f.root,now:new Date('2026-10-16T07:20:00Z'),notify})
+ await run();await run()
+ assert.equal(calls.filter(event=>event.body.includes(`${lane} 連續失敗 2 次`)).length,1)
+ assert.throws(()=>beginLaneObservation({podcastDir:f.root,lane:'unknown-friday-lane',env:{INVOCATION_ID:'unknown'}}),/HEALTH_INVOCATION_REQUIRED/)
+})
