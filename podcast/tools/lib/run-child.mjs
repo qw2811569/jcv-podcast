@@ -19,20 +19,32 @@ async function waitGroupGone(pgid, graceMs) {
 }
 
 export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
+  groupGraceMs = 15_000, onSpawn = () => {}, startGuard = null, inheritedFd = null } = {}) {
   return new Promise(resolve => {
     const fd = fs.openSync(log, 'a', 0o600)
     let child
-    try { child = spawn(file, args, { cwd, env, detached: true,
-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
+    try {
+      const start = () => {
+        child = spawn(file, args, { cwd, env, detached: true,
+          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
+        const pgid = child.pid ?? null
+        if (pgid) onSpawn({ pid: pgid, pgid })
+      }
+      if (startGuard === null) start()
+      else {
+        if (typeof startGuard !== 'function') throw Error('START_GUARD_INVALID')
+        startGuard(start)
+        if (!child) throw Error('START_GUARD_DID_NOT_START')
+      }
+    }
+    catch (error) {
+      if (child?.pid) try { process.kill(-child.pid, 'SIGKILL') } catch {}
+      resolve({ code: 127, error: String(error.message ?? error), pid: null, pgid: null, group_gone: true })
+      return
+    }
     finally { fs.closeSync(fd) }
     const pgid = child.pid ?? null
     let spawnError = null
-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
-    catch (error) {
-      spawnError = error
-      try { process.kill(-pgid, 'SIGKILL') } catch {}
-    }
     let expired = false
     let settled = false
     const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {

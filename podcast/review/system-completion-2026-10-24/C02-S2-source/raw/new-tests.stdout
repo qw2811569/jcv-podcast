@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: C02-S2-unbranded binding reaches no protected effect
+ok 1 - C02-S2-unbranded binding reaches no protected effect
+  ---
+  duration_ms: 1.297542
+  type: 'test'
+  ...
+# Subtest: C02-S2-forward source rejects G-null before reading any financial input
+ok 2 - C02-S2-forward source rejects G-null before reading any financial input
+  ---
+  duration_ms: 1.195211
+  type: 'test'
+  ...
+# Subtest: C02-S2-canonical calendar objects hash independent of insertion order
+ok 3 - C02-S2-canonical calendar objects hash independent of insertion order
+  ---
+  duration_ms: 1.556138
+  type: 'test'
+  ...
+# Subtest: C02-S2-microsecond availability is not rounded down to milliseconds
+ok 4 - C02-S2-microsecond availability is not rounded down to milliseconds
+  ---
+  duration_ms: 0.684909
+  type: 'test'
+  ...
+# Subtest: C02-S2-runChild invokes startGuard at actual spawn
+ok 5 - C02-S2-runChild invokes startGuard at actual spawn
+  ---
+  duration_ms: 33.223589
+  type: 'test'
+  ...
+# Subtest: C02-S2-runChild refuses a guard that does not initiate
+ok 6 - C02-S2-runChild refuses a guard that does not initiate
+  ---
+  duration_ms: 0.620697
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 304.708765

@@ -27,3 +27,11 @@ annual 與已驗雙市場臨時公告衝突時，公告只形成 source exceptio
 reader 每次依 generation 讀取時必須重新驗 annual、raw、text、descriptor 與 raw→text 關係；adapter 只接受該 reader 當次驗證的物件身分，薄物件、自算 SHA、直接或 spread 偽造都拒絕。舊 v2/v3 parser、policy raw replay、選股/評分/entry/exit 語意保持不變，且不默讀新 bundle。若既有 strategy/brief/issuance 無法明確 pin generation，必須回 `CONTRACT_AUTHORITY_REQUIRED`；不得改 expected schema、重簽 policy，或把 fixture 當正式權威。
 
 已核的靜態日期事實可讓既有預設 API 將 `2026-10-23` 對應最後完整日 `2026-10-22`；它不是零行情推定，也不代表 source bundle 已接入 consumer。現有 CLI、typed validator、append-only generation 與 opt-in closure adapter 是 fixture 可驗的前向能力。正式排程傳參、market-pack 完整日、scanner/reveal、mainline job，以及 C03 獨佔 brief build/pin 尚須各 owner 在同版接線；完成以前整體狀態維持 partial。本輪也不宣稱已完成所有 production writer 的跨程序 fresh-pin fencing。
+
+## v3 YearView 前向 profile
+
+`closure-bundle/v3` 的 `TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1` 是獨立、明確選用的年度 view；它不改寫或偽裝上述 v2 generation。其 canonical generation 包含 2026 年 scope、`source_as_of`、`EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS` inventory、annual ref，以及 2026-10-23 `FULL_DAY` 的 TWSE／TPEx raw、text、retrieval 與 extraction refs。兩 issuer 的 publication 都是 date-only（`at:null`）；retrieval 原字串保留微秒精度。
+
+前向 consumer 必帶 `episode-calendar-source-binding/v1`，明列 purpose、episode、registry、實際 calendar demand range、effective v3 policy／authority refs、bound time與 source cutoff。必須滿足 caller demand ⊆ binding range ⊆ YearView scope，且全部來源可用及 binding 完成時間 ≤ cutoff ≤ decision ≤ issuance。`research-mainline-shadow-issuance-v4` 只能引用自身 binding 及相同的非空 generation；不能以 legacy annual、recording-only bundle 或 `G=null` fallback。
+
+每一個 protected effect 都須在實際 initiation 緊鄰處重新讀取 binding、YearView 與其全部 refs。驗證不能跨越 fetch、model、browser、CLI 或其他 await；source drift 是 typed fatal error，不能轉為 optional business failure。相同 generation 是 inode 不變的 no-op，新增 generation／binding 使用同一實體 calendar bank lock與 create-only 寫入。
