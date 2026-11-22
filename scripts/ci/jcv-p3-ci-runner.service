@@ -20,7 +20,7 @@ Environment=TZ=Asia/Taipei
 UnsetEnvironment=GIT_ALTERNATE_OBJECT_DIRECTORIES GITHUB_TOKEN GH_TOKEN GOOGLE_APPLICATION_CREDENTIALS
 KillMode=control-group
 TimeoutStopSec=30
-RuntimeMaxSec=10min
+RuntimeMaxSec=50min
 SendSIGKILL=yes
 MemoryAccounting=yes
 MemoryHigh=2G
