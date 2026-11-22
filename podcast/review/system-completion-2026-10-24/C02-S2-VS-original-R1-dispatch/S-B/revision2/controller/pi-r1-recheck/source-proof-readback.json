@@ -1,0 +1,315 @@
+{
+  "schema": "SB-original-R1-source-proof-readback/v1",
+  "at_utc": "2026-10-24T18:37:25.203881+00:00",
+  "task_id": "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+  "native_full": {
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "pid": 3543755,
+    "started_at_utc": "2026-10-24T18:13:18.069160+00:00",
+    "started_at_ns": 1792865598069173980,
+    "completed_at_utc": "2026-10-24T18:13:21.272404+00:00",
+    "completed_at_ns": 1792865601272425043,
+    "exit": 0,
+    "stdout_path": "native-full.stdout",
+    "stdout_bytes": 664198,
+    "stdout_sha256": "d06081e7e59893b6be430b46d9ef0da28f98fadeda6cec60761133ede00e8b12",
+    "stderr_path": "native-full.stderr",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task_id": "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+    "bytes": 664198,
+    "sha256": "d06081e7e59893b6be430b46d9ef0da28f98fadeda6cec60761133ede00e8b12",
+    "full_once": true,
+    "product_apply": false,
+    "source_accepted": false
+  },
+  "manifest_45_file_entries_all_exact": true,
+  "native_files": 53,
+  "source_test_files": 7,
+  "author_evidence_files": 46,
+  "final_7_version_links": [
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "bytes": 56682,
+      "sha256": "24e880cf3bac040a6dd3bc9f2dae9f12be9f7c0503724da6e21c3df06bca4095",
+      "native_new_blob": "23a7350ec7167755a3a105d2140b2981cf7f5f3b",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 320833,
+      "sha256": "32aa8d088cef19685e54b9405b859c5b6d27516e73247a25b8396721222c1c45",
+      "native_new_blob": "dba7194327ffdd32f572a803ac1fa75fdbd0ad2c",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 14826,
+      "sha256": "fa04e0baa39bb54ec47a6530052b5146c76955c8196f435b5fce5103d36da5d9",
+      "native_new_blob": "add880c61f9ce5dfdf6edb986bb79136cf88b1e2",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "bytes": 11139,
+      "sha256": "8c36c529ac475ac5e8face3ea12eae79c80c7673c0e953c09ca21361e68b920c",
+      "native_new_blob": "6c779186e61fca55ffe246471efa5a10699a2176",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "bytes": 85116,
+      "sha256": "7e0b896b19388e88177fa9ae475a6ced4be4c614adef104af11c51759a65b979",
+      "native_new_blob": "1f0a634e499b4c155e3ed32484b4def0b31cd847",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "bytes": 8611,
+      "sha256": "80a33cc1191a530a461d07953daf2494202846d9fd1ad9d8a6ad48a19e840fb6",
+      "native_new_blob": "f2400e79354af8bbead17d31f503d681ae985cca",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "bytes": 9258,
+      "sha256": "061b7c9fc794645f7483708459931aa583d92d24b3be7102c99c6a924456236f",
+      "native_new_blob": "e7bd7c5d0636c01003830049ea5a282da30c8377",
+      "final_before_sha_list": true,
+      "executed_copy_exact": true,
+      "final_after_sha_list": true,
+      "native_delivery_exact": true
+    }
+  ],
+  "runtime_original": {
+    "node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "node_version": "v22.22.2",
+    "cwd": "/workspace/jcv-podcast",
+    "final_argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/run-slot.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/run-podcast-release-job.test.mjs"
+    ],
+    "final_exit": 0,
+    "tests": 79,
+    "pass": 79,
+    "fail": 0,
+    "skip": 0,
+    "source_before_after_equal": true,
+    "browser_download": "not-needed",
+    "dev_commands": 3,
+    "final_commands": 1
+  },
+  "runtime_raw_argv": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/final/argv",
+    "bytes": 195,
+    "sha256": "63980bfc0d6f7dbb55116a5c494863dded7ff2e473b9b351957573c40daeb47a"
+  },
+  "runtime_PID": "15394",
+  "runtime_start_UTC_raw": "2026-10-24T18:09:15.696488596Z",
+  "runtime_end_UTC_raw": "2026-10-24T18:10:40.324748943Z",
+  "final_TAP": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/final/focused.stdout",
+    "bytes": 17676,
+    "sha256": "beb14fcd994e02e6d5f0b74fdbf5e30970f91372564319856993877c7a7ce620"
+  },
+  "final_actual_footer": {
+    "tests": {
+      "value": 79,
+      "raw_line": 477
+    },
+    "suites": {
+      "value": 0,
+      "raw_line": 478
+    },
+    "pass": {
+      "value": 79,
+      "raw_line": 479
+    },
+    "fail": {
+      "value": 0,
+      "raw_line": 480
+    },
+    "cancelled": {
+      "value": 0,
+      "raw_line": 481
+    },
+    "skipped": {
+      "value": 0,
+      "raw_line": 482
+    },
+    "todo": {
+      "value": 0,
+      "raw_line": 483
+    }
+  },
+  "development_receipts": [
+    {
+      "directory": "dev01",
+      "exit": "127",
+      "argv_present": false,
+      "PID_present": false,
+      "source_before_hash_list_present": true,
+      "executed_source_copies_present": false,
+      "raw_stdout": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev01/stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_stderr": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev01/stderr",
+        "bytes": 60,
+        "sha256": "0ee1e87ca372ed42749caaf5cd1a5ef09399c6d31dbd3152d902c378132a3e87"
+      },
+      "footer": {},
+      "raw_failure_lines": []
+    },
+    {
+      "directory": "dev02",
+      "exit": "1",
+      "argv_present": true,
+      "PID_present": false,
+      "source_before_hash_list_present": true,
+      "executed_source_copies_present": false,
+      "raw_stdout": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev02/stdout",
+        "bytes": 19896,
+        "sha256": "3c3e6fc8dcc6442132f1eb1eca6772234d3af59e162de3f4b829469f1a7a3997"
+      },
+      "raw_stderr": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev02/stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "footer": {
+        "tests": {
+          "value": 79,
+          "raw_line": 523
+        },
+        "suites": {
+          "value": 0,
+          "raw_line": 524
+        },
+        "pass": {
+          "value": 78,
+          "raw_line": 525
+        },
+        "fail": {
+          "value": 1,
+          "raw_line": 526
+        },
+        "cancelled": {
+          "value": 0,
+          "raw_line": 527
+        },
+        "skipped": {
+          "value": 0,
+          "raw_line": 528
+        },
+        "todo": {
+          "value": 0,
+          "raw_line": 529
+        }
+      },
+      "raw_failure_lines": [
+        9
+      ]
+    },
+    {
+      "directory": "dev03",
+      "exit": "1",
+      "argv_present": true,
+      "PID_present": false,
+      "source_before_hash_list_present": true,
+      "executed_source_copies_present": false,
+      "raw_stdout": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev03/stdout",
+        "bytes": 19892,
+        "sha256": "fdd30eaa8835c09e7bc75dcd0ddaf7c88f6cc04e2d4bf0b430be60da877964d8"
+      },
+      "raw_stderr": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-author-originals/dev03/stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "footer": {
+        "tests": {
+          "value": 79,
+          "raw_line": 523
+        },
+        "suites": {
+          "value": 0,
+          "raw_line": 524
+        },
+        "pass": {
+          "value": 78,
+          "raw_line": 525
+        },
+        "fail": {
+          "value": 1,
+          "raw_line": 526
+        },
+        "cancelled": {
+          "value": 0,
+          "raw_line": 527
+        },
+        "skipped": {
+          "value": 0,
+          "raw_line": 528
+        },
+        "todo": {
+          "value": 0,
+          "raw_line": 529
+        }
+      },
+      "raw_failure_lines": [
+        9
+      ]
+    }
+  ],
+  "browser_download_reported": "not-needed",
+  "browser_download_raw_receipt_returned": false,
+  "normal_receipt": "normal/README.md explicitly says no production normal payload claimed",
+  "author_not_claimed": [
+    "external V/A data integration",
+    "B4 production multi-row mutation",
+    "B7 browser residue",
+    "two-OS production drift receipt",
+    "formal acceptance"
+  ],
+  "initial_11groups_normal_twoOS_DAG_checkedpairs_TMPDIR_B7_receipts_not_proven_by_focused": true,
+  "dev01_actual_argv_PID_missing_do_not_invent": true,
+  "source_or_formal_accepted": false,
+  "controller_product_tests": 0,
+  "Pi_calls": 0,
+  "product_source_or_refs_index_changes": 0
+}

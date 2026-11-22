@@ -1,0 +1,35 @@
+{
+  "R3_task": "task_e_6adc5bbe0598832380b7f803e4480ef8",
+  "R3_native_diff": {
+    "bytes": 64785,
+    "sha256": "6942f6a3bcf7c60f9dbc43a9b7a12032fb12687e141b65a5ab6c7bd24a8ccfb0"
+  },
+  "R3_source_paths": [
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "helper_readonly_exact": true,
+  "R2_task": "task_e_6adc5459af40832388645b5c68bfa6c4",
+  "R2_native_diff": {
+    "bytes": 92320,
+    "sha256": "4a877a5a5a6e719f379ce3cf0e16277c5350a6ce45333a66ae9eff8487f447c5"
+  },
+  "R2_25_blobs_preserved_in_seed": true,
+  "R2_23_raw_unchanged": true,
+  "source_all_unaccepted": true,
+  "derived_deltas": [
+    {
+      "path": "r3-test-only.diff",
+      "against": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+      "bytes": 7993,
+      "sha256": "b0db7bbec2ca743e3405f2dc104bf1cc5c6ea6ff12150365ebb69c0c501d3bb6"
+    },
+    {
+      "path": "combined-source-vs84.diff",
+      "against": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "bytes": 30634,
+      "sha256": "33b9673fa01822134cc5a12a60733f098df1f58c1a703f33e9aa2e3c8c698791"
+    }
+  ],
+  "author_abbrev_diffs_reversecheck": true,
+  "controller_authorship": false
+}

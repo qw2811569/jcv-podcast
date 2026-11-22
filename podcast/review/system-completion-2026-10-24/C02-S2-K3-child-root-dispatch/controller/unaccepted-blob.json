@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "cat-file",
+    "blob",
+    "0ee41cad41b53b9788002ec9ddf7a1c7ac828e92"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "at": "2026-10-24T05:48:21.372333+00:00"
+}

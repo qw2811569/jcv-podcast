@@ -1,0 +1,2 @@
+ValueError: 'podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.mjs' is not in the subpath of '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024'
+Controller error occurred after Node stdout/stderr write and before invocation metadata write. Original run-2 raw retained; product source and assertions unchanged.

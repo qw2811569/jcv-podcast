@@ -1,0 +1,439 @@
+{
+  "schema": "remaining-source-dispatch-preparation/v1",
+  "status": "PREPARED_WAITING_ROOT_EXACT_SEED_AND_FINAL_RELEASE",
+  "at_utc": "2026-10-24T16:46:41.577057+00:00",
+  "owner": "T",
+  "current_ruling": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+    "bytes": 5475,
+    "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+  },
+  "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "repo_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "historical_prior_candidate": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "production_allowlist": [
+    "podcast/tools/record-research-mainline-missed.mjs",
+    "podcast/tools/settle-research-mainline.mjs",
+    "podcast/tools/compute-verdicts.mjs"
+  ],
+  "selected_test_allowlist": [
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs"
+  ],
+  "historical_accepted84_source_pins": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "exists": true,
+      "git_blob": "c27160aa6c3c7b1941d7bd26f7f742b98c4dd0bb",
+      "bytes": 7640,
+      "sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "1179e9b5f27231cb8f1b537fa01ba877d9a1d7188f736676aec772fc211f185b"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "exists": true,
+      "git_blob": "d662eee086439cc771186844ffc94b1a9d524866",
+      "bytes": 19896,
+      "sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "783085f2ecc9628129ecdfb0017d1e7bfe01276fe27071a85db0957e3a480c6f"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "exists": true,
+      "git_blob": "46cb5d48afcde1568b7b648e9845632faa51225d",
+      "bytes": 74163,
+      "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+    }
+  ],
+  "historical_accepted84_test_pins": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+      "exists": true,
+      "git_blob": "c50fd7ecde872b0596b987e047bf90f3f97132c0",
+      "bytes": 9221,
+      "sha256": "c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.test.mjs",
+      "exists": true,
+      "git_blob": "0d5debd5cca200cd617a40b5a78659ac69b2e014",
+      "bytes": 21510,
+      "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.test.mjs",
+      "exists": true,
+      "git_blob": "575af0cb6321151e3c641c08324c4763361a3eb7",
+      "bytes": 47312,
+      "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579",
+      "physical_equals_accepted84": true,
+      "physical_observed_sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579"
+    }
+  ],
+  "original_hunks": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "original_minimal_hunk": "Direct CLI own binding and existing settlement outer, full fresh refs immediately before issuance/index group; preserve real-clock/no backfill/no forced transaction.",
+      "original_location_index": [
+        {
+          "line": 31,
+          "source": "export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false }) {"
+        },
+        {
+          "line": 98,
+          "source": "      fs.writeFileSync(settlementPath, raw, { flag: 'wx' })"
+        },
+        {
+          "line": 99,
+          "source": "      fs.writeFileSync(temporary, bytes(updated), { flag: 'wx' })"
+        },
+        {
+          "line": 101,
+          "source": "      fs.renameSync(temporary, indexPath)"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "original_minimal_hunk": "F35 currently has NO settlement lock: new-profile write branch must join SAME existing shared settlement-lock namespace before final source leaf and locked index revalidation; retain legacy API/math/price validation/idempotency.",
+      "original_location_index": [
+        {
+          "line": 127,
+          "source": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })"
+        },
+        {
+          "line": 142,
+          "source": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })"
+        },
+        {
+          "line": 143,
+          "source": "    renameSync(temporary, target)"
+        },
+        {
+          "line": 222,
+          "source": "export function deriveAdjustmentFromVerifiedScanRow(row, {"
+        },
+        {
+          "line": 323,
+          "source": "export function settleResearchMainline({"
+        },
+        {
+          "line": 483,
+          "source": "export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "original_minimal_hunk": "Separate --write verdict and --sync-scoring-population final leaves using own issuance B, not current ambient binding. Exact old financial outputs and price checks.",
+      "original_location_index": [
+        {
+          "line": 1217,
+          "source": "  fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\\n`)"
+        },
+        {
+          "line": 1221,
+          "source": "    fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\\n`)"
+        },
+        {
+          "line": 1284,
+          "source": "  fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\\n`)"
+        }
+      ]
+    }
+  ],
+  "source_anchor_readback": [
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "line": 31,
+      "original_locator": "export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false }) {",
+      "actual_source_line": "export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false }) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "line": 98,
+      "original_locator": "      fs.writeFileSync(settlementPath, raw, { flag: 'wx' })",
+      "actual_source_line": "      fs.writeFileSync(settlementPath, raw, { flag: 'wx' })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "line": 99,
+      "original_locator": "      fs.writeFileSync(temporary, bytes(updated), { flag: 'wx' })",
+      "actual_source_line": "      fs.writeFileSync(temporary, bytes(updated), { flag: 'wx' })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "line": 101,
+      "original_locator": "      fs.renameSync(temporary, indexPath)",
+      "actual_source_line": "      fs.renameSync(temporary, indexPath)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 127,
+      "original_locator": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })",
+      "actual_source_line": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 142,
+      "original_locator": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })",
+      "actual_source_line": "    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 143,
+      "original_locator": "    renameSync(temporary, target)",
+      "actual_source_line": "    renameSync(temporary, target)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 222,
+      "original_locator": "export function deriveAdjustmentFromVerifiedScanRow(row, {",
+      "actual_source_line": "export function deriveAdjustmentFromVerifiedScanRow(row, {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 323,
+      "original_locator": "export function settleResearchMainline({",
+      "actual_source_line": "export function settleResearchMainline({",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "line": 483,
+      "original_locator": "export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {",
+      "actual_source_line": "export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "line": 1217,
+      "original_locator": "  fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\\n`)",
+      "actual_source_line": "  fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\\n`)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "line": 1221,
+      "original_locator": "    fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\\n`)",
+      "actual_source_line": "    fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\\n`)",
+      "match": "EXACT"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "line": 1284,
+      "original_locator": "  fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\\n`)",
+      "actual_source_line": "  fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\\n`)",
+      "match": "EXACT"
+    }
+  ],
+  "original_rows": [
+    "F34",
+    "F35",
+    "F36",
+    "F37"
+  ],
+  "minimum_named_effect_groups_not_cases": [
+    "F34-E01",
+    "F35-E01",
+    "F36-E01",
+    "F37-E01"
+  ],
+  "minimum_groups_not_coverage": 4,
+  "original_focused_argv": [
+    "$ACTUAL_NODE_BIN",
+    "--import",
+    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs"
+  ],
+  "cloud_final_focused_argv_template": [
+    "$ACTUAL_NODE_BIN",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs"
+  ],
+  "only_argv_change": "remove controller --import and C04 loader operand; preserve order/paths/concurrency/cases",
+  "original_flags_selectors": "record-missed原 positional epN --reason TEXT [--write]；settle原 positional epN [--write]；compute-verdicts原 epN [--write] [--verify] [--sync-scoring-population] [--daily JSON]。新profile加共同closed4，原selector先解E/own issuance再比context；不加writer --now、不把context E當source selector。",
+  "original_dependency_snapshot": [
+    "V same-subject legal issuance-v4/own immutable B/G and v4 lineage reader are not yet complete/accepted; normal settlement/verdict data needs actual price/source evidence, not WAITING_MAINLINE/CASH substitute.",
+    "F34 needs a genuinely due legitimate MISSED subject with source bound before cutoff. 10/24 source cannot be backfilled into 10/16/10/23; no future now override or owner transaction manufacture. Name any unavailable normal subject/receipt instead of removing the positive.",
+    "F35 baseline has no settlement lock; new-profile branch must join exactly data/strategy-evaluation/.process-settlement-lock, locked issuance/index read then source leaf. Any readonly caller transport gap is reported to Root."
+  ],
+  "original_dependency_caveat": "Dated historical input; current ruling overrides development wait; old V source locator is not current new seed claim",
+  "readonly_K2_K3_inputs": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "current_exists": true,
+      "classification": "UNACCEPTED_READ_ONLY_OBSERVATION_NOT_FUTURE_SEED",
+      "matches_prior_observation": true
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "path": "podcast/tools/lib/run-child.mjs",
+      "role": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION readonly input",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "observed_at_utc": "2026-10-24T14:37:59.517201+00:00",
+      "classification": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION",
+      "matches_prior_observation": true
+    }
+  ],
+  "readonly_helpers": [
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/strategy-evaluation-loop.mjs",
+      "bytes": 95701,
+      "sha256": "88ca2b03e7b542e7c3cc77ef81cab86162577eb8f98105de9f6def9a307476f6"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-preflight.mjs",
+      "bytes": 1265,
+      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-deadline.mjs",
+      "bytes": 2805,
+      "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc"
+    }
+  ],
+  "readonly_legacy_four_full_bodies": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "candidate_contains_exact_original_declaration_and_body": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "candidate_contains_exact_original_declaration_and_body": true
+    }
+  ],
+  "coverage": {
+    "project": "jcv-podcast-temp-review",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "all20requested_paths_excluded": true,
+    "has_more": false,
+    "source_read_fallback": true,
+    "reindex": false
+  },
+  "budgets": {
+    "initial_cloud_implementation": 1,
+    "initial_independent_review": 1,
+    "original_targeted_fix_max": 1,
+    "development_validation_commands_max": 3,
+    "final_unfiltered_original_selected_commands": 1,
+    "total_validation_commands_max": 4,
+    "reset": false,
+    "development_failures_preserved": true,
+    "after_final_zero_source_edits": true
+  },
+  "actual_new_seed": null,
+  "actual_new_branch": null,
+  "actual_new_tree": null,
+  "final_context": null,
+  "actual_payload": null,
+  "submit_allowed_now": false,
+  "all_final_gates": "92/43rows/90groups/fullK2/C14/Node24/C04/same-tree 4 required CI/native/formal held",
+  "operations": {
+    "metadata_only": true,
+    "source_edits": 0,
+    "test_edits": 0,
+    "product_or_test_executions": 0,
+    "Cloud_calls": 0,
+    "Pi_calls": 0,
+    "model_calls": 0,
+    "seed_or_ref_writes": 0,
+    "index_writes": 0,
+    "external_checkout_writes": 0,
+    "new_worktrees": 0,
+    "submit": 0
+  }
+}

@@ -1,0 +1,18 @@
+# branch.oid 5ec97fa61caf7bc8279687403f26100913c09b8c
+# branch.head p3/calendar-normal-k2-20261024
+# branch.upstream origin/p3/calendar-normal-k2-20261024
+# branch.ab +0 -0
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 062ccbf07f7c9c6b151fefa800a7aa8598da4e42 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/API-CONTRACT.md
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 5b2dcead625f7aa5f89edf33edfec09e1da24d73 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/api-contract.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 10573522124f125bf0c4ead288360ff296a78dbe podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/evidence-manifest.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-attempt1.stderr
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 eff6de4b90c09c3e6f111f7926c703bb5c9db8cc podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-attempt1.stdout
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-pre-final.stderr
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9b799a91dc68b4b0bdbe2f4c83e93f0fa5d8c148 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-pre-final.stdout
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 c65ac7d524478810c6c34849f1211783f95b5c4d podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5-runtime.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5.stderr
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 3e23e464ae42716d40b6394f0ac86f767bcaf6a1 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/focused5.stdout
+1 M. N... 100644 100644 100644 a47189b69c13fce44b1cc7fc49bbbf3190e21290 25673cda228e6ee68587fe6aa3fa882abd18d8ab podcast/tools/calendar-source-binding-fence.integration.test.mjs
+1 M. N... 100644 100644 100644 46887d88b2b5081fda9352a27ed1f180dcf65099 c7ab1762b9a3bcce7fd0e242f11bb2b79452b1f3 podcast/tools/lib/calendar-source-binding.mjs
+1 M. N... 100644 100644 100644 4e10ec9656cd5a528bd1275a9d7a3c4f0f590701 83338c0083cb064e9ec7f6da8520b1767070b1b0 podcast/tools/lib/calendar-source-binding.test.mjs
+? error.log

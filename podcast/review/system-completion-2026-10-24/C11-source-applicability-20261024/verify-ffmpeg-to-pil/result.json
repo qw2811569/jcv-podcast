@@ -1,0 +1,28 @@
+{
+  "id": "verify-ffmpeg-to-pil",
+  "synthetic": true,
+  "cliExecuted": true,
+  "node": "v24.13.1",
+  "exit": 1,
+  "signal": null,
+  "error": null,
+  "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+  "receiptUnchanged": true,
+  "receiptBeforeSha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44",
+  "receiptAfterSha256": "d89fcab2cb058677d66ff5cc76513cd5d17f616ebe1dc3234c49901d4bad9b44",
+  "pngBytes": 84,
+  "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+  "pngIhdrSize": "2x2",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels"
+  },
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/tmp/card-reconcile-MvaISx/tools/check-card-source-alignment.mjs",
+    "ep52"
+  ],
+  "observation": "ordinary verification rejects same RGBA family solely on method labels"
+}

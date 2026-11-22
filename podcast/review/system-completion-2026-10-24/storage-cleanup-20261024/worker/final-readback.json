@@ -1,0 +1,98 @@
+{
+  "sourcePackageLocksUnchanged": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/package.json",
+      "unchanged": true,
+      "sha256": "edd9c5cee253c63ed020ee2c169dfdad02fe600fb535daab9fd7e9c5ef53c0d7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/package.json",
+      "unchanged": true,
+      "sha256": "ae3f285707e330a50e0ff97aec4e84b338fc98b919f1598dab3d52192b82ae1e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/package.json",
+      "unchanged": true,
+      "sha256": "c939291583241d6723df3b5004b190c273374c630e84e39f6b80d5f48e88f876"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/package.json",
+      "unchanged": true,
+      "sha256": "7bf30cb1709951a37a70d97ce0af358e1c2e9e3fc1bd7ace797a5aea091c83eb"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/package.json",
+      "unchanged": true,
+      "sha256": "f0d25b9267699f583172cdc96c8c06f0431b8931c4022acb2bdefe2ce174164a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/package.json",
+      "unchanged": true,
+      "sha256": "f0d25b9267699f583172cdc96c8c06f0431b8931c4022acb2bdefe2ce174164a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/package-lock.json",
+      "unchanged": true,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    }
+  ],
+  "protectedReadback": [
+    {
+      "path": "/home/chenkuichen/.cache/huggingface",
+      "exists": true,
+      "inode": 8188988
+    },
+    {
+      "path": "/home/chenkuichen/.cache/ms-playwright",
+      "exists": true,
+      "inode": 2097967
+    },
+    {
+      "path": "/home/chenkuichen/.cache/jcv-podcast",
+      "exists": true,
+      "inode": 6111022
+    },
+    {
+      "path": "/home/chenkuichen/.cache/p3-phase2b-c-20261015-on5p0ov2",
+      "exists": true,
+      "inode": 3229394
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "exists": true,
+      "inode": 8183631
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "exists": true,
+      "inode": 12658129
+    }
+  ],
+  "df": "Filesystem        1B-blocks         Used   Available Use% Mounted on\n/dev/root      258906374144 241337937920 17551659008  94% /\n/dev/sdb       210241560576 198149853184 12074930176  95% /mnt/data\n",
+  "inodes": "Filesystem       Inodes   IUsed    IFree IUse% Mounted on\n/dev/root      32636928 2970996 29665932   10% /\n/dev/sdb       13107200 1236362 11870838   10% /mnt/data\n"
+}

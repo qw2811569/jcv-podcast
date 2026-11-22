@@ -1,0 +1,117 @@
+{
+  "contract_version": "research-mainline-shadow-index-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "active_policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "entries": [
+    {
+      "episode": "ep52",
+      "cohort_kind": "WEEKLY",
+      "sequence": 1,
+      "selection_date": "2026-09-04",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep52/research-mainline-shadow-settlement.json",
+        "sha256": "d0163c0749fc0285cff0b9cff8a7a9dfc900f322754dd57fd6c8e1a521b318d1"
+      }
+    },
+    {
+      "episode": "ep54",
+      "cohort_kind": "WEEKLY",
+      "sequence": 2,
+      "selection_date": "2026-09-11",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep54/research-mainline-shadow-settlement.json",
+        "sha256": "e4779ddce0f950234c42aa049517f99972f01f53e952b730f58228bf6a2946ae"
+      }
+    },
+    {
+      "episode": "ep56",
+      "cohort_kind": "WEEKLY",
+      "sequence": 3,
+      "selection_date": "2026-09-18",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep56/research-mainline-shadow-settlement.json",
+        "sha256": "ff9dece66eaa699170ebd600db0388c6ea694675960a0565e259e827cbafd401"
+      }
+    },
+    {
+      "episode": "ep58",
+      "cohort_kind": "WEEKLY",
+      "sequence": 4,
+      "selection_date": "2026-09-25",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep58/research-mainline-shadow-settlement.json",
+        "sha256": "256aef0a236ba4a6c5683a475a87e26be11ef3a1d4c1426f018b49887cc34ac5"
+      }
+    },
+    {
+      "episode": "ep60",
+      "cohort_kind": "WEEKLY",
+      "sequence": 5,
+      "selection_date": "2026-10-02",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep60/research-mainline-shadow-settlement.json",
+        "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387"
+      }
+    },
+    {
+      "episode": "ep62",
+      "cohort_kind": "WEEKLY",
+      "sequence": 6,
+      "selection_date": "2026-10-09",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep62/research-mainline-shadow-settlement.json",
+        "sha256": "e17f7dd875da194355709aef4cd4c6c1490ed1636e58d9a94aae1a3f39e41b74"
+      }
+    },
+    {
+      "episode": "ep64",
+      "cohort_kind": "WEEKLY",
+      "sequence": 7,
+      "selection_date": "2026-10-16",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep64/research-mainline-shadow-settlement.json",
+        "sha256": "9c9fe7a09090637164ae945d50a43e3920838f4874657033ede2277e26d0fa3d"
+      }
+    },
+    {
+      "episode": "ep66",
+      "cohort_kind": "WEEKLY",
+      "sequence": 8,
+      "selection_date": "2026-10-23",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep66/research-mainline-shadow-settlement.json",
+        "sha256": "ab76924e2ffb8b696f4e135b884b1614169993616dac341d572fc26f94ca7349"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "start_sequence": 1,
+      "end_sequence": 4,
+      "review_ref": {
+        "path": "data/strategy-evaluation/research-mainline-review-0001-0004-2026-10-24.json",
+        "sha256": "8b6686736ca5a80dea4416015d0c29480dcb642c951403f1f02fdc16de1237a6"
+      }
+    },
+    {
+      "start_sequence": 5,
+      "end_sequence": 8,
+      "review_ref": {
+        "path": "data/strategy-evaluation/research-mainline-review-0005-0008-2026-10-24.json",
+        "sha256": "8ac04485a9d5c7664bd7988eb36a586dfb2a824fba2e6be9c2f1c55f14dd23c1"
+      }
+    }
+  ]
+}

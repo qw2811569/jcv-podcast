@@ -1,0 +1,94 @@
+{
+  "schema": "c02-s2-c14-exact-dependency-readback/v1",
+  "at": "2026-10-24T02:47:18.775093+00:00",
+  "read_only": true,
+  "S2_production_count": 24,
+  "S2_full_potential_allowlist_count": 49,
+  "C14_unique_source_count": 12,
+  "C14_source_seal": "07104272fb477ad5b6a42d36c97865f6fef529a6",
+  "C14_source_adopted": false,
+  "C14_R5_seed": "dd27db2062c605620809aa609d404c9e8611a423",
+  "C14_R5_native_task": "task_e_6adc1b1a7ff08323b28f6505d58187e4",
+  "S2_production_C14_intersection": [
+    "podcast/tools/post-close-trigger.sh"
+  ],
+  "S2_full_C14_intersection": [
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/post-close-trigger.test.mjs"
+  ],
+  "S2_full_R5_active_intersection": [],
+  "C14_R5_active_six": [
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "podcast/tools/friday-recovery-busy.test.mjs",
+    "podcast/tools/friday-recovery-launcher.test.mjs",
+    "podcast/tools/friday-recovery-render.test.mjs",
+    "podcast/tools/lib/friday-runtime-resources.test.mjs"
+  ],
+  "C14_other_six_stable_unaccepted": [
+    ".github/workflows/podcast-ci.yml",
+    "podcast/tools/lib/friday-cards-retry.test.mjs",
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+    "podcast/tools/testlib/friday-generation-authority-fixture.mjs"
+  ],
+  "shared_current_pins": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "accepted_f709_sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b",
+      "C14_unaccepted_R4_and_R5_protected_sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "bytes": 52728,
+      "R5_current_file_exact": true,
+      "different_from_accepted": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "accepted_f709_sha256": "f68bf2ffd7ec00597bfbbec0feeb29d515fd89041fc9f722b4adc6833562075e",
+      "C14_unaccepted_R4_and_R5_protected_sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "bytes": 110046,
+      "R5_current_file_exact": true,
+      "different_from_accepted": true
+    }
+  ],
+  "not_in_C14": [
+    "podcast/tools/check-post-close-witness.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs"
+  ],
+  "existing_postclose_paths": [
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/post-close-trigger.test.mjs"
+  ],
+  "nonexistent_wrong_production_path": "podcast/tools/post-close-trigger.mjs",
+  "postclose_semantic_seam": "C14 defers Wednesday/Friday baseline resolution until after RAW_FIRST first-delivery classification, preserving consumed retry terminal-witness no-write behavior. S2 binding/date/fresh-before-mutation hunks touch this same producer seam.",
+  "dependency_conclusion": {
+    "must_wait_entire_C14_CI_native_Done": false,
+    "standard_S2_dispatch_requires_shared_two_adopted_and_repin": true,
+    "alternative_only_if_root_explicitly_resolves": "Root can freeze/transfer both shared path hunks with a single owner and explicit accepted/unaccepted provenance, then require same-version re-review and preserve C14 deltas; no implicit authorization from stability.",
+    "current_action": "Prepare only, no submit or source edits."
+  },
+  "reference_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/review-package/source-pins12.json",
+      "bytes": 3638,
+      "sha256": "e1d64127f08b726dbe5deebbe37908de6d30c5093582cb632ffeca17919b3344"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/six-paths.json",
+      "bytes": 318,
+      "sha256": "b03c44ded468f45148f37e6e35e7fa14cbd1a291018e2476674b506719644025"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/protected-pins.json",
+      "bytes": 2865,
+      "sha256": "ad1649feaca4f450cd3b5639664505c93e05297aebae712a933acd9ce786bdcf"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/root-decision.json",
+      "bytes": 6536,
+      "sha256": "103648e5d6c0e7a6d689c222396c1bd91fe2b1126717445e863b40304683a630"
+    }
+  ],
+  "source_operations": 0,
+  "Cloud_Pi_CI_calls_for_this_readback": 0
+}

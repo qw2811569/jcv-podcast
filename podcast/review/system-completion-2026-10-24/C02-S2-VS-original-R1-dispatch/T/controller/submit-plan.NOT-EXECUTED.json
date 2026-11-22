@@ -1,0 +1,37 @@
+{
+  "schema": "T-original-R1-submit-plan-NOT_EXECUTED/v1",
+  "at_utc": "2026-10-24T18:08:18.824105+00:00",
+  "status": "PREPARED_AWAITING_ROOT_NAMED_SUBMIT_RELEASE",
+  "original_R1_used": false,
+  "new_Cloud_calls": 0,
+  "planned_argv_prefix": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/s2-consumer-initial-source-20261025",
+    "--attempts",
+    "1"
+  ],
+  "final_single_UTF8_argv_from_file": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/actual-author-prompt.md",
+  "payload_bytes": 124529,
+  "payload_sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "must_check_before_Popen": [
+    "Root named release exact payload pin",
+    "shared revision/native environment/branch exact readback",
+    "no prior T R1 submit marker/task",
+    "single UTF8 argv NUL-free and unchanged bytes/SHA",
+    "protected 3HEAD/2index; do not freeze all other concurrent refs"
+  ],
+  "attempts": 1,
+  "automatic_retry": false,
+  "capture_after_authorized": [
+    "actual Popen argv/PID/cwd/start-complete UTC/ns/status/stdout/stderr/taskID",
+    "report true taskID immediately",
+    "READY -> original full diff once; preserve each native blob/evidence, analyze only, no apply"
+  ],
+  "controller_product_test_or_source_mutations": 0
+}

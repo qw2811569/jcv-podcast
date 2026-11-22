@@ -1,0 +1,475 @@
+{
+  "schema": "c02-s2-incomplete-native-candidate-seal/v1",
+  "at": "2026-10-24T04:55:50.726553+00:00",
+  "task": "task_e_6adc3810f44c83238d6aa56664713c4e",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "seed_commit": "0cf979c049f30248f7e658f479c2dc046aeec1d5",
+  "source_seal_kind": "EXACT_INDEX_GIT_TREE_AND_NATIVE_BLOBS_NO_REF_ADVANCE",
+  "candidate_tree": "b197ba9eb52c63e360958c6cde6c866e6d1f98a2",
+  "candidate_branch": "p3/calendar-source-s2-20261024",
+  "physical_candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-s2-20261024",
+  "native_full_diff": {
+    "bytes": 38186,
+    "sha256": "0e08d9b2b9e5c9c55837212b6a7eefaba6e3370b3b41ac667674e12c7e8150c5",
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/native-full.diff"
+  },
+  "all15_native_new_blobs_exact": true,
+  "actual_files": [
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "bytes": 5346,
+      "sha256": "ab1d94f912f2fa691fce9332d8b87b81004189053e39248273f136118f4c28e1",
+      "git_blob": "09a95fb208c0782b3625725232c6d561882d7198"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/REPORT.md",
+      "bytes": 1892,
+      "sha256": "2b598f146e88908650cd632a1f5aaee92454d6f716260bf2426e04581d237ca3",
+      "git_blob": "546967ff73cc4a42ad42f1162de3cbf3b9d1c1a4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/actual-command.json",
+      "bytes": 542,
+      "sha256": "0535f4cc80edd2be297ab5f26e101db8729f5ae1a78d085a3b7a270b2b1d887d",
+      "git_blob": "9b3ef3eb843dc96b6670ee3eb6a44ccced530303"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/case-results.json",
+      "bytes": 769,
+      "sha256": "c8ba1205c8efb89b3f0390716f594bac8fc07544f5b113c7cee759221a438694",
+      "git_blob": "8a4339f791ccf18ef14c763d1e835034c665bfa5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/effect-census.json",
+      "bytes": 395,
+      "sha256": "9d412fc0731e42e31158f654dae4eff1b7d32cf604b7c21017b594464be6b04e",
+      "git_blob": "f70f7f628535c9197f5ed59224dbcdf6e5495462"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/evidence-manifest.json",
+      "bytes": 2814,
+      "sha256": "fb762bc0846f3cfb98b481f65a19d8d59eb9acd6c6054145b95d2de237f0b353",
+      "git_blob": "87f2efcad531c28bef9c6843493152de3f279285"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/raw/new-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/raw/new-tests.stdout",
+      "bytes": 1272,
+      "sha256": "7c3a3ee2376c5fd52d9a114bf5e3d5c8276493c5ae0160b685e0d8131e4e71b1",
+      "git_blob": "bf05ddda675e407511897a2682838635e2ceaef3"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 357,
+      "sha256": "8515d8d0d26d9f02dbf26d44603a068eb00ec9aa792b2c39baf7290bc898bf15",
+      "git_blob": "a10a6dd059cb199d06a18897916cc1dec78262b2"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 469,
+      "sha256": "e68ba308b81a06ac4ce37b2ce28571b7d358e778c911585b4d23dfa0b6595dee",
+      "git_blob": "adfcb9541cc417645783375a3cddf44878ccda5e"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 13570,
+      "sha256": "67164c911654cd0419d85dd488e5bc567ef8adda196073de10a8aae73de1bfba",
+      "git_blob": "20178777874fc3b4aa5326eb396a5e557017551a"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 796,
+      "sha256": "60613649f6aae13cd60e939a063e0e09c33d2b47dea5708f983d21043c9cbf41",
+      "git_blob": "e37ce08039777d8d7fe70f657d7e69ad7765400a"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 2730,
+      "sha256": "9469558b6460caa540b2d76f885bbadf47bb5734c859d776106eaddabfba2728",
+      "git_blob": "b408220f8b9fb3a05298a87aa40a6c8942a591e4"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 1026,
+      "sha256": "610a94227417fc143e1177757bc7193220c2d2fb5a799c5e0f50e35edb0cf11d",
+      "git_blob": "e7532538113509a9ad860b577f82d48203b4c38c"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 398,
+      "sha256": "d878f5787cbe488203c310b28c2bad5fd05c13b11e259a8a78156f5f608613cf",
+      "git_blob": "d21134f27afa8a7e36a081dc78e9d3d68b764a1e"
+    }
+  ],
+  "author_self_manifest_mismatches": [],
+  "seed14_originals_exact": true,
+  "scope_paths_all_allowed": true,
+  "protected_checks": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "same_as84ee": false,
+      "post_edit_policy": "MAY_CHANGE_ENGINEERING_DOC_ONLY",
+      "permitted_native_change": true
+    },
+    {
+      "path": "package-lock.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "package.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/friday-companion-promotion.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/notion-recording-delivery.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-pack.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "MAY_CHANGE_ONLY_OWNED_HUNK_WITH_SAME_TREE_REGRESSION",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/NATIVE-SOURCE.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/SOURCE.json",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_adapter.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_capture.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_entry.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_systemd.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_transaction.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    },
+    {
+      "path": "scripts/friday-operator/native_trust.py",
+      "same_as84ee": true,
+      "post_edit_policy": "BYTE_EXACT_NO_EDIT",
+      "permitted_native_change": false
+    }
+  ],
+  "C11four_exact": true,
+  "controller_product_authorship": false,
+  "product_suite_execution": 0,
+  "ref_advanced_after_root_stop": false,
+  "verdict": "REJECT_INCOMPLETE_FULL_S2_0ADOPTION",
+  "native_READY_only_task_lifecycle": true,
+  "author_manifest_and_originals_untouched": true
+}

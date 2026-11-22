@@ -1,0 +1,23 @@
+{
+  "id": "scope-changed-one-channel",
+  "synthetic": true,
+  "cliExecuted": true,
+  "node": "v24.13.1",
+  "exit": 1,
+  "signal": null,
+  "error": null,
+  "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+  "receiptUnchanged": true,
+  "receiptBeforeSha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02",
+  "receiptAfterSha256": "8d35bc2db31dced42c310458d6b54c407df6f24ebd16d5c317c5f9c32f41ed02",
+  "pngBytes": 84,
+  "pngSha256": "aaa5d51ecc583d40a5c7c139e5c060d7adc3d57b80526e3da4ed3a6fc515dd0a",
+  "pngIhdrSize": "2x2",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels"
+  },
+  "expectedRejection": "像素已改變"
+}

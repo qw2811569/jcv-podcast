@@ -1,0 +1,13 @@
+{
+  "start": "2026-10-24T06:01:16.655630+00:00",
+  "end": "2026-10-24T06:01:16.680953+00:00",
+  "argv": [
+    "git",
+    "show",
+    ":podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/root-release.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "exit": 0,
+  "stdout_sha256": "212453d6b67681382ca30b77652f1a899add9b5e85270358d9e88644e4842dd5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

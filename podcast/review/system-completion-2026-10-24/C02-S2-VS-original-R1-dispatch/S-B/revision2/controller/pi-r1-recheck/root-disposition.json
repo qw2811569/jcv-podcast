@@ -1,0 +1,26 @@
+{
+  "schema": "SB-original-R1-root-disposition/v1",
+  "at_utc": "2026-10-24T19:14:04.307784+00:00",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "decision": "REJECT_B_ORIGINAL_R1_SOURCE_AND_PROOF_INCOMPLETE",
+  "report_bytes": 2488,
+  "report_sha256": "d5b4578a7d5e714b5e607e9ee9cdb3d25a97e7e34dab5fca35667ee67deb0320",
+  "root_full_report_read": true,
+  "focused_Node22_79pass_0fail_0skip_preserved": true,
+  "original_R1_implementation_used": true,
+  "original_Pi_R1_recheck_used": true,
+  "remaining": [
+    "mutating bound slot still unconditional BOUND_CHILD_PORT_REQUIRED instead of per-child start/effects",
+    "owned_stage stage.mkdir before local assignment",
+    "seven finite ports not attached to parent/input view/ownership/actual args/promotion",
+    "canonical marker/register/receipt/restore and checked-pair/closed7/source-critical missing",
+    "selectionDate undeclared in prepareRevealInputs bound comparison; admitted bank and ownsource range/purpose/companion incomplete",
+    "release actual/nonDUE selection identity and CLI required/residue/typed gaps",
+    "normal11groups/twoOS/devPID/executed/actualeffects/TMPDIR-B7 evidence missing"
+  ],
+  "Pi_retracted_unsupported_old_claim": "B3 query must break isMain was not supported by supplied callee source; retain as withdrawn, not confirmed defect",
+  "root_product_edits_tests_apply": 0,
+  "automatic_extra_fix_or_retest": false,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

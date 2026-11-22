@@ -1,0 +1,33 @@
+{
+  "schema": "Root-named-delegated-four-ticket-submit-release/v1",
+  "decision": "ROOT_SUBMIT_AUTHORIZED_WITH_DELEGATED_FULL_PACKAGE_VERIFICATION",
+  "at_utc": "2026-10-24T20:55:14.272027+00:00",
+  "owner": "V",
+  "verification_actor": "/root/external_owner_readback",
+  "Root_full_payload_read_claimed": false,
+  "user_approval_call": "call_2481c44989f8421297485175da393187",
+  "source": {
+    "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+    "tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
+    "branch": "p3/s2-vabc-owner-extra-20261025"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/actual-author-prompt.md",
+    "bytes": 83462,
+    "sha256": "f58cbeaa6cb9b61f90143e911173043b7d3fe68d619c8626da4892c6ee3c91db"
+  },
+  "delegated_verification": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/execution/delegated-verification.json",
+    "bytes": 50911,
+    "sha256": "8310d30da6e6c9531d11ee0ee3b8fc3021e7a15643f91f663c15ba67bd0bb71a"
+  },
+  "attempts": 1,
+  "max_new_tasks_this_owner": 1,
+  "automatic_retry": false,
+  "dev_max": 3,
+  "final_original_unfiltered_commands": 1,
+  "original_Pi_same_final_reviews": 1,
+  "old_ERROR_UNKNOWN_and_used_budgets_preserved": true,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

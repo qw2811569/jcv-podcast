@@ -1,0 +1,124 @@
+{
+  "schema": "c03-default-feeds-native-readback/v1",
+  "at": "2026-10-24T00:59:13.683Z",
+  "started_at": "2026-10-24T00:59:12.329Z",
+  "node": "v24.13.1",
+  "scope": "real existing default RSS inputs; scratch podcast root only; RSS titles/descriptions, not article full text",
+  "source_pins": [
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d"
+    }
+  ],
+  "source_pins_unchanged": true,
+  "configured_sources": [
+    {
+      "url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "kind": "original_article"
+    },
+    {
+      "url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "kind": "original_article"
+    }
+  ],
+  "actual_fetch_invocations": 2,
+  "calls": [
+    {
+      "number": 1,
+      "url": "https://feeds.feedburner.com/rsscna/finance",
+      "at": "2026-10-24T00:59:12.373Z",
+      "redirect_policy": "manual",
+      "status": 200,
+      "final_url": "https://feeds.feedburner.com/rsscna/finance",
+      "redirected": false,
+      "http_date": "Sat, 24 Oct 2026 00:59:13 GMT",
+      "content_type": "text/xml; charset=utf-8",
+      "raw_path": "fetch-01.body",
+      "raw_bytes": 13035,
+      "raw_sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1"
+    },
+    {
+      "number": 2,
+      "url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "at": "2026-10-24T00:59:13.577Z",
+      "redirect_policy": "manual",
+      "status": 200,
+      "final_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "redirected": false,
+      "http_date": "Sat, 24 Oct 2026 00:59:13 GMT",
+      "content_type": "text/xml;charset=UTF-8",
+      "raw_path": "fetch-02.body",
+      "raw_bytes": 15958,
+      "raw_sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3"
+    }
+  ],
+  "manifest": {
+    "path": "podcast-scratch/ep1/editorial-intake-sources/research/research-news.json",
+    "complete": true,
+    "coverage": [
+      {
+        "source_url": "https://feeds.feedburner.com/rsscna/finance",
+        "publisher": "中央社",
+        "status": "ok",
+        "attempts": 1,
+        "raw_item_count": 20,
+        "kept_count": 20,
+        "excluded_future_count": 0,
+        "excluded_postretrieval_count": 0,
+        "excluded_stale_count": 0,
+        "excluded_unsafe_link_count": 0,
+        "quarantined_unknown_date_count": 0,
+        "all_quarantined": false
+      },
+      {
+        "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+        "publisher": "經濟日報",
+        "status": "ok",
+        "attempts": 1,
+        "raw_item_count": 20,
+        "kept_count": 20,
+        "excluded_future_count": 0,
+        "excluded_postretrieval_count": 0,
+        "excluded_stale_count": 0,
+        "excluded_unsafe_link_count": 0,
+        "quarantined_unknown_date_count": 0,
+        "all_quarantined": false
+      }
+    ],
+    "gaps": [],
+    "articles": 40,
+    "usable_article_count": 40,
+    "has_data_quality_gap": false
+  },
+  "raw_readbacks": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "path": "data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+      "bytes": 13035,
+      "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1",
+      "native_bytes_exact": true
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "path": "data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+      "bytes": 15958,
+      "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3",
+      "native_bytes_exact": true
+    }
+  ],
+  "cache_reuse_without_upstream": true,
+  "result": "PASS_CONFIGURED_RSS_RAW_AND_CACHE_READBACK",
+  "failure": null,
+  "FinMind_requests": 0,
+  "supplemental_requests": 0,
+  "model_calls": 0,
+  "canonical_episode_written": false,
+  "native_deployment": false,
+  "formal": false
+}

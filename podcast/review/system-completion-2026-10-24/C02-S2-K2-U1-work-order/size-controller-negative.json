@@ -1,0 +1,11 @@
+{
+  "kind": "METADATA_SIZE_ASSERTIONS",
+  "candidate_bytes": [
+    5416,
+    5133,
+    5009
+  ],
+  "max_bytes": 5000,
+  "product_or_tests_executed": 0,
+  "correction": "Keep duplicate SHA/HEAD in pins manifest; trim prose only without changing required16"
+}

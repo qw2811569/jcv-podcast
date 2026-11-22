@@ -1,0 +1,20 @@
+{
+  "schema": "k3-r2-root-submit-release/v1",
+  "decision": "SUBMIT_RELEASE",
+  "at": "2026-10-24T06:46:22.383405+00:00",
+  "seed": "1fb0ca838bc084370de5f5130f000ef8a50c3f59",
+  "remote_exact": true,
+  "required_inputs_root_gitshow_exact": 17,
+  "prior_native_blobs_root_gitshow_exact": 21,
+  "physical_sources_and_metadata_exact": true,
+  "source_vs_accepted_only": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "author_prompt_sha256": "75744b8ca35cd6220dfee43a1ad9efbbe34988ffc1987abf80d75dbe48ba2bde",
+  "controller_source_authorship": false,
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "no_new_worktree": true,
+  "post_submit": "capture actual task/native status/diff; preserve raw history; source completeness before exactly one required Node24 focused run; no Pi until root handoff; no source adoption by controller."
+}

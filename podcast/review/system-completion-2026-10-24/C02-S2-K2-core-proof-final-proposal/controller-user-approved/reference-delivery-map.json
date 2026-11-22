@@ -1,0 +1,611 @@
+{
+  "schema": "K2-core-original30-reference-delivery-plan/v1",
+  "at": "2026-10-24T18:28:43.370748+00:00",
+  "approved_parent": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "reference_count": 30,
+  "author_required_full_count": 20,
+  "already_exact_in_parent_full_read_count": 8,
+  "missing_author_required_full_count": 12,
+  "controller_provenance_only_count": 10,
+  "references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+      "bytes": 5931,
+      "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384",
+      "number": 1,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 5931,
+        "unicode_codepoints": 4007,
+        "utf16_units": 4007,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+      "bytes": 2575,
+      "sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459",
+      "number": 2,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 2575,
+        "unicode_codepoints": 1431,
+        "utf16_units": 1431,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+      "bytes": 685,
+      "sha256": "02d1154d9deb3e34b0fc52aac3ede0da7e860ba9ce155c42cdda1d1844ad1fbf",
+      "number": 3,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 685,
+        "unicode_codepoints": 685,
+        "utf16_units": 685,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-negative-closeout.json",
+      "bytes": 8110,
+      "sha256": "619acbc8c8b0f9f54dd9115ca2b325db567f5e3f3f5eaf9539a92b4064e6d714",
+      "number": 4,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old helper setup-negative receipt; original/Pi/current contract carries semantic obligations",
+      "transport_sizes": {
+        "utf8_bytes": 8110,
+        "unicode_codepoints": 8110,
+        "utf16_units": 8110,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-scope-and-blob-readback.json",
+      "bytes": 14097,
+      "sha256": "51d9da9ce6283ced772c377dfd21c4661399b868b9bf8c703f2d2c3c7514f10a",
+      "number": 5,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "native blob/scope provenance, separately mapped above",
+      "transport_sizes": {
+        "utf8_bytes": 14097,
+        "unicode_codepoints": 14097,
+        "utf16_units": 14097,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+      "bytes": 4828,
+      "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695",
+      "number": 6,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 4828,
+        "unicode_codepoints": 2855,
+        "utf16_units": 2855,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+      "bytes": 2049,
+      "sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652",
+      "number": 7,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 2049,
+        "unicode_codepoints": 1239,
+        "utf16_units": 1239,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+      "bytes": 1374,
+      "sha256": "7080ce9fbd8cb885b463faac58537f2b2b7c90e28206070fea47bf0ec731447b",
+      "number": 8,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 1374,
+        "unicode_codepoints": 1026,
+        "utf16_units": 1026,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+      "bytes": 476,
+      "sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1",
+      "number": 9,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 476,
+        "unicode_codepoints": 476,
+        "utf16_units": 476,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/receipt-readback.json",
+      "bytes": 5592,
+      "sha256": "a3153c6288f6b47ea7c973f9b8b818758021c10f88766fbca4de555ff9368119",
+      "number": 10,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old U1 receipt; semantic requirements covered by Pi/Root/assert authority",
+      "transport_sizes": {
+        "utf8_bytes": 5592,
+        "unicode_codepoints": 5592,
+        "utf16_units": 5592,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-review-submit.json",
+      "bytes": 905,
+      "sha256": "71401597203bfcdbe2e180242c1698d6e6cbb200a6df582c3955ca4b0952908f",
+      "number": 11,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old Pi submission transport provenance",
+      "transport_sizes": {
+        "utf8_bytes": 905,
+        "unicode_codepoints": 905,
+        "utf16_units": 905,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/packet.md",
+      "bytes": 99963,
+      "sha256": "3bfcc0fa39aa7b8d842589147834282ca891e99ca553460af12205929fa83297",
+      "number": 12,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old99963-byte supplied-text packet/source duplication; not new full-bank review",
+      "transport_sizes": {
+        "utf8_bytes": 99963,
+        "unicode_codepoints": 94770,
+        "utf16_units": 94770,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-readback.json",
+      "bytes": 13468,
+      "sha256": "38f6107d89f8666f70c815df3a80200eabb472bca603a5e0f60b69b87a720efa",
+      "number": 13,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_DIAGNOSTIC_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "historical F receipt/schema-validator output, not normative shared schema. Original#25 schema/#17 contract/#23 census plus#15 closeout carry semantic obligations; exact old39/440 negative retained.",
+      "transport_sizes": {
+        "utf8_bytes": 13468,
+        "unicode_codepoints": 13468,
+        "utf16_units": 13468,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-schema-and-variants.json",
+      "bytes": 18155,
+      "sha256": "d0d2c993e8e393333146677d94c39c269c7b3306873f01aa4a4eb1f1c4698404",
+      "number": 14,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_DIAGNOSTIC_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "historical F receipt/schema-validator output, not normative shared schema. Original#25 schema/#17 contract/#23 census plus#15 closeout carry semantic obligations; exact old39/440 negative retained.",
+      "transport_sizes": {
+        "utf8_bytes": 18155,
+        "unicode_codepoints": 18155,
+        "utf16_units": 18155,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+      "bytes": 3083,
+      "sha256": "7b5fb26edd685e25791088c496890b22805dc1f979c83cc6d8f9cf0ec7b92dc8",
+      "number": 15,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 3083,
+        "unicode_codepoints": 2225,
+        "utf16_units": 2225,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b",
+      "number": 16,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 2707,
+        "unicode_codepoints": 1729,
+        "utf16_units": 1729,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+      "bytes": 5538,
+      "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e",
+      "number": 17,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 5538,
+        "unicode_codepoints": 3940,
+        "utf16_units": 3940,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/work-order-draft.md",
+      "bytes": 5000,
+      "sha256": "5b38325e5d260912b87a289aa86895029726b7f15e1fcc9750d7e8b08bce2d24",
+      "number": 18,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "0a548a8fed5c88a0cfb050e1b14edcd6ea0fd222",
+        "bytes": 5000,
+        "sha256": "5b38325e5d260912b87a289aa86895029726b7f15e1fcc9750d7e8b08bce2d24"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 5000,
+        "unicode_codepoints": 3621,
+        "utf16_units": 3621,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/case-map.json",
+      "bytes": 8486,
+      "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e",
+      "number": 19,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "d7cefbd61ce54202fc2bd2981fb5e22aebf39b6d",
+        "bytes": 8486,
+        "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 8486,
+        "unicode_codepoints": 8470,
+        "utf16_units": 8470,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "number": 20,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551",
+        "bytes": 8814,
+        "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 8814,
+        "unicode_codepoints": 8814,
+        "utf16_units": 8814,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+      "bytes": 14201,
+      "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a",
+      "number": 21,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "f15a521d4e8d2b9235f96e4bc2d3f73c0db634ed",
+        "bytes": 14201,
+        "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 14201,
+        "unicode_codepoints": 14201,
+        "utf16_units": 14201,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5",
+      "number": 22,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "0191572e1c2f6d5ea6ff988c1fa795b7a58cdf49",
+        "bytes": 7208,
+        "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 7208,
+        "unicode_codepoints": 7208,
+        "utf16_units": 7208,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+      "number": 23,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "0f43c4ab2fdd9d5b036b11d090c0e0cf6ca028ca",
+        "bytes": 38266,
+        "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 38266,
+        "unicode_codepoints": 38234,
+        "utf16_units": 38234,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03",
+      "number": 24,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "ed8496c4dfbb40103cd85055d1380f6d0badd4d3",
+        "bytes": 6582,
+        "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 6582,
+        "unicode_codepoints": 6582,
+        "utf16_units": 6582,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+      "number": 25,
+      "in_approved_parent8f2": true,
+      "parent_git_exact": {
+        "git_blob": "739b1535eb8c449b59c230d2d4d198d87f476570",
+        "bytes": 26310,
+        "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed"
+      },
+      "author_required_full_text": true,
+      "delivery": "CANDIDATE_INHERITS_EXACT_GIT_FILE_FULL_READ",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 26310,
+        "unicode_codepoints": 26310,
+        "utf16_units": 26310,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/prompt-referenced-seed-files.json",
+      "bytes": 215857,
+      "sha256": "3baf81715922b7be404550fa08553ce13317ecae7be22e54756ccaf290e25ade",
+      "number": 26,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old215857-byte global seed census",
+      "transport_sizes": {
+        "utf8_bytes": 215857,
+        "unicode_codepoints": 215845,
+        "utf16_units": 215845,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/candidate-recovery-ledger.json",
+      "bytes": 26418,
+      "sha256": "411bf89fb83f2804deeef90957877c6e15e235fcd826633d6c69ed64e1ada09c",
+      "number": 27,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "other-owner VS recovery ledger",
+      "transport_sizes": {
+        "utf8_bytes": 26418,
+        "unicode_codepoints": 26418,
+        "utf16_units": 26418,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+      "bytes": 2213,
+      "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582",
+      "number": 28,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 2213,
+        "unicode_codepoints": 1391,
+        "utf16_units": 1391,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/envelope.json",
+      "bytes": 4650,
+      "sha256": "0762aa5507958119b5b0a6f0292355bd450210a2cbc5cd2b99a76b923aa043d7",
+      "number": 29,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": false,
+      "delivery": "CONTROLLER_PROVENANCE_PIN_ONLY_KEEP_ORIGINAL",
+      "reason": "old Pi envelope; report/Root disposition carry ruling",
+      "transport_sizes": {
+        "utf8_bytes": 4650,
+        "unicode_codepoints": 3006,
+        "utf16_units": 3006,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+      "bytes": 1142,
+      "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34",
+      "number": 30,
+      "in_approved_parent8f2": false,
+      "parent_git_exact": null,
+      "author_required_full_text": true,
+      "delivery": "ROOT_EXACT_READONLY_DOC_IN_NEW_SEED_OR_FULL_INLINE",
+      "reason": "original semantic scope/cases/oldassert/receipts/factory/Pi requirement",
+      "transport_sizes": {
+        "utf8_bytes": 1142,
+        "unicode_codepoints": 1142,
+        "utf16_units": 1142,
+        "UTF8_text": true
+      }
+    }
+  ],
+  "recommended_seed_readonly_docs": [
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json"
+  ],
+  "recommended_seed_readonly_doc_bytes": 72240,
+  "recommended_delivery": "Root seals these14 exact readonly authority metadata objects with only three product replacements. Author full-reads current-seed files; actual prompt includes current grant/full shared context/original7163B workorder and concise same-scope instructions. Any mandatory file omitted from seed must be full-inline once, and complete actual prompt must pass both99000-character counters and125000UTF8. No controller-only pointer.",
+  "full_original_work_order_and_current_approval_in_author_prompt": true,
+  "historical_status_override_only_by_current_user_approval_and_Root_actual_seed_submit": true,
+  "no_need_to_inline_old99963_packet_or215857_census": true,
+  "all30_original_refs_preserved_not_reaccepted": true,
+  "new_actual_seed": null,
+  "recommended_seed_readonly_doc_count": 14,
+  "recommended_seed_readonly_doc_codepoints": 59499,
+  "recommended_seed_readonly_doc_UTF16_units": 59499,
+  "additional_Core_original_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+      "transport_sizes": {
+        "utf8_bytes": 7163,
+        "unicode_codepoints": 4889,
+        "utf16_units": 4889,
+        "UTF8_text": true
+      }
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json",
+      "transport_sizes": {
+        "utf8_bytes": 32476,
+        "unicode_codepoints": 32464,
+        "utf16_units": 32464,
+        "UTF8_text": true
+      }
+    }
+  ],
+  "future_actual_prompt_gates": {
+    "actual_UTF8_bytes_max": 125000,
+    "actual_unicode_codepoints_max": 99000,
+    "actual_UTF16_units_max": 99000,
+    "native_backend_hard_characters": 100000,
+    "native_OS_hard_single_argument_bytes": 131071,
+    "counts_apply_to_complete_actual_prompt_including_current_grant_full_context_and_task": true,
+    "no_actual_prompt_composed_yet": true,
+    "Root_transport_evidence": "T native413 Prompt exceeds100000characters; no task/source. This does not change Core source/Done/rounds."
+  },
+  "classification_refinement": "13/14 inspected keys show historical receipt readback/schema_structural_errors_first100/variant_readbacks; they are not the normative schema and need not be repeated as new author authority. No source, old failure, or Done obligation removed."
+}

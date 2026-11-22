@@ -1,0 +1,28 @@
+{
+  "schema": "c02-s2-k2-normal-root-seal-verification/v1",
+  "at": "2026-10-24T05:49:46.848309+00:00",
+  "manifest_ref": {
+    "path": "final-manifest.json",
+    "bytes": 2546,
+    "sha256": "6b1ce260b37a47c579aa439dc4d6003062c66afcf4968fefdaefb450e96bb85a"
+  },
+  "sealed_files_exact": [
+    "closed-contract-draft.json",
+    "diagnostic-public-final-receipt.json",
+    "diagnostic-public-final.txt",
+    "draft-manifest.json",
+    "final-dispatch-note.md",
+    "inputs-and-references.json",
+    "root-auxiliary-addendum.md",
+    "scope-pins.json",
+    "work-order-draft.md"
+  ],
+  "source_test_protected_checks": 97,
+  "source_unique_paths": 97,
+  "input_and_reference_checks": 23,
+  "input_and_reference_unique_paths": 23,
+  "all_exact": true,
+  "new_helper_tests_fixture_absent": true,
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "product_tests_run": 0
+}

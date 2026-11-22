@@ -1,0 +1,26 @@
+{
+  "owner": "CoreRecovery",
+  "task_id": "task_e_6add10bc46a88323b3c8794e174ccc59",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add10bc46a88323b3c8794e174ccc59"
+  ],
+  "pid": 1107616,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T20:52:56.968866+00:00",
+  "started_at_ns": 1792875176968861171,
+  "completed_at_utc": "2026-10-24T20:52:58.432612+00:00",
+  "completed_at_ns": 1792875178432478723,
+  "elapsed_ns": 1463617552,
+  "exit": 0,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/status-001.stdout",
+  "stdout_bytes": 101,
+  "stdout_sha256": "9710d0b3da80e5beeaf953c116d8f194257e3f6671ffa336a14f66bec3f74688",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[READY] Execute approved restoration of core files",
+  "READY": true
+}

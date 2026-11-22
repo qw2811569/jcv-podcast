@@ -1,0 +1,100 @@
+{
+  "schema": "c02-s2-k3-r1-case-matrix/v1",
+  "status": "DIRECT_COMPLETE_ACCEPTANCE_INCOMPLETE",
+  "command": "node --test podcast/tools/lib/run-child.test.mjs",
+  "node": "v22.22.2",
+  "exit": 0,
+  "stdout": "direct-test.stdout.txt",
+  "stderr": "direct-test.stderr.txt",
+  "cases": [
+    {
+      "case": "L1",
+      "coverage": "legacy success/shape/append/streams",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "L2",
+      "coverage": "nonzero/null timeout/timeout/gone",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "L3",
+      "coverage": "sync open+spawn identity/async 127/legacy onSpawn 127",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "L4",
+      "coverage": "inherited fd/surviving descendant/invalid pgid/stopped cleanup",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "G1",
+      "coverage": "guard order/code/pid/group gone",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "S1",
+      "coverage": "real child cleanup false/error fields/cause/teardown",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "S2",
+      "coverage": "owned fd close fault/listeners/group gone/inherited fd",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "G2/G3",
+      "coverage": "throw/abort/missing/expired saved starts/nonfunction/no effects",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "G4",
+      "coverage": "reuse/async function/thenables/getter/rejected Promise",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "G5",
+      "coverage": "guard/onSpawn identity/bookkeeping rejection/group gone",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "B1",
+      "coverage": "OS writer entry-before drift bytes/hash/clock/no effects",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    },
+    {
+      "case": "B2",
+      "coverage": "OS writer guard-fresh-read bytes/hash/clock/no effects",
+      "result": "PASS",
+      "evidence": "direct-test.stdout.txt"
+    }
+  ],
+  "focused": [
+    {
+      "command": "node --test --test-name-pattern='真 OS 子程序|直接子程序退出、孫程序仍在同一 group|圖卡前輪子程序尚存活時' podcast/tools/run-podcast-card-job.test.mjs",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "node --test --test-name-pattern='supervisor deadline drains its own detached descendants' podcast/tools/ep64-card-rescue.test.mjs",
+      "exit": 1,
+      "result": "RED_ACTUAL_1_EXPECTED_124"
+    }
+  ],
+  "capability_limits": {
+    "absolute_node24": false,
+    "absolute_loader": false,
+    "installed_node_used": true
+  }
+}

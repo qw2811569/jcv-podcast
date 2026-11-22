@@ -1,0 +1,32 @@
+{
+  "schema": "k2-u2-red-partial/v1",
+  "status": "RED_STOP_NO_RETRY",
+  "expected_count": 37,
+  "receipt_count": 33,
+  "missing_IDs": [
+    "API-triples",
+    "AUX-receipt-census",
+    "AUX-audit-record",
+    "AUX-raw-text"
+  ],
+  "tap_failed_names": [
+    "API-triples",
+    "AUX-receipt-census",
+    "AUX-audit-record",
+    "AUX-raw-text",
+    "C02-S2-K2-U2 finite executable cases"
+  ],
+  "exit_code": 1,
+  "source_sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+  "view_source_sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+  "selected_run_count": 1,
+  "node": "v22.22.2",
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-name-pattern=^C02-S2-K2-U2 finite executable cases",
+    "podcast/tools/lib/calendar-source-binding.test.mjs"
+  ],
+  "cwd": "/tmp/jcv-k2-u2-proof-20261024-5785"
+}

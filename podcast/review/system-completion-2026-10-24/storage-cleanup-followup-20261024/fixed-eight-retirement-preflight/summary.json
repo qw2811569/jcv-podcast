@@ -1,0 +1,99 @@
+{
+  "schema": "p3-last-fixed-eight-retirement-readonly-proposal/v1",
+  "at": "2026-10-24T06:17:17.002557+00:00",
+  "status": "SEVEN_SMALL_UNIQUE_PRESERVATION_PROPOSALS_ONE_BLOCKED",
+  "candidate_count": 8,
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "eligible_seven": {
+    "tracked_byte_exact_leaves": 82278,
+    "required_git_blobs_available": 9826,
+    "tracked_anomalies": 0,
+    "allocated_bytes_before_preservation": 6546735104,
+    "unique_inodes": 90057,
+    "unique_leaf_count": 16,
+    "private_preservation_payload_bytes_total": 90913,
+    "max_tree_payload_bytes": 31229,
+    "archive_cap_bytes_per_tree": 1000000,
+    "fresh_unique_metadata": [
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+        "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+        "unique_set_reference": "p3-event-runtime-r2-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+        "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+        "unique_set_reference": "p3-event-runtime-r4-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+        "head": "a4bfc8d017a1712dee903116d9261a0ae7bc87b6",
+        "unique_set_reference": "p3-c14-ci-r2-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+        "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+        "unique_set_reference": "p3-c14-ci-closure-r3-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+        "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+        "unique_set_reference": "p3-c14-row-retention-r4-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+        "head": "9654fd631965667b906b03a342b27307d034ca16",
+        "unique_set_reference": "p3-c14-session-alignment-r5-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      },
+      {
+        "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+        "head": "9e9115d0e941db81f0552128d492f6b7f0a827d1",
+        "unique_set_reference": "p3-calendar-fresh-s1-20261024.json",
+        "existing_unique_sha_inode_mtime_unchanged": true
+      }
+    ],
+    "private_plan": "archive-plan.json",
+    "source_and_commonGit_details": "seven-byte-verification.json"
+  },
+  "eighth_blocked": {
+    "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+    "tracked_modified": [
+      "podcast/tools/run-podcast-author-job.mjs",
+      "podcast/tools/run-podcast-author-job.test.mjs"
+    ],
+    "unique_leaf_count": 107,
+    "regular_bytes": 1594339,
+    "reason": "tracked changes and source/raw untracked; >1MB total; preserve in place",
+    "details": "blocked-web-readback.json"
+  },
+  "dependencies": {
+    "exact_inbound_aliases": 0,
+    "symlinks_examined": 1270,
+    "runtime_files_examined": 83395,
+    "runtime_hardcoded_target_matches": 0,
+    "privileged_proc_pid_count": 381,
+    "proc_permission_gaps": 0,
+    "proc_external_target_matches": 0,
+    "proc_live_argv_input_matches": 0,
+    "details": "dependencies.json"
+  },
+  "accepted_root_sources": {
+    "C04_scope10_exact": true,
+    "C14_12_exact": true,
+    "S1_3_exact": true,
+    "C14_originals191_exact": true,
+    "details": "root-locators.json"
+  },
+  "archived_unique_bytes": 0,
+  "worktrees_removed": false,
+  "aliases_or_refs_changed": false,
+  "product_source_tests_changed": false,
+  "requires_root_explicit_execution_authorization": true,
+  "root_fresh_checks_before_archive_and_before_no_force_required": true
+}

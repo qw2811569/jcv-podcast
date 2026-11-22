@@ -1,0 +1,83 @@
+{
+  "schema": "web-native-exchange-grounding/v1",
+  "folder_create": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+      "url": "https://drive.google.com/drive/folders/1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+      "title": "韭菜之聲-Claude製稿交換",
+      "parent_id": "11W-G7-8tTdfWqfaYSvixSODR7ZNPICf1"
+    },
+    "isError": false
+  },
+  "folder_metadata": {
+    "id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+    "title": "韭菜之聲-Claude製稿交換",
+    "mime_type": "application/vnd.google-apps.folder",
+    "size": null,
+    "url": null,
+    "file_or_folder": "folder",
+    "created_time": null,
+    "modified_time": null,
+    "parent_ids": [
+      "11W-G7-8tTdfWqfaYSvixSODR7ZNPICf1"
+    ],
+    "drive_id": null,
+    "current_user_can_share": null,
+    "has_augmented_permissions": null,
+    "shared": true,
+    "permissions": [
+      {
+        "type": "user",
+        "role": "writer",
+        "allowFileDiscovery": null,
+        "emailAddress": "[redacted; identities inspected in native metadata]"
+      },
+      {
+        "type": "user",
+        "role": "owner",
+        "allowFileDiscovery": null,
+        "emailAddress": "[redacted; identities inspected in native metadata]"
+      }
+    ],
+    "source_visibility_status": "permission_metadata_available"
+  },
+  "probe_upload": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "accepted_input": "file_uri",
+      "success": true,
+      "id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+      "title": "jcv-podcast-讀寫驗證-20261024.json",
+      "file_name": "jcv-podcast-讀寫驗證-20261024.json",
+      "mime_type": "application/json",
+      "url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+      "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+      "structuredContent": {
+        "accepted_input": "file_uri",
+        "success": true,
+        "id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+        "title": "jcv-podcast-讀寫驗證-20261024.json",
+        "file_name": "jcv-podcast-讀寫驗證-20261024.json",
+        "mime_type": "application/json",
+        "url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+        "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+      }
+    },
+    "isError": false
+  },
+  "private_parent_grounded": true,
+  "sharing_changed": false,
+  "native_web_read_write_verified": false
+}

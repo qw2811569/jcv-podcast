@@ -1,0 +1,31 @@
+{
+  "head": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "files": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 8460,
+      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 7956,
+      "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 4676,
+      "sha256": "5187a7c7473b137ac84bfd3285c9c55ae52b2c4385f73636fd99956d93f1ec0a"
+    }
+  ]
+}

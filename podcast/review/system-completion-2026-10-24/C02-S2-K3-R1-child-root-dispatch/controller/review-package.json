@@ -1,0 +1,92 @@
+{
+  "schema": "k3-r1-source-review-package/v1",
+  "status": "FROZEN_CANDIDATE_EVIDENCE_WITH_OPEN_CONTRACT_GAPS__NOT_ACCEPTED",
+  "task": "task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+  "candidate_physicalroot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "seed": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 5866,
+      "sha256": "281569baeb8db458b1a0fe3cee50ac6dfc35b2d456bce1689b491fa5e8e20f2b",
+      "git_blob": "e9e3e4e67ae6e9bbc9fc4bff3f1a5465a50c6e12",
+      "index_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 15796,
+      "sha256": "b0fd7162ae48f675b0782319839dc2294fd676016020a1b4a7de3735eb3bf2ed",
+      "git_blob": "2b0773d4cb785f0225e0bb435abbdc82d307cf9a",
+      "index_exact": true
+    }
+  ],
+  "native_full_diff": {
+    "bytes": 91065,
+    "sha256": "3241134740ed30fc05a6200498131cd3486edb9e6d9c6fb742aecaf07da7f3f8"
+  },
+  "entrypoints": [
+    "REPORT.md",
+    "source-seal.json",
+    "provenance-chain.json",
+    "manifest-verification.json",
+    "validation/closure.json",
+    "author/raw/"
+  ],
+  "scope_source_count": 2,
+  "native_original_files": 21,
+  "root_author_source_originals": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/",
+  "author_status": "INCOMPLETE_ENVIRONMENT_ACCEPTANCE",
+  "controller_checks": "three specified one run each, raw saved; do not override Cloud RED",
+  "open_contract_gaps": [
+    {
+      "id": "S1",
+      "observed": "Node24 actual owned-child kill suppression test passed; code/name/cause identity/pid/pgid/false plus livegroup asserted before finally true drain",
+      "status": "SPECIFIED_BRANCH_EVIDENCE"
+    },
+    {
+      "id": "S2",
+      "observed": "actualspawn logfdclose throw test passed; child captured early/listeners source present, originalsentinel rejection aftergone, parentfd valid; guard catches startthrow yet critical remembered",
+      "status": "SPECIFIED_BRANCH_EVIDENCE",
+      "limit": "logclose injector throws before closing actualfd; test finally closes it. Does not establish production no-fd-leak under close failure."
+    },
+    {
+      "id": "L4",
+      "observed": "old group_gone:false and initial processGroupAlive(true) asserts preserved; postkill now uses assertProcessStopped allowing zombie",
+      "status": "ACTUAL_GROUP_GONE_NOT_PROVEN",
+      "descendant_pid": 4036929,
+      "descendant_state_at_seal": "PROC_ABSENT",
+      "wrapper_pgid_not_emitted": true,
+      "limit": "Not-runnable cannot replace processGroupAlive semantics; do not infer clean group from green suite or descendant absence."
+    },
+    {
+      "id": "G2G3",
+      "observed": "saved then delayed thunks after throw/abort/missing, nonfunction0callback/log0 now asserted",
+      "status": "ADDED_ASSERTIONS_PRESENT"
+    },
+    {
+      "id": "G4G5",
+      "observed": "thenable-after/asyncbookkeeping PIDgone asserted, rejectingPromises observed without test unhandled handler, then getter originalidentity",
+      "status": "ADDED_ASSERTIONS_PRESENT",
+      "limit": "AsyncFunction/prethenable loop still lacks explicit0onSpawn/log0 assertions; then-getterthrow tested only beforestart."
+    },
+    {
+      "id": "B1B2",
+      "observed": "separate OSwriters; SHA/byte/monotonictranscripts output, marker/log/callback0; ackpoll bounded3s",
+      "status": "PARTIAL_BOUNDING",
+      "limit": "writer close wait remains unbounded; beforeguard/beforestart samples are recorded before guard; B2 guard-check has clock but no hash/readbytes in that event. No new distinct source-fence window claim."
+    },
+    {
+      "id": "L1APPEND",
+      "status": "MISSING_ASSERTION",
+      "limit": "success test still starts a newlog, no existingappend/permissions assertion"
+    },
+    {
+      "id": "FDMATRIX",
+      "status": "PARTIAL",
+      "limit": "No explicit general fdcount/no-leak assertions or combined closefail+drainfalse case. Parentinheritedfd retained; faults mock owned fd only."
+    }
+  ],
+  "source_acceptance": false,
+  "fullK_S2_closed": false
+}

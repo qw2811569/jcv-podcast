@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-24T04:21:45.702958+00:00",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "nativeFinal": "2026-10-24T04:15:22.704Z",
+  "nativeVerdict": "ADOPT_WITH_MODIFICATIONS",
+  "mcpIsError": true,
+  "mcpReason": "timed out awaiting tools/call after 1800s",
+  "nativeCompletedAfterTransportTimeout": true,
+  "piOutputFilesExact": 16,
+  "boundedInputIdentitiesExact": 137,
+  "sourceAdopted": false,
+  "newReviewOrCloudCalledForThisCloseout": false,
+  "nativePiProcessAlreadyExited": true,
+  "headDrift": "root adopted independently accepted C11 commit84ee22d; Pi recorded external drift; fresh dispatch pins required"
+}

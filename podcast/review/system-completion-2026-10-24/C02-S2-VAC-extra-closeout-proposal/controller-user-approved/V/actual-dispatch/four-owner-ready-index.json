@@ -1,0 +1,102 @@
+{
+  "status": "FOUR_ACTUAL_PACKAGES_ROOT_REVIEW_ONLY_NO_SUBMIT",
+  "at_utc": "2026-10-24T20:29:09.309052+00:00",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packages": [
+    {
+      "owner": "V",
+      "actual": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/actual-author-prompt.md",
+        "bytes": 83462,
+        "sha256": "f58cbeaa6cb9b61f90143e911173043b7d3fe68d619c8626da4892c6ee3c91db"
+      },
+      "readiness": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/readiness.json",
+        "bytes": 2839,
+        "sha256": "f426b68c41c3be20adc1f413580b167955a55a1ed1454d35fe59ebc79ec2102a"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/reading-map.md",
+        "bytes": 2234,
+        "sha256": "65c66f3db6c0ee29c0f07081ecaca271a823e68893568a1aa6068db69bb6e9cf"
+      },
+      "protected_readback": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/protected-readback.json",
+        "bytes": 1034,
+        "sha256": "b75398b504ee3c2c00ae666b93ae1b27a30c00a245ab95650058d0bcc08d6f18"
+      }
+    },
+    {
+      "owner": "S-A",
+      "actual": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/actual-author-prompt.md",
+        "bytes": 83205,
+        "sha256": "6120f02284a64f4976eefe1979cd30f129ec474904bad139a8c86f8d4d15aead"
+      },
+      "readiness": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/readiness.json",
+        "bytes": 2852,
+        "sha256": "bdbeb2419fb13d5694b3761b17a8bc71a465610d9dc0d1d12de6748353532b3a"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/reading-map.md",
+        "bytes": 2237,
+        "sha256": "a949c8cb639b4c60ce20e2090d7d899ecd6e5731c16074af55617b79918eb4a8"
+      },
+      "protected_readback": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/protected-readback.json",
+        "bytes": 1036,
+        "sha256": "b5ddb115115ef5cc7214087b0ec146dd4910d1687560968111050cabea8c5610"
+      }
+    },
+    {
+      "owner": "S-B",
+      "actual": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/actual-author-prompt.md",
+        "bytes": 91443,
+        "sha256": "7cbc192ccff82810ebca17d846362e76bee7a6d5da4b574db3fd07e947b92ade"
+      },
+      "readiness": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/readiness.json",
+        "bytes": 2348,
+        "sha256": "26e2d5e672a5abe0ad3272dedde70772bc6260a014f7a9bdab14fc80c7eb4149"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/reading-map.md",
+        "bytes": 2406,
+        "sha256": "de9a055deeda41b3443e14f9d680f94d3e1a01c616fcbd7052f60dccecacee8b"
+      },
+      "protected_readback": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/protected-readback.json",
+        "bytes": 1036,
+        "sha256": "761d56a371e9baa8935047cd1392538330f213572312d23fd1a9546a0fc18e0d"
+      }
+    },
+    {
+      "owner": "S-C",
+      "actual": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/actual-author-prompt.md",
+        "bytes": 83459,
+        "sha256": "70bbac38106820e1bc0b12fe37696a1a9553d5efa2157af2a0814d831ed24f51"
+      },
+      "readiness": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/readiness.json",
+        "bytes": 2851,
+        "sha256": "e3ad0a588d2419d5ca56b78e429a2b52d6c37c8c35d801a40573b8f63cedc791"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/reading-map.md",
+        "bytes": 2236,
+        "sha256": "d52c19cc552c84c2d01ae2ebf9d058448ff9307eb21aee631fdb3aff72811391"
+      },
+      "protected_readback": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/protected-readback.json",
+        "bytes": 1036,
+        "sha256": "a887fb0863e6cd5066d2b5ddfd680497d641a2fe6b42b4791f97d6a9ce386ae7"
+      }
+    }
+  ],
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "no_source_tests_Cloud_Pi_seed_refs_index": true
+}

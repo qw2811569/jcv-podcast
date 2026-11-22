@@ -1,0 +1,76 @@
+{
+  "schema": "k2-uf-native-review-package/v1",
+  "at": "2026-10-24T12:25:37.302312+00:00",
+  "verdicts": {
+    "U2": "REJECT_RED_AND_INCOMPLETE_ORIGINAL_CONTRACT",
+    "F": "PASS_SELECTED_39_RAW_REJECT_INCOMPLETE_ORIGINAL_CONTRACT"
+  },
+  "files": [
+    {
+      "path": "review-closeout.md",
+      "bytes": 3796,
+      "sha256": "47b47ca33dd6854bd2c600cb624867620a77cacd77c1eb2a298b6ef5db3f25e4"
+    },
+    {
+      "path": "delivery-proof-gate.json",
+      "bytes": 35608,
+      "sha256": "a09bff3458c499752e88e984d24e9989a94bc8a573924b40bd7479df995db5f6"
+    },
+    {
+      "path": "audit-delivery.py",
+      "bytes": 14875,
+      "sha256": "d6466023ab91bc06d5ee954d7d80320464502c5f5fe9c5ddb0c70c266f4f4f12"
+    },
+    {
+      "path": "dispatch.json",
+      "bytes": 3524,
+      "sha256": "f336d9531bfc96c1dbc49966a6bc9ebaa020dfe5c9fb2c5b011bdfd1713d15e7"
+    },
+    {
+      "path": "root-submit-release.json",
+      "bytes": 2476,
+      "sha256": "87bf218c9a475a7d63537c7151019fa4ebfda4899b6aaee4f1aa8ca9708185e1"
+    },
+    {
+      "path": "u2-candidate-recovery.json",
+      "bytes": 10689,
+      "sha256": "5ac6217febd00489750d9b61e3519198269f91d1ef9c47123037be177dcee21b"
+    },
+    {
+      "path": "f-candidate-recovery.json",
+      "bytes": 39023,
+      "sha256": "db801bc6ce2c472114048138b1a46175805a5f2dad8f3a4e55904e966cf9ccd7"
+    },
+    {
+      "path": "u2-native-full.diff",
+      "bytes": 1551886,
+      "sha256": "fd1b07ec1948b15ce025718b1754d4ef27f8d5a55d64b979e528a3960d02203a"
+    },
+    {
+      "path": "f-native-full.diff",
+      "bytes": 773148,
+      "sha256": "b457cf7fcfb77e0caf7734c59eb4b65951e864d3de6c4660ed4f602616af0d56"
+    },
+    {
+      "path": "calendar-test-k2-u2-submit.json",
+      "bytes": 1495,
+      "sha256": "8552201bab8cbc90adb175ad7e3246c537d3f9fd6151a8cf82cb4e9080880425"
+    },
+    {
+      "path": "calendar-test-k2-f-submit.json",
+      "bytes": 1491,
+      "sha256": "ea3822b4024c590db97c28c0afa800d3a9063eb16ebaeff204b854a54d814308"
+    },
+    {
+      "path": "prompt-referenced-seed-files.json",
+      "bytes": 107353,
+      "sha256": "a27cb5c341933768e16331f984c58bffe74d5de66a6228c0977556815202a5b4"
+    }
+  ],
+  "source_accepted": false,
+  "controller_tests": 0,
+  "U1_still_incomplete": true,
+  "native_full_collections_per_task": 1,
+  "native_author_originals_count": 68,
+  "next_seed_created": false
+}

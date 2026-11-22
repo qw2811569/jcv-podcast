@@ -1,0 +1,98 @@
+{
+  "state": "CONTROLLER_DIRECT_AND_UNAVAILABLE_PROOF_PASS_NOT_SOURCE_ACCEPTANCE",
+  "at": "2026-10-24T08:33:38.568612+00:00",
+  "source_origin": "native Cloud R5 candidate unchanged",
+  "direct_invocations": 1,
+  "unavailable_invocations": 1,
+  "direct_exit": 0,
+  "direct_timeout": false,
+  "inner": {
+    "tests": 14,
+    "suites": 0,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "outer": {
+    "tests": 1,
+    "suites": 0,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "counts_not_summed": true,
+  "original_L4": {
+    "wrapper_pgid": 226805,
+    "descendant": 226812,
+    "source_strict_processGroupAlive_false_assertion_passed": true,
+    "coordinator_facts": {
+      "cause": null,
+      "children_error": null,
+      "drained": true,
+      "kill_pgid": [],
+      "owned_reap": [
+        {
+          "pid": 226812,
+          "status": 9
+        }
+      ],
+      "term_pgid": [],
+      "timeout": false,
+      "worker_exit": 0
+    }
+  },
+  "unavailable": {
+    "inner_exit": 125,
+    "inner_timeout": false,
+    "outer_exit": 0,
+    "outer_assertions_pass": true,
+    "coordinator_exit": 125,
+    "popen_calls": 0,
+    "facts": {
+      "cause": "RuntimeError(\"OWN_CHILDREN_UNAVAILABLE: FileNotFoundError(2, 'controller-only exact own-proc-children injection')\")",
+      "children_error": "FileNotFoundError(2, 'controller-only exact own-proc-children injection')",
+      "drained": false,
+      "kill_pgid": [],
+      "owned_reap": [],
+      "term_pgid": [],
+      "timeout": false,
+      "worker_exit": null
+    },
+    "inner_raw_saved_before_assertions": true,
+    "source_modified": false
+  },
+  "full_inner_raw_captured_before_assertions": true,
+  "original_author_parsed_only_not_relabelled": true,
+  "source_original37_index_heads_unchanged": true,
+  "known_PID_census": [
+    {
+      "pid": 226741,
+      "proc_exists": false
+    },
+    {
+      "pid": 226805,
+      "proc_exists": false
+    },
+    {
+      "pid": 226812,
+      "proc_exists": false
+    },
+    {
+      "pid": 226912,
+      "proc_exists": false
+    },
+    {
+      "pid": 226913,
+      "proc_exists": false
+    }
+  ],
+  "TMPDIR_empty": true,
+  "controller_cleanup_assistance": false,
+  "extra_probes_or_suite_reruns": 0,
+  "source_accepted": false,
+  "fullK_S2_native_formal": false
+}

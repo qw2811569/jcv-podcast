@@ -1,0 +1,25 @@
+{
+  "started_at": "2026-10-24T13:32:13.423437+00:00",
+  "finished_at": "2026-10-24T13:32:20.823510+00:00",
+  "elapsed_ns": "7400054481",
+  "exit_code": 0,
+  "task_ids": [
+    "task_e_6adcb3630b508323a91a62b4782cbe6b"
+  ],
+  "task_id": "task_e_6adcb3630b508323a91a62b4782cbe6b",
+  "status": "SUBMITTED_REAL_ID",
+  "exception": null,
+  "resubmit_allowed": false,
+  "index_unchanged": true,
+  "helper_unchanged": true,
+  "streams": {
+    "submit.stdout": {
+      "bytes": 72,
+      "sha256": "bc1eec65c4909d16cb2f6907bba71df9995db9d5ce01badda5cabcff55334fd6"
+    },
+    "submit.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source_dispatch": false,
+  "original_post_close_key_count": 15,
+  "original_keys": [
+    "schema_version",
+    "run_id",
+    "started_at",
+    "updated_at",
+    "status",
+    "phase",
+    "exit_code",
+    "episode",
+    "node_path",
+    "node_version",
+    "recording_lane_exit_code",
+    "release_lane_exit_code",
+    "strategy_evaluation_exit_code",
+    "message",
+    "log_path"
+  ],
+  "files": [
+    {
+      "path": "S-C-fixed-writer-proposal.md",
+      "bytes": 5380,
+      "sha256": "9ad435595738e037b62f633de3ed4405e523c16148de6dd60eee9c4afc769516"
+    },
+    {
+      "path": "root-ruling.md",
+      "bytes": 3497,
+      "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0"
+    },
+    {
+      "path": "semantic-report.md",
+      "bytes": 2445,
+      "sha256": "76471bc31f162abbb735ad4d5268a8ea8729165ad291c226292329caf119c874"
+    }
+  ]
+}

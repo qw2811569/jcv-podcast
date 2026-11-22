@@ -1,0 +1,47 @@
+{
+  "schema": "V-original-R1-native-submit-preflight/v1",
+  "at": "2026-10-24T15:21:43.977671+00:00",
+  "decision": "PASS_RELEASED_ONCE",
+  "release_bytes": 2367,
+  "release_sha256": "3f4a9724779bab7d0ac5ae7b3ea7ebf9d2b0c693a663c53c5a9f54a5030ce1e4",
+  "prompt_bytes": 91295,
+  "prompt_sha256": "907e4ddb6a1f144357176754d9c3be6b6adb796d633722548641168fb7175422",
+  "task_sha256": "aeb389b5b86760305d11050eb57d45cb90406ff289bd7c58ba3b3e6b0c37cdd9",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "identity": {
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "Root_repo": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "K2_index_path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "K2_index_entries_sha256": "7d22cab4731d7ae72fef3e455fbf8eaffffcd81ec9c108acd44f0d52028cba7d"
+  },
+  "source610": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/source610-preflight.json",
+    "bytes": 256573,
+    "sha256": "6867dac03eea28d78f33077a678a42a7441d1da616eec7398b95a085ecfab068"
+  },
+  "native_cloud_list_success": true,
+  "cloud_list_top_keys": [
+    "tasks",
+    "cursor"
+  ],
+  "index_exact_seed_tree_without_write": true,
+  "controller_tests": 0,
+  "product_apply": 0,
+  "new_refs": 0,
+  "actual_prompt_argument_not_pointer": true
+}

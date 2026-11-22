@@ -1,0 +1,721 @@
+{
+  "schema": "k2-uf-r1-metadata-input-pins/v1",
+  "status": "FINAL_TASK_DRAFT_ONLY_NO_SOURCE_NO_SELECTED_RELEASE",
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "candidate_root_readonly": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "original_tasks": {
+    "U2": {
+      "task": "task_e_6adc9deaf12883239fb39149319c5b2e",
+      "initial_source_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca",
+      "initial_verdict": "REJECT_RED_AND_INCOMPLETE_ORIGINAL_CONTRACT"
+    },
+    "F": {
+      "task": "task_e_6adc9dea2dec832380cce775527f56e1",
+      "initial_source_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af",
+      "initial_verdict": "PASS_SELECTED_39_RAW_REJECT_INCOMPLETE_ORIGINAL_CONTRACT"
+    }
+  },
+  "old_execution_lineage": {
+    "actual_seed": "e18c6d7a6d9860aaa44c66adee1364d325fa56fe",
+    "delivered_candidate_index_tree": "94a8cac4534139acbfadb577b2f1b73ee57117a0",
+    "tree_is_commit": false,
+    "boundary": "Initial run evidence only; neither old combined tree nor parallel V/S 8f2 candidate is claimed as R1 executed source."
+  },
+  "selected_release": {
+    "U2": false,
+    "F": false,
+    "required_new_Root_helper_ref": null,
+    "required_Root_actual_R1_seed_tree": null,
+    "both_wait_new_helper_pin": true,
+    "reporter_option": "Root may explicitly choose --test-reporter=tap for output format only; not adopted by this draft."
+  },
+  "unchanged_U1_prefix": {
+    "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "bytes": 12820,
+    "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f"
+  },
+  "current_source_readonly_pins": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 28041,
+      "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 19979,
+      "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335"
+    }
+  ],
+  "reference_pins": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/U2-report.md",
+      "bytes": 2881,
+      "sha256": "d53c134d2f3dd1990b08640020d2fa385a46eb8040026894dd50cc20a6d6f8b6"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/root-disposition.json",
+      "bytes": 1167,
+      "sha256": "80d027491615d796b1fee0ca3b422b0e87ad074c1c29cdb82b8b79cf7144682e"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/manifest.json",
+      "bytes": 1605,
+      "sha256": "f7717be6e5d9c53c63d9555a7778e67a97e54d90d125c821d6ecccc65375cd49"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/delivery-proof-gate.json",
+      "bytes": 35608,
+      "sha256": "a09bff3458c499752e88e984d24e9989a94bc8a573924b40bd7479df995db5f6"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/selected-closure-pins.json",
+      "bytes": 22665,
+      "sha256": "98b3390bea1798cdb800de797f439b03fd837f1b6fe9e76bdd6cbfa87ad18e85"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/root-seed-release.json",
+      "bytes": 3265,
+      "sha256": "43ce186124f12c68fa297c1004251e5de24c2ee2ecef8762e92509f58da9db4e"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/dispatch-readiness.md",
+      "bytes": 5425,
+      "sha256": "ae4d2c5ed83b1e18120913603b825680f9f1a57bdf685d6f2d3a88edaa0e8337"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/author-preamble.md",
+      "bytes": 376,
+      "sha256": "71cad3d9019bc82975712b86a4934c1385c00e3670b170f87e396cbb71ba4841"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-task.md",
+      "bytes": 6031,
+      "sha256": "144d552c233df20c865cdc986a48d194f3387e070939921f79a71dfb9fec8cc3"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-task.md",
+      "bytes": 5692,
+      "sha256": "bb22f9f2fe9a2d5cd2290af600fcc98dc5aec97882cfcef14cac5b01de7f8c74"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json",
+      "bytes": 3070,
+      "sha256": "261290ccb89203eb4a2d04a4552d63ca438a50c00ed58b17847d03bfd35778a5"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json",
+      "bytes": 17975,
+      "sha256": "1d57d955d02c88c3ce6730d04e3d8cb18eb28068aaa23032c1bf0e2fc9b63af7"
+    }
+  ],
+  "eleven_delivery_anchors": [
+    {
+      "id": "U2-RAW-4FAIL",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        83,
+        101,
+        102,
+        103
+      ],
+      "line_sha256": {
+        "83": "9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93",
+        "101": "c81099456602ef373ae52e9ebc96477cb6a85ef933264a2236fc5ac9901c5a77",
+        "102": "7f17c5e5cf34ebb47fd047498bca1c077a5d10145ff72a801f090f2303cdf349",
+        "103": "33cb9812596a0c4ac7fb48dba3428ec8ba9f07f375ab7e4502e7d004607d1418"
+      }
+    },
+    {
+      "id": "U2-PQ-SURFACES",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        90
+      ],
+      "line_sha256": {
+        "90": "15febd945a5056be3cc86e30f4f1f9c224e0ab08cc26ce99216f253b90cfae9f"
+      }
+    },
+    {
+      "id": "U2-DEEPFREEZE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        84
+      ],
+      "line_sha256": {
+        "84": "e13291cf0c4477ed514ba01086eb451129990443f60146c63c53c00a99048459"
+      }
+    },
+    {
+      "id": "U2-DEFAULT-RANGE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        83
+      ],
+      "line_sha256": {
+        "83": "9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93"
+      }
+    },
+    {
+      "id": "U2-RECEIPT-SUBSTANCE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        77,
+        78,
+        79,
+        81
+      ],
+      "line_sha256": {
+        "77": "ce4b60f12836d2774042c0471212d34b7cae43d6d08a60ec7ce8ac3e4fca7c95",
+        "78": "bc2d2179afcb3efe5c05a4ad51a6dd9e321ca579f5b32dddf36c2864e4cb8834",
+        "79": "1128199548b6072c330c30a285949a16173d6921331babdcb0ea453d1c641121",
+        "81": "af310a07d97c21e5555567b783d840de120697a8a1bd3d9dae81959bbff02d97"
+      }
+    },
+    {
+      "id": "F-AGGREGATE-EMPTY",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        9,
+        10,
+        20
+      ],
+      "line_sha256": {
+        "9": "68789b805a8aa47f17c7b84cebc31afaa082b0a386410eb2722e4aa6290c57db",
+        "10": "793c96672a42e7da6908820c4fd4f27d12a39d979b4ace648c95494b84c6ebef",
+        "20": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1"
+      }
+    },
+    {
+      "id": "F-BEFORE-TIMING",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        20,
+        29,
+        31,
+        32
+      ],
+      "line_sha256": {
+        "20": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1",
+        "29": "ca1dac3cf8485057c3bdb2ffcb1cfa908cb59feececcced6836a9fd3295a9fba",
+        "31": "bebc957262897e0ef42ceb8143bef45d5824ed115581e52ebb1d9499c896ca3a",
+        "32": "d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"
+      }
+    },
+    {
+      "id": "F-PART-PIN-SURFACES",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        32
+      ],
+      "line_sha256": {
+        "32": "d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"
+      }
+    },
+    {
+      "id": "F-ROOT-SURFACES",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        43
+      ],
+      "line_sha256": {
+        "43": "f79911460200bf0264206849bd901c6afdad0a60eec992e9276f11a87c82d041"
+      }
+    },
+    {
+      "id": "F-BUSY-ORDER",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        40
+      ],
+      "line_sha256": {
+        "40": "4704c2b9003c3f7cb8151088b793a4b810d29c8faa0a4fe477fae37b651f1df5"
+      }
+    },
+    {
+      "id": "F-R5-ACTUAL-ERROR",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        53,
+        54,
+        55
+      ],
+      "line_sha256": {
+        "53": "2fab8767eccfa6b0daeefbc8ca10e92b7934f96b34cb4ee1d59435016ac752d8",
+        "54": "11a3080557235b5a9e92bfe2185ddd23adfe41a84f7ebeaf1c8b4dbbd44b7d52",
+        "55": "a9f93c70e7272a3f2dd6df25f6244f5192528c84f9f529e9e93d1359bdd24a7c"
+      }
+    }
+  ],
+  "actual_source_locators": {
+    "U2": [
+      {
+        "anchor": "const delta=",
+        "line": 76,
+        "line_sha256": "c7ab00b6cf88cb12ad3d7145c16029ab4da7a5007be6d671b298873f5c3f295d"
+      },
+      {
+        "anchor": "const errorJSON=",
+        "line": 77,
+        "line_sha256": "ce4b60f12836d2774042c0471212d34b7cae43d6d08a60ec7ce8ac3e4fca7c95"
+      },
+      {
+        "anchor": "const emit=",
+        "line": 78,
+        "line_sha256": "bc2d2179afcb3efe5c05a4ad51a6dd9e321ca579f5b32dddf36c2864e4cb8834"
+      },
+      {
+        "anchor": "const capture=",
+        "line": 79,
+        "line_sha256": "1128199548b6072c330c30a285949a16173d6921331babdcb0ea453d1c641121"
+      },
+      {
+        "anchor": "const runNegative=",
+        "line": 81,
+        "line_sha256": "af310a07d97c21e5555567b783d840de120697a8a1bd3d9dae81959bbff02d97"
+      },
+      {
+        "anchor": "API-triples",
+        "line": 83,
+        "line_sha256": "9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93"
+      },
+      {
+        "anchor": "API-deepfreeze",
+        "line": 84,
+        "line_sha256": "e13291cf0c4477ed514ba01086eb451129990443f60146c63c53c00a99048459"
+      },
+      {
+        "anchor": "API-refresh-leaf-data",
+        "line": 87,
+        "line_sha256": "7ac378d46aff7904f66e732fd037727a8b7db88cb36b99eb39eeececcacd2993"
+      },
+      {
+        "anchor": "PQ-P3",
+        "line": 89,
+        "line_sha256": "7745f5df0a1e955bd9ef4c6675eab7624a491997a8479cff8e2595cada653f7c"
+      },
+      {
+        "anchor": "REG-first-inactive",
+        "line": 96,
+        "line_sha256": "7d03bc100a2d5151c79be328e978aa0a40ceac3f1f8d89fbebc9b8bf38499de0"
+      },
+      {
+        "anchor": "PATH-",
+        "line": 99,
+        "line_sha256": "9e55bd3fc1dad1b84554f65b1c2b5f38cd67d1f99e7ca8d2e9f7b43f5225645e"
+      },
+      {
+        "anchor": "AUX-receipt-census",
+        "line": 101,
+        "line_sha256": "c81099456602ef373ae52e9ebc96477cb6a85ef933264a2236fc5ac9901c5a77"
+      },
+      {
+        "anchor": "AUX-audit-record",
+        "line": 101,
+        "line_sha256": "c81099456602ef373ae52e9ebc96477cb6a85ef933264a2236fc5ac9901c5a77"
+      },
+      {
+        "anchor": "AUX-raw-text",
+        "line": 103,
+        "line_sha256": "33cb9812596a0c4ac7fb48dba3428ec8ba9f07f375ab7e4502e7d004607d1418"
+      }
+    ],
+    "F": [
+      {
+        "anchor": "recordCase",
+        "line": 14,
+        "line_sha256": "cea55e3be64d38d2c742d6ef36ff4a5c1766be6875dcb5525abea455bfc53afd"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 20,
+        "line_sha256": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 43,
+        "line_sha256": "f79911460200bf0264206849bd901c6afdad0a60eec992e9276f11a87c82d041"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 46,
+        "line_sha256": "134431a45c255710b54b96f9c6fde42f70f9398143b5c60ad646a137665912a5"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 53,
+        "line_sha256": "2fab8767eccfa6b0daeefbc8ca10e92b7934f96b34cb4ee1d59435016ac752d8"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 54,
+        "line_sha256": "11a3080557235b5a9e92bfe2185ddd23adfe41a84f7ebeaf1c8b4dbbd44b7d52"
+      },
+      {
+        "anchor": "recordCase",
+        "line": 55,
+        "line_sha256": "a9f93c70e7272a3f2dd6df25f6244f5192528c84f9f529e9e93d1359bdd24a7c"
+      },
+      {
+        "anchor": "function runRecorded",
+        "line": 20,
+        "line_sha256": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1"
+      },
+      {
+        "anchor": "PART-delete-PIN",
+        "line": 32,
+        "line_sha256": "d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"
+      },
+      {
+        "anchor": "TYPED-root",
+        "line": 43,
+        "line_sha256": "f79911460200bf0264206849bd901c6afdad0a60eec992e9276f11a87c82d041"
+      },
+      {
+        "anchor": "BUSY-then-drift-retry",
+        "line": 40,
+        "line_sha256": "4704c2b9003c3f7cb8151088b793a4b810d29c8faa0a4fe477fae37b651f1df5"
+      },
+      {
+        "anchor": "TIME-offset-equal",
+        "line": 36,
+        "line_sha256": "f30c9ed378b775d985fb7a1e850123d11eb2d452724ae6a9c4cd1a99dee3843d"
+      },
+      {
+        "anchor": "TIME-cutoff-minus1us",
+        "line": 37,
+        "line_sha256": "0ad33b74d14b070037e9ff0dcc1c15153fe2d9c19f69b88068214b79e403dd19"
+      },
+      {
+        "anchor": "TIME-import-before-asof1us",
+        "line": 38,
+        "line_sha256": "22597115ecbacd4a1fee8715fed35b9f62b968db20bff19f8125afca1ef2f9cd"
+      },
+      {
+        "anchor": "LOCK-parent-regularfile",
+        "line": 53,
+        "line_sha256": "2fab8767eccfa6b0daeefbc8ca10e92b7934f96b34cb4ee1d59435016ac752d8"
+      },
+      {
+        "anchor": "LOCK-metadata-writefail",
+        "line": 54,
+        "line_sha256": "11a3080557235b5a9e92bfe2185ddd23adfe41a84f7ebeaf1c8b4dbbd44b7d52"
+      },
+      {
+        "anchor": "MISSING-owned-cause",
+        "line": 55,
+        "line_sha256": "a9f93c70e7272a3f2dd6df25f6244f5192528c84f9f529e9e93d1359bdd24a7c"
+      }
+    ]
+  },
+  "shared_schema_unchanged": {
+    "root_required": [
+      "schema",
+      "owner",
+      "fixture_status",
+      "seed",
+      "source_tree",
+      "fixture_ref",
+      "helper_ref",
+      "original_case_authorities",
+      "expected_count",
+      "observed_case_count",
+      "missing_IDs",
+      "proof_view",
+      "execution",
+      "cases"
+    ],
+    "defs_required": {
+      "triple": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "location": [
+        "file",
+        "subtest_full_name",
+        "ID_declaration_line",
+        "API_call_line",
+        "assertion_lines"
+      ],
+      "errorFrame": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel"
+      ],
+      "error": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel",
+        "cause_chain",
+        "cause_identity_to_sentinel"
+      ],
+      "filePin": [
+        "path",
+        "exists",
+        "kind",
+        "bytes",
+        "sha256",
+        "device",
+        "inode",
+        "nlink"
+      ],
+      "runtime": [
+        "execPath",
+        "version",
+        "pid",
+        "argv",
+        "cwd"
+      ],
+      "timing": [
+        "utc_start",
+        "utc_end",
+        "elapsed_ns"
+      ],
+      "clock": [
+        "mode",
+        "injected_value",
+        "actual_producer_bound_at"
+      ],
+      "snapshot": [
+        "capture_point",
+        "files",
+        "expected_owned_leaves",
+        "foreign_lock"
+      ],
+      "delta": [
+        "created",
+        "removed",
+        "bytes_changed",
+        "sha_changed",
+        "inode_changed",
+        "expected_zero",
+        "assertion_passed"
+      ],
+      "expected": [
+        "outcome",
+        "code",
+        "critical",
+        "guard",
+        "callback_delta",
+        "same_error_identity_required",
+        "cause_code",
+        "same_cause_identity_required"
+      ],
+      "actual": [
+        "outcome",
+        "returned_type",
+        "returned_value_json",
+        "full_data_ref",
+        "error"
+      ],
+      "invocation": [
+        "entry",
+        "API_parameters_json",
+        "effect_present",
+        "effect_source_line",
+        "expected",
+        "actual",
+        "callback_before",
+        "callback_after",
+        "callback_delta",
+        "runtime",
+        "timing",
+        "clock",
+        "before",
+        "after",
+        "canonical_delta",
+        "owned_lock_cleanup",
+        "assertions_passed"
+      ],
+      "case": [
+        "finiteID",
+        "status",
+        "source",
+        "raw_location",
+        "setup",
+        "baseline",
+        "mutation",
+        "reseal",
+        "invocations",
+        "cleanup_after_receipt"
+      ],
+      "execution": [
+        "selected_run_count",
+        "command_argv",
+        "command_pid",
+        "cwd",
+        "runtime_version",
+        "timing",
+        "stdout_ref",
+        "stderr_ref",
+        "exit_code",
+        "actual_footer",
+        "source_changed_after_run"
+      ],
+      "proofView": [
+        "source_root",
+        "view_root",
+        "regular_copy_only",
+        "hardlinks",
+        "symlinks",
+        "source_patch_stub_or_redirect",
+        "source_before_manifest_ref",
+        "view_before_manifest_ref",
+        "view_after_manifest_ref",
+        "source_after_manifest_ref",
+        "historical_U1_before_manifest_ref",
+        "historical_U1_after_manifest_ref",
+        "all_transitive_inputs_sealed"
+      ]
+    },
+    "new_schema_fields": 0
+  },
+  "initial_narrow_evidence_retained": {
+    "U2_PASS": 33,
+    "U2_FAIL": 4,
+    "F_PASS": 39,
+    "original_native_author_evidence": 68,
+    "independent_reviews_consumed_each": 1,
+    "targeted_fix_used_each": 0,
+    "U1_and_integration_budget_reset": false
+  },
+  "current_task_operations": {
+    "product_source_writes": 0,
+    "test_writes": 0,
+    "product_execution": 0,
+    "selected_runs": 0,
+    "seed": 0,
+    "Cloud": 0,
+    "refs": 0,
+    "new_WT": 0
+  },
+  "graph_coverage": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "paths": [
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "status": "excluded",
+        "freshness": "missing"
+      },
+      {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "status": "excluded",
+        "freshness": "missing"
+      },
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.mjs",
+        "status": "excluded",
+        "freshness": "missing"
+      },
+      {
+        "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "status": "excluded",
+        "freshness": "missing"
+      }
+    ],
+    "source_fallback": "Current candidate WT files and RootR2 immutable reviews; no reindex."
+  },
+  "metadata_created_at": "2026-10-24T13:11:34.082Z",
+  "metadata_readback": {
+    "sealed_at": "2026-10-24T13:12:48.411832+00:00",
+    "root_HEAD_unchanged": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "four_readonly_source_pins_unchanged": true,
+    "seventeen_authorities_unchanged": true,
+    "prefix12820_exact": true,
+    "shared_schema_original_sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+    "own_documents": [
+      {
+        "path": "U2-R1-author-task.md",
+        "bytes": 3203,
+        "sha256": "2390eba14105e5abca7a816b8e19c435c157d44e93ff3c501491d9ca1d771df3"
+      },
+      {
+        "path": "F-R1-author-task.md",
+        "bytes": 3327,
+        "sha256": "8b6c2d74af797024319ed5ae71feba9aa0be4e561a06f881a5eced2db56dc8a8"
+      },
+      {
+        "path": "proof-contract-and-anchor-map.md",
+        "bytes": 5538,
+        "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e"
+      }
+    ],
+    "product_or_test_execution": 0,
+    "source_or_test_writes": 0,
+    "seed_Cloud_refs_WT_operations": 0,
+    "both_selected_released": false
+  }
+}

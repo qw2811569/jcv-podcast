@@ -1,0 +1,98 @@
+{
+  "at_utc": "2026-10-24T19:50:11.852954+00:00",
+  "seeds": {
+    "Core": {
+      "schema": "user-approved-recovery-docs-only-seed/v1",
+      "owner": "Core",
+      "at_utc": "2026-10-24T19:50:08.323644+00:00",
+      "seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "tree": "59c17a2de35d0b3e42c6e8d04bf34a71bde6a7aa",
+      "branch": "p3/calendar-core-recovery-20261025",
+      "parent": "21211305270c9a3e7e13602bc04903e27f53b554",
+      "changed_paths_exact": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "source_test_fixture_and_all_other_authorities_unchanged": true,
+      "rules_docs": [
+        {
+          "path": "AGENTS.md",
+          "bytes": 3721,
+          "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+          "git_blob": "d5eb1165ed0da119fe6aa027b45ff5f5b3779a8d",
+          "authority_source": "/home/chenkuichen/app/jcv-podcast/AGENTS.md"
+        },
+        {
+          "path": "CLAUDE.md",
+          "bytes": 2183,
+          "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+          "git_blob": "72834d846524f416fd6e03b2034583deafa6c4ea",
+          "authority_source": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md"
+        }
+      ],
+      "native_remote_readback": "2ccbd5b949581a8cba8df4d620d62fceb800a355\trefs/heads/p3/calendar-core-recovery-20261025\n",
+      "owner_approval_call": "call_2481c44989f8421297485175da393187",
+      "old_ERROR_and_commands_UNKNOWN_preserved": true,
+      "new_worktrees": 0,
+      "physical_source_adoption": false,
+      "root_product_hand_edits_tests": 0,
+      "source_accepted": false,
+      "all_final_gates_held": true
+    },
+    "R": {
+      "schema": "user-approved-recovery-docs-only-seed/v1",
+      "owner": "R",
+      "at_utc": "2026-10-24T19:50:11.816469+00:00",
+      "seed": "4b9718f1d685edfaaf9d081a4b267917fa3fcbbb",
+      "tree": "bc32301d12d2104dc50f250c0ce5b6fad8b1f346",
+      "branch": "p3/s2-r-recovery-20261025",
+      "parent": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+      "changed_paths_exact": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "source_test_fixture_and_all_other_authorities_unchanged": true,
+      "rules_docs": [
+        {
+          "path": "AGENTS.md",
+          "bytes": 3721,
+          "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+          "git_blob": "d5eb1165ed0da119fe6aa027b45ff5f5b3779a8d",
+          "authority_source": "/home/chenkuichen/app/jcv-podcast/AGENTS.md"
+        },
+        {
+          "path": "CLAUDE.md",
+          "bytes": 2183,
+          "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+          "git_blob": "72834d846524f416fd6e03b2034583deafa6c4ea",
+          "authority_source": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md"
+        }
+      ],
+      "native_remote_readback": "4b9718f1d685edfaaf9d081a4b267917fa3fcbbb\trefs/heads/p3/s2-r-recovery-20261025\n",
+      "owner_approval_call": "call_2481c44989f8421297485175da393187",
+      "old_ERROR_and_commands_UNKNOWN_preserved": true,
+      "new_worktrees": 0,
+      "physical_source_adoption": false,
+      "root_product_hand_edits_tests": 0,
+      "source_accepted": false,
+      "all_final_gates_held": true
+    }
+  },
+  "before": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "all3HEAD2index_preserved": true,
+  "new_author_tasks": 0,
+  "source_accepted": false
+}

@@ -1,0 +1,54 @@
+--- once-v2.py@87990a294eae1b93f0e5d528b6bff1171908e36994d5e5a802712b882c0bd4a2
++++ once-v3.py@233bc1138aadba6b7295afb9762c6acb74844fc90f43217b8b96dcdf086499e9
+@@ -13,10 +13,16 @@
+ import sys
+ import time
+ from datetime import datetime, timezone
++from types import MappingProxyType
+ 
+ ROOT = Path('/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024')
+ BASE = ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review'
+-PACKETS = ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch'
++PACKET_ROOTS = MappingProxyType({
++    'V': ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review',
++    'S-A': ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review',
++    'S-B': ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review',
++    'S-C': ROOT / 'podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review',
++})
+ CWD = Path('/home/chenkuichen/app/jcv-podcast')
+ SESSION = Path('/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl')
+ SESSION_ID = '05a23126-0698-47a3-a147-e0cd01493812'
+@@ -507,7 +513,8 @@
+ 
+ 
+ def admit(owner):
+-    need(Path(__file__).resolve() == BASE / 'once-v2.py', 'HELPER_WRONG_LOCATION')
++    need(Path(__file__).resolve() == BASE / 'once-v3.py', 'HELPER_WRONG_LOCATION')
++    need(owner in PACKET_ROOTS, 'PACKET_OWNER_MISMATCH')
+     directory = BASE / owner
+     need(directory.is_dir() and directory.resolve(strict=True) == directory, 'OWNER_DIRECTORY_MISSING')
+     raw_release, release_pin = regular(directory / 'root-release.json')
+@@ -518,12 +525,12 @@
+     need(release['schema'] == 'C02-S2-root-pi-stdin-review-release/v1' and
+          release['decision'] == 'ROOT_NAMED_RUN_ONCE' and release['owner'] == owner and
+          type(release['at_utc']) is str and release['at_utc'], 'ROOT_RELEASE_REQUIRED')
+-    helper, _ = regular(BASE / 'once-v2.py')
++    helper, _ = regular(BASE / 'once-v3.py')
+     need(sha(helper) == release['helper_sha256'], 'HELPER_RELEASE_PIN_MISMATCH')
+     closed(release['packet'], ['path', 'bytes', 'sha256'], 'PACKET_PIN_KEYS')
+     need(type(release['packet']['path']) is str, 'PACKET_PATH_TYPE')
+     path = Path(release['packet']['path'])
+-    need(path.is_absolute() and path.is_relative_to(PACKETS / owner), 'PACKET_OWNER_MISMATCH')
++    need(path.is_absolute() and path == PACKET_ROOTS[owner] / 'packet.md', 'PACKET_OWNER_MISMATCH')
+     packet, packet_pin = regular(path)
+     pin(packet, {k: release['packet'][k] for k in ('bytes', 'sha256')}, 'PACKET_PIN_MISMATCH')
+     stdin, stdin_pin = regular(directory / 'actualstdin.txt')
+@@ -555,7 +562,7 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument('owner', choices=['M', 'T', 'X'])
++    parser.add_argument('owner', choices=list(PACKET_ROOTS))
+     owner = parser.parse_args().owner
+     lock_fd, lock_identity, proc, output = None, None, None, None
+     failures, stream_pins, session_pins = [], {}, {}

@@ -1,0 +1,12 @@
+{
+  "pid": 3747163,
+  "at": "2026-10-24T03:41:08.714315+00:00",
+  "scope": "own initial read-only static closure builder only",
+  "action": "SIGTERM",
+  "reason": "generic JSON ref walk expanded beyond bounded sparse recommendation; preserve completed75pinreadback, rerun bounded source/path inventory; no WT/copy/source changes",
+  "completed_outputs": [
+    "forward-source-pins.json",
+    "shared-two-accepted.diff"
+  ],
+  "no_runtime_tests": true
+}

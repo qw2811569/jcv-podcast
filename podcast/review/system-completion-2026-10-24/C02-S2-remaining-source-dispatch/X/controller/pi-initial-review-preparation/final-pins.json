@@ -1,0 +1,68 @@
+{
+  "schema": "remaining-first-review-final-pins/v1",
+  "owner": "X",
+  "at_utc": "2026-10-24T17:45:24.646519+00:00",
+  "status": "PREPARED_NOT_SENT",
+  "packet_sha256": "721e2633bb7f36be9ae00cc1223aa027e3fbc0676f5eb4b853dbcb9104b25cb0",
+  "packet_bytes": 121278,
+  "packet_plus_header_limit": 125000,
+  "maximum_Root_header_bytes": 3722,
+  "files": {
+    "all-owned-version-pins.json": {
+      "bytes": 1715,
+      "sha256": "cd7e04f9743b7f9b5ab303b04778e8bcee0395058062c22ee74c3b19b129271e"
+    },
+    "context-range-map.json": {
+      "bytes": 10655,
+      "sha256": "9bfef9cb0fd60f7466589cc8712f920307954ea23e61855d79ab3ddfb5679eed"
+    },
+    "final-reading-map.json": {
+      "bytes": 6322,
+      "sha256": "6a3e7431c9a2a582b372a5753f0d4c2204f4edc55542ccfd1577d5602b9422a2"
+    },
+    "final-reading-map.md": {
+      "bytes": 1960,
+      "sha256": "a1e7d5ad807d50f6fa639682f4196841c6f5d1ebf0960391a6b7d12e7a07465f"
+    },
+    "final-review-preface.txt": {
+      "bytes": 1495,
+      "sha256": "2afe321c9dd6152c6f1e949f72471b27894dc74a91c626cc3ff57e3c1c4e29ec"
+    },
+    "native-evidence-facts.json": {
+      "bytes": 1688,
+      "sha256": "26bdeceeff0be5d1301ad9b99cf83959e8377cd847c98ec251e6b020413728da"
+    },
+    "reading-map.json": {
+      "bytes": 5149,
+      "sha256": "be0217340f385a30c3f8aed52982d26cf1a06f205c582444a4dbcca44f8de378"
+    },
+    "review-footer.txt": {
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    },
+    "review-preface.txt": {
+      "bytes": 1444,
+      "sha256": "f3513009fa340c673cd0a62f6ffa6528e5cf913285df0979f3ae74083628fc82"
+    },
+    "root-limit-clarification.json": {
+      "bytes": 2767,
+      "sha256": "658a1f673a5ce2585cbe7d8fafdce58cde314bd73588793a21f618370c0e01f0"
+    },
+    "source-context-completion.txt": {
+      "bytes": 65465,
+      "sha256": "eade856a68dcdf2565fc56183330de5289f0c054d41c5cf1d461a300861be6b6"
+    },
+    "supplied-text-initial-review.SIZE_CONFLICT.txt": {
+      "bytes": 121227,
+      "sha256": "e955a97ee30641a0721a72c4bf0d43f59c0e96c027c1b0a05a513d7a611ef93c"
+    },
+    "supplied-text-initial-review.txt": {
+      "bytes": 121278,
+      "sha256": "721e2633bb7f36be9ae00cc1223aa027e3fbc0676f5eb4b853dbcb9104b25cb0"
+    }
+  },
+  "required_byte_assertions": "full active WO exact; all U3 exact; all first draft context exact; new-side actual positions exact; all requested source spans exact; every source version pin matches exact Git/native blob",
+  "model_Pi_Cloud_calls": 0,
+  "product_test_executions": 0,
+  "source_test_index_refs_writes": 0
+}

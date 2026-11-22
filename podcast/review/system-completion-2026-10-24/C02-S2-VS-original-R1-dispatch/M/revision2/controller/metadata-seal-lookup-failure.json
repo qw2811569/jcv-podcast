@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-10-24T18:53:54.119549+00:00",
+  "phase": "post-compose metadata submit-plan lookup",
+  "error": "M original controller has no submit-plan.NOT-EXECUTED.json; initial native argv available in remaining-source-dispatch/M/controller/submit.argv.json",
+  "actual_prompt_already_valid": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/actual-author-prompt.md",
+    "bytes": 91586,
+    "sha256": "fff095c475d3cc34f3245cc11bdd4e3911d2a22cea2674975b9bba81f4a49856"
+  },
+  "official_compose_invocations": 1,
+  "recompose": 0,
+  "product_or_author_R1_failure": false,
+  "models_tests_submit": 0,
+  "resolution": "derive planned prefix from original native M initial argv; finish existing successful compose without replay"
+}

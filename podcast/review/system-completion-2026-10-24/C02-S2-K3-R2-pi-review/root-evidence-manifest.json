@@ -1,0 +1,102 @@
+{
+  "schema": "root-seal-for-original-pi-review/v1",
+  "at": "2026-10-24T07:21:56.917591+00:00",
+  "source": "original05a completed review plus root transport receipts",
+  "pi_native_final": "2026-10-24T07:08:36.704Z",
+  "source_acceptance": false,
+  "note": "Root seal includes original evidence-manifest.json and completed transport receipts; all original Pi files remain unchanged.",
+  "files": [
+    {
+      "path": "L4-descendant.json",
+      "bytes": 315,
+      "sha256": "0d256c7d5cf97a08ca9bd871b19664551cd4e840344f8880c04cdc049dc14c7d"
+    },
+    {
+      "path": "after.json",
+      "bytes": 5564,
+      "sha256": "e984364db09e2020ab4e5af22dbb5e970804b91aac47bec209559bf243a41b7a"
+    },
+    {
+      "path": "before.json",
+      "bytes": 5529,
+      "sha256": "82d214d7a60d57f92c6948c8e9e9b46ad82ebfa412a4c01ca8984123362e0f10"
+    },
+    {
+      "path": "coordinate.py",
+      "bytes": 4963,
+      "sha256": "3b876bc2b15cceb580bf079bd2cabd5e03b20cc9da11ab4b5a6d0f7772fea2e8"
+    },
+    {
+      "path": "evidence-manifest.json",
+      "bytes": 1843,
+      "sha256": "b0234f734cd784aea4561eb98e98cc2e285eb238ae25d87011ef182e0ebf0f8a"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 1405,
+      "sha256": "f3301032aa257042a40c92e90e8f2dd671dcf65bd640da56bce01be885278fa9"
+    },
+    {
+      "path": "mcp-envelope.json",
+      "bytes": 2384,
+      "sha256": "5fa2287cfba89a91bb82939ce7afa42457226be7b9f2da4e97a33a98134accaf"
+    },
+    {
+      "path": "native-public-final.md",
+      "bytes": 1076,
+      "sha256": "26044d695fbddd9d76da6180b262016d3ee9a2ef267067463e18807296dd854a"
+    },
+    {
+      "path": "owned-groups.json",
+      "bytes": 1042,
+      "sha256": "21f5c98270ace05530659f4bdf0aa785a2cb4765edebf37c66a082ab3615bdcd"
+    },
+    {
+      "path": "probe.mjs",
+      "bytes": 7582,
+      "sha256": "ab1f63517c3cee0f5621e7e667ef4b6ff8533cd83945866938b10de016da01b9"
+    },
+    {
+      "path": "probe.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "probe.stdout",
+      "bytes": 1691,
+      "sha256": "c47ba307830575106b4af0901558f9f90b3425bc4febe5ae77396ec3c338b42f"
+    },
+    {
+      "path": "reference-stream-pins.json",
+      "bytes": 3284,
+      "sha256": "59f919f753d057c6dfdf29a636e0a1d75e4ba2f61a7a191b002c846bff93aad0"
+    },
+    {
+      "path": "report.md",
+      "bytes": 8575,
+      "sha256": "57fd82e5462eaeada6a46e3c82624af2f9ee8e53309a758e240662508853b222"
+    },
+    {
+      "path": "results.json",
+      "bytes": 3875,
+      "sha256": "42781fdcf6ea27d16dfc350bc0d7c0e590a7236b7d87dfc3d3a55339581e4ccd"
+    },
+    {
+      "path": "root-decision.json",
+      "bytes": 601,
+      "sha256": "6045d085faeb740902a3efdd2da0ccc2e891de2bd18f69967aeded47a38ae124"
+    },
+    {
+      "path": "root-prompt.txt",
+      "bytes": 3974,
+      "sha256": "81a4d3fd25e7f6f3a919d4da02ec4bd56ced72e5b839ea9282074fd5638db609"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 1218,
+      "sha256": "6359d42a3b0f8acb9a1df855c18d2bf1e86b1212d2e5eb0616cef6ca6e6e747e"
+    }
+  ],
+  "original_pi_manifest_checked": 13,
+  "before_after_identity_exact_count": 17
+}

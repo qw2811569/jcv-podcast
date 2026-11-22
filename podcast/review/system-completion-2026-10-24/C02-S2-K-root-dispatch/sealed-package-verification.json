@@ -1,0 +1,28 @@
+{
+  "schema": "c02-s2-k-root-sealed-review/v1",
+  "at": "2026-10-24T05:14:01.425444+00:00",
+  "status": "VERIFIED_FOR_EXPLICIT_ROOT_RELEASE",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "manifest": {
+    "bytes": 1794,
+    "sha256": "cff2c61457ac3464d4dd7f4c9a57445e27a78bcb50bb1a40f7f08994240bd61c"
+  },
+  "sealed_files_exact": 6,
+  "source_test_protected_exact": 101,
+  "source_test_protected_unique": 97,
+  "original_references_exact": 16,
+  "official_inputs_and_receipts_exact": true,
+  "existing_source_hunks": 4,
+  "new_source": 1,
+  "modifiable_existing_tests": 2,
+  "focused_unique_test_files": 10,
+  "all_within_original_product_allowlist": true,
+  "root_addendum": [
+    "Apply original weekday requirements for the caller and purpose; do not introduce a blanket Friday restriction to unrelated recording-known-facts callers. Original financial selection/day gates remain for V.",
+    "Unsafe async callback protection is the cooperative source/API contract; do not claim prevention of arbitrary malicious code effects after callback execution. Normal compiled callers must use synchronous initiation and release before await."
+  ],
+  "source_tests_run": 0,
+  "source_accepted": false,
+  "controller_authorship": false,
+  "previous_partial_adopted": false
+}

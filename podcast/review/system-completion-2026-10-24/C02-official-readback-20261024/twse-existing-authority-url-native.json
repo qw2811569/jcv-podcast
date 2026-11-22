@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-24T01:55:00.844667+00:00",
+  "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf",
+  "source": "existing accepted closure-witness.mjs exact official URL; no endpoint or ID inferred",
+  "method": "GET",
+  "timeoutSeconds": 30,
+  "status": 200,
+  "contentType": "application/pdf",
+  "bytes": 113085,
+  "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+  "finalUrl": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf",
+  "body": "twse-existing-authority-url-native.body",
+  "nativeExpectedHashExact": true
+}

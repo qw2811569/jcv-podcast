@@ -1,0 +1,15 @@
+{
+  "schema": "S2-original-R1-candidate-author-receipt/v1",
+  "at_utc": "2026-10-24T17:51:51.365453+00:00",
+  "source": {
+    "repository": "github.com/qw2811569/jcv-podcast.git",
+    "branch": "p3/s2-consumer-initial-source-20261025",
+    "seed": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+    "tree": "098de08df19a36ef998c00cc557c835a8a651417",
+    "parent": "5af50c29b1391e99cf8d309ae2acbcc87597a45d"
+  },
+  "identity": "20 complete exact original M/T/R/X native blobs; each owner still only own original allowlist. All other source and old negative evidence inherited unchanged. No Root/K2 physical adoption or tests.",
+  "boundary": "All 4 initial diffs lacked author runtime/TAP/normal/two-OS streams; absence is not proof no execution. T17/36 and R226/62 are public-final selfreports only. T initial Pi REJECT, other independent reviews separate; none source accepted. Each original R1 only after Root own report/map/current actual grant.",
+  "protected": "K2old4d64, K3a129, original P/Q/fixtures/official inputs and four legacy full functions remain unchanged; no c836/U1 failedprefix. B original R1 stays on separately frozen5af seed.",
+  "gates": "92/43rows/90/fullK2/C14/same-tree four required CI/native/formal all held. No writer/timer/app/provider operation."
+}

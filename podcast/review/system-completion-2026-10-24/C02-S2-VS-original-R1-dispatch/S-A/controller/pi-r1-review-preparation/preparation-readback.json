@@ -1,0 +1,262 @@
+{
+  "schema": "SA-Pi-R1-prepared-packet-readback/v1",
+  "at": "2026-10-24T16:53:15.097618+00:00",
+  "status": "PREPARE_ONLY_NOT_SENT_TO_PI",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/pi-r1-review-preparation/supplied-text-packet.txt",
+    "bytes": 112116,
+    "sha256": "92f859178bdbb258c7594069c87992fd093e9b0a24f4a2d6961b279025add670",
+    "under115000": true
+  },
+  "all29_sections_exact": true,
+  "sections": [
+    {
+      "label": "ROOT REVIEW CLARIFICATION",
+      "bytes": 467,
+      "sha256": "66df834e3b6d725a61548785f220837cacdb230c24e73c528296b1f7c679ec30",
+      "exact": true
+    },
+    {
+      "label": "FULL R1 WORKORDER",
+      "bytes": 17656,
+      "sha256": "18af8fdd2c8beb000c95e290b1b2e5af9b4770b6388c9c4082a5f1f17998632d",
+      "exact": true
+    },
+    {
+      "label": "FULL INITIAL PI REPORT",
+      "bytes": 6739,
+      "sha256": "73dbddaa874372af97679425b9da1d67709c14ac0f11b5f2ac88618a2c7cb41c",
+      "exact": true
+    },
+    {
+      "label": "ALL FOUR CHANGED PRODUCT HUNKS",
+      "bytes": 37371,
+      "sha256": "de64a87000df91b285f4d4449e143e6f923ed40a48518dfa1ca729446eb65e57",
+      "exact": true
+    },
+    {
+      "label": "ALL ONE CHANGED TEST HUNKS",
+      "bytes": 3064,
+      "sha256": "2b560e7c20f7ef04cb6737902d777ec494a153393f2ffa2cef0a5ddc74058527",
+      "exact": true
+    },
+    {
+      "label": "ACTUAL EXECUTION VERSION ARGV TIME EXIT",
+      "bytes": 628,
+      "sha256": "ac98f04fed1f25102923c69a60aef5614297afccb3e3c03b2a71263155658943",
+      "exact": true
+    },
+    {
+      "label": "SOURCE BEFORE RAW NO TIME FIELD",
+      "bytes": 1873,
+      "sha256": "a1ba2d3ed26bc6ad84ecdb456b7672688b74a9d9563968a75f1d00528003b8a3",
+      "exact": true
+    },
+    {
+      "label": "SOURCE AFTER RAW",
+      "bytes": 1846,
+      "sha256": "8b87d81bdae059459a7794ceb0bf6747aad75e5dbbbe62f060104a44651a5f2b",
+      "exact": true
+    },
+    {
+      "label": "AUTHOR NORMAL PROOF LIMIT ORIGINAL",
+      "bytes": 1060,
+      "sha256": "b0b8850f6fe415e6795eeec12be54096632df56d96b0300d570aa935bdb10600",
+      "exact": true
+    },
+    {
+      "label": "EFFECTS AND TWO OS MISSING ORIGINAL",
+      "bytes": 801,
+      "sha256": "8a5c3a56e3a4705be086db1e6d40d9f81f552da98aa3f18b95b8b81d07861ae1",
+      "exact": true
+    },
+    {
+      "label": "RAW FAILURE 60",
+      "bytes": 1709,
+      "sha256": "3a11f318c03336e6781bb553a6bb6745e09e5e9ce048a08da89766f0096f66d7",
+      "exact": true
+    },
+    {
+      "label": "RAW FAILURE 61",
+      "bytes": 1752,
+      "sha256": "db78c0d764608657c59a348b3e2aed570430f7c225a7bb720d72c93b1b7da899",
+      "exact": true
+    },
+    {
+      "label": "RAW FAILURE 62",
+      "bytes": 1633,
+      "sha256": "9270ad4cb0dc5b4933d59d13129384505d8846fdc3a084d13e76f2dd2484cb19",
+      "exact": true
+    },
+    {
+      "label": "TRUE RAW FOOTER",
+      "bytes": 102,
+      "sha256": "ec188d32cbe8e49f495ac6969202a751cfce3f4b60cd6d7448c293d103bd5a41",
+      "exact": true
+    },
+    {
+      "label": "TWO PRODUCTS THREE TESTS UNCHANGED SEED PINS",
+      "bytes": 925,
+      "sha256": "a7d89c4b8cd56428d9db437d3806bd2c3d20beacd8a916691c9a1f83ee0bc624",
+      "exact": true
+    },
+    {
+      "label": "TEN SAME VERSION PIN FACTS",
+      "bytes": 273,
+      "sha256": "b5d2e9a310a72eaabaef7bf155334c7c438d709180689989a5a52440885ebb5d",
+      "exact": true
+    },
+    {
+      "label": "CURRENT collect-editorial-intake.mjs 31-68",
+      "bytes": 2230,
+      "sha256": "bd407cc6b472d33c9024c3c4afad30a70330bdf669cc741511a2c3c292c8a0db",
+      "exact": true
+    },
+    {
+      "label": "CURRENT collect-editorial-intake.mjs 95-123",
+      "bytes": 1369,
+      "sha256": "5c5fd16fc61f043ed56c07509359ceb9fbe8c35940e16690ace0cb6d19121fad",
+      "exact": true
+    },
+    {
+      "label": "CURRENT collect-editorial-intake.mjs 263-412",
+      "bytes": 5836,
+      "sha256": "a7e2f6a1a164df6a11052c3cebedeb336b3f6bf845fffbddbe9cbe2763a54413",
+      "exact": true
+    },
+    {
+      "label": "CURRENT collect-editorial-intake.mjs 697-734",
+      "bytes": 2077,
+      "sha256": "2ad84fc2438c7d1a61c0c60541f1d34e1b7f6fc3287ee0bdb1c2f5b6edfe127c",
+      "exact": true
+    },
+    {
+      "label": "CURRENT collect-market-pack.mjs 45-145",
+      "bytes": 5463,
+      "sha256": "55492e4ebcd65a6d3c60a13d8695e0ef5dd19ae9aa9c6c924bcddf0a8dbfd8cc",
+      "exact": true
+    },
+    {
+      "label": "CURRENT check-market-pack.mjs 28-83",
+      "bytes": 4126,
+      "sha256": "88f1904136d7761c0d682f534e9b7c79483aac071df013b467c7607a78c10347",
+      "exact": true
+    },
+    {
+      "label": "CURRENT check-editorial-intake.mjs 35-58",
+      "bytes": 842,
+      "sha256": "917dc45fa120c710a02e127b92709e1629e5c10f1319f464057e29e9904bf719",
+      "exact": true
+    },
+    {
+      "label": "CURRENT check-editorial-intake.mjs 952-1067",
+      "bytes": 4544,
+      "sha256": "2c11ed2316c2a5ac0753f3bbacf0e972dfcbba2a9c6210cf0a78c97a792f3ef8",
+      "exact": true
+    },
+    {
+      "label": "CURRENT lib/editorial-intake.mjs 241-276",
+      "bytes": 1311,
+      "sha256": "e4eed07277c1aec5f1c1b9997a4ab795b758bb45f00bde6d8c8a532092f8d026",
+      "exact": true
+    },
+    {
+      "label": "CURRENT lib/editorial-intake.mjs 422-458",
+      "bytes": 1520,
+      "sha256": "64d7a4c361b4b55afee6295d6b4a685f572557f8c98b746e7ed6c1e9706ae60b",
+      "exact": true
+    },
+    {
+      "label": "CURRENT lib/editorial-intake.mjs 613-617",
+      "bytes": 105,
+      "sha256": "dfefd232e7e62c510dbc78482cbaa496f0c019964496e93ed229d40ec8ed65f5",
+      "exact": true
+    },
+    {
+      "label": "CURRENT lib/editorial-intake.mjs 640-667",
+      "bytes": 1173,
+      "sha256": "a3cf5e820593db85ab9fedd0187bdcf063afe0879cd93d58c75ff4e86e6361ec",
+      "exact": true
+    },
+    {
+      "label": "CURRENT lib/editorial-intake.mjs 741-779",
+      "bytes": 1399,
+      "sha256": "7b769e7f6c49163749cbe0b95607caea150e56719d1dcaf4afdf74104756cf74",
+      "exact": true
+    }
+  ],
+  "source10_native_and_executed_exact": [
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 41818,
+      "sha256": "fac5aa05526efaea738f107e70d84f14ca0accc3bedb49f03c7de48d4c0b0025",
+      "origin": "native_changed"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 42567,
+      "sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104",
+      "origin": "native_changed"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 32640,
+      "sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a",
+      "origin": "native_changed"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "origin": "unchanged_seed_reference"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "origin": "unchanged_seed_reference"
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "bytes": 8176,
+      "sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec",
+      "origin": "native_changed"
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "bytes": 23278,
+      "sha256": "22db80fde72971d8c09aea19ec537b795ddacd8d75dd4d9f3c3a8ebefabff32d",
+      "origin": "native_changed"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "bytes": 7250,
+      "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164",
+      "origin": "unchanged_seed_reference"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "bytes": 19166,
+      "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf",
+      "origin": "unchanged_seed_reference"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "bytes": 27073,
+      "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2",
+      "origin": "unchanged_seed_reference"
+    }
+  ],
+  "source_before_has_no_time": true,
+  "unchanged_seed_two_source_three_tests_pins": 5,
+  "original_R1_used_and_stopped": true,
+  "ALS_evaluate_isolation_not_parameter_form": true,
+  "all_three_failure_blocks_preserved": true,
+  "no_assumption_fixture_only": true,
+  "Pi_calls": 0,
+  "new_models": 0,
+  "product_edits": 0,
+  "product_tests": 0,
+  "index_edits": 0,
+  "product_apply": 0
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "git",
+    "check-ignore",
+    "-v",
+    "--",
+    ".tmp/storage-unique-preserved-20261024/",
+    ".tmp/storage-unique-preserved-20261024/example/raw/error.log"
+  ],
+  "exit_code": 0,
+  "stdout": ".gitignore:21:/.tmp/\t.tmp/storage-unique-preserved-20261024/\n.gitignore:21:/.tmp/\t.tmp/storage-unique-preserved-20261024/example/raw/error.log\n",
+  "stderr": "",
+  "private_base_exists": false,
+  "proposed_parent_mode": "0700",
+  "proposed_raw_manifest_mode": "0600",
+  "archive_created": false
+}

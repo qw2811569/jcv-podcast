@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-24T06:40:51.231449+00:00",
+  "euid": 0,
+  "aliases_examined": 1270,
+  "inbound_aliases": [],
+  "alias_errors": [],
+  "pids": 380,
+  "external_process_matches": [],
+  "own_audit_matches": [],
+  "permission_errors": [],
+  "nonapplicable_or_vanished": 340,
+  "live_launcher_inputs": [],
+  "raw_env_argv_saved": false
+}

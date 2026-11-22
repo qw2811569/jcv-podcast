@@ -1,0 +1,26 @@
+{
+  "owner": "Core",
+  "task_id": "task_e_6add010f113c8323b17e0593934608b1",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add010f113c8323b17e0593934608b1"
+  ],
+  "pid": 163426,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T19:22:00.854739+00:00",
+  "started_at_ns": 1792869720854721810,
+  "completed_at_utc": "2026-10-24T19:22:01.569045+00:00",
+  "completed_at_ns": 1792869721568905427,
+  "elapsed_ns": 714183617,
+  "exit": 1,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/status-002.stdout",
+  "stdout_bytes": 83,
+  "stdout_sha256": "1746820966588166d85b6bf22eb286613176dc0f2d63c03d8c0061b95baa2cc7",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/status-002.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[ERROR] Complete core proof submission process",
+  "READY": false
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T15:51:21.436504+00:00",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "base_bytes": 83679,
+  "base_sha256": "1e88fad4e7ed581086665d17fc918049b851f6334923a45724d544d17e39e4fa",
+  "prompt_bytes": 84097,
+  "prompt_sha256": "40343b94a684824b74c6c546e8898a014e1edd7f0381475d2fc6606514063510",
+  "tools_allowed": false,
+  "review_number": 1,
+  "source_accepted": false
+}

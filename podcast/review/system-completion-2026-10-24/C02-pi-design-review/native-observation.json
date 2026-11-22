@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-24T01:19:59.697985+00:00",
+  "pid_exists": true,
+  "open_log_fds": [],
+  "matching_thread_filename_sessions": [
+    {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+      "bytes": 1701741,
+      "mtime": 1792804787.0725133
+    }
+  ],
+  "output_files": []
+}

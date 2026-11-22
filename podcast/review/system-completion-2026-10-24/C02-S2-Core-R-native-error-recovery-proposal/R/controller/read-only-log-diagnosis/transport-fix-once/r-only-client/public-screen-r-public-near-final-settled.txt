@@ -1,0 +1,3 @@
+│  [READY] Execute owner╭Details: Recover original R scope errors  • 100%──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮                       │
+│  +7452/−17 • 17 files │  Conversation                                                                                                                                                                                │                       │
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : Set Env  n : New Task  q: Quit

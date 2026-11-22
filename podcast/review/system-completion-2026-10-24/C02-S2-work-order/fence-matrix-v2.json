@@ -1,0 +1,699 @@
+{
+  "schema": "c02-s2-fence-proof-obligations/v2",
+  "status": "PROPOSED_FOR_ORIGINAL_PI_NOT_RUN",
+  "rows": [
+    {
+      "id": "F01",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "mainline preflight → calendar CLI --write → forward append",
+      "owned_paths": [
+        "podcast/tools/podcast-mainline-preflight-trigger.sh",
+        "podcast/tools/prepare-research-mainline-calendar.mjs",
+        "podcast/tools/lib/closure-witness.mjs"
+      ],
+      "existing_outer": "producer lock if caller owns; no new job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "append content-addressed G (both issuer refs re-read)",
+      "independent_observables": "bundle tree hashes/inodes; create/link syscall count",
+      "positive_case": "C02-S2-F01-normal-real-caller",
+      "negative_case": "C02-S2-F01-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F02",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "calendar CLI --write → binding creation",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer; append finished before binding leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only content-addressed B blob",
+      "independent_observables": "B blob bytes/inode; source generations inventory",
+      "positive_case": "C02-S2-F02-normal-real-caller",
+      "negative_case": "C02-S2-F02-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F03",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "calendar producer → episode fixed binding pin",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only episode pin/companion; existing identical is no-op",
+      "independent_observables": "episode pin inode/SHA; no mutable latest",
+      "positive_case": "C02-S2-F03-normal-real-caller",
+      "negative_case": "C02-S2-F03-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F04",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "post-close → collect-market-pack → writeMarketPackDraft",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/collect-market-pack.mjs",
+        "podcast/tools/lib/recording-market-pack.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "draft and typed companion local write; downloads outside leaf",
+      "independent_observables": "draft+receipt paths/inodes; raw proof separate",
+      "positive_case": "C02-S2-F04-normal-real-caller",
+      "negative_case": "C02-S2-F04-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F05",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "post-close checker → canonical market pack promotion",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-market-pack.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "checked draft→canonical pack plus companion after true dual-market checker",
+      "independent_observables": "canonical and receipt pair SHA/inode; no fake10/23 row",
+      "positive_case": "C02-S2-F05-normal-real-caller",
+      "negative_case": "C02-S2-F05-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F06",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "preclose/postclose/late → editorial collector commitPreparedSnapshot",
+      "owned_paths": [
+        "podcast/tools/collect-editorial-intake.mjs",
+        "podcast/tools/lib/editorial-intake.mjs",
+        "podcast/tools/check-editorial-intake.mjs"
+      ],
+      "existing_outer": "existing collector ownership; preserve new-only",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each supported snapshot commit and companion; parameterize 3 phases",
+      "independent_observables": "all three snapshot trees; rollback/no-overwrite markers",
+      "positive_case": "C02-S2-F06-normal-real-caller",
+      "negative_case": "C02-S2-F06-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F07",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "run-slot → actual Python scanner start",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "existing slot/producer ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn of scanner into isolated stage only",
+      "independent_observables": "real child PID/count + inherited B/G transport; no canonical writes",
+      "positive_case": "C02-S2-F07-normal-real-caller",
+      "negative_case": "C02-S2-F07-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    },
+    {
+      "id": "F08",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "run-slot scanner result → scan promotion",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "existing slot/producer ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verified staged scanner output plus companion→canonical",
+      "independent_observables": "scan metadata market_as_of/sessions/B; canonical SHA/inode; child stage separately",
+      "positive_case": "C02-S2-F08-normal-real-caller",
+      "negative_case": "C02-S2-F08-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F09",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "prepare-reveal-inputs → definition lock",
+      "owned_paths": [
+        "podcast/tools/prepare-reveal-inputs.mjs"
+      ],
+      "existing_outer": "existing caller ownership; source leaf if direct",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "source+target bindings checked then definition/reveal output",
+      "independent_observables": "source B and target B separately; definitionlock SHA/inode",
+      "positive_case": "C02-S2-F09-normal-real-caller",
+      "negative_case": "C02-S2-F09-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F10",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "author/checkpoint → promote-audience-brief",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-audience-brief.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "audience canonical and marker/receipt pair; checkpoint closed trading day refused",
+      "independent_observables": "audience/marker/receipt full before/after; old announcement dates unchanged",
+      "positive_case": "C02-S2-F10-normal-real-caller",
+      "negative_case": "C02-S2-F10-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F11",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "handoff → promote-friday-events",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-friday-events.mjs"
+      ],
+      "existing_outer": "existing handoff/writer ownership; direct uses source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "event-review/event-forward atomic pair (no mutable ambient event fallback)",
+      "independent_observables": "both canonical files, pair temp/rollback outcome, source role/date checks",
+      "positive_case": "C02-S2-F11-normal-real-caller",
+      "negative_case": "C02-S2-F11-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F12",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "delivery → accepted audience revision",
+      "owned_paths": [
+        "podcast/tools/lib/audience-brief-revision.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "revision record then current pointer under existing CAS rules",
+      "independent_observables": "revision+pointer inventory/inodes; C06 receipt content exact",
+      "positive_case": "C02-S2-F12-normal-real-caller",
+      "negative_case": "C02-S2-F12-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F13",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "handoff → prepare-cowork-materials normal CLI",
+      "owned_paths": [
+        "podcast/tools/run-cowork-handoff.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs"
+      ],
+      "existing_outer": "existing handoff ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each durable material port/receipt group; preserve consumed freeze",
+      "independent_observables": "material tree and companion SHA; late unbound docs not adopted",
+      "positive_case": "C02-S2-F13-normal-real-caller",
+      "negative_case": "C02-S2-F13-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F14",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "handoff → build research brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "research writeBriefAtomic + binding companion",
+      "independent_observables": "research JSON/Markdown/receipt inode/SHA; required_inputs reconstruction",
+      "positive_case": "C02-S2-F14-normal-real-caller",
+      "negative_case": "C02-S2-F14-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F15",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "handoff → build writing brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "writing writeBriefAtomic + binding companion",
+      "independent_observables": "writing JSON/Markdown/receipt; frozen inputs immutable",
+      "positive_case": "C02-S2-F15-normal-real-caller",
+      "negative_case": "C02-S2-F15-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F16",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "normal author context CLI/export → actual output",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-author-context.mjs"
+      ],
+      "existing_outer": "original author guard when present; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "context output; critical binding failures never optional projection gaps",
+      "independent_observables": "context file and machine identity B/G; root/episode/ref negative0",
+      "positive_case": "C02-S2-F16-normal-real-caller",
+      "negative_case": "C02-S2-F16-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F17",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "author → freezeResearchSources → method snapshots/source freeze",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "synchronous method snapshot and source-freeze group; no helper source rebind",
+      "independent_observables": "method manifest/input snapshots + freeze hashes; C04/C08 pins",
+      "positive_case": "C02-S2-F17-normal-real-caller",
+      "negative_case": "C02-S2-F17-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F18",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "author stage → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each normal-profile source-dependent budget/attempt/state durable group",
+      "independent_observables": "budget/attempt/state monotonic diff at barrier; no rebuy",
+      "positive_case": "C02-S2-F18-normal-real-caller",
+      "negative_case": "C02-S2-F18-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F19",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "author runAuthorChild → actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall only; release source before child completion",
+      "independent_observables": "OS child PID/count; logs diagnostic list; later result adoption separate",
+      "positive_case": "C02-S2-F19-normal-real-caller",
+      "negative_case": "C02-S2-F19-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    },
+    {
+      "id": "F20",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "card job → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "per-stage budget/state counters before barrier; review caps unchanged",
+      "positive_case": "C02-S2-F20-normal-real-caller",
+      "negative_case": "C02-S2-F20-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F21",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "card job → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each protected actual spawn syscall",
+      "independent_observables": "real OS child PID/count; all later child waits outside source leaf",
+      "positive_case": "C02-S2-F21-normal-real-caller",
+      "negative_case": "C02-S2-F21-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    },
+    {
+      "id": "F22",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "card job → reviewed candidate canonical promotion",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical candidate/receipt adoption; staged result is not permission",
+      "independent_observables": "card canonical tree + receipts before/after; renderer unchanged",
+      "positive_case": "C02-S2-F22-normal-real-caller",
+      "negative_case": "C02-S2-F22-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F23",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "delivery → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "before-barrier consumption versus additional post-drift0; no cap reset",
+      "positive_case": "C02-S2-F23-normal-real-caller",
+      "negative_case": "C02-S2-F23-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F24",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "delivery → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall",
+      "independent_observables": "real child count/PID; no paid model/Notion during test",
+      "positive_case": "C02-S2-F24-normal-real-caller",
+      "negative_case": "C02-S2-F24-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    },
+    {
+      "id": "F25",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "delivery → recording-ready/adoption",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical recording adoption/receipt/state group",
+      "independent_observables": "canonical artifacts/acceptance state; r0/r1 consumption conserved",
+      "positive_case": "C02-S2-F25-normal-real-caller",
+      "negative_case": "C02-S2-F25-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F26",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "delivery → external dispatch initiation",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "delivery-local guarded client adapter wraps every actual client.call synchronous request initiation (create, each append batch, resume); save callback also fresh; await outside source leaf",
+      "independent_observables": "injected transport initiation counters for first create and later append/resume separately, actual PID; read-only trace native client.call->request Promise executor->stdin.write before first await; no external call",
+      "positive_case": "C02-S2-F26-normal-real-caller",
+      "negative_case": "C02-S2-F26-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "dispatch-start-only"
+    },
+    {
+      "id": "F27",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "web normal source → packet export",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original output-root/write-once CAS (no invented web outer lock)",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each packet copy/manifest publish under fixed source B",
+      "independent_observables": "packet/output inventory; source root remains readonly; authority untouched",
+      "positive_case": "C02-S2-F27-normal-real-caller",
+      "negative_case": "C02-S2-F27-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F28",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "web raw3 → context/subject creation",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "content-addressed context and subject creation for new request",
+      "independent_observables": "context/subject hashes; fixed authority roots; C08 identity preserved",
+      "positive_case": "C02-S2-F28-normal-real-caller",
+      "negative_case": "C02-S2-F28-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F29",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "web raw3 → O_EXCL reservation budget",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "reservation r0/r1 O_EXCL at real boundary",
+      "independent_observables": "reservation inode/SHA, cap, winner/loser process receipts",
+      "positive_case": "C02-S2-F29-normal-real-caller",
+      "negative_case": "C02-S2-F29-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F30",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "web raw3 → derived outputs/receipt commit",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "derived output/commit receipt; exact existing reservation replay uses its own immutable B/context",
+      "independent_observables": "derived+receipt hashes; earlier consumed budget stays; no rebind on resume",
+      "positive_case": "C02-S2-F30-normal-real-caller",
+      "negative_case": "C02-S2-F30-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F31",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "mainline job → stage/state/budget local persist",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent stage/state/model reservation local group",
+      "independent_observables": "stage/state/budget snapshot; policy/raw/calendar exact; no source lock await",
+      "positive_case": "C02-S2-F31-normal-real-caller",
+      "negative_case": "C02-S2-F31-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F32",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "mainline launcherModelRunner → runChild actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall; synchronous startGuard callback required",
+      "independent_observables": "OS child count/PID; runner wait outside leaf; not pre-runner stale receipt",
+      "positive_case": "C02-S2-F32-normal-real-caller",
+      "negative_case": "C02-S2-F32-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    },
+    {
+      "id": "F33",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "mainline commitIssuance → journal/issuance/index",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs"
+      ],
+      "existing_outer": "episode job → settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "existing transaction journal + STOCK issuance-v4 + index commit",
+      "independent_observables": "journal/index/issuance refs and inode; full v3 economics/lineage actual validation",
+      "positive_case": "C02-S2-F33-normal-real-caller",
+      "negative_case": "C02-S2-F33-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F34",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "record-research-mainline-missed direct CLI",
+      "owned_paths": [
+        "podcast/tools/record-research-mainline-missed.mjs"
+      ],
+      "existing_outer": "existing settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "normal legitimate MISSED terminal/index; never retroactive CASH",
+      "independent_observables": "terminal+index SHA/inode; barrier mutation0; original expiration rules",
+      "positive_case": "C02-S2-F34-normal-real-caller",
+      "negative_case": "C02-S2-F34-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F35",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "settle-research-mainline direct CLI",
+      "owned_paths": [
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs"
+      ],
+      "existing_outer": "existing settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "settlement/index publish using issuance own B",
+      "independent_observables": "settlement/index SHA/inode; prices source/date validation and idempotency unchanged",
+      "positive_case": "C02-S2-F35-normal-real-caller",
+      "negative_case": "C02-S2-F35-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F36",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "compute-verdicts --write",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verdicts.computed write after shared issuance/calendar validator",
+      "independent_observables": "verdicts computed file SHA/inode; numerical results exact",
+      "positive_case": "C02-S2-F36-normal-real-caller",
+      "negative_case": "C02-S2-F36-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F37",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "compute-verdicts --sync-scoring-population",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "scoring-population write after source validation",
+      "independent_observables": "scoring file SHA/inode; no modified math/population policy",
+      "positive_case": "C02-S2-F37-normal-real-caller",
+      "negative_case": "C02-S2-F37-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F38",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "prepare-friday-release promote",
+      "owned_paths": [
+        "podcast/tools/prepare-friday-release.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each local canonical promotion/contracts/receipt group; freeze child outside leaf",
+      "independent_observables": "roster/contracts/receipt inventories; no browser/model await under leaf",
+      "positive_case": "C02-S2-F38-normal-real-caller",
+      "negative_case": "C02-S2-F38-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F39",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "freeze-published-calls real CLI after browser preflight",
+      "owned_paths": [
+        "podcast/tools/freeze-published-calls.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "published snapshot atomic rename only; browser waits outside leaf",
+      "independent_observables": "published snapshot SHA/inode; no changed publication/DOM semantics",
+      "positive_case": "C02-S2-F39-normal-real-caller",
+      "negative_case": "C02-S2-F39-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F40",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "selection-validation --freeze/direct or freeze caller",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; no nested reacquire of held source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "warning selection issuance canonical write (own B; no source rebind)",
+      "independent_observables": "selection issuance SHA/inode; exact policy/projection/idempotence",
+      "positive_case": "C02-S2-F40-normal-real-caller",
+      "negative_case": "C02-S2-F40-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F41",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "selection-validation report writer",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "selection-validation-report.md actual write",
+      "independent_observables": "report bytes/inode; frozen issuance unchanged",
+      "positive_case": "C02-S2-F41-normal-real-caller",
+      "negative_case": "C02-S2-F41-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F42",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "post-close operational witness publish",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-post-close-witness.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "validated fixed witness+companion actual publish in same critical Node callee",
+      "independent_observables": "witness inode/SHA; shell cannot treat completed checker as a lease",
+      "positive_case": "C02-S2-F42-normal-real-caller",
+      "negative_case": "C02-S2-F42-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync"
+    },
+    {
+      "id": "F43",
+      "status": "PROPOSED_NOT_RUN",
+      "normal_caller": "run-podcast-release-job → actual release child start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-release-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing release/slot ownership; no source→outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "new-profile actual spawn; old synchronous runRelease API preserved; new-profile async branch uses guarded runChild",
+      "independent_observables": "OS child count/PID + downstream run-slot own fence; no spawnSync wait under source leaf",
+      "positive_case": "C02-S2-F43-normal-real-caller",
+      "negative_case": "C02-S2-F43-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only"
+    }
+  ],
+  "row_count": 43,
+  "every_row_protocol": [
+    "Use a genuine normal product caller in isolated fixture; A and B are distinct OS PIDs, not two callbacks in one process.",
+    "A completes initial source read, pauses outside source leaf at the named next edge; parent records the exact protected inventories/counters. B changes only a bound own-fixture raw/text/B/G/consumer pin and exits with raw streams; release A.",
+    "A must reject stale bound state before the next protected mutation. nextMutationStopped=true must be derived from actual syscall/canonical inventories, OS spawn/transport counters and raw exit, never an assertion fixture sets true.",
+    "Run corresponding same-source positive through identical caller/barrier and show actual expected mutation/start; fixture setup failure is neither positive nor product rejection.",
+    "Source lock busy cooperation: B cannot mutate while A holds the same physical leaf. A releases before any model/CLI/browser await. Later edge reacquires/freshens; no receipt from a prior CLI is a lease.",
+    "Early budget fence: zero whole budget delta. Later after valid reservation: record barrier baseline and require zero additional writes/spawns, keep earlier consumed/unknown intent and all historical bytes.",
+    "Record real argv/cwd/env names (no secret values), PID/start time, exit/streams, each bound B/G/ref, inventory bytes/SHA/inode, lock order, actual protected next edge, before/after counters, and separately listed diagnostics/staged bytes/own lock cleanup.",
+    "Parameterize F06 pre/post/late, every model/review stage of F19/F21/F24/F32, and every durable group in F18/F20/F23/F31. One representative row does not prove unexecuted stages.",
+    "Same-episode mixed B/G, wrong episode/root/path/range, clone brand, ancestor/leaf symlink, missing or drifting all five refs must fail. Truly unbound late G/documents must not invalidate or silently rebind an already-consumed valid B/G.",
+    "No arbitrary uncooperative OS-writer atomicity claim. Scope is source pre-use drift + cooperating mutators obeying the same physical source lock."
+  ],
+  "lock_rules": {
+    "order": "existing outer writer/job -> existing settlement if that edge already uses it -> same physical source leaf last",
+    "no_new_cross_lane_outer": "never introduce source->job/settlement/card/author acquisition",
+    "sync_spawn": "wrap actual spawn() syscall in fresh critical section; return ChildProcess and release immediately, then wait; child result adoption is separately fenced",
+    "shell": "actual canonical publish belongs to fixed validated Node callee, not shell after child exits",
+    "web": "preserve fixed authority and CAS; no new authority namespace/nonce or wrapper cap",
+    "nested_sync": "pass private verified critical-section capability to nested synchronous writer only; never reacquire own mkdir lock or serialize authority token to child"
+  },
+  "fixture_scope": "source producer+all named consumer writers in safe isolated fixture; no canonical/registry/VM/CI/external calls",
+  "counts_are_not_coverage": "43 required boundary rows, not 43 completed tests and not a sum of layered coverage"
+}

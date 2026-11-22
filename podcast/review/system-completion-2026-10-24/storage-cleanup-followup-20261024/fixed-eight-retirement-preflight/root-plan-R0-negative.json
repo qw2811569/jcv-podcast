@@ -1,0 +1,7 @@
+{
+  "stage": "manifest metadata verification before any archive/unlink",
+  "original_error": "KeyError entries; sealed manifest uses files",
+  "corrected_field": "files",
+  "mutations": 0,
+  "pins_relaxed": false
+}

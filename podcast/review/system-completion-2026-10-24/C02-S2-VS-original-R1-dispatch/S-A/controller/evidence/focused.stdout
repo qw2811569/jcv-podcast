@@ -1,0 +1,499 @@
+TAP version 13
+# Subtest: valid：EP50 preclose 與 postclose delta 都通過，CLI 也回 PASS
+ok 1 - valid：EP50 preclose 與 postclose delta 都通過，CLI 也回 PASS
+  ---
+  duration_ms: 250.196659
+  type: 'test'
+  ...
+# Subtest: valid：已確認休市日可交零市場差分，但拒絕假造當日交易列
+ok 2 - valid：已確認休市日可交零市場差分，但拒絕假造當日交易列
+  ---
+  duration_ms: 14.3254
+  type: 'test'
+  ...
+# Subtest: hostile：盤後偽造 preclose 必須 BLOCK
+ok 3 - hostile：盤後偽造 preclose 必須 BLOCK
+  ---
+  duration_ms: 7.990902
+  type: 'test'
+  ...
+# Subtest: hostile：MOPS 少 sii／otc 任一市場必須 BLOCK
+ok 4 - hostile：MOPS 少 sii／otc 任一市場必須 BLOCK
+  ---
+  duration_ms: 4.923092
+  type: 'test'
+  ...
+# Subtest: hostile：postclose current source hash drift 必須 BLOCK
+ok 5 - hostile：postclose current source hash drift 必須 BLOCK
+  ---
+  duration_ms: 8.162616
+  type: 'test'
+  ...
+# Subtest: hostile：postclose parent SHA drift 必須 BLOCK
+ok 6 - hostile：postclose parent SHA drift 必須 BLOCK
+  ---
+  duration_ms: 8.989533
+  type: 'test'
+  ...
+# Subtest: hostile：postclose 缺 MOPS/IR as-of 必須 BLOCK
+ok 7 - hostile：postclose 缺 MOPS/IR as-of 必須 BLOCK
+  ---
+  duration_ms: 9.104876
+  type: 'test'
+  ...
+# Subtest: hostile：pending_after_snapshot 股票不在 data-driven relevance 必須 BLOCK
+ok 8 - hostile：pending_after_snapshot 股票不在 data-driven relevance 必須 BLOCK
+  ---
+  duration_ms: 5.621439
+  type: 'test'
+  ...
+# Subtest: hostile：postclose 沒有 frozen snapshot 的人工重驗 marker 必須 BLOCK
+ok 9 - hostile：postclose 沒有 frozen snapshot 的人工重驗 marker 必須 BLOCK
+  ---
+  duration_ms: 5.752838
+  type: 'test'
+  ...
+# Subtest: hostile：TWSE／TPEx scanned count 任一為零必須 BLOCK
+ok 10 - hostile：TWSE／TPEx scanned count 任一為零必須 BLOCK
+  ---
+  duration_ms: 4.577574
+  type: 'test'
+  ...
+# Subtest: hostile：candidate union 為空必須 BLOCK
+ok 11 - hostile：candidate union 為空必須 BLOCK
+  ---
+  duration_ms: 6.859211
+  type: 'test'
+  ...
+# Subtest: hostile：postclose 必須有 air-date delta 且 TWSE／TPEx 成對
+ok 12 - hostile：postclose 必須有 air-date delta 且 TWSE／TPEx 成對
+  ---
+  duration_ms: 8.986133
+  type: 'test'
+  ...
+# Subtest: hostile：source path 不得經過 symlink
+ok 13 - hostile：source path 不得經過 symlink
+  ---
+  duration_ms: 4.408869
+  type: 'test'
+  ...
+# Subtest: EP49 與更早集數不得建立假 editorial intake receipt
+ok 14 - EP49 與更早集數不得建立假 editorial intake receipt
+  ---
+  duration_ms: 3.800116
+  type: 'test'
+  ...
+# Subtest: valid：EP50 late-start 通過，CLI 的 PASS 行必須把 gap label 一起印出來
+ok 15 - valid：EP50 late-start 通過，CLI 的 PASS 行必須把 gap label 一起印出來
+  ---
+  duration_ms: 331.793972
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 在 15:01 前建立必須 BLOCK（倒填成假 preclose）
+ok 16 - hostile：late-start 在 15:01 前建立必須 BLOCK（倒填成假 preclose）
+  ---
+  duration_ms: 7.669358
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 跨日建立必須 BLOCK
+ok 17 - hostile：late-start 跨日建立必須 BLOCK
+  ---
+  duration_ms: 3.698981
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 少任一必填 gap label 或自創標籤都要 BLOCK
+ok 18 - hostile：late-start 少任一必填 gap label 或自創標籤都要 BLOCK
+  ---
+  duration_ms: 42.708952
+  type: 'test'
+  ...
+# Subtest: hostile：來源 pack 分層 as-of 卻拿掉 layered gap label 必須 BLOCK
+ok 19 - hostile：來源 pack 分層 as-of 卻拿掉 layered gap label 必須 BLOCK
+  ---
+  duration_ms: 3.950113
+  type: 'test'
+  ...
+# Subtest: hostile：宣稱分層但來源 pack 沒分層必須 BLOCK（不得倒過來灌假邊界）
+ok 20 - hostile：宣稱分層但來源 pack 沒分層必須 BLOCK（不得倒過來灌假邊界）
+  ---
+  duration_ms: 4.005108
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 建在 provisional pack 上必須 BLOCK
+ok 21 - hostile：late-start 建在 provisional pack 上必須 BLOCK
+  ---
+  duration_ms: 3.817936
+  type: 'test'
+  ...
+# Subtest: hostile：late-start source hash drift 必須 BLOCK
+ok 22 - hostile：late-start source hash drift 必須 BLOCK
+  ---
+  duration_ms: 3.562294
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 少 sii／otc 任一市場必須 BLOCK
+ok 23 - hostile：late-start 少 sii／otc 任一市場必須 BLOCK
+  ---
+  duration_ms: 3.492343
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 的 TWSE／TPEx scanned count 與 candidate union 仍有牙齒
+ok 24 - hostile：late-start 的 TWSE／TPEx scanned count 與 candidate union 仍有牙齒
+  ---
+  duration_ms: 3.698045
+  type: 'test'
+  ...
+# Subtest: hostile：frozen late-start 少了 air-date excluded gap 必須 BLOCK
+ok 25 - hostile：frozen late-start 少了 air-date excluded gap 必須 BLOCK
+  ---
+  duration_ms: 3.374703
+  type: 'test'
+  ...
+# Subtest: hostile：frozen late-start source pack 不得偷夾 air-date session，且每日兩市必須成對
+ok 26 - hostile：frozen late-start source pack 不得偷夾 air-date session，且每日兩市必須成對
+  ---
+  duration_ms: 3.956753
+  type: 'test'
+  ...
+# Subtest: hostile：late-start 不得夾帶 delta 欄位，也不得改掉 lost_capability
+ok 27 - hostile：late-start 不得夾帶 delta 欄位，也不得改掉 lost_capability
+  ---
+  duration_ms: 3.484903
+  type: 'test'
+  ...
+# Subtest: hostile：preclose 與 late-start 同時存在必須 BLOCK（provenance 不得兩份）
+ok 28 - hostile：preclose 與 late-start 同時存在必須 BLOCK（provenance 不得兩份）
+  ---
+  duration_ms: 3.787485
+  type: 'test'
+  ...
+# Subtest: late-start 也只適用 EP50+
+ok 29 - late-start 也只適用 EP50+
+  ---
+  duration_ms: 2.83898
+  type: 'test'
+  ...
+# Subtest: postclose／late-start 的分層 as-of receipt 必須讀 pack payload，不得依賴 checker exit code
+ok 30 - postclose／late-start 的分層 as-of receipt 必須讀 pack payload，不得依賴 checker exit code
+  ---
+  duration_ms: 1.983628
+  type: 'test'
+  ...
+# Subtest: late-start session 候選來自同週日曆範圍，明示排除 air date 而非天真減一天
+ok 31 - late-start session 候選來自同週日曆範圍，明示排除 air date 而非天真減一天
+  ---
+  duration_ms: 3.620229
+  type: 'test'
+  ...
+# Subtest: prepared commit 正常完成時 canonical JSON 與 source snapshot 一起可見
+ok 32 - prepared commit 正常完成時 canonical JSON 與 source snapshot 一起可見
+  ---
+  duration_ms: 7.592715
+  type: 'test'
+  ...
+# Subtest: crash 發生在 prepared JSON 後、move 前時可精確恢復
+ok 33 - crash 發生在 prepared JSON 後、move 前時可精確恢復
+  ---
+  duration_ms: 3.463071
+  type: 'test'
+  ...
+# Subtest: crash 發生在 move 後、canonical rename 前時可精確恢復
+ok 34 - crash 發生在 move 後、canonical rename 前時可精確恢復
+  ---
+  duration_ms: 6.041981
+  type: 'test'
+  ...
+# Subtest: crash 發生在 canonical hard-link 後、prepared 清理前時可精確收尾
+ok 35 - crash 發生在 canonical hard-link 後、prepared 清理前時可精確收尾
+  ---
+  duration_ms: 3.082153
+  type: 'test'
+  ...
+# Subtest: canonical 與 prepared 不是同一筆 transaction 時不得覆寫 winner
+ok 36 - canonical 與 prepared 不是同一筆 transaction 時不得覆寫 winner
+  ---
+  duration_ms: 2.493082
+  type: 'test'
+  ...
+# Subtest: no-clobber publish 不得換掉已存在的 canonical bytes
+ok 37 - no-clobber publish 不得換掉已存在的 canonical bytes
+  ---
+  duration_ms: 1.41195
+  type: 'test'
+  ...
+# Subtest: final sources 孤兒且沒有 prepared JSON 時 fail closed
+ok 38 - final sources 孤兒且沒有 prepared JSON 時 fail closed
+  ---
+  duration_ms: 1.430964
+  type: 'test'
+  ...
+# Subtest: canonical JSON 孤兒且沒有 final sources 時 fail closed
+ok 39 - canonical JSON 孤兒且沒有 final sources 時 fail closed
+  ---
+  duration_ms: 1.373532
+  type: 'test'
+  ...
+# Subtest: late-start 沿用同一套 prepared-commit transaction，不另開 move→JSON seam
+ok 40 - late-start 沿用同一套 prepared-commit transaction，不另開 move→JSON seam
+  ---
+  duration_ms: 1.667992
+  type: 'test'
+  ...
+# Subtest: late-start 在 move 前 crash 也可精確恢復（與 preclose 同一條 recovery 路徑）
+ok 41 - late-start 在 move 前 crash 也可精確恢復（與 preclose 同一條 recovery 路徑）
+  ---
+  duration_ms: 1.315214
+  type: 'test'
+  ...
+# Subtest: late-start 的 canonical 孤兒同樣 fail closed，不得靜默重建
+ok 42 - late-start 的 canonical 孤兒同樣 fail closed，不得靜默重建
+  ---
+  duration_ms: 0.991828
+  type: 'test'
+  ...
+# Subtest: MOPS parser preserves event range and presentation filenames
+ok 43 - MOPS parser preserves event range and presentation filenames
+  ---
+  duration_ms: 25.439834
+  type: 'test'
+  ...
+# Subtest: tracking parser reads the canonical markdown table without inventing holdings
+ok 44 - tracking parser reads the canonical markdown table without inventing holdings
+  ---
+  duration_ms: 0.78003
+  type: 'test'
+  ...
+# Subtest: preclose intake merges broad machine origins before drafting
+ok 45 - preclose intake merges broad machine origins before drafting
+  ---
+  duration_ms: 3.616453
+  type: 'test'
+  ...
+# Subtest: preclose intake cannot be fabricated after market close
+ok 46 - preclose intake cannot be fabricated after market close
+  ---
+  duration_ms: 1.007672
+  type: 'test'
+  ...
+# Subtest: postclose output is a delta and exposes new deck and ranking changes
+ok 47 - postclose output is a delta and exposes new deck and ranking changes
+  ---
+  duration_ms: 2.675698
+  type: 'test'
+  ...
+# Subtest: 雙市場確認休市日只延續最後完整交易日，不虛構 air-date market delta
+ok 48 - 雙市場確認休市日只延續最後完整交易日，不虛構 air-date market delta
+  ---
+  duration_ms: 0.633581
+  type: 'test'
+  ...
+# Subtest: postclose 15:30 snapshot 只把 preclose cross-signal 的晚場事件列 pending，不被 conference-only 事件拖延
+ok 49 - postclose 15:30 snapshot 只把 preclose cross-signal 的晚場事件列 pending，不被 conference-only 事件拖延
+  ---
+  duration_ms: 0.85924
+  type: 'test'
+  ...
+# Subtest: ranker uses eligible full-market rows, not official category labels
+ok 50 - ranker uses eligible full-market rows, not official category labels
+  ---
+  duration_ms: 0.284972
+  type: 'test'
+  ...
+# Subtest: late-start 在 15:00:59 仍被拒絕，15:01:00 才准建立
+ok 51 - late-start 在 15:00:59 仍被拒絕，15:01:00 才准建立
+  ---
+  duration_ms: 2.390656
+  type: 'test'
+  ...
+# Subtest: late-start 不得倒填成 preclose，也不得跨日冒充當集 intake
+ok 52 - late-start 不得倒填成 preclose，也不得跨日冒充當集 intake
+  ---
+  duration_ms: 1.518632
+  type: 'test'
+  ...
+# Subtest: assertLateStartWindow 的窗兩端都可獨立反證
+ok 53 - assertLateStartWindow 的窗兩端都可獨立反證
+  ---
+  duration_ms: 0.361424
+  type: 'test'
+  ...
+# Subtest: late-start 只吃 frozen-as-of 完整 pack：provisional／偷夾 air-date session／非 recording pack 一律擋
+ok 54 - late-start 只吃 frozen-as-of 完整 pack：provisional／偷夾 air-date session／非 recording pack 一律擋
+  ---
+  duration_ms: 1.32361
+  type: 'test'
+  ...
+# Subtest: late-start gap labels 誠實記下失去的是差分與事前性，分層 as-of 依來源加標
+ok 55 - late-start gap labels 誠實記下失去的是差分與事前性，分層 as-of 依來源加標
+  ---
+  duration_ms: 0.900601
+  type: 'test'
+  ...
+# Subtest: late-start 是 frozen 候選底而不是 delta：排除 air-date session、不生任何 delta 欄位
+ok 56 - late-start 是 frozen 候選底而不是 delta：排除 air-date session、不生任何 delta 欄位
+  ---
+  duration_ms: 0.558573
+  type: 'test'
+  ...
+# Subtest: late-start 仍要求 MOPS 雙市場 receipt 與完整 source receipt
+ok 57 - late-start 仍要求 MOPS 雙市場 receipt 與完整 source receipt
+  ---
+  duration_ms: 0.655977
+  type: 'test'
+  ...
+# Subtest: R059 新週三 late-start gap 只限候選原件，保留 excluded 事實與 lost_capability；Friday 原句不變
+ok 58 - R059 新週三 late-start gap 只限候選原件，保留 excluded 事實與 lost_capability；Friday 原句不變
+  ---
+  duration_ms: 0.932789
+  type: 'test'
+  ...
+# Subtest: T86 未發布時 recording 保留價格 draft；標準模式仍 fail-closed
+ok 59 - T86 未發布時 recording 保留價格 draft；標準模式仍 fail-closed
+  ---
+  duration_ms: 6.176321
+  type: 'test'
+  ...
+# Subtest: collect-market-pack CLI：最新 T86 缺時 recording 仍落 price-ready draft，未加 flag 則不產出
+not ok 60 - collect-market-pack CLI：最新 T86 缺時 recording 仍落 price-ready draft，未加 flag 則不產出
+  ---
+  duration_ms: 297.699402
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:394:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file:///tmp/recording-pack-collector-PVJdXS/podcast/tools/collect-market-pack.mjs:111
+    if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
+                                                                                                                               ^
+    
+    Error: CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT
+        at file:///tmp/recording-pack-collector-PVJdXS/podcast/tools/collect-market-pack.mjs:111:124
+    
+    Node.js v22.22.2
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/recording-pack-collector-PVJdXS/podcast/tools/collect-market-pack.mjs:111:124
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:408:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: late-start 錄音優先指定 fallback date：即使 T86 已有 cache 也不吃當日法人，標準 recording 仍可讀完整日
+not ok 61 - late-start 錄音優先指定 fallback date：即使 T86 已有 cache 也不吃當日法人，標準 recording 仍可讀完整日
+  ---
+  duration_ms: 262.571402
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:435:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file:///tmp/recording-pack-priority-5QA8hU/podcast/tools/collect-market-pack.mjs:111
+    if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
+                                                                                                                               ^
+    
+    Error: CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT
+        at file:///tmp/recording-pack-priority-5QA8hU/podcast/tools/collect-market-pack.mjs:111:124
+    
+    Node.js v22.22.2
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/recording-pack-priority-5QA8hU/podcast/tools/collect-market-pack.mjs:111:124
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:459:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: full release pack 不得傳 recording institutional fallback date
+not ok 62 - full release pack 不得傳 recording institutional fallback date
+  ---
+  duration_ms: 263.637141
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:492:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file:///tmp/recording-pack-full-reject-PVsc6C/podcast/tools/collect-market-pack.mjs:111
+    if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
+                                                                                                                               ^
+    
+    Error: CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT
+        at file:///tmp/recording-pack-full-reject-PVsc6C/podcast/tools/collect-market-pack.mjs:111:124
+    
+    Node.js v22.22.2
+    
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/recording-pack-full-reject-PVsc6C/podcast/tools/collect-market-pack.mjs:111:124
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/recording-market-pack.test.mjs:503:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: recording checker 對價格新鮮、法人落後一天回 PASS 並印 REVIEW_REQUIRED
+ok 63 - recording checker 對價格新鮮、法人落後一天回 PASS 並印 REVIEW_REQUIRED
+  ---
+  duration_ms: 394.00649
+  type: 'test'
+  ...
+# Subtest: 偽造 institutional_as_of 等於 price_as_of 必須變紅
+ok 64 - 偽造 institutional_as_of 等於 price_as_of 必須變紅
+  ---
+  duration_ms: 336.390336
+  type: 'test'
+  ...
+# Subtest: recording checker 不接受尚無真實收盤 row 的 Friday as_of
+ok 65 - recording checker 不接受尚無真實收盤 row 的 Friday as_of
+  ---
+  duration_ms: 355.062609
+  type: 'test'
+  ...
+# Subtest: fallback pack 不加 recording profile 時維持 all-or-nothing
+ok 66 - fallback pack 不加 recording profile 時維持 all-or-nothing
+  ---
+  duration_ms: 353.061552
+  type: 'test'
+  ...
+# Subtest: promote recording-market-pack 使用 process.execPath，PATH 沒有 node 仍可 atomic rename
+ok 67 - promote recording-market-pack 使用 process.execPath，PATH 沒有 node 仍可 atomic rename
+  ---
+  duration_ms: 358.524319
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 64
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4519.748714

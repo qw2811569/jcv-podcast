@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "write-tree"
+  ],
+  "temporary_index": true,
+  "started_at_utc": "2026-10-24T17:51:48.241187+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.266977+00:00",
+  "elapsed_ns": "25811657",
+  "exit": 0,
+  "stdout_bytes": 41,
+  "stdout_sha256": "06fd73d1555270558d29bc08c4318526957d06aca3eff0ee79f32f44a8994335",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

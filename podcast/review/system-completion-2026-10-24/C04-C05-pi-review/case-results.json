@@ -1,0 +1,293 @@
+{
+  "logical_distinct_cases": 54,
+  "final_pass": 49,
+  "final_fail": 5,
+  "not_a_single_suite_summary": true,
+  "B7_failed_setup_attempts_retained": [
+    "normal.stdout",
+    "b7-fixture-retry.stdout",
+    "b7-fixture-retry2.stdout"
+  ],
+  "cases": [
+    {
+      "name": "B1-canonical-uppercase-materials-full-chain",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B1-late-start-uppercase-SHA-only-materials",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B1-wrong-episode",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B1-MOPS-SHA-drift",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-population-omit-event_register-fresh-builder",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-population-omit-research_news-fresh-builder",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-population-omit-editorial_intake-fresh-builder",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-target-only-rehash-delete-row",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-target-only-rehash-date",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-target-only-rehash-stance",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-target-only-rehash-identity",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-target-only-rehash-clear-receipts",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-bound-writing-late-unbound-documents",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-bound-late-review-not-reselected",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-legacy-unbound-scope-remains-null",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B2-bound-source-drift",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B3-unknown-market-null-named-gap",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-valid-resolved",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-valid-pending",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-invalid-missing-field",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-invalid-wrong-prior",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-invalid-wrong-source",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-invalid-wrong-date",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B4-original-Friday-invalid-bad-status",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-root",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-ancestor",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-dangling-target",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-unknown-target",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-nested-cross-episode",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-duplicate-review",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-wrong-role",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-wrong-path",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-wrong-bytes",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-ambiguous-parent",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-role-specific-official-document-script-path",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B5-duplicate-nested-raw-identity",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B6-durable-missing-register",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B6-durable-empty-register",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B7-materials-to-typed-source-coverage",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B7-RSS-quality-context",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "guards-materials-idempotence-Taipei",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "guards-before-port-cowork/source-freeze.json",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "guards-before-port-recording-binding.json",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "guards-before-port-cowork/recording-completed.json",
+      "status": "PASS",
+      "raw": "matrix.stdout"
+    },
+    {
+      "name": "B3-true-materials-research-writing-valid",
+      "status": "PASS",
+      "raw": "normal.stdout",
+      "error": null
+    },
+    {
+      "name": "B3-true-materials-research-writing-missing-target",
+      "status": "PASS",
+      "raw": "normal.stdout",
+      "error": null
+    },
+    {
+      "name": "B3-true-materials-research-writing-closed-target",
+      "status": "PASS",
+      "raw": "normal.stdout",
+      "error": null
+    },
+    {
+      "name": "B3-true-materials-research-writing-invalid-target-price",
+      "status": "FAIL",
+      "raw": "normal.stdout",
+      "error": "Invalid/no usable target prices must not produce target observation date\n+ actual - expected\n\n+ '2026-09-04'\n- null\n"
+    },
+    {
+      "name": "B3-empty-invalid-price-resolver",
+      "status": "FAIL",
+      "raw": "normal.stdout",
+      "error": "Invalid price objects accepted as usable"
+    },
+    {
+      "name": "B2-late-valid-documents-checker-and-all-context",
+      "status": "FAIL",
+      "raw": "normal.stdout",
+      "error": "Late valid unbound documents invalidated research checker\n\nfalse !== true\n"
+    },
+    {
+      "name": "B7-true-news-materials-to-research-writing-quality",
+      "status": "PASS",
+      "raw": "b7-complete-fixture.stdout",
+      "error": null
+    },
+    {
+      "name": "B4-two-kind-labels-without-source-identities",
+      "status": "FAIL",
+      "raw": "consumers.stdout",
+      "error": "Two kind labels without URL/title still resolved"
+    },
+    {
+      "name": "B5-data-raw-prefix-with-staged-md-not-governed-raw",
+      "status": "FAIL",
+      "raw": "consumers.stdout",
+      "error": "data/raw prefix accepted staged md without governed raw identity"
+    },
+    {
+      "name": "C06-five-calls-CASH-and-event-scope-normal-producer-context",
+      "status": "PASS",
+      "raw": "consumers.stdout",
+      "error": null
+    }
+  ]
+}

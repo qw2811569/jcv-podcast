@@ -1,0 +1,124 @@
+{
+  "schema": "owner-extra-original-Pi-review-supplied-text/v1",
+  "owner": "S-C",
+  "status": "PREPARED_NOT_DISPATCHED_SOURCE_UNACCEPTED",
+  "at_utc": "2026-10-24T21:16:24.459713+00:00",
+  "task_id": "task_e_6add1b3742188323a1078831e8fcf92d",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+    "bytes": 660908,
+    "sha256": "4158698da7c271696c78a2709a1f8e36a8e3503f05e0c48c57bed0f9218659ee"
+  },
+  "sections": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/sections.json",
+    "bytes": 44077,
+    "sha256": "f6f4afafdcd44a2eaa910a2e780a138ad2deb5a07d5f709fa18b9a4f63364939"
+  },
+  "all_current_native_code_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/all-current-native-code-hunks.diff",
+    "bytes": 42726,
+    "sha256": "44c0dfb5d3de657ebd7a90be48d64e21b9e231b3715647b8a4bd27d74a385dfd"
+  },
+  "reading_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+    "bytes": 12386,
+    "sha256": "b63f97f8e900f0b867f57df43d0695705444fe09f836e2e7b83fe4637bd94906"
+  },
+  "current_owned_objects": [
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "6cc40bf010c8c464056e741383f91a36fd7ccb5f",
+      "seed_bytes": 27449,
+      "seed_sha256": "0c887eb2de39b1d8a6a2bbaad2d0809c5d5684cb5613ae1e13370ea867674aa8",
+      "candidate_blob": "d1efed6c12d6edfdb8a2d9e8df0219be2803e0a9",
+      "candidate_bytes": 28065,
+      "candidate_sha256": "61a632999adf437a531feb89ee206d150a93269930d7037803e0bed37a484dbd"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "db716f7abd9cafc6c7f0d8e86e7d28a004f97a53",
+      "seed_bytes": 9420,
+      "seed_sha256": "2273cfce7daca3ef8aef4f568e89b615c285b6d8e32b8736eff1c6a1cf20cc85",
+      "candidate_blob": "f611917d458678b1b567fd6624fdecc1dd55c111",
+      "candidate_bytes": 10676,
+      "candidate_sha256": "2d7e53a624dcd4debf3cc07bd0c71f5b4a65c2428cd4594e7dd54d99612ac2e2"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "0f83d40d9235007525e5a62b83ec8fe2f5ae2421",
+      "seed_bytes": 8490,
+      "seed_sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d",
+      "candidate_blob": "0f83d40d9235007525e5a62b83ec8fe2f5ae2421",
+      "candidate_bytes": 8490,
+      "candidate_sha256": "1387b711dd69a8ee59dadd388f53a0d3f0bab188b2a52fc424e24828304d178d"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "changed_this_extra": true,
+      "seed_blob": "e68bb17382fdcfcef14c89dc37074b571cb3fcd6",
+      "seed_bytes": 56668,
+      "seed_sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a",
+      "candidate_blob": "3bf16e722b1e070a65a0b2840a5a527add3761f4",
+      "candidate_bytes": 56732,
+      "candidate_sha256": "2adfa767fcb95041f43fde4ee7c32b2f72ef0c4aea9340f3e18957d18498e5c8"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "edc4f9ae89d534c5f045f7e97aff5175ba660632",
+      "seed_bytes": 110791,
+      "seed_sha256": "32ee51f319508d6c56bf0cee6c7acb94ddf887f192ff2e58d28a1bb0db0ced37",
+      "candidate_blob": "f4bc1d5528f086f718def0112436f8e7c5b90f3b",
+      "candidate_bytes": 110800,
+      "candidate_sha256": "d091ea9066bc742f0478d7e79b31785341a67fae407cb1f89445f78590f4332f"
+    }
+  ],
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/execution/native-full.stdout",
+    "bytes": 522219,
+    "sha256": "08c84ba3c9a2b7e2e4cf4d03bc009c7ee50c42599a97d3553abd080d89dd7308"
+  },
+  "native_inventory": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/execution/native-inventory.json",
+    "bytes": 16484,
+    "sha256": "9125bf4615417ceb00fa025048f26a3ed8c0db0712dc6f1ac16231609bb56479"
+  },
+  "true_TAP_raws": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/owner-extra/final.stdout",
+      "section": "S-C-072",
+      "footer": {
+        "tests": 123,
+        "pass": 123,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 138706.451659
+      },
+      "not_ok_lines": [],
+      "full_raw_supplied": true
+    }
+  ],
+  "evidence_count": 16,
+  "exact_full_alias_count": 11,
+  "material_gaps": [
+    "before與executed各五完整raw與候選逐檔相等；未交獨立 after snapshots/import closure/actualPID/finished-UTC/ns；invocation 有 started_at_utc 與 actual argv，footer有 duration，不捏完成時間。",
+    "未交本次 dev 命令/raw/各版鏈，不能推 dev0或抹歷史語法與117/17/100、16/15/1負件。",
+    "未交本次全部 F42/public children/ready reader正常、同版 pre/postclose/late-start、兩 OS/barrier/nextPublication0、各target source/pair/canonical/transaction/cleanup 原件。",
+    "真 runtime v22.22.2；123 focused 綠不等於 Node24/C04/43/90/92/fullK2/C14/CI/native/formal。"
+  ],
+  "all_changed_code_U3_supplied": 4,
+  "all_owned_source_test_bodies_supplied": 5,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "controller_tests": 0,
+  "source_accepted": false,
+  "root_full_packet_read_claimed": false,
+  "protected_same_before_after": true,
+  "no_new_implementation_or_review_budget": true
+}

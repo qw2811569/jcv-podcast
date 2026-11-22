@@ -1,0 +1,1 @@
+Normal artifact census not produced: the sole focused run stopped at the first new RED. See ../execution.json and ../focused.stdout.

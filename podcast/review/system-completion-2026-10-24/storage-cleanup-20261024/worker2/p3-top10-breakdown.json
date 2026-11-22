@@ -1,0 +1,377 @@
+{
+  "at": 1792805247.2422976,
+  "scope": "Top10 bounded podcast depth1 reads plus git tracked-file lstat; no second all-worktree du",
+  "totalP3WorktreesAllocatedInitialDu": 52272381952,
+  "rows": [
+    {
+      "dirname": "bugfix-deploy-candidate",
+      "allocatedBytesAtInitialDu": 1505202176,
+      "trackedRegularFiles": 4612,
+      "trackedAllocatedBytes": 727347200,
+      "trackedEpisodeAllocatedBytes": 553504768,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 372133888
+        },
+        {
+          "path": "podcast/data",
+          "allocatedBytes": 336363520
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/ep62",
+          "allocatedBytes": 85020672
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74928128
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        }
+      ]
+    },
+    {
+      "dirname": "bugfix-batch",
+      "allocatedBytesAtInitialDu": 1147310080,
+      "trackedRegularFiles": 4591,
+      "trackedAllocatedBytes": 727105536,
+      "trackedEpisodeAllocatedBytes": 553504768,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/data",
+          "allocatedBytes": 336363520
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/ep62",
+          "allocatedBytes": 85020672
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74928128
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44040192
+        }
+      ]
+    },
+    {
+      "dirname": "bugfix-accepted",
+      "allocatedBytesAtInitialDu": 1146564608,
+      "trackedRegularFiles": 4598,
+      "trackedAllocatedBytes": 727142400,
+      "trackedEpisodeAllocatedBytes": 553504768,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/data",
+          "allocatedBytes": 336363520
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/ep62",
+          "allocatedBytes": 85020672
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74928128
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44040192
+        }
+      ]
+    },
+    {
+      "dirname": "ep64-card-rescue",
+      "allocatedBytesAtInitialDu": 1133121536,
+      "trackedRegularFiles": 4580,
+      "trackedAllocatedBytes": 726937600,
+      "trackedEpisodeAllocatedBytes": 553504768,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/data",
+          "allocatedBytes": 308125696
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/ep62",
+          "allocatedBytes": 85020672
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74928128
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44040192
+        }
+      ]
+    },
+    {
+      "dirname": "integrate-ep64-cards",
+      "allocatedBytesAtInitialDu": 1127784448,
+      "trackedRegularFiles": 4745,
+      "trackedAllocatedBytes": 730648576,
+      "trackedEpisodeAllocatedBytes": 553504768,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/data",
+          "allocatedBytes": 313110528
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/ep62",
+          "allocatedBytes": 85020672
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74932224
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44040192
+        }
+      ]
+    },
+    {
+      "dirname": "p3-system-completion-r2-20261024",
+      "allocatedBytesAtInitialDu": 997601280,
+      "trackedRegularFiles": 11638,
+      "trackedAllocatedBytes": 929161216,
+      "trackedEpisodeAllocatedBytes": 553508864,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 262381568
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92139520
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74932224
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45264896
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44040192
+        },
+        {
+          "path": "podcast/tools",
+          "allocatedBytes": 42029056
+        }
+      ]
+    },
+    {
+      "dirname": "p3-web-resume-r2-20261024",
+      "allocatedBytesAtInitialDu": 933920768,
+      "trackedRegularFiles": 11493,
+      "trackedAllocatedBytes": 927363072,
+      "trackedEpisodeAllocatedBytes": 553627648,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 198369280
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92168192
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74940416
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71315456
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45273088
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44048384
+        },
+        {
+          "path": "podcast/tools",
+          "allocatedBytes": 42045440
+        }
+      ]
+    },
+    {
+      "dirname": "p3-c14-ci-r2-20261024",
+      "allocatedBytesAtInitialDu": 933666816,
+      "trackedRegularFiles": 11764,
+      "trackedAllocatedBytes": 928882688,
+      "trackedEpisodeAllocatedBytes": 553549824,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 198430720
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92151808
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74928128
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71294976
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45273088
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44048384
+        },
+        {
+          "path": "podcast/tools",
+          "allocatedBytes": 41828352
+        }
+      ]
+    },
+    {
+      "dirname": "p3-event-runtime-r2-20261024",
+      "allocatedBytesAtInitialDu": 933359616,
+      "trackedRegularFiles": 11578,
+      "trackedAllocatedBytes": 928608256,
+      "trackedEpisodeAllocatedBytes": 553705472,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 197959680
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92196864
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74956800
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71327744
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45281280
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44048384
+        },
+        {
+          "path": "podcast/tools",
+          "allocatedBytes": 41787392
+        }
+      ]
+    },
+    {
+      "dirname": "p3-event-runtime-r2-review-20261024",
+      "allocatedBytesAtInitialDu": 932884480,
+      "trackedRegularFiles": 11531,
+      "trackedAllocatedBytes": 928137216,
+      "trackedEpisodeAllocatedBytes": 553840640,
+      "topPodcastSubdirs": [
+        {
+          "path": "podcast/review",
+          "allocatedBytes": 197271552
+        },
+        {
+          "path": "podcast/ep60",
+          "allocatedBytes": 92213248
+        },
+        {
+          "path": "podcast/產業地圖",
+          "allocatedBytes": 74964992
+        },
+        {
+          "path": "podcast/ep58",
+          "allocatedBytes": 71340032
+        },
+        {
+          "path": "podcast/ep56",
+          "allocatedBytes": 45285376
+        },
+        {
+          "path": "podcast/ep54",
+          "allocatedBytes": 44068864
+        },
+        {
+          "path": "podcast/tools",
+          "allocatedBytes": 41848832
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "CONTROLLER_STATIC_LINE_LOOKUP_STOPITERATION",
+  "initial_needle": "registry_identity:{episode:result.binding.episode}",
+  "corrected_actual_needle": "registry_identity:{episode:result.binding.episode,",
+  "product_or_tests_executed": 0,
+  "correction": "Fix only source lookup punctuation; expected contract and pins unchanged"
+}

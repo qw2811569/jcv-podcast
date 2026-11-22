@@ -1,0 +1,199 @@
+{
+  "at": "2026-10-24T01:01:44.431635+00:00",
+  "source_receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/controller-focused.json",
+  "source_sha256": "31595ed2abe742f434a54ca234f41ba06bf2d0792829a57d8b0555064c416ef9",
+  "receipt": {
+    "schema": "c04-c05-r2-controller-union-focused/v1",
+    "argv": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "--import",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/dependencies.mjs",
+      "--test",
+      "podcast/tools/event-runtime-scope.test.mjs",
+      "podcast/tools/prepare-cowork-materials.test.mjs",
+      "podcast/tools/build-cowork-brief.test.mjs",
+      "podcast/tools/lib/event-runtime-context.test.mjs",
+      "podcast/tools/check-cowork-brief.test.mjs",
+      "podcast/tools/prepare-prior-debt.test.mjs",
+      "podcast/tools/lib/prior-debt-context.test.mjs",
+      "podcast/tools/run-cowork-handoff.test.mjs",
+      "podcast/tools/lib/friday-fixed-units.test.mjs",
+      "podcast/tools/run-podcast-delivery-job.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+    "env": {
+      "NODE_OPTIONS": "--import=/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/dependencies.mjs",
+      "PATH": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.codex/tmp/arg0/codex-arg0MlPk02:/home/chenkuichen/.vscode-server/cli/servers/Stable-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/server/bin/remote-cli:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/chenkuichen/.vscode-server/extensions/openai.chatgpt-26.51007.21434-linux-x64/bin/linux-x86_64"
+    },
+    "node": "v24.13.1",
+    "invocations": 1,
+    "exit": 0,
+    "seconds": 79.65873789787292,
+    "counts": {
+      "tests": 439,
+      "pass": 439,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "streams": {
+      "stdout": {
+        "artifact": "controller-focused.stdout.gz",
+        "raw_bytes": 46528,
+        "raw_sha256": "a170ac96db25ff05cc0d9181741521a2c0fcc3162f66b32041d6855ef8dc8ae4",
+        "compression": "gzip lossless; gzip -dc controller-focused.stdout.gz"
+      },
+      "stderr": {
+        "artifact": "controller-focused.stderr.gz",
+        "raw_bytes": 0,
+        "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compression": "gzip lossless; gzip -dc controller-focused.stderr.gz"
+      }
+    },
+    "before": {
+      "podcast/tools/lib/event-runtime-scope.mjs": {
+        "bytes": 21858,
+        "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+      },
+      "podcast/tools/prepare-cowork-materials.mjs": {
+        "bytes": 25441,
+        "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+      },
+      "podcast/tools/build-cowork-brief.mjs": {
+        "bytes": 157852,
+        "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+      },
+      "podcast/tools/check-cowork-brief.mjs": {
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "podcast/tools/lib/podcast-author-context.mjs": {
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "podcast/tools/event-runtime-scope.test.mjs": {
+        "bytes": 16459,
+        "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+      },
+      "podcast/tools/prepare-cowork-materials.test.mjs": {
+        "bytes": 27943,
+        "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+      },
+      "podcast/tools/build-cowork-brief.test.mjs": {
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "podcast/tools/lib/event-runtime-context.test.mjs": {
+        "bytes": 3173,
+        "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+      },
+      "podcast/tools/check-cowork-brief.test.mjs": {
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "podcast/tools/prepare-prior-debt.test.mjs": {
+        "bytes": 8970,
+        "sha256": "5397fb8fe3a9d61e0b1679bbf9fd31f4d4490de2350fc0c416d5b615a7c55b11"
+      },
+      "podcast/tools/lib/prior-debt-context.test.mjs": {
+        "bytes": 3495,
+        "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc"
+      },
+      "podcast/tools/run-cowork-handoff.test.mjs": {
+        "bytes": 40485,
+        "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+      },
+      "podcast/tools/lib/friday-fixed-units.test.mjs": {
+        "bytes": 14846,
+        "sha256": "df6cf073c08f78fd68e29f731e61b4aa7c5409c8690d18fc9716713af0624b29"
+      },
+      "podcast/tools/run-podcast-delivery-job.test.mjs": {
+        "bytes": 119677,
+        "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+      },
+      "package.json": {
+        "bytes": 12991,
+        "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+      },
+      "package-lock.json": {
+        "bytes": 4729,
+        "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+      }
+    },
+    "after": {
+      "podcast/tools/lib/event-runtime-scope.mjs": {
+        "bytes": 21858,
+        "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+      },
+      "podcast/tools/prepare-cowork-materials.mjs": {
+        "bytes": 25441,
+        "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+      },
+      "podcast/tools/build-cowork-brief.mjs": {
+        "bytes": 157852,
+        "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+      },
+      "podcast/tools/check-cowork-brief.mjs": {
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "podcast/tools/lib/podcast-author-context.mjs": {
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "podcast/tools/event-runtime-scope.test.mjs": {
+        "bytes": 16459,
+        "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+      },
+      "podcast/tools/prepare-cowork-materials.test.mjs": {
+        "bytes": 27943,
+        "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+      },
+      "podcast/tools/build-cowork-brief.test.mjs": {
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "podcast/tools/lib/event-runtime-context.test.mjs": {
+        "bytes": 3173,
+        "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+      },
+      "podcast/tools/check-cowork-brief.test.mjs": {
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "podcast/tools/prepare-prior-debt.test.mjs": {
+        "bytes": 8970,
+        "sha256": "5397fb8fe3a9d61e0b1679bbf9fd31f4d4490de2350fc0c416d5b615a7c55b11"
+      },
+      "podcast/tools/lib/prior-debt-context.test.mjs": {
+        "bytes": 3495,
+        "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc"
+      },
+      "podcast/tools/run-cowork-handoff.test.mjs": {
+        "bytes": 40485,
+        "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+      },
+      "podcast/tools/lib/friday-fixed-units.test.mjs": {
+        "bytes": 14846,
+        "sha256": "df6cf073c08f78fd68e29f731e61b4aa7c5409c8690d18fc9716713af0624b29"
+      },
+      "podcast/tools/run-podcast-delivery-job.test.mjs": {
+        "bytes": 119677,
+        "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+      },
+      "package.json": {
+        "bytes": 12991,
+        "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+      },
+      "package-lock.json": {
+        "bytes": 4729,
+        "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+      }
+    },
+    "source_test_lock_unchanged": true,
+    "boundary": "Deduplicated C04 5 file suite plus original C06 7 file suite, 10 files total; count is observed only, not sum of historical coverage. Native source candidate; no full CI or product acceptance claim.",
+    "summary_format": "Node24 spec reporter ℹ summary parsed from unchanged raw; initial metadata TAP-only parser null corrected without rerun"
+  },
+  "limits": "10-file dedup component regression; not an answer to author B3 normal full-chain/invalid row or B5 harness issues"
+}

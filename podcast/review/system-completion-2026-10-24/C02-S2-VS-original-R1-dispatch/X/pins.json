@@ -1,0 +1,96 @@
+{
+  "schema": "X-original-R1-final-pins/v1",
+  "at_utc": "2026-10-24T19:14:06.520911+00:00",
+  "status": "READY_FOR_ROOT_ACTUAL_PIN_REVIEW_NOT_SUBMITTED",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/actual-author-prompt.md",
+    "bytes": 94763,
+    "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 94763,
+    "Unicode_codepoints": 75581,
+    "UTF16_code_units": 75581
+  },
+  "preamble": {
+    "bytes": 975,
+    "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249"
+  },
+  "new_workorder": {
+    "bytes": 8927,
+    "sha256": "32cf67fa27dde567b3d4b04a6db8629d739dc47ab5c72d36c1006966a6c78c9b"
+  },
+  "original_R1_used": false,
+  "original_initial_implementation_and_Pi_used": true,
+  "original_scope": {
+    "products": 2,
+    "tests": 2,
+    "minimum_effect_groups_not_cases": 25
+  },
+  "submit": 0,
+  "models_Pi_product_tests_Git_writes": 0,
+  "files": {
+    "actual-author-prompt.md": {
+      "bytes": 94763,
+      "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+    },
+    "author-preamble.md": {
+      "bytes": 975,
+      "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249"
+    },
+    "author-task.md": {
+      "bytes": 49828,
+      "sha256": "ae9cdf41fe7891964e7e698ebd6ad644c36175a3e425ffa5f2f9626ed3f5cadd"
+    },
+    "controller/compose-native.json": {
+      "bytes": 6188,
+      "sha256": "f1a6f8a61c56f19511e67dfd3ee525f52cfa682bda908e12df4f4d0923d1dc37"
+    },
+    "controller/compose.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "controller/inline-byte-map.json": {
+      "bytes": 9280,
+      "sha256": "56ada41287795a2b123601ed72f5d81f527ca5fa3bce604c232397149bcb8838"
+    },
+    "controller/input-pins.json": {
+      "bytes": 25182,
+      "sha256": "4ee599a5bb084cdda63eac55033b77d4928ecb211ee0bb4200e4c35d7b63fb52"
+    },
+    "controller/preflight.json": {
+      "bytes": 1793,
+      "sha256": "c61eb3c998893dbc50739afa5d49f22debad9b27c4a70caa0f38041e0650a3db"
+    },
+    "controller/prepare-author-metadata.py": {
+      "bytes": 10367,
+      "sha256": "5ee290338c1bc654e610171ca5d867f6ac345cbe31cd5534fea2d6c9d05aa386"
+    },
+    "controller/shared-context-check.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "controller/shared-context-check.stdout": {
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    "controller/submit-plan.NOT-EXECUTED.json": {
+      "bytes": 1127,
+      "sha256": "d88914cd8279fb82fa4e4cfbb399874b2f71e842e92de0b970c048e6bc3eb5c3"
+    },
+    "reading-map.md": {
+      "bytes": 3096,
+      "sha256": "be17150d8126208e698bed0a83e43c8a38838348af09f365d0edab94d91af605"
+    },
+    "work-order.md": {
+      "bytes": 8927,
+      "sha256": "32cf67fa27dde567b3d4b04a6db8629d739dc47ab5c72d36c1006966a6c78c9b"
+    }
+  }
+}

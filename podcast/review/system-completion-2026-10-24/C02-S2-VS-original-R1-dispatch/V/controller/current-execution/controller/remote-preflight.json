@@ -1,0 +1,19 @@
+{
+  "started_at": "2026-10-24T16:01:32.614980+00:00",
+  "finished_at": "2026-10-24T16:01:33.559202+00:00",
+  "elapsed_ns": "944221676",
+  "argv": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/p3/calendar-vs-r1-20261024"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "stdout_path": "remote-preflight.stdout",
+  "stdout_bytes": 79,
+  "stdout_sha256": "f46e42aad5eb4cdf2f34b75aeef59fc4be6545e91830c5e9188998eff326bbe1",
+  "stderr_path": "remote-preflight.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

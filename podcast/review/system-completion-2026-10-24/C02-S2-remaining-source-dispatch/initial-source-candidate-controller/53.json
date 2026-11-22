@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--refs",
+    "origin",
+    "refs/heads/p3/s2-consumer-initial-source-20261025"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:51:50.520860+00:00",
+  "ended_at_utc": "2026-10-24T17:51:51.331609+00:00",
+  "elapsed_ns": "810772181",
+  "exit": 0,
+  "stdout_bytes": 91,
+  "stdout_sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

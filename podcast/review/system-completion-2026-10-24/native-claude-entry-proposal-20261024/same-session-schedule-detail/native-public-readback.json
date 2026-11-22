@@ -1,0 +1,210 @@
+{
+  "at": "2026-10-24T16:45:24.072239+00:00",
+  "same_session": true,
+  "initial_cursor": "649",
+  "route_basis": "installed CLI2.1.309 CCe; actual previous public final sequence649",
+  "matching_user_seen": true,
+  "pages": [
+    {
+      "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events?sort_order=asc&cursor=649",
+      "http": 200,
+      "body_bytes": 121154,
+      "body_sha256": "44cb3129118a97986599f5a98b77a1fd8803a8d48f4f81810655bc593d1091d6",
+      "events": [
+        {
+          "sequence_num": "650",
+          "payload_type": "user",
+          "matching_user_prompt": true
+        },
+        {
+          "sequence_num": "651",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "652",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "653",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "654",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "655",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "656",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "657",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "658",
+          "payload_type": "system",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "659",
+          "payload_type": "active_goal",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "660",
+          "payload_type": "system",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "661",
+          "payload_type": "autocompact_state",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "662",
+          "payload_type": "system",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "663",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "664",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "665",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "666",
+          "payload_type": "rate_limit_event",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "667",
+          "payload_type": "user",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "668",
+          "payload_type": "user",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "669",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "670",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "671",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "672",
+          "payload_type": "user",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "673",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "674",
+          "payload_type": "assistant",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "675",
+          "payload_type": "system",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "676",
+          "payload_type": "system",
+          "matching_user_prompt": false
+        },
+        {
+          "sequence_num": "677",
+          "payload_type": "result",
+          "matching_user_prompt": false
+        }
+      ],
+      "next_cursor": null
+    }
+  ],
+  "tool_uses": [
+    {
+      "sequence_num": "664",
+      "id": "toolu_01WYzMvKbqe8KBkKyFTX3Jz6",
+      "name": "mcp__claude-code-remote__get_trigger",
+      "input": {
+        "trigger_id": "trig_01MdbaS6jd2FfFLD9NXCPvp5"
+      }
+    },
+    {
+      "sequence_num": "665",
+      "id": "toolu_01Kd4REPooUmhNCsVDF1t3A4",
+      "name": "mcp__claude-code-remote__get_trigger",
+      "input": {
+        "trigger_id": "trig_01U3eu1AMvsNmh5gzYHigYLp"
+      }
+    },
+    {
+      "sequence_num": "671",
+      "id": "toolu_01WV3mcigG3GdqHAhKUG9mCQ",
+      "name": "ToolSearch",
+      "input": {
+        "max_results": 10,
+        "query": "google drive file upload folder"
+      }
+    }
+  ],
+  "tool_results_metadata": [
+    {
+      "sequence_num": "667",
+      "id": "toolu_01Kd4REPooUmhNCsVDF1t3A4",
+      "is_error": false,
+      "response_bytes": 8021,
+      "response_sha256": "d49e3e1babcd610b8ed2fe8ca3225cf259a0d80c1bdeadc3dd1d76c927ec8e2b"
+    },
+    {
+      "sequence_num": "668",
+      "id": "toolu_01WYzMvKbqe8KBkKyFTX3Jz6",
+      "is_error": false,
+      "response_bytes": 4661,
+      "response_sha256": "9846c2df679d93ce3e6de3b9c41c2df5a8879e161e60a9ed8e1c67384d735c4b"
+    },
+    {
+      "sequence_num": "672",
+      "id": "toolu_01WV3mcigG3GdqHAhKUG9mCQ",
+      "is_error": false,
+      "response_bytes": 0,
+      "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "thinking_persisted": false,
+  "schedule_mutations": 0
+}

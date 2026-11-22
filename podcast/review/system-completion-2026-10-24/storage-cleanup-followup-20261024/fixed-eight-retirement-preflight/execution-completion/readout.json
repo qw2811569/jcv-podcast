@@ -1,0 +1,39 @@
+{
+  "completed_at": "2026-10-24T06:41:33.728882+00:00",
+  "actual_exit_code": 0,
+  "archived_trees": 7,
+  "removed_no_force": 7,
+  "unique_payloads": 16,
+  "unique_bytes": 90913,
+  "deleted_allocated_bytes": 6546735104,
+  "deleted_inodes": 90057,
+  "private_retained_allocated_bytes": 323584,
+  "private_retained_inodes": 55,
+  "net_allocated_bytes": 6546411520,
+  "no_df_attribution": true,
+  "immutable_negative_layers": [
+    {
+      "execution": "execution-r1",
+      "actual_exit": 1,
+      "archive": 0,
+      "removed": 0,
+      "classification": "controller missing .tmp parent setup"
+    },
+    {
+      "execution": "execution-r2",
+      "actual_exit": 1,
+      "archive": 7,
+      "removed": 1,
+      "classification": "controller treats ignored empty directory marker as content; two original payloads restored exact, inode/ctime changed by controller restoration"
+    }
+  ],
+  "continuation": "execution-r3: preserved archives reused; actual empty-directory zero-leaf census, original guards, no-force Git retained",
+  "protected_source64_union_exact": true,
+  "root_accepted25_subset_in64": true,
+  "main_EP66_C09_exact": true,
+  "canonical_dependencies_same_inode_anchors": true,
+  "H_E_refs_exact": true,
+  "blocked_web_exact": true,
+  "new_worktrees_created": 0,
+  "force_or_git_clean": false
+}

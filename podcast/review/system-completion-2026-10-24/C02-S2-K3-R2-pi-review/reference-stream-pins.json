@@ -1,0 +1,59 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/direct/stdout.txt",
+    "first_observed_identity": {
+      "bytes": 2309,
+      "sha256": "eeb90b21d869ac68ed5245dff9cb454911d11672b088094a26daf7e1e19a5360",
+      "inode": 12587186
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins",
+    "TAP_summary_projection": []
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/direct/stderr.txt",
+    "first_observed_identity": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inode": 12587187
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/card-focused/stdout.txt",
+    "first_observed_identity": {
+      "bytes": 415,
+      "sha256": "4927bc8769a39a139462c4814bb5409bc5f6a16036d7838e618dbcfc190f49a2",
+      "inode": 12587237
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins",
+    "TAP_summary_projection": []
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/card-focused/stderr.txt",
+    "first_observed_identity": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inode": 12587238
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/rescue-focused/stdout.txt",
+    "first_observed_identity": {
+      "bytes": 230,
+      "sha256": "d3475e8bb691a6b9923a6f8ebcd16190b3defa9e55bbbf779bb87ab2cc20e854",
+      "inode": 12587242
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins",
+    "TAP_summary_projection": []
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/validation/rescue-focused/stderr.txt",
+    "first_observed_identity": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inode": 12587243
+    },
+    "preservation_scope": "additional readonly original stream identities captured after probe; not represented as initial task-start pins"
+  }
+]

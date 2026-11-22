@@ -1,0 +1,49 @@
+{
+  "at": "2026-10-24T01:54:44.566186+00:00",
+  "allUnchanged": true,
+  "currentTwoFilesByteExactCommit622f12f": true,
+  "files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 139924,
+      "sha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "afterSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+      "bytes": 141297,
+      "sha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b",
+      "afterSha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 135362,
+      "sha256": "bb795476656971c4fedd1d872faff8f47cb1d0edd9c976129471c938898e0a5d",
+      "afterSha256": "bb795476656971c4fedd1d872faff8f47cb1d0edd9c976129471c938898e0a5d",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.mjs",
+      "bytes": 5169,
+      "sha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046",
+      "afterSha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "bytes": 4908,
+      "sha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20",
+      "afterSha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r7-final-r6/engineering-r6-final-outcome.json",
+      "bytes": 3841,
+      "sha256": "41315d136cf969cb6bb3ed452c05b52012918ca900677959a23ec472cb98bf8f",
+      "afterSha256": "41315d136cf969cb6bb3ed452c05b52012918ca900677959a23ec472cb98bf8f",
+      "unchanged": true
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "self_excluded": true,
+  "count": 25,
+  "bytes": 43567,
+  "entries": [
+    {
+      "path": "direct-invocation-start.json",
+      "bytes": 655,
+      "sha256": "2b4d62f1b11de4380a90945124783fc9c1875054e37b5f13b90d1d94e8b9f9ac"
+    },
+    {
+      "path": "direct-invocation.json",
+      "bytes": 966,
+      "sha256": "887f22e9053dd81640822b20a002473a0407caa2db89f3e35ce4c28242747b0e"
+    },
+    {
+      "path": "direct-invocation.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "direct-invocation.stdout",
+      "bytes": 2725,
+      "sha256": "7f6f9a1d8ef61bfa8c1606fa064970383cf19948e885f5aca2d2443b813ce1b1"
+    },
+    {
+      "path": "extracted-coordinator.py",
+      "bytes": 3440,
+      "sha256": "e4c72e1271fa587beff6dbd691c270794beaed2e169d2f8d94a218f1d5572287"
+    },
+    {
+      "path": "finish-proof.py",
+      "bytes": 5656,
+      "sha256": "35a9499422864014317d9508571f282d9f7a710a8a230f42d6093c6b0c6d0d79"
+    },
+    {
+      "path": "injected-coordinator.py",
+      "bytes": 4020,
+      "sha256": "9f1fab3ac98de7d763462fc3d87e38be1568d6ce758cc80dd34708cacbacccf5"
+    },
+    {
+      "path": "metadata-parser-note.json",
+      "bytes": 353,
+      "sha256": "75dbd46a7c6ae02dcc68f6651b17daebf739286ab44a8ba30bb419e082066d45"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 891,
+      "sha256": "3c5533a737a850435efcc1500a1a72d9ea44f830c5bc802405bf024cbbf94135"
+    },
+    {
+      "path": "pins-before.json",
+      "bytes": 891,
+      "sha256": "f3c76bf5c56b152557867c242378c4c16d3c1a8b1cfc651ee0650f0ec68d0872"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 529,
+      "sha256": "16f0f99f400ce8a040475eb26d7d9e2c84e384276d2f09b239db35fe4b73d54d"
+    },
+    {
+      "path": "proof-summary.json",
+      "bytes": 2351,
+      "sha256": "7d50ecb4738bd2f9401d75429e6f20126db03fa38677921bc00a4baa27baf1d2"
+    },
+    {
+      "path": "report.md",
+      "bytes": 2052,
+      "sha256": "485bc59f3573e2ca75cf879e7edb37b220f58486e09f6356e7d9d37aa13a24ae"
+    },
+    {
+      "path": "result.json",
+      "bytes": 2701,
+      "sha256": "03f53ee6b81b1360491822606bd79f54fe81d8a5bc96e353a09d568fd8ea4cd7"
+    },
+    {
+      "path": "run-proof.py",
+      "bytes": 5271,
+      "sha256": "8408812f4a5f2b4fe5c4b39601bd9bd5c5af2bbb4e618692e78217d0cf09512a"
+    },
+    {
+      "path": "unavailable-inner-start.json",
+      "bytes": 4428,
+      "sha256": "5c9b50d71eadfb62489c963f1d18bd1e451f1938da81839d9551fc46ce5499a9"
+    },
+    {
+      "path": "unavailable-inner.json",
+      "bytes": 299,
+      "sha256": "fa42bebaa569c003cd2bafd92a8f606bc75578e79e726222da2909ee63473b22"
+    },
+    {
+      "path": "unavailable-inner.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unavailable-inner.stdout",
+      "bytes": 379,
+      "sha256": "dcaf407a108e3e1cd9d46d366513bb5b1ae1277d9cf4724d33d29febccedb9b7"
+    },
+    {
+      "path": "unavailable-outer-start.json",
+      "bytes": 729,
+      "sha256": "993c1d06ad3eda55fb52ea62500b02bcd713026ef70a61f2ca77f4b0f49af2d3"
+    },
+    {
+      "path": "unavailable-outer.json",
+      "bytes": 1039,
+      "sha256": "41d56ee70a3f9e04fed4853dd80e63bc0ae8635a8bef8ed313cdc61e02f96d6a"
+    },
+    {
+      "path": "unavailable-outer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unavailable-outer.stdout",
+      "bytes": 420,
+      "sha256": "ad80c7c23342cdabd1ba3b3f7f3425765bdead0f41e243d6dd17793f8e5ded67"
+    },
+    {
+      "path": "unavailable-proof.py",
+      "bytes": 3233,
+      "sha256": "3b7a34f3726078dd467edeac6ae487f56af7854730d456ac05db6b34199fe529"
+    },
+    {
+      "path": "unavailable-result.json",
+      "bytes": 539,
+      "sha256": "76d94608b4c47f7bdb433e95a395c731cee812c1fd1cfb3b7d100aa612925066"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 24006,
+      "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a",
+      "git_blob": "d5cfd5491d56b28c98f592774cb285bcf2d18a84"
+    }
+  ],
+  "original37_exact": true
+}

@@ -1,0 +1,1977 @@
+TAP version 13
+# Subtest: C02-S2-F13-E06 financial CLI requires complete governed source transport
+ok 1 - C02-S2-F13-E06 financial CLI requires complete governed source transport
+  ---
+  duration_ms: 7.143054
+  type: 'test'
+  ...
+# Subtest: C02-S2-F13-E06 bound financial collection stops before the first fetch
+ok 2 - C02-S2-F13-E06 bound financial collection stops before the first fetch
+  ---
+  duration_ms: 8.502291
+  type: 'test'
+  ...
+# Subtest: 財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源
+ok 3 - 財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源
+  ---
+  duration_ms: 21.72732
+  type: 'test'
+  ...
+# Subtest: 注入 fetchImpl 時不得默默啟動真 SSH relay
+ok 4 - 注入 fetchImpl 時不得默默啟動真 SSH relay
+  ---
+  duration_ms: 10.506109
+  type: 'test'
+  ...
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=1/3
+# [candidate-financials] completed=2/2 latest_stock=6223 mops_transport_exhausted=0/3
+# [candidate-financials] completed=17/17 latest_stock=9999 mops_transport_exhausted=3/4
+# [candidate-financials] completed=16/16 latest_stock=3115 mops_transport_exhausted=4/4
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# [candidate-financials] completed=1/1 latest_stock=3026 mops_transport_exhausted=0/3
+# Subtest: 財務 JSON 備援也失敗會有限結束；非官方域不外送 relay
+ok 5 - 財務 JSON 備援也失敗會有限結束；非官方域不外送 relay
+  ---
+  duration_ms: 21.478238
+  type: 'test'
+  ...
+# Subtest: parseAmount：空值不是 0，逗號／括號負數要吃掉
+ok 6 - parseAmount：空值不是 0，逗號／括號負數要吃掉
+  ---
+  duration_ms: 0.764269
+  type: 'test'
+  ...
+# Subtest: marginPct／ratioChangePct：分母缺或為 0 回 null，不回 0
+ok 7 - marginPct／ratioChangePct：分母缺或為 0 回 null，不回 0
+  ---
+  duration_ms: 0.450265
+  type: 'test'
+  ...
+# Subtest: rocPeriodToIso：11507 → 2026-07；長度或月份不合法回 null
+ok 8 - rocPeriodToIso：11507 → 2026-07；長度或月份不合法回 null
+  ---
+  duration_ms: 0.699344
+  type: 'test'
+  ...
+# Subtest: parseMopsPeriodLabel：季別標籤是單季，01/01 起算才是累計
+ok 9 - parseMopsPeriodLabel：季別標籤是單季，01/01 起算才是累計
+  ---
+  duration_ms: 1.958147
+  type: 'test'
+  ...
+# Subtest: 累計 vs 單季：跨 basis 一律不比，且 25.27/14.38 綁在累計欄不是 Q2 欄
+ok 10 - 累計 vs 單季：跨 basis 一律不比，且 25.27/14.38 綁在累計欄不是 Q2 欄
+  ---
+  duration_ms: 4.146992
+  type: 'test'
+  ...
+# Subtest: 同 period 對比：去年同期單季拿的是 114 年那一欄，不是本期欄
+ok 11 - 同 period 對比：去年同期單季拿的是 114 年那一欄，不是本期欄
+  ---
+  duration_ms: 0.941352
+  type: 'test'
+  ...
+# Subtest: MOPS 缺表頭（查無資料頁）回 NO_INCOME_STATEMENT_TABLE，不丟例外也不假裝有資料
+ok 12 - MOPS 缺表頭（查無資料頁）回 NO_INCOME_STATEMENT_TABLE，不丟例外也不假裝有資料
+  ---
+  duration_ms: 0.277439
+  type: 'test'
+  ...
+# Subtest: MOPS 列名全不命中時該 role 是 null，不會退化成別的列
+ok 13 - MOPS 列名全不命中時該 role 是 null，不會退化成別的列
+  ---
+  duration_ms: 0.679587
+  type: 'test'
+  ...
+# Subtest: 上市／上櫃季報欄名不對稱：用錯 dataset 的 key 會被欄名檢查擋下
+ok 14 - 上市／上櫃季報欄名不對稱：用錯 dataset 的 key 會被欄名檢查擋下
+  ---
+  duration_ms: 0.503586
+  type: 'test'
+  ...
+# Subtest: unitCrossCheck：只在剛好差一個月時才算，其餘回 INAPPLICABLE 不冒充通過
+ok 15 - unitCrossCheck：只在剛好差一個月時才算，其餘回 INAPPLICABLE 不冒充通過
+  ---
+  duration_ms: 0.389649
+  type: 'test'
+  ...
+# Subtest: 上市與上櫃候選都拿得到資料，market 由命中的資料集決定
+ok 16 - 上市與上櫃候選都拿得到資料，market 由命中的資料集決定
+  ---
+  duration_ms: 60.922882
+  type: 'test'
+  ...
+# Subtest: 候選缺列要顯式進 gaps 與 warnings，不靜默丟掉
+ok 17 - 候選缺列要顯式進 gaps 與 warnings，不靜默丟掉
+  ---
+  duration_ms: 3.682344
+  type: 'test'
+  ...
+# Subtest: 非數值欄位變成 null 而不是 0，且不會產生假比率
+ok 18 - 非數值欄位變成 null 而不是 0，且不會產生假比率
+  ---
+  duration_ms: 3.048757
+  type: 'test'
+  ...
+# Subtest: 回填標記：抓取日晚於 as-of 一定 retro_collected，retrieved_at 不得回填成 as-of
+ok 19 - 回填標記：抓取日晚於 as-of 一定 retro_collected，retrieved_at 不得回填成 as-of
+  ---
+  duration_ms: 6.070789
+  type: 'test'
+  ...
+# Subtest: 同 checksum cache：參數與 raw sha 都沒變才重用，且不再打任何一支來源
+ok 20 - 同 checksum cache：參數與 raw sha 都沒變才重用，且不再打任何一支來源
+  ---
+  duration_ms: 19.556891
+  type: 'test'
+  ...
+# Subtest: 跨期變動：換 as-of 或換候選，指紋必變、cache 必 miss
+ok 21 - 跨期變動：換 as-of 或換候選，指紋必變、cache 必 miss
+  ---
+  duration_ms: 10.61946
+  type: 'test'
+  ...
+# Subtest: 開放 API 累計與 MOPS 累計欄對不上要顯式警告，不靜默取其一
+ok 22 - 開放 API 累計與 MOPS 累計欄對不上要顯式警告，不靜默取其一
+  ---
+  duration_ms: 2.55045
+  type: 'test'
+  ...
+# Subtest: MOPS表題scope：合併／個別／個體；缺失或衝突不可猜，數字與期別原封保留
+ok 23 - MOPS表題scope：合併／個別／個體；缺失或衝突不可猜，數字與期別原封保留
+  ---
+  duration_ms: 1.773989
+  type: 'test'
+  ...
+# Subtest: scope流到candidate與receipt；未知scope明名gap而不刪數字
+ok 24 - scope流到candidate與receipt；未知scope明名gap而不刪數字
+  ---
+  duration_ms: 3.286587
+  type: 'test'
+  ...
+# Subtest: 一檔暫時傳輸耗盡留明名gap；partial cache保留交付證據，僅明示refresh補抓
+ok 25 - 一檔暫時傳輸耗盡留明名gap；partial cache保留交付證據，僅明示refresh補抓
+  ---
+  duration_ms: 45.44748
+  type: 'test'
+  ...
+# Subtest: systemic threshold用全部有季度錨點候選為分母：16檔前三檔失敗仍續；第四檔才熔斷
+ok 26 - systemic threshold用全部有季度錨點候選為分母：16檔前三檔失敗仍續；第四檔才熔斷
+  ---
+  duration_ms: 34.592745
+  type: 'test'
+  ...
+# Subtest: 明示降級時 MOPS 系統性失效仍交財務缺口，不再請求後續單季且不冒充完整
+ok 27 - 明示降級時 MOPS 系統性失效仍交財務缺口，不再請求後續單季且不冒充完整
+  ---
+  duration_ms: 6.60551
+  type: 'test'
+  ...
+# Subtest: 永久400／challenge及共用OpenAPI失敗仍hardfail，不降級candidate gap
+ok 28 - 永久400／challenge及共用OpenAPI失敗仍hardfail，不降級candidate gap
+  ---
+  duration_ms: 5.557278
+  type: 'test'
+  ...
+# Subtest: MOPS 宣告單位不是仟元時警告，且 unit 標 UNKNOWN 不硬套 TWD_thousand
+ok 29 - MOPS 宣告單位不是仟元時警告，且 unit 標 UNKNOWN 不硬套 TWD_thousand
+  ---
+  duration_ms: 2.883841
+  type: 'test'
+  ...
+# Subtest: 自算比率與官方印的 % 差 > 0.05pp 要警告（分母理解錯的 witness）
+ok 30 - 自算比率與官方印的 % 差 > 0.05pp 要警告（分母理解錯的 witness）
+  ---
+  duration_ms: 2.589291
+  type: 'test'
+  ...
+# Subtest: 候選清單由呼叫端注入；沒給或不合法就拒絕，不預設任何一集的候選
+ok 31 - 候選清單由呼叫端注入；沒給或不合法就拒絕，不預設任何一集的候選
+  ---
+  duration_ms: 1.635213
+  type: 'test'
+  ...
+# Subtest: write=false 不落 manifest；write=true 才寫，且寫出來的內容可再讀回
+ok 32 - write=false 不落 manifest；write=true 才寫，且寫出來的內容可再讀回
+  ---
+  duration_ms: 7.634312
+  type: 'test'
+  ...
+# Subtest: write=false 不能 mkdir／write／rename／unlink，即使多檔要 freeze raw
+ok 33 - write=false 不能 mkdir／write／rename／unlink，即使多檔要 freeze raw
+  ---
+  duration_ms: 3.692354
+  type: 'test'
+  ...
+# Subtest: MOPS 表頭把去年欄印成別的季別（114Q2→114Q1）：不得當同季 YoY
+ok 34 - MOPS 表頭把去年欄印成別的季別（114Q2→114Q1）：不得當同季 YoY
+  ---
+  duration_ms: 3.139893
+  type: 'test'
+  ...
+# Subtest: MOPS 去年同季 revenue 是空字串：保留原欄，但同比不得宣稱可比較
+ok 35 - MOPS 去年同季 revenue 是空字串：保留原欄，但同比不得宣稱可比較
+  ---
+  duration_ms: 2.719978
+  type: 'test'
+  ...
+# Subtest: 空 cache receipts 不得零請求重用
+ok 36 - 空 cache receipts 不得零請求重用
+  ---
+  duration_ms: 9.73328
+  type: 'test'
+  ...
+# Subtest: 日期範圍表頭 Q2 對 Q3 不得用 null season 判同季
+ok 37 - 日期範圍表頭 Q2 對 Q3 不得用 null season 判同季
+  ---
+  duration_ms: 0.470355
+  type: 'test'
+  ...
+# Subtest: MOPS真頁面前置會計項目說明不可遮掉表內單位
+ok 38 - MOPS真頁面前置會計項目說明不可遮掉表內單位
+  ---
+  duration_ms: 0.282196
+  type: 'test'
+  ...
+# Subtest: 去年營收零分母／月營收空欄都不得標完整
+ok 39 - 去年營收零分母／月營收空欄都不得標完整
+  ---
+  duration_ms: 1.608701
+  type: 'test'
+  ...
+# Subtest: MOPS 完全沒印單位宣告：unit=UNKNOWN 要警告且留 gap，不能悄悄放行
+ok 40 - MOPS 完全沒印單位宣告：unit=UNKNOWN 要警告且留 gap，不能悄悄放行
+  ---
+  duration_ms: 1.702993
+  type: 'test'
+  ...
+# Subtest: selectionContext 的來源 SHA 進 fingerprint：postclose delta 換了內容就必須重抓
+ok 41 - selectionContext 的來源 SHA 進 fingerprint：postclose delta 換了內容就必須重抓
+  ---
+  duration_ms: 9.35804
+  type: 'test'
+  ...
+# Subtest: refresh=true 強制略過 cache，即使指紋與 raw 都沒變
+ok 42 - refresh=true 強制略過 cache，即使指紋與 raw 都沒變
+  ---
+  duration_ms: 10.67255
+  type: 'test'
+  ...
+# Subtest: selectionContext.source_refs 是空陣列要拒絕，不能讓 cache 永遠驗不出變化
+ok 43 - selectionContext.source_refs 是空陣列要拒絕，不能讓 cache 永遠驗不出變化
+  ---
+  duration_ms: 0.986303
+  type: 'test'
+  ...
+# Subtest: selectionContext.source_refs 宣稱的 sha 與實體不符要拒絕，不接受宣稱
+ok 44 - selectionContext.source_refs 宣稱的 sha 與實體不符要拒絕，不接受宣稱
+  ---
+  duration_ms: 1.379424
+  type: 'test'
+  ...
+# Subtest: selectionContext.source_refs 指向 symlink 要拒絕
+ok 45 - selectionContext.source_refs 指向 symlink 要拒絕
+  ---
+  duration_ms: 1.84996
+  type: 'test'
+  ...
+# Subtest: CLI 不再接受 --fetched-at，避免 live 執行任意回填抓取時刻
+ok 46 - CLI 不再接受 --fetched-at，避免 live 執行任意回填抓取時刻
+  ---
+  duration_ms: 0.389014
+  type: 'test'
+  ...
+# Subtest: C02-S2-M transport is all-or-none and closed before authority lookup
+ok 47 - C02-S2-M transport is all-or-none and closed before authority lookup
+  ---
+  duration_ms: 12.655943
+  type: 'test'
+  ...
+# Subtest: TWSE 原件 2026-10-26(Mon) → 2026-10-27(Tue)，逐列以 Date 核對完整年星期
+ok 48 - TWSE 原件 2026-10-26(Mon) → 2026-10-27(Tue)，逐列以 Date 核對完整年星期
+  ---
+  duration_ms: 8.125376
+  type: 'test'
+  ...
+# Subtest: calendar 缺失／invalid failclosed []
+ok 49 - calendar 缺失／invalid failclosed []
+  ---
+  duration_ms: 2.176874
+  type: 'test'
+  ...
+# Subtest: calendar 缺失／invalid failclosed {}
+ok 50 - calendar 缺失／invalid failclosed {}
+  ---
+  duration_ms: 1.758406
+  type: 'test'
+  ...
+# Subtest: calendar 缺失／invalid failclosed {invalid
+ok 51 - calendar 缺失／invalid failclosed {invalid
+  ---
+  duration_ms: 2.42258
+  type: 'test'
+  ...
+# Subtest: calendar 缺失／invalid failclosed [{"Name":"未知","Date":"1151026","Weekday":"一","Description":""}]
+ok 52 - calendar 缺失／invalid failclosed [{"Name":"未知","Date":"1151026","Weekday":"一","Description":""}]
+  ---
+  duration_ms: 2.362058
+  type: 'test'
+  ...
+# Subtest: calendar 缺檔、缺年、symlink failclosed
+ok 53 - calendar 缺檔、缺年、symlink failclosed
+  ---
+  duration_ms: 3.111707
+  type: 'test'
+  ...
+# Subtest: 已 pin 原件 path／SHA 不隨晚到同集檔換綁，來源漂移即 BLOCK
+ok 54 - 已 pin 原件 path／SHA 不隨晚到同集檔換綁，來源漂移即 BLOCK
+  ---
+  duration_ms: 11.242358
+  type: 'test'
+  ...
+# Subtest: pin 缺來源、receipt SHA、年份或重複都拒絕，不退回 discovery
+ok 55 - pin 缺來源、receipt SHA、年份或重複都拒絕，不退回 discovery
+  ---
+  duration_ms: 3.608176
+  type: 'test'
+  ...
+# Subtest: Wednesday 最近同年度 Friday 缺件不可跳回更舊或跨年
+ok 56 - Wednesday 最近同年度 Friday 缺件不可跳回更舊或跨年
+  ---
+  duration_ms: 18.695511
+  type: 'test'
+  ...
+# Subtest: 純公告日保留原日 PMI於2026-10-26(Mon)公布
+ok 57 - 純公告日保留原日 PMI於2026-10-26(Mon)公布
+  ---
+  duration_ms: 6.907228
+  type: 'test'
+  ...
+# Subtest: 純公告日保留原日 2026-10-26(Mon) 選舉舉行
+ok 58 - 純公告日保留原日 2026-10-26(Mon) 選舉舉行
+  ---
+  duration_ms: 2.004049
+  type: 'test'
+  ...
+# Subtest: 純公告日保留原日 2026-10-24(Sat) 公告
+ok 59 - 純公告日保留原日 2026-10-24(Sat) 公告
+  ---
+  duration_ms: 1.771606
+  type: 'test'
+  ...
+# Subtest: 純公告日保留原日 2026-10-26(Mon) 休市補假
+ok 60 - 純公告日保留原日 2026-10-26(Mon) 休市補假
+  ---
+  duration_ms: 2.022523
+  type: 'test'
+  ...
+# Subtest: event.date 保留公布日，checkpoint 明確另寫開市日，canonical 重算 provenance
+ok 61 - event.date 保留公布日，checkpoint 明確另寫開市日，canonical 重算 provenance
+  ---
+  duration_ms: 6.951116
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-26(週一) 收盤觀察股價
+ok 62 - 非標準、混寫、相對或未知年 failclosed 2026-10-26(週一) 收盤觀察股價
+  ---
+  duration_ms: 4.284407
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-26 (Mon) 收盤觀察股價
+ok 63 - 非標準、混寫、相對或未知年 failclosed 2026-10-26 (Mon) 收盤觀察股價
+  ---
+  duration_ms: 1.210628
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-26(Monday) 收盤觀察股價
+ok 64 - 非標準、混寫、相對或未知年 failclosed 2026-10-26(Monday) 收盤觀察股價
+  ---
+  duration_ms: 1.159042
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 週一收盤觀察股價
+ok 65 - 非標準、混寫、相對或未知年 failclosed 週一收盤觀察股價
+  ---
+  duration_ms: 1.159416
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 26日收盤觀察股價
+ok 66 - 非標準、混寫、相對或未知年 failclosed 26日收盤觀察股價
+  ---
+  duration_ms: 1.130661
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 10-26收盤觀察股價
+ok 67 - 非標準、混寫、相對或未知年 failclosed 10-26收盤觀察股價
+  ---
+  duration_ms: 1.14902
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed ２０２６－１０－２６收盤觀察股價
+ok 68 - 非標準、混寫、相對或未知年 failclosed ２０２６－１０－２６收盤觀察股價
+  ---
+  duration_ms: 1.17242
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；兩週後收盤觀察股價
+ok 69 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；兩週後收盤觀察股價
+  ---
+  duration_ms: 1.187794
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；隔週一觀察股價
+ok 70 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；隔週一觀察股價
+  ---
+  duration_ms: 1.122858
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；過兩天觀察股價
+ok 71 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；過兩天觀察股價
+  ---
+  duration_ms: 1.131446
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；週末後觀察股價
+ok 72 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；週末後觀察股價
+  ---
+  duration_ms: 1.742116
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；10.26觀察股價
+ok 73 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；10.26觀察股價
+  ---
+  duration_ms: 1.92209
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；10月底觀察股價
+ok 74 - 非標準、混寫、相對或未知年 failclosed 2026-10-23(Fri) 公布；10月底觀察股價
+  ---
+  duration_ms: 2.008983
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2027-01-01(Fri) 台股收盤觀察
+ok 75 - 非標準、混寫、相對或未知年 failclosed 2027-01-01(Fri) 台股收盤觀察
+  ---
+  duration_ms: 2.103322
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-02-30(Mon) 公布
+ok 76 - 非標準、混寫、相對或未知年 failclosed 2026-02-30(Mon) 公布
+  ---
+  duration_ms: 2.401655
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-26(Tue) 公布
+ok 77 - 非標準、混寫、相對或未知年 failclosed 2026-10-26(Tue) 公布
+  ---
+  duration_ms: 2.294159
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed 2026-10-26(Mon) 美股收盤觀察股價
+ok 78 - 非標準、混寫、相對或未知年 failclosed 2026-10-26(Mon) 美股收盤觀察股價
+  ---
+  duration_ms: 2.140573
+  type: 'test'
+  ...
+# Subtest: 非標準、混寫、相對或未知年 failclosed PMI於2026-10-26(Mon)公布，收盤觀察台股股價
+ok 79 - 非標準、混寫、相對或未知年 failclosed PMI於2026-10-26(Mon)公布，收盤觀察台股股價
+  ---
+  duration_ms: 2.075137
+  type: 'test'
+  ...
+# Subtest: 期間及指標不誤當缺年份日期 2026-11-10(Tue) 前公布的十月營收
+ok 80 - 期間及指標不誤當缺年份日期 2026-11-10(Tue) 前公布的十月營收
+  ---
+  duration_ms: 2.785441
+  type: 'test'
+  ...
+# Subtest: 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股收盤比較九月營收與七、八月平均及十一月拉貨
+ok 81 - 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股收盤比較九月營收與七、八月平均及十一月拉貨
+  ---
+  duration_ms: 2.468258
+  type: 'test'
+  ...
+# Subtest: 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股收盤觀察20日均線、庫存週轉周期與10-20%成長區間
+ok 82 - 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股收盤觀察20日均線、庫存週轉周期與10-20%成長區間
+  ---
+  duration_ms: 2.403957
+  type: 'test'
+  ...
+# Subtest: 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股觀察法說後外資買賣超是否轉正
+ok 83 - 期間及指標不誤當缺年份日期 2026-10-27(Tue) 台股觀察法說後外資買賣超是否轉正
+  ---
+  duration_ms: 2.736457
+  type: 'test'
+  ...
+# Subtest: 事件 checkpoint 沒有對應日期動作不從另一公布日推斷
+ok 84 - 事件 checkpoint 沒有對應日期動作不從另一公布日推斷
+  ---
+  duration_ms: 2.185581
+  type: 'test'
+  ...
+# Subtest: legacy brief 不帶 policy 原始 bytes 保留，不追改已消費歷史
+ok 85 - legacy brief 不帶 policy 原始 bytes 保留，不追改已消費歷史
+  ---
+  duration_ms: 1.288317
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 下個月
+ok 86 - bug45 RED3：同句相對時間也必須拒絕 下個月
+  ---
+  duration_ms: 1.314758
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 隔月
+ok 87 - bug45 RED3：同句相對時間也必須拒絕 隔月
+  ---
+  duration_ms: 1.155476
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 明年
+ok 88 - bug45 RED3：同句相對時間也必須拒絕 明年
+  ---
+  duration_ms: 1.326934
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 月底
+ok 89 - bug45 RED3：同句相對時間也必須拒絕 月底
+  ---
+  duration_ms: 1.144638
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 月初
+ok 90 - bug45 RED3：同句相對時間也必須拒絕 月初
+  ---
+  duration_ms: 1.324284
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 兩個禮拜後
+ok 91 - bug45 RED3：同句相對時間也必須拒絕 兩個禮拜後
+  ---
+  duration_ms: 1.192406
+  type: 'test'
+  ...
+# Subtest: bug45 RED3：同句相對時間也必須拒絕 明晚
+ok 92 - bug45 RED3：同句相對時間也必須拒絕 明晚
+  ---
+  duration_ms: 2.499233
+  type: 'test'
+  ...
+# Subtest: bug45 RED4：小數金額與百分比不能當省年日期 2026-10-27(Tue) 台股收盤觀察EPS1.5元與毛利率10.2%
+ok 93 - bug45 RED4：小數金額與百分比不能當省年日期 2026-10-27(Tue) 台股收盤觀察EPS1.5元與毛利率10.2%
+  ---
+  duration_ms: 3.509832
+  type: 'test'
+  ...
+# Subtest: bug45 RED4：小數金額與百分比不能當省年日期 2026-10-27(Tue) 台股收盤觀察成交額10.26億元與本益比12.5倍
+ok 94 - bug45 RED4：小數金額與百分比不能當省年日期 2026-10-27(Tue) 台股收盤觀察成交額10.26億元與本益比12.5倍
+  ---
+  duration_ms: 2.579835
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 恒生指數 2026-10-26(Mon)
+ok 95 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 恒生指數 2026-10-26(Mon)
+  ---
+  duration_ms: 3.619979
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 恒生指數 2026-10-27(Tue)
+ok 96 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 恒生指數 2026-10-27(Tue)
+  ---
+  duration_ms: 3.61283
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 NASDAQ 2026-10-26(Mon)
+ok 97 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 NASDAQ 2026-10-26(Mon)
+  ---
+  duration_ms: 3.540086
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 NASDAQ 2026-10-27(Tue)
+ok 98 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 NASDAQ 2026-10-27(Tue)
+  ---
+  duration_ms: 3.197889
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 新加坡海峽指數 2026-10-26(Mon)
+ok 99 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 新加坡海峽指數 2026-10-26(Mon)
+  ---
+  duration_ms: 4.302687
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 新加坡海峽指數 2026-10-27(Tue)
+ok 100 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 新加坡海峽指數 2026-10-27(Tue)
+  ---
+  duration_ms: 1.666429
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 市場不明 2026-10-26(Mon)
+ok 101 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 市場不明 2026-10-26(Mon)
+  ---
+  duration_ms: 1.791931
+  type: 'test'
+  ...
+# Subtest: pre-review：未有台股市場契約不得放行或提供 TWSE 候選 市場不明 2026-10-27(Tue)
+ok 102 - pre-review：未有台股市場契約不得放行或提供 TWSE 候選 市場不明 2026-10-27(Tue)
+  ---
+  duration_ms: 1.619195
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股半個月後收盤觀察
+ok 103 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股半個月後收盤觀察
+  ---
+  duration_ms: 2.516422
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股隔週收盤驗證
+ok 104 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股隔週收盤驗證
+  ---
+  duration_ms: 2.746565
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股收盤觀察
+ok 105 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-forward/v1 台股收盤觀察
+  ---
+  duration_ms: 2.356487
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股半個月後收盤觀察
+ok 106 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股半個月後收盤觀察
+  ---
+  duration_ms: 2.201319
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股隔週收盤驗證
+ok 107 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股隔週收盤驗證
+  ---
+  duration_ms: 2.220653
+  type: 'test'
+  ...
+# Subtest: pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股收盤觀察
+ok 108 - pre-review：每句自帶完整日期，不借獨立 checkpoint friday-event-review/v3 台股收盤觀察
+  ---
+  duration_ms: 3.473219
+  type: 'test'
+  ...
+# Subtest: pre-review：完整日期同句明確相對動作仍 BLOCK 次一個交易日
+ok 109 - pre-review：完整日期同句明確相對動作仍 BLOCK 次一個交易日
+  ---
+  duration_ms: 1.957855
+  type: 'test'
+  ...
+# Subtest: pre-review：完整日期同句明確相對動作仍 BLOCK 下一個交易日
+ok 110 - pre-review：完整日期同句明確相對動作仍 BLOCK 下一個交易日
+  ---
+  duration_ms: 1.530622
+  type: 'test'
+  ...
+# Subtest: pre-review：完整日期同句明確相對動作仍 BLOCK 半個月後
+ok 111 - pre-review：完整日期同句明確相對動作仍 BLOCK 半個月後
+  ---
+  duration_ms: 1.551329
+  type: 'test'
+  ...
+# Subtest: pre-review：完整日期同句明確相對動作仍 BLOCK 隔週
+ok 112 - pre-review：完整日期同句明確相對動作仍 BLOCK 隔週
+  ---
+  duration_ms: 1.85364
+  type: 'test'
+  ...
+# Subtest: pre-review：明確 台股 休市回候選、開市保留 exact bytes
+ok 113 - pre-review：明確 台股 休市回候選、開市保留 exact bytes
+  ---
+  duration_ms: 1.986396
+  type: 'test'
+  ...
+# Subtest: pre-review：明確 TWSE 休市回候選、開市保留 exact bytes
+ok 114 - pre-review：明確 TWSE 休市回候選、開市保留 exact bytes
+  ---
+  duration_ms: 1.694721
+  type: 'test'
+  ...
+# Subtest: pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-24(Sat) 美國PMI公布
+ok 115 - pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-24(Sat) 美國PMI公布
+  ---
+  duration_ms: 1.662856
+  type: 'test'
+  ...
+# Subtest: pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-25(Sun) Fed演說
+ok 116 - pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-25(Sun) Fed演說
+  ---
+  duration_ms: 1.811963
+  type: 'test'
+  ...
+# Subtest: pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-26(Mon) NASDAQ公告
+ok 117 - pre-review：純 calendar 含外國來源與週末仍保留原日 2026-10-26(Mon) NASDAQ公告
+  ---
+  duration_ms: 1.561454
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 下個交易日
+ok 118 - R2 相對時間單位／序數不借句首日 下個交易日
+  ---
+  duration_ms: 1.707953
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 隔一個交易日
+ok 119 - R2 相對時間單位／序數不借句首日 隔一個交易日
+  ---
+  duration_ms: 1.536747
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 補假後首個交易日
+ok 120 - R2 相對時間單位／序數不借句首日 補假後首個交易日
+  ---
+  duration_ms: 1.462678
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 該週最後一個TWSE交易日
+ok 121 - R2 相對時間單位／序數不借句首日 該週最後一個TWSE交易日
+  ---
+  duration_ms: 1.58943
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 等三天
+ok 122 - R2 相對時間單位／序數不借句首日 等三天
+  ---
+  duration_ms: 1.652372
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 第三天
+ok 123 - R2 相對時間單位／序數不借句首日 第三天
+  ---
+  duration_ms: 1.614673
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 72小時後
+ok 124 - R2 相對時間單位／序數不借句首日 72小時後
+  ---
+  duration_ms: 3.038378
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 三個工作天後
+ok 125 - R2 相對時間單位／序數不借句首日 三個工作天後
+  ---
+  duration_ms: 1.617873
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 次週
+ok 126 - R2 相對時間單位／序數不借句首日 次週
+  ---
+  duration_ms: 1.660611
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 一週內
+ok 127 - R2 相對時間單位／序數不借句首日 一週內
+  ---
+  duration_ms: 1.785217
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 連假後
+ok 128 - R2 相對時間單位／序數不借句首日 連假後
+  ---
+  duration_ms: 1.732388
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 周末後
+ok 129 - R2 相對時間單位／序數不借句首日 周末後
+  ---
+  duration_ms: 1.451417
+  type: 'test'
+  ...
+# Subtest: R2 相對時間單位／序數不借句首日 隔三天
+ok 130 - R2 相對時間單位／序數不借句首日 隔三天
+  ---
+  duration_ms: 1.470117
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股與NASDAQ收盤比較
+ok 131 - R2 混合市場無 TWSE 提案 2026-10-26 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 2.161293
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股與NASDAQ收盤比較
+ok 132 - R2 混合市場無 TWSE 提案 2026-10-27 台股與NASDAQ收盤比較
+  ---
+  duration_ms: 1.921354
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股與恒生指數收盤對照
+ok 133 - R2 混合市場無 TWSE 提案 2026-10-26 台股與恒生指數收盤對照
+  ---
+  duration_ms: 2.923142
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股與恒生指數收盤對照
+ok 134 - R2 混合市場無 TWSE 提案 2026-10-27 台股與恒生指數收盤對照
+  ---
+  duration_ms: 1.728586
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股及SENSEX收盤比較
+ok 135 - R2 混合市場無 TWSE 提案 2026-10-26 台股及SENSEX收盤比較
+  ---
+  duration_ms: 1.585969
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股及SENSEX收盤比較
+ok 136 - R2 混合市場無 TWSE 提案 2026-10-27 台股及SENSEX收盤比較
+  ---
+  duration_ms: 1.71215
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股和未知指數收盤比較
+ok 137 - R2 混合市場無 TWSE 提案 2026-10-26 台股和未知指數收盤比較
+  ---
+  duration_ms: 1.653719
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股和未知指數收盤比較
+ok 138 - R2 混合市場無 TWSE 提案 2026-10-27 台股和未知指數收盤比較
+  ---
+  duration_ms: 1.547512
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股/未命名市場收盤對照
+ok 139 - R2 混合市場無 TWSE 提案 2026-10-26 台股/未命名市場收盤對照
+  ---
+  duration_ms: 1.538286
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股/未命名市場收盤對照
+ok 140 - R2 混合市場無 TWSE 提案 2026-10-27 台股/未命名市場收盤對照
+  ---
+  duration_ms: 1.556285
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股、DAX收盤比較
+ok 141 - R2 混合市場無 TWSE 提案 2026-10-26 台股、DAX收盤比較
+  ---
+  duration_ms: 1.502991
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股、DAX收盤比較
+ok 142 - R2 混合市場無 TWSE 提案 2026-10-27 台股、DAX收盤比較
+  ---
+  duration_ms: 1.665635
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 台股對陌生市場收盤比較
+ok 143 - R2 混合市場無 TWSE 提案 2026-10-26 台股對陌生市場收盤比較
+  ---
+  duration_ms: 1.70108
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 台股對陌生市場收盤比較
+ok 144 - R2 混合市場無 TWSE 提案 2026-10-27 台股對陌生市場收盤比較
+  ---
+  duration_ms: 1.601273
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-26 未知指數相對台股收盤強弱
+ok 145 - R2 混合市場無 TWSE 提案 2026-10-26 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 2.796699
+  type: 'test'
+  ...
+# Subtest: R2 混合市場無 TWSE 提案 2026-10-27 未知指數相對台股收盤強弱
+ok 146 - R2 混合市場無 TWSE 提案 2026-10-27 未知指數相對台股收盤強弱
+  ---
+  duration_ms: 1.679736
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "，"
+ok 147 - R2 另動作不得借同句首日 "，"
+  ---
+  duration_ms: 1.368738
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 ","
+ok 148 - R2 另動作不得借同句首日 ","
+  ---
+  duration_ms: 1.109114
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "；"
+ok 149 - R2 另動作不得借同句首日 "；"
+  ---
+  duration_ms: 1.145116
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 ";"
+ok 150 - R2 另動作不得借同句首日 ";"
+  ---
+  duration_ms: 1.035963
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "。"
+ok 151 - R2 另動作不得借同句首日 "。"
+  ---
+  duration_ms: 1.052798
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "！"
+ok 152 - R2 另動作不得借同句首日 "！"
+  ---
+  duration_ms: 1.186661
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "？"
+ok 153 - R2 另動作不得借同句首日 "？"
+  ---
+  duration_ms: 1.067758
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "\\n"
+ok 154 - R2 另動作不得借同句首日 "\\n"
+  ---
+  duration_ms: 1.025357
+  type: 'test'
+  ...
+# Subtest: R2 另動作不得借同句首日 "："
+ok 155 - R2 另動作不得借同句首日 "："
+  ---
+  duration_ms: 0.985429
+  type: 'test'
+  ...
+# Subtest: R2 calendar 舊年/未來年只驗有效日期與星期，交易未知年仍拒絕
+ok 156 - R2 calendar 舊年/未來年只驗有效日期與星期，交易未知年仍拒絕
+  ---
+  duration_ms: 3.607148
+  type: 'test'
+  ...
+# Subtest: R2 維度與動作契約非短語清單 台股收盤後半個月內再驗證
+ok 157 - R2 維度與動作契約非短語清單 台股收盤後半個月內再驗證
+  ---
+  duration_ms: 1.772005
+  type: 'test'
+  ...
+# Subtest: R2 維度與動作契約非短語清單 台股收盤後三十六時再驗證
+ok 158 - R2 維度與動作契約非短語清單 台股收盤後三十六時再驗證
+  ---
+  duration_ms: 1.512388
+  type: 'test'
+  ...
+# Subtest: R2 維度與動作契約非短語清單 台股比較陌生標的收盤
+ok 159 - R2 維度與動作契約非短語清單 台股比較陌生標的收盤
+  ---
+  duration_ms: 2.217725
+  type: 'test'
+  ...
+# Subtest: R2 維度與動作契約非短語清單 台股收盤、再驗證台股外資
+ok 160 - R2 維度與動作契約非短語清單 台股收盤、再驗證台股外資
+  ---
+  duration_ms: 1.859299
+  type: 'test'
+  ...
+# Subtest: R2 維度與動作契約非短語清單 台股收盤／再驗證台股外資
+ok 161 - R2 維度與動作契約非短語清單 台股收盤／再驗證台股外資
+  ---
+  duration_ms: 1.696864
+  type: 'test'
+  ...
+# Subtest: R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+ok 162 - R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+  ---
+  duration_ms: 1.267553
+  type: 'test'
+  ...
+# Subtest: R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤比較20日均線與本益比12.5倍
+ok 163 - R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤比較20日均線與本益比12.5倍
+  ---
+  duration_ms: 1.398972
+  type: 'test'
+  ...
+# Subtest: R2 財務量測與明確分句保留 exact bytes 2026-10-24(Sat) 日本PMI公布
+ok 164 - R2 財務量測與明確分句保留 exact bytes 2026-10-24(Sat) 日本PMI公布
+  ---
+  duration_ms: 1.101298
+  type: 'test'
+  ...
+# Subtest: R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤觀察；2026-10-28(Wed) 台股收盤再驗證
+ok 165 - R2 財務量測與明確分句保留 exact bytes 2026-10-27(Tue) 台股收盤觀察；2026-10-28(Wed) 台股收盤再驗證
+  ---
+  duration_ms: 1.042006
+  type: 'test'
+  ...
+# Subtest: R2 混合分句整體無 TWSE 候選，拆成純台股可重交
+ok 166 - R2 混合分句整體無 TWSE 候選，拆成純台股可重交
+  ---
+  duration_ms: 1.67099
+  type: 'test'
+  ...
+# Subtest: integration 對帳是單一市場動作 2026-10-27(Tue) 台股收盤對帳
+ok 167 - integration 對帳是單一市場動作 2026-10-27(Tue) 台股收盤對帳
+  ---
+  duration_ms: 1.608119
+  type: 'test'
+  ...
+# Subtest: integration 對帳是單一市場動作 2026-10-27(Tue) TWSE收盤對帳
+ok 168 - integration 對帳是單一市場動作 2026-10-27(Tue) TWSE收盤對帳
+  ---
+  duration_ms: 1.736142
+  type: 'test'
+  ...
+# Subtest: integration 對帳不能掩蓋未知比較對象 2026-10-26(Mon) 台股與NASDAQ收盤對帳
+ok 169 - integration 對帳不能掩蓋未知比較對象 2026-10-26(Mon) 台股與NASDAQ收盤對帳
+  ---
+  duration_ms: 1.266897
+  type: 'test'
+  ...
+# Subtest: integration 對帳不能掩蓋未知比較對象 2026-10-27(Tue) 台股與陌生指數收盤對帳
+ok 170 - integration 對帳不能掩蓋未知比較對象 2026-10-27(Tue) 台股與陌生指數收盤對帳
+  ---
+  duration_ms: 1.051814
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+ok 171 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 1.808637
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+ok 172 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否追隨那斯達克
+  ---
+  duration_ms: 1.674624
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+ok 173 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 1.676521
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+ok 174 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤看恒生是否同步
+  ---
+  duration_ms: 2.685522
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+ok 175 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 2.424558
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+ok 176 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股是否隨費半反彈
+  ---
+  duration_ms: 1.505336
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+ok 177 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 1.507112
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+ok 178 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤是否受費半拖累
+  ---
+  duration_ms: 1.446551
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+ok 179 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 1.727908
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+ok 180 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢
+  ---
+  duration_ms: 1.919651
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+ok 181 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 1.633887
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+ok 182 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔
+  ---
+  duration_ms: 1.452126
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+ok 183 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 1.766175
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+ok 184 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 驗證台股收盤是否連動韓股
+  ---
+  duration_ms: 1.691658
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+ok 185 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 1.579841
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+ok 186 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤察看新星交易所波動
+  ---
+  duration_ms: 1.466456
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+ok 187 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤映照銀河行情
+  ---
+  duration_ms: 2.589361
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+ok 188 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤映照銀河行情
+  ---
+  duration_ms: 1.419865
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+ok 189 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 1.406345
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+ok 190 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤受陌生股市帶動
+  ---
+  duration_ms: 1.688612
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+ok 191 - R3 拒絕且無TWSE候選 2026-10-26(Mon) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 1.791064
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+ok 192 - R3 拒絕且無TWSE候選 2026-10-27(Tue) 台股收盤神秘中文對象脫鉤
+  ---
+  duration_ms: 1.580064
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+ok 193 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補
+  ---
+  duration_ms: 1.436212
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+ok 194 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補
+  ---
+  duration_ms: 1.410132
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+ok 195 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補
+  ---
+  duration_ms: 1.447535
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+ok 196 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補
+  ---
+  duration_ms: 1.542966
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+ok 197 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補
+  ---
+  duration_ms: 1.391447
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+ok 198 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補
+  ---
+  duration_ms: 1.286919
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+ok 199 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補
+  ---
+  duration_ms: 1.51266
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+ok 200 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補
+  ---
+  duration_ms: 2.577615
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+ok 201 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補
+  ---
+  duration_ms: 1.45358
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+ok 202 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補
+  ---
+  duration_ms: 1.557781
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+ok 203 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補
+  ---
+  duration_ms: 1.687115
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+ok 204 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補
+  ---
+  duration_ms: 1.577452
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+ok 205 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補
+  ---
+  duration_ms: 1.307002
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+ok 206 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補
+  ---
+  duration_ms: 1.51845
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+ok 207 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補
+  ---
+  duration_ms: 1.504779
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+ok 208 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補
+  ---
+  duration_ms: 1.436745
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+ok 209 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補
+  ---
+  duration_ms: 1.333657
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+ok 210 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補
+  ---
+  duration_ms: 1.358216
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+ok 211 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補
+  ---
+  duration_ms: 1.314368
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+ok 212 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補
+  ---
+  duration_ms: 1.408166
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+ok 213 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補
+  ---
+  duration_ms: 2.483115
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+ok 214 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補
+  ---
+  duration_ms: 1.647238
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+ok 215 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補
+  ---
+  duration_ms: 1.773076
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+ok 216 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補
+  ---
+  duration_ms: 1.492522
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+ok 217 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補
+  ---
+  duration_ms: 1.841038
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+ok 218 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補
+  ---
+  duration_ms: 1.466929
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+ok 219 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補
+  ---
+  duration_ms: 1.593644
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+ok 220 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補
+  ---
+  duration_ms: 1.331489
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+ok 221 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補
+  ---
+  duration_ms: 1.698299
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+ok 222 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補
+  ---
+  duration_ms: 1.726559
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+ok 223 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.439142
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+ok 224 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.384221
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+ok 225 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.327199
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+ok 226 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補
+  ---
+  duration_ms: 2.650027
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+ok 227 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.384227
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+ok 228 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.419144
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+ok 229 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.517637
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+ok 230 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補
+  ---
+  duration_ms: 1.393328
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+ok 231 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補
+  ---
+  duration_ms: 1.275768
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+ok 232 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補
+  ---
+  duration_ms: 1.395811
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+ok 233 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補
+  ---
+  duration_ms: 1.277277
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+ok 234 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補
+  ---
+  duration_ms: 1.250819
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+ok 235 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補
+  ---
+  duration_ms: 1.472045
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+ok 236 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補
+  ---
+  duration_ms: 1.321234
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+ok 237 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 1.299929
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+ok 238 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補
+  ---
+  duration_ms: 1.485363
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+ok 239 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補
+  ---
+  duration_ms: 1.32852
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+ok 240 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補
+  ---
+  duration_ms: 2.609924
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+ok 241 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補
+  ---
+  duration_ms: 1.384304
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+ok 242 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補
+  ---
+  duration_ms: 1.617384
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+ok 243 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補
+  ---
+  duration_ms: 1.338752
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+ok 244 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補
+  ---
+  duration_ms: 1.49736
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+ok 245 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補
+  ---
+  duration_ms: 1.444969
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+ok 246 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補
+  ---
+  duration_ms: 1.386985
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+ok 247 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補
+  ---
+  duration_ms: 1.272362
+  type: 'test'
+  ...
+# Subtest: R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+ok 248 - R3 拒絕且無TWSE候選 2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補
+  ---
+  duration_ms: 1.417028
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+ok 249 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線
+  ---
+  duration_ms: 1.640442
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+ok 250 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電能否站上月線
+  ---
+  duration_ms: 1.447959
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+ok 251 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線
+  ---
+  duration_ms: 1.468696
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+ok 252 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超
+  ---
+  duration_ms: 1.496577
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+ok 253 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤的下一期對帳單
+  ---
+  duration_ms: 2.810159
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+ok 254 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第三季財報
+  ---
+  duration_ms: 1.649337
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+ok 255 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察第1季財報
+  ---
+  duration_ms: 1.850383
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+ok 256 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察Q3財報
+  ---
+  duration_ms: 1.691463
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+ok 257 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%
+  ---
+  duration_ms: 1.554511
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+ok 258 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電外資買賣超
+  ---
+  duration_ms: 1.668854
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+ok 259 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線
+  ---
+  duration_ms: 1.443095
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+ok 260 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應
+  ---
+  duration_ms: 1.471819
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+ok 261 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超
+  ---
+  duration_ms: 1.400416
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+ok 262 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較CCL族群與大盤
+  ---
+  duration_ms: 1.426123
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+ok 263 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超
+  ---
+  duration_ms: 1.541778
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+ok 264 - R3 合法保留exact bytes 2026-10-27(Tue) 台股盤前盤後觀察外資買賣超
+  ---
+  duration_ms: 1.377519
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+ok 265 - R3 合法保留exact bytes 2026-10-27(Tue) 台股開盤前觀察台積電
+  ---
+  duration_ms: 2.514632
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+ok 266 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤後觀察台積電季線與年線
+  ---
+  duration_ms: 1.427432
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+ok 267 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買
+  ---
+  duration_ms: 1.392009
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+ok 268 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買
+  ---
+  duration_ms: 1.396583
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+ok 269 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買
+  ---
+  duration_ms: 1.371752
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+ok 270 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買
+  ---
+  duration_ms: 1.483204
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+ok 271 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買
+  ---
+  duration_ms: 1.514792
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+ok 272 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%
+  ---
+  duration_ms: 1.482369
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+ok 273 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超
+  ---
+  duration_ms: 1.413238
+  type: 'test'
+  ...
+# Subtest: R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+ok 274 - R3 合法保留exact bytes 2026-10-27(Tue) 台股收盤觀察財報後外資買賣超
+  ---
+  duration_ms: 1.649751
+  type: 'test'
+  ...
+# Subtest: R3 closure 全document先證明市場才給TWSE候選 audience
+ok 275 - R3 closure 全document先證明市場才給TWSE候選 audience
+  ---
+  duration_ms: 1.392591
+  type: 'test'
+  ...
+# Subtest: R3 closure 全document先證明市場才給TWSE候選 events
+ok 276 - R3 closure 全document先證明市場才給TWSE候選 events
+  ---
+  duration_ms: 1.230335
+  type: 'test'
+  ...
+# Subtest: R3 closure 全document交易年份也須先驗，未知年不可借前筆取得候選
+ok 277 - R3 closure 全document交易年份也須先驗，未知年不可借前筆取得候選
+  ---
+  duration_ms: 1.268849
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布帶動台股反彈
+ok 278 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布帶動台股反彈
+  ---
+  duration_ms: 1.876851
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布帶動台股反彈
+ok 279 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布帶動台股反彈
+  ---
+  duration_ms: 2.377118
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 那斯達克成分股財報公布台股是否追隨
+ok 280 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 那斯達克成分股財報公布台股是否追隨
+  ---
+  duration_ms: 1.536179
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 那斯達克成分股財報公布台股是否追隨
+ok 281 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 那斯達克成分股財報公布台股是否追隨
+  ---
+  duration_ms: 1.390451
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 恒生指數成分調整生效台股是否同步
+ok 282 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 恒生指數成分調整生效台股是否同步
+  ---
+  duration_ms: 1.532331
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 恒生指數成分調整生效台股是否同步
+ok 283 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 恒生指數成分調整生效台股是否同步
+  ---
+  duration_ms: 1.437874
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 費半成分股財報公布台股是否受拖累
+ok 284 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 費半成分股財報公布台股是否受拖累
+  ---
+  duration_ms: 1.698967
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 費半成分股財報公布台股是否受拖累
+ok 285 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 費半成分股財報公布台股是否受拖累
+  ---
+  duration_ms: 1.53483
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 日本央行利率決議公布台股是否同步回檔
+ok 286 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 日本央行利率決議公布台股是否同步回檔
+  ---
+  duration_ms: 1.536401
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 日本央行利率決議公布台股是否同步回檔
+ok 287 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 日本央行利率決議公布台股是否同步回檔
+  ---
+  duration_ms: 1.420545
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 韓國出口數據公布台股是否連動
+ok 288 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 韓國出口數據公布台股是否連動
+  ---
+  duration_ms: 1.700739
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 韓國出口數據公布台股是否連動
+ok 289 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 韓國出口數據公布台股是否連動
+  ---
+  duration_ms: 1.370497
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布同日台股收紅
+ok 290 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布同日台股收紅
+  ---
+  duration_ms: 1.416284
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布同日台股收紅
+ok 291 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布同日台股收紅
+  ---
+  duration_ms: 1.402018
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電財報公布帶動台股收紅
+ok 292 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電財報公布帶動台股收紅
+  ---
+  duration_ms: 2.545347
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電財報公布帶動台股收紅
+ok 293 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電財報公布帶動台股收紅
+  ---
+  duration_ms: 1.531268
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告27日線上法說會
+ok 294 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告27日線上法說會
+  ---
+  duration_ms: 1.354195
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告27日線上法說會
+ok 295 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告27日線上法說會
+  ---
+  duration_ms: 1.797062
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告下月線上法說會
+ok 296 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告下月線上法說會
+  ---
+  duration_ms: 1.335168
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告下月線上法說會
+ok 297 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告下月線上法說會
+  ---
+  duration_ms: 1.456118
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布帶動電子股反彈
+ok 298 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 美國PMI公布帶動電子股反彈
+  ---
+  duration_ms: 1.984647
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布帶動電子股反彈
+ok 299 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 美國PMI公布帶動電子股反彈
+  ---
+  duration_ms: 1.427763
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告下一季EPS
+ok 300 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台積電公告下一季EPS
+  ---
+  duration_ms: 1.490385
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告下一季EPS
+ok 301 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台積電公告下一季EPS
+  ---
+  duration_ms: 1.307617
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台股收盤驗證台積電再一季EPS
+ok 302 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-26(Mon) 台股收盤驗證台積電再一季EPS
+  ---
+  duration_ms: 1.400653
+  type: 'test'
+  ...
+# Subtest: bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台股收盤驗證台積電再一季EPS
+ok 303 - bug5-r2 calendar bypass BLOCK/no candidate 2026-10-27(Tue) 台股收盤驗證台積電再一季EPS
+  ---
+  duration_ms: 1.467701
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 美國PMI公布
+ok 304 - bug5-r2 pure calendar exact bytes 美國PMI公布
+  ---
+  duration_ms: 1.518216
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes NASDAQ公告
+ok 305 - bug5-r2 pure calendar exact bytes NASDAQ公告
+  ---
+  duration_ms: 2.990061
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 休市補假
+ok 306 - bug5-r2 pure calendar exact bytes 休市補假
+  ---
+  duration_ms: 1.44171
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 台股休市
+ok 307 - bug5-r2 pure calendar exact bytes 台股休市
+  ---
+  duration_ms: 1.532411
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 台積電法說會舉行
+ok 308 - bug5-r2 pure calendar exact bytes 台積電法說會舉行
+  ---
+  duration_ms: 1.363934
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 台積電財報公布
+ok 309 - bug5-r2 pure calendar exact bytes 台積電財報公布
+  ---
+  duration_ms: 1.34981
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure calendar exact bytes 台積電公告法說會
+ok 310 - bug5-r2 pure calendar exact bytes 台積電公告法說會
+  ---
+  duration_ms: 1.455507
+  type: 'test'
+  ...
+# Subtest: bug5-r2 closed candidate 2026-10-26(Mon) -> 2026-10-27(Tue)
+ok 311 - bug5-r2 closed candidate 2026-10-26(Mon) -> 2026-10-27(Tue)
+  ---
+  duration_ms: 1.772667
+  type: 'test'
+  ...
+# Subtest: bug5-r2 closed candidate 2026-01-31(Sat) -> 2026-02-02(Mon)
+ok 312 - bug5-r2 closed candidate 2026-01-31(Sat) -> 2026-02-02(Mon)
+  ---
+  duration_ms: 1.530387
+  type: 'test'
+  ...
+# Subtest: bug5-r2 closed candidate 2026-02-27(Fri) -> 2026-03-02(Mon)
+ok 313 - bug5-r2 closed candidate 2026-02-27(Fri) -> 2026-03-02(Mon)
+  ---
+  duration_ms: 1.38685
+  type: 'test'
+  ...
+# Subtest: bug5-r2 closed candidate 2026-02-12(Thu) -> 2026-02-23(Mon)
+ok 314 - bug5-r2 closed candidate 2026-02-12(Thu) -> 2026-02-23(Mon)
+  ---
+  duration_ms: 1.422167
+  type: 'test'
+  ...
+# Subtest: bug5-r2 closed candidate 2026-04-03(Fri) -> 2026-04-07(Tue)
+ok 315 - bug5-r2 closed candidate 2026-04-03(Fri) -> 2026-04-07(Tue)
+  ---
+  duration_ms: 1.668495
+  type: 'test'
+  ...
+# Subtest: bug5-r2 no usable calendar missing fails closed before either intent
+ok 316 - bug5-r2 no usable calendar missing fails closed before either intent
+  ---
+  duration_ms: 1.901571
+  type: 'test'
+  ...
+# Subtest: bug5-r2 no usable calendar invalid fails closed before either intent
+ok 317 - bug5-r2 no usable calendar invalid fails closed before either intent
+  ---
+  duration_ms: 1.958221
+  type: 'test'
+  ...
+# Subtest: bug5-r2 no usable calendar drift fails closed before either intent
+ok 318 - bug5-r2 no usable calendar drift fails closed before either intent
+  ---
+  duration_ms: 3.464741
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure revenue announcement retains original 2026-10-07(Wed) 月營收公布
+ok 319 - bug5-r2 pure revenue announcement retains original 2026-10-07(Wed) 月營收公布
+  ---
+  duration_ms: 1.565336
+  type: 'test'
+  ...
+# Subtest: bug5-r2 pure revenue announcement retains original 2026-10-26(Mon) 台積電月營收公布
+ok 320 - bug5-r2 pure revenue announcement retains original 2026-10-26(Mon) 台積電月營收公布
+  ---
+  duration_ms: 1.697775
+  type: 'test'
+  ...
+# Subtest: bug5-r2 revenue announcement cannot carry an undated subsequent action
+ok 321 - bug5-r2 revenue announcement cannot carry an undated subsequent action
+  ---
+  duration_ms: 1.043164
+  type: 'test'
+  ...
+# Subtest: bug5-r2 monthly period is an event subject 台積電10月營收公布
+ok 322 - bug5-r2 monthly period is an event subject 台積電10月營收公布
+  ---
+  duration_ms: 1.586194
+  type: 'test'
+  ...
+# Subtest: bug5-r2 monthly period is an event subject 台積電公布10月營收
+ok 323 - bug5-r2 monthly period is an event subject 台積電公布10月營收
+  ---
+  duration_ms: 1.572695
+  type: 'test'
+  ...
+# Subtest: bug5-r2 monthly period is an event subject 十月營收公布
+ok 324 - bug5-r2 monthly period is an event subject 十月營收公布
+  ---
+  duration_ms: 1.49018
+  type: 'test'
+  ...
+# Subtest: bug5-r2 monthly period is an event subject 台積電公告十月營收
+ok 325 - bug5-r2 monthly period is an event subject 台積電公告十月營收
+  ---
+  duration_ms: 1.387725
+  type: 'test'
+  ...
+1..325
+# tests 325
+# suites 0
+# pass 325
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1593.605479

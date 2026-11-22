@@ -1,0 +1,138 @@
+{
+  "schema": "four-owner-extra-review-ready-index/v1",
+  "at_utc": "2026-10-24T21:16:59.490677+00:00",
+  "status": "FOUR_PACKETS_PREPARED_NOT_DISPATCHED_SOURCE_UNACCEPTED",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packets": [
+    {
+      "owner": "V",
+      "task_id": "task_e_6add1b37ccfc8323b130e891c21c7f74",
+      "packet": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+        "bytes": 722926,
+        "sha256": "c6f35f1294f65eefb2d3f63ff9ff82ef0b351ab8687b3478f3804d51706649fa"
+      },
+      "pins": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/pins.json",
+        "bytes": 1664,
+        "sha256": "ab4e7312fe2fd0a55cd75a02ba7040771434bfe49ae9a24de02cd0639c8f5322"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+        "bytes": 15604,
+        "sha256": "28c2b0dae633339b72588fcf8cd30c33942634273084de92a69416ae5012cb0a"
+      },
+      "native_code_sections": 2,
+      "owned_full_bodies": 7,
+      "source_unaccepted": true,
+      "material_gaps": [
+        "沒有獨立 executed 快照；before/after 七檔與候選同 bytes 的配對已核，但不能把名稱當成 pre-run chronology 的獨立證明。",
+        "dev1/dev2 未交各版完整 before/executed/after、PID/UTC/ns；final 有 argv/cwd/start/end/runtime/exit/raw，但沒有 actual PID/ns 原件。",
+        "未交本次 normal seq9 STOCK→COMMITTED→完整 checker、所有 phase/attempt/resume/catch/cleanup effect census、兩個 OS process/barrier/next-effect-delta 與 source/pair/canonical 原件。",
+        "真 runtime v22.22.2；Node24/C04、43rows/90groups/92/fullK2/CI/native/formal 未由此 focused 結果證明。"
+      ],
+      "whole_packet_and_section_sha_verified": true,
+      "all_native_hunks_preserved": true,
+      "protected_same_before_after": true
+    },
+    {
+      "owner": "S-A",
+      "task_id": "task_e_6add1b38524483239eebca79fd635267",
+      "packet": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+        "bytes": 704942,
+        "sha256": "8aa735d040ab3ce4d3a76814ef489d3899e491139ac581be9861d3178b94a68f"
+      },
+      "pins": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/pins.json",
+        "bytes": 1675,
+        "sha256": "c2ae6acb6b420421c88658aba7de60a8239299e6c8ad6876070679a163710a0b"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+        "bytes": 13171,
+        "sha256": "b8a67a4707e842720af6e2d707f29881a2f4307e68905be90f135816c80de4a4"
+      },
+      "native_code_sections": 1,
+      "owned_full_bodies": 10,
+      "source_unaccepted": true,
+      "material_gaps": [
+        "executed 十檔與 native/base 候選同 bytes；source-before 只有 SHA 清單，未交獨立 pre-run 完整 before 及 after snapshots/import-closure 版本鏈。",
+        "execution.json 提供 selectedpaths/runtime/cwd/dev_runs2/final_runs1，但未提供逐 dev 的 actual argv/PID/UTC/ns；final.raw 是原 header/footer，不能替 dev 補 metadata。",
+        "未交本次五 groups/全部 public ports 的 true normal、兩 OS/barrier/next-write-zero、每 target exact checked pair/cleanup/recovery 全套原件。",
+        "真 runtime v22.22.2；focused67 綠不等於 Node24/C04/fullS2/CI/native/formal。"
+      ],
+      "whole_packet_and_section_sha_verified": true,
+      "all_native_hunks_preserved": true,
+      "protected_same_before_after": true
+    },
+    {
+      "owner": "S-B",
+      "task_id": "task_e_6add1b37f55c8323851682c1351f7cae",
+      "packet": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+        "bytes": 927323,
+        "sha256": "dc2ff7e3df393a1111f4375ac139b0c9fa5703ef44b865a7bd67c9f4c41002a2"
+      },
+      "pins": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/pins.json",
+        "bytes": 1676,
+        "sha256": "7e5a2952af06fdd7ed3d7c64f16865824ab8ab2b95de74fce8ddc604d89c03d3"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+        "bytes": 11128,
+        "sha256": "44e69b5d960cadb91c774ad879ff1b93256a4f94a3019e7fb72fd1a34bb28b0f"
+      },
+      "native_code_sections": 7,
+      "owned_full_bodies": 7,
+      "source_unaccepted": true,
+      "material_gaps": [
+        "本次兩份 evidence 無 dev raw/failure、final raw TAP/stdout/stderr、actual PID/UTC/ns/完整 exit stream；3dev 使用情況未知，不能因缺件算0。",
+        "七檔 SHA 清單與交付候選逐檔一致，但沒有 source-before/executed/after 完整快照及各命令版本/import closure 鏈；不能由 hashes 代證實際執行。",
+        "未交 B11 groups、normal frozen fixture/current caller、兩 OS start/adoption/zero mutation、primary/stage 分帳、B4 whole index/ownB、多 target checkedpair/transactions/cleanup/browser/TMPDIR residue 原件。",
+        "真 runtime22 僅 receipt 自述；Node24/C04/fullK2/CI/native/formal 與 focused 執行證明均不可由其代證。"
+      ],
+      "whole_packet_and_section_sha_verified": true,
+      "all_native_hunks_preserved": true,
+      "protected_same_before_after": true
+    },
+    {
+      "owner": "S-C",
+      "task_id": "task_e_6add1b3742188323a1078831e8fcf92d",
+      "packet": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+        "bytes": 660908,
+        "sha256": "4158698da7c271696c78a2709a1f8e36a8e3503f05e0c48c57bed0f9218659ee"
+      },
+      "pins": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/pins.json",
+        "bytes": 1676,
+        "sha256": "75370cd3d38ba258958cb9bf3cc8dc77d4f3326e68d41c6534a1a57a3cc31a38"
+      },
+      "reading_map": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+        "bytes": 12386,
+        "sha256": "b63f97f8e900f0b867f57df43d0695705444fe09f836e2e7b83fe4637bd94906"
+      },
+      "native_code_sections": 4,
+      "owned_full_bodies": 5,
+      "source_unaccepted": true,
+      "material_gaps": [
+        "before與executed各五完整raw與候選逐檔相等；未交獨立 after snapshots/import closure/actualPID/finished-UTC/ns；invocation 有 started_at_utc 與 actual argv，footer有 duration，不捏完成時間。",
+        "未交本次 dev 命令/raw/各版鏈，不能推 dev0或抹歷史語法與117/17/100、16/15/1負件。",
+        "未交本次全部 F42/public children/ready reader正常、同版 pre/postclose/late-start、兩 OS/barrier/nextPublication0、各target source/pair/canonical/transaction/cleanup 原件。",
+        "真 runtime v22.22.2；123 focused 綠不等於 Node24/C04/43/90/92/fullK2/C14/CI/native/formal。"
+      ],
+      "whole_packet_and_section_sha_verified": true,
+      "all_native_hunks_preserved": true,
+      "protected_same_before_after": true
+    }
+  ],
+  "metadata_verification_only": true,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "product_test_commands": 0,
+  "no_apply_source_index_ref_changes": true,
+  "formal_identity_and_old_bridge_operator_readonly_restored_by_Root_not_a_repeat_login_dependency": true
+}

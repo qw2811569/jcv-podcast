@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T07:44:34.179413+00:00",
+  "capability_check_only": "own short-lived OSchild visibility; no product API or test",
+  "parent_pid": 9232,
+  "owned_child_pid": 9235,
+  "own_children_read": [
+    "9235"
+  ],
+  "owned_child_visible": true,
+  "child_exit": 0
+}

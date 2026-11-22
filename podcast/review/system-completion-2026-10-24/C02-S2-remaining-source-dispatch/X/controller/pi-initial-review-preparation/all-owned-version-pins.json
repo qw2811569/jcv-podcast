@@ -1,0 +1,56 @@
+{
+  "columns_changed": [
+    "path",
+    "seed_blob",
+    "seed_bytes",
+    "seed_sha256",
+    "native_blob",
+    "native_bytes",
+    "native_sha256"
+  ],
+  "changed_native_blobs_not_runtime_proof": [
+    [
+      "podcast/tools/run-podcast-delivery-job.mjs",
+      "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      84755,
+      "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47",
+      "06eb20dc4c97676ba533f3e4680f87f382e0ebcb",
+      88026,
+      "b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935"
+    ],
+    [
+      "podcast/tools/lib/podcast-web-session.mjs",
+      "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      77415,
+      "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "ae12bdc42bee10b6214e0a45e35e38a983e953ac",
+      79140,
+      "8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092"
+    ],
+    [
+      "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "fa83408cca0c7e79554d9e570b78d3eb4bee817e",
+      119677,
+      "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3",
+      "4510350df59e34f0dc31ed6bf3657e1a3723bd25",
+      120291,
+      "ffeb705f6a8898eaef43fe9e2a24001d2828609e5f712a3c80134ebae4ae9439"
+    ],
+    [
+      "podcast/tools/lib/podcast-web-session.test.mjs",
+      "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      141052,
+      "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      141720,
+      "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c"
+    ]
+  ],
+  "columns_unchanged": [
+    "path",
+    "seed_blob",
+    "seed_bytes",
+    "seed_sha256"
+  ],
+  "unchanged_or_undelivered_exact_seed_only": []
+}

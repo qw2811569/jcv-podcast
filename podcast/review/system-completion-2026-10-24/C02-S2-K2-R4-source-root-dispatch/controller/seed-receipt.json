@@ -1,0 +1,135 @@
+{
+  "schema": "c02-k2-r4-source-native-unaccepted-seed/v1",
+  "at": "2026-10-24T08:05:25.054204+00:00",
+  "seed_commit": "6aedc34c59e8fd6b7478b98dfc7be18d97c05f0c",
+  "parent_seed": "0cb28e609cd42a850f63243b17bcb0eb0dee9230",
+  "native_starting_index_tree": "15bb826cd85e3125a3cac8f3b830e5ac4ed2956b",
+  "native_authored_prior_paths": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.json",
+      "bytes": 900,
+      "sha256": "04b16ddbdeefe8e0211f733504761b2a5fb1d30de9bb7ccec3d347669f898f53",
+      "git_blob": "94f05e71eca292b1f8849acce1cdfafc339e4745"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.md",
+      "bytes": 2010,
+      "sha256": "1cc609fffa06f716849f6cdd4caeff830829c1603708d3d92975c2dfa2640ca6",
+      "git_blob": "8533b30603946eaba06ea0a51d12b9cad1a6a3f3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stdout",
+      "bytes": 8405,
+      "sha256": "c75e04a92aee01112ebbc42f0e24a467b4cb185efd22d3e9fb7e3bbca6dd403d",
+      "git_blob": "2aa24710db7d2c88941aeb4cd92829524ab20893"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/runtime.json",
+      "bytes": 1003,
+      "sha256": "669dac3083c94b6486583f6c668ea983894ab253982c843b096689b0530a9ada",
+      "git_blob": "d7db9c7ef59f5ecdd88a43e142aa1db49a8f3f94"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 32579,
+      "sha256": "a3209f1785e0e44a03700cb4b0d0f90fe99bfeee74db58a005b11846e157b56b",
+      "git_blob": "f46c7f6e1eddb1e15f6f30781c809931409535dd"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551"
+    }
+  ],
+  "startingpoint_status": "R3_NATIVE_UNACCEPTED_NOT_ADOPTED",
+  "controller_product_delta": [],
+  "branch": "p3/calendar-normal-k2-20261024",
+  "remote_exact": true,
+  "new_metadata_only_inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/work-order-draft.md",
+      "bytes": 4824,
+      "sha256": "af863cd6a829daee4533eb5cdbee4e833d681dca8223da4f30ea6e9f270ee574"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/draft-manifest.json",
+      "bytes": 4071,
+      "sha256": "d71bef6267df0ab90dec65abc5f0879d3f8bd86f94b5da986e91961711373aaf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/root-seed-release.json",
+      "bytes": 7414,
+      "sha256": "4b31a7c8220540e2bc2f28a3249d27cfa8c562912a1fca13946fe9f0eb819497"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/author-prompt.md",
+      "bytes": 4696,
+      "sha256": "2e9df2f728cc365d8c7e390f6a56e0a450e0bcdc98ee5efe114078ebc8ae88d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json",
+      "bytes": 3331,
+      "sha256": "dfd232fd2ed8131396112793e80a0556a9494e11db7c9c888107e80df1e0b98f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/candidate-recovery.json",
+      "bytes": 18064,
+      "sha256": "0c93a38f3fabc82fd285ec50790ae5460e842f0322dadf06e06de4d4865c1312"
+    }
+  ],
+  "new_metadata_bytes": 42400,
+  "readonly": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58",
+      "git_blob": "25673cda228e6ee68587fe6aa3fa882abd18d8ab",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true
+    }
+  ],
+  "allocated_file_bytes_snapshot": 54644736,
+  "Cloud_submitted": false,
+  "SUBMIT_RELEASE_required": true
+}

@@ -1,0 +1,349 @@
+{
+  "at": 1792805378.873605,
+  "rows": [
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r10-generations",
+      "head": "2216d36181cb29b64a0fb60bae8b659ef2cad811",
+      "branch": "feat/friday-r10-generations",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        ".friday-r10-design-snapshot/coordination.md",
+        ".friday-r10-design-snapshot/friday-archive-write-once.mjs",
+        ".friday-r10-design-snapshot/friday-card-generation.mjs",
+        ".friday-r10-design-snapshot/friday-repair-transaction.mjs",
+        ".friday-r10-design-snapshot/friday-review-pair-journal.mjs",
+        ".friday-r10-design-snapshot/run-podcast-card-job.mjs",
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-baseline",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-closure",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-final",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/lane-health-watch.test.mjs\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/lib/lane-health-watch.mjs\nM\tpodcast/tools/previous-friday-inventory.json\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tscripts/ci/jcv-p3-ci-runner.service\nM\tscripts/ci/test_p3_ci.py\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/lib/friday-archive-atomic.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-font",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-resume",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-attempt-foundation",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/lane-health-watch.test.mjs\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/lib/lane-health-watch.mjs\nM\tpodcast/tools/previous-friday-inventory.json\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tscripts/ci/jcv-p3-ci-runner.service\nM\tscripts/ci/test_p3_ci.py\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/lib/friday-archive-atomic.test.mjs",
+        "podcast/tools/lib/friday-attempt-chain.mjs",
+        "podcast/tools/lib/friday-attempt-chain.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-carousel-qa",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/lane-health-watch.test.mjs\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-release-equivalence.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/lib/friday-source-bindings.mjs\nM\tpodcast/tools/lib/lane-health-watch.mjs\nM\tpodcast/tools/previous-friday-inventory.json\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tscripts/ci/jcv-p3-ci-runner.service\nM\tscripts/ci/test_p3_ci.py\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/friday-shared-qa.test.mjs",
+        "podcast/tools/lib/friday-archive-atomic.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-integrated",
+      "head": "7155926d86cbbb894d7b2a471458f0ade7d36309",
+      "branch": "feat/friday-cards-r5-source-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [
+        "scripts/ci/__pycache__/p3-guest.cpython-312.pyc",
+        "scripts/ci/__pycache__/p3-wake.cpython-312.pyc",
+        "scripts/ci/__pycache__/test_p3_ci.cpython-312.pyc"
+      ],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-overlay",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/lane-health-watch.test.mjs\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/lib/lane-health-watch.mjs\nM\tpodcast/tools/previous-friday-inventory.json\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tscripts/ci/jcv-p3-ci-runner.service\nM\tscripts/ci/test_p3_ci.py\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/lib/friday-archive-atomic.test.mjs",
+        "podcast/tools/lib/friday-prereview-overlay.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-three-role",
+      "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+      "branch": "",
+      "diffHEAD": "M\tdeploy/vm-runtime-manifest.json\nM\tpackage.json\nM\tpodcast/tools/friday-carousel-review-once.test.mjs\nM\tpodcast/tools/lane-health-watch.test.mjs\nM\tpodcast/tools/lib/friday-mechanical-release.mjs\nM\tpodcast/tools/lib/friday-release-equivalence.mjs\nM\tpodcast/tools/lib/friday-signed-draft.mjs\nM\tpodcast/tools/lib/friday-source-bindings.mjs\nM\tpodcast/tools/lib/lane-health-watch.mjs\nM\tpodcast/tools/prepare-friday-release.mjs\nM\tpodcast/tools/previous-friday-inventory.json\nM\tpodcast/tools/render-friday-carousel-draft.mjs\nM\tpodcast/tools/run-podcast-card-job.mjs\nM\tpodcast/tools/testlib/friday-future-authority-fixture.mjs\nM\tscripts/ci/jcv-p3-ci-runner.service\nM\tscripts/ci/test_p3_ci.py\n",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules",
+        "podcast/tools/friday-prereview-qa.test.mjs",
+        "podcast/tools/friday-recovery-busy.test.mjs",
+        "podcast/tools/friday-recovery-carousel.test.mjs",
+        "podcast/tools/friday-recovery-launcher.test.mjs",
+        "podcast/tools/friday-recovery-render.test.mjs",
+        "podcast/tools/friday-shared-qa.test.mjs",
+        "podcast/tools/lib/friday-archive-atomic.test.mjs",
+        "podcast/tools/lib/friday-prereview-qa.mjs",
+        "podcast/tools/lib/friday-prereview-qa.test.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/friday-runtime-resources.mjs",
+        "podcast/tools/lib/friday-runtime-resources.test.mjs"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r6-fixture",
+      "head": "c9efbb1a2c7cb13e55a559b96c05af82d193e66c",
+      "branch": "fix/friday-cards-r6-monitoring-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r6-integrated",
+      "head": "ec36b89aade3020221eed7fdca54eee6835d95bd",
+      "branch": "feat/friday-cards-r6-integrated-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "head": "2f7015a424e95e5cbc743f7bf55a7b3b677ceb85",
+      "branch": "fix/friday-cards-r7-reject-journal-20261018",
+      "diffHEAD": "",
+      "diffIndex": "",
+      "untracked": [
+        "node_modules"
+      ],
+      "ignoredNonSymlink": [],
+      "ignoredSymlinks": [],
+      "gitExits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

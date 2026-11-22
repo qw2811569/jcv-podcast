@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "list",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--limit",
+    "20",
+    "--json"
+  ],
+  "pid": 3475431,
+  "exit": 0,
+  "started_at_utc": "2026-10-24T17:32:02.900868+00:00",
+  "started_at_ns": 1792863122900900733,
+  "completed_at_utc": "2026-10-24T17:32:05.689037+00:00",
+  "completed_at_ns": 1792863125689056401,
+  "stdout_bytes": 10931,
+  "stdout_sha256": "23ec66b1c815e994a95f2785493a656194df722960b9ea6976e8e21188af2aca",
+  "task": {
+    "id": "task_e_6adce5b9a7288323b27b657928bcda23",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adce5b9a7288323b27b657928bcda23",
+    "title": "Execute initial source/test for Cloud implementation",
+    "status": "ready",
+    "updated_at": "2026-10-24T17:14:39.604366064Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 8,
+      "lines_added": 195,
+      "lines_removed": 32
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "title_unique": true
+}

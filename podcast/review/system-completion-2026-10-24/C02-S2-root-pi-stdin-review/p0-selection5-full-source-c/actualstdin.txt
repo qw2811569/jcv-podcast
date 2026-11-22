@@ -1,0 +1,3216 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Fixed selection5 full Source review part c
+沿原05a，0tools/execution/write/delegation。input1ae227a46b86cbe6ed857f68d227bbe25c5aa33f/tree33b18418f28c80a97bc42041809458a6d30767e4。下方本包是exact full Source；common五份ABI/addenda先前A完整已供，SHA d35301bddf518b1fc1705b95aa50a9a4ee381fefd773317dbd6f7cc5d31ae587不變。本次只簽本包，未給的callee不猜完整能力。
+A原兩Source P1與Root3處Source-only修正候選分帳，尚無Source接受或SUT GO；新修正只W/P，未改本包。請核本包具名normal path、原業務判準、實際filesystem/io/外部CLI body有無仍逃出持有read context、critical first真typed原物件重拋、ambient LIFO／釋放全transaction、readonly legacy行為原保；EP>=63 Wed IMAP與正常合法資料必須可成功，不能靠stub/關閉IMAP/EP58代替。預判的capacity不能當實測過。
+回ACCEPT_NARROW/REJECT、precise source/lines/現實觸發、最小修正。不授整體閉包/GO/native/formal，原獨立T100、產品4dev+final1全0及所有舊負件保留。
+
+JCV_P0_FULL_BYTE_REVIEW_PACKET/v1
+packet_id: 05-C-checker-market-Q-M-IMAP
+kind: FULL_OWNER_SOURCE
+status: WAIT_ROOT_FULL_SOURCE_PI_REVIEW
+input_ref: 1ae227a46b86cbe6ed857f68d227bbe25c5aa33f
+input_tree: 33b18418f28c80a97bc42041809458a6d30767e4
+source_pins_sha256: 01b3827c43abd6b8199552eca88e9b572b91f2097348f44dc9102c5f30cc529a
+file_count: 10
+review_only: UNACCEPTED_PRIVATE_CANDIDATE; no execution, adoption, SourceReady or GO
+common_packet: 00-common-ABI-addenda.txt
+common_packet_bytes: 23864
+common_packet_sha256: d35301bddf518b1fc1705b95aa50a9a4ee381fefd773317dbd6f7cc5d31ae587
+
+BEGIN_FILE
+path: podcast/tools/check-cowork-brief.mjs
+bytes: 14927
+sha256: 9595323576501a32c98fda286a0f0d20638e11aeb3c3fc9c1dfc68ce21ec63ba
+git_blob: b643fa94b4bc9d8d224208213992021335903f04
+mode: 100644
+CONTENT_START
+#!/usr/bin/env node
+
+import fs from './lib/podcast-native-read-fs.mjs'
+import crypto from 'node:crypto'
+import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+import { fileURLToPath } from 'node:url'
+
+import validateSchema, { SCHEMA_SHA256 } from './vendor/cowork-brief-validator.mjs'
+
+import {
+  buildCoworkBrief,
+  COWORK_PHASES,
+  CoworkBriefError,
+  resolveCoworkBriefPath,
+  isCodeFirst,
+  researchVoiceRoleLeaks,
+} from './build-cowork-brief.mjs'
+import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
+import { compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
+import {
+  assertNativeReadContext,
+  enterNativeReadContext,
+  isNativeReadContextError,
+  leaveNativeReadContext,
+} from './lib/podcast-native-read-context.mjs'
+
+const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
+const SCHEMA_PATH = path.join(import.meta.dirname, 'cowork-brief.schema.json')
+
+function isWithin(root, candidate) {
+  const relative = path.relative(root, candidate)
+  return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))
+}
+
+function posixRelative(root, candidate) {
+  return path.relative(root, candidate).split(path.sep).join('/')
+}
+
+function readActualBrief(podcastDir, episodeArg, phase) {
+  const target = resolveCoworkBriefPath(podcastDir, episodeArg, phase)
+  let stats
+  try {
+    stats = fs.lstatSync(target)
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    throw new CoworkBriefError(`brief 缺檔：${target}（${error.message}）`)
+  }
+  if (stats.isSymbolicLink() || !stats.isFile()) {
+    throw new CoworkBriefError(`brief 必須是 regular file 且不得為 symlink：${target}`)
+  }
+  const rootReal = fs.realpathSync(path.resolve(podcastDir))
+  const targetReal = fs.realpathSync(target)
+  if (!isWithin(rootReal, targetReal)) throw new CoworkBriefError(`brief realpath 越出 podcast root：${target}`)
+
+  let value
+  try {
+    value = JSON.parse(fs.readFileSync(targetReal, 'utf8'))
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    throw new CoworkBriefError(`brief JSON 解析失敗：${error.message}`)
+  }
+  return {
+    value,
+    target: targetReal,
+    relativePath: posixRelative(rootReal, targetReal),
+  }
+}
+
+function schemaValidator() {
+  let bytes
+  try {
+    bytes = fs.readFileSync(SCHEMA_PATH)
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    throw new CoworkBriefError(`cowork brief schema 無法讀取：${error.message}`)
+  }
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== SCHEMA_SHA256) {
+    throw new CoworkBriefError('cowork brief schema 與 portable validator 不一致；請在維護端重新產製，Cowork 不安裝套件')
+  }
+  return validateSchema
+}
+
+function schemaErrors(brief) {
+  const validate = schemaValidator()
+  if (validate(brief)) return []
+  return validate.errors.map((error) => (
+    `schema ${error.instancePath || '/'} ${error.message}`
+  ))
+}
+
+export function compareReceipts(actual, expected, { podcastDir, episodeArg }) {
+  const errors = []
+  const actualInputs = actual.required_inputs
+  const expectedInputs = expected.required_inputs
+  const actualRoles = actualInputs.map((receipt) => receipt.role)
+  const expectedRoles = expectedInputs.map((receipt) => receipt.role)
+  if (new Set(actualRoles).size !== actualRoles.length) errors.push('required_inputs role 重複')
+  const actualPaths = actualInputs.map((receipt) => receipt.path)
+  if (new Set(actualPaths).size !== actualPaths.length) errors.push('required_inputs path 重複')
+
+  const actualByRole = new Map(actualInputs.map((receipt) => [receipt.role, receipt]))
+  const expectedByRole = new Map(expectedInputs.map((receipt) => [receipt.role, receipt]))
+  for (const role of expectedRoles) {
+    const actualReceipt = actualByRole.get(role)
+    const expectedReceipt = expectedByRole.get(role)
+    if (!actualReceipt) {
+      errors.push(`required input 缺 role=${role}`)
+      continue
+    }
+    if (actualReceipt.path !== expectedReceipt.path) {
+      errors.push(`path 漂移 role=${role} expected=${expectedReceipt.path} actual=${actualReceipt.path}`)
+    }
+    const priorWednesdayPublished = role === 'episode_registry'
+      && actualReceipt.path === 'episode-registry.json'
+      && expectedReceipt.path === 'episode-registry.json'
+      && compatibleFridayBriefRegistrySha(path.join(podcastDir, actualReceipt.path),
+        episodeArg, actualReceipt.sha256, actualReceipt.bytes)
+    if (actualReceipt.bytes !== expectedReceipt.bytes && !priorWednesdayPublished) {
+      errors.push(`bytes 漂移 role=${role} expected=${expectedReceipt.bytes} actual=${actualReceipt.bytes}`)
+    }
+    if (actualReceipt.sha256 !== expectedReceipt.sha256 && !priorWednesdayPublished) {
+      errors.push(`SHA 漂移 role=${role} expected=${expectedReceipt.sha256} actual=${actualReceipt.sha256}`)
+    }
+    if (actualReceipt.producer_lane !== expectedReceipt.producer_lane) {
+      errors.push(
+        `producer_lane 漂移 role=${role} ` +
+        `expected=${expectedReceipt.producer_lane} actual=${actualReceipt.producer_lane}`,
+      )
+    }
+  }
+  for (const role of actualRoles) {
+    if (!expectedByRole.has(role)) errors.push(`required_inputs 有未授權 role=${role}`)
+  }
+  return errors
+}
+
+function comparePayload(actual, expected) {
+  const errors = []
+  const fields = [
+    'schema_version',
+    'episode',
+    'episode_number',
+    'phase',
+    'slot_type',
+    'air_date',
+    'wednesday_market_projection',
+    'industry_map',
+    'post_close_witness',
+    'recording_resume',
+    'replay',
+    'input_dispositions',
+    'canonical_contract',
+    'task',
+    'guardrails',
+    'output_contract',
+  ]
+  for (const field of fields) {
+    if (!isDeepStrictEqual(actual[field], expected[field])) {
+      errors.push(`${field} 與 current registry／canonical brief contract 不一致`)
+    }
+  }
+  return errors
+}
+
+function compareForbiddenBaseline(actual, current) {
+  const errors = []
+  const currentByPath = new Map(current.map((item) => [item.path, item]))
+  for (const baseline of actual) {
+    const now = currentByPath.get(baseline.path)
+    if (!now) {
+      errors.push(`forbidden path baseline current 缺 path=${baseline.path}`)
+      continue
+    }
+    if (baseline.state !== now.state) {
+      errors.push(
+        `forbidden path baseline 漂移 path=${baseline.path} ` +
+        `baseline=${baseline.state} current=${now.state}`,
+      )
+      continue
+    }
+    if (baseline.state === 'present' && baseline.bytes !== now.bytes) {
+      errors.push(
+        `forbidden path baseline bytes 漂移 path=${baseline.path} ` +
+        `baseline=${baseline.bytes} current=${now.bytes}`,
+      )
+    }
+    if (baseline.state === 'present' && baseline.sha256 !== now.sha256) {
+      errors.push(`forbidden path baseline SHA 漂移 path=${baseline.path}`)
+    }
+  }
+  const actualPaths = new Set(actual.map((item) => item.path))
+  for (const now of current) {
+    if (!actualPaths.has(now.path)) errors.push(`forbidden path baseline 缺 path=${now.path}`)
+  }
+  return errors
+}
+
+// EP62 2026-10-09：週五早版 16:10 起才產，可能晚於寫稿 brief。寫稿 brief 與重算結果只差早版從 absent
+// 變 present 時，交主筆 job 重跑 writing prepare 綁早版；其餘任何差異仍是 WRITING_BINDING_BLOCKED。
+export function latePreviewOnly(actual, expected) {
+  const was = actual?.input_dispositions?.biaotai_preview
+  const now = expected?.input_dispositions?.biaotai_preview
+  if (actual?.phase !== 'writing' || was?.state !== 'absent' || now?.state !== 'present') return false
+  const rebound = { ...actual, input_dispositions: { ...actual.input_dispositions, biaotai_preview: now } }
+  return JSON.stringify(rebound) === JSON.stringify(expected)
+}
+
+export function checkCoworkBrief({
+  podcastDir = DEFAULT_PODCAST_DIR,
+  episodeArg,
+  phase,
+  dailyAnalysis = null,
+  // 重算 expected 時要走跟 builder 同一個 selection validation 驗證器；
+  // 預設 null＝用 tools/selection-validation.mjs 的匯出。
+  verifySelectionValidation = null,
+}) {
+  const errors = []
+  let actualRecord
+  try {
+    actualRecord = readActualBrief(podcastDir, episodeArg, phase)
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    return {
+      ok: false,
+      errors: [error.message],
+      inputCount: 0,
+      relativePath: `${episodeArg}/cowork/brief.${phase}.json`,
+    }
+  }
+
+  try {
+    errors.push(...schemaErrors(actualRecord.value))
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    errors.push(error.message)
+  }
+  if (errors.length) {
+    return {
+      ok: false,
+      errors,
+      inputCount: Array.isArray(actualRecord.value?.required_inputs)
+        ? actualRecord.value.required_inputs.length
+        : 0,
+      relativePath: actualRecord.relativePath,
+    }
+  }
+
+  let expected
+  try {
+    const frozen = Number(episodeArg?.slice(2)) >= 58
+      && hasBoundSourceFreeze({ podcastDir, episode: episodeArg })
+      ? readActiveBoundMethodSnapshots({ podcastDir, episode: episodeArg }) : null
+    expected = buildCoworkBrief({
+      podcastDir, episodeArg, phase, dailyAnalysis, verifySelectionValidation,
+      boundMethodSnapshots: frozen,
+      resumeRecording: Object.hasOwn(actualRecord.value, 'recording_resume'),
+      replay: Object.hasOwn(actualRecord.value, 'replay'),
+      validatedAt: actualRecord.value.recording_resume?.validated_at,
+      // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
+      // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
+      trackingUniverseAuthority: 'bound',
+      priorDebtRef: actualRecord.value.required_inputs.find(input => input.role === 'previous_review_context_generated')?.path ?? null,
+      eventRuntimeScopeReceipt: actualRecord.value.required_inputs.find(input => input.role === 'event_runtime_scope') ?? null,
+    })
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    errors.push(error.message)
+  }
+  if (!expected) {
+    return {
+      ok: false,
+      errors,
+      inputCount: actualRecord.value.required_inputs.length,
+      relativePath: actualRecord.relativePath,
+    }
+  }
+
+  const codeFirst = isCodeFirst({ episode: expected.episode_number, coworkReplay: expected.replay })
+  if (phase === 'research') {
+    const eventOutputs = actualRecord.value.required_inputs.filter((receipt) => ['event_review_verdicts', 'event_forward_register'].includes(receipt.role))
+    if (eventOutputs.length) errors.push('research phase 不得把本集事件裁決輸出當raw前置：event_review_verdicts／event_forward_register')
+    // 允許清單只准有一份。原本這裡自己寫死 ['voice_profile', 'audience_and_tone']，
+    // builder 那邊一綁 voice_lexicon 就會在這裡被判 leak，兩邊各寫一次＝下一次漂移的位置。
+    const leaked = researchVoiceRoleLeaks(
+      actualRecord.value.required_inputs.map((receipt) => receipt.role),
+      { episode: expected.episode_number, coworkReplay: expected.replay },
+    )
+    if (leaked.length) errors.push(`research phase 禁止 audience／voice inputs：${leaked.join('、')}`)
+  }
+  if (phase === 'writing') {
+    for (const role of ['staged_research_pack', 'audience_and_tone', 'voice_profile', ...(codeFirst ? [] : ['audience_brief'])]) {
+      if (!actualRecord.value.required_inputs.some((receipt) => receipt.role === role)) {
+        errors.push(`writing phase 缺必要 role=${role}`)
+      }
+    }
+  }
+  errors.push(...compareReceipts(actualRecord.value, expected, { podcastDir, episodeArg }))
+  errors.push(...compareForbiddenBaseline(
+    actualRecord.value.guardrails.forbidden_path_baseline,
+    expected.guardrails.forbidden_path_baseline,
+  ))
+  errors.push(...comparePayload(actualRecord.value, expected))
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    ...(errors.length && latePreviewOnly(actualRecord.value, expected) ? { late_preview_only: true } : {}),
+    inputCount: actualRecord.value.required_inputs.length,
+    relativePath: actualRecord.relativePath,
+  }
+}
+
+export function checkNativeCoworkBrief({ context, podcastDir, episodeArg, phase = 'research' }) {
+  const token = enterNativeReadContext(context, { podcastDir, episodeArg, phase })
+  let primary = false
+  try {
+    const result = checkCoworkBrief({ podcastDir, episodeArg, phase })
+    if (result && typeof result.then === 'function') {
+      throw new CoworkBriefError('native checker 必須同步完成，不得回傳 thenable')
+    }
+    assertNativeReadContext(context)
+    return result
+  } catch (error) {
+    primary = true
+    throw error
+  } finally {
+    try {
+      leaveNativeReadContext(token)
+    } catch (error) {
+      if (!primary) throw error
+    }
+  }
+}
+
+function parseCli(argv) {
+  const options = {
+    podcastDir: DEFAULT_PODCAST_DIR,
+    episodeArg: null,
+    phase: null,
+    dailyAnalysis: null,
+    check: false,
+  }
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index]
+    if (token === '--check') {
+      if (options.check) throw new CoworkBriefError('--check 重複')
+      options.check = true
+      continue
+    }
+    if (['--episode', '--phase', '--daily-analysis', '--podcast-dir'].includes(token)) {
+      const value = argv[index + 1]
+      if (!value || value.startsWith('--')) throw new CoworkBriefError(`${token} 缺值`)
+      index += 1
+      if (token === '--episode') options.episodeArg = value
+      if (token === '--phase') options.phase = value
+      if (token === '--daily-analysis') options.dailyAnalysis = value
+      if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
+      continue
+    }
+    throw new CoworkBriefError(`未知參數：${token}`)
+  }
+  if (!options.check) throw new CoworkBriefError('必須指定 --check')
+  if (!/^ep\d+$/.test(String(options.episodeArg ?? ''))) {
+    throw new CoworkBriefError('缺 --episode ep<N>')
+  }
+  if (!COWORK_PHASES.includes(options.phase)) {
+    throw new CoworkBriefError('缺 --phase research|writing')
+  }
+  return options
+}
+
+function main() {
+  let options
+  try {
+    options = parseCli(process.argv.slice(2))
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    console.error(`COWORK_BRIEF_BLOCKED ${error.message}`)
+    process.exit(2)
+  }
+  const result = checkCoworkBrief(options)
+  if (!result.ok) {
+    for (const error of result.errors) console.error(`COWORK_BRIEF_BLOCKED ${error}`)
+    process.exit(1)
+  }
+  console.log(
+    `COWORK_BRIEF_PASS ${options.episodeArg} phase=${options.phase} inputs=${result.inputCount} path=${result.relativePath}`,
+  )
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()
+
+END_FILE: podcast/tools/check-cowork-brief.mjs
+
+BEGIN_FILE
+path: podcast/tools/check-market-pack.mjs
+bytes: 40597
+sha256: f137f52646c1745331997ee0ac890f88d70e6478563594417cbe9e34ee1bfbcf
+git_blob: dc7695b25c580dd6c2e7f3833b8f7c08c0bb52a6
+mode: 100644
+CONTENT_START
+#!/usr/bin/env node
+// check-market-pack.mjs — 大盤數據 gate（P0-1 · R29 三方簽字定案）
+//
+// 為什麼要這支：EP36 一集同時發生三種錯——廣度母體用 MI_INDEX「全證券」欄（含權證/ETF）、
+// 法人 double count、來源 footer 標錯。當時沒有任何機械驗，三個錯都進了口播。
+//
+// 這支驗**落盤的那一份 pack**，不回 endpoint 重抓。理由（Codex R28 D-1，Qwen R29 concede）：
+// 重抓驗的是第二次 response，官方晚間修訂時 hash 會不同，但 gate 分辨不了
+// 「生產端抄錯」（該 BLOCK）與「來源事後修訂」（該以原始落盤為準）——兩者行為相反。
+//
+// 五類檢查：
+//   1. schema 契約（欄位、型別、enum、必填）
+//   2. 日期覆蓋（as_of === session_dates 末日；rows 的日期集合 === session_dates）
+//   3. 廣度逐桶對帳（五桶加總 === universe_count；unmatched ≤ 0.5%）
+//   4. 法人 raw identity（net === buy − sell，精確到 1 NTD；合計由成員重算）
+//   5. 交叉驗（指數 0.01 點 fail-closed；gross leg 用校準容忍）
+//
+// 用法：
+//   node tools/check-market-pack.mjs ep42
+//   node tools/check-market-pack.mjs --pack <path>
+import fs from './lib/podcast-native-read-fs.mjs'
+import { strictPositive, describeValue } from './lib/strict-number.mjs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { createRequire } from 'node:module'
+import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
+
+import { fileURLToPath } from 'node:url'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
+
+const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+
+function runMarketPackCore({ podcastDir = DEFAULT_PODCAST_DIR, packPath, profile }, cli = false) {
+  const output = []
+  const out = text => {
+    output.push({ stream: 'stdout', text: `${text}\n` })
+    if (cli) console.log(text)
+  }
+  const err = text => {
+    output.push({ stream: 'stderr', text: `${text}\n` })
+    if (cli) console.error(text)
+  }
+  const finish = status => ({
+    status,
+    stdout: output.filter(item => item.stream === 'stdout').map(item => item.text).join(''),
+    stderr: output.filter(item => item.stream === 'stderr').map(item => item.text).join(''),
+    output,
+  })
+
+if (profile !== null && profile !== 'recording') {
+  err(`不支援的 --profile「${profile}」；目前只接受 recording`)
+  return finish(2)
+}
+const recordingProfile = profile === 'recording'
+if (!packPath) {
+  err('用法：node tools/check-market-pack.mjs ep42｜--pack <path> [--profile recording]')
+  return finish(2)
+}
+if (!fs.existsSync(packPath)) {
+  err(`找不到 ${packPath}`)
+  err('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
+  return finish(2)
+}
+const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
+
+const errors = []
+// ---- 0. 先驗簽字的 schema，再跑語義 gate ----------------------------------
+// Codex R31 §E3：checker 原本從沒載過 market-pack.schema.json，只手動驗 required key
+// 是否存在。結果 fixture 一路飄離契約（root 混進 `_note`、rows 混進 schema 禁止的
+// `crosscheck`）仍然 PASS。契約沒被機械執行，就只是一份文件。
+const schemaPath = path.join(podcastDir, 'tools/market-pack.schema.json')
+try {
+  const require_ = createRequire(import.meta.url)
+  const Ajv = require_('ajv')
+  const ajv = new Ajv({ allErrors: true })
+  const validate = ajv.compile(JSON.parse(fs.readFileSync(schemaPath, 'utf8')))
+  if (!validate(pack)) {
+    for (const e of (validate.errors ?? []).slice(0, 12)) {
+      // ajv 6 叫 dataPath、8 起改名 instancePath。兩個都收，否則升版之後
+      // schema 錯誤會變成沒有位置的訊息，查不出是哪個欄位壞了。
+      const at_ = e.instancePath ?? e.dataPath ?? ''
+      errors.push(`schema${at_}：${e.message}${e.params?.additionalProperty ? `（多出 ${e.params.additionalProperty}）` : ''}`)
+    }
+  }
+} catch (e) {
+  if (isNativeReadContextError(e)) throw e
+  errors.push(`schema 驗證跑不起來：${String(e.message).slice(0, 120)} — 不得因為驗不了就當通過`)
+}
+// 衝突分兩級（Codex R31 §E2 抓到：原本 adjudicated 是單一布林，
+// 把指數衝突也一起放行，跟訊息裡寫的「指數不可 override」自相矛盾）：
+//   hard  — 兩源同為官方自己的表，結構性差異應為零。差了就是日期／row／cache 拿錯，
+//           自動選一個只會重演年份事故。**不可 override。**
+//   soft  — 兩源本來就有結構性差異（BFI 元 vs T86 股數換算）。超容忍＝異常，
+//           但可由人裁決並留 audit trail。
+const hardConflicts = []
+const softConflicts = []
+const notes = []
+const E = (m) => errors.push(m)
+const CH = (m) => hardConflicts.push(m)
+const C = (m) => softConflicts.push(m)
+
+// ---- 1. schema 契約 --------------------------------------------------------
+const ROOT = ['schema_version', 'episode', 'baseline_date', 'session_dates', 'as_of', 'fetched_at', 'rows', 'source_evidence', 'validation', 'extensions']
+const ROW = ['date', 'market', 'index_id', 'index_basis', 'index_close', 'index_change_pts', 'turnover_ntd', 'turnover_scope', 'breadth', 'institutional_flows']
+const ACTORS = ['dealer_proprietary', 'dealer_hedge', 'investment_trust', 'foreign_ex_dealer', 'foreign_dealer', 'three_major_total']
+const BUCKETS = ['advancing', 'declining', 'unchanged', 'no_comparison', 'not_traded']
+
+if (pack.schema_version !== 'market-pack/v1') E(`schema_version 必須是 market-pack/v1，實為「${pack.schema_version}」— parser 會用錯算法解讀同名欄`)
+for (const k of ROOT) if (!(k in pack)) E(`root 缺 ${k}`)
+const rows = Array.isArray(pack.rows) ? pack.rows : []
+if (!rows.length) E('rows 是空的 — 只留週摘要就無法逐日重算，單日抄錯也找不到是哪一天')
+const pendingValidation = [
+  'index_crosscheck',
+  'breadth_reconciliation',
+  'flow_identities',
+  'flow_crosscheck',
+].filter((key) => pack.validation?.[key] === 'pending-checker')
+if (pack.validation?.overall === 'PASS' && pendingValidation.length) {
+  E(`validation.overall=PASS，但 ${pendingValidation.join('、')} 仍是 pending-checker — ` +
+    'collector 不得替尚未執行的 checker 自簽 PASS')
+}
+// 反向也要擋：舊版只在 `overall === 'PASS'` 時檢查，**完全沒有拒絕 'FAIL' 的分支**。
+// 而 collector 對 `--provisional` 寫的正是 `'FAIL'`（collect-market-pack.mjs），
+// promote-draft 只看 checker 的 exit code，於是一份自稱 FAIL 的 pack 可以被升格成 canonical
+// （稽核 #14、Qwen R1 三連實測：checker EXIT 0 PASS、FAIL 提及 0 次、promote 後 canonical overall=FAIL）。
+// 「FAIL 旗標實質裝飾品」——那句判語成立，所以這裡要真的讀它。
+if (pack.validation?.overall === 'FAIL') {
+  E(`validation.overall=FAIL — 這份 pack 自己宣告不合格（provisional／盤中資料），不得定案或升格為 canonical。` +
+    `${(pack.validation.errors ?? []).length ? `理由：${pack.validation.errors.join('；')}` : ''}`)
+}
+if (!['PASS', 'PENDING_CHECKER', 'ADJUDICATED', 'FAIL'].includes(String(pack.validation?.overall ?? ''))) {
+  E(`validation.overall「${pack.validation?.overall}」不是已定義的狀態（PASS／PENDING_CHECKER／ADJUDICATED／FAIL）`)
+}
+
+// ---- 2. 日期覆蓋 -----------------------------------------------------------
+const sessions = pack.session_dates ?? []
+let recordingFreshness = null
+let recordingFallbackDate = null
+if (sessions.length) {
+  const sorted = [...sessions].sort()
+  if (JSON.stringify(sorted) !== JSON.stringify(sessions)) E('session_dates 未排序')
+  if (pack.as_of !== sorted[sorted.length - 1]) {
+    E(`as_of「${pack.as_of}」≠ session_dates 末日「${sorted[sorted.length - 1]}」— URL 寫某日卻回另一日時，舊盤會被貼成今日盤`)
+  }
+  if (pack.baseline_date && pack.baseline_date >= sorted[0]) {
+    E(`baseline_date「${pack.baseline_date}」不早於首個交易日「${sorted[0]}」— 週漲跌基期錯一天，2026-07-24 那週會從 +2.30% 變成 +2.84%`)
+  }
+  const rowDates = [...new Set(rows.map((r) => r.date))].sort()
+  const missing = sorted.filter((d) => !rowDates.includes(d))
+  const extra = rowDates.filter((d) => !sorted.includes(d))
+  if (missing.length) E(`rows 缺這些交易日：${missing.join('、')}— 少抓一天仍會被講成「本週累計」`)
+  if (extra.length) E(`rows 有 session_dates 以外的日期：${extra.join('、')}`)
+
+  // 每個交易日必須**兩市各一列**（Codex R30 §2 抓到的漏洞）。
+  // 少了這條，只有上市的 pack 也會通過，下游卻拿 breadth.universe_count 當「全市場」錨——
+  // 成品漏掉整個上櫃，聽眾照樣聽到假的「全市場」（EP37 雙市場 coverage 事故就是這樣）。
+  for (const d of sorted) {
+    for (const mk of ['twse', 'tpex']) {
+      const n = rows.filter((r) => r.date === d && r.market === mk).length
+      if (n === 0) E(`${d} 缺 ${mk} 那一列 — 單市場 pack 不得當「全市場」錨（上櫃漏掉聽眾聽不出來）`)
+      else if (n > 1) E(`${d} 的 ${mk} 有 ${n} 列，應唯一 — 重複列會讓下游取到哪一列變成運氣`)
+    }
+  }
+}
+
+if (recordingProfile) {
+  const freshness = pack.extensions?.recording_freshness
+  if (!freshness || typeof freshness !== 'object' || Array.isArray(freshness)) {
+    E('recording profile 缺 extensions.recording_freshness')
+  } else {
+    recordingFreshness = freshness
+    const isoDate = /^\d{4}-\d{2}-\d{2}$/
+    const latestSession = sessions.at(-1)
+    if (!isoDate.test(String(freshness.price_as_of ?? ''))) E('recording_freshness.price_as_of 必須是 YYYY-MM-DD')
+    if (!isoDate.test(String(freshness.institutional_as_of ?? ''))) E('recording_freshness.institutional_as_of 必須是 YYYY-MM-DD')
+    if (typeof freshness.is_fallback !== 'boolean') E('recording_freshness.is_fallback 必須是 boolean')
+    if (freshness.price_as_of !== pack.as_of || freshness.price_as_of !== latestSession) {
+      E(`recording price_as_of「${freshness.price_as_of}」必須同時等於 root as_of 與最後真實交易日「${latestSession}」— 不得把尚無收盤 row 的星期五寫成 as_of`)
+    }
+
+    if (freshness.is_fallback === true) {
+      recordingFallbackDate = freshness.price_as_of
+      const priceIndex = sessions.indexOf(freshness.price_as_of)
+      const expectedInstitutional = priceIndex > 0 ? sessions[priceIndex - 1] : null
+      if (!expectedInstitutional || freshness.institutional_as_of !== expectedInstitutional) {
+        E(`recording fallback 的 institutional_as_of「${freshness.institutional_as_of}」必須是 price_as_of 前一個完整交易日「${expectedInstitutional ?? '不存在'}」— 不得把 price_as_of 偽裝成法人已發布`)
+      }
+      if (!String(freshness.fallback_reason ?? '').trim()) E('recording fallback 必須留下 fallback_reason')
+
+      const latestRows = rows.filter((row) => row.date === freshness.price_as_of)
+      for (const row of latestRows) {
+        for (const actor of ACTORS) {
+          const leg = row.institutional_flows?.[actor]
+          if (leg?.data_status !== 'not_published') {
+            E(`${row.date} ${row.market} ${actor}：錄音 fallback 最新 row 必須明示 data_status=not_published`)
+          }
+          if (leg?.buy_ntd !== 0 || leg?.sell_ntd !== 0 || leg?.net_ntd !== 0) {
+            E(`${row.date} ${row.market} ${actor}：not_published 不得貼前一日法人數字，三腿必須是 0/0/0`)
+          }
+        }
+      }
+      const latestFlowEvidence = (pack.source_evidence ?? []).filter((ev) =>
+        ev.returned_date === freshness.price_as_of && ['flow_primary', 'flow_cross'].includes(ev.role))
+      if (latestFlowEvidence.length) {
+        E(`recording fallback 的 ${freshness.price_as_of} 不得宣告 flow evidence；官方尚未發布就不能偽裝成當日法人層`)
+      }
+
+      for (const row of rows.filter((item) => item.date === freshness.institutional_as_of)) {
+        const incomplete = ACTORS.filter((actor) => row.institutional_flows?.[actor]?.data_status !== 'published')
+        if (incomplete.length) {
+          E(`${row.date} ${row.market}：institutional_as_of 必須是完整法人日，未 published：${incomplete.join('、')}`)
+        }
+      }
+    } else if (freshness.is_fallback === false) {
+      if (freshness.institutional_as_of !== freshness.price_as_of) {
+        E(`recording 非 fallback 時 institutional_as_of「${freshness.institutional_as_of}」必須等於 price_as_of「${freshness.price_as_of}」`)
+      }
+      if (freshness.fallback_reason !== null && String(freshness.fallback_reason ?? '').trim()) {
+        E('recording 非 fallback 時 fallback_reason 必須是 null 或空字串')
+      }
+      for (const row of rows.filter((item) => item.date === freshness.price_as_of)) {
+        const incomplete = ACTORS.filter((actor) => row.institutional_flows?.[actor]?.data_status !== 'published')
+        if (incomplete.length) E(`${row.date} ${row.market}：is_fallback=false 卻有未 published 法人：${incomplete.join('、')}`)
+      }
+    }
+  }
+} else if (pack.extensions?.recording_freshness?.is_fallback === true) {
+  E('這是錄音 fallback pack；非 recording profile 維持 all-or-nothing，不得放行價格／法人分層資料')
+}
+
+const isRecordingFallbackRow = (row) => recordingProfile
+  && recordingFallbackDate !== null
+  && row.date === recordingFallbackDate
+
+// ---- 3~5. 逐列 -------------------------------------------------------------
+const cal = (() => {
+  const p = path.join(podcastDir, 'data/flow-tolerance-calibration.json')
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null
+})()
+// **必須用 per-actor-leg 的個別 floor，不是全域最大值。**
+// 60 日實測：自營避險的 gross-leg 差中位就 19 億、max 84 億，
+// 但外資中位 2-5 億、投信 1 億、自營自行 0.1 億——差兩個數量級。
+// 用全域 floor（125.79 億）會被自營避險綁架，外資差 100 億照樣放行＝gate 變裝飾品。
+const floorOf = (actorLegKey) => cal?.per_actor_leg?.[actorLegKey]?.floor ?? null
+const hasCal = Boolean(cal?.per_actor_leg && Object.keys(cal.per_actor_leg).length)
+
+// 從凍結 raw 取交叉驗資料。找不到就是**錯誤不是略過**——
+// 「驗不了」跟「驗過了」必須是兩種結果。
+// key 必須含日期。只用 market|role 的話，多日 pack 裡同角色的證據會互相覆蓋，
+// 結果是拿 A 日的收盤去比 B 日的證據——實測 2026-07-23 被拿去比 07-24，
+// 差 1,195.97 點。這正是 gate 要抓的「日期拿錯」，只是 bug 在 checker 自己身上。
+const evidenceByRole = new Map()
+for (const ev of pack.source_evidence ?? []) {
+  const key = `${ev.returned_date ?? '?'}|${ev.market ?? '*'}|${ev.role ?? ''}`
+  if (evidenceByRole.has(key)) {
+    errors.push(`source_evidence 重複：${key} 有多筆 — 同一天同市場同角色只能一份`)
+  }
+  evidenceByRole.set(key, ev)
+}
+const rawCache = new Map()
+// raw 是 content-addressed：路徑由 sha256 推導，不存 local_path。
+// 這樣「驗的是當時那份」由檔名本身保證——路徑欄位可以被改，內容雜湊不行。
+const RAW_DIRS = [path.join(podcastDir, 'data/raw'), path.join(podcastDir, '.tmp-fixtures/raw')]
+const loadRaw = (ev) => {
+  const sha = ev?.raw_sha256
+  if (!sha) return null
+  if (rawCache.has(sha)) return rawCache.get(sha)
+  let out = null
+  const hit = RAW_DIRS.map((d) => path.join(d, `${sha}.json`)).find((f) => fs.existsSync(f))
+  if (!hit) {
+    errors.push(`source_evidence ${ev.source_id ?? ev.role}：找不到凍結 raw ${sha.slice(0, 12)}….json — 無法重算交叉驗`)
+  } else {
+    const buf = fs.readFileSync(hit)
+    const actual = crypto.createHash('sha256').update(buf).digest('hex')
+    if (actual !== sha) {
+      errors.push(`source_evidence ${ev.source_id ?? ev.role}：raw 內容與檔名雜湊不符（${actual.slice(0, 12)}…）`)
+    } else {
+      try { out = JSON.parse(buf.toString('utf8')) } catch (error) { if (isNativeReadContextError(error)) throw error; errors.push(`source_evidence ${ev.source_id ?? ev.role}：raw 不是合法 JSON`) }
+    }
+  }
+  rawCache.set(sha, out)
+  return out
+}
+// 每一份宣告 evidence 都必須真的有可重現 raw；舊版只在 checker 剛好會讀到
+// index_cross / flow_cross 時才驗檔案，primary 可以掛一個不存在的 hash 仍 PASS。
+for (const ev of pack.source_evidence ?? []) loadRaw(ev)
+
+// 日期型 flow endpoint 每日都應有自己的 payload。跨日期／跨市場共用 hash，
+// 代表 hash 到外框／endpoint 常數，或把 cache 的舊 response 重貼成新日。
+// derived flow witness 也內含 date + market，所以同樣不得跨列共用。
+for (const role of ['flow_primary', 'flow_cross']) {
+  const bySha = new Map()
+  for (const ev of (pack.source_evidence ?? []).filter((item) => item.role === role)) {
+    const labels = bySha.get(ev.raw_sha256) ?? []
+    labels.push(`${ev.returned_date}/${ev.market}`)
+    bySha.set(ev.raw_sha256, labels)
+  }
+  for (const [sha, labels] of bySha) {
+    if (new Set(labels).size > 1) {
+      E(`${role} 跨列共用 raw_sha256 ${sha.slice(0, 12)}…：${labels.join('、')} — ` +
+        'content-addressed 證據沒有綁到逐日 payload')
+    }
+  }
+}
+
+const REQUIRED_ROLES = ['index_primary', 'index_cross', 'flow_primary', 'flow_cross']
+const rawDateToIso = (rawDate) => {
+  const s = String(rawDate ?? '').trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+  if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`
+  return null
+}
+const flowFromOfficialRaw = (raw, ev) => {
+  let fields
+  let data
+  let actorRules
+  if (ev.endpoint === 'TWSE BFI82U') {
+    fields = raw?.fields
+    data = raw?.data
+    actorRules = [
+      [/自營商.*自行買賣/, 'dealer_proprietary'],
+      [/自營商.*避險/, 'dealer_hedge'],
+      [/^投信$/, 'investment_trust'],
+      [/外資及陸資.*不含外資自營商/, 'foreign_ex_dealer'],
+      [/^外資自營商$/, 'foreign_dealer'],
+      [/^合計$/, 'three_major_total'],
+    ]
+  } else if (ev.endpoint === 'TPEx insti/summary') {
+    const table = (raw?.tables ?? []).find((item) =>
+      String(item.title ?? '').includes('三大法人買賣金額彙總表'))
+    fields = table?.fields
+    data = table?.data
+    actorRules = [
+      [/自營商\(自行買賣\)/, 'dealer_proprietary'],
+      [/自營商\(避險\)/, 'dealer_hedge'],
+      [/^投信$/, 'investment_trust'],
+      [/外資及陸資\(不含自營商\)/, 'foreign_ex_dealer'],
+      [/^外資自營商$/, 'foreign_dealer'],
+      [/^三大法人合計\*?$/, 'three_major_total'],
+    ]
+  } else {
+    // 舊版在這裡 `return null`，呼叫端 `if (rawFlows)` 就整段對帳靜默跳過——
+    // 也就是「artifact 只要宣告一個沒人認得的 endpoint，就完全不用對帳」。
+    // 這關存在的意義就是把 row 綁回凍結 payload，繞過它比沒有這關更糟。
+    return { unsupportedEndpoint: String(ev.endpoint ?? '(未宣告)') }
+  }
+  // 已知 endpoint 但 payload 長得不對＝解析不出來，不是「這天沒有法人資料」。
+  // 舊版回 `{}`，呼叫端只會對「已標 published」的 actor 報錯；全部標成非 published 就靜默過。
+  if (!Array.isArray(fields) || !Array.isArray(data)) {
+    return { unparsablePayload: `endpoint=${ev.endpoint} 的 raw 缺 fields／data 陣列` }
+  }
+  const nameIdx = colIndex(fields, '單位名稱')
+  const buyIdx = colIndex(fields, '買進金額', '買進金額(元)')
+  const sellIdx = colIndex(fields, '賣出金額', '賣出金額(元)')
+  const netIdx = colIndex(fields, '買賣差額', '買賣超(元)')
+  const out = {}
+  for (const row of data) {
+    const name = String(row[nameIdx] ?? '').replace(/\s|　/g, '')
+    const actor = actorRules.find(([rule]) => rule.test(name))?.[1]
+    if (!actor) continue
+    out[actor] = {
+      buy_ntd: Math.round(num(row[buyIdx]) ?? 0),
+      sell_ntd: Math.round(num(row[sellIdx]) ?? 0),
+      net_ntd: Math.round(num(row[netIdx]) ?? 0),
+    }
+  }
+  return out
+}
+const indexCloseFromRaw = (raw, ev, iso) => {
+  if (Number.isFinite(raw?.index_close)) return raw.index_close // legacy normalized fixture
+  if (ev.market === 'twse' && Array.isArray(raw?.fields)) {
+    const dateIdx = colIndex(raw.fields, '日期')
+    const closeIdx = colIndex(raw.fields, '發行量加權股價指數')
+    const row = (raw.data ?? []).find((item) => rocToIso(item[dateIdx]) === iso)
+    return row ? num(row[closeIdx]) : null
+  }
+  if (ev.market === 'tpex') {
+    const table = (raw?.tables ?? []).find((item) => String(item.title ?? '').includes('日成交量值指數'))
+    if (!table) return null
+    const dateIdx = colIndex(table.fields ?? [], '日期')
+    const closeIdx = colIndex(table.fields ?? [], '櫃買指數')
+    const row = (table.data ?? []).find((item) => rocToIso(item[dateIdx]) === iso)
+    return row ? num(row[closeIdx]) : null
+  }
+  return null
+}
+const crosscheckOf = (r) => {
+  const out = {}
+  const requiredRoles = isRecordingFallbackRow(r)
+    ? ['index_primary', 'index_cross']
+    : REQUIRED_ROLES
+  const missing = requiredRoles.filter((role) => !evidenceByRole.has(`${r.date}|${r.market}|${role}`))
+  if (missing.length) {
+    errors.push(`${r.date} ${r.market}：source_evidence 缺交叉驗來源 ${missing.join('、')} — ` +
+      `沒有第二來源就不是交叉驗，不得當已驗（60 日校準會完全沒被使用）`)
+    return out
+  }
+  const indexPrimaryEv = evidenceByRole.get(`${r.date}|${r.market}|index_primary`)
+  const indexEv = evidenceByRole.get(`${r.date}|${r.market}|index_cross`)
+  if (indexPrimaryEv.raw_sha256 === indexEv.raw_sha256) {
+    errors.push(`${r.date} ${r.market}：index_primary 與 index_cross 共用 raw_sha256 ` +
+      `${indexEv.raw_sha256.slice(0, 12)}… — 這是同一份資料比自己，不是交叉驗`)
+  }
+  const cross = loadRaw(indexEv)
+  const alt = cross && indexCloseFromRaw(cross, indexEv, r.date)
+  if (Number.isFinite(alt)) out.index_close_alt = alt
+  else errors.push(`${r.date} ${r.market}：index_cross raw 找不到目標日價指數 — 有 hash 不等於真的交叉驗`)
+
+  // 錄音 fallback 的最新 row 只宣告價格層。法人 endpoint 尚未發布時，
+  // 不拿前一日 flow raw 冒充本日，也不要求一份不存在的 flow evidence。
+  if (isRecordingFallbackRow(r)) return out
+
+  const flowPrimaryEv = evidenceByRole.get(`${r.date}|${r.market}|flow_primary`)
+  const flowPrimary = loadRaw(flowPrimaryEv)
+  const flowPrimaryDate = rawDateToIso(flowPrimary?.date)
+  if (!flowPrimaryDate) {
+    errors.push(`${r.date} ${r.market}：flow_primary raw 沒有可判讀的 payload date — ` +
+      'returned_date 自己填對，不代表 response 真的是那一天')
+  } else if (flowPrimaryDate !== r.date) {
+    errors.push(`${r.date} ${r.market}：flow_primary raw 日期 ${flowPrimaryDate} ≠ 該列日期 ${r.date} — ` +
+      '疑似把別天 payload／舊 cache 換進本日證據')
+  }
+  const rawFlows = flowFromOfficialRaw(flowPrimary, flowPrimaryEv)
+  if (rawFlows?.unsupportedEndpoint) {
+    errors.push(`${r.date} ${r.market}：flow_primary endpoint「${rawFlows.unsupportedEndpoint}」` +
+      '沒有官方 parser 契約，無法把 row 綁回凍結 payload — 不得因為看不懂就跳過對帳')
+  } else if (rawFlows?.unparsablePayload) {
+    errors.push(`${r.date} ${r.market}：${rawFlows.unparsablePayload} — 解析不出來不等於沒有資料`)
+  } else if (rawFlows) {
+    for (const actor of ACTORS) {
+      const rawLeg = rawFlows[actor]
+      const rowLeg = r.institutional_flows?.[actor]
+      if (!rawLeg) {
+        if ((rowLeg?.data_status ?? 'published') === 'published') {
+          errors.push(`${r.date} ${r.market}：flow_primary raw 找不到已標 published 的 ${actor}`)
+        }
+        continue
+      }
+      for (const key of ['buy_ntd', 'sell_ntd', 'net_ntd']) {
+        if (rowLeg?.[key] !== rawLeg[key]) {
+          errors.push(`${r.date} ${r.market}：${actor}.${key}=${rowLeg?.[key]}，` +
+            `但 flow_primary raw 重算=${rawLeg[key]} — row 沒有綁到凍結 payload`)
+        }
+      }
+    }
+  }
+
+  const flowEv = evidenceByRole.get(`${r.date}|${r.market}|flow_cross`)
+  const flowCross = loadRaw(flowEv)
+  if (flowPrimaryEv.raw_sha256 === flowEv.raw_sha256) {
+    errors.push(`${r.date} ${r.market}：flow_primary 與 flow_cross 共用 raw_sha256 — 不是獨立第二源`)
+  }
+  const flowCrossDate = rawDateToIso(flowCross?.date)
+  if (flowCrossDate && flowCrossDate !== r.date) {
+    errors.push(`${r.date} ${r.market}：flow_cross witness 日期 ${flowCrossDate} ≠ 該列日期 ${r.date}`)
+  }
+  if (flowCross?.market && flowCross.market !== r.market) {
+    errors.push(`${r.date} ${r.market}：flow_cross witness market=${flowCross.market}，市場綁錯`)
+  }
+  const vwapKeys = Object.keys(flowCross?.vwap_legs ?? {})
+  if (!vwapKeys.length) {
+    errors.push(`${r.date} ${r.market}：flow_cross 的 vwap_legs 是空的 — 舊 collector 只凍結空物件，實際沒有抓逐股第二源`)
+  } else {
+    out.flow_vwap_legs = flowCross.vwap_legs
+    out.flow_cross_method = flowCross.method ?? 'legacy_normalized_fixture'
+    out.flow_cross_coverage = flowCross.coverage ?? null
+  }
+  for (const [label, sha] of Object.entries(flowCross?.input_raw_sha256 ?? {})) {
+    loadRaw({ source_id: `${flowEv.source_id}:${label}`, raw_sha256: sha })
+  }
+  return out
+}
+
+for (const [i, r] of rows.entries()) {
+  const tag = `rows[${i}] ${r.date ?? '?'} ${r.market ?? '?'}`
+  for (const k of ROW) if (!(k in r)) E(`${tag}：缺 ${k}`)
+  if (r.index_basis !== 'price_index') E(`${tag}：index_basis 必須 price_index（MI_INDEX 同時有報酬指數，混用會讓聽眾手機上的點位對不上）`)
+  if (!['all_twse_securities', 'tpex_listed_stocks'].includes(r.turnover_scope)) E(`${tag}：turnover_scope「${r.turnover_scope}」不合法`)
+  if (!Number.isSafeInteger(r.turnover_ntd)) E(`${tag}：turnover_ntd 必須是 raw NTD 整數（億／仟元混用會差 1,000 倍）`)
+  // 交易日的成交值不可能是 0。collector 抓不到就寫 0（`turnover === null ? 0`／`(turnoverM ?? 0)`），
+  // 而 schema 的 `minimum: 0` 讓 0 完全合法、checker 又只驗 isSafeInteger——
+  // 於是「沒抓到」與「真的沒成交」在資料裡長得一模一樣（稽核 #12）。
+  // 法人三腿有「全 0 且標 published」的偵測，成交值一條都沒有；補上。
+  if (strictPositive(r.turnover_ntd) === null) {
+    E(`${tag}：turnover_ntd=${describeValue(r.turnover_ntd)} — 交易日成交值不可能 <= 0；` +
+      'collector 抓不到時請 fail-closed，不要寫 0 冒充「真的沒成交」')
+  }
+
+  // 3. 廣度逐桶對帳（exact，容忍 0 檔 — ±5% 已由 R29 撤除）
+  const b = r.breadth
+  if (!b) { E(`${tag}：缺 breadth`); continue }
+  if (b.scope !== 'ordinary_share') E(`${tag}：breadth.scope 必須 ordinary_share（四碼 + 官方 master + 產業別 ≠ 91）`)
+  const sum = BUCKETS.reduce((s, k) => s + (Number(b[k]) || 0), 0)
+  if (sum !== b.universe_count) {
+    E(`${tag}：五桶加總 ${sum} ≠ universe_count ${b.universe_count}（差 ${sum - b.universe_count}）— ` +
+      `EP36 事故就是拿了含權證/ETF 的全證券欄，5,597 vs 實際普通股 1,065`)
+  }
+  // 漲跌停與五桶必須同一個母體，否則 `scope: 'ordinary_share'` 這個標籤在說謊（稽核 #15）。
+  // TPEx 的漲跌停取自 highlight 表（含換股權利證書，891），五桶是 dailyQuotes 逐檔重算（889）。
+  // 不強制它們同源（重算漲跌停需要個股漲跌幅上下限，dailyQuotes 沒給），但**必須把差異標出來**，
+  // 且不同源時 limit_up ≤ advancing 這種不等式本來就失去意義，改成只警示不當成對帳。
+  const LIMIT_SCOPES = ['same_as_breadth', 'tpex_highlight_includes_conversion_certificates']
+  if (!LIMIT_SCOPES.includes(b.limit_scope)) {
+    E(`${tag}：breadth.limit_scope「${b.limit_scope ?? '（缺）'}」必須是 ${LIMIT_SCOPES.join('／')} ` +
+      '之一——漲跌停家數與五桶若不同母體，不得共用一個 scope 標籤')
+  } else if (b.limit_scope === 'same_as_breadth') {
+    if (b.limit_up > b.advancing) E(`${tag}：limit_up ${b.limit_up} > advancing ${b.advancing}`)
+    if (b.limit_down > b.declining) E(`${tag}：limit_down ${b.limit_down} > declining ${b.declining}`)
+  } else {
+    notes.push(`${tag}：limit_up/limit_down 母體為 ${b.limit_scope}，與五桶（${b.scope}）不同源 — 兩者不做不等式對帳`)
+    if (b.limit_up > b.universe_count || b.limit_down > b.universe_count) {
+      E(`${tag}：limit_up/limit_down 大於 universe_count，即使跨母體也不可能`)
+    }
+  }
+  // 母體對帳：舊版直接信 producer 自報的 `unmatched_master_codes`，而 producer 兩處都寫死 `[]`
+  // （collect-market-pack.mjs 的 TWSE 與 TPEx 分支），於是分子恆為 0、0.5% 上限恆真。
+  // schema 對這欄的描述是「逐碼列證」——契約要求列證，實作交白卷（稽核 #13）。
+  // 空陣列有兩種完全不同的意思：「真的逐碼比對過且全中」與「根本沒比對」。
+  // 所以要求 producer 明寫用了哪種方法；沒宣告就不接受那個 0。
+  const RECONCILE_METHODS = ['per_code_diff', 'recomputed_from_quotes', 'not_available']
+  const method = b.master_reconciliation_method
+  if (!RECONCILE_METHODS.includes(method)) {
+    E(`${tag}：breadth.master_reconciliation_method「${method ?? '（缺）'}」必須是 ${RECONCILE_METHODS.join('／')} ` +
+      '之一——空的 unmatched_master_codes 不能同時代表「比對過全中」與「沒比對」')
+  } else if (method === 'not_available') {
+    // 誠實的「做不到」：TWSE 只有聚合表，本來就列舉不出未命中碼。
+    // 那就不准宣稱 0.5% 對帳成立，只能記成未驗。
+    notes.push(`${tag}：master 對帳 not_available（官方只給聚合表，無法逐碼列證）— 0.5% 上限本列未驗`)
+    if ((b.unmatched_master_codes ?? []).length) {
+      E(`${tag}：master_reconciliation_method=not_available 卻列了 unmatched_master_codes`)
+    }
+  } else {
+    const unmatched = (b.unmatched_master_codes ?? []).length
+    const masterSize = b.universe_count + unmatched
+    if (masterSize > 0 && unmatched / masterSize > 0.005) {
+      C(`${tag}：master 未命中 ${unmatched}/${masterSize}（${(unmatched / masterSize * 100).toFixed(2)}%）超過 0.5% 上限`)
+    }
+  }
+
+  // 4. 法人 raw identity（exact，1 NTD）
+  const f = r.institutional_flows
+  if (!f) { E(`${tag}：缺 institutional_flows`); continue }
+  for (const a of ACTORS) {
+    const leg = f[a]
+    if (!leg) { E(`${tag}：institutional_flows 缺 actor ${a}`); continue }
+    for (const k of ['buy_ntd', 'sell_ntd', 'net_ntd']) {
+      if (!Number.isSafeInteger(leg[k])) E(`${tag} ${a}.${k} 必須是 raw NTD 整數`)
+    }
+    if (leg.buy_ntd < 0 || leg.sell_ntd < 0) E(`${tag} ${a}：buy/sell 不得為負`)
+    if (leg.net_ntd !== leg.buy_ntd - leg.sell_ntd) {
+      E(`${tag} ${a}：net ${leg.net_ntd} ≠ buy ${leg.buy_ntd} − sell ${leg.sell_ntd} = ${leg.buy_ntd - leg.sell_ntd}` +
+        `（差 ${leg.net_ntd - (leg.buy_ntd - leg.sell_ntd)}）— buy+sell 冒充淨額就是這樣進稿的`)
+    }
+    // secondary invariant：不能取代上面那條，但擋得住「net 對不上任何一腿」的離譜值
+    if (Math.abs(leg.net_ntd) > Math.max(leg.buy_ntd, leg.sell_ntd)) {
+      E(`${tag} ${a}：|net| ${Math.abs(leg.net_ntd)} > max(buy, sell) ${Math.max(leg.buy_ntd, leg.sell_ntd)}`)
+    }
+    // 「全為 0」不是每個 actor 都異常。實測 60 日 BFI82U：外資自營商有 50% 的交易日
+    // buy=sell=0，那是合法常態。對它報 CONFLICT 會讓 gate 每兩天叫一次狼，
+    // 操作者學會無腦裁決，gate 就變裝飾品（Codex R31 §E1）。
+    const zeroIsNormal = a === 'foreign_dealer'
+    const status = leg.data_status ?? 'published'
+    if (leg.net_ntd === 0 && leg.buy_ntd === 0 && leg.sell_ntd === 0 && !zeroIsNormal) {
+      if (status === 'published') {
+        C(`${tag} ${a}：data_status=published 但 buy/sell/net 全為 0 — ` +
+          `交易日必有雙向成交，疑似抓不到資料卻填零。真的沒公告請標 data_status=not_published`)
+      }
+    }
+    if (!['published', 'not_published', 'withheld'].includes(status)) {
+      E(`${tag} ${a}：data_status「${status}」不合法（published／not_published／withheld）`)
+    }
+  }
+  // 合計由成員重算，不信任來源的「合計」字樣。
+  // foreign_dealer 官方註記已含在自營商，再加一次就是 EP36 的 double count。
+  // 未公告的 actor 不得計入合計。填 0 的話 identity 仍然成立（0 加進去等於沒加），
+  // 裁決放行後合計會少掉該 actor 的真實貢獻——實測自營避險 −114.3 億就這樣消失
+  // （Qwen R31 §E1，Claude 重現）。
+  const allMembers = ['foreign_ex_dealer', 'investment_trust', 'dealer_proprietary', 'dealer_hedge']
+  const unpublished = allMembers.filter((a) => (f[a]?.data_status ?? 'published') !== 'published')
+  if (unpublished.length) {
+    if (isRecordingFallbackRow(r)) {
+      notes.push(`${tag}：法人層 not_published；錄音只能引用 price_as_of 的價格／廣度，法人累計停在 institutional_as_of`)
+    } else {
+      C(`${tag}：${unpublished.join('、')} 未公告，three_major_total 不含它們的真實貢獻 — ` +
+        `合計只代表已公告部分，稿與卡不得稱「三大法人合計」`)
+    }
+  }
+  const members = allMembers.filter((a) => !unpublished.includes(a))
+  for (const k of ['buy_ntd', 'sell_ntd', 'net_ntd']) {
+    const want = members.reduce((s, a) => s + (f[a]?.[k] ?? 0), 0)
+    const got = f.three_major_total?.[k]
+    if (got !== want) {
+      E(`${tag} three_major_total.${k} ${got} ≠ 成員重算 ${want}（差 ${got - want}）— ` +
+        `foreign_dealer 已含在自營商，不得再加一次（EP36 double count）`)
+    }
+  }
+
+  // 5. 交叉驗：資料來自 source_evidence 的凍結 raw，不是 row 的第 11 個 key。
+  // schema 的 row 是 additionalProperties:false 只允許 10 key，所以合法 artifact 不會有
+  // r.crosscheck——原本的寫法等於「合規的真 collector 產出永遠跳過交叉驗」，
+  // 60 日校準完全沒被使用（Codex R31 §E3）。
+  const x = crosscheckOf(r)
+  if (x.index_close_alt !== undefined && Math.abs(x.index_close_alt - r.index_close) > 0.01) {
+    CH(`${tag}：指數兩源差 ${(x.index_close_alt - r.index_close).toFixed(4)} 點 > 0.01 — ` +
+      `兩源同為官方自己的表，結構性差異應為零；最常見是日期／row／cache 拿錯`)
+  }
+  if (x.flow_vwap_legs) {
+    if (r.market === 'tpex' && x.flow_cross_method === 'detail_shares_x_daily_security_vwap') {
+      // TPEx summary 金額與 dailyTrade 股數的證券涵蓋範圍不同（ETF／換股權利證書等），
+      // 不能偷套 TWSE BFI82U×T86 的 60 日 floor。第二源與 coverage 已凍結，但
+      // 金額容忍需另做 TPEx 校準；明說 pending，不假裝成已量化驗過。
+      notes.push(`${tag}：TPEx flow 第二源已抓並凍結（matched ${x.flow_cross_coverage?.matched_rows ?? '?'} rows），` +
+        `但未套用 TWSE 專用容忍；需另建 TPEx scope 校準`)
+    } else if (!hasCal) {
+      notes.push(`${tag}：有 gross-leg 交叉資料但尚未校準 — 先跑 tools/calibrate-flow-tolerance.mjs --days 60`)
+    } else {
+      for (const [key, est] of Object.entries(x.flow_vwap_legs)) {
+        const [actor, leg] = key.split('.')
+        const bfi = f[actor]?.[`${leg}_ntd`]
+        if (bfi === undefined) continue
+        const floor = floorOf(key)
+        if (floor === null) { notes.push(`${tag} ${key}：校準檔沒有這個 actor×leg，無容忍可用`); continue }
+        const tol = Math.max(floor, 0.01 * Math.max(Math.abs(bfi), Math.abs(est)))
+        if (Math.abs(bfi - est) > tol) {
+          C(`${tag} ${key}：BFI ${(bfi / 1e8).toFixed(2)} 億 vs T86 VWAP ${(est / 1e8).toFixed(2)} 億，` +
+            `差 ${(Math.abs(bfi - est) / 1e8).toFixed(2)} 億 > 該 actor×leg 容忍 ${(tol / 1e8).toFixed(2)} 億`)
+        }
+      }
+    }
+  }
+}
+
+// ---- 輸出 ------------------------------------------------------------------
+out(`=== 大盤 pack gate（${path.relative(podcastDir, packPath)}${recordingProfile ? '｜profile=recording' : ''}）===\n`)
+out(`EP${pack.episode}｜${pack.session_dates?.length ?? 0} 個交易日｜${rows.length} 列｜as_of ${pack.as_of}`)
+if (hasCal) {
+  const fl = Object.entries(cal.per_actor_leg).map(([k, v]) => `${k.split('.')[0].slice(0, 12)}.${k.split('.')[1]} ${(v.floor / 1e8).toFixed(1)}億`)
+  out(`容忍校準：${cal.sample_days} 個交易日（${cal.window.from}~${cal.window.to}）· 每 actor×leg 各自 floor`)
+  out(`  ${fl.join('｜')}\n`)
+} else {
+  out('容忍校準：尚未校準（gross-leg 交叉驗會跳過）\n')
+}
+for (const n of notes) out(`  ℹ ${n}`)
+
+const adjudicated = pack.validation?.overall === 'ADJUDICATED' && pack.validation?.adjudication?.by
+const conflicts = [...hardConflicts, ...softConflicts]
+
+if (errors.length) {
+  err(`❌ 契約／算術錯誤 ${errors.length} 項（不可 override）：`)
+  for (const e of errors) err(`   ${e}`)
+}
+if (hardConflicts.length) {
+  err(`\n❌ 硬衝突 ${hardConflicts.length} 項（不可 override）：`)
+  for (const c of hardConflicts) err(`   ${c}`)
+}
+if (softConflicts.length) {
+  err(`\n⚠ 可裁決衝突 ${softConflicts.length} 項：`)
+  for (const c of softConflicts) err(`   ${c}`)
+  if (adjudicated) {
+    err(`\n   已人工裁決：${pack.validation.adjudication.by} @ ${pack.validation.adjudication.at}`)
+    err(`   理由：${pack.validation.adjudication.reason}`)
+  }
+}
+
+if (errors.length) {
+  err('\nFAIL: 契約或算術不成立 — 這類不可 override，修正後重跑')
+  return finish(1)
+}
+if (hardConflicts.length) {
+  err('\nDATA_CONFLICT（硬）：兩源同為官方自己的表，結構性差異應為零。')
+  err('  **不可 override** — 修正日期／row／cache 後重跑。自動選一個只會重演年份事故。')
+  return finish(2)
+}
+if (softConflicts.length && !adjudicated) {
+  err('\nDATA_CONFLICT: 兩源對不上，預設阻擋。')
+  err('  指數衝突不可 override（修正日期／row／cache 後重跑）。')
+  err('  gross-leg 超限可人工裁決：填 validation.adjudication{by,at,reason,scope} 並把 overall 改 ADJUDICATED。')
+  err('  不能讓主持人在已知兩源對不上的狀態錄音。')
+  return finish(2)
+}
+out(conflicts.length
+  ? '\nPASS（已裁決）：契約與算術成立，衝突項有 audit trail'
+  : notes.some((note) => note.includes('TPEx flow 第二源'))
+    ? '\nPASS（有限交叉驗）：契約、日期、廣度、法人 identity、指數雙源與 TWSE flow 成立；TPEx flow 金額容忍待專用校準'
+    : '\nPASS: 契約、日期覆蓋、廣度對帳、法人 identity、交叉驗全部成立')
+if (recordingProfile && recordingFreshness?.is_fallback === true) {
+  out(`REVIEW_REQUIRED recording_freshness price_as_of=${recordingFreshness.price_as_of} institutional_as_of=${recordingFreshness.institutional_as_of}；稿內法人累計只能算到 institutional_as_of`)
+}
+return finish(0)
+}
+
+export function checkMarketPackCore({ podcastDir = DEFAULT_PODCAST_DIR, packPath, profile = null }) {
+  return runMarketPackCore({ podcastDir, packPath, profile })
+}
+
+function main() {
+  const podcastDir = DEFAULT_PODCAST_DIR
+  const packIdx = process.argv.indexOf('--pack')
+  const profileIdx = process.argv.indexOf('--profile')
+  const profile = profileIdx !== -1 ? process.argv[profileIdx + 1] : null
+  const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+  const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
+  const result = runMarketPackCore({ podcastDir, packPath, profile }, true)
+  if (result.status !== 0) process.exit(result.status)
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()
+
+END_FILE: podcast/tools/check-market-pack.mjs
+
+BEGIN_FILE
+path: podcast/tools/check-sector-board.mjs
+bytes: 27108
+sha256: aa525c589a7dfa3802d38a0f5f1f5d4d272ed7709974a2153f2e96bdd4e73b07
+git_blob: 7176b2cf79d6d2a79e7c0c6b185265eb0be63746
+mode: 100644
+CONTENT_START
+#!/usr/bin/env node
+// check-sector-board.mjs — 族群榜 gate（P0-2 · R30 三方簽字定案）
+//
+// EP39 事故的核心不是「數字算錯」，是**數字對、scope 錯**：
+// 那 10 檔的漲幅確實正確（research.md 有逐檔驗），但它們是 tracking pool 的 10 檔，
+// 不是全市場掃描的 TOP 10。聽眾聽到「全市場領軍」，實際是「池內領軍」。
+// 所以這支必須在**數字完全正確**的狀態下仍然擋下來——這跟「算錯」型的 gate 不同級。
+//
+// 而且同一件事在四個載體各講一個版本：
+//   parser 輸出 TPEx 874 → research.md:74 手抄成 889 → 卡面寫「三個頭」→ 口播講「兩個頭」。
+// 四段四個版本，中間沒有任何機械連結可以對帳。
+//
+// 五類檢查：
+//   1. schema 契約（sector-scan/v1 的 12 key）
+//   2. 候選源（必須 official，不得 tracking_pool／known_list／FinMind）
+//   3. 母體錨定兩層：count 上界檢查 + code-set exact equality
+//   4. 領軍證據：必要（≥3 檔過門檻）∩ 充分（TOP40≥3 且 TOP20≥2）
+//   5. 斷言 parity：claims 文字裡的頭數／scope 用詞，與 rows+taxonomy 重算 exact 一致
+//
+// 用法：
+//   node tools/check-sector-board.mjs ep42
+//   node tools/check-sector-board.mjs --scan <path> [--market-pack <path>]
+import fs from './lib/podcast-native-read-fs.mjs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { adjustedTotalReturnPct } from './lib/market-fetch.mjs'
+
+import { fileURLToPath } from 'node:url'
+
+const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+
+function runSectorBoardCore({ podcastDir = DEFAULT_PODCAST_DIR, scanPath, packPath = null }, cli = false) {
+  const output = []
+  const out = text => {
+    output.push({ stream: 'stdout', text: `${text}\n` })
+    if (cli) console.log(text)
+  }
+  const err = text => {
+    output.push({ stream: 'stderr', text: `${text}\n` })
+    if (cli) console.error(text)
+  }
+  const finish = status => ({
+    status,
+    stdout: output.filter(item => item.stream === 'stdout').map(item => item.text).join(''),
+    stderr: output.filter(item => item.stream === 'stderr').map(item => item.text).join(''),
+    output,
+  })
+
+if (!scanPath) {
+  err('用法：node tools/check-sector-board.mjs ep42｜<scan.json>｜--scan <path> [--market-pack <path>]')
+  return finish(2)
+}
+if (!fs.existsSync(scanPath)) {
+  err(`找不到 ${scanPath}`)
+  err('  族群榜的數字必須先落盤成 sector-board.json。')
+  err('  現況是掃描腳本在 .tmp/（ephemeral，已消失）→ 人工抄進 research.md → 再人工抄進')
+  err('  gen-sector-card.mjs 的字面陣列。三段兩次人工抄，抄錯不會有人知道。')
+  return finish(2)
+}
+const scan = JSON.parse(fs.readFileSync(scanPath, 'utf8'))
+const pack = packPath && fs.existsSync(packPath) ? JSON.parse(fs.readFileSync(packPath, 'utf8')) : null
+
+const errors = []
+const E = (code, m) => errors.push(`【${code}】${m}`)
+
+// ---- 1. schema 契約 --------------------------------------------------------
+const ROOT = ['schema_version', 'episode', 'window', 'scan_contract', 'universe', 'taxonomy', 'source_evidence', 'board', 'rows']
+if (scan.schema_version !== 'sector-board/v1') {
+  E('schema', `schema_version 必須 sector-board/v1，實為「${scan.schema_version}」— 舊的 pool-only JSON 會被新 parser 當全市場`)
+}
+for (const k of ROOT) if (!(k in scan)) E('schema', `root 缺 ${k}`)
+
+const contract = scan.scan_contract ?? {}
+const universe = scan.universe ?? {}
+const rows = Array.isArray(scan.rows) ? scan.rows : []
+const board = scan.board ?? {}
+
+// ---- 2. 候選源 -------------------------------------------------------------
+// EP39 事故的直接成因。數字可以全對，只要來源是池，就不能宣稱全市場。
+const OFFICIAL_SOURCES = ['official_full_market']
+const src = contract.candidate_source
+if (!OFFICIAL_SOURCES.includes(src)) {
+  E('全市場斷言', `candidate_source=${src ?? 'missing'}，只接受 ${OFFICIAL_SOURCES.join('／')}。` +
+    `tracking_pool／known_list／FinMind 初篩都會讓榜單 selection-biased（` +
+    `ep-planning-checklist.md:124-126 候選只能官方；card-format-system.md:133 說 FinMind 可用是舊的，本 gate 採前者）`)
+}
+// provenance：舊版是 `for (const ev of scan.source_evidence ?? [])`——陣列空的時候
+// 迴圈整個不跑，**零證據直接過關**，卻仍宣稱 official_full_market。
+// 而且 raw_sha256 只檢查欄位在不在，從沒拿去比對真檔；`.tmp/` 那條檢查也形同虛設
+// （實測 EP41 的 16 筆證據沒有一筆帶 local_path）。
+const evidence = Array.isArray(scan.source_evidence) ? scan.source_evidence : []
+if (OFFICIAL_SOURCES.includes(src) && evidence.length === 0) {
+  E('provenance', '宣稱 official_full_market 但 source_evidence 是空的 —— ' +
+    '沒有任何可還原的輸入，這個斷言證明不了。零證據不能等於通過。')
+}
+// data/raw/ 是內容定址的（檔名＝sha256）。
+// 它被 podcast/.gitignore 排除（本機／外部儲存），乾淨 checkout 上不會有——
+// 那種情況必須明確 BLOCK 說「驗不了」，不能因為驗不了就當通過。
+//
+// **這裡證明得到與證明不到的，要講清楚：**
+// 證明得到：每一筆宣告的指紋都拿得出對應原件（抄一個不存在的 sha 會被抓）。
+// 證明不到：這個原件**就是這個來源**的原件。raw blob 是裸陣列、不帶任何描述自己的
+// 欄位（沒有 endpoint／date／market），所以把 A 來源的指紋抄到 B 來源身上，
+// 這裡抓不出來——實測驗過確實抓不到。
+// 而且因為是內容定址，「檔案 sha 等於宣告 sha」幾乎恆真，那條比對只擋得住 raw 被改壞，
+// 擋不住張冠李戴。要真的綁住 provenance，raw 落盤時必須連 endpoint／date 一起記。
+const rawDir = path.join(podcastDir, 'data/raw')
+const rawDirExists = fs.existsSync(rawDir)
+if (evidence.length > 0 && !rawDirExists) {
+  E('provenance', `data/raw/ 不在本機（它不進版控），無法比對 ${evidence.length} 筆 raw_sha256。` +
+    'provenance 驗不了就是驗不了——要驗請先還原 raw evidence（見 tools/backup-raw.mjs）。')
+}
+for (const ev of evidence) {
+  const id = ev.source_id ?? '?'
+  if (/^\.tmp\//.test(String(ev.local_path ?? ''))) {
+    E('provenance', `候選來源路徑 ${ev.local_path} 為 ephemeral（.tmp/ 會被清掉），` +
+      `不可作為全市場斷言依據；需落盤到 data/ 並附 SHA-256`)
+  }
+  if (!ev.raw_sha256) {
+    E('provenance', `source_evidence[${id}] 缺 raw_sha256 — 無法還原當時輸入`)
+    continue
+  }
+  if (!ev.returned_date) E('provenance', `source_evidence[${id}] 缺 returned_date — 無法確認資料屬於哪一天`)
+  if (!rawDirExists) continue
+  const rawPath = path.join(rawDir, `${ev.raw_sha256}.json`)
+  if (!fs.existsSync(rawPath)) {
+    E('provenance', `source_evidence[${id}] 的 raw_sha256=${String(ev.raw_sha256).slice(0, 12)}… ` +
+      '在 data/raw/ 找不到對應檔 — 宣告了指紋卻拿不出原件')
+    continue
+  }
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(rawPath)).digest('hex')
+  if (actual !== ev.raw_sha256) {
+    E('provenance', `source_evidence[${id}] 指紋對不上：宣告 ${String(ev.raw_sha256).slice(0, 12)}…，` +
+      `實檔 ${actual.slice(0, 12)}… — raw 被改過或指紋是抄的`)
+  }
+}
+
+// ---- 3. 母體錨定（兩層）----------------------------------------------------
+// 第一層：count。scan 若是 N 日交集，只能做上界檢查，不可 exact equality。
+// 第二層：code-set。count 相等不證明成員——10 個真池股加 1,943 個假代碼也湊得出 1,953。
+const MARKETS = ['twse', 'tpex']
+const windowKind = scan.window?.kind ?? (Array.isArray(scan.window?.session_dates) && scan.window.session_dates.length > 1 ? 'intersection' : 'single_day')
+
+for (const mk of MARKETS) {
+  const u = universe[mk]
+  if (!u) { E('母體', `universe 缺 ${mk} — 單市場掃描不得宣稱全市場（上櫃漏掉聽眾聽不出來）`); continue }
+  const scanned = new Set(rows.filter((r) => r.security?.market === mk).map((r) => r.security?.stock_id))
+  if (scanned.size !== u.scanned_count) {
+    E('母體', `${mk}：rows 實際 ${scanned.size} 檔 ≠ universe.scanned_count ${u.scanned_count}`)
+  }
+  // 漏斗 exact：端點 ⊇ 交集 ⊇ 報酬可算 ⊇ 過門檻
+  const chain = [
+    ['endpoint_count', u.endpoint_count],
+    ['scanned_count', u.scanned_count],
+    ['return_eligible_count', u.return_eligible_count],
+    ['liquidity_eligible_count', u.liquidity_eligible_count],
+  ].filter(([, v]) => Number.isInteger(v))
+  for (let i = 1; i < chain.length; i += 1) {
+    if (chain[i][1] > chain[i - 1][1]) {
+      E('母體', `${mk}：${chain[i][0]} ${chain[i][1]} > ${chain[i - 1][0]} ${chain[i - 1][1]} — 漏斗只能越縮越小`)
+    }
+  }
+  // market-pack 錨（同日同市場才 exact；N 日交集只能當上界）
+  if (pack) {
+    // 必須挑**同一天**那列。market-pack 是多日的，取 counts[0] 會拿到別天——
+    // 同一類跨日比對錯誤在 check-market-pack 也犯過一次。
+    const asOf = scan.window?.as_of
+    const packRows = (pack.rows ?? []).filter((r) => r.market === mk && (!asOf || r.date === asOf))
+    const counts = packRows.map((r) => r.breadth?.universe_count).filter(Number.isInteger)
+    if (!packRows.length && (pack.rows ?? []).some((r) => r.market === mk)) {
+      E('母體', `${mk}：market-pack 沒有 ${asOf} 那一天的列（有其他天）— 不得拿別天的 count 當錨`)
+    }
+    if (!counts.length) {
+      E('母體', `${mk}：market-pack 沒有這個市場的 breadth.universe_count，無法錨定`)
+    } else if (windowKind === 'single_day') {
+      if (u.endpoint_count !== counts[0]) {
+        E('母體', `${mk}：單日窗下 endpoint_count ${u.endpoint_count} 必須 === market-pack universe_count ${counts[0]}（同日同市場同 ordinary 規則，差異只能是 bug）`)
+      }
+    } else {
+      const minCount = Math.min(...counts)
+      if (u.scanned_count > minCount) {
+        E('母體', `${mk}：${windowKind} 窗的交集 ${u.scanned_count} > 各端點日最小 count ${minCount} — 交集不可能大於任一端點日`)
+      }
+    }
+  } else {
+    // market-pack 未接上時退化為結構性不等式（只擋數量荒謬，不擋成員偽造）
+    if (u.scanned_count < 100) {
+      E('母體', `${mk}：scanned_count 只有 ${u.scanned_count} 檔卻宣稱全市場 — ` +
+        `雙市場普通股各約 850-1,100 檔。這是「池內冒充全市場」的指紋`)
+    }
+  }
+  // code-set exact：唯一的充分證明
+  if (Array.isArray(u.expected_codes)) {
+    const expected = new Set(u.expected_codes)
+    const missing = [...expected].filter((c) => !scanned.has(c))
+    const extra = [...scanned].filter((c) => !expected.has(c))
+    if (missing.length || extra.length) {
+      E('母體', `${mk}：code-set 不一致 — 缺 ${missing.length} 檔（${missing.slice(0, 5).join('、')}…）、` +
+        `多 ${extra.length} 檔（${extra.slice(0, 5).join('、')}…）。count 相等不證明成員`)
+    }
+  } else if (u.codes_sha256) {
+    // Codex R31 §E4 false negative 2：原本只要有任意 codes_sha256 就放行，
+    // 從不重算比對——等於「附一個字串就算證明」。
+    const canon = [...scanned].sort().join(',')
+    const got = crypto.createHash('sha256').update(canon).digest('hex')
+    if (got !== u.codes_sha256) {
+      E('母體', `${mk}：codes_sha256 不符 — 宣告 ${String(u.codes_sha256).slice(0, 16)}…、` +
+        `實際 rows 重算 ${got.slice(0, 16)}…。附字串不等於證明`)
+    }
+  } else {
+    E('母體', `${mk}：缺 expected_codes 與 codes_sha256 — 只有 count 無法證明掃到的是哪些檔`)
+  }
+}
+
+// ---- 4. 領軍證據（必要 ∩ 充分）--------------------------------------------
+// 讀 R30 簽字的 nested 契約（rows[].security / .measures / .memberships），
+// 不是扁平欄位。Codex R31 §E4 抓到：checker 原本讀 r.taxonomy_group_id、
+// r.adjusted_return_pct、r.liquidity_eligible，但簽字的是 nested；
+// 合法 v1 artifact 會讓 checker 看到 0 member、0 ranked row，**有 leader 的真產出全部 FAIL**。
+// 我的 fixture 用扁平形狀所以沒抓到——fixture 跟著錯誤實作長，就驗不出實作偏離契約。
+const groupOf = (r) => r.memberships?.leader_topic_id ?? r.taxonomy_group_id
+const returnOf = (r) => r.measures?.published_return_pct ?? r.adjusted_return_pct
+const eligibleOf = (r) => r.measures?.eligible ?? r.liquidity_eligible
+const idOf = (r) => r.security?.stock_id
+
+// 新 collector 的發布報酬契約：raw 只能待在 debug_raw_return_pct；
+// 有公司行動時，published 必須由同一批事件重算成還原總報酬。
+if (contract.debug_raw_metric === 'debug_raw_return_pct') {
+  const sourceIds = new Set((scan.source_evidence ?? []).map((item) => item.source_id))
+  for (const r of rows) {
+    const measures = r.measures ?? {}
+    if (measures.return_status !== 'ok') continue
+    const start = measures.start_close
+    const end = measures.end_close
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start <= 0) {
+      E('報酬口徑', `${idOf(r) ?? '?'} return_status=ok 但 start/end close 不合法`)
+      continue
+    }
+    const raw = ((end / start) - 1) * 100
+    if (!Number.isFinite(measures.debug_raw_return_pct)
+      || Math.abs(measures.debug_raw_return_pct - raw) > 0.00001) {
+      E('報酬口徑', `${idOf(r)} debug_raw_return_pct 無法由兩端 raw close 重算`)
+    }
+    const actions = measures.corporate_actions ?? []
+    for (const action of actions) {
+      if (!action.source_evidence_id || !sourceIds.has(action.source_evidence_id)) {
+        E('provenance', `${idOf(r)} 公司行動 ${action.date ?? '?'} 的 source_evidence_id ` +
+          `${action.source_evidence_id ?? 'missing'} 找不到對應 raw evidence`)
+      }
+    }
+    const expected = adjustedTotalReturnPct(start, end, actions)
+    if (!Number.isFinite(measures.published_return_pct)
+      || Math.abs(measures.published_return_pct - expected) > 0.011) {
+      E('報酬口徑', `${idOf(r)} published_return_pct=${measures.published_return_pct}，` +
+        `依 corporate_actions 重算=${expected.toFixed(6)}（容忍僅供 2 位小數發布捨入）`)
+    }
+    const expectedBasis = actions.length ? 'total_return_adjusted' : 'total_return'
+    if (measures.return_basis !== expectedBasis) {
+      E('報酬口徑', `${idOf(r)} return_basis=${measures.return_basis}，事件數 ${actions.length} 應為 ${expectedBasis}`)
+    }
+  }
+}
+
+// 人工主題沒覆蓋時必須落官方產業 fallback；不能再把有產業碼的 97% 股票
+// 全塞進「其他」，然後把「領軍 0 個」誤講成市場結論。
+if ((contract.grouping_precedence ?? []).includes('official_industry_fallback')) {
+  const industryPrefix = contract.official_industry_id_prefix ?? 'industry:'
+  for (const r of rows) {
+    const membership = r.memberships ?? {}
+    const industryCode = r.security?.official_industry_code ?? ''
+    const industryName = r.security?.official_industry_name ?? ''
+    if (!membership.leader_topic_basis || !membership.leader_topic_label) {
+      E('族群覆蓋', `${idOf(r) ?? '?'} 缺 leader_topic_basis / leader_topic_label`)
+      continue
+    }
+    if (membership.leader_topic_basis === 'official_industry_fallback') {
+      if (!industryCode || !industryName) {
+        E('族群覆蓋', `${idOf(r)} 宣告 official_industry_fallback 但官方產業碼／名稱為空`)
+      }
+      if (membership.leader_topic_id !== `${industryPrefix}${industryCode}`) {
+        E('族群覆蓋', `${idOf(r)} fallback id=${membership.leader_topic_id}，` +
+          `應為 ${industryPrefix}${industryCode}`)
+      }
+      if (membership.leader_topic_label !== industryName) {
+        E('族群覆蓋', `${idOf(r)} fallback label=${membership.leader_topic_label}，應為 ${industryName}`)
+      }
+    } else if (membership.leader_topic_basis === 'catch_all' && industryCode && industryName) {
+      E('族群覆蓋', `${idOf(r)} 已有官方產業 ${industryCode} ${industryName} 卻仍落 catch-all`)
+    }
+  }
+}
+
+const shapeIsNested = rows.some((r) => r.measures || r.memberships)
+const shapeIsFlat = rows.some((r) => r.taxonomy_group_id !== undefined || r.adjusted_return_pct !== undefined)
+if (shapeIsFlat && !shapeIsNested) {
+  E('schema', 'rows 用扁平欄位（taxonomy_group_id／adjusted_return_pct／liquidity_eligible），' +
+    '但 R30 簽字的契約是 nested（security／measures／memberships）。' +
+    '扁平形狀只該出現在舊 fixture，真 collector 必須產 nested')
+}
+
+const byGroup = new Map()
+for (const r of rows) {
+  const g = groupOf(r)
+  if (!g) continue
+  if (!byGroup.has(g)) byGroup.set(g, [])
+  byGroup.get(g).push(r)
+}
+// 代號重複＝資料完整性問題。台股代號全市場唯一，重複只可能是：
+// 掃描把同一檔收兩次、或兩段資料 merge 時撞號。任何以代號當 key 的下游（排名、族群歸屬、
+// 卡面對帳）都會被靜默覆蓋——建 fixture 時就踩到過。
+const seenIds = new Map()
+for (const r of rows) {
+  const id = r.security?.stock_id
+  if (!id) { E('schema', `rows 有列缺 security.stock_id`); continue }
+  if (seenIds.has(id)) {
+    E('資料完整性', `代號 ${id} 重複（${seenIds.get(id)} vs ${r.security?.name}）— ` +
+      `台股代號全市場唯一；重複會讓排名／族群歸屬被靜默覆蓋`)
+  } else seenIds.set(id, r.security?.name)
+}
+
+const ranked = rows
+  .filter((r) => Number.isFinite(returnOf(r)) && eligibleOf(r))
+  .sort((a, b) => returnOf(b) - returnOf(a))
+const rankOf = new Map(ranked.map((r, i) => [idOf(r), i + 1]))
+
+// ---- 榜上真正顯示的那幾列（R39 Codex blocker#2 ＋ Qwen 第七個）------------------
+// 原本 checker 從 leader_topic_ids 驗到 claims，**完全沒碰 strong_row_ids／weak_row_ids**
+// （實測 grep -c = 0），而那兩個才是卡面上聽眾看到的 7 強 3 弱。
+// 後果：整排換掉、順序打亂、或塞進不在母體的代號，checker 照樣 PASS。
+// 這裡照 collector 的同一規則獨立重算（collect-sector-board.mjs:196-197），再逐項比對。
+const expectStrong = ranked.slice(0, 7).map(idOf)
+const expectWeak = ranked.slice(-3).map(idOf)
+const gotStrong = board.strong_row_ids ?? []
+const gotWeak = board.weak_row_ids ?? []
+
+const sameSeq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+if (!Array.isArray(board.strong_row_ids) || !Array.isArray(board.weak_row_ids)) {
+  E('display-set-missing', 'artifact 缺 strong_row_ids／weak_row_ids —— 卡面顯示的榜沒有可驗來源')
+} else {
+  // 順序也要對：卡面是排行榜，第 1 名跟第 7 名換位置是實質錯誤，不是排版差異。
+  if (!sameSeq(gotStrong, expectStrong)) {
+    E('strong-set-mismatch',
+      `strong_row_ids 與重算不符\n     宣告 ${gotStrong.join(',') || '(空)'}\n     重算 ${expectStrong.join(',')}`)
+  }
+  if (!sameSeq(gotWeak, expectWeak)) {
+    E('weak-set-mismatch',
+      `weak_row_ids 與重算不符\n     宣告 ${gotWeak.join(',') || '(空)'}\n     重算 ${expectWeak.join(',')}`)
+  }
+  // Qwen R39b 第七個 blocker：eligible < 10 時 slice(0,7) 與 slice(-3) 會重疊，
+  // 同一檔同時出現在「本週最強」與「本週最弱」。collector 不擋、renderer 不擋。
+  const overlap = gotStrong.filter((id) => gotWeak.includes(id))
+  if (overlap.length) {
+    E('strong-weak-overlap',
+      `同一檔同時列入強榜與弱榜：${overlap.join('、')}（eligible ${ranked.length} 檔不足以切出互斥的 7＋3）` +
+      `\n     這不是排序問題，是卡面會同時說某檔最強又最弱`)
+  }
+  // 榜上每一列都必須在母體內——防「憑空多一檔」。
+  const pop = new Set(ranked.map(idOf))
+  const ghosts = [...gotStrong, ...gotWeak].filter((id) => !pop.has(id))
+  if (ghosts.length) {
+    E('display-row-not-in-population', `榜上有不在 eligible 母體的代號：${ghosts.join('、')}`)
+  }
+}
+
+// 領軍判準抽成函式，好讓「宣告的」與「重算的」用同一套規則
+const qualifies = (gid) => {
+  const members = (byGroup.get(gid) ?? []).filter(eligibleOf)
+  if (members.length < 3) return { ok: false, members, why: `過門檻僅 ${members.length} 檔（需 ≥3）` }
+  const inTop40 = members.filter((r) => (rankOf.get(idOf(r)) ?? 1e9) <= 40).length
+  const inTop20 = members.filter((r) => (rankOf.get(idOf(r)) ?? 1e9) <= 20).length
+  if (inTop40 < 3 || inTop20 < 2) {
+    return { ok: false, members, inTop40, inTop20, why: `過門檻 ${members.length} 檔，但 TOP40 僅 ${inTop40} 檔、TOP20 僅 ${inTop20} 檔（需 TOP40≥3 且 TOP20≥2）；是參與者不是領軍` }
+  }
+  return { ok: true, members, inTop40, inTop20 }
+}
+
+// catch-all 桶（「其他」「未分類」）不該能當領軍主題——它不是主題，是「沒歸到主題的剩下」。
+// 但不能寫死在 gate 裡，要由 scan 明文宣告，否則 taxonomy 改名就繞過去了。
+const catchAll = new Set(contract.catch_all_group_ids ?? [])
+if (!contract.catch_all_group_ids) {
+  E('schema', 'scan_contract 缺 catch_all_group_ids — 必須明文宣告哪些是 catch-all 桶' +
+    '（「其他」「未分類」之類）。不宣告的話那種桶會因為成員多而自動「合格」成領軍主題')
+}
+const leaderIds = board.leader_topic_ids ?? []
+if (board.leader_topic_labels !== undefined) {
+  const expectedLabels = leaderIds.map((gid) => {
+    const member = (byGroup.get(gid) ?? [])[0]
+    return member?.memberships?.leader_topic_label ?? gid
+  })
+  if (!Array.isArray(board.leader_topic_labels)
+    || board.leader_topic_labels.length !== expectedLabels.length
+    || board.leader_topic_labels.some((label, index) => label !== expectedLabels[index])) {
+    E('領軍證據', `leader_topic_labels 與 leader_topic_ids 的 canonical label 不一致；` +
+      `宣告 ${JSON.stringify(board.leader_topic_labels)}，重算 ${JSON.stringify(expectedLabels)}`)
+  }
+}
+// 宣告的每個頭都要真的合格
+for (const gid of leaderIds) {
+  if (catchAll.has(gid)) {
+    E('領軍證據', `「${gid}」是 catch-all 桶，不得宣稱為領軍主題`)
+    continue
+  }
+  const v = qualifies(gid)
+  if (!v.ok) E('領軍證據', `族群「${gid}」${v.why}，不可宣稱領軍`)
+}
+// **反向也要驗**：重算全部 qualifying groups，宣告漏掉的要點名。
+// Codex R31 §E4 false negative 1：原本只迭代 board.leader_topic_ids，
+// 漏掉第四個真正合格的頭仍 PASS——那不符合「必要∩充分」的 equality，
+// 而且正是「講兩個頭但其實有三個」那類事故的另一面。
+const allQualifying = [...byGroup.keys()].filter((g) => !catchAll.has(g) && qualifies(g).ok)
+const undeclared = allQualifying.filter((g) => !leaderIds.includes(g))
+if (undeclared.length) {
+  E('領軍證據', `這些族群合格但沒被宣告為頭：${undeclared.join('、')}。` +
+    `領軍集合必須 exact——漏講跟多講一樣是錯的口徑`)
+}
+
+// ---- 5. 斷言 parity --------------------------------------------------------
+// 卡面寫「三個頭」但重算是 2 → exit 1。四段各自表述就是這樣發生的。
+const CN_NUM = { 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+for (const claim of board.claims ?? []) {
+  const text = String(claim.text ?? '')
+  // 「個頭」是舊用詞、「個大類」是 2026-07-29 起的新用詞；兩個都要能被重算對帳，
+  // 否則換個講法就等於把這條 parity 關掉。
+  const m = text.match(/([一二兩三四五六七八九\d]+)\s*個(?:頭|大類)/)
+  if (m) {
+    const said = CN_NUM[m[1]] ?? Number(m[1])
+    if (Number.isFinite(said) && said !== leaderIds.length) {
+      E('claim-mismatch', `斷言「${text.slice(0, 30)}」寫 ${said} 個頭，但 leader_topic_ids 重算 = ${leaderIds.length}` +
+        `（${leaderIds.join('、')}）。三載體必須同源`)
+    }
+  }
+  // scope 用詞與 candidate_source 必須一致。刪掉「全市場」三個字不能豁免——
+  // 「全場第」「最強」「領軍」「排行」同樣是最高級斷言。
+  const superlative = text.match(/全市場|全場第|領軍|最強|排行|這週就是/)
+  if (superlative && claim.scope !== 'all_market_ordinary') {
+    E('全市場斷言', `斷言含「${superlative[0]}」但 claim.scope=${claim.scope ?? 'missing'}，` +
+      `最高級用詞必須搭 all_market_ordinary`)
+  }
+  if (superlative && !OFFICIAL_SOURCES.includes(src)) {
+    E('全市場斷言', `斷言含「${superlative[0]}」但 candidate_source=${src}；` +
+      `數字就算全對，來源是池就不是全市場（EP39 事故：漲幅正確、scope 錯）`)
+  }
+}
+
+// ---- 輸出 ------------------------------------------------------------------
+out(`=== 族群榜 gate（${path.relative(podcastDir, scanPath)}）===\n`)
+out(`EP${scan.episode}｜窗 ${scan.window?.session_dates?.join('~') ?? '?'}（${windowKind}）`)
+out(`候選源 ${src ?? 'missing'}｜rows ${rows.length} 檔｜族群 ${byGroup.size} 個｜領軍 ${leaderIds.length} 個`)
+out(`market-pack 錨：${pack ? '已接上' : '未接上（退化為結構性不等式，只擋數量荒謬）'}\n`)
+
+if (errors.length) {
+  err(`❌ ${errors.length} 項不合格：`)
+  for (const e of errors) err(`   ${e}`)
+  err('\nFAIL: 族群榜不得定案')
+  err('  注意：這些錯不是「數字算錯」。EP39 那 10 檔漲幅完全正確，錯的是 scope——')
+  err('  池內 10 檔被講成全市場領軍。數字對不代表可以發。')
+  return finish(1)
+}
+out('PASS: 候選源官方、母體雙層錨定、領軍證據充分、斷言與重算一致')
+return finish(0)
+}
+
+export function checkSectorBoardCore({ podcastDir = DEFAULT_PODCAST_DIR, scanPath, packPath = null }) {
+  return runSectorBoardCore({ podcastDir, scanPath, packPath })
+}
+
+function main() {
+  const podcastDir = DEFAULT_PODCAST_DIR
+  const argOf = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
+  const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+  const positionalScan = epArg?.endsWith('.json') ? path.resolve(podcastDir, epArg) : null
+  const scanPath = argOf('--scan') ?? positionalScan ?? (epArg ? path.join(podcastDir, epArg, 'sector-board.json') : null)
+  const packPath = argOf('--market-pack')
+    ?? (positionalScan ? path.join(path.dirname(positionalScan), 'market-pack.json') : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null))
+  const result = runSectorBoardCore({ podcastDir, scanPath, packPath }, true)
+  if (result.status !== 0) process.exit(result.status)
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()
+
+END_FILE: podcast/tools/check-sector-board.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/bound-method-snapshots-read.mjs
+bytes: 5272
+sha256: 1565778875c69538df040e507169f176cda57a2fb11ce76a62aafb7599df0000
+git_blob: e3a4f4efa3892d32f499d22f4774210ae0eb4c45
+mode: 100644
+CONTENT_START
+// Snapshot readers are separate from freeze/write capability. Existing path,
+// epoch and non-atomic limitations remain; this is not an OS sandbox.
+import crypto from 'node:crypto'
+import fs from './podcast-native-read-fs.mjs'
+import path from 'node:path'
+import { boundMethodRolesFor } from './bound-method-roles.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
+
+export const METHOD_SNAPSHOT_SCHEMA = 'podcast-bound-method-snapshots/v1'
+
+export const SHA = /^[a-f0-9]{64}$/u
+
+export const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+
+export function regularWithin(root, relative) {
+  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)
+    || relative.split(/[\\/]/u).includes('..')) throw Error(`METHOD_SNAPSHOT_UNSAFE_PATH ${String(relative)}`)
+  let target = root
+  for (const part of relative.split('/')) {
+    if (!part || part === '.') throw Error(`METHOD_SNAPSHOT_UNSAFE_PATH ${relative}`)
+    target = path.join(target, part)
+    const stat = fs.lstatSync(target)
+    if (stat.isSymbolicLink()) throw Error(`METHOD_SNAPSHOT_SYMLINK ${relative}`)
+  }
+  if (!fs.lstatSync(target).isFile()) throw Error(`METHOD_SNAPSHOT_NOT_FILE ${relative}`)
+  return target
+}
+
+export function verifySnapshot(root, receipt) {
+  const target = regularWithin(root, receipt.snapshot_path)
+  const bytes = fs.readFileSync(target)
+  if (bytes.length !== receipt.bytes || hash(bytes) !== receipt.sha256) {
+    throw Error(`METHOD_SNAPSHOT_CORRUPT role=${receipt.role}`)
+  }
+}
+
+export function validateBoundMethodManifest({ manifest, brief, briefSha256, episode }) {
+  if (brief.episode !== episode || brief.phase !== 'research' || !Array.isArray(brief.required_inputs)) {
+    throw Error('METHOD_SNAPSHOT_BRIEF_INVALID')
+  }
+  const ROLES = new Set(boundMethodRolesFor(episode))
+  if (manifest.schema_version !== METHOD_SNAPSHOT_SCHEMA || manifest.episode !== episode
+    || manifest.brief_sha256 !== briefSha256 || !Array.isArray(manifest.inputs)) {
+    throw Error('METHOD_SNAPSHOT_MANIFEST_DRIFT')
+  }
+  const bound = brief.required_inputs.filter(input => ROLES.has(input.role))
+  if (manifest.inputs.length !== bound.length) throw Error('METHOD_SNAPSHOT_ROLE_DRIFT')
+  const byRole = new Map(bound.map(input => [input.role, input]))
+  if (byRole.size !== bound.length || new Set(manifest.inputs.map(input => input.role)).size !== manifest.inputs.length) {
+    throw Error('METHOD_SNAPSHOT_DUPLICATE_ROLE')
+  }
+  for (const input of manifest.inputs) {
+    const original = byRole.get(input.role)
+    if (!original || !ROLES.has(input.role) || original.producer_lane !== 'none'
+      || input.source_path !== original.path
+      || input.sha256 !== original.sha256 || input.bytes !== original.bytes
+      || input.snapshot_path !== `${episode}/cowork/method-snapshots/${input.sha256}.bin`) {
+      throw Error(`METHOD_SNAPSHOT_MANIFEST_DRIFT role=${String(input.role)}`)
+    }
+  }
+  return manifest
+}
+
+export function readBoundMethodSnapshots({ podcastDir, episode, briefSha256 }) {
+  const root = path.resolve(podcastDir)
+  const briefBytes = fs.readFileSync(regularWithin(root, `${episode}/cowork/brief.research.json`))
+  if (!SHA.test(briefSha256) || hash(briefBytes) !== briefSha256) throw Error('METHOD_SNAPSHOT_BRIEF_DRIFT')
+  const manifest = JSON.parse(fs.readFileSync(regularWithin(root, `${episode}/cowork/method-snapshots/manifest.json`)))
+  validateBoundMethodManifest({ manifest, brief: JSON.parse(briefBytes), briefSha256, episode })
+  for (const input of manifest.inputs) verifySnapshot(root, input)
+  return manifest
+}
+
+export function readActiveBoundMethodSnapshots({ podcastDir, episode }) {
+  const root = path.resolve(podcastDir)
+  const freeze = JSON.parse(fs.readFileSync(regularWithin(root, `${episode}/cowork/source-freeze.json`)))
+  if (freeze.schema_version !== 'podcast-source-freeze/v1' || freeze.episode !== episode
+    || !SHA.test(freeze.brief_research_sha256)) throw Error('METHOD_SNAPSHOT_SOURCE_FREEZE_INVALID')
+  return readBoundMethodSnapshots({ podcastDir: root, episode, briefSha256: freeze.brief_research_sha256 })
+}
+
+export function hasBoundSourceFreeze({ podcastDir, episode }) {
+  const root = path.resolve(podcastDir)
+  try {
+    regularWithin(root, `${episode}/cowork/source-freeze.json`)
+    return true
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    if (error.code === 'ENOENT') {
+      try {
+        regularWithin(root, `${episode}/cowork/method-snapshots/manifest.json`)
+      } catch (manifestError) {
+        if (isNativeReadContextError(manifestError)) throw manifestError
+        if (manifestError.code === 'ENOENT') return false
+        throw manifestError
+      }
+      throw Error('METHOD_SNAPSHOT_SOURCE_FREEZE_MISSING')
+    }
+    throw error
+  }
+}
+
+export function boundCardFormatReceipt({ podcastDir, episode }) {
+  if (Number(episode.slice(2)) < 58 || !hasBoundSourceFreeze({ podcastDir, episode })) return null
+  const manifest = readActiveBoundMethodSnapshots({ podcastDir, episode })
+  const card = manifest.inputs.find(input => input.role === 'card_format_system')
+  if (!card) throw Error('METHOD_SNAPSHOT_CARD_FORMAT_MISSING')
+  return { rel: card.snapshot_path, sha256: card.sha256, bytes: card.bytes }
+}
+
+END_FILE: podcast/tools/lib/bound-method-snapshots-read.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/bound-method-snapshots.mjs
+bytes: 6597
+sha256: fddd012312aca900c53498a6a7370d4af00b7db2b31f6251d7a6d2223ea53681
+git_blob: 04e3004526fc195e71dca05c5a30a2291e8aefec
+mode: 100644
+CONTENT_START
+import fs from 'node:fs'
+import path from 'node:path'
+
+import { boundMethodRolesFor } from './bound-method-roles.mjs'
+import { METHOD_SNAPSHOT_SCHEMA, SHA, hash, regularWithin, verifySnapshot, readBoundMethodSnapshots, validateBoundMethodManifest } from './bound-method-snapshots-read.mjs'
+export { METHOD_SNAPSHOT_SCHEMA, validateBoundMethodManifest, readBoundMethodSnapshots,
+  readActiveBoundMethodSnapshots, hasBoundSourceFreeze, boundCardFormatReceipt } from './bound-method-snapshots-read.mjs'
+
+// Native reads use only W's fresh, fixed-role held-byte view. No pathname IO.
+function nativeFile(view, relative, optional = false) {
+  const matches = view.files.filter(file => file.path === relative)
+  if (matches.length !== 1 || (matches[0].bytes !== null && !Buffer.isBuffer(matches[0].bytes))) {
+    throw Error(`METHOD_SNAPSHOT_NATIVE_SOURCE ${relative}`)
+  }
+  if (matches[0].bytes === null && !optional) throw Error(`METHOD_SNAPSHOT_NATIVE_MISSING ${relative}`)
+  return matches[0].bytes
+}
+
+function verifyNativeSnapshot(view, input) {
+  const bytes = nativeFile(view, input.snapshot_path)
+  if (bytes.length !== input.bytes || hash(bytes) !== input.sha256) {
+    throw Error(`METHOD_SNAPSHOT_CORRUPT role=${input.role}`)
+  }
+}
+
+function snapshotDirectory(root, episode, nativeMechanics = null) {
+  if (!/^ep[1-9][0-9]*$/u.test(episode)) throw Error(`METHOD_SNAPSHOT_EPISODE ${episode}`)
+  const cowork = path.join(root, episode, 'cowork')
+  if (nativeMechanics) {
+    nativeMechanics.assertFresh()
+    nativeMechanics.ensureMethodDirectory()
+    nativeMechanics.assertFresh()
+    return path.join(cowork, 'method-snapshots')
+  }
+  for (const dir of [path.join(root, episode), cowork]) {
+    nativeMechanics?.assertFresh()
+    const stat = fs.lstatSync(dir)
+    nativeMechanics?.assertFresh()
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw Error(`METHOD_SNAPSHOT_PARENT ${dir}`)
+  }
+  const directory = path.join(cowork, 'method-snapshots')
+  try { fs.mkdirSync(directory) } catch (error) { if (error.code !== 'EEXIST') throw error }
+  nativeMechanics?.assertFresh()
+  const stat = fs.lstatSync(directory)
+  nativeMechanics?.assertFresh()
+  if (stat.isSymbolicLink() || !stat.isDirectory()) throw Error(`METHOD_SNAPSHOT_PARENT ${directory}`)
+  return directory
+}
+
+export function freezeBoundMethods({ podcastDir, episode, briefSha256 }, nativeMechanics = null) {
+  const root = path.resolve(podcastDir)
+  const view = nativeMechanics?.assertFresh()
+  const briefBytes = nativeMechanics
+    ? nativeFile(view, `${episode}/cowork/brief.research.json`)
+    : fs.readFileSync(regularWithin(root, `${episode}/cowork/brief.research.json`))
+  nativeMechanics?.assertFresh()
+  if (!SHA.test(briefSha256) || hash(briefBytes) !== briefSha256) {
+    throw Error('METHOD_SNAPSHOT_BRIEF_DRIFT')
+  }
+  const brief = JSON.parse(briefBytes)
+  if (brief.episode !== episode || brief.phase !== 'research' || !Array.isArray(brief.required_inputs)) {
+    throw Error('METHOD_SNAPSHOT_BRIEF_INVALID')
+  }
+  const directory = snapshotDirectory(root, episode, nativeMechanics)
+  const ROLES = new Set(boundMethodRolesFor(episode))
+  const inputs = brief.required_inputs.filter(input => ROLES.has(input.role)).map(input => {
+    if (!SHA.test(input.sha256) || !Number.isSafeInteger(input.bytes) || input.bytes <= 0) {
+      throw Error(`METHOD_SNAPSHOT_RECEIPT_INVALID role=${input.role}`)
+    }
+    return {
+      role: input.role, source_path: input.path, sha256: input.sha256, bytes: input.bytes,
+      snapshot_path: `${episode}/cowork/method-snapshots/${input.sha256}.bin`,
+    }
+  })
+  if (new Set(inputs.map(input => input.role)).size !== inputs.length) throw Error('METHOD_SNAPSHOT_DUPLICATE_ROLE')
+  inputs.sort((a, b) => a.role.localeCompare(b.role, 'en'))
+  const manifest = { schema_version: METHOD_SNAPSHOT_SCHEMA, episode, brief_sha256: briefSha256, inputs }
+  const manifestPath = path.join(directory, 'manifest.json')
+  const existingManifest = nativeMechanics
+    ? nativeFile(nativeMechanics.assertFresh(), `${episode}/cowork/method-snapshots/manifest.json`, true)
+    : fs.existsSync(manifestPath)
+  if (existingManifest) {
+    let current
+    if (nativeMechanics) {
+      const currentView = nativeMechanics.assertFresh()
+      current = JSON.parse(nativeFile(currentView, `${episode}/cowork/method-snapshots/manifest.json`))
+      validateBoundMethodManifest({ manifest: current, brief, briefSha256, episode })
+      for (const input of current.inputs) verifyNativeSnapshot(currentView, input)
+    } else current = readBoundMethodSnapshots({ podcastDir: root, episode, briefSha256 })
+    nativeMechanics?.assertFresh()
+    if (JSON.stringify(current) !== JSON.stringify(manifest)) throw Error('METHOD_SNAPSHOT_MANIFEST_DRIFT')
+    return { changed: false, path: `${episode}/cowork/method-snapshots/manifest.json`, input_count: inputs.length }
+  }
+
+  for (const input of inputs) {
+    const source = nativeMechanics
+      ? nativeFile(nativeMechanics.assertFresh(), input.source_path)
+      : fs.readFileSync(regularWithin(root, input.source_path))
+    nativeMechanics?.assertFresh()
+    if (source.length !== input.bytes || hash(source) !== input.sha256) {
+      throw Error(`METHOD_SNAPSHOT_SOURCE_DRIFT role=${input.role}`)
+    }
+    if (nativeMechanics) {
+      nativeMechanics.assertFresh()
+      nativeMechanics.writeMethodSnapshot({ role: input.role, bytes: source })
+      nativeMechanics.assertFresh()
+    } else {
+      const target = path.join(directory, `${input.sha256}.bin`)
+      try {
+        const descriptor = fs.openSync(target, 'wx', 0o600)
+        try { fs.writeFileSync(descriptor, source); fs.fsyncSync(descriptor) } finally { fs.closeSync(descriptor) }
+      } catch (error) { if (error.code !== 'EEXIST') throw error }
+    }
+    if (nativeMechanics) verifyNativeSnapshot(nativeMechanics.assertFresh(), input)
+    else verifySnapshot(root, input)
+    nativeMechanics?.assertFresh()
+  }
+  const manifestBytes = `${JSON.stringify(manifest, null, 2)}\n`
+  if (nativeMechanics) {
+    nativeMechanics.assertFresh()
+    nativeMechanics.writeMethodManifest(manifestBytes)
+    nativeMechanics.assertFresh()
+  } else {
+    const temporary = path.join(directory, `.manifest-${process.pid}-${Date.now()}.tmp`)
+    const descriptor = fs.openSync(temporary, 'wx', 0o600)
+    try {
+      fs.writeFileSync(descriptor, manifestBytes)
+      fs.fsyncSync(descriptor)
+    } finally { fs.closeSync(descriptor) }
+    fs.renameSync(temporary, manifestPath)
+  }
+  return { changed: true, path: `${episode}/cowork/method-snapshots/manifest.json`, input_count: inputs.length }
+}
+
+END_FILE: podcast/tools/lib/bound-method-snapshots.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/card-registry-source.mjs
+bytes: 3703
+sha256: 5af06e8ebbc60f1521aa7151c2adc47eb24c17fe6b42b12096a2b55d2b53db94
+git_blob: c4c4e19fb0c5d255cf17f4b3b092a30511e8e3ea
+mode: 100644
+CONTENT_START
+import fs from './podcast-native-read-fs.mjs'
+import crypto from 'node:crypto'
+
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const canonical = value => `${JSON.stringify(value, null, 2)}\n`
+const numberOf = episode => Number(/^ep(\d+)$/u.exec(episode)?.[1])
+
+function scopedRegistry(registry, episode, { normalizePrevious = true } = {}) {
+  const number = numberOf(episode)
+  if (!Number.isSafeInteger(number) || !registry.episodes?.[episode]) throw Error(`registry 缺當集 ${episode}`)
+  const episodes = Object.fromEntries(Object.entries(registry.episodes)
+    .filter(([key]) => Number.isSafeInteger(numberOf(key)) && numberOf(key) <= number))
+  // Publishing this episode, or rolling over to a later episode, cannot
+  // retroactively change the data a finished card used to choose its roster.
+  if (episodes[episode].status === 'published') {
+    episodes[episode] = { ...episodes[episode], status: 'in_production' }
+  }
+  // Friday's preceding Wednesday can be published while Friday cards are
+  // being reviewed.  That status change does not alter Friday's own identity
+  // or its fixed selection inputs; all other predecessor fields remain bound.
+  const previous = `ep${number - 1}`
+  if (normalizePrevious && number >= 60 && episodes[episode].slot_type === 'fri'
+    && episodes[previous]?.slot_type === 'wed' && episodes[previous].status === 'published') {
+    episodes[previous] = { ...episodes[previous], status: 'in_production' }
+  }
+  return { ...registry, active_episode: episode, episodes }
+}
+
+export function scopedCardRegistryBytes(raw, episode) {
+  return Buffer.from(canonical(scopedRegistry(JSON.parse(raw.toString('utf8')), episode)))
+}
+
+export function scopedCardRegistrySha(file, episode) {
+  return sha(scopedCardRegistryBytes(fs.readFileSync(file), episode))
+}
+
+// EP58 signed the entire registry before the scoped projection existed.
+// Honor that exact old signature only if reconstructing the sole allowed
+// transition (current episode in_production -> published, plus later episodes)
+// produces the receipt's original SHA. Never rewrite the receipt or mutate
+// the registry to make a review appear green.
+export function legacyPublishedCardRegistrySha(file, episode, receiptSha) {
+  const registry = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (registry.episodes?.[episode]?.status !== 'published') return null
+  const reconstructed = sha(canonical(scopedRegistry(registry, episode)))
+  return reconstructed === receiptSha ? reconstructed : null
+}
+
+// A consumed research brief binds the raw registry SHA, not the card-scoped
+// projection.  Permit only the exact predecessor-Wednesday publish flip when
+// reconstructing that SHA; a different date, holding, episode or source still
+// fails the byte comparison.  This is for EP60+ Friday post-deadline review.
+export function compatibleFridayBriefRegistrySha(file, episode, receiptSha, receiptBytes = null) {
+  const number = numberOf(episode)
+  if (!Number.isSafeInteger(number) || number < 60) return null
+  const registry = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const previous = `ep${number - 1}`
+  if (registry.episodes?.[episode]?.slot_type !== 'fri'
+    || registry.episodes?.[previous]?.slot_type !== 'wed'
+    || registry.episodes[previous].status !== 'published') return null
+  const reconstructed = scopedRegistry(registry, episode)
+  const ownPublishOnly = scopedRegistry(registry, episode, { normalizePrevious: false })
+  return [ownPublishOnly, reconstructed].some(candidate => {
+    const bytes = Buffer.from(canonical(candidate))
+    return (receiptBytes === null || bytes.length === receiptBytes) && sha(bytes) === receiptSha
+  })
+    ? receiptSha : null
+}
+
+END_FILE: podcast/tools/lib/card-registry-source.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/industry-map-binding.mjs
+bytes: 24666
+sha256: c7ab8d4ec3948f1e647a5d7226c6b732eabb968cb96ac771a5747bcd88386fe9
+git_blob: 1e6f63128c62b40e4c3595ebe8dc71055a37f266
+mode: 100644
+CONTENT_START
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { createRequire } from 'node:module'
+// Keep historical/Friday portable consumers independent of IMAP schema/Ajv.
+// Node 24 require(esm) preserves the synchronous checker API; load only on use.
+const require = createRequire(import.meta.url)
+const helper = name => (...args) => require('../prepare-industry-map.mjs')[name](...args)
+const contained = helper('contained'), read = helper('read'), write = helper('write')
+const validPacket = helper('validPacket'), dateLabel = helper('dateLabel')
+const protectEpisode = helper('protectEpisode'), withIndustryMapLock = helper('withIndustryMapLock')
+
+const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+const json = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
+const present = (root, relative) => Boolean(fs.lstatSync(contained(root, relative), { throwIfNoEntry: false }))
+const fail = reason => { throw Error(`IMAP_BINDING_${reason}`) }
+
+const descriptorPath = descriptor => `/proc/self/fd/${descriptor}`
+const generation = stat => [stat.dev, stat.ino, stat.mode, stat.uid, stat.gid,
+  stat.size, stat.nlink, stat.mtimeNs, stat.ctimeNs].map(String).join(':')
+const regular = stat => stat.isFile() && stat.nlink === 1n
+const directoryIdentity = stat => [stat.dev, stat.ino, stat.mode, stat.uid, stat.gid].map(String).join(':')
+
+// Private to the fixed IMAP resolver. Descriptors and namespace observations
+// remain held until the complete business result has been verified.
+class BindingReadScope {
+  constructor() {
+    this.descriptors = []; this.directories = new Map(); this.files = new Map()
+    this.absent = []; this.listings = []
+    this.transferredFiles = new Set(); this.transferredNamespaces = new Set()
+  }
+  open(podcastDir) {
+    if (process.platform !== 'linux' || !fs.constants.O_NOFOLLOW || !fs.constants.O_NONBLOCK || !fs.constants.O_DIRECTORY) fail('READ_SCOPE_UNSUPPORTED')
+    this.root = path.resolve(podcastDir)
+    let parent = null
+    for (const name of ['/', ...this.root.split('/').filter(Boolean)]) {
+      const absolute = parent ? path.join(parent.path, name) : '/'
+      const named = parent ? `${descriptorPath(parent.fd)}/${name}` : '/'
+      const before = fs.lstatSync(named, { bigint: true })
+      if (!before.isDirectory() || before.isSymbolicLink()) fail('READ_SCOPE_PARENT')
+      const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      this.descriptors.push(fd)
+      const held = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(named, { bigint: true })
+      if (!held.isDirectory() || generation(before) !== generation(held) || generation(held) !== generation(after)
+        || fs.readlinkSync(descriptorPath(fd)) !== absolute) fail('READ_SCOPE_PARENT_DRIFT')
+      parent = { fd, path: absolute, named, stat: held }
+      this.directories.set(absolute, parent)
+    }
+    this.rootDirectory = parent
+  }
+  parts(relative) {
+    if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)
+      || relative.includes('\\') || relative.includes('\0') || relative.split('/').some(part => !part || part === '.' || part === '..')) fail('PATH_ESCAPE')
+    return relative.split('/')
+  }
+  named(dir, name) { return `${descriptorPath(dir.fd)}/${name}` }
+  stat(dir, name) {
+    this.checkDirectory(dir)
+    const namespace = generation(fs.fstatSync(dir.fd, { bigint: true }))
+    try { return fs.lstatSync(this.named(dir, name), { bigint: true }) }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      if (namespace !== generation(fs.fstatSync(dir.fd, { bigint: true }))) fail('READ_SCOPE_NAMESPACE_DRIFT')
+      this.absent.push({ dir, name, namespace }); return null
+    }
+  }
+  directory(parts) {
+    let dir = this.rootDirectory
+    for (const name of parts) {
+      const absolute = path.join(dir.path, name), cached = this.directories.get(absolute)
+      if (cached) { this.checkDirectory(cached); dir = cached; continue }
+      const before = this.stat(dir, name)
+      if (!before) return null
+      if (!before.isDirectory() || before.isSymbolicLink()) fail('READ_SCOPE_PARENT')
+      const named = this.named(dir, name)
+      const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      this.descriptors.push(fd)
+      const held = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(named, { bigint: true })
+      if (!held.isDirectory() || generation(before) !== generation(held) || generation(held) !== generation(after)
+        || fs.readlinkSync(descriptorPath(fd)) !== absolute) fail('READ_SCOPE_PARENT_DRIFT')
+      dir = { fd, path: absolute, named, stat: held }; this.directories.set(absolute, dir)
+    }
+    return dir
+  }
+  leaf(relative) {
+    if (this.files.has(relative)) return this.files.get(relative)
+    const parts = this.parts(relative), name = parts.pop(), dir = this.directory(parts)
+    if (!dir) { this.files.set(relative, null); return null }
+    const stat = this.stat(dir, name)
+    if (!stat) { this.files.set(relative, null); return null }
+    if (!regular(stat)) fail('READ_SCOPE_NOT_REGULAR')
+    const file = { dir, name, stat, path: path.join(dir.path, name), fd: null, raw: null }
+    this.files.set(relative, file); return file
+  }
+  present(relative) { return Boolean(this.leaf(relative)) }
+  whole(fd, size) {
+    if (size < 0n || size > BigInt(Number.MAX_SAFE_INTEGER)) fail('READ_SCOPE_SIZE')
+    const bytes = Buffer.alloc(Number(size))
+    let offset = 0
+    while (offset < bytes.length) {
+      const count = fs.readSync(fd, bytes, offset, bytes.length - offset, offset)
+      if (count === 0) fail('READ_SCOPE_SHORT_READ')
+      offset += count
+    }
+    if (fs.readSync(fd, Buffer.alloc(1), 0, 1, offset) !== 0) fail('READ_SCOPE_TRAILING_BYTES')
+    return bytes
+  }
+  read(relative) {
+    const file = this.leaf(relative)
+    if (!file) return null
+    if (file.fd === null) {
+      this.checkFile(file)
+      file.fd = fs.openSync(this.named(file.dir, file.name), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      this.descriptors.push(file.fd)
+      this.checkFile(file)
+      file.raw = this.whole(file.fd, file.stat.size)
+    }
+    this.checkFile(file)
+    return Buffer.from(file.raw)
+  }
+  list(relative) {
+    const dir = this.directory(this.parts(relative))
+    if (!dir) { const error = Error(`ENOENT: ${relative}`); error.code = 'ENOENT'; throw error }
+    this.checkDirectory(dir)
+    const namespace = generation(fs.fstatSync(dir.fd, { bigint: true }))
+    const names = fs.readdirSync(descriptorPath(dir.fd)).sort()
+    this.checkDirectory(dir)
+    const after = fs.readdirSync(descriptorPath(dir.fd)).sort()
+    if (!isDeepStrictEqual(names, after) || namespace !== generation(fs.fstatSync(dir.fd, { bigint: true }))) fail('READ_SCOPE_NAMESPACE_DRIFT')
+    this.listings.push({ dir, names, namespace }); return names
+  }
+  checkDirectory(dir) {
+    const held = fs.fstatSync(dir.fd, { bigint: true }), named = fs.lstatSync(dir.named, { bigint: true })
+    if (!held.isDirectory() || !named.isDirectory() || named.isSymbolicLink()
+      || directoryIdentity(held) !== directoryIdentity(dir.stat) || directoryIdentity(named) !== directoryIdentity(dir.stat)
+      || fs.readlinkSync(descriptorPath(dir.fd)) !== dir.path) fail('READ_SCOPE_PARENT_DRIFT')
+  }
+  checkFile(file) {
+    this.checkDirectory(file.dir)
+    const named = fs.lstatSync(this.named(file.dir, file.name), { bigint: true })
+    if (!regular(named) || generation(named) !== generation(file.stat)) fail('READ_SCOPE_FILE_DRIFT')
+    if (file.fd !== null) {
+      const held = fs.fstatSync(file.fd, { bigint: true })
+      if (!regular(held) || generation(held) !== generation(file.stat)
+        || fs.readlinkSync(descriptorPath(file.fd)) !== file.path) fail('READ_SCOPE_FILE_DRIFT')
+    }
+  }
+  verify() {
+    for (const file of this.files.values()) if (file && !this.transferredFiles.has(file.path)) {
+      this.checkFile(file)
+      if (file.fd !== null && !this.whole(file.fd, file.stat.size).equals(file.raw)) fail('READ_SCOPE_BYTES_DRIFT')
+      this.checkFile(file)
+    }
+    for (const { dir, name, namespace } of this.absent) {
+      if (this.transferredFiles.has(path.join(dir.path, name))) continue
+      this.checkDirectory(dir)
+      try { fs.lstatSync(this.named(dir, name)); fail('READ_SCOPE_ABSENCE_DRIFT') }
+      catch (error) { if (error.code !== 'ENOENT') throw error }
+      if (!this.transferredNamespaces.has(dir.path)
+        && namespace !== generation(fs.fstatSync(dir.fd, { bigint: true }))) fail('READ_SCOPE_NAMESPACE_DRIFT')
+    }
+    for (const { dir, names, namespace } of this.listings) {
+      this.checkDirectory(dir)
+      if (!isDeepStrictEqual(names, fs.readdirSync(descriptorPath(dir.fd)).sort())
+        || namespace !== generation(fs.fstatSync(dir.fd, { bigint: true }))) fail('READ_SCOPE_NAMESPACE_DRIFT')
+      this.checkDirectory(dir)
+    }
+    for (const dir of this.directories.values()) this.checkDirectory(dir)
+    for (const file of this.files.values()) if (file && !this.transferredFiles.has(file.path)) this.checkFile(file)
+  }
+  close(hasPrimary) {
+    let secondary
+    for (const descriptor of this.descriptors.reverse()) try { fs.closeSync(descriptor) } catch (error) { secondary ??= error }
+    if (!hasPrimary && secondary) throw secondary
+  }
+}
+
+const NATIVE_BINDINGS = new WeakMap()
+const ACTIVE_NATIVE_BINDINGS = new Map()
+const nativeKey = (root, episode) => JSON.stringify([root, episode])
+const minimalContract = contract => ({ episode: contract.episode, episodeArg: contract.episodeArg,
+  slotType: contract.slotType, registry: { air_date: contract.registry.air_date } })
+const HANDOFF_NAMES = Object.freeze({
+  marker: 'industry-map-consumed.json',
+  research_brief: 'brief.research.json',
+  source_freeze: 'source-freeze.json',
+})
+
+function nativeFields(input, keys) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) fail('NATIVE_SNAPSHOT_ARGUMENT')
+  const actual = Reflect.ownKeys(input)
+  if (actual.length !== keys.length || actual.some(key => typeof key !== 'string' || !keys.includes(key))) fail('NATIVE_SNAPSHOT_ARGUMENT')
+  const result = {}
+  for (const key of keys) {
+    const descriptor = Object.getOwnPropertyDescriptor(input, key)
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) fail('NATIVE_SNAPSHOT_ARGUMENT')
+    result[key] = descriptor.value
+  }
+  return result
+}
+function nativeEntry(handle) {
+  const entry = handle && NATIVE_BINDINGS.get(handle)
+  if (!entry || !entry.active || entry.pid !== process.pid) fail('NATIVE_SNAPSHOT_INVALID')
+  const registered = ACTIVE_NATIVE_BINDINGS.get(entry.key)
+  if (!registered || registered.entry !== entry || registered.generation !== entry.generation) fail('NATIVE_SNAPSHOT_INVALID')
+  return entry
+}
+function ownedBinding(binding) {
+  const value = structuredClone(binding)
+  const freeze = item => {
+    if (item !== null && typeof item === 'object') {
+      for (const child of Object.values(item)) freeze(child)
+      Object.freeze(item)
+    }
+    return item
+  }
+  return freeze(value)
+}
+
+// This capability retains the exact read transaction across the native builder.
+// Public/legacy resolve calls still close their independent read transaction.
+export function captureNativeIndustryMapBinding(input) {
+  const { podcastDir, contract: suppliedContract } = nativeFields(input, ['podcastDir', 'contract'])
+  const contract = ownedBinding(minimalContract(suppliedContract))
+  const root = path.resolve(podcastDir), key = nativeKey(root, contract.episodeArg)
+  if (ACTIVE_NATIVE_BINDINGS.has(key)) fail('NATIVE_SNAPSHOT_ALREADY_ACTIVE')
+  if (!industryMapEnabled(contract)) return Object.freeze({ binding: null, snapshot_handle: null })
+  if (typeof contract.episodeArg !== 'string' || !/^ep[1-9][0-9]*$/u.test(contract.episodeArg)) fail('NATIVE_SNAPSHOT_EPISODE')
+  const scope = new BindingReadScope()
+  let retained = false, hasPrimary = false
+  try {
+    scope.open(podcastDir)
+    const binding = ownedBinding(resolveBinding(scope.root, contract, false, scope))
+    scope.verify()
+    const handle = Object.freeze({}), result = Object.freeze({ binding: ownedBinding(binding), snapshot_handle: handle })
+    if (ACTIVE_NATIVE_BINDINGS.has(key)) fail('NATIVE_SNAPSHOT_ALREADY_ACTIVE')
+    const entry = { active: true, pid: process.pid, scope, binding, key, generation: Symbol('native-industry-map'),
+      contract, episode: contract.episodeArg, handedOff: false }
+    NATIVE_BINDINGS.set(handle, entry)
+    ACTIVE_NATIVE_BINDINGS.set(key, { entry, generation: entry.generation })
+    retained = true
+    return result
+  } catch (error) { hasPrimary = true; throw error }
+  finally { if (!retained) scope.close(hasPrimary) }
+}
+
+export function assertNativeIndustryMapSnapshot(input) {
+  const { snapshotHandle, binding } = nativeFields(input, ['snapshotHandle', 'binding'])
+  if (snapshotHandle === null && binding === null) return
+  const entry = nativeEntry(snapshotHandle)
+  if (!isDeepStrictEqual(binding, entry.binding)) fail('NATIVE_SNAPSHOT_BINDING_DRIFT')
+  entry.scope.verify()
+}
+
+// W installs its own continuous namespace/file guards before this fixed handoff.
+// The supplied descriptors are observations, never paths or write permission.
+export function handoffNativeIndustryMapPreparation(input) {
+  const { snapshotHandle, observations } = nativeFields(input, ['snapshotHandle', 'observations'])
+  const entry = nativeEntry(snapshotHandle)
+  if (entry.handedOff) fail('NATIVE_SNAPSHOT_ALREADY_HANDED_OFF')
+  const supplied = nativeFields(observations, Object.keys(HANDOFF_NAMES))
+  const scope = entry.scope, coworkPath = path.join(scope.root, entry.episode, 'cowork')
+  const parent = scope.directories.get(coworkPath)
+  if (!parent) fail('NATIVE_SNAPSHOT_PARENT_MISSING')
+  scope.verify()
+  const transferred = []
+  for (const [role, name] of Object.entries(HANDOFF_NAMES)) {
+    const { parent_fd: parentFd, file_fd: fileFd } = nativeFields(supplied[role], ['parent_fd', 'file_fd'])
+    if (!Number.isSafeInteger(parentFd) || parentFd < 0
+      || (fileFd !== null && (!Number.isSafeInteger(fileFd) || fileFd < 0))) fail('NATIVE_SNAPSHOT_DESCRIPTOR')
+    const heldParent = fs.fstatSync(parent.fd, { bigint: true }), observedParent = fs.fstatSync(parentFd, { bigint: true })
+    if (!observedParent.isDirectory() || generation(observedParent) !== generation(heldParent)
+      || fs.readlinkSync(descriptorPath(parentFd)) !== coworkPath) fail('NATIVE_SNAPSHOT_PARENT_DRIFT')
+    const relative = `${entry.episode}/cowork/${name}`
+    if (!scope.files.has(relative)) fail('NATIVE_SNAPSHOT_UNOBSERVED_ROLE')
+    const original = scope.files.get(relative), namedPath = scope.named(parent, name)
+    if (!original) {
+      if (fileFd !== null) fail('NATIVE_SNAPSHOT_ABSENCE_DRIFT')
+      try { fs.lstatSync(namedPath); fail('NATIVE_SNAPSHOT_ABSENCE_DRIFT') }
+      catch (error) { if (error.code !== 'ENOENT') throw error }
+    } else {
+      if (fileFd === null || original.fd === null) fail('NATIVE_SNAPSHOT_DESCRIPTOR')
+      scope.checkFile(original)
+      const held = fs.fstatSync(fileFd, { bigint: true }), named = fs.lstatSync(namedPath, { bigint: true })
+      if (!regular(held) || !regular(named) || generation(held) !== generation(original.stat)
+        || generation(named) !== generation(original.stat)
+        || fs.readlinkSync(descriptorPath(fileFd)) !== original.path) fail('NATIVE_SNAPSHOT_FILE_DRIFT')
+      if (!scope.whole(fileFd, held.size).equals(original.raw)) fail('NATIVE_SNAPSHOT_BYTES_DRIFT')
+      const after = fs.fstatSync(fileFd, { bigint: true }), afterNamed = fs.lstatSync(namedPath, { bigint: true })
+      if (!regular(after) || !regular(afterNamed) || generation(after) !== generation(original.stat)
+        || generation(afterNamed) !== generation(original.stat)) fail('NATIVE_SNAPSHOT_FILE_DRIFT')
+    }
+    const afterParent = fs.fstatSync(parentFd, { bigint: true })
+    if (!afterParent.isDirectory() || generation(afterParent) !== generation(heldParent)
+      || fs.readlinkSync(descriptorPath(parentFd)) !== coworkPath) fail('NATIVE_SNAPSHOT_PARENT_DRIFT')
+    transferred.push(path.join(coworkPath, name))
+  }
+  scope.verify()
+  for (const absolute of transferred) scope.transferredFiles.add(absolute)
+  scope.transferredNamespaces.add(coworkPath)
+  entry.handedOff = true
+}
+
+export function releaseNativeIndustryMapSnapshot(input) {
+  const { snapshotHandle } = nativeFields(input, ['snapshotHandle'])
+  if (snapshotHandle === null) return
+  const entry = NATIVE_BINDINGS.get(snapshotHandle)
+  if (!entry || entry.pid !== process.pid) fail('NATIVE_SNAPSHOT_INVALID')
+  if (!entry.active) return
+  nativeEntry(snapshotHandle)
+  ACTIVE_NATIVE_BINDINGS.delete(entry.key)
+  entry.active = false
+  const scope = entry.scope
+  entry.scope = null
+  scope.close(false)
+}
+
+export function industryMapEnabled(contract) {
+  return Number(contract.episode) >= 63 && contract.slotType === 'wed'
+    && dateLabel(contract.registry.air_date).endsWith('(Wed)')
+}
+
+export function deferIndustryMap({ podcastDir, episode, expectedDate, reason }) {
+  dateLabel(expectedDate)
+  return withIndustryMapLock(podcastDir, root => {
+    protectEpisode(root, episode, 'freeze')
+    // A refused/corrupt existing edition or consumed state needs repair, never a downgrade.
+    for (const name of ['industry-map-packet.json', 'industry-map-consumed.json', 'brief.research.json', 'brief.writing.json']) {
+      if (read(root, `${episode}/cowork/${name}`)) return
+    }
+    if (read(root, `${episode}/cowork/industry-map-deferred.json`)) return
+    write(root, `${episode}/cowork/industry-map-deferred.json`, json({
+      schema: 'imap.deferred/v1', episode, marketTradeDate: expectedDate,
+      marketTradeDateLabel: dateLabel(expectedDate), reason,
+      rankingClaims: 'deferred', cacheFallback: false,
+    }), true)
+  })
+}
+
+// Read-only checks validate the edition. A writer sets the durable marker under
+// the importer lock before opening packet bytes for actual consumption.
+export function resolveIndustryMapBinding({ podcastDir, contract, consume = false }) {
+  if (!consume && typeof podcastDir === 'string') {
+    const root = path.resolve(podcastDir), registered = ACTIVE_NATIVE_BINDINGS.get(nativeKey(root, contract.episodeArg))
+    if (registered) {
+      const entry = registered.entry
+      if (!entry.active || entry.pid !== process.pid || entry.generation !== registered.generation
+        || entry.scope.root !== podcastDir || !isDeepStrictEqual(minimalContract(contract), entry.contract)) fail('NATIVE_SNAPSHOT_CONTRACT_DRIFT')
+      entry.scope.verify()
+      return ownedBinding(entry.binding)
+    }
+  }
+  if (!industryMapEnabled(contract)) return null
+  if (consume) return withIndustryMapLock(podcastDir, root => resolveBinding(root, contract, consume))
+  const scope = new BindingReadScope()
+  let hasPrimary = false
+  try {
+    scope.open(podcastDir)
+    const binding = resolveBinding(scope.root, contract, false, scope)
+    scope.verify()
+    return binding
+  } catch (error) { hasPrimary = true; throw error }
+  finally { scope.close(hasPrimary) }
+}
+
+function resolveBinding(root, contract, consume, scope = null) {
+  const episode = contract.episodeArg, date = contract.registry.air_date
+  const packetPath = `${episode}/cowork/industry-map-packet.json`
+  const consumedPath = `${episode}/cowork/industry-map-consumed.json`
+  const deferredPath = `${episode}/cowork/industry-map-deferred.json`
+  const markerBytes = (scope ? scope.read(consumedPath) : read(root, consumedPath)), marker = markerBytes ? JSON.parse(markerBytes) : null
+  const existingBriefs = ['research', 'writing'].map(phase => (scope ? scope.read(`${episode}/cowork/brief.${phase}.json`) : read(root, `${episode}/cowork/brief.${phase}.json`)))
+  if (existingBriefs.some(Boolean) && !marker) fail('CONSUMED_MARKER_MISSING')
+  let binding, receipt
+  if (marker?.state === 'deferred' || (!(scope ? scope.present(packetPath) : present(root, packetPath)) && !marker)) {
+    const bytes = (scope ? scope.read(deferredPath) : read(root, deferredPath))
+    if (!bytes) fail('FREEZE_OR_DEFERRAL_MISSING')
+    receipt = JSON.parse(bytes)
+    if (receipt.schema !== 'imap.deferred/v1' || receipt.episode !== episode || receipt.marketTradeDate !== date
+      || receipt.marketTradeDateLabel !== dateLabel(date) || receipt.rankingClaims !== 'deferred' || receipt.cacheFallback !== false) fail('DEFERRAL_INVALID')
+    if ((scope ? scope.present(packetPath) : present(root, packetPath))) fail('DEFERRED_EDITION_CHANGED')
+    binding = { state: 'deferred', episode, marketTradeDate: date, packetPath, packetSha256: null,
+      receiptPath: deferredPath, receiptSha256: hash(bytes), requiredScenarios: [] }
+  } else {
+    // Freeze receipts are append-only. Once consumed, only the marker's exact
+    // receipt is legal, including when new reuse receipts have been emitted.
+    const directory = 'data/industry-map/receipts'
+    const paths = marker ? [marker.receiptPath] : (scope ? scope.list(directory) : fs.readdirSync(`${root}/${directory}`).sort())
+      .filter(name => name.startsWith(`${episode}-freeze-`) && name.endsWith('.json')).map(name => `${directory}/${name}`)
+    for (const candidatePath of paths) {
+      if (typeof candidatePath !== 'string' || !candidatePath.startsWith(`${directory}/${episode}-freeze-`)) fail('RECEIPT_PATH')
+      const bytes = (scope ? scope.read(candidatePath) : read(root, candidatePath))
+      if (!bytes) fail('RECEIPT_MISSING')
+      const candidate = JSON.parse(bytes)
+      if (candidate.schema === 'imap.consumer-receipt/v1' && candidate.episode === episode && candidate.mode === 'freeze'
+        && candidate.expectedMarketTradeDate === date && candidate.marketTradeDate === date
+        && candidate.plan?.report === 'ready' && candidate.plan?.action === 'freeze-new'
+        && candidate.candidate?.status === 'ok' && Object.values(candidate.candidate?.checks ?? {}).length === 4
+        && Object.values(candidate.candidate.checks).every(value => value === true)
+        && candidate.candidate.packetSha256 === candidate.packetSha256 && candidate.candidate.releaseId === candidate.releaseId
+        && candidate.candidate.marketTradeDate === date) {
+        receipt = candidate
+        binding = { state: 'ready', episode, marketTradeDate: date, packetPath, packetSha256: candidate.packetSha256,
+          receiptPath: candidatePath, receiptSha256: hash(bytes), requiredScenarios: candidate.requiredScenarios ?? [] }
+        break
+      }
+    }
+    if (!binding) fail('FREEZE_RECEIPT_INVALID')
+  }
+  const expectedMarker = { schema: 'imap.consumed/v1', ...binding }
+  if (marker && !isDeepStrictEqual(marker, expectedMarker)) fail('CONSUMED_SHA_DRIFT')
+  // Existing research/writing editions must be identical even before a new
+  // phase is built; never rebind a writing brief from a later research receipt.
+  for (const bytes of existingBriefs.filter(Boolean)) {
+    const brief = JSON.parse(bytes)
+    if (!isDeepStrictEqual(brief.industry_map, binding)) fail('BRIEF_EDITION_DRIFT')
+  }
+  const sourceFreeze = (scope ? scope.read(`${episode}/cowork/source-freeze.json`) : read(root, `${episode}/cowork/source-freeze.json`))
+  if (sourceFreeze && existingBriefs[0]) {
+    const refs = JSON.parse(existingBriefs[0]).required_inputs.filter(input => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(input.role))
+    if (!isDeepStrictEqual(JSON.parse(sourceFreeze).input_refs, refs)) fail('SOURCE_FREEZE_REFS_DRIFT')
+  }
+  if (consume && !marker) write(root, consumedPath, json(expectedMarker), true)
+  if (binding.state === 'ready') {
+    const bytes = (scope ? scope.read(packetPath) : read(root, packetPath))
+    if (!bytes || hash(bytes) !== binding.packetSha256) fail('PACKET_SHA_DRIFT')
+    const packet = JSON.parse(bytes)
+    if (!validPacket(packet) || packet.marketTradeDate !== date || packet.releaseId !== receipt.releaseId
+      || packet.coverage.directions !== 20 || packet.coverage.repriced !== 20 || packet.coverage.notRepriced.length
+      || packet.directions.length !== 20 || packet.directions.some(d => d.close.date !== date)
+      || packet.judgment.sha256 !== receipt.judgmentSha256 || packet.rubric.sha256 !== receipt.rubricSha256
+      || !binding.requiredScenarios.every(s => packet.directions.some(d => d.representative.code === s.code && d.scenarios.some(x => x.id === s.id && x.adopted)))) fail('PACKET_INVALID')
+  }
+  return binding
+}
+
+END_FILE: podcast/tools/lib/industry-map-binding.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/podcast-native-research-packet.mjs
+bytes: 12674
+sha256: fdb86e933931205217344e4280e8267178d012d679bdb3989633d37d0509e1ce
+git_blob: c38dc33c5659b98445599df97a720d86b56a2c5f
+mode: 100644
+CONTENT_START
+import crypto from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { boundMethodRolesFor } from './bound-method-roles.mjs'
+import { hasExactKeys, parseNativeJson } from './podcast-native-json.mjs'
+
+const SHA = /^[a-f0-9]{64}$/u
+const MANIFEST_KEYS = ['schema', 'phase', 'owner_ref', 'core', 'parent_phase_receipt_ref']
+const CORE_KEYS = ['episode', 'air_date', 'slot_type', 'mode', 'observed_at', 'research_brief', 'writing_brief',
+  'source_freeze', 'method_manifest', 'method_inputs', 'sources', 'research_stage']
+const PHASE_KEYS = ['schema', 'owner_id', 'request_sha256', 'phase', 'packet_ref', 'parent_phase_receipt_ref']
+const PACKET_KEYS = ['packet_id', 'manifest_ref']
+const FILE_KEYS = ['path', 'bytes', 'sha256']
+const SOURCE_KEYS = ['role', 'path', 'bytes', 'sha256', 'producer_lane']
+const METHOD_KEYS = ['role', 'source_path', 'snapshot_path', 'bytes', 'sha256']
+const REQUEST_KEYS = ['schema', 'request_id', 'episode', 'air_date', 'slot_type', 'mode']
+const WRITER_KEYS = ['schema', 'owner_id', 'request_id', 'request_sha256', 'authority_binding_id', 'subject_id']
+
+class NativeResearchPacketError extends Error {
+  constructor(detail, cause) { super(`NATIVE_RESEARCH_PACKET_INVALID ${detail}`, { cause }); this.name = 'NativeResearchPacketError'; this.code = 'NATIVE_RESEARCH_PACKET_INVALID'; this.critical = true }
+}
+const fail = (detail, cause) => { throw new NativeResearchPacketError(detail, cause) }
+const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value
+const canonicalBytes = value => Buffer.from(JSON.stringify(canonical(value)), 'utf8')
+const clone = value => structuredClone(value)
+
+function plain(value, keys, label) {
+  if (!hasExactKeys(value, keys)) fail(label)
+  for (const key of Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) fail(`${label}.${String(key)}`)
+  }
+  return value
+}
+function string(value, label) { if (typeof value !== 'string' || !value) fail(label); return value }
+function hash(value, label) { if (typeof value !== 'string' || !SHA.test(value)) fail(label); return value }
+function safePath(value, label) {
+  string(value, label)
+  if (value.startsWith('/') || value.includes('\0') || value.split('/').some(part => !part || part === '.' || part === '..')) fail(label)
+  return value
+}
+function fileRef(value, label) {
+  plain(value, FILE_KEYS, label); safePath(value.path, `${label}.path`)
+  if (!Number.isSafeInteger(value.bytes) || value.bytes <= 0) fail(`${label}.bytes`)
+  hash(value.sha256, `${label}.sha256`); return value
+}
+function timestamp(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value) ||
+      new Date(value).toISOString() !== value) fail(label)
+}
+function json(bytes, label) {
+  try { return parseNativeJson(bytes, { code: 'NATIVE_RESEARCH_PACKET_INVALID' }) }
+  catch (error) { fail(label, error) }
+}
+function snapshot(row, index) {
+  if (row === null || typeof row !== 'object' || Array.isArray(row)) fail(`memberSnapshots[${index}]`)
+  let relative, bytes
+  if (hasExactKeys(row, ['path', 'bytes'])) { relative = row.path; bytes = row.bytes }
+  else if (hasExactKeys(row, ['ref', 'bytes'])) { relative = row.ref?.path; bytes = row.bytes }
+  else if (hasExactKeys(row, ['path', 'content'])) { relative = row.path; bytes = row.content }
+  else if (hasExactKeys(row, ['ref', 'raw'])) { relative = row.ref?.path; bytes = row.raw }
+  else fail(`memberSnapshots[${index}] shape`)
+  safePath(relative, `memberSnapshots[${index}].path`)
+  if (!Buffer.isBuffer(bytes) && !(bytes instanceof Uint8Array)) fail(`memberSnapshots[${index}].bytes`)
+  return { path: relative, bytes: Buffer.from(bytes) }
+}
+function same(a, b, label) { if (!isDeepStrictEqual(a, b)) fail(label) }
+
+export function validateNativeResearchPacket(input) {
+  try {
+    plain(input, ['request', 'writerRef', 'phaseRef', 'manifestBytes', 'memberSnapshots'], 'input')
+    const { request, writerRef, phaseRef } = input
+    plain(request, REQUEST_KEYS, 'request'); plain(writerRef, WRITER_KEYS, 'writerRef'); plain(phaseRef, PHASE_KEYS, 'phaseRef')
+    if (request.schema !== 'podcast-native-writer-request/v1' || writerRef.schema !== 'podcast-native-writer-ref/v1' ||
+        phaseRef.schema !== 'podcast-native-phase-ref/v1') fail('identity schema')
+    if (!Number.isSafeInteger(request.episode) || request.episode <= 0 || !['wed', 'fri'].includes(request.slot_type) ||
+        !['normal', 'future-prepare'].includes(request.mode)) fail('request values')
+    hash(writerRef.owner_id, 'writerRef.owner_id'); hash(writerRef.request_sha256, 'writerRef.request_sha256')
+    if (writerRef.request_id !== request.request_id || digest(canonicalBytes(request)) !== writerRef.request_sha256) fail('request binding')
+    if (phaseRef.phase !== 'research' || phaseRef.parent_phase_receipt_ref !== null ||
+        phaseRef.owner_id !== writerRef.owner_id || phaseRef.request_sha256 !== writerRef.request_sha256) fail('phase binding')
+    plain(phaseRef.packet_ref, PACKET_KEYS, 'phaseRef.packet_ref'); hash(phaseRef.packet_ref.packet_id, 'packet_id')
+
+    if (!Buffer.isBuffer(input.manifestBytes) && !(input.manifestBytes instanceof Uint8Array)) fail('manifest bytes type')
+    const manifestRaw = Buffer.from(input.manifestBytes)
+    const manifest = json(manifestRaw, 'manifest JSON')
+    plain(manifest, MANIFEST_KEYS, 'manifest'); plain(manifest.core, CORE_KEYS, 'core')
+    if (manifest.schema !== 'podcast-native-phase-packet/v1' || manifest.phase !== 'research' ||
+        manifest.parent_phase_receipt_ref !== null) fail('manifest identity')
+    same(manifest.owner_ref, writerRef, 'owner binding')
+    const core = manifest.core
+    if (core.episode !== `ep${request.episode}` || core.air_date !== request.air_date || core.slot_type !== request.slot_type ||
+        core.mode !== request.mode || core.writing_brief !== null || !Array.isArray(core.research_stage) || core.research_stage.length) fail('core identity')
+    timestamp(core.observed_at, 'core.observed_at')
+    for (const [key, suffix] of [['research_brief', 'brief.research.json'], ['source_freeze', 'source-freeze.json'],
+      ['method_manifest', 'method-snapshots/manifest.json']]) {
+      fileRef(core[key], `core.${key}`)
+      if (core[key].path !== `ep${request.episode}/cowork/${suffix}`) fail(`core.${key}.path`)
+    }
+    if (!Array.isArray(core.sources) || !Array.isArray(core.method_inputs)) fail('core arrays')
+    const sources = core.sources.map((row, index) => {
+      plain(row, SOURCE_KEYS, `sources[${index}]`); string(row.role, 'source role'); string(row.producer_lane, 'producer lane'); fileRef({ path: row.path, bytes: row.bytes, sha256: row.sha256 }, 'source ref'); return row
+    })
+    const methods = core.method_inputs.map((row, index) => {
+      plain(row, METHOD_KEYS, `method_inputs[${index}]`); string(row.role, 'method role'); safePath(row.source_path, 'method source_path'); safePath(row.snapshot_path, 'method snapshot_path')
+      if (!Number.isSafeInteger(row.bytes) || row.bytes <= 0) fail('method bytes'); hash(row.sha256, 'method sha256'); return row
+    })
+    const roleSorted = [...sources].sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : 0)
+    same(sources, roleSorted, 'source order'); if (new Set(sources.map(row => row.role)).size !== sources.length) fail('source roles')
+
+    const actual = new Map()
+    if (!Array.isArray(input.memberSnapshots)) fail('memberSnapshots')
+    input.memberSnapshots.forEach((row, index) => { const item = snapshot(row, index); if (actual.has(item.path)) fail('duplicate member'); actual.set(item.path, item.bytes) })
+    const readRequired = ref => {
+      const bytes = actual.get(ref.path); if (!bytes || bytes.length !== ref.bytes || digest(bytes) !== ref.sha256) fail(`member ${ref.path}`); return bytes
+    }
+    const brief = json(readRequired(core.research_brief), 'research brief')
+    if (!brief || !Array.isArray(brief.required_inputs)) fail('research brief required_inputs')
+    const briefSources = brief.required_inputs.map((row, index) => {
+      if (!row || typeof row !== 'object') fail(`required_inputs[${index}]`)
+      const projected = { role: row.role, path: row.path, bytes: row.bytes, sha256: row.sha256, producer_lane: row.producer_lane }
+      plain(projected, SOURCE_KEYS, `required_inputs[${index}]`); return projected
+    }).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : 0)
+    same(sources, briefSources, 'actual brief sources')
+    if (brief.schema_version !== 'cowork-brief/v1' || brief.episode !== `ep${request.episode}` || brief.phase !== 'research' || brief.air_date !== request.air_date || brief.slot_type !== request.slot_type) fail('actual research brief identity')
+    const freeze = json(readRequired(core.source_freeze), 'source freeze')
+    const freezeKeys = ['schema_version', 'episode', 'air_date', 'brief_research_sha256', 'created_at', 'created_by', 'window', 'attempt', 'note']
+    if (Object.hasOwn(freeze, 'input_refs')) freezeKeys.push('input_refs')
+    plain(freeze, freezeKeys, 'source freeze shape')
+    for (const key of ['created_by', 'window', 'note']) string(freeze[key], 'source freeze '+key)
+    if (freeze.schema_version !== 'podcast-source-freeze/v1' || freeze.episode !== `ep${request.episode}` || freeze.air_date !== request.air_date || freeze.brief_research_sha256 !== core.research_brief.sha256 || !Number.isSafeInteger(freeze.attempt) || freeze.attempt <= 0) fail('source freeze binding')
+    timestamp(freeze.created_at, 'freeze time')
+    const imap = briefSources.filter(row => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(row.role))
+    if (Object.hasOwn(freeze, 'input_refs')) same(freeze.input_refs, brief.required_inputs.filter(row => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(row.role)), 'source freeze IMAP')
+    else if (imap.length) fail('source freeze missing IMAP refs')
+    const methodManifest = json(readRequired(core.method_manifest), 'method manifest')
+    plain(methodManifest, ['schema_version', 'episode', 'brief_sha256', 'inputs'], 'method manifest')
+    if (methodManifest.schema_version !== 'podcast-bound-method-snapshots/v1' || methodManifest.episode !== `ep${request.episode}` || methodManifest.brief_sha256 !== core.research_brief.sha256 || !Array.isArray(methodManifest.inputs)) fail('method manifest inputs')
+    same(methods, methodManifest.inputs, 'actual method inputs')
+    const boundRoles = new Set(boundMethodRolesFor(`ep${request.episode}`))
+    const expectedMethods = briefSources.filter(row => boundRoles.has(row.role)).map(row => ({ role: row.role, source_path: row.path, sha256: row.sha256, bytes: row.bytes, snapshot_path: `ep${request.episode}/cowork/method-snapshots/${row.sha256}.bin` })).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : 0)
+    same(methods, expectedMethods, 'complete original bound method roles')
+
+    const wanted = new Map()
+    const add = ref => {
+      const projected = fileRef({ path: ref.path, bytes: ref.bytes, sha256: ref.sha256 }, 'required member')
+      const old = wanted.get(projected.path); if (old && !isDeepStrictEqual(old, projected)) fail('conflicting member identity'); wanted.set(projected.path, projected)
+    }
+    add(core.research_brief); add(core.source_freeze); add(core.method_manifest)
+    for (const row of briefSources) add(row)
+    for (const row of methodManifest.inputs) add({ path: row.snapshot_path, bytes: row.bytes, sha256: row.sha256 })
+    if (actual.size !== wanted.size) fail('member closure')
+    const members = [...wanted.values()].sort((a, b) => a.path.localeCompare(b.path))
+    for (const ref of members) readRequired(ref)
+    const packetId = digest(canonicalBytes(manifest))
+    if (packetId !== phaseRef.packet_ref.packet_id) fail('packet canonical identity')
+    const manifestRef = phaseRef.packet_ref.manifest_ref
+    if (!hasExactKeys(manifestRef, FILE_KEYS) || typeof manifestRef.path !== 'string' || !manifestRef.path.startsWith('/') || !Number.isSafeInteger(manifestRef.bytes) || manifestRef.bytes !== manifestRaw.length ||
+        manifestRef.sha256 !== digest(manifestRaw)) fail('manifest byte identity')
+    return { manifest: clone(manifest), packet_id: packetId, members: clone(members) }
+  } catch (error) {
+    if (error instanceof NativeResearchPacketError) throw error
+    fail('', error)
+  }
+}
+
+END_FILE: podcast/tools/lib/podcast-native-research-packet.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/podcast-source-freeze.mjs
+bytes: 9626
+sha256: 6336b68b115a9234530326b43a6eb33c5be2ed56eeec6ebbb96f7da565434a21
+git_blob: 6aa49fc168011461c8ed600acc04c76ad1720d18
+mode: 100644
+CONTENT_START
+// 研究來源凍結（podcast-source-freeze/v1）的共用實作。
+//
+// freezeResearchSources 是由 run-podcast-author-job.mjs 原 closure 逐行抽出的同一段寫入邏輯：
+// 主筆 job 在 model 消費研究 brief 前呼叫，語意、錯誤字串、收據欄位與 rollback 責任都不變；
+// 錯誤類別、safeFile／fingerprint 與 step 記錄由 caller 注入，這裡不新增主筆權限或另一種 proof。
+//
+// inspectSourceFreeze 是唯讀消費端：web normal staging 只能讀「已有效」的凍結，缺件回
+// WAITING_SOURCE_FREEZE，絕不為了出 packet 先凍結正在製作的研究原料。
+import fs from 'node:fs'
+import path from 'node:path'
+
+import { resolveIndustryMapBinding } from './industry-map-binding.mjs'
+import { freezeBoundMethods, readActiveBoundMethodSnapshots } from './bound-method-snapshots.mjs'
+import { SHA, hash, regularWithin } from './bound-method-snapshots-read.mjs'
+
+export const SOURCE_FREEZE_SCHEMA = 'podcast-source-freeze/v1'
+export const METHOD_SNAPSHOT_FIRST_EPISODE = 58
+export const IMAP_FREEZE_ROLES = Object.freeze(['industry_map_packet', 'industry_map_freeze_receipt'])
+
+export const sourceFreezeRelative = episode => `${episode}/cowork/source-freeze.json`
+const researchBriefRelative = episode => `${episode}/cowork/brief.research.json`
+
+// The native branch consumes W's fixed held-source view, never pathname bytes.
+function nativeFile(view, relative, optional = false) {
+  const matches = view.files.filter(file => file.path === relative)
+  if (matches.length !== 1 || (matches[0].bytes !== null && !Buffer.isBuffer(matches[0].bytes))) {
+    throw Error(`AUTHOR_SOURCE_FREEZE_NATIVE_SOURCE ${relative}`)
+  }
+  if (matches[0].bytes === null && !optional) throw Error(`AUTHOR_SOURCE_FREEZE_NATIVE_MISSING ${relative}`)
+  return matches[0].bytes
+}
+
+// sourceFreezeFile 由 caller 在原位置（取 guard 後、任何 model 呼叫前）以自己的 safeFile 解析一次，
+// 失敗前 rollback 也由 caller 對同一路徑負責；這裡不重解析，避免改變原檢查時點。
+export function freezeResearchSources({
+  root, episode: ep, entry, windowId, attempt, expectedSha = null,
+  sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
+}, nativeMechanics = null) {
+  const initialView = nativeMechanics?.assertFresh()
+  const existingBytes = nativeMechanics ? nativeFile(initialView, sourceFreezeRelative(ep), true) : null
+  let existing = null
+  try {
+    existing = nativeMechanics
+      ? (existingBytes === null ? null : JSON.parse(existingBytes))
+      : JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8'))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw fail(`AUTHOR_SOURCE_FREEZE_INVALID ${error.message}`)
+  }
+  const briefView = nativeMechanics?.assertFresh()
+  const briefSha = nativeMechanics
+    ? hash(nativeFile(briefView, researchBriefRelative(ep)))
+    : fingerprint(root, researchBriefRelative(ep))
+  if (!briefSha) throw fail('AUTHOR_SOURCE_FREEZE_MISSING_RESEARCH_BRIEF')
+  if (expectedSha && briefSha !== expectedSha) throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+  // EP58+ preserves the exact method/ruling bytes before a model reads the
+  // brief. Root method docs can evolve for the next episode, but the version
+  // that shaped this one must remain recoverable even if it was uncommitted.
+  if (Number(ep.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
+    let methodSnapshot
+    if (nativeMechanics) {
+      methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }, nativeMechanics)
+    } else try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
+    catch (error) { throw fail(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
+    if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
+  }
+  const imapView = nativeMechanics?.assertFresh()
+  const industryMap = nativeMechanics ? imapView.industry_map
+    : resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
+  const imapRefs = industryMap ? JSON.parse(nativeMechanics
+    ? nativeFile(imapView, researchBriefRelative(ep))
+    : fs.readFileSync(safeFile(root, researchBriefRelative(ep)))).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role)) : null
+  if (existing) {
+    if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw fail('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
+    if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
+      throw fail('AUTHOR_SOURCE_FREEZE_DRIFT')
+    }
+    nativeMechanics?.assertFresh()
+    return false
+  }
+  const receipt = {
+    schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
+    ...(imapRefs ? { input_refs: imapRefs } : {}),
+    brief_research_sha256: briefSha, created_at: new Date().toISOString(),
+    created_by: 'claude-code-author', window: windowId, attempt,
+    note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
+  }
+  atomic(sourceFreezeFile, receipt, nativeMechanics)
+  try {
+    const finalView = nativeMechanics?.assertFresh()
+    const currentBriefSha = nativeMechanics
+      ? hash(nativeFile(finalView, researchBriefRelative(ep)))
+      : fingerprint(root, researchBriefRelative(ep))
+    if (currentBriefSha !== briefSha) {
+      throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
+    }
+    nativeMechanics?.assertFresh()
+    record('source-freeze', { path: sourceFreezeRelative(ep), brief_research_sha256: briefSha })
+  } catch (error) {
+    if (!nativeMechanics) fs.unlinkSync(sourceFreezeFile)
+    throw error
+  }
+  return true
+}
+
+// 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。
+function atomic(file, value, nativeMechanics = null) {
+  const bytes = typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`
+  if (nativeMechanics) {
+    nativeMechanics.assertFresh()
+    nativeMechanics.writeSourceFreeze(bytes)
+    nativeMechanics.assertFresh()
+    return
+  }
+  const temp = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(temp, bytes, { mode: 0o600 })
+  fs.renameSync(temp, file)
+}
+
+// 唯讀：驗既有凍結仍綁同一份 research brief bytes（含 EP58+ 方法快照與 IMAP refs），
+// 回傳可 readback 的 SHA／bytes。任何寫入、補凍結、修復都不在這裡。
+export function inspectSourceFreeze({ podcastDir, episode, entry }) {
+  const root = path.resolve(podcastDir)
+  if (!/^ep[1-9][0-9]*$/u.test(String(episode ?? ''))) return { status: 'SOURCE_FREEZE_INVALID', errors: [`episode ${String(episode)}`] }
+  let freezeFile
+  try { freezeFile = regularWithin(root, sourceFreezeRelative(episode)) } catch (error) {
+    if (error.code === 'ENOENT') return { status: 'WAITING_SOURCE_FREEZE', errors: [`${sourceFreezeRelative(episode)} 尚未由主筆 job 凍結`] }
+    return { status: 'SOURCE_FREEZE_INVALID', errors: [error.message] }
+  }
+  let briefFile
+  try { briefFile = regularWithin(root, researchBriefRelative(episode)) } catch (error) {
+    return { status: 'SOURCE_FREEZE_INVALID', errors: [`research brief：${error.message}`] }
+  }
+  const freezeBytes = fs.readFileSync(freezeFile)
+  const briefBytes = fs.readFileSync(briefFile)
+  const briefSha = hash(briefBytes)
+  let freeze
+  try { freeze = JSON.parse(freezeBytes) } catch (error) { return { status: 'SOURCE_FREEZE_INVALID', errors: [error.message] } }
+  const errors = []
+  if (freeze?.schema_version !== SOURCE_FREEZE_SCHEMA) errors.push('schema_version 不符')
+  if (freeze?.episode !== episode) errors.push('episode 不符')
+  if (!SHA.test(freeze?.brief_research_sha256 ?? '') || freeze.brief_research_sha256 !== briefSha) errors.push('brief_research_sha256 與現行 research brief 不符')
+  if (freeze?.air_date !== undefined && freeze.air_date !== entry?.air_date) errors.push('air_date 不符')
+  let industryMap = null
+  try {
+    industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: episode.slice(2), episodeArg: episode, slotType: entry?.slot_type, registry: entry } })
+  } catch (error) { errors.push(`industry map binding：${error.message}`) }
+  if (industryMap) {
+    const imapRefs = JSON.parse(briefBytes).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role))
+    if (JSON.stringify(freeze?.input_refs) !== JSON.stringify(imapRefs)) errors.push('IMAP input_refs 漂移')
+  }
+  if (errors.length) return { status: 'SOURCE_FREEZE_DRIFT', errors }
+  let methodManifest = null
+  if (Number(episode.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
+    try { methodManifest = readActiveBoundMethodSnapshots({ podcastDir: root, episode }) }
+    catch (error) { return { status: 'METHOD_SNAPSHOT_BLOCKED', errors: [error.message] } }
+  }
+  const manifestRelative = `${episode}/cowork/method-snapshots/manifest.json`
+  return {
+    status: 'SOURCE_FREEZE_VALID', errors: [],
+    freeze: { path: sourceFreezeRelative(episode), sha256: hash(freezeBytes), bytes: freezeBytes.length },
+    research_brief: { path: researchBriefRelative(episode), sha256: briefSha, bytes: briefBytes.length },
+    method_manifest: methodManifest ? (() => {
+      const bytes = fs.readFileSync(regularWithin(root, manifestRelative))
+      return { path: manifestRelative, sha256: hash(bytes), bytes: bytes.length,
+        inputs: methodManifest.inputs.map(({ role, snapshot_path, sha256, bytes: size }) => ({ role, path: snapshot_path, sha256, bytes: size })) }
+    })() : null,
+  }
+}
+
+END_FILE: podcast/tools/lib/podcast-source-freeze.mjs
+
+BEGIN_FILE
+path: podcast/tools/lib/wednesday-market-projection.mjs
+bytes: 30065
+sha256: bf16ba69578bb2145e9a438a4c9b8c2be2569209a2d00e67ea85871bbee14cb7
+git_blob: 277d959825898313c9b8b3029a5ed3e5a1a588c5
+mode: 100644
+CONTENT_START
+// R059（2026-10-07 本人裁示）：週三 EP62 起公開市場回顧與候選事前性分開。
+// 唯讀：不抓行情、不改 intake、不產收據；選定的來源指紋由既有 brief 綁定。
+import fs from './podcast-native-read-fs.mjs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { isDeepStrictEqual } from 'node:util'
+import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { colIndex, num, rocToIso } from './market-fetch.mjs'
+import { validateRecordingBinding } from './audience-tone-contract.mjs'
+import { createWednesdayCheckerBoundary } from './recording-checker-boundaries.mjs'
+import { hasNativeReadContext, isNativeReadContextError } from './podcast-native-read-context.mjs'
+import { checkMarketPackCore } from '../check-market-pack.mjs'
+import { checkSectorBoardCore } from '../check-sector-board.mjs'
+
+export const WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE = 62
+const POLICY = 'wednesday-market-projection/v1'
+const MARKETS = ['twse', 'tpex']
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const fail = message => { throw Error(`R059 ${message}`) }
+
+export function usesWednesdayMarketProjection(contract) {
+  return contract.slotType === 'wed' && contract.episode >= WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE
+    && !['recorded', 'published'].includes(contract.registry?.status)
+}
+
+function regularFile(root, relative) {
+  if (!relative || path.isAbsolute(relative) || relative.split(/[\\/]/u).includes('..')) fail(`非法來源 path ${relative}`)
+  let current = root
+  for (const part of relative.split('/')) {
+    current = path.join(current, part)
+    if (fs.lstatSync(current).isSymbolicLink()) fail(`來源不得是 symlink：${relative}`)
+  }
+  if (!fs.statSync(current).isFile()) fail(`來源不是 regular file：${relative}`)
+  return current
+}
+
+function readSource(root, relative, role) {
+  const bytes = fs.readFileSync(regularFile(root, relative))
+  return { value: JSON.parse(bytes.toString('utf8')), receipt: { role, path: relative, sha256: sha(bytes), bytes: bytes.length } }
+}
+
+const addDays = (iso, days) => {
+  const date = new Date(`${iso}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+const tradingDay = iso => ![0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay()) && !confirmedDualMarketClosure(iso)
+
+function expectedWindow(asOf) {
+  const weekday = new Date(`${asOf}T00:00:00Z`).getUTCDay()
+  const monday = addDays(asOf, -((weekday + 6) % 7))
+  const sessions = []
+  for (let date = monday; date <= asOf; date = addDays(date, 1)) if (tradingDay(date)) sessions.push(date)
+  let baseline = addDays(monday, -1)
+  while (!tradingDay(baseline)) baseline = addDays(baseline, -1)
+  return { baseline_date: baseline, session_dates: sessions, as_of: asOf }
+}
+
+export function wednesdayProjectionCommands({ podcastDir, projection }) {
+  if (projection?.status !== 'READY') return []
+  const market = projection.sources.find(source => ['market_pack', 'recording_market_pack'].includes(source.role))
+  const board = projection.sources.find(source => source.role === 'sector_board')
+  return [
+    [path.join(podcastDir, 'tools/check-market-pack.mjs'), '--pack', path.join(podcastDir, market.path), ...(market.role === 'recording_market_pack' ? ['--profile', 'recording'] : [])],
+    [path.join(podcastDir, 'tools/check-sector-board.mjs'), '--scan', path.join(podcastDir, board.path), '--market-pack', path.join(podcastDir, market.path)],
+  ]
+}
+
+function check(root, name, args) {
+  if (hasNativeReadContext()) {
+    regularFile(root, `tools/${name}`)
+    let result
+    if (name === 'check-market-pack.mjs') {
+      const packIndex = args.indexOf('--pack')
+      const profileIndex = args.indexOf('--profile')
+      result = checkMarketPackCore({
+        podcastDir: root,
+        packPath: packIndex === -1 ? null : args[packIndex + 1],
+        profile: profileIndex === -1 ? null : args[profileIndex + 1],
+      })
+    } else if (name === 'check-sector-board.mjs') {
+      const scanIndex = args.indexOf('--scan')
+      const packIndex = args.indexOf('--market-pack')
+      result = checkSectorBoardCore({
+        podcastDir: root,
+        scanPath: scanIndex === -1 ? null : args[scanIndex + 1],
+        packPath: packIndex === -1 ? null : args[packIndex + 1],
+      })
+    } else {
+      fail(`native 未支援 checker：${name}`)
+    }
+    if (result.status !== 0) {
+      fail(`${name} 未通過（${result.status}）：${String(result.stderr || result.stdout).trim().slice(-1500)}`)
+    }
+    return
+  }
+  return createWednesdayCheckerBoundary({ regularFile, spawnSync, process, fail }).check(root, name, args)
+}
+
+function checkPackIdentity(pack, contract, window, recording) {
+  if (pack.episode !== contract.episode) fail('市場 pack 跨集，不能借同日來源')
+  if (!isDeepStrictEqual({ baseline_date: pack.baseline_date, session_dates: pack.session_dates, as_of: pack.as_of }, window)) fail('市場 pack sessions／baseline／as_of 不符本週完整窗口')
+  for (const date of window.session_dates) for (const market of MARKETS) {
+    if ((pack.rows ?? []).filter(row => row.date === date && row.market === market).length !== 1) fail(`市場 pack 缺完整且唯一的 ${date} ${market} row`)
+  }
+  if (recording && pack.extensions?.recording_freshness?.price_as_of !== window.as_of) fail('recording price_as_of 必須到最新 session')
+}
+
+function priceView(pack) {
+  return pack.rows.map(({ date, market, index_id, index_basis, index_close, index_change_pts, turnover_ntd, turnover_scope, breadth }) => ({ date, market, index_id, index_basis, index_close, index_change_pts, turnover_ntd, turnover_scope, breadth }))
+    .sort((a, b) => `${a.date}:${a.market}`.localeCompare(`${b.date}:${b.market}`))
+}
+
+// checker 核 raw hash 與報酬；這裡另把正式榜兩端 close／turnover 綁回同市場、同日 quotes。
+function checkBoardQuotes(root, board, window) {
+  for (const market of MARKETS) for (const [role, date, measure] of [['quotes_baseline', window.baseline_date, 'start_close'], ['quotes_end', window.as_of, 'end_close']]) {
+    const evidence = (board.source_evidence ?? []).filter(item => item.role === role && item.market === market && item.returned_date === date)
+    if (evidence.length !== 1) fail(`正式榜缺唯一的 ${market} ${role} ${date} 原件；不得只改 as_of 標籤`)
+    const payload = readSource(root, `data/raw/${evidence[0].raw_sha256}.json`, role).value
+    const payloadDate = /^\d{8}$/u.test(String(payload.date)) ? `${String(payload.date).slice(0, 4)}-${String(payload.date).slice(4, 6)}-${String(payload.date).slice(6, 8)}` : /^\d{4}-\d{2}-\d{2}$/u.test(String(payload.date)) ? payload.date : rocToIso(String(payload.date ?? ''))
+    if (payloadDate !== date) fail(`正式榜 ${market} ${role} payload 日期不符 ${date}`)
+    const table = (payload.tables ?? []).find(table => Array.isArray(table.fields) && (table.fields.includes('證券代號') || table.fields.includes('代號') || table.fields.includes('股票代號')))
+    if (!table || !Array.isArray(table.data)) fail(`正式榜 ${market} ${role} 不是可核對的官方 quotes`)
+    const codeIndex = colIndex(table.fields, '證券代號', '代號', '股票代號')
+    const closeIndex = colIndex(table.fields, '收盤價', '收盤')
+    const turnoverIndex = colIndex(table.fields, '成交金額', '成交金額(元)')
+    const quotes = new Map(table.data.map(row => [String(row[codeIndex]).trim(), row]))
+    for (const row of board.rows.filter(row => row.security?.market === market)) {
+      const quote = quotes.get(row.security.stock_id)
+      const close = quote ? num(quote[closeIndex]) : null
+      if (row.measures?.[measure] !== close) fail(`正式榜 ${row.security.stock_id} ${measure} 與 ${date} quotes 不符`)
+      if (role === 'quotes_end' && row.measures?.turnover_ntd !== Math.round(num(quote?.[turnoverIndex]) ?? 0)) fail(`正式榜 ${row.security.stock_id} turnover 與當日 quotes 不符`)
+    }
+  }
+}
+
+function boundFromBriefs(root, contract) {
+  const projections = []
+  for (const phase of ['research', 'writing']) {
+    const relative = `${contract.episodeArg}/cowork/brief.${phase}.json`
+    try { fs.lstatSync(path.join(root, relative)) }
+    catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code === 'ENOENT') continue; throw error }
+    const brief = readSource(root, relative, 'brief').value
+    if (brief?.episode !== contract.episodeArg || brief.air_date !== contract.registry.air_date) fail(`已綁投影 brief 身分錯誤：${relative}`)
+    if (brief.wednesday_market_projection == null) fail(`既有 brief 缺 wednesday_market_projection 投影：${relative}`)
+    projections.push(brief.wednesday_market_projection)
+  }
+  return projections
+}
+
+export function resolveWednesdayMarketProjection({ contract, podcastDir, boundProjection = null }) {
+  if (!usesWednesdayMarketProjection(contract)) return { status: 'NOT_APPLICABLE', issues: [] }
+  const root = path.resolve(podcastDir)
+  try {
+    const airDate = contract.registry?.air_date
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(airDate ?? '') || addDays(airDate, 0) !== airDate) fail('缺合法 air_date')
+    let recorded = false
+    for (const relative of [`${contract.episodeArg}/cowork/recording-completed.json`, `${contract.episodeArg}/recording-binding.json`]) {
+      try { fs.lstatSync(path.join(root, relative)) }
+      catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code === 'ENOENT') continue; throw error }
+      const marker = readSource(root, relative, 'recording_marker').value
+      if (relative.endsWith('recording-completed.json') && (marker.schema_version !== 'host-recording-completed/v1'
+        || marker.episode !== contract.episodeArg || marker.air_date !== contract.registry.air_date
+        || marker.source !== 'direct-user-message' || typeof marker.owner_words !== 'string' || !marker.owner_words.trim()
+        || !Number.isFinite(Date.parse(marker.observed_at)) || Date.parse(marker.observed_at) > Date.now())) fail('錄完聲明無法確認，保留已錄稿件，不重投影')
+      if (relative.endsWith('recording-binding.json')) {
+        // 與 card stop marker 同規則：同集、時間可解析；無 offset 是台北牆鐘。
+        const boundAt = typeof marker?.bound_at !== 'string' ? NaN
+          : /(?:[zZ]|[+-]\d\d:?\d\d)$/u.test(marker.bound_at) ? Date.parse(marker.bound_at)
+            : Date.parse(`${marker.bound_at.replace(' ', 'T')}+08:00`)
+        if (!Number.isFinite(boundAt) || boundAt > Date.now()) fail('recording-binding 錄音時間無法確認，保留已錄稿件，不重投影')
+        // bind-recording 的 legacy schema 沒有 air_date；以 episode 的 registry 為 authority。
+        if (marker.air_date !== undefined && marker.air_date !== contract.registry.air_date) fail('recording-binding air_date 與當集不符')
+        const errors = []
+        validateRecordingBinding({ episodeDir: path.join(root, contract.episodeArg), podcastDir: root, expectedEpisode: contract.episode, errors })
+        if (errors.length) fail(`recording-binding 錄音綁定無法確認：${errors.join('；')}`)
+      }
+      recorded = true
+    }
+    if (recorded) return { status: 'NOT_APPLICABLE', reason: 'recorded_protected', issues: [] }
+    const closure = confirmedDualMarketClosure(airDate)
+    const asOf = closure?.last_complete_session ?? airDate
+    const window = expectedWindow(asOf)
+    const bound = boundFromBriefs(root, contract)
+    if (boundProjection !== null) bound.push(boundProjection)
+    const inputs = []
+    for (const [role, filename] of [['market_pack', 'market-pack.json'], ['recording_market_pack', 'recording-market-pack.json'], ['sector_board', 'sector-board.json']]) {
+      const relative = `${contract.episodeArg}/${filename}`
+      if (!fs.existsSync(path.join(root, relative))) continue
+      inputs.push(readSource(root, relative, role))
+    }
+    const eligible = inputs.filter(input => (input.receipt.role === 'sector_board' ? input.value?.window?.as_of : input.value?.as_of) === asOf)
+    if (!eligible.length && !bound.length) return { status: 'NOT_READY', issues: [`R059 第一段市場投影未就緒：等待 ${airDate} 的完整 pack＋正式榜`] }
+    const full = eligible.find(input => input.receipt.role === 'market_pack')
+    const recording = eligible.find(input => input.receipt.role === 'recording_market_pack')
+    const formal = eligible.find(input => input.receipt.role === 'sector_board')
+    const selected = full ?? recording
+    if (!selected || !formal) fail('第一段市場來源已出現或已綁定，pack／正式榜缺件或窗口較舊；不能退回昨天')
+    for (const input of [full, recording].filter(Boolean)) {
+      checkPackIdentity(input.value, contract, window, input === recording)
+      check(root, 'check-market-pack.mjs', ['--pack', path.join(root, input.receipt.path), ...(input === recording ? ['--profile', 'recording'] : [])])
+    }
+    if (full && recording && !isDeepStrictEqual(priceView(full.value), priceView(recording.value))) fail('full 與 recording 同日價格／廣度衝突')
+    const board = formal.value
+    if (board.episode !== contract.episode || !isDeepStrictEqual({ baseline_date: board.window?.baseline_date, session_dates: board.window?.session_dates, as_of: board.window?.as_of }, window)) fail('正式榜跨集或 sessions／baseline／as_of 錯誤')
+    if (!Array.isArray(board.rows) || board.rows.some(row => !/^[1-9]\d{3}$/u.test(row.security?.stock_id ?? '') || row.security?.security_type !== 'ordinary' || !MARKETS.includes(row.security?.market))) fail('正式榜必須是雙市場四碼普通股')
+    checkBoardQuotes(root, board, window)
+    const rawPathSet = new Set([selected, formal, ...(full && recording ? [recording] : [])].flatMap(input => (input.value.source_evidence ?? []).map(source => `data/raw/${source.raw_sha256}.json`)))
+    for (const relative of rawPathSet) {
+      const value = readSource(root, relative, 'raw').value
+      for (const hash of Object.values(value.input_raw_sha256 ?? {})) {
+        if (!/^[a-f0-9]{64}$/u.test(hash)) fail('transitive raw SHA 無效')
+        rawPathSet.add(`data/raw/${hash}.json`)
+      }
+    }
+    const rawPaths = [...rawPathSet].sort()
+    const rawSources = rawPaths.map((relative, index) => readSource(root, relative, `projection_raw_${index}`).receipt)
+    check(root, 'check-sector-board.mjs', ['--scan', path.join(root, formal.receipt.path), '--market-pack', path.join(root, selected.receipt.path)])
+    const sources = [selected.receipt, formal.receipt, ...(full && recording ? [recording.receipt] : [])]
+    // 防 checker 執行期間 source drift；不以新 bytes 覆蓋選定指紋。
+    for (const source of [...sources, ...rawSources]) if (!isDeepStrictEqual(readSource(root, source.path, source.role).receipt, source)) fail(`來源在驗證期間漂移：${source.path}`)
+    const projection = { status: 'READY', policy: POLICY, mode: closure ? 'closed_air_date' : full ? 'full_air_date' : 'recording_air_date', episode: contract.episodeArg, air_date: airDate, air_date_session: closure ? 'N/A' : airDate, closure: closure ?? null, window, price_as_of: asOf, institutional_as_of: selected.value.extensions?.recording_freshness?.institutional_as_of ?? asOf, sources, raw_sources: rawSources, issues: [] }
+    for (const prior of bound) if (!isDeepStrictEqual(prior, projection)) fail('已綁第一段市場投影漂移；須受控修訂 brief、稿件與當版互審，不得無聲刷新')
+    return { ...projection, issues: [] }
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
+    return { status: 'BLOCKED', issues: [String(error.message).startsWith('R059') ? error.message : `R059 第一段來源驗證失敗：${error.message}`] }
+  }
+}
+
+const digit = { 零: 0, 〇: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+const cnNumber = value => {
+  if (/^[\d,.]+$/u.test(value)) return Number(value.replaceAll(',', ''))
+  const [whole, fraction] = value.split('點')
+  let total = 0, current = 0
+  for (const char of whole) {
+    if (char in digit) current = digit[char]
+    else if (char === '萬') { total = (total + current) * 10000; current = 0 }
+    else if ('十百千'.includes(char)) { total += (current || 1) * ({ 十: 10, 百: 100, 千: 1000 }[char]); current = 0 }
+    else return NaN
+  }
+  return total + current + (fraction ? Number(`0.${[...fraction].map(char => digit[char] ?? '').join('')}`) : 0)
+}
+const numberWord = '(?:[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?|[零〇一二兩三四五六七八九十百千萬]+(?:點[零〇一二兩三四五六七八九]+)?)'
+const numeral = value => {
+  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+  return value < 10 ? digits[value] : `${value >= 20 ? digits[Math.floor(value / 10)] : ''}十${value % 10 ? digits[value % 10] : ''}`
+}
+export function marketDateSpeechForms(iso) {
+  const [, month, day] = iso.split('-').map(Number)
+  return [iso, `${month}月${day}日`, `${month}月${day}號`, `${month}/${day}`, `${numeral(month)}月${numeral(day)}日`, `${numeral(month)}月${numeral(day)}號`]
+}
+const cutoffClaim = text => /截至|算到|資料到|數據到|行情到|盤勢到|更新到|為止/u.test(text)
+const marketContext = text => /市場|大盤|週報|族群|榜|籃子|行情|盤勢/u.test(text)
+const institutionalContext = text => /法人|外資|投信|自營/u.test(text)
+
+function dataClaims(text) {
+  const claims = []
+  // 接受 -/−/全形（NFKC）、中文負號，以及 (10%)／(10)% 的會計負數。
+  const pattern = new RegExp(`(\\()?([+−\\-負正]?)(?:百分之(${numberWord})|(${numberWord})(\\))?\\s*(%|％|趴|成|點|元|塊|億|家|檔))(半)?(\\))?`, 'gu')
+  let previousEnd = 0
+  // 中文百分數允許符號放在「百分之」後面。
+  text = text.replace(/百分之([+−\-負正])/gu, '$1百分之')
+  for (const match of text.matchAll(pattern)) {
+    const unit = match[3] ? '%' : match[6]
+    const numericText = match[3] ?? match[4]
+    const decimals = numericText.split(/[.點]/u)[1]?.length ?? 0
+    const tolerance = Math.min(0.11, 0.5 * 10 ** -decimals * (unit === '成' ? 10 : 1)) + 1e-9
+    let magnitude = cnNumber(numericText)
+    if (unit === '成') magnitude *= 10
+    if (match[7]) magnitude += unit === '成' ? 5 : 0.5
+    const parentheses = Boolean(match[1])
+    const malformed = parentheses !== Boolean(match[5] || match[8]) || Boolean(match[5] && match[8])
+      || (parentheses && ['+', '正'].includes(match[2]))
+    const explicitSign = parentheses || Boolean(match[2])
+    const sign = parentheses || ['-', '−', '負'].includes(match[2]) ? -1 : 1
+    claims.push({ value: magnitude * sign, explicitSign, malformed, unit, tolerance,
+      percent: ['%', '％', '趴', '成'].includes(unit), prefix: text.slice(previousEnd, match.index) })
+    previousEnd = match.index + match[0].length
+  }
+  return claims
+}
+function near(a, b, tolerance) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tolerance }
+const directionOf = text => {
+  const down = /跌|下降|減少|下滑/u.test(text), up = /漲|上升|增加/u.test(text)
+  return down && up ? null : down ? -1 : up ? 1 : 0
+}
+function returnMatches(claim, expected) {
+  const direction = directionOf(claim.prefix)
+  if (claim.malformed || direction === null) return false
+  if (claim.explicitSign && direction && Math.sign(claim.value) && Math.sign(claim.value) !== direction) return false
+  const value = claim.explicitSign ? claim.value : claim.value * (direction || 1)
+  return (!value || !expected || Math.sign(value) === Math.sign(expected)) && near(value, expected, claim.tolerance)
+}
+const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+
+// 逗號保留同一句的對象；句號、分號或換行結束作用域，下一個具名對象立即切換。
+function scopedMarketClauses(speech, board) {
+  const subjects = [
+    { name: '台股指數', market: 'twse' }, { name: '加權指數', market: 'twse' }, { name: '加權', market: 'twse' },
+    { name: '櫃買指數', market: 'tpex' }, { name: '櫃買', market: 'tpex' },
+    ...board.rows.map(row => ({ name: row.security.name, row })),
+  ].filter(subject => subject.name).sort((a, b) => b.name.length - a.name.length)
+  const pattern = new RegExp(subjects.map(subject => escapeRegex(subject.name)).join('|'), 'gu')
+  const result = []
+  for (const sentence of speech.split(/[\n。！？；]/u)) {
+    let subject = null, cursor = 0
+    for (const match of sentence.matchAll(pattern)) {
+      if (match.index > cursor) result.push({ subject, text: sentence.slice(cursor, match.index) })
+      subject = subjects.find(subject => subject.name === match[0])
+      cursor = match.index + match[0].length
+    }
+    if (cursor < sentence.length) result.push({ subject, text: sentence.slice(cursor) })
+  }
+  return result
+}
+
+function comparisonPeriod(prefix, projection, availableDates) {
+  if (/從|从|自|相比|相較|比較|較|比/u.test(prefix)) {
+    // 只核有原件的精確起訖；不能把去年、上月或不明日期硬套成本週。
+    const years = prefix.match(/\d{4}(?=年|-)/gu) ?? []
+    if (years.some(year => !availableDates.some(date => date.startsWith(year)))) return null
+    const mentions = availableDates.flatMap(date => marketDateSpeechForms(date)
+      .flatMap(form => [...prefix.matchAll(new RegExp(escapeRegex(form), 'gu'))].map(match => ({ date, index: match.index }))))
+      .sort((a, b) => a.index - b.index)
+      .filter((item, index, all) => !index || item.date !== all[index - 1].date)
+    if (mentions.length !== 2 || mentions[0].date >= mentions[1].date) return null
+    return { start: mentions[0].date, end: mentions[1].date }
+  }
+  if (/昨天|昨日|上週|上周|上個|上月|上年|去年|年初|九月|\d{4}-\d{2}-\d{2}|月.+日/u.test(prefix)) return null
+  if (/今天|今日|當日/u.test(prefix)) return { daily: true, end: projection.price_as_of }
+  return { start: projection.window.baseline_date, end: projection.price_as_of }
+}
+
+// 日期只認公開正文；來源數字逐對象核對。敘事、約數與因果仍須當版實質互審。
+function inspectMarketSpeech({ speech, projection, podcastDir }) {
+  if (projection.status === 'NOT_APPLICABLE') return []
+  if (projection.status !== 'READY') return projection.issues
+  const issues = []
+  const clauses = String(speech).normalize('NFKC').split(/[\n。！？；，]|(?<!\d),|,(?!\d)/u).map(text => text.replace(/\s/gu, '')).filter(Boolean)
+  const forms = marketDateSpeechForms(projection.price_as_of)
+  if (!clauses.some(text => marketContext(text) && !institutionalContext(text) && cutoffClaim(text) && forms.some(form => text.includes(form)) && text.includes('收盤'))) {
+    issues.push(`R059 第一段大盤週報＋本週族群榜正文須自然明說「算到${forms.at(-2)}收盤」；heading／comment／只講廣度不算`)
+  }
+  for (const text of clauses.filter(text => marketContext(text) && !/候選|事前|原凍結/u.test(text) && !institutionalContext(text))) {
+    if (/(?:不含|排除|未含|不包括)(?:今天|本集播出日)/u.test(text)
+      || marketDateSpeechForms(projection.air_date).some(form => text.includes(`不含${form}`) || text.includes(`排除${form}`))) {
+      if (!projection.closure) issues.push('R059 第一段不可排除已就緒的錄音日市場資料')
+    }
+    if (cutoffClaim(text) && !forms.some(form => text.includes(form)) && /\d{1,2}月\d{1,2}日|[一二三四五六七八九十]+月[一二三四五六七八九十]+日|昨天|前一天/u.test(text)) issues.push('R059 第一段公開市場／族群窗口仍到較舊日期；只補廣度不能代替當日正式榜')
+  }
+  if (projection.closure && !clauses.some(text => /休市/u.test(text) && (text.includes('今天') || marketDateSpeechForms(projection.air_date).some(form => text.includes(form))))) issues.push('R059 第一段須明說錄音日休市，當日 session N/A，不捏造收盤 row')
+  if (projection.institutional_as_of !== projection.price_as_of) {
+    const institutional = clauses.filter(institutionalContext)
+    if (institutional.length && !institutional.some(text => cutoffClaim(text) && marketDateSpeechForms(projection.institutional_as_of).some(form => text.includes(form)))) issues.push(`R059 第一段引用法人須在使用處明說法人截至 ${projection.institutional_as_of}`)
+    if (institutional.some(text => cutoffClaim(text) && forms.some(form => text.includes(form)))) issues.push('R059 第一段不得把法人 fallback 宣稱為當日法人')
+  }
+  const marketSource = projection.sources.find(source => ['market_pack', 'recording_market_pack'].includes(source.role))
+  const boardSource = projection.sources.find(source => source.role === 'sector_board')
+  const marketInput = readSource(podcastDir, marketSource.path, marketSource.role)
+  const boardInput = readSource(podcastDir, boardSource.path, boardSource.role)
+  if (!isDeepStrictEqual(marketInput.receipt, marketSource) || !isDeepStrictEqual(boardInput.receipt, boardSource)) fail('第一段來源在正文檢查前漂移')
+  const pack = marketInput.value, board = boardInput.value
+  let verifiedIndex = false
+  const verifiedStocks = new Set()
+  const publicSpeech = String(speech).normalize('NFKC').replace(/[^\S\n]/gu, '')
+  for (const { subject, text } of scopedMarketClauses(publicSpeech, board)) {
+    const claims = dataClaims(text)
+    for (const claim of claims) {
+      const label = subject?.row?.security.name ?? subject?.market ?? '未歸屬市場數值'
+      if (!subject || !Number.isFinite(claim.value) || claim.malformed) {
+        issues.push(`R059 第一段 ${label} 無法核對對象／符號；請改寫`)
+        continue
+      }
+      const prefix = claim.prefix
+      // 承接的是同對象的指標，不把逗號後出現的未知股票／公司默認成前一檔。
+      const localPrefix = prefix.split(/[，,]/u).at(-1)
+      const residual = localPrefix.replace(/本週|本周|這週|這周|這禮拜|本禮拜|本星期|這星期|今天|今日|當日|週累計|累計|收盤|股價|價格|成交金額|成交值|成交|上漲|下跌|變動|報酬|增加|減少|上升|下降|下滑|漲|跌|收|從|从|自|相較|相比|比較|較|比|到|至|年|月|日|號|而|又|了|約|大約|快|小|微|共|合計|達|為|是/gu, '')
+        .replace(/[0-9零〇一二兩三四五六七八九十百千萬\-/.():]/gu, '')
+      if (residual) {
+        issues.push(`R059 第一段 ${label} 承接數值含不明對象／指標；請具名改寫`)
+        continue
+      }
+      let expected = null, change = false
+      if (subject.market) {
+        const rows = pack.rows.filter(row => row.market === subject.market)
+        const closes = new Map(rows.map(row => [row.date, row.index_close]))
+        const first = rows.find(row => row.date === projection.window.session_dates[0])
+        closes.set(projection.window.baseline_date, first.index_close - first.index_change_pts)
+        const period = comparisonPeriod(prefix, projection, [...closes.keys()])
+        const last = rows.find(row => row.date === period?.end)
+        if (period && claim.unit === '點' && /收(?:盤)?/u.test(prefix) && !directionOf(prefix) && !/從|从|自|相較|比/u.test(prefix)) {
+          expected = closes.get(projection.price_as_of)
+        } else if (period && (claim.percent || claim.unit === '點') && /漲|跌|變動|報酬|增加|減少/u.test(prefix)) {
+          const end = closes.get(period.end)
+          const start = period.daily ? end - last.index_change_pts : closes.get(period.start)
+          expected = claim.percent ? (end / start - 1) * 100 : end - start
+          change = true
+        }
+      } else {
+        const row = subject.row
+        const period = comparisonPeriod(prefix, projection, [projection.window.baseline_date, projection.price_as_of])
+        if (claim.percent && period && !period.daily && /漲|跌|報酬/u.test(prefix)) {
+          expected = row.measures.published_return_pct
+          change = true
+        } else if (period && ['元', '塊'].includes(claim.unit) && /收(?:盤)?|股價|價格/u.test(prefix) && !/從|从|自|比|漲|跌/u.test(prefix)) {
+          expected = row.measures.end_close
+        } else if (claim.unit === '億' && /成交(?:值|金額)|成交/u.test(prefix)) {
+          expected = row.measures.turnover_ntd / 1e8
+        }
+      }
+      if (expected === null) issues.push(`R059 第一段 ${label} 數值無法核對指標／比較期間／單位；請改寫`)
+      else if (change ? returnMatches(claim, expected) : near(claim.value, expected, claim.tolerance)) {
+        if (subject.market) verifiedIndex = true
+        else verifiedStocks.add(subject.row.security.stock_id)
+      } else issues.push(`R059 第一段 ${label} 數字／方向與當期來源及比較期間不符`)
+    }
+  }
+  if (!verifiedIndex) issues.push('R059 第一段須有可對上當期 pack 的大盤指數數字；當日廣度不能代替整份週報')
+  for (const [side, ids] of [['強勢', board.board.strong_row_ids], ['弱勢', board.board.weak_row_ids]]) {
+    if (!ids.some(id => verifiedStocks.has(id)) && !/沒有(?:一個|明確的?|清楚的?|足夠的?)?主軸|證據不足/u.test(speech)) issues.push(`R059 第一段 ${side}代表須有可對上當期正式榜的數字；不能只改日期標籤`)
+  }
+  for (const source of [...projection.sources, ...projection.raw_sources]) if (!isDeepStrictEqual(readSource(podcastDir, source.path, source.role).receipt, source)) fail(`第一段來源在正文檢查期間漂移：${source.path}`)
+  return [...new Set(issues)]
+}
+
+export function inspectWednesdayMarketSpeech(options) {
+  try { return inspectMarketSpeech(options) }
+  catch (error) { if (isNativeReadContextError(error)) throw error; return [`R059 第一段來源漂移或無法驗證：${error.message}`] }
+}
+
+END_FILE: podcast/tools/lib/wednesday-market-projection.mjs
+
+END_PACKET: 05-C-checker-market-Q-M-IMAP
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-selection5-full-source-c

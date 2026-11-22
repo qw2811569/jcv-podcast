@@ -1,0 +1,54 @@
+from pathlib import Path
+import json,hashlib,subprocess,datetime,shutil
+R=Path('/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024');M=Path('/home/chenkuichen/app/jcv-podcast');O=R/'podcast/review/system-completion-2026-10-24/closeout-audit';B=M/'podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022';S=O/'superseded-audit-v1';S.mkdir(exist_ok=True)
+for n in ['report.md','matrix.json','selected-authority-pins.json']:
+ if not (S/n).exists():shutil.copyfile(O/n,S/n)
+d=json.loads((O/'matrix.json').read_text());manifest=json.loads((R/'scripts/friday-operator/NATIVE-SOURCE.json').read_text()); paths=['scripts/friday-operator/'+x['path'] for x in manifest['files']]+['scripts/friday-operator/SOURCE.json','scripts/friday-operator/NATIVE-SOURCE.json'];compare=[]
+for p in paths:
+ accepted=subprocess.check_output(['git','show','ee1f967dab3a0c369d6616fac52178a30d437eaf:'+p],cwd=R);old=subprocess.run(['git','show','cc910b80a7b55c195db146f79aa8072fa6e39031:'+p],cwd=R,capture_output=True);now=(R/p).read_bytes()
+ row={'path':p,'cc910_sha256':hashlib.sha256(old.stdout).hexdigest() if old.returncode==0 else None,'accepted_CI6_ee1_sha256':hashlib.sha256(accepted).hexdigest(),'actual_R2_sha256':hashlib.sha256(now).hexdigest(),'R2_equal_CI6_ee1':now==accepted,'cc910_same_as_accepted':old.returncode==0 and old.stdout==accepted};compare.append(row);assert row['R2_equal_CI6_ee1'],p
+active=json.loads((B/'active-state.json').read_text());ci=json.loads((B/'CI-sixth-native-consumer/final-ci-acceptance.json').read_text());assert ci['status']=='PASS_FOUR_SAME_TREE_CI_NATIVE_CONSUMER_AND_CLEANUP';assert active['wholeNativeAccepted']==False
+legacy=json.loads((M/'podcast/review/bug-ledger.json').read_text());cards=[{'id':x['id'],'original_status':x['status'],'latest_stored_review_excerpt':x['reviews'][-1500:],'construction_execution':x.get('construction_execution'),'source_status':'REFRESH_REQUIRED_NOT_CONFIRMED_UNIMPLEMENTED'} for x in legacy['entries'] if x['id'] in [50,56,59,61]]
+outcome=M/'podcast/review/formal-cutover-2026-10-15/cards-r7-final-r6/engineering-r6-final-outcome.json';outcome_data=json.loads(outcome.read_text())
+correction={'schema':'p3-closeout-audit-correction/v1','at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'error':'v1 read R2-carried historical progress/cc910 as latest source authority; failed to read later main continuation','withdrawn':'No longer claim current Native source still has cc910 nextManagerMutationStopped=false or needs repeat reader repair ticket. C11 four historical gaps are not all unimplemented.','history_retained':str(S),'latest_source_authorities':[str(M/'.superpowers/sdd/2026-10-20-p3-completion/progress.md'),str(B/'active-state.json'),str(B/'CI-sixth-native-consumer/final-ci-acceptance.json'),str(B/'native-stage-sixth-20261023/native-install-handoff.md')],'current_native_source_compare':compare,'source_narrow_acceptance':{'B1_B2':active['rootPiB1B2'],'R3':active['R3'],'C1':active['PiC1WireQ2'],'same_injection_fixed':active['rootLatestOriginalForeignProbe']},'CI6':{'head':ci['head'],'tree':ci['tree'],'status':ci['status'],'jobs':ci['jobs'],'native_apply_accepted':ci['nativeApplyOrStagingOrFormalAccepted']},'remaining':'Actual staging owner repo/config/protected/locks and P2 same-source native delivery; original Root TTY/bootstrap/fixture/operator-release/INDEX_ADVANCE/apply/fresh restore/close gates. New H2 full CI separately required after new product deltas.','cards_bounded_refresh':{'read_main_ledger_sha256':hashlib.sha256((M/'podcast/review/bug-ledger.json').read_bytes()).hexdigest(),'rows':cards,'R6_outcome':{'path':str(outcome),'head':outcome_data['head'],'status':outcome_data['status'],'blockingReason':outcome_data['blockingReason'],'offline':outcome_data['offline']},'meaning':'Stored ledger explicitly says decoder and original finally were repaired; R6 blocker was phase6 authority. No fresh mapping of those cards candidate source files to actual R2 was established here; do not label four components unimplemented or automatically redispatch.'}}
+(O/'current-authority-correction.json').write_text(json.dumps(correction,ensure_ascii=False,indent=2)+'\n')
+d['authority_correction']='current-authority-correction.json';d['snapshot_at']=correction['at'];d['native_gates']['NATIVE_B3']='後續B1/B2/R3/C1 source窄接受，R2 Native6/SOURCE28/manifest與CI6 ee1 exact；原cc910 RED只歷史。仍需真staging install及原Root TTY/bootstrap/fixture/Permit/Capture/FD/INDEX_ADVANCE/apply/fresh restore/close native gates。'
+for x in d['legacy_rows']:
+ if x['id'] in [65,66,68,69,70,71]:
+  x['audit_status']='SOURCE_NARROW_ACCEPTED_CI6_PASSED_NATIVE_STAGING_PENDING';x['minimal_unattended_next_step']='沿最新native-install-handoff盤實際P3 owner repo/config/六protected/lock/批准SHA與P2交付；不因cc910舊RED重派reader或已接受B1/B2/R3/C1。';x['true_owner_or_external_dependency']='P3主責實際staging安裝與合法host-local原件、P2 same-source native鏈，然後原native gates；本audit不操作VM。';x['source_status_evidence']=[str(B/'active-state.json'),str(B/'CI-sixth-native-consumer/final-ci-acceptance.json'),str(B/'native-stage-sixth-20261023/native-install-handoff.md')];x['historical_cc910_is_current_defect']=False
+ if x['id']==67:x['source_status_note']='原A2採用BUSY續行屬app獨立source範圍；不可由cc910 native歷史RED推論需要重寫。保原source窄證，真installed/正常未錄caller待驗。'
+ if x['id'] in [10,11,12,13,14,16,31,50,56,59,61]:
+  x['source_status_refresh']='最新bounded主ledger/原R6 outcome顯示decoder/原finally等已有修法，不能一律稱未實作；需要refresh當版cards source接受/納入R2與native適用性。';x['minimal_unattended_next_step']='先refresh原cards owner最新source接受/manifest與實際R2映射，再判是既有修法採用還是殘餘缺口；保signed packet/nonce/cap/原件，不預派四張補碼票。'
+for w in d['deduplicated_worklist']:
+ if w['id']=='A08':
+  w.update(minimum_unattended='按最新native-install-handoff整理真staging owner repo/config/六protected/lock/批准SHA與P2同源交付。後續B1/B2/R3/C1 source已窄接受，R2 Native6與CI6 ee1全同，不重派reader/primitive補碼。',done='實際安裝後走原Root TTY/bootstrap/F5 3600秒fixture、fresh operator-release/data-only preflight/INDEX_ADVANCE/apply/fresh restore/close，真COMMITTED/RESTORED/RELEASED與原生回讀。',external_dependency='P3主責實際staging交付/環境窗口、P2 owner same-source native；新H2四required CI另由root執行，不把CI6借給新H2整樹。',already_done_here='讀main最新progress/active-state/CI6/handoff；逐byte比Native6+SOURCE/NATIVE manifests共8檔與ee1，均同，cc910負件只保歷史。')
+ if w['id']=='A07':
+  w['minimum_unattended']='先refresh原cards owner當版source接受/manifest與R2實檔映射；原R6已有decoder/補簽/finally局部修法，歷史phase6是當時阻點。沒有fresh原件就列待refresh，不確稱四項尚未實作，不自動重派。';w['already_done_here']='讀main主ledger#50/#56/#59/#61與R6 outcome，確認不能將四歷史缺口全當未修；未做當前cards完整source適用性驗收。'
+for cmd in d['command_catalog']:
+ if cmd['id']=='READ-B3-REMAINING':
+  cmd.update(id='READ-NATIVE-INSTALL-HANDOFF',command=f"cat '{B}/native-stage-sixth-20261023/native-install-handoff.md'",source='main最新progress 10/23 00:52與01:12；CI6 final-ci-acceptance與native-install-handoff',effects='只讀已接受source後的實際環境缺件與原native gate，不重跑sudo/systemd或補舊reader。',stop='cc910 RED仍歷史保留；source接受/CI6成功不代真native/staging。')
+for w in d['deduplicated_worklist']:
+ w['commands']=['READ-NATIVE-INSTALL-HANDOFF' if z=='READ-B3-REMAINING' else z for z in w.get('commands',[])]
+for x in d['bundles']:
+ if x['id']=='C14':x['latest_readable_state']='後續B1/B2/R3/C1 source窄接受；CI6 ee1四jobs同樹與native CI consumer真通。R2 Native6及兩manifest共8檔與ee1 exact；原cc910負件只歷史。';x['remaining_done']='真staging owner repo/config/批准SHA/六protected/lock及P2 same-source native交付→原native/staging gates；新H2全樹CI另由root。';x['evidence_paths']=[str(B/'CI-sixth-native-consumer/final-ci-acceptance.json'),str(B/'native-stage-sixth-20261023/native-install-handoff.md')]+x['evidence_paths']
+ if x['id']=='C11':x['remaining_done']='本人native viewer/手機與真卡雙視覺另驗；原cards四歷史子缺口須refresh當版source接受/適用性，不能由legacy狀態斷言全未實作。'
+(O/'matrix.json').write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+r=(O/'report.md').read_text();r='> 稽核更正：v1將cc910舊負件誤當目前source缺陷，已撤回。後續source窄接受、CI6與待native/staging分層見current-authority-correction.json；v1原件保留於superseded-audit-v1。\n\n'+r
+r=r.replace('C11/圖卡與native B3：** 存在與目前3條source線不同的真剩餘工程。先按同signed packet形成cards decoder/補簽/finally/phase6四子缺口及B3逐primitive窄工單，不能只等CI變綠就宣稱73項完工；本audit不派工或改碼。','C11/圖卡與native B3：** 後續native source已窄接受、CI6四job真成功，實際R2 Native6與CI6 ee1相同；剩真staging install/原native gates。cards原四子缺口有局部修法，不確稱未實作，先refresh當版source接受與R2適用性。')
+a='- B3最新cc910b80 root final為wholeB3=REJECT/nativeAllowed=false。原expectedRed明列nextManagerMutationStopped=false；HELD、root replay成功或component suite全綠不能代阻止下一個Load/Ref。精確剩餘工單在P3 main `r2-internal-20261021/R2-remaining-work-order.md`，沒有要求本audit再跑sudo/systemd。'
+b='- cc910b80的REJECT/nextManagerMutationStopped=false只屬歷史負件。main後續B1/B2/R3/C1 source已窄接受，原同注入點已變為停止下一mutation；R2 Native6＋SOURCE/NATIVE manifests共8檔逐byte等CI6 ee1，四job與未改native CI consumer真通。仍未簽實際native/staging：最新native-install-handoff列真owner repo/config/六protected/lock/P2缺件及原Root TTY/F5/apply/fresh restore/close gates。不得重派已修reader，也不得把CI6借給新H2整樹。'
+r=r.replace(a,b)
+# Rewrite action and per-ID summary tables from corrected JSON to avoid stale copies.
+head=r.split('## 去重可執行清單')[0];tail=['## 去重可執行清單','','| 項 | 最小工作 | 對應 | 真外部依賴 |','|---|---|---|---|']
+for w in d['deduplicated_worklist']:tail.append('| '+w['id']+' | '+w['minimum_unattended']+' | '+','.join(w['packages'])+' | '+(w['external_dependency'] or '無')+' |')
+tail+=['','完整exact命令、cwd、source與side-effect界線見matrix command_catalog。','', '## 逐73 ID對照摘要','','| ID | 原狀態 | C包 | native gate | 所需Done |','|---|---|---|---|---|']
+for x in d['legacy_rows']:tail.append('| '+str(x['id'])+' | '+x['original_status']+' | '+','.join(x['related_C_packages'])+' | '+','.join(x['native_gates'])+' | '+x['required_done_evidence'].replace('|','／')+' |')
+tail+=['','所有new_closed仍false；原9歷史窄證不變。65/66/68–71的source窄接受/CI6與待native/staging分層，67維持app獨立範圍。C11相關列source_status_refresh標需refresh，不等於確定未修。','', 'v1舊report/matrix/authority pins保留於superseded-audit-v1，最新選定權威/pins見selected-authority-pins.json與current-authority-correction.json。']
+(O/'report.md').write_text(head+'\n'.join(tail)+'\n')
+pins=json.loads((O/'selected-authority-pins.json').read_text())
+for x in pins:
+ if 'r2-internal-20261021/' in x['path']:x['role']='historical_negative_reference_only_not_latest_source_verdict'
+for p in [M/'.superpowers/sdd/2026-10-20-p3-completion/progress.md',B/'active-state.json',B/'CI-sixth-native-consumer/final-ci-acceptance.json',B/'native-stage-sixth-20261023/native-install-handoff.md',B/'CI-folded-source-root-acceptance.json',outcome,M/'podcast/review/bug-ledger.json']:
+ b=p.read_bytes();pins.append({'path':str(p),'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'role':'latest_authority_read_for_audit_correction'})
+(O/'selected-authority-pins.json').write_text(json.dumps(pins,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps({'native_paths_equal_CI6':len(compare),'source_verdict_corrected':True,'C11':'refresh_required_not_assert_unimplemented','old_audit_preserved':str(S)}))

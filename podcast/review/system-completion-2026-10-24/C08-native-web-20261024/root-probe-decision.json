@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-24T01:51:47.872614+00:00",
+  "scope": "private Drive capability smoke; no real episode acceptance",
+  "decision": "ACCEPT_CAPABILITY_SMOKE_ONLY",
+  "providerOriginalArtifacts": true,
+  "rootIndependentPinnedArtifactChecks": 9,
+  "nativeRemoteChecks": 16,
+  "byteExact": true,
+  "sameOriginalConversation": "owner attestation; independent machine identity not yet established",
+  "normalEpisodeSourceAndRaw3Accepted": false,
+  "files": {
+    "echo": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+    "readback": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X"
+  },
+  "rootDecisionShaInput": "798d4613d10b14c6a1dbad5af3bb42b0e77a774ce460b1cd448caa8dc7888f10"
+}

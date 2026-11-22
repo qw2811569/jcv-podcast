@@ -1,0 +1,30 @@
+{
+  "seed": "f06898bf7cf794b088ac269fea9aa62de4b51d72",
+  "pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/draft.md",
+      "bytes": 10610,
+      "sha256": "8f6ea88c71f4a9e82859afefae7c956ff98c240eafdba68ac242b6b690f1e278",
+      "seed_blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/pins.json",
+      "bytes": 4134,
+      "sha256": "50bc0d2c381fe4798ea46ddacf9baffcecef34acc6c4c2c2fc548903e557d2e9",
+      "seed_blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/root-release.json",
+      "bytes": 2280,
+      "sha256": "73532c29fc6cf2f049b056c78526a069245b93374060f27c7b777fc116f16b30",
+      "seed_blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/UNACCEPTED-run-child-reference.txt",
+      "bytes": 3274,
+      "sha256": "325109f361b96969889942c9eaceac8e0e4545feeb4ac97d8fb752b7b1f3ad34",
+      "seed_blob_exact": true
+    }
+  ],
+  "product_diff_zero": true
+}

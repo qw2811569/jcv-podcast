@@ -1,0 +1,20 @@
+# NOT EXECUTED. Root must refresh formal identity and approve this exact fixed command.
+/usr/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 jcv-dev 'node -e '"'"'const fs=require('"'"'"'"'"'"'"'"'node:fs'"'"'"'"'"'"'"'"'),path=require('"'"'"'"'"'"'"'"'node:path'"'"'"'"'"'"'"'"'),os=require('"'"'"'"'"'"'"'"'node:os'"'"'"'"'"'"'"'"'),cp=require('"'"'"'"'"'"'"'"'node:child_process'"'"'"'"'"'"'"'"');
+const out={kind:'"'"'"'"'"'"'"'"'readonly-local-rclone-config-inventory'"'"'"'"'"'"'"'"',host:os.hostname(),user:os.userInfo().username,observed_at:new Date().toISOString(),provider_operations:0};
+const dirs=(process.env.PATH||'"'"'"'"'"'"'"'"''"'"'"'"'"'"'"'"').split(path.delimiter).filter(Boolean);
+let bin=null;
+for(const dir of dirs){const p=path.join(dir,'"'"'"'"'"'"'"'"'rclone'"'"'"'"'"'"'"'"');try{if(fs.statSync(p).isFile()){fs.accessSync(p,fs.constants.X_OK);bin=fs.realpathSync(p);break;}}catch{}}
+out.rclone_in_this_ssh_PATH=Boolean(bin);out.rclone_binary_path=bin;
+function run(args){const r=cp.spawnSync(bin,args,{encoding:'"'"'"'"'"'"'"'"'utf8'"'"'"'"'"'"'"'"',timeout:10000,maxBuffer:65536,stdio:['"'"'"'"'"'"'"'"'ignore'"'"'"'"'"'"'"'"','"'"'"'"'"'"'"'"'pipe'"'"'"'"'"'"'"'"','"'"'"'"'"'"'"'"'pipe'"'"'"'"'"'"'"'"']});return{exit:r.status,error_code:r.error?.code||null,stdout:r.stdout||'"'"'"'"'"'"'"'"''"'"'"'"'"'"'"'"'};}
+if(bin){
+ const v=run(['"'"'"'"'"'"'"'"'version'"'"'"'"'"'"'"'"']);out.version={exit:v.exit,error_code:v.error_code,line:v.exit===0?(v.stdout.split(/\r?\n/).find(x=>/^rclone v/.test(x))||null):null};
+ const names=run(['"'"'"'"'"'"'"'"'listremotes'"'"'"'"'"'"'"'"']);out.remotes={exit:names.exit,error_code:names.error_code,names:names.exit===0?names.stdout.split(/\r?\n/).filter(x=>x.endsWith('"'"'"'"'"'"'"'"':'"'"'"'"'"'"'"'"')):[]};
+ const c=run(['"'"'"'"'"'"'"'"'config'"'"'"'"'"'"'"'"','"'"'"'"'"'"'"'"'file'"'"'"'"'"'"'"'"']);out.rclone_config={exit:c.exit,error_code:c.error_code,paths:c.exit===0?c.stdout.split(/\r?\n/).map(x=>x.trim()).filter(x=>path.isAbsolute(x)||x.startsWith('"'"'"'"'"'"'"'"'~/'"'"'"'"'"'"'"'"')):[]};
+}
+out.relevant_env_variable_names=Object.keys(process.env).filter(k=>/^(RCLONE_|EP65_EXISTING_RCLONE_|PODCAST_.*(EXCHANGE|DRIVE|RCLONE)|PODCAST_RAW_REMOTE$|PODCAST_ENV_FILE$|PODCAST_WORKSPACE_ROOT$)/.test(k)).sort();
+const file='"'"'"'"'"'"'"'"'/home/chenkuichen/app/jcv-podcast/.podcast-local.json'"'"'"'"'"'"'"'"';
+out.known_config_candidate={path:file,formal_canonical_path_not_previously_proven:true,exists:fs.existsSync(file),matching_key_paths:[]};
+if(out.known_config_candidate.exists){try{const config=JSON.parse(fs.readFileSync(file,'"'"'"'"'"'"'"'"'utf8'"'"'"'"'"'"'"'"'));function keys(obj,prefix='"'"'"'"'"'"'"'"''"'"'"'"'"'"'"'"'){if(!obj||typeof obj!=='"'"'"'"'"'"'"'"'object'"'"'"'"'"'"'"'"'||Array.isArray(obj))return;for(const key of Object.keys(obj)){const p=prefix?prefix+'"'"'"'"'"'"'"'"'.'"'"'"'"'"'"'"'"'+key:key;if(/exchange|drive|rclone|remote|envFile|workspaceRoot/i.test(p))out.known_config_candidate.matching_key_paths.push(p);if(obj[key]&&typeof obj[key]==='"'"'"'"'"'"'"'"'object'"'"'"'"'"'"'"'"')keys(obj[key],p);}}keys(config);if(typeof config.envFile==='"'"'"'"'"'"'"'"'string'"'"'"'"'"'"'"'"')out.known_config_candidate.envFile_path=path.resolve(path.dirname(file),config.envFile);}catch(e){out.known_config_candidate.parse_error_name=e.name;}}
+out.credentials_or_env_values_printed=false;out.env_file_contents_read=false;out.generic_exchange_wiring_proven=false;
+process.stdout.write(JSON.stringify(out,null,2)+'"'"'"'"'"'"'"'"'\n'"'"'"'"'"'"'"'"');
+'"'"''

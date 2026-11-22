@@ -1,0 +1,44 @@
+{
+  "status": "UNACCEPTED_R1_R2_R3_NATIVE_PROGRESS",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "seed": "0cb28e609cd42a850f63243b17bcb0eb0dee9230",
+  "candidate_tree": "15bb826cd85e3125a3cac8f3b830e5ac4ed2956b",
+  "files": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 32579,
+      "sha256": "a3209f1785e0e44a03700cb4b0d0f90fe99bfeee74db58a005b11846e157b56b",
+      "git_blob": "f46c7f6e1eddb1e15f6f30781c809931409535dd"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58",
+      "git_blob": "25673cda228e6ee68587fe6aa3fa882abd18d8ab"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf"
+    }
+  ]
+}

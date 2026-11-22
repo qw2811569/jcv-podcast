@@ -1,0 +1,68 @@
+{
+  "schema": "formal-transport-readonly-readiness-completion/v1",
+  "at": "2026-10-24T17:23:54.344609+00:00",
+  "status": "HELD_FORMAL_TRANSPORT_UNKNOWN",
+  "formal_identity_plan": {
+    "project": "jcv-dev-joyce-20260605",
+    "name": "jcv-dev",
+    "zone": "asia-east1-b",
+    "id": "6713727124463636319"
+  },
+  "no_native_refresh_executed": true,
+  "no_inventory_executed": true,
+  "no_default_key_attempted": true,
+  "credential_values_read_or_printed": false,
+  "SSH_connections": 0,
+  "GCP_calls": 0,
+  "API_calls": 0,
+  "models": 0,
+  "external_checkout_writes": 0,
+  "product_or_test_or_index_edits": 0,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/HELD-readiness.md",
+      "bytes": 2125,
+      "sha256": "58afd4c217cedf55b2f8f98a135ae2c34c5509db7d14d742b22fd86764c81d78"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/formal-identity-refresh-plan.json",
+      "bytes": 2118,
+      "sha256": "da50478a6a285652c9b7c9d1603b70d89e760bf658ad5dafcfa21ad628eb8a56"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/formal-identity-refresh.command.txt",
+      "bytes": 223,
+      "sha256": "e2f8e231025135e24a3086455ac5861e25a131d893ceab1b400dec1849e9ff5f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/pins.json",
+      "bytes": 4358,
+      "sha256": "8f1a6c8e2cb4ef161e82bbdb29fbb49a19a59c64c1e835a64fd011b3b9adb78c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/planned-ssh-argv.json",
+      "bytes": 4110,
+      "sha256": "6e855976a79d2980d21583b0db47e1cb005db49862dc0d5717ad02238dbc2c57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/proposed-readonly-inventory.command.txt",
+      "bytes": 3565,
+      "sha256": "c1a5333321158224c1923ba60d2ba99dea339e559048255fa5be31972758107a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/readiness.md",
+      "bytes": 3924,
+      "sha256": "424bf6056a820e106be7661f0267653c753bd227c4fcd5ef001bbccf3f51a011"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/remote-inventory-payload.js.txt",
+      "bytes": 2565,
+      "sha256": "7d03c5640557908510835dba19132646299a18c36a8108e98400853e47613c93"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/native-claude-entry-proposal-20261024/formal-transport-readonly-readiness/metadata/20261024T172007577370Z/ssh-local-metadata.json",
+      "bytes": 1602,
+      "sha256": "274f43a3c863787b5392931f683ddaaef99892a9213c6f3ff58fb728fd9120e8"
+    }
+  ]
+}

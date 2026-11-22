@@ -1,0 +1,160 @@
+{
+  "schema": "p3-final-fixed-seven-actual-byte-verification/v1",
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+      "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11578,
+      "tracked_exact_count": 11578,
+      "tracked_exact_bytes": 900613704,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "9b455c52b0b70b1f238ec95c0979453de860f9e0b843b66165b78898c6a871de",
+      "allocated_bytes": 933359616,
+      "unique_inodes": 12679,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 2,
+        "exact": 1,
+        "different": 1,
+        "missing": 96
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 16.149644232005812
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+      "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11800,
+      "tracked_exact_count": 11800,
+      "tracked_exact_bytes": 903703657,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "1b7f7912fef58c34279c84eda4f07278ce9cf1ebebdcd6818dc6b9391e91e4b8",
+      "allocated_bytes": 936898560,
+      "unique_inodes": 12908,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 313,
+        "exact": 312,
+        "different": 1,
+        "missing": 0
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 22.408936870051548
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+      "head": "a4bfc8d017a1712dee903116d9261a0ae7bc87b6",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11764,
+      "tracked_exact_count": 11764,
+      "tracked_exact_bytes": 900779063,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "5e5279e11bb4bb2aef94c3be6629016b5079158420ec7f19598abd760328001e",
+      "allocated_bytes": 933666816,
+      "unique_inodes": 12866,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 2,
+        "exact": 1,
+        "different": 1,
+        "missing": 282
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 21.88488744397182
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+      "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11621,
+      "tracked_exact_count": 11621,
+      "tracked_exact_bytes": 900926155,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "1da29350747f2abb2f39ebc769a0dc4850751b7f07d84fb81f321a363185e5ae",
+      "allocated_bytes": 933896192,
+      "unique_inodes": 12721,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 2,
+        "exact": 1,
+        "different": 1,
+        "missing": 139
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 22.991025381023064
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+      "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11911,
+      "tracked_exact_count": 11911,
+      "tracked_exact_bytes": 902988795,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "bb8601e61c33541541d6489a0adbaa30b154bf834a21ee1a9f5d94e43b121332",
+      "allocated_bytes": 936521728,
+      "unique_inodes": 13041,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 224,
+        "exact": 223,
+        "different": 1,
+        "missing": 203
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 24.482811192050576
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+      "head": "9654fd631965667b906b03a342b27307d034ca16",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11900,
+      "tracked_exact_count": 11900,
+      "tracked_exact_bytes": 904091410,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "f5df184d05e2a7181da1cc55de94ae5b779a1aca90a12fe629b33d28b6d1ad3f",
+      "allocated_bytes": 937926656,
+      "unique_inodes": 13030,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 416,
+        "exact": 415,
+        "different": 1,
+        "missing": 0
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 18.11758879502304
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+      "head": "9e9115d0e941db81f0552128d492f6b7f0a827d1",
+      "tracked_working_blob_verification_method": "Streaming SHA1 of Git blob header plus every actual working leaf byte compared with HEAD object ID; mode checked; every required Git blob availability/size checked once in shared commonGit below. No mtime-only shortcut.",
+      "tracked_count": 11704,
+      "tracked_exact_count": 11704,
+      "tracked_exact_bytes": 901771338,
+      "mismatch_count": 0,
+      "canonical_leaf_census_sha256": "86f11b953c653d16bf9478c56d01b6763e2942a9af4521086ea0a7e96650a8fc",
+      "allocated_bytes": 934465536,
+      "unique_inodes": 12812,
+      "hardlink_bytes": 0,
+      "root_review_same_path_copy_counts": {
+        "present": 154,
+        "exact": 153,
+        "different": 1,
+        "missing": 66
+      },
+      "old_review_not_current_in_root_recovery": "Preserved candidate branch/HEAD + exact path; not unique untracked bytes. Never relabel a REJECT seed as accepted source.",
+      "seconds": 18.150718096992932
+    }
+  ],
+  "common_git_blob_availability": {
+    "unique_objects_checked": 9826,
+    "mismatch_count": 0,
+    "mismatches": [],
+    "aggregate_response_sha256": "c4562db60b8745f5b7f84a5783b8a0dc9e08f6695a98ca3719e0f71e9d810d35"
+  },
+  "root_head_at_end": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "end": "2026-10-24T06:09:46.297154+00:00"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "c02-k2-u1-final-test-only-execution/v1",
+  "status": "FAIL_PRESERVED_STOPPED",
+  "command": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 )",
+    "podcast/tools/lib/calendar-source-binding.test.mjs"
+  ],
+  "exit_code": 1,
+  "runtime": {
+    "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "version": "v22.22.2"
+  },
+  "view": "/tmp/c02-u1-view-YOJCTY",
+  "proof_dir": "/tmp/c02-k2-u1-final-ywASP4",
+  "new_prefix": {
+    "bytes": 18411,
+    "sha256": "091a1174d330fc3bfe06f9f278e2ce430830231fea7b6574822937b52b46a741"
+  },
+  "protected_suffix": {
+    "bytes": 15221,
+    "sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a"
+  },
+  "failure": "O16-A-market-census annual market assertion expected TWSE but actual annual fixture market is twse; receipt count remained 15 and parent assertion failed",
+  "missing_receipts": [
+    "O16-A-market-census"
+  ],
+  "no_rerun": true
+}

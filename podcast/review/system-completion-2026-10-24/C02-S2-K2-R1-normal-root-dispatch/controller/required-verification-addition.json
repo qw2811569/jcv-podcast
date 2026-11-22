@@ -1,0 +1,10 @@
+{
+  "reason": "both K2/R1release root_verification points to this exact requiredmetadata; include before Root promptrefreadback",
+  "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/root-verification.json",
+  "bytes": 877,
+  "sha256": "60938db4fd140683c08177054ad9c0ebef19d821456129361c986ba75eae4f67",
+  "new_final_seed": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "remote_exact": true,
+  "product_diff": [],
+  "newsubmit": false
+}

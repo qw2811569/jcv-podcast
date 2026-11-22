@@ -1,0 +1,8 @@
+**R3 覆核完成：REJECT，source 未採用。**
+
+- 原 54 cases 全數 PASS，五個 R2 RED 已轉綠。
+- 另確認 B4 兩項缺陷：舊證據仍可被判為 `resolved`；合法不同網域被誤擋。
+- controller 442/442 回執已核實，未重跑 union。
+- source/reference 首末 pins 一致，歷史負件未改。
+
+報告：`/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/report.md`

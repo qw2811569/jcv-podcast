@@ -1,0 +1,32 @@
+{
+  "observed_at": "2026-10-24T09:39:23.776Z",
+  "request_started_at": "2026-10-24T09:39:21.613Z",
+  "method": "GET",
+  "transport": "existing gh CLI, read-only fallback",
+  "fallback_reason": "GitHub plugin normalized responses omitted head/run timestamps, job runner fields, and Actions check-run details",
+  "command": "gh api repos/qw2811569/jcv-agent-bridge/commits/48110ae0e441e1f9e9148e658ce94f13885f709f/check-runs --jq '{total_count,check_runs:[.check_runs[]|{id,head_sha,name,status,conclusion,details_url,started_at,completed_at,check_suite:{id:.check_suite.id},app:{id:.app.id,slug:.app.slug,name:.app.name}}]}'",
+  "exit_code": 0,
+  "result": {
+    "check_runs": [
+      {
+        "app": {
+          "id": 15368,
+          "name": "GitHub Actions",
+          "slug": "github-actions"
+        },
+        "check_suite": {
+          "id": 106020353842
+        },
+        "completed_at": "2026-10-18T11:30:39Z",
+        "conclusion": "success",
+        "details_url": "https://github.com/qw2811569/jcv-agent-bridge/actions/runs/39123239843/job/117662980240",
+        "head_sha": "48110ae0e441e1f9e9148e658ce94f13885f709f",
+        "id": 117662980240,
+        "name": "fast",
+        "started_at": "2026-10-18T11:28:05Z",
+        "status": "completed"
+      }
+    ],
+    "total_count": 1
+  }
+}

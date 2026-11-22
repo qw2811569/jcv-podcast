@@ -1,0 +1,45 @@
+{
+  "schema": "c11-pi-design-evidence-manifest/v1",
+  "verifiedAfterAt": "2026-10-24T02:01:45.691746+00:00",
+  "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "headBeforeAndAfter": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "method": "Read-only source excerpts and probe original artifacts; SHA256/size and byte comparisons before and after report creation. No tests or probes executed.",
+  "sourceAndReferencePins": [
+    {"path": "podcast/tools/check-card-source-alignment.mjs", "bytes": 139924, "beforeSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283", "afterSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283", "git622fByteExactBeforeAndAfter": true, "reviewedRanges": "imports; decodedHash591-624; scopeExtensionPixelErrors1584-1602; ordinary comparison2482-2512; receipt schema and fixture-related context"},
+    {"path": "podcast/tools/check-card-source-alignment.test.mjs", "bytes": 141297, "beforeSha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b", "afterSha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b", "git622fByteExactBeforeAndAfter": true, "reviewedRanges": "fixture/oracle/import closure1-160; scope tests1650-1875 including assertions1832/1841"},
+    {"path": "podcast/tools/lib/png-rgba-decoder.mjs", "beforeExists": false, "afterExists": false},
+    {"path": "podcast/tools/lib/png-rgba-decoder.test.mjs", "beforeExists": false, "afterExists": false},
+    {"path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.mjs", "bytes": 5169, "beforeSha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046", "afterSha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046", "readScope": "full helper, reference only; not adopted"},
+    {"path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/check-card-source-alignment.mjs", "bytes": 135362, "beforeSha256": "bb795476656971c4fedd1d872faff8f47cb1d0edd9c976129471c938898e0a5d", "afterSha256": "bb795476656971c4fedd1d872faff8f47cb1d0edd9c976129471c938898e0a5d", "readScope": "decoder routing and comparablePixels excerpts/rg callers only"},
+    {"path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.test.mjs", "bytes": 4908, "beforeSha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20", "afterSha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20", "readScope": "hash verification only, not a test-quality endorsement"},
+    {"path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r7-final-r6/engineering-r6-final-outcome.json", "bytes": 3841, "beforeSha256": "41315d136cf969cb6bb3ed452c05b52012918ca900677959a23ec472cb98bf8f", "afterSha256": "41315d136cf969cb6bb3ed452c05b52012918ca900677959a23ec472cb98bf8f", "readScope": "full outcome; REJECT unchanged"}
+  ],
+  "sealedInput": {
+    "directory": "podcast/review/system-completion-2026-10-24/C11-source-applicability-20261024",
+    "artifactManifest": {"path": "artifact-pins.json", "bytes": 9100, "sha256": "9f3c053bc35a42becba5cce38ba91035892283a6414948c8a3ff1a1784e0b2cb", "entriesVerifiedBeforeAndAfter": 54, "mismatchesBefore": [], "mismatchesAfter": []},
+    "pinInheritance": "Every path/size/SHA256 entry in the above exact manifest is incorporated by reference; no fresh CLI run implied.",
+    "keyDocuments": [
+      {"path": "report.md", "sha256": "25d3585a243bc3dd7d44b1ed4fb7cfc3eb29ce0f996b932facd56ed8974e2c"},
+      {"path": "next-ticket.json", "sha256": "18ba9dc85a6b9b6f5aa9bfadcbfac3588655a935bba34288e887c668b27520ee"},
+      {"path": "results.json", "sha256": "f2c4d849f4736311fbe55974e1df511c1a7393223836fea9a985cd50dff14797"},
+      {"path": "source-pins-before.json", "sha256": "4003d4455122a2af44c6c175c054e3ca478e16a5be14b4c7466b7ad17f6be694"},
+      {"path": "source-pins-after.json", "sha256": "a0cb6a6622670897d2bc454d90c5051533350eb12ab4d88dcea57250b458e250"}
+    ],
+    "rawOracle": {"paths": ["scope-ffmpeg-to-pil/ffmpeg.rgba", "scope-ffmpeg-to-pil/pillow.rgba"], "eachBytes": 16, "byteExact": true, "hex": "285a8cffc83c14ff1ea046ffdcc81eff", "sha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa", "equalsPriorCoverHash": true, "dimensions": "2x2"},
+    "receiptPairByteComparisons": {"cases": 7, "allExact": true},
+    "observedCaseExits": {"scope-ffmpeg-to-pil": 1, "scope-no-external-decoders": 1, "verify-ffmpeg-to-pil": 1, "verify-no-external-decoders": 1, "scope-changed-one-channel": 1, "scope-changed-dimensions": 1, "verify-same-pixels-reencoded": 0},
+    "probeSourceReadNotExecuted": true,
+    "diagnosticHelper": "Hash-verified via inherited manifest; relevant original helper implementations were read from current test instead of reading the whole diagnostic derivative."
+  },
+  "context": {"path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md", "bytes": 40065, "sha256": "b8363bc835d6f09204afab2ed8b10c7a7a7e7e7147d3b6e3ec7d43ddf3f55ac9", "checkStatus": "PASS", "revision": 86, "stateSha256": "f862d58d249724f874a3a7b4113150b1b8c08c6b22819b34a330372a266592aa"},
+  "preexistingOutputFilesPreserved": [
+    {"path": "prompt.md", "bytes": 4583, "sha256": "9d1f55f3f92a355f63313d57922c021845f9ad3d3ddf9298f3152728848a4070"},
+    {"path": "invocation.json", "bytes": 272, "sha256": "7d26721bc366ca3c4bf1ee7be1946381403c949c34c187413f145b9df70e4023"}
+  ],
+  "createdReports": [
+    {"path": "report.md", "bytes": 13128, "sha256": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762"},
+    {"path": "report.json", "bytes": 3338, "sha256": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00"}
+  ],
+  "selfHashOmitted": true,
+  "scopeLimit": "No suite, probe, source implementation, model invocation or environment operation. Root-reported 422 closure mapping not independently recomputed. This is design adoption with required modifications, not implementation acceptance."
+}

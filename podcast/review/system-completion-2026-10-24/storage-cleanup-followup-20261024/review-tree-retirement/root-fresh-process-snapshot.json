@@ -1,0 +1,28 @@
+{
+  "scope": "privileged read-only exact two prefixes; no raw argv/env values retained",
+  "euid": 0,
+  "at": "2026-10-24T06:08:38.291680+00:00",
+  "observed_pids": 378,
+  "read_counts": {
+    "cwd": 377,
+    "root": 377,
+    "exe": 208,
+    "cmdline": 377,
+    "environ": 208,
+    "maps": 377,
+    "fd": 3911
+  },
+  "permission_denied": {},
+  "vanished": {
+    "exe": 170,
+    "environ": 170,
+    "cwd": 1,
+    "root": 1,
+    "cmdline": 1,
+    "maps": 1,
+    "fd": 1
+  },
+  "external_matches": [],
+  "known_current_audit_matches": [],
+  "live_argv_input_matches": []
+}

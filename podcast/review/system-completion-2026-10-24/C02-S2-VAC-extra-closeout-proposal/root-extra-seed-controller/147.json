@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "31a83cfc3cd10380f4b8f06447015690cafcf001",
+    "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/dispatch-plan.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574478,
+  "start_utc": "2026-10-24T20:00:30.339887+00:00",
+  "start_ns": 1792872030339898530,
+  "end_utc": "2026-10-24T20:00:30.360388+00:00",
+  "end_ns": 1792872030360406542,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

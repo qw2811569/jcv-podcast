@@ -1,0 +1,1 @@
+/root/.nvm/versions/node/v24.15.0/bin/node --test --test-name-pattern=supervisor\ deadline\ drains\ its\ own\ detached\ descendants podcast/tools/ep64-card-rescue.test.mjs 

@@ -1,0 +1,21 @@
+延續本thread 04:15設計及04:30年度G窄澄清；不是重開大設計、不是source接受。本次只做K正常官方資料路徑的工程診斷，最多讀下列bounded檔，請在約1200中文字內給能直接派Cloud的具體recipe，0 source/test/fixture修改、0產品執行、0新模型/Cloud/VM/CI/network。輸出只回覆，不另生framework或全repo dump。
+
+accepted source root=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024，HEAD84ee22d780edcc1f1f0a15dc93d5d7c6d4645458。
+原完整S2 task_e_6adc3810f44c83238d6aa56664713c4e及K task_e_6adc3f6b7e20832381ce2f4a5c7281f4都READY但作者INCOMPLETE，root 0採用。現已有限分K/V/S/M/T/R/X，不改fullDone。第二K index tree cdf28cec311a797717d8e071458b07e4b48e47d0不是commit，候選在/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-k-20261024。
+候選靜態問題：closure-witness整個v2改rawSHA為canonicalSHA；B錯成calendar-source-binding/v1且只有5keys；required_refs可空只hash；caller binding_ref.bytes未驗；cutoff字串比較。皆未跑動態RED，勿說已有獨立測試。
+
+要把下一票K2-NORMAL限new helper＋prepare-calendar explicit forward branch，舊closure-witness整檔byteexact readonly；run-child/shell與全部雙OS可另後續票，K/fullS2未全接受。K2不能再出mini/toy而沒有真正五officialrefs/receipt/PQ。
+
+允讀：
+1 root/podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md（已採YearView/B literalkeys）
+2 root/.../C02-S2-K-work-order/api-contract.md
+3 root/.../C02-S2-K-work-order/seed-reference-plan.json（五真refs與receipt）
+4 root/.../C02-S2-K-root-dispatch/controller/incomplete-closeout.md
+5 root/podcast/tools/lib/research-mainline-lineage.mjs、prepare-research-mainline-calendar.mjs與lib/closure-witness.mjs
+6 root/.../C02-official-readback-20261024/root-direct-official-source-readback.json（1903B）
+7 closure-authority-audit.json只能按recordkeys/欄位投影，禁止印raw_base64/full183KB。
+
+請只答3件：
+A. 對approved YearView中sources descriptors給具體closed欄位/recordkey/真raw→text與availability/adoptionreceipt連接的最低表示，別改YearView/B頂層；2issuers dateonly publication、真10/24六位retrieved不能降級或倒填；normalimport/profileadoption新receipt應如何正常產生且非owner金融裁示。若schema仍有工程自由，明說欄位由K2定稿，不額外稱既定政策。
+B. 既有read-only哪些exactAPI可驗registry/PQ有效鏈、如何把所有transitive讀檔refs帶入每次fresh census；B政策仍原effective v3，B caller必完整path/bytes/sha。沒有新owner授權block則不要製造block。
+C. 只K2 source normal producer→G→B→pin→fresh reader必跑的最小正常正例及精確負例清單、舊v2不得改。可用真官方5input到隔離fixture10/30原v3需求11/02..06/空appliedexceptions，但不冒已經完成STOCK全鏈（V等仍待）。不要延伸41/43重新審查。

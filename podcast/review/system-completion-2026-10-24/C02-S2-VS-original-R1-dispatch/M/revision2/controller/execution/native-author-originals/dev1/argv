@@ -1,0 +1,1 @@
+/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/lib/trading-checkpoint.test.mjs podcast/tools/collect-candidate-financials.test.mjs

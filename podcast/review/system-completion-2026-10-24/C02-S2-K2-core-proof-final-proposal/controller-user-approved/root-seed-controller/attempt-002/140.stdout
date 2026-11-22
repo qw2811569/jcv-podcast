@@ -1,0 +1,192 @@
+{
+  "schema": "c02-k2-U1-U2-F-exclusive-case-partition/v1",
+  "status": "DRAFT_WAIT_U1_ACTUAL_EXPORTS_AND_ROOT_FROZEN_SEED",
+  "total_finiteIDs": 92,
+  "original89_immutable": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+  },
+  "append3_immutable": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json",
+    "bytes": 3070,
+    "sha256": "261290ccb89203eb4a2d04a4552d63ca438a50c00ed58b17847d03bfd35778a5"
+  },
+  "exact_codes_immutable": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json",
+    "bytes": 17975,
+    "sha256": "1d57d955d02c88c3ce6730d04e3d8cb18eb28068aaa23032c1bf0e2fc9b63af7"
+  },
+  "counts": {
+    "U1": 16,
+    "U2": 37,
+    "F": 39
+  },
+  "owners": {
+    "U1": {
+      "finiteIDs": [
+        "O16-P0",
+        "O16-N1",
+        "O16-N2",
+        "O16-N3",
+        "O16-N4",
+        "O16-N5",
+        "O16-N6",
+        "O16-N7",
+        "O16-A-market-census",
+        "O16-B-status-progress",
+        "O16-C-sameintent-active-progress",
+        "O16-D-alternate-binding",
+        "O16-E-previous-binding",
+        "O16-F-month13",
+        "O16-API-data",
+        "O16-RANGE-generic-Friday"
+      ],
+      "phase": "FINISH_AND_FREEZE_FIRST",
+      "source_of_shared_fixture_exports": "PENDING_U1_ACTUAL_SIGNATURES_IMPLEMENTATION_AND_RECEIPT_OUTPUT_SEAL"
+    },
+    "U2": {
+      "finiteIDs": [
+        "API-triples",
+        "API-deepfreeze",
+        "API-clone",
+        "API-spread",
+        "API-data-only",
+        "API-crossroot",
+        "API-refresh-leaf-data",
+        "PQ-P3-missing",
+        "PQ-P3-drift",
+        "PQ-P2-missing",
+        "PQ-P2-drift",
+        "PQ-BASE-missing",
+        "PQ-BASE-drift",
+        "PQ-Q-v2-missing",
+        "PQ-Q-v2-drift",
+        "PQ-Q-v3-missing",
+        "PQ-Q-v3-drift",
+        "PQ-duplicate-authority",
+        "PQ-missing-authority",
+        "REG-episode-missing",
+        "REG-row-episode",
+        "REG-air-date",
+        "REG-slot",
+        "REG-weekday",
+        "REG-first-inactive",
+        "PATH-view",
+        "PATH-registry",
+        "PATH-import",
+        "PATH-adoption",
+        "AUX-issuer",
+        "AUX-url",
+        "AUX-id",
+        "AUX-receipt-census",
+        "AUX-audit-record",
+        "AUX-raw-text",
+        "AUX-import-entry",
+        "AUX-closed-keys"
+      ],
+      "only_test_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "frozen_U1_unit_blocks": "readonly bytes; U2 only owns its own added executable cases/imports",
+      "shared_fixture": "readonly U1 accepted/frozen actual exports"
+    },
+    "F": {
+      "finiteIDs": [
+        "REF-annual-missing",
+        "REF-annual-drift",
+        "REF-twse_raw-missing",
+        "REF-twse_raw-drift",
+        "REF-twse_text-missing",
+        "REF-twse_text-drift",
+        "REF-tpex_raw-missing",
+        "REF-tpex_raw-drift",
+        "REF-tpex_text-missing",
+        "REF-tpex_text-drift",
+        "PART-only-normal-import.json",
+        "PART-only-profile-adoption.json",
+        "PART-only-registry-snapshot.json",
+        "PART-only-year-view.json",
+        "PART-only-binding.json",
+        "PART-only-intent.json",
+        "PART-delete-PIN",
+        "PIN-contract",
+        "PIN-episode",
+        "PIN-binding-path",
+        "PIN-generation",
+        "TIME-offset-equal",
+        "TIME-cutoff-minus1us",
+        "TIME-import-before-asof1us",
+        "TIME-import-after-adopt1us",
+        "TIME-adopt-after-bound1us",
+        "BUSY-then-drift-retry",
+        "TYPED-date-rollover",
+        "TYPED-root",
+        "TYPED-intent-JSON",
+        "TYPED-annual-parser",
+        "TYPED-invalid-clock",
+        "EFFECT-error",
+        "EFFECT-EEXIST",
+        "EFFECT-typed",
+        "A-raw-drift-companion",
+        "LOCK-parent-regularfile",
+        "LOCK-metadata-writefail",
+        "MISSING-owned-cause"
+      ],
+      "only_test_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "existing_R5_append3": "already real executable tests; preserve exact assertions and add/normalize receipt capture, not claim they were absent",
+      "shared_fixture": "readonly U1 accepted/frozen actual exports"
+    }
+  },
+  "explicit_file_ownership_override": "Original89 old file-map F/API or I/REG-first-inactive labels are historical placement, not changed case semantics; newest root assigns all API/PQ/REG/PATH/AUX to unit U2 and typed/chrono/refs/etc to fence F; original census remains unchanged",
+  "partition_check": {
+    "union_exact92": true,
+    "duplicates": [],
+    "dropped": [],
+    "unknown_ids": [],
+    "case_semantics_changed": false
+  },
+  "source_helper": "readonly R5 frozen candidate/helper final pin provided by root; no K2 source revision in either ticket",
+  "execution_plan": {
+    "author_own_cases_argv_draft": {
+      "U2": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "--test-name-pattern=^C02-S2-K2-U2 finite executable cases",
+        "podcast/tools/lib/calendar-source-binding.test.mjs"
+      ],
+      "F": [
+        "$ACTUAL_NODE_BIN",
+        "--import",
+        "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--test",
+        "--test-concurrency=1",
+        "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+      ]
+    },
+    "selected_case_skips": "Other legacy/U1 tests skipped only by per-author name filter; report truthfully, never claim full5/0skip from selected author footer",
+    "parallel_submit": "Two real Cloud tasks may use same frozen branch/seed only after root release; no local new WT/ref/seed or source mutation now; author paths unit vs fence disjoint",
+    "controller_apply": "After complete native full.diff and author-original recovery, root/single writer applies unit then fence sequentially against exact frozen shared fixture/helper pins",
+    "combined_once": [
+      "$NODE24_BIN",
+      "--import",
+      "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "podcast/tools/lib/closure-witness.test.mjs",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    "do_not_sum_author_footers": true
+  },
+  "ambiguities": [],
+  "pending_before_seed": [
+    "U1 actual shared-fixture exports names/signatures/canonical seal/receipt protocol + test helper pins",
+    "same frozen seed HEAD/tree/branch and readonly helper/API/code/protected pins",
+    "root exact evidence prefixes/author command seal and one submit release per package"
+  ]
+}

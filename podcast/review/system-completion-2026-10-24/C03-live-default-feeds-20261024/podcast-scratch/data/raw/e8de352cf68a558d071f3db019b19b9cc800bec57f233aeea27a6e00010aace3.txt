@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0">
+	<channel>
+		<title><![CDATA[經濟日報：不僅新聞速度 更有脈絡深度]]></title>
+		<link>https://money.udn.com</link>
+		<description><![CDATA[經濟日報每日提供除產業、股市、金融、國際、彭博及專欄等即時財經新聞，並針對重要議題製作去碎片、有脈絡的深度內容，提供解讀、分析、整理、精選專題、專家觀點等，幫助讀者擺脫資訊碎片化的困擾。]]></description>
+		<pubDate>Sat, 24 Oct 2026 08:39:19 +0800</pubDate>
+		<copyright><![CDATA[聯合線上公司著作權所有@copy; udn.com. All Rights Reserved.]]></copyright>
+		<language>zh-TW</language>
+		<ttl>10</ttl>
+				<item>
+			<title><![CDATA[SpaceX 鋪「天羅地網」 台鏈吃補 昇達科、華通等接單出貨動能聚光]]></title>
+			<link>https://money.udn.com/money/story/5612/9834180</link>
+			<pubDate>Sat, 24 Oct 2026 03:02:59 +0800</pubDate>
+			<description><![CDATA[太空霸主SpaceX近期持續加速打造「天羅地網」，太空端部分積極發射新一代V3衛星；地面端陸續取得關鍵頻譜，更傳出將租下全美8萬個行動基地台，加速實現衛星直連手機（D2C）。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834180</guid>
+		</item>
+				<item>
+			<title><![CDATA[新聞透視／馬斯克展雄心 電信業警戒]]></title>
+			<link>https://money.udn.com/money/story/5612/9834165</link>
+			<pubDate>Sat, 24 Oct 2026 03:01:31 +0800</pubDate>
+			<description><![CDATA[SpaceX的野心持續擴大，建立衛星通訊服務星鏈（Starlink）後，開始擴大地面布局。從過往與電信業者策略合作，到現在擁有電信關鍵頻譜，掌握行動基地台，意圖稱霸全球通訊業的態度，讓全球電信業者嚴陣以待。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834165</guid>
+		</item>
+				<item>
+			<title><![CDATA[黃仁勳：記憶體需求不減]]></title>
+			<link>https://money.udn.com/money/story/5612/9834169</link>
+			<pubDate>Sat, 24 Oct 2026 03:01:08 +0800</pubDate>
+			<description><![CDATA[輝達執行長黃仁勳看好記憶體後市，直指供過於求狀況，不太可能在2029年前出現，強調輝達將持續大量採用低功耗雙倍資料率記憶體（LPDDR）及高頻寬記憶體（HBM）。黃仁勳談話為近期受超級循環恐告終疑慮干擾的產業注入信心，為南亞科、華邦電等台廠營運展望打強心針。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834169</guid>
+		</item>
+				<item>
+			<title><![CDATA[颱風攪局 台積電運動會取消 「小禮物」照發 員工特別獎金每人3萬]]></title>
+			<link>https://money.udn.com/money/story/5612/9834162</link>
+			<pubDate>Sat, 24 Oct 2026 02:59:14 +0800</pubDate>
+			<description><![CDATA[薔琵颱風攪局，台積電原定今（24）日舉行運動會，但因天候因素與考量員工安全取消。不過，慰勞全體員工辛勞，例行小禮物（特別獎金）將照常發出還加碼。據了解，台積電內部已發信說明，符合資格員工將每人發3萬元，金額高於去年2.5萬元，是獎金最高的一次，以台積電員工眾多，外界推估獎金總額將超過去年，創新高。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834162</guid>
+		</item>
+				<item>
+			<title><![CDATA[蘋果 iPhone Duo 搶手 IDC 看好稱霸折疊機]]></title>
+			<link>https://money.udn.com/money/story/5612/9834173</link>
+			<pubDate>Sat, 24 Oct 2026 02:58:15 +0800</pubDate>
+			<description><![CDATA[蘋果首款折疊手機iPhone Duo昨（23）日開賣，即使基本價格逾2,000美元（台灣官方價格74,900元起），仍吸引用戶在實體門市排隊，官網預購訂單已排到明年1月底。儘管這款手機面臨供貨吃緊、應用程式支援等考驗，但研調機構IDC仍預期，蘋果明年將擠下三星電子與華為，成為折疊機霸主。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834173</guid>
+		</item>
+				<item>
+			<title><![CDATA[科技三巨頭傳付千億 包載板產能 帶動欣興、景碩、南電加速擴廠]]></title>
+			<link>https://money.udn.com/money/story/5612/9834192</link>
+			<pubDate>Sat, 24 Oct 2026 02:28:06 +0800</pubDate>
+			<description><![CDATA[英特爾、輝達與超微三大科技巨頭為了確保人工智慧（AI）供應鏈產能，業界傳出三強已付出總額逾新台幣千億元訂金，預定高階載板廠長期產能，但IC載板三強欣興、景碩與南電積極擴產以改善供應鏈瓶頸。今年載板大廠已宣布將投資建廠規模創下新高，累計達到1,612億元的新紀錄。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834192</guid>
+		</item>
+				<item>
+			<title><![CDATA[載板廠發展高階產品 面臨材料瓶頸]]></title>
+			<link>https://money.udn.com/money/story/5612/9834199</link>
+			<pubDate>Sat, 24 Oct 2026 02:24:47 +0800</pubDate>
+			<description><![CDATA[載板廠近期投資中高階產能集中台灣，但高階載板仍面臨關鍵材料瓶頸，特別受限於日系材料與設備供應鏈。研究機構數據顯示，台灣ABF載板市占居全球首位，預期AI與高速運算持續推升載板規格升級，載板龍頭欣興、景碩、南電以及臻鼎積極發展相關領域。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834199</guid>
+		</item>
+				<item>
+			<title><![CDATA[研調機構看淡PC出貨量]]></title>
+			<link>https://money.udn.com/money/story/5612/9834201</link>
+			<pubDate>Sat, 24 Oct 2026 02:24:05 +0800</pubDate>
+			<description><![CDATA[PC價格漲勢不停，電腦產業下半年出貨量持續下滑。研調機構Counterpoint Research指出，今年第3季全球PC出貨量季減13.8%、年減21%，降至5,700萬台，預期第4季全球PC出貨量還將年減27%。市場憂心除了衝擊品牌廠華碩、宏碁，也影響相關PC代工廠業績。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834201</guid>
+		</item>
+				<item>
+			<title><![CDATA[台塑化：柴油供給仍吃緊 預估俄國煉油廠產品回流市場有限]]></title>
+			<link>https://money.udn.com/money/story/10871/9834204</link>
+			<pubDate>Sat, 24 Oct 2026 02:22:23 +0800</pubDate>
+			<description><![CDATA[美、俄柴油協議生效，引發市場關注國際柴油價格後續走勢。台塑化觀察，因俄羅斯煉油廠受損嚴重，短期內難以大幅增加柴油供給，俄羅斯柴油回流國際市場，尚不足以扭轉全球供需結構，預期柴油供給持續緊張、煉製利差仍有支撐。法人認為，台塑化柴油外銷比重高，國際柴油供應緊缺格局不變下，煉製利差有望維持高檔，支撐後續獲利表現。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/10871/9834204</guid>
+		</item>
+				<item>
+			<title><![CDATA[台塑化探勘美天然氣 加快速度]]></title>
+			<link>https://money.udn.com/money/story/10871/9834208</link>
+			<pubDate>Sat, 24 Oct 2026 02:18:33 +0800</pubDate>
+			<description><![CDATA[台塑化持續拓展美國能源及石化原料布局，一方面持續投入美國天然氣探勘，逐步擴大上游能源事業；另一方面，推進乙烷裂解爐改造工程，預計明年第一季導入乙烷進料，藉由降低乙烯生產成本，提升競爭力。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/10871/9834208</guid>
+		</item>
+				<item>
+			<title><![CDATA[鴻海砸 391 億 擴大海外製造 增資法、星、捷克等三家子公司]]></title>
+			<link>https://money.udn.com/money/story/11162/9834210</link>
+			<pubDate>Sat, 24 Oct 2026 02:18:00 +0800</pubDate>
+			<description><![CDATA[鴻海昨（23）日公告增資旗下三家子公司，合計金額12.03億美元（約新台幣391.57億元）。外界推測主要用於擴增相關市場的人工智慧（AI）伺服器產能，在全球AI伺服器持續穩居龍頭地位。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/11162/9834210</guid>
+		</item>
+				<item>
+			<title><![CDATA[鴻海加碼中歐 深化在地布局]]></title>
+			<link>https://money.udn.com/money/story/11162/9834212</link>
+			<pubDate>Sat, 24 Oct 2026 02:15:31 +0800</pubDate>
+			<description><![CDATA[鴻海新增對捷克子公司增資，市場推測是為擴大在當地生產量能。鴻海2000年投資捷克設廠，主要營運據點在Pardubice以及Kutná Hora兩個地區，鴻海是捷克第二大出口企業，捷克也是鴻海在歐洲重要據點之一，在當地就擁有逾5,000名員工。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/11162/9834212</guid>
+		</item>
+				<item>
+			<title><![CDATA[搶吃台積電擴廠商機 伊藤忠買永日建機 51%股權]]></title>
+			<link>https://money.udn.com/money/story/5612/9834109</link>
+			<pubDate>Sat, 24 Oct 2026 01:24:40 +0800</pubDate>
+			<description><![CDATA[日媒報導，日本伊藤忠商事將在今年底前，收購日立建機旗下台灣銷售子公司永日建設機械的多數股權，在台積電等晶片廠持續於台灣擴廠之際，搶攻台灣的工程機械需求商機。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834109</guid>
+		</item>
+				<item>
+			<title><![CDATA[酷澎中信帳戶支付 上線]]></title>
+			<link>https://money.udn.com/money/story/5612/9834113</link>
+			<pubDate>Sat, 24 Oct 2026 01:23:24 +0800</pubDate>
+			<description><![CDATA[美商Coupang酷澎提供顧客更多元、便利的線上購物付款選擇，宣布即日起全新推出「中國信託帳戶支付」服務，首次使用中國信託帳戶支付購買「火箭速配」商品，單筆滿500元即可享限量名額現折50元。雙方期待透過此次合作進一步拓展帳戶支付應用場景，讓消費者在日常網購中享有更多元的付款選擇。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834113</guid>
+		</item>
+				<item>
+			<title><![CDATA[企業生日快樂／創泓 資安專家 拚未來商機]]></title>
+			<link>https://money.udn.com/money/story/5612/9833788</link>
+			<pubDate>Sat, 24 Oct 2026 01:01:58 +0800</pubDate>
+			<description><![CDATA[創泓科技成立剛滿15周年，從創立開始，營收就以年年成長20%展現亮眼成績。近幾年持續拓展新業務，多角化經營，創辦人兼董事長黃健寧表示，加值服務以及領先趨勢研發，是創泓發展至今的兩大利器，以提供更高的價值來取得客戶的信任以及黏著度，同時也能獲得原廠信賴，拿下更多代理權。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9833788</guid>
+		</item>
+				<item>
+			<title><![CDATA[企業生日快樂／創泓顧問式銷售 打破框架]]></title>
+			<link>https://money.udn.com/money/story/5612/9833832</link>
+			<pubDate>Sat, 24 Oct 2026 00:58:47 +0800</pubDate>
+			<description><![CDATA[創泓科技董事長兼創辦人黃健寧回憶起創業初衷，是對新趨勢的熱情及敏銳度。黃健寧是電子工程背景，對電腦頗有興趣，他出社會時正好遇到網路.com時代，他回憶，網路熱潮就像現在的AI時代，很多新技術出來改變社會與經濟，是一個新時代的開始，市場上很多熱錢，許多人有一點小技術就出來開公司。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9833832</guid>
+		</item>
+				<item>
+			<title><![CDATA[企業生日快樂／創泓無人載具防護 長線需求旺]]></title>
+			<link>https://money.udn.com/money/story/5612/9833830</link>
+			<pubDate>Sat, 24 Oct 2026 00:58:28 +0800</pubDate>
+			<description><![CDATA[創泓創辦人暨董事長黃健寧看好未來企業整體戰略必有資安的一環。透過導入AI，將衍生更多需求及解決方案，創泓將持續觀察AI時代資安需求，找尋適當的解決方案；在無人載具部分，以推動去紅供應鏈的關鍵零組件為主，除打入無人機外，也包括無人船、機器人及機器狗。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9833830</guid>
+		</item>
+				<item>
+			<title><![CDATA[長鑫最快2027年躍全球DRAM三哥 南亞科現在不用怕？真正交鋒時間曝光]]></title>
+			<link>https://money.udn.com/money/story/5612/9834200</link>
+			<pubDate>Fri, 23 Oct 2026 23:16:34 +0800</pubDate>
+			<description><![CDATA[她進一步指出，長鑫主要的市場是中國，南亞科卻專攻「非中國」市場，就產品本質、目標市場，兩家業者不盡相同，「而且，南亞科買得到EUV（極紫外光微影設備），我認為中長期來看，它的競爭力會提升。」更重要的是，從長鑫的策略藍圖來看，它真正鎖定的競爭對手，是美光、SK海力士、三星等前三大記憶體原廠，而非市場「老五」南亞科。「長鑫的戰略目標，是將DRAM產量供給中國各大品牌，讓中國（的記憶體）自給自足，」吳金榮說，「再來，是躋身全球前三大DRAM供應商！」「長鑫非常aggressive（積極），而它對標的競爭者，應該是美光，」一名資深產業分析師也向我們提出類似觀察，長鑫、南亞科，是屬於兩條不同賽道的記憶體廠，並不適合放在一起比較。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834200</guid>
+		</item>
+				<item>
+			<title><![CDATA[公司曾連虧15年、慘到做垃圾桶　王永慶外孫的光通訊之戰]]></title>
+			<link>https://money.udn.com/money/story/5612/9834186</link>
+			<pubDate>Fri, 23 Oct 2026 23:13:04 +0800</pubDate>
+			<description><![CDATA[「Breaking Wave（破浪前行）！」在近兩百人歡呼聲下，大眾控股的第一座馬來西亞廠，在今年十月十五日，正式開幕。這天的馬來西亞，籠罩鄰國飄來的煙霾，馬國上上下下，都在等待撥雲見日；這個心情，恰好呼應這家一九七九年成立、前稱叫「大眾電腦」的老牌電子廠，期盼用眼前這座新工廠，抓住AI光通訊商機，迎來歷史性的大翻轉。然而，陽光，似乎已提前灑落在該公司二代接班人、大眾控股董事長簡民智身上。四十七歲的他，打從他克服懼怕、按下擴張鍵的那一刻，縈繞他長達二十一年的烏雲，正逐漸散去。他的外公是「經營之神」王永慶，大眾更一度是全球最大的主機板廠，顯赫家世加上大公司，理應信心滿滿，他為何會「懼怕」擴張？甚至視之為心魔、恐懼的來源？]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834186</guid>
+		</item>
+				<item>
+			<title><![CDATA[明天想逛百貨注意！薔琵颱風假第2天 新光、SOGO等多家下午兩點才開門]]></title>
+			<link>https://money.udn.com/money/story/5612/9834127</link>
+			<pubDate>Fri, 23 Oct 2026 22:58:09 +0800</pubDate>
+			<description><![CDATA[受薔琵颱風影響，北部地區百貨公司及購物中心陸續宣布調整營業時間。24日部分百貨將延後至下午2點開門，包括新光三越桃園以北九家分店、遠東SOGO多家館別、台北101購物中心及觀景台、京站等；宏匯廣場則調整為中午12點開始營業。民眾出門購物前，建議先確認各館最新公告，以免撲空。]]></description>
+			<guid isPermaLink='false'>https://money.udn.com/money/story/5612/9834127</guid>
+		</item>
+			</channel>
+</rss>
+<!-- xml/xml-rssfeed --><!-- default cache: Sat, 24 Oct 2026 08:59:19 +0800 -->

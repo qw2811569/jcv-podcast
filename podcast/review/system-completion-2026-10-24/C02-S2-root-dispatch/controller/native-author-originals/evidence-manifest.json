@@ -1,0 +1,76 @@
+{
+  "schema": "c02-s2-source-evidence-manifest/v1",
+  "status": "INCOMPLETE",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/REPORT.md",
+      "bytes": 1892,
+      "sha256": "2b598f146e88908650cd632a1f5aaee92454d6f716260bf2426e04581d237ca3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/actual-command.json",
+      "bytes": 542,
+      "sha256": "0535f4cc80edd2be297ab5f26e101db8729f5ae1a78d085a3b7a270b2b1d887d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/case-results.json",
+      "bytes": 769,
+      "sha256": "c8ba1205c8efb89b3f0390716f594bac8fc07544f5b113c7cee759221a438694"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/effect-census.json",
+      "bytes": 395,
+      "sha256": "9d412fc0731e42e31158f654dae4eff1b7d32cf604b7c21017b594464be6b04e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/raw/new-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-source/raw/new-tests.stdout",
+      "bytes": 1272,
+      "sha256": "7c3a3ee2376c5fd52d9a114bf5e3d5c8276493c5ae0160b685e0d8131e4e71b1"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 13570,
+      "sha256": "67164c911654cd0419d85dd488e5bc567ef8adda196073de10a8aae73de1bfba"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 2730,
+      "sha256": "9469558b6460caa540b2d76f885bbadf47bb5734c859d776106eaddabfba2728"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 796,
+      "sha256": "60613649f6aae13cd60e939a063e0e09c33d2b47dea5708f983d21043c9cbf41"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 1026,
+      "sha256": "610a94227417fc143e1177757bc7193220c2d2fb5a799c5e0f50e35edb0cf11d"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 469,
+      "sha256": "e68ba308b81a06ac4ce37b2ce28571b7d358e778c911585b4d23dfa0b6595dee"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 357,
+      "sha256": "8515d8d0d26d9f02dbf26d44603a068eb00ec9aa792b2c39baf7290bc898bf15"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 398,
+      "sha256": "d878f5787cbe488203c310b28c2bad5fd05c13b11e259a8a78156f5f608613cf"
+    },
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "bytes": 5346,
+      "sha256": "ab1d94f912f2fa691fce9332d8b87b81004189053e39248273f136118f4c28e1"
+    }
+  ]
+}

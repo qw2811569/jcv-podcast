@@ -1,0 +1,152 @@
+{
+  "schema": "c08-preparation-api-contract-correction/v1",
+  "at": "2026-10-24T02:02:53.527762+00:00",
+  "status": "OWN_DOCUMENTATION_FIXED_SOURCE_UNCHANGED",
+  "originalArtifacts": [
+    {
+      "path": "remaining-native-web-work-order.md",
+      "bytes": 12379,
+      "sha256": "b2bed52f0460bf94f7f0eb82708993709ee1f9a236f89cf6a22aa17e10140c62",
+      "preserved": "superseded-preparation-v1/remaining-native-web-work-order.md"
+    },
+    {
+      "path": "next-native-packet-proposal.json",
+      "bytes": 7516,
+      "sha256": "2b5f333a2103b60ef5eaa0e830197ff12f9050e211d9bad1cc967d9eac60d5c7",
+      "preserved": "superseded-preparation-v1/next-native-packet-proposal.json"
+    },
+    {
+      "path": "native-web-planning-artifact-pins.json",
+      "bytes": 1588,
+      "sha256": "51abdf5ed12b8ce130878d07af7ea621b1d14345ed44bb51d8964197ee1d635b",
+      "preserved": "superseded-preparation-v1/native-web-planning-artifact-pins.json"
+    }
+  ],
+  "negative": {
+    "oldAllowlist": [
+      "CANDIDATE_STAGED",
+      "NOOP_SAME_INTENT",
+      "RESUMED_COMPLETE"
+    ],
+    "actualNewAndPartialReturn": "CANDIDATE_STAGED_FOR_REVIEW",
+    "oldPredicateRejectsActualSuccess": true,
+    "kind": "static documentation contract mismatch, no live stage invoked"
+  },
+  "actualContract": {
+    "exportWebNormalPacket": {
+      "params": [
+        "enabled",
+        "podcastDir",
+        "outputRoot",
+        "protectedRoots",
+        "source inspection options"
+      ],
+      "successStatus": "PACKET_STAGED",
+      "disabledStatus": "DISABLED_BY_DEFAULT",
+      "other": "source/authority WAITING or reject statuses passed through; no writes on source/authority wait"
+    },
+    "readWebNormalPacket": {
+      "params": [
+        "stagingRoot",
+        "episode",
+        "packetId"
+      ],
+      "success": "returns manifest, no success status field; schema+packet_id+full files verified; throws on drift"
+    },
+    "stageWebNormalRaw3": {
+      "params": [
+        "enabled",
+        "podcastDir",
+        "outputRoot",
+        "protectedRoots",
+        "packetId",
+        "raw3",
+        "parentDigest",
+        "requestId",
+        "now",
+        "mode",
+        "actor",
+        "replay",
+        "faults"
+      ],
+      "newOrPartialCompleteStatus": "CANDIDATE_STAGED_FOR_REVIEW",
+      "partialDiscriminator": "resumed: true; new resumed:false",
+      "completedExactRetryStatus": "NOOP_SAME_INTENT",
+      "journalEventsNotApiStatus": [
+        "CANDIDATE_STAGED",
+        "RESUMED_COMPLETE"
+      ],
+      "productionCommandOmitsFaultsActorReplayNowOverride": true
+    },
+    "readNormalLineage": {
+      "params": [
+        "podcastDir",
+        "episode",
+        "airDate",
+        "slotType"
+      ],
+      "successStatus": "LINEAGE_READ"
+    },
+    "planCanonicalCutover": {
+      "params": [
+        "podcastDir",
+        "stagingRoots",
+        "episode",
+        "airDate",
+        "slotType"
+      ],
+      "noCandidateStatus": "WAITING_CANDIDATE_LINEAGE",
+      "candidateStillWaitingStatus": "WAITING_CANONICAL_LINEAGE_BINDING",
+      "canonicalConsumerEnabled": false
+    },
+    "cliCheckBrief": {
+      "flags": [
+        "--podcast-dir",
+        "--episode",
+        "--phase",
+        "--check"
+      ],
+      "phaseValues": [
+        "research",
+        "writing"
+      ],
+      "sameAsPreparedCommand": true
+    },
+    "cliCheckStaged": {
+      "flags": [
+        "--podcast-dir",
+        "--episode",
+        "--phase",
+        "--check"
+      ],
+      "phaseValues": [
+        "research",
+        "writing"
+      ],
+      "sameAsPreparedCommand": true
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "exact622fBlob": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13566,
+      "sha256": "0b8a7ecbdbc030533e3b77c1d366d5c4b596f746580c2b510b91c9b897b5eb5a",
+      "exact622fBlob": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+      "exact622fBlob": true
+    }
+  ],
+  "normalAuthorOrStageExecuted": false,
+  "authorityProvisionExecuted": false,
+  "providerUploadExecuted": false
+}

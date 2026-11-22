@@ -1,0 +1,1779 @@
+{
+  "schema": "p3-A03-ep53-advice-ep66-manuscript-map/v1",
+  "at": "2026-10-24T01:14:30.218849+00:00",
+  "scope": "readonly editorial evidence comparison, not rewrite or new preference ruling",
+  "episode": "ep66",
+  "slot": "fri",
+  "script": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+    "bytes": 14155,
+    "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+  },
+  "original_G_ids": 31,
+  "rows": [
+    {
+      "id": "G01",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 634,
+        "topic": "自保旁白（十次以上）",
+        "decision": "**全刪，界線只寫進研究包**，正文一句都不留"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 153
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 59,
+          "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 61,
+          "text": "那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "限制寫成初估/時間/里程碑的正面事實，未用「查不到/我手上沒有資料」反覆自保；這不表示已核其全部財經事實。",
+      "pending_real_recording_comparison": "聽是否本人仍需把來源旁白刪掉；保日期/目標/未交貨等必要界線。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G02",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 635,
+        "topic": "每段對仗收束句",
+        "decision": "**偶爾吐槽，不用每次都吐槽；不要把不知道的事情一直揭露**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 154
+      },
+      "EP66_on_page_status": "條件採用，不硬加吐槽",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 39,
+          "text": "這週最有辨識力的提醒，是勤誠跟弘塑；台表科跟著大盤退，達發跟至上則比較撐得住。五檔分開看，才知道上週哪個判斷有用，哪個還沒有看出差別。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 107,
+          "text": "所以回到開場那一題。大部分股票一起跌的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，講不講得出台上展示的那套東西，什麼時候交到客戶手上。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "未每段套格言或硬塞吐槽，收在五檔差異、競爭與下一驗證點；沒有本人當下情緒就不發明笑話。",
+      "pending_real_recording_comparison": "記實錄自己加的反應，分清哪句原稿/哪句自發；不以吐槽數量作KPI。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G03",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 636,
+        "topic": "主題句重複兩次",
+        "decision": "**可以，但第二次要換句話說**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 173
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 27,
+          "text": "那 AI 機房的電源，八月就有消息了，為什麼這週才值得拿出來講？"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 53,
+          "text": "前面留了一個問題：電源八月就有消息，為什麼這週才講？八月出來的是輝達的路線圖，跟光寶的元件消息；十月中，台達電把整套配置搬上台展示。這禮拜三，二十一號，輝達在柏林的 GTC 大會又發表了一套東西，叫 DSX POD。下禮拜兩家都要開第三季法說，剛好可以聽聽看，交期跟營收講到哪裡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 65,
+          "text": "所以這週值得講的，除了電壓的路線圖，還有整套東西怎麼交。電源廠賣的東西，會從一顆一顆的電源供應器，變成一整櫃的系統；比的不只誰的電源效率高，還有誰能把電、冷卻、運算一起接好、測好、準時交。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 107,
+          "text": "所以回到開場那一題。大部分股票一起跌的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，講不講得出台上展示的那套東西，什麼時候交到客戶手上。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "同一「八月有消息為何本週才講」先提問、再用事件差別回答，末段換成營益率/客戶交貨兩個判準回扣，非逐字重播。",
+      "pending_real_recording_comparison": "聽回扣有無被跳過/改寫，是否因重複而拖慢。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G04",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 637,
+        "topic": "生活開場",
+        "decision": "見 #31（本項後被 #28、#31 取代）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 198
+      },
+      "EP66_on_page_status": "已被取代",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 1,
+          "text": "大家好，歡迎收聽韭菜之聲，我是奎叔。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 3,
+          "text": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "原生活開場規則已由#31/§13.21更正；只固定招呼再進當集，沒有代寫生活經驗。",
+      "pending_real_recording_comparison": "生活開場有無由本人自發加入只作記錄，不拿來預測下集。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G05",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 643,
+        "topic": "開獎帶不帶自己部位",
+        "decision": "**只帶有戲的兩三檔**（判斷與部位相反、或當週真有動作的）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 165
+      },
+      "EP66_on_page_status": "條件未強套",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 31,
+          "text": "上禮拜五「下週誰先表態」的五檔，也來對一下。都從十六號收盤，算到昨天二十二號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 33,
+          "text": "台表科，上週講追高別上，這四天跌了兩趴七，跟大盤跌兩趴多差不多。沒追有躲過下跌，但這一筆沒有特別突出。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 35,
+          "text": "勤誠跟弘塑，上週提醒流出要避。勤誠跌了八趴四，弘塑跌了九趴四，跌幅比大盤深了一大截。這兩檔，避開的方向有對上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 37,
+          "text": "達發跟至上，上週說看戲，別當佈局。達發跌零點六趴，至上跌零點四趴，沒有往上走，卻都比大盤抗跌。所以這兩檔不能跟勤誠、弘塑一起當成明顯走弱。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 109,
+          "text": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "五檔是前週公開提醒的回顧，不是新增五個本人部位；緯創持股揭露有原句。沒有「判斷與部位相反」真案例就不湊兩三檔戲劇。",
+      "pending_real_recording_comparison": "將實錄提到的真部位另對本人交易來源；缺新交易不從說法推定。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G06",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 644,
+        "topic": "認錯段落長度",
+        "decision": "**看錯得有多重**；錯得離譜就拆，小錯一句"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 166
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 29,
+          "text": "先對上禮拜。手上還沒放進股市的錢，上禮拜的方向是先留現金。這四天，放現金的報酬是零；組裝的鴻海、廣達、緯創、緯穎四家平均漲一趴；材料的台光電、台燿、聯茂，加上載板的欣興、南電、景碩，六家平均跌將近四趴。現金少賺了組裝那一趴，躲掉了材料載板那四趴。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 33,
+          "text": "台表科，上週講追高別上，這四天跌了兩趴七，跟大盤跌兩趴多差不多。沒追有躲過下跌，但這一筆沒有特別突出。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 35,
+          "text": "勤誠跟弘塑，上週提醒流出要避。勤誠跌了八趴四，弘塑跌了九趴四，跌幅比大盤深了一大截。這兩檔，避開的方向有對上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 37,
+          "text": "達發跟至上，上週說看戲，別當佈局。達發跌零點六趴，至上跌零點四趴，沒有往上走，卻都比大盤抗跌。所以這兩檔不能跟勤誠、弘塑一起當成明顯走弱。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 39,
+          "text": "這週最有辨識力的提醒，是勤誠跟弘塑；台表科跟著大盤退，達發跟至上則比較撐得住。五檔分開看，才知道上週哪個判斷有用，哪個還沒有看出差別。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "少賺組裝與避開材料分開；台表科沒有特別突出、達發/至上相對抗跌，不把五檔一起寫命中或一起寫錯。小差異短交代，沒有虛構大失誤。",
+      "pending_real_recording_comparison": "聽本人是否把小錯加重或認錯改成自嘲；此表不結算正式命中率。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G07",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 645,
+        "topic": "在節目上承認方法有洞",
+        "decision": "**要，原樣保留**（不用逐一補下一步）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 167
+      },
+      "EP66_on_page_status": "條件採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 105,
+          "text": "改判點在電源這一組。如果兩場法說都只講願景，電源這兩家下禮拜卻還是漲得比組裝四家多，代表市場在意的不只是出貨跟利潤，我把組裝排在電源前面的這個順序，就要修。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "保留排序可能要修的條件，沒有把「市場在意不只出貨利潤」抹掉。這是方法邊界，不冒稱本人已實際認錯。",
+      "pending_real_recording_comparison": "核這個反證條件是否原樣保留；不強迫每處另補一步。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G08",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 646,
+        "topic": "強判斷怎麼下",
+        "decision": "**先數據再下判斷**（成交值一週掉三分之一 → 才講賣方枯竭）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 155
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 5,
+          "text": "這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 7,
+          "text": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 11,
+          "text": "外資的買賣方向有分歧，組裝這週相對抗跌。跌得比較重的，像上櫃做銅箔基板的台燿跌了一成二，上市做網通交換器的智邦跌了一成。接下來我想驗的是，組裝廠出貨變多，有沒有真的多賺到錢。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 83,
+          "text": "股價這邊，這四天台達電跌了四趴半，光寶跌了三趴多，我沒有因為跌就把它們往前排。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 87,
+          "text": "第一，交期。台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 89,
+          "text": "第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 91,
+          "text": "第三，賺不賺得到。看公司有沒有把新產品對毛利的影響拆出來講；拆出來的數字才算八百伏特的貢獻，整體毛利率的變化算不到它頭上。整合搬進工廠以後，測試、安裝、保固的成本落在誰身上；再看庫存跟應收帳款，是不是先堆高。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 93,
+          "text": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "先呈現市場/買盤/相對強弱，再提出組裝利潤驗證；電源排序用三個可核條件，而非從展示直接推買進。",
+      "pending_real_recording_comparison": "聽數據與判斷順序是否調換；新臨場數字須另對原料。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G09",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 652,
+        "topic": "八萬筆股票日回測（量比≥3×＋當沖率≥40%）",
+        "decision": "**當週有觸發才講**，不做常設欄位"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 168
+      },
+      "EP66_on_page_status": "條件未使用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "本稿沒有引用八萬筆回測/量比3倍/當沖40%條件；未核當週觸發資料，不能把未出現寫成「本週無觸發」。",
+      "pending_real_recording_comparison": "僅若錄音臨場提出觸發，再沿真回測原件查；不為填表新增單元。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G10",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 653,
+        "topic": "「跟自己比不是跟別人比」推到全部指標",
+        "decision": "**看情況，當集決定**（兩種都算好放研究包）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 174
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 71,
+          "text": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 99,
+          "text": "最接近現金的，還是組裝，緯創跟鴻海。組裝要再往前一格，看緯創第三季財報，營益率有沒有比第二季高。反過來，下禮拜外資如果在上市連兩天賣超緯創，而且緯創股價落後加權超過三個百分點，組裝就退回去，跟材料排在同一層。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "美超微只同公司前財測對照；台灣ODM不跨模式套其毛利；台達/光寶比的是不同里程碑，緯創則比自身前季營益率。",
+      "pending_real_recording_comparison": "聽是否又把展示/元件合格講成跨公司技術排名或比較不同口徑。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G11",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 654,
+        "topic": "歸母淨利反推（EP45 三集瑞式）",
+        "decision": "**每次估值都做**——一定要給「這個價格在要求公司做到什麼」"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 156
+      },
+      "EP66_on_page_status": "限縮題目，未完成個股估值反推",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 25,
+          "text": "國際這邊，聯準會美國時間二十七、二十八號開會，結果出來是台灣二十九號清晨。它影響的是美國公債殖利率；殖利率往上，明年後年才賺得到的錢，折回今天就更不值錢，估值高的股票比較敏感。可是利率高低，看不出哪一家先出貨，所以今天這個題目，我不拿利率當判斷的依據。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 47,
+          "text": "另外是台積電能不能站回兩千五百五十。台積電二十二號收兩千三百八十五，還沒站回去。外資二十一號在上市小幅買超一天，隔天又賣了八百多億。估值比較高的 AI 硬體股，我這週還不排回前面。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 83,
+          "text": "股價這邊，這四天台達電跌了四趴半，光寶跌了三趴多，我沒有因為跌就把它們往前排。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "只有利率折現機制與「估值比較高」定性提法，無PE/目標價/期間獲利假設；沒有歸母淨利反推原件，不能記為完整估值已採用。依G區缺尺時縮題，不補造數字。",
+      "pending_real_recording_comparison": "若實錄擴談便宜/貴或價格目標，要另外核價格/股數/期間EPS與反推；本表不改已交稿。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G12",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 655,
+        "topic": "先拆業外再比",
+        "decision": "**只在業外異常時講**，正常就直接用 EPS"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 169
+      },
+      "EP66_on_page_status": "條件未使用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "本稿未做業外異常/淨利與EPS推論；毛利率與商業模式限制不等於業外拆解。",
+      "pending_real_recording_comparison": "有新增非經常性收益才核資料，不固定塞業外單元。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G13",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 661,
+        "topic": "ADI 訊號沒接回台股",
+        "decision": "**接完，點名台廠**（電源管理／訊號鏈對應台廠＋各自最近一期營收）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 172
+      },
+      "EP66_on_page_status": "部分採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 53,
+          "text": "前面留了一個問題：電源八月就有消息，為什麼這週才講？八月出來的是輝達的路線圖，跟光寶的元件消息；十月中，台達電把整套配置搬上台展示。這禮拜三，二十一號，輝達在柏林的 GTC 大會又發表了一套東西，叫 DSX POD。下禮拜兩家都要開第三季法說，剛好可以聽聽看，交期跟營收講到哪裡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 63,
+          "text": "合作名單裡，台灣的有台達電、緯創，還有鴻海旗下的鴻佰、廣達旗下的雲達。名單是一起合作，看不出誰做哪一塊、分到多少，也不能當成訂單。光寶這份公告沒有列名；它在八百伏特做到哪一步，要看光寶自己的平台跟出貨資料。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 71,
+          "text": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 89,
+          "text": "第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "海外NVIDIA/Wolfspeed訊號已接回台達/光寶與台灣合作廠商；但本稿未逐家列台廠最近一期營收，不能把這條記成全採。第二項營收只是待法說問題。",
+      "pending_real_recording_comparison": "聽有無新增台廠營收；新數字須核同期原件。下次素材可補，這張對照不重寫EP66。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G14",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 662,
+        "topic": "外資報告假設回頭對帳",
+        "decision": "**要開，但併進八檔開獎裡講**，不另開段落"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 170
+      },
+      "EP66_on_page_status": "條件未使用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 41,
+          "text": "再來是上禮拜提到的兩件事。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 43,
+          "text": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 45,
+          "text": "第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 47,
+          "text": "另外是台積電能不能站回兩千五百五十。台積電二十二號收兩千三百八十五，還沒站回去。外資二十一號在上市小幅買超一天，隔天又賣了八百多億。估值比較高的 AI 硬體股，我這週還不排回前面。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "本稿回收的是上週事件與台積電條件，未引用外資研究報告假設；不能以事件回收冒充券商報告對帳。",
+      "pending_real_recording_comparison": "若本人補券商觀點，記原報告/假設/日期，不另強開一段。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G15",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 663,
+        "topic": "年增率的基期提醒",
+        "decision": "**兩個都給**：去年／前年同月數字 ＋ 兩年平均年增"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 171
+      },
+      "EP66_on_page_status": "條件未使用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "此處是同一季前後財測，沒有講營收年增率；故不硬補去年/前年同月與兩年平均。",
+      "pending_real_recording_comparison": "實錄若增加YoY，才核兩個基期與算式；不能把財測變化當YoY。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G16",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 664,
+        "topic": "「我自己要怎麼做」",
+        "decision": "**一集兩到三句**，只在真有動作時講"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 157
+      },
+      "EP66_on_page_status": "依真事實限縮採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 93,
+          "text": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 95,
+          "text": "那下禮拜，如果手上只有一筆還沒進場的錢，要放哪裡，我的排序是這樣。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 97,
+          "text": "第一還是現金。大部分股票在跌，外資還在賣。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 99,
+          "text": "最接近現金的，還是組裝，緯創跟鴻海。組裝要再往前一格，看緯創第三季財報，營益率有沒有比第二季高。反過來，下禮拜外資如果在上市連兩天賣超緯創，而且緯創股價落後加權超過三個百分點，組裝就退回去，跟材料排在同一層。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 105,
+          "text": "改判點在電源這一組。如果兩場法說都只講願景，電源這兩家下禮拜卻還是漲得比組裝四家多，代表市場在意的不只是出貨跟利潤，我把組裝排在電源前面的這個順序，就要修。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 109,
+          "text": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "真交易只說上次調整後沒有再買賣；其餘是研究/新資金排序與條件，不編本人下單動作。U26/U36來源不同，不把「之後無新交易」變整週零交易。",
+      "pending_real_recording_comparison": "新增交易/個人動作需回本人當次說明；不強湊兩三句買賣。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G17",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 670,
+        "topic": "一字定調",
+        "decision": "**是週三《本週族群榜》的固定環節，要固定；週五不用**（週五講的內容不同）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 181
+      },
+      "EP66_on_page_status": "週五不適用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 31,
+          "text": "上禮拜五「下週誰先表態」的五檔，也來對一下。都從十六號收盤，算到昨天二十二號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 51,
+          "text": "接著是下禮拜誰先表態。這週我只看一組，同樣做電源的兩家，台達電跟光寶。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "EP66是週五，原裁決明示一字定調屬週三，不為湊規則加字。",
+      "pending_real_recording_comparison": "不把實錄偶發一字判斷當已履行週三常規。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G18",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 671,
+        "topic": "科普段長度",
+        "decision": "**不設上限，但不要翻來覆去**；「觀念＋一個當週實例」的作法採用"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 189
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 55,
+          "text": "先講八百伏特要解決什麼。AI 的機櫃越塞越多 GPU，一個機櫃要吃的電越來越大，可是很多機房是現成的，要升級，得先把電送得進去。同樣的功率，電壓拉高，電流就小下來，機櫃才有辦法再往上加功率；可是電送到機櫃旁邊，還是要再降壓成晶片吃得下的電，這一段叫 DC 對 DC 轉換，耐壓、安全跟散熱也都要重新設計。輝達八月公布的路線，第一步是在既有機房加一種混合式的電源櫃，排在今年下半年；整排機櫃一起集中供電，要到明年。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 57,
+          "text": "柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 59,
+          "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 61,
+          "text": "那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 71,
+          "text": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 75,
+          "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 77,
+          "text": "電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 81,
+          "text": "對買機房的客戶來說，最直接的改變是少等。如果真的交得比較早，客戶就能早一點開機，拿這些設備去做模型訓練、提供 AI 服務。會不會反映到 AI 服務的價格，還要看成本跟競爭。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "先電壓/電流與轉換瓶頸，再DSX POD工廠預整合，接本週展示/資格驗證、成本與客戶等待；未為字數上限裁掉必要限制。",
+      "pending_real_recording_comparison": "聽這段實際時長、重複跳過與本人補的例子；沒有音訊就不預填分鐘或改善比例。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G19",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 672,
+        "topic": "短影片切點要不要我先標",
+        "decision": "**不要，寫稿歸寫稿**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 190
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "全文未見🎬或短影片切點標記；稿件與後製分工維持。",
+      "pending_real_recording_comparison": "後製可依實錄另選，不把稿上標記當本人採用。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G20",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 673,
+        "topic": "數字寫法",
+        "decision": "**四捨五入到好唸的位數**，精確值放研究包"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 158
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 3,
+          "text": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 5,
+          "text": "這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 7,
+          "text": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 17,
+          "text": "接著是下禮拜的行事曆。下禮拜一，二十六號，光復節補假休市，所以下禮拜只有二十七號到三十號，四個交易日。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 19,
+          "text": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 33,
+          "text": "台表科，上週講追高別上，這四天跌了兩趴七，跟大盤跌兩趴多差不多。沒追有躲過下跌，但這一筆沒有特別突出。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 35,
+          "text": "勤誠跟弘塑，上週提醒流出要避。勤誠跌了八趴四，弘塑跌了九趴四，跌幅比大盤深了一大截。這兩檔，避開的方向有對上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 37,
+          "text": "達發跟至上，上週說看戲，別當佈局。達發跌零點六趴，至上跌零點四趴，沒有往上走，卻都比大盤抗跌。所以這兩檔不能跟勤誠、弘塑一起當成明顯走弱。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 59,
+          "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "一般股市數字取好唸位數、日期中文；660千瓦與14天是有語意/來源邊界的技術數值，沒有為整數把門檻改掉。這是稿面形式核對，非重新金融查價。",
+      "pending_real_recording_comparison": "聽數字是否被改口/口誤，逐個對原料與單位，不用ASR孤字當事實。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G21",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 674,
+        "topic": "週三環節順序（市場→族群榜→法人矛盾→對帳單→科普→三家公司→估值條件→持倉）",
+        "decision": "**對，照這個寫**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 180
+      },
+      "EP66_on_page_status": "週五不適用",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 1,
+          "text": "大家好，歡迎收聽韭菜之聲，我是奎叔。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 31,
+          "text": "上禮拜五「下週誰先表態」的五檔，也來對一下。都從十六號收盤，算到昨天二十二號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 51,
+          "text": "接著是下禮拜誰先表態。這週我只看一組，同樣做電源的兩家，台達電跟光寶。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 109,
+          "text": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "週三固定順序不強套週五；本稿仍市場→上週回顧→下週電源主線→資金排序→持倉。",
+      "pending_real_recording_comparison": "只核週五原流程，不能以缺週三三家公司判本稿漏段。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G22",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 675,
+        "topic": "建你的詞庫",
+        "decision": "**要建，而且要提新詞給我挑，直接寫進稿子裡；我講的時候會做刪減**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 191
+      },
+      "EP66_on_page_status": "候選維護未另立證",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 55,
+          "text": "先講八百伏特要解決什麼。AI 的機櫃越塞越多 GPU，一個機櫃要吃的電越來越大，可是很多機房是現成的，要升級，得先把電送得進去。同樣的功率，電壓拉高，電流就小下來，機櫃才有辦法再往上加功率；可是電送到機櫃旁邊，還是要再降壓成晶片吃得下的電，這一段叫 DC 對 DC 轉換，耐壓、安全跟散熱也都要重新設計。輝達八月公布的路線，第一步是在既有機房加一種混合式的電源櫃，排在今年下半年；整排機櫃一起集中供電，要到明年。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 57,
+          "text": "柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 61,
+          "text": "那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "DC對DC/DSX POD屬技術說明，不因此宣稱是本人慣用詞或詞庫新候選；未見本張對照所核的候選review收據，不補造每集三詞。",
+      "pending_real_recording_comparison": "有具體候選且真實錄後，依R045→R049由Claude Code提窄diff、Codex核歸屬；不自動升B區。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G23",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 676,
+        "topic": "聽眾反饋做固定環節",
+        "decision": "**不要，那是隨口提的**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 192
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "全文沒有固定聽眾反饋環節；不發明本週粉絲說法。",
+      "pending_real_recording_comparison": "本人臨場回應另記，不反推稿面預設固定環節。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G24",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 677,
+        "topic": "一字定調候選",
+        "decision": "**給三個候選字，維度他自己想**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 182
+      },
+      "EP66_on_page_status": "週三候選規則不適用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "週五不製造三個一字候選或冒本人採用。",
+      "pending_real_recording_comparison": "若未來週三才按真兩維度資料與本人選定核。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G25",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 683,
+        "topic": "規範「不再硬造一字定調」vs 本人「要固定」",
+        "decision": "**兩個都對，差在有沒有證據**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 181
+      },
+      "EP66_on_page_status": "週三條件不適用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "「要固定」與「不硬造」的證據門檻屬週三定調；EP66不借此做硬性關卡。",
+      "pending_real_recording_comparison": "不由週五稿缺一字定調推論不合規。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G26",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 684,
+        "topic": "第一段 3 分鐘硬上限，v8 已超到約 4 分半",
+        "decision": "**法人矛盾那段留在第一段，超規就超規**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 183
+      },
+      "EP66_on_page_status": "週三條件不強套，實際位置相符",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 7,
+          "text": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 11,
+          "text": "外資的買賣方向有分歧，組裝這週相對抗跌。跌得比較重的，像上櫃做銅箔基板的台燿跌了一成二，上市做網通交換器的智邦跌了一成。接下來我想驗的是，組裝廠出貨變多，有沒有真的多賺到錢。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "雖週五不硬套週三順序，法人方向矛盾實際仍在第一段，沒有為3分鐘上限挪掉。",
+      "pending_real_recording_comparison": "音訊取得後只記實際時間與本人取捨，不機械裁段。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G27",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 685,
+        "topic": "要不要在稿上標「這句不能跳過」",
+        "decision": "**不要，我自己抓**"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 193
+      },
+      "EP66_on_page_status": "稿面採用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "全文沒有MUST-SAY或「這句不能跳過」標記。",
+      "pending_real_recording_comparison": "本人自己跳段不作拒絕證據，須成對看理由/脈絡。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G28",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 686,
+        "topic": "OPENER 規格 vs 生活開場",
+        "decision": "先答「一律直接進主命題」，再由 #31 補充"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 198
+      },
+      "EP66_on_page_status": "已被取代",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 1,
+          "text": "大家好，歡迎收聽韭菜之聲，我是奎叔。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 3,
+          "text": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "舊開場解讀由#31與§13.21更正，不從上集生活開場推本集。",
+      "pending_real_recording_comparison": "只記實際開場差額，不預測下集。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G29",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 687,
+        "topic": "一字定調的證據門檻",
+        "decision": "**兩個維度有數據就夠**（不必價格／買盤／題材三個都齊）"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 181
+      },
+      "EP66_on_page_status": "週三門檻不適用",
+      "EP66_original_sentences": [],
+      "adoption_or_nonadoption_reason": "兩個維度的一字定調門檻只週三；本稿不新增定調任務。",
+      "pending_real_recording_comparison": "未來週三要核當期兩維度原件，不用本稿資料替代。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G30",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 688,
+        "topic": "3 分鐘硬上限這條規範",
+        "decision": "**請 Code 改成符合實際**，不要每集都在違規"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 199
+      },
+      "EP66_on_page_status": "已取消硬上限",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 5,
+          "text": "這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 7,
+          "text": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 11,
+          "text": "外資的買賣方向有分歧，組裝這週相對抗跌。跌得比較重的，像上櫃做銅箔基板的台燿跌了一成二，上市做網通交換器的智邦跌了一成。接下來我想驗的是，組裝廠出貨變多，有沒有真的多賺到錢。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 17,
+          "text": "接著是下禮拜的行事曆。下禮拜一，二十六號，光復節補假休市，所以下禮拜只有二十七號到三十號，四個交易日。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 19,
+          "text": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 25,
+          "text": "國際這邊，聯準會美國時間二十七、二十八號開會，結果出來是台灣二十九號清晨。它影響的是美國公債殖利率；殖利率往上，明年後年才賺得到的錢，折回今天就更不值錢，估值高的股票比較敏感。可是利率高低，看不出哪一家先出貨，所以今天這個題目，我不拿利率當判斷的依據。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "沒有每3分鐘強切的稿面標記；內容包含完整機制與比較。沒有音訊，不宣稱第一段實際幾分鐘。",
+      "pending_real_recording_comparison": "錄後量實長；估時與是否需要縮題由本集內容決定，不恢復舊硬門。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    },
+    {
+      "id": "G31",
+      "original_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1-C7",
+        "line": 692,
+        "topic": "寫稿前回看上一集實錄",
+        "decision": "「如果像你說最有人味，那我覺得都可以生活開場，但我要不要用，我會錄完轉成逐字稿時，你可以每次要寫稿時回看上一級，就知道我有沒有，或者我怎麼改變。進而進化。」"
+      },
+      "current_canonical_ref": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+        "line": 159
+      },
+      "EP66_on_page_status": "稿面採用，寫前動作證據未重驗",
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 1,
+          "text": "大家好，歡迎收聽韭菜之聲，我是奎叔。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 3,
+          "text": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。"
+        }
+      ],
+      "adoption_or_nonadoption_reason": "固定招呼語逐字/語序一致，直接進當集休市/資料截止；沒有代寫生活故事。單靠稿面不能證明寫前真的跑過成對實錄回看，本張不補造該收據。",
+      "pending_real_recording_comparison": "同份稿對真音訊逐段記開場/跳過/自己加的/數字差異；R049不要求每集必提窄diff或把binding完成另加成新硬門。",
+      "actual_recording_verified": false,
+      "content_adopted_by_owner_claim": false
+    }
+  ],
+  "supplementary_advice": [
+    {
+      "id": "S01",
+      "original_advice": "§13.10 對仗格言不疊排、本人原話優先",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 463,
+        "excerpt": "1. **格言一集最多一句，不疊排、不對仗。** 第 12 題他留了一句，第 9 題他把整組對仗換成原話。所以問題不是格言本身，是**疊兩句**跟**工整對仗**。"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 29,
+          "text": "先對上禮拜。手上還沒放進股市的錢，上禮拜的方向是先留現金。這四天，放現金的報酬是零；組裝的鴻海、廣達、緯創、緯穎四家平均漲一趴；材料的台光電、台燿、聯茂，加上載板的欣興、南電、景碩，六家平均跌將近四趴。現金少賺了組裝那一趴，躲掉了材料載板那四趴。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 39,
+          "text": "這週最有辨識力的提醒，是勤誠跟弘塑；台表科跟著大盤退，達發跟至上則比較撐得住。五檔分開看，才知道上週哪個判斷有用，哪個還沒有看出差別。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 107,
+          "text": "所以回到開場那一題。大部分股票一起跌的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，講不講得出台上展示的那套東西，什麼時候交到客戶手上。"
+        }
+      ],
+      "status": "採用原則，未複製其他集的情緒原話",
+      "reason": "本集收在具體差異/反證與條件，沒有把EP50「有夠爛」移植成EP66情緒；是否自然須聽實錄。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S02",
+      "original_advice": "§13.10 三家比較先風險最大者",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 465,
+        "excerpt": "3. **比較三家時從風險最大的那一檔開始**，不從最確定的排到最不確定。"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 67,
+          "text": "這兩家現在走到哪一步？走在不同的關卡上，不能直接比大小。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 71,
+          "text": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 75,
+          "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        }
+      ],
+      "status": "條件改用里程碑對照，不硬排風險名次",
+      "reason": "本集兩家且在不同里程碑，原題不是三家同層風險排名。兩者風險在75/79保留，不假造技術誰強。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S03",
+      "original_advice": "§13.11 跌勢拆層並回收前判斷",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 487,
+        "excerpt": "1. **把指數的跌幅拆到層**：台積電三天跌 6.4%、加權跌 8.3%，多出來的兩個百分點不是台積電。同期權值與組裝那層是鴻海 −6.1%、緯創 −5.3%、英業達 −6.5%；中游是南電 −20.8%、景碩 −19%、日月光 −18.6%、力成 −16.6%、台達電 −16.3%、環球晶 −16.6%。"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 5,
+          "text": "這四天，上市櫃一千九百多檔股票，漲的不到兩成。加權跌兩趴多，櫃買跌了四趴半。把所有股票照漲跌排一排，上一週站在正中間那一檔只跌不到一趴，賣壓集中在少數權值；這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 11,
+          "text": "外資的買賣方向有分歧，組裝這週相對抗跌。跌得比較重的，像上櫃做銅箔基板的台燿跌了一成二，上市做網通交換器的智邦跌了一成。接下來我想驗的是，組裝廠出貨變多，有沒有真的多賺到錢。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 29,
+          "text": "先對上禮拜。手上還沒放進股市的錢，上禮拜的方向是先留現金。這四天，放現金的報酬是零；組裝的鴻海、廣達、緯創、緯穎四家平均漲一趴；材料的台光電、台燿、聯茂，加上載板的欣興、南電、景碩，六家平均跌將近四趴。現金少賺了組裝那一趴，躲掉了材料載板那四趴。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 31,
+          "text": "上禮拜五「下週誰先表態」的五檔，也來對一下。都從十六號收盤，算到昨天二十二號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 33,
+          "text": "台表科，上週講追高別上，這四天跌了兩趴七，跟大盤跌兩趴多差不多。沒追有躲過下跌，但這一筆沒有特別突出。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 35,
+          "text": "勤誠跟弘塑，上週提醒流出要避。勤誠跌了八趴四，弘塑跌了九趴四，跌幅比大盤深了一大截。這兩檔，避開的方向有對上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 37,
+          "text": "達發跟至上，上週說看戲，別當佈局。達發跌零點六趴，至上跌零點四趴，沒有往上走，卻都比大盤抗跌。所以這兩檔不能跟勤誠、弘塑一起當成明顯走弱。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 39,
+          "text": "這週最有辨識力的提醒，是勤誠跟弘塑；台表科跟著大盤退，達發跟至上則比較撐得住。五檔分開看，才知道上週哪個判斷有用，哪個還沒有看出差別。"
+        }
+      ],
+      "status": "稿面採用",
+      "reason": "廣度/中位數/組裝對材料分層，再回收前週現金與五檔不同結果；不把現金零檔吞掉五檔責任。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S04",
+      "original_advice": "§13.11 流行解釋先承合理半邊，再用時差/商業模式限縮",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 502,
+        "excerpt": "| 14 | 怎麼處理「大家都說在等聯準會」這種流行解釋 | **先講它合理的那一半**，再用時差與跨市場跌幅說明它不是這一段的主因 |"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 25,
+          "text": "國際這邊，聯準會美國時間二十七、二十八號開會，結果出來是台灣二十九號清晨。它影響的是美國公債殖利率；殖利率往上，明年後年才賺得到的錢，折回今天就更不值錢，估值高的股票比較敏感。可是利率高低，看不出哪一家先出貨，所以今天這個題目，我不拿利率當判斷的依據。"
+        }
+      ],
+      "status": "稿面採用",
+      "reason": "先承美超微財測好消息，再核台股收盤/公告先後與品牌對ODM模式不同；利率先講傳導再不作出貨排序依據。此表不重做事實查核。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S05",
+      "original_advice": "§13.11 長期道理接當期實例、機制後有可驗下一步",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 504,
+        "excerpt": "| 16 | 機制解釋要搭什麼 | **搭一個可驗的下一步**（例：載板報價有沒有回落、法人有沒有轉賣） |"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 55,
+          "text": "先講八百伏特要解決什麼。AI 的機櫃越塞越多 GPU，一個機櫃要吃的電越來越大，可是很多機房是現成的，要升級，得先把電送得進去。同樣的功率，電壓拉高，電流就小下來，機櫃才有辦法再往上加功率；可是電送到機櫃旁邊，還是要再降壓成晶片吃得下的電，這一段叫 DC 對 DC 轉換，耐壓、安全跟散熱也都要重新設計。輝達八月公布的路線，第一步是在既有機房加一種混合式的電源櫃，排在今年下半年；整排機櫃一起集中供電，要到明年。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 57,
+          "text": "柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 59,
+          "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 65,
+          "text": "所以這週值得講的，除了電壓的路線圖，還有整套東西怎麼交。電源廠賣的東西，會從一顆一顆的電源供應器，變成一整櫃的系統；比的不只誰的電源效率高，還有誰能把電、冷卻、運算一起接好、測好、準時交。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 69,
+          "text": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 71,
+          "text": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 75,
+          "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 81,
+          "text": "對買機房的客戶來說，最直接的改變是少等。如果真的交得比較早，客戶就能早一點開機，拿這些設備去做模型訓練、提供 AI 服務。會不會反映到 AI 服務的價格，還要看成本跟競爭。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 85,
+          "text": "那下禮拜的法說要聽什麼？兩家我都看一樣的三件事。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 87,
+          "text": "第一，交期。台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 89,
+          "text": "第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 91,
+          "text": "第三，賺不賺得到。看公司有沒有把新產品對毛利的影響拆出來講；拆出來的數字才算八百伏特的貢獻，整體毛利率的變化算不到它頭上。整合搬進工廠以後，測試、安裝、保固的成本落在誰身上；再看庫存跟應收帳款，是不是先堆高。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 93,
+          "text": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+        }
+      ],
+      "status": "以產業交付機制採用，未另塞歷史典故",
+      "reason": "從現場串行變工廠預整合、工作/風險搬移，接本週展示與下週交期/營收/利潤三問；沒有必要硬加Jevons故事。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S06",
+      "original_advice": "§13.12 #21 判準需有例外",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 554,
+        "excerpt": "| 21 | EP40「外資投信不同向，不算佈局」＋原理（兩筆獨立的錢同方向進才算數） | **判準要有例外說明**。講原理的同時說清楚什麼情況不適用，避免變成一條死規則 |"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 75,
+          "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 77,
+          "text": "電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 93,
+          "text": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 105,
+          "text": "改判點在電源這一組。如果兩場法說都只講願景，電源這兩家下禮拜卻還是漲得比組裝四家多，代表市場在意的不只是出貨跟利潤，我把組裝排在電源前面的這個順序，就要修。"
+        }
+      ],
+      "status": "稿面採用",
+      "reason": "展示完整不等技術最強/獲利；低壓替代、開放競爭與排序反證都留，避免一條死規則。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S07",
+      "original_advice": "§13.12 #26 持倉不能從稿推定",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 564,
+        "excerpt": "| 26 | 稿子第三段寫「持倉本週沒有買賣」，他錄音實際講「我有買金居跟博智⋯⋯今天又加碼了金居」 | **錄音前我先問他一句**。持倉段不再由稿子推定 |"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 9,
+          "text": "可是在這種盤裡，有一群相對抗跌。組裝伺服器的鴻海、廣達、緯創、緯穎，四家平均還漲了一趴。外資四天天天賣台積電，合計三萬八千張；同一段時間，外資卻淨買緯創五萬多張、鴻海兩萬多張。這裡揭露一下，緯創是我自己有持股的。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 109,
+          "text": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+        }
+      ],
+      "status": "稿面採用，來源沿本人已答",
+      "reason": "U26已答10/21後無新交易，109保留上次調整與之後無新動作；不再次問同題、不自造交易。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S08",
+      "original_advice": "§13.15 格名與本人一般口語分開",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 809,
+        "excerpt": "1. **「追高別上」他從來沒說過**（逐字稿 0 次）。他口說是 **「已發動跟別追高」**（ep48）。卡面格名與口播用詞要分開：卡上寫「追高別上」，稿上寫「別追高」。"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 33,
+          "text": "台表科，上週講追高別上，這四天跌了兩趴七，跟大盤跌兩趴多差不多。沒追有躲過下跌，但這一筆沒有特別突出。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 35,
+          "text": "勤誠跟弘塑，上週提醒流出要避。勤誠跌了八趴四，弘塑跌了九趴四，跌幅比大盤深了一大截。這兩檔，避開的方向有對上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 37,
+          "text": "達發跟至上，上週說看戲，別當佈局。達發跌零點六趴，至上跌零點四趴，沒有往上走，卻都比大盤抗跌。所以這兩檔不能跟勤誠、弘塑一起當成明顯走弱。"
+        }
+      ],
+      "status": "歷史卡名引用，非本人慣用詞歸屬",
+      "reason": "稿中「上週講追高別上」是前週四象限格名回顧，不把它升成日常詞庫；未據此判本人真錄音說過。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S09",
+      "original_advice": "§13.15/13.21 密度不證改善；開場不可依上集預測",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 1106,
+        "excerpt": "稿密度範圍 3.2–26.6／萬，實錄密度範圍 58.8–183.8／萬（中位 131.6）。**沒有關係。**"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 1,
+          "text": "大家好，歡迎收聽韭菜之聲，我是奎叔。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 3,
+          "text": "今天十月二十三號，颱風天，台股全天休市。所以這集的數字都算到昨天，十月二十二號禮拜四收盤，比較的基準是上禮拜五，十六號，一共四個交易日。"
+        }
+      ],
+      "status": "採用邊界",
+      "reason": "不跑新密度分數當成果；固定招呼語正確，生活開場留本人。EP54舊r=-0.12只是原報告歷史，不重新推成EP66效果。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "S10",
+      "original_advice": "§13.20 G區動態方法可達性",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+        "line": 1071,
+        "excerpt": "**疏漏：31 項裁決仍不可達。** `build-cowork-brief.mjs:1148` 只有一句文字指路到 93KB 的 `review.md §13.13`，不是綁定。抽查 12 項，**11 項在九份綁定檔中完全找不到**（#11 歸母淨利反推、#5 開獎帶部位、#29 一字定調門檻、#13 點名台廠、#15 基期、#20 數字位數、#8 強判斷先給數據等）。"
+      },
+      "EP66_original_sentences": [],
+      "status": "本張未驗本集formal brief binding",
+      "reason": "原31條已在canonical G可讀；這份manual稿逐條對照不等當集正式method_inputs已綁全集。不可由本表代簽程式gate或錄前ready。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "R043",
+      "original_advice": "品味四拍、證據攻中間傳導、AI例子不能當本人詞",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+        "line": 41,
+        "excerpt": "{\"id\": \"R043\", \"date\": \"2026-09-15\", \"topic\": \"編輯品味範例：本人指名三段盤中速評，定義「有深度、有依據、有自己的見解」\", \"owner_words_verbatim\": true, \"owner_words\": \"我想再分享給你看盤中速評有幾句我很喜歡，有深度、依據跟自己的見解，當然破折號除外（隨附三段原文：①AI 放慢≠算力下修、②臺股不是強是全亞洲都不信、③同一則消息兩市場兩價格＝流動性與持股結構事件）\", \"operationalized\": \"**歸屬先講清楚**：台股盤中速評是排程任務 `trig_01EcRadJVoNg3p656fvvhnqZ`（每交易日 10:30）產出的 AI 文字，**不是本人自己寫或講過的話**。本筆記錄的是本人的**編輯品味**（什麼叫有依據），不得據此在 `voice-lexicon-奎叔.md` B 區新增任何「他的詞」，也不得宣稱這是本人口吻樣本。影響論證組織方式，不影響用詞。\\n\\n**本人指名喜歡的四拍骨架（Cowork 轉寫，可被更正）**：\\n① 先把市場／共識的說法完整講出來，講得比對方清楚，不弱化不稻草人；\\n② 拿可被查證、可被反例打死的東西當武器（對方自己列的清單、同期橫向對照、實際檔數），不拿形容詞；\\n③ 攻擊傳導鏈的**中間那一節**，不直接否定結論；\\n④ 換主詞把同一件事重新描述一次（臺股強→亞洲不信；危險→損益表方向；事件性質→倉位性質），收在機制或財務方向，不收在形容詞。\\n\\n**另兩項**：(a) 認錯要當論證零件用，不是儀式——本人賭錯的那一天本身就是「同一則消息兩市場兩價格」的一半資料；沒有資訊量的錯一句帶過（承 G2 #6）。(b) 零自保但撐得住：不寫「僅供參考／這只是我的看法」，靠第②拍的可查證性頂住（承 G1 #1、production-guideline `NO-SELF-DEFENSE`）。\\n\\n**破折號**：本人明示「當然破折號除外」。原文的雙破折號依現行硬禁改寫為句號分句，句意與節奏不受影響（口播本來就會在該處停頓）；冒號不在禁用範圍。\", \"evidence\": \"本人 2026-09-15 對話，三段原文由本人貼出並指名喜歡；盤中速評排程身分見 ep52/cowork/review.md:1219\", \"status\": \"current\", \"supersedes\": null, \"superseded_by\": null, \"recorded_by\": \"cowork\", \"schema_version\": \"owner-ruling/1\"}"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 13,
+          "text": "這週美國那邊還有一個新消息。美超微在美國時間二十號預告，七到九月這一季營收一百八十五億到一百九十五億美元，原本的財測是一百四十五到一百五十五億；毛利率一成二到一成二點五，原本只有一成出頭。這是還沒經過會計師查核的初估，正式財報在美國時間十一月三號。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 15,
+          "text": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。可是美超微賣的是自己品牌的整機，台灣這幾家是幫客戶代工，賺錢的方式不一樣，它的毛利率不能直接套到台灣代工廠身上。時間也對不上，外資買緯創從二十號就開始了，台股那天收盤的時候，這份公告還沒出來。所以我不把組裝這週抗跌算在美超微頭上；台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 57,
+          "text": "柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 59,
+          "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 75,
+          "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        }
+      ],
+      "status": "稿面選擇性採用",
+      "reason": "先完整說好消息/新交付法，再用公告時間/模式/成本責任拆中間鏈；沒有把AI範例抄成本人語料。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "R044",
+      "original_advice": "四拍允許非必做，沒有證據不硬造反共識",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+        "line": 42,
+        "excerpt": "{\"id\": \"R044\", \"date\": \"2026-09-15\", \"topic\": \"R043 四拍骨架的效力邊界更正：允許，不是要求\", \"owner_words_verbatim\": false, \"source_type\": \"cowork-correction\", \"owner_words\": \"（無。本筆只更正 R043 的 operationalized，本人品味與三段範例本身未變）\", \"operationalized\": \"R043 的 owner_words、三段範例、歸屬限制（AI 產出，不得進詞庫 B 區）與破折號處理全部沿用，本筆只補兩點：\\n\\n① **第四拍漏寫的守則**：R043 第④拍只寫到「收在機制或財務方向」，漏了界線。補上：**換主詞的那一句必須由第②拍的可查證證據撐住**（如「日韓也由黑翻紅」「當天 0 檔機櫃股跌超過 3%」）。當週沒有這種證據就不換主詞，平鋪直敘描述即可。硬湊翻轉句會退化成 §13.5D 的工整對仗，那正是本人已禁的 AI 味。\\n\\n② **整個四拍是允許，不是要求**：它描述本人喜歡的論證形狀，**不是每集必須滿足的檢查表**。當週證據支撐不起反共識讀法時，正確輸出是平實描述，不是製造一個反轉。承 `card-format-system.md` 的「佈局盤可能是空的，不准硬湊」與 G3 #17·25·29 的「不足就明講這週沒有主軸」——同一條紀律。writing check 不得把四拍列為必過項，Cowork 自審也不得為湊四拍補造對照或誇大證據。\", \"evidence\": \"Cowork 2026-09-15 自查：對話中聲稱已寫入轉寫，實際 R043 operationalized 未含此界線\", \"status\": \"current\", \"supersedes\": \"R043\", \"superseded_by\": null, \"recorded_by\": \"cowork\", \"schema_version\": \"owner-ruling/1\"}"
+      },
+      "EP66_original_sentences": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 73,
+          "text": "展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 79,
+          "text": "最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 93,
+          "text": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "line": 105,
+          "text": "改判點在電源這一組。如果兩場法說都只講願景，電源這兩家下禮拜卻還是漲得比組裝四家多，代表市場在意的不只是出貨跟利潤，我把組裝排在電源前面的這個順序，就要修。"
+        }
+      ],
+      "status": "稿面採用效力邊界",
+      "reason": "直接承認不同里程碑不能比大小、排序可被推翻；不把每段硬湊反轉或兩句漂亮對仗。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    },
+    {
+      "id": "R049",
+      "original_advice": "具體候選錄後窄diff；不每集硬提、不把binding完成另加門",
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+        "line": 47,
+        "excerpt": "{\"id\":\"R049\",\"date\":\"2026-10-01\",\"topic\":\"R045 operationalized 限縮更正（Codex 反證）\",\"owner_words_verbatim\":false,\"source_type\":\"claude-correction\",\"owner_words\":\"（無。本筆只限縮 R045 的 operationalized，不代記本人新話）\",\"operationalized\":\"有具體口吻候選時，本機 Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄；錄音 binding 可作既有證據核對，但不把「每集必提」或「binding 完成才可修」宣稱為本人裁示。三支口吻工具的程式歸 Code，其餘沿 R045。\",\"evidence\":\".tmp/podcast-feedback-loop/discussion.md Round 9（Codex 反證）；review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題\",\"status\":\"current\",\"supersedes\":\"R045\",\"superseded_by\":null,\"recorded_by\":\"claude-code\",\"schema_version\":\"owner-ruling/1\"}"
+      },
+      "EP66_original_sentences": [],
+      "status": "本張遵守維護界線",
+      "reason": "只交觀察表，不改詞庫/稿/音訊；無實錄不宣稱喜好或拒唸，也不以尚無binding阻本表交件。",
+      "pending_recording": "同份14155B稿與真音訊/逐字稿成對核；未驗不填改善/本人採用。",
+      "actual_recording_verified": false
+    }
+  ],
+  "read_only_format_observations": {
+    "🎬": 0,
+    "MUST-SAY": 0,
+    "我不知道": 0,
+    "查不到": 0,
+    "我手上沒有資料": 0,
+    "歡迎回到": 0,
+    "僅供參考": 0,
+    "這只是我的看法": 0
+  },
+  "source_attribution": "稿面採用/不採理由是本次reviewer對現有文字的觀察；不冒作者當時意圖、不代本人選定/實錄效果",
+  "recording_proof": "NOT_CHECKED_PENDING_TRUE_EP66_AUDIO_AND_PAIRED_TRANSCRIPT",
+  "maintenance_boundary": "R036->R045->R049, plus R070/R071 correction; binding can be supporting evidence, not newly mandatory gate; no every-episode mandatory edit",
+  "new_owner_rulings": 0,
+  "files_changed_outside_own_folder": 0,
+  "source_and_script_before_after_pins_equal": true,
+  "inputs_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+      "bytes": 117088,
+      "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U36-manual-prior-calls-receipt.json",
+      "bytes": 2353,
+      "sha256": "a85709a0422403ece1c10799737806935a62c98a7d5c1eff273aff495d5e7e2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json",
+      "bytes": 4362,
+      "sha256": "ea8fd97b71d421b012015f9fdcfd9c19af3a3cb01da69a19517332bdeae34905"
+    }
+  ],
+  "inputs_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep53-full-replay-20260910/review.md",
+      "bytes": 117088,
+      "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U36-manual-prior-calls-receipt.json",
+      "bytes": 2353,
+      "sha256": "a85709a0422403ece1c10799737806935a62c98a7d5c1eff273aff495d5e7e2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json",
+      "bytes": 4362,
+      "sha256": "ea8fd97b71d421b012015f9fdcfd9c19af3a3cb01da69a19517332bdeae34905"
+    }
+  ]
+}

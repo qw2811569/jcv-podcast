@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-24 02:49:13 UTC",
+  "kind": "READ_ONLY_EXPLICIT_IDENTITY_FIELDS_REFRESH",
+  "requestedFields": "id,name,parents,createdTime,modifiedTime,version,ownedByMe,owners(me,permissionId),lastModifyingUser(me,permissionId),trashed",
+  "files": [
+    {
+      "fileId": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+      "status": "fulfilled",
+      "isError": false,
+      "metadata": {
+        "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+        "title": "echo-input.txt",
+        "mime_type": null,
+        "size": null,
+        "url": null,
+        "file_or_folder": null,
+        "created_time": "2026-10-24T01:36:52.367Z",
+        "modified_time": "2026-10-24T01:36:52.367Z",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      }
+    },
+    {
+      "fileId": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+      "status": "fulfilled",
+      "isError": false,
+      "metadata": {
+        "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+        "title": "readback.json",
+        "mime_type": null,
+        "size": null,
+        "url": null,
+        "file_or_folder": null,
+        "created_time": "2026-10-24T01:36:53.668Z",
+        "modified_time": "2026-10-24T01:36:53.668Z",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      }
+    }
+  ],
+  "identityFieldsReturned": false,
+  "decision": "OWNER_AND_CLAUDE_ACCOUNT_IDENTITY_REMAIN_UNVERIFIED",
+  "boundary": "Explicit fields request succeeded but reply contains no owners, lastModifyingUser, ownedByMe or version; absence is not proof the underlying files lack owners. Exact-byte Drive capability probe PASS remains separate.",
+  "driveWrites": 0,
+  "newClaudeSessions": 0
+}

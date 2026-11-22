@@ -1,0 +1,20 @@
+{
+  "head": "b7bea80311e31c20f82f43118504a04bd31f88a8",
+  "status": "",
+  "native_paths": 41,
+  "native_old_new_exact": true,
+  "cumulative_paths": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs"
+  ],
+  "cumulative_exact_reconstruction": true,
+  "all_10_pins": true,
+  "all_reference_and_protected_exact": true
+}

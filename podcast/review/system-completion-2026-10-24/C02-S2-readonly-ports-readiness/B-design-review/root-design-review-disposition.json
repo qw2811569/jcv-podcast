@@ -1,0 +1,14 @@
+{
+  "schema": "B-bounded-seven-port-design-root-review-readback/v1",
+  "at_utc": "2026-10-24T17:24:21.669210+00:00",
+  "report_bytes": 6156,
+  "report_sha256": "dc3070cb63ee1851885f871ac73123977ef5e888ddb6bdc2487c69c5e0b53a43",
+  "root_full_report_read": true,
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "tools": 0,
+  "design": "FINITE_CANDIDATE_WITH_EXPLICIT_ROOT_INTERFACE_REQUIRED",
+  "source_accepted": false,
+  "B_R1_consumed": false,
+  "normal_or_two_OS_proven": false,
+  "next": "Root seals finite same-process context/argv transport and existing env TMPDIR interpretation before B original R1 release"
+}

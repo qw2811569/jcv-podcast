@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-24T14:35:07.183515+00:00",
+  "pid": 2390228,
+  "purpose": "reap controller-owned completed Pi review client after native final/stop was recovered and MCP1800s timed out",
+  "review_redispatched": false,
+  "product_writer_touched": false,
+  "session_file_edited": false,
+  "parent_pid": 324007,
+  "proc_start_ticks": "106808821",
+  "signal": "SIGTERM",
+  "signal_sent": true
+}

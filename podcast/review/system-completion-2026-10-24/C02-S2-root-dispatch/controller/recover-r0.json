@@ -1,0 +1,8 @@
+{
+  "at": "2026-10-24T04:55:50.403482+00:00",
+  "failure": "seed14 physical path absent after sparse set; seedGitbytes remain exact, only skip-worktree selection omitted14 new tracked evidence",
+  "apply_completed_before_failure": true,
+  "native15_new_blobs_exact_before_failure": true,
+  "candidate_commit_or_push": false,
+  "resolution": "same existingWT sparse patterns add released14 evidence, then recheck; do not touch sealedsource/nativestreams"
+}

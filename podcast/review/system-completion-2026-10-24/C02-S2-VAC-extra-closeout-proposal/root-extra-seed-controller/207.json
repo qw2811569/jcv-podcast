@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "1187883777d82cb6385a2d6dc203344233c9e88f",
+    "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/current-author-grant.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574737,
+  "start_utc": "2026-10-24T20:00:31.581415+00:00",
+  "start_ns": 1792872031581428384,
+  "end_utc": "2026-10-24T20:00:31.601205+00:00",
+  "end_ns": 1792872031601227445,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

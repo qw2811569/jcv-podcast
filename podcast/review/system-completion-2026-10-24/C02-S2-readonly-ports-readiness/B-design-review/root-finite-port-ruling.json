@@ -1,0 +1,14 @@
+{
+  "schema": "B-original-R1-root-finite-port-ruling/v1",
+  "at_utc": "2026-10-24T17:25:53.618038+00:00",
+  "path": "podcast/review/system-completion-2026-10-24/C02-S2-readonly-ports-readiness/B-design-review/root-finite-port-ruling.md",
+  "bytes": 9066,
+  "sha256": "d7655bc16b462b1e9e570fb819c88d64528d9e4cb32352e688e077e893c2a2ee",
+  "scope": "original 4 production / 3 tests only",
+  "B_R1_used": false,
+  "dev_commands_max": 3,
+  "final_focused_once": true,
+  "final_RED_stop": true,
+  "source_accepted": false,
+  "not_submitted": true
+}

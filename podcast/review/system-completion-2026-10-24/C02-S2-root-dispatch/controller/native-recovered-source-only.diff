@@ -1,0 +1,335 @@
+diff --git a/docs/contracts/trading-calendar-sources-v2.md b/docs/contracts/trading-calendar-sources-v2.md
+index 90f66f6bb347374283c9a9f1688f39c9ee25a5d7..09a95fb208c0782b3625725232c6d561882d7198 100644
+--- a/docs/contracts/trading-calendar-sources-v2.md
++++ b/docs/contracts/trading-calendar-sources-v2.md
+@@ -27,3 +27,11 @@ annual 與已驗雙市場臨時公告衝突時，公告只形成 source exceptio
+ reader 每次依 generation 讀取時必須重新驗 annual、raw、text、descriptor 與 raw→text 關係；adapter 只接受該 reader 當次驗證的物件身分，薄物件、自算 SHA、直接或 spread 偽造都拒絕。舊 v2/v3 parser、policy raw replay、選股/評分/entry/exit 語意保持不變，且不默讀新 bundle。若既有 strategy/brief/issuance 無法明確 pin generation，必須回 `CONTRACT_AUTHORITY_REQUIRED`；不得改 expected schema、重簽 policy，或把 fixture 當正式權威。
+ 
+ 已核的靜態日期事實可讓既有預設 API 將 `2026-10-23` 對應最後完整日 `2026-10-22`；它不是零行情推定，也不代表 source bundle 已接入 consumer。現有 CLI、typed validator、append-only generation 與 opt-in closure adapter 是 fixture 可驗的前向能力。正式排程傳參、market-pack 完整日、scanner/reveal、mainline job，以及 C03 獨佔 brief build/pin 尚須各 owner 在同版接線；完成以前整體狀態維持 partial。本輪也不宣稱已完成所有 production writer 的跨程序 fresh-pin fencing。
++
++## v3 YearView 前向 profile
++
++`closure-bundle/v3` 的 `TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1` 是獨立、明確選用的年度 view；它不改寫或偽裝上述 v2 generation。其 canonical generation 包含 2026 年 scope、`source_as_of`、`EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS` inventory、annual ref，以及 2026-10-23 `FULL_DAY` 的 TWSE／TPEx raw、text、retrieval 與 extraction refs。兩 issuer 的 publication 都是 date-only（`at:null`）；retrieval 原字串保留微秒精度。
++
++前向 consumer 必帶 `episode-calendar-source-binding/v1`，明列 purpose、episode、registry、實際 calendar demand range、effective v3 policy／authority refs、bound time與 source cutoff。必須滿足 caller demand ⊆ binding range ⊆ YearView scope，且全部來源可用及 binding 完成時間 ≤ cutoff ≤ decision ≤ issuance。`research-mainline-shadow-issuance-v4` 只能引用自身 binding 及相同的非空 generation；不能以 legacy annual、recording-only bundle 或 `G=null` fallback。
++
++每一個 protected effect 都須在實際 initiation 緊鄰處重新讀取 binding、YearView 與其全部 refs。驗證不能跨越 fetch、model、browser、CLI 或其他 await；source drift 是 typed fatal error，不能轉為 optional business failure。相同 generation 是 inode 不變的 no-op，新增 generation／binding 使用同一實體 calendar bank lock與 create-only 寫入。
+diff --git a/podcast/tools/calendar-source-binding-fence.integration.test.mjs b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a10a6dd059cb199d06a18897916cc1dec78262b2
+--- /dev/null
++++ b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+@@ -0,0 +1,9 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { withFreshCalendarBinding } from './lib/calendar-source-binding.mjs'
++
++test('C02-S2-unbranded binding reaches no protected effect', () => {
++  let effects = 0
++  assert.throws(() => withFreshCalendarBinding({}, () => { effects += 1 }), /NOT_VERIFIED/u)
++  assert.equal(effects, 0)
++})
+diff --git a/podcast/tools/calendar-source-binding.integration.test.mjs b/podcast/tools/calendar-source-binding.integration.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..adfcb9541cc417645783375a3cddf44878ccda5e
+--- /dev/null
++++ b/podcast/tools/calendar-source-binding.integration.test.mjs
+@@ -0,0 +1,7 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { verifyForwardCalendarSource } from './lib/calendar-source-binding.mjs'
++
++test('C02-S2-forward source rejects G-null before reading any financial input', () => {
++  assert.throws(() => verifyForwardCalendarSource({ root: process.cwd(), episode: 'ep68', calendarSource: { profile: 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1', view_generation: null } }), /FORWARD_CALENDAR_SOURCE_INVALID/u)
++})
+diff --git a/podcast/tools/lib/calendar-source-binding.mjs b/podcast/tools/lib/calendar-source-binding.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..20178777874fc3b4aa5326eb396a5e557017551a
+--- /dev/null
++++ b/podcast/tools/lib/calendar-source-binding.mjs
+@@ -0,0 +1,179 @@
++import fs from 'node:fs'
++import path from 'node:path'
++import { createHash, randomUUID } from 'node:crypto'
++import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
++
++export const YEAR_VIEW_CONTRACT = 'closure-bundle/v3'
++export const YEAR_VIEW_PROFILE = 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1'
++export const CALENDAR_BINDING_CONTRACT = 'episode-calendar-source-binding/v1'
++export const FORWARD_ISSUANCE_CONTRACT = 'research-mainline-shadow-issuance-v4'
++export const YEAR_VIEW_SCOPE = Object.freeze({ market: 'TWSE', calendar_year: 2026, from: '2026-01-01', through: '2026-12-31' })
++export const YEAR_VIEW_SOURCE_AS_OF = '2026-10-24T01:58:52.525577+00:00'
++export const YEAR_VIEW_INVENTORY = 'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS'
++
++const hash = bytes => createHash('sha256').update(bytes).digest('hex')
++const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
++const hex = value => typeof value === 'string' && /^[0-9a-f]{64}$/u.test(value)
++const brands = new WeakMap()
++
++export function canonicalCalendarJson(value) {
++  const walk = item => Array.isArray(item) ? item.map(walk) : object(item)
++    ? Object.fromEntries(Object.keys(item).sort().map(key => [key, walk(item[key])])) : item
++  return Buffer.from(JSON.stringify(walk(value)))
++}
++
++function rootDirectory(value) {
++  const root = path.resolve(value)
++  const stat = fs.lstatSync(root)
++  if (!stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync(root) !== root) throw Error('CALENDAR_ROOT_NOT_PHYSICAL')
++  return root
++}
++function target(root, relative, missing = false) {
++  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative) || relative.split(/[\\/]/u).some(part => !part || part === '..')) throw Error('CALENDAR_PATH_ESCAPE')
++  const result = path.resolve(root, relative)
++  if (!result.startsWith(`${root}${path.sep}`)) throw Error('CALENDAR_PATH_ESCAPE')
++  let cursor = root
++  for (const part of path.relative(root, result).split(path.sep)) {
++    cursor = path.join(cursor, part)
++    try {
++      const stat = fs.lstatSync(cursor)
++      if (stat.isSymbolicLink()) throw Error('CALENDAR_PATH_SYMLINK')
++      if (cursor !== result && !stat.isDirectory()) throw Error('CALENDAR_PATH_ANCESTOR_NOT_DIRECTORY')
++    } catch (error) { if (missing && error.code === 'ENOENT') continue; throw error }
++  }
++  return result
++}
++function readRef(root, ref, maximum = 2 * 1024 * 1024) {
++  if (!object(ref) || Object.keys(ref).sort().join() !== 'bytes,path,sha256' || !Number.isSafeInteger(ref.bytes) || ref.bytes < 0 || !hex(ref.sha256)) throw Error('CALENDAR_REF_INVALID')
++  const file = target(root, ref.path)
++  const before = fs.lstatSync(file)
++  if (!before.isFile() || before.isSymbolicLink() || before.size !== ref.bytes || before.size > maximum) throw Error('CALENDAR_REF_FILE_INVALID')
++  const bytes = fs.readFileSync(file)
++  const after = fs.lstatSync(file)
++  if (after.ino !== before.ino || after.size !== before.size || after.mtimeNs !== before.mtimeNs || hash(bytes) !== ref.sha256) throw Error('CALENDAR_REF_DRIFT')
++  return bytes
++}
++function instantMicros(value) {
++  if (typeof value !== 'string') throw Error('CALENDAR_INSTANT_INVALID')
++  const match = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/u)
++  if (!match || !Number.isFinite(Date.parse(value))) throw Error('CALENDAR_INSTANT_INVALID')
++  const fraction = (match[5] ?? '').padEnd(6, '0').slice(0, 6)
++  const base = BigInt(Date.parse(value.replace(/\.\d+(?=Z|[+-])/u, '')))
++  return base * 1000n + BigInt(fraction)
++}
++export const compareCalendarInstants = (left, right) => Number(instantMicros(left) - instantMicros(right))
++
++function validateSource(root, source) {
++  if (!object(source) || !['twse', 'tpex'].includes(source.market)) throw Error('CALENDAR_SOURCE_INVALID')
++  const expected = source.market === 'twse'
++    ? { issuer: 'Taiwan Stock Exchange', source_type: 'TWSE_CLOSURE_PDF', id: '8a8216d6a0fa351b01a1638507a10203', retrieved_at: '2026-10-24T01:55:00.844667+00:00', raw: '07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f', text: '7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7' }
++    : { issuer: 'Taipei Exchange', source_type: 'TPEX_CLOSURE_JSON', id: '23117', retrieved_at: '2026-10-24T01:54:05.494118+00:00', raw: '5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220' }
++  for (const key of ['issuer', 'source_type', 'id', 'retrieved_at']) if (source[key] !== expected[key]) throw Error('CALENDAR_SOURCE_IDENTITY_INVALID')
++  if (!object(source.publication) || source.publication.date !== '2026-10-22' || source.publication.at !== null || source.publication.precision !== 'date') throw Error('CALENDAR_PUBLICATION_PRECISION_INVALID')
++  if (source.affected_date !== '2026-10-23' || source.closure !== 'FULL_DAY') throw Error('CALENDAR_CLOSURE_INVALID')
++  if (source.raw_ref?.sha256 !== expected.raw || (expected.text && source.text_ref?.sha256 !== expected.text)) throw Error('CALENDAR_OFFICIAL_HASH_INVALID')
++  const raw = readRef(root, source.raw_ref, 256 * 1024)
++  const text = readRef(root, source.text_ref, 64 * 1024)
++  readRef(root, source.retrieval_receipt_ref)
++  readRef(root, source.extraction_receipt_ref, 8 * 1024 * 1024)
++  if (source.market === 'twse' && !raw.subarray(0, 5).equals(Buffer.from('%PDF-'))) throw Error('CALENDAR_TWSE_PDF_INVALID')
++  if (source.market === 'tpex') {
++    let content
++    try { content = Buffer.from(JSON.parse(raw).data.content) } catch { throw Error('CALENDAR_TPEX_RAW_INVALID') }
++    if (!content.equals(text)) throw Error('CALENDAR_TPEX_EXTRACTION_INVALID')
++  }
++  return structuredClone(source)
++}
++function validateYearView(root, value) {
++  if (!object(value) || value.contract !== YEAR_VIEW_CONTRACT || value.profile !== YEAR_VIEW_PROFILE || JSON.stringify(value.scope) !== JSON.stringify(YEAR_VIEW_SCOPE)
++    || value.source_as_of !== YEAR_VIEW_SOURCE_AS_OF || value.exception_inventory !== YEAR_VIEW_INVENTORY) throw Error('YEAR_VIEW_CONTRACT_INVALID')
++  const annual = readRef(root, value.annual_ref, 512 * 1024)
++  let calendar
++  try { calendar = parseResearchMainlineTradingCalendar(annual) } catch { throw Error('YEAR_VIEW_ANNUAL_INVALID') }
++  if (calendar.year !== 2026) throw Error('YEAR_VIEW_ANNUAL_YEAR_INVALID')
++  if (!Array.isArray(value.exceptions) || value.exceptions.length !== 1 || value.exceptions[0]?.date !== '2026-10-23' || value.exceptions[0]?.closure !== 'FULL_DAY'
++    || !Array.isArray(value.exceptions[0].sources) || value.exceptions[0].sources.length !== 2) throw Error('YEAR_VIEW_INVENTORY_INVALID')
++  const sources = value.exceptions[0].sources.map(source => validateSource(root, source))
++  if (sources.map(source => source.market).sort().join() !== 'tpex,twse') throw Error('YEAR_VIEW_BOTH_ISSUERS_REQUIRED')
++  return { ...structuredClone(value), exceptions: [{ date: '2026-10-23', closure: 'FULL_DAY', sources }] }
++}
++
++function createOnly(root, bankRoot, value, previousRef, kind) {
++  const bytes = canonicalCalendarJson(value); const generation = hash(bytes)
++  target(root, bankRoot, true); target(root, `${bankRoot}.lock`, true)
++  fs.mkdirSync(target(root, bankRoot, true), { recursive: true })
++  const lock = target(root, `${bankRoot}.lock`, true)
++  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
++  try {
++    if (previousRef !== null && previousRef !== undefined) readRef(root, previousRef)
++    const relative = path.join(bankRoot, `${generation}.json`); const file = target(root, relative, true)
++    if (fs.existsSync(file)) {
++      if (!fs.readFileSync(file).equals(bytes)) throw Error(`${kind}_GENERATION_CORRUPT`)
++      return { status: 'READY', path: relative, bytes: bytes.length, sha256: generation, generation, source_state: 'identical_noop' }
++    }
++    const temporary = target(root, path.join(bankRoot, `.${generation}.${randomUUID()}.tmp`), true)
++    fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 })
++    try { fs.linkSync(temporary, file) } finally { fs.unlinkSync(temporary) }
++    return { status: 'WRITTEN', path: relative, bytes: bytes.length, sha256: generation, generation, source_state: 'append_only' }
++  } finally { fs.rmdirSync(lock) }
++}
++
++export function appendCalendarYearView({ root, yearView, bankRoot = 'data/calendar-source-bundles', beforeAppend = null }) {
++  root = rootDirectory(root); const checked = validateYearView(root, yearView); beforeAppend?.(checked)
++  const fresh = validateYearView(root, yearView)
++  return createOnly(root, bankRoot, fresh, fresh.previous_view_ref, 'YEAR_VIEW')
++}
++function branded(root, relative, expected, type, validator) {
++  const bytes = readRef(root, { path: relative, bytes: fs.lstatSync(target(root, relative)).size, sha256: expected })
++  const parsed = JSON.parse(bytes); const checked = validator(root, parsed)
++  if (hash(canonicalCalendarJson(checked)) !== expected) throw Error(`${type}_GENERATION_MISMATCH`)
++  const frozen = deepFreeze({ ...checked, generation: expected })
++  brands.set(frozen, Object.freeze({ root, path: relative, expected, type }))
++  return frozen
++}
++function deepFreeze(value) { if (object(value) || Array.isArray(value)) { for (const child of Object.values(value)) deepFreeze(child); Object.freeze(value) } return value }
++export function readCalendarYearView({ root, viewPath, expectedGeneration }) { return branded(rootDirectory(root), viewPath, expectedGeneration, 'YEAR_VIEW', validateYearView) }
++
++function validateBinding(root, value) {
++  if (!object(value) || value.contract !== CALENDAR_BINDING_CONTRACT || value.source_profile !== YEAR_VIEW_PROFILE || !['FORWARD_ISSUANCE', 'RECORDING_KNOWN_FACTS'].includes(value.purpose)) throw Error('CALENDAR_BINDING_CONTRACT_INVALID')
++  if (!/^ep\d+$/u.test(value.episode) || !/^\d{4}-\d{2}-\d{2}$/u.test(value.registry_air_date) || !/^\d{4}-\d{2}-\d{2}$/u.test(value.selection_date)) throw Error('CALENDAR_BINDING_EPISODE_INVALID')
++  for (const ref of [value.view_ref, value.registry_ref, value.policy_ref, ...(value.authority_refs ?? [])]) readRef(root, ref)
++  const view = readCalendarYearView({ root, viewPath: value.view_ref.path, expectedGeneration: value.view_ref.sha256 })
++  if (value.view_ref.bytes !== fs.lstatSync(target(root, value.view_ref.path)).size) throw Error('CALENDAR_BINDING_VIEW_REF_INVALID')
++  const range = value.required_calendar_range
++  if (!object(range) || range.from > range.through || range.from < view.scope.from || range.through > view.scope.through) throw Error('CALENDAR_BINDING_RANGE_INVALID')
++  if (value.selection_date < range.from || value.selection_date > range.through) throw Error('CALENDAR_BINDING_DEMAND_NOT_COVERED')
++  instantMicros(value.bound_at); instantMicros(value.source_cutoff_at)
++  if (compareCalendarInstants(value.bound_at, value.source_cutoff_at) > 0) throw Error('CALENDAR_BINDING_AFTER_CUTOFF')
++  for (const source of view.exceptions[0].sources) if (compareCalendarInstants(source.retrieved_at, value.source_cutoff_at) > 0) throw Error('CALENDAR_SOURCE_UNAVAILABLE_AT_CUTOFF')
++  if (value.previous_binding_ref !== null) readRef(root, value.previous_binding_ref)
++  return structuredClone(value)
++}
++export function appendCalendarBinding({ root, binding, bankRoot = 'data/calendar-source-bindings', beforeAppend = null }) {
++  root = rootDirectory(root); const checked = validateBinding(root, binding); beforeAppend?.(checked)
++  const fresh = validateBinding(root, binding)
++  return createOnly(root, bankRoot, fresh, fresh.previous_binding_ref, 'CALENDAR_BINDING')
++}
++export function readCalendarBinding({ root, bindingPath, expectedBinding }) { return branded(rootDirectory(root), bindingPath, expectedBinding, 'CALENDAR_BINDING', validateBinding) }
++
++export function refreshCalendarSource(value) {
++  const brand = brands.get(value)
++  if (!brand) throw Error('CALENDAR_SOURCE_NOT_VERIFIED')
++  return brand.type === 'YEAR_VIEW' ? readCalendarYearView({ root: brand.root, viewPath: brand.path, expectedGeneration: brand.expected })
++    : readCalendarBinding({ root: brand.root, bindingPath: brand.path, expectedBinding: brand.expected })
++}
++export function isVerifiedCalendarSource(value) { return brands.has(value) }
++export function withFreshCalendarBinding(binding, effect) {
++  if (typeof effect !== 'function') throw Error('CALENDAR_EFFECT_INVALID')
++  const fresh = refreshCalendarSource(binding)
++  if (brands.get(fresh).type !== 'CALENDAR_BINDING') throw Error('CALENDAR_BINDING_REQUIRED')
++  return effect(fresh)
++}
++export function verifyForwardCalendarSource({ root, calendarSource, episode, purpose = 'FORWARD_ISSUANCE', requiredRange = null, cutoffAt = null }) {
++  if (!object(calendarSource) || calendarSource.profile !== YEAR_VIEW_PROFILE || !object(calendarSource.binding_ref) || !hex(calendarSource.view_generation)) throw Error('FORWARD_CALENDAR_SOURCE_INVALID')
++  const binding = readCalendarBinding({ root, bindingPath: calendarSource.binding_ref.path, expectedBinding: calendarSource.binding_ref.sha256 })
++  if (binding.source_profile !== calendarSource.profile || binding.view_ref.sha256 !== calendarSource.view_generation || binding.episode !== episode || binding.purpose !== purpose) throw Error('FORWARD_CALENDAR_BINDING_MISMATCH')
++  if (requiredRange && (requiredRange.from < binding.required_calendar_range.from || requiredRange.through > binding.required_calendar_range.through)) throw Error('FORWARD_CALENDAR_DEMAND_UNBOUND')
++  if (cutoffAt && compareCalendarInstants(binding.source_cutoff_at, cutoffAt) > 0) throw Error('FORWARD_CALENDAR_CUTOFF_INVALID')
++  return binding
++}
+diff --git a/podcast/tools/lib/calendar-source-binding.test.mjs b/podcast/tools/lib/calendar-source-binding.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e37ce08039777d8d7fe70f657d7e69ad7765400a
+--- /dev/null
++++ b/podcast/tools/lib/calendar-source-binding.test.mjs
+@@ -0,0 +1,13 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { canonicalCalendarJson, compareCalendarInstants, YEAR_VIEW_PROFILE } from './calendar-source-binding.mjs'
++
++test('C02-S2-canonical calendar objects hash independent of insertion order', () => {
++  assert.deepEqual(canonicalCalendarJson({ z: 1, a: { d: 2, c: 3 } }), canonicalCalendarJson({ a: { c: 3, d: 2 }, z: 1 }))
++  assert.equal(YEAR_VIEW_PROFILE, 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1')
++})
++
++test('C02-S2-microsecond availability is not rounded down to milliseconds', () => {
++  assert.equal(compareCalendarInstants('2026-10-24T01:55:00.844666+00:00', '2026-10-24T01:55:00.844667+00:00'), -1)
++  assert.equal(compareCalendarInstants('2026-10-24T01:55:00.844668+00:00', '2026-10-24T01:55:00.844667+00:00'), 1)
++})
+diff --git a/podcast/tools/lib/run-child.mjs b/podcast/tools/lib/run-child.mjs
+index 8f3f24cdac505859dd99ce53ce115703662193d6..b408220f8b9fb3a05298a87aa40a6c8942a591e4 100644
+--- a/podcast/tools/lib/run-child.mjs
++++ b/podcast/tools/lib/run-child.mjs
+@@ -19,20 +19,32 @@ async function waitGroupGone(pgid, graceMs) {
+ }
+ 
+ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
+-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
++  groupGraceMs = 15_000, onSpawn = () => {}, startGuard = null, inheritedFd = null } = {}) {
+   return new Promise(resolve => {
+     const fd = fs.openSync(log, 'a', 0o600)
+     let child
+-    try { child = spawn(file, args, { cwd, env, detached: true,
+-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
++    try {
++      const start = () => {
++        child = spawn(file, args, { cwd, env, detached: true,
++          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
++        const pgid = child.pid ?? null
++        if (pgid) onSpawn({ pid: pgid, pgid })
++      }
++      if (startGuard === null) start()
++      else {
++        if (typeof startGuard !== 'function') throw Error('START_GUARD_INVALID')
++        startGuard(start)
++        if (!child) throw Error('START_GUARD_DID_NOT_START')
++      }
++    }
++    catch (error) {
++      if (child?.pid) try { process.kill(-child.pid, 'SIGKILL') } catch {}
++      resolve({ code: 127, error: String(error.message ?? error), pid: null, pgid: null, group_gone: true })
++      return
++    }
+     finally { fs.closeSync(fd) }
+     const pgid = child.pid ?? null
+     let spawnError = null
+-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
+-    catch (error) {
+-      spawnError = error
+-      try { process.kill(-pgid, 'SIGKILL') } catch {}
+-    }
+     let expired = false
+     let settled = false
+     const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7532538113509a9ad860b577f82d48203b4c38c
+--- /dev/null
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import { runChild } from './run-child.mjs'
++
++test('C02-S2-runChild invokes startGuard at actual spawn', async () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'c02-run-child-'))
++  let guards = 0; let spawns = 0
++  const result = await runChild(process.execPath, ['-e', 'process.exit(0)'], { cwd: dir, log: path.join(dir, 'child.log'),
++    startGuard(start) { guards += 1; start() }, onSpawn() { spawns += 1 } })
++  assert.equal(result.code, 0); assert.equal(guards, 1); assert.equal(spawns, 1)
++})
++
++test('C02-S2-runChild refuses a guard that does not initiate', async () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'c02-run-child-'))
++  const result = await runChild(process.execPath, ['-e', 'process.exit(9)'], { cwd: dir, log: path.join(dir, 'child.log'), startGuard() {} })
++  assert.equal(result.code, 127); assert.match(result.error, /DID_NOT_START/u)
++})
+diff --git a/podcast/tools/testlib/calendar-source-binding-fixture.mjs b/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d21134f27afa8a7e36a081dc78e9d3d68b764a1e
+--- /dev/null
++++ b/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+@@ -0,0 +1,10 @@
++import fs from 'node:fs'
++import path from 'node:path'
++import { createHash } from 'node:crypto'
++
++export function fixtureRef(root, relative, bytes) {
++  const file = path.join(root, relative)
++  fs.mkdirSync(path.dirname(file), { recursive: true })
++  fs.writeFileSync(file, bytes)
++  return { path: relative, bytes: Buffer.byteLength(bytes), sha256: createHash('sha256').update(bytes).digest('hex') }
++}

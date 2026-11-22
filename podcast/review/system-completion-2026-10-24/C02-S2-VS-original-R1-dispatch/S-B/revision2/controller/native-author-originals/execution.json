@@ -1,0 +1,15 @@
+{
+  "node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node_version": "v22.22.2",
+  "cwd": "/workspace/jcv-podcast",
+  "final_argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "podcast/tools/run-slot.test.mjs", "podcast/tools/prepare-reveal-inputs.test.mjs", "podcast/tools/run-podcast-release-job.test.mjs"],
+  "final_exit": 0,
+  "tests": 79,
+  "pass": 79,
+  "fail": 0,
+  "skip": 0,
+  "source_before_after_equal": true,
+  "browser_download": "not-needed",
+  "dev_commands": 3,
+  "final_commands": 1
+}

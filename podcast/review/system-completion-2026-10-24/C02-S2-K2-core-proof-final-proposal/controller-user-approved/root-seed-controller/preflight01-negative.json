@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-24T18:42:07.545563+00:00",
+  "operation": "Root metadata-only seed preflight",
+  "error": "git show-ref --verify for absent ref returns128; inappropriate allowed returncode assertion",
+  "native_stderr_preserved": true,
+  "stopped_before_native_source_object_write": true,
+  "stopped_before_read_tree_index_ref_push": true,
+  "product_tests": 0,
+  "Cloud_commands": 0,
+  "fix": "use exact for-each-ref empty readback; new metadata attempt directory without replacing initial raw receipts"
+}

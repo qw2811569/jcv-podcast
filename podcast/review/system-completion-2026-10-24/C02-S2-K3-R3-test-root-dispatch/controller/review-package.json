@@ -1,0 +1,41 @@
+{
+  "schema": "k3-r3-test-review-package/v1",
+  "status": "SOURCE_TEST_PROOF_INCOMPLETE_CONTROLLER_DIRECT_NOT_STARTED",
+  "task": "task_e_6adc5bbe0598832380b7f803e4480ef8",
+  "candidate_physicalroot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "seed": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+  "candidate_tree": "e09248df934638b75a9ed165bb4685ced01b9ea6",
+  "native_diff": {
+    "bytes": 64785,
+    "sha256": "6942f6a3bcf7c60f9dbc43a9b7a12032fb12687e141b65a5ab6c7bd24a8ccfb0"
+  },
+  "helper_readonly": {
+    "path": "podcast/tools/lib/run-child.mjs",
+    "bytes": 7368,
+    "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+    "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+    "readonly_unchanged": true
+  },
+  "test": {
+    "path": "podcast/tools/lib/run-child.test.mjs",
+    "bytes": 21758,
+    "sha256": "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de",
+    "git_blob": "80a4a41945448f3be37bec7bb96dbdbd54d4275a",
+    "index_exact": true
+  },
+  "source_paths_changed_this_round": 1,
+  "native_original_files": 14,
+  "author_original_files": 13,
+  "entrypoints": [
+    "REPORT.md",
+    "static-closure.json",
+    "source-seal.json",
+    "manifest-verification.json",
+    "provenance-chain.json",
+    "author/raw/"
+  ],
+  "author_source_proof": "INCOMPLETE; only author direct suppressed; correctedbootstrap not rerun",
+  "controller_direct_runs": 0,
+  "source_acceptance": false,
+  "fullK_S2_closed": false
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "p2-owner-status-refresh-manifest/v1",
+  "at": "2026-10-24T09:42:44.742851+00:00",
+  "scope": "New evidence directory only; this manifest does not claim an initially clean worktree or full source-tree audit.",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "head_before": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "head_after": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "accepted_HEAD_unchanged": true,
+  "selected_originals_before_after": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/final-readiness-84ee/readiness.md",
+      "sha256": "93ec88a23ee55bc58709ab99c9ad2b4d6719e95e9557a711627921d2598311b6",
+      "bytes": 17691,
+      "sha256_after": "93ec88a23ee55bc58709ab99c9ad2b4d6719e95e9557a711627921d2598311b6",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/report.md",
+      "sha256": "40273d3e430539c9f0ee10cbc765a9140224ea394a6d032b917eb0f01c669338",
+      "bytes": 5685,
+      "sha256_after": "40273d3e430539c9f0ee10cbc765a9140224ea394a6d032b917eb0f01c669338",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/status-refresh.json",
+      "sha256": "e7db1d31a82fb57e99be78c8665702b289d6b1f57caa0f15f1ddca1d0b324e80",
+      "bytes": 29921,
+      "sha256_after": "e7db1d31a82fb57e99be78c8665702b289d6b1f57caa0f15f1ddca1d0b324e80",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/manifest.json",
+      "sha256": "a6de488f1f2140547576f0ce10b3691d919663a88c816a456ba2bfaa27fa5cf3",
+      "bytes": 7881,
+      "sha256_after": "a6de488f1f2140547576f0ce10b3691d919663a88c816a456ba2bfaa27fa5cf3",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/P2-owner-current-readback/pr5-metadata.json",
+      "sha256": "dbef2d55f261666108668e051edb5ccc1478dede78ea8b049c42edce10669392",
+      "bytes": 4867,
+      "sha256_after": "dbef2d55f261666108668e051edb5ccc1478dede78ea8b049c42edce10669392",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/progress.md",
+      "sha256": "4fac1144a2c37c96fb0e39b97492969755856d022580d083ea83f979fff3683f",
+      "bytes": 54239,
+      "sha256_after": "4fac1144a2c37c96fb0e39b97492969755856d022580d083ea83f979fff3683f",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/matrix.json",
+      "sha256": "ea342e3cbf81ec995cc512a3d82a12d7c45ae25a56bb12943f33721e7100785b",
+      "bytes": 1195046,
+      "sha256_after": "ea342e3cbf81ec995cc512a3d82a12d7c45ae25a56bb12943f33721e7100785b",
+      "unchanged": true
+    }
+  ],
+  "all_selected_originals_unchanged": true,
+  "own_files_excluding_manifest": [
+    {
+      "path": "README.md",
+      "bytes": 5067,
+      "sha256": "b6b5b815722e741224b29f3cadfc81652ccd4bc5dd0470c0e69ee7ea30124967"
+    },
+    {
+      "path": "head-check-runs.json",
+      "bytes": 1302,
+      "sha256": "29737ae15f0c549d568ce449514eff1b5225c8adbbfaaebbb2f8eddde5a02152"
+    },
+    {
+      "path": "head-status-contexts-plugin.json",
+      "bytes": 460,
+      "sha256": "23318ae666ad9e2f87280be1d3bc9d7311204523a037424751a18f71d2ace536"
+    },
+    {
+      "path": "head-workflow-runs-plugin.json",
+      "bytes": 901,
+      "sha256": "4e586c98d5bae6a529b6c91730fc77d188a0f4b796d061e65e707c0e1d7e725f"
+    },
+    {
+      "path": "pr5-metadata.json",
+      "bytes": 4802,
+      "sha256": "c97ef225192a3536ea77dce0bff3f17e5b944ba1d8888b120e6ceda2e18d897e"
+    },
+    {
+      "path": "selected-authority-before.json",
+      "bytes": 1822,
+      "sha256": "1a6e052471ae872d25e7fb959bc519c5259ec7a1df5a7e75eb8a3b1833d6f8a0"
+    },
+    {
+      "path": "status-summary.json",
+      "bytes": 7245,
+      "sha256": "9e72f72d799297e28dd8aff1a478071d71d72733f3144f2ce2792b6ad48bd0f6"
+    },
+    {
+      "path": "workflow-jobs-metadata.json",
+      "bytes": 1659,
+      "sha256": "f4f5824c46ab04e11c00add5ae9f096a6ee74936d24efd1d5fc2c36d33576bc5"
+    },
+    {
+      "path": "workflow-jobs-plugin.json",
+      "bytes": 2700,
+      "sha256": "94a027a0548aea6e9028624c5491f8392d8d6ea703df6daf9c732421e5de4069"
+    },
+    {
+      "path": "workflow-run-metadata.json",
+      "bytes": 1663,
+      "sha256": "beea02bf669c25f68bf112a0b6cf2b42f423439c76d7c869f93bfb521200a973"
+    }
+  ],
+  "own_bytes_excluding_manifest": 27621,
+  "json_files_parsed": 9,
+  "validation": "JSON parsing and SHA256 readback only; no product tests or workflows executed.",
+  "new_original73_closed": 0,
+  "product_or_external_changes_by_this_subtask": false,
+  "new_CI_triggered": false,
+  "native_installed_HTTP_phone_acceptance": false
+}

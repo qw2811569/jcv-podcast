@@ -1,0 +1,360 @@
+diff --git a/podcast/tools/check-research-mainline-strategy.mjs b/podcast/tools/check-research-mainline-strategy.mjs
+index 01077b6..0718ca3 100644
+--- a/podcast/tools/check-research-mainline-strategy.mjs
++++ b/podcast/tools/check-research-mainline-strategy.mjs
+@@ -243,7 +243,20 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
+       let calendarSource = null
+       if (loaded.value.calendar_source) {
+         const handle = readCalendarSourceBinding({ podcastDir, bindingRef: loaded.value.calendar_source.binding_ref,
+-          episode: entry.episode })
++          episode: entry.episode, requiredRange: {
++            from: loaded.value.selection_date,
++            through: loaded.value.execution.exit_date,
++          } })
++        if (handle.data.registry_identity.episode !== entry.episode
++          || handle.data.registry_identity.air_date !== loaded.value.selection_date
++          || handle.data.B.selection_date !== loaded.value.selection_date
++          || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
++          fail(`${entry.episode} calendar source operation identity mismatch`)
++        }
++        if (Date.parse(handle.data.B.bound_at) > Date.parse(handle.data.B.source_cutoff_at)
++          || Date.parse(handle.data.B.source_cutoff_at) > Date.parse(loaded.value.issued_at)) {
++          fail(`${entry.episode} calendar source bound/cutoff/issued chronology mismatch`)
++        }
+         calendarSource = { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation }
+       }
+       issuance = validateResearchMainlineIssuance(loaded.value, { policy: issuancePolicy, calendar, calendarSource })
+diff --git a/podcast/tools/lib/research-mainline-job.mjs b/podcast/tools/lib/research-mainline-job.mjs
+index 6621820..1985048 100644
+--- a/podcast/tools/lib/research-mainline-job.mjs
++++ b/podcast/tools/lib/research-mainline-job.mjs
+@@ -559,9 +559,19 @@ function readState(root, paths, windowKey) {
+   return state
+ }
+ 
+-function writeState(root, paths, state) {
+-  state.updated_at = new Date().toISOString()
+-  atomicWrite(contained(root, paths.state), jsonBytes(state))
++function writeState(root, paths, state, ctx = null) {
++  const persist = () => {
++    state.updated_at = new Date().toISOString()
++    atomicWrite(contained(root, paths.state), jsonBytes(state))
++  }
++  if (!ctx?.calendarSourceHandle) return persist()
++  return consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: ctx.calendarSourceHandle,
++    effect: fresh => { ctx.calendarSourceHandle = fresh; return persist() } })
++}
++
++function isSourceCritical(error) {
++  return error instanceof CalendarSourceBindingError || error?.critical === true
++    || error?.name === 'ChildStartCleanupIncompleteError'
+ }
+ 
+ function protectedSnapshot(root, paths, pinnedSourcePaths = []) {
+@@ -633,6 +643,11 @@ export async function runResearchMainlineJob({
+   if (calendarSourceHandle) {
+     const fresh = refreshCalendarSourceBinding({ podcastDir: ctx.root, handle: calendarSourceHandle })
+     if (fresh.data.registry_identity.episode !== episode || fresh.data.B.selection_date !== ctx.row.air_date || fresh.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source binding does not match mainline target')
++    if (fresh.data.annual_view.sha256 !== ctx.calendar?.sha256
++      || fresh.data.B.required_calendar_range.from > ctx.row.air_date
++      || fresh.data.B.required_calendar_range.through < ctx.window.exit_date) {
++      throw new CalendarSourceBindingError('RANGE_INVALID', 'calendar source binding does not cover the derived execution window')
++    }
+     ctx.calendarSourceHandle = fresh
+   }
+   const { root, paths } = ctx
+@@ -674,8 +689,17 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+   if (state.window_key !== gate.window_key) {
+     return { ...result, status: 'SOURCE_DRIFT', next_action: `${paths.state} 綁的是另一組來源（policy／日曆／序號）；不沿用也不重買，交人工裁決` }
+   }
++  const sourceDescriptor = ctx.calendarSourceHandle ? {
++    profile: ctx.calendarSourceHandle.profile,
++    binding_ref: ctx.calendarSourceHandle.binding_ref,
++    view_generation: ctx.calendarSourceHandle.view_generation,
++  } : null
++  if (Object.hasOwn(state, 'calendar_source') && !isDeepStrictEqual(state.calendar_source, sourceDescriptor)) {
++    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'job immutable calendar source differs from the resumed binding')
++  }
++  state.calendar_source = sourceDescriptor
+   state.runs.push({ at: clock().toISOString(), gate: gate.status })
+-  writeState(root, paths, state)
++  writeState(root, paths, state, ctx)
+ 
+   const spawnAllowed = () => {
+     const local = taipei(clock())
+@@ -709,7 +733,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+       if (processAlive(open.pgid)) return { status: 'MODEL_STILL_RUNNING', stage, pgid: open.pgid }
+       open.finished_at = clock().toISOString()
+       open.code = 'INTERRUPTED'
+-      writeState(root, paths, state)
++      writeState(root, paths, state, ctx)
+     }
+     const prior = readIf(root, rel)
+     if (pair) {
+@@ -721,7 +745,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+         if (record.attempts.length) return { status: 'MODEL_OUTPUT_UNVERIFIED', stage,
+           next_action: 'proposal stage 曾中斷；兩個輸出即使存在也須人工核對，不自動採用' }
+         Object.assign(record, { done: true, output_sha: outputDigest(rels), adopted: true })
+-        writeState(root, paths, state)
++        writeState(root, paths, state, ctx)
+         return { reused: true }
+       }
+     }
+@@ -733,7 +757,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+       // attempt may be half-written: stop for a human instead of adopting it.
+       if (record.attempts.length) return { status: 'MODEL_OUTPUT_UNVERIFIED', stage, next_action: `${rel} 來自中斷的 attempt，可能不完整；人工確認後再處理` }
+       Object.assign(record, { done: true, output_sha: sha(prior), adopted: true })
+-      writeState(root, paths, state)
++      writeState(root, paths, state, ctx)
+       return { reused: true }
+     }
+     if (STAGES[stage].output === 'mutual' && prior) {
+@@ -763,7 +787,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+     const prefix = STAGES[stage].output === 'mutual' ? (prior ?? Buffer.alloc(0)) : null
+     const attempt = { started_at: clock().toISOString(), brief: briefPath }
+     record.attempts.push(attempt)
+-    writeState(root, paths, state) // durable before spending money
++    writeState(root, paths, state, ctx) // durable before spending money
+     result.model_calls += 1
+     let run
+     try {
+@@ -773,13 +797,13 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+           handle: ctx.calendarSourceHandle, effect: fresh => { ctx.calendarSourceHandle = fresh; return start() } }) : null,
+         onSpawn: ({ pgid }) => { attempt.pgid = pgid; writeState(root, paths, state) } })
+     } catch (error) {
+-      if (error instanceof CalendarSourceBindingError || error?.name === 'ChildStartCleanupIncompleteError') throw error
++      if (isSourceCritical(error)) throw error
+       run = { code: 'RUNNER_ERROR', error: error.message }
+     }
+     attempt.finished_at = clock().toISOString()
+     attempt.code = run?.code ?? 1
+     if (run?.error) attempt.error = String(run.error)
+-    writeState(root, paths, state)
++    writeState(root, paths, state, ctx)
+     const after = protectedSnapshot(root, paths, sourcePaths)
+     // The two independent memo processes run concurrently in one folder.
+     // Each snapshot may legitimately see the other memo arrive; both exact
+@@ -800,7 +824,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+       record.prefix_sha = sha(prefix)
+     }
+     Object.assign(record, { done: true, output_sha: pair ? outputDigest(rels) : sha(out) })
+-    writeState(root, paths, state)
++    writeState(root, paths, state, ctx)
+     return { ok: true }
+   }
+ 
+@@ -808,7 +832,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+     state.last_status = status
+     state.last_next_action = extra.next_action ?? extra.message ?? null
+     state.last_stage = extra.stage ?? null
+-    writeState(root, paths, state)
++    writeState(root, paths, state, ctx)
+     result.stages = summarize(state)
+     const { message, ...rest } = extra
+     return { ...result, status, ...rest, ...(message ? { next_action: message } : {}) }
+@@ -852,7 +876,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+   if (!state.pre_review_source_shas) {
+     try { state.pre_review_source_shas = preReviewSourceInventory(root, paths) }
+     catch (error) { return stop('SOURCE_INVENTORY_FAILED', { next_action: `v1 互審前來源盤點失敗：${error.message}` }) }
+-    writeState(root, paths, state)
++    writeState(root, paths, state, ctx)
+   }
+   for (const stage of ['claude_mutual', 'codex_mutual']) {
+     const run = await runStage(stage, { proposalSha: inputs.proposalSha })
+@@ -876,7 +900,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+       state.revision = { proposal_sha: first.proposalSha, review_sha: sha(firstReview),
+         universe_sha: sha(readIf(root, paths.universe)),
+         review_source_shas: reviewSourceShas(root, firstReview, paths, state.pre_review_source_shas) }
+-      writeState(root, paths, state)
++      writeState(root, paths, state, ctx)
+     }
+     const revision = state.revision
+     if (MAX_DECISION_REVISIONS !== 1) throw new Error('unexpected revision policy')
+@@ -891,7 +915,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+       return stop('SOURCE_DRIFT', { next_action: 'r2 提案在互審開始後變動；舊簽名作廢' })
+     }
+     state.proposal_sha_r2 = second.proposalSha
+-    writeState(root, paths, state)
++    writeState(root, paths, state, ctx)
+     const header = Buffer.from(`REVISES_DECISION_SHA256: ${revision.proposal_sha}\nPRIOR_REVIEW_SHA256: ${revision.review_sha}\n`)
+     const existingReview = readIf(root, paths.mutual_r2)
+     if (!existingReview) fs.writeFileSync(contained(root, paths.mutual_r2), header, { flag: 'wx' })
+@@ -929,7 +953,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
+     validateResearchMainlineIndex(updated)
+     updatedIndexRaw = jsonBytes(updated)
+   } catch (error) {
+-    if (error instanceof CalendarSourceBindingError) throw error
++    if (isSourceCritical(error)) throw error
+     return stop('ISSUANCE_INVALID', { next_action: `既有 validator 拒絕：${error.message}` })
+   }
+ 
+@@ -997,6 +1021,7 @@ export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clo
+         effect: fresh => { ctx.calendarSourceHandle = fresh; return commitEffect() } })
+       : commitEffect()
+   } catch (error) {
++    if (isSourceCritical(error)) throw error
+     // Undo only bytes we wrote ourselves; anything else stays for a human.
+     const notes = []
+     if (wroteIndex && fs.readFileSync(indexPath).equals(updatedIndexRaw)) { atomicWrite(indexPath, ctx.indexRaw); notes.push('index restored') }
+diff --git a/podcast/tools/lib/research-mainline-lineage.mjs b/podcast/tools/lib/research-mainline-lineage.mjs
+index bf271a6..51b3b74 100644
+--- a/podcast/tools/lib/research-mainline-lineage.mjs
++++ b/podcast/tools/lib/research-mainline-lineage.mjs
+@@ -9,6 +9,7 @@ import {
+   CANONICAL_RESEARCH_MAINLINE_POLICY,
+   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
+   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
++  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+   RESEARCH_MAINLINE_POLICY_PATH_PATTERN,
+   ResearchMainlineStrategyError,
+   normalizeResearchMainlineEpisode,
+@@ -115,7 +116,7 @@ export function assertResearchMainlinePolicyRefIsEffective(lineage, { episode, s
+ 
+ // v1 issuance 回 null（週一不靠日曆）；v2 issuance 讀它自己釘住的 CALENDAR bytes。
+ export function loadResearchMainlineCalendarForIssuance({ podcastDir, issuance }) {
+-  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance?.contract_version)) return null
++  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance?.contract_version)) return null
+   const refs = (Array.isArray(issuance.source_refs) ? issuance.source_refs : []).filter((ref) => ref?.role === 'CALENDAR')
+   if (refs.length !== 1) fail('v2 issuance.source_refs 必須精確有 1 筆 CALENDAR')
+   if (!SHA256.test(String(refs[0].sha256 ?? ''))) fail('v2 issuance CALENDAR 缺 sha256')
+diff --git a/podcast/tools/lib/research-mainline-strategy.mjs b/podcast/tools/lib/research-mainline-strategy.mjs
+index 4e9e241..fbf8e3c 100644
+--- a/podcast/tools/lib/research-mainline-strategy.mjs
++++ b/podcast/tools/lib/research-mainline-strategy.mjs
+@@ -1178,7 +1178,7 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
+       fail(`issuance.execution.entry_timing=${issuance.execution.entry_timing} 與 policy ${policy.policy_version} 的 ${policy.cadence.execution_timing} 不一致`)
+     }
+     const expectedContract = policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V3
+-      ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
++      ? (v4 ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 : RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3)
+       : policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V2
+         ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2
+         : RESEARCH_MAINLINE_ISSUANCE_CONTRACT
+diff --git a/podcast/tools/research-mainline-strategy.test.mjs b/podcast/tools/research-mainline-strategy.test.mjs
+index f6a49d8..69dffff 100644
+--- a/podcast/tools/research-mainline-strategy.test.mjs
++++ b/podcast/tools/research-mainline-strategy.test.mjs
+@@ -14,6 +14,7 @@ import {
+   CANONICAL_RESEARCH_MAINLINE_POLICY,
+   RESEARCH_MAINLINE_INDEX_CONTRACT,
+   RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
++  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+   RESEARCH_MAINLINE_POLICY_CONTRACT,
+   RESEARCH_MAINLINE_REVIEW_CONTRACT,
+   RESEARCH_MAINLINE_SIGNOFF_CONTRACT,
+@@ -42,6 +43,11 @@ function sealRawManifest(podcastDir) {
+ 
+ const H = (seed) => researchMainlineSha256Bytes(seed)
+ 
++test('v4 issuance contract has an independent public identity', () => {
++  assert.equal(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, 'research-mainline-shadow-issuance-v4')
++  assert.notEqual(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, RESEARCH_MAINLINE_ISSUANCE_CONTRACT)
++})
++
+ function clone(value) {
+   return JSON.parse(JSON.stringify(value))
+ }
+diff --git a/podcast/tools/run-research-mainline-job.mjs b/podcast/tools/run-research-mainline-job.mjs
+index 9f03015..19cc4d1 100644
+--- a/podcast/tools/run-research-mainline-job.mjs
++++ b/podcast/tools/run-research-mainline-job.mjs
+@@ -15,13 +15,13 @@ import { exitCodeFor, inspectResearchMainlineJob, loadDecisionInputs, loadRevisi
+ import { readCalendarSourceBinding, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
+ 
+ const PODCAST_DIR = path.resolve(import.meta.dirname, '..')
+-const WORKSPACE_ROOT = resolveWorkspaceRoot(PODCAST_DIR)
+ const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium', CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' }
+ const LAUNCHERS = { claude: 'scripts/launch-claude.sh', codex: 'scripts/launch-codex.sh' }
+ 
+ // Real models only through the repo launchers (brief file under .tmp/, redaction
+ // header auto-injected); never `codex exec` directly.
+-export function launcherModelRunner({ workspaceRoot = WORKSPACE_ROOT } = {}) {
++export function launcherModelRunner({ workspaceRoot } = {}) {
++  workspaceRoot ??= resolveWorkspaceRoot(PODCAST_DIR)
+   return ({ party, briefPath, logPath, onSpawn, startGuard }) => runChild('/bin/bash',
+     [path.join(workspaceRoot, LAUNCHERS[party]), '--local', briefPath],
+     { cwd: workspaceRoot, log: logPath, onSpawn, startGuard, timeoutMs: 20 * 60_000,
+@@ -31,6 +31,7 @@ export function launcherModelRunner({ workspaceRoot = WORKSPACE_ROOT } = {}) {
+ export function parseArgs(argv) {
+   const out = { mode: 'write', episode: null, scheduled: false, now: null, revision: false,
+     podcastRoot: null, calendarSourceEpisode: null, selectionDate: null, calendarSource: null }
++  const sourceFlagsSeen = new Set()
+   for (let i = 0; i < argv.length; i += 1) {
+     const arg = argv[i]
+     if (arg === '--check' || arg === '--dry-run') out.mode = 'check'
+@@ -39,10 +40,11 @@ export function parseArgs(argv) {
+     else if (arg === '--scheduled') out.scheduled = true
+     else if (arg === '--revision') out.revision = true
+     else if (arg === '--now') out.now = argv[++i] ?? null
+-    else if (arg === '--podcast-root') out.podcastRoot = argv[++i] ?? null
+-    else if (arg === '--calendar-source-episode') out.calendarSourceEpisode = argv[++i] ?? null
+-    else if (arg === '--selection-date') out.selectionDate = argv[++i] ?? null
++    else if (arg === '--podcast-root') { sourceFlagsSeen.add(arg); out.podcastRoot = argv[++i] ?? null }
++    else if (arg === '--calendar-source-episode') { sourceFlagsSeen.add(arg); out.calendarSourceEpisode = argv[++i] ?? null }
++    else if (arg === '--selection-date') { sourceFlagsSeen.add(arg); out.selectionDate = argv[++i] ?? null }
+     else if (arg === '--calendar-source-json') {
++      sourceFlagsSeen.add(arg)
+       const raw = argv[++i]
+       try { out.calendarSource = JSON.parse(raw) } catch { throw new Error('--calendar-source-json must be JSON') }
+     }
+@@ -54,26 +56,36 @@ export function parseArgs(argv) {
+   if (out.revision && out.mode !== 'inputs') throw new Error('--revision requires --check-inputs')
+   if (out.mode === 'write' && out.now) throw new Error('--now is only accepted with read-only checks')
+   if (out.now && !Number.isFinite(Date.parse(out.now))) throw new Error(`--now is not an ISO timestamp: ${out.now}`)
+-  const sourceFlags = [out.podcastRoot, out.calendarSourceEpisode, out.selectionDate, out.calendarSource]
+-  if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('calendar source context requires all four flags')
++  if (sourceFlagsSeen.size && sourceFlagsSeen.size !== 4) throw new Error('calendar source context requires all four flags')
++  if (sourceFlagsSeen.size === 4 && [out.podcastRoot, out.calendarSourceEpisode, out.selectionDate, out.calendarSource]
++    .some(value => value === null || value === undefined)) throw new Error('calendar source context values cannot be null')
+   return out
+ }
+ 
+ function calendarSourceContext(args, podcastDir, episode, selectionDate) {
+   const pin = readCalendarSourceBindingPin({ podcastDir, episode, required: Boolean(args.calendarSource) })
+-  if (!args.calendarSource) return null
+-  if (path.resolve(args.podcastRoot) !== fs.realpathSync(podcastDir)) throw new Error('--podcast-root differs from physical podcast root')
++  if (!args.calendarSource) {
++    if (pin) throw new Error('calendar source context is required for an owned binding')
++    return null
++  }
++  const root = fs.realpathSync(podcastDir)
++  if (!path.isAbsolute(args.podcastRoot) || fs.realpathSync(args.podcastRoot) !== root) throw new Error('--podcast-root differs from physical podcast root')
+   if (args.calendarSourceEpisode !== episode || args.selectionDate !== selectionDate) throw new Error('calendar source context differs from selected operation target')
+   const value = args.calendarSource
+   if (!value || Object.keys(value).sort().join(',') !== 'binding_ref,profile,view_generation') throw new Error('calendar source JSON must be closed')
+-  if (JSON.stringify(value.binding_ref) !== JSON.stringify(pin.binding_ref) || value.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
++  if (!value.binding_ref || Object.keys(value.binding_ref).sort().join(',') !== 'bytes,path,sha256'
++    || value.binding_ref.path !== pin.binding_ref.path || value.binding_ref.bytes !== pin.binding_ref.bytes
++    || value.binding_ref.sha256 !== pin.binding_ref.sha256 || value.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
+   const handle = readCalendarSourceBinding({ podcastDir, bindingRef: value.binding_ref, episode })
+   if (value.profile !== handle.profile || value.view_generation !== handle.view_generation || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source descriptor semantic mismatch')
+   return handle
+ }
+ 
+-export async function main(argv = process.argv.slice(2), { podcastDir = PODCAST_DIR, workspaceRoot = WORKSPACE_ROOT,
+-  modelRunner = launcherModelRunner({ workspaceRoot }), now = null } = {}) {
++export async function main(argv = process.argv.slice(2), options = {}) {
++  const podcastDir = options.podcastDir ?? PODCAST_DIR
++  const workspaceRoot = options.workspaceRoot ?? (options.modelRunner ? podcastDir : resolveWorkspaceRoot(podcastDir))
++  const modelRunner = options.modelRunner ?? launcherModelRunner({ workspaceRoot })
++  const now = options.now ?? null
+   const args = parseArgs(argv)
+   if (args.mode === 'check') {
+     const { context, ...result } = inspectResearchMainlineJob({ podcastDir, episode: args.episode,
+diff --git a/podcast/tools/run-research-mainline-job.test.mjs b/podcast/tools/run-research-mainline-job.test.mjs
+index b0713ac..0cd1d7a 100644
+--- a/podcast/tools/run-research-mainline-job.test.mjs
++++ b/podcast/tools/run-research-mainline-job.test.mjs
+@@ -36,6 +36,12 @@ test('v4 calendar source CLI transport is closed and all-or-nothing', () => {
+   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', JSON.stringify(descriptor)]),
+     /requires all four flags/u)
+   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', '{']), /must be JSON/u)
++  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
++    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
++    '--calendar-source-json', 'null']), /cannot be null/u)
++  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
++    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
++    '--calendar-source-json', JSON.stringify({ ...descriptor, extra: true })]), /closed/u)
+ })
+ 
+ function tree(t) {

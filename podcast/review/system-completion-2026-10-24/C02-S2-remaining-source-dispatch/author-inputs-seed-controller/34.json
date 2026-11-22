@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--refs",
+    "origin",
+    "refs/heads/p3/s2-original-r1-author-inputs-20261025"
+  ],
+  "temporary_index": false,
+  "at_utc": "2026-10-24T18:33:27.997525+00:00",
+  "ended_at_utc": "2026-10-24T18:33:29.814399+00:00",
+  "elapsed_ns": "1816913198",
+  "exit": 0,
+  "stdout_sha256": "fb0fa3aca7c4012905341ae9c68a53f72bb3efa4050c6f09a4e04e9eb20df161",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

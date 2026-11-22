@@ -1,0 +1,327 @@
+{
+  "schema": "remaining-first-initial-review-final-reading-map/v1",
+  "status": "PREPARED_NOT_SENT_PACKAGING_LIMIT_CLARIFIED",
+  "owner": "M",
+  "at_utc": "2026-10-24T17:45:24.646519+00:00",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/supplied-text-initial-review.txt",
+    "bytes": 122553,
+    "sha256": "a87620a22ec53c5f3583a8035c4d7db3bf021419021d86a3503ca34705be8971"
+  },
+  "maximum_Root_header_bytes": 2447,
+  "active_work_order_original_exact": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/work-order-final.md",
+    "bytes": 23695,
+    "sha256": "7e0c6fb99c96092e225e7fe55a6c63e409484ee858bcecfe0c6b4db72691afe6",
+    "full_embedded_unchanged": true
+  },
+  "sections": [
+    {
+      "section": "PREFACE",
+      "offset": 27,
+      "bytes": 1495,
+      "sha256": "5e0d9deb67cb48cf53243988cf654839c56f33596fe9701d0b41152a6bc2ec2c"
+    },
+    {
+      "section": "FULL_ACTIVE_WORK_ORDER_EXACT",
+      "offset": 1595,
+      "bytes": 23695,
+      "sha256": "7e0c6fb99c96092e225e7fe55a6c63e409484ee858bcecfe0c6b4db72691afe6"
+    },
+    {
+      "section": "COMMON_CONTRACT_EXACT_README_LINES_9_25_CURRENT_TIMING_OVERRIDDEN_BY_ACTIVE_WORK_ORDER",
+      "offset": 25442,
+      "bytes": 3928,
+      "sha256": "61154f3f60405344808bd7d7cf88b471b528c95a12083d5db465cbc1c652ba87"
+    },
+    {
+      "section": "NATIVE_VERSION_AND_EVIDENCE_FACTS",
+      "offset": 29527,
+      "bytes": 1553,
+      "sha256": "c5757d9ae0598a842cf4bca9e6c0808de09f8382e0e9e46015f749fdc5878c38"
+    },
+    {
+      "section": "ALL_OWNED_VERSION_PINS",
+      "offset": 31173,
+      "bytes": 4338,
+      "sha256": "7e0a4f0d6420ed82cf058baea9589604efaa555b6c9a5e2f77256fac9ab704d7"
+    },
+    {
+      "section": "ALL_PRODUCT_AND_TEST_HUNKS_EXACT_ORDERED_CHANGED_BYTES",
+      "offset": 35625,
+      "bytes": 13224,
+      "sha256": "66603418bbc1adb4e14244f50ba4a6fd7af487a57f424fe1b793dcb38dbca35f"
+    },
+    {
+      "section": "SOURCE_CONTEXT_COMPLETION_EXACT_EXCERPTS",
+      "offset": 48981,
+      "bytes": 73086,
+      "sha256": "ddc5df88b03e2feb132c5497ee08a84d1428ed7044ff648d586a9cc7278a6015"
+    },
+    {
+      "section": "REVIEW_FOOTER",
+      "offset": 122158,
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    }
+  ],
+  "context_ranges": [
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "variant": "NATIVE_CANDIDATE",
+      "blob": "6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f",
+      "bytes": 24328,
+      "sha256": "cfad2c67bebe6e6be3eb50c1ba944ef975b29983db384128df40e688132bbdcb",
+      "requested_ranges": [
+        [
+          1,
+          84
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "variant": "NATIVE_CANDIDATE",
+      "blob": "a5cf8ff5163b64a7261494e269b283e860da68bc",
+      "bytes": 62893,
+      "sha256": "bafffac7657ede00c1c65e3152555627cb74535c01065ec40d5c798c78d00ad6",
+      "requested_ranges": [
+        [
+          193,
+          249
+        ],
+        [
+          825,
+          914
+        ],
+        [
+          975,
+          1006
+        ],
+        [
+          1085,
+          1112
+        ],
+        [
+          1132,
+          1193
+        ],
+        [
+          1230,
+          1260
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "requested_ranges": [
+        [
+          267,
+          331
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "4f416be46236eb6144b9dbc5427ea46ed771d0e6",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "requested_ranges": [
+        [
+          290,
+          355
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "requested_ranges": [
+        [
+          2325,
+          2410
+        ],
+        [
+          2456,
+          2490
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "requested_ranges": [
+        [
+          200,
+          301
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "25316484ddb319f3f484829528f76bf04c855132",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "requested_ranges": [
+        [
+          25,
+          79
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "requested_ranges": [
+        [
+          119,
+          124
+        ],
+        [
+          184,
+          215
+        ],
+        [
+          420,
+          435
+        ],
+        [
+          659,
+          671
+        ],
+        [
+          705,
+          760
+        ],
+        [
+          810,
+          841
+        ],
+        [
+          890,
+          996
+        ],
+        [
+          1206,
+          1243
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "5134d6fea0ddf2170949720e5dd24380a64b6271",
+      "bytes": 25777,
+      "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f",
+      "requested_ranges": [
+        [
+          243,
+          274
+        ],
+        [
+          331,
+          397
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "4655a5c92ee210f8da9d55934a61ae417855798b",
+      "bytes": 12111,
+      "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575",
+      "requested_ranges": [
+        [
+          109,
+          145
+        ],
+        [
+          178,
+          230
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "7bda2c03694823613b5eba1e4c87e9330caaebfe",
+      "bytes": 34851,
+      "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5",
+      "requested_ranges": [
+        [
+          60,
+          72
+        ],
+        [
+          314,
+          328
+        ],
+        [
+          337,
+          357
+        ],
+        [
+          383,
+          419
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "requested_ranges": [
+        [
+          23,
+          28
+        ],
+        [
+          225,
+          228
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    }
+  ],
+  "U3_new_side_positions_verified_against_actual_candidate_lines": 185,
+  "ordered_added_deleted_and_full_reconstruction_proof": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/root-static-review/hunk-reconstruction-pins.json",
+  "first_size_conflict_and_old_map_preserved": true,
+  "version_and_evidence_reading": "ALL_OWNED_VERSION_PINS separates native candidate from unchanged/undelivered seed. NATIVE_VERSION_AND_EVIDENCE_FACTS says raw/TAP/runtime/normal/two-OS NOT_DELIVERED, not evidence of not-run. No author before/executed/after claim.",
+  "other_readonly_paths": "Only provenance unless exact excerpt supplied here; no tools/external-file lookup required of Pi.",
+  "calls": {
+    "Pi": 0,
+    "Cloud": 0,
+    "models": 0,
+    "product_tests": 0,
+    "apply": 0,
+    "product_source_test_index_refs_writes": 0
+  }
+}

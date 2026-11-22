@@ -1,0 +1,93 @@
+{
+  "schema": "SC-R1-protected-boundary-and-nonowned-ref-observation/v1",
+  "at": "2026-10-24T15:32:45.285974+00:00",
+  "status": "READY_WITH_UNRESOLVED_NONOWNED_REF_DIGEST_CHANGE",
+  "authority": "Root latest message: nonowned all-ref digest drift does not block pure metadata preparation; do not investigate broadly or modify sealed prompt; no SUBMIT",
+  "protected": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "candidate_seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "candidate_seed_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "seed_branch": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "seed_remote_tracking_ref": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "Root_index": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+      "bytes": 1998109,
+      "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    "K2_index": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+      "bytes": 2103236,
+      "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    },
+    "K2_index_exact_candidate_seed_tree_by_cached_diff": true
+  },
+  "K2_index_readonly_comparison": {
+    "argv": [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "diff",
+      "--cached",
+      "--exit-code",
+      "--raw",
+      "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+      "--"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "index_before": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+      "bytes": 2103236,
+      "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    },
+    "index_after": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+      "bytes": 2103236,
+      "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    },
+    "index_bytes_preserved": true,
+    "does_not_write_tree_or_index": true
+  },
+  "nonowned_refs": {
+    "before_at": "2026-10-24T15:15:22.418779+00:00",
+    "before_only_digest": "3e70d4a08e9d57183637e798e4e5130acb36f7b766b0e14b6491e556698b36d4",
+    "before_original_stdout_not_captured": true,
+    "after_actual_stdout": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/for-each-ref-after-20261024T153035079377Z.stdout",
+    "after_digest": "9ea931467d9241b3694283369879e193f06a0e32fe3ab2339e14fcb697b41e00",
+    "whole_set_delta": "UNKNOWN: before complete stdout not retained; no assertion of complete ref preservation",
+    "previously_observed_narrow_reflog_only": {
+      "ref": "refs/remotes/origin/claude/native-entry-guide-cvehsm",
+      "old": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+      "new": "fe852f3e037b5fb9b9ef3de261a934fcff2b0daa",
+      "at": "2026-10-24T15:22:45Z",
+      "message": "fetch: fast-forward",
+      "actor": "not attributed by this receipt",
+      "not_a_proof_of_complete_set_delta": true
+    },
+    "this_agent_ref_mutations": 0,
+    "broad_investigation_stopped": true
+  },
+  "sealed_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/author-prompt.md",
+    "bytes": 109141,
+    "sha256": "8d84f7567a8513b5707f0e302985767996b8a7880585d801b7017d924a9c626b",
+    "unchanged": true
+  },
+  "Root_dispatch_semantics": "Root may prepend explicit current SUBMIT release at actual dispatch; this agent leaves sealed prompt unchanged and does not dispatch",
+  "execution": {
+    "product_or_test_edits": 0,
+    "product_tests": 0,
+    "Cloud": 0,
+    "Pi": 0,
+    "models": 0,
+    "index_edits": 0,
+    "refs_edits": 0,
+    "seed": 0,
+    "submit": 0
+  },
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

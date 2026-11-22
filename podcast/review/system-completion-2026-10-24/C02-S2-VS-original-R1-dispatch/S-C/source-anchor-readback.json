@@ -1,0 +1,738 @@
+{
+  "schema": "SC-original-R1-real18-anchor-readback/v1",
+  "at": "2026-10-24T15:15:22.418779+00:00",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "original_gate_pin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/initial-static-gate.json",
+    "bytes": 57795,
+    "sha256": "e4248d94ef751d4f28e3817f80471719d0e39f800a67cbf9cc12d201fcc884c8"
+  },
+  "finding_ids": [
+    "V-FIRST-RED",
+    "V-F31-PORTS",
+    "V-TYPED-NO-ROLLBACK",
+    "V-BOUND-FALLBACK",
+    "V-V4-READER",
+    "A-FIRST-RED",
+    "A-CHECKED-PAIR",
+    "A-RESIDUE-INTAKE",
+    "B-FIRST-RED",
+    "B-NO-MUTATING-PORT",
+    "B-SCANNER",
+    "B-CONTEXT-TRANSPORT",
+    "B-TYPED-FALLBACK",
+    "C-FIRST-NODE-SYNTAX",
+    "C-SHELL-HEREDOC",
+    "C-PAIR",
+    "C-READER-RESIDUE-CHILDREN",
+    "ALL-EVIDENCE"
+  ],
+  "findings": 18,
+  "source_anchor_objects": 34,
+  "raw_line_count": 36,
+  "all_raw_line_sha256_exact": true,
+  "source_anchors": [
+    {
+      "finding": "V-FIRST-RED",
+      "owner": "V",
+      "classification": "ENVIRONMENT_IMPORT_SETUP",
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "literal": "const WORKSPACE_ROOT = resolveWorkspaceRoot",
+      "lines": [
+        {
+          "line": 18,
+          "raw_line_with_LF": "const WORKSPACE_ROOT = resolveWorkspaceRoot(PODCAST_DIR)\n",
+          "sha256": "065529cd0802aea468075811db4a97e0a1d7adb40a2649725d7b95c8f7c17885",
+          "expected_sha256": "065529cd0802aea468075811db4a97e0a1d7adb40a2649725d7b95c8f7c17885",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-F31-PORTS",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "fs.mkdirSync(contained(root, paths.dir)",
+      "lines": [
+        {
+          "line": 640,
+          "raw_line_with_LF": "  fs.mkdirSync(contained(root, paths.dir), { recursive: true })\n",
+          "sha256": "e3cc8f00b1b16d7bcc62f49e4efdd9d2a41f1f53d63f7a6eec198254f6924452",
+          "expected_sha256": "e3cc8f00b1b16d7bcc62f49e4efdd9d2a41f1f53d63f7a6eec198254f6924452",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-F31-PORTS",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "state.runs.push(",
+      "lines": [
+        {
+          "line": 677,
+          "raw_line_with_LF": "  state.runs.push({ at: clock().toISOString(), gate: gate.status })\n",
+          "sha256": "df06610ab00175e36d0b141f79b64c0486a4eda0e0bef16765720a4b72e21be5",
+          "expected_sha256": "df06610ab00175e36d0b141f79b64c0486a4eda0e0bef16765720a4b72e21be5",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-F31-PORTS",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "commit-journal-rolled-back-",
+      "lines": [
+        {
+          "line": 671,
+          "raw_line_with_LF": "    fs.renameSync(contained(root, paths.journal), contained(root, `${paths.dir}/commit-journal-rolled-back-${sha(journal).slice(0, 12)}.json`))\n",
+          "sha256": "7ec9f02f8f07870967f95af4354ad8796a5a8cfb7cd2004c2180b7bd36f9e3c2",
+          "expected_sha256": "7ec9f02f8f07870967f95af4354ad8796a5a8cfb7cd2004c2180b7bd36f9e3c2",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-TYPED-NO-ROLLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "// Undo only bytes we wrote ourselves",
+      "lines": [
+        {
+          "line": 1000,
+          "raw_line_with_LF": "    // Undo only bytes we wrote ourselves; anything else stays for a human.\n",
+          "sha256": "94ef6038080135427b5275cd8d56fd9134518423be3b0b348eec2afa3060f7db",
+          "expected_sha256": "94ef6038080135427b5275cd8d56fd9134518423be3b0b348eec2afa3060f7db",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-TYPED-NO-ROLLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "phase: clean ? 'ROLLED_BACK'",
+      "lines": [
+        {
+          "line": 1006,
+          "raw_line_with_LF": "      Object.assign(journal, { phase: clean ? 'ROLLED_BACK' : 'RECOVERY_REQUIRED', error: error.message, notes })\n",
+          "sha256": "abaf6e2dc7eaaa4b3df13cdd38de0ab61a3d5e96e2fd37c36368dad4433a3d3a",
+          "expected_sha256": "abaf6e2dc7eaaa4b3df13cdd38de0ab61a3d5e96e2fd37c36368dad4433a3d3a",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-TYPED-NO-ROLLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "return stop(commit.status, commit)",
+      "lines": [
+        {
+          "line": 938,
+          "raw_line_with_LF": "  return stop(commit.status, commit)\n",
+          "sha256": "b905616bd76b04c16eea808a70f955a2f74455a852b924b4344821d1ebb1d204",
+          "expected_sha256": "b905616bd76b04c16eea808a70f955a2f74455a852b924b4344821d1ebb1d204",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-BOUND-FALLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "literal": "required: Boolean(args.calendarSource)",
+      "lines": [
+        {
+          "line": 63,
+          "raw_line_with_LF": "  const pin = readCalendarSourceBindingPin({ podcastDir, episode, required: Boolean(args.calendarSource) })\n",
+          "sha256": "115339292edee8583294499f22609a6ae53f920df9b497425af3d7e0047439f1",
+          "expected_sha256": "115339292edee8583294499f22609a6ae53f920df9b497425af3d7e0047439f1",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-BOUND-FALLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "literal": "if (!args.calendarSource) return null",
+      "lines": [
+        {
+          "line": 64,
+          "raw_line_with_LF": "  if (!args.calendarSource) return null\n",
+          "sha256": "0a4a0db4c9397a8f8ddbf4cc3873f6a88dad3f7a399b2f7027e2b55c2d349531",
+          "expected_sha256": "0a4a0db4c9397a8f8ddbf4cc3873f6a88dad3f7a399b2f7027e2b55c2d349531",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-V4-READER",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "literal": "if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3]",
+      "lines": [
+        {
+          "line": 118,
+          "raw_line_with_LF": "  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance?.contract_version)) return null\n",
+          "sha256": "47a9c11a1f009b67a89171734ba74d6b048fe2dab845d4501965ac3a1791cfea",
+          "expected_sha256": "47a9c11a1f009b67a89171734ba74d6b048fe2dab845d4501965ac3a1791cfea",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "V-V4-READER",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "literal": "calendarSource: issuance.calendar_source ?? null",
+      "lines": [
+        {
+          "line": 922,
+          "raw_line_with_LF": "      calendarSource: issuance.calendar_source ?? null })\n",
+          "sha256": "f8b33257dcf828eba6409ff0153c71712a5946433643a306fd724ffb300d7c4b",
+          "expected_sha256": "f8b33257dcf828eba6409ff0153c71712a5946433643a306fd724ffb300d7c4b",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-FIRST-RED",
+      "owner": "S-A",
+      "classification": "COPIED_FIXTURE_CLOSURE_SETUP",
+      "path": "podcast/tools/promote-draft.mjs",
+      "literal": "from './lib/calendar-source-binding.mjs'",
+      "lines": [
+        {
+          "line": 16,
+          "raw_line_with_LF": "import { readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'\n",
+          "sha256": "ad1e2b603e95ffa2d4d8daa5ccb5891556a9ff8cdf231e25df4d9d7004e6916d",
+          "expected_sha256": "ad1e2b603e95ffa2d4d8daa5ccb5891556a9ff8cdf231e25df4d9d7004e6916d",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-CHECKED-PAIR",
+      "owner": "S-A",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/promote-draft.mjs",
+      "literal": "const out = execFileSync(",
+      "lines": [
+        {
+          "line": 53,
+          "raw_line_with_LF": "  const out = execFileSync(process.execPath, [path.join(podcastDir, 'tools', checker), flag, draft, ...extra, ...contextArgs],\n",
+          "sha256": "e4658ae1cacbab3a23f88b6e6b998dc3a6fc4449b1c34e4ffbdff97e00bd8d6e",
+          "expected_sha256": "e4658ae1cacbab3a23f88b6e6b998dc3a6fc4449b1c34e4ffbdff97e00bd8d6e",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-CHECKED-PAIR",
+      "owner": "S-A",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/promote-draft.mjs",
+      "literal": "const payload = fs.readFileSync(draft)",
+      "lines": [
+        {
+          "line": 67,
+          "raw_line_with_LF": "  const payload = fs.readFileSync(draft)\n",
+          "sha256": "399f9e61198d331cf038c53387ba4a691a0b79051c91be33eb561b7eacd51032",
+          "expected_sha256": "399f9e61198d331cf038c53387ba4a691a0b79051c91be33eb561b7eacd51032",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-CHECKED-PAIR",
+      "owner": "S-A",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/promote-draft.mjs",
+      "literal": "const companionRaw = fs.readFileSync(sidecarPath)",
+      "lines": [
+        {
+          "line": 68,
+          "raw_line_with_LF": "  const companionRaw = fs.readFileSync(sidecarPath)\n",
+          "sha256": "b2bd38592e62dc3cbe21cb9d21d36d055aebeba0f1b63e22736a52e8103b9a77",
+          "expected_sha256": "b2bd38592e62dc3cbe21cb9d21d36d055aebeba0f1b63e22736a52e8103b9a77",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-RESIDUE-INTAKE",
+      "owner": "S-A",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "literal": "if (options.sourceJson) {",
+      "lines": [
+        {
+          "line": 685,
+          "raw_line_with_LF": "  if (options.sourceJson) {\n",
+          "sha256": "059fe4d700737fd314f3f032ff9c33e8119537db4141c2da86f9759db2bb906b",
+          "expected_sha256": "059fe4d700737fd314f3f032ff9c33e8119537db4141c2da86f9759db2bb906b",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-RESIDUE-INTAKE",
+      "owner": "S-A",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "literal": "let ACTIVE_CALENDAR_HANDLE = null",
+      "lines": [
+        {
+          "line": 30,
+          "raw_line_with_LF": "let ACTIVE_CALENDAR_HANDLE = null\n",
+          "sha256": "9e9d5bf7eb70da07462fbc3bd9de087284331695a1c6d8f48e415dc8f5f3deb6",
+          "expected_sha256": "9e9d5bf7eb70da07462fbc3bd9de087284331695a1c6d8f48e415dc8f5f3deb6",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "A-RESIDUE-INTAKE",
+      "owner": "S-A",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "literal": "fs.mkdirSync(episodeDir, { recursive: true })",
+      "lines": [
+        {
+          "line": 396,
+          "raw_line_with_LF": "  fs.mkdirSync(episodeDir, { recursive: true })\n",
+          "sha256": "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28",
+          "expected_sha256": "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28",
+          "exact": true
+        },
+        {
+          "line": 578,
+          "raw_line_with_LF": "  fs.mkdirSync(episodeDir, { recursive: true })\n",
+          "sha256": "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28",
+          "expected_sha256": "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-NO-MUTATING-PORT",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/run-slot.mjs",
+      "literal": "const error = new Error('BOUND_CHILD_PORT_REQUIRED",
+      "lines": [
+        {
+          "line": 1217,
+          "raw_line_with_LF": "  const error = new Error('BOUND_CHILD_PORT_REQUIRED: computed mutating child 尚未接 guarded runChild；禁止 fallback spawnSync')\n",
+          "sha256": "c8c979b2e741d68669cc9966e74f5c7a7af4dcfbfbe233be19f2558d35055204",
+          "expected_sha256": "c8c979b2e741d68669cc9966e74f5c7a7af4dcfbfbe233be19f2558d35055204",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-SCANNER",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/scan_biaotai.py",
+      "literal": "if args.owned_stage is not None:",
+      "lines": [
+        {
+          "line": 5947,
+          "raw_line_with_LF": "    if args.owned_stage is not None:\n",
+          "sha256": "c1d8562ea49e7cc3baf66c3095056e10f8f7062e4073980b22092778444d3319",
+          "expected_sha256": "c1d8562ea49e7cc3baf66c3095056e10f8f7062e4073980b22092778444d3319",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-SCANNER",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/scan_biaotai.py",
+      "literal": "stage = args.owned_stage.resolve()",
+      "lines": [
+        {
+          "line": 5948,
+          "raw_line_with_LF": "        stage = args.owned_stage.resolve()\n",
+          "sha256": "f8f8c838f8fb972362ffb0eeae87f07edd306ba296a1c73a6024382e0017ccda",
+          "expected_sha256": "f8f8c838f8fb972362ffb0eeae87f07edd306ba296a1c73a6024382e0017ccda",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-CONTEXT-TRANSPORT",
+      "owner": "S-B",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "literal": "await runReleaseGuarded({ root: guarded.root, calendarSource: guarded.descriptor })",
+      "lines": [
+        {
+          "line": 153,
+          "raw_line_with_LF": "      ? await runReleaseGuarded({ root: guarded.root, calendarSource: guarded.descriptor })\n",
+          "sha256": "172a64e8385872ccd635ef4e49bf9f291628b47a43e6838d0925916ec34686fc",
+          "expected_sha256": "172a64e8385872ccd635ef4e49bf9f291628b47a43e6838d0925916ec34686fc",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-CONTEXT-TRANSPORT",
+      "owner": "S-B",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "literal": "'--selection-date': 'selectionDate'",
+      "lines": [
+        {
+          "line": 179,
+          "raw_line_with_LF": "      '--selection-date': 'selectionDate', '--calendar-source-json': 'calendarSource',\n",
+          "sha256": "829ba72013c617ae12097f3063ddf230da61fd2c97438a700abff54a2cc05393",
+          "expected_sha256": "829ba72013c617ae12097f3063ddf230da61fd2c97438a700abff54a2cc05393",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-TYPED-FALLBACK",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/run-slot.mjs",
+      "literal": "const guarded = process.argv.includes('--calendar-source-json')",
+      "lines": [
+        {
+          "line": 1349,
+          "raw_line_with_LF": "  const guarded = process.argv.includes('--calendar-source-json')\n",
+          "sha256": "0233654d38b076a7a47d2399a1d3d9a1d347eb99d2d04483f0c66effba40cc38",
+          "expected_sha256": "0233654d38b076a7a47d2399a1d3d9a1d347eb99d2d04483f0c66effba40cc38",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "B-TYPED-FALLBACK",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/run-slot.mjs",
+      "literal": "RUN-SLOT ERROR: ${error.message}",
+      "lines": [
+        {
+          "line": 1322,
+          "raw_line_with_LF": "    process.stderr.write(`RUN-SLOT ERROR: ${error.message}\\n${USAGE}\\n`)\n",
+          "sha256": "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e",
+          "expected_sha256": "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e",
+          "exact": true
+        },
+        {
+          "line": 1334,
+          "raw_line_with_LF": "    process.stderr.write(`RUN-SLOT ERROR: ${error.message}\\n${USAGE}\\n`)\n",
+          "sha256": "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e",
+          "expected_sha256": "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": false
+    },
+    {
+      "finding": "C-FIRST-NODE-SYNTAX",
+      "owner": "S-C",
+      "classification": "DYNAMIC_PRODUCT_SYNTAX_RED",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "function main() {",
+      "lines": [
+        {
+          "line": 368,
+          "raw_line_with_LF": "function main() {\n",
+          "sha256": "dcda4323d9cfb52b5202bee29219fb95d7c5c9b0cafe72af05fcdd4ad13ada56",
+          "expected_sha256": "dcda4323d9cfb52b5202bee29219fb95d7c5c9b0cafe72af05fcdd4ad13ada56",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-FIRST-NODE-SYNTAX",
+      "owner": "S-C",
+      "classification": "DYNAMIC_PRODUCT_SYNTAX_RED",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "for await (const chunk of process.stdin)",
+      "lines": [
+        {
+          "line": 373,
+          "raw_line_with_LF": "      for await (const chunk of process.stdin) chunks.push(chunk)\n",
+          "sha256": "2fa5994f4f238828e96a771ec3d1e07a96bc354968cd09d386ccc2a9b16636e5",
+          "expected_sha256": "2fa5994f4f238828e96a771ec3d1e07a96bc354968cd09d386ccc2a9b16636e5",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-SHELL-HEREDOC",
+      "owner": "S-C",
+      "classification": "DYNAMIC_BASH_SYNTAX_RED_AND_STATIC_SECOND_HEREDOC_DEFECT",
+      "path": "podcast/tools/post-close-trigger.sh",
+      "literal": "write_witness() {",
+      "lines": [
+        {
+          "line": 132,
+          "raw_line_with_LF": "write_witness() {\n",
+          "sha256": "ce4bc2990738c3335f2490cb5b427f4f35fdba7267ba33b046fc2e985b9bc60f",
+          "expected_sha256": "ce4bc2990738c3335f2490cb5b427f4f35fdba7267ba33b046fc2e985b9bc60f",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-SHELL-HEREDOC",
+      "owner": "S-C",
+      "classification": "DYNAMIC_BASH_SYNTAX_RED_AND_STATIC_SECOND_HEREDOC_DEFECT",
+      "path": "podcast/tools/post-close-trigger.sh",
+      "literal": "write_preclose_receipt() {",
+      "lines": [
+        {
+          "line": 306,
+          "raw_line_with_LF": "write_preclose_receipt() {\n",
+          "sha256": "29ecbd833974821ba72cc49307cde9bae63e57572383b118b6ed86ef1170f2ab",
+          "expected_sha256": "29ecbd833974821ba72cc49307cde9bae63e57572383b118b6ed86ef1170f2ab",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-PAIR",
+      "owner": "S-C",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "const checkedComp = JSON.parse(fs.readFileSync(stageCompFile))",
+      "lines": [
+        {
+          "line": 144,
+          "raw_line_with_LF": "  const checkedComp = JSON.parse(fs.readFileSync(stageCompFile))\n",
+          "sha256": "7a727dec33141bed87cadf593710b0227572430f6339188bd2b38d3cf4df56ab",
+          "expected_sha256": "7a727dec33141bed87cadf593710b0227572430f6339188bd2b38d3cf4df56ab",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-PAIR",
+      "owner": "S-C",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "exactKeys(checkedComp,",
+      "lines": [
+        {
+          "line": 145,
+          "raw_line_with_LF": "  exactKeys(checkedComp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'companion')\n",
+          "sha256": "0e3ba34d28b56119a8e53689def250e3a40db6f6b3c4722c83a3e933428ca372",
+          "expected_sha256": "0e3ba34d28b56119a8e53689def250e3a40db6f6b3c4722c83a3e933428ca372",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-PAIR",
+      "owner": "S-C",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "atomicReplace(sidecar,",
+      "lines": [
+        {
+          "line": 152,
+          "raw_line_with_LF": "    atomicReplace(sidecar, Buffer.from(`${JSON.stringify(companion(fresh, finalRef, episode), null, 2)}\\n`))\n",
+          "sha256": "782f74ebdc997fefe3b976c49901c89b523a5f996234a8bd1a5da0d2343ef428",
+          "expected_sha256": "782f74ebdc997fefe3b976c49901c89b523a5f996234a8bd1a5da0d2343ef428",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-READER-RESIDUE-CHILDREN",
+      "owner": "S-C",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "literal": "const result = validateCurrentPostCloseWitness(options)",
+      "lines": [
+        {
+          "line": 382,
+          "raw_line_with_LF": "    const result = validateCurrentPostCloseWitness(options)\n",
+          "sha256": "d52b0cd3f94278ad3737b9019ac9fc8eb1bf2fb2d3a0bf6e74aaec51379e6122",
+          "expected_sha256": "d52b0cd3f94278ad3737b9019ac9fc8eb1bf2fb2d3a0bf6e74aaec51379e6122",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    },
+    {
+      "finding": "C-READER-RESIDUE-CHILDREN",
+      "owner": "S-C",
+      "classification": "STATIC_INCOMPLETE",
+      "path": "podcast/tools/post-close-trigger.sh",
+      "literal": "CALENDAR_CONTEXT_ARGS=(\"${@:2}\")",
+      "lines": [
+        {
+          "line": 62,
+          "raw_line_with_LF": "CALENDAR_CONTEXT_ARGS=(\"${@:2}\")\n",
+          "sha256": "37813b3c156567608bc341d4ac455a807fc5a7f6515cb71b88c3572124a59a18",
+          "expected_sha256": "37813b3c156567608bc341d4ac455a807fc5a7f6515cb71b88c3572124a59a18",
+          "exact": true
+        }
+      ],
+      "writable_by_SC": true
+    }
+  ],
+  "S_C_focus_source_ranges": [
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "first_line": 1,
+      "last_line": 46,
+      "bytes": 1372,
+      "sha256": "a63f02b2459678f8a24fcf9df8c47220eef0f323fb41ba568e71ad4905b157ad",
+      "raw": "#!/usr/bin/env node\n\nimport fs from 'node:fs'\nimport path from 'node:path'\nimport { fileURLToPath } from 'node:url'\nimport { createHash } from 'node:crypto'\nimport {\n  CALENDAR_SOURCE_PROFILE,\n  readCalendarSourceBinding,\n  consumeCalendarSourceBindingLeaf,\n} from './lib/calendar-source-binding.mjs'\n\nexport const POST_CLOSE_WITNESS_PATH = '.tmp/post-close/latest.json'\nexport const POST_CLOSE_WITNESS_SCHEMA_VERSION = 'post-close-operational-witness/v1'\nexport const POST_CLOSE_READY_STATUSES = Object.freeze([\n  'READY',\n  'RECORDING_DATA_READY_RELEASE_BLOCKED',\n])\n\nconst DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')\nconst POST_CLOSE_WITNESS_KEYS = Object.freeze([\n  'schema_version',\n  'run_id',\n  'started_at',\n  'updated_at',\n  'status',\n  'phase',\n  'exit_code',\n  'episode',\n  'node_path',\n  'node_version',\n  'recording_lane_exit_code',\n  'release_lane_exit_code',\n  'strategy_evaluation_exit_code',\n  'message',\n  'log_path',\n])\nconst WRITER_STATUSES = Object.freeze([\n  'RUNNING', 'READY', 'RECORDING_DATA_READY_RELEASE_BLOCKED', 'BLOCKED',\n  'PENDING_OFFICIAL_DATA', 'DEFERRED', 'SKIPPED', 'REVIEW_REQUIRED',\n])\nconst PRECLOSE_KEYS = Object.freeze([\n  'schema_version', 'episode', 'run_id', 'ran_on', 'checked_at', 'status',\n  'collect_disposition', 'collect_exit_code', 'check_exit_code', 'artifact_path',\n  'post_close_witness_written',\n])\n"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "first_line": 87,
+      "last_line": 175,
+      "bytes": 7110,
+      "sha256": "cb611c4fc864a85d36f5ff0fac017d14ee876250eaaa01d7e75e869f8bd94079",
+      "raw": "function validateWriterPayload(mode, payload, alert) {\n  if (mode === 'post-close') {\n    exactKeys(payload, POST_CLOSE_WITNESS_KEYS, 'post-close witness')\n    if (payload.schema_version !== POST_CLOSE_WITNESS_SCHEMA_VERSION) fail('post-close schema_version 不合法')\n    if (!RUN_ID.test(payload.run_id)) fail('run_id 不合法')\n    if (!WRITER_STATUSES.includes(payload.status)) fail('writer status 不在 closed8')\n    for (const field of ['run_id','started_at','updated_at','status','phase','episode','node_path','node_version','message','log_path']) assertString(payload[field], field)\n    for (const field of ['exit_code','recording_lane_exit_code','release_lane_exit_code','strategy_evaluation_exit_code']) assertInteger(payload[field], field)\n    if (payload.episode !== 'auto') fail('episode 必須是 auto')\n    if (payload.status === 'READY' && (payload.phase !== 'complete' || payload.exit_code !== 0)) fail('READY phase/exit 語意不合法')\n    if (payload.status === 'RECORDING_DATA_READY_RELEASE_BLOCKED' && (payload.phase !== 'release-best-effort' || payload.exit_code !== 0)) fail('blocked-release phase/exit 語意不合法')\n    if (alert === 1 && !['BLOCKED','PENDING_OFFICIAL_DATA','REVIEW_REQUIRED'].includes(payload.status)) fail('alert=1 只允許阻擋狀態')\n    return\n  }\n  exactKeys(payload, PRECLOSE_KEYS, 'preclose receipt')\n  if (alert !== 0) fail('preclose 只允許 --alert 0')\n  if (payload.schema_version !== 'post-close-preclose-lane/v1' || !/^ep[1-9]\\d*$/u.test(payload.episode)) fail('preclose identity 不合法')\n  if (!RUN_ID.test(payload.run_id)) fail('preclose run_id 不合法')\n  parseDate(payload.ran_on, 'ran_on')\n  if (!['PRECLOSE_READY','BLOCKED'].includes(payload.status)) fail('preclose status 不合法')\n  if (!['created','skipped-existing'].includes(payload.collect_disposition)) fail('collect_disposition 不合法')\n  if (payload.collect_disposition === 'skipped-existing' ? payload.collect_exit_code !== null : !Number.isInteger(payload.collect_exit_code)) fail('collect_exit_code/disposition 不一致')\n  assertInteger(payload.check_exit_code, 'check_exit_code')\n  if (payload.artifact_path !== `${payload.episode}/editorial-intake.preclose.json` || payload.post_close_witness_written !== false) fail('preclose artifact/witness 語意不合法')\n}\nfunction parseDescriptor(raw) {\n  let descriptor\n  try { descriptor = JSON.parse(raw) } catch (error) { fail(`--calendar-source-json 無法解析：${error.message}`) }\n  exactKeys(descriptor, ['profile','binding_ref','view_generation'], 'calendar source descriptor')\n  exactKeys(descriptor.binding_ref, ['path','bytes','sha256'], 'binding_ref')\n  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE || !Number.isSafeInteger(descriptor.binding_ref.bytes) || descriptor.binding_ref.bytes < 0 || !SHA256.test(descriptor.binding_ref.sha256) || !SHA256.test(descriptor.view_generation)) fail('calendar source descriptor 不合法')\n  return descriptor\n}\nfunction companion(handle, artifactRef, episode) {\n  return {\n    contract: 'calendar-source-companion/v1', artifact_ref: artifactRef,\n    binding_ref: handle.binding_ref, episode, date: handle.data.B.selection_date,\n    purpose: handle.data.B.purpose, generations: { view_generation: handle.view_generation },\n  }\n}\nfunction atomicReplace(file, raw) {\n  fs.mkdirSync(path.dirname(file), { recursive: true })\n  const temporary = `${file}.tmp-${process.pid}`\n  fs.writeFileSync(temporary, raw, { flag: 'wx' })\n  fs.renameSync(temporary, file)\n}\nfunction publishOne({ root, relative, raw, handle, episode }) {\n  const stageRel = `${relative}.stage-${process.pid}`\n  const stageFile = safeTarget(root, stageRel, 'stage payload')\n  const stageCompRel = `${stageRel}.calendar-source.json`\n  const stageCompFile = safeTarget(root, stageCompRel, 'stage companion')\n  fs.mkdirSync(path.dirname(stageFile), { recursive: true })\n  fs.writeFileSync(stageFile, raw, { flag: 'wx' })\n  const stageCompRaw = Buffer.from(`${JSON.stringify(companion(handle, refFor(stageRel, raw), episode), null, 2)}\\n`)\n  fs.writeFileSync(stageCompFile, stageCompRaw, { flag: 'wx' })\n  // The stage checker consumes the exact raw pair; it is deliberately not the ready-only public reader.\n  if (!fs.readFileSync(stageFile).equals(raw)) fail('stage payload drifted before promotion')\n  const checkedComp = JSON.parse(fs.readFileSync(stageCompFile))\n  exactKeys(checkedComp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'companion')\n  const finalRef = refFor(relative, raw)\n  consumeCalendarSourceBindingLeaf({ podcastDir: root, handle, effect: fresh => {\n    if (!fs.readFileSync(stageFile).equals(raw) || fresh.view_generation !== handle.view_generation || fresh.data.B.episode !== episode) fail('checked pair/source drifted before publication')\n    const target = safeTarget(root, relative, 'witness target')\n    const sidecar = safeTarget(root, `${relative}.calendar-source.json`, 'witness companion')\n    atomicReplace(target, raw)\n    atomicReplace(sidecar, Buffer.from(`${JSON.stringify(companion(fresh, finalRef, episode), null, 2)}\\n`))\n    if (!fs.readFileSync(target).equals(raw)) fail('published payload readback drifted')\n  } })\n  fs.unlinkSync(stageFile)\n  fs.unlinkSync(stageCompFile)\n  return { artifact_ref: finalRef, companion_ref: refFor(`${relative}.calendar-source.json`, fs.readFileSync(path.join(root, `${relative}.calendar-source.json`))) }\n}\n\nexport function writeBoundPostCloseWitness({ podcastRoot, calendarSourceEpisode, selectionDate, calendarSourceJson, mode, alert, raw }) {\n  const root = fs.realpathSync(podcastRoot)\n  if (!Buffer.isBuffer(raw) || raw.length === 0) fail('stdin 必須是一份完整非空 UTF-8 JSON')\n  let payload\n  try { payload = JSON.parse(raw.toString('utf8')) } catch (error) { fail(`stdin JSON 無法解析：${error.message}`) }\n  validateWriterPayload(mode, payload, alert)\n  const descriptor = parseDescriptor(calendarSourceJson)\n  const active = activeEpisodeContract(root, calendarSourceEpisode)\n  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: calendarSourceEpisode })\n  if (descriptor.view_generation !== handle.view_generation || handle.data.B.episode !== calendarSourceEpisode || active.episodeArg !== calendarSourceEpisode || handle.data.B.selection_date !== selectionDate || active.airDate !== selectionDate) fail('operation/context/B identity 不一致')\n  if (handle.data.B.purpose !== 'FORWARD_ISSUANCE' && handle.data.B.purpose !== 'RECORDING_KNOWN_FACTS') fail('binding purpose 不適用 witness writer')\n  if (mode === 'preclose' && payload.episode !== calendarSourceEpisode) fail('preclose payload episode 與 operation target 不一致')\n  const targets = mode === 'preclose'\n    ? ['.tmp/post-close/preclose-latest.json']\n    : [`.tmp/post-close/runs/${payload.run_id}.json`, '.tmp/post-close/latest.json', ...(alert ? [`.tmp/post-close/alerts/${payload.run_id}.json`] : [])]\n  return { mode, targets: targets.map(relative => publishOne({ root, relative, raw, handle, episode: calendarSourceEpisode })) }\n"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "first_line": 305,
+      "last_line": 365,
+      "bytes": 2748,
+      "sha256": "e45f3d007331bc015dda56999a50fdc127b95adf6a6dec30c5ad8591cdcaa5a0",
+      "raw": "export function validateCurrentPostCloseWitness({\n  podcastDir = DEFAULT_PODCAST_DIR,\n  episodeArg,\n}) {\n  const active = activeEpisodeContract(podcastDir, episodeArg)\n  const witnessFile = resolveRegularFile(podcastDir, POST_CLOSE_WITNESS_PATH, 'post-close witness')\n  const witness = readJsonObject(witnessFile, 'post-close witness')\n  const validated = validatePostCloseWitnessValue(witness, { airDate: active.airDate })\n  return {\n    ...active,\n    ...validated,\n    witness,\n    path: POST_CLOSE_WITNESS_PATH,\n  }\n}\n\nfunction parseCli(argv) {\n  const options = {\n    podcastDir: DEFAULT_PODCAST_DIR,\n    episodeArg: null,\n    check: false,\n    writeWitness: null,\n    alert: null,\n    podcastRoot: null,\n    calendarSourceEpisode: null,\n    selectionDate: null,\n    calendarSourceJson: null,\n  }\n  for (let index = 0; index < argv.length; index += 1) {\n    const token = argv[index]\n    if (token === '--check') {\n      if (options.check) fail('--check 重複')\n      options.check = true\n      continue\n    }\n    if (token === '--episode' || token === '--podcast-dir' || token === '--write-witness' || token === '--alert' ||\n        token === '--podcast-root' || token === '--calendar-source-episode' || token === '--selection-date' || token === '--calendar-source-json') {\n      const value = argv[index + 1]\n      if (!value || value.startsWith('--')) fail(`${token} 缺值`)\n      index += 1\n      if (token === '--episode') options.episodeArg = value\n      if (token === '--podcast-dir') options.podcastDir = path.resolve(value)\n      if (token === '--write-witness') options.writeWitness = value\n      if (token === '--alert') options.alert = Number(value)\n      if (token === '--podcast-root') options.podcastRoot = value\n      if (token === '--calendar-source-episode') options.calendarSourceEpisode = value\n      if (token === '--selection-date') options.selectionDate = value\n      if (token === '--calendar-source-json') options.calendarSourceJson = value\n      continue\n    }\n    fail(`未知參數：${token}`)\n  }\n  if (options.check === Boolean(options.writeWitness)) fail('--check 與 --write-witness 必須且只能選一個')\n  if (options.check && !options.episodeArg) fail('缺 --episode ep<N>')\n  if (options.writeWitness) {\n    if (!['post-close','preclose'].includes(options.writeWitness)) fail('--write-witness 只允許 post-close 或 preclose')\n    if (![0, 1].includes(options.alert)) fail('--alert 只允許 0 或 1')\n    for (const key of ['podcastRoot','calendarSourceEpisode','selectionDate','calendarSourceJson']) if (!options[key]) fail(`writer 缺 ${key}`)\n    if (options.episodeArg || options.podcastDir !== DEFAULT_PODCAST_DIR) fail('writer 不接受 reader --episode/--podcast-dir')\n  }\n  return options\n"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "first_line": 368,
+      "last_line": 396,
+      "bytes": 1431,
+      "sha256": "d5ddcf6b12e200b66ba871e4fdf888055947423f87698a09e97d07b14c182971",
+      "raw": "function main() {\n  try {\n    const options = parseCli(process.argv.slice(2))\n    if (options.writeWitness) {\n      const chunks = []\n      for await (const chunk of process.stdin) chunks.push(chunk)\n      const result = writeBoundPostCloseWitness({\n        podcastRoot: options.podcastRoot, calendarSourceEpisode: options.calendarSourceEpisode,\n        selectionDate: options.selectionDate, calendarSourceJson: options.calendarSourceJson,\n        mode: options.writeWitness, alert: options.alert, raw: Buffer.concat(chunks),\n      })\n      console.log(JSON.stringify({ status: 'WRITTEN', ...result }))\n      return\n    }\n    const result = validateCurrentPostCloseWitness(options)\n    console.log(\n      `POST_CLOSE_WITNESS_PASS ${result.episodeArg} air_date=${result.airDate} ` +\n      `status=${result.status} recording_lane_exit_code=${result.recordingLaneExitCode} ` +\n      `path=${result.path}`,\n    )\n  } catch (error) {\n    const cause = error?.cause ? ` cause=${error.cause.code ?? error.cause.name ?? 'Error'}:${error.cause.message}` : ''\n    console.error(`POST_CLOSE_WITNESS_BLOCKED name=${error.name ?? 'Error'} code=${error.code ?? 'UNKNOWN'} critical=${error.critical === true} ${error.message}${cause}`)\n    process.exit(error instanceof PostCloseWitnessError ? 1 : 2)\n  }\n}\n\nconst isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))\nif (isMain) main()\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 60,
+      "last_line": 88,
+      "bytes": 1329,
+      "sha256": "67acc6c83d88e47c8a72f54c3cda65ac23606498c14d7b6ebac6c422bafddfac",
+      "raw": "LATEST_RECEIPT=\"$LOG_DIR/latest.json\"\nNODE_BIN=\"${1:-/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node}\"\nCALENDAR_CONTEXT_ARGS=(\"${@:2}\")\nBOUND_WITNESS_WRITER=0\nif [ \"${#CALENDAR_CONTEXT_ARGS[@]}\" -gt 0 ]; then\n  BOUND_WITNESS_WRITER=1\nfi\n# Linux 暫時運行：沒給參數時改用 PODCAST_NODE_BIN 或 PATH 上的絕對 node；找不到就留原值，\n# 交給下面 NODE_RUNTIME_MISSING 寫終端回執（不在這裡提早離開，回執才會有）。\n# PATH 在 Linux 補上 Node 目錄與 ~/.local/bin（codex／npx），主機原本 PATH 保留在後面。\nif [ \"$(uname -s)\" != Darwin ]; then\n  if [ -z \"${1:-}\" ]; then\n    NODE_BIN=\"${PODCAST_NODE_BIN:-$(PATH=\"${HOME}/.local/bin:${PATH}\" command -v node 2>/dev/null || printf '%s' \"$NODE_BIN\")}\"\n  fi\n  export PATH=\"$(dirname \"$NODE_BIN\"):${HOME}/.local/bin:${PATH:-/usr/local/bin:/usr/bin:/bin}\"\nfi\nNODE_VERSION=\"unavailable\"\nRECORDING_RC=-1\nRELEASE_RC=-1\nEVALUATION_RC=-1\nRELEASE_SKIPPED_AFTER_DRY_RUN_RC=-2\nRECORDING_READY_MESSAGE=\"錄音資料已就緒\"\n# 本輪相對於「當集已成功交付」的位置。只有 first-delivery 准動 producer 與 witness。\n# 值由 resolve_raw_first_mode 決定，EP52 及更早永遠停在 first-delivery（舊路徑零變動）。\nRAW_FIRST_MODE=\"first-delivery\"\n\nlog_stamp() {\n  date '+%Y-%m-%d(%a) %H:%M:%S %Z'\n}\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 90,
+      "last_line": 169,
+      "bytes": 4139,
+      "sha256": "792be0dc9250f004a0a2e1da0324d7a70716c293023c8c331f5c09a3156809bd",
+      "raw": "write_witness_legacy() {\n  PODCAST_WITNESS_STATUS=\"$1\" \\\n  PODCAST_WITNESS_PHASE=\"$2\" \\\n  PODCAST_WITNESS_EXIT=\"$3\" \\\n  PODCAST_WITNESS_MESSAGE=\"$4\" \\\n  PODCAST_WITNESS_ALERT=\"$5\" \\\n  PODCAST_WITNESS_RUN_ID=\"$RUN_ID\" \\\n  PODCAST_WITNESS_STARTED_AT=\"$STARTED_AT\" \\\n  PODCAST_WITNESS_NODE_BIN=\"$NODE_BIN\" \\\n  PODCAST_WITNESS_NODE_VERSION=\"$NODE_VERSION\" \\\n  PODCAST_WITNESS_RECORDING_EXIT=\"$RECORDING_RC\" \\\n  PODCAST_WITNESS_RELEASE_EXIT=\"$RELEASE_RC\" \\\n  PODCAST_WITNESS_EVALUATION_EXIT=\"$EVALUATION_RC\" \\\n  PODCAST_WITNESS_LOG=\"$LOG\" \\\n  /usr/bin/python3 - \"$RUN_RECEIPT\" \"$LATEST_RECEIPT\" \"$ALERTS_DIR/$RUN_ID.json\" <<'PY'\nimport json\nimport os\nimport sys\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nrun_path, latest_path, alert_path = map(Path, sys.argv[1:4])\nwitness = {\n    \"schema_version\": \"post-close-operational-witness/v1\",\n    \"run_id\": os.environ[\"PODCAST_WITNESS_RUN_ID\"],\n    \"started_at\": os.environ[\"PODCAST_WITNESS_STARTED_AT\"],\n    \"updated_at\": datetime.now(timezone.utc).isoformat().replace(\"+00:00\", \"Z\"),\n    \"status\": os.environ[\"PODCAST_WITNESS_STATUS\"],\n    \"phase\": os.environ[\"PODCAST_WITNESS_PHASE\"],\n    \"exit_code\": int(os.environ[\"PODCAST_WITNESS_EXIT\"]),\n    \"episode\": \"auto\",\n    \"node_path\": os.environ[\"PODCAST_WITNESS_NODE_BIN\"],\n    \"node_version\": os.environ[\"PODCAST_WITNESS_NODE_VERSION\"],\n    \"recording_lane_exit_code\": int(os.environ[\"PODCAST_WITNESS_RECORDING_EXIT\"]),\n    \"release_lane_exit_code\": int(os.environ[\"PODCAST_WITNESS_RELEASE_EXIT\"]),\n    \"strategy_evaluation_exit_code\": int(os.environ[\"PODCAST_WITNESS_EVALUATION_EXIT\"]),\n    \"message\": os.environ[\"PODCAST_WITNESS_MESSAGE\"],\n    \"log_path\": os.environ[\"PODCAST_WITNESS_LOG\"],\n}\n\n# Bound execution keeps JSON construction outside the K leaf.  The Node callee reads the\n# complete raw payload before validation and owns every fixed publication/sidecar pair.\nwrite_witness() {\n  if [ \"$BOUND_WITNESS_WRITER\" -eq 0 ]; then\n    write_witness_legacy \"$@\"\n    return $?\n  fi\n  local status=\"$1\" phase=\"$2\" exit_code=\"$3\" message=\"$4\" alert=\"$5\" payload\n  payload=\"$(PODCAST_WITNESS_STATUS=\"$status\" PODCAST_WITNESS_PHASE=\"$phase\" PODCAST_WITNESS_EXIT=\"$exit_code\" PODCAST_WITNESS_MESSAGE=\"$message\" \\\n    PODCAST_WITNESS_RUN_ID=\"$RUN_ID\" PODCAST_WITNESS_STARTED_AT=\"$STARTED_AT\" PODCAST_WITNESS_NODE_BIN=\"$NODE_BIN\" \\\n    PODCAST_WITNESS_NODE_VERSION=\"$NODE_VERSION\" PODCAST_WITNESS_RECORDING_EXIT=\"$RECORDING_RC\" PODCAST_WITNESS_RELEASE_EXIT=\"$RELEASE_RC\" \\\n    PODCAST_WITNESS_EVALUATION_EXIT=\"$EVALUATION_RC\" PODCAST_WITNESS_LOG=\"$LOG\" /usr/bin/python3 - <<'PY'\nimport json, os\nfrom datetime import datetime, timezone\nprint(json.dumps({\n \"schema_version\":\"post-close-operational-witness/v1\",\"run_id\":os.environ[\"PODCAST_WITNESS_RUN_ID\"],\n \"started_at\":os.environ[\"PODCAST_WITNESS_STARTED_AT\"],\"updated_at\":datetime.now(timezone.utc).isoformat().replace(\"+00:00\",\"Z\"),\n \"status\":os.environ[\"PODCAST_WITNESS_STATUS\"],\"phase\":os.environ[\"PODCAST_WITNESS_PHASE\"],\"exit_code\":int(os.environ[\"PODCAST_WITNESS_EXIT\"]),\n \"episode\":\"auto\",\"node_path\":os.environ[\"PODCAST_WITNESS_NODE_BIN\"],\"node_version\":os.environ[\"PODCAST_WITNESS_NODE_VERSION\"],\n \"recording_lane_exit_code\":int(os.environ[\"PODCAST_WITNESS_RECORDING_EXIT\"]),\"release_lane_exit_code\":int(os.environ[\"PODCAST_WITNESS_RELEASE_EXIT\"]),\n \"strategy_evaluation_exit_code\":int(os.environ[\"PODCAST_WITNESS_EVALUATION_EXIT\"]),\"message\":os.environ[\"PODCAST_WITNESS_MESSAGE\"],\"log_path\":os.environ[\"PODCAST_WITNESS_LOG\"]\n},ensure_ascii=False,indent=2))\nPY\n)\" || return $?\n  printf '%s\\n' \"$payload\" | \"$NODE_BIN\" tools/check-post-close-witness.mjs \\\n    --write-witness post-close --alert \"$alert\" \"${CALENDAR_CONTEXT_ARGS[@]}\"\n}\n\ndef atomic_write(target, payload):\n    target.parent.mkdir(parents=True, exist_ok=True)\n    temporary = target.with_name(f\"{target.name}.tmp-{os.getpid()}\")\n    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + \"\\n\")\n    os.replace(temporary, target)\n\natomic_write(run_path, witness)\natomic_write(latest_path, witness)\nif os.environ[\"PODCAST_WITNESS_ALERT\"] == \"1\":\n    atomic_write(alert_path, witness)\nPY\n}\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 234,
+      "last_line": 275,
+      "bytes": 1920,
+      "sha256": "d8eed7755917892bd90e46d95a74ca7933dc729e83193b23ce0f677d1e932464",
+      "raw": "block_run() {\n  local phase=\"$1\"\n  local exit_code=\"$2\"\n  local message=\"$3\"\n  local status=\"BLOCKED\"\n  if [ \"$exit_code\" -eq 3 ]; then status=\"REVIEW_REQUIRED\"; fi\n  # Only known official-data availability failures from this command are pending.\n  # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.\n  case \"$phase\" in\n    editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)\n      if tail -n +\"$COMMAND_LOG_START\" \"$LOG\" | /usr/bin/grep -Eq 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated'; then\n        status=\"PENDING_OFFICIAL_DATA\"\n        local retry_action\n        retry_action=\"$(/usr/bin/python3 - \"${PODCAST_TEST_NOW:-}\" <<'RETRY_ACTION_PY'\nimport sys\nfrom datetime import datetime\nfrom zoneinfo import ZoneInfo\nnow = datetime.fromisoformat(sys.argv[1]) if sys.argv[1] else datetime.now(ZoneInfo(\"Asia/Taipei\"))\nnow = now.astimezone(ZoneInfo(\"Asia/Taipei\"))\ndeadline = 22 if now.weekday() == 4 and now.date().isoformat() >= \"2026-10-23\" else 18\nprint(f\"已到{deadline}:00末輪，請查本輪回執與官方資料\" if (now.hour, now.minute) >= (deadline, 0) else f\"下個排程補跑（最晚{deadline}:00）\")\nRETRY_ACTION_PY\n        )\"\n        message=\"${message}；官方原料待齊，${retry_action}，不放寬雙市場與日期驗證\"\n      fi\n      ;;\n  esac\n  write_witness \"$status\" \"$phase\" \"$exit_code\" \"$message\" 1\n  local writer_rc=$?\n  if [ \"$BOUND_WITNESS_WRITER\" -eq 1 ] && [ \"$writer_rc\" -ne 0 ]; then exit \"$writer_rc\"; fi\n  emit_alert \"$message\"\n  exit \"$exit_code\"\n}\n\ndefer_run() {\n  local phase=\"$1\"\n  local message=\"$2\"\n  write_witness \"DEFERRED\" \"$phase\" 0 \"$message\" 0\n  local writer_rc=$?\n  if [ \"$BOUND_WITNESS_WRITER\" -eq 1 ] && [ \"$writer_rc\" -ne 0 ]; then exit \"$writer_rc\"; fi\n  echo \"$(log_stamp) DEFERRED $message\" >> \"$LOG\"\n  exit 0\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 280,
+      "last_line": 343,
+      "bytes": 3005,
+      "sha256": "c8cbdf1cff808098e3d8e66cfcc7f82912e7b2e81e5d60a5c299606941909f59",
+      "raw": "write_preclose_receipt_legacy() {\n  /usr/bin/python3 - \\\n    \"$LOG_DIR/preclose-latest.json\" \"$ACTIVE_EPISODE\" \"$1\" \"$2\" \"$RUN_ID\" \"$TODAY\" \"$3\" <<'PRECLOSE_RECEIPT_PY'\nimport json\nimport os\nimport sys\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\ntarget = Path(sys.argv[1])\ncollect_rc, check_rc = int(sys.argv[3]), int(sys.argv[4])\n# 沒跑過的 collector 不給它一個 exit code。0 代表「跑了而且成功」，跳過就是 null，\n# 兩件事分開記，讀收據的人才分得出「盤前底這輪是新建的」還是「沿用已凍結的」。\ndisposition = sys.argv[7]\nskipped = disposition == \"skipped-existing\"\nreceipt = {\n    \"schema_version\": \"post-close-preclose-lane/v1\",\n    \"episode\": sys.argv[2], \"run_id\": sys.argv[5], \"ran_on\": sys.argv[6],\n    \"checked_at\": datetime.now(timezone.utc).isoformat().replace(\"+00:00\", \"Z\"),\n    \"status\": \"PRECLOSE_READY\" if (skipped or collect_rc == 0) and check_rc == 0 else \"BLOCKED\",\n    \"collect_disposition\": disposition,\n    \"collect_exit_code\": None if skipped else collect_rc, \"check_exit_code\": check_rc,\n    \"artifact_path\": f\"{sys.argv[2]}/editorial-intake.preclose.json\",\n    \"post_close_witness_written\": False,\n}\n\nwrite_preclose_receipt() {\n  if [ \"$BOUND_WITNESS_WRITER\" -eq 0 ]; then\n    write_preclose_receipt_legacy \"$@\"\n    return $?\n  fi\n  local collect_rc=\"$1\" check_rc=\"$2\" disposition=\"$3\" payload\n  payload=\"$(/usr/bin/python3 - \"$ACTIVE_EPISODE\" \"$collect_rc\" \"$check_rc\" \"$RUN_ID\" \"$TODAY\" \"$disposition\" <<'PY'\nimport json, sys\nfrom datetime import datetime, timezone\nepisode, collect, check, run_id, today, disposition=sys.argv[1:]\nskipped=disposition==\"skipped-existing\"\nprint(json.dumps({\"schema_version\":\"post-close-preclose-lane/v1\",\"episode\":episode,\"run_id\":run_id,\"ran_on\":today,\n \"checked_at\":datetime.now(timezone.utc).isoformat().replace(\"+00:00\",\"Z\"),\"status\":\"PRECLOSE_READY\" if (skipped or int(collect)==0) and int(check)==0 else \"BLOCKED\",\n \"collect_disposition\":disposition,\"collect_exit_code\":None if skipped else int(collect),\"check_exit_code\":int(check),\n \"artifact_path\":f\"{episode}/editorial-intake.preclose.json\",\"post_close_witness_written\":False},ensure_ascii=False,indent=2))\nPY\n)\" || return $?\n  printf '%s\\n' \"$payload\" | \"$NODE_BIN\" tools/check-post-close-witness.mjs \\\n    --write-witness preclose --alert 0 \"${CALENDAR_CONTEXT_ARGS[@]}\"\n}\ntemporary = target.with_name(f\"{target.name}.tmp-{os.getpid()}\")\ntemporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + \"\\n\")\nos.replace(temporary, target)\nPRECLOSE_RECEIPT_PY\n}\n\n# 跑一個 producer／checker，非零就 block（寫 witness + alert + 用原 exit code 離開）。\n# 前兩個參數是 witness phase 與人話說明，其餘原樣轉給 node。\nrun_or_block() {\n  local phase=\"$1\"\n  local label=\"$2\"\n  shift 2\n  COMMAND_LOG_START=$(( $(wc -l < \"$LOG\") + 1 ))\n  \"$NODE_BIN\" \"$@\" >> \"$LOG\" 2>&1\n  local rc=$?\n  if [ \"$rc\" -ne 0 ]; then\n    block_run \"$phase\" \"$rc\" \"${label}（exit ${rc}）\"\n  fi\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 394,
+      "last_line": 449,
+      "bytes": 2647,
+      "sha256": "55b1f4ec4aef4c094014a57121f0fcd89e2bcb7e7d17ff079256221300399288",
+      "raw": "  if [ -L \"$brief_path\" ] || { [ -e \"$brief_path\" ] && [ ! -f \"$brief_path\" ]; }; then\n    block_retry \"cowork-brief-path\" 4 \"research brief 路徑不是一般檔案；保留現況，不補建或覆寫\"\n  fi\n  if [ ! -f \"$LATEST_RECEIPT\" ]; then\n    if [ -e \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged\" ] || [ -L \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged\" ]; then\n      block_retry \"cowork-witness-missing\" 4 \"已有 staged 但 witness 缺失；保留交付版本，先核對來源\"\n    fi\n    if [ -f \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json\" ]; then\n      block_retry \"cowork-witness-missing\" 4 \"已存在 research brief 但 witness 缺失；保留交付版本，先核對來源\"\n    fi\n    echo \"$(log_stamp) RAW_FIRST_MODE=first-delivery reason=no-witness\" >> \"$LOG\"\n    return 0\n  fi\n  \"$NODE_BIN\" tools/check-post-close-witness.mjs --check --episode \"$ACTIVE_EPISODE\" >> \"$LOG\" 2>&1\n  local witness_rc=$?\n  if [ \"$witness_rc\" -ne 0 ]; then\n    if [ -e \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged\" ] || [ -L \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged\" ]; then\n      block_retry \"cowork-witness-drift\" \"$witness_rc\" \"已有 staged 但 witness 不合法；不得改寫已交接來源\"\n    fi\n    if [ -f \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/brief.research.json\" ]; then\n      block_retry \"cowork-witness-drift\" \"$witness_rc\" \"已存在 research brief 但 witness 不合法；不得改寫已交接來源\"\n    fi\n    echo \"$(log_stamp) RAW_FIRST_MODE=first-delivery reason=witness-checker-exit-${witness_rc}\" >> \"$LOG\"\n    return 0\n  fi\n  local resolved\n  resolved=\"$(/usr/bin/python3 - \\\n    \"$brief_path\" \\\n    \"$PODCAST_DIR/$ACTIVE_EPISODE/cowork/staged/research-pack.md\" <<'RAW_FIRST_MODE_PY'\nimport sys\nfrom pathlib import Path\n\nbrief_path, staged_path = map(Path, sys.argv[1:3])\n\n# brief 先寫、交接收據最後寫；有 brief 就沿用驗證，不能依缺收據重建。\nif brief_path.is_file():\n    mode = \"delivered\"\nelse:\n    try:\n        staged = staged_path.is_file() and staged_path.read_text().strip() != \"\"\n    except Exception:\n        staged = True\n    mode = \"consumed-drift\" if staged else \"handoff-retry\"\n\nprint(mode)\nRAW_FIRST_MODE_PY\n)\"\n  local resolve_rc=$?\n  if [ \"$resolve_rc\" -ne 0 ]; then\n    block_retry \"raw-first-mode\" 2 \"重試分類失敗：無法判讀 brief／staged 路徑；保留 witness 原 bytes\"\n  fi\n  RAW_FIRST_MODE=\"$resolved\"\n  echo \"$(log_stamp) RAW_FIRST_MODE=${RAW_FIRST_MODE} episode=${ACTIVE_EPISODE} reason=current-witness-passed-checker\" >> \"$LOG\"\n}\n\n# 週三 EP53+：標準路徑先補 postclose delta；錯過盤前窗時則驗 late-start，兩種 provenance 互斥。\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 548,
+      "last_line": 575,
+      "bytes": 1512,
+      "sha256": "7870ccb89c28af194ffa1fb1ba9ece4c61412930da0303c156ab2049a990409b",
+      "raw": "  \"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane recording --dry-run --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\n  local dry_rc=$?\n  if [ \"$dry_rc\" -ne 0 ]; then\n    block_run \"recording-dry-run\" \"$dry_rc\" \"run-slot recording dry-run 失敗（exit ${dry_rc}）\"\n  fi\n\n  \"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane recording --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\n  RECORDING_RC=$?\n  # recording lane 仍然要真的跑過：`check-post-close-witness.mjs` 只收 0 或 3，\n  # 而週三那條 lane 本來就是空的——空歸空，數字不准用填的。\n  if [ \"$RECORDING_RC\" -ne 0 ] && [ \"$RECORDING_RC\" -ne 3 ]; then\n    block_run \"recording-producer\" \"$RECORDING_RC\" \"run-slot recording lane 未完成（exit ${RECORDING_RC}）；release/evaluation 未執行\"\n  fi\n\n  \"$NODE_BIN\" tools/strategy-evaluation-loop.mjs --as-of \"$TODAY\" >> \"$LOG\" 2>&1\n  EVALUATION_RC=$?\n\n  RELEASE_RC=-1\n  write_witness \\\n    \"RECORDING_DATA_READY_RELEASE_BLOCKED\" \\\n    \"release-best-effort\" \\\n    0 \\\n    \"${RECORDING_READY_MESSAGE}；raw-first 交接：release lane 與 HTML/JPG 出圖刻意未執行（release_lane_exit_code=-1），strategy evaluation exit ${EVALUATION_RC}\" \\\n    0\n  echo \"$(log_stamp) 原料驗證完成，開始 Cowork 交接（raw-first，release 未跑）\" >> \"$LOG\"\n  prepare_cowork\n  local handoff_rc=$?\n  echo \"$(log_stamp) post-close trigger 結束 exit=${handoff_rc}（raw-first 交接，Cowork 稿件另驗）\" >> \"$LOG\"\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 730,
+      "last_line": 749,
+      "bytes": 1138,
+      "sha256": "17cc82c5c3cd8a0b5b5c3f025e85f019726f455ffe341f8d965b8693d110048f",
+      "raw": "    # 不該只靠下游守；而且既有盤前底每一輪都要重驗——存在不等於正確。\n    PRECLOSE_PATH=\"$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.preclose.json\"\n    PRECLOSE_COLLECT_DISPOSITION=\"ran\"\n    PRECLOSE_COLLECT_RC=0\n    if [ -f \"$PRECLOSE_PATH\" ]; then\n      PRECLOSE_COLLECT_DISPOSITION=\"skipped-existing\"\n      echo \"$(log_stamp) SKIP collect preclose：${ACTIVE_EPISODE} 盤前底已凍結，只重驗不重收\" >> \"$LOG\"\n    else\n      \"$NODE_BIN\" tools/collect-editorial-intake.mjs --episode auto --phase preclose --week \"$MONDAY\" --baseline \"$LASTFRI\" >> \"$LOG\" 2>&1\n      PRECLOSE_COLLECT_RC=$?\n    fi\n    PRECLOSE_CHECK_RC=-1\n    if [ \"$PRECLOSE_COLLECT_RC\" -eq 0 ]; then\n      \"$NODE_BIN\" tools/check-editorial-intake.mjs auto --phase preclose >> \"$LOG\" 2>&1\n      PRECLOSE_CHECK_RC=$?\n    fi\n    write_preclose_receipt \"$PRECLOSE_COLLECT_RC\" \"$PRECLOSE_CHECK_RC\" \"$PRECLOSE_COLLECT_DISPOSITION\"\n    if [ \"$PRECLOSE_COLLECT_RC\" -ne 0 ]; then\n      emit_alert \"T-1 preclose lane 未完成：${ACTIVE_EPISODE} collect=${PRECLOSE_COLLECT_RC}；未寫 T 日 witness\"\n      exit \"$PRECLOSE_COLLECT_RC\"\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 770,
+      "last_line": 843,
+      "bytes": 4727,
+      "sha256": "5736899bf7bd1006df5ccedddefe9c80631aaa01c20f8e990718999600594a4e",
+      "raw": "fi\nACTIVE_EPISODE=\"$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[\"active_episode\"])' \"$PODCAST_DIR/episode-registry.json\")\"\n\n# 私有 preview 由獨立 biaotai-preview timer 補抓；postclose 不同步等 scanner，以免持有 producer lock 拖延 research。\n\n# 分類必須在 Friday intake、任何 collector 與任何 write_witness 之前跑完。\nif [ \"${ACTIVE_EPISODE#ep}\" -ge 53 ]; then\n  resolve_raw_first_mode\nfi\n\n# 當集已經有當日有效 witness＝這一輪是重試，不是首次交付。\n# 重試一律唯讀：不重抓、不重跑 recording、不寫 witness（連 RUNNING 過場都不寫）。\n# 只有 first-delivery 會掉下去走完整 raw-first 或 EP52 及更早的舊路徑。\nif [ \"$RAW_FIRST_MODE\" != \"first-delivery\" ]; then\n  if [ \"$RAW_FIRST_MODE\" = \"consumed-drift\" ]; then\n    # staged 產出已經在了，代表 current 來源可能已被消費過。重跑 prepare 會在\n    # 消費者背後把 brief 換掉，所以停在這裡等人對帳，而不是自己決定重建。\n    block_retry \"cowork-staged-consumed\" 4 \\\n      \"${ACTIVE_EPISODE} 已有主筆 staged 產出但 research brief 缺失；重跑 prepare 會換掉已使用的來源。已保留 witness 原 bytes，請核對 brief 與 staged 產出\"\n  fi\n\n  # 重試與週三首次交付走同一個 provenance 分支（EP59 2026-09-30 事故）：首次交付已改用\n  # 已驗 late-start 候選底，重試卻仍硬驗 preclose，17:00／17:30／18:00 三格都 ENOENT 停在這裡；\n  # 上游 W04 解除後沒有任何排程接手建 brief，只能人工。late-start 集只驗 late-start，兩種底並存就停。\n  LATE_START_PATH=\"$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.late-start.json\"\n  # EP62 2026-10-09：週五同樣只驗 late-start（首次交付與重試走同一個 provenance 分支）。\n  if [ -f \"$LATE_START_PATH\" ]; then\n    for provenance in editorial-intake.preclose.json editorial-intake.postclose-delta.json; do\n      if [ -e \"$PODCAST_DIR/$ACTIVE_EPISODE/$provenance\" ] || [ -L \"$PODCAST_DIR/$ACTIVE_EPISODE/$provenance\" ]; then\n        block_retry \"editorial-intake-provenance-conflict\" 2 \\\n          \"${ACTIVE_EPISODE} late-start 不得與 preclose／postclose 同集並存；停止以免混用候選底\"\n      fi\n    done\n    run_or_block_retry \"editorial-intake-late-start-check\" \"late-start editorial intake checker 未通過\" \\\n      tools/check-editorial-intake.mjs auto --phase late-start\n  else\n    run_or_block_retry \"editorial-intake-preclose-check\" \"preclose editorial intake checker 未通過\" \\\n      tools/check-editorial-intake.mjs auto --phase preclose\n    run_or_block_retry \"editorial-intake-postclose-check\" \"postclose editorial intake checker 未通過\" \\\n      tools/check-editorial-intake.mjs auto --phase postclose\n  fi\n  if [ \"$DOW\" -ne 5 ]; then\n    recheck_wed_canonicals run_or_block_retry\n    run_or_block_retry \"weekly-scorecard-data-only-verify\" \"每週對帳單 --data-only 驗證未通過\" \\\n      tools/verify-weekly-scorecard.mjs --episode \"$ACTIVE_EPISODE\" --data-only\n  fi\n\n  if [ \"$RAW_FIRST_MODE\" = \"delivered\" ]; then\n    # brief 已落地（不論 receipt 是否回報 READY）：只比 brief 與 current 來源的\n    # path／bytes／SHA。漂移就 BLOCK，不靜默重 prepare——重建 brief 等於把已經可能\n    # 被讀過的來源作廢，receipt 沒 READY 不是「可以安全重跑 prepare」的許可證。\n    run_or_block_retry \"cowork-brief-recheck\" \\\n      \"已存在的 research brief 與 current 來源漂移；未重建 brief、未改 witness\" \\\n      tools/check-cowork-brief.mjs --episode \"$ACTIVE_EPISODE\" --phase research --check\n    echo \"$(log_stamp) RETRY_NOOP ${ACTIVE_EPISODE}：唯讀重驗全過；未重抓、未改 witness、未重跑 prepare\" >> \"$LOG\"\n  else\n    # handoff-retry：brief 與 staged 均不存在，才補跑交接；保留原料與 witness。\n    echo \"$(log_stamp) RETRY_HANDOFF ${ACTIVE_EPISODE}：原料唯讀重驗通過，補跑 Cowork 交接；未重抓、未改 witness\" >> \"$LOG\"\n    prepare_cowork\n    exit \"$?\"\n  fi\n  exit 0\nfi\n\n# Only a first delivery needs a market baseline. Classify an already-consumed\n# brief/staged tree first so a helper/import failure cannot replace (or create)\n# its terminal witness before the retry-only no-write contract takes effect.\n# Every producer still uses the real closure-aware resolver below.\nif [ \"$DOW\" -eq 3 ] || [ \"$DOW\" -eq 5 ]; then\n  RESOLVED_BASELINE=\"$(\"$NODE_BIN\" tools/resolve-market-baseline.mjs \"$LASTFRI\" 2>>\"$LOG\")\"\n  BASELINE_RC=$?\n  if [ \"$BASELINE_RC\" -ne 0 ] || [ -z \"$RESOLVED_BASELINE\" ]; then\n    block_run \"date-window\" 2 \"無法由雙市場休市表解析行情基期：候選=$LASTFRI\"\n  fi\n"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "first_line": 1012,
+      "last_line": 1071,
+      "bytes": 3317,
+      "sha256": "b3cf0a715fdee69c3918f4b54e4c676b4fadf2af9fa2cde831dfcb842aa581ad",
+      "raw": "  RECORDING_READY_MESSAGE=\"錄音資料與 postclose editorial intake 已就緒\"\nfi\n\nwrite_witness \"RUNNING\" \"preflight\" 0 \"Node runtime、active episode 與 Friday intake window 驗證完成\" 0\n\n# EP53 起走 raw-first：原料齊了就寫 witness 交接；release／出圖另線平行，不擋研究。\n# `raw_first_handoff` 一定會自己 exit，不會掉回下面的舊順序。\n# EP52 及更早保留原本的 release-first 路徑（pilot 不由排程追溯重建）。\nif [ \"${ACTIVE_EPISODE#ep}\" -ge 53 ]; then\n  raw_first_handoff\nfi\n\n# Wednesday 沿用既有錄音順序；Friday 只有在 postclose collect/check 都通過後才到這裡。\n# release 線的圖卡／排行／完整資料即使紅，也不能再延後錄音。\n# slot 只由 episode-registry.json 決定，不由 launcher 猜。\n\"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane recording --dry-run --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\nDRY=$?\nif [ \"$DRY\" -ne 0 ]; then\n  block_run \"recording-dry-run\" \"$DRY\" \"run-slot recording dry-run 失敗（exit ${DRY}）\"\nfi\n\n\"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane recording --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\nRECORDING_RC=$?\n\n# recording 真正 BLOCKED／CLI error 時立刻停止；不能先花時間跑 release 才告警。\n# REVIEW_REQUIRED=3 是既有「資料已產、等人審稿」語意，可以繼續 best-effort release。\nif [ \"$RECORDING_RC\" -ne 0 ] && [ \"$RECORDING_RC\" -ne 3 ]; then\n  block_run \"recording-producer\" \"$RECORDING_RC\" \"run-slot recording lane 未完成（exit ${RECORDING_RC}）；release/evaluation 未執行\"\nfi\n\n# Release 是 best-effort。plan/config/producer 紅只留 witness，不通知、不讓 launcher 非零。\n\"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane release --dry-run --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\nRELEASE_DRY_RC=$?\nif [ \"$RELEASE_DRY_RC\" -eq 0 ]; then\n  \"$NODE_BIN\" tools/run-slot.mjs --episode auto --lane release --week \"$MONDAY\" --baseline \"$LASTFRI\" --end \"$TODAY\" >> \"$LOG\" 2>&1\n  RELEASE_RC=$?\nelse\n  RELEASE_RC=$RELEASE_SKIPPED_AFTER_DRY_RUN_RC\n  echo \"$(log_stamp) release actual 已跳過：dry-run exit=${RELEASE_DRY_RC} sentinel=${RELEASE_RC}\" >> \"$LOG\"\nfi\n\n# Evaluation 獨立 discover canonical finalizations，不能被任一 producer lane 吃掉。\n# 同一固定入口自動 discover→collect→settle→report→check。\n# 路徑全部由 tool 決定，scheduler 不接受人工 envelope 或任意 artifact path。\n\"$NODE_BIN\" tools/strategy-evaluation-loop.mjs --as-of \"$TODAY\" >> \"$LOG\" 2>&1\nEVALUATION_RC=$?\n\necho \"$(log_stamp) post-close trigger 結束 exit=0\" >> \"$LOG\"\nif [ \"$RELEASE_DRY_RC\" -ne 0 ] || { [ \"$RELEASE_RC\" -ne 0 ] && [ \"$RELEASE_RC\" -ne 3 ]; } || [ \"$EVALUATION_RC\" -ne 0 ]; then\n  write_witness \\\n    \"RECORDING_DATA_READY_RELEASE_BLOCKED\" \\\n    \"release-best-effort\" \\\n    0 \\\n    \"${RECORDING_READY_MESSAGE}；release dry-run exit ${RELEASE_DRY_RC}、release actual exit ${RELEASE_RC}（${RELEASE_RC}=${RELEASE_SKIPPED_AFTER_DRY_RUN_RC} 時代表 dry-run 紅後未執行）、strategy evaluation exit ${EVALUATION_RC}\" \\\n    0\nelse\n  write_witness \"READY\" \"complete\" 0 \"${RECORDING_READY_MESSAGE}；release producer 完成，strategy evaluation exit 0\" 0\nfi\nprepare_cowork\nexit \"$?\"\n"
+    }
+  ],
+  "other_owner_anchors_readonly": true,
+  "tests": 0,
+  "source_acceptance": false
+}

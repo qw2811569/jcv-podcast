@@ -1,0 +1,37 @@
+{
+  "schema": "Root-native-single-submission/v1",
+  "start_utc": "2026-10-24T19:13:31.694852+00:00",
+  "start_ns": 1792869211694876871,
+  "end_utc": "2026-10-24T19:13:37.548855+00:00",
+  "end_ns": 1792869217548888896,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 79793,
+  "exit": 0,
+  "argv_file": "native-submit-argv.json",
+  "argv_prefix": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/s2-original-r1-author-inputs-20261025",
+    "--attempts",
+    "1"
+  ],
+  "actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/actual-author-prompt.md",
+    "bytes": 104412,
+    "sha256": "f6272177a4c2133c160afa36e29bcb18587ee5e815e7dce2b18861e53b0a3a1a"
+  },
+  "release_sha256": "ad0c02bff3db438f61cfd8909d3a41c36117afc3950d07c917220960d27a9d61",
+  "stdout_bytes": 72,
+  "stdout_sha256": "9cd95887c46ef95a049fa6763234ae9494de2c6fd9db4ff17434fdab1d187c08",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "task_id": "task_e_6add035f8268832386540ab3e2680985",
+  "state": "NATIVE_TASK_CREATED_NOT_ACCEPTED",
+  "automatic_retry": false,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

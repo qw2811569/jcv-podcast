@@ -1,0 +1,250 @@
+diff --git a/podcast/tools/lib/run-child.mjs b/podcast/tools/lib/run-child.mjs
+index e9e3e4e67ae6e9bbc9fc4bff3f1a5465a50c6e12..0512daffe7309f46d5d0166e19d0f0b85ab06880 100644
+--- a/podcast/tools/lib/run-child.mjs
++++ b/podcast/tools/lib/run-child.mjs
+@@ -31,6 +31,7 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
+     let started = false
+     let startViolation = null
+     let guardedFailure = null
++    let logFdCleanup = Promise.resolve(true)
+     const settle = async (code, error = null) => {
+       if (settled || guardedFailure) return
+       settled = true
+@@ -46,16 +47,20 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
+       if (timer) clearTimeout(timer)
+       if (pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
+       void (async () => {
+-        const gone = pgid === null ? true : await waitGroupGone(pgid, groupGraceMs)
++        const [logFdClosed, gone] = await Promise.all([
++          logFdCleanup,
++          pgid === null ? true : waitGroupGone(pgid, groupGraceMs)
++        ])
+         settled = true
+-        if (gone) reject(error)
++        if (logFdClosed && gone) reject(error)
+         else reject(Object.assign(new Error('started child process group cleanup did not complete'), {
+           name: 'ChildStartCleanupError',
+           code: 'CHILD_START_CLEANUP_INCOMPLETE',
+           cause: error,
+           pid: pgid,
+           pgid,
+-          group_gone: false
++          group_gone: gone,
++          ...(!logFdClosed ? { log_fd_closed: false } : {})
+         }))
+       })()
+     }
+@@ -73,9 +78,11 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
+       }
+       started = true
+       let fd
++      let fdIdentity
+       try {
+         try {
+           fd = fs.openSync(log, 'a', 0o600)
++          fdIdentity = fs.fstatSync(fd)
+           child = spawn(file, args, { cwd, env, detached: true,
+             stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
+           // Capture ownership and observe lifecycle as soon as spawn returns. In
+@@ -84,12 +91,37 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
+           child.once('error', error => { void settle(127, error.message) })
+           child.once('close', code => { void settle(code) })
+         } finally {
+-          if (fd !== undefined) fs.closeSync(fd)
++          if (fd !== undefined) {
++            try { fs.closeSync(fd) }
++            catch (error) {
++              // close(2) errors are ownership-sensitive: the numeric descriptor
++              // may already have been closed and reused. Only schedule a second,
++              // bounded close while it still identifies our opened log file.
++              let current
++              try { current = fs.fstatSync(fd) }
++              catch (checkError) {
++                if (checkError?.code !== 'EBADF') logFdCleanup = Promise.resolve(false)
++              }
++              if (current) {
++                const stillOwned = current.dev === fdIdentity.dev && current.ino === fdIdentity.ino
++                if (stillOwned) {
++                  logFdCleanup = new Promise(resolve => {
++                    let done = false
++                    const finish = value => { if (!done) { done = true; resolve(value) } }
++                    try { fs.close(fd, closeError => finish(closeError == null || closeError.code === 'EBADF')) }
++                    catch { finish(false) }
++                    setTimeout(() => finish(false), groupGraceMs).unref()
++                  })
++                } else logFdCleanup = Promise.resolve(false)
++              }
++              throw error
++            }
++          }
+         }
+       } catch (error) {
+         // A guard may catch start()'s exception. Remember post-spawn failures so
+         // that doing so cannot turn a partially started child into success.
+-        if (startGuard !== null && child !== null) guardedFailure ??= error
++        if (startGuard !== null) guardedFailure ??= error
+         throw error
+       }
+       try {
+@@ -130,7 +162,7 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
+         (thenable ? makeError('ChildStartGuardThenableError', 'startGuard must not return a thenable') : null) ??
+         (!started ? makeError('ChildStartGuardMissingStartError', 'startGuard must call start synchronously') : null)
+       if (failure) {
+-        if (started && pgid !== null) { guardedFailure = null; rejectAfterCleanup(failure) } else reject(failure)
++        if (started && (pgid !== null || guardedFailure !== null)) { guardedFailure = null; rejectAfterCleanup(failure) } else reject(failure)
+         return
+       }
+     } else start()
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+index 2b0773d4cb785f0225e0bb435abbdc82d307cf9a..70236fa0908cfc3a9e2667b3ad4d25f384216e3b 100644
+--- a/podcast/tools/lib/run-child.test.mjs
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -39,6 +39,7 @@ function fixture(t) {
+ 
+ test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn', async t => {
+   const { log } = fixture(t); const seen = []
++  fs.writeFileSync(log, 'existing\n')
+   const promise = runChild(node, ['-e', "console.log('OUT_nonce');console.error('ERR_nonce')"],
+     { log, onSpawn: value => seen.push(value) })
+   assert.equal(seen.length, 1)
+@@ -46,7 +47,7 @@ test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn',
+   assert.deepEqual(Object.keys(result), ['code', 'pid', 'pgid', 'group_gone'])
+   assert.equal(result.code, 0); assert.equal(result.pid, result.pgid); assert.equal(result.group_gone, true)
+   assert.deepEqual(seen, [{ pid: result.pid, pgid: result.pgid }])
+-  assert.equal(fs.readFileSync(log, 'utf8'), 'OUT_nonce\nERR_nonce\n')
++  assert.equal(fs.readFileSync(log, 'utf8'), 'existing\nOUT_nonce\nERR_nonce\n')
+ })
+ 
+ test('L2 legacy nonzero, null timeout and real timeout outcomes', async t => {
+@@ -97,9 +98,12 @@ test('L4 inherited fd, surviving descendant result, and pgid protection', async
+   { log: path.join(dir, 'group'), groupGraceMs: 30, onSpawn: ({ pgid }) => { descendant = pgid } })
+   assert.equal(wrapper.group_gone, false); assert.equal(processGroupAlive(descendant), true)
+   try { process.kill(-descendant, 'SIGKILL') } catch {}
+-  // PID 1 in some containers does not reap adopted children; a zombie is no
+-  // longer runnable even though kill(-pgid, 0) continues to report the group.
+   await assertProcessStopped(Number(fs.readFileSync(path.join(dir, 'group'), 'utf8').trim()))
++  const terminal = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], {
++    log: path.join(dir, 'strict-group'), timeoutMs: 20, groupGraceMs: 3000 })
++  assert.equal(terminal.code, 124)
++  assert.equal(terminal.group_gone, true)
++  assert.equal(processGroupAlive(terminal.pgid), false)
+   assert.equal(processGroupAlive(0), true); assert.equal(processGroupAlive(-1), true)
+ })
+ 
+@@ -154,15 +158,42 @@ test('S2 guarded log-fd close failure owns, observes, and drains the real child'
+       startGuard(start) { try { start() } catch (error) { assert.equal(error, sentinel) } } }).catch(error => error)
+     assert.equal(error, sentinel); assert.equal(closeCalls, 1)
+     assert.equal(Number.isInteger(ownedPid), true); assert.equal(processGroupAlive(ownedPid), false)
++    assert.throws(() => originalClose(logFd), { code: 'EBADF' })
+     fs.writeSync(inheritedFd, 'parent-still-open')
+   } finally {
+     fs.openSync = originalOpen; fs.closeSync = originalClose; process.kill = originalKill
+-    if (logFd !== undefined) { try { originalClose(logFd) } catch {} }
+     originalClose(inheritedFd)
+   }
+   assert.equal(fs.readFileSync(inheritedPath, 'utf8'), 'parent-still-open')
+ })
+ 
++test('S3 guarded cleanup never closes a descriptor reused for a foreign file', async t => {
++  const { dir, log } = fixture(t); const sentinel = new Error('close-after-close sentinel')
++  const foreign = path.join(dir, 'foreign'); const originalOpen = fs.openSync; const originalClose = fs.closeSync
++  let logFd; let foreignFd
++  try {
++    fs.openSync = (...args) => { const fd = originalOpen(...args); if (args[0] === log) logFd = fd; return fd }
++    fs.closeSync = fd => {
++      if (fd !== logFd) return originalClose(fd)
++      originalClose(fd)
++      foreignFd = originalOpen(foreign, 'w+')
++      assert.equal(foreignFd, fd)
++      throw sentinel
++    }
++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log, groupGraceMs: 3000,
++      startGuard(start) { try { start() } catch (caught) { assert.equal(caught, sentinel) } } }).catch(caught => caught)
++    assert.equal(error.name, 'ChildStartCleanupError')
++    assert.equal(error.code, 'CHILD_START_CLEANUP_INCOMPLETE')
++    assert.equal(error.cause, sentinel); assert.equal(error.log_fd_closed, false)
++    assert.equal(error.group_gone, true)
++    fs.writeSync(foreignFd, 'foreign-still-open')
++  } finally {
++    fs.openSync = originalOpen; fs.closeSync = originalClose
++    if (foreignFd !== undefined) originalClose(foreignFd)
++  }
++  assert.equal(fs.readFileSync(foreign, 'utf8'), 'foreign-still-open')
++})
++
+ test('G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects', async t => {
+   const { dir } = fixture(t)
+   const sentinel = new Error('source sentinel'); const abort = new DOMException('cancelled', 'AbortError')
+@@ -195,8 +226,10 @@ test('G4 reuse, AsyncFunction and ordinary thenables reject and clean started gr
+     startGuard(start) { start(); try { start() } catch {} } }).catch(e => e)
+   assert.equal(reuse.name, 'ChildStartGuardReuseError'); assert.equal(count, 1); assert.equal(processGroupAlive(pid), false)
+   for (const guard of [async () => {}, () => Promise.resolve()]) {
+-    const error = await runChild(node, ['-e', ''], { log: path.join(dir, Math.random().toString()), startGuard: guard }).catch(e => e)
++    const log = path.join(dir, Math.random().toString()); let spawned = 0
++    const error = await runChild(node, ['-e', ''], { log, startGuard: guard, onSpawn: () => spawned++ }).catch(e => e)
+     assert.match(error.name, /AsyncFunction|Thenable/)
++    assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false)
+   }
+   let afterPid
+   const after = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'after'), groupGraceMs: 3000,
+@@ -227,6 +260,31 @@ test('G5 post-start guard/onSpawn errors keep identity, clean group, and reject
+   assert.equal(asyncError.name, 'ChildStartAsyncBookkeepingError'); assert.equal(processGroupAlive(asyncPid), false)
+ })
+ 
++test('G6 swallowed guarded no-child start errors reject with original identity', async t => {
++  const { dir } = fixture(t)
++  const cases = [
++    { name: 'open', log: path.join(dir, 'missing', 'child.log') },
++    { name: 'spawn', log: path.join(dir, 'spawn.log'), spawnError: new Error('synchronous spawn sentinel') }
++  ]
++  for (const item of cases) {
++    const childProcess = createRequire(import.meta.url)('node:child_process')
++    const originalSpawn = childProcess.spawn
++    if (item.spawnError) { childProcess.spawn = () => { throw item.spawnError }; syncBuiltinESMExports() }
++    let captured; let spawned = 0
++    try {
++      const error = await runChild(node, [], { log: item.log, timeoutMs: 20,
++        startGuard(start) { try { start() } catch (caught) { captured = caught } },
++        onSpawn: () => spawned++ }).catch(caught => caught)
++      assert.equal(error, captured)
++      if (item.spawnError) assert.equal(error, item.spawnError)
++      else assert.equal(error.code, 'ENOENT')
++      assert.equal(spawned, 0)
++    } finally {
++      childProcess.spawn = originalSpawn; syncBuiltinESMExports()
++    }
++  }
++})
++
+ async function driftBarrier(t, label, guardFactory) {
+   const { dir, log } = fixture(t); const source = path.join(dir, 'source'); fs.writeFileSync(source, 'original')
+   const request = path.join(dir, 'request'); const ack = path.join(dir, 'ack'); const marker = path.join(dir, 'child-marker')
+@@ -249,8 +307,14 @@ async function driftBarrier(t, label, guardFactory) {
+   assert.equal(transcript.every((entry, index) => index === 0 || entry.monotonic_ms >= transcript[index - 1].monotonic_ms), true)
+   assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false); assert.equal(fs.existsSync(marker), false)
+   t.diagnostic(`barrier-transcript ${JSON.stringify(transcript)}`)
+-  if (writer.exitCode === null)
+-    await new Promise((resolve, reject) => { writer.once('error', reject); writer.once('close', resolve) })
++  if (writer.exitCode === null) {
++    const closed = await Promise.race([
++      new Promise((resolve, reject) => { writer.once('error', reject); writer.once('close', () => resolve(true)) }),
++      sleep(1000).then(() => false)
++    ])
++    if (!closed) { writer.kill('SIGKILL'); await new Promise(resolve => writer.once('close', resolve)) }
++    assert.equal(closed, true)
++  }
+ }
+ 
+ test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t, 'beforeguard', source => () => {
+@@ -259,7 +323,9 @@ test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t
+ 
+ test('B2 transparent OS barrier rechecks bytes immediately before actual start', t => driftBarrier(t, 'beforestart',
+   (source, transcript) => start => {
+-    transcript.push({ event: 'guard-check', monotonic_ms: performance.now() })
+-    if (fs.readFileSync(source, 'utf8') !== 'original') throw new Error('source drift')
++    const fresh = fs.readFileSync(source)
++    transcript.push({ event: 'guard-check', bytes: fresh.length,
++      sha256: createHash('sha256').update(fresh).digest('hex'), monotonic_ms: performance.now() })
++    if (fresh.toString() !== 'original') throw new Error('source drift')
+     start()
+   }))

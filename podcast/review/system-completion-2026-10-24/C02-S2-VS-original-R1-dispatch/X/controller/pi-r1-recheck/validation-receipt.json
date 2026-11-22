@@ -1,0 +1,421 @@
+{
+  "schema": "X-original-R1-Pi-recheck-seal-validation/v1",
+  "at_utc": "2026-10-24T19:56:13.602845+00:00",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "bytes": 529444,
+    "sha256": "7d1ff5d2d82a7abec61f63cf43b2b6265b9a305e395e0feaa284a77c69fc5bc2",
+    "Unicode_codepoints": 476996,
+    "UTF16_units": 476996
+  },
+  "packet_sections_exact": 19,
+  "native31_full_blob_bytes_SHA_exact": true,
+  "all28_evidence_recovered_from_dictionary": true,
+  "unique_exact_raw_payloads": 17,
+  "dev_full_TAP_footers": 3,
+  "all_four_stdout_stderr_complete": true,
+  "all3_not_ok_full": true,
+  "final_partial_exit1_no_footer": true,
+  "final_PID12036_termination_parent12077_preserved": true,
+  "orphan_reason_only_author_selfreport": true,
+  "argv_only_exact_metadata_string_no_NUL_claim": true,
+  "per_run_executed_snapshots_import_closure_end_UTC_not_delivered": true,
+  "normal25groups_twoOS_actual_counters_checkedpair_cleanup_not_delivered": true,
+  "full_two_owned_product_source": true,
+  "original_two_prod_two_tests_scope_kept": true,
+  "unchanged_webtest_pin": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "exists": true,
+      "git_blob": "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      "bytes": 141720,
+      "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c",
+      "classification": "UNCHANGED_OR_UNDELIVERED_OWNED_PATH",
+      "unchanged_base_input_only_not_author_executed_proof": true
+    }
+  ],
+  "protected": {
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "RootR2_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "RootR2_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+  },
+  "current_Root_policy_read_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/AGENTS.md",
+      "bytes": 2690,
+      "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33",
+      "read_only_current_Root_update_not_R1_budget_reset": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/CLAUDE.md",
+      "bytes": 1152,
+      "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef",
+      "read_only_current_Root_update_not_R1_budget_reset": true
+    }
+  ],
+  "nonowned_refs_fullset_freeze_not_claimed": true,
+  "source_accepted": false,
+  "R1_used": true,
+  "controller_Pi_Cloud_tests_source_apply": 0,
+  "packet_sections": [
+    {
+      "number": 1,
+      "name": "REVIEW ROLE AND TRUE EVIDENCE BOUNDARY",
+      "offset": 61,
+      "bytes": 2839,
+      "sha256": "df129a2b88bed5303b7121c153fc6bb879c17802cf8f5b4f382d18a7b0eb5dd6",
+      "first_content_line": 3,
+      "last_content_line": 10
+    },
+    {
+      "number": 2,
+      "name": "CURRENT X ORIGINAL R1 WORK ORDER FULL",
+      "offset": 3019,
+      "bytes": 8927,
+      "sha256": "32cf67fa27dde567b3d4b04a6db8629d739dc47ab5c72d36c1006966a6c78c9b",
+      "first_content_line": 15,
+      "last_content_line": 61
+    },
+    {
+      "number": 3,
+      "name": "ORIGINAL X SCOPE/DONE WORK ORDER FULL",
+      "offset": 12064,
+      "bytes": 7299,
+      "sha256": "d73154e9fc50f9390598f0da363bbc679e74f550ec3560febfee56d1bab39cd1",
+      "first_content_line": 66,
+      "last_content_line": 145
+    },
+    {
+      "number": 4,
+      "name": "ORIGINAL X INITIAL PI REPORT FULL",
+      "offset": 19477,
+      "bytes": 4614,
+      "sha256": "dfc4f2c5d2b760e369ed566a5e7bbf656c30b0aecb27dff4733ccbbddb36dd23",
+      "first_content_line": 150,
+      "last_content_line": 216
+    },
+    {
+      "number": 5,
+      "name": "ROOT X ORIGINAL R1 BOUNDARY RULING FULL",
+      "offset": 24207,
+      "bytes": 4374,
+      "sha256": "ec08d71a440f66b0f820394f02e16b9f9e6e34580edc6f233c3ceab735c68da4",
+      "first_content_line": 220,
+      "last_content_line": 250
+    },
+    {
+      "number": 6,
+      "name": "ROOT COMMON ORIGINAL R1 EXECUTION RULING FULL",
+      "offset": 28709,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "first_content_line": 255,
+      "last_content_line": 281
+    },
+    {
+      "number": 7,
+      "name": "ACTUAL ORIGINAL R1 EXECUTION PREAMBLE FULL",
+      "offset": 33967,
+      "bytes": 975,
+      "sha256": "77fa20e45327278c97b1905723723ec9d5e751edcc72dbebf84eec406470e249",
+      "first_content_line": 286,
+      "last_content_line": 288
+    },
+    {
+      "number": 8,
+      "name": "ROOT ACTUAL ORIGINAL R1 SUBMIT RELEASE FULL",
+      "offset": 35071,
+      "bytes": 1884,
+      "sha256": "ed12649dbfd9cd42cd75ffd7e1b357dd0dd3353bc95071946b4a0a79cdb74219",
+      "first_content_line": 293,
+      "last_content_line": 336
+    },
+    {
+      "number": 9,
+      "name": "ROOT SOURCE TRANSPORT RECEIPT FULL",
+      "offset": 37076,
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5",
+      "first_content_line": 341,
+      "last_content_line": 378
+    },
+    {
+      "number": 10,
+      "name": "ORIGINAL COMMON CLOSED4/7/LEAF CONTRACT FULL",
+      "offset": 39842,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "first_content_line": 383,
+      "last_content_line": 417
+    },
+    {
+      "number": 11,
+      "name": "ADOPTED COMPANION WIRE CONTRACT FULL",
+      "offset": 46593,
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6",
+      "first_content_line": 422,
+      "last_content_line": 486
+    },
+    {
+      "number": 12,
+      "name": "ALL THREE PRODUCT/TEST U3 HUNKS FULL",
+      "offset": 50580,
+      "bytes": 19899,
+      "sha256": "02e7c7f33a5530e3cc8b4a4ed9bc4878328a4d21d63d1d80e0c27ca030635033",
+      "first_content_line": 491,
+      "last_content_line": 801
+    },
+    {
+      "number": 13,
+      "name": "FOUR FILE VERSION AND HUNK RECONSTRUCTION PINS FULL",
+      "offset": 70612,
+      "bytes": 4238,
+      "sha256": "4f503f9d1b91d2169638b50845134d781145370cb6797e549700c2a9c26bdec3",
+      "first_content_line": 806,
+      "last_content_line": 895
+    },
+    {
+      "number": 14,
+      "name": "OWNED PRODUCT FULL CODE AND NECESSARY FROZEN/TEST CONTEXT FULL",
+      "offset": 75009,
+      "bytes": 265143,
+      "sha256": "7fa2447bf30b7358def6d81bf277c81d4c33728c66d3562d9a70ac677cc4cc80",
+      "first_content_line": 900,
+      "last_content_line": 4350
+    },
+    {
+      "number": 15,
+      "name": "SOURCE CONTEXT PINS FULL",
+      "offset": 340284,
+      "bytes": 8205,
+      "sha256": "480bab6c93c768153a125f097d66994752e2c1bb1055dc5c5ee51e9c59d9a1ab",
+      "first_content_line": 4355,
+      "last_content_line": 4563
+    },
+    {
+      "number": 16,
+      "name": "TRUE EXECUTION FACT BOUNDARY AND FOUR RUN SUMMARY FULL",
+      "offset": 348613,
+      "bytes": 10857,
+      "sha256": "01c3b87f574b3421e7d12e0ade4791be4cefc84b0754799620e7f79916f00340",
+      "first_content_line": 4568,
+      "last_content_line": 4785
+    },
+    {
+      "number": 17,
+      "name": "EXTERNAL EXACT RUN VERSION READBACK FULL",
+      "offset": 359610,
+      "bytes": 18645,
+      "sha256": "0d39bfa0a1634fe2e59eae222d72a1f27060ac8b8f193700b583fa3ef837dbd1",
+      "first_content_line": 4790,
+      "last_content_line": 5153
+    },
+    {
+      "number": 18,
+      "name": "ALL28 AUTHOR EVIDENCE FULL UNIQUE PAYLOADS AND EXACT ALIASES",
+      "offset": 378401,
+      "bytes": 150523,
+      "sha256": "4756ca39d4927b1abbadae4fe2f790fe176a669b848368975aeaee926641dcda",
+      "first_content_line": 5157,
+      "last_content_line": 7144
+    },
+    {
+      "number": 19,
+      "name": "REVIEW END BOUNDARY",
+      "offset": 529049,
+      "bytes": 354,
+      "sha256": "7ba4036669a1cff044521abd397997f43dfccd5e8686a30fae02cff03939359f",
+      "first_content_line": 7149,
+      "last_content_line": 7149
+    }
+  ],
+  "raw_locations": [
+    {
+      "id": "RAW-001",
+      "packet_line": 5157,
+      "bytes": 933,
+      "sha256": "c1c60ebb80f8c6d2c9974fb9de20831efec63ac2b0e87436fa457a81d942935b",
+      "aliases": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "RAW-002",
+      "packet_line": 5169,
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "aliases": [
+        "dev-1/exit-code.txt",
+        "dev-3/exit-code.txt"
+      ]
+    },
+    {
+      "id": "RAW-003",
+      "packet_line": 5175,
+      "bytes": 339,
+      "sha256": "d75dfbaef52f9461de509a996822e4edb02b8e823c792bf0a753890da680654b",
+      "aliases": [
+        "dev-1/metadata.txt"
+      ]
+    },
+    {
+      "id": "RAW-004",
+      "packet_line": 5187,
+      "bytes": 444,
+      "sha256": "d157c42d112b1d113e3b0f5441904ec3b8516450280ca23013c58afcf8f2161a",
+      "aliases": [
+        "dev-1/source-after.sha256",
+        "dev-1/source-before.sha256"
+      ]
+    },
+    {
+      "id": "RAW-005",
+      "packet_line": 5196,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "aliases": [
+        "dev-1/stderr.raw",
+        "dev-2/stderr.raw",
+        "dev-3/stderr.raw",
+        "final/diff-check-before.raw",
+        "final/stderr.raw"
+      ]
+    },
+    {
+      "id": "RAW-006",
+      "packet_line": 5201,
+      "bytes": 50658,
+      "sha256": "c584ba89b133867a256e19d27eca6de8bd67dedb8a1de79777a6b1e98fdb4c60",
+      "aliases": [
+        "dev-1/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-007",
+      "packet_line": 5989,
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "aliases": [
+        "dev-2/exit-code.txt",
+        "final/exit-code.txt"
+      ]
+    },
+    {
+      "id": "RAW-008",
+      "packet_line": 5995,
+      "bytes": 339,
+      "sha256": "16ea03742b5daaa97abcd3c0bf2c031ab92a6df074123aefa66da359788f08f4",
+      "aliases": [
+        "dev-2/metadata.txt"
+      ]
+    },
+    {
+      "id": "RAW-009",
+      "packet_line": 6007,
+      "bytes": 444,
+      "sha256": "43b737766ac0418aa30492797e1f32f2e5ccc2113cb9f79afab789b46214ba5c",
+      "aliases": [
+        "dev-2/source-after.sha256",
+        "dev-2/source-before.sha256"
+      ]
+    },
+    {
+      "id": "RAW-010",
+      "packet_line": 6016,
+      "bytes": 51619,
+      "sha256": "21154833236b36d88dcef97cbc13eb893ab714356a7d814c1396a7951dfcae82",
+      "aliases": [
+        "dev-2/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-011",
+      "packet_line": 6828,
+      "bytes": 348,
+      "sha256": "fe84bb9ff1bd666f07427eb9de9c0b6cb683d58e0ebdfa7d55b4b5d64b0a534d",
+      "aliases": [
+        "dev-3/metadata.txt"
+      ]
+    },
+    {
+      "id": "RAW-012",
+      "packet_line": 6840,
+      "bytes": 444,
+      "sha256": "3282bacb9573df08aa08270eeae6322ca5b160e7a925cc875cd6f879fdb5e015",
+      "aliases": [
+        "dev-3/source-after.sha256",
+        "dev-3/source-before.sha256",
+        "final/source-after.sha256",
+        "final/source-before.sha256"
+      ]
+    },
+    {
+      "id": "RAW-013",
+      "packet_line": 6849,
+      "bytes": 634,
+      "sha256": "fa01affcab894e87ff1a6b69f68c75aaa94910d91bdf2238b23519998c6ef718",
+      "aliases": [
+        "dev-3/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-014",
+      "packet_line": 6876,
+      "bytes": 340,
+      "sha256": "727adbfc077d79b357fb17e5213e740308adddc1f25d590c8c30ba5ed0124eca",
+      "aliases": [
+        "final/metadata.txt"
+      ]
+    },
+    {
+      "id": "RAW-015",
+      "packet_line": 6888,
+      "bytes": 26636,
+      "sha256": "292c54ab4a64a6bb719badec69e82b4d8daac9c8c8407f3904e13291c70eda3e",
+      "aliases": [
+        "final/stdout.raw"
+      ]
+    },
+    {
+      "id": "RAW-016",
+      "packet_line": 7119,
+      "bytes": 103,
+      "sha256": "ca5e552fd398633ab3dfc102dbe042d7c0a14c3d81c1d45293d6bccc61b571f1",
+      "aliases": [
+        "final/termination.txt"
+      ]
+    },
+    {
+      "id": "RAW-017",
+      "packet_line": 7126,
+      "bytes": 1709,
+      "sha256": "cff9025b13454827ab4450ca2aab7a713ea918016103708cbd6cca513c0960ec",
+      "aliases": [
+        "group-census.md"
+      ]
+    }
+  ],
+  "FAIL_reading_index": [
+    {
+      "run": "dev-2",
+      "number": 45,
+      "name": "reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版",
+      "packet_line": 6302
+    },
+    {
+      "run": "final",
+      "number": 10,
+      "name": "競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）",
+      "packet_line": 6949
+    },
+    {
+      "run": "final",
+      "number": 18,
+      "name": "R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation",
+      "packet_line": 7016
+    }
+  ]
+}

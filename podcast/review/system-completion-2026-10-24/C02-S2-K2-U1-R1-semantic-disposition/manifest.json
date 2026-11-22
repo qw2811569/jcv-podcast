@@ -1,0 +1,30 @@
+{
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "mcp-envelope.json",
+      "bytes": 6907,
+      "sha256": "1b7fd222748f9e7337a9f4919f8a3b743ae62ce58fa2ffa5b53aa95124c8072f"
+    },
+    {
+      "path": "report.md",
+      "bytes": 3315,
+      "sha256": "affa1eaf952df718ffcf2349e4fc1ef8e91de6d24163ae320aebe4e7dc7557d2"
+    },
+    {
+      "path": "review-input-pins.json",
+      "bytes": 1764,
+      "sha256": "89842279af104942f926b990ea92071eff4656aa2255cb627d22169843adffaa"
+    },
+    {
+      "path": "root-disposition.json",
+      "bytes": 1243,
+      "sha256": "37770745a08c38680921a5e0c530da2c3f3e79649cc510ce1c69a59e7f18b7a4"
+    },
+    {
+      "path": "root-prompt.txt",
+      "bytes": 38297,
+      "sha256": "8543775156eea5266204fbe49b5a8b7201945460f459cd78524248774a4a871f"
+    }
+  ]
+}

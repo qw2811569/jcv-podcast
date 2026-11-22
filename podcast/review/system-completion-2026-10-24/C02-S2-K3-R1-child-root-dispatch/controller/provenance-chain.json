@@ -1,0 +1,34 @@
+{
+  "original_task": "task_e_6adc46b2720083238d7a2a7814a46a1f",
+  "original_native_diff": {
+    "bytes": 31304,
+    "sha256": "fe920e834273336076365985c69eacbbfdbf686226e869427b50d12be8cea398"
+  },
+  "original_source_unaccepted": true,
+  "original_14_seed_blobs_exact": true,
+  "original_12_raw_unchanged": true,
+  "r1_task": "task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+  "r1_native_diff": {
+    "bytes": 91065,
+    "sha256": "3241134740ed30fc05a6200498131cd3486edb9e6d9c6fb742aecaf07da7f3f8"
+  },
+  "r1_source_unaccepted": true,
+  "derived_source_deltas": [
+    {
+      "path": "r1-source-only.diff",
+      "against": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+      "bytes": 17396,
+      "sha256": "685369960c4bfdf39928af449e42c9c0e6112f18d76c4f8f81d7ae2abafd8780",
+      "derived_from_native_index": true
+    },
+    {
+      "path": "combined-source-vs84.diff",
+      "against": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "bytes": 23000,
+      "sha256": "d8bc7af6d394d11ca9309374c7481fe8db23ab94186fb2624041170fcf75338e",
+      "derived_from_native_index": true
+    }
+  ],
+  "author_source_diffs_reversecheck_exact_context": true,
+  "controller_authorship": false
+}

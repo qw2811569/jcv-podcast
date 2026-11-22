@@ -1,0 +1,88 @@
+{
+  "kind": "REVIEW_OUTPUT_IDENTITIES",
+  "self_excluded": true,
+  "files": {
+    "additional-read-pins.json": {
+      "exists": true,
+      "bytes": 2921,
+      "sha256": "4f06e973be6d1f2da6c0f0916ab64209c0de223cabf410f3ae0f5d81d70468cd"
+    },
+    "audit_refs.py": {
+      "exists": true,
+      "bytes": 6201,
+      "sha256": "b81e256d24785d373ef6575a6f2cbc931a37ec8db1125f9124f538d2ab377ddb"
+    },
+    "before.json": {
+      "exists": true,
+      "bytes": 53876,
+      "sha256": "6a3ad7c47135ba2ba0e084491eb74434d91471443ee2ae9bc3120acd95231d1b"
+    },
+    "design.py": {
+      "exists": true,
+      "bytes": 22786,
+      "sha256": "cc9e4a81b03ba839268820e9ef833af44afdc9ae885645c4f98fbfb89da8920e"
+    },
+    "external-head-drift.json": {
+      "exists": true,
+      "bytes": 2272,
+      "sha256": "49ed73298486eca5bd96e5f12f627cbee41a52aed2e961db94b4e0a1ec63c4c2"
+    },
+    "fence-review.json": {
+      "exists": true,
+      "bytes": 66021,
+      "sha256": "b9fa1d2454d303b8ac2d534925adab2f143aa3d32e0b04d76ce1c065e56769a0"
+    },
+    "finalize.py": {
+      "exists": true,
+      "bytes": 7579,
+      "sha256": "d751ec0d8ac33faea26f25f75687dc799d1b619e75b612567430d1dce0a8c025"
+    },
+    "native-transport-envelope.json": {
+      "exists": true,
+      "bytes": 205,
+      "sha256": "e9f3ba54d3427cea787e8a7f41282078f2d96d1366c7cad361ef52c0e758157e"
+    },
+    "preservation.json": {
+      "exists": true,
+      "bytes": 38456,
+      "sha256": "d246d8a4d9481fa373d59b18b85dfa70ba24952d5738f865ffd113bbe33d00b0"
+    },
+    "prompt.md": {
+      "exists": true,
+      "bytes": 5295,
+      "sha256": "b0f9118cab782b848f7acc207bd0ebcf811788b9d3a416439f6b26ee482214b6"
+    },
+    "proposed-scope.json": {
+      "exists": true,
+      "bytes": 51027,
+      "sha256": "361309b4e6e34e78a73c4d893ec79db1ac89f25f8637948345eca13ea8250e8c"
+    },
+    "read-receipts.jsonl": {
+      "exists": true,
+      "bytes": 67196,
+      "sha256": "b96ef14ebf9e6393ffb1d042504d8e2c62b27dd43eefb0b3f358cfb2f607fde1"
+    },
+    "reference-verification.json": {
+      "exists": true,
+      "bytes": 22278,
+      "sha256": "a41ac7c9ec76e5a5419ff1a9cfd3bde1a926617e82e2d47db91a505335b6570e"
+    },
+    "report.md": {
+      "exists": true,
+      "bytes": 26415,
+      "sha256": "9b78eecb19d1250517a0206b7db8c0ae55d61945cb622eb9280e8dcd7cf23cdf"
+    },
+    "review.py": {
+      "exists": true,
+      "bytes": 3182,
+      "sha256": "c8b8483632ba617ce4adee2894960a75916dc7e28e25a3175dd3ffa5d755c9ee"
+    },
+    "summary.json": {
+      "exists": true,
+      "bytes": 4095,
+      "sha256": "8e1429dbb57276c26e742aed683b54423cdd3ea9adb84eb569f8d4f3c5d399ce"
+    }
+  },
+  "files_bytes_excluding_manifest": 379805,
+  "no_copied_source_tree_or_raw_dump": true
+}

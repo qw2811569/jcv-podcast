@@ -1,0 +1,25 @@
+{
+  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "version": "v22.22.2",
+  "pid": 6189,
+  "cwd": "/workspace/jcv-podcast",
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--import",
+    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "utc_start": "2026-10-24T10:33:38.532176279Z",
+  "utc_end": "2026-10-24T10:33:44.005064767Z",
+  "elapsed_ns": 5453016956,
+  "stdout": "focused5.stdout",
+  "stderr": "focused5.stderr",
+  "exit_code": 0,
+  "footer": "complete focused5 single attempt"
+}

@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT**。六個 canonical pack 的 `session_dates` 仍止於10/01，與 `as_of`／rows的10/22不符；已核原 consumer 六路皆拒絕。\n\n- Controller六檔30/30、exit0已核實，但不能抵銷日期反例。\n- 十二 frozen pins、17 protected pins及M1均吻合；HEAD僅新增證據提交，source未變。\n- wrapper歷史已更正：沒有實際 `TimeoutExpired`。\n- 未修碼、未重跑測試；native／staging／formal／fullC14接受皆false。\n\n交付：`podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/`，含報告、摘要、首末pins及證據manifest。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "f689ba75-f693-47c3-b2ff-f1aa9e46657c",
+    "content": "**REJECT**。六個 canonical pack 的 `session_dates` 仍止於10/01，與 `as_of`／rows的10/22不符；已核原 consumer 六路皆拒絕。\n\n- Controller六檔30/30、exit0已核實，但不能抵銷日期反例。\n- 十二 frozen pins、17 protected pins及M1均吻合；HEAD僅新增證據提交，source未變。\n- wrapper歷史已更正：沒有實際 `TimeoutExpired`。\n- 未修碼、未重跑測試；native／staging／formal／fullC14接受皆false。\n\n交付：`podcast/review/system-completion-2026-10-24/C14-R4-pi-source-review/`，含報告、摘要、首末pins及證據manifest。"
+  },
+  "isError": false
+}

@@ -1,0 +1,187 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原 Pi 同 thread：Root 根因與下一步裁定，非 Source 接受
+
+本人最新原話：「我想知道技術難點在哪？為什麼我們耗這麼久？」
+
+限制：沿原05a，0tools／0Source執行／0寫入／0派工。只回方向與Root施工責任，不簽候選Source、不更改任何cap／原Source前置門，不重提已REJECT的DIAGNOSTIC_ONLY例外。請約800–1200繁中文字，結論先行。
+
+Root已承認：一天估時失準，producer→真callee未全對齊先平行拆票，漏列authority helper；對命令子程序計數未落實，帶來Source與擷取器／傳輸工具反覆退修。現在首個新框架cooperative/private離線真料pilot已過12素材、34quote/date observations、14 unique cases；不是整個Desktop接受、省時仍UNKNOWN。原Claude同CSE連兩次provider reasoning_extraction拒絕已停，不新會話／模型。
+
+本Cloud task_e_6ae0ea6c2e8c832384f9fab7bcdf2c4b四Source已交但獨審REJECT。原生public ledger48條為24命令的兩鏡像，24shell＋可見external child下限74=至少98，已逾工單80 combined hard cap，Root裁REJECT_SOURCE_AND_COMMAND_CAP_STOPPED。本票不重送、換票／本地作者洗額度；原P0 dev4+final1仍0，frozen T不改。這是Root工作流程管理錯誤，不以多READY或局部PASS代整體。
+
+請裁定：
+1. 根因結論是否足夠精確，哪些是合理技術成本、哪些是Root可避免的返工？
+2. 下一步是否先封「同一正常operation、真authority純bytes驗證接縫、單一ledger／permit、合法intent退休與child cleanup」交接契約，而非立即再派同四owner改碼？請給最小順序及確定正常成功條件，保原Source/closure→dev1門。
+3. 接縫表兩個待議項：episode-contract沿已charge真heldFD再次whole allocation，需要哪個最小既有DTO／有限讀接縫；IMAP fixed pinned schema屬程式資源是否需納同transaction ledger？不要把所有module loader讀碼擴成新filesystem framework。這些只是方向，0新增P1／Source owner授權／額度。
+
+以下兩份獨審與短接縫圖是候選靜態證據；請勿把報告當實跑負件／完整Source接受。
+
+
+
+## REFERENCE local-products/desktop-p0-normal-product/metadata/shared-resource-independent-a/report.md bytes=8572 sha256=c87bad03423c97a8e423846682b9de44e5779fbf009cb61f6b170c3cbb783868
+
+# A/shared-resource 獨立靜態覆核：REJECT_SOURCE_SEAM
+
+範圍：A 全文與 W/P/IMAP 的 quota producer→consumer、permit 綁定及收尾 API。非四 owner 全域覆核，非原 Pi 簽字，非 suite/native/合法域接受。維持 HELD／UNADOPTED／UNTESTED／noGO。
+
+已讀 Root `cloud-workorders/desktop-p0-shared-resource-source.md` 與原 Pi `triad/p0-shared-resource-direction/report.md`。Source 位於 `desktop-ready/cloud/desktop-p0-shared-resource-source/native/podcast/tools/lib/`。以下行號均為本次 candidate，未採舊 draft 行號。
+
+## 實核 pins
+
+| Source | bytes | SHA256 |
+|---|---:|---|
+| podcast-native-read-context.mjs | 49272 | c53ff7b200263567aa3564522797bf21f87e208ab659e2b993ed948da6683a95 |
+| podcast-native-writer.mjs | 114805 | a1399681a43fdd617aa6499c82de7fb1521de8d6283fd7547864d6525c97f6ff |
+| podcast-native-phases.mjs | 22456 | c324784ae404b9166d12036891a73f523c14b9589020e348241112ef0e76c53d |
+| industry-map-binding.mjs | 26231 | 6d56d85c14a8849dda0de83b41907e13d95fd2704eb7102c0c854df1b478bfc2 |
+
+tree `e03c0d4ceb4e5cdd50ddc11d404310b8a4d63b45` 為 Root 提供的 candidate identity；本覆核實核上述四檔 bytes/SHA，不冒稱另行驗證完整 Git tree 或 delivery metadata。codebase-memory coverage 四檔均 not_tracked；本結論依具名 Source read/rg。
+
+## P1-A1：shared first poison 沒有 producer，callee 可繼續使用同帳
+
+**位置：**A 24–70、73–95；W 271–281/364–368；P 41–54；IMAP 165–186。
+
+RESOURCE_LEDGERS state 有 poison 欄位，resourceState 34 會讀取；但 reserve/commit/cancel/charge/release 所有資源失敗都呼 `fail(null, ...)`，沒有將錯誤寫入該 ledger state。A `poison(state,error)` 的 state 是 A read context，而非共用帳。W/P/IMAP guards 也沒有檢查同帳 first poison 的 API。
+
+**可達後果：**在仍有效的同一 W permit callback 中捕獲子 scope 的容量錯後，下一個較小讀取仍可 reserve/charge；A 已 poisoned 時 sibling W/IMAP/P 也未因共用帳自動停止。錯誤本身確實先建立真 NativeWriterError/PREPARATION_INVALID 並 brand，但持續 first-poison 契約未成立。
+
+**最小 owner：A + W/P/IMAP guard 接口。**資源契約錯須 poison 真正 ledger；A/子 scope 的 critical 亦須沿同帳保原 instance/cause。後續 guard、reserve、commit、charge 在 IO 前重拋該同一原物件。退休/純 cleanup 另容許帶 poison 完成，不可為了能收尾清掉 poison。
+
+## P1-A2：own 新檔未預留，charge 可直接突破 physical-file cap
+
+**位置：**A chargeNativeResourceContent 60–65；W writeOnce 395–426，尤其 400/411；W writePreparationBytes 1422–1466，尤其 1436/1455。
+
+兩個真 O_EXCL own-file open 都沒有 reserve/commit。readHeldFile 隨後呼 charge；A 65 對未出現在 files Map 的新 dev:ino 直接 set，僅查 file bytes/total bytes，完全沒有 files.size 上限。
+
+**可達後果：**帳內已登記 1024 physical files 時，上述 own 新檔仍先被打開；其小內容讀回可把 Map 增為 1025，不必觸發容量拒絕。不是只有 metadata bookkeeping 不精確，而是已封的 open/file bound 沒有約束真 own 路徑。
+
+**最小 owner：W + A ledger API。**具名 own open 前 reserve，真 created/held identity 核後 commit；charge 不得藉未登記 inode 隱性購買新 file slot。保原 O_EXCL/own before→effect→after 事實；不可把 own 當豁免，也不可用 inode 去重刷新來源 baseline。
+
+## P1-A3：P 同一 writer operation 的 packet read 支路重新 mint quota
+
+**位置：**P prepareNativePhasePacket 217–225/264–266；P readNativePhasePacket 193–209；P heldWriterState 134；W inContext 344–348。
+
+prepare 218 取得真 permit 的 ledger，pending/diagnostic scope 有共享；但 225 與 266 在同一 live permit callback 內呼 public readNativePhasePacket。該函式 194 無條件 `new ReadScope()`，另 mint phase-read ledger；heldWriterState 134 又無 permit 呼 W readNativeWriter，W 346 另 mint writer-read ledger。
+
+**可達後果：**同一外層 operation 有仍持有資源/已用額度，內部 packet/W read 卻從新帳起算。各 scope 即使個別小於 256MiB，也不構成同 operation 的 distinct-byte/physical 資源總界線。
+
+**最小 owner：P/W 私有交接。**public 三 API 形狀不變；將內部 packet read 抽為接受真既有私有 permit/ledger 的具名實作，外層 standalone 才 mint，prepare 兩個內部 call 必沿 218 的帳，內部 W state read 亦沿該 permit。不能增加 public caller budget 參數或自行換帳。
+
+## 其他精確未滿足項，不升格為已接受新 bytes
+
+1. **A 375–381/320–324 重複購 slot。**snapshotFile preopen reserve/commit 後，countFile 因 local physical 尚未標記再次 reserve/commit；剛 commit 第 1024 個 physical file 時會第二次 reserve 而誤拒。一次真 commit 應同步登記 local physical；不能減少 cap 或假設永遠碰不到邊界。
+2. **A 339–352 promotion 的讀前 ns 仍缺。**342 新取 before 後，350 allocation/read 以前沒有核 before 對原 ns；352 才讀後拒絕。原 FD/舊 ns 仍保，未見錯誤新 bytes 被回傳，但工單要求的 allocation/read 前門沒有補。
+3. **A 24–35 operation/generation 只是儲存。**opaque WeakMap/PID/active 與 reservation.record.state 身份確有保護；operation 與 Symbol generation 沒有 consumer 驗證。W 315–316 在 action 318 前一次把 ledger 寫入真 PERMITS，未見後續改綁，且原 permit ownership 仍核。不能把純 quota handle 當 pathname/寫入授權；跨 operation 配錯 genuine handle 的拒絕契約仍未實作。
+4. **A 375–376 open 失敗留下 reservation。**此處沒有對 fs.openSync 失敗 cancel；A 525–535 關 FD 後，standalone ledger release 67–70 遇 outstanding reservation 只 fail，不 retire。共享 owner 最終 release 也會遇該剩餘 reservation。這與「子 scope 不退款」不同：未 open 成功的 speculative reservation 應由其 caller 正確撤銷；已 commit counter/high-water 不可退款。最終 owner 必須能完成退休並保 primary。
+5. **IMAP whole 的 allocation 引數與 charge 事實不同。**109–112 以 fd 當下 stat 計額，卻用呼叫者保存的 size 配置；read 133 傳的是 file.stat.size。若原大檔在 checkFile 後縮小，charge 可以核過小 current size，然後仍按舊大 size 配置，讀後拒 drift 不能補回配置前門。這是 ledger API 與 allocation consumer 的精確接縫；需同核 allocation length/舊 generation，不以 current fstat 的小 size 代證舊 size 配置已受限。本條只核這個接縫，未擴大覆核全部 IMAP。
+
+## 可窄採的靜態改進
+
+- W 290 在最早 FileScope/root/lock 前 mint，同 ledger 經真 permit 315 交 W inContext 346，再交 IMAP 1286 與 A 1512；不是等 builder 之後才有預算。
+- A ledger 無 IO、path、reader callback、approved flag 或 adjustable limits；真正 authority/permit/held identity 仍由原 owner 負責。
+- A 308–317 每次 wholeBytes allocation 前 charge，guard rename 213 也走此處，上一輪 rename 漏 content 帳已補。
+- A metadata wrapper raw:null/ref:path 保留；W own.snapshot 仍 Buffer；whole getter 545、readSync 617、readFile 683/690 都先 promotion。大 WAV 的純 metadata 不因此讀全文。
+- guard rename 保 W 原 owner bytes 與同 FD 全文/EOF 雙證，A raw 為 Buffer 仍比原 bytes，null 僅驗 metadata custody；只搬 path/maps，不更新舊 ns/stat；lease offset 獨立。
+- charge 以 dev:ino high-water 增量計，縮小不退款，空檔有 Map entry，verify 重讀不重購額；但須連同 P1-A2 的未 commit key 問題修正。
+- A/P/IMAP 子 scope 的 ownsResourceLedger=false 時不主動 retire；W mutex 323–333 原則上在準備期/scope/FD 收尾後才 retire。pending reservation 與 first-poison 收尾仍有上述缺口。
+
+## 0exec 與停止點
+
+本作者僅執行 Source/工單/原 Pi 原件的文字讀取、rg、wc、sha256sum、coverage metadata 查詢與本報告寫入；沒有載入/解析/執行 repository Source。Source/SUT、AST、syntax、compile、import、probe、tests、模型、Cloud、再派工均 0；未修改任何 Source、T、ref、index 或看板。僅本目錄 report 與 0exec ledger 為新輸出。
+
+這是靜態拒項與精確接縫證據，不是實跑失敗收據。固定 caps 仍不證合法 EP≥63 Wed IMAP 域成功；Root/原 Pi 完整 Source/closure 與原 suite 門全部保留。
+
+
+
+## REFERENCE local-products/desktop-p0-normal-product/metadata/shared-resource-independent-wp-imap/report.md bytes=7751 sha256=3e582395a8d48453d3076a5a50baf2c372f4ef2306a7ea396da76c8c898b80d6
+
+# shared-resource W/P/IMAP 獨立 Source 覆核
+
+結論：**REJECT，3 個具名 P1**。其中 SR-WP-01 會在無 foreign mutation 的正常 freeze／完整 recovery 收尾，合法退休 intent 後立即拒絕；其餘為真正常呼叫鏈的共享帳缺口。另列 own-write open 前預留缺口，未以未驗證的第 1025 檔成功路徑追加 P1。這是 Source 推導，沒有產品執行；SourceInput `8f38f2cd690e8cffc854cde3cb9836df0f95dd5a` 與 Cloud 候選仍 **HELD／UNTESTED／UNADOPTED**，不授 projection／seal／SourceReady／GO。舊負件不覆寫。
+
+## SR-WP-01：合法退休 intent 的 nlink=0 被 quota 拒絕
+
+位置：新 W `readHeldFile:75–77`、`unlinkChecked:447–455`、`freshPreparation:1220–1224`、`notePreparationIntentRetired:1416–1420`；新 A `chargeNativeResourceContent:60–65`。
+
+**乾淨正常觸發**：prepare/materialize 完成，freeze 的完整 SOURCE_FROZEN after-state 已核；finishPhase 對原 intent 做唯一合法 unlink。W:453 unlink 後，:454 先以原 inode／size／mtime 等核 own retirement，明確要求 held intent nlink=0，保存其新完整 ns。隨後 :455 正常 ctx.guard → freshPreparation。:1220–1222 的退休證據通過，:1224 仍讀取同一 held FD 比對原 whole bytes。
+
+新 readHeldFile 在 allocation 前無條件把該 FD 的 fstat 交 charge；A:62 要求 nlink=1，因而拒絕這個已證明合法的 nlink=0 FD，拋真正 Writer `NATIVE_WRITER_PREPARATION_INVALID`／`NATIVE_READ_CAPACITY regular file <=32MiB`。不需大檔、競態、非法輸入或超額。正常線在 guard archive 前就被阻斷；實體 SOURCE_FROZEN／intent 已退休的後態必須保留，不可 rollback 或重建 intent。
+
+**修正界線**：quota 只應計原同 physical file high-water／有限讀取；保留 W 對該唯一 own-retired FD 的原 identity／retired ns／whole-byte 證據。不能對一般來源放寬 nlink1，也不能為躲過失敗提早關 context、略過 guard 或重新採 baseline。
+
+## SR-WP-02：authority 實際 callee 仍繞過 fixed ledger
+
+位置：新 W `inContext:352–359`；原 input 的 `podcast-web-session.mjs:452–489`／`readRegularIn:160–222`（具名 Git blob／SHA 見 pins）。
+
+每次正常 W inContext 直接呼 resolveLineageAuthority。真 callee 在 :466／486 另呼 readRegularIn 讀 binding／anchor；後者 :191／204 直接 open 祖先與 file，:210 仍 fs.readFileSync(fd)，沒有 reserve、charge、32MiB 或共享剩額限制。W 先做自己的 bounded binding／anchor read，不會把 callee 改成同一 held FD，也不能保證後一次 pathname lookup 還是同 inode／size。真 helper 這一段每次正常流程都執行；若兩次觀察間檔案變大／替換，helper 可在 W 最後 unchanged 拒絕之前先做無界 allocation。不能以事後 identity 拒絕代證 allocation 前界線。
+
+resolveFixedAuthorityRoot 的 gitRead 輸出有自己的 64KiB 上限，這不是本項所指的無界內容讀；問題是 resolveLineageAuthority → readRegularIn 的真 node:fs 路徑。P public reader 內的 heldWriterState 又呼 W.readNativeWriter，同樣進此 callee。
+
+**修正界線**：先由 Root／原 Pi 封真 callee 的接縫與必要 owner／ABI，不擅加第五 owner；不能只看 W 直接 read 有 cap 就宣告首次讀閉包完成。
+
+## SR-WP-03：P 的正常 packet reader 另開帳，nested W 再另開帳
+
+位置：新 P `readNativePhasePacket:193–202`、`heldWriterState:134`、`prepareNativePhasePacket:217–225／266`；W `inContext:344–347`。
+
+prepare 已取得真 permit 與其 resourceLedger，pending／diagnostic scopes 確實共享；但正常 materialize 後 :266 與既有 SOURCE_FROZEN 重用 :225 仍直接呼 public readNativePhasePacket。該函式 :194 無條件 new ReadScope()，mint 新 phase-read ledger。它的 heldWriterState 再以 undefined permit 呼 W.readNativeWriter，W 又 mint writer-read ledger。standalone public packet reader 也因此至少拆成 P 與 nested W 兩個帳。
+
+這不是未知 caller 或偽造 budget 參數；是既有正常 prepare／recovery／重用與 public standalone reader 的真鏈。各局部讀有界，不等於同一 operation 的 distinct files／bytes／poison／最後 owner 同帳。P 新增的 permit 傳遞只修了 diagnostic 分支，沒有修 public packet reader 與其兩個正常內部 call site。
+
+**修正界線**：保原 public caller ABI，用真 operation 的私有接線讓內部 packet read 與 nested W 沿同帳；standalone 只能有一個最後 owner，子 scope 不另 mint／退休父帳。
+
+## 另列待整合：W 自有新檔沒有自己的 open 前 reservation
+
+位置：新 W `writeOnce:395–411`、`writePreparationBytes:1434–1455`；A `reserveNativeResource:37–45`／`chargeNativeResourceContent:60–65`。
+
+正常 journal／guard owner／packet materialize 都走這兩個 O_EXCL writer。它們在 W:400／1436 直接 fs.openSync，沒有先 reserve file slot；到同 FD readback 才 charge。charge 只核單檔 bytes／總 bytes，直接 state.files.set 新 dev:ino，沒有 files.size cap，也不要求已 commit 的 reservation。
+
+這兩個正常 writer 本身沒有工單要求的 reservation→identity→commit；不能把真 own write 當成 quota 例外。其他 guard 可能因重新 reserve 已有檔案而更早拒絕，因此本報不宣稱已證明第 1025 個自有新檔能成功完成，也不據此另加一個 P1。後續 Source 修正仍須核這兩個入口在 open 前保守 reserve、held identity 後 commit，並保原 namespace／same-FD readback，不靠無關 guard 或退款／換帳代替。
+
+## 已核但不外推接受的部分
+
+- W 最早 FileScope 前 mint、private permit record 一次存同 ledger；W 子 FileScope／三 role pin／IMAP capture／A mint 直接傳同 handle 的方向成立。IMAP native capture 的新 BindingReadScope 仍保原 held/named generation、whole EOF、active scope/handoff 與三 role 雙證；W 借來的 handoff FD 沒加入 IMAP descriptors，子 scope owns=false 不退休父帳。legacy resolver／業務輸出沒有列在這次具名 delta 變更 body；本報不代整個 legacy 執行驗收。
+- P 直接 ReadScope read 已在 reserve／identity commit／charge 後才有限 positional allocation＋EOF；close 仍嘗試剩餘 FD、保原 primary，無 primary 才以真正 NativePhaseError 包首次 secondary 作 cause。這不能代證 SR-WP-03 的全鏈同帳。
+- recovered packet 持續 callback W:1531 與 freeze callback :1636 保留；own guard rename before→effect→minimal after→parent/self receipts→full guard／owner whole bytes 與完整 ns 的原鏈未被刪除。但 SR-WP-01 使正常 intent 退休後到不了完整成功返回。
+- A ledger 定義有 poison:null／resourceState 檢查，resource failures 卻 fail(null)，未見把首錯寫回該 resource state；此交叉疑點已報 Root，留給 A core 獨審整合，不以本 W/P/IMAP 報再簽全帳 first-poison 成立。
+
+## 證據／執行界線
+
+先讀具名工單與原 Pi direction；讀四份真 native Source 的本任務接線及 four-owner diff，另直接從既有 input Git object 讀 authority callee，沒有新副本。whole native.diff 160847B／SHA90fee09b…5bf 實核，四份 Source SHA／bytes 實核；未把 delivery 自述當成 closure 證據。
+
+Node/Python SUT、AST、syntax、compile、import、probe、suite、網路、模型工具、Cloud、CI、再派工全 0；只有強制 shared-context 環境 metadata check 1 次，PASS revision106。只寫本目錄 report／pins／0exec；不改 Source、tests、frozen T、ref、index、看板或額度。原 dev4＋unique final1 本 reviewer 仍全 0，舊 REJECT 保留。此票交回即停。
+
+
+
+## REFERENCE local-products/desktop-p0-normal-product/metadata/shared-resource-normal-seam-map/report.md bytes=3683 sha256=69b1ce940c4ee71f9f68a264668d46edea28d6ce9fda70371106dd026a481867
+
+# P0 正常流程接縫圖：只讀交接
+
+技術難點是同一交易跨多個既有 reader：helper 混合 IO 與業務驗證，FD 又須持續跨過合法 unlink。先拆票、再對齊共同介面，使局部修正接回整鏈時反覆返工。本圖固定真正呼叫順序，不重審既有 P1、不增加 Source 額度。
+
+**正常線**：W withMutex → inContext → authority → journal／admission → 三 role → IMAP → A／P → freeze → intent retire → guard archive → close → 最初 owner 退休。
+
+| 節點／owner | 真正 open／whole allocation | 現有接線與下一步條件 |
+|---|---|---|
+| W mutex／FileScope | W:201目錄、:239來源、:300鎖；readHeldFile:77整份配置 | 最早 mint L，真 permit 私有綁同帳；authority／journal／三 role 均須沿 L。 |
+| authority helper | web-session:191／204開檔、:210整份讀；:466／486呼叫 | W已持 binding／anchor 後仍回 helper 自讀；應抽同檔 pure bytes 驗證，避免再次 pathname 讀。 |
+| admission | W:658／660持 registry／types；episode-contract:22再讀 | 已 charge 的同 held FD 經 /proc 地址重讀；不是新來源。仍須約束同 generation／allocation length，或抽純 bytes 接縫，待 Pi 選。 |
+| IMAP capture | :48／87目錄、:128檔案、:112配置；:168／307重讀 | W三 role先 pin，再傳 L；active scope／handoff 保原 bytes／ns。借 W FD 不納入 IMAP自有關閉清單。 |
+| A context | :284目錄、:376非own檔；:311配置 | W傳 L；metadata raw=null，真read才ensureContent；借FD不重關。 |
+| P reader | :63／77開檔、:83配置 | mutex pending／diagnostic 已共享；public packet read及nested W仍需私有operation交接。standalone亦只能一個owner。 |
+| W own writes | :400／1436 O_EXCL；:411／1455 readback | open前reservation、identity後commit與有限readback須一併封；own不豁免quota。 |
+| freeze／close | packet inventory持續到最後guard | 合法unlink proof歸W；IMAP→W scope→A自有FD收尾，子scope不退款，最初owner最後退休L。 |
+
+**確定需加入方向審查的額外 owner：podcast-web-session.mjs。** 現無 exported pure bytes validator；原 authorityBindingId、bindingDocument、exactKeys 與 canonical bytes 檢查可在同檔抽成兩階段：binding bytes→內部DTO；原DTO＋anchor bytes→原AUTHORITY_BOUND結果。原 wrapper與native共用一份規則；保原missing／partial／legacy／migration狀態、固定root及staging metadata檢查順序。pure helper不接reader callback、budget或approved flag；DTO不授權。
+
+兩項待原 Pi 裁定，不自動增owner／P1：
+
+- episode-contract現有DTO exports都吃已完成contract，不能直接替代registry/types驗證。若需bytes入口，才追加該owner抽原驗證／組裝；不能複製規則。
+- IMAP首次require的schema是固定受pin程式資源（16149B），不是市場交易輸入。其explicit讀取與一般module loader分開；是否納L先封domain，不擴建loader框架。
+
+合法intent unlink後，W核原inode、size、mtime與nlink=0，保存完整retired ns，再核absence／whole bytes。quota只承接同physical identity高水位；不得放寬一般nlink1來源、刷新baseline或提早release。packet inventory、guard before/effect/after與owner雙證、typed primary／cause及剩餘FD關閉均須保持。
+
+Root已裁定REJECT_SOURCE_AND_COMMAND_CAP_STOPPED：24 shell＋74 visible children下限98＞80。下一步僅把本圖與既有拒件送原Pi一次0tool方向覆核；不開新Source任務、不改凍T，dev4／final1仍全0。本圖不授GO，完成即停。精確母體見pins.json；本次0exec見帳。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-shared-resource-root-diagnosis

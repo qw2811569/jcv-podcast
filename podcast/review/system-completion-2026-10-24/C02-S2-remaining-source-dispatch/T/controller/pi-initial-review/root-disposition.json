@@ -1,0 +1,16 @@
+{
+  "schema": "T-first-review-root-disposition/v1",
+  "at_utc": "2026-10-24T17:38:00.640065+00:00",
+  "decision": "REJECT_SOURCE_AND_PROOF_INCOMPLETE",
+  "report_bytes": 2407,
+  "report_sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+  "root_full_report_read": true,
+  "R1_used": false,
+  "source_accepted": false,
+  "initial_implementation_used": true,
+  "initial_Pi_used": true,
+  "selfreported_17_36_not_TAP": true,
+  "actual_raw_executed_version_missing": true,
+  "next": "prepare original R1 on exact native candidate, original3prod3tests; no source edits or reruns yet",
+  "all_final_gates_held": true
+}

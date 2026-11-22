@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "started_at": "2026-10-24T07:45:13.807004+00:00",
+  "controller_runner_pid": 10714,
+  "direct_outer_pid": 10718,
+  "direct_outer_pgid": 10718,
+  "session_id": 10718,
+  "source": "TRUE_LOCAL_CONTROLLER_DIRECT",
+  "run_number": 1,
+  "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/tmp",
+  "source_coordinator_unchanged": true,
+  "wrapper_added_to_help_test": false
+}

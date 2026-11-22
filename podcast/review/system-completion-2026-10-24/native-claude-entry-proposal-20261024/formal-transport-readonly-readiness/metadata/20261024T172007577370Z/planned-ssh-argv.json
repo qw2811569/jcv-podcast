@@ -1,0 +1,40 @@
+{
+  "status": "NOT_EXECUTED_FORMAL_IDENTITY_REFRESH_REQUIRED",
+  "argv": [
+    "/usr/bin/ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "jcv-dev",
+    "node -e 'const fs=require('\"'\"'node:fs'\"'\"'),path=require('\"'\"'node:path'\"'\"'),os=require('\"'\"'node:os'\"'\"'),cp=require('\"'\"'node:child_process'\"'\"');\nconst out={kind:'\"'\"'readonly-local-rclone-config-inventory'\"'\"',host:os.hostname(),user:os.userInfo().username,observed_at:new Date().toISOString(),provider_operations:0};\nconst dirs=(process.env.PATH||'\"'\"''\"'\"').split(path.delimiter).filter(Boolean);\nlet bin=null;\nfor(const dir of dirs){const p=path.join(dir,'\"'\"'rclone'\"'\"');try{if(fs.statSync(p).isFile()){fs.accessSync(p,fs.constants.X_OK);bin=fs.realpathSync(p);break;}}catch{}}\nout.rclone_in_this_ssh_PATH=Boolean(bin);out.rclone_binary_path=bin;\nfunction run(args){const r=cp.spawnSync(bin,args,{encoding:'\"'\"'utf8'\"'\"',timeout:10000,maxBuffer:65536,stdio:['\"'\"'ignore'\"'\"','\"'\"'pipe'\"'\"','\"'\"'pipe'\"'\"']});return{exit:r.status,error_code:r.error?.code||null,stdout:r.stdout||'\"'\"''\"'\"'};}\nif(bin){\n const v=run(['\"'\"'version'\"'\"']);out.version={exit:v.exit,error_code:v.error_code,line:v.exit===0?(v.stdout.split(/\\r?\\n/).find(x=>/^rclone v/.test(x))||null):null};\n const names=run(['\"'\"'listremotes'\"'\"']);out.remotes={exit:names.exit,error_code:names.error_code,names:names.exit===0?names.stdout.split(/\\r?\\n/).filter(x=>x.endsWith('\"'\"':'\"'\"')):[]};\n const c=run(['\"'\"'config'\"'\"','\"'\"'file'\"'\"']);out.rclone_config={exit:c.exit,error_code:c.error_code,paths:c.exit===0?c.stdout.split(/\\r?\\n/).map(x=>x.trim()).filter(x=>path.isAbsolute(x)||x.startsWith('\"'\"'~/'\"'\"')):[]};\n}\nout.relevant_env_variable_names=Object.keys(process.env).filter(k=>/^(RCLONE_|EP65_EXISTING_RCLONE_|PODCAST_.*(EXCHANGE|DRIVE|RCLONE)|PODCAST_RAW_REMOTE$|PODCAST_ENV_FILE$|PODCAST_WORKSPACE_ROOT$)/.test(k)).sort();\nconst file='\"'\"'/home/chenkuichen/app/jcv-podcast/.podcast-local.json'\"'\"';\nout.known_config_candidate={path:file,formal_canonical_path_not_previously_proven:true,exists:fs.existsSync(file),matching_key_paths:[]};\nif(out.known_config_candidate.exists){try{const config=JSON.parse(fs.readFileSync(file,'\"'\"'utf8'\"'\"'));function keys(obj,prefix='\"'\"''\"'\"'){if(!obj||typeof obj!=='\"'\"'object'\"'\"'||Array.isArray(obj))return;for(const key of Object.keys(obj)){const p=prefix?prefix+'\"'\"'.'\"'\"'+key:key;if(/exchange|drive|rclone|remote|envFile|workspaceRoot/i.test(p))out.known_config_candidate.matching_key_paths.push(p);if(obj[key]&&typeof obj[key]==='\"'\"'object'\"'\"')keys(obj[key],p);}}keys(config);if(typeof config.envFile==='\"'\"'string'\"'\"')out.known_config_candidate.envFile_path=path.resolve(path.dirname(file),config.envFile);}catch(e){out.known_config_candidate.parse_error_name=e.name;}}\nout.credentials_or_env_values_printed=false;out.env_file_contents_read=false;out.generic_exchange_wiring_proven=false;\nprocess.stdout.write(JSON.stringify(out,null,2)+'\"'\"'\\n'\"'\"');\n'"
+  ],
+  "remote_payload_bytes": 2565,
+  "remote_payload_sha256": "7d03c5640557908510835dba19132646299a18c36a8108e98400853e47613c93",
+  "source_route": "podcast/tools/lib/official-vm-transport.mjs:18-27",
+  "uses_model_dispatcher": false,
+  "models": 0,
+  "provider_upload_list_download": 0,
+  "queries": [
+    "PATH executable metadata",
+    "rclone version",
+    "rclone listremotes (local remote names only)",
+    "rclone config file (path only)",
+    "relevant environment variable names only",
+    "one explicitly known P3 config candidate: matching JSON key paths and envFile pathname only"
+  ],
+  "not_queried": [
+    "remote Drive contents",
+    "tokens/passwords/private key contents",
+    "envFile contents",
+    "systemd services/timers",
+    "generic exchange transport execution"
+  ],
+  "identity_precondition": {
+    "role": "production",
+    "name": "jcv-dev",
+    "project": "jcv-dev-joyce-20260605",
+    "instanceId": "6713727124463636319"
+  },
+  "canonical_formal_P3_config_path_not_proven": true
+}

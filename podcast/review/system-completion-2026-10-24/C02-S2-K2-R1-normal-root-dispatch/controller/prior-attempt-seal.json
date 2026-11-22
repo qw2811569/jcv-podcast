@@ -1,0 +1,70 @@
+{
+  "schema": "c02-k2-r1-prior-attempt-seal/v1",
+  "at": "2026-10-24T06:00:10.875605+00:00",
+  "failed_task": "task_e_6adc47b8727c83238a8cc9773d65126c",
+  "failed_seed": "bcf40c7a3b2231d7fd9abff3043c0e764a0c94c4",
+  "remote_exact": true,
+  "native_final_read_via": "native CLI codex cloud TUI Details assistant response Completed / INCOMPLETE missing current K2 RootRELEASE; raw bytecapture retained",
+  "native_list_ready_summary_files": 0,
+  "native_full_diff_success": false,
+  "native_diff_exit": 1,
+  "native_diff_bytes": 0,
+  "author_source_and_evidence_changes": 0,
+  "staged_product_diff": [],
+  "old_submit_count_preserved": 1,
+  "full_dirty_receipt": "prior-full-dirty.stdout",
+  "all_refs_receipt": "prior-all-refs.stdout",
+  "original_receipt_locators": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/dispatch.json",
+      "bytes": 1885,
+      "sha256": "fa75697a14187d71314a3ff8c5fd254232693bee83f5cae51cebd3f2095ef46d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/native-full.diff",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/native-full.json",
+      "bytes": 913,
+      "sha256": "a4d6fc721bbbde98383766a72721403e42b6bb99ba70f3c808856ba079dd28ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/native-full.stderr",
+      "bytes": 100,
+      "sha256": "651d0b04770b13db1757f26016e71b09d9c2ad1acd48597b1f3b92fb959e8475"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/native-list-emptydiff-readback.stdout",
+      "bytes": 10941,
+      "sha256": "0cfa148048726dcfa4b3e5754e14d6665e2dca8e2f6dda07dc2267db90eb9f48"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/native-tui-widescreen.raw",
+      "bytes": 46003,
+      "sha256": "80306626d3b9568de12dedc551c3bd8a9c3450c1a8554796daa03333245cb0fa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/missing-release-git-proof.json",
+      "bytes": 824,
+      "sha256": "89f9797637f68557f7ee116c9f8f1d933a14a9af9e65800873ead2259f56da96"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/seed-receipt.json",
+      "bytes": 5233,
+      "sha256": "b9c025d846a360afe85dd0fcce340e3554f920d395de65c6077e9ac7a1fed6f4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/prepare-seed.py",
+      "bytes": 6404,
+      "sha256": "8f1a7cbb329214902b713ebb89c3f1f7729a9930591efcc4db6266107b4e9d64"
+    }
+  ],
+  "controller_failure": "copied old K release path into K2 seed; actual K2 release localpreflight present but notGitseed",
+  "controller_authorship": false,
+  "new_dispatch_allowed": false,
+  "new_submit_requires_ROOT_SUBMIT_RELEASE": true,
+  "root_head_now": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_head_now": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+}

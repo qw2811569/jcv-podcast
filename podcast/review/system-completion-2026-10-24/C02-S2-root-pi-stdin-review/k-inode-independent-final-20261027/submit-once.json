@@ -1,0 +1,23 @@
+{
+  "owner": "k-inode-independent-final-20261027",
+  "controller_PID": 2177413,
+  "at_utc": "2026-10-27T10:27:32.542584+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/k-inode-independent-final-20261027/root-release.json",
+    "bytes": 1260,
+    "sha256": "525544eb92ad6a8c2a6c814c873cb855f1ead84bdae866cedab97e62d681a5e2",
+    "dev": 2049,
+    "inode": 12677211,
+    "mtime_ns": 1793096851375560823
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/k-inode-independent-final-20261027/actualstdin.txt",
+    "bytes": 119652,
+    "sha256": "e924050f81c3b0417b9a7b7f5436b9e6d00c2a87af3eeb5af1e957d32e4afb11",
+    "dev": 2049,
+    "inode": 12677210,
+    "mtime_ns": 1793096851187079843
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

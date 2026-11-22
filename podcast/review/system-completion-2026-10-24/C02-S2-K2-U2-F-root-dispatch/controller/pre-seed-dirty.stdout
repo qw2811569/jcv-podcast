@@ -1,0 +1,54 @@
+# branch.oid 74749ef36a3e4c31b74999f7401c950c12749668
+# branch.head p3/calendar-normal-k2-20261024
+# branch.upstream origin/p3/calendar-normal-k2-20261024
+# branch.ab +0 -0
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 60f1c7af1d14edab8510d05a13f3575fdad2d7d6 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 02f522ec8789dd0a8ae81fe0cc0761032e8da152 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.md
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 ddc8401dc9bf85c4a102b6523e628cf7304cd41f podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/api-data.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 639a9f033b9ec26f8d2ed60da4c6964c75ad7915 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/case-receipts.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 3aed70f99402325f98767680bc473055319ffe30 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/delivery-manifest.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 613f66a08d30a832c72466054002234f01855b05 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9463e0384dee84ed991431224ccd9f64846ec886 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding.integration.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 efc06c5319f3801504dc9dac3f2c911b509af1be podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9a826db38512a8790730085fe31b1d252a69ef27 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 d573452378357467d984011f3a6f91aa2942e1c8 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9e1aaa0a0535b43a8d55fcd733ae154314d972a8 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 53236c7ea0fb3506f4e37d109c66c5b0601d60bf podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 4f221b4d07e122fbe1c1fba2903bad83d28f0c79 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 678a014cff3364b987d13ff90334c51a044dd4df podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 613f66a08d30a832c72466054002234f01855b05 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9463e0384dee84ed991431224ccd9f64846ec886 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding.integration.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 efc06c5319f3801504dc9dac3f2c911b509af1be podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9a826db38512a8790730085fe31b1d252a69ef27 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 d573452378357467d984011f3a6f91aa2942e1c8 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 9e1aaa0a0535b43a8d55fcd733ae154314d972a8 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 53236c7ea0fb3506f4e37d109c66c5b0601d60bf podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 4f221b4d07e122fbe1c1fba2903bad83d28f0c79 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.test.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 678a014cff3364b987d13ff90334c51a044dd4df podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 67145b9904c5688000f1c26a4a6d389ca52e748c podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/execution.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stderr
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 6e590a708b43246db6b0aa25b15891d283dfe7af podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stdout
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 81104270f844e93c007c83b0f9e5bc4759805e8b podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/binding.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 dd8aecf3412bb967441584365d141b1487523c35 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/intent.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 3acbbdc2d86d3b1a413ff7eedfff66a53b8d062f podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/normal-import.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 636a74ec02de4ffe4b830793c60d3a1b7760ee63 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/pin.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 83eb386dec27eadd04126212a79cb4b80e98e086 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/profile-adoption.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 820c88300bfe5f46008f434fe0eac1bd05764aef podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/registry-snapshot.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 cc36e51a2054c1c687c0129e2fcaf20695ba4fa2 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/request.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 0843b2cadfa356032c2a3323265fc91dcae088f1 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/truth.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 71a24e4ee589d95dda827ceeb20154866b30552d podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/year-view.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 d5f7c27e3a522ac40f679ff1bdea6b9a8f1513f1 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/binding.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 93bb314d938a54943de89f986bac054eabfb7642 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/intent.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 71b6deb6328ce47fbe5d756fdf4656b7d9bce89a podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/normal-import.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 f4efb76e3251bd6f8966e41f725f5f4e3bc69acb podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/pin.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 fce1ecb29f0a2ef9501662578705e1de42c07e1d podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/profile-adoption.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 b48b0e79664090c8406e1e0c19173a3c43bf4734 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/registry-snapshot.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 107182b296db09b6c5ff21d9252f55d4333bf0a7 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/request.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 ccf1de49f69727b0d04391096830d6d33b8b0822 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/truth.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 0efc4d441e0770f19762a103ab61b8d6857dd402 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/year-view.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 849b5cfb7d7f6a6f5b0c16febdcb65faca7d984b podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/scope-protection.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 eca437ab57878ffe890e0eca0fb019afff931764 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-after.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 ddb3b2824fc5aa993f10688414bff3dd0c7f6fd5 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-before.json
+1 M. N... 100644 100644 100644 ab327feb910b7b3d500df2c46b6b0b36cef49e05 9a826db38512a8790730085fe31b1d252a69ef27 podcast/tools/lib/calendar-source-binding.test.mjs
+1 M. N... 100644 100644 100644 53c13b243021a101a4f009fd3985e62b3d1847bc 678a014cff3364b987d13ff90334c51a044dd4df podcast/tools/testlib/calendar-source-binding-fixture.mjs
+? error.log

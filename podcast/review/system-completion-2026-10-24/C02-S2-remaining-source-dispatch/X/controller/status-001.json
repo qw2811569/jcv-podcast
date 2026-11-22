@@ -1,0 +1,24 @@
+{
+  "owner": "X",
+  "task_id": "task_e_6adce5b947148323b02c5c35203538e6",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b947148323b02c5c35203538e6"
+  ],
+  "pid": 3439932,
+  "started_at_utc": "2026-10-24T17:08:26.189364+00:00",
+  "started_at_ns": 1792861706189378949,
+  "completed_at_utc": "2026-10-24T17:08:26.889258+00:00",
+  "completed_at_ns": 1792861706889290683,
+  "exit": 1,
+  "stdout_path": "status-001.stdout",
+  "stdout_bytes": 93,
+  "stdout_sha256": "52cf60c263f7d7bf7d6e723137c5c60222983de59d14f04414384609801a0c25",
+  "stderr_path": "status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Update allowlist for source/test implementation",
+  "READY": false
+}

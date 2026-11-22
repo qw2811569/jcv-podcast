@@ -1,0 +1,199 @@
+{
+  "R_source_context": [
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 317,
+      "last_line": 346,
+      "bytes": 1515,
+      "sha256": "1bfae70398ad297a77acfdad3f246a9f550203998ab3df135dd0f9012d62b67b",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 496,
+      "last_line": 526,
+      "bytes": 2104,
+      "sha256": "324f33a01c4edf8d05083b9fb1d8a630bf29919181fa1b82551cf2b13fa7f7e5",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 569,
+      "last_line": 570,
+      "bytes": 98,
+      "sha256": "c091864b2cfdc3327972650be2abc5bc3854158f2c47e5aa48ab3c701e009ae4",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 598,
+      "last_line": 628,
+      "bytes": 2274,
+      "sha256": "d22c13e8ea2d6c28cfd79d197803f53653ec91aee7a2b440986e9a2129a4cb0a",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 704,
+      "last_line": 776,
+      "bytes": 5862,
+      "sha256": "d7bd171e58c52ad4cc5b83d28210cb8071e5cf6a19ae7281aafd3004c0f41b6e",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "first_line": 779,
+      "last_line": 803,
+      "bytes": 1834,
+      "sha256": "8d0773592be1b4139e408a385ef66a0769bbaa12b8dff97fbc5b7bed28dff013",
+      "full_candidate_sha256": "eb07a8e35e66c707a3cc025767b51c6511b35b3d3c3a8b8f788c58194e0f4e77"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 87,
+      "last_line": 94,
+      "bytes": 449,
+      "sha256": "e8387d829e2b13211e891ba051290b3c6ac18468ea62df106cc5ea1530d625ff",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 1178,
+      "last_line": 1205,
+      "bytes": 2418,
+      "sha256": "4f52d45c4e73c0426a35e3f16eede2b6793b2e4260ebfceeb1a2731209faec89",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 1235,
+      "last_line": 1248,
+      "bytes": 830,
+      "sha256": "579ca6661f1a73e8a40ea0738f3f6adae41b0514f9ecc66f77e26bed76c83f5d",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 1291,
+      "last_line": 1337,
+      "bytes": 3133,
+      "sha256": "343dfce6bfb7106a7167016a3ebecd34409a43f0bbd352142306314ad2ab2214",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 1350,
+      "last_line": 1412,
+      "bytes": 6064,
+      "sha256": "5d474def46b4c922aba39367bc6d3816be102a202288226fc9edc40033a11a90",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 1953,
+      "last_line": 2013,
+      "bytes": 5128,
+      "sha256": "fa4d4d9456656168af94404beaa06dbf286a2aabdb59ad737842ffa32c9e846b",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 2180,
+      "last_line": 2209,
+      "bytes": 2867,
+      "sha256": "20f3de2383f5c43fc4d954b11ab312ebb8d61798de66a3d489680c5f31f2a5e1",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 3230,
+      "last_line": 3251,
+      "bytes": 1473,
+      "sha256": "258d7ac201e0116959156619d51bacfa494601dbf0eddde2f4f6830cd12e076c",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "first_line": 3274,
+      "last_line": 3309,
+      "bytes": 2718,
+      "sha256": "14365a5ba6f47c20bd0ac25e60c5ada88bf2a84863e8a776fa497d1876582e99",
+      "full_candidate_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358"
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "first_line": 42,
+      "last_line": 76,
+      "bytes": 1713,
+      "sha256": "2d0047f9cc25aeb17759fc33688eef157b10fa482abda38d761047658f586a5d",
+      "full_candidate_sha256": "5a2fc3e24c1b95817c887240bc740e0aa1fe28b8769d905fba4b335dce547de8"
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "first_line": 909,
+      "last_line": 969,
+      "bytes": 3623,
+      "sha256": "0ed6f3aead65cd58d9eff6282b32f399890d19fd7e0cef1d9b23bd91c47af8d3",
+      "full_candidate_sha256": "5a2fc3e24c1b95817c887240bc740e0aa1fe28b8769d905fba4b335dce547de8"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "first_line": 300,
+      "last_line": 306,
+      "bytes": 380,
+      "sha256": "ff5f6785ee36dfb128d6604733af967e864e4371503c67c820f95714f208e17f",
+      "full_candidate_sha256": "cbd6bf5cbfdd0177e59bcfb9b53113dca4538f91cf582100a4741f0d12af3ddc"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "first_line": 329,
+      "last_line": 345,
+      "bytes": 1347,
+      "sha256": "94a96a8ff645172597a3223d00db155a3534544dbe3a16813e8bae138f2fb622",
+      "full_candidate_sha256": "cbd6bf5cbfdd0177e59bcfb9b53113dca4538f91cf582100a4741f0d12af3ddc"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "first_line": 534,
+      "last_line": 542,
+      "bytes": 610,
+      "sha256": "95f994329bfb06125b314d509381f396bcc27be3e3be60678346a4f7c91e1753",
+      "full_candidate_sha256": "cbd6bf5cbfdd0177e59bcfb9b53113dca4538f91cf582100a4741f0d12af3ddc"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "first_line": 553,
+      "last_line": 557,
+      "bytes": 185,
+      "sha256": "efd14cd193445ed53f15ecf1e8ce0a4cbd845bd415471463fa8359baa01a5914",
+      "full_candidate_sha256": "cbd6bf5cbfdd0177e59bcfb9b53113dca4538f91cf582100a4741f0d12af3ddc"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "first_line": 584,
+      "last_line": 586,
+      "bytes": 186,
+      "sha256": "a1ab845900e4bf57bf9446f8e5a67c4a41d51a24d72d13530e8fa16dcec7e922",
+      "full_candidate_sha256": "cbd6bf5cbfdd0177e59bcfb9b53113dca4538f91cf582100a4741f0d12af3ddc"
+    }
+  ],
+  "K3_readonly_full_bytes": 7368,
+  "K3_readonly_full_sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+  "K3_excerpts": [
+    {
+      "first_line": 64,
+      "last_line": 71,
+      "bytes": 263,
+      "sha256": "7af664b0cf982b9f1d8c37d4033f847f7987add58ce34e7e6fc8384bbdf43a6c"
+    },
+    {
+      "first_line": 121,
+      "last_line": 154,
+      "bytes": 1404,
+      "sha256": "df3e31e4b4dfa65bf13e384352601b35241426fe9e0637e89fe30f96958b7c81"
+    }
+  ],
+  "all_changed_hunks_in_B_C": true,
+  "complete_large_business_files_not_inlined": true,
+  "not_execution_before": true
+}

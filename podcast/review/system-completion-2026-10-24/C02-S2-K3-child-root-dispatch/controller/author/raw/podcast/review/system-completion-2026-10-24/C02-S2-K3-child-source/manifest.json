@@ -1,0 +1,80 @@
+{
+  "schema": "c02-s2-k3-child-author-manifest/v1",
+  "accepted_start": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 4887,
+      "sha256": "e1f86403985edf111becfebd256e75289ad83c718cf01e0fde8c37c19dda01a2"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 9813,
+      "sha256": "c83f954563ad6e762759a53507db4a12551c716d894ce8f2915bad895c6a3a01"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "API-CONTRACT.md",
+      "bytes": 1289,
+      "sha256": "5bbce9dc0403f2fceac008e036eacb6de61e4a138b6196d5d728dd9a6442c1ca"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 1811,
+      "sha256": "f3523503e26595107ef61e254f060c259eae24b3886c0b1e06aee631b9a40675"
+    },
+    {
+      "path": "card-focused.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "card-focused.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "card-focused.stdout.txt",
+      "bytes": 814,
+      "sha256": "4747778d337da4ab5fd1bbdb5cc1cbae79ec7c9596f4bc24bb2584a4e9a23bbb"
+    },
+    {
+      "path": "direct-test.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "direct-test.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "direct-test.stdout.txt",
+      "bytes": 2283,
+      "sha256": "c4c52c26fa775babde573963a317e0ca664e93e21ed637196f9b79a253f6d0ee"
+    },
+    {
+      "path": "rescue-focused.exit.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "rescue-focused.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rescue-focused.stdout.txt",
+      "bytes": 1223,
+      "sha256": "ce2cf86877cd85bd2b3776edfd526d066020531910c1c74c8864dea693554664"
+    }
+  ],
+  "node": "v22.22.2",
+  "direct_exit": 0,
+  "card_focused_exit": 0,
+  "rescue_focused_exit": 1,
+  "node24_absolute_available": false,
+  "loader_absolute_available": false,
+  "acceptance_claimed": false
+}

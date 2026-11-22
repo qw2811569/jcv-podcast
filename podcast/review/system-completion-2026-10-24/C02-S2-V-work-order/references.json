@@ -1,0 +1,168 @@
+{
+  "status": "DRAFT_ONLY_NO_SEED_EXECUTION",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 57195,
+      "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce",
+      "git_blob": "d0c8a8c3e5ded410dda0baed0a744f5bca0e34c8",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 6247,
+      "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790",
+      "git_blob": "ce572793ba105550a295eceab622865a32f3fc22",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32",
+      "git_blob": "0a8012b6d64c3b9d8b813c1f5da2f7a80f9b344f",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "bytes": 53123,
+      "sha256": "85a05b04a9707847158229b4c869352ee607308270b02190df1f087c8c9a4c27",
+      "git_blob": "2eb37c1ee4752cad67fa654fe87b6778eb678e64",
+      "accepted84ee_exact": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "bytes": 53115,
+      "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e",
+      "git_blob": "f6a49d8a15c9c8a530aa5aa7c74093aa745a764d",
+      "accepted84ee_exact": true
+    }
+  ],
+  "reference_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-preflight/primer.md",
+      "bytes": 18131,
+      "sha256": "8b176555613178147ab65e8feec26e92a4c3c822208e22b9b5a9583433e3e32f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-preflight/normal-fixture-construction-route.md",
+      "bytes": 18834,
+      "sha256": "b788a26c0b5cd8b54da5e369e6c446a7bcf8b211abe8ff43b9720abcbf93b5ca"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/README.md",
+      "bytes": 5113,
+      "sha256": "d4729182a5d9aebdf3c066186f7d5603a3dfe25faac28ce1a3723e154802dd1c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/manifest.json",
+      "bytes": 9345,
+      "sha256": "b974c18c278287e92cc67d298343a17cbfb9dc099c770568d648a18a6bd11eb3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/readout.json",
+      "bytes": 1048,
+      "sha256": "a6a9e8ef862b92f5fc893445c0d4aed95d0347d411ee0e490abd4a6f8818470a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/controller/harness.mjs",
+      "bytes": 12974,
+      "sha256": "7756ed8e48582628e81dab243cdabb519a3abf405f375ffe415ab751c3168e21"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/controller/execution.json",
+      "bytes": 15289,
+      "sha256": "c02e4e1fb2a2ab97a5c0bd173b550bf7e46ce7377f87b3f7f0b125697aeb9d3d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/receipts/final.json",
+      "bytes": 3740,
+      "sha256": "fd3b47b6b38a1d7339e47b88861c04d4dc8982bbbafa1b40da8270d46dcf3f9e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/native-author-originals/API-CONTRACT.json",
+      "bytes": 900,
+      "sha256": "04b16ddbdeefe8e0211f733504761b2a5fb1d30de9bb7ccec3d347669f898f53"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/native-author-originals/API-CONTRACT.md",
+      "bytes": 2010,
+      "sha256": "1cc609fffa06f716849f6cdd4caeff830829c1603708d3d92975c2dfa2640ca6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json",
+      "bytes": 3331,
+      "sha256": "dfd232fd2ed8131396112793e80a0556a9494e11db7c9c888107e80df1e0b98f"
+    }
+  ],
+  "K2R3_API_source": {
+    "path": "podcast/tools/lib/calendar-source-binding.mjs",
+    "candidate_physicalroot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+    "git_blob": "f46c7f6e1eddb1e15f6f30781c809931409535dd",
+    "bytes": 32579,
+    "sha256": "a3209f1785e0e44a03700cb4b0d0f90fe99bfeee74db58a005b11846e157b56b",
+    "working_matches_native_at_read": true,
+    "classification": "UNACCEPTED_R3_REFERENCE_NOT_ADOPTED",
+    "followup": "refresh accepted K2R4 typed/fulltriple pins before V seed; no circular V precondition for K2"
+  },
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "tools": "excluded; exact source/read fallback; no reindex"
+  },
+  "performed": {
+    "source_edits": 0,
+    "refs_changes": 0,
+    "tests": 0,
+    "cloud": 0,
+    "pi": 0,
+    "new_worktrees": 0
+  },
+  "draft_pins": [
+    {
+      "name": "work-order.md",
+      "bytes": 9240,
+      "sha256": "b890984ba9422e8a6bc6c99aee06c9f93797ca0c437b2a525f9c21b0ac3cc1e0"
+    },
+    {
+      "name": "prompt-draft.md",
+      "bytes": 1759,
+      "sha256": "9254c9454ed8f23419570fc2f9d9bbe663d7dc0b209928ac75a6157257d217db"
+    }
+  ],
+  "prewrite_metadata_note": "Initial draft estimate12649B exceeded12000 before files/source/tests were written; shortened only document wording."
+}

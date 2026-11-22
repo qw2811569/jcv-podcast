@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-24T04:43:52.917304+00:00",
+  "finished": "2026-10-24T04:43:52.943873+00:00",
+  "argv": [
+    "git",
+    "diff",
+    "--cached",
+    "--name-only"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-s2-20261024",
+  "exit": 0,
+  "stdout": {
+    "bytes": 1486,
+    "sha256": "de1a511b8c68172a79de63e9f15b2490ef1ef5a31d10b94992871214ac42100b"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

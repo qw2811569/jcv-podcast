@@ -1,0 +1,28 @@
+{
+  "schema": "k3-r3-test-root-seed-release/v1",
+  "decision": "SEED_RELEASE",
+  "at": "2026-10-24T07:14:59.182889+00:00",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "branch": "p3/calendar-child-k3-20261024",
+  "current_head": "1fb0ca838bc084370de5f5130f000ef8a50c3f59",
+  "native_starting_index_tree": "b85a2cb4f65c9198c05ef1fdec719671210c0ea0",
+  "status": "R2_NATIVE_UNACCEPTED_PROGRESS",
+  "product_scope": [
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "readonly_helper": {
+    "path": "podcast/tools/lib/run-child.mjs",
+    "bytes": 7368,
+    "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+  },
+  "verified_prior_refs": 6,
+  "draft_sha256": "8bbc2be27f43abe82bd871c0d347a33076fb635eaef1d3f6597538b5a540c2fd",
+  "pins_sha256": "8acb428a07209a3fe854e5bdd9d7c019f35ea39bd05f1bc46d71d0f375b66708",
+  "approved": "Exactly Pi three test hunks in draft. Self-contained test-only subreaper; strict same original PGID; all child/wait/finally bounded; original asserts and historical source/raw preserved. No helper or caller changes.",
+  "seed_permission": "same WT only preserve R2 native originals/progress, correct current release/draft/pins and every prompt required input; explicit seed commit and push then complete census. No controller source authorship. Root independent gitshow before separate SUBMIT_RELEASE.",
+  "source_permission_after_submit": "Receiving native source task authorizes immediate one-test-file repair; do not wait on seed-stage headings.",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "validation": "Author and controller each one entire direct test run only; controller Node24; no repeat card/rescue because helper unchanged and same R2 byte pins. Original05a final narrow acceptance before root adoption.",
+  "no_new_worktree_Pi_Claude": true
+}

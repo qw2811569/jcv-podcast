@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "1f808b9c6aa62b575d3944748b9ea2fa56e66004",
+    "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-A-prompt.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574467,
+  "start_utc": "2026-10-24T20:00:30.278533+00:00",
+  "start_ns": 1792872030278542757,
+  "end_utc": "2026-10-24T20:00:30.298866+00:00",
+  "end_ns": 1792872030298890788,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

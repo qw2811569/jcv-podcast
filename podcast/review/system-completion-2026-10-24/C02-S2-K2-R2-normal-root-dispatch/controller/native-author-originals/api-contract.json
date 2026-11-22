@@ -1,0 +1,15 @@
+{
+  "schema": "calendar-source-binding-api-contract/v1",
+  "acceptance": "SOURCE_AUTHOR_COMPLETE_NOT_SOURCE_ACCEPTED",
+  "exports": {
+    "prepareCalendarSourceBinding": ["podcastDir", "requestPath", "expectedSha256", "write", "clock"],
+    "readCalendarSourceBinding": ["podcastDir", "bindingRef", "episode", "requiredRange"],
+    "refreshCalendarSourceBinding": ["podcastDir", "handle", "requiredRange"],
+    "consumeCalendarSourceBindingLeaf": ["podcastDir", "handle", "requiredRange", "effect"],
+    "readCalendarSourceBindingPin": ["podcastDir", "episode", "required"]
+  },
+  "handle": {"private_provenance": "WeakMap", "deep_frozen": true, "clone_or_spread_valid": false},
+  "leaf": {"shared_lock": "data/calendar-source-bundles.lock", "fresh_inside_lock": true, "effect": "synchronous exactly-once after validation"},
+  "unsupported": ["generation", "rebinding", "async leaf effect"],
+  "pending": ["controller Node24 run", "source acceptance", "V/S consumers", "full K/S2", "two-OS"]
+}

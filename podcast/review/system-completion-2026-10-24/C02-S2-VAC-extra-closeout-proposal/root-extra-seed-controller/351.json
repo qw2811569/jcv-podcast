@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "c11dcec2372a51181584e4f2f7771b7b27885dca:podcast/tools/post-close-producer-lock.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 575139,
+  "start_utc": "2026-10-24T20:00:33.386230+00:00",
+  "start_ns": 1792872033386240685,
+  "end_utc": "2026-10-24T20:00:33.391476+00:00",
+  "end_ns": 1792872033391493645,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "9f99e01883967cd9f873447341792149cd18f5b687ba42fb814e6cebf621f870",
+  "temporary_index_only": false
+}

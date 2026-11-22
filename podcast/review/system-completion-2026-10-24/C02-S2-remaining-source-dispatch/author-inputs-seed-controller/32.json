@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "update-ref",
+    "refs/heads/p3/s2-original-r1-author-inputs-20261025",
+    "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "0000000000000000000000000000000000000000"
+  ],
+  "temporary_index": false,
+  "at_utc": "2026-10-24T18:33:25.262332+00:00",
+  "ended_at_utc": "2026-10-24T18:33:25.276478+00:00",
+  "elapsed_ns": "14154079",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

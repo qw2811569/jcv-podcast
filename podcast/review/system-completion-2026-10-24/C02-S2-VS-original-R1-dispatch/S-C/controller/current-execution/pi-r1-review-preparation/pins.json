@@ -1,0 +1,204 @@
+{
+  "schema": "SC-original-Pi-R1-unique-reverification-preparation/v1",
+  "at": "2026-10-24T16:38:31.526209+00:00",
+  "status": "PREPARE_ONLY_NOT_SENT_TO_PI",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "original_initial_review_completed": 1,
+  "original_R1_focused_used": 1,
+  "Root_pin_release_required": true,
+  "Pi_calls": 0,
+  "new_models": 0,
+  "source_or_test_edits": 0,
+  "controller_tests": 0,
+  "product_apply": 0,
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/pi-r1-review-preparation/supplied-text-packet.txt",
+    "bytes": 114910,
+    "sha256": "6e9463565af14cc8eddba346e82585c62d154d948357e972e4831f4928eae850",
+    "under115000": true
+  },
+  "section_pins": [
+    {
+      "label": "R1 WORKORDER",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/work-order.md",
+      "kind": "exact_original",
+      "bytes": 19369,
+      "sha256": "0d17224d6d3ade0dba84d9ddec478825fee15c0e8f0f10c686b4ccff55fbeeea",
+      "complete": true
+    },
+    {
+      "label": "FULL INITIAL PI REPORT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/pi-initial-packets/S-C-report.md",
+      "kind": "exact_original",
+      "bytes": 7129,
+      "sha256": "0c6711937e3e16e56f7b4c6486ed10bb109e81545846d96cd0150be0dfe895d0",
+      "complete": true
+    },
+    {
+      "label": "ALL TWO PRODUCT HUNKS",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/2-products-full-hunks.diff",
+      "kind": "exact_original",
+      "bytes": 36954,
+      "sha256": "4060e68c2d522c68dca5b3eb71f82bf07efd2e61fb82498cdcc3b33fdc7ccc7a",
+      "complete": true
+    },
+    {
+      "label": "ALL THREE TEST HUNKS",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/3-tests-full-hunks.diff",
+      "kind": "exact_original",
+      "bytes": 8580,
+      "sha256": "714ee865679c5d8597857064124966c6bda73378e9a0d6e7b85600348e4641fa",
+      "complete": true
+    },
+    {
+      "label": "EXECUTION RAW",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/execution.json",
+      "kind": "exact_original",
+      "bytes": 848,
+      "sha256": "2fdb0c97447f5093b18095f2f262f279f35b49955164743e83b708aee4144c9e",
+      "complete": true
+    },
+    {
+      "label": "RAW FIRST FAILURE AND FOOTER",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/root-static-review/first-failure-and-footer.raw.txt",
+      "kind": "exact_original",
+      "bytes": 1626,
+      "sha256": "fb46a84deaf6f9dac2a769aed04f2bc330f88b502de96d5742bf33d2cc0bb4ae",
+      "complete": true
+    },
+    {
+      "label": "NORMAL MISSING ORIGINAL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/normal/NOT_PRODUCED_FIRST_RED.txt",
+      "kind": "exact_original",
+      "bytes": 133,
+      "sha256": "640de0e931e5f531e4eb63c6e995ed5c3c1640badbbffde93ba217fc68333fa1",
+      "complete": true
+    },
+    {
+      "label": "RECEIPTS MISSING ORIGINAL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/receipts/first-red.json",
+      "kind": "exact_original",
+      "bytes": 282,
+      "sha256": "92a5fe2007f6f57c6a90bfeb4bc276b018a5e2b3019b020f4766488351b04cae",
+      "complete": true
+    },
+    {
+      "label": "README RAW",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/README.md",
+      "kind": "exact_original",
+      "bytes": 680,
+      "sha256": "9a71b5606d5529f2a75ab8c567b70e0f2cda16f46857611fdc28ba99bdb22e5f",
+      "complete": true
+    },
+    {
+      "label": "EFFECT CENSUS ORIGINAL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/evidence/effects-census.json",
+      "kind": "exact_original",
+      "bytes": 687,
+      "sha256": "219e8fda8c04b4d183911f2c8c51eb42207b50669503d0eb9aa410c2a22e727c",
+      "complete": true
+    },
+    {
+      "label": "PIN FACTS",
+      "path": null,
+      "kind": "mechanical_readback_no_execution",
+      "bytes": 245,
+      "sha256": "f77774a158ba5f5f7746bee26427c1e17d68085f88ac1b5c0eebd78173d237a9",
+      "complete": true
+    },
+    {
+      "label": "FOUR NARROW OK LINES",
+      "path": null,
+      "kind": "exact_raw_ok_lines_not_fullC",
+      "bytes": 355,
+      "sha256": "55b36261caaf13600253dc8ef17f4920fb2fcddab411f5f83f7f12cf0113bedd",
+      "complete": true
+    },
+    {
+      "label": "CURRENT SHELL 29-85 EXACT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "kind": "exact_current_native_source_context",
+      "bytes": 2424,
+      "sha256": "a173c79c9f8c72e5cbc88688e84c4cdd60c64eebbef4ca5c5bf0d5fa29404d29",
+      "complete": true
+    },
+    {
+      "label": "CURRENT SHELL 236-281 EXACT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "kind": "exact_current_native_source_context",
+      "bytes": 2135,
+      "sha256": "1445768ad92fb97b6e36d31ff7cdcb96f2e5b769b166fddd67b2807531c8a107",
+      "complete": true
+    },
+    {
+      "label": "CURRENT SHELL 369-586 EXACT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "kind": "exact_current_native_source_context",
+      "bytes": 12186,
+      "sha256": "8a5f3c931a8a6b351935fcff1d89f0efb01df18475d84cec222fded2cc5bcaaa",
+      "complete": true
+    },
+    {
+      "label": "CURRENT SHELL 695-767 EXACT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "kind": "exact_current_native_source_context",
+      "bytes": 3699,
+      "sha256": "12e16b549cb65891291a66508fb0bf084165535be209262fa16184556046779e",
+      "complete": true
+    },
+    {
+      "label": "CURRENT SHELL 784-1080 EXACT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+      "kind": "exact_current_native_source_context",
+      "bytes": 16319,
+      "sha256": "87f0234c2c9b590168c270beee8e13b62702fa1aebc5420ea1927fab74e4a7d0",
+      "complete": true
+    }
+  ],
+  "current_shell_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/candidate/podcast/tools/post-close-trigger.sh",
+    "bytes": 56668,
+    "sha256": "40a9882544905b85eb06a1d1284ed98e51517d470595fa7932c3952e48578e1a"
+  },
+  "complete_selected_shell_contexts": [
+    {
+      "first_line": 29,
+      "last_line": 85,
+      "bytes": 2424,
+      "sha256": "a173c79c9f8c72e5cbc88688e84c4cdd60c64eebbef4ca5c5bf0d5fa29404d29"
+    },
+    {
+      "first_line": 236,
+      "last_line": 281,
+      "bytes": 2135,
+      "sha256": "1445768ad92fb97b6e36d31ff7cdcb96f2e5b769b166fddd67b2807531c8a107"
+    },
+    {
+      "first_line": 369,
+      "last_line": 586,
+      "bytes": 12186,
+      "sha256": "8a5f3c931a8a6b351935fcff1d89f0efb01df18475d84cec222fded2cc5bcaaa"
+    },
+    {
+      "first_line": 695,
+      "last_line": 767,
+      "bytes": 3699,
+      "sha256": "12e16b549cb65891291a66508fb0bf084165535be209262fa16184556046779e"
+    },
+    {
+      "first_line": 784,
+      "last_line": 1080,
+      "bytes": 16319,
+      "sha256": "87f0234c2c9b590168c270beee8e13b62702fa1aebc5420ea1927fab74e4a7d0"
+    }
+  ],
+  "scope": {
+    "products": 2,
+    "tests": 3,
+    "all5_full_hunks": true
+  },
+  "four_narrow_writer_pass_not_fullC": true,
+  "normal_receipts_missing_original_preserved": true,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

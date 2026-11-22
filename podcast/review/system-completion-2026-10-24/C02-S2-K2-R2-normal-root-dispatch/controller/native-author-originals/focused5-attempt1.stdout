@@ -1,0 +1,211 @@
+TAP version 13
+# Subtest: C02-S2-K2 drift and one-microsecond cutoff are fenced
+ok 1 - C02-S2-K2 drift and one-microsecond cutoff are fenced
+  ---
+  duration_ms: 73.340761
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
+ok 2 - C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
+  ---
+  duration_ms: 70.955951
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
+ok 3 - C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
+  ---
+  duration_ms: 86.623061
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 foreign drift after read prevents refresh and leaf effect
+not ok 4 - C02-S2-K2 foreign drift after read prevents refresh and leaf effect
+  ---
+  duration_ms: 65.435327
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/calendar-source-binding-fence.integration.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/calendar-source-binding-fence.integration.test.mjs:14:517)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: C02-S2-K2 explicit CLI check/write stays source-only
+ok 5 - C02-S2-K2 explicit CLI check/write stays source-only
+  ---
+  duration_ms: 677.730829
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-normal source creates and freshly reads an immutable binding
+ok 6 - C02-S2-K2-normal source creates and freshly reads an immutable binding
+  ---
+  duration_ms: 163.015905
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 caller triple and deleted PIN fail critically
+ok 7 - C02-S2-K2 caller triple and deleted PIN fail critically
+  ---
+  duration_ms: 46.391484
+  type: 'test'
+  ...
+# Subtest: official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+ok 8 - official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+  ---
+  duration_ms: 44.593379
+  type: 'test'
+  ...
+# Subtest: verified closure snapshot cannot acquire different claims after readback
+ok 9 - verified closure snapshot cannot acquire different claims after readback
+  ---
+  duration_ms: 25.32968
+  type: 'test'
+  ...
+# Subtest: wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+ok 10 - wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+  ---
+  duration_ms: 27.83823
+  type: 'test'
+  ...
+# Subtest: two independent CLI processes cannot replace a generation
+ok 11 - two independent CLI processes cannot replace a generation
+  ---
+  duration_ms: 329.416089
+  type: 'test'
+  ...
+# Subtest: annual hex alone and independently hashed contradictory text are rejected without output
+ok 12 - annual hex alone and independently hashed contradictory text are rejected without output
+  ---
+  duration_ms: 16.770086
+  type: 'test'
+  ...
+# Subtest: read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+ok 13 - read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+  ---
+  duration_ms: 21.210487
+  type: 'test'
+  ...
+# Subtest: input and output ancestor symlinks fail before mkdir, lock, temp, or append
+ok 14 - input and output ancestor symlinks fail before mkdir, lock, temp, or append
+  ---
+  duration_ms: 14.342695
+  type: 'test'
+  ...
+# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+ok 15 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+  ---
+  duration_ms: 25.292503
+  type: 'test'
+  ...
+# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
+ok 16 - C02-S1-stale brand rejects every source drift and missing source through both APIs
+  ---
+  duration_ms: 62.739419
+  type: 'test'
+  ...
+# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+ok 17 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+  ---
+  duration_ms: 22.454857
+  type: 'test'
+  ...
+# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+ok 18 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+  ---
+  duration_ms: 12.22523
+  type: 'test'
+  ...
+# Subtest: C02-S1-replaced source symlink and malformed generation fail closed
+ok 19 - C02-S1-replaced source symlink and malformed generation fail closed
+  ---
+  duration_ms: 60.995576
+  type: 'test'
+  ...
+# Subtest: 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+ok 20 - 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+  ---
+  duration_ms: 65.280719
+  type: 'test'
+  ...
+# Subtest: 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+ok 21 - 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+  ---
+  duration_ms: 65.392252
+  type: 'test'
+  ...
+# Subtest: 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+    # Subtest: ep60/cowork/brief.research.json
+    ok 1 - ep60/cowork/brief.research.json
+      ---
+      duration_ms: 12.950414
+      type: 'test'
+      ...
+    # Subtest: ep60/research-mainline-shadow-issuance.json
+    ok 2 - ep60/research-mainline-shadow-issuance.json
+      ---
+      duration_ms: 13.317062
+      type: 'test'
+      ...
+    1..2
+ok 22 - 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+  ---
+  duration_ms: 27.351848
+  type: 'test'
+  ...
+# Subtest: fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+    # Subtest: pin
+    ok 1 - pin
+      ---
+      duration_ms: 14.234832
+      type: 'test'
+      ...
+    # Subtest: registry
+    ok 2 - registry
+      ---
+      duration_ms: 12.041185
+      type: 'test'
+      ...
+    1..2
+ok 23 - fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+  ---
+  duration_ms: 27.003133
+  type: 'test'
+  ...
+# Subtest: 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+ok 24 - 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+  ---
+  duration_ms: 51.213318
+  type: 'test'
+  ...
+# Subtest: symlink calendar path 與不完整 control 皆拒絕
+ok 25 - symlink calendar path 與不完整 control 皆拒絕
+  ---
+  duration_ms: 10.580199
+  type: 'test'
+  ...
+# Subtest: 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+ok 26 - 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+  ---
+  duration_ms: 15.615204
+  type: 'test'
+  ...
+# Subtest: state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+ok 27 - state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+  ---
+  duration_ms: 67.109515
+  type: 'test'
+  ...
+1..27
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3376.626943

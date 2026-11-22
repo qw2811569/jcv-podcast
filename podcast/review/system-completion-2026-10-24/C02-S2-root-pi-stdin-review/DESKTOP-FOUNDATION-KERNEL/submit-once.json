@@ -1,0 +1,23 @@
+{
+  "owner": "DESKTOP-FOUNDATION-KERNEL",
+  "controller_PID": 90682,
+  "at_utc": "2026-10-26T18:20:55.302434+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/DESKTOP-FOUNDATION-KERNEL/root-release.json",
+    "bytes": 1234,
+    "sha256": "216f60c1566cb6bc70a7bb3f97df033d19d1f31f98639703db440b49b742b78e",
+    "dev": 2049,
+    "inode": 13903224,
+    "mtime_ns": 1793038853789818171
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/DESKTOP-FOUNDATION-KERNEL/actualstdin.txt",
+    "bytes": 142805,
+    "sha256": "8aa384b3bae05fa11d963c7e6715e96fd20ccd41acf2b056aa8c69a817bacdfb",
+    "dev": 2049,
+    "inode": 13903194,
+    "mtime_ns": 1793038853570104818
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

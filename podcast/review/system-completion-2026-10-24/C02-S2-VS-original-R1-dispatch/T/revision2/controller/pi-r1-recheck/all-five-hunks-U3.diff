@@ -1,0 +1,274 @@
+diff --git a/podcast/tools/compute-verdicts.mjs b/podcast/tools/compute-verdicts.mjs
+index 2e0af5b7f8382d7ca0c97909feebd41ea1724752..54d0e1d874e9bd3604955494eb973af7ab20e688 100644
+--- a/podcast/tools/compute-verdicts.mjs
++++ b/podcast/tools/compute-verdicts.mjs
+@@ -53,17 +53,22 @@
+   evaluateResearchMainlineSettlementProfile,
+   researchMainlineSettlementProfileProblems,
+ } from './lib/research-mainline-settlement-profile.mjs'
+-import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
++import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+ 
+ const argv = process.argv.slice(2)
+ const sourceValue = flag => { const positions=argv.flatMap((value,index)=>value===flag?[index]:[]); if(positions.length>1){console.error(`❌ ${flag} 重複`);process.exit(2)} const i=positions[0]; if(i===undefined)return null; if(!argv[i+1]||argv[i+1].startsWith('--')){console.error(`❌ ${flag} 缺值`);process.exit(2)} return argv[i+1] }
+ const sourceContext = { root:sourceValue('--podcast-root'), episode:sourceValue('--calendar-source-episode'), selectionDate:sourceValue('--selection-date'), json:sourceValue('--calendar-source-json') }
+ const sourceSupplied = Object.values(sourceContext).filter(value=>value!==null).length
+ if (sourceSupplied !== 0 && sourceSupplied !== 4) { console.error('❌ calendar source context 必須四項完整提供'); process.exit(2) }
++const knownFlags = new Set(['--write','--verify','--sync-scoring-population','--daily','--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
++for (const token of argv) if (token.startsWith('--') && !knownFlags.has(token)) { console.error(`❌ unknown flag: ${token}`); process.exit(2) }
++for (const flag of knownFlags) if (argv.filter(token => token === flag).length > 1) { console.error(`❌ ${flag} 重複`); process.exit(2) }
+ const defaultPodcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+ const podcastDir = sourceSupplied ? fs.realpathSync(sourceContext.root) : defaultPodcastDir
+ if (sourceSupplied && (path.resolve(sourceContext.root)!==podcastDir || path.normalize(sourceContext.root)!==podcastDir)) { console.error('❌ --podcast-root 必須是 physical ABS podcast path'); process.exit(2) }
+-const ep = argv.find((a) => /^ep\d+$/.test(a))
++const valueFlagNames = new Set(['--daily','--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
++const positionals = argv.filter((value,index) => !value.startsWith('--') && !valueFlagNames.has(argv[index-1]))
++const ep = positionals.length === 1 && /^ep\d+$/.test(positionals[0]) ? positionals[0] : null
+ const arg = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null }
+ const doWrite = argv.includes('--write')
+ const doVerify = argv.includes('--verify')
+@@ -116,6 +121,19 @@
+ // 集號的權威是 definition-lock.scoring_population.source_episode（開工第一件事就鎖的那個）。
+ const srcEp = lock?.scoring_population?.source_episode
+ if (!srcEp) { console.error('❌ definition-lock.scoring_population.source_episode 缺——母體來源沒鎖'); process.exit(1) }
++const normalizedSourceEpisode = String(srcEp).toLowerCase()
++const calendarPin = readCalendarSourceBindingPin({ podcastDir, episode: normalizedSourceEpisode })
++if (calendarPin && sourceSupplied === 0) { console.error('❌ bound source episode 必須提供 calendar source context'); process.exit(1) }
++if (sourceSupplied === 4) {
++  let descriptor
++  try { descriptor=parseSourceDescriptor(sourceContext.json) } catch (error) { console.error(`❌ --calendar-source-json 不是 closed JSON: ${error.message}`); process.exit(2) }
++  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE || sourceContext.episode !== normalizedSourceEpisode) { console.error('❌ calendar source operation/context 與 source episode 不一致'); process.exit(1) }
++  calendarSourceHandle=readCalendarSourceBinding({podcastDir,bindingRef:descriptor.binding_ref,episode:normalizedSourceEpisode})
++  if(calendarSourceHandle.view_generation!==descriptor.view_generation
++      || calendarSourceHandle.data.B.selection_date!==sourceContext.selectionDate
++      || calendarSourceHandle.data.B.purpose!=='FORWARD_ISSUANCE'
++      || (calendarPin && JSON.stringify(calendarPin.binding_ref)!==JSON.stringify(descriptor.binding_ref))){console.error('❌ calendar source binding generation/date/purpose 不一致');process.exit(1)}
++}
+ const targetEpisodeNumber = Number(ep.slice(2))
+ const sourceContractRel = `${String(srcEp).toLowerCase()}/forecast-contracts.json`
+ 
+@@ -575,13 +593,7 @@
+     policy: researchPolicy,
+     calendar: researchCalendar,
+   })
+-  if (sourceSupplied) {
+-    let descriptor
+-    try { descriptor=parseSourceDescriptor(sourceContext.json) } catch { console.error('❌ --calendar-source-json 不是 closed JSON'); process.exit(2) }
+-    if (descriptor?.profile!==CALENDAR_SOURCE_PROFILE || sourceContext.episode!==String(srcEp).toLowerCase() || sourceContext.selectionDate!==researchIssuance.selection_date) { console.error('❌ calendar source operation/context 與 issuance 不一致'); process.exit(1) }
+-    calendarSourceHandle=readCalendarSourceBinding({podcastDir,bindingRef:descriptor.binding_ref,episode:sourceContext.episode})
+-    if(calendarSourceHandle.view_generation!==descriptor.view_generation||calendarSourceHandle.data.B.selection_date!==sourceContext.selectionDate){console.error('❌ calendar source binding generation/date 不一致');process.exit(1)}
+-  }
++  if (calendarSourceHandle && sourceContext.selectionDate!==researchIssuance.selection_date) { console.error('❌ calendar source selection_date 與 issuance 不一致'); process.exit(1) }
+   researchReturnBasis = researchIssuance.policy_ref.version === 'research-mainline-shadow-v3'
+     ? 'first_trading_day_open_to_last_trading_day_close_total_return'
+     : researchIssuance.policy_ref.version === 'research-mainline-shadow-v2'
+diff --git a/podcast/tools/record-research-mainline-missed.mjs b/podcast/tools/record-research-mainline-missed.mjs
+index c52586ef289e6ec3b594c29a853214bb6c54e2b7..98e415329c278f27479a0dab41cf243e2ae05fa1 100644
+--- a/podcast/tools/record-research-mainline-missed.mjs
++++ b/podcast/tools/record-research-mainline-missed.mjs
+@@ -4,7 +4,7 @@
+ import path from 'node:path'
+ import { createHash, randomUUID } from 'node:crypto'
+ import { pathToFileURL } from 'node:url'
+-import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
++import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+ import {
+   CANONICAL_RESEARCH_MAINLINE_INDEX,
+   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT, RESEARCH_MAINLINE_STRATEGY_ID,
+@@ -30,10 +30,17 @@
+   return resolved
+ }
+ function sourceHandle({ podcastDir, episode, selectionDate, calendarSource }) {
+-  if (calendarSource == null) return null
+-  if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE || calendarSource.view_generation == null) throw new Error('invalid calendar source descriptor')
++  const pin = readCalendarSourceBindingPin({ podcastDir, episode })
++  if (calendarSource == null) {
++    if (pin) readCalendarSourceBindingPin({ podcastDir, episode, required: true })
++    if (pin) throw new Error('calendar source context required for bound episode')
++    return null
++  }
++  if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE || typeof calendarSource.view_generation !== 'string') throw new Error('invalid calendar source descriptor')
+   const handle = readCalendarSourceBinding({ podcastDir, bindingRef: calendarSource.binding_ref, episode })
+-  if (handle.view_generation !== calendarSource.view_generation || handle.data.B.selection_date !== selectionDate) throw new Error('calendar source context mismatch')
++  if (handle.view_generation !== calendarSource.view_generation || handle.data.B.selection_date !== selectionDate
++      || handle.data.B.purpose !== 'FORWARD_ISSUANCE'
++      || (pin && JSON.stringify(pin.binding_ref) !== JSON.stringify(calendarSource.binding_ref))) throw new Error('calendar source context mismatch')
+   return handle
+ }
+ function parseSourceDescriptor(raw) {
+@@ -44,7 +51,7 @@
+   return value
+ }
+ 
+-export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false, calendarSource = null }) {
++export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false, calendarSource = null, calendarSelectionDate = null }) {
+   const root = fs.realpathSync(podcastDir)
+   const episode = normalizeResearchMainlineEpisode(input, 'episode')
+   if (typeof reason !== 'string' || !reason.trim()) throw new Error('reason required')
+@@ -54,6 +61,8 @@
+   const registryRaw = fs.readFileSync(registryPath)
+   const row = JSON.parse(registryRaw).episodes?.[episode]
+   if (!row || row.slot_type !== 'fri' || researchMainlineWeekday(row.air_date) !== 'Fri') throw new Error('registered Friday required')
++  if ((calendarSource === null) !== (calendarSelectionDate === null)) throw new Error('calendar source context must be complete')
++  if (calendarSelectionDate !== null && calendarSelectionDate !== row.air_date) throw new Error('calendar source selection_date mismatch')
+   const calendarHandle = sourceHandle({ podcastDir: root, episode, selectionDate: row.air_date, calendarSource })
+   const cutoff = new Date(`${row.air_date}T23:59:59.999+08:00`)
+   if (timestamp <= cutoff) throw new Error('deadline not passed; cannot declare MISSED_ISSUANCE')
+@@ -135,10 +144,10 @@
+     const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+     const supplied = sourceFlags.filter(flag => args.includes(flag))
+     const valued = new Set(['--reason', ...sourceFlags])
+-    if (!episode || reasonIndex < 0 || !args[reasonIndex + 1] || supplied.length !== 4 || args.some((arg, i) => arg.startsWith('--') ? !valued.has(arg) && arg !== '--write' : i === 0 || !valued.has(args[i - 1]))) throw new Error('Usage: node tools/record-research-mainline-missed.mjs ep<N> --reason "reason" [--write] --podcast-root ABS --calendar-source-episode epN --selection-date DATE --calendar-source-json JSON')
+-    const root = fs.realpathSync(value('--podcast-root'))
+-    if (root !== path.normalize(value('--podcast-root')) || value('--calendar-source-episode') !== episode) throw new Error('calendar source operation/root mismatch')
+-    const descriptor = parseSourceDescriptor(value('--calendar-source-json'))
+-    console.log(JSON.stringify(recordMissedIssuance({ podcastDir: root, episode, reason: args[reasonIndex + 1], write: args.includes('--write'), calendarSource: descriptor }), null, 2))
+-  } catch (error) { console.error(`BLOCK: ${error.message}`); process.exitCode = 1 }
++    if (!episode || reasonIndex < 0 || !args[reasonIndex + 1] || ![0,4].includes(supplied.length) || new Set(args.filter(x => valued.has(x))).size !== args.filter(x => valued.has(x)).length || args.some((arg, i) => arg.startsWith('--') ? !valued.has(arg) && arg !== '--write' : i === 0 || !valued.has(args[i - 1]))) throw new Error('Usage: node tools/record-research-mainline-missed.mjs ep<N> --reason "reason" [--write] [--podcast-root ABS --calendar-source-episode epN --selection-date DATE --calendar-source-json JSON]')
++    const root = supplied.length ? fs.realpathSync(value('--podcast-root')) : fs.realpathSync(path.resolve(import.meta.dirname, '..'))
++    if (supplied.length && (root !== path.normalize(value('--podcast-root')) || value('--calendar-source-episode') !== episode)) throw new Error('calendar source operation/root mismatch')
++    const descriptor = supplied.length ? parseSourceDescriptor(value('--calendar-source-json')) : null
++    console.log(JSON.stringify(recordMissedIssuance({ podcastDir: root, episode, reason: args[reasonIndex + 1], write: args.includes('--write'), calendarSource: descriptor, calendarSelectionDate: value('--selection-date') }), null, 2))
++  } catch (error) { console.error(`BLOCK${error?.code ? ` [${error.code}] critical=${error.critical === true}` : ''}: ${error.message}`); process.exitCode = 1 }
+ }
+diff --git a/podcast/tools/settle-research-mainline.mjs b/podcast/tools/settle-research-mainline.mjs
+index d811f45d5c1292296f36f44a7e299e9f218a1884..bbce54563a755b8e38f41a45eea7e7b6e8879ddf 100644
+--- a/podcast/tools/settle-research-mainline.mjs
++++ b/podcast/tools/settle-research-mainline.mjs
+@@ -36,7 +36,7 @@
+ } from './lib/research-mainline-strategy.mjs'
+ import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainline-price-evidence.mjs'
+ import { loadResearchMainlineCalendarForIssuance } from './lib/research-mainline-lineage.mjs'
+-import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
++import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+ 
+ export const RESEARCH_MAINLINE_SETTLEMENT_BASENAME = 'research-mainline-shadow-settlement.json'
+ 
+@@ -360,6 +360,19 @@
+   const indexPath = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+   const indexLoaded = readJson(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX)
+   const index = validateResearchMainlineIndex(indexLoaded.value)
++  if ((calendarSource === null) !== (calendarSelectionDate === null)) fail('calendar source context 必須完整')
++  const calendarPin = readCalendarSourceBindingPin({ podcastDir: root, episode })
++  const sourceRequired = calendarSource !== null || calendarPin !== null
++  if (sourceRequired && !calendarSource) fail('bound source episode 必須提供 calendar source context')
++  let calendarHandle = null
++  if (calendarSource) {
++    if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE || typeof calendarSource.view_generation !== 'string') fail('calendar source descriptor profile 不合法')
++    calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode })
++    if (calendarHandle.view_generation !== calendarSource.view_generation
++        || calendarHandle.data.B.selection_date !== calendarSelectionDate
++        || calendarHandle.data.B.purpose !== 'FORWARD_ISSUANCE'
++        || (calendarPin && JSON.stringify(calendarPin.binding_ref) !== JSON.stringify(calendarSource.binding_ref))) fail('calendar source context 不一致')
++  }
+   const entry = index.entries.find((candidate) => candidate.episode === episode)
+   if (!entry) {
+     return {
+@@ -419,12 +432,7 @@
+     || issuance.sequence !== entry.sequence
+     || issuance.selection_date !== entry.selection_date
+   ) fail(`${episode} issuance identity 與 canonical index 不一致`)
+-  let calendarHandle = null
+-  if (calendarSource) {
+-    if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE) fail('calendar source descriptor profile 不合法')
+-    calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode })
+-    if (calendarHandle.view_generation !== calendarSource.view_generation || calendarHandle.data.B.selection_date !== issuance.selection_date || calendarSelectionDate !== issuance.selection_date) fail('calendar source context 與 issuance 不一致')
+-  }
++  if (calendarHandle && (calendarHandle.data.B.selection_date !== issuance.selection_date || calendarSelectionDate !== issuance.selection_date)) fail('calendar source context 與 issuance 不一致')
+ 
+   const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
+   requireClosedWindow(now, exitDate)
+@@ -477,20 +485,20 @@
+   validateResearchMainlineIndex(updatedIndex)
+ 
+   if (write) {
+-    const settlementLock = resolve(root, 'data/strategy-evaluation/.process-settlement-lock')
+-    try { mkdirSync(settlementLock) } catch (error) { fail(`shared settlement lock 無法取得：${error.message}`) }
+-    try {
+-      const publish = () => {
++    const publish = () => {
+         const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
+         const currentIssuance = readFileSync(containedFile(root, resolve(root, issuancePath), `${episode} issuance`))
+         const currentDefinition = readFileSync(containedFile(root, resolve(root, revealEpisode, 'definition-lock.json'), `${revealEpisode}/definition-lock.json`))
+         if (sha256(currentIndex) !== indexLoaded.sha256 || sha256(currentIssuance) !== issuanceLoaded.sha256 || sha256(currentDefinition) !== lockLoaded.sha256) fail('settlement authority 在 producer 執行期間已改變')
+         if (!adoptedOrphan) writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+         replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+-      }
+-      if (calendarHandle) consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle, effect: publish })
+-      else publish()
+-    } finally { rmdirSync(settlementLock) }
++    }
++    if (calendarHandle) {
++      const settlementLock = resolve(root, 'data/strategy-evaluation/.process-settlement-lock')
++      try { mkdirSync(settlementLock) } catch (error) { fail(`shared settlement lock 無法取得：${error.message}`) }
++      try { consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle, effect: publish }) }
++      finally { rmdirSync(settlementLock) }
++    } else publish()
+   }
+   return {
+     episode,
+@@ -508,22 +516,23 @@
+   const valueFlags = new Set(['--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
+   const positional = []; const values = {}; let write = false
+   for (let i=0;i<argv.length;i+=1) { const token=argv[i]; if(token==='--write'){write=true;continue} if(valueFlags.has(token)){if(Object.hasOwn(values,token)||!argv[i+1]||argv[i+1].startsWith('--')){console.error(USAGE);return 2}values[token]=argv[++i];continue} if(token.startsWith('--')){console.error(USAGE);return 2} positional.push(token) }
+-  if (positional.length !== 1 || Object.keys(values).length !== 4) {
++  if (positional.length !== 1 || ![0, 4].includes(Object.keys(values).length)) {
+     console.error(USAGE)
+     return 2
+   }
+   try {
+-    const root = realpathSync(values['--podcast-root'])
+-    if (root !== resolve(values['--podcast-root']) || values['--calendar-source-episode'] === '') fail('calendar source root/episode 不合法')
+-    const calendarSource = parseSourceDescriptor(values['--calendar-source-json'])
+-    if (values['--calendar-source-episode'] !== calendarSource?.binding_ref?.path?.match(/\/([^/]+)\/binding\.json$/u)?.[1]) fail('calendar source episode 與 descriptor path 不一致')
++    const hasSource = Object.keys(values).length === 4
++    const root = hasSource ? realpathSync(values['--podcast-root']) : realpathSync(podcastDir)
++    if (hasSource && (root !== resolve(values['--podcast-root']) || values['--calendar-source-episode'] === '')) fail('calendar source root/episode 不合法')
++    const calendarSource = hasSource ? parseSourceDescriptor(values['--calendar-source-json']) : null
++    if (hasSource && values['--calendar-source-episode'] !== calendarSource?.binding_ref?.path?.match(/\/([^/]+)\/binding\.json$/u)?.[1]) fail('calendar source episode 與 descriptor path 不一致')
+     const result = settleResearchMainline({
+       podcastDir: root,
+       revealEpisode: positional[0],
+       now,
+       write,
+       calendarSource,
+-      calendarSelectionDate: values['--selection-date'],
++      calendarSelectionDate: values['--selection-date'] ?? null,
+     })
+     if (result.skipped) {
+       console.log(`SKIP source=${result.episode} reveal=${result.reveal_episode} reason=${result.skip_reason}`)
+@@ -536,7 +545,7 @@
+     }
+     return 0
+   } catch (error) {
+-    console.error(`BLOCK: ${error.message}`)
++    console.error(`BLOCK${error?.code ? ` [${error.code}] critical=${error.critical === true}` : ''}: ${error.message}`)
+     return 1
+   }
+ }
+diff --git a/podcast/tools/compute-verdicts.test.mjs b/podcast/tools/compute-verdicts.test.mjs
+index 575af0cb6321151e3c641c08324c4763361a3eb7..e720b43d049a1e07f8d29d9d4d776bbe78bcef29 100644
+--- a/podcast/tools/compute-verdicts.test.mjs
++++ b/podcast/tools/compute-verdicts.test.mjs
+@@ -52,6 +52,7 @@
+   'tools/lib/research-mainline-lineage.mjs',
+   'tools/lib/research-mainline-settlement-profile.mjs',
+   'tools/lib/research-mainline-price-evidence.mjs',
++  'tools/lib/calendar-source-binding.mjs',
+   'tools/lib/reveal-daily-contract.mjs',
+   'tools/lib/market-fetch.mjs',
+   'tools/lib/official-vm-transport.mjs',
+diff --git a/podcast/tools/record-research-mainline-missed.test.mjs b/podcast/tools/record-research-mainline-missed.test.mjs
+index a9a34b4b73f1b74e233221d151aac2126d71a713..e7f068ff6204d04432dda5307f119c8358aff390 100644
+--- a/podcast/tools/record-research-mainline-missed.test.mjs
++++ b/podcast/tools/record-research-mainline-missed.test.mjs
+@@ -57,7 +57,8 @@
+     expectedSha256: bound.expectedSha256, write: true, clock: () => new Date('2026-10-24T06:30:00Z') })
+   fs.appendFileSync(path.join(bound.root, bound.request.inputs.twse_text.path), 'foreign')
+   assert.throws(() => recordMissedIssuance({ podcastDir: bound.root, episode: 'ep68', reason: 'deadline passed',
+-    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor }),
++    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor,
++    calendarSelectionDate: '2026-10-30' }),
+   error => error?.critical === true && error?.code === 'REF_DRIFT')
+   assert.equal(fs.existsSync(path.join(bound.root, 'ep68/research-mainline-shadow-settlement.json')), false)
+ })

@@ -1,0 +1,40 @@
+diff --git a/podcast/tools/post-close-producer-lock.test.mjs b/podcast/tools/post-close-producer-lock.test.mjs
+index c2dd9872ba4838d48cf4d068b510ef3bfb5cdc20..0f83d40d9235007525e5a62b83ec8fe2f5ae2421 100644
+--- a/podcast/tools/post-close-producer-lock.test.mjs
++++ b/podcast/tools/post-close-producer-lock.test.mjs
+@@ -154,25 +154,35 @@ test('real producer shells: overlapping second does no work; failure releases OS
+   assert.equal(fs.existsSync(path.join(f.root, 'entered-C')), true)
+   assert.doesNotMatch(third.stderr, /POST_CLOSE_BUSY/u)
+   assert.equal(fs.statSync(path.join(f.receipts, 'producer.lock')).ino, lockInode, 'lock inode must persist across owners')
+   assert.deepEqual(f.invocations().filter(({ args }) => path.basename(args[0]) === 'collect-editorial-intake.mjs').map(({ label }) => label), ['A', 'C'])
+ })
+ 
+ for (const kind of ['symlink', 'directory']) {
+   test(`producer lock ${kind} is rejected without touching witness or target`, async t => {
+     const f = fixture(t)
+     const lock = path.join(f.receipts, 'producer.lock')
+     const target = path.join(f.root, 'protected-target')
+     fs.writeFileSync(target, 'protected bytes\n')
+     if (kind === 'symlink') fs.symlinkSync(target, lock)
+     else fs.mkdirSync(lock)
+     const before = fs.readFileSync(f.witness)
+     const result = await f.start('B').done
+     assert.equal(result.code, 2, result.stderr)
+     assert.match(result.stderr, /POST_CLOSE_LOCK_BLOCKED/u)
+     assert.deepEqual(f.invocations(), [])
+     assert.deepEqual(fs.readFileSync(f.witness), before)
+     assert.equal(fs.readFileSync(target, 'utf8'), 'protected bytes\n')
+     if (kind === 'symlink') assert.equal(fs.readlinkSync(lock), target)
+     else assert.equal(fs.statSync(lock).isDirectory(), true)
+   })
+ }
++
++test('R1 bound publication remains inside the existing producer OS-lock lifetime', () => {
++  const source = fs.readFileSync(triggerSource, 'utf8')
++  const lock = source.indexOf('exec 9>> "$PRODUCER_LOCK"')
++  const writer = source.indexOf('write_witness() {')
++  const main = source.indexOf('post-close trigger 啟動 run_id=')
++  assert.ok(lock >= 0 && writer > lock && main > writer)
++  assert.match(source.slice(lock, main), /--write-witness post-close/u)
++  assert.doesNotMatch(source, /rm\s+(?:-[^\s]+\s+)*["']?\$PRODUCER_LOCK/u)
++})

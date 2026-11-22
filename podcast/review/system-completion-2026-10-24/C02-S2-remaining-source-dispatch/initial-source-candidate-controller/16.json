@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/tools/selection-validation.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:49:00.170417+00:00",
+  "ended_at_utc": "2026-10-24T17:49:00.176756+00:00",
+  "elapsed_ns": "6360154",
+  "exit": 0,
+  "stdout_bytes": 39872,
+  "stdout_sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

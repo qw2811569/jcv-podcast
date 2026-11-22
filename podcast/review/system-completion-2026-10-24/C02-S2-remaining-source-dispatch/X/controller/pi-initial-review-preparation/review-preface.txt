@@ -1,0 +1,6 @@
+原Pi唯一初審：X supplied-text；0tools、0執行、0寫檔。此檔只是Root待pin的PREPARED_NOT_SENT原件，不曾送Pi。
+請現在獨立讀下列當前工單、全部產品/測試diff與必要同版context；不要以Root或作者摘要代碼判，不預設任何finding/verdict。
+只審X2產品/2原tests、F23–F30全部25最低groups。依完整工單獨立判delivery state/start/adopt/Notion各call-initiation與每save/catch，以及web各blob/context/reservation/journal/complete/partial/readback/cutover的fresh/typed/cap/legacy；保canonicalConsumer=false與原API狀態。不納native schedule/Drive/request-grant功能，也不真送Notion。
+所有authority與changed code完整內嵌；其餘未完整inline的Git/path只作readonly provenance，非要求外找的必讀材料。若實質判定仍缺context或raw，精確列缺項，不猜PASS或沒跑。
+U3只裁native U24多餘unchanged context，原ordered added/deleted raw byte lines全保；逐檔in-memory重建已等candidate整檔/blob/SHA。context補全段只省已在U3新側出現的行；依hunk +L行號與FILE L範圍合讀，每個requested range逐行exact全供。未列的unchanged部分並未宣稱全文inline。
+請回明確ACCEPT/REJECT/INCOMPLETE與範圍，按嚴重度列檔/行、現行契約與真碼因果；分清source問題、缺證、legacy既有行為。不要新增原工單以外的門，不提出自動修/重跑/新模型。

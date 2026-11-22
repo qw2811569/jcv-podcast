@@ -1,0 +1,441 @@
+{
+  "schema": "c02-s2-validation-draft/v3",
+  "status": "PROPOSED_NOT_RUN_NOT_ALL_FILES_EXIST",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "unique_total": 43,
+  "existing_count": 39,
+  "proposed_future_count": 4,
+  "existing_test_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "git_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "git_blob": "24a944201be86287c186e86c22afeacb1fe3adca",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "bytes": 27073,
+      "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2",
+      "git_blob": "92ff2b20fe352411de7d082d6b2c7d9c2ea5f626",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 4676,
+      "sha256": "5187a7c7473b137ac84bfd3285c9c55ae52b2c4385f73636fd99956d93f1ec0a",
+      "git_blob": "146e4c18736d4d63dba665294c2a09773a94942c",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.test.mjs",
+      "bytes": 54494,
+      "sha256": "1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4",
+      "git_blob": "c336ecc88a396466c971889dd283eb74e60e50e6",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "bytes": 7250,
+      "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164",
+      "git_blob": "e10de803ad7e969b6e741fc967a21102ab13cd1c",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.test.mjs",
+      "bytes": 47312,
+      "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579",
+      "git_blob": "575af0cb6321151e3c641c08324c4763361a3eb7",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 23017,
+      "sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+      "git_blob": "7f20cb73b1665032c7b1d8a6962f014ce17aaf06",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.test.mjs",
+      "bytes": 64262,
+      "sha256": "32bcdd046f3b115abfb37d077642543e05f34a422c1b32374048b767c1332924",
+      "git_blob": "5be1eb4e0590a91e58fb84dad7a9a1d8b90153c6",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/audience-brief-revision.test.mjs",
+      "bytes": 30124,
+      "sha256": "f6404bdb2d6cf5bfa15c900b70dcbd25ce23abd3252303be5c14eb2724aeda4a",
+      "git_blob": "67ec2407bb2d277fb916cb89f68e532cbc41817d",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "git_blob": "9e1aaa0a0535b43a8d55fcd733ae154314d972a8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "bytes": 19166,
+      "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf",
+      "git_blob": "16f35c6b948c1ac8819350aeb19ec1d94a2d079f",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "git_blob": "0bd8b9ccfb39f24fded2afc178bea2bea1315ef3",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.test.mjs",
+      "bytes": 14846,
+      "sha256": "df6cf073c08f78fd68e29f731e61b4aa7c5409c8690d18fc9716713af0624b29",
+      "git_blob": "b553119e5210596270e3aaef08701b95ddaecd42",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "git_blob": "1b8cf2d28fd17c7e75cf00ed6a1fd18309ac734a",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "git_blob": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/prior-debt-context.test.mjs",
+      "bytes": 3495,
+      "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc",
+      "git_blob": "f6a9095e7d5f577cf91fdb8d52d74af320f6407b",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.test.mjs",
+      "bytes": 30643,
+      "sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2",
+      "git_blob": "8d5eeaa92320cffa65d1735acc8457b2f0e00220",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 7956,
+      "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb",
+      "git_blob": "c2dd9872ba4838d48cf4d068b510ef3bfb5cdc20",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "git_blob": "56a09e473f68ef8b5f6c6a857f5ebb1e0e8141aa",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 28438,
+      "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "git_blob": "c56f7e3e88ed9df4ea757f95eee23f82353f6003",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.test.mjs",
+      "bytes": 29244,
+      "sha256": "30eb1c69ef5b9141cc3ae21567e465a41fb061489143130203748ae57361cb4c",
+      "git_blob": "8c51bb17b23640a016356afe1f2771ce3e73aa35",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.test.mjs",
+      "bytes": 8970,
+      "sha256": "5397fb8fe3a9d61e0b1679bbf9fd31f4d4490de2350fc0c416d5b615a7c55b11",
+      "git_blob": "d53bf5eefbc885695109840a3def8bb019ac3899",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "bytes": 11223,
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "git_blob": "4f221b4d07e122fbe1c1fba2903bad83d28f0c79",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "bytes": 7995,
+      "sha256": "cc848f5861d6bb1c4a6b9b53a44b62c2d626c71daf406a585cdc9c445edc6d97",
+      "git_blob": "a6f9ed2d702d5465fba01741fd6ba2e025f0d0b4",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/promote-audience-brief.test.mjs",
+      "bytes": 47314,
+      "sha256": "debff4845eab3c97b901af0acb7ca0eeebaed3d956dc77e67807c190d1836c40",
+      "git_blob": "ce25582d9ba3dea42094709a4df398ca103dee94",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.test.mjs",
+      "bytes": 51270,
+      "sha256": "3cf3b6a255d8b1f7ef8cfdf61affa7d9317d22e603e64a88a67dc3c7802bcc9b",
+      "git_blob": "f83cd4765fd44c8ae9529cd3025ee45051b08796",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+      "bytes": 9221,
+      "sha256": "c4ad1b2629c33de0b82230ded3b1ba9a3251ab198dfad7e22ec9fdbe9d01c335",
+      "git_blob": "c50fd7ecde872b0596b987e047bf90f3f97132c0",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "bytes": 22878,
+      "sha256": "34eb6830c1c513d01405583aa932aba059eb1d8672dd8f45ab4c2669a5a4189d",
+      "git_blob": "551f0479eeef0272c5693e4deb3116c4980f870e",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "bytes": 53115,
+      "sha256": "cdcbd8fe92d9d7f34cb37c6ce1f7c3cea98c20118321a16631659c7aa730965e",
+      "git_blob": "f6a49d8a15c9c8a530aa5aa7c74093aa745a764d",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "bytes": 40485,
+      "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f",
+      "git_blob": "c7dd3e11b8128c3ead2e2215d948a22056415b76",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "git_blob": "1fbc383ce6cf749791c1bd7f723e1c36f6965702",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "bytes": 199307,
+      "sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d",
+      "git_blob": "52516c13b2afaf7f344ebd28f89db9f8e3234f0e",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "bytes": 119677,
+      "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3",
+      "git_blob": "fa83408cca0c7e79554d9e570b78d3eb4bee817e",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "bytes": 8882,
+      "sha256": "2119db62195f72b04a65001748e851e87e06e2996b5f45c5a1827c0eb4843680",
+      "git_blob": "9154f224e67bac72889aa8fff97ac56317dea4af",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "bytes": 53123,
+      "sha256": "85a05b04a9707847158229b4c869352ee607308270b02190df1f087c8c9a4c27",
+      "git_blob": "2eb37c1ee4752cad67fa654fe87b6778eb678e64",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "bytes": 84462,
+      "sha256": "4c4c3764910e356934d4709123a79b6311e0690a78d6fc54c3ce66e373b0b3c1",
+      "git_blob": "f7e188b43ef820d4c771df75f91c18e8f64ed32d",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/selection-validation.test.mjs",
+      "bytes": 21936,
+      "sha256": "16bee4da6d2a580785904cfc3e2f251f493b0769f48d69dd940971d9a3f647c3",
+      "git_blob": "4ca6fa6909b10ffc2e434f02257eabf65d6cbbe8",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.test.mjs",
+      "bytes": 21510,
+      "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515",
+      "git_blob": "0d5debd5cca200cd617a40b5a78659ac69b2e014",
+      "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "current_equals_reference": true
+    }
+  ],
+  "proposed_future_files": [
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "full_focused_union": [
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/check-editorial-intake.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs",
+    "podcast/tools/collect-candidate-financials.test.mjs",
+    "podcast/tools/collect-editorial-intake.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/freeze-published-calls.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/editorial-intake.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/friday-fixed-units.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/prepare-friday-release.test.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/prepare-reveal-inputs.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/recording-market-pack.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/run-podcast-card-job.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/run-podcast-release-job.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/run-slot.test.mjs",
+    "podcast/tools/selection-validation.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs"
+  ],
+  "full_focused_argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/check-editorial-intake.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs",
+    "podcast/tools/collect-candidate-financials.test.mjs",
+    "podcast/tools/collect-editorial-intake.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/freeze-published-calls.test.mjs",
+    "podcast/tools/lib/audience-brief-revision.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/editorial-intake.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/friday-fixed-units.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/lib/run-child.test.mjs",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/prepare-friday-release.test.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/prepare-reveal-inputs.test.mjs",
+    "podcast/tools/promote-audience-brief.test.mjs",
+    "podcast/tools/promote-friday-events.test.mjs",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/recording-market-pack.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/run-podcast-card-job.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs",
+    "podcast/tools/run-podcast-release-job.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/run-slot.test.mjs",
+    "podcast/tools/selection-validation.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs"
+  ],
+  "new_case_argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-name-pattern=^C02-S2-",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "removed_unnecessary_proposed_test": [
+    "podcast/tools/lib/podcast-author-context.test.mjs"
+  ],
+  "added_real_financial_collector_test": [
+    "podcast/tools/collect-candidate-financials.test.mjs"
+  ],
+  "promote_draft_CLI_case": "new-profile exact --podcast-dir fixture-root through actual tools/promote-draft.mjs; unchanged legacy invocation; no nonexistent promote-draft.test.mjs argv",
+  "focused_run_gate": "only after true nativeCloud READY, exact full.diff/source seal and fresh dependencies; one necessary deduplicated union; no full install/no assertion weakening",
+  "original_C04_guards": "59fixed cases +38bounded table preserved separately, counts not summed; review same accepted pins/hunks",
+  "C11_four_paths": "all protected; no repeat original169 since source unchanged unless new dependency/concern justifies actual rerun",
+  "new_tests_do_not_replace_native": "all fixture evidence separate from actual official producer/native/formal"
+}

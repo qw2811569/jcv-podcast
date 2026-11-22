@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T16:01:35.457627+00:00",
+  "decision": "CURRENT_CONTAINER2_RESERVED_BEFORE_POPEN",
+  "current_container_number": 2,
+  "same_original_R1_number": 1,
+  "first_container_task": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "attempts": 1,
+  "prompt_sha256": "a7333cf10f6db374198ac5a031ad676b58679bd8eb9275afa44e52f8b2fc969d",
+  "automatic_retry": false,
+  "automatic_third_container": false
+}

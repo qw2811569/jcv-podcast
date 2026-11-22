@@ -1,0 +1,66 @@
+{
+  "schema": "T-initial-Pi-supplied-text-packet-pins/v1",
+  "at_utc": "2026-10-24T17:30:12.787257+00:00",
+  "status": "PREPARED_NOT_SENT",
+  "verification": {
+    "packet_bytes": 109970,
+    "packet_sha256": "4dc3b8a1e3d12d76060b41c3d55aebf8d10ce3b533a6435092fac2ec8ebea69f",
+    "active_work_order_full_verbatim_once": true,
+    "native_all4_diff_full_verbatim_once": true,
+    "public_final_selfreport_once": true,
+    "contains_no_other_owner_source_context": true,
+    "native_missing_evidence_not_called_unexecuted": true,
+    "controller_product_tests": 0,
+    "Pi_calls": 0,
+    "source_or_index_edits": 0
+  },
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/packet.md",
+      "bytes": 109970,
+      "sha256": "4dc3b8a1e3d12d76060b41c3d55aebf8d10ce3b533a6435092fac2ec8ebea69f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/reading-map.md",
+      "bytes": 3634,
+      "sha256": "a3ec448569b766a0375b934ee8577e3dc226a08e8e945e48abccd0f4dab6f029"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/context-pins.json",
+      "bytes": 5914,
+      "sha256": "29d4e7f40a57d9aaa3c30b97b7d117998ab8b208c78c33686f6e25ec3c506c70"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-full.diff",
+      "bytes": 46359,
+      "sha256": "fdc295a63c22c915d406526da131d1b421e4e95eed90a50ce4914931555213c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-inventory.json",
+      "bytes": 4749,
+      "sha256": "59880996da5d66e1f05eded905850f6bd19963f2d51e62c19a04263240b7bc21"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-detail-readback/readback.json",
+      "bytes": 3060,
+      "sha256": "0c427d2a8d0a3e018512a4ec704e86f58540c8685e94c68f625ded277d681b60"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-detail-readback/assistant-final-observed.md",
+      "bytes": 2370,
+      "sha256": "f6095d77ecdba7106d802f7cb655be7c643ea786d80b447eae0ed00812dffca2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/unchanged-tests-seed-pins.json",
+      "bytes": 787,
+      "sha256": "60a0767dc20ac5327a0aea9fe60feeb36a047d474db92808307158456ecab0d0"
+    }
+  ]
+}

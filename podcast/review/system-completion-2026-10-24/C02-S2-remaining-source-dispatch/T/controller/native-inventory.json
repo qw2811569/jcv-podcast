@@ -1,0 +1,108 @@
+{
+  "schema": "remaining-first-native-readonly-inventory/v1",
+  "at_utc": "2026-10-24T17:11:00.272934+00:00",
+  "owner": "T",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "source_seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "native_full": {
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adce5b9aaf08323a321e1c96c68c243",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "pid": 3446115,
+    "started_at_utc": "2026-10-24T17:10:57.363989+00:00",
+    "started_at_ns": 1792861857363996425,
+    "completed_at_utc": "2026-10-24T17:11:00.241397+00:00",
+    "completed_at_ns": 1792861860241430805,
+    "exit": 0,
+    "stdout_path": "native-full.stdout",
+    "stdout_bytes": 46359,
+    "stdout_sha256": "fdc295a63c22c915d406526da131d1b421e4e95eed90a50ce4914931555213c8",
+    "stderr_path": "native-full.stderr",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owner": "T",
+    "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+    "bytes": 46359,
+    "sha256": "fdc295a63c22c915d406526da131d1b421e4e95eed90a50ce4914931555213c8",
+    "full_once": true,
+    "source_accepted": false,
+    "apply": false
+  },
+  "native_file_count": 4,
+  "verified_file_count": 4,
+  "native_files": [
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "native_old_blob": "46cb5d48afcde1568b7b648e9845632faa51225d",
+      "native_new_blob": "2e0af5b7f8382d7ca0c97909feebd41ea1724752",
+      "classification": "OWNED_SOURCE_OR_TEST",
+      "within_original_owner_scope": true,
+      "native_blob_verified": true,
+      "bytes": 77368,
+      "sha256": "8051045ca2e9af107acc35f0a7a0f3600102d1203efbf38fc3405d39a5aa3ba4",
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/compute-verdicts.mjs",
+      "source_applied": false
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "native_old_blob": "c27160aa6c3c7b1941d7bd26f7f742b98c4dd0bb",
+      "native_new_blob": "c52586ef289e6ec3b594c29a853214bb6c54e2b7",
+      "classification": "OWNED_SOURCE_OR_TEST",
+      "within_original_owner_scope": true,
+      "native_blob_verified": true,
+      "bytes": 10110,
+      "sha256": "659ccbabac2c1cbb6a1ad34debb2932a7a764ffc18dd75aa304bef7c7c31cbb0",
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/record-research-mainline-missed.mjs",
+      "source_applied": false
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.test.mjs",
+      "native_old_blob": "c50fd7ecde872b0596b987e047bf90f3f97132c0",
+      "native_new_blob": "a9a34b4b73f1b74e233221d151aac2126d71a713",
+      "classification": "OWNED_SOURCE_OR_TEST",
+      "within_original_owner_scope": true,
+      "native_blob_verified": true,
+      "bytes": 10300,
+      "sha256": "69098b3fca73b9544aae6c524536624d64303582d27d7c0a9c04786aca1b3d24",
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/record-research-mainline-missed.test.mjs",
+      "source_applied": false
+    },
+    {
+      "path": "podcast/tools/settle-research-mainline.mjs",
+      "native_old_blob": "d662eee086439cc771186844ffc94b1a9d524866",
+      "native_new_blob": "d811f45d5c1292296f36f44a7e299e9f218a1884",
+      "classification": "OWNED_SOURCE_OR_TEST",
+      "within_original_owner_scope": true,
+      "native_blob_verified": true,
+      "bytes": 22992,
+      "sha256": "cd83263a6d76706cd81a1d1dacd8068596e0e75e4f154bb71321ca569f138d35",
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-source-candidates/podcast/tools/settle-research-mainline.mjs",
+      "source_applied": false
+    }
+  ],
+  "scope_or_decode_negatives": [],
+  "raw_readbacks": [],
+  "author_metadata_readbacks": [],
+  "changed_owned_paths": [
+    "podcast/tools/compute-verdicts.mjs",
+    "podcast/tools/record-research-mainline-missed.mjs",
+    "podcast/tools/record-research-mainline-missed.test.mjs",
+    "podcast/tools/settle-research-mainline.mjs"
+  ],
+  "unchanged_or_undelivered_owned_paths": [
+    "podcast/tools/compute-verdicts.test.mjs",
+    "podcast/tools/settle-research-mainline.test.mjs"
+  ],
+  "only_review_candidates_no_product_apply": true,
+  "source_accepted": false,
+  "controller_tests": 0,
+  "Pi_calls": 0,
+  "new_cloud_submits": 0,
+  "no_budget_reset": true
+}

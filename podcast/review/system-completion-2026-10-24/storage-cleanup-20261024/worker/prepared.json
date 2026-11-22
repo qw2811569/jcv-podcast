@@ -1,0 +1,42 @@
+{
+  "schema": "p3-storage-bounded-cleanup/v1",
+  "started": 1792804932.1375513,
+  "status": "PREPARED",
+  "roots": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/node_modules",
+    "/mnt/data/tmp/node-compile-cache",
+    "/mnt/data/tmp/p4-orchestrator-20261018/node-compile-cache"
+  ],
+  "firstActiveCheck": {
+    "at": 1792804931.9115756,
+    "referenceCount": 1362,
+    "inodeCount": 1595,
+    "targetMatches": []
+  },
+  "before": {
+    "/": {
+      "availableBytes": 16724045824,
+      "freeBytes": 16740823040,
+      "freeInodes": 29659684
+    },
+    "/mnt/data": {
+      "availableBytes": 12069175296,
+      "freeBytes": 12085952512,
+      "freeInodes": 11869677
+    }
+  },
+  "files": 7414,
+  "allocatedByMount": {
+    "/": 828276736,
+    "/mnt/data": 5754880
+  },
+  "removedRegularFiles": 0,
+  "removedSymlinks": 0,
+  "removedDirectories": 0,
+  "unlinkedAllocatedRegularBytes": 0
+}

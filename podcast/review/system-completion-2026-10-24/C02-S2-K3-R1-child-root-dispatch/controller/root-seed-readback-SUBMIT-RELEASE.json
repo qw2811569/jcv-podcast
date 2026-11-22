@@ -1,0 +1,20 @@
+{
+  "schema": "c02-k3-r1-root-seed-submit-release/v1",
+  "at": "2026-10-24T06:17:28.241116+00:00",
+  "status": "SUBMIT_RELEASE_ONE_NATIVE_TASK",
+  "seed": "900a37f6109cb3694ec1d1d9214d55fd7b048660",
+  "remote_exact": true,
+  "git_show_physical_checks": 16,
+  "prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/seed-inputs/author-prompt.md",
+  "prompt_sha256": "c893b2914585c75800b388b836061d7d06476d0878cc65342aa6978bb1c7b8b5",
+  "source_paths": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "source_classification": "UNACCEPTED_NATIVE_STARTINGPOINT",
+  "controller_product_authorship": false,
+  "submission_limit": 1,
+  "attempts": 1,
+  "source_acceptance": false,
+  "full_K_S2_acceptance": false
+}

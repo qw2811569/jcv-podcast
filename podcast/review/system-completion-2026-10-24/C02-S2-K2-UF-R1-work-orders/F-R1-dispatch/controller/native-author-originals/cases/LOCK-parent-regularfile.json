@@ -1,0 +1,396 @@
+{
+  "schema": "k2-f-local-case-receipt/v1",
+  "finiteID": "LOCK-parent-regularfile",
+  "fixture_status": "UNACCEPTED_FROZEN_READONLY_CANDIDATE",
+  "pid": 6045,
+  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node": "v22.22.2",
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "/tmp/C02-S2-K2-F-R1-proof-view-ar4wmB/podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "cwd": "/tmp/C02-S2-K2-F-R1-proof-view-ar4wmB",
+  "utc": "2026-10-24T14:54:10.403Z",
+  "hrtime_ns": "10383010716558",
+  "before": {
+    "data": {
+      "path": "data",
+      "bytes": 20,
+      "sha256": "07986327f33fd6665ffdb0fe87dfee2ec063db4262478d7a792d4dac808dc076",
+      "device": "27",
+      "inode": "270957",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/binding.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1525,
+      "sha256": "fb93895ed2da79f6ae53ffb9448956e870f2f47ef5e0e63313711fc21f470bf9",
+      "device": "27",
+      "inode": "270964",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/intent.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/intent.json",
+      "bytes": 390,
+      "sha256": "16daf872844092e0b7afb1f1cb7a43c2a54cd2c40d6639b6e33d52bac244aa2c",
+      "device": "27",
+      "inode": "270965",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/normal-import.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/normal-import.json",
+      "bytes": 1366,
+      "sha256": "70dfd1afb94e662f5c65ec3af4ed36789b6fae1a5482be39c918ec3dbb3fbb65",
+      "device": "27",
+      "inode": "270960",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/pin.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/pin.json",
+      "bytes": 348,
+      "sha256": "7dbe4c72d30005a6d3a6caab407e62726898efa4c62dfdefb54bfea610b706cf",
+      "device": "27",
+      "inode": "270966",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/profile-adoption.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/profile-adoption.json",
+      "bytes": 1510,
+      "sha256": "5f5d0c402d0433fbe33f2ba1a46c26486a7886c192407e6599703c3228522d8c",
+      "device": "27",
+      "inode": "270961",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/registry-snapshot.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/registry-snapshot.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+      "device": "27",
+      "inode": "270963",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/year-view.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/year-view.json",
+      "bytes": 4702,
+      "sha256": "092a935d01eeb439429d7240b353606b64011412ff31a5b386565005bfc57d78",
+      "device": "27",
+      "inode": "270962",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "device": "27",
+      "inode": "270916",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "device": "27",
+      "inode": "270917",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "device": "27",
+      "inode": "270918",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "device": "27",
+      "inode": "270919",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "device": "27",
+      "inode": "270921",
+      "nlink": 1
+    },
+    "episode-registry.json": {
+      "path": "episode-registry.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+      "device": "27",
+      "inode": "270924",
+      "nlink": 1
+    },
+    "input/official/annual.json": {
+      "path": "input/official/annual.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "device": "27",
+      "inode": "270898",
+      "nlink": 1
+    },
+    "input/official/tpex.html": {
+      "path": "input/official/tpex.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "device": "27",
+      "inode": "270906",
+      "nlink": 1
+    },
+    "input/official/tpex.json": {
+      "path": "input/official/tpex.json",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "device": "27",
+      "inode": "270904",
+      "nlink": 1
+    },
+    "input/official/twse.pdf": {
+      "path": "input/official/twse.pdf",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "device": "27",
+      "inode": "270900",
+      "nlink": 1
+    },
+    "input/official/twse.txt": {
+      "path": "input/official/twse.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "device": "27",
+      "inode": "270902",
+      "nlink": 1
+    },
+    "input/receipts/direct-readback.json": {
+      "path": "input/receipts/direct-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "device": "27",
+      "inode": "270908",
+      "nlink": 1
+    },
+    "input/receipts/extraction-audit.json": {
+      "path": "input/receipts/extraction-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "device": "27",
+      "inode": "270909",
+      "nlink": 1
+    },
+    "requests/ep68.json": {
+      "path": "requests/ep68.json",
+      "bytes": 2189,
+      "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+      "device": "27",
+      "inode": "270928",
+      "nlink": 1
+    },
+    "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+      "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "device": "27",
+      "inode": "270913",
+      "nlink": 1
+    }
+  },
+  "after": {
+    "data": {
+      "path": "data",
+      "bytes": 20,
+      "sha256": "07986327f33fd6665ffdb0fe87dfee2ec063db4262478d7a792d4dac808dc076",
+      "device": "27",
+      "inode": "270957",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/binding.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1525,
+      "sha256": "fb93895ed2da79f6ae53ffb9448956e870f2f47ef5e0e63313711fc21f470bf9",
+      "device": "27",
+      "inode": "270964",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/intent.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/intent.json",
+      "bytes": 390,
+      "sha256": "16daf872844092e0b7afb1f1cb7a43c2a54cd2c40d6639b6e33d52bac244aa2c",
+      "device": "27",
+      "inode": "270965",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/normal-import.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/normal-import.json",
+      "bytes": 1366,
+      "sha256": "70dfd1afb94e662f5c65ec3af4ed36789b6fae1a5482be39c918ec3dbb3fbb65",
+      "device": "27",
+      "inode": "270960",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/pin.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/pin.json",
+      "bytes": 348,
+      "sha256": "7dbe4c72d30005a6d3a6caab407e62726898efa4c62dfdefb54bfea610b706cf",
+      "device": "27",
+      "inode": "270966",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/profile-adoption.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/profile-adoption.json",
+      "bytes": 1510,
+      "sha256": "5f5d0c402d0433fbe33f2ba1a46c26486a7886c192407e6599703c3228522d8c",
+      "device": "27",
+      "inode": "270961",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/registry-snapshot.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/registry-snapshot.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+      "device": "27",
+      "inode": "270963",
+      "nlink": 1
+    },
+    "data.parked/calendar-source-bindings/ep68/year-view.json": {
+      "path": "data.parked/calendar-source-bindings/ep68/year-view.json",
+      "bytes": 4702,
+      "sha256": "092a935d01eeb439429d7240b353606b64011412ff31a5b386565005bfc57d78",
+      "device": "27",
+      "inode": "270962",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "device": "27",
+      "inode": "270916",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "device": "27",
+      "inode": "270917",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "device": "27",
+      "inode": "270918",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "device": "27",
+      "inode": "270919",
+      "nlink": 1
+    },
+    "data.parked/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+      "path": "data.parked/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "device": "27",
+      "inode": "270921",
+      "nlink": 1
+    },
+    "episode-registry.json": {
+      "path": "episode-registry.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+      "device": "27",
+      "inode": "270924",
+      "nlink": 1
+    },
+    "input/official/annual.json": {
+      "path": "input/official/annual.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "device": "27",
+      "inode": "270898",
+      "nlink": 1
+    },
+    "input/official/tpex.html": {
+      "path": "input/official/tpex.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "device": "27",
+      "inode": "270906",
+      "nlink": 1
+    },
+    "input/official/tpex.json": {
+      "path": "input/official/tpex.json",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "device": "27",
+      "inode": "270904",
+      "nlink": 1
+    },
+    "input/official/twse.pdf": {
+      "path": "input/official/twse.pdf",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "device": "27",
+      "inode": "270900",
+      "nlink": 1
+    },
+    "input/official/twse.txt": {
+      "path": "input/official/twse.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "device": "27",
+      "inode": "270902",
+      "nlink": 1
+    },
+    "input/receipts/direct-readback.json": {
+      "path": "input/receipts/direct-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "device": "27",
+      "inode": "270908",
+      "nlink": 1
+    },
+    "input/receipts/extraction-audit.json": {
+      "path": "input/receipts/extraction-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "device": "27",
+      "inode": "270909",
+      "nlink": 1
+    },
+    "requests/ep68.json": {
+      "path": "requests/ep68.json",
+      "bytes": 2189,
+      "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+      "device": "27",
+      "inode": "270928",
+      "nlink": 1
+    },
+    "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+      "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "device": "27",
+      "inode": "270913",
+      "nlink": 1
+    }
+  },
+  "status": "PASS",
+  "mutation": {
+    "data_parent": "regular file"
+  },
+  "error": {
+    "name": "CalendarSourceBindingError",
+    "code": "LOCK_INVALID",
+    "critical": true
+  }
+}

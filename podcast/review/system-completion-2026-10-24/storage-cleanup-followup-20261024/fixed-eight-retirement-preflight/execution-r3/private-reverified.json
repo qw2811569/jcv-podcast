@@ -1,0 +1,11 @@
+{
+  "payload_bytes": 90913,
+  "all16_sha_exact": true,
+  "files": 23,
+  "git_ignored": true,
+  "allocation": {
+    "allocated_bytes": 323584,
+    "inodes": 55
+  },
+  "not_recopied": true
+}

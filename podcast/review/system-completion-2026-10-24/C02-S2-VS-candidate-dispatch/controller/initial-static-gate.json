@@ -1,0 +1,1361 @@
+{
+  "schema": "vs-initial-controller-static-gate/v1",
+  "at": "2026-10-24T13:31:52.229111+00:00",
+  "verdict": "REJECT_ALL_FOUR_INITIAL_CANDIDATES_INCOMPLETE_ORIGINAL_DONE",
+  "scope": "Only static source/native raw/document readback; no product import, tests, probes, Pi, Cloud, recovery or source mutation in this gate turn",
+  "seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "candidate_index_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "tree_is_commit": false,
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "owners": {
+    "V": {
+      "task_id": "task_e_6adcaa9dfa04832385167215d942d8d6",
+      "verdict": "REJECT_INITIAL_RED_AND_INCOMPLETE_ORIGINAL_DONE",
+      "native_full": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/v-native-full.diff",
+        "bytes": 442718,
+        "sha256": "3e977ade2eefe0a9f3e172078bc36affe0a3b4959402aaca850302df8219beef"
+      },
+      "actual_native_file_count": 25,
+      "changed_production": [
+        {
+          "path": "podcast/tools/check-research-mainline-strategy.mjs",
+          "bytes": 24962,
+          "sha256": "c89bae7779a69e7e75fa826f3b77641eb9532a2fe58ba1b7e4569a808cca5d2f",
+          "git_blob": "01077b614b9c936deb8ff392a8c42acd04a9d687",
+          "owner": "V"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "bytes": 58923,
+          "sha256": "d760f6bf3a231bcbe5268196bf4b9115efc5bf643a407048b8c86610c6159a96",
+          "git_blob": "6621820fc0180f04a7e4ab196792cf550ba3ab1b",
+          "owner": "V"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+          "bytes": 85384,
+          "sha256": "2cec61d85ba8b460bf15009aebefce0ff7586df6c1d641d9c9831c5e14b6bbfd",
+          "git_blob": "4e9e241790d5684444af9a2fbb8da748ea9a484d",
+          "owner": "V"
+        },
+        {
+          "path": "podcast/tools/run-research-mainline-job.mjs",
+          "bytes": 8697,
+          "sha256": "a10580e7d9c63665d72f38783de52d7432877447e506e92add828120bfdc6c00",
+          "git_blob": "9f03015058050e7fcd5da48d8d59f6bfbdca8770",
+          "owner": "V"
+        }
+      ],
+      "changed_tests": [
+        {
+          "path": "podcast/tools/run-research-mainline-job.test.mjs",
+          "bytes": 53962,
+          "sha256": "05a39e55066221a7072e8c6b95d7741b6ec98e0cbe811faabffea7986251b031",
+          "git_blob": "b0713ac21634c7f9b3243741ec9610e52a40e7a4",
+          "owner": "V"
+        }
+      ],
+      "unchanged_owned_production": [
+        "podcast/tools/lib/research-mainline-lineage.mjs"
+      ],
+      "unchanged_owned_tests": [
+        "podcast/tools/research-mainline-strategy.test.mjs"
+      ],
+      "author_evidence_files": 20,
+      "execution": {
+        "schema": "v-focused-execution/v1",
+        "runner_pid": 6046,
+        "test_process_pid": 6122,
+        "child_pids_observed": [],
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "podcast/tools/run-research-mainline-job.test.mjs",
+          "podcast/tools/research-mainline-strategy.test.mjs"
+        ],
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "node_version": "v22.22.2",
+        "cwd": "/workspace/jcv-podcast",
+        "start_utc": "2026-10-24T12:57:55.747036+00:00",
+        "end_utc": "2026-10-24T12:57:56.713186+00:00",
+        "start_unix_ns": 1792846675747123838,
+        "end_unix_ns": 1792846676713182663,
+        "duration_monotonic_ns": 966054407,
+        "exit_code": 1,
+        "timeout": null,
+        "cleanup_actions": [],
+        "stdout_bytes": 5868,
+        "stderr_bytes": 0,
+        "footer": [
+          "#     at resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)",
+          "#     at file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.mjs:18:24",
+          "# Node.js v22.22.2",
+          "# Subtest: podcast/tools/run-research-mainline-job.test.mjs",
+          "# tests 22",
+          "# suites 0",
+          "# pass 21",
+          "# fail 1",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 803.174305"
+        ],
+        "run_count": 1
+      },
+      "true_footer": {
+        "tests": 22,
+        "pass": 21,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "footer_raw_lines": {
+        "tests": 148,
+        "pass": 150,
+        "fail": 151,
+        "cancelled": 152,
+        "skipped": 153,
+        "todo": 154
+      },
+      "raw_failure_count": 1,
+      "raw_failure_classification_counts": {},
+      "first_failure_raw_line": 136,
+      "core_evidence_refs": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/README.md",
+          "bytes": 845,
+          "sha256": "82f8e5456e5cb174e99d55966ca3d72608dd1d942fcb4786bab4a091f625a2f8"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/execution.json",
+          "bytes": 1284,
+          "sha256": "9ece4d3a7d47db53745f6cc084feadcacd50fa084c7bcd5b30fb5f6635f6690f"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/focused.stdout",
+          "bytes": 5868,
+          "sha256": "3c755dda1fc86856167cf0ff60b9f8e5e162ee6448c9c38d53ec056cb85cd19c"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/focused.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/effects-census.json",
+          "bytes": 1567,
+          "sha256": "666c3389c916132b68692f6d3cdf92a3841b7915f152d5c47c110a4d431a2964"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/source-before.json",
+          "bytes": 1840,
+          "sha256": "9a89cb5feb8797ad56c7cd112d30326d91c88878cd960a7b871cb1c447da3e32"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/source-after.json",
+          "bytes": 1868,
+          "sha256": "21d88217fd6867ad2e8e40cf34f308d7e94594323173e0c4479a0e504e682018"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/delivery-manifest.json",
+          "bytes": 3224,
+          "sha256": "7b46c6a3b2a6429d0337699150f28625a31854e52dafae516d465969947c1569"
+        }
+      ],
+      "source_version_readback": {
+        "before_manifest_matches_frozen_seed_baseline": true,
+        "before_manifest_is_final_delivered_version": false,
+        "after_and_all_executed_owned_copies_equal_delivered": true,
+        "executed_copy_count": 7,
+        "boundary": "Source-before records pre-edit seed baseline, not final pre-run bytes. Exact final/executed copies and author no-post-run-change claim do not replace the missing final execution-before pin."
+      },
+      "per_effect_two_OS_receipts_delivered": false,
+      "normal_artifact_bundle_persisted": false,
+      "source_accepted": false
+    },
+    "S-A": {
+      "task_id": "task_e_6adcaa9e40348323b03a8b2b93a8a11d",
+      "verdict": "REJECT_INITIAL_RED_AND_INCOMPLETE_ORIGINAL_DONE",
+      "native_full": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/s-a-native-full.diff",
+        "bytes": 367112,
+        "sha256": "066d4b588afd333f3e23e396d5d42e8965a31578922e41326448e874b235bb0c"
+      },
+      "actual_native_file_count": 23,
+      "changed_production": [
+        {
+          "path": "podcast/tools/check-market-pack.mjs",
+          "bytes": 41721,
+          "sha256": "8e0e89e5543230aaa4da976e372540699e84d607d8b36167c6ec3f3fb1241c6c",
+          "git_blob": "42672af4f7656254788c8880af85aa80623831ae",
+          "owner": "S-A"
+        },
+        {
+          "path": "podcast/tools/collect-editorial-intake.mjs",
+          "bytes": 31427,
+          "sha256": "aa1ddc9987a28e63c3b7cd8b89a0df6c814468f5736f80866047d34385c2531c",
+          "git_blob": "9d1ce75c0f65bec1ff522a82e6c5c3e3d6874010",
+          "owner": "S-A"
+        },
+        {
+          "path": "podcast/tools/collect-market-pack.mjs",
+          "bytes": 40716,
+          "sha256": "c04a6d64ef55f629f65b167c932029bc811b84f0736012bf8d6e181e34c38cb5",
+          "git_blob": "32a898065efd887efda97bf13aef5057052a3dd1",
+          "owner": "S-A"
+        },
+        {
+          "path": "podcast/tools/promote-draft.mjs",
+          "bytes": 6095,
+          "sha256": "c4fee39f0ecb1ac6ac2df67bee2a09df9f756c836794d95d6c18111c8c9117b9",
+          "git_blob": "71ec3ac34f31a557073cf9f1a87a50bbe9b478f4",
+          "owner": "S-A"
+        }
+      ],
+      "changed_tests": [],
+      "unchanged_owned_production": [
+        "podcast/tools/lib/editorial-intake.mjs",
+        "podcast/tools/check-editorial-intake.mjs"
+      ],
+      "unchanged_owned_tests": [
+        "podcast/tools/recording-market-pack.test.mjs",
+        "podcast/tools/collect-editorial-intake.test.mjs",
+        "podcast/tools/lib/editorial-intake.test.mjs",
+        "podcast/tools/check-editorial-intake.test.mjs"
+      ],
+      "author_evidence_files": 19,
+      "execution": {
+        "schema": "s-a-focused-execution/v1",
+        "runner": "native task checkout",
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "podcast/tools/recording-market-pack.test.mjs",
+          "podcast/tools/collect-editorial-intake.test.mjs",
+          "podcast/tools/lib/editorial-intake.test.mjs",
+          "podcast/tools/check-editorial-intake.test.mjs"
+        ],
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "node_version": "v22.22.2",
+        "cwd": "/workspace/jcv-podcast",
+        "runner_pid": 6517,
+        "test_runner_pid": 6682,
+        "child_pids": "not separately observable from parent after exit",
+        "started_utc": "2026-10-24T12:58:04.460013+00:00",
+        "ended_utc": "2026-10-24T12:58:09.388587+00:00",
+        "started_ns": 1792846684460011478,
+        "ended_ns": 1792846689388582500,
+        "duration_ns": 4928571022,
+        "exit_code": 1,
+        "timeout": false,
+        "cleanup_actions": [],
+        "stdout_bytes": 16933,
+        "stderr_bytes": 0,
+        "footer": [
+          "    Test.run (node:internal/test_runner/test:1101:12)",
+          "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+          "  ...",
+          "1..67",
+          "# tests 67",
+          "# suites 0",
+          "# pass 66",
+          "# fail 1",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4757.68389"
+        ],
+        "normal_missing": [
+          "No live official financial API invocation was authorized or performed.",
+          "No accepted K2 binding normal package was available; normal B/G/companion public-chain artifacts remain pending Root integration."
+        ],
+        "first_red_stop": true
+      },
+      "true_footer": {
+        "tests": 67,
+        "pass": 66,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "footer_raw_lines": {
+        "tests": 449,
+        "pass": 451,
+        "fail": 452,
+        "cancelled": 453,
+        "skipped": 454,
+        "todo": 455
+      },
+      "raw_failure_count": 1,
+      "raw_failure_classification_counts": {},
+      "first_failure_raw_line": 399,
+      "core_evidence_refs": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/README.md",
+          "bytes": 853,
+          "sha256": "244ac0b03307deb4b9e7d3c0845c6a0e16ca441ef3af2322cc3952429dfe9591"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/execution.json",
+          "bytes": 1567,
+          "sha256": "6bc0eb6d2ede1eaa3bbaf050043072ac6d7cc2aefd48ed540a7b58b04d646c96"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/focused.stdout",
+          "bytes": 16933,
+          "sha256": "effe0105e7942cb89e0583feeba18d89ec1a92062043bf8d95e9a29d60441b46"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/focused.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/effects-census.json",
+          "bytes": 1372,
+          "sha256": "781b6467a9f4a6b64de980d9cd62c49e55f3442abb20ce5038697f6ff580928b"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/source-before.json",
+          "bytes": 1874,
+          "sha256": "981740aa903c67c7f14fca0ec53d6ef5c4294a39bb6ebdde8fe3f9b548d7b8c1"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/source-after.json",
+          "bytes": 1849,
+          "sha256": "287c025a5e932e57c3d2cf442633ff1f606913e8ddd82db64ee23a05db616832"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/delivery-manifest.json",
+          "bytes": 4410,
+          "sha256": "785bf355630ef95423409c3d61ccd977d757ab75640c1e6deddc9712510161cb"
+        }
+      ],
+      "source_version_readback": {
+        "before_manifest_matches_frozen_seed_baseline": true,
+        "before_manifest_is_final_delivered_version": false,
+        "after_and_all_executed_owned_copies_equal_delivered": true,
+        "executed_copy_count": 10,
+        "boundary": "Source-before records pre-edit seed baseline, not final pre-run bytes. Exact final/executed copies and author no-post-run-change claim do not replace the missing final execution-before pin."
+      },
+      "per_effect_two_OS_receipts_delivered": false,
+      "normal_artifact_bundle_persisted": false,
+      "source_accepted": false
+    },
+    "S-B": {
+      "task_id": "task_e_6adcaa9e4d088323ad76ff779ea9b43e",
+      "verdict": "REJECT_INITIAL_RED_AND_INCOMPLETE_ORIGINAL_DONE",
+      "native_full": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/s-b-native-full.diff",
+        "bytes": 588211,
+        "sha256": "5900a5692ba3b9b3f6c1eb38401ca3beaf1d523b15ad01edb2c0d7b78eee1be3"
+      },
+      "actual_native_file_count": 22,
+      "changed_production": [
+        {
+          "path": "podcast/tools/prepare-reveal-inputs.mjs",
+          "bytes": 13911,
+          "sha256": "05548f98ac235dec5add43feb1d5db697192965100cb8d317b225a9d7c118799",
+          "git_blob": "7172473df8afe56cb17758f9dfc44d1d6584b023",
+          "owner": "S-B"
+        },
+        {
+          "path": "podcast/tools/run-podcast-release-job.mjs",
+          "bytes": 9996,
+          "sha256": "4b50e181b43cfdee913915ff235a12b5de99259914ce52e7b2017b742a31aa37",
+          "git_blob": "060084f091af54be5dacf7d7fc02e0d43f727eed",
+          "owner": "S-B"
+        },
+        {
+          "path": "podcast/tools/run-slot.mjs",
+          "bytes": 54081,
+          "sha256": "1acb29937564f4eccd61fd8ab1954b70b819f6820fc6103dcbf66c25ddd12850",
+          "git_blob": "b0d587755408bb7da8b97beee6278ec706eb6b36",
+          "owner": "S-B"
+        },
+        {
+          "path": "podcast/tools/scan_biaotai.py",
+          "bytes": 320104,
+          "sha256": "efb94f8e6e40737143cc93b1e103880b82c0ab53d94b14baf2160efa4f099f46",
+          "git_blob": "688f40468f0c958b861e66826243f78dda5e5ae6",
+          "owner": "S-B"
+        }
+      ],
+      "changed_tests": [],
+      "unchanged_owned_production": [],
+      "unchanged_owned_tests": [
+        "podcast/tools/run-slot.test.mjs",
+        "podcast/tools/prepare-reveal-inputs.test.mjs",
+        "podcast/tools/run-podcast-release-job.test.mjs"
+      ],
+      "author_evidence_files": 18,
+      "execution": {
+        "schema": "s-b-focused-execution/v1",
+        "runner_pid": 5950,
+        "child_pid": 6026,
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "podcast/tools/run-slot.test.mjs",
+          "podcast/tools/prepare-reveal-inputs.test.mjs",
+          "podcast/tools/run-podcast-release-job.test.mjs"
+        ],
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "version": "v22.22.2",
+        "cwd": "/workspace/jcv-podcast",
+        "utc_start": "2026-10-24T12:57:45.672469+00:00",
+        "utc_end": "2026-10-24T12:58:43.903291+00:00",
+        "start_ns": "1792846665672586923",
+        "end_ns": "1792846723903231647",
+        "elapsed_ns": "58259818735",
+        "exit_code": 1,
+        "timeout": null,
+        "cleanup_actions": [],
+        "stdout": {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/focused.stdout",
+          "bytes": 19478
+        },
+        "stderr": {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/focused.stderr",
+          "bytes": 0
+        },
+        "footer": [
+          "  ...",
+          "1..77",
+          "# tests 77",
+          "# suites 0",
+          "# pass 76",
+          "# fail 1",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 58066.423135"
+        ]
+      },
+      "true_footer": {
+        "tests": 77,
+        "pass": 76,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "footer_raw_lines": {
+        "tests": 511,
+        "pass": 513,
+        "fail": 514,
+        "cancelled": 515,
+        "skipped": 516,
+        "todo": 517
+      },
+      "raw_failure_count": 1,
+      "raw_failure_classification_counts": {},
+      "first_failure_raw_line": 9,
+      "core_evidence_refs": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/README.md",
+          "bytes": 1415,
+          "sha256": "132b4a47affca9241a7fb6141a9def484e085b5fe97caeffa5b4ca436e935955"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/execution.json",
+          "bytes": 1189,
+          "sha256": "db3c16ed48527e37291a5d55e3615840c0bcbf31bdb7d49e720179cf83f3c710"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/focused.stdout",
+          "bytes": 19478,
+          "sha256": "101cab1cdf4a8daed011fb4a941b38806791ff1033ddfef8b02d65c6ca968593"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/focused.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/effects-census.json",
+          "bytes": 1518,
+          "sha256": "2d3122af5cd5c01c9844f2b4b9aa6dd63c2d96341af7840f5a54e9426649b62e"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/source-before.json",
+          "bytes": 2060,
+          "sha256": "8776649921e82573be84f5c8587f4da96118374ec4fefed4c02c8246a7f93d39"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/source-after.json",
+          "bytes": 2037,
+          "sha256": "8cdc5a8b1b60ffa02dab57168c83ef9405ed251cf194d0977daaad5563d91ba6"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/delivery-manifest.json",
+          "bytes": 3899,
+          "sha256": "2b32b693b798a92711ea39ef57e8c1a6c9bf05368932409cc588a6d5af61c50e"
+        }
+      ],
+      "source_version_readback": {
+        "before_manifest_matches_frozen_seed_baseline": true,
+        "before_manifest_is_final_delivered_version": false,
+        "after_and_all_executed_owned_copies_equal_delivered": true,
+        "executed_copy_count": 7,
+        "boundary": "Source-before records pre-edit seed baseline, not final pre-run bytes. Exact final/executed copies and author no-post-run-change claim do not replace the missing final execution-before pin."
+      },
+      "per_effect_two_OS_receipts_delivered": false,
+      "normal_artifact_bundle_persisted": false,
+      "source_accepted": false
+    },
+    "S-C": {
+      "task_id": "task_e_6adcaa9d7df483238b67ac969ed7753e",
+      "verdict": "REJECT_INITIAL_RED_AND_INCOMPLETE_ORIGINAL_DONE",
+      "native_full": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/s-c-native-full.diff",
+        "bytes": 396764,
+        "sha256": "59349da60a8c5a2b38f66f54c548c4b8bcbce0f92ff5b354e56d0d501d2775df"
+      },
+      "actual_native_file_count": 17,
+      "changed_production": [
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "bytes": 19907,
+          "sha256": "922c6359882ec9de8c68e00e61d993c907635bbfec112498f56cd95b28078399",
+          "git_blob": "5f74bb51f1131286acec555ceeb5d958c7f06bd5",
+          "owner": "S-C"
+        },
+        {
+          "path": "podcast/tools/post-close-trigger.sh",
+          "bytes": 56253,
+          "sha256": "c5c30bd14eee0a965bbd3015007352126b530b378ab9ea12f8a917a52a230da9",
+          "git_blob": "75b2d14a68377db581d6397c02f396383d26fef0",
+          "owner": "S-C"
+        }
+      ],
+      "changed_tests": [
+        {
+          "path": "podcast/tools/check-post-close-witness.test.mjs",
+          "bytes": 7589,
+          "sha256": "fd1a1e3f0d67b7fa08789271747ed0d685be8a469ad960f1f7f0dfcdd91a0e62",
+          "git_blob": "6f0f8695405c9fb6c551bf6a46a8d53bd37454a9",
+          "owner": "S-C"
+        }
+      ],
+      "unchanged_owned_production": [],
+      "unchanged_owned_tests": [
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/post-close-producer-lock.test.mjs"
+      ],
+      "author_evidence_files": 14,
+      "execution": {
+        "schema": "s-c-focused-execution/v1",
+        "runner_pid": 5953,
+        "test_process_pid": 6029,
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "podcast/tools/post-close-trigger.test.mjs",
+          "podcast/tools/post-close-producer-lock.test.mjs",
+          "podcast/tools/check-post-close-witness.test.mjs"
+        ],
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "version": "v22.22.2",
+        "cwd": "/workspace/jcv-podcast",
+        "utc_start": "2026-10-24T12:58:08Z",
+        "utc_end": "2026-10-24T12:58:24Z",
+        "start_ns": "1792846688666927326",
+        "end_ns": "1792846704550284116",
+        "elapsed_ns": "15883356790",
+        "exit_code": 1,
+        "timeout": null,
+        "cleanup_action": "Popen communicate completed; node:test owns fixture cleanup",
+        "stdout_bytes": 136390,
+        "stderr_bytes": 0,
+        "footer": [
+          "    Test.run (node:internal/test_runner/test:1101:12)",
+          "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+          "  ...",
+          "1..117",
+          "# tests 117",
+          "# suites 0",
+          "# pass 17",
+          "# fail 100",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 15682.179459"
+        ]
+      },
+      "true_footer": {
+        "tests": 117,
+        "pass": 17,
+        "fail": 100,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "footer_raw_lines": {
+        "tests": 3010,
+        "pass": 3012,
+        "fail": 3013,
+        "cancelled": 3014,
+        "skipped": 3015,
+        "todo": 3016
+      },
+      "raw_failure_count": 100,
+      "raw_failure_classification_counts": {
+        "NODE_SYNTAX": 8,
+        "OTHER_ASSERTION": 17,
+        "BASH_SYNTAX": 75
+      },
+      "first_failure_raw_line": 3,
+      "core_evidence_refs": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/README.md",
+          "bytes": 765,
+          "sha256": "72d2de97758598be407e917684820d4ef3b02740b7b007fde4b5debd8be49a3a"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/execution.json",
+          "bytes": 1178,
+          "sha256": "ced1b6e0ab5a2e3095e71c7e844dc7c8e83f47d7459a816ab4a234a3bb37aadd"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/focused.stdout",
+          "bytes": 136390,
+          "sha256": "275e0da4b40a438c8f4c4a7c274aa50ed13f36791d7ef67c7164bd26b4b4cf36"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/focused.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/effects-census.json",
+          "bytes": 1003,
+          "sha256": "b3422901122432ffd2f12d0ac402844f4bfc2689f6a3f4900194c4a9b07bde84"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/source-before.json",
+          "bytes": 1018,
+          "sha256": "ebf96cf083a4b99badde76c7b78d188f1c5ed1d4dcfb224a57451147bdac5eb4"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/source-after.json",
+          "bytes": 2633,
+          "sha256": "71d2d35d43e6b47514718c07b35de43ff1e2e7f7de1756bc9ce2040d91332fb9"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-C-source/delivery-manifest.json",
+          "bytes": 3075,
+          "sha256": "d9cbc60003eadc522842d1d35f0ce382a40cb8ba0eeb3744203107ad97f53f7e"
+        }
+      ],
+      "source_version_readback": {
+        "before_manifest_matches_frozen_seed_baseline": true,
+        "before_manifest_is_final_delivered_version": false,
+        "after_and_all_executed_owned_copies_equal_delivered": true,
+        "executed_copy_count": 5,
+        "boundary": "Source-before records pre-edit seed baseline, not final pre-run bytes. Exact final/executed copies and author no-post-run-change claim do not replace the missing final execution-before pin."
+      },
+      "per_effect_two_OS_receipts_delivered": false,
+      "normal_artifact_bundle_persisted": false,
+      "source_accepted": false
+    }
+  },
+  "findings": [
+    {
+      "id": "V-FIRST-RED",
+      "owner": "V",
+      "classification": "ENVIRONMENT_IMPORT_SETUP",
+      "observation": "Actual raw lines128-145: PODCAST_WORKSPACE_ROOT_UNSET at CLI module initialization. Strategy21 pass; job file did not load, including its newly added transport test. This is no dynamic product-guard verdict.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/run-research-mainline-job.mjs",
+          "lines": [
+            18
+          ],
+          "line_sha256": [
+            "065529cd0802aea468075811db4a97e0a1d7adb40a2649725d7b95c8f7c17885"
+          ],
+          "literal": "const WORKSPACE_ROOT = resolveWorkspaceRoot"
+        }
+      ]
+    },
+    {
+      "id": "V-F31-PORTS",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "Added initial refresh/startGuard/commit leaf does not cover each prompt/reservation/state/resume/adoption/stop write after waits. Examples remain raw writes/renames outside final leaf. F31 actual per-stage/attempt and typed catch obligations remain.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            640
+          ],
+          "line_sha256": [
+            "e3cc8f00b1b16d7bcc62f49e4efdd9d2a41f1f53d63f7a6eec198254f6924452"
+          ],
+          "literal": "fs.mkdirSync(contained(root, paths.dir)"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            677
+          ],
+          "line_sha256": [
+            "df06610ab00175e36d0b141f79b64c0486a4eda0e0bef16765720a4b72e21be5"
+          ],
+          "literal": "state.runs.push("
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            671
+          ],
+          "line_sha256": [
+            "7ec9f02f8f07870967f95af4354ad8796a5a8cfb7cd2004c2180b7bd36f9e3c2"
+          ],
+          "literal": "commit-journal-rolled-back-"
+        }
+      ]
+    },
+    {
+      "id": "V-TYPED-NO-ROLLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "observation": "commitIssuance catch does not rethrow CalendarSourceBindingError before rollback/journal classification. It can convert source rejection into CHECKER_REJECTED_ROLLED_BACK/RECOVERY_REQUIRED and caller stop(), contrary to original typed/no-business-write requirement.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            1000
+          ],
+          "line_sha256": [
+            "94ef6038080135427b5275cd8d56fd9134518423be3b0b348eec2afa3060f7db"
+          ],
+          "literal": "// Undo only bytes we wrote ourselves"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            1006
+          ],
+          "line_sha256": [
+            "abaf6e2dc7eaaa4b3df13cdd38de0ab61a3d5e96e2fd37c36368dad4433a3d3a"
+          ],
+          "literal": "phase: clean ? 'ROLLED_BACK'"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            938
+          ],
+          "line_sha256": [
+            "b905616bd76b04c16eea808a70f955a2f74455a852b924b4344821d1ebb1d204"
+          ],
+          "literal": "return stop(commit.status, commit)"
+        }
+      ]
+    },
+    {
+      "id": "V-BOUND-FALLBACK",
+      "owner": "V",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "observation": "calendarSourceContext reads optional PIN then immediately returns null when flags are absent, even for a valid owned PIN; public runResearchMainlineJob also accepts null without the required bound-target dispatch. Already-issued/resume/inputs/check paths lack full source routing. Missing flags cannot bless bound legacy writing.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/run-research-mainline-job.mjs",
+          "lines": [
+            63
+          ],
+          "line_sha256": [
+            "115339292edee8583294499f22609a6ae53f920df9b497425af3d7e0047439f1"
+          ],
+          "literal": "required: Boolean(args.calendarSource)"
+        },
+        {
+          "path": "podcast/tools/run-research-mainline-job.mjs",
+          "lines": [
+            64
+          ],
+          "line_sha256": [
+            "0a4a0db4c9397a8f8ddbf4cc3873f6a88dad3f7a399b2f7027e2b55c2d349531"
+          ],
+          "literal": "if (!args.calendarSource) return null"
+        }
+      ]
+    },
+    {
+      "id": "V-V4-READER",
+      "owner": "V",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "V adds the v4 calendar_source field, but the unchanged issuance calendar loader accepts only v2/v3 and returns null for v4; checker still calls it. Original own-B/G v4 calendar/lineage dispatch and legal seq9 STOCK/full checker are not closed. Pure validator is passed issuance.calendar_source itself, so that equality alone is not private-handle authority.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+          "lines": [
+            118
+          ],
+          "line_sha256": [
+            "47a9c11a1f009b67a89171734ba74d6b048fe2dab845d4501965ac3a1791cfea"
+          ],
+          "literal": "if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3]"
+        },
+        {
+          "path": "podcast/tools/lib/research-mainline-job.mjs",
+          "lines": [
+            922
+          ],
+          "line_sha256": [
+            "f8b33257dcf828eba6409ff0153c71712a5946433643a306fd724ffb300d7c4b"
+          ],
+          "literal": "calendarSource: issuance.calendar_source ?? null"
+        }
+      ]
+    },
+    {
+      "id": "A-FIRST-RED",
+      "owner": "S-A",
+      "classification": "COPIED_FIXTURE_CLOSURE_SETUP",
+      "observation": "Raw399-443: legacy promote fixture omits newly imported tools/lib/calendar-source-binding.mjs and gets ERR_MODULE_NOT_FOUND. 66/67 existing tests do not prove the new bound public chain; all four owned test files are unchanged.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/promote-draft.mjs",
+          "lines": [
+            16
+          ],
+          "line_sha256": [
+            "ad1e2b603e95ffa2d4d8daa5ccb5891556a9ff8cdf231e25df4d9d7004e6916d"
+          ],
+          "literal": "from './lib/calendar-source-binding.mjs'"
+        }
+      ]
+    },
+    {
+      "id": "A-CHECKED-PAIR",
+      "owner": "S-A",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "observation": "No payload+sidecar byte pins are saved before execFileSync checker. Final leaf reads the then-current pair and verifies its internal fields, rather than equality to the exact pair checked outside leaf. A changed mutually consistent pair can replace checked bytes undetected by this comparison.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/promote-draft.mjs",
+          "lines": [
+            53
+          ],
+          "line_sha256": [
+            "e4658ae1cacbab3a23f88b6e6b998dc3a6fc4449b1c34e4ffbdff97e00bd8d6e"
+          ],
+          "literal": "const out = execFileSync("
+        },
+        {
+          "path": "podcast/tools/promote-draft.mjs",
+          "lines": [
+            67
+          ],
+          "line_sha256": [
+            "399f9e61198d331cf038c53387ba4a691a0b79051c91be33eb561b7eacd51032"
+          ],
+          "literal": "const payload = fs.readFileSync(draft)"
+        },
+        {
+          "path": "podcast/tools/promote-draft.mjs",
+          "lines": [
+            68
+          ],
+          "line_sha256": [
+            "b2bd38592e62dc3cbe21cb9d21d36d055aebeba0f1b63e22736a52e8103b9a77"
+          ],
+          "literal": "const companionRaw = fs.readFileSync(sidecarPath)"
+        }
+      ]
+    },
+    {
+      "id": "A-RESIDUE-INTAKE",
+      "owner": "S-A",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "Bound dispatch depends only on supplied flags/ACTIVE_CALENDAR_HANDLE; owned B/sidecar residue without flags can use legacy paths. Editorial pure builder and checker are unchanged, so bound own-B/G/companion/session interpretation remains missing. Per-phase pre-recovery mkdir and other actual ports need original final-fresh review, not one outer helper label.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/collect-editorial-intake.mjs",
+          "lines": [
+            685
+          ],
+          "line_sha256": [
+            "059fe4d700737fd314f3f032ff9c33e8119537db4141c2da86f9759db2bb906b"
+          ],
+          "literal": "if (options.sourceJson) {"
+        },
+        {
+          "path": "podcast/tools/collect-editorial-intake.mjs",
+          "lines": [
+            30
+          ],
+          "line_sha256": [
+            "9e9d5bf7eb70da07462fbc3bd9de087284331695a1c6d8f48e415dc8f5f3deb6"
+          ],
+          "literal": "let ACTIVE_CALENDAR_HANDLE = null"
+        },
+        {
+          "path": "podcast/tools/collect-editorial-intake.mjs",
+          "lines": [
+            396,
+            578
+          ],
+          "line_sha256": [
+            "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28",
+            "2a2935c89db0009afc9b35e8ce3ffa2fc9eba68908be4edeedbfba6b10102d28"
+          ],
+          "literal": "fs.mkdirSync(episodeDir, { recursive: true })"
+        }
+      ]
+    },
+    {
+      "id": "B-FIRST-RED",
+      "owner": "S-B",
+      "classification": "COPIED_FIXTURE_CLOSURE_SETUP",
+      "observation": "Raw9-55: existing reveal integration fixture launches check-definition-lock.mjs without lib/friday-copy-amendment.mjs; ERR_MODULE_NOT_FOUND. This raw does not reach the new normal bound scanner/release ports. All three owned tests are unchanged.",
+      "source_anchors": []
+    },
+    {
+      "id": "B-NO-MUTATING-PORT",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "runSlotShellGuarded unconditionally throws BOUND_CHILD_PORT_REQUIRED for every mutating run. F07 actual first/final Python starts and computed child iteration, F08 promote/marker/manifest/register/restore, and normal release are not implemented by a safe refusal. No normal success is claimed by this gate.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/run-slot.mjs",
+          "lines": [
+            1217
+          ],
+          "line_sha256": [
+            "c8c979b2e741d68669cc9966e74f5c7a7af4dcfbfbe233be19f2558d35055204"
+          ],
+          "literal": "const error = new Error('BOUND_CHILD_PORT_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "B-SCANNER",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "--owned-stage redirects some paths, but adds no real pinned Node verifier/context seam, complete minimal input view or Node canonical promotion groups. It resolves stage before is_symlink check, and seeds history/ledger from canonical __file__ neighbors without the required source governance. No real Python normal evidence was delivered.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/scan_biaotai.py",
+          "lines": [
+            5947
+          ],
+          "line_sha256": [
+            "c1d8562ea49e7cc3baf66c3095056e10f8f7062e4073980b22092778444d3319"
+          ],
+          "literal": "if args.owned_stage is not None:"
+        },
+        {
+          "path": "podcast/tools/scan_biaotai.py",
+          "lines": [
+            5948
+          ],
+          "line_sha256": [
+            "f8f8c838f8fb972362ffb0eeae87f07edd306ba296a1c73a6024382e0017ccda"
+          ],
+          "literal": "stage = args.owned_stage.resolve()"
+        }
+      ]
+    },
+    {
+      "id": "B-CONTEXT-TRANSPORT",
+      "owner": "S-B",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "observation": "Release guardedCli parses context episode/date but CLI calls runReleaseGuarded with root+descriptor only, omitting those asserted context fields. Release guardedContext does not compare descriptor generation to handle generation. Reveal parses selectionDate but prepareRevealInputs does not consume it, and only compares B source_profile/range for bank identity; matching full bound refs/context remain unproved.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/run-podcast-release-job.mjs",
+          "lines": [
+            153
+          ],
+          "line_sha256": [
+            "172a64e8385872ccd635ef4e49bf9f291628b47a43e6838d0925916ec34686fc"
+          ],
+          "literal": "await runReleaseGuarded({ root: guarded.root, calendarSource: guarded.descriptor })"
+        },
+        {
+          "path": "podcast/tools/prepare-reveal-inputs.mjs",
+          "lines": [
+            179
+          ],
+          "line_sha256": [
+            "829ba72013c617ae12097f3063ddf230da61fd2c97438a700abff54a2cc05393"
+          ],
+          "literal": "'--selection-date': 'selectionDate'"
+        }
+      ]
+    },
+    {
+      "id": "B-TYPED-FALLBACK",
+      "owner": "S-B",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "CLI selects guarded branch solely on --calendar-source-json; absent context/residue can still reach old synchronous mutating path. mainGuarded flattens critical errors into generic message/exit2 without full name/code/critical/cause receipt; original typed and no-blind-restore paths are unproved.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/run-slot.mjs",
+          "lines": [
+            1349
+          ],
+          "line_sha256": [
+            "0233654d38b076a7a47d2399a1d3d9a1d347eb99d2d04483f0c66effba40cc38"
+          ],
+          "literal": "const guarded = process.argv.includes('--calendar-source-json')"
+        },
+        {
+          "path": "podcast/tools/run-slot.mjs",
+          "lines": [
+            1322,
+            1334
+          ],
+          "line_sha256": [
+            "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e",
+            "87ba59613ba3024dda11dd95f24044556f7487a7c1c0d8047ec29b285f95b53e"
+          ],
+          "literal": "RUN-SLOT ERROR: ${error.message}"
+        }
+      ]
+    },
+    {
+      "id": "C-FIRST-NODE-SYNTAX",
+      "owner": "S-C",
+      "classification": "DYNAMIC_PRODUCT_SYNTAX_RED",
+      "observation": "Raw10-14: check-post-close-witness.mjs:373 for-await is inside ordinary non-async function main(), yielding SyntaxError: Unexpected reserved word. Both newly added bound writer tests FAIL (raw400/451). No normal Node writer success occurred.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            368
+          ],
+          "line_sha256": [
+            "dcda4323d9cfb52b5202bee29219fb95d7c5c9b0cafe72af05fcdd4ad13ada56"
+          ],
+          "literal": "function main() {"
+        },
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            373
+          ],
+          "line_sha256": [
+            "2fa5994f4f238828e96a771ec3d1e07a96bc354968cd09d386ccc2a9b16636e5"
+          ],
+          "literal": "for await (const chunk of process.stdin)"
+        }
+      ]
+    },
+    {
+      "id": "C-SHELL-HEREDOC",
+      "owner": "S-C",
+      "classification": "DYNAMIC_BASH_SYNTAX_RED_AND_STATIC_SECOND_HEREDOC_DEFECT",
+      "observation": "write_witness is inserted inside the old Python heredoc and reuses PY delimiter; raw shell failure is line153 unexpected token ), before collector. write_preclose_receipt is likewise embedded in PRECLOSE_RECEIPT_PY text. Do not call the actual shell raw a Python SyntaxError; second embedded Python defect is static, not independently executed.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/post-close-trigger.sh",
+          "lines": [
+            132
+          ],
+          "line_sha256": [
+            "ce4bc2990738c3335f2490cb5b427f4f35fdba7267ba33b046fc2e985b9bc60f"
+          ],
+          "literal": "write_witness() {"
+        },
+        {
+          "path": "podcast/tools/post-close-trigger.sh",
+          "lines": [
+            306
+          ],
+          "line_sha256": [
+            "29ecbd833974821ba72cc49307cde9bae63e57572383b118b6ed86ef1170f2ab"
+          ],
+          "literal": "write_preclose_receipt() {"
+        }
+      ]
+    },
+    {
+      "id": "C-PAIR",
+      "owner": "S-C",
+      "classification": "STATIC_PRODUCT_DEFECT",
+      "observation": "Stage companion is only checked for closed keys. Its raw bytes/semantic fields are not validated against payload/B and are not re-read in the final leaf. The canonical companion is regenerated rather than verifying the same checked raw pair; independent phase/exit and preclose time semantic coverage is also incomplete.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            144
+          ],
+          "line_sha256": [
+            "7a727dec33141bed87cadf593710b0227572430f6339188bd2b38d3cf4df56ab"
+          ],
+          "literal": "const checkedComp = JSON.parse(fs.readFileSync(stageCompFile))"
+        },
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            145
+          ],
+          "line_sha256": [
+            "0e3ba34d28b56119a8e53689def250e3a40db6f6b3c4722c83a3e933428ca372"
+          ],
+          "literal": "exactKeys(checkedComp,"
+        },
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            152
+          ],
+          "line_sha256": [
+            "782f74ebdc997fefe3b976c49901c89b523a5f996234a8bd1a5da0d2343ef428"
+          ],
+          "literal": "atomicReplace(sidecar,"
+        }
+      ]
+    },
+    {
+      "id": "C-READER-RESIDUE-CHILDREN",
+      "owner": "S-C",
+      "classification": "STATIC_INCOMPLETE",
+      "observation": "--check parses the new flags but still invokes original validateCurrentPostCloseWitness without bound-source verification. Shell BOUND_WITNESS_WRITER depends only on extra argv, not owned residue; context is forwarded only to the two writer branches in this delta, not all true collector/slot/release children. Preserve original C14 and finish every original phase/catch/resume rather than two tests.",
+      "source_anchors": [
+        {
+          "path": "podcast/tools/check-post-close-witness.mjs",
+          "lines": [
+            382
+          ],
+          "line_sha256": [
+            "d52b0cd3f94278ad3737b9019ac9fc8eb1bf2fb2d3a0bf6e74aaec51379e6122"
+          ],
+          "literal": "const result = validateCurrentPostCloseWitness(options)"
+        },
+        {
+          "path": "podcast/tools/post-close-trigger.sh",
+          "lines": [
+            62
+          ],
+          "line_sha256": [
+            "37813b3c156567608bc341d4ac455a807fc5a7f6515cb71b88c3572124a59a18"
+          ],
+          "literal": "CALENDAR_CONTEXT_ARGS=(\"${@:2}\")"
+        }
+      ]
+    },
+    {
+      "id": "ALL-EVIDENCE",
+      "owner": "ALL",
+      "classification": "PROOF_INCOMPLETE",
+      "observation": "Effects censuses are summary/pending declarations, not per-actual-port before/after/inode/error/callback/PID/barrier evidence. No complete normal artifact bundle or two independent OS drift receipts was delivered. source-before is seed baseline rather than final execution version. Some nextMutation=0 labels and source-complete/normal wording lack their required runtime receipts; do not promote them to PASS.",
+      "source_anchors": []
+    }
+  ],
+  "mechanical_protection": {
+    "native87_physical_index_blob_and_author_originals_exact": true,
+    "required539_match_with_only_named_native_owner_overlays": true,
+    "original_native72_exact": true,
+    "legacy_four_whole_declaration_bodies_exact": true,
+    "helper_remains_original34204_4d64": true,
+    "HEAD_and_index_unchanged": true,
+    "actual_modified_production_count": 14,
+    "actual_modified_test_count": 2,
+    "native_author_evidence_count": 71
+  },
+  "remaining_original_owners": {
+    "M": {
+      "source_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/run-cowork-handoff.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs",
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs",
+        "podcast/tools/promote-audience-brief.mjs",
+        "podcast/tools/promote-friday-events.mjs",
+        "podcast/tools/lib/audience-brief-revision.mjs",
+        "podcast/tools/collect-candidate-financials.mjs"
+      ],
+      "F_rows": [
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19"
+      ],
+      "minimum_effect_groups": 21,
+      "dependencies": [
+        "K fixed source API; acceptance remains held",
+        "true S inputs on same integrated tree",
+        "same-subject legal V issuance for P1 normal"
+      ],
+      "required_hunks": {
+        "podcast/tools/lib/trading-checkpoint.mjs": "Source-aware checkpoint reader/normal writer dispatch, same effective calendar view, final per-write leaf only; preserve old checkpoint contract.",
+        "podcast/tools/run-cowork-handoff.mjs": "Carry exact bound context to material/brief/promote children, recheck at each own receipt/state write; no fresh read cached across runner wait.",
+        "podcast/tools/prepare-cowork-materials.mjs": "F13 mandatory output isolation: derive minimal pinned input view in owned attempt root; run existing async financial/history/doc/news producers only there; after awaits final full-ref leaf publishes each intended canonical port/receipt with consumed checks. Never wrap entire async producer.",
+        "podcast/tools/build-cowork-brief.mjs": "Both research and writing brief builders bind required input receipts plus source_policy B/G and same dates; final synchronous write leaf. Preserve C04 event-runtime authority.",
+        "podcast/tools/check-cowork-brief.mjs": "All new-profile critical B/G errors fail closed before optional context projections; old schemas/legacy branch unchanged.",
+        "podcast/tools/lib/podcast-source-freeze.mjs": "Freeze source/method snapshot groups under final source leaf after author outer guard; previous consumed B/G immutable. No wrapper around model wait and no ambient late docs adoption.",
+        "podcast/tools/run-podcast-author-job.mjs": "Actual F16 context write at authorContext(...) -> atomic(contextPath) and brief atomic; unchanged pure library already projects full brief. Fresh state/budget/write groups. runAuthorChild has its OWN direct spawn(:191), not lib/run-child: install startGuard at that real syscall too. Old C06 accounting/rollback only for own transaction.",
+        "podcast/tools/promote-audience-brief.mjs": "Existing checkpoint outer then leaf around synchronous canonical promotion, consumed ownership and source/target B checks.",
+        "podcast/tools/promote-friday-events.mjs": "Existing event writer ownership then leaf for canonical pair plus source companion, all C04 exact original checks retained.",
+        "podcast/tools/lib/audience-brief-revision.mjs": "Keep durable revision cap/accepted lineage; guard accepted revision record and pointer at final writes. Source drift never refunds/rebuys cap.",
+        "podcast/tools/collect-candidate-financials.mjs": "MISSING direct writable CLI/export: before fetch/write refuse canonical bound target without valid governed source port; F13 uses isolated attempt output root and wrapper promotion. Root-aware guard only; do NOT alter financial fetch/calculation/raw format or generic writeJsonAtomic API."
+      },
+      "status": "ORIGINAL_DOC_SCOPE_ONLY_NOT_DISPATCHED_NO_NEW_API_OR_SOURCE_RESEARCH",
+      "all_actual_phase_normal_and_two_OS_negative_required": true
+    },
+    "T": {
+      "source_paths": [
+        "podcast/tools/record-research-mainline-missed.mjs",
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "F_rows": [
+        "F34",
+        "F35",
+        "F36",
+        "F37"
+      ],
+      "minimum_effect_groups": 4,
+      "dependencies": [
+        "K plus V legal issuance; each terminal consumes own immutable B/G"
+      ],
+      "required_hunks": {
+        "podcast/tools/record-research-mainline-missed.mjs": "Direct CLI own binding and existing settlement outer, full fresh refs immediately before issuance/index group; preserve real-clock/no backfill/no forced transaction.",
+        "podcast/tools/settle-research-mainline.mjs": "F35 currently has NO settlement lock: new-profile write branch must join SAME existing shared settlement-lock namespace before final source leaf and locked index revalidation; retain legacy API/math/price validation/idempotency.",
+        "podcast/tools/compute-verdicts.mjs": "Separate --write verdict and --sync-scoring-population final leaves using own issuance B, not current ambient binding. Exact old financial outputs and price checks."
+      },
+      "status": "ORIGINAL_DOC_SCOPE_ONLY_NOT_DISPATCHED_NO_NEW_API_OR_SOURCE_RESEARCH",
+      "all_actual_phase_normal_and_two_OS_negative_required": true
+    },
+    "R": {
+      "source_paths": [
+        "podcast/tools/prepare-friday-release.mjs",
+        "podcast/tools/freeze-published-calls.mjs",
+        "podcast/tools/selection-validation.mjs",
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "F_rows": [
+        "F20",
+        "F21",
+        "F22",
+        "F38",
+        "F39",
+        "F40",
+        "F41"
+      ],
+      "minimum_effect_groups": 14,
+      "dependencies": [
+        "K; normal data chain M/S/V; actual model and browser boundaries"
+      ],
+      "required_hunks": {
+        "podcast/tools/prepare-friday-release.mjs": "Guard each promotion/disposition/receipt canonical write group inside existing card writer; source leaf not around whole prepareFridayRelease (freezeRunner and comparison spawnSync wait). Pass B to actual child; fresh again for final FROZEN receipt.",
+        "podcast/tools/freeze-published-calls.mjs": "Real CLI accepts explicit binding/fixture root only in new branch; source leaf after all browser awaits and immediately before published-calls write. Downstream selection issuance gets its own final leaf.",
+        "podcast/tools/selection-validation.mjs": "Direct freeze and write-report each own final source leaf, preserve old API/result/clock and SOURCE/M1/Permit boundary. No diagnostic reclassification of canonical writes.",
+        "podcast/tools/run-podcast-card-job.mjs": "C06 actual model accounting retained; state and budget groups fresh; exec/runChild guard at actual model/CLI spawn. Import/await promotion API before leaf, then synchronous promoteFridayCompanionCandidate call within leaf."
+      },
+      "status": "ORIGINAL_DOC_SCOPE_ONLY_NOT_DISPATCHED_NO_NEW_API_OR_SOURCE_RESEARCH",
+      "all_actual_phase_normal_and_two_OS_negative_required": true
+    },
+    "X": {
+      "source_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "F_rows": [
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28",
+        "F29",
+        "F30"
+      ],
+      "minimum_effect_groups": 25,
+      "dependencies": [
+        "K; normal chain M/R; existing pinned Notion stdio initiation semantics, zero external send"
+      ],
+      "required_hunks": {
+        "podcast/tools/run-podcast-delivery-job.mjs": "Fresh budget, state, adoption, delivery receipt writes. F26 every actual Notion .call via fixed guarded synchronous initiation adapter, every save via fresh persist, final blocks append included; waits outside leaf. Critical source error rethrows before retry/fork/NOTION_FAILED writes.",
+        "podcast/tools/lib/podcast-web-session.mjs": "Actual packet write, context/blob/subject write, O_EXCL reservation, derived/receipt/journal append groups all require own B/G before mutation, preserve normal shared r0/r1 budget/authority. Final journal append not exempt."
+      },
+      "status": "ORIGINAL_DOC_SCOPE_ONLY_NOT_DISPATCHED_NO_NEW_API_OR_SOURCE_RESEARCH",
+      "all_actual_phase_normal_and_two_OS_negative_required": true
+    }
+  },
+  "authority_refs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "bytes": 142588,
+      "sha256": "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "bytes": 27413,
+      "sha256": "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/author-delivery.md",
+      "bytes": 3232,
+      "sha256": "b6392b694fe85a7a971216ea9f7661fbc624b4cac745250ab6a9a9b5d33d4f6f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/root-submit-release.json",
+      "bytes": 6358,
+      "sha256": "2fe43c54069dc980040777db9294336b021d2165b987379e2d393db714531e47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-V-work-order/work-order.md",
+      "bytes": 9240,
+      "sha256": "b890984ba9422e8a6bc6c99aee06c9f93797ca0c437b2a525f9c21b0ac3cc1e0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-A-prompt.md",
+      "bytes": 4250,
+      "sha256": "b06c09ddc04b73f3c26ec9948a18444940f15f55d2d92611fc40cf436758c710"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-B-prompt.md",
+      "bytes": 5528,
+      "sha256": "288a3d1618e57f52ca83f6ac4b6d53bbb24951bc7e3cdfce4f8c6d60df544496"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-split-work-orders/S-C-prompt.md",
+      "bytes": 4703,
+      "sha256": "e34ad72a807c36833d73928dcd9316bcbbcb2e1cc2cb354be362cbda5ea092e0"
+    }
+  ],
+  "acceptance_held": [
+    "original92",
+    "43 actual rows / minimum90 groups",
+    "same-version fullK2",
+    "C14 closure",
+    "required CI",
+    "fullS2/native/formal"
+  ],
+  "no_summed_footer_coverage": true,
+  "budgets_reset": false,
+  "controller_tests": 0,
+  "controller_probes": 0,
+  "new_Cloud": 0,
+  "source_mutations": 0,
+  "new_Pi": 0,
+  "next_action": "Root original independent source review and any specifically released bounded correction; do not fix/rerun merely the first RED. helper prompt ownership transferred away; helper recovery remains after four VS old-helper protection."
+}

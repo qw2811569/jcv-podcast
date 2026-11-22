@@ -1,0 +1,1722 @@
+{
+  "schema": "k2-u1-legacy-receipts/v1",
+  "expected_count": 3,
+  "observed_count": 3,
+  "status": "PASS",
+  "cases": [
+    {
+      "legacy_name": "normal-source-smoke",
+      "status": "PASS",
+      "runtime": {
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "version": "v22.22.2",
+        "pid": 6149,
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c02-u1-view-YOJCTY/podcast/tools/lib/calendar-source-binding.test.mjs"
+        ],
+        "cwd": "/tmp/c02-u1-view-YOJCTY",
+        "utc": "2026-10-24T14:26:41.604Z",
+        "hrtime_ns": "8735245048246"
+      },
+      "calls": [
+        {
+          "entry": "read",
+          "start": "2026-10-24T14:26:41.551Z",
+          "end": "2026-10-24T14:26:41.578Z",
+          "elapsed_ns": "29720322",
+          "before": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "51c9d5c249cc79bc2f00c5ce703dc375d8541b061c510d7ba5d5f62f8e0a0aa9",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "2f7f5170671e4eeb096367a4692b4fb4dda2695185c4dbc9ac7c5bb6ac64d891",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "dd7c345e9ad54f26135726a583e0bbcbb1c1cd3ea795a34f0d5ec09238a7fd30",
+              "device": "27",
+              "inode": "533061",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "b514b6263c631efe766534840c8db443de26dfbdeea6ffe6d7562927922622d5",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "379a06da8d6de7af2b566f79111df9a455964bb0de31cd1f119aceb301fc576a",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "79bfbfb3fa50b5b7193c6529b50e7a375b8e9361c778603976b748ffba3276f4",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "after": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "51c9d5c249cc79bc2f00c5ce703dc375d8541b061c510d7ba5d5f62f8e0a0aa9",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "2f7f5170671e4eeb096367a4692b4fb4dda2695185c4dbc9ac7c5bb6ac64d891",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "dd7c345e9ad54f26135726a583e0bbcbb1c1cd3ea795a34f0d5ec09238a7fd30",
+              "device": "27",
+              "inode": "533061",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "b514b6263c631efe766534840c8db443de26dfbdeea6ffe6d7562927922622d5",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "379a06da8d6de7af2b566f79111df9a455964bb0de31cd1f119aceb301fc576a",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "79bfbfb3fa50b5b7193c6529b50e7a375b8e9361c778603976b748ffba3276f4",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "canonical_delta": {
+            "created": [],
+            "removed": [],
+            "bytes_changed": [],
+            "sha_changed": [],
+            "inode_changed": []
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "legacy_name": "caller-triple-and-deleted-PIN",
+      "status": "PASS",
+      "runtime": {
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "version": "v22.22.2",
+        "pid": 6149,
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c02-u1-view-YOJCTY/podcast/tools/lib/calendar-source-binding.test.mjs"
+        ],
+        "cwd": "/tmp/c02-u1-view-YOJCTY",
+        "utc": "2026-10-24T14:26:41.699Z",
+        "hrtime_ns": "8735340204570"
+      },
+      "calls": [
+        {
+          "entry": "read-bad-triple",
+          "start": "2026-10-24T14:26:41.688Z",
+          "end": "2026-10-24T14:26:41.689Z",
+          "elapsed_ns": "4324557",
+          "before": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "cdc17cf53c1097070e5a78b3cf0ea8f937caee8231e0a57f1c58fdd7156db870",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "f6689ccda53b93c8b46b73cd176b9540c9e59a872a28b67a7321f8516c9d5607",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "140d4642c0599c4760a67f89b1508750e99d5d9784c74272d7b698715f5a72a4",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "3e63ea70ec9fd16a9da11ae2c67584141527cc5fea5599b90cde1673456f6d39",
+              "device": "27",
+              "inode": "533068",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "a6daa64864222feec206f628c47250f217b3c87eae0bb82f1d9342e2d2143c05",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "42cd69565044f7dffc68d259231bf804461848916212e828135d5d4398c13b25",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "after": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "cdc17cf53c1097070e5a78b3cf0ea8f937caee8231e0a57f1c58fdd7156db870",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "f6689ccda53b93c8b46b73cd176b9540c9e59a872a28b67a7321f8516c9d5607",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "140d4642c0599c4760a67f89b1508750e99d5d9784c74272d7b698715f5a72a4",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "3e63ea70ec9fd16a9da11ae2c67584141527cc5fea5599b90cde1673456f6d39",
+              "device": "27",
+              "inode": "533068",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "a6daa64864222feec206f628c47250f217b3c87eae0bb82f1d9342e2d2143c05",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "42cd69565044f7dffc68d259231bf804461848916212e828135d5d4398c13b25",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "canonical_delta": {
+            "created": [],
+            "removed": [],
+            "bytes_changed": [],
+            "sha_changed": [],
+            "inode_changed": []
+          },
+          "error": {
+            "name": "CalendarSourceBindingError",
+            "message": "binding_ref does not match its caller-provided bytes and SHA",
+            "code": "REF_DRIFT",
+            "critical": true,
+            "cause": null
+          }
+        },
+        {
+          "entry": "prepare-missing-pin",
+          "start": "2026-10-24T14:26:41.696Z",
+          "end": "2026-10-24T14:26:41.696Z",
+          "elapsed_ns": "3531126",
+          "before": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "cdc17cf53c1097070e5a78b3cf0ea8f937caee8231e0a57f1c58fdd7156db870",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "f6689ccda53b93c8b46b73cd176b9540c9e59a872a28b67a7321f8516c9d5607",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "140d4642c0599c4760a67f89b1508750e99d5d9784c74272d7b698715f5a72a4",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "a6daa64864222feec206f628c47250f217b3c87eae0bb82f1d9342e2d2143c05",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "42cd69565044f7dffc68d259231bf804461848916212e828135d5d4398c13b25",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "after": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1525,
+              "sha256": "cdc17cf53c1097070e5a78b3cf0ea8f937caee8231e0a57f1c58fdd7156db870",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "f6689ccda53b93c8b46b73cd176b9540c9e59a872a28b67a7321f8516c9d5607",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "140d4642c0599c4760a67f89b1508750e99d5d9784c74272d7b698715f5a72a4",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "a6daa64864222feec206f628c47250f217b3c87eae0bb82f1d9342e2d2143c05",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "42cd69565044f7dffc68d259231bf804461848916212e828135d5d4398c13b25",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2189,
+              "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "canonical_delta": {
+            "created": [],
+            "removed": [],
+            "bytes_changed": [],
+            "sha_changed": [],
+            "inode_changed": []
+          },
+          "error": {
+            "name": "CalendarSourceBindingError",
+            "message": "owned intent exists but PIN is missing",
+            "code": "BOUND_ARTIFACT_MISSING",
+            "critical": true,
+            "cause": null
+          }
+        }
+      ]
+    },
+    {
+      "legacy_name": "SYNC_TIME",
+      "status": "PASS",
+      "runtime": {
+        "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+        "version": "v22.22.2",
+        "pid": 6149,
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c02-u1-view-YOJCTY/podcast/tools/lib/calendar-source-binding.test.mjs"
+        ],
+        "cwd": "/tmp/c02-u1-view-YOJCTY",
+        "utc": "2026-10-24T14:26:41.800Z",
+        "hrtime_ns": "8735440982473"
+      },
+      "mutation": {
+        "request_source_cutoff_at": "2026-10-24T01:58:52.525576+00:00",
+        "binding_source_cutoff_at": "2026-10-24T01:58:52.525576+00:00"
+      },
+      "calls": [
+        {
+          "entry": "read",
+          "start": "2026-10-24T14:26:41.779Z",
+          "end": "2026-10-24T14:26:41.798Z",
+          "elapsed_ns": "21020520",
+          "before": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1532,
+              "sha256": "251e879868f1852256ac224d9b3d60b7ac1e0fe3510b2617c61616dcf8a547da",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "b39767504856f0623404f502b7fc6304a82b27aec3ee1d9ef1c171d168cc0037",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "c24e8b71068af8be0b9132425384e94a9bf68daf0c18bd0a97636ad875a60578",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "a0e318142971573dd4ef90bdeb4c6532a3e1f8d888927a6ecf999b0f9f76cd6d",
+              "device": "27",
+              "inode": "533068",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "e4ae78411c7d2291dfcdf7ae74f8761421d06b4a45dc88335d1eb6d2723af53b",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "78ac84b69eb4cea1b103f42273711f11f61d4c17a6f1d555c7e305f0557b8e37",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2196,
+              "sha256": "90716cc97070418298813bc4f718780d42b0e259bf6a6704895a504495bbee9c",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "after": {
+            "data/calendar-source-bindings/ep68/binding.json": {
+              "path": "data/calendar-source-bindings/ep68/binding.json",
+              "bytes": 1532,
+              "sha256": "251e879868f1852256ac224d9b3d60b7ac1e0fe3510b2617c61616dcf8a547da",
+              "device": "27",
+              "inode": "533066",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/intent.json": {
+              "path": "data/calendar-source-bindings/ep68/intent.json",
+              "bytes": 390,
+              "sha256": "b39767504856f0623404f502b7fc6304a82b27aec3ee1d9ef1c171d168cc0037",
+              "device": "27",
+              "inode": "533067",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/normal-import.json": {
+              "path": "data/calendar-source-bindings/ep68/normal-import.json",
+              "bytes": 1366,
+              "sha256": "c24e8b71068af8be0b9132425384e94a9bf68daf0c18bd0a97636ad875a60578",
+              "device": "27",
+              "inode": "533062",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/pin.json": {
+              "path": "data/calendar-source-bindings/ep68/pin.json",
+              "bytes": 348,
+              "sha256": "a0e318142971573dd4ef90bdeb4c6532a3e1f8d888927a6ecf999b0f9f76cd6d",
+              "device": "27",
+              "inode": "533068",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/profile-adoption.json": {
+              "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+              "bytes": 1510,
+              "sha256": "e4ae78411c7d2291dfcdf7ae74f8761421d06b4a45dc88335d1eb6d2723af53b",
+              "device": "27",
+              "inode": "533063",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/registry-snapshot.json": {
+              "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533065",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/calendar-source-bindings/ep68/year-view.json": {
+              "path": "data/calendar-source-bindings/ep68/year-view.json",
+              "bytes": 4702,
+              "sha256": "78ac84b69eb4cea1b103f42273711f11f61d4c17a6f1d555c7e305f0557b8e37",
+              "device": "27",
+              "inode": "533064",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v1.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+              "device": "27",
+              "inode": "533050",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v2.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+              "device": "27",
+              "inode": "533051",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+              "device": "27",
+              "inode": "533052",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+              "device": "27",
+              "inode": "533053",
+              "nlink": 1,
+              "missing": false
+            },
+            "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+              "device": "27",
+              "inode": "533054",
+              "nlink": 1,
+              "missing": false
+            },
+            "episode-registry.json": {
+              "path": "episode-registry.json",
+              "bytes": 293,
+              "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+              "device": "27",
+              "inode": "533055",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/annual.json": {
+              "path": "input/official/annual.json",
+              "bytes": 3774,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "device": "27",
+              "inode": "533036",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.html": {
+              "path": "input/official/tpex.html",
+              "bytes": 470,
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+              "device": "27",
+              "inode": "533040",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/tpex.json": {
+              "path": "input/official/tpex.json",
+              "bytes": 703,
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+              "device": "27",
+              "inode": "533039",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.pdf": {
+              "path": "input/official/twse.pdf",
+              "bytes": 113085,
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+              "device": "27",
+              "inode": "533037",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/official/twse.txt": {
+              "path": "input/official/twse.txt",
+              "bytes": 363,
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+              "device": "27",
+              "inode": "533038",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/direct-readback.json": {
+              "path": "input/receipts/direct-readback.json",
+              "bytes": 1903,
+              "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+              "device": "27",
+              "inode": "533042",
+              "nlink": 1,
+              "missing": false
+            },
+            "input/receipts/extraction-audit.json": {
+              "path": "input/receipts/extraction-audit.json",
+              "bytes": 183535,
+              "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+              "device": "27",
+              "inode": "533043",
+              "nlink": 1,
+              "missing": false
+            },
+            "requests/ep68.json": {
+              "path": "requests/ep68.json",
+              "bytes": 2196,
+              "sha256": "90716cc97070418298813bc4f718780d42b0e259bf6a6704895a504495bbee9c",
+              "device": "27",
+              "inode": "533057",
+              "nlink": 1,
+              "missing": false
+            },
+            "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md": {
+              "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+              "bytes": 12174,
+              "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+              "device": "27",
+              "inode": "533047",
+              "nlink": 1,
+              "missing": false
+            }
+          },
+          "canonical_delta": {
+            "created": [],
+            "removed": [],
+            "bytes_changed": [],
+            "sha_changed": [],
+            "inode_changed": []
+          },
+          "error": {
+            "name": "CalendarSourceBindingError",
+            "message": "source/import/adoption/bound/cutoff chronology is invalid",
+            "code": "TIME_ORDER_INVALID",
+            "critical": true,
+            "cause": null
+          }
+        }
+      ]
+    }
+  ]
+}

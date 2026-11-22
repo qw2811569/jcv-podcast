@@ -1,0 +1,13 @@
+{
+  "schema": "c02-k2-r1-root-pi-source-rejection/v1",
+  "status": "REJECT",
+  "original_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "mcp_isError": false,
+  "source_adopted_paths": 0,
+  "node24_actual_normal_positive": 1,
+  "independent_rehashed_semantic_negatives_wrongly_accepted": 7,
+  "setup_errors": 0,
+  "focused5_run": false,
+  "approved_next_scope": "precise helper semantic validation/private fresh APIs and necessary new tests; retain genuine normal producer/explicit CLI owncatch, oldv2 and all financial policy byte-exact",
+  "full_K_S2_acceptance": false
+}

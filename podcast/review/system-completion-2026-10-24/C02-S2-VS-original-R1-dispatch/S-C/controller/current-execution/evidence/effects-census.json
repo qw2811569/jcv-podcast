@@ -1,0 +1,26 @@
+{
+  "schema": "SC-R1-effects-census/v1",
+  "implemented": [
+    "post-close run payload+sidecar",
+    "post-close latest payload+sidecar",
+    "post-close alert payload+sidecar",
+    "preclose latest payload+sidecar",
+    "stage exact raw pair validation",
+    "leaf fresh same-pair reread",
+    "payload and companion readback",
+    "bound check read-only pair validation",
+    "typed critical child propagation"
+  ],
+  "integration_pending": [
+    "A collector/check/promote descriptor port",
+    "B run-slot/scanner/reveal/release descriptor port",
+    "V same-subject issuance normal data"
+  ],
+  "no_claim": [
+    "fullS2",
+    "native",
+    "formal",
+    "C14",
+    "fullK2"
+  ]
+}

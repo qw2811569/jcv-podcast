@@ -1,0 +1,23 @@
+{
+  "owner": "CI-NATIVE-FOREIGN-READY-SOURCE",
+  "controller_PID": 178269,
+  "at_utc": "2026-10-26T19:20:39.839587+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-FOREIGN-READY-SOURCE/root-release.json",
+    "bytes": 1250,
+    "sha256": "4afeff35a8eddbe80a82f4cc626a23c91d7e32ae9470300f3f98222134b56bc9",
+    "dev": 2049,
+    "inode": 13462380,
+    "mtime_ns": 1793042438294728969
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/CI-NATIVE-FOREIGN-READY-SOURCE/actualstdin.txt",
+    "bytes": 157905,
+    "sha256": "b50e4cdb78883cdcab99a9377f0c78052c1a17042b078ced0957aa965ec798a0",
+    "dev": 2049,
+    "inode": 13462379,
+    "mtime_ns": 1793042438123018703
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

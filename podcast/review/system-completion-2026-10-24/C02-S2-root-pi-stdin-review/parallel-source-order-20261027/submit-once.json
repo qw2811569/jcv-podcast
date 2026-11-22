@@ -1,0 +1,23 @@
+{
+  "owner": "parallel-source-order-20261027",
+  "controller_PID": 2355012,
+  "at_utc": "2026-10-27T11:54:58.198611+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/parallel-source-order-20261027/root-release.json",
+    "bytes": 1240,
+    "sha256": "774e6ef0436f0097897062ac21d14a7ea2dcb6fa569f265a310f00b28b1ffb15",
+    "dev": 2049,
+    "inode": 12677276,
+    "mtime_ns": 1793102096957573270
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/parallel-source-order-20261027/actualstdin.txt",
+    "bytes": 3879,
+    "sha256": "b6211b58015e9c718cb4b184ea94a88c2259b1100363320955167a2175087813",
+    "dev": 2049,
+    "inode": 12677275,
+    "mtime_ns": 1793102096729006645
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

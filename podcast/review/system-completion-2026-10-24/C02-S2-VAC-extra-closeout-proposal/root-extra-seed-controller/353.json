@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "commit-tree",
+    "c11dcec2372a51181584e4f2f7771b7b27885dca",
+    "-p",
+    "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "-m",
+    "Seed approved V A B C owner extras with full native B and canonical rules"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 575142,
+  "start_utc": "2026-10-24T20:00:33.397208+00:00",
+  "start_ns": 1792872033397220968,
+  "end_utc": "2026-10-24T20:00:33.404196+00:00",
+  "end_ns": 1792872033404248194,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "6eed7172e5cca9986ce596ddefb260c104ae8c6dfdf9ba048535fb5f51ed0221",
+  "temporary_index_only": false
+}

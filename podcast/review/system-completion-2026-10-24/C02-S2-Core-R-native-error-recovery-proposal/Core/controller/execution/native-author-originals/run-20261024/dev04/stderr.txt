@@ -1,0 +1,20 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'REBIND_UNSUPPORTED'
+- 'SOURCE_ADMISSION_INVALID'
+
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs:40:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'REBIND_UNSUPPORTED',
+  expected: 'SOURCE_ADMISSION_INVALID',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

@@ -1,0 +1,24 @@
+┌Cloud Tasks • jcv-p3-review  • 0%─────────────────────────────────────────────┐
+│                                                                              │
+│› [READ╭Details: Modify allowlist for Cloud task  • 97%───────────────╮       │
+│  jcv-p│                                                              │       │
+│  +116/│  [Prompt]  Diff  (← → to switch view)                        │       │
+│       │  │                                                           │       │
+│  [PEND│  │ • Added the four-part source context to the settlement    │       │
+│  jcv-p│  │   CLI, including physical-root, episode, selection-date,  │       │
+│  no di│  │   closed descriptor, and binding-path validation.         │       │
+│       │  │                                                           │       │
+│  [PEND│  │                                                           │       │
+│  jcv-p│  │ • Added calendar-source context parsing and immutable     │       │
+│  no di│  │   issuance identity checks to verdict computation, with   │       │
+│       │  │   independent source-leaf protection for `verdicts        │       │
+│  [PEND│  │   .computed`, initial scoring-population creation, and    │       │
+│  jcv-p│  │   scoring-population synchronization.                     │       │
+│  no di│  │                                                           │       │
+│       │  │                                                           │       │
+│       │  │ • Added a regression proving that source drift blocks a   │       │
+│       │  │   bound MISSED write before creating its settlement       │       │
+│       │                                                              │       │
+└───────╰──────────────────────────────────────────────────────────────╯───────┘
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : S
+

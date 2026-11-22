@@ -1,0 +1,164 @@
+{
+  "node": "v24.13.1",
+  "runs": [
+    {
+      "label": "direct",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/capture-owned-fixture.mjs",
+        "--test",
+        "podcast/tools/lib/run-child.test.mjs"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "started_at": "2026-10-24T06:25:04.290656+00:00",
+      "finished_at": "2026-10-24T06:25:07.093385+00:00",
+      "elapsed_ns": 2802720576,
+      "exit": 0,
+      "run_number": 1,
+      "environment_overrides_only": {
+        "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/direct/tmp",
+        "JCV_DIAG_TMP": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/direct/tmp",
+        "JCV_DIAG_OUTPUT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/direct"
+      },
+      "capture": "observation-only copy before original fixture cleanup; no tests or assertions edited"
+    },
+    {
+      "label": "card-focused",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/capture-owned-fixture.mjs",
+        "--test",
+        "--test-name-pattern=真 OS 子程序|直接子程序退出、孫程序仍在同一 group|圖卡前輪子程序尚存活時",
+        "podcast/tools/run-podcast-card-job.test.mjs"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "started_at": "2026-10-24T06:25:07.094172+00:00",
+      "finished_at": "2026-10-24T06:25:08.110670+00:00",
+      "elapsed_ns": 1016501466,
+      "exit": 0,
+      "run_number": 1,
+      "environment_overrides_only": {
+        "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/card-focused/tmp",
+        "JCV_DIAG_TMP": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/card-focused/tmp",
+        "JCV_DIAG_OUTPUT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/card-focused"
+      },
+      "capture": "observation-only copy before original fixture cleanup; no tests or assertions edited"
+    },
+    {
+      "label": "rescue-focused",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+        "--import",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/capture-owned-fixture.mjs",
+        "--test",
+        "--test-name-pattern=supervisor deadline drains its own detached descendants",
+        "podcast/tools/ep64-card-rescue.test.mjs"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+      "started_at": "2026-10-24T06:25:08.111350+00:00",
+      "finished_at": "2026-10-24T06:25:08.816190+00:00",
+      "elapsed_ns": 704848228,
+      "exit": 0,
+      "run_number": 1,
+      "environment_overrides_only": {
+        "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/rescue-focused/tmp",
+        "JCV_DIAG_TMP": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/rescue-focused/tmp",
+        "JCV_DIAG_OUTPUT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/validation/rescue-focused"
+      },
+      "capture": "observation-only copy before original fixture cleanup; no tests or assertions edited"
+    }
+  ],
+  "counts_by_suite": {
+    "direct": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "card-focused": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "rescue-focused": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "do_not_sum_as_unique_native_coverage": true,
+  "rescue_receipt": "validation/rescue-focused/fixture-before-cleanup/ep64-card-rescue-evw4dp/data/ep64-card-rescue/children/47ec1988-4744-4ec5-90e5-945e3deb60af.json",
+  "rescue_pid_readback": {
+    "wrapper_pid": {
+      "pid": 4038470,
+      "proc_exists": false
+    },
+    "child_pid": {
+      "pid": 4038494,
+      "proc_exists": false
+    }
+  },
+  "fixture_logs_copied_before_original_cleanup": true,
+  "L4_groupgone_not_proven": true,
+  "matrix": [
+    {
+      "id": "S1",
+      "observed": "Node24 actual owned-child kill suppression test passed; code/name/cause identity/pid/pgid/false plus livegroup asserted before finally true drain",
+      "status": "SPECIFIED_BRANCH_EVIDENCE"
+    },
+    {
+      "id": "S2",
+      "observed": "actualspawn logfdclose throw test passed; child captured early/listeners source present, originalsentinel rejection aftergone, parentfd valid; guard catches startthrow yet critical remembered",
+      "status": "SPECIFIED_BRANCH_EVIDENCE",
+      "limit": "logclose injector throws before closing actualfd; test finally closes it. Does not establish production no-fd-leak under close failure."
+    },
+    {
+      "id": "L4",
+      "observed": "old group_gone:false and initial processGroupAlive(true) asserts preserved; postkill now uses assertProcessStopped allowing zombie",
+      "status": "ACTUAL_GROUP_GONE_NOT_PROVEN",
+      "descendant_pid": 4036929,
+      "descendant_state_at_seal": "PROC_ABSENT",
+      "wrapper_pgid_not_emitted": true,
+      "limit": "Not-runnable cannot replace processGroupAlive semantics; do not infer clean group from green suite or descendant absence."
+    },
+    {
+      "id": "G2G3",
+      "observed": "saved then delayed thunks after throw/abort/missing, nonfunction0callback/log0 now asserted",
+      "status": "ADDED_ASSERTIONS_PRESENT"
+    },
+    {
+      "id": "G4G5",
+      "observed": "thenable-after/asyncbookkeeping PIDgone asserted, rejectingPromises observed without test unhandled handler, then getter originalidentity",
+      "status": "ADDED_ASSERTIONS_PRESENT",
+      "limit": "AsyncFunction/prethenable loop still lacks explicit0onSpawn/log0 assertions; then-getterthrow tested only beforestart."
+    },
+    {
+      "id": "B1B2",
+      "observed": "separate OSwriters; SHA/byte/monotonictranscripts output, marker/log/callback0; ackpoll bounded3s",
+      "status": "PARTIAL_BOUNDING",
+      "limit": "writer close wait remains unbounded; beforeguard/beforestart samples are recorded before guard; B2 guard-check has clock but no hash/readbytes in that event. No new distinct source-fence window claim."
+    },
+    {
+      "id": "L1APPEND",
+      "status": "MISSING_ASSERTION",
+      "limit": "success test still starts a newlog, no existingappend/permissions assertion"
+    },
+    {
+      "id": "FDMATRIX",
+      "status": "PARTIAL",
+      "limit": "No explicit general fdcount/no-leak assertions or combined closefail+drainfalse case. Parentinheritedfd retained; faults mock owned fd only."
+    }
+  ],
+  "author_cloud_red_unchanged": true,
+  "author_environment_incomplete_unchanged": true
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/tools/lib/trading-checkpoint.test.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:49:00.069065+00:00",
+  "ended_at_utc": "2026-10-24T17:49:00.075679+00:00",
+  "elapsed_ns": "6635637",
+  "exit": 0,
+  "stdout_bytes": 30643,
+  "stdout_sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

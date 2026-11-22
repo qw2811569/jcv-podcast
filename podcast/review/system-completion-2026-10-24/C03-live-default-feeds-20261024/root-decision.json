@@ -1,0 +1,65 @@
+{
+  "schema": "c03-default-feeds-root-readback/v1",
+  "at": "2026-10-24T01:00:18.330408+00:00",
+  "decision": "ACCEPT_TWO_CONFIGURED_RSS_RAW_AND_CACHE_READBACK_NARROW",
+  "source_seed": "9c1f29800005529832313c7e56298110eedaba7b",
+  "native_fetches": 2,
+  "feed_count": 2,
+  "kept_articles": 40,
+  "source_pins_exact": true,
+  "native_response_saved_raw_manifest_exact": true,
+  "cache_without_extra_fetch": true,
+  "full_article_claim": false,
+  "FinMind_requests": 0,
+  "model_calls": 0,
+  "canonical_write": false,
+  "CI": false,
+  "formal": false,
+  "files": [
+    {
+      "path": "fetch-01.body",
+      "bytes": 13035,
+      "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1"
+    },
+    {
+      "path": "fetch-02.body",
+      "bytes": 15958,
+      "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3"
+    },
+    {
+      "path": "live-receipt.json",
+      "bytes": 4172,
+      "sha256": "32186e9b3805043065a159a13f272bf2aee09a06b166158622d0305e1ed2652e"
+    },
+    {
+      "path": "podcast-scratch/data/raw/ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1.txt",
+      "bytes": 13035,
+      "sha256": "ac8c09ee3c73eabbbca693bd83bcaca86ec10bfbde5513c79bc72059ee860fa1"
+    },
+    {
+      "path": "podcast-scratch/data/raw/e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3.txt",
+      "bytes": 15958,
+      "sha256": "e8de352cf68a558d071f3db019b19b9cc800bec57f233aeea27a6e00010aace3"
+    },
+    {
+      "path": "podcast-scratch/ep1/editorial-intake-sources/research/research-news.json",
+      "bytes": 107084,
+      "sha256": "ad48a120121eacaceb789f1be61703af014130101b1f640d43bba07c7b0b0a98"
+    },
+    {
+      "path": "stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.json",
+      "bytes": 4172,
+      "sha256": "32186e9b3805043065a159a13f272bf2aee09a06b166158622d0305e1ed2652e"
+    },
+    {
+      "path": "verify.mjs",
+      "bytes": 5186,
+      "sha256": "cbf563952d953c914896fc99d86babdafc65697193a7c00053a553332dbb3b74"
+    }
+  ]
+}

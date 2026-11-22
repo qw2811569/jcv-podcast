@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/p3/calendar-core-recovery-20261025"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 510485,
+  "start_utc": "2026-10-24T19:50:07.447996+00:00",
+  "start_ns": 1792871407448004484,
+  "end_utc": "2026-10-24T19:50:08.323332+00:00",
+  "end_ns": 1792871408323357687,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 87,
+  "stdout_sha256": "4a68fd7a0588acd53c6f84844762c680999b926336b8e122e2f780a561d77ca5",
+  "temporary_index_only": false
+}

@@ -1,0 +1,325 @@
+{
+  "tasks": [
+    {
+      "id": "task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+      "title": "Complete K3-R1 two-file repair",
+      "status": "ready",
+      "updated_at": "2026-10-24T06:22:49.311781883Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 21,
+        "lines_added": 1291,
+        "lines_removed": 27
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc4abb5d5883238aff58c2e1528f8f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc4abb5d5883238aff58c2e1528f8f",
+      "title": "Implement K2-NORMAL source for C02 S2 R1",
+      "status": "ready",
+      "updated_at": "2026-10-24T06:11:57.373624086Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 16,
+        "lines_added": 569,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc47b8727c83238a8cc9773d65126c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc47b8727c83238a8cc9773d65126c",
+      "title": "Complete C02 S2 K2 normal source task",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:53:57.689048051Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 0,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc46b2720083238d7a2a7814a46a1f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc46b2720083238d7a2a7814a46a1f",
+      "title": "Implement K3-CHILD task in branch",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:53:49.869399070Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 14,
+        "lines_added": 493,
+        "lines_removed": 22
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+      "title": "Implement C02 S2 K work order tasks",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:21:59.725428104Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 18,
+        "lines_added": 676,
+        "lines_removed": 16
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc3810f44c83238d6aa56664713c4e",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc3810f44c83238d6aa56664713c4e",
+      "title": "Implement C02 S2 source and verification",
+      "status": "ready",
+      "updated_at": "2026-10-24T04:49:50.501866102Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 15,
+        "lines_added": 440,
+        "lines_removed": 8
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc27939e008323847852086791bc97",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc27939e008323847852086791bc97",
+      "title": "Implement C11-Pixel-R4 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T03:46:40.685431003Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 52,
+        "lines_added": 2395,
+        "lines_removed": 2
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc1b1a7ff08323b28f6505d58187e4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc1b1a7ff08323b28f6505d58187e4",
+      "title": "Implement C14 R5 session alignment task",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:46:55.263495922Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 47,
+        "lines_added": 9036,
+        "lines_removed": 12
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc1a6a1b208323b109f2f589f8be03",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc1a6a1b208323b109f2f589f8be03",
+      "title": "Execute C11-Pixel-R3 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T03:00:19.818288087Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 22,
+        "lines_added": 3952,
+        "lines_removed": 15
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc15725bd88323bdd2b7b44ac026ff",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc15725bd88323bdd2b7b44ac026ff",
+      "title": "Implement work-order.md in row-retention-r4",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:22:02.944647073Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 48,
+        "lines_added": 2898,
+        "lines_removed": 12
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc14badd448323aaa8a489201502b4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc14badd448323aaa8a489201502b4",
+      "title": "Fix issues in event-runtime-scope files",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:23:38.745430946Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 78,
+        "lines_added": 4635,
+        "lines_removed": 3
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc12db25748323b128be2dc6438956",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc12db25748323b128be2dc6438956",
+      "title": "Execute C11-Pixel-R2 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:19:07.517307996Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 10,
+        "lines_added": 2085,
+        "lines_removed": 36
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+      "title": "Review C02 S1 fresh-consumption primitive",
+      "status": "ready",
+      "updated_at": "2026-10-24T01:40:27.127947092Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 30,
+        "lines_added": 1097,
+        "lines_removed": 6
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc0a65784083239950d8986d49e194",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc0a65784083239950d8986d49e194",
+      "title": "Fix five named RED assertions",
+      "status": "ready",
+      "updated_at": "2026-10-24T01:39:16.825891017Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 41,
+        "lines_added": 5739,
+        "lines_removed": 9
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc059b92708323aa805c2d402e060d",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc059b92708323aa805c2d402e060d",
+      "title": "Fix five duplicated market closure fixtures",
+      "status": "ready",
+      "updated_at": "2026-10-24T01:23:59.733381986Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 25,
+        "lines_added": 2269,
+        "lines_removed": 16
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbff3f8cac832390271f30424c6110",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbff3f8cac832390271f30424c6110",
+      "title": "Complete C04/C05 event runtime R2",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:56:19.736061096Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 26,
+        "lines_added": 3963,
+        "lines_removed": 7
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbff3da8d883238bd22b4b835a9bca",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbff3da8d883238bd22b4b835a9bca",
+      "title": "Execute new authorization C08 R2 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:48:45.765916109Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 27,
+        "lines_added": 5635,
+        "lines_removed": 49
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbfedb80188323b25d39a15d5f4b54",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbfedb80188323b25d39a15d5f4b54",
+      "title": "Fix C14 CI workflow issues",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:53:03.300930976Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 29,
+        "lines_added": 2404,
+        "lines_removed": 11
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbaabe7df48323a43b4ee37311c202",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbaabe7df48323a43b4ee37311c202",
+      "title": "Implement integrity protocols for data sourcing",
+      "status": "ready",
+      "updated_at": "2026-10-23T18:45:35.802326917Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 3,
+        "lines_added": 132,
+        "lines_removed": 1
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb9c982a1c8323baf1693d55ecf253",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb9c982a1c8323baf1693d55ecf253",
+      "title": "Integrate calendar updates into pipeline",
+      "status": "ready",
+      "updated_at": "2026-10-23T17:44:00.561055898Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 2,
+        "lines_added": 22,
+        "lines_removed": 2
+      },
+      "is_review": false,
+      "attempt_total": 1
+    }
+  ],
+  "cursor": "+RID:~G4U-AJOIzhk6WV8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMuqzcfEyszEysbQzcjJy8fJ087OxM7O//qKnYuTn5mfyJ2anMWbxcbMnc2bxsvMy5ydmM3IxcuaycmZm5jMycv/#ISV:2#IEO:65567#QCF:8#CID:2"
+}

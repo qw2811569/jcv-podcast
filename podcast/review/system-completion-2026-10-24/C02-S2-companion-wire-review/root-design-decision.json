@@ -1,0 +1,15 @@
+{
+  "schema": "root-companion-wire-design-decision/v1",
+  "at": "2026-10-24T11:02:54.188557+00:00",
+  "decision": "ADOPT_COMPANION_WIRE_DESIGN_NOT_SOURCE_ACCEPTANCE",
+  "pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "mcp_isError": false,
+  "review_mode": "semantic only from supplied immutable text; no tools/source edit/test authorized",
+  "input_files_after_exact": true,
+  "closed_top_level_fields": 7,
+  "suffix": ".calendar-source.json",
+  "legacy_payload_and_issuance_v4_unchanged": true,
+  "source_accepted": false,
+  "new_production_API": false,
+  "fullK_S2_native_formal": false
+}

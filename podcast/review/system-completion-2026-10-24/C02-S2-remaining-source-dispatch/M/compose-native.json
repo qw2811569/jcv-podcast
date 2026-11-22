@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "stdin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/author-task.md",
+    "bytes": 64676,
+    "sha256": "d58db3fba441a175ccd9518db1238270f960563446e5714054c339a11ab0940f"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/author-preamble.md",
+    "bytes": 1540,
+    "sha256": "2cc4c96d4e2ec6b43fdcbac800acd6a53b5776378bacd285ba059862336f0848"
+  },
+  "started_at_utc": "2026-10-24T16:55:49.151286+00:00",
+  "completed_at_utc": "2026-10-24T16:55:49.383785+00:00",
+  "elapsed_ns": 235648789,
+  "exit": 0,
+  "stdout_actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/actual-author-prompt.md",
+    "bytes": 110176,
+    "sha256": "e289f7b51ea1968f64bef7b9e51291e8638837bb70890fc8dc4be7878a0829e4"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native_context_source_pin": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "no_Cloud_submit": true
+}

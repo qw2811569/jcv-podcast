@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-24T01:17:27.085504+00:00",
+  "matching_native_pi_processes": [
+    {
+      "pid": 3329904,
+      "ppid": 3225298,
+      "started": "Sat Oct 24 09:14:26 2026",
+      "executable": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "entry_args": [
+        "pi"
+      ],
+      "session_args": [],
+      "cmdline_sha256": "aa5789df710b25c9d884c0fef218a43754ffe7a1f01dcfaf2bf012c4e1d483ae"
+    }
+  ],
+  "purpose": "Read-only process identity; no signal sent. Multiple peers may exist; do not infer C02 PID without session/thread match."
+}

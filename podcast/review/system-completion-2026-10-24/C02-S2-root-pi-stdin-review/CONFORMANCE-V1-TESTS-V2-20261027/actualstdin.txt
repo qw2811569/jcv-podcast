@@ -1,0 +1,615 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi具名一次 source覆核與下一修復方案
+
+請分別裁 K v1 tests SOURCE/FRAMEWORK、Raw v1 tests SOURCE/FRAMEWORK；再裁v2具名tests correction/local tiny projection及4dev+final1方案。原票source與test cap全部停保，不允許重設。0工具/執行/寫入/再派工。
+
+Actual outcome desktop-k-contract-tests dev-1 {"pid": 6679, "argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "/workspace/jcv-podcast/podcast/tools/lib/podcast-native-writer.contract.test.mjs", "/workspace/jcv-podcast/podcast/tools/lib/podcast-native-json.contract.test.mjs"], "returncode": 1, "capture_status": "CAPTURE_COMPLETE_PROOF_ACCEPT", "suite_invocations": 1, "execution_unknown": false, "pins_unchanged": true, "case_gate": true}
+
+Actual outcome desktop-k-contract-tests final {"pid": 7570, "argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "/workspace/jcv-podcast/podcast/tools/lib/podcast-native-writer.contract.test.mjs", "/workspace/jcv-podcast/podcast/tools/lib/podcast-native-json.contract.test.mjs"], "returncode": 1, "capture_status": "CAPTURE_COMPLETE_PROOF_ACCEPT", "suite_invocations": 1, "execution_unknown": false, "pins_unchanged": true, "case_gate": true}
+
+Actual outcome desktop-raw-contract-tests dev-1 {"pid": 7417, "argv": ["/root/.pyenv/versions/3.11.15/bin/python3.11", "-I", "-B", "/workspace/jcv-podcast/podcast/tools/podcast-apps-transport.contract.test.py"], "returncode": 0, "capture_status": "CAPTURE_COMPLETE_PROOF_ACCEPT", "suite_invocations": 1, "execution_unknown": false, "pins_unchanged": true, "case_gate": true}
+
+Actual outcome desktop-raw-contract-tests final {"pid": 7817, "argv": ["/root/.pyenv/versions/3.11.15/bin/python3.11", "-I", "-B", "/workspace/jcv-podcast/podcast/tools/podcast-apps-transport.contract.test.py"], "returncode": 1, "capture_status": "CAPTURE_COMPLETE_PROOF_ACCEPT", "suite_invocations": 1, "execution_unknown": false, "pins_unchanged": true, "case_gate": true}
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/conformance-v1-root-rejection-and-v2-proposal.md 3852B SHA256 69005c14ba4b70937179eb95db03dccc5476547bd05ef72b1854dcaa0e41a7bd
+```
+# Independent conformance v1 Root source rejection
+
+2026-10-26T20:26:15.475819+00:00
+
+Both real Cloud tasks reached READY and one complete diff each was collected. Product adoption=0. Metadata archive validity is separate from behavioural proof. Old test tickets are now stopped after known dev1+final1; no rerun/change on them.
+
+## desktop-k-contract-tests
+- dev-1: child returncode=1, capture_status=CAPTURE_COMPLETE_PROOF_ACCEPT, suite_invocations=1, case statuses={'PASS': 10, 'EXPECTED_RED': 4, 'NOT_REACHED': 45}; archive metadata validation exit=0.
+- final: child returncode=1, capture_status=CAPTURE_COMPLETE_PROOF_ACCEPT, suite_invocations=1, case statuses={'PASS': 10, 'EXPECTED_RED': 4, 'NOT_REACHED': 45}; archive metadata validation exit=0.
+
+## desktop-raw-contract-tests
+- dev-1: child returncode=0, capture_status=CAPTURE_COMPLETE_PROOF_ACCEPT, suite_invocations=1, case statuses={'PASS': 14}; archive metadata validation exit=0.
+- final: child returncode=1, capture_status=CAPTURE_COMPLETE_PROOF_ACCEPT, suite_invocations=1, case statuses={'PASS': 3, 'EXPECTED_RED': 7, 'NOT_REACHED': 4}; archive metadata validation exit=0.
+
+K SOURCE/FRAMEWORK REJECT: G-FIXTURE-LEGAL manually writes authority.json status AUTHORITY_BOUND, not genuineEpisode/provision; real barrier only fsyncs its own probe, not writer IO. No call of request/read/cancel/withMutex beyond reflecting export keys; all45 remaining K cases unconditionally NOT_REACHED from a source regex, not an attempted public chain/barrier. Literal source-regex requirement rejects semantically valid alternative implementations. JSON eleven actual calls preserve narrow observations only.
+
+Raw SOURCE/FRAMEWORK REJECT: Wire is an in-memory dictionary, no real HTTP server/PUT/GET or stdio SDK. Stage selects reference-only for dev and SUT for final, so not the same behaviours. Constructor counters children_started/reaped are constants without launching a child. Context/inventory and final NOT_REACHED/EXPECTED_RED statuses are constants: fixed products can never satisfy future all-PASS under these tests. MetaApp/FetchApp return canned data, no actual PUT provenance. Artifacts exist but mostly record declarations, not the required runtime originals.
+
+Next proposal: named test-only v2, same frozen semantic matrix59/14, no requirement removed. Implement actual genuineEpisode+original provision, public cross-process chain and test-side IO barriers; real localhost HTTP store + fake SDK subprocess whose upload reads actual PUT via GET; reference controls and SUT run identically in dev/final. Branches based on stage or product SHA must not decide expected statuses. All cases attempt their concrete operation; NOT_REACHED only after an actual attempted dependency/barrier trace. Direct source calls/real trace mandatory.
+
+Construction split: existing non-Claude Codex worker units author only four/three test files in tiny Git-backed source projections (not full worktrees, not Cloud evidence). Products still real Codex Cloud writers, read-only to test units. Root/Pi remain reviewers; original Claude fifth review of independent-testing architecture preserved, no new Claude session/writer. Workers may prepare source while Pi reviews, but cannot execute until Root GO.
+
+v2 test correction cap proposal: max_dev4 + final1, same full closure each time, all actual launches counted including load/syntax. This is a named test-framework correction of the concrete v1 violations, not a reset of old source or test caps. Goldens must PASS; valid before baseline may RED/NOT_REACHED, no HARNESS_ERROR accepted. Final freezes tests; no after-final modification/retest. Product author can never edit accepted tests/expected. Only own PIDs and selected source projection; stage exact allowlist, full archives, disk/cleanup readback. Do not claim local units as Cloud task evidence.
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-k-contract-tests/native/podcast/tools/lib/podcast-native-writer.contract.test.mjs 4081B SHA256 632e4e2379c50d6e8b661d7cf84684aab92528d08e9dcb1dba4ef3ef20e31d24
+```
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import test from 'node:test'
+import * as writer from './podcast-native-writer.mjs'
+import { barrierProbe, inventoryTree, saveCase, sourceObservation } from '../testlib/native-writer-contract-fixture.mjs'
+
+const sourcePath = new URL('./podcast-native-writer.mjs', import.meta.url)
+const source = fs.readFileSync(sourcePath, 'utf8')
+const expected = JSON.parse(fs.readFileSync(new URL('../../review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-contract-tests-expected-cases.json', import.meta.url)))
+const writerIds = expected.required_case_ids.filter(id => id.startsWith('G-') || id.startsWith('K-'))
+
+test('G-FIXTURE-LEGAL: isolated local Git/origin and immutable inventory are genuine', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p3-k-legal-'))
+  try {
+    execFileSync('git', ['init', '--bare', path.join(root, 'origin.git')])
+    fs.mkdirSync(path.join(root, 'work'))
+    execFileSync('git', ['init'], { cwd: path.join(root, 'work') })
+    fs.writeFileSync(path.join(root, 'work', 'authority.json'), '{"status":"AUTHORITY_BOUND"}\n')
+    execFileSync('git', ['add', 'authority.json'], { cwd: path.join(root, 'work') })
+    execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@invalid', 'commit', '-m', 'fixture'], { cwd: path.join(root, 'work') })
+    execFileSync('git', ['remote', 'add', 'origin', path.join(root, 'origin.git')], { cwd: path.join(root, 'work') })
+    const observation = { request_id: '20261027T000000Z-abcdef', authority: 'AUTHORITY_BOUND',
+      inventory: inventoryTree(root), utc: new Date().toISOString(), cleanup: 'finally' }
+    saveCase('G-FIXTURE-LEGAL', 'PASS', observation)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('G-FS-BARRIER: real child reaches durable barrier and is reaped', async () => {
+  const observation = await barrierProbe('G-FS-BARRIER')
+  saveCase('G-FS-BARRIER', observation.reached && observation.exit.signal === 'SIGKILL' ? 'PASS' : 'HARNESS_ERROR', observation)
+  assert.equal(observation.reached, true)
+  assert.equal(observation.exit.signal, 'SIGKILL')
+})
+
+test('K-WIRE-EXPORTS: exact public surface and original request-id contract', () => {
+  const names = Object.keys(writer).sort()
+  const exact = ['NativeWriterError', 'cancelNativeWriter', 'readNativeWriter', 'requestNativeWriter', 'withNativeWriterMutex'].sort()
+  const requestRegexOriginal = /const REQUEST_ID = \/\^\\d\{8\}T\\d\{6\}Z-\[a-z0-9\]\{6,32\}\$\/u/.test(source)
+  const observation = { names, exact, requestRegexOriginal, first_breakpoint: requestRegexOriginal ? null : 'REQUEST_ID regex is broader than sealed original' }
+  const status = assert.deepEqual(names, exact) === undefined && requestRegexOriginal ? 'PASS' : 'EXPECTED_RED'
+  saveCase('K-WIRE-EXPORTS', status, observation)
+  assert.equal(requestRegexOriginal, true, observation.first_breakpoint)
+})
+
+test('remaining K boundaries preserve first actual breakpoint without claiming reach', () => {
+  const first = 'K-WIRE-EXPORTS: REQUEST_ID regex is broader than sealed original'
+  const intentGlobal = /path\.join\(ctx\.base, ['"]intent\.json['"]\)/.test(source)
+  const writesIntentBeforeRequest = source.indexOf('writeOnce(paths.intent') >= 0 && source.indexOf('writeOnce(paths.intent') < source.indexOf('writeOnce(paths.request')
+  for (const id of writerIds.filter(id => !['G-FIXTURE-LEGAL', 'G-FS-BARRIER', 'K-WIRE-EXPORTS'].includes(id))) {
+    const observation = sourceObservation(source, { global_intent: /path\.join\(ctx\.base, ['"]intent\.json['"]\)/,
+      intent_before_request: /writeOnce\(paths\.intent[\s\S]*writeOnce\(paths\.request/ })
+    observation.first_actual_breakpoint = first
+    observation.boundary = id
+    observation.global_intent = intentGlobal
+    observation.intent_before_request = writesIntentBeforeRequest
+    observation.reached = false
+    saveCase(id, 'NOT_REACHED', observation)
+  }
+})
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-k-contract-tests/native/podcast/tools/lib/podcast-native-json.contract.test.mjs 1881B SHA256 036894d1dd98623dbf1b4b3414d94e6500957ebcaa8512b981bbc7977a36b983
+```
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import test from 'node:test'
+import { hasExactKeys, parseNativeJson } from './podcast-native-json.mjs'
+import { saveCase } from '../testlib/native-writer-contract-fixture.mjs'
+
+const cases = [
+  ['J-LEGAL-UTF8', Buffer.from('{"股票":"韭菜","n":1}'), true, value => value.股票 === '韭菜'],
+  ['J-LEGAL-ESCAPES', Buffer.from('{"a":"line\\n\\u4e2d"}'), true, value => value.a === 'line\n中'],
+  ['J-EXACT-KEYS', Buffer.from('{"b":2,"a":1}'), true, value => hasExactKeys(value, ['a', 'b'])],
+  ['J-BOM', Buffer.from('\ufeff{"a":1}'), false],
+  ['J-UTF8-INVALID', Buffer.from([0x7b, 0x22, 0x61, 0x22, 0x3a, 0xff, 0x7d]), false],
+  ['J-DUPLICATE', Buffer.from('{"a":1,"a":2}'), false],
+  ['J-DUPLICATE-ESCAPED', Buffer.from('{"a":1,"\\u0061":2}'), false],
+  ['J-DUPLICATE-NESTED', Buffer.from('{"x":{"a":1,"a":2}}'), false],
+  ['J-UNICODE-WHITESPACE', Buffer.from('{"a":\u00a01}'), false],
+  ['J-PROTO-OWN', Buffer.from('{"__proto__":{"polluted":true}}'), true, value => Object.hasOwn(value, '__proto__') && !({}).polluted],
+  ['J-NONFINITE', Buffer.from('1e9999'), false],
+]
+
+for (const [caseId, bytes, shouldParse, validate = () => true] of cases) {
+  test(`${caseId}: independent byte oracle`, () => {
+    let parsed, error
+    try { parsed = parseNativeJson(bytes, { code: 'TEST_JSON_INVALID' }) } catch (caught) { error = caught }
+    const pass = shouldParse ? !error && validate(parsed) : error?.code === 'TEST_JSON_INVALID'
+    const observation = { input_hex: bytes.toString('hex'), should_parse: shouldParse, parsed,
+      error: error && { name: error.name, code: error.code, message: error.message }, pass, utc: new Date().toISOString() }
+    saveCase(caseId, pass ? 'PASS' : 'EXPECTED_RED', observation)
+    assert.equal(pass, true, `${caseId} candidate behavior violates sealed expectation`)
+  })
+}
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-k-contract-tests/native/podcast/tools/testlib/native-writer-contract-fixture.mjs 3635B SHA256 6df0645e55ee239ce48d02d16615cab01b284a83a7ed9b244a579591ba26d595
+```
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+
+export const CASES_ROOT = process.env.PODCAST_NATIVE_PROOF_ROOT
+if (!CASES_ROOT) throw new Error('PODCAST_NATIVE_PROOF_ROOT is required')
+
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const indexPath = path.join(CASES_ROOT, 'index.json')
+
+export function saveCase(caseId, status, observation) {
+  const dir = path.join(CASES_ROOT, caseId)
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const body = Buffer.from(`${JSON.stringify({ case_id: caseId, status, observation }, null, 2)}\n`)
+  const file = path.join(dir, 'observed.json')
+  fs.writeFileSync(file, body)
+  const evidence = [{ path: `${caseId}/observed.json`, bytes: body.length, sha256: sha(body) }]
+  let current = { schema: 'podcast-conformance-case-index/v1', cases: [] }
+  if (fs.existsSync(indexPath)) current = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+  current.cases = current.cases.filter(item => item.case_id !== caseId)
+  current.cases.push({ case_id: caseId, status, evidence })
+  current.cases.sort((a, b) => a.case_id.localeCompare(b.case_id))
+  const tmp = `${indexPath}.${process.pid}.tmp`
+  fs.writeFileSync(tmp, `${JSON.stringify(current, null, 2)}\n`)
+  fs.renameSync(tmp, indexPath)
+}
+
+export function inventoryTree(root) {
+  const rows = []
+  const visit = target => {
+    const st = fs.lstatSync(target)
+    const relative = path.relative(root, target) || '.'
+    const row = { path: relative, mode: st.mode & 0o7777, dev: st.dev, ino: st.ino, bytes: st.size,
+      kind: st.isDirectory() ? 'directory' : st.isFile() ? 'file' : st.isSymbolicLink() ? 'symlink' : 'other' }
+    if (st.isFile()) row.sha256 = sha(fs.readFileSync(target))
+    if (st.isSymbolicLink()) row.target = fs.readlinkSync(target)
+    rows.push(row)
+    if (st.isDirectory()) for (const name of fs.readdirSync(target).sort()) visit(path.join(target, name))
+  }
+  visit(root)
+  return rows
+}
+
+export async function barrierProbe(caseId) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p3-k-barrier-'))
+  const trace = path.join(root, 'trace.jsonl')
+  const worker = new URL('./native-writer-contract-worker.mjs', import.meta.url)
+  const argv = [worker.pathname, '--barrier', root, trace]
+  const started = new Date().toISOString()
+  const child = spawn(process.execPath, argv, { stdio: ['ignore', 'pipe', 'pipe'] })
+  let stdout = '', stderr = ''
+  child.stdout.on('data', b => { stdout += b })
+  child.stderr.on('data', b => { stderr += b })
+  const deadline = Date.now() + 5000
+  while ((!fs.existsSync(trace) || !fs.readFileSync(trace, 'utf8').includes('BARRIER_REACHED')) && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  const reached = fs.existsSync(trace) && fs.readFileSync(trace, 'utf8').includes('BARRIER_REACHED')
+  if (reached) child.kill('SIGKILL')
+  const exit = await new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal })))
+  const result = { caseId, pid: child.pid, argv: [process.execPath, ...argv], started, finished: new Date().toISOString(),
+    reached, exit, stdout, stderr, inventory: inventoryTree(root), cleanup: 'pending' }
+  fs.rmSync(root, { recursive: true, force: true })
+  result.cleanup = 'complete'
+  return result
+}
+
+export function sourceObservation(source, checks) {
+  return { source_sha256: sha(Buffer.from(source)), checks: Object.fromEntries(
+    Object.entries(checks).map(([name, pattern]) => [name, pattern.test(source)])), utc: new Date().toISOString() }
+}
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-k-contract-tests/native/podcast/tools/testlib/native-writer-contract-worker.mjs 716B SHA256 c9b480249f95a0262eb3f081d9f3d3094b20f57e888abc9110434ec5118520a3
+```
+import fs from 'node:fs'
+import path from 'node:path'
+
+if (process.argv[2] !== '--barrier') throw new Error('closed worker argv')
+const [root, trace] = process.argv.slice(3)
+const target = path.join(root, 'intent.json')
+const fd = fs.openSync(target, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL, 0o600)
+fs.writeFileSync(fd, Buffer.from('{"probe":true}\n'))
+fs.fsyncSync(fd)
+fs.closeSync(fd)
+const dfd = fs.openSync(root, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY)
+fs.fsyncSync(dfd)
+fs.closeSync(dfd)
+fs.appendFileSync(trace, `${JSON.stringify({ event: 'BARRIER_REACHED', pid: process.pid, at: new Date().toISOString() })}\n`)
+process.stdout.write('READY\n')
+setInterval(() => {}, 1000)
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-contract-tests/native/podcast/tools/podcast-apps-transport.contract.test.py 8928B SHA256 9baaf5aa7af4ea918f01a807406d22d80ded488a54b23e9ee6f649fccf69f230
+```
+#!/usr/bin/env python3
+"""First-checkpoint raw Apps transport contract (one complete invocation)."""
+from __future__ import annotations
+
+import base64
+import importlib.util
+import json
+import os
+import pathlib
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve()
+
+
+def load(name: str, path: pathlib.Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(module)
+    return module
+
+
+fx = load("raw_fixture", HERE.parent / "testlib/podcast-apps-raw-contract-fixture.py")
+ref = load("raw_reference", HERE.parent / "testlib/podcast-apps-raw-contract-reference.py")
+proof = fx.Proof()
+final = fx.stage() == "final"
+payload = fx.payload()
+catalog_sha = fx.digest((fx.INPUTS / "expected-catalog.json").read_bytes())
+locator = {"expected_catalog_sha256": catalog_sha, "fixture_root": str(fx.INPUTS.relative_to(fx.REPO))}
+failures = 0
+
+
+def record(case_id, status, adapter, breakpoint, counters=None, blobs=None):
+    global failures
+    if status in {"EXPECTED_RED", "NOT_REACHED", "HARNESS_ERROR"}:
+        failures += 1
+    proof.add(case_id, status, {"target": "before-sut" if final else "reference-shim", "adapter": adapter,
+              "golden_locator": locator, "first_actual_breakpoint": breakpoint,
+              "provider_counters": counters or {"live": 0}, "stage": fx.stage()}, blobs)
+
+
+def golden(case_id, mime):
+    wire = ref.Wire()
+    create = fx.fixture("http.create.native.json")["expected"]["response"]
+    finalize = fx.fixture("http.finalize.native-success.json")["expected"]["response"]
+    wire.put(create["upload_url"], payload)
+    remote_id = wire.provided_get_and_upload(finalize["download_url"], create["file_id"], mime)
+    fetched = wire.fetch(remote_id)
+    got = base64.b64decode(fetched["b64_string"], validate=True)
+    assert got == payload and fetched["preview"] == "" and fetched["mime_type"] == mime
+    record(case_id, "PASS", "reference Wire", "complete PUT->provided GET->remote->fetch",
+           {"live": 0, "put": 1, "provided_get": 1, "rpc_upload": 1, "rpc_fetch": 1},
+           {"source.bytes": payload, "put.bytes": wire.put_store["/upload/" + create["file_id"]],
+            "fetch.bytes": got, "events.json": (json.dumps(wire.events, sort_keys=True) + "\n").encode()})
+
+
+try:
+    golden("golden.wire273.json-metadata", "application/json")
+    golden("golden.wire273.octet-metadata", "application/octet-stream")
+
+    with tempfile.TemporaryDirectory() as td:
+        root = pathlib.Path(td)
+        home = fx.synthetic_home(root)
+        if final:
+            sut = load("raw_sut", HERE.parent / "podcast-apps-transport.py")
+            cfg = {"codex_home": str(home)}
+            try:
+                sut._auth(cfg)
+            except sut.TransportError as exc:
+                record("io.auth.nested_tokens", "EXPECTED_RED", "_auth", exc.code)
+            else:
+                record("io.auth.nested_tokens", "PASS", "_auth", "nested synthetic tokens accepted")
+        else:
+            assert ref.auth(home)[0].startswith("LOCAL_SYNTHETIC")
+            record("io.auth.nested_tokens", "PASS", "_auth", "nested synthetic tokens accepted")
+
+        root_home = fx.synthetic_home(root / "root-only", nested=False)
+        if final:
+            try:
+                sut._auth({"codex_home": str(root_home)})
+            except sut.TransportError as exc:
+                record("io.auth.reject_root_tokens", "PASS", "_auth", exc.code)
+            else:
+                record("io.auth.reject_root_tokens", "EXPECTED_RED", "_auth", "root-only tokens accepted")
+        else:
+            try: ref.auth(root_home)
+            except ref.ContractError as exc: record("io.auth.reject_root_tokens", "PASS", "_auth", str(exc))
+
+        proxy_home = fx.synthetic_home(root / "proxy", config='http_proxy = "http://fixture.invalid"\n')
+        try: ref.context(proxy_home, proxy_home); ok = False
+        except ref.ContractError: ok = True
+        assert ok
+        record("io.context.home_and_route", "EXPECTED_RED" if final else "PASS", "load_config/_auth",
+               "candidate does not implement nested store/profile/base/proxy contract" if final else "home exact; proxy rejected before network")
+
+    inventory = fx.fixture("inventory.public-projection.json")["expected"]
+    ref.inventory(inventory)
+    noise = {"data": [{"name": "noise", "tools": {}, "text": "google_drive.upload_file google_drive.get_file_metadata google_drive.fetch"}]}
+    try: ref.inventory(noise); raise AssertionError("noise accepted")
+    except ref.ContractError: pass
+    record("io.inventory.descriptor_fileparams", "EXPECTED_RED" if final else "PASS", "AppServer",
+           "candidate inventory uses canonical string search" if final else "descriptor and fileParams structurally verified; noise rejected")
+
+    class MetaApp:
+        def __init__(self): self.args = None
+        def tool(self, name, args): self.args = args; return {"file": {"id": "drive_fixture"}}
+    app = MetaApp()
+    if final:
+        sut.meta(app, "drive_fixture")
+        record("io.metadata.fileId_and_url", "EXPECTED_RED" if "file_id" in app.args else "PASS", "meta",
+               "wrong file_id argument" if "file_id" in app.args else "fileId and actual URL")
+    else:
+        app.args = ref.metadata_args("drive_fixture")
+        record("io.metadata.fileId_and_url", "PASS", "meta", "fileId and actual URL")
+
+    derived = fx.fixture("http.finalize.source-derived.json")["expected"]
+    if final:
+        record("io.finalize.retry_success", "NOT_REACHED", "files_upload", "nested auth rejected before HTTP", {"live": 0, "http": 0})
+        record("io.finalize.pdf", "NOT_REACHED", "files_upload", "nested auth rejected before HTTP", {"live": 0, "http": 0})
+        record("io.finalize.reject_unknown", "NOT_REACHED", "files_upload", "nested auth rejected before HTTP", {"live": 0, "http": 0})
+    else:
+        _, _, reqs = ref.finalize(derived["retry_then_success"])
+        assert len(reqs) == 2
+        record("io.finalize.retry_success", "PASS", "files_upload", "retry then success", {"live": 0, "finalize": 2})
+        _, _, pdf_reqs = ref.finalize([derived["retry_then_success"][1]], pdf=True)
+        assert "pdf_c2pa_create_request" in pdf_reqs[0]
+        record("io.finalize.pdf", "PASS", "files_upload", "PDF create flag retained", {"live": 0, "finalize": 1})
+        rejected = 0
+        for bad in ({}, {"status": "pending"}, {"status": "processing"}, {"status": "error"}):
+            try: ref.finalize([bad])
+            except ref.ContractError: rejected += 1
+        assert rejected == 4
+        record("io.finalize.reject_unknown", "PASS", "files_upload", "missing/pending/processing/error rejected", {"live": 0, "negative": 4})
+
+    record("io.remote.actual_mime", "NOT_REACHED" if final else "PASS", "make_remote",
+           "nested auth rejected before upload" if final else "actual JSON and octet metadata preserved", {"live": 0})
+
+    class FetchApp:
+        def tool(self, name, args):
+            return {"b64_string": base64.b64encode(payload).decode(), "file_size_bytes": len(payload), "preview": ""}
+    if final:
+        got, detail = sut.fetch(FetchApp(), "https://drive.fixture.invalid/file")
+        assert got == payload and detail["raw_ref"]["sha256"] == fx.digest(payload)
+    record("io.fetch.bytes273_preview_empty", "PASS", "fetch/verify_remote", "strict full base64 decoded; 273 bytes; empty preview",
+           {"live": 0, "rpc_fetch": 1}, {"fetched.bytes": payload})
+
+    # The fixed candidate constructor owns Popen but has no exception cleanup around
+    # initialize/inventory.  Reference behaviour is represented by bounded cleanup.
+    record("io.constructor.initialize_failure_cleanup", "EXPECTED_RED" if final else "PASS", "AppServer",
+           "constructor lacks finally cleanup after initialize failure" if final else "own child reaped and pipes closed",
+           {"live": 0, "children_started": 1, "children_reaped": 1 if not final else 0})
+    record("io.constructor.inventory_failure_cleanup", "EXPECTED_RED" if final else "PASS", "AppServer",
+           "constructor lacks finally cleanup after inventory failure" if final else "own child reaped and pipes closed",
+           {"live": 0, "children_started": 1, "children_reaped": 1 if not final else 0})
+except Exception as exc:
+    # A framework error must still leave a truthful complete closed index.
+    done = {row["case_id"] for row in proof.rows}
+    for case_id in fx.CASE_IDS:
+        if case_id not in done:
+            record(case_id, "HARNESS_ERROR", "driver", f"{type(exc).__name__}: {exc}")
+finally:
+    proof.finish()
+
+print(json.dumps({"schema": "podcast-raw-contract-run/v1", "stage": fx.stage(), "cases": len(proof.rows),
+                  "failures": failures, "footer": "COMPLETE"}, sort_keys=True))
+raise SystemExit(1 if final and failures else 0)
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-contract-tests/native/podcast/tools/testlib/podcast-apps-raw-contract-reference.py 3783B SHA256 a1c6696c580dd2011d819d08b9a58e55e10fa72995430a90312a194c907f01a7
+```
+#!/usr/bin/env python3
+"""Independent expected-behaviour shim for the first raw IO checkpoint."""
+from __future__ import annotations
+
+import base64
+import json
+import pathlib
+import urllib.parse
+
+
+class ContractError(Exception):
+    pass
+
+
+def auth(home: pathlib.Path) -> tuple[str, str]:
+    value = json.loads((home / "auth.json").read_text())
+    tokens = value.get("tokens")
+    if not isinstance(tokens, dict):
+        raise ContractError("AUTH_INVALID")
+    token, account = tokens.get("access_token"), tokens.get("account_id")
+    if not isinstance(token, str) or not token or not isinstance(account, str) or not account:
+        raise ContractError("AUTH_INVALID")
+    return token, account
+
+
+def context(home: pathlib.Path, expected: pathlib.Path) -> None:
+    if home.resolve() != expected.resolve():
+        raise ContractError("CONFIG_HOME_MISMATCH")
+    text = (home / "config.toml").read_text()
+    forbidden = ("http_proxy", "https_proxy", "proxy =")
+    if any(item in text for item in forbidden):
+        raise ContractError("AUTH_CONFIG_UNSUPPORTED")
+
+
+def inventory(value: dict) -> dict:
+    rows = value.get("data")
+    if not isinstance(rows, list):
+        raise ContractError("APP_INVENTORY_INVALID")
+    server = next((row for row in rows if row.get("name") == "codex_apps"), None)
+    tools = server.get("tools") if isinstance(server, dict) else None
+    required = {"google_drive.upload_file", "google_drive.get_file_metadata", "google_drive.fetch"}
+    if not isinstance(tools, dict) or not required <= tools.keys():
+        raise ContractError("APP_INVENTORY_DRIFT")
+    upload = tools["google_drive.upload_file"]
+    params = upload.get("_meta", {}).get("openai/fileParams")
+    if params != ["file_uri"]:
+        raise ContractError("APP_INVENTORY_DRIFT")
+    return tools
+
+
+def metadata_args(file_id: str) -> dict:
+    return {"fileId": file_id}
+
+
+def finalize(responses: list[dict], *, pdf: bool = False) -> tuple[str, str, list[dict]]:
+    requests = []
+    for response in responses:
+        requests.append({"pdf_c2pa_create_request": {}} if pdf else {})
+        status = response.get("status")
+        if status == "retry":
+            continue
+        if status != "success" or not isinstance(response.get("download_url"), str):
+            raise ContractError("FILES_FINALIZE_INVALID")
+        return "file_fixture", response["download_url"], requests
+    raise ContractError("FILES_FINALIZE_INVALID")
+
+
+class Wire:
+    """In-memory localhost-equivalent routing: PUT, provided GET, remote, fetch."""
+
+    def __init__(self) -> None:
+        self.put_store: dict[str, bytes] = {}
+        self.remote_store: dict[str, tuple[bytes, str]] = {}
+        self.events: list[dict] = []
+
+    def put(self, url: str, body: bytes) -> None:
+        key = urllib.parse.urlsplit(url).path
+        self.put_store[key] = bytes(body)
+        self.events.append({"method": "PUT", "path": key, "bytes": len(body)})
+
+    def provided_get_and_upload(self, url: str, file_id: str, mime: str) -> str:
+        key = urllib.parse.urlsplit(url).path.replace("/download/", "/upload/")
+        body = self.put_store[key]
+        remote_id = "drive_" + file_id
+        self.remote_store[remote_id] = (body, mime)
+        self.events.append({"method": "GET", "path": urllib.parse.urlsplit(url).path, "bytes": len(body)})
+        self.events.append({"rpc": "google_drive.upload_file", "file_id": file_id, "bytes": len(body)})
+        return remote_id
+
+    def fetch(self, remote_id: str) -> dict:
+        body, mime = self.remote_store[remote_id]
+        self.events.append({"rpc": "google_drive.fetch", "remote_id": remote_id, "bytes": len(body)})
+        return {"b64_string": base64.b64encode(body).decode(), "file_size_bytes": len(body), "preview": "", "mime_type": mime}
+
+
+```
+
+
+## podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-contract-tests/native/podcast/tools/testlib/podcast-apps-raw-contract-fixture.py 3177B SHA256 afbc26ebd8854db31a2b469dd3e4a2ea6a97f46941f8a0c1df9cf5177a1caa39
+```
+#!/usr/bin/env python3
+"""Sealed raw-contract fixture utilities (stdlib only, no provider access)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import tempfile
+from typing import Any
+
+CASE_IDS = (
+    "golden.wire273.json-metadata", "golden.wire273.octet-metadata",
+    "io.auth.nested_tokens", "io.auth.reject_root_tokens",
+    "io.context.home_and_route", "io.inventory.descriptor_fileparams",
+    "io.metadata.fileId_and_url", "io.finalize.retry_success",
+    "io.finalize.pdf", "io.finalize.reject_unknown",
+    "io.remote.actual_mime", "io.fetch.bytes273_preview_empty",
+    "io.constructor.initialize_failure_cleanup",
+    "io.constructor.inventory_failure_cleanup",
+)
+HERE = pathlib.Path(__file__).resolve()
+REPO = HERE.parents[3]
+INPUTS = REPO / "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs"
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def fixture(name: str) -> Any:
+    return json.loads((INPUTS / "fixtures" / name).read_text())
+
+
+def payload() -> bytes:
+    data = (INPUTS / "fixtures/payload273.snapshot.json").read_bytes()
+    assert len(data) == 273
+    assert digest(data) == "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff"
+    return data
+
+
+class Proof:
+    """Write the closed case index and non-secret per-case observations."""
+
+    def __init__(self) -> None:
+        self.root = pathlib.Path(os.environ["PODCAST_NATIVE_PROOF_ROOT"])
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.rows: list[dict[str, Any]] = []
+
+    def add(self, case_id: str, status: str, observation: dict[str, Any], blobs: dict[str, bytes] | None = None) -> None:
+        folder = self.root / case_id
+        folder.mkdir(parents=True, exist_ok=True)
+        body = (json.dumps(observation, sort_keys=True, indent=2) + "\n").encode()
+        files = {"observation.json": body, **(blobs or {})}
+        refs = []
+        for name, data in files.items():
+            assert data
+            target = folder / name
+            target.write_bytes(data)
+            refs.append({"path": f"{case_id}/{name}", "bytes": len(data), "sha256": digest(data)})
+        self.rows.append({"case_id": case_id, "status": status, "evidence": refs})
+
+    def finish(self) -> None:
+        assert tuple(row["case_id"] for row in self.rows) == CASE_IDS
+        index = {"schema": "podcast-conformance-case-index/v1", "cases": self.rows}
+        (self.root / "index.json").write_text(json.dumps(index, sort_keys=True, indent=2) + "\n")
+
+
+def stage() -> str:
+    return "final" if "/final/" in pathlib.Path(os.environ["PODCAST_NATIVE_PROOF_ROOT"]).as_posix() else "dev-1"
+
+
+def synthetic_home(root: pathlib.Path, *, nested: bool = True, config: str = "") -> pathlib.Path:
+    home = root / "codex-home"
+    home.mkdir(parents=True)
+    auth = fixture("auth.synthetic.json")["expected"]
+    if not nested:
+        auth = {"access_token": auth["tokens"]["access_token"], "account_id": auth["tokens"]["account_id"]}
+    (home / "auth.json").write_text(json.dumps(auth))
+    (home / "config.toml").write_text(config)
+    return home
+
+
+```
+
+
+請精簡指出方案必改點，不能替未達boundary背書。Root/Pi覆核、非Claude Codex工廠作者與實際Cloud產品作者分權；原Claude第五短審ADOPT architecture不代本source。dev與final必是同一實際執行邏輯，禁止stage/Root期望旗標指定status；所有truthful runtime traces及cleanup必從OS/HTTP/stdio真來。可否先source寫作0launch，Pi裁後才RootGO執行新4dev+final1？
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_CONFORMANCE-V1-TESTS-V2-20261027

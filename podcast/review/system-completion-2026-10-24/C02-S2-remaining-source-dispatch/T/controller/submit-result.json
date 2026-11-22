@@ -1,0 +1,24 @@
+{
+  "owner": "T",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "native_task_ids_observed": [
+    "task_e_6adce5b9aaf08323a321e1c96c68c243"
+  ],
+  "pid": 3438833,
+  "started_at_utc": "2026-10-24T17:07:01.462992+00:00",
+  "started_at_ns": 1792861621463009740,
+  "completed_at_utc": "2026-10-24T17:07:07.466498+00:00",
+  "completed_at_ns": 1792861627466517817,
+  "exit": 0,
+  "uncertain_cli_still_running": false,
+  "stdout_bytes": 72,
+  "stdout_sha256": "639870a3f313e8116d974d1df1ddaf26078913105b12e898fa55b6a6cc25aaff",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "actual_prompt_bytes": 104171,
+  "actual_prompt_sha256": "cd99144a3b80acd5b2a8b638d3961281da775e654c86989a70fce67be07f5150",
+  "state": "NATIVE_TASK_ID_RETURNED",
+  "automatic_retry": false,
+  "submits_for_ticket": 1,
+  "source_accepted": false
+}

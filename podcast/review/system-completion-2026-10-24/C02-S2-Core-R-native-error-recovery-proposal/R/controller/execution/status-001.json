@@ -1,0 +1,26 @@
+{
+  "owner": "RRecovery",
+  "task_id": "task_e_6add10c4d46483238ac6be17033d390f",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add10c4d46483238ac6be17033d390f"
+  ],
+  "pid": 1107613,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T20:52:56.966352+00:00",
+  "started_at_ns": 1792875176966346831,
+  "completed_at_utc": "2026-10-24T20:52:57.848729+00:00",
+  "completed_at_ns": 1792875177848579489,
+  "elapsed_ns": 882232658,
+  "exit": 1,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/execution/status-001.stdout",
+  "stdout_bytes": 76,
+  "stdout_sha256": "090d2e4c5452db88e433c3ded27171cd295af053f326fce653e18f378dd98ac7",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/execution/status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[ERROR] Recover original R scope errors",
+  "READY": false
+}

@@ -1,0 +1,9 @@
+{
+  "original_cases": 54,
+  "original_pass": 54,
+  "supplemental_cases": 5,
+  "supplemental_pass": 3,
+  "supplemental_red": 2,
+  "author_manifest_files_exact": 32,
+  "C08_all15_exact": true
+}

@@ -1,0 +1,46 @@
+{
+  "self_excluded": true,
+  "initial_proposal_pin_note": "initial sketch only; actual semantic inputs are verbatim inside semantic-root-prompt.txt, corrected final design is S-C-fixed-writer-proposal.md",
+  "files": [
+    {
+      "path": "S-C-fixed-writer-proposal.md",
+      "bytes": 5380,
+      "sha256": "9ad435595738e037b62f633de3ed4405e523c16148de6dd60eee9c4afc769516"
+    },
+    {
+      "path": "initial-proposal-pins.json",
+      "bytes": 522,
+      "sha256": "95cda9c4ce83c1bc884811117a5c6bb8dbace6cbc1bd504e70266a6d3cc81aff"
+    },
+    {
+      "path": "proposal-pins.json",
+      "bytes": 875,
+      "sha256": "3e4fd5f236a95bbeb1c9b3cdb34a223e64c7174507b667bf1d71e3f97f7bc2a4"
+    },
+    {
+      "path": "root-design-decision.json",
+      "bytes": 755,
+      "sha256": "9cb980e0c6a8b7b411df0be3c853af9173a42c8219688d879014f65455acdf70"
+    },
+    {
+      "path": "root-ruling.md",
+      "bytes": 3497,
+      "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0"
+    },
+    {
+      "path": "semantic-mcp-envelope.json",
+      "bytes": 5139,
+      "sha256": "88eac9bd39bbc066d91b75f0bd54f85dc0bc70db36acd05a9d137904c4269c34"
+    },
+    {
+      "path": "semantic-report.md",
+      "bytes": 2445,
+      "sha256": "76471bc31f162abbb735ad4d5268a8ea8729165ad291c226292329caf119c874"
+    },
+    {
+      "path": "semantic-root-prompt.txt",
+      "bytes": 32917,
+      "sha256": "a8e0e067b2f084a83f716734f40e9685973e6d2343bddab4e24d805211be0ba6"
+    }
+  ]
+}

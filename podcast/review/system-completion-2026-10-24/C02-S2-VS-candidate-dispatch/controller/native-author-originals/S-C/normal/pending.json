@@ -1,0 +1,6 @@
+{
+  "status": "NOT_COLLECTED_FIRST_RED_STOP",
+  "reason": "The single authorized focused run failed at source parse time before normal bound-writer evidence could execute.",
+  "missing": ["normal payload", "B/G", "companion", "checker", "transaction", "index", "journal", "full raw refs", "all phase/target actual receipts"],
+  "not_claimed": ["K2 acceptance", "S2 acceptance", "normal financial chain", "native/formal"]
+}

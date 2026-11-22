@@ -1,0 +1,17 @@
+{
+  "schema": "VS-initial-source-review-release/v1",
+  "at": "2026-10-24T14:50:09.271415+00:00",
+  "owner": "S-C",
+  "decision": "SUBMIT_UNIQUE_INITIAL_READONLY_REVIEW",
+  "packet_bytes": 88720,
+  "packet_sha256": "c767aba920119695616c06c7e670fcc6a70f1d5618ff3f6b0b4be65193d3ac51",
+  "Root_read_all_packet_lines": [
+    1,
+    1559
+  ],
+  "Pi_tools_files_shell_tests_agents": 0,
+  "initial_review_number": 1,
+  "automatic_resubmit": false,
+  "source_accepted": false,
+  "original_R1_used": false
+}

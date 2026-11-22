@@ -1,0 +1,486 @@
+{
+  "at": 1792805335.4940372,
+  "scope": "status only; no source/evidence removal; no new du",
+  "rows": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-integration",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-method-coverage",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-r44-integration",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-resume-r39",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 51
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-accepted",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 285
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-batch",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 328
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 12583
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-card-rescue",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 289
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-attest-r5",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-decoder-r5",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-owner",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 6
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards",
+      "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/claude/c08-b1-b3-web-session-cvehsm",
+        "  origin/claude/c08-desktop-skill-fix-x6iawn",
+        "  origin/claude/c08-u27-web-normal-r1-mqyysy",
+        "  origin/claude/c08-web-normal-staging-6r1bfh",
+        "  origin/claude/desktop-writer-skill-ofntij",
+        "  origin/claude/ep66-broadcast-script-elthr7",
+        "  origin/claude/ep66-broadcast-script-fidelity-4abl02",
+        "  origin/claude/ep66-broadcast-script-tksqb1",
+        "  origin/claude/ep66-chapter-two-revision-bjrbl7",
+        "  origin/claude/ep66-main-script-r1-hc52dq",
+        "  origin/claude/ep66-recording-script-h7l5sg",
+        "  origin/claude/ep66-script-integration-89tr6i",
+        "  origin/claude/ep66-u29-text-fix-kxdokg",
+        "  origin/claude/ep66-u30-ig-readonly-ru4l1s",
+        "  origin/claude/ep66-u33-omission-cause-1giix8",
+        "  origin/claude/p3-b3-r2-native-source-0tu08o",
+        "  origin/claude/p3-b3-r2-o1-review-uz7ct5",
+        "  origin/claude/p3-b3-r2-t1-fix-uz7ct5",
+        "  origin/claude/p3-r2-b1b2-uz7ct5",
+        "  origin/claude/p3-r2-c1-absence-uz7ct5",
+        "  origin/claude/podcast-flow-review-ekvtop",
+        "  origin/claude/post-transcript-voice-consumer-ggfh3a",
+        "  origin/claude/product-walkthrough-artifact-nztnmv",
+        "  origin/claude/voice-lexicon-staged-source-kr4nun",
+        "  origin/claude/web-primary-entry-6os06p",
+        "  origin/deploy/finmind-guard-on-05e80e06",
+        "  origin/feat/bug-ledger-friday-readers-20261019",
+        "  origin/feat/ep65-dual-flow-20261018",
+        "  origin/feat/friday-cards-2200-20261018",
+        "  origin/feat/friday-operator-ci-20261019",
+        "  origin/fix/ep64-cards-r7-20261018",
+        "  origin/fix/ep64-r7-portable-decoder-r5-20261018",
+        "  origin/fix/p3-ledger-integration-20261018",
+        "  origin/fix/p3-ledger-resume-r39-20261019",
+        "  origin/fix/p3-ledger-writer-cap-r34-20261018",
+        "  origin/p3/b3-ff-review-20261021",
+        "  origin/p3/b3-r2-completion-20261022",
+        "  origin/p3/b3-r2-internal-20261022",
+        "  origin/p3/b3-resume-20261021",
+        "  origin/p3/c06-prior-debt-r1-rejected-20261023",
+        "  origin/p3/c06-prior-debt-runtime-r1-base-20261023",
+        "  origin/p3/c08-historical-extra-base-20261023",
+        "  origin/p3/c14-ci-closure-r3-20261024",
+        "  origin/p3/c14-ci-r2-20261024",
+        "  origin/p3/ci-cgroup-correction-20261022",
+        "  origin/p3/ci5-native-trust-negative-20261022",
+        "  origin/p3/ci6-native-evidence-20261023",
+        "  origin/p3/cloud-b3-native-20261021",
+        "  origin/p3/ep65-completion-20261020",
+        "  origin/p3/event-runtime-adapter-base-20261023",
+        "  origin/p3/event-runtime-r1-base-20261023",
+        "  origin/p3/event-runtime-r2-20261024",
+        "  origin/p3/event-runtime-r2-review-20261024",
+        "  origin/p3/friday-completion-20261020",
+        "  origin/p3/system-completion-20261023",
+        "  origin/p3/system-completion-evidence-f121923d-20261023",
+        "  origin/p3/system-completion-r2-20261024",
+        "  origin/p3/web-resume-r2-20261024"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 5
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r4",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 9
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r6",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 5
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-b2-register-recovery",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r7-b-skill",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 5
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r7-d-author",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 6
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-alert-staging-20261018",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 27
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-cards-2200",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 46
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r18-tool-ci",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 4
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/integrate-ep64-cards",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 287
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-ff-review-20261021",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 8
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-internal-20261022",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-resume-20261021",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-owner-extra-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 35
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-r1-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 25
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023",
+      "head": "fbbc71da1f279805af8006dd4d226eb851748411",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/p3/c06-prior-debt-r1-rejected-20261023",
+        "  origin/p3/c06-prior-debt-runtime-r1-base-20261023",
+        "  origin/p3/event-runtime-adapter-base-20261023"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-b1-b3-review-20261023",
+      "head": "11e0117c149ac22b73984b2d023445261d4aca86",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/claude/c08-b1-b3-web-session-cvehsm",
+        "  origin/p3/c08-historical-extra-base-20261023"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-historical-extra-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 26
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 99
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-cloud-b3-native-20261021",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 3
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 5
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-base-20261023",
+      "head": "8d95d274297ae1cd16a720796e67f03151aef07b",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/p3/event-runtime-adapter-base-20261023"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 10
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 18
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-core-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 8
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 45
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+      "head": "109fe585be7a80605f8aa537b350d1049d518ad1",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/p3/event-runtime-r2-review-20261024"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024",
+      "head": "622f12fde5efd17ece9382f143ab07502617f9fb",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/p3/system-completion-r2-20261024"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 2
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/claude/c08-b1-b3-web-session-cvehsm",
+        "  origin/claude/c08-desktop-skill-fix-x6iawn",
+        "  origin/claude/c08-u27-web-normal-r1-mqyysy",
+        "  origin/claude/c08-web-normal-staging-6r1bfh",
+        "  origin/claude/desktop-writer-skill-ofntij",
+        "  origin/claude/ep66-broadcast-script-elthr7",
+        "  origin/claude/ep66-broadcast-script-fidelity-4abl02",
+        "  origin/claude/ep66-broadcast-script-tksqb1",
+        "  origin/claude/ep66-chapter-two-revision-bjrbl7",
+        "  origin/claude/ep66-main-script-r1-hc52dq",
+        "  origin/claude/ep66-recording-script-h7l5sg",
+        "  origin/claude/ep66-script-integration-89tr6i",
+        "  origin/claude/ep66-u29-text-fix-kxdokg",
+        "  origin/claude/ep66-u30-ig-readonly-ru4l1s",
+        "  origin/claude/ep66-u33-omission-cause-1giix8",
+        "  origin/claude/podcast-flow-review-ekvtop",
+        "  origin/claude/post-transcript-voice-consumer-ggfh3a",
+        "  origin/claude/product-walkthrough-artifact-nztnmv",
+        "  origin/claude/voice-lexicon-staged-source-kr4nun",
+        "  origin/claude/web-primary-entry-6os06p",
+        "  origin/p3/b3-r2-completion-20261022",
+        "  origin/p3/c06-prior-debt-r1-rejected-20261023",
+        "  origin/p3/c06-prior-debt-runtime-r1-base-20261023",
+        "  origin/p3/c08-historical-extra-base-20261023",
+        "  origin/p3/c14-ci-closure-r3-20261024",
+        "  origin/p3/c14-ci-r2-20261024",
+        "  origin/p3/ci-cgroup-correction-20261022",
+        "  origin/p3/ci5-native-trust-negative-20261022",
+        "  origin/p3/ci6-native-evidence-20261023",
+        "  origin/p3/event-runtime-adapter-base-20261023",
+        "  origin/p3/event-runtime-r1-base-20261023",
+        "  origin/p3/event-runtime-r2-20261024",
+        "  origin/p3/event-runtime-r2-review-20261024",
+        "  origin/p3/system-completion-20261023",
+        "  origin/p3/system-completion-evidence-f121923d-20261023",
+        "  origin/p3/system-completion-r2-20261024",
+        "  origin/p3/web-resume-r2-20261024"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-native-completion-20261020",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 1
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+      "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/claude/c08-b1-b3-web-session-cvehsm",
+        "  origin/claude/c08-desktop-skill-fix-x6iawn",
+        "  origin/claude/c08-u27-web-normal-r1-mqyysy",
+        "  origin/claude/c08-web-normal-staging-6r1bfh",
+        "  origin/claude/desktop-writer-skill-ofntij",
+        "  origin/claude/ep66-broadcast-script-elthr7",
+        "  origin/claude/ep66-broadcast-script-fidelity-4abl02",
+        "  origin/claude/ep66-broadcast-script-tksqb1",
+        "  origin/claude/ep66-chapter-two-revision-bjrbl7",
+        "  origin/claude/ep66-main-script-r1-hc52dq",
+        "  origin/claude/ep66-recording-script-h7l5sg",
+        "  origin/claude/ep66-script-integration-89tr6i",
+        "  origin/claude/ep66-u29-text-fix-kxdokg",
+        "  origin/claude/ep66-u30-ig-readonly-ru4l1s",
+        "  origin/claude/ep66-u33-omission-cause-1giix8",
+        "  origin/claude/podcast-flow-review-ekvtop",
+        "  origin/claude/post-transcript-voice-consumer-ggfh3a",
+        "  origin/claude/product-walkthrough-artifact-nztnmv",
+        "  origin/claude/voice-lexicon-staged-source-kr4nun",
+        "  origin/claude/web-primary-entry-6os06p",
+        "  origin/p3/b3-r2-completion-20261022",
+        "  origin/p3/c06-prior-debt-r1-rejected-20261023",
+        "  origin/p3/c06-prior-debt-runtime-r1-base-20261023",
+        "  origin/p3/c08-historical-extra-base-20261023",
+        "  origin/p3/c14-ci-closure-r3-20261024",
+        "  origin/p3/c14-ci-r2-20261024",
+        "  origin/p3/ci-cgroup-correction-20261022",
+        "  origin/p3/ci5-native-trust-negative-20261022",
+        "  origin/p3/ci6-native-evidence-20261023",
+        "  origin/p3/event-runtime-adapter-base-20261023",
+        "  origin/p3/event-runtime-r1-base-20261023",
+        "  origin/p3/event-runtime-r2-20261024",
+        "  origin/p3/event-runtime-r2-review-20261024",
+        "  origin/p3/system-completion-20261023",
+        "  origin/p3/system-completion-evidence-f121923d-20261023",
+        "  origin/p3/system-completion-r2-20261024",
+        "  origin/p3/web-resume-r2-20261024"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 549
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 192
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+      "decision": "KEEP_HAS_DIRTY_UNTRACKED_OR_IGNORED",
+      "statusLines": 109
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+      "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "decision": "CLEAN_SCREEN_ONLY_REQUIRES_LIVE_REMOTE_ACTIVE_AND_DRIVER_CHECK",
+      "localRemoteTrackingBranches": [
+        "  origin/claude/setup-guide-v4-cvehsm",
+        "  origin/migration/podcast-standalone-20261007"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "V-original-R1-one-full-native-collection/v1",
+  "at": "2026-10-24T15:24:43.880315+00:00",
+  "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "READY_native_receipt": "status-20261024T152405Z.stdout",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6adccd0ce710832394289fd55a7f0f11",
+    "--attempt",
+    "1"
+  ],
+  "collection_number": 1,
+  "automatic_retry": false
+}

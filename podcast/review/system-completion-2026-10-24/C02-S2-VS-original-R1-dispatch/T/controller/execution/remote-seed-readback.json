@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--refs",
+    "origin",
+    "refs/heads/p3/s2-consumer-initial-source-20261025"
+  ],
+  "pid": 3652121,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T18:27:12.234914+00:00",
+  "started_at_ns": 1792866432234948707,
+  "completed_at_utc": "2026-10-24T18:27:13.148493+00:00",
+  "completed_at_ns": 1792866433148524381,
+  "exit": 0,
+  "stdout_path": "remote-seed-readback.stdout",
+  "stdout_bytes": 91,
+  "stdout_sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb",
+  "stderr_path": "remote-seed-readback.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

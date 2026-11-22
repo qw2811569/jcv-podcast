@@ -1,0 +1,55 @@
+{
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "F-mcp-envelope.json",
+      "bytes": 5649,
+      "sha256": "cfc6621797cd0d1c256322bec5ee9529c4685aacf6d28c7ee6e4b7eab92a0d3e"
+    },
+    {
+      "path": "F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b"
+    },
+    {
+      "path": "F-review-prompt.txt",
+      "bytes": 106114,
+      "sha256": "a01c7812ad0f13d95637a3621bd51fd1eec417fed5a616e7174d4a3b39f58df0"
+    },
+    {
+      "path": "U2-mcp-envelope.json",
+      "bytes": 5999,
+      "sha256": "3e96037dbf1aba5bdb6c362b07643f1839a556c1a061a7836e03a9787f6bded9"
+    },
+    {
+      "path": "U2-report.md",
+      "bytes": 2881,
+      "sha256": "d53c134d2f3dd1990b08640020d2fa385a46eb8040026894dd50cc20a6d6f8b6"
+    },
+    {
+      "path": "U2-review-prompt.txt",
+      "bytes": 99007,
+      "sha256": "d70e8e15c0f95ec5403af46b49fb9fbf17376814bea20ddf1b1210c7bc3d4962"
+    },
+    {
+      "path": "attempt0-infrastructure-error.json",
+      "bytes": 302,
+      "sha256": "ff91bed221c18a95e6de31c21fa13e8938585945095cace4c581bbdd2dc0ad4d"
+    },
+    {
+      "path": "attempt0-overlarge-prompt.txt",
+      "bytes": 196901,
+      "sha256": "8af935f65ec65946c0cbaeafdd6fffe94fab56ac61b099607a273cc7e4ddce57"
+    },
+    {
+      "path": "root-disposition.json",
+      "bytes": 1167,
+      "sha256": "80d027491615d796b1fee0ca3b422b0e87ad074c1c29cdb82b8b79cf7144682e"
+    },
+    {
+      "path": "split-packet-pins.json",
+      "bytes": 773,
+      "sha256": "925b4e535c70099dfecbf1eba3fb9079bd4a1259d7156a7a7705f4eb60e4dc14"
+    }
+  ]
+}

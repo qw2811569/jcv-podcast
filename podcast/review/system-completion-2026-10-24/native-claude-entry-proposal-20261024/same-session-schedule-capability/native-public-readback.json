@@ -1,0 +1,401 @@
+{
+  "schema": "same-claude-session-schedule-capability-public-readback/v1",
+  "at": "2026-10-24T16:20:30.705912+00:00",
+  "route_basis": "installed official CLI2.1.309 CCe function, GET events sort_order asc, sequence cursor",
+  "initial_cursor": "588",
+  "initial_cursor_basis": "original Version6 permission event true sequence588, same session",
+  "same_session": true,
+  "new_session": false,
+  "matching_user_event_seen": true,
+  "pages": [
+    {
+      "page": 0,
+      "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events?sort_order=asc&cursor=588",
+      "http": 200,
+      "body_bytes": 213899,
+      "body_sha256": "b12711705d8e3628974aeec81366280a92c730f2ca0e22ad5af97e6505623b16",
+      "event_metadata": [
+        {
+          "sequence_num": "589",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "590",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "591",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "592",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "593",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "594",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "595",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "596",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "597",
+          "payload_type": "active_goal",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "598",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "599",
+          "payload_type": "autocompact_state",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "600",
+          "payload_type": "control_cancel_request",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "601",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "602",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "603",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "604",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "605",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "606",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "607",
+          "payload_type": "rate_limit_event",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "608",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "609",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "610",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "611",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "612",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "613",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "614",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "615",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "616",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "617",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "618",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "619",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "620",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "621",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "622",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "623",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "624",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "625",
+          "payload_type": "result",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "626",
+          "payload_type": "user",
+          "matching_user_prompt": true,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "627",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "628",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "629",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "630",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "631",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "632",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "633",
+          "payload_type": "env_manager_log",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "634",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "635",
+          "payload_type": "active_goal",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "636",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "637",
+          "payload_type": "autocompact_state",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "638",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        }
+      ],
+      "next_cursor": "638"
+    },
+    {
+      "page": 1,
+      "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events?sort_order=asc&cursor=638",
+      "http": 200,
+      "body_bytes": 103466,
+      "body_sha256": "515d28aa668c4236561829f8a5c398393a8afc71d045869af518b47619b27dbb",
+      "event_metadata": [
+        {
+          "sequence_num": "639",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "640",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "641",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "642",
+          "payload_type": "rate_limit_event",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "643",
+          "payload_type": "user",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "644",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "645",
+          "payload_type": "assistant",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 1
+        },
+        {
+          "sequence_num": "646",
+          "payload_type": "rate_limit_event",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "647",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "648",
+          "payload_type": "system",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        },
+        {
+          "sequence_num": "649",
+          "payload_type": "result",
+          "matching_user_prompt": false,
+          "public_assistant_text_blocks": 0
+        }
+      ],
+      "next_cursor": null
+    }
+  ],
+  "public_text_only": true,
+  "thinking_persisted_or_printed": false,
+  "mutations": 0
+}

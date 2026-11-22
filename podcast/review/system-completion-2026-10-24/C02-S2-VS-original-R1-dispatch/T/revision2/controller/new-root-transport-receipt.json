@@ -1,0 +1,38 @@
+{
+  "schema": "S2-R1-author-inputs-transport-receipt/v1",
+  "at_utc": "2026-10-24T18:33:30.038572+00:00",
+  "source": {
+    "repository": "github.com/qw2811569/jcv-podcast.git",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "code_identity": "All production/test/fixture bytes are identical to original a193 initial-native20 candidate. Only these three full original authority files are added; read them from this exact native checkout Git, not external controller paths.",
+  "mandatory_full_git_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "git_blob": "098800eea69cc20b0b42c9d37ee268b26f100262",
+      "role": "FULL_BYTE_EXACT_READONLY_AUTHOR_AUTHORITY_NOT_RUNTIME_OR_NEW_RULE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "git_blob": "f6e7991d7294bf974274edc316b4fe2df7a2936b",
+      "role": "FULL_BYTE_EXACT_READONLY_AUTHOR_AUTHORITY_NOT_RUNTIME_OR_NEW_RULE"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "git_blob": "411a2060a7102a066c8c650f0764e3c972d74dd2",
+      "role": "FULL_BYTE_EXACT_READONLY_AUTHOR_AUTHORITY_NOT_RUNTIME_OR_NEW_RULE"
+    }
+  ],
+  "current_grant_precedence": "Existing DRAFT/NOT_RELEASED metadata timing is historical; actual current Root execution grant governs this original R1. Scope, all original rules, negatives and source/proof gates remain unchanged.",
+  "transport": "Hard Cloud create_task100000characters and OS singleargv131071UTF8. Root seals <=99000Unicode codepoints and UTF16units plus <=125000UTF8 actual payload. T413 was rejected before task creation; old payload/receipt retained, no author/source/test/Pi run.",
+  "boundary": "All4initial source candidates unaccepted; initial raw/TAP/normal/twoOS missing. Old20native code/evidence ancestry and K2/K3/PQ/fourlegacy preserved. B originalR1 is separately frozen5af. NoRoot/K2 physical adoption or tests, no deployment/writer/provider operations; 92/43/90/fullK2/C14CI/native/formal held."
+}

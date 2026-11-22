@@ -1,0 +1,1168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jcv:k2:uf:shared-case-receipts:v1",
+  "title": "U2/F local recorder closed wire contract; metadata only",
+  "description": "Both owners implement this wire shape only inside their own existing test file. No shared recorder export/framework is assumed or created. Capture true calls/errors/pins; raw/source mapping may be added from the sole frozen raw after the run without changing source. Partial failure records remain truthful.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "k2-uf-shared-case-receipts/v1"
+    },
+    "owner": {
+      "enum": [
+        "U2",
+        "F"
+      ]
+    },
+    "fixture_status": {
+      "const": "UNACCEPTED_FROZEN_READONLY_CANDIDATE"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "source_tree": {
+      "type": "string"
+    },
+    "fixture_ref": {
+      "$ref": "#/$defs/triple"
+    },
+    "helper_ref": {
+      "$ref": "#/$defs/triple"
+    },
+    "original_case_authorities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/triple"
+      }
+    },
+    "expected_count": {
+      "enum": [
+        37,
+        39
+      ]
+    },
+    "observed_case_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing_IDs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proof_view": {
+      "$ref": "#/$defs/proofView"
+    },
+    "execution": {
+      "$ref": "#/$defs/execution"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "owner",
+    "fixture_status",
+    "seed",
+    "source_tree",
+    "fixture_ref",
+    "helper_ref",
+    "original_case_authorities",
+    "expected_count",
+    "observed_case_count",
+    "missing_IDs",
+    "proof_view",
+    "execution",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "owner": {
+            "const": "U2"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_count": {
+            "const": 37
+          },
+          "cases": {
+            "maxItems": 37
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "owner": {
+            "const": "F"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_count": {
+            "const": 39
+          },
+          "cases": {
+            "maxItems": 39
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "triple": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "subtest_full_name": {
+          "type": "string"
+        },
+        "ID_declaration_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "API_call_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assertion_lines": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "required": [
+        "file",
+        "subtest_full_name",
+        "ID_declaration_line",
+        "API_call_line",
+        "assertion_lines"
+      ],
+      "additionalProperties": false
+    },
+    "errorFrame": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cause_chain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/errorFrame"
+          }
+        },
+        "cause_identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel",
+        "cause_chain",
+        "cause_identity_to_sentinel"
+      ],
+      "additionalProperties": false
+    },
+    "filePin": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "missing",
+            "directory",
+            "symlink"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "device": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nlink": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "exists",
+        "kind",
+        "bytes",
+        "sha256",
+        "device",
+        "inode",
+        "nlink"
+      ],
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "execPath": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "execPath",
+        "version",
+        "pid",
+        "argv",
+        "cwd"
+      ],
+      "additionalProperties": false
+    },
+    "timing": {
+      "type": "object",
+      "properties": {
+        "utc_start": {
+          "type": "string"
+        },
+        "utc_end": {
+          "type": "string"
+        },
+        "elapsed_ns": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "utc_start",
+        "utc_end",
+        "elapsed_ns"
+      ],
+      "additionalProperties": false
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "default_real",
+            "fixed_legal",
+            "invalid_fixture",
+            "not_used"
+          ]
+        },
+        "injected_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actual_producer_bound_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "injected_value",
+        "actual_producer_bound_at"
+      ],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "capture_point": {
+          "enum": [
+            "BEFORE_API_AFTER_INJECTION",
+            "AFTER_API_BEFORE_CLEANUP"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filePin"
+          }
+        },
+        "expected_owned_leaves": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "foreign_lock": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/filePin"
+            }
+          ]
+        }
+      },
+      "required": [
+        "capture_point",
+        "files",
+        "expected_owned_leaves",
+        "foreign_lock"
+      ],
+      "additionalProperties": false
+    },
+    "delta": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bytes_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sha_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inode_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_zero": {
+          "type": "boolean"
+        },
+        "assertion_passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "created",
+        "removed",
+        "bytes_changed",
+        "sha_changed",
+        "inode_changed",
+        "expected_zero",
+        "assertion_passed"
+      ],
+      "additionalProperties": false
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "guard": {
+          "type": "string"
+        },
+        "callback_delta": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "same_error_identity_required": {
+          "type": "boolean"
+        },
+        "cause_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "same_cause_identity_required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "outcome",
+        "code",
+        "critical",
+        "guard",
+        "callback_delta",
+        "same_error_identity_required",
+        "cause_code",
+        "same_cause_identity_required"
+      ],
+      "additionalProperties": false
+    },
+    "actual": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "RETURNED",
+            "THREW",
+            "NOT_INVOKED"
+          ]
+        },
+        "returned_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "returned_value_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "full_data_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/triple"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "returned_type",
+        "returned_value_json",
+        "full_data_ref",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "invocation": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "API_parameters_json": {
+          "type": "string"
+        },
+        "effect_present": {
+          "type": "boolean"
+        },
+        "effect_source_line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        },
+        "actual": {
+          "$ref": "#/$defs/actual"
+        },
+        "callback_before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callback_after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callback_delta": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "clock": {
+          "$ref": "#/$defs/clock"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot"
+            },
+            {
+              "properties": {
+                "capture_point": {
+                  "const": "BEFORE_API_AFTER_INJECTION"
+                }
+              }
+            }
+          ]
+        },
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot"
+            },
+            {
+              "properties": {
+                "capture_point": {
+                  "const": "AFTER_API_BEFORE_CLEANUP"
+                }
+              }
+            }
+          ]
+        },
+        "canonical_delta": {
+          "$ref": "#/$defs/delta"
+        },
+        "owned_lock_cleanup": {
+          "enum": [
+            "not_acquired",
+            "removed_own",
+            "foreign_preserved",
+            "cleanup_error"
+          ]
+        },
+        "assertions_passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entry",
+        "API_parameters_json",
+        "effect_present",
+        "effect_source_line",
+        "expected",
+        "actual",
+        "callback_before",
+        "callback_after",
+        "callback_delta",
+        "runtime",
+        "timing",
+        "clock",
+        "before",
+        "after",
+        "canonical_delta",
+        "owned_lock_cleanup",
+        "assertions_passed"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "finiteID": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SETUP_ERROR",
+            "NOT_EXECUTED"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "raw_location": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "stdout_path": {
+                  "type": "string"
+                },
+                "subtest_start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "result_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "result_name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stdout_path",
+                "subtest_start_line",
+                "result_line",
+                "result_name"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "setup": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "OK",
+                "SETUP_ERROR",
+                "NOT_EXECUTED"
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/error"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "error"
+          ],
+          "additionalProperties": false
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "PRODUCED_AND_FRESH_READ",
+                "FRESH_FACTORY_PRE_CREATION"
+              ]
+            },
+            "actual_prepare_return_json": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/triple"
+                  }
+                },
+                "required": [
+                  "role",
+                  "ref"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "actual_artifact_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "legal_prerequisite_assertions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "actual_json": {
+                    "type": "string"
+                  },
+                  "expected_json": {
+                    "type": "string"
+                  },
+                  "source_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "label",
+                  "actual_json",
+                  "expected_json",
+                  "source_line",
+                  "passed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "actual_prepare_return_json",
+            "input_refs",
+            "actual_artifact_refs",
+            "legal_prerequisite_assertions"
+          ],
+          "additionalProperties": false
+        },
+        "mutation": {
+          "type": "object",
+          "properties": {
+            "original_census_mutation": {
+              "type": "string"
+            },
+            "changed_values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "before_json": {
+                    "type": "string"
+                  },
+                  "after_json": {
+                    "type": "string"
+                  },
+                  "write_observed": {
+                    "type": "boolean"
+                  },
+                  "assertion_source_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "before_json",
+                  "after_json",
+                  "write_observed",
+                  "assertion_source_line"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "refs_before": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "refs_after_injection": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "non_target_prerequisites_asserted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "original_census_mutation",
+            "changed_values",
+            "refs_before",
+            "refs_after_injection",
+            "non_target_prerequisites_asserted"
+          ],
+          "additionalProperties": false
+        },
+        "reseal": {
+          "type": "object",
+          "properties": {
+            "recipe": {
+              "enum": [
+                "NONE_KEEP_PINS",
+                "SHARED_RESEAL",
+                "EXPLICIT_DAG",
+                "PIN_ONLY",
+                "OWNED_FS_INJECTION"
+              ]
+            },
+            "state_fields_used": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "episode",
+                  "requestDirty",
+                  "request",
+                  "adoption",
+                  "view",
+                  "binding",
+                  "callerPath"
+                ]
+              }
+            },
+            "refs_after": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "intentionally_retained_pins": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            }
+          },
+          "required": [
+            "recipe",
+            "state_fields_used",
+            "refs_after",
+            "intentionally_retained_pins"
+          ],
+          "additionalProperties": false
+        },
+        "invocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/invocation"
+          }
+        },
+        "cleanup_after_receipt": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "finiteID",
+        "status",
+        "source",
+        "raw_location",
+        "setup",
+        "baseline",
+        "mutation",
+        "reseal",
+        "invocations",
+        "cleanup_after_receipt"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "selected_run_count": {
+          "const": 1
+        },
+        "command_argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "runtime_version": {
+          "type": "string"
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "stdout_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "stderr_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "actual_footer": {
+          "type": "object",
+          "properties": {
+            "tests": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pass": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cancelled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "todo": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "tests",
+            "pass",
+            "fail",
+            "cancelled",
+            "skipped",
+            "todo"
+          ],
+          "additionalProperties": false
+        },
+        "source_changed_after_run": {
+          "const": false
+        }
+      },
+      "required": [
+        "selected_run_count",
+        "command_argv",
+        "command_pid",
+        "cwd",
+        "runtime_version",
+        "timing",
+        "stdout_ref",
+        "stderr_ref",
+        "exit_code",
+        "actual_footer",
+        "source_changed_after_run"
+      ],
+      "additionalProperties": false
+    },
+    "proofView": {
+      "type": "object",
+      "properties": {
+        "source_root": {
+          "type": "string"
+        },
+        "view_root": {
+          "type": "string"
+        },
+        "regular_copy_only": {
+          "const": true
+        },
+        "hardlinks": {
+          "const": false
+        },
+        "symlinks": {
+          "const": false
+        },
+        "source_patch_stub_or_redirect": {
+          "const": false
+        },
+        "source_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "view_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "view_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "source_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "historical_U1_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "historical_U1_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "all_transitive_inputs_sealed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_root",
+        "view_root",
+        "regular_copy_only",
+        "hardlinks",
+        "symlinks",
+        "source_patch_stub_or_redirect",
+        "source_before_manifest_ref",
+        "view_before_manifest_ref",
+        "view_after_manifest_ref",
+        "source_after_manifest_ref",
+        "historical_U1_before_manifest_ref",
+        "historical_U1_after_manifest_ref",
+        "all_transitive_inputs_sealed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Runtime invariants: owner ID set and exact original mutation/entry/guard come from the hash-pinned original partition/census/code-map, not a duplicate case catalog. Record actual child process.argv separately from the declared command. No fabricated unexecuted cases or post-call before pins."
+}

@@ -1,0 +1,10 @@
+6:  parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay,
+59:export function loadCheckpointCalendar({ podcastDir, episodeArg, airDate, required = true }) {
+64:  if (lines.length > 1) throw Error('checkpoint CALENDAR pin 不得重複')
+72:    if (inputs.length !== 1 || inputs[0].sha256 !== pinned.sha256) throw Error('checkpoint CALENDAR pin 與 required_inputs SHA 不一致')
+75:    if (brief?.guardrails?.source_policy?.some(line => line.startsWith('checkpoint-policy/v1:'))) throw Error('checkpoint brief 缺 CALENDAR pin，不重新換綁')
+90:    if (pinned && calendar.sha256 !== pinned.sha256) throw Error('checkpoint pinned calendar SHA drift')
+101:    if (isResearchMainlineTradingDay(calendar, current)) return current
+203:  const { calendar, ref } = loadCheckpointCalendar({ podcastDir, episodeArg, airDate })
+215:    if (type === 'trading' && !isResearchMainlineTradingDay(calendar, date)) rejectClosed(field, date)
+255:  const closed = observations.filter(({ date, type }) => type === 'trading' && !isResearchMainlineTradingDay(calendar, date))

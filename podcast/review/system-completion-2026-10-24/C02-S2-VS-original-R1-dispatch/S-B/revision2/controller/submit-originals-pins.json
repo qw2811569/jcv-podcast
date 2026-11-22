@@ -1,0 +1,122 @@
+{
+  "at_utc": "2026-10-24T18:09:00.521547+00:00",
+  "task_id": "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+  "actual_final_argv_utf8_bytes": 122494,
+  "actual_final_argv_sha256": "9bbe55945f0fe14b5f1874af76fc8d518c0df2924ae5d2a21a7688a932b66dc8",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cli-version.json",
+      "bytes": 689,
+      "sha256": "751624f7fe98bb45d62d266896d7ea8b0ddb4a7477579e5abf6ce21fc8d86b39"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cli-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cli-version.stdout",
+      "bytes": 18,
+      "sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cloud-list-preflight.json",
+      "bytes": 810,
+      "sha256": "c75f498c13b8858b245f8000d939b1739341edcbcd739733d4a7483e45a57c03"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cloud-list-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/cloud-list-preflight.stdout",
+      "bytes": 10944,
+      "sha256": "e0418d899c2811ccf838e4eacb09e194910766ac3824bf4bf1201c7267ae74aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-readback.py",
+      "bytes": 9913,
+      "sha256": "708b82308fdf49acdacad8524b5489b4e7b5937cd0602d9970ad7266f71944f5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/one-original-R1-submit-marker.json",
+      "bytes": 399,
+      "sha256": "d4087dbc5baa566aed8ed32ffe5ea4d71346b052df0d2f0b3155944cd95ae6e5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/post-submit-preservation.json",
+      "bytes": 1094,
+      "sha256": "27b0dbaef66359a2ab9de5dfa301cd7c80e9fcbe92195bd6f83675f8367325c3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/remote-seed-readback.json",
+      "bytes": 759,
+      "sha256": "2c5af638d39a688c7fc67c0074534de466479dd3b737069bf2e8041141093ece"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/remote-seed-readback.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/remote-seed-readback.stdout",
+      "bytes": 89,
+      "sha256": "9774b14cac9e240851cb940253f6b3951d43264c52b8212319a8e77abb0d8d6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/shared-context-check.json",
+      "bytes": 744,
+      "sha256": "fbea061c8e6cc6f5b46dd2d2c4d03ee5553c6e4fd4d8b08c6457e0f1914a3535"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit-original-R1-once.py",
+      "bytes": 9176,
+      "sha256": "c3d64337e65721656b7931ecc5b8fbd23c1e1b3d8c7f3e9704431e03968f3830"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit-popen.json",
+      "bytes": 578,
+      "sha256": "31a67bf2eeaf7b10ec2aa69696aa183238dcacc410166a83085ae8c0e07ece43"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit-preflight.json",
+      "bytes": 15210,
+      "sha256": "d6cb08c5e1f1240f88dfbe269da98cc5bcdf9abd1f0ffb8e9c18e7a3a0880222"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit-result.json",
+      "bytes": 863,
+      "sha256": "ad1d1c6a71e54a685b43123200646619ba7c99f1b368d231b5d76a120a006015"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit.argv.json",
+      "bytes": 125078,
+      "sha256": "14a52eb3eb24e4ebabb6d603e98d66e5f686e0625d006fd54fdd6c176f5be498"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/submit.stdout",
+      "bytes": 72,
+      "sha256": "c59cccb193777a8b1fb5b1c2ad6920dafb0519fa6dea6a13434aa2e07ebc2676"
+    }
+  ],
+  "original_R1_submit_count": 1,
+  "full_collections_so_far": 0,
+  "controller_source_tests_or_browser_actions": 0,
+  "Pi_calls": 0
+}

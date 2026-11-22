@@ -1,0 +1,20 @@
+{
+  "schema": "s-b-effects-census/v1",
+  "candidate_only": true,
+  "groups": [
+    {"id":"F07-E01","status":"PARTIAL_SOURCE_FAIL_CLOSED","effect":"guarded run-slot actual child start","nextMutation":0,"missing":"computed child guarded ports"},
+    {"id":"F07-E02","status":"PENDING_INTEGRATION","effect":"each mutating buildCommands child start","nextMutation":0},
+    {"id":"F08-E01","status":"PARTIAL_SOURCE","effect":"Python owned stage redirects scan/history/policy/cache","normal":"not yet executed"},
+    {"id":"F08-E02","status":"PENDING_INTEGRATION","normal":"not yet executed"},
+    {"id":"F08-E03","status":"PENDING_INTEGRATION","normal":"not yet executed"},
+    {"id":"F08-E04","status":"PENDING_INTEGRATION","normal":"not yet executed"},
+    {"id":"F08-E05","status":"PENDING_V_ISSUANCE","normal":"not yet executed"},
+    {"id":"F08-E06","status":"PENDING_INTEGRATION","normal":"not yet executed"},
+    {"id":"F09-E01","status":"SOURCE_CANDIDATE","effect":"target leaf refreshes source binding and creates definition lock synchronously","normal":"not yet executed"},
+    {"id":"F43-E01","status":"SOURCE_CANDIDATE","effect":"dry child spawn guarded with fresh private handle","normal":"not yet executed"},
+    {"id":"F43-E02","status":"SOURCE_CANDIDATE_DEPENDENCY_BLOCKED","effect":"actual spawn independently guarded; downstream fails closed pending guarded run-slot ports","normal":"not yet executed"}
+  ],
+  "two_process_receipts": [],
+  "normal_receipts": [],
+  "claim": "No unexecuted case is PASS"
+}

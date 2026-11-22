@@ -1,0 +1,23 @@
+{
+  "owner": "p0-independent-v2-fixed-predev-20261027",
+  "controller_PID": 2193492,
+  "at_utc": "2026-10-27T10:36:48.597262+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/p0-independent-v2-fixed-predev-20261027/root-release.json",
+    "bytes": 1268,
+    "sha256": "09e80831d1147cb27b77c313e46e978c1b32965d918a9b0664a9b7b43b3ab210",
+    "dev": 2049,
+    "inode": 12677224,
+    "mtime_ns": 1793097407353289698
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/p0-independent-v2-fixed-predev-20261027/actualstdin.txt",
+    "bytes": 225538,
+    "sha256": "a378989f934e445314534c2f2f26a410259c2335d1ad40d911f7a78c7463e997",
+    "dev": 2049,
+    "inode": 12677223,
+    "mtime_ns": 1793097407160702966
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

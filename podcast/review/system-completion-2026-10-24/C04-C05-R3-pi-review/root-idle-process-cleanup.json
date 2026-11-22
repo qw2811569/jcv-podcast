@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-24T02:10:58.288376+00:00",
+  "pid": 3451863,
+  "signalSent": true,
+  "nativeFinalAt": "2026-10-24T02:05:00.919Z",
+  "savedPins": {
+    "native-final.txt": "71fbba10c027696ef3e5f53b33ccf1cadbea0c41c00ca93bf4d632dc7ab3ab0e",
+    "native-session-final.json": "edf37a4c18814f372f2c33c27355b93b8335d08852fad733a8959471b2122c15",
+    "summary.json": "63818bdc31a035cd10aa4fa045d512fca97675beaedc1b3e5dadc29b40bab0dc",
+    "report.md": "83feb0c0af7a2ca6dc239db53f4a226d70d134335f345e0ff54a7666e555eba7",
+    "evidence-manifest.json": "5545c23836e71ba778958171726944b9e95370e95b86be870b4f4372c02bf8e8"
+  },
+  "identity": "3451863 2928632 Sat Oct 24 09:48:36 2026 pi",
+  "signal": "SIGTERM",
+  "processExistsAfterSignal": false,
+  "savedPinsStillExact": true
+}

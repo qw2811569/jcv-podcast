@@ -1,0 +1,32 @@
+{
+  "schema": "Root-U1-extra-approved-ticket-final-disposition/v1",
+  "decision": "ADOPT_INCOMPLETE_PRESERVE_AND_STOP_APPROVED_EXTRA_TICKET",
+  "completed_Cloud_implementations": 1,
+  "completed_original_Pi_reviews": 1,
+  "source_accepted": false,
+  "failed_native_prefix_applied": false,
+  "new_U1_prefix_released_to_U2": false,
+  "original16": {
+    "pass": 15,
+    "fail_before_API": 1
+  },
+  "legacy_pass": 3,
+  "actual_footer": {
+    "tests": 20,
+    "pass": 18,
+    "fail": 2,
+    "skipped": 0
+  },
+  "remaining": [
+    "A raw annual array field misuse before intended VIEW_INVALID",
+    "restore exact legacy sync timestamp and six-data-key assertion",
+    "assert API zero deltas rather than only record snapshots; retain read/refresh full data",
+    "fail-safe all16 actual case receipts with proper args/callback/clock/error chain",
+    "persist P/Q raw and full normal proof",
+    "closed schema and actual fixture contract plus true history preservation receipts"
+  ],
+  "further_Cloud_or_fix_released": false,
+  "other_independent_work_continues": true,
+  "Root_controller_product_authorship": false,
+  "full_gates_held": true
+}

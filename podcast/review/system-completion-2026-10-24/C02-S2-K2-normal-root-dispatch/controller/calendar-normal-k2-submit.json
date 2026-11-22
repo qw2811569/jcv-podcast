@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-10-24T05:52:51.822053+00:00",
+  "finished_at": "2026-10-24T05:52:58.615427+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/calendar-normal-k2-20261024",
+    "--attempts",
+    "1",
+    "<exact prompt in /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/calendar-normal-k2-prompt.md>"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/calendar-normal-k2-submit.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/calendar-normal-k2-submit.stderr",
+  "stdout_sha256": "e7ff7971789c2e665bed86fc49a8e5054e2a3cde211ffddd1174c027c2a7d113",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

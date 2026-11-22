@@ -1,0 +1,118 @@
+{
+  "schema": "remaining-first-static-hunks/v1",
+  "owner": "M",
+  "at_utc": "2026-10-24T17:38:35.415273+00:00",
+  "task_id": "task_e_6adce5b8f368832393104aa711879ad0",
+  "source_seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "native_full": {
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adce5b8f368832393104aa711879ad0",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "pid": 3453818,
+    "started_at_utc": "2026-10-24T17:16:34.818537+00:00",
+    "started_at_ns": 1792862194818544784,
+    "completed_at_utc": "2026-10-24T17:16:40.206941+00:00",
+    "completed_at_ns": 1792862200206960439,
+    "exit": 0,
+    "stdout_path": "native-full.stdout",
+    "stdout_bytes": 26696,
+    "stdout_sha256": "06d7a8b3844372ff55f7320d85809bc537b71f0b9db4e84505270273490d5bcd",
+    "stderr_path": "native-full.stderr",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owner": "M",
+    "task_id": "task_e_6adce5b8f368832393104aa711879ad0",
+    "bytes": 26696,
+    "sha256": "06d7a8b3844372ff55f7320d85809bc537b71f0b9db4e84505270273490d5bcd",
+    "full_once": true,
+    "source_accepted": false,
+    "apply": false
+  },
+  "method": "Trim only native U24 unchanged context to at most 3 lines around each change cluster; preserve exact original ordered added/deleted byte lines; reconstruct in memory against exact seed and compare full native candidate bytes/Git blob. No apply or product execution.",
+  "files": [
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "seed_blob": "62280c577c3ca2e42d8499ce0cac6454b24537ab",
+      "seed_bytes": 61373,
+      "seed_sha256": "7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2",
+      "native_blob": "a5cf8ff5163b64a7261494e269b283e860da68bc",
+      "native_bytes": 62893,
+      "native_sha256": "bafffac7657ede00c1c65e3152555627cb74535c01065ec40d5c798c78d00ad6",
+      "u3_bytes": 4149,
+      "u3_sha256": "b2b0ab45586f869bfb5169060feed7c74e2caba3a5c02df05c89f6a9eae634f3",
+      "native_change_lines": 26,
+      "ordered_change_lines_sha256": "5315ac8b56fc68637f5c8762a03277a3e601fc9613a53ea0d287deb8c2302216",
+      "exact_added_deleted_sequence_preserved": true,
+      "reconstructed_candidate_exact": true
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.test.mjs",
+      "seed_blob": "c336ecc88a396466c971889dd283eb74e60e50e6",
+      "seed_bytes": 54494,
+      "seed_sha256": "1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4",
+      "native_blob": "ca087e0543432e2a083deaf463163212cc3eb9d7",
+      "native_bytes": 55156,
+      "native_sha256": "d56b135ad19ad73736c66e25dc0d0a205f6a40e4e248415e8d2727c6e54f3be2",
+      "u3_bytes": 1257,
+      "u3_sha256": "81c5aa1315e28bf30c3bcb9933300b25cf6329e1f5c648197b6abc8be564b757",
+      "native_change_lines": 10,
+      "ordered_change_lines_sha256": "9ffaae6f4afd39fcf496306b8e06905ce10c72efaed66d3fb03190402b3b63f1",
+      "exact_added_deleted_sequence_preserved": true,
+      "reconstructed_candidate_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "seed_blob": "a604296fe83582475e506b8bbf951da607e8f523",
+      "seed_bytes": 20890,
+      "seed_sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8",
+      "native_blob": "6b83e47a6ea7ae7126abe7df0fa21f9dde8a188f",
+      "native_bytes": 24328,
+      "native_sha256": "cfad2c67bebe6e6be3eb50c1ba944ef975b29983db384128df40e688132bbdcb",
+      "u3_bytes": 5694,
+      "u3_sha256": "300241fa3cbd3a612a36a5b68db006c6fced0828447e81ade33ebeade4c5e939",
+      "native_change_lines": 64,
+      "ordered_change_lines_sha256": "73a65a9fa9b5919cd47552a6d607e2754c4481eea495bf183d095223f3a9eca3",
+      "exact_added_deleted_sequence_preserved": true,
+      "reconstructed_candidate_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.test.mjs",
+      "seed_blob": "8d5eeaa92320cffa65d1735acc8457b2f0e00220",
+      "seed_bytes": 30643,
+      "seed_sha256": "d3b2fc99a6bf682623d62c00cbfe1b30c55ed68142ea6e0c7d80c4eb3552daa2",
+      "native_blob": "9044b180b47a9a656fe3d5103ef573eb1f30bb1f",
+      "native_bytes": 31658,
+      "native_sha256": "db5d89d4a293e8d1395a42893d1cdcd0c76460716fc100c1dae5842eea810ab9",
+      "u3_bytes": 2124,
+      "u3_sha256": "ddb81a37b704fc27834d779acc0cd230d95e3ecbe270fdbd743455ca58733c84",
+      "native_change_lines": 17,
+      "ordered_change_lines_sha256": "690ae25917e316b21c94a2101bd14b97d7f94c4791635e07927ab0d862c7599b",
+      "exact_added_deleted_sequence_preserved": true,
+      "reconstructed_candidate_exact": true
+    }
+  ],
+  "artifacts": {
+    "product-hunks-U3.diff": {
+      "bytes": 9843,
+      "sha256": "44f43d641ece4047df4e8c679eb454318dce1258ecc64b923d5c8bcafb5d7290"
+    },
+    "test-hunks-U3.diff": {
+      "bytes": 3381,
+      "sha256": "76b923857ea65e512a3f8c9c691224a43ff97c62863e9e1ad2c69576f971e158"
+    },
+    "all-source-test-hunks-U3.diff": {
+      "bytes": 13224,
+      "sha256": "66603418bbc1adb4e14244f50ba4a6fd7af487a57f424fe1b793dcb38dbca35f"
+    }
+  },
+  "product_tests_run": 0,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "product_source_or_index_ref_writes": 0
+}

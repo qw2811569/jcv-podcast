@@ -1,0 +1,611 @@
+{
+  "schema": "K-remaining-producer-closure-v3-seam-readonly-evidence/v1",
+  "at_utc": "2026-10-24T20:26:31.168016+00:00",
+  "status": "ROOT_DECISION_PROPOSAL_NO_SOURCE_RELEASE",
+  "proposal": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-remaining-producer-seam-readiness/root-decision-proposal.md",
+    "bytes": 14002,
+    "sha256": "5a3240c96e1485be83185c42ed043b55ed1dec24788ea2969cf39cdaf49d35a7"
+  },
+  "source_references": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 34358,
+      "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "git_blob": "c2f2b046787899f1421d4c1ae321811c99559ef7",
+      "role": "MAPPED_CORE_INPUT_NOT_CURRENT_CORE_RESULT",
+      "read_ranges": [
+        [
+          1,
+          265
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "role": "K2_FORWARD_PRODUCER_HANDOFF_REQUIRED",
+      "read_ranges": [
+        [
+          1,
+          30
+        ],
+        [
+          265,
+          344
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "role": "K_REMAINING_OLD_V2_PREFIX_FROZEN",
+      "read_ranges": [
+        [
+          1,
+          198
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 1652,
+      "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb",
+      "git_blob": "f39c08ca4b2506e30c1d692ebe32e8442f547c72",
+      "role": "K_REMAINING_SHELL",
+      "read_ranges": [
+        [
+          1,
+          30
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "role": "K2_NEW_TEST_APPEND_HANDOFF_REQUIRED",
+      "read_ranges": [
+        [
+          1,
+          8
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "role": "K3_READONLY_START_INTERFACE",
+      "read_ranges": [
+        [
+          1,
+          40
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "role": "CORE_READONLY_IMPORT_EDGES_AND_FOUR_LEGACY_CHECK",
+      "read_ranges": [
+        [
+          1,
+          40
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "role": "CORE_READONLY_IMPORT_EDGES_AND_FOUR_LEGACY_CHECK",
+      "read_ranges": [
+        [
+          1,
+          40
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "source_git_commit": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "git_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "role": "V_R1_REJECTED_READONLY_PUBLIC_MAIN_AND_START_PORT",
+      "read_ranges": [
+        [
+          1,
+          145
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-preflight.mjs",
+      "source_git_commit": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+      "bytes": 1265,
+      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d",
+      "git_blob": "b7b2cdf56cfd04d82ae3b9af85a522eb52b50bfe",
+      "role": "READONLY_UNBOUND_PREFLIGHT_CLI",
+      "read_ranges": [
+        [
+          1,
+          25
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-deadline.mjs",
+      "source_git_commit": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+      "bytes": 2805,
+      "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc",
+      "git_blob": "59596389aa3f3c23b5c09e1e80f15e390a8db142",
+      "role": "READONLY_DEADLINE_RECORD_INSPECT_CALLBACKS",
+      "read_ranges": [
+        [
+          1,
+          44
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "source_git_commit": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "git_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "role": "V_READONLY_IMPORT_EDGES_AND_LEGACY_FROZEN_FUNCTIONS",
+      "read_ranges": [
+        [
+          1,
+          40
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "source_git_commit": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "git_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "role": "V_READONLY_IMPORT_EDGES_AND_LEGACY_FROZEN_FUNCTIONS",
+      "read_ranges": [
+        [
+          1,
+          40
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    },
+    {
+      "path": "podcast/tools/record-research-mainline-missed.mjs",
+      "source_native_task": "task_e_6add002946008323bbc0dc593591d160",
+      "native_blob": "98e415329c278f27479a0dab41cf243e2ae05fa1",
+      "preserved_readonly_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/execution/native-source-candidates/podcast/tools/record-research-mainline-missed.mjs",
+      "bytes": 11200,
+      "sha256": "c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052",
+      "role": "T_R1_UNACCEPTED_READONLY_PUBLIC_RECORD_CONTEXT_PORT",
+      "read_ranges": [
+        [
+          1,
+          7
+        ],
+        [
+          29,
+          80
+        ],
+        [
+          115,
+          152
+        ]
+      ],
+      "source_accepted_by_this_readback": false
+    }
+  ],
+  "source_reference_count": 14,
+  "bounded_source_anchors": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 11,
+      "through_line": 12,
+      "exact_first_line": "const G_KEYS = ['contract','profile','scope','source_as_of','exception_inventory','annual_ref','exceptions']"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 23,
+      "through_line": 27,
+      "exact_first_line": "export class CalendarSourceBindingError extends Error {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 86,
+      "through_line": 92,
+      "exact_first_line": "function withLock(root, effect) {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 103,
+      "through_line": 106,
+      "exact_first_line": "function validateRequest(request) {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 178,
+      "through_line": 178,
+      "exact_first_line": "function pathsFor(episode) { const base=`data/calendar-source-bindings/${episode}`; return {base,import:`${base}/normal-import.json`,adoption:`${base}/profile-adoption.json`,registry:`${base}/registry-snapshot.json`,view:`${base}/year-view.json`,binding:`${base}/binding.json`,intent:`${base}/intent.json`,pin:`${base}/pin.json`} }"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 186,
+      "through_line": 190,
+      "exact_first_line": "function fresh(root, bindingRef, expectedEpisode = null) {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 219,
+      "through_line": 226,
+      "exact_first_line": "export function readCalendarSourceBinding({podcastDir,bindingRef,episode,requiredRange=null}) {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 230,
+      "through_line": 233,
+      "exact_first_line": "function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 235,
+      "through_line": 246,
+      "exact_first_line": "export function prepareCalendarSourceBinding({podcastDir,requestPath,expectedSha256,write=false,clock=()=>new Date()}) {"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 257,
+      "through_line": 262,
+      "exact_first_line": "    const view={contract:'closure-bundle/v3',profile:CALENDAR_SOURCE_PROFILE,scope:{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'},source_as_of:'2026-10-24T01:58:52.525577+00:00',exception_inventory:'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS',annual_ref:request.inputs.annual,exceptions:[{date:'2026-10-23',closure:'FULL_DAY',sources:descriptors}]}; exact(view,G_KEYS,'YearView')"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 89,
+      "through_line": 96,
+      "exact_first_line": "function validateBundleObject(root, manifest) {"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 115,
+      "through_line": 122,
+      "exact_first_line": "export function appendClosureBundle({ root, manifestPath, expectedSha256, bundleRoot = 'data/calendar-source-bundles', beforeAppend = null }) {"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 132,
+      "through_line": 142,
+      "exact_first_line": "    const previous = validated.bundle.previous_generation"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 162,
+      "through_line": 173,
+      "exact_first_line": "export function readClosureBundle({ root, bundlePath, expectedGeneration }) {"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 280,
+      "through_line": 301,
+      "exact_first_line": "  const explicitForward = process.argv.includes('--source-binding-request')"
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "source_git_commit": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+      "from_line": 9,
+      "through_line": 30,
+      "exact_first_line": "NODE_BIN=\"$(podcast_resolve_node_bin \"${1:-}\" /Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node)\" || exit 127"
+    }
+  ],
+  "authority_and_existing_metadata_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/K-remaining-work-order.md",
+      "bytes": 5986,
+      "sha256": "a823f0fc04130cdbc29846e3c8ba70caad13566faf29f24affd1cb1ac30099c2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/K-root-review-notes.md",
+      "bytes": 13903,
+      "sha256": "5c5177d34a76663b1ea76127689d05a58eadba03c04cad087bf9c256a3dbe83e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/source-test-pins.json",
+      "bytes": 19881,
+      "sha256": "97772da7c9ac92aa31e2eaae845fea22870599219032c790e53c89f504a12e57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/dependency-pins.json",
+      "bytes": 35086,
+      "sha256": "14a3ef8b6c872b3fca421b579f120d284c34f589961cd3fccd981886a8ec2c88"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/work-order.md",
+      "bytes": 8217,
+      "sha256": "67bed1c927de717a66608546b53340393e022215bb9677957a5f5def9f03bcae"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/api-contract.md",
+      "bytes": 6225,
+      "sha256": "68ec0fbb976acc621a29ffc41c8754ff5aae01ce47a2c7087b01023c426da083"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/scope-and-pins.json",
+      "bytes": 32566,
+      "sha256": "eb0c82a0466a2cceb73999fcc2a0d698b163066085408730e111cbef230eade7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "bytes": 12673,
+      "sha256": "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "bytes": 71247,
+      "sha256": "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K4-shell-preflight/primer.md",
+      "bytes": 4112,
+      "sha256": "fb3b13da8b22b25114f4378920f932bba77fd99919f4fe5ec45f80906d05cd7c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+      "bytes": 4441,
+      "sha256": "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/execution/native-inventory.json",
+      "bytes": 40979,
+      "sha256": "fcdd1b93aace1ba61d3fcb6d569ed2c1a511409fd6124ef3ea3c4e7e2f4e9202"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/input-pins.json",
+      "bytes": 30590,
+      "sha256": "fe816617ef0d73ba5a50c8448584d167fd2ae2dd5a33d72d5f51be6aa6448e3e"
+    }
+  ],
+  "Core_original20_catalog_reference": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/author-input-manifest.json",
+    "bytes": 29107,
+    "sha256": "a397bf0cf6bb7c28ffaf549dd8f8da2b8c926f6c19127ff97647e659df0a6174"
+  },
+  "readonly_source_bank_data_reference_pins": [
+    {
+      "path": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "git_blob": "31755b09dfed55e7474e317d90762f960a4b9a4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "git_blob": "24957a1448c5eef8eed4e6e08b04aa95e372f9ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "git_blob": "58b7d99fd24dd37ce7649348505a7819452f5c4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "git_blob": "0ac591a3fb2736499bea671332bf21ec7e4d3d6b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "git_blob": "246347847710f5cad165ffababc713ae207823a4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "git_blob": "df5a2901f00af62511e5345611a66b07e44a42cf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "git_blob": "556f1a405f5d8ae754f0843f7ec6cf270cdbe8f9"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd"
+    }
+  ],
+  "bank_note": "Pins are the original admitted offline inputs/provenance; not a generated B/G/PIN and not a normal execution receipt. Per-run registry/policy/request/import/adoption full census must still be pinned and verified.",
+  "mapped_helper": {
+    "bytes": 34358,
+    "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+    "git_blob": "c2f2b046787899f1421d4c1ae321811c99559ef7",
+    "Core_current_native_final_not_read_or_applied": true,
+    "this_round_Core_six_line_allowlist_not_extended": true
+  },
+  "legacy_four_whole_functions_exact": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "function_bytes": 2159,
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "exact_whole_declaration_occurrences_by_input_commit": {
+        "2ccbd5b949581a8cba8df4d620d62fceb800a355": 1,
+        "a1939fd6ce3ba949a69ca1c80a33830b8a69025e": 1
+      }
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "function_bytes": 2297,
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "exact_whole_declaration_occurrences_by_input_commit": {
+        "2ccbd5b949581a8cba8df4d620d62fceb800a355": 1,
+        "a1939fd6ce3ba949a69ca1c80a33830b8a69025e": 1
+      }
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "function_bytes": 435,
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "exact_whole_declaration_occurrences_by_input_commit": {
+        "2ccbd5b949581a8cba8df4d620d62fceb800a355": 1,
+        "a1939fd6ce3ba949a69ca1c80a33830b8a69025e": 1
+      }
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "function_bytes": 443,
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "exact_whole_declaration_occurrences_by_input_commit": {
+        "2ccbd5b949581a8cba8df4d620d62fceb800a355": 1,
+        "a1939fd6ce3ba949a69ca1c80a33830b8a69025e": 1
+      }
+    }
+  ],
+  "v2_S1_prefix_preservation_required": {
+    "path": "podcast/tools/lib/closure-witness.mjs",
+    "bytes": 13541,
+    "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+    "all_original_bytes_must_remain_exact_prefix_in_future_candidate": true
+  },
+  "proposed_single_contract_overlay": {
+    "canonical_v3_G_only_fixed_per_E_year_view": true,
+    "no_second_G_or_bank_or_mutable_latest": true,
+    "closed_G7_and_B_PIN_request_shapes_unchanged": true,
+    "previousG_explicit_expected_ref_precondition_not_durable_payload_ancestry": "REQUIRES_ROOT_DECISION_NOT_YET_ADOPTED",
+    "different_G_same_E_rebind_forbidden": true,
+    "if_original_previousG_requires_new_linked_same_E_generation": "INCOMPATIBLE_WITH_FIXED_PATH_CLOSED7_CREATE_ONLY; do not drop obligations or silently implement a different contract"
+  },
+  "required_future_named_handoffs": [
+    "Core final helper blob plus producer/G/leaf/error-only hunks to original K",
+    "K2 prepare-calendar explicit producer branch to original K",
+    "K2 integration1064 exact prefix plus append-only new cases to original K",
+    "V final reviewed normal/typed/start input pins readonly",
+    "T final record(context) and deadline callback interface input pins readonly"
+  ],
+  "available_existing_public_ports": {
+    "V": [
+      "main(argv, options)",
+      "launcherModelRunner",
+      "runChild startGuard/onSpawn"
+    ],
+    "T": [
+      "recordMissedIssuance calendarSource/calendarSelectionDate",
+      "reconcileResearchMainlineDeadline record/inspect callbacks"
+    ],
+    "new_v3_export_names": "NOT INVENTED HERE; original K author must seal exact names/signatures in original API-CONTRACT before downstream adoption"
+  },
+  "coverage": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "five_initial_candidate_evidence_paths": "outside_project; direct immutable Git/preserved-native source fallback",
+    "all_claims_scoped_to_listed_ranges": true,
+    "no_reindex": true
+  },
+  "runtime_closure_note": "This bounded source-read evidence is not a sealed complete V runtime view. Future helper->closure import requires actual closure-witness.mjs added to proof-view transitive inputs; historical Core20 pins are preserved and cannot prove that later version.",
+  "execution": {
+    "product_or_test_writes": 0,
+    "tests_or_probes": 0,
+    "Cloud_Pi_or_other_models": 0,
+    "seed_refs_index_install_network": 0,
+    "Core_R_or_other_sealed_files_changed": 0,
+    "new_budget_defined": false,
+    "new_worktrees": 0
+  }
+}

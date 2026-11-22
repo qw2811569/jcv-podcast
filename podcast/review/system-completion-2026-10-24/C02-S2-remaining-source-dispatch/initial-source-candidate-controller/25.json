@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "apply",
+    "--cached",
+    "--binary",
+    "--whitespace=nowarn",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/native-full.stdout"
+  ],
+  "temporary_index": true,
+  "started_at_utc": "2026-10-24T17:51:48.104480+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.135425+00:00",
+  "elapsed_ns": "30966620",
+  "exit": 0,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

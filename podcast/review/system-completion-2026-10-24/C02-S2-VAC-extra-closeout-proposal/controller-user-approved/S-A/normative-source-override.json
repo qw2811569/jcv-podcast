@@ -1,0 +1,11 @@
+{
+  "owner": "S-A",
+  "base_required_inputs_unchanged": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/required-normative-inputs.json",
+  "current_main_rule_override": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/normative-main-rules-override-v2.json",
+    "bytes": 1942,
+    "sha256": "5e51717418091022d0652eade8eb29fda4e1fef798d3d5bc46747feca76a2f6a"
+  },
+  "only_AGENTS_CLAUDE_sources_overridden_other66_unchanged": true,
+  "actual_seed": null
+}

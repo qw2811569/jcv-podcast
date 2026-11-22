@@ -1,0 +1,6 @@
+[p3/calendar-child-k3-20261024 f06898bf] docs: seed released K3 child start guard work order
+ 4 files changed, 310 insertions(+)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/UNACCEPTED-run-child-reference.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-work-order/root-release.json

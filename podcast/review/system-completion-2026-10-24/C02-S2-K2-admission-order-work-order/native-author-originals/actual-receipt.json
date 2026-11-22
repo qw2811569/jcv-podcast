@@ -1,0 +1,12 @@
+{
+  "contract": "k2-admission-order-actual-receipt/v1",
+  "status": "FAIL",
+  "actual": {
+    "name": "Error",
+    "code": null,
+    "critical": null,
+    "message": "TPEx content token was not unique",
+    "stack": "Error: TPEx content token was not unique\n    at assert (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:21:64)\n    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-source/proof.mjs:69:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+    "cause": null
+  }
+}

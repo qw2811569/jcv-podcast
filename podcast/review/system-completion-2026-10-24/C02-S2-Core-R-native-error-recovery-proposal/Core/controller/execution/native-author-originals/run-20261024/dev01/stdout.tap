@@ -1,0 +1,418 @@
+TAP version 13
+# \# K2_F_R1_RECEIPT_DIR=/tmp/C02-S2-K2-F-R1-evidence-blhNPo
+# Subtest: C02-S2-K2-F finite executable cases
+    # Subtest: REF-annual-missing
+    ok 1 - REF-annual-missing
+      ---
+      duration_ms: 184.627369
+      type: 'test'
+      ...
+    # Subtest: REF-annual-drift
+    ok 2 - REF-annual-drift
+      ---
+      duration_ms: 86.803258
+      type: 'test'
+      ...
+    # Subtest: REF-twse_raw-missing
+    ok 3 - REF-twse_raw-missing
+      ---
+      duration_ms: 77.820923
+      type: 'test'
+      ...
+    # Subtest: REF-twse_raw-drift
+    ok 4 - REF-twse_raw-drift
+      ---
+      duration_ms: 81.903271
+      type: 'test'
+      ...
+    # Subtest: REF-twse_text-missing
+    ok 5 - REF-twse_text-missing
+      ---
+      duration_ms: 80.654225
+      type: 'test'
+      ...
+    # Subtest: REF-twse_text-drift
+    ok 6 - REF-twse_text-drift
+      ---
+      duration_ms: 75.081702
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_raw-missing
+    ok 7 - REF-tpex_raw-missing
+      ---
+      duration_ms: 73.773668
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_raw-drift
+    ok 8 - REF-tpex_raw-drift
+      ---
+      duration_ms: 78.707422
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_text-missing
+    ok 9 - REF-tpex_text-missing
+      ---
+      duration_ms: 80.828065
+      type: 'test'
+      ...
+    # Subtest: REF-tpex_text-drift
+    ok 10 - REF-tpex_text-drift
+      ---
+      duration_ms: 81.121747
+      type: 'test'
+      ...
+    # Subtest: PART-only-normal-import.json
+    ok 11 - PART-only-normal-import.json
+      ---
+      duration_ms: 72.138929
+      type: 'test'
+      ...
+    # Subtest: PART-only-profile-adoption.json
+    ok 12 - PART-only-profile-adoption.json
+      ---
+      duration_ms: 79.113675
+      type: 'test'
+      ...
+    # Subtest: PART-only-registry-snapshot.json
+    ok 13 - PART-only-registry-snapshot.json
+      ---
+      duration_ms: 68.431765
+      type: 'test'
+      ...
+    # Subtest: PART-only-year-view.json
+    ok 14 - PART-only-year-view.json
+      ---
+      duration_ms: 83.415379
+      type: 'test'
+      ...
+    # Subtest: PART-only-binding.json
+    ok 15 - PART-only-binding.json
+      ---
+      duration_ms: 83.432774
+      type: 'test'
+      ...
+    # Subtest: PART-only-intent.json
+    ok 16 - PART-only-intent.json
+      ---
+      duration_ms: 66.478285
+      type: 'test'
+      ...
+    # Subtest: PART-delete-PIN
+    ok 17 - PART-delete-PIN
+      ---
+      duration_ms: 76.801834
+      type: 'test'
+      ...
+    # Subtest: PIN-contract
+    ok 18 - PIN-contract
+      ---
+      duration_ms: 67.605625
+      type: 'test'
+      ...
+    # Subtest: PIN-episode
+    ok 19 - PIN-episode
+      ---
+      duration_ms: 69.433766
+      type: 'test'
+      ...
+    # Subtest: PIN-binding-path
+    ok 20 - PIN-binding-path
+      ---
+      duration_ms: 66.193634
+      type: 'test'
+      ...
+    # Subtest: PIN-generation
+    ok 21 - PIN-generation
+      ---
+      duration_ms: 63.150576
+      type: 'test'
+      ...
+    # Subtest: TIME-offset-equal
+    ok 22 - TIME-offset-equal
+      ---
+      duration_ms: 85.298061
+      type: 'test'
+      ...
+    # Subtest: TIME-cutoff-minus1us
+    ok 23 - TIME-cutoff-minus1us
+      ---
+      duration_ms: 81.711209
+      type: 'test'
+      ...
+    # Subtest: TIME-import-before-asof1us
+    ok 24 - TIME-import-before-asof1us
+      ---
+      duration_ms: 83.310874
+      type: 'test'
+      ...
+    # Subtest: TIME-import-after-adopt1us
+    ok 25 - TIME-import-after-adopt1us
+      ---
+      duration_ms: 88.227723
+      type: 'test'
+      ...
+    # Subtest: TIME-adopt-after-bound1us
+    ok 26 - TIME-adopt-after-bound1us
+      ---
+      duration_ms: 82.814135
+      type: 'test'
+      ...
+    # Subtest: BUSY-then-drift-retry
+    ok 27 - BUSY-then-drift-retry
+      ---
+      duration_ms: 80.629316
+      type: 'test'
+      ...
+    # Subtest: TYPED-date-rollover
+    ok 28 - TYPED-date-rollover
+      ---
+      duration_ms: 83.665071
+      type: 'test'
+      ...
+    # Subtest: TYPED-root
+    ok 29 - TYPED-root
+      ---
+      duration_ms: 79.119935
+      type: 'test'
+      ...
+    # Subtest: TYPED-intent-JSON
+    ok 30 - TYPED-intent-JSON
+      ---
+      duration_ms: 69.807776
+      type: 'test'
+      ...
+    # Subtest: TYPED-annual-parser
+    ok 31 - TYPED-annual-parser
+      ---
+      duration_ms: 68.473448
+      type: 'test'
+      ...
+    # Subtest: TYPED-invalid-clock
+    ok 32 - TYPED-invalid-clock
+      ---
+      duration_ms: 12.424492
+      type: 'test'
+      ...
+    # Subtest: EFFECT-error
+    ok 33 - EFFECT-error
+      ---
+      duration_ms: 92.736371
+      type: 'test'
+      ...
+    # Subtest: EFFECT-EEXIST
+    ok 34 - EFFECT-EEXIST
+      ---
+      duration_ms: 82.144494
+      type: 'test'
+      ...
+    # Subtest: EFFECT-typed
+    ok 35 - EFFECT-typed
+      ---
+      duration_ms: 86.159105
+      type: 'test'
+      ...
+    # Subtest: A-raw-drift-companion
+    ok 36 - A-raw-drift-companion
+      ---
+      duration_ms: 70.346146
+      type: 'test'
+      ...
+    1..36
+ok 1 - C02-S2-K2-F finite executable cases
+  ---
+  duration_ms: 2852.827049
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+    # Subtest: LOCK-parent-regularfile
+    ok 1 - LOCK-parent-regularfile
+      ---
+      duration_ms: 61.638069
+      type: 'test'
+      ...
+    # Subtest: LOCK-metadata-writefail
+    ok 2 - LOCK-metadata-writefail
+      ---
+      duration_ms: 61.127945
+      type: 'test'
+      ...
+    # Subtest: MISSING-owned-cause
+    ok 3 - MISSING-owned-cause
+      ---
+      duration_ms: 43.704296
+      type: 'test'
+      ...
+    1..3
+ok 2 - C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+  ---
+  duration_ms: 167.307741
+  type: 'test'
+  ...
+# \# U1_PROOF_DIR=/tmp/c02-k2-u1-final-5OEhlx
+# Subtest: C02-S2-K2-normal source creates and freshly reads an immutable binding
+ok 3 - C02-S2-K2-normal source creates and freshly reads an immutable binding
+  ---
+  duration_ms: 200.755955
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 caller triple and deleted PIN fail critically
+ok 4 - C02-S2-K2 caller triple and deleted PIN fail critically
+  ---
+  duration_ms: 81.121763
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-U1 original Pi16 executable finite projection
+    # Subtest: SYNC_TIME
+    ok 1 - SYNC_TIME
+      ---
+      duration_ms: 89.384517
+      type: 'test'
+      ...
+    # Subtest: O16-P0-normal-default-clock
+    ok 2 - O16-P0-normal-default-clock
+      ---
+      duration_ms: 105.485578
+      type: 'test'
+      ...
+    # Subtest: O16-N1
+    ok 3 - O16-N1
+      ---
+      duration_ms: 73.302667
+      type: 'test'
+      ...
+    # Subtest: O16-N2
+    ok 4 - O16-N2
+      ---
+      duration_ms: 68.855111
+      type: 'test'
+      ...
+    # Subtest: O16-N3
+    ok 5 - O16-N3
+      ---
+      duration_ms: 79.699825
+      type: 'test'
+      ...
+    # Subtest: O16-N4
+    ok 6 - O16-N4
+      ---
+      duration_ms: 80.924851
+      type: 'test'
+      ...
+    # Subtest: O16-N5
+    ok 7 - O16-N5
+      ---
+      duration_ms: 99.297332
+      type: 'test'
+      ...
+    # Subtest: O16-N6
+    ok 8 - O16-N6
+      ---
+      duration_ms: 89.726905
+      type: 'test'
+      ...
+    # Subtest: O16-N7
+    ok 9 - O16-N7
+      ---
+      duration_ms: 72.176093
+      type: 'test'
+      ...
+    # Subtest: O16-A-market-census
+    not ok 10 - O16-A-market-census
+      ---
+      duration_ms: 89.084195
+      type: 'test'
+      location: '/workspace/jcv-podcast/podcast/tools/lib/calendar-source-binding.test.mjs:61:10'
+      failureType: 'testCodeFailure'
+      error: |-
+        The expression evaluated to a falsy value:
+        
+          assert.ok(observed.trading_exception_dates.includes('2026-10-26'))
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/calendar-source-binding.test.mjs:61:354)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        TestContext.test (node:internal/test_runner/test:373:20)
+        TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/calendar-source-binding.test.mjs:61:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: O16-B-status-progress
+    ok 11 - O16-B-status-progress
+      ---
+      duration_ms: 84.77159
+      type: 'test'
+      ...
+    # Subtest: O16-C-sameintent-active-progress
+    ok 12 - O16-C-sameintent-active-progress
+      ---
+      duration_ms: 83.635502
+      type: 'test'
+      ...
+    # Subtest: O16-D-alternate-binding
+    ok 13 - O16-D-alternate-binding
+      ---
+      duration_ms: 68.610467
+      type: 'test'
+      ...
+    # Subtest: O16-E-previous-binding
+    ok 14 - O16-E-previous-binding
+      ---
+      duration_ms: 67.672262
+      type: 'test'
+      ...
+    # Subtest: O16-F-month13
+    ok 15 - O16-F-month13
+      ---
+      duration_ms: 87.597843
+      type: 'test'
+      ...
+    # Subtest: O16-API-data
+    ok 16 - O16-API-data
+      ---
+      duration_ms: 141.685945
+      type: 'test'
+      ...
+    # Subtest: O16-RANGE-generic-Friday
+    ok 17 - O16-RANGE-generic-Friday
+      ---
+      duration_ms: 100.201691
+      type: 'test'
+      ...
+    1..17
+not ok 5 - C02-S2-K2-U1 original Pi16 executable finite projection
+  ---
+  duration_ms: 1487.941697
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/lib/calendar-source-binding.test.mjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 16
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 16
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/calendar-source-binding.test.mjs:69:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 61
+# suites 0
+# pass 59
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5326.478833

@@ -1,0 +1,20 @@
+[p3/calendar-normal-k2-20261024 bcf40c7a] docs: seed released C02 S2 K2 normal source task
+ 18 files changed, 1616 insertions(+)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K-root-dispatch/root-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/closed-contract-draft.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/diagnostic-public-final-receipt.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/diagnostic-public-final.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/draft-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/final-dispatch-note.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/final-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/inputs-and-references.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/root-auxiliary-addendum.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/scope-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/work-order-draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/controller-root-decision.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt

@@ -1,0 +1,33 @@
+{
+  "schema": "A-original-R1-Pi-root-final-disposition/v1",
+  "at_utc": "2026-10-24T17:18:47.859479+00:00",
+  "decision": "REJECT_S_A_R1_RED_AND_INCOMPLETE",
+  "report_bytes": 5810,
+  "report_sha256": "e065ae44254c692a7db6762bec6c4184117a41bd8e8510299f9ec5910a5a1b12",
+  "root_full_report_read": true,
+  "true_node": "22.22.2",
+  "tests": 67,
+  "pass": 64,
+  "fail": 3,
+  "skip": 0,
+  "true_product_legacy_regressions": [
+    60,
+    61,
+    62
+  ],
+  "narrow_ALS_alternative_retained": true,
+  "remaining_source": [
+    "required residue routing/range union/purpose",
+    "same actual checker pair and own rollback",
+    "prepared pair/immutable B/recovery ordering",
+    "all three phase children and check-editorial-intake flags",
+    "checkers full source and typed source vs ordinary errors"
+  ],
+  "original_R1_used": true,
+  "no_extra_fix_or_rerun_or_apply": true,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "Pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "Pi_tools": 0,
+  "MCP_returned_normally": true
+}

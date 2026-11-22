@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T12:43:40.228394+00:00",
+  "finished_at": "2026-10-24T12:43:40.442098+00:00",
+  "argv": [
+    "git",
+    "commit",
+    "-m",
+    "docs: freeze readonly K2 and K3 candidate inputs for four V and S owners"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "exit": 0,
+  "stdin_sha256": null,
+  "stdout_sha256": "85fab71134c9ca0fcc12763371a929f56d48095f141b3df097f683d50ace32e0",
+  "stderr_sha256": "91928d57e2df14a8e400d89c3741f6347d130cf4efc37683127608afa25c2623"
+}

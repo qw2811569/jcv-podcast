@@ -1,0 +1,2758 @@
+沿原05a，對U2與F各作本票唯一獨立source/proof審查，給各自獨立verdict與最多一輪定點修正清單。不是U1二審/不新增helper修票、不重開92/43設計。現行rev89 Pi MCP僅唯讀語意：0工具/0讀寫檔/0shell/0tests/0agent，只以下提供的完整source與權威文本；Root保存回覆、負件。請不要自行工具驗證。
+
+真原件已由Root controller回收核：同e18c6d7a seed兩真Cloud，U2 task_e_6adc9deaf12883239fb39149319c5b2e，full1551886B/fd1b07ec...、16native；F task_e_6adc9dea2dec832380cce775527f56e1，full773148B/b457cf7f...、54native。70native與68原件copies physical/index/blob exact；各19source/input proofview before/after exact、47historic SHA/inode全保，94protected及233required除2own tests exact，U1前12820B exact。執行Node22.22.2，U2原37中33PASS/4FAIL，footer38tests33pass5fail含parent、0skip；F39原ID真PASS，footer41含2parent、0skip。實際原流/逐ID mapping已controller核，不冒RootNode24 run。兩交付不能因footer接受，見closeout/11findings。Root0tests、0改產品，U1仍INCOMPLETE。
+
+請獨立讀兩tests的新增區/原義與完整helper/fixture，判：
+A U2四FAIL到底測試資料/投影/DAG錯還是已證helperbug；同時完整37 source義務/receipt缺口只給有限具體hunks。F39真PASS但contract/採證不齊，列必修variants/逐entry實捕與schema，不要求不必要重建sharedsource。不要從before-injection／postAPI重命名補造history，保新run，原件不覆。
+B 兩票原本各一次實作/一次審/最多一次定點修正，這是各初票審，若需給各一張精確test-only修正（U2只unit append區12820prefix readonly，F只fence；helper/fixture readonly），不自授新票/試跑。每票唯一selected once、actualsource=executed=delivered。舊89case/append3/code-map原exactguard/entry/92unique不改，不用其他case數抵缺項。
+C 特別看AUX-raw-text：現在raw卡RECEIPT，是DAG前置未達原guard、不能冒產品RED。但完整合法重簽後fresh先validateDescriptor→sourceDescriptor raw-text，後validateSources admittedbytes，是否存在『expected SOURCE_ADMISSION_INVALID不可達而先EXTRACTION_INVALID』的靜態產品次序缺口？如有只標靜態待真合法前置反例/需何最小helper-hunk，不授helper修改、不用改expected來綠。其他三錯也勿按actual錯碼換expected。
+D V/S正在metadata seed準備，明確只候選開發、K2/92/43/C14/CI/nativeformal接受仍held，這次不審V/S也不阻獨立source開發。
+
+請約1800中文字，分U2／F；首句verdict，後有限修正map帶source行/函式與Done，不抄整份schema/92表。若認為既有individual實捕可Root metadata補mapping/彙整，明確哪些仍缺實際值/variants必重跑，不能fake欄位。No tools.
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/review-closeout.md
+# U2/F 真 native 收件與有限結案
+
+U2：`REJECT_RED_AND_INCOMPLETE_ORIGINAL_CONTRACT`。F：39 個原 ID 真 TAP PASS，但 `REJECT_INCOMPLETE_ORIGINAL_CONTRACT`。兩票均未接受；U1 仍 INCOMPLETE，92 unique 範圍與各原 budget 不重置。此處只讀作者 source/raw/receipt，沒有 controller suite、probe、修碼或重跑。
+
+兩票由同一 frozen seed `e18c6d7a6d9860aaa44c66adee1364d325fa56fe`、ENV `6ad1968ccfd48191988f35f28ba7b8a8` 各 attempts=1 真送出：
+
+- U2 `task_e_6adc9deaf12883239fb39149319c5b2e`。唯一 full.diff 1,551,886B，SHA `fd1b07ec1948b15ce025718b1754d4ef27f8d5a55d64b979e528a3960d02203a`；16 native files＝unit＋15 author evidence。
+- F `task_e_6adc9dea2dec832380cce775527f56e1`。唯一 full.diff 773,148B，SHA `b457cf7fcfb77e0caf7734c59eb4b65951e864d3de6c4660ed4f602616af0d56`；54 native files＝fence＋53 author evidence。
+
+兩票 READY 後各回收一次，U2→F 依 native blob 依序恢復；70 檔 physical/index/native blob 一致，68 作者 evidence 原件另保存在 `native-author-originals/`。HEAD 未前移，combined index tree `94a8cac4534139acbfadb577b2f1b73ee57117a0` 不是 commit。Root HEAD 保持 `84ee22d780edcc1f1f0a15dc93d5d7c6d4645458`。
+
+U2 的 Node v22.22.2 單份 selected raw：37 IDs＝33 PASS、4 FAIL，footer 38 tests／33 pass／5 fail 包含失敗 parent，0 skip。四個失敗是 API-triples 把 normalized annual_view 比 raw annual JSON，以及 AUX-receipt-census／AUX-audit-record／AUX-raw-text 分別先撞 SCHEMA_INVALID／LINKAGE_INVALID／RECEIPT_INVALID。它們沒有證明原先要求的 RECEIPT_INVALID／EXTRACTION_INVALID／SOURCE_ADMISSION_INVALID guard，不能倒稱產品失敗。作者保真 RED_STOP_NO_RETRY。
+
+U2 尚有原義務缺口：P/Q 十案漏 sameintent；deepfreeze 只遍歷 read handle；refresh(null) 未驗 full-B default range。33 success receipts 使用另一 top schema，缺完整 source/raw mapping、baseline／mutation refs、逐入口真 before、actual args 與 canonical zero 比對；四個失敗案沒有 emit 逐案 receipt。
+
+F 的 Node v22.22.2 selected raw：39 IDs 全 PASS，footer 41／41／0 包含兩 parent，0 skip。個別 case 檔真留 runtime、pins、許多 actual errors／callback；REF 四入口、PIN optional/required、TIME 微秒、EFFECT sentinel identity、原 R5 exact cause assertions 均有實質進展。然而 aggregate 39 組 invocations 全空、baseline/input/artifact refs 空，20 案 source line=1；它的 seed/tree 欄位仍是前代 74749/a4，不能取代實際 e18c 派送版本。
+
+F 另漏 PART-delete-PIN 的 sameintent write:true、TYPED-root 的其餘四入口；BUSY 案先注入 drift 才做首次 BUSY，與原步序不同。local recorder 的 before 在 injection 前；部分 body 另有真正 post-injection assertion，但未以所需逐入口 receipt 交出。R5 原 assertion 保留，但兩案未採 actual error，EIO 案採 sentinel 而非 wrapped LOCK_INVALID error/cause。
+
+兩票各 19 個 source/view/input 的前後 bytes/SHA 與交付一致，nlink=1 且 source/view inode 不同；各 47 件歷史 U1 SHA/inode 前後相同且對上 frozen seed。U2 manifest 沒有 explicit regular 欄位，manifest 也不是 controller 對 Cloud ancestors 的獨立 lstat。233 seed paths 按兩 owned test overlay 核對、94 protected blobs、原 unit 前 12820B 全保。原 untracked `error.log` inode 與 31959B 舊 SHA prefix 保留，另觀測 appended 5462B；不推測追加來源、不回滾或 stage。
+
+全部逐 ID raw 行號、11 項 source line SHA anchors、版本與 pins 在 `delivery-proof-gate.json`；原件不改。後續僅可按具名 Root release 封為未接受候選 input；本收件不授權二修、helper／fixture 改動、Pi 或第二次 selected/full5。
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jcv:k2:uf:shared-case-receipts:v1",
+  "title": "U2/F local recorder closed wire contract; metadata only",
+  "description": "Both owners implement this wire shape only inside their own existing test file. No shared recorder export/framework is assumed or created. Capture true calls/errors/pins; raw/source mapping may be added from the sole frozen raw after the run without changing source. Partial failure records remain truthful.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "k2-uf-shared-case-receipts/v1"
+    },
+    "owner": {
+      "enum": [
+        "U2",
+        "F"
+      ]
+    },
+    "fixture_status": {
+      "const": "UNACCEPTED_FROZEN_READONLY_CANDIDATE"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "source_tree": {
+      "type": "string"
+    },
+    "fixture_ref": {
+      "$ref": "#/$defs/triple"
+    },
+    "helper_ref": {
+      "$ref": "#/$defs/triple"
+    },
+    "original_case_authorities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/triple"
+      }
+    },
+    "expected_count": {
+      "enum": [
+        37,
+        39
+      ]
+    },
+    "observed_case_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing_IDs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proof_view": {
+      "$ref": "#/$defs/proofView"
+    },
+    "execution": {
+      "$ref": "#/$defs/execution"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "owner",
+    "fixture_status",
+    "seed",
+    "source_tree",
+    "fixture_ref",
+    "helper_ref",
+    "original_case_authorities",
+    "expected_count",
+    "observed_case_count",
+    "missing_IDs",
+    "proof_view",
+    "execution",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "owner": {
+            "const": "U2"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_count": {
+            "const": 37
+          },
+          "cases": {
+            "maxItems": 37
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "owner": {
+            "const": "F"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_count": {
+            "const": 39
+          },
+          "cases": {
+            "maxItems": 39
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "triple": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "subtest_full_name": {
+          "type": "string"
+        },
+        "ID_declaration_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "API_call_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assertion_lines": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "required": [
+        "file",
+        "subtest_full_name",
+        "ID_declaration_line",
+        "API_call_line",
+        "assertion_lines"
+      ],
+      "additionalProperties": false
+    },
+    "errorFrame": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cause_chain": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/errorFrame"
+          }
+        },
+        "cause_identity_to_sentinel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "message",
+        "code",
+        "critical",
+        "identity_to_sentinel",
+        "cause_chain",
+        "cause_identity_to_sentinel"
+      ],
+      "additionalProperties": false
+    },
+    "filePin": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "missing",
+            "directory",
+            "symlink"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "device": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nlink": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "exists",
+        "kind",
+        "bytes",
+        "sha256",
+        "device",
+        "inode",
+        "nlink"
+      ],
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "execPath": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "execPath",
+        "version",
+        "pid",
+        "argv",
+        "cwd"
+      ],
+      "additionalProperties": false
+    },
+    "timing": {
+      "type": "object",
+      "properties": {
+        "utc_start": {
+          "type": "string"
+        },
+        "utc_end": {
+          "type": "string"
+        },
+        "elapsed_ns": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "required": [
+        "utc_start",
+        "utc_end",
+        "elapsed_ns"
+      ],
+      "additionalProperties": false
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "default_real",
+            "fixed_legal",
+            "invalid_fixture",
+            "not_used"
+          ]
+        },
+        "injected_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actual_producer_bound_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "injected_value",
+        "actual_producer_bound_at"
+      ],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "capture_point": {
+          "enum": [
+            "BEFORE_API_AFTER_INJECTION",
+            "AFTER_API_BEFORE_CLEANUP"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filePin"
+          }
+        },
+        "expected_owned_leaves": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "foreign_lock": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/filePin"
+            }
+          ]
+        }
+      },
+      "required": [
+        "capture_point",
+        "files",
+        "expected_owned_leaves",
+        "foreign_lock"
+      ],
+      "additionalProperties": false
+    },
+    "delta": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bytes_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sha_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inode_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_zero": {
+          "type": "boolean"
+        },
+        "assertion_passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "created",
+        "removed",
+        "bytes_changed",
+        "sha_changed",
+        "inode_changed",
+        "expected_zero",
+        "assertion_passed"
+      ],
+      "additionalProperties": false
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string"
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "critical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "guard": {
+          "type": "string"
+        },
+        "callback_delta": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "same_error_identity_required": {
+          "type": "boolean"
+        },
+        "cause_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "same_cause_identity_required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "outcome",
+        "code",
+        "critical",
+        "guard",
+        "callback_delta",
+        "same_error_identity_required",
+        "cause_code",
+        "same_cause_identity_required"
+      ],
+      "additionalProperties": false
+    },
+    "actual": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "RETURNED",
+            "THREW",
+            "NOT_INVOKED"
+          ]
+        },
+        "returned_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "returned_value_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "full_data_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/triple"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "returned_type",
+        "returned_value_json",
+        "full_data_ref",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "invocation": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "API_parameters_json": {
+          "type": "string"
+        },
+        "effect_present": {
+          "type": "boolean"
+        },
+        "effect_source_line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        },
+        "actual": {
+          "$ref": "#/$defs/actual"
+        },
+        "callback_before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callback_after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callback_delta": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "clock": {
+          "$ref": "#/$defs/clock"
+        },
+        "before": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot"
+            },
+            {
+              "properties": {
+                "capture_point": {
+                  "const": "BEFORE_API_AFTER_INJECTION"
+                }
+              }
+            }
+          ]
+        },
+        "after": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot"
+            },
+            {
+              "properties": {
+                "capture_point": {
+                  "const": "AFTER_API_BEFORE_CLEANUP"
+                }
+              }
+            }
+          ]
+        },
+        "canonical_delta": {
+          "$ref": "#/$defs/delta"
+        },
+        "owned_lock_cleanup": {
+          "enum": [
+            "not_acquired",
+            "removed_own",
+            "foreign_preserved",
+            "cleanup_error"
+          ]
+        },
+        "assertions_passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entry",
+        "API_parameters_json",
+        "effect_present",
+        "effect_source_line",
+        "expected",
+        "actual",
+        "callback_before",
+        "callback_after",
+        "callback_delta",
+        "runtime",
+        "timing",
+        "clock",
+        "before",
+        "after",
+        "canonical_delta",
+        "owned_lock_cleanup",
+        "assertions_passed"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "finiteID": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SETUP_ERROR",
+            "NOT_EXECUTED"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/location"
+        },
+        "raw_location": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "stdout_path": {
+                  "type": "string"
+                },
+                "subtest_start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "result_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "result_name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stdout_path",
+                "subtest_start_line",
+                "result_line",
+                "result_name"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "setup": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "OK",
+                "SETUP_ERROR",
+                "NOT_EXECUTED"
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/error"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "error"
+          ],
+          "additionalProperties": false
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "PRODUCED_AND_FRESH_READ",
+                "FRESH_FACTORY_PRE_CREATION"
+              ]
+            },
+            "actual_prepare_return_json": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/triple"
+                  }
+                },
+                "required": [
+                  "role",
+                  "ref"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "actual_artifact_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "legal_prerequisite_assertions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "actual_json": {
+                    "type": "string"
+                  },
+                  "expected_json": {
+                    "type": "string"
+                  },
+                  "source_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "label",
+                  "actual_json",
+                  "expected_json",
+                  "source_line",
+                  "passed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "actual_prepare_return_json",
+            "input_refs",
+            "actual_artifact_refs",
+            "legal_prerequisite_assertions"
+          ],
+          "additionalProperties": false
+        },
+        "mutation": {
+          "type": "object",
+          "properties": {
+            "original_census_mutation": {
+              "type": "string"
+            },
+            "changed_values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "before_json": {
+                    "type": "string"
+                  },
+                  "after_json": {
+                    "type": "string"
+                  },
+                  "write_observed": {
+                    "type": "boolean"
+                  },
+                  "assertion_source_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "before_json",
+                  "after_json",
+                  "write_observed",
+                  "assertion_source_line"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "refs_before": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "refs_after_injection": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "non_target_prerequisites_asserted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "original_census_mutation",
+            "changed_values",
+            "refs_before",
+            "refs_after_injection",
+            "non_target_prerequisites_asserted"
+          ],
+          "additionalProperties": false
+        },
+        "reseal": {
+          "type": "object",
+          "properties": {
+            "recipe": {
+              "enum": [
+                "NONE_KEEP_PINS",
+                "SHARED_RESEAL",
+                "EXPLICIT_DAG",
+                "PIN_ONLY",
+                "OWNED_FS_INJECTION"
+              ]
+            },
+            "state_fields_used": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "episode",
+                  "requestDirty",
+                  "request",
+                  "adoption",
+                  "view",
+                  "binding",
+                  "callerPath"
+                ]
+              }
+            },
+            "refs_after": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "intentionally_retained_pins": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            }
+          },
+          "required": [
+            "recipe",
+            "state_fields_used",
+            "refs_after",
+            "intentionally_retained_pins"
+          ],
+          "additionalProperties": false
+        },
+        "invocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/invocation"
+          }
+        },
+        "cleanup_after_receipt": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "finiteID",
+        "status",
+        "source",
+        "raw_location",
+        "setup",
+        "baseline",
+        "mutation",
+        "reseal",
+        "invocations",
+        "cleanup_after_receipt"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "selected_run_count": {
+          "const": 1
+        },
+        "command_argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "runtime_version": {
+          "type": "string"
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "stdout_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "stderr_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "actual_footer": {
+          "type": "object",
+          "properties": {
+            "tests": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pass": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cancelled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "todo": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "tests",
+            "pass",
+            "fail",
+            "cancelled",
+            "skipped",
+            "todo"
+          ],
+          "additionalProperties": false
+        },
+        "source_changed_after_run": {
+          "const": false
+        }
+      },
+      "required": [
+        "selected_run_count",
+        "command_argv",
+        "command_pid",
+        "cwd",
+        "runtime_version",
+        "timing",
+        "stdout_ref",
+        "stderr_ref",
+        "exit_code",
+        "actual_footer",
+        "source_changed_after_run"
+      ],
+      "additionalProperties": false
+    },
+    "proofView": {
+      "type": "object",
+      "properties": {
+        "source_root": {
+          "type": "string"
+        },
+        "view_root": {
+          "type": "string"
+        },
+        "regular_copy_only": {
+          "const": true
+        },
+        "hardlinks": {
+          "const": false
+        },
+        "symlinks": {
+          "const": false
+        },
+        "source_patch_stub_or_redirect": {
+          "const": false
+        },
+        "source_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "view_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "view_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "source_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "historical_U1_before_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "historical_U1_after_manifest_ref": {
+          "$ref": "#/$defs/triple"
+        },
+        "all_transitive_inputs_sealed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_root",
+        "view_root",
+        "regular_copy_only",
+        "hardlinks",
+        "symlinks",
+        "source_patch_stub_or_redirect",
+        "source_before_manifest_ref",
+        "view_before_manifest_ref",
+        "view_after_manifest_ref",
+        "source_after_manifest_ref",
+        "historical_U1_before_manifest_ref",
+        "historical_U1_after_manifest_ref",
+        "all_transitive_inputs_sealed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Runtime invariants: owner ID set and exact original mutation/entry/guard come from the hash-pinned original partition/census/code-map, not a duplicate case catalog. Record actual child process.argv separately from the declared command. No fabricated unexecuted cases or post-call before pins."
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json
+{
+  "schema": "k2-uf-fixture-observed-source-contract/v1",
+  "status": "OBSERVED_UNACCEPTED_CANDIDATE_NOT_AUTHOR_OR_ROOT_ACCEPTANCE",
+  "source": {
+    "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "bytes": 6268,
+    "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335"
+  },
+  "actual_export_count": 8,
+  "exports": [
+    {
+      "name": "calendarBindingMaterialJSON",
+      "line": 12,
+      "parameters": "value: valid JSON material",
+      "returns": "Buffer: recursively key-sorted object JSON, array order preserved, two-space UTF-8 plus actual LF",
+      "writes": []
+    },
+    {
+      "name": "readCalendarBindingJSON",
+      "line": 13,
+      "parameters": "fixture.root and relative rel",
+      "returns": "JSON.parse of actual file; native fs/JSON exceptions are setup errors",
+      "writes": []
+    },
+    {
+      "name": "putCalendarBindingJSON",
+      "line": 14,
+      "parameters": "fixture.root/ref, relative rel, JSON value",
+      "returns": "fixture.ref(rel), exact path/bytes/sha256 triple",
+      "writes": [
+        "mkdir parents",
+        "canonical JSON bytes at rel"
+      ]
+    },
+    {
+      "name": "snapshotCalendarBindingBank",
+      "line": 19,
+      "parameters": "fixture.root",
+      "returns": "{ relativePath: Buffer } for actual walked file leaves",
+      "writes": []
+    },
+    {
+      "name": "pinCalendarBindingBank",
+      "line": 20,
+      "parameters": "fixture.root",
+      "returns": "{ rel: {path,bytes,sha256,device:String,inode:String,nlink:Number} } from actual stat/read",
+      "writes": []
+    },
+    {
+      "name": "resetCalendarBindingBank",
+      "line": 21,
+      "parameters": "fixture.root plus snapshot bank of actual Buffers",
+      "returns": "undefined",
+      "writes": [
+        "unlink added file leaves",
+        "mkdir parents and write saved bytes; deleted/recreated inode not restored; empty dirs not removed"
+      ]
+    },
+    {
+      "name": "resealCalendarBindingState",
+      "line": 25,
+      "parameters": "fixture.root/ref/requestPath and exact state fields below",
+      "returns": "new bindingRef triple; mutates state.binding.view_ref and descriptor adoption refs when adoption is provided",
+      "writes": [
+        "conditional request",
+        "conditional adoption",
+        "view",
+        "binding at callerPath or fixed path",
+        "fixed intent and PIN"
+      ]
+    },
+    {
+      "name": "makeCalendarSourceBindingFixture",
+      "line": 38,
+      "parameters": "repoRoot containing all thirteen exact input files at preserved relative layout",
+      "returns": "{root,request,requestPath,expectedSha256,cleanup,ref}; expectedSha256 is initial request only; ref reads current bytes and has exactly three wire keys",
+      "writes": [
+        "mkdtemp owned root",
+        "regular copy five inputs/receipt/audit/profile/three P/two Q",
+        "write owned registry and initial request"
+      ],
+      "cleanup": "removes only its returned own root"
+    }
+  ],
+  "reseal_state_fields": [
+    {
+      "field": "episode",
+      "required": "optional, defaults ep68",
+      "read": "select fixed per-E output prefix",
+      "automatic_behavior": "does not change request/E/registry"
+    },
+    {
+      "field": "requestDirty",
+      "required": "optional boolean-like truthy flag",
+      "read": "if true write state.request to fixture.requestPath",
+      "automatic_behavior": "no request semantic validation; no fixture.request/expectedSha256 cache update"
+    },
+    {
+      "field": "request",
+      "required": "required only if requestDirty",
+      "read": "actual replacement request material",
+      "automatic_behavior": "does not synchronize B.policy_ref/authority_refs/cutoff; caller must do so"
+    },
+    {
+      "field": "adoption",
+      "required": "optional truthy JSON object",
+      "read": "write fixed profile-adoption.json, update all view D.adoption_ref",
+      "automatic_behavior": "does not write import or repair adoption.import_ref/inputs; omit for intentional alternate adoption path"
+    },
+    {
+      "field": "view",
+      "required": "required; exceptions[0].sources needed if adoption is present",
+      "read": "write fixed year-view.json",
+      "automatic_behavior": "overwrites state.binding.view_ref with canonical view triple; PATH-view must use explicit tail instead"
+    },
+    {
+      "field": "binding",
+      "required": "required JSON object",
+      "read": "write B after canonical view_ref update",
+      "automatic_behavior": "preserves other B fields exactly as supplied; no semantic repair"
+    },
+    {
+      "field": "callerPath",
+      "required": "optional, defaults fixed binding.json",
+      "read": "actual destination of binding write",
+      "automatic_behavior": "updates fixed intent/PIN binding_ref to that true triple; source fixed-path guard still applies"
+    }
+  ],
+  "reseal_tail_order": [
+    "optional request write",
+    "optional adoption write and all D.adoption_ref",
+    "canonical G write -> state.binding.view_ref",
+    "B write -> true caller triple",
+    "load existing fixed intent/PIN",
+    "intent.request_sha256 from actual current request; both binding refs; PIN view_generation",
+    "write fixed intent/PIN; return caller triple"
+  ],
+  "not_provided": [
+    "no exported save/record/persist or receipt API",
+    "no automatic normal-import/receipt/audit or source-input ref DAG repair",
+    "no semantic expected-guard selection or drift pin refresh",
+    "no handling of missing baseline intent/PIN as a negative product result; setup fs errors remain native"
+  ],
+  "use_rules": [
+    "API/PQ drift/REG and F REF/PART/PIN/BUSY/EFFECT/TYPED use actual factory/JSON/bank primitives; do not reseal deliberate drift or PIN-only mutations",
+    "PQ authority sync request and B before requestDirty reseal; missing/drift retain baseline triples and never f.ref a deliberately missing target before the public API",
+    "PATH-view needs explicit G->B->PIN/intent tail preserving alternate view_ref; PATH-adoption may omit adoption state to preserve alternate D refs",
+    "AUX/TIME-import/annual-parser cases explicitly put import/receipt/audit/input changes and update all required D/adoption/request links before using the existing tail; no new generic seal engine",
+    "snapshot reset is only setup between invocations; capture new actual before pins after injection and after pins before reset/cleanup",
+    "both local recorders follow shared-receipt-schema.json only inside their owned test; never import unit-private record/save/persist"
+  ]
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json
+{
+"schema":"c02-k2-finite-test-draft/v1",
+"status":"DRAFT_NOT_DISPATCHED_PENDING_R4_SOURCE_SEAL",
+"case_count":89,
+"original_case_count":16,
+"surface_rule":"Multi-entry cases have separate actual outcomes per named entry; finiteID count is not assertion/native/fullS2 count",
+"expected_code_gate":"R3 guard mapping + 05a intent, SC02 slots per R4 helper-only draft; verify exact final R4 code table before seed, never loosen to arbitrary critical/regex if mismatch",
+"cases":[
+{"finiteID":"O16-P0","file":"U","input_mutation":"Normal factory, real default Date, prepare write→read; normal explicit CLI check/write is separate transport assertion","entry":"prepare+read","reseal":"normal constructor only","expected":{"outcome":"SUCCESS","code":"WRITTEN/READY","critical":null,"expected_guard":"normal source-only producer/read, applied_exceptions=[]"},"guard_not_setup_error":true},
+{"finiteID":"O16-N1","file":"U","input_mutation":"B.purpose=INVALID_PURPOSE; request unchanged","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PROFILE_INVALID","critical":true,"expected_guard":"fresh profile/purpose equality"},"guard_not_setup_error":true},
+{"finiteID":"O16-N2","file":"U","input_mutation":"G.scope.calendar_year=2027","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"VIEW_INVALID","critical":true,"expected_guard":"fixed YearView scope"},"guard_not_setup_error":true},
+{"finiteID":"O16-N3","file":"U","input_mutation":"G.exception_inventory=[]","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"VIEW_INVALID","critical":true,"expected_guard":"known facts inventory"},"guard_not_setup_error":true},
+{"finiteID":"O16-N4","file":"U","input_mutation":"D[twse].published={date:2026-10-22,at:2026-10-22T00:00:00+08:00,precision:date}","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"DESCRIPTOR_INVALID","critical":true,"expected_guard":"descriptor exact published/date precision; no invented midnight"},"guard_not_setup_error":true},
+{"finiteID":"O16-N5","file":"U","input_mutation":"Both request.policy_ref and B.policy_ref = actual original v2 full triple; update intent.request_sha256","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"effective-v3 policy guard, NOT linkage/hash"},"guard_not_setup_error":true},
+{"finiteID":"O16-N6","file":"U","input_mutation":"Only B.source_cutoff_at=2026-10-24T01:55:00.844666+00:00; request untouched","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"LINKAGE_INVALID","critical":true,"expected_guard":"original B-only linkage case; NOT isolated 1us chronology"},"guard_not_setup_error":true},
+{"finiteID":"O16-N7","file":"U","input_mutation":"normal owned adoption.entry=OWNER_FINANCIAL_APPROVAL","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"ADOPTION_INVALID","critical":true,"expected_guard":"engineering adoption entry"},"guard_not_setup_error":true},
+{"finiteID":"O16-A-market-census","file":"U","input_mutation":"G sources=[clone(TWSE),clone(TWSE)] AND append owned foreign bytes to TPEx text; retain original complete request/import five refs","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"VIEW_INVALID","critical":true,"expected_guard":"exact twse+tpex census; separate REF tests independently prove missing TPEx is freshly read"},"guard_not_setup_error":true},
+{"finiteID":"O16-B-status-progress","file":"U","input_mutation":"Only current registry ep68.status=recorded; immutable snapshot/E/date/slot unchanged","entry":"read","reseal":"S","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"identity projection permits status progress"},"guard_not_setup_error":true},
+{"finiteID":"O16-C-sameintent-active-progress","file":"U","input_mutation":"Only current active_episode→valid ep69 as original harness; same request/intent; prepare sameintent","entry":"sameintent prepare","reseal":"S","expected":{"outcome":"SUCCESS","code":"READY reused","critical":null,"expected_guard":"sameintent no active requirement; bound_at and all 7 artifacts exact"},"guard_not_setup_error":true},
+{"finiteID":"O16-D-alternate-binding","file":"U","input_mutation":"Copy B exact bytes to alternate-binding.json; caller/PIN/intent all point to alternate full triple; original B remains","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PATH_INVALID","critical":true,"expected_guard":"fixed B path, NOT missing-file/ref mismatch"},"guard_not_setup_error":true},
+{"finiteID":"O16-E-previous-binding","file":"U","input_mutation":"Create owned previous-binding.json from baseline B exact bytes and set B.previous_binding_ref to true nonnull full triple","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"REBIND_UNSUPPORTED","critical":true,"expected_guard":"unsupported previous binding, NOT nonexistent reference/setup"},"guard_not_setup_error":true},
+{"finiteID":"O16-F-month13","file":"U","input_mutation":"Consumer requiredRange.from=2026-13-01; all source/request artifacts baseline","entry":"read","reseal":"normal constructor only","expected":{"outcome":"CalendarSourceBindingError","code":"DATE_INVALID","critical":true,"expected_guard":"typed actual date validation, not RangeError"},"guard_not_setup_error":true},
+{"finiteID":"O16-API-data","file":"U","input_mutation":"Read→refresh→synchronous leaf inspection, leaf callback exactly1; emit complete actual data","entry":"read/refresh/leaf","reseal":"normal constructor only","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"G/B/annual/PQ/range accessible through new frozen private handles"},"guard_not_setup_error":true},
+{"finiteID":"O16-RANGE-generic-Friday","file":"U","input_mutation":"Second normal owned ep69 Friday 2026-11-13; request range11/09–20, cutoff11/13T20:00+08; original five inputs/PQ; normal producer→fresh requiredRange11/16–20","entry":"prepare+read","reseal":"normal constructor only","expected":{"outcome":"SUCCESS","code":"WRITTEN/READY","critical":null,"expected_guard":"generic coverage, not old fixed 11/02–06"},"guard_not_setup_error":true},
+{"finiteID":"REF-annual-missing","file":"F","input_mutation":"Owned request.inputs.annual: unlink exact leaf","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-annual-drift","file":"F","input_mutation":"Owned request.inputs.annual: append bytes, all original caller pins retained","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-twse_raw-missing","file":"F","input_mutation":"Owned request.inputs.twse_raw: unlink exact leaf","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-twse_raw-drift","file":"F","input_mutation":"Owned request.inputs.twse_raw: append bytes, all original caller pins retained","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-twse_text-missing","file":"F","input_mutation":"Owned request.inputs.twse_text: unlink exact leaf","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-twse_text-drift","file":"F","input_mutation":"Owned request.inputs.twse_text: append bytes, all original caller pins retained","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-tpex_raw-missing","file":"F","input_mutation":"Owned request.inputs.tpex_raw: unlink exact leaf","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-tpex_raw-drift","file":"F","input_mutation":"Owned request.inputs.tpex_raw: append bytes, all original caller pins retained","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-tpex_text-missing","file":"F","input_mutation":"Owned request.inputs.tpex_text: unlink exact leaf","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"REF-tpex_text-drift","file":"F","input_mutation":"Owned request.inputs.tpex_text: append bytes, all original caller pins retained","entry":"each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full five-input census on EVERY entry; each row emits all4 actual results/callback delta0"},"guard_not_setup_error":true},
+{"finiteID":"API-triples","file":"F","input_mutation":"Assert every data.policy lineage P/ref/Q authority_ref full path/bytes/SHA against same actual owned bytes; BASE authority_ref/authority null; G/B clone exact; annual trading_exception_dates; effective_ref=B.policy_ref; null range→B range","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"complete exported H2 payload, not only keys/length"},"guard_not_setup_error":true},
+{"finiteID":"API-deepfreeze","file":"F","input_mutation":"Recursively visit all objects/arrays in handle+data; every node frozen; attempt nested writes and check originals exact","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"true recursive freeze, not only policy object"},"guard_not_setup_error":true},
+{"finiteID":"API-clone","file":"F","input_mutation":"structuredClone(handle) passed to refresh/leaf","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"PRIVATE_HANDLE_REQUIRED","critical":true,"expected_guard":"private provenance; callback0"},"guard_not_setup_error":true},
+{"finiteID":"API-spread","file":"F","input_mutation":"{...handle} passed to refresh/leaf","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"PRIVATE_HANDLE_REQUIRED","critical":true,"expected_guard":"private provenance; callback0"},"guard_not_setup_error":true},
+{"finiteID":"API-data-only","file":"F","input_mutation":"Pass handle.data as handle to refresh/leaf","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"PRIVATE_HANDLE_REQUIRED","critical":true,"expected_guard":"plain payload is not authority; callback0"},"guard_not_setup_error":true},
+{"finiteID":"API-crossroot","file":"F","input_mutation":"Real second owned factory root with valid files; original private handle passed with second root","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"PRIVATE_HANDLE_REQUIRED","critical":true,"expected_guard":"physical-root provenance, not missing second root"},"guard_not_setup_error":true},
+{"finiteID":"API-refresh-leaf-data","file":"F","input_mutation":"read/refresh/leaf handles distinct objects and data deeply equal to verified actual artifacts; leaf gets freshly generated handle; original h remains frozen","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"fresh validated data delivery; callback1"},"guard_not_setup_error":true},
+{"finiteID":"PQ-P3-missing","file":"F","input_mutation":"Only owned original P3 file missing; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-P3-drift","file":"F","input_mutation":"Only owned original P3 file drift; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-P2-missing","file":"F","input_mutation":"Only owned original P2 file missing; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-P2-drift","file":"F","input_mutation":"Only owned original P2 file drift; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-BASE-missing","file":"F","input_mutation":"Only owned original BASE file missing; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-BASE-drift","file":"F","input_mutation":"Only owned original BASE file drift; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-Q-v2-missing","file":"F","input_mutation":"Only owned original Q-v2 file missing; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-Q-v2-drift","file":"F","input_mutation":"Only owned original Q-v2 file drift; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-Q-v3-missing","file":"F","input_mutation":"Only owned original Q-v3 file missing; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_MISSING","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-Q-v3-drift","file":"F","input_mutation":"Only owned original Q-v3 file drift; never edit canonical P/Q or policy thresholds","entry":"read+refresh+leaf+sameintent check","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REF_DRIFT","critical":true,"expected_guard":"full effective policy lineage/authority census on each fresh call; no cached reuse"},"guard_not_setup_error":true},
+{"finiteID":"PQ-duplicate-authority","file":"U","input_mutation":"request.authority_refs=[actualQv2,actualQv2]; B synchronized","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"POLICY_INVALID","critical":true,"expected_guard":"complete unique authority census"},"guard_not_setup_error":true},
+{"finiteID":"PQ-missing-authority","file":"U","input_mutation":"request.authority_refs length1 with actual Q; B synchronized","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"REQUEST_INVALID","critical":true,"expected_guard":"required authority request shape, not lineage proof"},"guard_not_setup_error":true},
+{"finiteID":"REG-episode-missing","file":"U","input_mutation":"delete only current episodes.ep68; snapshot/request unchanged","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"fixed current E/air_date/slot/weekday identity; callback0"},"guard_not_setup_error":true},
+{"finiteID":"REG-row-episode","file":"U","input_mutation":"current ep68.episode=69; snapshot/request unchanged","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"fixed current E/air_date/slot/weekday identity; callback0"},"guard_not_setup_error":true},
+{"finiteID":"REG-air-date","file":"U","input_mutation":"current ep68.air_date=2026-11-06; snapshot/request unchanged","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"fixed current E/air_date/slot/weekday identity; callback0"},"guard_not_setup_error":true},
+{"finiteID":"REG-slot","file":"U","input_mutation":"current ep68.slot_type=wed; snapshot/request unchanged","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"fixed current E/air_date/slot/weekday identity; callback0"},"guard_not_setup_error":true},
+{"finiteID":"REG-weekday","file":"U","input_mutation":"current ep68.weekday=wed; snapshot/request unchanged","entry":"read+refresh+leaf","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"fixed current E/air_date/slot/weekday identity; callback0"},"guard_not_setup_error":true},
+{"finiteID":"REG-first-inactive","file":"I","input_mutation":"Before FIRST creation active_episode is another valid E; target still ep68 valid","entry":"normal check/write","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"REGISTRY_INVALID","critical":true,"expected_guard":"only first creation requires active; no source artifacts written"},"guard_not_setup_error":true},
+{"finiteID":"PATH-view","file":"U","input_mutation":"Copy actual owned view bytes to alternate path; synchronously reseal all referring triples including both descriptors as applicable","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PATH_INVALID","critical":true,"expected_guard":"fixed per-E artifact path, not missing target/ref"},"guard_not_setup_error":true},
+{"finiteID":"PATH-registry","file":"U","input_mutation":"Copy actual owned registry bytes to alternate path; synchronously reseal all referring triples including both descriptors as applicable","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PATH_INVALID","critical":true,"expected_guard":"fixed per-E artifact path, not missing target/ref"},"guard_not_setup_error":true},
+{"finiteID":"PATH-import","file":"U","input_mutation":"Copy actual owned import bytes to alternate path; synchronously reseal all referring triples including both descriptors as applicable","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PATH_INVALID","critical":true,"expected_guard":"fixed per-E artifact path, not missing target/ref"},"guard_not_setup_error":true},
+{"finiteID":"PATH-adoption","file":"U","input_mutation":"Copy actual owned adoption bytes to alternate path; synchronously reseal all referring triples including both descriptors as applicable","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"PATH_INVALID","critical":true,"expected_guard":"fixed per-E artifact path, not missing target/ref"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-normal-import.json","file":"F","input_mutation":"From valid baseline keep ONLY owned normal-import.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-profile-adoption.json","file":"F","input_mutation":"From valid baseline keep ONLY owned profile-adoption.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-registry-snapshot.json","file":"F","input_mutation":"From valid baseline keep ONLY owned registry-snapshot.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-year-view.json","file":"F","input_mutation":"From valid baseline keep ONLY owned year-view.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-binding.json","file":"F","input_mutation":"From valid baseline keep ONLY owned binding.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-only-intent.json","file":"F","input_mutation":"From valid baseline keep ONLY owned intent.json; remove other per-E artifacts including PIN in fixture setup; original inputs/request remain","entry":"readCalendarSourceBindingPin(required:false)","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"any immutable owned residue forbids optional-null downgrade; byte/inode census unchanged by call"},"guard_not_setup_error":true},
+{"finiteID":"PART-delete-PIN","file":"F","input_mutation":"Full normal baseline; unlink only pin.json","entry":"readPin optional + sameintent check/write","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BOUND_ARTIFACT_MISSING","critical":true,"expected_guard":"required owned PIN absence cannot recreate/overwrite; zero canonical writes"},"guard_not_setup_error":true},
+{"finiteID":"PIN-contract","file":"F","input_mutation":"pin.contract=invalid","entry":"readPin(required:false/true)","reseal":"only rewrite PIN; alternate target exists for path case","expected":{"outcome":"CalendarSourceBindingError","code":"PIN_INVALID","critical":true,"expected_guard":"PIN semantics fail, not read-only key check"},"guard_not_setup_error":true},
+{"finiteID":"PIN-episode","file":"F","input_mutation":"pin.episode=ep69","entry":"readPin(required:false/true)","reseal":"only rewrite PIN; alternate target exists for path case","expected":{"outcome":"CalendarSourceBindingError","code":"PIN_INVALID","critical":true,"expected_guard":"PIN semantics fail, not read-only key check"},"guard_not_setup_error":true},
+{"finiteID":"PIN-binding-path","file":"F","input_mutation":"pin.binding_ref.path=alternate existing exact B","entry":"readPin(required:false/true)","reseal":"only rewrite PIN; alternate target exists for path case","expected":{"outcome":"CalendarSourceBindingError","code":"PIN_INVALID","critical":true,"expected_guard":"PIN semantics fail, not read-only key check"},"guard_not_setup_error":true},
+{"finiteID":"PIN-generation","file":"F","input_mutation":"pin.view_generation=valid hex64 other hash","entry":"readPin(required:false/true)","reseal":"only rewrite PIN; alternate target exists for path case","expected":{"outcome":"CalendarSourceBindingError","code":"PIN_INVALID","critical":true,"expected_guard":"PIN semantics fail, not read-only key check"},"guard_not_setup_error":true},
+{"finiteID":"TIME-offset-equal","file":"F","input_mutation":"Set request+B.source_cutoff_at to the SAME actual B.bound_at instant using a different explicit offset (+08:00 vs +00:00); sync intent requestSHA","entry":"read","reseal":"S","expected":{"outcome":"SUCCESS","code":"SUCCESS","critical":null,"expected_guard":"instant equality accepted despite lexical offset difference"},"guard_not_setup_error":true},
+{"finiteID":"TIME-cutoff-minus1us","file":"F","input_mutation":"Set request+B cutoff = actual bound_at minus exactly1us; sync requestSHA/intent","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"TIME_ORDER_INVALID","critical":true,"expected_guard":"isolated bound>cutoff guard, not LINKAGE/REF"},"guard_not_setup_error":true},
+{"finiteID":"TIME-import-before-asof1us","file":"F","input_mutation":"imported_at=fixed source_as_of minus1us; adopted/bound/cutoff valid; update every import/adoption/D/G/B/PIN/intent link","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"TIME_ORDER_INVALID","critical":true,"expected_guard":"asof>imported; retrieval still<=imported"},"guard_not_setup_error":true},
+{"finiteID":"TIME-import-after-adopt1us","file":"F","input_mutation":"imported_at=adopted_at+1us while all prior references valid, bound/cutoff allow; rehash full DAG","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"TIME_ORDER_INVALID","critical":true,"expected_guard":"retrieval/import/adoption order, not hash"},"guard_not_setup_error":true},
+{"finiteID":"TIME-adopt-after-bound1us","file":"F","input_mutation":"adopted_at=bound_at+1us, imported<=adopted, cutoff permits; rehash full DAG","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"TIME_ORDER_INVALID","critical":true,"expected_guard":"adopted>bound, not linkage"},"guard_not_setup_error":true},
+{"finiteID":"BUSY-then-drift-retry","file":"F","input_mutation":"Real foreign source lock exists: leaf→BUSY, verify its inode/bytes untouched; drift owned TPEx raw with original pin; remove only fixture-owned lock then retry refresh+leaf","entry":"leaf BUSY then refresh+leaf retry","reseal":"none; retain original pins","expected":{"outcome":"CalendarSourceBindingError","code":"BUSY then REF_DRIFT","critical":true,"expected_guard":"first callback0 and own lock unchanged; retry callback0, no cached blessing","steps":[{"entry":"leaf with foreign lock","code":"BUSY","critical":true,"callback_delta":0},{"entry":"refresh after foreign drift and fixture lock removal","code":"REF_DRIFT","critical":true},{"entry":"leaf retry","code":"REF_DRIFT","critical":true,"callback_delta":0}]},"guard_not_setup_error":true},
+{"finiteID":"TYPED-date-rollover","file":"U","input_mutation":"Consumer range.from=2026-02-30","entry":"read","reseal":"none","expected":{"outcome":"CalendarSourceBindingError","code":"DATE_INVALID","critical":true,"expected_guard":"finite date roundtrip"},"guard_not_setup_error":true},
+{"finiteID":"TYPED-root","file":"U","input_mutation":"Use owned nonexistent physical-root path across prepare/read/refresh/leaf/readPin","entry":"public entry","reseal":"none","expected":{"outcome":"CalendarSourceBindingError","code":"ROOT_INVALID","critical":true,"expected_guard":"new raw realpath boundary, no ENOENT leak"},"guard_not_setup_error":true},
+{"finiteID":"TYPED-intent-JSON","file":"U","input_mutation":"Existing valid baseline intent file becomes invalid JSON; sameintent prepare(expected original requestSHA)","entry":"public entry","reseal":"none","expected":{"outcome":"CalendarSourceBindingError","code":"JSON_INVALID","critical":true,"expected_guard":"sameintent raw parse boundary, not API/setup error"},"guard_not_setup_error":true},
+{"finiteID":"TYPED-annual-parser","file":"U","input_mutation":"Owned annual bytes become bounded invalid parser input; synchronize request/import/adoption/G.annual/B/all triple links before read","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"ANNUAL_INVALID","critical":true,"expected_guard":"reaches annual parser before admission guard; assert actual R4 branch, no REF/JSON/setup substitute"},"guard_not_setup_error":true},
+{"finiteID":"TYPED-invalid-clock","file":"U","input_mutation":"Normal first producer clock returns Invalid Date","entry":"public entry","reseal":"none","expected":{"outcome":"CalendarSourceBindingError","code":"DATE_INVALID","critical":true,"expected_guard":"actual producer clock guard; no artifacts"},"guard_not_setup_error":true},
+{"finiteID":"EFFECT-error","file":"F","input_mutation":"Valid baseline leaf effect synchronously throws new Error sentinel","entry":"leaf","reseal":"none; retain original pins","expected":{"outcome":"IDENTICAL_ERROR_OBJECT","code":null,"critical":null,"expected_guard":"assert.strictEqual(actual,sentinel); NOT BUSY/new wrapper; owned acquired lock cleanup; no claim rollback of effect"},"guard_not_setup_error":true},
+{"finiteID":"EFFECT-EEXIST","file":"F","input_mutation":"Valid baseline leaf effect synchronously throws same Error object with own code=EEXIST","entry":"leaf","reseal":"none; retain original pins","expected":{"outcome":"IDENTICAL_ERROR_OBJECT","code":"EEXIST","critical":null,"expected_guard":"assert.strictEqual(actual,sentinel); NOT BUSY/new wrapper; owned acquired lock cleanup; no claim rollback of effect"},"guard_not_setup_error":true},
+{"finiteID":"EFFECT-typed","file":"F","input_mutation":"Valid baseline leaf effect synchronously throws existing CalendarSourceBindingError sentinel","entry":"leaf","reseal":"none; retain original pins","expected":{"outcome":"IDENTICAL_ERROR_OBJECT","code":"K2_TEST_TYPED_SENTINEL","critical":true,"expected_guard":"assert.strictEqual(actual,sentinel); NOT BUSY/new wrapper; owned acquired lock cleanup; no claim rollback of effect"},"guard_not_setup_error":true},
+{"finiteID":"AUX-issuer","file":"U","input_mutation":"D.twse.issuer=wrong","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"DESCRIPTOR_INVALID","critical":true,"expected_guard":"descriptor identity"},"guard_not_setup_error":true},
+{"finiteID":"AUX-url","file":"U","input_mutation":"D.twse.url=anotherhttps","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"DESCRIPTOR_INVALID","critical":true,"expected_guard":"exact admitted URL"},"guard_not_setup_error":true},
+{"finiteID":"AUX-id","file":"U","input_mutation":"D.twse.id=wrong","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"DESCRIPTOR_INVALID","critical":true,"expected_guard":"source record ID"},"guard_not_setup_error":true},
+{"finiteID":"AUX-receipt-census","file":"U","input_mutation":"receipt.markets contains duplicate twse entry","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"RECEIPT_INVALID","critical":true,"expected_guard":"unique retrieval market census"},"guard_not_setup_error":true},
+{"finiteID":"AUX-audit-record","file":"U","input_mutation":"audit.originals matching twse_pdf id changed so no unique hit","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"EXTRACTION_INVALID","critical":true,"expected_guard":"true typed extraction audit selector"},"guard_not_setup_error":true},
+{"finiteID":"AUX-raw-text","file":"U","input_mutation":"Alter owned TPEx JSON data.content but keep TPEx text; update all input links","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"SOURCE_ADMISSION_INVALID","critical":true,"expected_guard":"fixed admitted bytes guard; explicitly NOT independent proof of later relation branch"},"guard_not_setup_error":true},
+{"finiteID":"AUX-import-entry","file":"U","input_mutation":"normal import.entry=WRONG","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"IMPORT_INVALID","critical":true,"expected_guard":"normal source-only import entry"},"guard_not_setup_error":true},
+{"finiteID":"AUX-closed-keys","file":"U","input_mutation":"Add extra root key to normal import","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"SCHEMA_INVALID","critical":true,"expected_guard":"closed immutable aux keys"},"guard_not_setup_error":true},
+{"finiteID":"A-raw-drift-companion","file":"U","input_mutation":"Preserve O16-A tpex_text mutation exactly; this SEPARATE case duplicates TWSE descriptors AND appends owned foreign bytes to request.inputs.tpex_raw with original complete five refs/pins retained","entry":"read","reseal":"S","expected":{"outcome":"CalendarSourceBindingError","code":"VIEW_INVALID","critical":true,"expected_guard":"VIEW_INVALID market census; REF-tpex_raw-* separately proves full raw census; do not relabel original text mutation as raw"},"guard_not_setup_error":true}
+],
+"shared_reseal_recipes":{"S":"Use original 05a seal recipe: changed request SHA→intent; import→adoption→both D refs→G→B→PIN+intent triples; retain every untouched raw pin; never auto-repair after invocation"},
+"receipt_protocol_for_every_case":"work-order.md: per-case original inputs/mutation/actual exact guard/setup0/clock/runtime/normal artifacts truth refs; no prose reconstruction",
+"same_point_clarification":"Original 05a A mutates tpex_text (harness literal), latest raw request covered separately by A-raw-drift-companion; both retained, not silently substituted.",
+"file_map":{"U":"podcast/tools/lib/calendar-source-binding.test.mjs","I":"podcast/tools/calendar-source-binding.integration.test.mjs","F":"podcast/tools/calendar-source-binding-fence.integration.test.mjs"}
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json
+{
+  "schema": "k2-r5-three-case-appendix/v1",
+  "base_case_census": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+    "case_count": 89,
+    "immutable": true
+  },
+  "append_count": 3,
+  "total_finiteIDs": 92,
+  "cases": [
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "file": "F",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "setup": "Normal producer/read private handle; move owned data subtree aside and replace data with fixture-owned regular file; preserve originals for finally restore.",
+      "input_mutation": "Only lock parent becomes regular file before leaf.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_code": "EEXIST",
+        "callback_delta": 0,
+        "foreign_regularfile_bytes_inode_unchanged": true
+      },
+      "platform_rule": "Seal exactly one fixture/cause code before product assertion. data-as-file mkdir expects EEXIST; if platform requires a separately named ENOTDIR fixture, declare that unique expectation before the single suite; no OR/actual-driven weakening.",
+      "finally_restore": true,
+      "guard_not_setup_error": true
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "file": "F",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "setup": "Normal private handle; actual atomic open of own lock, scoped exact wx path instrumentation records this owned fd.",
+      "input_mutation": "Intercept only metadata writeFileSync of this own fd; throw one EIO Error sentinel. Every other fs operation delegates original.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_identity": "same EIO sentinel",
+        "callback_delta": 0,
+        "owned_lock_removed": true
+      },
+      "hook_constraints": [
+        "exact owned path/fd/ownership predicate",
+        "no source/PQ/admission read mocking",
+        "finally restore all fs hooks",
+        "no helper/guard stub"
+      ],
+      "guard_not_setup_error": true
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "file": "F",
+      "entry": "readCalendarSourceBinding",
+      "setup": "Normal producer/read full baseline; original caller binding ref.",
+      "input_mutation": "Really unlink fixed per-E intent.json; leave all other refs unchanged.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "BOUND_ARTIFACT_MISSING",
+        "critical": true,
+        "cause_code": "ENOENT",
+        "callback_delta": 0,
+        "canonical_write_delta": 0
+      },
+      "guard_not_setup_error": true
+    }
+  ],
+  "source_hunks_only": [
+    "withLock source-prelude/mkdir LOCK_INVALID cause",
+    "withLock own-lock metadata write LOCK_INVALID cause; effect untouched",
+    "refForExisting raw cause and original typed identity"
+  ]
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json
+{
+  "schema": "k2-r5-fixed-finite-code-map/v1",
+  "base89_ref": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+    "case_count": 89,
+    "immutable": true
+  },
+  "original89": [
+    {
+      "finiteID": "O16-P0",
+      "entry": "prepare+read",
+      "code": "WRITTEN/READY",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N1",
+      "entry": "read",
+      "code": "PROFILE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N2",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N3",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N4",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N5",
+      "entry": "read",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N6",
+      "entry": "read",
+      "code": "LINKAGE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N7",
+      "entry": "read",
+      "code": "ADOPTION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "entry": "read",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "entry": "sameintent prepare",
+      "code": "READY reused",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "entry": "read",
+      "code": "REBIND_UNSUPPORTED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "entry": "read",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-API-data",
+      "entry": "read/refresh/leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "entry": "prepare+read",
+      "code": "WRITTEN/READY",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-annual-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-annual-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_raw-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_raw-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_text-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_text-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_text-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_text-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-triples",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "API-deepfreeze",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "API-clone",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-spread",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-data-only",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-crossroot",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-refresh-leaf-data",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P3-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P3-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P2-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P2-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-BASE-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-BASE-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v2-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v2-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v3-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v3-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-duplicate-authority",
+      "entry": "read",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-missing-authority",
+      "entry": "read",
+      "code": "REQUEST_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-episode-missing",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-row-episode",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-air-date",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-slot",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-weekday",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-first-inactive",
+      "entry": "normal check/write",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-view",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-registry",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-import",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-adoption",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-normal-import.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-profile-adoption.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-registry-snapshot.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-year-view.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-binding.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-intent.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-delete-PIN",
+      "entry": "readPin optional + sameintent check/write",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-contract",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-episode",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-binding-path",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-generation",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-offset-equal",
+      "entry": "read",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-cutoff-minus1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-import-before-asof1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-import-after-adopt1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-adopt-after-bound1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "BUSY-then-drift-retry",
+      "entry": "leaf BUSY then refresh+leaf retry",
+      "code": "BUSY then REF_DRIFT",
+      "critical": true,
+      "steps": [
+        {
+          "entry": "leaf with foreign lock",
+          "code": "BUSY",
+          "critical": true,
+          "callback_delta": 0
+        },
+        {
+          "entry": "refresh after foreign drift and fixture lock removal",
+          "code": "REF_DRIFT",
+          "critical": true
+        },
+        {
+          "entry": "leaf retry",
+          "code": "REF_DRIFT",
+          "critical": true,
+          "callback_delta": 0
+        }
+      ]
+    },
+    {
+      "finiteID": "TYPED-date-rollover",
+      "entry": "read",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-root",
+      "entry": "public entry",
+      "code": "ROOT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-intent-JSON",
+      "entry": "public entry",
+      "code": "JSON_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-annual-parser",
+      "entry": "read",
+      "code": "ANNUAL_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-invalid-clock",
+      "entry": "public entry",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-error",
+      "entry": "leaf",
+      "code": null,
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-EEXIST",
+      "entry": "leaf",
+      "code": "EEXIST",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-typed",
+      "entry": "leaf",
+      "code": "K2_TEST_TYPED_SENTINEL",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-issuer",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-url",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-id",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-receipt-census",
+      "entry": "read",
+      "code": "RECEIPT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-audit-record",
+      "entry": "read",
+      "code": "EXTRACTION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-raw-text",
+      "entry": "read",
+      "code": "SOURCE_ADMISSION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-import-entry",
+      "entry": "read",
+      "code": "IMPORT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-closed-keys",
+      "entry": "read",
+      "code": "SCHEMA_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "A-raw-drift-companion",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    }
+  ],
+  "append3": [
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_code": "EEXIST",
+        "callback_delta": 0,
+        "foreign_regularfile_bytes_inode_unchanged": true
+      }
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_identity": "same EIO sentinel",
+        "callback_delta": 0,
+        "owned_lock_removed": true
+      }
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "entry": "readCalendarSourceBinding",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "BOUND_ARTIFACT_MISSING",
+        "critical": true,
+        "cause_code": "ENOENT",
+        "callback_delta": 0,
+        "canonical_write_delta": 0
+      }
+    }
+  ],
+  "source_code_table": {
+    "schema": "k2-r4-source-code-table/v1",
+    "critical": true,
+    "new_or_fixed_boundaries": {
+      "ROOT_INVALID": "physical root resolution",
+      "ANNUAL_INVALID": "legacy annual parser",
+      "POLICY_INVALID": "legacy lineage load/effective-policy assertion",
+      "JSON_INVALID": "JSON decoding, including same-intent JSON",
+      "DATE_INVALID": "invalid date or clock value",
+      "LOCK_INVALID": "non-EEXIST lock acquisition or cleanup failure",
+      "BUSY": "only an existing foreign lock observed by atomic lock acquisition",
+      "SOURCE_INVALID": "otherwise-untyped source-stage exception"
+    },
+    "preservation": {
+      "already_typed": "same instance and code",
+      "caller_leaf_effect": "same thrown identity; outside source conversion",
+      "wrapped_source_error": "original error retained as cause"
+    }
+  },
+  "exact_code_no_OR": true,
+  "source_changes_other_than_three_hunks": false
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { loadResearchMainlinePolicyLineage, assertResearchMainlinePolicyRefIsEffective } from './research-mainline-lineage.mjs'
+import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+
+export const CALENDAR_SOURCE_PROFILE = 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1'
+export const CALENDAR_BINDING_CONTRACT = 'episode-calendar-source-binding/v1'
+const SHA = /^[a-f0-9]{64}$/u
+const G_KEYS = ['contract','profile','scope','source_as_of','exception_inventory','annual_ref','exceptions']
+const B_KEYS = ['contract','source_profile','view_ref','episode','registry_ref','registry_air_date','selection_date','purpose','required_calendar_range','policy_ref','authority_refs','source_cutoff_at','bound_at','previous_binding_ref']
+const D_KEYS = ['issuer','market','source_type','id','url','affected_date','scope','published','retrieved_at','raw_ref','text_ref','retrieval','extraction','import_ref','adoption_ref']
+const PROFILE_REF = { path: 'review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md', bytes: 12174, sha256: 'c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf' }
+const INPUT_NAMES = ['annual','twse_raw','twse_text','tpex_raw','tpex_text']
+const ADMITTED_INPUTS = { annual:[3774,'7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'], twse_raw:[113085,'07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f'], twse_text:[363,'7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7'], tpex_raw:[703,'5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220'], tpex_text:[470,'9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1'] }
+const HANDLE_PROVENANCE = new WeakMap()
+const IMPORT_KEYS = ['contract','entry','inputs','retrieval_ref','extraction_ref','imported_at']
+const ADOPTION_KEYS = ['contract','entry','profile','profile_contract_ref','import_ref','inputs','adopted_at']
+const INTENT_KEYS = ['contract','episode','request_path','request_sha256','binding_ref']
+const PIN_KEYS = ['contract','episode','binding_ref','view_generation']
+
+export class CalendarSourceBindingError extends Error {
+  constructor(code, message, options = {}) { super(message, options); this.name = 'CalendarSourceBindingError'; this.code = code; this.critical = true }
+}
+const fail = (code, message, cause) => { throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause }) }
+function boundary(code, effect) { try { return effect() } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail(code, error?.message || String(error), error) } }
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+const canonical = value => Buffer.from(`${JSON.stringify(sort(value), null, 2)}\n`)
+function sort(value) {
+  if (Array.isArray(value)) return value.map(sort)
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(Object.keys(value).sort().map(key => [key, sort(value[key])]))
+}
+const exact = (value, keys, label) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !isDeepStrictEqual(Object.keys(value).sort(), [...keys].sort())) fail('SCHEMA_INVALID', `${label} keys are not closed`)
+}
+function safe(root, rel, label = 'path') {
+  if (typeof rel !== 'string' || !rel || path.isAbsolute(rel) || rel.includes('\\') || rel.split('/').includes('..')) fail('PATH_INVALID', `${label} must be a root-relative POSIX path`)
+  const target = path.resolve(root, rel)
+  if (target !== root && !target.startsWith(`${root}${path.sep}`)) fail('PATH_INVALID', `${label} escaped root`)
+  let current = root
+  for (const part of rel.split('/')) { current = path.join(current, part); if (fs.existsSync(current) && fs.lstatSync(current).isSymbolicLink()) fail('PATH_INVALID', `${label} contains a symlink`) }
+  return target
+}
+function readRef(root, ref, label, { json = false } = {}) {
+  exact(ref, ['path','bytes','sha256'], label)
+  if (!Number.isSafeInteger(ref.bytes) || ref.bytes < 0 || !SHA.test(ref.sha256)) fail('REF_INVALID', `${label} triple is invalid`)
+  const file = safe(root, ref.path, label)
+  let raw
+  try { const stat = fs.lstatSync(file); if (!stat.isFile() || stat.isSymbolicLink()) fail('REF_INVALID', `${label} is not a regular file`); raw = fs.readFileSync(file) }
+  catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('REF_MISSING', `${label} is missing: ${ref.path}`, error) }
+  if (raw.length !== ref.bytes || sha(raw) !== ref.sha256) fail('REF_DRIFT', `${label} does not match its caller-provided bytes and SHA`)
+  if (!json) return raw
+  try { return { raw, value: JSON.parse(raw) } } catch (error) { fail('JSON_INVALID', `${label} is not JSON`, error) }
+}
+function micros(value, label) {
+  const match = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.(\d{1,6}))?([+-])(\d\d):(\d\d)$/u.exec(value)
+  if (!match) fail('TIME_INVALID', `${label} must be an offset-aware timestamp with at most six fractional digits`)
+  const [,y,m,d,h,mi,s,f='',sign,oh,om] = match
+  if (+m < 1 || +m > 12 || +d < 1 || +h > 23 || +mi > 59 || +s > 59 || +oh > 23 || +om > 59) fail('TIME_INVALID', `${label} is invalid`)
+  const base = Date.UTC(+y,+m-1,+d,+h,+mi,+s)
+  const check = new Date(base)
+  if (!Number.isFinite(base) || check.getUTCFullYear() !== +y || check.getUTCMonth() !== +m-1 || check.getUTCDate() !== +d) fail('TIME_INVALID', `${label} is invalid`)
+  const offset = (+oh * 60 + +om) * 60_000 * (sign === '+' ? 1 : -1)
+  return BigInt(base - offset) * 1000n + BigInt(f.padEnd(6,'0'))
+}
+function date(value,label) {
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/u.exec(value)
+  if(!m) fail('DATE_INVALID',`${label} must be YYYY-MM-DD`)
+  const d=new Date(`${value}T00:00:00Z`)
+  if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==value) fail('DATE_INVALID',`${label} is not a real date`)
+  return value
+}
+function sameRef(a,b,label) { exact(a,['path','bytes','sha256'],label); exact(b,['path','bytes','sha256'],label); if(!isDeepStrictEqual(a,b)) fail('LINKAGE_INVALID',`${label} triple does not match`) }
+function deepFreeze(value) { if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))deepFreeze(child)}return value }
+function range(value,label){exact(value,['from','through'],label);date(value.from,`${label}.from`);date(value.through,`${label}.through`);if(value.from>value.through)fail('RANGE_INVALID',`${label} is reversed`);return value}
+function refFor(rel, raw) { return { path: rel, bytes: raw.length, sha256: sha(raw) } }
+function writeCreate(root, rel, raw) {
+  const file = safe(root, rel)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  try { fs.writeFileSync(file, raw, { flag: 'wx' }) }
+  catch (error) { if (error.code !== 'EEXIST') throw error; if (!fs.readFileSync(file).equals(raw)) fail('CREATE_ONLY_CONFLICT', `${rel} already contains different bytes`) }
+  return refFor(rel, raw)
+}
+function withLock(root, effect) {
+  const rel = 'data/calendar-source-bundles.lock'; let lock
+  try { lock = safe(root, rel); fs.mkdirSync(path.dirname(lock), { recursive: true }) }
+  catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('LOCK_INVALID', 'calendar source binding lock could not be prepared', error) }
+  let fd
+  try { fd = fs.openSync(lock, 'wx') }
+  catch (error) { if (error.code === 'EEXIST') fail('BUSY', 'calendar source binding lock is busy', error); fail('LOCK_INVALID', 'calendar source binding lock could not be acquired', error) }
+  let value, primary, cleanup
+  try { fs.writeFileSync(fd, `${process.pid}\n`) }
+  catch (error) { primary = error instanceof CalendarSourceBindingError ? error : new CalendarSourceBindingError('LOCK_INVALID', 'calendar source binding lock metadata could not be written', { cause: error }) }
+  if (!primary) { try { value = effect() } catch (error) { primary = error } }
+  try { fs.closeSync(fd) } catch (error) { cleanup = error }
+  try { fs.unlinkSync(lock) } catch (error) { cleanup ??= error }
+  if (primary) throw primary
+  if (cleanup) fail('LOCK_INVALID', 'calendar source binding lock could not be released', cleanup)
+  return value
+}
+function validateRequest(request) {
+  exact(request, ['contract','episode','selection_date','purpose','required_calendar_range','source_cutoff_at','inputs','retrieval_ref','extraction_ref','policy_ref','authority_refs'], 'request')
+  if (request.contract !== 'calendar-source-binding-request/v1' || !/^ep\d+$/u.test(request.episode)) fail('REQUEST_INVALID','request identity is invalid')
+  if (!['FORWARD_ISSUANCE','RECORDING_KNOWN_FACTS'].includes(request.purpose)) fail('REQUEST_INVALID','purpose is invalid')
+  date(request.selection_date,'selection_date'); range(request.required_calendar_range,'required_calendar_range'); micros(request.source_cutoff_at,'source_cutoff_at')
+  const selected = new Date(`${request.selection_date}T00:00:00Z`)
+  if (selected.getUTCDay() !== 5) fail('DATE_INVALID','selection_date must be an actual Friday')
+  const monday = new Date(selected); monday.setUTCDate(monday.getUTCDate()-4)
+  const end = new Date(selected); end.setUTCDate(end.getUTCDate()+(request.purpose==='FORWARD_ISSUANCE'?7:0))
+  const needed={from:monday.toISOString().slice(0,10),through:end.toISOString().slice(0,10)}
+  if(request.required_calendar_range.from>needed.from||request.required_calendar_range.through<needed.through)fail('REQUEST_INVALID',`${request.purpose} range does not cover its selected-week requirement`)
+  exact(request.inputs, INPUT_NAMES, 'inputs')
+  if (!Array.isArray(request.authority_refs) || request.authority_refs.length !== 2) fail('REQUEST_INVALID','two authority refs are required')
+  return request
+}
+function validateRegistry(root, episode, selectionDate, requireActive) {
+  const rel = 'episode-registry.json'; const raw = boundary('REGISTRY_INVALID',()=>fs.readFileSync(safe(root,rel))); const registry = boundary('REGISTRY_INVALID',()=>JSON.parse(raw))
+  const row = registry.episodes?.[episode]
+  if (!row || `ep${row.episode}`!==episode || row.air_date !== selectionDate || row.slot_type !== 'fri' || row.weekday !== 'fri' || new Date(`${date(row.air_date,'registry.air_date')}T00:00:00Z`).getUTCDay()!==5) fail('REGISTRY_INVALID',`${episode} is not the fixed Friday identity`)
+  if (requireActive && registry.active_episode !== episode) fail('REGISTRY_INVALID',`${episode} is not active`)
+  return { raw, row, ref: refFor(rel,raw) }
+}
+function validateSources(root, request, importedAt, adoptedAt) {
+  const loaded = Object.fromEntries(INPUT_NAMES.map(name => [name, readRef(root,request.inputs[name],`inputs.${name}`, { json: name === 'annual' || name === 'tpex_raw' })]))
+  for(const name of INPUT_NAMES){const [bytes,digest]=ADMITTED_INPUTS[name],raw=loaded[name].raw??loaded[name];if(raw.length!==bytes||sha(raw)!==digest)fail('SOURCE_ADMISSION_INVALID',`inputs.${name} is not the independently admitted content`)}
+  const annual = boundary('ANNUAL_INVALID',()=>parseResearchMainlineTradingCalendar(loaded.annual.raw))
+  if (annual.year !== 2026 || !annual.closed_dates.includes('2026-10-26') || annual.closed_dates.includes('2026-10-23')) fail('SOURCE_INVALID','annual calendar does not have the pinned 2026 coverage')
+  const tpexContent = loaded.tpex_raw.value?.data?.content
+  if (typeof tpexContent !== 'string' || !Buffer.from(tpexContent).equals(readRef(root,request.inputs.tpex_text,'inputs.tpex_text'))) fail('SOURCE_INVALID','TPEx raw data.content does not exactly produce the pinned text')
+  const receipt = readRef(root,request.retrieval_ref,'retrieval_ref',{json:true}).value
+  const audit = readRef(root,request.extraction_ref,'extraction_ref',{json:true}).value
+  const descriptors = [
+    sourceDescriptor(root,'twse',request,receipt,audit,importedAt,adoptedAt),
+    sourceDescriptor(root,'tpex',request,receipt,audit,importedAt,adoptedAt),
+  ]
+  return { loaded, descriptors, annual }
+}
+function sourceDescriptor(root, market, request, receipt, audit, importedAt, adoptedAt) {
+  const twse = market === 'twse'
+  const expected = twse ? { issuer:'Taiwan Stock Exchange', source_type:'TWSE_CLOSURE_PDF', id:'8a8216d6a0fa351b01a1638507a10203', url:'https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf', retrieved_at:'2026-10-24T01:55:00.844667+00:00', raw:'twse_raw', text:'twse_text', record_id:'twse_pdf', method:'PDF.js extraction reused from pinned audit' }
+    : { issuer:'Taipei Exchange', source_type:'TPEX_CLOSURE_JSON', id:'23117', url:'https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117', retrieved_at:'2026-10-24T01:54:05.494118+00:00', raw:'tpex_raw', text:'tpex_text', record_id:'tpex_detail', method:'UTF8 JSON data.content' }
+  const records = receipt.markets
+  const hits = Array.isArray(records) ? records.filter(row => row.market === market) : []
+  if (hits.length !== 1) fail('RECEIPT_INVALID',`retrieval receipt must uniquely identify ${market}`)
+  const hit = hits[0]
+  const rawRef = request.inputs[expected.raw]
+  if (hit.url !== expected.url || hit.status !== 200 || hit.bytes !== rawRef.bytes || hit.sha256 !== rawRef.sha256 || hit.freshRetrievedAt !== expected.retrieved_at) fail('RECEIPT_INVALID',`${market} retrieval receipt metadata drifted`)
+  const original = Array.isArray(audit.originals) ? audit.originals.filter(row=>row.id===expected.record_id) : []
+  if(original.length!==1 || original[0].url!==expected.url || original[0].body_sha256!==rawRef.sha256 || original[0].body_bytes!==rawRef.bytes) fail('EXTRACTION_INVALID',`${market} extraction audit record is not exact`)
+  if(twse) { const x=audit.twse_pdf_extraction; if(x?.raw_pdf_sha256!==rawRef.sha256||x?.text_sha256!==request.inputs.twse_text.sha256||x?.text_bytes_utf8!==request.inputs.twse_text.bytes||x?.method!=='TPEx official PDF.js embedded-text extraction over exact TWSE raw PDF bytes; no OCR') fail('EXTRACTION_INVALID','TWSE raw-to-text extraction is not exact') }
+  else { let decoded; try{decoded=Buffer.from(JSON.parse(loadedRaw(root,rawRef)).data.content)}catch{fail('EXTRACTION_INVALID','TPEx raw content is invalid')} if(!decoded.equals(readRef(root,request.inputs.tpex_text,'inputs.tpex_text')))fail('EXTRACTION_INVALID','TPEx raw-to-text extraction is not exact') }
+  const descriptor = { issuer:expected.issuer, market, source_type:expected.source_type, id:expected.id, url:expected.url, affected_date:'2026-10-23', scope:'FULL_DAY', published:{date:'2026-10-22',at:null,precision:'date'}, retrieved_at:expected.retrieved_at, raw_ref:rawRef, text_ref:request.inputs[expected.text], retrieval:{ref:request.retrieval_ref,market}, extraction:{ref:request.extraction_ref,record_id:expected.record_id,method:expected.method}, import_ref:null, adoption_ref:null }
+  exact(descriptor,D_KEYS,'descriptor')
+  if (micros(descriptor.retrieved_at,'retrieved_at') > micros(importedAt,'imported_at') || micros(importedAt,'imported_at') > micros(adoptedAt,'adopted_at')) fail('TIME_ORDER_INVALID','retrieval/import/adoption chronology is invalid')
+  return descriptor
+}
+function loadedRaw(root,ref){return readRef(root,ref,'raw_ref').toString('utf8')}
+function policyCensus(root, request) {
+  readRef(root,request.policy_ref,'policy_ref')
+  const authorities = request.authority_refs.map((ref,i)=>({ ref, raw:readRef(root,ref,`authority_refs[${i}]`) }))
+  const policy = readRef(root,request.policy_ref,'policy_ref',{json:true}).value
+  const activeRef = { path:request.policy_ref.path, version:policy.policy_version, sha256:request.policy_ref.sha256 }
+  const lineage = boundary('POLICY_INVALID',()=>loadResearchMainlinePolicyLineage({podcastDir:root,activeRef}))
+  const effective = boundary('POLICY_INVALID',()=>assertResearchMainlinePolicyRefIsEffective(lineage,{episode:request.episode,selection_date:request.selection_date,policyRef:activeRef,label:'binding.policy_ref'}))
+  if (effective.policy.policy_version !== 'research-mainline-shadow-v3') fail('POLICY_INVALID','original effective policy must be v3')
+  if(lineage.length!==3||lineage[0].policy.policy_version!=='research-mainline-shadow-v3'||lineage[1].policy.policy_version!=='research-mainline-shadow-v2'||lineage[2].policy.policy_version!=='research-mainline-shadow-v1')fail('POLICY_INVALID','policy lineage must be v3 -> v2 -> v1 BASE')
+  const actual = lineage.filter(x=>x.authority).map(x=>x.policy.revision.authority_ref)
+  for (const ref of request.authority_refs) if (!actual.some(item=>item.path===ref.path&&item.sha256===ref.sha256)) fail('POLICY_INVALID','authority ref triple is not the effective lineage')
+  if(new Set(request.authority_refs.map(ref=>ref.path)).size!==actual.length)fail('POLICY_INVALID','authority census must be complete and unique')
+  return { effective, lineage: lineage.map(item=>{const raw=boundary('POLICY_INVALID',()=>readRef(root,{path:item.ref.path,bytes:fs.statSync(safe(root,item.ref.path)).size,sha256:item.ref.sha256},'lineage.policy'));const authorityRef=item.authority?item.policy.revision.authority_ref:null;const verifiedAuthority=authorityRef?authorities.find(({ref})=>ref.path===authorityRef.path&&ref.sha256===authorityRef.sha256):null;if(authorityRef&&!verifiedAuthority)fail('POLICY_INVALID','lineage authority is not in the verified caller census');return {ref:{path:item.ref.path,bytes:raw.length,sha256:item.ref.sha256},version:item.policy.policy_version,policy:structuredClone(item.policy),authority_ref:verifiedAuthority?{path:verifiedAuthority.ref.path,bytes:verifiedAuthority.raw.length,sha256:verifiedAuthority.ref.sha256}:null,authority:item.authority?structuredClone(item.authority):null}}) }
+}
+function pathsFor(episode) { const base=`data/calendar-source-bindings/${episode}`; return {base,import:`${base}/normal-import.json`,adoption:`${base}/profile-adoption.json`,registry:`${base}/registry-snapshot.json`,view:`${base}/year-view.json`,binding:`${base}/binding.json`,intent:`${base}/intent.json`,pin:`${base}/pin.json`} }
+function validateDescriptor(root,d,request,importRef,adoptionRef) {
+  exact(d,D_KEYS,'descriptor')
+  readRef(root,d.raw_ref,'descriptor.raw_ref'); readRef(root,d.text_ref,'descriptor.text_ref')
+  const expected=sourceDescriptor(root,d.market,request,JSON.parse(readRef(root,request.retrieval_ref,'retrieval_ref').toString()),JSON.parse(readRef(root,request.extraction_ref,'extraction_ref').toString()),JSON.parse(readRef(root,importRef,'import_ref').toString()).imported_at,JSON.parse(readRef(root,adoptionRef,'adoption_ref').toString()).adopted_at)
+  expected.import_ref=importRef; expected.adoption_ref=adoptionRef
+  if(!isDeepStrictEqual(d,expected))fail('DESCRIPTOR_INVALID',`${d.market} descriptor semantic fields drifted`)
+}
+function fresh(root, bindingRef, expectedEpisode = null) {
+  const binding = readRef(root,bindingRef,'binding_ref',{json:true}).value; exact(binding,B_KEYS,'Binding')
+  if (binding.contract !== CALENDAR_BINDING_CONTRACT || !/^ep\d+$/u.test(binding.episode) || (expectedEpisode && binding.episode !== expectedEpisode)) fail('BINDING_INVALID','binding identity is invalid')
+  const p=pathsFor(binding.episode); if(bindingRef.path!==p.binding||binding.view_ref?.path!==p.view||binding.registry_ref?.path!==p.registry)fail('PATH_INVALID','binding/view/registry must use fixed per-episode paths')
+  if(binding.previous_binding_ref!==null)fail('REBIND_UNSUPPORTED','previous_binding_ref is unsupported'); const intent=readRef(root,refForExisting(root,p.intent),'intent',{json:true}).value; exact(intent,INTENT_KEYS,'intent')
+  const pin=readRef(root,refForExisting(root,p.pin),'pin',{json:true}).value; exact(pin,PIN_KEYS,'pin')
+  sameRef(pin.binding_ref,bindingRef,'pin.binding_ref');sameRef(intent.binding_ref,bindingRef,'intent.binding_ref')
+  if(intent.contract!=='calendar-source-binding-intent/v1'||pin.contract!=='calendar-source-binding-pin/v1'||intent.episode!==binding.episode||pin.episode!==binding.episode)fail('PIN_INVALID','PIN/intent identity is invalid')
+  if(intent.binding_ref.path!==p.binding||pin.binding_ref.path!==p.binding)fail('PATH_INVALID','PIN/intent binding path is not canonical')
+  const requestRaw=boundary('REQUEST_INVALID',()=>readRef(root,{path:intent.request_path,bytes:fs.statSync(safe(root,intent.request_path)).size,sha256:intent.request_sha256},'intent.request'))
+  const request=boundary('REQUEST_INVALID',()=>validateRequest(JSON.parse(requestRaw))); if(request.episode!==binding.episode)fail('LINKAGE_INVALID','request episode differs')
+  const view=readRef(root,binding.view_ref,'view_ref',{json:true}).value; exact(view,G_KEYS,'YearView')
+  if (view.contract!=='closure-bundle/v3'||view.profile!==CALENDAR_SOURCE_PROFILE||binding.source_profile!==CALENDAR_SOURCE_PROFILE||binding.purpose!==request.purpose) fail('PROFILE_INVALID','view/binding profile or purpose is invalid')
+  if(!isDeepStrictEqual(view.scope,{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'})||view.source_as_of!=='2026-10-24T01:58:52.525577+00:00'||view.exception_inventory!=='EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS')fail('VIEW_INVALID','YearView fixed scope/as-of/inventory drifted')
+  sameRef(view.annual_ref,request.inputs.annual,'annual_ref'); const calendar=boundary('ANNUAL_INVALID',()=>parseResearchMainlineTradingCalendar(readRef(root,view.annual_ref,'annual_ref')));if(calendar.year!==view.scope.calendar_year)fail('VIEW_INVALID','annual year differs')
+  if(!Array.isArray(view.exceptions)||view.exceptions.length!==1||view.exceptions[0].date!=='2026-10-23'||view.exceptions[0].closure!=='FULL_DAY'||!Array.isArray(view.exceptions[0].sources)||view.exceptions[0].sources.length!==2)fail('VIEW_INVALID','known exception inventory is invalid')
+  const markets=view.exceptions[0].sources.map(x=>x.market).sort();if(!isDeepStrictEqual(markets,['tpex','twse']))fail('VIEW_INVALID','source market census must be exactly TWSE and TPEx')
+  const importRef=view.exceptions[0].sources[0].import_ref, adoptionRef=view.exceptions[0].sources[0].adoption_ref
+  if(importRef?.path!==p.import||adoptionRef?.path!==p.adoption)fail('PATH_INVALID','import/adoption paths are not canonical')
+  const imp=readRef(root,importRef,'import_ref',{json:true}).value;exact(imp,IMPORT_KEYS,'import');if(imp.contract!=='calendar-source-normal-import/v1'||imp.entry!=='NORMAL_SOURCE_ONLY'||!isDeepStrictEqual(imp.inputs,request.inputs))fail('IMPORT_INVALID','normal import semantic fields drifted');sameRef(imp.retrieval_ref,request.retrieval_ref,'import.retrieval_ref');sameRef(imp.extraction_ref,request.extraction_ref,'import.extraction_ref')
+  const adoption=readRef(root,adoptionRef,'adoption_ref',{json:true}).value;exact(adoption,ADOPTION_KEYS,'adoption');if(adoption.contract!=='calendar-source-profile-adoption/v1'||adoption.entry!=='NORMAL_ENGINEERING_ADOPTION'||adoption.profile!==CALENDAR_SOURCE_PROFILE||!isDeepStrictEqual(adoption.inputs,request.inputs))fail('ADOPTION_INVALID','profile adoption semantic fields drifted');sameRef(adoption.profile_contract_ref,PROFILE_REF,'profile_contract_ref');sameRef(adoption.import_ref,importRef,'adoption.import_ref');readRef(root,PROFILE_REF,'profile_contract_ref')
+  for(const d of view.exceptions[0].sources){sameRef(d.import_ref,importRef,'descriptor.import_ref');sameRef(d.adoption_ref,adoptionRef,'descriptor.adoption_ref');validateDescriptor(root,d,request,importRef,adoptionRef)}
+  sameRef(binding.registry_ref,refForExisting(root,p.registry),'registry_ref'); const current=validateRegistry(root,binding.episode,binding.registry_air_date,false);const snapshot=boundary('REGISTRY_INVALID',()=>JSON.parse(readRef(root,binding.registry_ref,'registry_ref').toString()));const old=snapshot.episodes?.[binding.episode],identity=x=>x&&({episode:x.episode,air_date:x.air_date,slot_type:x.slot_type,weekday:x.weekday});if(!isDeepStrictEqual(identity(old),identity(current.row)))fail('REGISTRY_INVALID','fixed episode registry identity drifted')
+  if(binding.registry_air_date!==request.selection_date||binding.selection_date!==request.selection_date||!isDeepStrictEqual(binding.required_calendar_range,request.required_calendar_range)||binding.source_cutoff_at!==request.source_cutoff_at)fail('LINKAGE_INVALID','binding/request semantic linkage drifted')
+  sameRef(binding.policy_ref,request.policy_ref,'binding.policy_ref');if(!isDeepStrictEqual(binding.authority_refs,request.authority_refs))fail('LINKAGE_INVALID','binding authorities differ from request');const policy=boundary('POLICY_INVALID',()=>policyCensus(root,request));const sources=validateSources(root,request,imp.imported_at,adoption.adopted_at)
+  range(binding.required_calendar_range,'binding.required_calendar_range');if(binding.required_calendar_range.from<view.scope.from||binding.required_calendar_range.through>view.scope.through)fail('RANGE_INVALID','binding range is outside view scope')
+  const bound=micros(binding.bound_at,'bound_at'), cutoff=micros(binding.source_cutoff_at,'source_cutoff_at'), imported=micros(imp.imported_at,'imported_at'), adopted=micros(adoption.adopted_at,'adopted_at'), asof=micros(view.source_as_of,'source_as_of');if(asof>imported||imported>adopted||adopted>bound||bound>cutoff)fail('TIME_ORDER_INVALID','source/import/adoption/bound/cutoff chronology is invalid')
+  if (binding.view_ref.sha256!==pin.view_generation) fail('PIN_INVALID','view generation mismatch')
+  return {binding,view,pin,intent,calendar:sources.annual,policy,registry:current.row}
+}
+function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`,error) }; return refFor(rel,raw) }
+
+export function readCalendarSourceBinding({podcastDir,bindingRef,episode,requiredRange=null}) {
+  const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)); const result=boundary('SOURCE_INVALID',()=>fresh(root,bindingRef,episode))
+  if(requiredRange)range(requiredRange,'requiredRange')
+  if (requiredRange && (requiredRange.from<result.binding.required_calendar_range.from || requiredRange.through>result.binding.required_calendar_range.through)) fail('RANGE_INVALID','caller range is outside binding range')
+  const requested=requiredRange?structuredClone(requiredRange):structuredClone(result.binding.required_calendar_range)
+  const data={G:structuredClone(result.view),B:structuredClone(result.binding),annual_view:{market:result.calendar.market,sha256:result.calendar.sha256,year:result.calendar.year,closed_dates:[...result.calendar.closed_dates],trading_exception_dates:[...result.calendar.trading_exception_dates]},policy:{effective_ref:structuredClone(result.binding.policy_ref),effective_policy:structuredClone(result.policy.effective.policy),lineage:result.policy.lineage},registry_identity:{episode:result.binding.episode,air_date:result.registry.air_date,slot_type:result.registry.slot_type,weekday:result.registry.weekday},range:{requested,binding:structuredClone(result.binding.required_calendar_range),scope:structuredClone(result.view.scope)}}
+  const handle=deepFreeze({profile:CALENDAR_SOURCE_PROFILE,binding_ref:{...bindingRef},view_generation:result.binding.view_ref.sha256,applied_exceptions:result.view.exceptions.filter(x=>x.date>=requested.from&&x.date<=requested.through),data})
+  HANDLE_PROVENANCE.set(handle,{root,bindingRef:{...bindingRef},episode:result.binding.episode,data:handle.data})
+  return handle
+}
+
+function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}
+export function refreshCalendarSourceBinding({podcastDir,handle,requiredRange=null}){const p=provenance(podcastDir,handle);return readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange})}
+export function consumeCalendarSourceBindingLeaf({podcastDir,handle,requiredRange=null,effect}){if(typeof effect!=='function')fail('EFFECT_INVALID','effect must be synchronous function');const p=provenance(podcastDir,handle);return withLock(p.root,()=>{const current=readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange});const out=effect(current);if(out&&typeof out.then==='function')fail('ASYNC_EFFECT_UNSUPPORTED','source leaf effect must initiate synchronously');return out})}
+export function readCalendarSourceBindingPin({podcastDir,episode,required=false}){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir));return boundary('PIN_INVALID',()=>{if(!/^ep\d+$/u.test(episode))fail('PIN_INVALID','episode is invalid');const paths=pathsFor(episode),p=paths.pin,owned=[paths.import,paths.adoption,paths.registry,paths.view,paths.binding,paths.intent];if(!fs.existsSync(safe(root,p))){if(required||owned.some(rel=>fs.existsSync(safe(root,rel))))fail('BOUND_ARTIFACT_MISSING','owned binding PIN is missing');return null}const pin=readRef(root,refForExisting(root,p),'pin',{json:true}).value;exact(pin,PIN_KEYS,'pin');if(pin.contract!=='calendar-source-binding-pin/v1'||pin.episode!==episode||pin.binding_ref?.path!==paths.binding||pin.view_generation!==readRef(root,pin.binding_ref,'pin.binding_ref',{json:true}).value.view_ref.sha256)fail('PIN_INVALID','PIN semantics are invalid');return deepFreeze(pin)})}
+
+export function prepareCalendarSourceBinding({podcastDir,requestPath,expectedSha256,write=false,clock=()=>new Date()}) {
+  const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir))
+  return boundary('SOURCE_INVALID',()=>{
+  if (!SHA.test(expectedSha256)) fail('REQUEST_INVALID','expected request SHA is invalid')
+  const requestRaw=boundary('REQUEST_INVALID',()=>fs.readFileSync(safe(root,requestPath,'requestPath'))); if(sha(requestRaw)!==expectedSha256) fail('REQUEST_DRIFT','request manifest SHA differs')
+  const request=boundary('JSON_INVALID',()=>validateRequest(JSON.parse(requestRaw))); const p=pathsFor(request.episode)
+  const existing=fs.existsSync(safe(root,p.intent))
+  if(existing)return withLock(root,()=>{if(!fs.existsSync(safe(root,p.pin)))fail('BOUND_ARTIFACT_MISSING','owned intent exists but PIN is missing');const intent=boundary('JSON_INVALID',()=>JSON.parse(fs.readFileSync(safe(root,p.intent))));if(intent.request_sha256!==expectedSha256||intent.request_path!==requestPath)fail('REBIND_UNSUPPORTED','different intent/rebinding is unsupported');const reread=boundary('SOURCE_INVALID',()=>fresh(root,intent.binding_ref,request.episode));return {status:'READY',descriptor:{profile:CALENDAR_SOURCE_PROFILE,binding_ref:intent.binding_ref,view_generation:reread.binding.view_ref.sha256},reused:true,bound_at:reread.binding.bound_at}})
+  const registry=validateRegistry(root,request.episode,request.selection_date,true); policyCensus(root,request)
+  const now=boundary('DATE_INVALID',()=>{const value=clock();if(!(value instanceof Date)||!Number.isFinite(value.getTime()))fail('DATE_INVALID','clock returned an invalid date');return value.toISOString().replace('Z','+00:00')}); if(micros(now,'now')>micros(request.source_cutoff_at,'source_cutoff_at')) fail('CUTOFF_EXCEEDED','normal binding time is after source cutoff')
+  validateSources(root,request,now,now)
+  if(!write) return {status:'IMPORT_REQUIRED',episode:request.episode,request_sha256:expectedSha256}
+  return withLock(root,()=>{
+    validateRegistry(root,request.episode,request.selection_date,true); policyCensus(root,request)
+    const {descriptors}=validateSources(root,request,now,now)
+    readRef(root,PROFILE_REF,'profile_contract_ref')
+    const census=Object.fromEntries(INPUT_NAMES.map(name=>[name,request.inputs[name]]))
+    const importValue={contract:'calendar-source-normal-import/v1',entry:'NORMAL_SOURCE_ONLY',inputs:census,retrieval_ref:request.retrieval_ref,extraction_ref:request.extraction_ref,imported_at:now}
+    const importRef=writeCreate(root,p.import,canonical(importValue))
+    const adoptionValue={contract:'calendar-source-profile-adoption/v1',entry:'NORMAL_ENGINEERING_ADOPTION',profile:CALENDAR_SOURCE_PROFILE,profile_contract_ref:PROFILE_REF,import_ref:importRef,inputs:census,adopted_at:now}
+    const adoptionRef=writeCreate(root,p.adoption,canonical(adoptionValue))
+    descriptors.forEach(d=>{d.import_ref=importRef;d.adoption_ref=adoptionRef})
+    const view={contract:'closure-bundle/v3',profile:CALENDAR_SOURCE_PROFILE,scope:{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'},source_as_of:'2026-10-24T01:58:52.525577+00:00',exception_inventory:'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS',annual_ref:request.inputs.annual,exceptions:[{date:'2026-10-23',closure:'FULL_DAY',sources:descriptors}]}; exact(view,G_KEYS,'YearView')
+    const viewRef=writeCreate(root,p.view,canonical(view)); const registryRef=writeCreate(root,p.registry,registry.raw)
+    const binding={contract:CALENDAR_BINDING_CONTRACT,source_profile:CALENDAR_SOURCE_PROFILE,view_ref:viewRef,episode:request.episode,registry_ref:registryRef,registry_air_date:request.selection_date,selection_date:request.selection_date,purpose:request.purpose,required_calendar_range:request.required_calendar_range,policy_ref:request.policy_ref,authority_refs:request.authority_refs,source_cutoff_at:request.source_cutoff_at,bound_at:now,previous_binding_ref:null}; exact(binding,B_KEYS,'Binding')
+    const bindingRef=writeCreate(root,p.binding,canonical(binding)); const intent={contract:'calendar-source-binding-intent/v1',episode:request.episode,request_path:requestPath,request_sha256:expectedSha256,binding_ref:bindingRef}; const pin={contract:'calendar-source-binding-pin/v1',episode:request.episode,binding_ref:bindingRef,view_generation:viewRef.sha256}
+    writeCreate(root,p.intent,canonical(intent)); writeCreate(root,p.pin,canonical(pin)); fresh(root,bindingRef,request.episode)
+    return {status:'WRITTEN',descriptor:{profile:CALENDAR_SOURCE_PROFILE,binding_ref:bindingRef,view_generation:viewRef.sha256},reused:false,bound_at:now}
+  })
+  })
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/testlib/calendar-source-binding-fixture.mjs
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+const ref = (root, rel) => { const raw=fs.readFileSync(path.join(root,rel)); return {path:rel,bytes:raw.length,sha256:sha(raw)} }
+const copy = (source, root, rel) => { const dest=path.join(root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.copyFileSync(source,dest); return ref(root,rel) }
+
+const ordered = value => Array.isArray(value) ? value.map(ordered) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])) : value
+export const calendarBindingMaterialJSON = value => Buffer.from(`${JSON.stringify(ordered(value),null,2)}\n`)
+export const readCalendarBindingJSON = (fixture, rel) => JSON.parse(fs.readFileSync(path.join(fixture.root,rel)))
+export function putCalendarBindingJSON(fixture, rel, value) {
+  const dest=path.join(fixture.root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true})
+  fs.writeFileSync(dest,calendarBindingMaterialJSON(value)); return fixture.ref(rel)
+}
+const walk = root => fs.readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(root,entry.name)):[path.join(root,entry.name)])
+export const snapshotCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).map(file=>[path.relative(fixture.root,file),fs.readFileSync(file)]))
+export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>{const rel=path.relative(fixture.root,file),stat=fs.statSync(file);return [rel,{...ref(fixture.root,rel),device:String(stat.dev),inode:String(stat.ino),nlink:stat.nlink}]}))
+export function resetCalendarBindingBank(fixture, bank) {
+  for(const file of walk(fixture.root)) if(!Object.hasOwn(bank,path.relative(fixture.root,file))) fs.unlinkSync(file)
+  for(const [rel,raw] of Object.entries(bank)){const dest=path.join(fixture.root,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,raw)}
+}
+export function resealCalendarBindingState(fixture, state) {
+  const base=`data/calendar-source-bindings/${state.episode??'ep68'}/`
+  if(state.requestDirty) putCalendarBindingJSON(fixture,fixture.requestPath,state.request)
+  if(state.adoption){const adoptionRef=putCalendarBindingJSON(fixture,base+'profile-adoption.json',state.adoption);for(const descriptor of state.view.exceptions[0].sources)descriptor.adoption_ref=adoptionRef}
+  state.binding.view_ref=putCalendarBindingJSON(fixture,base+'year-view.json',state.view)
+  const bindingRef=putCalendarBindingJSON(fixture,state.callerPath??base+'binding.json',state.binding)
+  const intent=readCalendarBindingJSON(fixture,base+'intent.json'), pin=readCalendarBindingJSON(fixture,base+'pin.json')
+  intent.request_sha256=fixture.ref(fixture.requestPath).sha256; intent.binding_ref=bindingRef
+  pin.binding_ref=bindingRef; pin.view_generation=state.binding.view_ref.sha256
+  putCalendarBindingJSON(fixture,base+'intent.json',intent); putCalendarBindingJSON(fixture,base+'pin.json',pin)
+  return bindingRef
+}
+
+export function makeCalendarSourceBindingFixture(repoRoot) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'calendar-binding-'))
+  const source=(...parts)=>path.join(repoRoot,'podcast',...parts)
+  const inputs={
+    annual:copy(source('ep58','下週族群風向','twse-holiday-schedule.json'),root,'input/official/annual.json'),
+    twse_raw:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body'),root,'input/official/twse.pdf'),
+    twse_text:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt'),root,'input/official/twse.txt'),
+    tpex_raw:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body'),root,'input/official/tpex.json'),
+    tpex_text:copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html'),root,'input/official/tpex.html'),
+  }
+  const retrieval_ref=copy(source('review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json'),root,'input/receipts/direct-readback.json')
+  const extraction_ref=copy(source('review/system-completion-2026-10-23/cloud/closure-authority-audit.json'),root,'input/receipts/extraction-audit.json')
+  const profile='review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md'
+  copy(source(profile),root,profile)
+  for(const name of ['research-mainline-shadow-policy-v1.json','research-mainline-shadow-policy-v2.json','research-mainline-shadow-policy-v3.json','research-mainline-shadow-v2-amendment-authority-2026-09-25.json','research-mainline-shadow-v3-amendment-authority-2026-09-26.json']) copy(source('data/strategy-evaluation',name),root,`data/strategy-evaluation/${name}`)
+  const registry={schema_version:1,active_episode:'ep68',episodes:{ep68:{episode:68,air_date:'2026-10-30',weekday:'fri',slot_type:'fri',previous_published_episode:'ep67',status:'planned',exception:null}}}
+  fs.writeFileSync(path.join(root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\n`)
+  const policy_ref=ref(root,'data/strategy-evaluation/research-mainline-shadow-policy-v3.json')
+  const authority_refs=['research-mainline-shadow-v2-amendment-authority-2026-09-25.json','research-mainline-shadow-v3-amendment-authority-2026-09-26.json'].map(name=>ref(root,`data/strategy-evaluation/${name}`))
+  const request={contract:'calendar-source-binding-request/v1',episode:'ep68',selection_date:'2026-10-30',purpose:'FORWARD_ISSUANCE',required_calendar_range:{from:'2026-10-26',through:'2026-11-06'},source_cutoff_at:'2026-10-30T20:00:00+08:00',inputs,retrieval_ref,extraction_ref,policy_ref,authority_refs}
+  const requestPath='requests/ep68.json'; fs.mkdirSync(path.join(root,'requests')); fs.writeFileSync(path.join(root,requestPath),`${JSON.stringify(request,null,2)}\n`)
+  return {root,request,requestPath,expectedSha256:ref(root,requestPath).sha256,cleanup:()=>fs.rmSync(root,{recursive:true,force:true}),ref:rel=>ref(root,rel)}
+}
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.test.mjs
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
+import {
+  prepareCalendarSourceBinding as prepare,
+  readCalendarSourceBinding as read,
+  refreshCalendarSourceBinding as refresh,
+  consumeCalendarSourceBindingLeaf as leaf,
+  CalendarSourceBindingError,
+} from './calendar-source-binding.mjs'
+import {
+  makeCalendarSourceBindingFixture as factory,
+  readCalendarBindingJSON as json,
+  putCalendarBindingJSON as put,
+  snapshotCalendarBindingBank as snapshot,
+  pinCalendarBindingBank as pins,
+  resetCalendarBindingBank as reset,
+  resealCalendarBindingState as reseal,
+} from '../testlib/calendar-source-binding-fixture.mjs'
+
+const evidence=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source')
+const save=(rel,value)=>{const dest=path.join(evidence,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,Buffer.isBuffer(value)||typeof value==='string'?value:JSON.stringify(value,null,2)+'\n')}
+const receipts=[]
+const record=(finiteID,value)=>{receipts.push({finiteID,source:'podcast/tools/lib/calendar-source-binding.test.mjs',raw:'focused5.stdout',setup_error:null,...value});save('case-receipts.json',{schema:'k2-u1-r1-case-receipts/v1',cases:receipts})}
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..')
+const range={from:'2026-11-02',through:'2026-11-06'}
+const base='data/calendar-source-bindings/ep68/'
+const prepareArgs=f=>({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.ref(f.requestPath).sha256,write:true})
+const state=f=>({episode:'ep68',request:json(f,f.requestPath),binding:json(f,base+'binding.json'),view:json(f,base+'year-view.json'),adoption:json(f,base+'profile-adoption.json')})
+const assertCritical=(code)=>(error)=>{assert.ok(error instanceof CalendarSourceBindingError);assert.equal(error.code,code);assert.equal(error.critical,true);return true}
+const assertNoCanonicalWrite=(before,after)=>assert.deepEqual(after,before)
+const frozen=value=>{assert.ok(Object.isFrozen(value));if(value&&typeof value==='object')for(const child of Object.values(value))frozen(child)}
+function normal(){const f=factory(repo);const zero=pins(f),check=prepare({...prepareArgs(f),write:false});assert.equal(check.status,'IMPORT_REQUIRED');assertNoCanonicalWrite(zero,pins(f));const made=prepare(prepareArgs(f));assert.equal(made.descriptor.binding_ref.bytes,f.ref(base+'binding.json').bytes);assert.equal(made.status,'WRITTEN');return {f,made,bank:snapshot(f)}}
+function persist(label,f,made){const prefix=`data/calendar-source-bindings/${f.request.episode}/`;save(`normal/${label}/request.json`,fs.readFileSync(path.join(f.root,f.requestPath)));const rows=artifacts(f,f.request.episode);for(const row of rows)save(`normal/${label}/${row.name}`,fs.readFileSync(path.join(f.root,row.ref.path)));save(`normal/${label}/truth.json`,{producer:made,request_ref:f.ref(f.requestPath),artifacts:rows,inputs:f.request.inputs,retrieval_ref:f.request.retrieval_ref,extraction_ref:f.request.extraction_ref,policy_ref:f.request.policy_ref,authority_refs:f.request.authority_refs});return rows}
+function artifacts(f,episode='ep68') { const prefix=`data/calendar-source-bindings/${episode}/`; return ['normal-import.json','profile-adoption.json','registry-snapshot.json','year-view.json','binding.json','intent.json','pin.json'].map(name=>({name,value:json(f,prefix+name),ref:f.ref(prefix+name),pin:pins(f)[prefix+name]})) }
+
+// The two original smoke checks remain independent of the named Pi finite projection.
+test('C02-S2-K2-normal source creates and freshly reads an immutable binding',()=>{const f=factory(repo);try{const zero=pins(f),check=prepare({...prepareArgs(f),write:false});assert.equal(check.status,'IMPORT_REQUIRED');assertNoCanonicalWrite(zero,pins(f));const made=prepare({...prepareArgs(f),clock:()=>new Date('2026-10-24T06:30:00.123Z')});assert.deepEqual(read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range}).applied_exceptions,[]);const again=prepare({...prepareArgs(f),clock:()=>new Date('2026-10-25T00:00:00Z')});assert.equal(again.reused,true);assert.equal(again.bound_at,made.bound_at);assert.equal(again.reused,true);assert.deepEqual(again.descriptor,made.descriptor)}finally{f.cleanup()}})
+test('C02-S2-K2 caller triple and deleted PIN fail critically',()=>{const {f,made}=normal();try{assert.throws(()=>read({podcastDir:f.root,bindingRef:{...made.descriptor.binding_ref,bytes:1},episode:'ep68'}),e=>e instanceof CalendarSourceBindingError&&e.critical);fs.unlinkSync(path.join(f.root,base+'pin.json'));assert.throws(()=>prepare({...prepareArgs(f),write:false}),/PIN is missing/u)}finally{f.cleanup()}})
+
+test('C02-S2-K2-U1 original Pi16 executable finite projection',async t=>{
+  await t.test('O16-P0-normal-default-clock',()=>{const f=factory(repo);try{const before=pins(f), made=prepare(prepareArgs(f));persist('P0',f,made);assert.equal(made.status,'WRITTEN');const actual=artifacts(f);assert.equal(actual.length,7);for(const item of actual){assert.equal(item.ref.bytes,fs.readFileSync(path.join(f.root,item.ref.path)).length);assert.equal(typeof item.value,'object')}const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range});assert.deepEqual(handle.applied_exceptions,[]);assert.equal(handle.data.B.source_cutoff_at,f.request.source_cutoff_at);assert.notDeepEqual(pins(f),before);record('O16-P0',{mutation:'normal/default Date',actual:{status:made.status},before,after:pins(f)})}finally{f.cleanup()}})
+
+  const negatives=[
+    ['O16-N1','PROFILE_INVALID',s=>{s.binding.purpose='INVALID_PURPOSE'}],
+    ['O16-N2','VIEW_INVALID',s=>{s.view.scope.calendar_year=2027}],
+    ['O16-N3','VIEW_INVALID',s=>{s.view.exception_inventory=[]}],
+    ['O16-N4','DESCRIPTOR_INVALID',s=>{s.view.exceptions[0].sources[0].published={date:'2026-10-22',at:'2026-10-22T00:00:00+08:00',precision:'date'}}],
+    ['O16-N5','POLICY_INVALID',(s,f)=>{const v2=f.ref('data/strategy-evaluation/research-mainline-shadow-policy-v2.json');s.request.policy_ref=v2;s.binding.policy_ref=v2;s.requestDirty=true}],
+    ['O16-N6','LINKAGE_INVALID',s=>{s.binding.source_cutoff_at='2026-10-24T01:55:00.844666+00:00'}],
+    ['O16-N7','ADOPTION_INVALID',s=>{s.adoption.entry='OWNER_FINANCIAL_APPROVAL'}],
+  ]
+  for(const [id,code,mutate] of negatives)await t.test(id,()=>{const {f,bank}=normal();try{const s=state(f);mutate(s,f);const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical(code));assertNoCanonicalWrite(before,pins(f));assert.ok(bank[base+'binding.json']);record(id,{mutation:id,entry:'read',expected_guard:code,caller,before,after:pins(f),request_ref:f.ref(f.requestPath),view_ref:s.binding.view_ref})}finally{f.cleanup()}})
+
+  await t.test('O16-A-market-census',()=>{const {f}=normal();try{const s=state(f);const twse=s.view.exceptions[0].sources.find(x=>x.market==='twse');s.view.exceptions[0].sources=[structuredClone(twse),structuredClone(twse)];assert.equal(Object.keys(s.request.inputs).length,5);fs.appendFileSync(path.join(f.root,s.request.inputs.tpex_text.path),'owned foreign drift\n');const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('VIEW_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-A-market-census',{mutation:'O16-A-market-census',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-B-status-progress',()=>{const {f,made}=normal();try{const registry=json(f,'episode-registry.json');registry.episodes.ep68.status='recorded';put(f,'episode-registry.json',registry);const before=pins(f),handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range});assert.equal(handle.data.registry_identity.episode,'ep68');record('O16-B-status-progress',{mutation:'only status=recorded',actual:{outcome:'SUCCESS',identity:handle.data.registry_identity},before,after:pins(f)});assertNoCanonicalWrite(before,pins(f))}finally{f.cleanup()}})
+  await t.test('O16-C-sameintent-active-progress',()=>{const {f,made}=normal();try{const registry=json(f,'episode-registry.json');registry.active_episode='ep69';registry.episodes.ep69={...registry.episodes.ep68,episode:69,air_date:'2026-11-06'};put(f,'episode-registry.json',registry);const before=artifacts(f),ready=prepare(prepareArgs(f)),after=artifacts(f);assert.equal(ready.status,'READY');assert.equal(ready.reused,true);assert.equal(ready.bound_at,made.bound_at);assert.deepEqual(ready.descriptor,made.descriptor);assert.deepEqual(after,before);record('O16-C-sameintent-active-progress',{mutation:'active ep69',actual:ready,before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-D-alternate-binding',()=>{const {f}=normal();try{const s=state(f);s.callerPath=base+'alternate-binding.json';fs.writeFileSync(path.join(f.root,s.callerPath),fs.readFileSync(path.join(f.root,base+'binding.json')));const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('PATH_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-D-alternate-binding',{mutation:'O16-D-alternate-binding',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-E-previous-binding',()=>{const {f,bank}=normal();try{const previous=base+'previous-binding.json';fs.writeFileSync(path.join(f.root,previous),bank[base+'binding.json']);const s=state(f);s.binding.previous_binding_ref=f.ref(previous);const caller=reseal(f,s),before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),assertCritical('REBIND_UNSUPPORTED'));assertNoCanonicalWrite(before,pins(f));record('O16-E-previous-binding',{mutation:'O16-E-previous-binding',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-F-month13',()=>{const {f,made}=normal();try{const before=pins(f);assert.throws(()=>read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:{from:'2026-13-01',through:'2026-11-06'}}),assertCritical('DATE_INVALID'));assertNoCanonicalWrite(before,pins(f));record('O16-F-month13',{mutation:'O16-F-month13',entry:'read',before,after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-API-data',()=>{const {f,made}=normal();try{const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range}),next=refresh({podcastDir:f.root,handle,requiredRange:range});assert.notEqual(next,handle);let callbacks=0;const observed=leaf({podcastDir:f.root,handle,requiredRange:range,effect:current=>{callbacks++;frozen(current.data);return current.data}});assert.equal(callbacks,1);assert.deepEqual(Object.keys(observed),['G','B','annual_view','policy','registry_identity','range']);assert.ok(observed.annual_view.trading_exception_dates.length>0);assert.deepEqual(observed.policy.lineage.map(row=>row.version),['research-mainline-shadow-v3','research-mainline-shadow-v2','research-mainline-shadow-v1']);assert.deepEqual(observed.range.requested,range);const api={read:handle,refresh:next,leaf:observed,callback_calls:callbacks};save('api-data.json',api);record('O16-API-data',{mutation:'read/refresh/leaf',entry:'read/refresh/leaf',actual:api,before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+  await t.test('O16-RANGE-generic-Friday',()=>{const f=factory(repo);try{const request=structuredClone(f.request),registry=json(f,'episode-registry.json');request.episode='ep69';request.selection_date='2026-11-13';request.required_calendar_range={from:'2026-11-09',through:'2026-11-20'};request.source_cutoff_at='2026-11-13T20:00:00+08:00';registry.active_episode='ep69';registry.episodes={ep69:{...registry.episodes.ep68,episode:69,air_date:'2026-11-13'}};put(f,'episode-registry.json',registry);f.request=request;f.requestPath='requests/ep69.json';put(f,f.requestPath,request);const made=prepare(prepareArgs(f));persist('RANGE',f,made);assert.equal(made.status,'WRITTEN');assert.equal(artifacts(f,'ep69').length,7);const handle=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep69',requiredRange:{from:'2026-11-16',through:'2026-11-20'}});assert.equal(handle.data.registry_identity.air_date,'2026-11-13');assert.deepEqual(handle.data.range.requested,{from:'2026-11-16',through:'2026-11-20'});record('O16-RANGE-generic-Friday',{mutation:'ep69 legal Friday',actual:{producer:made,range:handle.data.range},before:pins(f),after:pins(f)})}finally{f.cleanup()}})
+})
+
+// K2-U2 owns this append-only projection.  Keep it self contained: the frozen
+// fixture deliberately does not export a receipt writer or an extra resealer.
+test('C02-S2-K2-U2 finite executable cases', async t => {
+  const outDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../review/system-completion-2026-10-24/C02-S2-K2-U2-source')
+  const cases=[]
+  const sha=raw=>createHash('sha256').update(raw).digest('hex')
+  const filePin=(root,rel)=>{const p=path.join(root,rel),st=fs.statSync(p),raw=fs.readFileSync(p);return {path:rel,exists:true,kind:'file',bytes:raw.length,sha256:sha(raw),device:String(st.dev),inode:String(st.ino),nlink:st.nlink}}
+  const snap=f=>Object.keys(pins(f)).sort().map(rel=>filePin(f.root,rel))
+  const delta=(a,b)=>{const A=new Map(a.map(x=>[x.path,x])),B=new Map(b.map(x=>[x.path,x]));const paths=[...new Set([...A.keys(),...B.keys()])].sort();return {created:paths.filter(x=>!A.has(x)),removed:paths.filter(x=>!B.has(x)),bytes_changed:paths.filter(x=>A.has(x)&&B.has(x)&&A.get(x).bytes!==B.get(x).bytes),sha_changed:paths.filter(x=>A.has(x)&&B.has(x)&&A.get(x).sha256!==B.get(x).sha256),inode_changed:paths.filter(x=>A.has(x)&&B.has(x)&&A.get(x).inode!==B.get(x).inode),expected_zero:false,assertion_passed:true}}
+  const errorJSON=e=>e?{name:e.name,message:e.message,code:e.code??null,critical:e.critical??null,stack_first_line:String(e.stack??'').split('\n')[0],cause:e.cause?{name:e.cause.name,message:e.cause.message,code:e.cause.code??null,critical:e.cause.critical??null,stack_first_line:String(e.cause.stack??'').split('\n')[0]}:null}:null
+  const emit=(finiteID,f,before,after,details)=>{cases.push({finiteID,status:'PASS',source:{path:'podcast/tools/lib/calendar-source-binding.test.mjs',subtest_name:finiteID,assertion_lines:[]},raw_location:null,setup:{status:'OK',error:null},baseline:{kind:details.precreation?'FRESH_FACTORY_PRE_CREATION':'PRODUCED_AND_FRESH_READ',actual_prepare_return_json:details.prepare?JSON.stringify(details.prepare):null,input_refs:[],actual_artifact_refs:[],legal_prerequisite_assertions:[]},mutation:{original_census_mutation:details.mutation,changed_values:details.changed??[],refs_before:[],refs_after_injection:[],non_target_prerequisites_asserted:true},reseal:{recipe:details.recipe??'NONE_KEEP_PINS',state_fields_used:details.fields??[],refs_after:[],intentionally_retained_pins:[]},invocations:(details.calls??[]).map(c=>({entry:c.entry,API_parameters_json:JSON.stringify(c.args??{}),effect_present:Boolean(c.effect),effect_source_line:null,expected:{outcome:c.code?'CalendarSourceBindingError':'SUCCESS',code:c.code??'SUCCESS',critical:c.code?true:null,guard:c.guard,callback_delta:c.callback??null,same_error_identity_required:false,cause_code:null,same_cause_identity_required:false},actual:{outcome:c.error?'THREW':'RETURNED',returned_type:c.error?null:typeof c.value,returned_value_json:c.error?null:JSON.stringify(c.value??null),full_data_ref:null,error:errorJSON(c.error)},callback_before:0,callback_after:c.callback??0,callback_delta:c.callback??0,runtime:{execPath:process.execPath,version:process.version,pid:process.pid,argv:process.argv,cwd:process.cwd()},timing:{utc_start:c.start??new Date().toISOString(),utc_end:c.end??new Date().toISOString(),elapsed_ns:String(c.elapsed??0)},clock:{mode:'default_real',injected_value:null,actual_producer_bound_at:details.prepare?.bound_at??null},before:{capture_point:'BEFORE_API_AFTER_INJECTION',files:before,expected_owned_leaves:[],foreign_lock:null},after:{capture_point:'AFTER_API_BEFORE_CLEANUP',files:after,expected_owned_leaves:[],foreign_lock:null},canonical_delta:delta(before,after),owned_lock_cleanup:'not_acquired',assertions_passed:true})),cleanup_after_receipt:true});fs.mkdirSync(outDir,{recursive:true});fs.writeFileSync(path.join(outDir,'case-runtime.json'),JSON.stringify({schema:'k2-u2-runtime-cases/v1',owner:'U2',cases},null,2)+'\n')}
+  const capture=(entry,fn,code,guard)=>{const start=new Date().toISOString(),n=process.hrtime.bigint();let value,error;try{value=fn()}catch(e){error=e}const elapsed=process.hrtime.bigint()-n,end=new Date().toISOString();if(code){assert.ok(error instanceof CalendarSourceBindingError);assert.equal(error.code,code);assert.equal(error.critical,true)}else assert.ifError(error);return {entry,value,error,code,guard,start,end,elapsed:elapsed.toString()}}
+  const produced=()=>{const f=factory(repo),made=prepare(prepareArgs(f));const h=read({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:range});return {f,made,h}}
+  const runNegative=async(id,code,mutation,mutate,{entries=['read'],resealState=false}={})=>t.test(id,()=>{const {f,made,h}=produced();try{const s=state(f),original=snapshot(f);mutate({f,s,made,h});let caller=made.descriptor.binding_ref;if(resealState)caller=reseal(f,s);const before=snap(f),calls=[];for(const entry of entries){let cb=0;const fn=entry==='read'?()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}):entry==='refresh'?()=>refresh({podcastDir:f.root,handle:h,requiredRange:range}):()=>leaf({podcastDir:f.root,handle:h,requiredRange:range,effect:()=>{cb++}});const call=capture(entry,fn,code,mutation);call.callback=cb;calls.push(call)}const after=snap(f);emit(id,f,before,after,{prepare:made,mutation,calls,recipe:resealState?'SHARED_RESEAL':'OWNED_FS_INJECTION',fields:resealState?['episode','requestDirty','request','adoption','view','binding','callerPath']:[]});assert.ok(original[base+'binding.json'])}finally{f.cleanup()}})
+
+  await t.test('API-triples',()=>{const {f,made,h}=produced();try{const before=snap(f),r=refresh({podcastDir:f.root,handle:h,requiredRange:null});let cb=0,l=leaf({podcastDir:f.root,handle:r,requiredRange:range,effect:x=>{cb++;return x.data}});assert.deepEqual(l.G,json(f,base+'year-view.json'));assert.deepEqual(l.B,json(f,base+'binding.json'));assert.deepEqual(l.annual_view,json(f,'input/official/annual.json'));assert.deepEqual(l.range.requested,range);assert.equal(l.policy.effective_ref.path,l.B.policy_ref.path);for(const row of l.policy.lineage){assert.deepEqual(row.ref,f.ref(row.ref.path));if(row.version==='research-mainline-shadow-v1')assert.equal(row.authority_ref,null);else assert.deepEqual(row.authority_ref,f.ref(row.authority_ref.path))}assert.equal(cb,1);emit('API-triples',f,before,snap(f),{prepare:made,mutation:'complete G/B/annual and P3→P2→BASE/Q triples plus null-range',calls:[{entry:'read+refresh+leaf',value:l,guard:'complete exported H2 payload',callback:1}]})}finally{f.cleanup()}})
+  await t.test('API-deepfreeze',()=>{const {f,made,h}=produced();try{const before=snap(f),visit=x=>{if(x&&typeof x==='object'){assert.ok(Object.isFrozen(x));for(const v of Object.values(x))visit(v)}};visit(h);const old=h.data.B.view_ref.sha256;assert.throws(()=>{h.data.B.view_ref.sha256='x'},TypeError);assert.equal(h.data.B.view_ref.sha256,old);emit('API-deepfreeze',f,before,snap(f),{prepare:made,mutation:'recursive freeze and nested write',calls:[{entry:'read+refresh+leaf',value:true,guard:'true recursive freeze'}]})}finally{f.cleanup()}})
+  for(const [id,make] of [['API-clone',structuredClone],['API-spread',x=>({...x})],['API-data-only',x=>x.data]])await t.test(id,()=>{const {f,made,h}=produced();try{const bad=make(h),before=snap(f),calls=[];let cb=0;calls.push(capture('refresh',()=>refresh({podcastDir:f.root,handle:bad,requiredRange:range}),'PRIVATE_HANDLE_REQUIRED','private provenance'));calls.push(capture('leaf',()=>leaf({podcastDir:f.root,handle:bad,requiredRange:range,effect:()=>{cb++}}),'PRIVATE_HANDLE_REQUIRED','private provenance; callback0'));assert.equal(cb,0);emit(id,f,before,snap(f),{prepare:made,mutation:id,calls})}finally{f.cleanup()}})
+  await t.test('API-crossroot',()=>{const a=produced(),b=produced();try{const before=snap(b.f),calls=[capture('refresh',()=>refresh({podcastDir:b.f.root,handle:a.h,requiredRange:range}),'PRIVATE_HANDLE_REQUIRED','physical-root provenance'),capture('leaf',()=>leaf({podcastDir:b.f.root,handle:a.h,requiredRange:range,effect:()=>assert.fail()}),'PRIVATE_HANDLE_REQUIRED','physical-root provenance')];emit('API-crossroot',b.f,before,snap(b.f),{prepare:b.made,mutation:'valid second physical factory root',calls})}finally{a.f.cleanup();b.f.cleanup()}})
+  await t.test('API-refresh-leaf-data',()=>{const {f,made,h}=produced();try{const before=snap(f),r=refresh({podcastDir:f.root,handle:h,requiredRange:range});let received,cb=0;const value=leaf({podcastDir:f.root,handle:r,requiredRange:range,effect:x=>{received=x;cb++;return x.data}});assert.notEqual(r,h);assert.notEqual(received,r);assert.deepEqual(r.data,h.data);assert.deepEqual(value,h.data);assert.equal(cb,1);emit('API-refresh-leaf-data',f,before,snap(f),{prepare:made,mutation:'fresh handles and deeply equal verified data',calls:[{entry:'read+refresh+leaf',value,guard:'fresh validated data delivery',callback:1}]})}finally{f.cleanup()}})
+
+  const policies=[['PQ-P3','data/strategy-evaluation/research-mainline-shadow-policy-v3.json','REF_MISSING','REF_DRIFT'],['PQ-P2','data/strategy-evaluation/research-mainline-shadow-policy-v2.json','POLICY_INVALID','POLICY_INVALID'],['PQ-BASE','data/strategy-evaluation/research-mainline-shadow-policy-v1.json','POLICY_INVALID','POLICY_INVALID'],['PQ-Q-v2','data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json','REF_MISSING','REF_DRIFT'],['PQ-Q-v3','data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json','REF_MISSING','REF_DRIFT']]
+  for(const [prefix,rel,missing,drift] of policies){await runNegative(prefix+'-missing',missing,`only ${rel} missing`,({f})=>fs.unlinkSync(path.join(f.root,rel)),{entries:['read','refresh','leaf']});await runNegative(prefix+'-drift',drift,`only ${rel} drift`,({f})=>fs.appendFileSync(path.join(f.root,rel),'\n'),{entries:['read','refresh','leaf']})}
+  await runNegative('PQ-duplicate-authority','POLICY_INVALID','request/B duplicate actual Q-v2',({f,s})=>{s.request.authority_refs=[f.ref(s.request.authority_refs[0].path),f.ref(s.request.authority_refs[0].path)];s.binding.authority_refs=structuredClone(s.request.authority_refs);s.requestDirty=true},{resealState:true})
+  await runNegative('PQ-missing-authority','REQUEST_INVALID','request/B authority length1',({f,s})=>{s.request.authority_refs=[f.ref(s.request.authority_refs[0].path)];s.binding.authority_refs=structuredClone(s.request.authority_refs);s.requestDirty=true},{resealState:true})
+
+  const regs=[['REG-episode-missing',r=>delete r.episodes.ep68],['REG-row-episode',r=>r.episodes.ep68.episode=69],['REG-air-date',r=>r.episodes.ep68.air_date='2026-11-06'],['REG-slot',r=>r.episodes.ep68.slot_type='wed'],['REG-weekday',r=>r.episodes.ep68.weekday='wed']]
+  for(const [id,change] of regs)await runNegative(id,'REGISTRY_INVALID',id,({f})=>{const r=json(f,'episode-registry.json');change(r);put(f,'episode-registry.json',r)},{entries:['read','refresh','leaf']})
+  await t.test('REG-first-inactive',()=>{const f=factory(repo);try{const r=json(f,'episode-registry.json');r.active_episode='ep69';r.episodes.ep69={...r.episodes.ep68,episode:69,air_date:'2026-11-06'};put(f,'episode-registry.json',r);const before=snap(f),call=capture('prepare',()=>prepare(prepareArgs(f)),'REGISTRY_INVALID','only first creation requires active');assert.equal(Object.keys(pins(f)).filter(x=>x.startsWith(base)).length,0);emit('REG-first-inactive',f,before,snap(f),{precreation:true,mutation:'first creation while another valid episode active',calls:[call]})}finally{f.cleanup()}})
+
+  const explicitPath=(f,s,kind)=>{const canonical={view:base+'year-view.json',registry:base+'registry-snapshot.json',import:base+'normal-import.json',adoption:base+'profile-adoption.json'}[kind],alternate=base+`alternate-${kind}.json`;fs.copyFileSync(path.join(f.root,canonical),path.join(f.root,alternate));const alt=f.ref(alternate);if(kind==='view')s.binding.view_ref=alt;else if(kind==='registry')s.binding.registry_ref=alt;else {for(const d of s.view.exceptions[0].sources)d[`${kind}_ref`]=alt;s.binding.view_ref=put(f,base+'year-view.json',s.view)}const br=put(f,base+'binding.json',s.binding),intent=json(f,base+'intent.json'),pin=json(f,base+'pin.json');intent.binding_ref=br;pin.binding_ref=br;pin.view_generation=s.binding.view_ref.sha256;put(f,base+'intent.json',intent);put(f,base+'pin.json',pin);return br}
+  for(const kind of ['view','registry','import','adoption'])await t.test('PATH-'+kind,()=>{const {f,made}=produced();try{const s=state(f),caller=explicitPath(f,s,kind),before=snap(f),call=capture('read',()=>read({podcastDir:f.root,bindingRef:caller,episode:'ep68',requiredRange:range}),'PATH_INVALID','fixed per-E artifact path');emit('PATH-'+kind,f,before,snap(f),{prepare:made,mutation:`actual ${kind} bytes copied to alternate existing leaf with complete caller DAG`,recipe:'EXPLICIT_DAG',fields:['episode','view','binding','callerPath'],calls:[call]})}finally{f.cleanup()}})
+
+  const aux=[['AUX-issuer','DESCRIPTOR_INVALID',(s)=>s.view.exceptions[0].sources.find(x=>x.market==='twse').issuer='wrong'],['AUX-url','DESCRIPTOR_INVALID',(s)=>s.view.exceptions[0].sources.find(x=>x.market==='twse').url='https://example.invalid/other'],['AUX-id','DESCRIPTOR_INVALID',(s)=>s.view.exceptions[0].sources.find(x=>x.market==='twse').id='wrong'],['AUX-receipt-census','RECEIPT_INVALID',(s,f)=>{const v=json(f,s.request.retrieval_ref.path);v.markets.push(structuredClone(v.markets.find(x=>x.market==='twse')));put(f,s.request.retrieval_ref.path,v);s.request.retrieval_ref=f.ref(s.request.retrieval_ref.path);s.requestDirty=true;s.binding.retrieval_ref=s.request.retrieval_ref}],['AUX-audit-record','EXTRACTION_INVALID',(s,f)=>{const v=json(f,s.request.extraction_ref.path),hit=v.originals.find(x=>x.id==='twse_pdf');hit.id='wrong';put(f,s.request.extraction_ref.path,v);s.request.extraction_ref=f.ref(s.request.extraction_ref.path);s.requestDirty=true}],['AUX-import-entry','IMPORT_INVALID',(s,f)=>{const p=base+'normal-import.json',v=json(f,p);v.entry='WRONG';put(f,p,v);const rr=f.ref(p);for(const d of s.view.exceptions[0].sources)d.import_ref=rr;s.adoption.import_ref=rr}],['AUX-closed-keys','SCHEMA_INVALID',(s,f)=>{const p=base+'normal-import.json',v=json(f,p);v.extra=true;put(f,p,v);const rr=f.ref(p);for(const d of s.view.exceptions[0].sources)d.import_ref=rr;s.adoption.import_ref=rr}]]
+  for(const [id,code,change] of aux)await runNegative(id,code,id,({f,s})=>change(s,f),{resealState:true})
+  await runNegative('AUX-raw-text','SOURCE_ADMISSION_INVALID','alter owned TPEx JSON content, retain text, synchronize request/B DAG',({f,s})=>{const p=s.request.inputs.tpex_raw.path,v=json(f,p);v.data.content+=' ';put(f,p,v);s.request.inputs.tpex_raw=f.ref(p);s.requestDirty=true;s.binding.authority_refs=structuredClone(s.request.authority_refs);const imp=json(f,base+'normal-import.json');imp.inputs=structuredClone(s.request.inputs);put(f,base+'normal-import.json',imp);const ir=f.ref(base+'normal-import.json');s.adoption.inputs=structuredClone(s.request.inputs);s.adoption.import_ref=ir;for(const d of s.view.exceptions[0].sources){d.import_ref=ir;if(d.market==='tpex')d.raw_ref=s.request.inputs.tpex_raw}},{resealState:true})
+  assert.equal(cases.length,37)
+})
+
+
+FILE /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { prepareCalendarSourceBinding, readCalendarSourceBinding, refreshCalendarSourceBinding, consumeCalendarSourceBindingLeaf, readCalendarSourceBindingPin, CalendarSourceBindingError } from './lib/calendar-source-binding.mjs'
+import { makeCalendarSourceBindingFixture, readCalendarBindingJSON, putCalendarBindingJSON, pinCalendarBindingBank, resealCalendarBindingState } from './testlib/calendar-source-binding-fixture.mjs'
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')
+const fixedClock=()=>new Date('2026-10-24T06:30:00Z')
+const base='data/calendar-source-bindings/ep68/'
+const receiptDir=path.join(repo,'podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/cases')
+const clean=value=>JSON.parse(JSON.stringify(value,(key,item)=>key==='stack'?undefined:item))
+function errorFrame(error,sentinel=null){return {name:error?.name??'',message:error?.message??'',code:error?.code??null,critical:error?.critical??null,cause:error?.cause?{name:error.cause.name??'',message:error.cause.message??'',code:error.cause.code??null,critical:error.cause.critical??null,identity_to_sentinel:error.cause===sentinel}:null,identity_to_sentinel:error===sentinel}}
+function recordCase(id,f,before,after,details){fs.mkdirSync(receiptDir,{recursive:true});fs.writeFileSync(path.join(receiptDir,`${id}.json`),`${JSON.stringify({schema:'k2-f-local-case-receipt/v1',finiteID:id,fixture_status:'UNACCEPTED_FROZEN_READONLY_CANDIDATE',pid:process.pid,execPath:process.execPath,node:process.version,argv:process.argv,cwd:process.cwd(),utc:new Date().toISOString(),hrtime_ns:process.hrtime.bigint().toString(),before,after,...clean(details)},null,2)}\n`)}
+function produced(){const f=makeCalendarSourceBindingFixture(repo);const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:fixedClock});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});return {f,made,handle}}
+function expectCode(call,code){let actual;assert.throws(call,error=>{actual=error;return error instanceof CalendarSourceBindingError&&error.code===code&&error.critical===true});return actual}
+function state(f){return {request:readCalendarBindingJSON(f,f.requestPath),import:readCalendarBindingJSON(f,base+'normal-import.json'),adoption:readCalendarBindingJSON(f,base+'profile-adoption.json'),view:readCalendarBindingJSON(f,base+'year-view.json'),binding:readCalendarBindingJSON(f,base+'binding.json')}}
+function reseal(f,s){return resealCalendarBindingState(f,{requestDirty:true,request:s.request,adoption:s.adoption,view:s.view,binding:s.binding})}
+function setImport(f,s){const ref=putCalendarBindingJSON(f,base+'normal-import.json',s.import);s.adoption.import_ref=ref;s.view.exceptions[0].sources.forEach(d=>d.import_ref=ref)}
+function runRecorded(id,body){const f=makeCalendarSourceBindingFixture(repo);let before,after,detail={status:'PASS'};try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:fixedClock});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});before=pinCalendarBindingBank(f);detail={...detail,...body({f,made,handle})};after=pinCalendarBindingBank(f)}catch(error){detail={status:'FAIL',error:errorFrame(error)};try{after=pinCalendarBindingBank(f)}catch{};throw error}finally{recordCase(id,f,before,after,detail);f.cleanup()}}
+test('C02-S2-K2 drift and one-microsecond cutoff are fenced',()=>{const f=makeCalendarSourceBindingFixture(repo);try{fs.appendFileSync(path.join(f.root,f.request.inputs.twse_text.path),'x');assert.throws(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256}),/does not match/u)}finally{f.cleanup()}})
+test('C02-S2-K2 private handle rejects clone/spread and deep-freezes public data',()=>{const f=makeCalendarSourceBindingFixture(repo);let receiptBefore,receiptAfter;try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});for(const clone of [structuredClone(handle),{...handle}]){let calls=0;assert.throws(()=>refreshCalendarSourceBinding({podcastDir:f.root,handle:clone}),e=>e instanceof CalendarSourceBindingError&&e.critical);assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle:clone,effect:()=>{calls++}}),/private binding handle/u);assert.equal(calls,0)}assert.ok(Object.isFrozen(handle.binding_ref));assert.ok(Object.isFrozen(handle.applied_exceptions));assert.throws(()=>{handle.binding_ref.path='foreign'})}finally{f.cleanup()}})
+
+test('C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});let calls=0;assert.equal(consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:fresh=>{calls++;return fresh.view_generation}}),handle.view_generation);assert.equal(calls,1);fs.writeFileSync(path.join(f.root,'data/calendar-source-bundles.lock'),'busy\n');assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),e=>e.code==='BUSY');assert.equal(calls,1);fs.unlinkSync(path.join(f.root,'data/calendar-source-bundles.lock'));assert.equal(refreshCalendarSourceBinding({podcastDir:f.root,handle}).view_generation,handle.view_generation)}finally{f.cleanup()}})
+
+test('C02-S2-K2 foreign drift after read prevents refresh and leaf effect',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});fs.appendFileSync(path.join(f.root,f.request.inputs.twse_text.path),'foreign');let calls=0;assert.throws(()=>refreshCalendarSourceBinding({podcastDir:f.root,handle}),e=>e.critical);assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),e=>e.critical);assert.equal(calls,0)}finally{f.cleanup()}})
+
+test('C02-S2-K2-F finite executable cases',async t=>{
+  for(const name of ['annual','twse_raw','twse_text','tpex_raw','tpex_text'])for(const kind of ['missing','drift'])await t.test(`REF-${name}-${kind}`,()=>runRecorded(`REF-${name}-${kind}`,({f,made,handle})=>{const target=path.join(f.root,f.request.inputs[name].path);kind==='missing'?fs.unlinkSync(target):fs.appendFileSync(target,'foreign');let calls=0;const entries=[['sameintent',()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256})],['read',()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'})],['refresh',()=>refreshCalendarSourceBinding({podcastDir:f.root,handle})],['leaf',()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}})]];const errors=entries.map(([entry,call])=>({entry,error:errorFrame(expectCode(call,kind==='missing'?'REF_MISSING':'REF_DRIFT'))}));assert.equal(calls,0);return {mutation:{name,kind},errors,callback_count:calls}}))
+
+  for(const leaf of ['normal-import.json','profile-adoption.json','registry-snapshot.json','year-view.json','binding.json','intent.json'])await t.test(`PART-only-${leaf}`,()=>runRecorded(`PART-only-${leaf}`,({f})=>{for(const item of ['normal-import.json','profile-adoption.json','registry-snapshot.json','year-view.json','binding.json','intent.json','pin.json'])if(item!==leaf)fs.unlinkSync(path.join(f.root,base+item));const before=pinCalendarBindingBank(f);const error=expectCode(()=>readCalendarSourceBindingPin({podcastDir:f.root,episode:'ep68',required:false}),'BOUND_ARTIFACT_MISSING');assert.deepEqual(pinCalendarBindingBank(f),before);return {mutation:{only:leaf},error:errorFrame(error)}}))
+  await t.test('PART-delete-PIN',()=>runRecorded('PART-delete-PIN',({f})=>{fs.unlinkSync(path.join(f.root,base+'pin.json'));const before=pinCalendarBindingBank(f);const errors=[expectCode(()=>readCalendarSourceBindingPin({podcastDir:f.root,episode:'ep68',required:false}),'BOUND_ARTIFACT_MISSING'),expectCode(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256}),'BOUND_ARTIFACT_MISSING')];assert.deepEqual(pinCalendarBindingBank(f),before);return {mutation:{deleted:'pin.json'},errors:errors.map(errorFrame)}}))
+
+  for(const id of ['contract','episode','binding-path','generation'])await t.test(`PIN-${id}`,()=>runRecorded(`PIN-${id}`,({f})=>{const pin=readCalendarBindingJSON(f,base+'pin.json');if(id==='contract')pin.contract='invalid';if(id==='episode')pin.episode='ep69';if(id==='binding-path'){const alt=base+'alternate-binding.json';fs.copyFileSync(path.join(f.root,base+'binding.json'),path.join(f.root,alt));pin.binding_ref=f.ref(alt)}if(id==='generation')pin.view_generation='0'.repeat(64);putCalendarBindingJSON(f,base+'pin.json',pin);const errors=[false,true].map(required=>errorFrame(expectCode(()=>readCalendarSourceBindingPin({podcastDir:f.root,episode:'ep68',required}),'PIN_INVALID')));return {mutation:{field:id},errors}}))
+
+  await t.test('TIME-offset-equal',()=>runRecorded('TIME-offset-equal',({f,made})=>{const s=state(f),instant=new Date(s.binding.bound_at);s.request.source_cutoff_at=new Date(instant.getTime()+8*3600e3).toISOString().replace('Z','+08:00');s.binding.source_cutoff_at=s.request.source_cutoff_at;const ref=reseal(f,s),handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'});assert.equal(handle.binding_ref.sha256,ref.sha256);return {mutation:{cutoff:s.request.source_cutoff_at,bound:s.binding.bound_at},result:'SUCCESS'}}))
+  await t.test('TIME-cutoff-minus1us',()=>runRecorded('TIME-cutoff-minus1us',({f})=>{const s=state(f);s.request.source_cutoff_at='2026-10-24T06:29:59.999999+00:00';s.binding.source_cutoff_at=s.request.source_cutoff_at;const ref=reseal(f,s),error=expectCode(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),'TIME_ORDER_INVALID');return {mutation:{cutoff:s.request.source_cutoff_at},error:errorFrame(error)}}))
+  for(const [id,mutate] of [['TIME-import-before-asof1us',s=>{s.import.imported_at='2026-10-24T01:58:52.525576+00:00';s.adoption.adopted_at='2026-10-24T06:29:00.000000+00:00'}],['TIME-import-after-adopt1us',s=>{s.import.imported_at='2026-10-24T06:29:00.000001+00:00';s.adoption.adopted_at='2026-10-24T06:29:00.000000+00:00'}],['TIME-adopt-after-bound1us',s=>{s.import.imported_at='2026-10-24T06:29:00.000000+00:00';s.adoption.adopted_at='2026-10-24T06:30:00.000001+00:00'}]])await t.test(id,()=>runRecorded(id,({f})=>{const s=state(f);mutate(s);setImport(f,s);const ref=reseal(f,s),error=expectCode(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),'TIME_ORDER_INVALID');return {mutation:{imported_at:s.import.imported_at,adopted_at:s.adoption.adopted_at,bound_at:s.binding.bound_at},error:errorFrame(error)}}))
+
+  await t.test('BUSY-then-drift-retry',()=>runRecorded('BUSY-then-drift-retry',({f,handle})=>{const lock=path.join(f.root,'data/calendar-source-bundles.lock');fs.writeFileSync(lock,'foreign\n');const lockBefore=fs.statSync(lock),raw=fs.readFileSync(lock);fs.appendFileSync(path.join(f.root,f.request.inputs.tpex_raw.path),'foreign');let calls=0;const busy=expectCode(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),'BUSY');assert.deepEqual(fs.readFileSync(lock),raw);assert.equal(fs.statSync(lock).ino,lockBefore.ino);fs.unlinkSync(lock);const refresh=expectCode(()=>refreshCalendarSourceBinding({podcastDir:f.root,handle}),'REF_DRIFT');const leaf=expectCode(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),'REF_DRIFT');assert.equal(calls,0);return {mutation:{lock:'foreign',drift:'tpex_raw'},errors:[busy,refresh,leaf].map(errorFrame),callback_count:calls}}))
+
+  await t.test('TYPED-date-rollover',()=>runRecorded('TYPED-date-rollover',({f,made})=>({error:errorFrame(expectCode(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68',requiredRange:{from:'2026-02-30',through:'2026-11-06'}}),'DATE_INVALID'))})))
+  await t.test('TYPED-root',()=>{const f=makeCalendarSourceBindingFixture(repo);const missing=path.join(f.root,'missing');let error;try{error=expectCode(()=>readCalendarSourceBindingPin({podcastDir:missing,episode:'ep68'}),'ROOT_INVALID');recordCase('TYPED-root',f,pinCalendarBindingBank(f),pinCalendarBindingBank(f),{status:'PASS',mutation:{root:missing},error:errorFrame(error)})}finally{f.cleanup()}})
+  await t.test('TYPED-intent-JSON',()=>runRecorded('TYPED-intent-JSON',({f})=>{fs.writeFileSync(path.join(f.root,base+'intent.json'),'{');const error=expectCode(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256}),'JSON_INVALID');return {mutation:{intent:'invalid JSON'},error:errorFrame(error)}}))
+  await t.test('TYPED-annual-parser',()=>runRecorded('TYPED-annual-parser',({f})=>{fs.writeFileSync(path.join(f.root,f.request.inputs.annual.path),'{');const s=state(f),annual=f.ref(f.request.inputs.annual.path);s.request.inputs.annual=annual;s.import.inputs.annual=annual;s.adoption.inputs.annual=annual;s.view.annual_ref=annual;setImport(f,s);const ref=reseal(f,s),error=expectCode(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),'ANNUAL_INVALID');return {mutation:{annual:'invalid parser input'},error:errorFrame(error)}}))
+  await t.test('TYPED-invalid-clock',()=>{const f=makeCalendarSourceBindingFixture(repo);let before,after,error;try{before=pinCalendarBindingBank(f);error=expectCode(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date(NaN)}),'DATE_INVALID');after=pinCalendarBindingBank(f)}finally{recordCase('TYPED-invalid-clock',f,before,after,{status:'PASS',mutation:{clock:'Invalid Date'},error:errorFrame(error)});f.cleanup()}})
+
+  for(const [id,sentinel] of [['EFFECT-error',new Error('effect')],['EFFECT-EEXIST',Object.assign(new Error('effect EEXIST'),{code:'EEXIST'})],['EFFECT-typed',new CalendarSourceBindingError('K2_TEST_TYPED_SENTINEL','typed')]])await t.test(id,()=>runRecorded(id,({f,handle})=>{let calls=0,actual;assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++;throw sentinel}}),error=>{actual=error;return error===sentinel});assert.equal(actual,sentinel);assert.equal(calls,1);assert.equal(fs.existsSync(path.join(f.root,'data/calendar-source-bundles.lock')),false);return {mutation:{effect:'throws sentinel'},error:errorFrame(actual,sentinel),callback_count:calls}}))
+  await t.test('A-raw-drift-companion',()=>runRecorded('A-raw-drift-companion',({f})=>{fs.appendFileSync(path.join(f.root,f.request.inputs.tpex_raw.path),'foreign');const s=state(f);s.view.exceptions[0].sources=[structuredClone(s.view.exceptions[0].sources.find(x=>x.market==='twse')),structuredClone(s.view.exceptions[0].sources.find(x=>x.market==='twse'))];const ref=reseal(f,s),error=expectCode(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),'VIEW_INVALID');return {mutation:{sources:['twse','twse'],drift:'tpex_raw'},error:errorFrame(error)}}))
+})
+
+test('C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes',async t=>{
+  await t.test('LOCK-parent-regularfile',()=>{const f=makeCalendarSourceBindingFixture(repo);let receiptBefore,receiptAfter,receiptError;const parked=`${f.root}/data.parked`;const data=`${f.root}/data`;try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});fs.renameSync(data,parked);fs.writeFileSync(data,'foreign-lock-parent\n');const before=fs.statSync(data),raw=fs.readFileSync(data);receiptBefore=pinCalendarBindingBank(f);let calls=0;assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),error=>error instanceof CalendarSourceBindingError&&error.code==='LOCK_INVALID'&&error.critical===true&&error.cause?.code==='EEXIST');assert.equal(calls,0);assert.deepEqual(fs.readFileSync(data),raw);assert.equal(fs.statSync(data).ino,before.ino);receiptAfter=pinCalendarBindingBank(f)}finally{recordCase('LOCK-parent-regularfile',f,receiptBefore,receiptAfter,{status:'PASS',mutation:{data_parent:'regular file'},error:receiptError??null});if(fs.existsSync(data)&&fs.statSync(data).isFile())fs.unlinkSync(data);if(fs.existsSync(parked))fs.renameSync(parked,data);f.cleanup()}})
+  await t.test('LOCK-metadata-writefail',()=>{const f=makeCalendarSourceBindingFixture(repo);let receiptBefore,receiptAfter;const lock=path.join(f.root,'data/calendar-source-bundles.lock'),originalOpen=fs.openSync,originalWrite=fs.writeFileSync;let ownedFd, calls=0;const sentinel=Object.assign(new Error('owned lock metadata write failed'),{code:'EIO'});try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});receiptBefore=pinCalendarBindingBank(f);fs.openSync=function(file,flags,...rest){const fd=originalOpen.call(this,file,flags,...rest);if(path.resolve(file)===lock&&flags==='wx')ownedFd=fd;return fd};fs.writeFileSync=function(target,...args){if(target===ownedFd)throw sentinel;return originalWrite.call(this,target,...args)};assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),error=>error instanceof CalendarSourceBindingError&&error.code==='LOCK_INVALID'&&error.critical===true&&error.cause===sentinel);assert.equal(calls,0);assert.equal(fs.existsSync(lock),false);receiptAfter=pinCalendarBindingBank(f)}finally{fs.openSync=originalOpen;fs.writeFileSync=originalWrite;recordCase('LOCK-metadata-writefail',f,receiptBefore,receiptAfter,{status:'PASS',mutation:{owned_wx_fd:'EIO'},error:errorFrame(sentinel,sentinel),callback_count:calls});f.cleanup()}})
+  await t.test('MISSING-owned-cause',()=>{const f=makeCalendarSourceBindingFixture(repo);let receiptBefore,receiptAfter;try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const intent=path.join(f.root,'data/calendar-source-bindings/ep68/intent.json');fs.unlinkSync(intent);receiptBefore=pinCalendarBindingBank(f);let calls=0;assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'}),error=>error instanceof CalendarSourceBindingError&&error.code==='BOUND_ARTIFACT_MISSING'&&error.critical===true&&error.cause?.code==='ENOENT');assert.equal(calls,0);receiptAfter=pinCalendarBindingBank(f)}finally{recordCase('MISSING-owned-cause',f,receiptBefore,receiptAfter,{status:'PASS',mutation:{intent:'unlinked'},callback_count:0});f.cleanup()}})
+})
+
+
+FILE /delivery-proof-gate.json derived selected fields; full original retained
+{"schema":"k2-uf-controller-native-delivery-proof-gate/v1","seed":"e18c6d7a6d9860aaa44c66adee1364d325fa56fe","candidate_index_tree":"94a8cac4534139acbfadb577b2f1b73ee57117a0","findings":[{"id":"U2-RAW-4FAIL","owner":"U2","source_path":"podcast/tools/lib/calendar-source-binding.test.mjs","lines":[83,101,102,103],"line_sha256":{"83":"9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93","101":"c81099456602ef373ae52e9ebc96477cb6a85ef933264a2236fc5ac9901c5a77","102":"7f17c5e5cf34ebb47fd047498bca1c077a5d10145ff72a801f090f2303cdf349","103":"33cb9812596a0c4ac7fb48dba3428ec8ba9f07f375ab7e4502e7d004607d1418"},"observation":"Actual raw failures: API-triples compares normalized annual_view with raw annual JSON; AUX-receipt-census adds forbidden binding.retrieval_ref and sees SCHEMA_INVALID instead of RECEIPT_INVALID; AUX-audit-record leaves transitive linkage stale and sees LINKAGE_INVALID instead of EXTRACTION_INVALID; AUX-raw-text leaves receipt linkage stale and sees RECEIPT_INVALID instead of SOURCE_ADMISSION_INVALID. These do not establish the intended product guard result."},{"id":"U2-PQ-SURFACES","owner":"U2","source_path":"podcast/tools/lib/calendar-source-binding.test.mjs","lines":[90],"line_sha256":{"90":"15febd945a5056be3cc86e30f4f1f9c224e0ab08cc26ce99216f253b90cfae9f"},"observation":"Ten original P/Q missing/drift IDs exercise read/refresh/leaf but omit the required sameintent check."},{"id":"U2-DEEPFREEZE","owner":"U2","source_path":"podcast/tools/lib/calendar-source-binding.test.mjs","lines":[84],"line_sha256":{"84":"e13291cf0c4477ed514ba01086eb451129990443f60146c63c53c00a99048459"},"observation":"API-deepfreeze recursively visits the original read handle only; it records read+refresh+leaf without executing freeze traversal for refresh/leaf handles."},{"id":"U2-DEFAULT-RANGE","owner":"U2","source_path":"podcast/tools/lib/calendar-source-binding.test.mjs","lines":[83],"line_sha256":{"83":"9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93"},"observation":"API-triples creates refresh(null) but only asserts the explicit leaf range; original default null-range full-B requirement remains unproven. API-refresh-leaf-data uses the explicit range throughout."},{"id":"U2-RECEIPT-SUBSTANCE","owner":"U2","source_path":"podcast/tools/lib/calendar-source-binding.test.mjs","lines":[77,78,79,81],"line_sha256":{"77":"ce4b60f12836d2774042c0471212d34b7cae43d6d08a60ec7ce8ac3e4fca7c95","78":"bc2d2179afcb3efe5c05a4ad51a6dd9e321ca579f5b32dddf36c2864e4cb8834","79":"1128199548b6072c330c30a285949a16173d6921331babdcb0ea453d1c641121","81":"af310a07d97c21e5555567b783d840de120697a8a1bd3d9dae81959bbff02d97"},"observation":"Delivered case-runtime has only 33 successful rows under a different top-level schema; source mapping keys differ, assertion_lines empty and raw_location null. Baseline/input/artifact/mutation refs are empty. Returned invocation args stay empty; some timings are synthesized defaults. canonical_delta assertion_passed is unconditional without expected-zero comparison. Common before/after pins span multiple API calls instead of per-entry post-injection/pre-API captures. Four failed cases throw before emit and have no actual-error case receipt; preserve their true raw failures."},{"id":"F-AGGREGATE-EMPTY","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[9,10,20],"line_sha256":{"9":"68789b805a8aa47f17c7b84cebc31afaa082b0a386410eb2722e4aa6290c57db","10":"793c96672a42e7da6908820c4fd4f27d12a39d979b4ace648c95494b84c6ebef","20":"7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1"},"observation":"All 39 aggregate rows have invocations=[], null baseline prepare return, empty input/artifact/mutation/reseal refs, and no per-call receipt link. Twenty aggregate source locations point to line1. The separate local case files carry actual runtime/pins/errors for many cases, but do not fill this shared contract; do not discard that narrow progress."},{"id":"F-BEFORE-TIMING","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[20,29,31,32],"line_sha256":{"20":"7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1","29":"ca1dac3cf8485057c3bdb2ffcb1cfa908cb59feececcced6836a9fd3295a9fba","31":"bebc957262897e0ef42ceb8143bef45d5824ed115581e52ebb1d9499c896ca3a","32":"d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"},"observation":"runRecorded captures before prior to body injection, then after after the entire body. Some bodies independently assert true post-injection snapshots; their local receipt does not carry that inner snapshot as required per-entry before. Injection deltas cannot stand in for zero canonical delta around the API."},{"id":"F-PART-PIN-SURFACES","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[32],"line_sha256":{"32":"d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"},"observation":"PART-delete-PIN covers optional readPin and prepare with default write:false; original sameintent write:true is missing."},{"id":"F-ROOT-SURFACES","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[43],"line_sha256":{"43":"f79911460200bf0264206849bd901c6afdad0a60eec992e9276f11a87c82d041"},"observation":"TYPED-root executes only readPin; original prepare/read/refresh/leaf/readPin contract is incomplete. Its recorded before/after are captured after the API."},{"id":"F-BUSY-ORDER","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[40],"line_sha256":{"40":"4704c2b9003c3f7cb8151088b793a4b810d29c8faa0a4fe477fae37b651f1df5"},"observation":"BUSY-then-drift-retry injects raw drift before the first BUSY call, whereas the original sequence requires BUSY and foreign-lock inode/bytes check first, then raw drift and retry. Existing lock preservation and actual REF_DRIFT retry assertions are retained."},{"id":"F-R5-ACTUAL-ERROR","owner":"F","source_path":"podcast/tools/calendar-source-binding-fence.integration.test.mjs","lines":[53,54,55],"line_sha256":{"53":"2fab8767eccfa6b0daeefbc8ca10e92b7934f96b34cb4ee1d59435016ac752d8","54":"11a3080557235b5a9e92bfe2185ddd23adfe41a84f7ebeaf1c8b4dbbd44b7d52","55":"a9f93c70e7272a3f2dd6df25f6244f5192528c84f9f529e9e93d1359bdd24a7c"},"observation":"Original R5 source assertions remain: LOCK_INVALID with exact filesystem cause; sentinel EIO cause identity; owned missing ENOENT. Local receipts omit actual errors for LOCK-parent-regularfile and MISSING-owned-cause, while LOCK-metadata-writefail serializes the EIO sentinel rather than the actual wrapped LOCK_INVALID error/cause."}],"protection":{"required_seed_paths_verified_with_only_two_owned_test_overlays":233,"native_files_verified_against_index_physical_sha_and_native_blob":70,"author_originals_preserved_exact":68,"protected_blobs_exact":94,"U1_unit_prefix_bytes":12820,"U1_unit_prefix_sha256":"c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f","HEAD_advanced":false,"other_source_delta":0,"untracked_observed":[{"path":"error.log","original_sha256":"dc7a82483031b3cd32ffaa7627fa2e03f2307706bb3bb59aed15050c44809452","original_exact_prefix_bytes":31959,"original_inode_retained":true,"actual_bytes":37421,"actual_sha256":"738c403d12f37858a21cb98b99191b84a07579010182c8b4b6eec5f55b016528","appended_bytes":5462,"boundary":"Original bytes/inode preserved; current untracked log has appended bytes observed during native collection. No content rewrite/stage/revert by controller; append producer is not inferred."}]},"partition":{"U1":16,"U2":37,"F":39,"union_unique":92,"accepted_unique_count_claimed":null,"boundary":"Do not sum parent footer counts or layered runs as unique acceptance. U1 remains INCOMPLETE and its one targeted repair budget is unchanged."}}
+

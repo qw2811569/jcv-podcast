@@ -1,0 +1,30 @@
+# K3-R2：SOURCE / PROOF INCOMPLETE，0採用封件
+
+本版有真正source修正與必要本機檢查進度，但原L4 descendant-ownedPGID strictgone缺口仍在，**不能簽sourcecomplete/accepted**。作者REPORT的SOURCE COMPLETE只保原文，不作controller接受判定；root已明示此缺口不可由新單child strict案替代。
+
+## Native與原件
+
+真task `task_e_6adc5459af40832388645b5c68bfa6c4` READY；原full.diff92,320B/SHA4a877a5a5a6e719f379ce3cf0e16277c5350a6ce45333a66ae9eff8487f447c5。25paths僅兩source＋23作者原件，逐native/index/blob/實檔exact；manifest22條目＋自身exact。原件author/raw/全保，root同relative `C02-S2-K3-R2-child-source/`也保23小件，沒有改作者字句/失敗/差額。兩source7368B/SHAa129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000、18942B/SHA6126ff131ee9497b354a1ddebf134770738d05bfda9eaea841d5b93d19532f79。精確blob/physicalroot/index在source-seal.json。
+
+## 必要三checks（各一輪）
+
+Node24.13.1 direct14/14、card namedfocused3/3、rescue namedfocused1/1，各exit0、0skip。這是本機兼容/環境診斷證據，不推翻任何CloudRED，也不加總成unique/native端到端。原K3與R1作者RED/其後各版Node24PASS分層保；本R2作者Node24.15 direct14/14/card3/3、rescue actual1/expected124依然RED，不能說成Node22造成或CloudRED已解。
+
+每suite argv/runtime/stdout/stderr/exit/clock與ownedfixture清理前copy在validation/。唯一額外preload只copy原testownedtmp後立即呼原t.after cleanup；不改test、assert、結果或訊號。rescue真receipt DRAINED/timed_outtrue/exit124，childlog空/latemarker無；wrapper/child後讀均不存在。沒有extraAPIprobe、補碼、大suite或重派。
+
+## 真分支與缺口
+
+- ownedFD：S2真child close-beforeclosefault後，reject觀察時原erroridentity且groupgone；原Close(logFd)得到EBADF，testfinally已不再代關logfd；parentinheritedfd仍可寫。source對仍ownedfd排一次有界asyncclose；closure失敗與group真結果分列。
+- foreignreuse：S3真原logclose後把同numericfd重用到foreign；source不關foreign，ChildStartCleanupError/code/cause/log_fd_closedfalse/group_gonetrue符合root例外，foreign仍可寫。這僅cooperative已測ownership界線，不擴惡意hook平台。
+- nochild sticky：G6 actualopenENOENT與injected同步spawnthrow被guard吞掉後都reject原identity，onSpawn0。本case在本輪毫秒內終局，但newtest本身未加單例350msrace，外層controller60s有界；原addendum的350mspending RED保。
+- L1 existinglogappend與G4 async/prethenable0log/onSpawn有新實際assert；B2freshread/hash確在guard內→potentialstart前，guard-check帶bytes/SHA/clock原transcript保。
+- **L4 SOURCE/PROOF INCOMPLETE**：原孫childgroup回false/起初alive保，kill後仍用assertProcessStopped容許Zombie。新增`terminal`是另一個直接child的timeout/gonetrue/strictprocessGroupAlivefalse；不能替代原wrapper-ownedPGID/descendants的strictgone。fixture只留descendantPID，未留原wrapperPGID，不從單一descendant事後消失推groupgone，也不以本機14pass蓋過。
+- writer正常close已有1000msrace/closedtrue斷言，但超時失敗路徑kill後awaitclose仍無自帶deadline；本次沒有走該failurebranch。此原boundedcleanup缺項如實交root，未追加probe。
+
+source另有fdIdentity fstat與closefallback未以guard條件包住，舊noguard正常/同步throw原件目前通過；其新增資源動作與舊contract邊界交root讀碼，不由controller補新case或私改。
+
+## Provenance與固定交付
+
+provenance-chain.json保原K3、R1、R2native鏈；R1原21blobs在新seed仍exact、原19作者件未改。R2source-only fullindex13,891B/SHA3f31c900a77dac193d675dd637c1bb8902642e90162311f4c38cfc14f1991f6e；combinedvsaccepted84 fullindex27,746B/SHA112daaba6d8ace5aa25dfc732d1292d0e9c43a899459a5945877bc72b106d04d。作者自己的abbrevdiff不重寫，reverse--check各通。所有startingnative source都是UNACCEPTED，不冒accepted依賴。
+
+candidateHEAD仍1fb0ca838bc084370de5f5130f000ef8a50c3f59，回收後未commit/advance refs，source與25原件checks後再核exact。root source未動；0產品本機補碼/新WT/Pi/第二submit/整合。此固定包交root閱讀再決定有限下一步；SOURCE_CHILD_START_GUARD_ACCEPTED/fullK/S2/V/M/CI/native/formal均未完成。

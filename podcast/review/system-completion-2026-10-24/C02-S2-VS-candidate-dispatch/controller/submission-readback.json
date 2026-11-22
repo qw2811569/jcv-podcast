@@ -1,0 +1,137 @@
+{
+  "schema": "vs-four-native-submission-readback/v1",
+  "at": "2026-10-24T12:57:00.776669+00:00",
+  "seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "attempts_each": 1,
+  "all_taskIDs_from_native_CLI_stdout": true,
+  "all_actual_full_argv_prompt_args_equal_released_bytes": true,
+  "tasks": [
+    {
+      "owner": "V",
+      "task_id": "task_e_6adcaa9dfa04832385167215d942d8d6",
+      "submitted_at": "2026-10-24T12:54:49.662499+00:00",
+      "native_exit": 0,
+      "exact_full_prompt_utf8_argument": true,
+      "prompt_bytes": 56686,
+      "prompt_sha256": "43f4cc41902ccc142e8e03301497cbbb36b655e58767512bfbdf18f7e98cd45c",
+      "original_receipts": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-v-submit.json",
+          "bytes": 1832,
+          "sha256": "cbc8b27ce3929a8dee24fa64f0adb5b9d63ea8676d1ee375c3306b7fda325f17"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-v-submit.argv.json",
+          "bytes": 58850,
+          "sha256": "555d3cb5571a3120d60d723dd684de6636d9cda179f3d4b81cc83c3351b02c79"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-v-submit.stdout",
+          "bytes": 72,
+          "sha256": "21f12d70880a876954cceb81759922543544d44390587ad8d23291ee594f013a"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-v-submit.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "owner": "S-A",
+      "task_id": "task_e_6adcaa9e40348323b03a8b2b93a8a11d",
+      "submitted_at": "2026-10-24T12:54:49.666289+00:00",
+      "native_exit": 0,
+      "exact_full_prompt_utf8_argument": true,
+      "prompt_bytes": 56562,
+      "prompt_sha256": "ca9e8e74a95598819388bf45427d5361fd6299c411fe7e4973f2cf13cba6fd52",
+      "original_receipts": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.json",
+          "bytes": 1842,
+          "sha256": "6ee8e7757c7a99833173889d39ad3718e40ea3c989221f25b2197624c4944268"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.argv.json",
+          "bytes": 58731,
+          "sha256": "c7aefd9de259f4b57d572402a2b86c0b88c5e91a83a9b10f119bcaacf4e8e478"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.stdout",
+          "bytes": 72,
+          "sha256": "0957a34e5bce0f785eaca4e552efe2b61dc14bf55d9d7cdd628add825101d275"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "owner": "S-B",
+      "task_id": "task_e_6adcaa9e4d088323ad76ff779ea9b43e",
+      "submitted_at": "2026-10-24T12:54:49.665386+00:00",
+      "native_exit": 0,
+      "exact_full_prompt_utf8_argument": true,
+      "prompt_bytes": 56462,
+      "prompt_sha256": "9f1e0850bf32163771d4b93aa4cebcd8621ff967295c52afcb7d575d1316d428",
+      "original_receipts": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-b-submit.json",
+          "bytes": 1842,
+          "sha256": "f07a79ce7fcc734901bdaa9031a15f33af8e497061cf7dbf33cf2833d4ce62b6"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-b-submit.argv.json",
+          "bytes": 58626,
+          "sha256": "4257a996c0927de9b22fc8783a504d5c9d2d569c93d8c4382a3dc4c6eb52adac"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-b-submit.stdout",
+          "bytes": 72,
+          "sha256": "2e2d7d84c131cf8be2c4a8474bebe2176a111ca0ec459730907decde3beeaa16"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-b-submit.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "owner": "S-C",
+      "task_id": "task_e_6adcaa9d7df483238b67ac969ed7753e",
+      "submitted_at": "2026-10-24T12:54:49.664738+00:00",
+      "native_exit": 0,
+      "exact_full_prompt_utf8_argument": true,
+      "prompt_bytes": 57070,
+      "prompt_sha256": "5881affd0e0ac9fc0e1c92a5cb44aa99e424b132b3ab60fe93c6b72aed00ff64",
+      "original_receipts": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-c-submit.json",
+          "bytes": 1842,
+          "sha256": "b853aa1e73c510935dead18b06be4a7246b2a9e54a290d4109bcb6c07fe09a26"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-c-submit.argv.json",
+          "bytes": 59235,
+          "sha256": "9bca0a6a3b3bfb6a70597500ea72b1db6c0570bfe7b66008c048fd6dcdef6154"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-c-submit.stdout",
+          "bytes": 72,
+          "sha256": "9986fb3bdfa71b8c29ff5c73d64fe5392b253d48f3dac08e728623e6d7b34380"
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-c-submit.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "source_accepted": false,
+  "controller_tests": 0
+}

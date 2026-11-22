@@ -1,0 +1,311 @@
+diff --git a/podcast/tools/lib/podcast-web-session.mjs b/podcast/tools/lib/podcast-web-session.mjs
+index ae12bdc42bee10b6214e0a45e35e38a983e953ac..f6f3281f237b2e1a33aa7cddb4b4c5215850c19d 100644
+--- a/podcast/tools/lib/podcast-web-session.mjs
++++ b/podcast/tools/lib/podcast-web-session.mjs
+@@ -114,7 +114,7 @@
+ const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+ 
+ export class WebSessionError extends Error {
+-  constructor(code, detail = '') { super(detail ? `${code} ${detail}` : code); this.name = 'WebSessionError'; this.code = code }
++  constructor(code, detail = '', options = {}) { super(detail ? `${code} ${detail}` : code, options); this.name = 'WebSessionError'; this.code = code; this.critical = true }
+ }
+ const fail = (code, detail) => { throw new WebSessionError(code, detail) }
+ const within = (root, candidate) => {
+@@ -749,9 +749,12 @@
+   return { document, bytes, digest: sha(bytes), research, mergeBase, writingBrief: brief }
+ }
+ 
+-function writeRevisionContext(paths, context) {
++function writeRevisionContextBlobs(paths, context) {
+   const blobs = stagingDir(paths.dir, ['blobs'])
+   for (const bytes of [context.research, context.mergeBase, context.writingBrief].filter(Boolean)) writeOnce(path.join(blobs, sha(bytes)), bytes)
++}
++
++function writeRevisionContextDocument(paths, context) {
+   writeOnce(path.join(stagingDir(paths.dir, ['contexts']), `${context.digest}.json`), context.bytes)
+ }
+ 
+@@ -904,11 +907,11 @@
+   writeOnce(path.join(paths.dir, 'subject.json'), jsonBytes(subjectDocument(subject, identity)))
+ }
+ 
+-function completeRevision({ authorityRoot, paths, reservation, raw, derived, faults }) {
+-  const dir = stagingDir(paths.revisions, [`r${reservation.revision}`])
+-  const rawDir = stagingDir(dir, ['raw'])
++function completeRevision({ authorityRoot, paths, reservation, raw, derived, faults, sourceEffect = effect => effect() }) {
++  const dir = sourceEffect(() => stagingDir(paths.revisions, [`r${reservation.revision}`]))
++  const rawDir = sourceEffect(() => stagingDir(dir, ['raw']))
+   for (const name of RAW3_FILES) {
+-    writeOnce(path.join(rawDir, name), raw[name])
++    sourceEffect(() => writeOnce(path.join(rawDir, name), raw[name]))
+     faults?.(`raw:${name}`)
+   }
+   for (const name of RAW3_FILES) {
+@@ -916,15 +919,15 @@
+     const expected = reservation.raw3.find(item => item.name === name)
+     if (sha(back) !== expected.sha256 || back.length !== expected.bytes) fail('RAW3_READBACK_MISMATCH', name)
+   }
+-  const derivedDir = stagingDir(dir, ['derived'])
++  const derivedDir = sourceEffect(() => stagingDir(dir, ['derived']))
+   const { mergedBytes, envelopeBytes } = derived
+-  writeOnce(path.join(derivedDir, 'review.merged.md'), mergedBytes)
+-  writeOnce(path.join(derivedDir, 'envelope.json'), envelopeBytes)
++  sourceEffect(() => writeOnce(path.join(derivedDir, 'review.merged.md'), mergedBytes))
++  sourceEffect(() => writeOnce(path.join(derivedDir, 'envelope.json'), envelopeBytes))
+   faults?.('derived')
+   const receipt = receiptDocument(reservation, {
+     reservationSha: sha(readRegularIn(authorityRoot, path.join(paths.reservations, `r${reservation.revision}.json`))),
+     envelopeSha: sha(envelopeBytes), mergedSha: sha(mergedBytes) })
+-  writeOnce(path.join(dir, 'receipt.json'), jsonBytes(receipt))
++  sourceEffect(() => writeOnce(path.join(dir, 'receipt.json'), jsonBytes(receipt)))
+   faults?.('receipt')
+   return receipt
+ }
+@@ -1029,7 +1032,10 @@
+   sourceEffect(() => writeSubject(paths, subject, identity))
+   let noop = Boolean(reservation)
+   if (!reservation) {
+-    try { sourceEffect(() => writeRevisionContext(paths, context)) }
++    try {
++      sourceEffect(() => writeRevisionContextBlobs(paths, context))
++      sourceEffect(() => writeRevisionContextDocument(paths, context))
++    }
+     catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+     const candidate = {
+       schema: WEB_NORMAL_LINEAGE_SCHEMA, subject_id: subject.id, subject_key: subject.key, authority_binding_id: authority.binding_id,
+@@ -1064,7 +1070,7 @@
+   }
+   let receipt
+   try {
+-    receipt = sourceEffect(() => completeRevision({ authorityRoot: authority.root, paths, reservation, raw, derived, faults }))
++    receipt = completeRevision({ authorityRoot: authority.root, paths, reservation, raw, derived, faults, sourceEffect })
+   } catch (error) {
+     if (!(error instanceof WebSessionError)) throw error
+     sourceEffect(() => appendJournal(paths.dir, { event: 'RESUME_BLOCKED', revision: reservation.revision, error: error.message, request_id: requestId }))
+diff --git a/podcast/tools/run-podcast-delivery-job.mjs b/podcast/tools/run-podcast-delivery-job.mjs
+index 06eb20dc4c97676ba533f3e4680f87f382e0ebcb..e34fa31ade270fc80cc385bd8f0ad500139f9c38 100644
+--- a/podcast/tools/run-podcast-delivery-job.mjs
++++ b/podcast/tools/run-podcast-delivery-job.mjs
+@@ -6,6 +6,7 @@
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { fileURLToPath } from 'node:url'
++import { isDeepStrictEqual } from 'node:util'
+ import { loadEpisodeContract } from './lib/episode-contract.mjs'
+ import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
+ import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
+@@ -176,7 +177,21 @@
+   delete inputs[`${ep}/cowork/review.md`]
+   return digest({ inputs, proposal: deliveryProposal(root, ep, `data/delivery-jobs/${ep}/proposal-${attempt}`) })
+ }
+-export function adoptDelivery(root, ep, proposal) {
++export function adoptDelivery(root, ep, proposal, { sourceEffect = null, calendarSource = null } = {}) {
++  if (sourceEffect !== null && typeof sourceEffect !== 'function') throw Error('DELIVERY_SOURCE_EFFECT_INVALID')
++  if (sourceEffect === null) {
++    const pin = readCalendarSourceBindingPin({ podcastDir: root, episode: ep })
++    if ((calendarSource === null) !== (pin === null)) throw Error(pin ? 'CALENDAR_SOURCE_DESCRIPTOR_REQUIRED' : 'CALENDAR_SOURCE_DESCRIPTOR_UNEXPECTED')
++    if (pin) {
++      if (!calendarSource || typeof calendarSource !== 'object' || Array.isArray(calendarSource) ||
++          !isDeepStrictEqual(Object.keys(calendarSource).sort(), ['binding_ref', 'profile', 'view_generation']) ||
++          calendarSource.profile !== CALENDAR_SOURCE_PROFILE || calendarSource.view_generation !== pin.view_generation ||
++          !isDeepStrictEqual(calendarSource.binding_ref, pin.binding_ref)) throw Error('CALENDAR_SOURCE_DESCRIPTOR_INVALID')
++      const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode: ep })
++      sourceEffect = effect => consumeCalendarSourceBindingLeaf({ podcastDir: root, handle,
++        requiredRange: handle.data.B.required_calendar_range, effect })
++    } else sourceEffect = effect => effect()
++  }
+   // Check the complete set before writing any part; preserve all unknown edits.
+   for (const [name, item] of Object.entries(proposal)) {
+     const current = fingerprint(root, `${ep}/${name}`)
+@@ -185,7 +200,10 @@
+   }
+   for (const [name, item] of Object.entries(proposal)) {
+     if (fingerprint(root, `${ep}/${name}`) === item.after) continue
+-    atomic(safeFile(root, `${ep}/${name}`), fs.readFileSync(safeFile(root, item.source), 'utf8'))
++    sourceEffect(() => {
++      if (fingerprint(root, `${ep}/${name}`) !== item.before || fingerprint(root, item.source) !== item.after) throw Error(`DELIVERY_ADOPTION_DRIFT ${name}`)
++      atomic(safeFile(root, `${ep}/${name}`), fs.readFileSync(safeFile(root, item.source), 'utf8'))
++    })
+   }
+ }
+ // 修訂差異重審（2026-09-23）：每輪開審前把 staged 三份原件快照進 round-<k>/，
+@@ -259,9 +277,9 @@
+   let calendarHandle = null
+   if (calendarSource !== null) {
+     if (!calendarSource || typeof calendarSource !== 'object' || Array.isArray(calendarSource) ||
+-        JSON.stringify(Object.keys(calendarSource).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation']) ||
++        !isDeepStrictEqual(Object.keys(calendarSource).sort(), ['binding_ref', 'profile', 'view_generation']) ||
+         calendarSource.profile !== CALENDAR_SOURCE_PROFILE || calendarSource.view_generation !== ownedCalendarPin.view_generation ||
+-        JSON.stringify(calendarSource.binding_ref) !== JSON.stringify(ownedCalendarPin.binding_ref)) {
++        !isDeepStrictEqual(calendarSource.binding_ref, ownedCalendarPin.binding_ref)) {
+       throw Error('CALENDAR_SOURCE_DESCRIPTOR_INVALID')
+     }
+     calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref,
+@@ -391,6 +409,7 @@
+   try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }
+   catch (error) { if (error.message.includes('BUSY')) return { ...base, status: 'WAITING_COWORK' }; throw error }
+   let state
++  let sourceCriticalFailure = false
+   const jobDir = path.dirname(stateFile)
+   const reviewFile = safeFile(root, `${ep}/cowork/review.md`)
+   const persist = () => sourceEffect(() => atomic(stateFile, state))
+@@ -421,7 +440,7 @@
+     // The active episode can change while the other writer is releasing its guard.
+     if (authorTransactionPending()) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+     if (inspect({ podcastDir: root, episodeArg: ep, now }).state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: 'INPUT_CHANGED' }
+-    fs.mkdirSync(jobDir, { recursive: true })
++    sourceEffect(() => fs.mkdirSync(jobDir, { recursive: true }))
+     const inputs = deliveryInputs(root, ep)
+     // Our append-only delivery notes must not re-charge reviews. Match everything
+     // else plus staged checker above; Cowork self-review changes are checked there.
+@@ -524,8 +543,18 @@
+       const logFile = path.join(jobDir, `attempt-${state.attempts}.log`)
+       const logOffset = fs.existsSync(logFile) ? fs.statSync(logFile).size : 0
+       const r = await runner(file, args, { cwd, env, log: logFile, timeoutMs: MODEL_TIMEOUT_MS,
+-        startGuard: start => sourceEffect(start),
+-        onSpawn: child => { state.active_child = { ...child, label }; sourceEffect(() => atomic(stateFile, state)) } })
++        startGuard: start => sourceEffect(() => {
++          state.$source_start_leaf = true
++          try { return start() } finally { delete state.$source_start_leaf }
++        }),
++        onSpawn: child => {
++          state.active_child = { ...child, label }
++          // K3 calls onSpawn synchronously from start().  Persist in that same
++          // source leaf; reacquiring the non-reentrant leaf after the child has
++          // spawned can strand an unowned live process.
++          if (!state.$source_start_leaf) throw Error('DELIVERY_ONSPAWN_OUTSIDE_SOURCE_LEAF')
++          atomic(stateFile, state)
++        } })
+       const modelStep = ['claude-review', 'codex-review', 'claude-final-review'].includes(label)
+       const logSlice = modelStep ? readModelLogSlice(logFile, logOffset) : null
+       const usage = logSlice ? reviewModelUsage(logSlice.text, label) : null
+@@ -567,12 +596,12 @@
+       state.rounds ??= []
+       const roundNo = state.rounds.length + 1
+       const roundDir = `data/delivery-jobs/${ep}/round-${roundNo}`
+-      fs.mkdirSync(safeFile(root, `${roundDir}/snapshot`), { recursive: true })
++      sourceEffect(() => fs.mkdirSync(safeFile(root, `${roundDir}/snapshot`), { recursive: true }))
+       const scope = planReviewScope(root, ep, state.rounds, inputs, roundDir)
+       const snapshot = {}
+       for (const name of Object.values(COPIES)) {
+         const target = `${roundDir}/snapshot/${name}`
+-        fs.copyFileSync(safeFile(root, `${ep}/cowork/staged/${name}`), safeFile(root, target))
++        sourceEffect(() => fs.copyFileSync(safeFile(root, `${ep}/cowork/staged/${name}`), safeFile(root, target)))
+         snapshot[target] = fingerprint(root, target)
+       }
+       const voiceScriptPath = `${roundDir}/snapshot/broadcast-script.md`
+@@ -597,12 +626,12 @@
+       // 被退回時封存本輪完整原文（之後 attempt 編號可能因 repair 重用而被覆寫）與 issues。
+       const closeRound = (verdict, issues) => {
+         round.verdict = verdict; round.issues = issues; round.archived_reviews = {}
+-        fs.mkdirSync(safeFile(root, `${roundDir}/reviews`), { recursive: true })
++        sourceEffect(() => fs.mkdirSync(safeFile(root, `${roundDir}/reviews`), { recursive: true }))
+         for (const file of [claudeMemo, claudeInitial, codexReview, claudeReview]) {
+           // 只封存本輪產生的原文；repair 後 attempt 編號重用時，舊輪同名檔不得冒充本輪。
+           if (!fs.existsSync(file) || fs.statSync(file).mtimeMs < roundStartedMs) continue
+           const target = `${roundDir}/reviews/${path.basename(file)}`
+-          fs.copyFileSync(file, safeFile(root, target)); round.archived_reviews[target] = fingerprint(root, target)
++          sourceEffect(() => fs.copyFileSync(file, safeFile(root, target))); round.archived_reviews[target] = fingerprint(root, target)
+         }
+         round.record_sha256 = roundRecordSha(round)
+       }
+@@ -620,7 +649,7 @@
+       release({ podcastDirArg: root, episodeArg: ep, token: guard.token }); guard = null
+       const n = state.attempts
+       const proposalDir = `data/delivery-jobs/${ep}/proposal-${n}`
+-      fs.mkdirSync(safeFile(root, proposalDir), { recursive: true })
++      sourceEffect(() => fs.mkdirSync(safeFile(root, proposalDir), { recursive: true }))
+       const claudeMemo = path.join(jobDir, `claude-review-${n}.md`)
+       const claudeInitial = path.join(jobDir, `claude-initial-${n}.json`)
+       const codexReview = path.join(jobDir, `codex-review-${n}.json`)
+@@ -846,7 +875,7 @@
+     requireMarketProjection()
+     if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile, state.accepted.review_scope)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
+     if (candidateContext) candidateContext = await validateCandidateReview({ podcastDir: root, candidateReview })
+-    adoptDelivery(root, ep, state.accepted.proposal)
++    adoptDelivery(root, ep, state.accepted.proposal, { sourceEffect })
+     // Adoption-time evidence that the two-model review accepted an audience brief
+     // revised after promotion; cards cannot prove this after a later script edit.
+     recordAudienceBriefRevision({ root, ep, airDate: state.air_date, accepted: state.accepted,
+@@ -877,7 +906,7 @@
+       return state
+     }
+     if (!unchanged()) throw Error('DELIVERY_INPUT_CHANGED_AFTER_GATE')
+-    adoptDelivery(root, ep, state.accepted.proposal) // read/check-only for an unchanged adopted set
++    adoptDelivery(root, ep, state.accepted.proposal, { sourceEffect }) // read/check-only for an unchanged adopted set
+     if (candidateContext) {
+       state.status = 'CANDIDATE_REVIEWED'; state.completed_at = new Date().toISOString();
+       state.self_review_source = candidateContext.arm === 'B' ? 'CANDIDATE_SELF_REVIEW_SUPPLIED' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL';
+@@ -916,7 +945,7 @@
+         save: async value => { state.notion = value; persist() } })
+     } finally { client.close() }
+     if (!unchanged()) throw Error('DELIVERY_SOURCE_CHANGED_DURING_NOTION')
+-    adoptDelivery(root, ep, state.accepted.proposal)
++    adoptDelivery(root, ep, state.accepted.proposal, { sourceEffect })
+     // This is the single recording link for this exact accepted manuscript.
+     // A staged page may exist earlier, but it never receives this final witness.
+     state.recording_version = {
+@@ -957,6 +986,10 @@
+     note(`唯一錄音版（${projection.sha256.slice(0, 12)}）：${state.notion.page_url}\npage_id: ${state.notion.page_id}\ndraft source: ${ep}/cowork/staged/broadcast-script.md SHA256 ${sha(script)}\ntitle source: ${ep}/cowork/staged/title-and-description.md SHA256 ${sha(title)}\nreadback_at: ${state.notion.readback_at}\n受管理block IDs與內容識別：${path.relative(root, stateFile)} recording_version；共${state.notion.managed_ids.length} blocks。錄前驗收通過，圖卡與公開發布另驗。`)
+     return state
+   } catch (error) {
++    if (error?.critical === true || error?.code === 'CHILD_START_CLEANUP_INCOMPLETE' || error?.message === 'CHILD_START_CLEANUP_INCOMPLETE') {
++      sourceCriticalFailure = true
++      throw error
++    }
+     if (!state) throw error
+     if (error.message === 'DELIVERY_CHILD_PROCESS_ALIVE') {
+       state.status = 'REVIEW_PROCESS_WAITING'
+@@ -987,7 +1020,7 @@
+   } finally {
+     if (guard) {
+       release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
+-      if (!candidateContext) reconcile({ podcastDir: root, episode: ep, trigger: 'guard-release' })
++      if (!candidateContext && !sourceCriticalFailure) reconcile({ podcastDir: root, episode: ep, trigger: 'guard-release' })
+     }
+   }
+ }
+diff --git a/podcast/tools/run-podcast-delivery-job.test.mjs b/podcast/tools/run-podcast-delivery-job.test.mjs
+index 4510350df59e34f0dc31ed6bf3657e1a3723bd25..4e3101c0352c3a110ac5969097628ebb67c49595 100644
+--- a/podcast/tools/run-podcast-delivery-job.test.mjs
++++ b/podcast/tools/run-podcast-delivery-job.test.mjs
+@@ -407,7 +407,7 @@
+   f.options.runner = async (file, args, options) => {
+     if (!failed && file === '/bin/bash' && path.basename(args.at(-1)) === 'codex-1.md') {
+       failed = true; f.activity.models++
+-      options.onSpawn({ pid: 73002, pgid: 73002 })
++      options.startGuard(() => options.onSpawn({ pid: 73002, pgid: 73002 }))
+       return { code: 124, pid: 73002, pgid: 73002, group_gone: false }
+     }
+     return original(file, args, options)
+@@ -972,6 +972,30 @@
+   assert.throws(() => adoptDelivery(f.root, f.ep, p), /ADOPTION_DRIFT/u)
+   assert.equal(fs.readFileSync(path.join(f.root, f.ep, 'draft.md'), 'utf8'), 'owner edit')
+ })
++test('F25 adoption takes a fresh source leaf for every canonical target and stops after bound-source drift', t => {
++  const f = fixture(t)
++  for (const name of ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']) {
++    f.write(`${f.job}/proposal-1/${name}`, `candidate ${name}`)
++  }
++  const proposal = deliveryProposal(f.root, f.ep, `${f.job}/proposal-1`)
++  let leaves = 0
++  const sourceError = Object.assign(new Error('CALENDAR_SOURCE_BINDING_DRIFT'), { code: 'BINDING_DRIFT', critical: true })
++  assert.throws(() => adoptDelivery(f.root, f.ep, proposal, { sourceEffect: effect => {
++    leaves += 1
++    if (leaves === 2) throw sourceError
++    return effect()
++  } }), error => error === sourceError)
++  assert.equal(leaves, 2)
++  const adopted = Object.entries(proposal).filter(([name, item]) => {
++    const file = path.join(f.root, f.ep, name)
++    return fs.existsSync(file) && sha256(fs.readFileSync(file)) === item.after
++  })
++  assert.equal(adopted.length, 1, '第一個合法 effect 保留；漂移後第二個及後續 target 零寫入')
++  for (const [name, item] of Object.entries(proposal).slice(1)) {
++    const file = path.join(f.root, f.ep, name)
++    assert.ok(!fs.existsSync(file) || sha256(fs.readFileSync(file)) !== item.after, name)
++  }
++})
+ test('real recording-ready gate rejects underspecified fixture despite model ACCEPT; no Notion write', async t => {
+   const f = fixture(t)
+   const stub = f.options.runner

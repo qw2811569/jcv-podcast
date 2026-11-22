@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 69164,
+  "start_utc": "2026-10-24T19:12:21.525639+00:00",
+  "start_ns": 1792869141525680167,
+  "end_utc": "2026-10-24T19:12:21.723461+00:00",
+  "end_ns": 1792869141723482426,
+  "exit": 0,
+  "stdin_bytes": 59600,
+  "stdin_sha256": "09d269c35ab3c1d6677625972a68f062ad39f546fb78db9875f9ff6d24d80595",
+  "stdout_bytes": 104412,
+  "stdout_sha256": "f6272177a4c2133c160afa36e29bcb18587ee5e815e7dce2b18861e53b0a3a1a",
+  "entire_actual_byte_exact": true
+}

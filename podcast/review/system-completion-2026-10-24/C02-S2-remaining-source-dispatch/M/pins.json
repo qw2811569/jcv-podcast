@@ -1,0 +1,57 @@
+{
+  "schema": "remaining-source-preparation-pins/v1",
+  "status": "METADATA_ONLY_NOT_ACTUAL_PAYLOAD",
+  "at_utc": "2026-10-24T16:46:41.577057+00:00",
+  "owner": "M",
+  "outputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/work-order.md",
+      "bytes": 22113,
+      "sha256": "e39bd5a00e878032fe7c9b7600e79724f243b1be4c0be88e474172e59bff8080"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/authority-requirements.json",
+      "bytes": 20879,
+      "sha256": "04368617a9d8ef05358051491f2d01d91ee1941f3761547d348faf5524e35c99"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/preparation.json",
+      "bytes": 55447,
+      "sha256": "9d3e1488ab59ec7be7614b367bf9a13880c367c5aabac18aa41f59ac82dc6ee3"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/readiness.json",
+      "bytes": 44021,
+      "sha256": "5ef717125db84353fe15e1e2b9be6b08cc3f59031e43dccbb08539954ba063d3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/source-test-pins.json",
+      "bytes": 19881,
+      "sha256": "97772da7c9ac92aa31e2eaae845fea22870599219032c790e53c89f504a12e57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/dependency-pins.json",
+      "bytes": 35086,
+      "sha256": "14a3ef8b6c872b3fca421b579f120d284c34f589961cd3fccd981886a8ec2c88"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+    }
+  ],
+  "actual_payload_sha256": null,
+  "actual_new_seed": null
+}

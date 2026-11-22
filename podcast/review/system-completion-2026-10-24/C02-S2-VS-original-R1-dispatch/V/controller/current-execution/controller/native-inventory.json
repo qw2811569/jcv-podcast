@@ -1,0 +1,576 @@
+{
+  "schema": "V-original-R1-container2-readonly-native-inventory/v1",
+  "at": "2026-10-24T16:08:07.602519+00:00",
+  "task_id": "task_e_6adcd662df908323a7a516694738626f",
+  "source_seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "native_full": {
+    "schema": "V-R1-container2-unique-native-full/v1",
+    "started_at": "2026-10-24T16:07:51.850002+00:00",
+    "finished_at": "2026-10-24T16:07:54.828841+00:00",
+    "elapsed_ns": "2978470117",
+    "task_id": "task_e_6adcd662df908323a7a516694738626f",
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adcd662df908323a7a516694738626f",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 0,
+    "bytes": 1351512,
+    "sha256": "22ada2b3f2114f4f6fe8ab59c8a08de0798eab5e0f52fb4d401ee228762a002a",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native_diff_sections": 43,
+    "unique_full_collection": 1,
+    "automatic_retry": false,
+    "product_apply": false,
+    "controller_tests": 0
+  },
+  "native_file_count": 43,
+  "native_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/check-research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/check-research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/lib/research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/lib/research-mainline-lineage.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-lineage.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/lib/research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/research-mainline-strategy.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/research-mainline-strategy.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/run-research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/run-research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/after/podcast/tools/run-research-mainline-job.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/run-research-mainline-job.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered.diff",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "15e9509532d1525fbd9661cffd19d2450d273d57",
+      "bytes": 22660,
+      "sha256": "5f4bca37a1398324886e006bf74a15dc3051704ec004196125f12434d77ba6c7",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered.diff",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/check-research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/check-research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/lib/research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/lib/research-mainline-lineage.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-lineage.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/lib/research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/research-mainline-strategy.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/research-mainline-strategy.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/run-research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/run-research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/delivered/podcast/tools/run-research-mainline-job.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/run-research-mainline-job.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/check-research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/check-research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/lib/research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/lib/research-mainline-lineage.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-lineage.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/lib/research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/research-mainline-strategy.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/research-mainline-strategy.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/run-research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/run-research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/executed/podcast/tools/run-research-mainline-job.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/run-research-mainline-job.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before.diff",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "15e9509532d1525fbd9661cffd19d2450d273d57",
+      "bytes": 22660,
+      "sha256": "5f4bca37a1398324886e006bf74a15dc3051704ec004196125f12434d77ba6c7",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before.diff",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before.txt",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "41bae95214e7ef5fbb500293b1aa44c2b1fa8979",
+      "bytes": 1194,
+      "sha256": "1bcb7e95801033726d65ba4e58a3fe6b8c864ac7ebe645f610969b7ffcfe8068",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before.txt",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/check-research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/check-research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/lib/research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/lib/research-mainline-lineage.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-lineage.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/lib/research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-strategy.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/research-mainline-strategy.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/research-mainline-strategy.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/run-research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/run-research-mainline-job.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/execution-before/podcast/tools/run-research-mainline-job.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/run-research-mainline-job.test.mjs",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/focused.footer",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e7a4f1e9289f93b01dcbce97bf15a292c0a1bafc",
+      "bytes": 94,
+      "sha256": "7987e4d67a7aa4492b5a6b467fa50d097fd21fd626cb469da52f49d2ac9ae579",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/focused.footer",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/focused.stderr",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/focused.stderr",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/focused.stdout",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "30f8a1ab7e2cf2b95d09166a201ff9dc71ee18e6",
+      "bytes": 18591,
+      "sha256": "39b83eb6de56c56ea8d50a8960b6e84798c2b313daa79c2ea3daa3d9282f211b",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/focused.stdout",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/manifest.json",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "019049d512a3ace5fb8b6ce44573b671492db64c",
+      "bytes": 5124,
+      "sha256": "cd5c7a02a0a6ae354e97be69946907649f457667f15126a37beec0b8a0506366",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/manifest.json",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/node-exec-path.txt",
+      "authorized_path": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "7ef5824ae34c56dae0a8a8558a76372ad5648139",
+      "bytes": 42,
+      "sha256": "5c808b3a25735626f526ecdd6a7bbe6e11047f84c97a3dfcc75997367a0fe251",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/node-exec-path.txt",
+      "artifact_kind": "author_original"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "01077b614b9c936deb8ff392a8c42acd04a9d687",
+      "native_new_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/check-research-mainline-strategy.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "6621820fc0180f04a7e4ab196792cf550ba3ab1b",
+      "native_new_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-job.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "authorized_path": true,
+      "native_old_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "native_new_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-lineage.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "authorized_path": true,
+      "native_old_blob": "4e9e241790d5684444af9a2fbb8da748ea9a484d",
+      "native_new_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-strategy.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "f6a49d8a15c9c8a530aa5aa7c74093aa745a764d",
+      "native_new_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/research-mainline-strategy.test.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "authorized_path": true,
+      "native_old_blob": "9f03015058050e7fcd5da48d8d59f6bfbdca8770",
+      "native_new_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/run-research-mainline-job.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "authorized_path": true,
+      "native_old_blob": "b0713ac21634c7f9b3243741ec9610e52a40e7a4",
+      "native_new_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_blob_verified": true,
+      "readonly_review_copy": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/run-research-mainline-job.test.mjs",
+      "artifact_kind": "source_candidate_not_applied"
+    }
+  ],
+  "verified_file_count": 43,
+  "scope_or_decode_negatives": [],
+  "raw_readbacks": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/focused.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "footer": {},
+      "footer_lines": {},
+      "raw_failures": []
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-R1-source/focused.stdout",
+      "bytes": 18591,
+      "sha256": "39b83eb6de56c56ea8d50a8960b6e84798c2b313daa79c2ea3daa3d9282f211b",
+      "footer": {
+        "tests": 63,
+        "pass": 59,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "footer_lines": {
+        "tests": 455,
+        "pass": 457,
+        "fail": 458,
+        "cancelled": 459,
+        "skipped": 460,
+        "todo": 461
+      },
+      "raw_failures": [
+        {
+          "line": 141,
+          "name": "v4 calendar source CLI transport is closed and all-or-nothing"
+        },
+        {
+          "line": 252,
+          "name": "截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零"
+        },
+        {
+          "line": 311,
+          "name": "r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源"
+        },
+        {
+          "line": 395,
+          "name": "盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格"
+        }
+      ]
+    }
+  ],
+  "author_metadata_readbacks": [],
+  "changed_owned_paths": [
+    "podcast/tools/check-research-mainline-strategy.mjs",
+    "podcast/tools/lib/research-mainline-job.mjs",
+    "podcast/tools/lib/research-mainline-lineage.mjs",
+    "podcast/tools/lib/research-mainline-strategy.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs",
+    "podcast/tools/run-research-mainline-job.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs"
+  ],
+  "unchanged_or_undelivered_owned_paths": [],
+  "product_apply": false,
+  "controller_tests": 0,
+  "source_accepted": false,
+  "first_metadata_only_container_preserved": true,
+  "budgets_not_reset": true,
+  "boundary": "Original native bytes only; no source/proof acceptance, invented receipts, test execution or additional Cloud/Pi"
+}

@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**ADOPT_WITH_MODIFICATIONS**。四個 paths 足夠；採 portable-first，invalid／超限必須拒絕，僅 unsupported 可沿 legacy 明確降級。兩 caller 都須驗合法且相同 dimensions、實際相同 pixel hash；兩條舊 assert 必須改契約並保留替代負例。\n\n已寫入 `podcast/review/system-completion-2026-10-24/C11-pi-design-review/`：\n- `report.md`\n- `report.json`\n- `evidence-manifest.json`\n\n原 source/reference pins 保全，54 件封件核對相符。未跑 suite、未改 source、未呼叫其他模型。\n\n仍待實作、controller 回歸及獨立 Pi source 覆核；本次不授予 `SOURCE_PIXEL_DECODER_ACCEPTED`，也非全 C11／formal ACCEPT，不重開 EP64。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "5100e09c-1137-4974-871a-387a868e7cc5",
+    "content": "**ADOPT_WITH_MODIFICATIONS**。四個 paths 足夠；採 portable-first，invalid／超限必須拒絕，僅 unsupported 可沿 legacy 明確降級。兩 caller 都須驗合法且相同 dimensions、實際相同 pixel hash；兩條舊 assert 必須改契約並保留替代負例。\n\n已寫入 `podcast/review/system-completion-2026-10-24/C11-pi-design-review/`：\n- `report.md`\n- `report.json`\n- `evidence-manifest.json`\n\n原 source/reference pins 保全，54 件封件核對相符。未跑 suite、未改 source、未呼叫其他模型。\n\n仍待實作、controller 回歸及獨立 Pi source 覆核；本次不授予 `SOURCE_PIXEL_DECODER_ACCEPTED`，也非全 C11／formal ACCEPT，不重開 EP64。"
+  },
+  "isError": false
+}

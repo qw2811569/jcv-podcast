@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+     <title>中央社即時新聞 財經新聞</title>
+     <link>https://www.cna.com.tw/list/aie.aspx</link>
+     <description>中央社即時新聞 財經新聞</description>
+     <language>zh-tw</language>
+     <copyright>中央通訊社</copyright>
+     <lastBuildDate>Sat, 24 Oct 2026 07:15:11 +0800</lastBuildDate>
+     <ttl>15</ttl>
+     <image>
+       <title>中央社即時新聞 財經新聞</title>
+       <width>114</width>
+       <height>67</height>
+       <link>https://www.cna.com.tw/list/aie.aspx</link>
+       <url>https://imgcdn.cna.com.tw/www/images/cna_info/cnalogo_176x117.jpg</url>
+     </image>
+     <item>
+     <title>油價勁揚和AI支出引憂　美股互有漲跌</title>
+     <link>https://www.cna.com.tw/news/afe/202610240014.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-24/202610240014</guid>
+     <pubDate>Sat, 24 Oct 2026 05:35:29 +0800</pubDate>
+     <description><![CDATA[（中央社紐約23日綜合外電報導）布倫特原油價格攀升至4月底以來最高水準，加上市場對人工智慧（AI）支出感到憂慮，美股今天互有漲跌。]]></description>
+     </item>
+     <item>
+     <title>中東供應風險攀升　布倫特原油價格創6個月高點</title>
+     <link>https://www.cna.com.tw/news/afe/202610240011.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-24/202610240011</guid>
+     <pubDate>Sat, 24 Oct 2026 05:03:22 +0800</pubDate>
+     <description><![CDATA[（中央社紐約23日綜合外電報導）由於沙烏地阿拉伯遭到的襲擊愈演愈烈，加深市場對先前已因美伊戰爭而升溫的供應憂慮，油價今天上漲，布倫特原油價格本週收於4月以來最高。]]></description>
+     </item>
+     <item>
+     <title>油價勁揚和企業財報欠佳　歐股收黑</title>
+     <link>https://www.cna.com.tw/news/afe/202610240003.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-24/202610240003</guid>
+     <pubDate>Sat, 24 Oct 2026 01:10:01 +0800</pubDate>
+     <description><![CDATA[（中央社倫敦23日綜合外電報導）受油價勁揚，以及古馳（Gucci）母公司開雲集團（Kering）與瑞典富豪汽車（Volvo Cars）財報表現欠佳等影響，歐洲股市今天收黑。]]></description>
+     </item>
+     <item>
+     <title>美國運通裁減全球約5%人力　擁抱AI精簡組織</title>
+     <link>https://www.cna.com.tw/news/aopl/202610230278.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230278</guid>
+     <pubDate>Fri, 23 Oct 2026 22:38:35 +0800</pubDate>
+     <description><![CDATA[（中央社紐約23日綜合外電報導）美國運通（American Express）執行長史奎瑞（Stephen Squeri）今天表示，該公司將裁減全球約5%的人力。]]></description>
+     </item>
+     <item>
+     <title>大樂透頭獎槓龜　中秋加碼2注各得850萬</title>
+     <link>https://www.cna.com.tw/news/ahel/202610230276.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230276</guid>
+     <pubDate>Fri, 23 Oct 2026 22:16:30 +0800</pubDate>
+     <description><![CDATA[（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02；派彩結果，頭獎槓龜，下期（27日）預估銷售新台幣0.9至1.1億元，頭獎累積金額預估上看1.2億元。]]></description>
+     </item>
+     <item>
+     <title>今彩539第115257期　頭獎4注中獎</title>
+     <link>https://www.cna.com.tw/news/ahel/202610230273.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230273</guid>
+     <pubDate>Fri, 23 Oct 2026 22:05:24 +0800</pubDate>
+     <description><![CDATA[（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27；派彩結果，頭獎4注中獎，各得獎金新台幣600萬元。]]></description>
+     </item>
+     <item>
+     <title>蘋果首款摺疊手機iPhone Duo開賣　各地果粉排隊搶購</title>
+     <link>https://www.cna.com.tw/news/aopl/202610230270.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230270</guid>
+     <pubDate>Fri, 23 Oct 2026 22:03:18 +0800</pubDate>
+     <description><![CDATA[（中央社倫敦/柏林/東京23日綜合外電報導）蘋果公司（Apple）首款摺疊手機iPhone Duo今天開賣，從倫敦、柏林，到東京，各地果粉紛紛排隊搶購。]]></description>
+     </item>
+     <item>
+     <title>歐中磋商互撤企業制裁　涉艾司摩爾德國供應商</title>
+     <link>https://www.cna.com.tw/news/acn/202610230263.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230263</guid>
+     <pubDate>Fri, 23 Oct 2026 21:43:02 +0800</pubDate>
+     <description><![CDATA[（中央社台北23日電）歐盟與中國月初舉行貿易談判達成多項共識後，雙方據報正磋商互相解除對方一家企業的制裁。中國提出把半導體設備廠艾司摩爾的德國供應商Sindlhauser從出口管制清單中移除，以換取歐盟撤銷制裁湖北玉莎集團，該公司被指向俄羅斯買家出售敏感歐洲科技。]]></description>
+     </item>
+     <item>
+     <title>颱風薔琵釀14.6萬戶停電　台電跨區支援加速搶修</title>
+     <link>https://www.cna.com.tw/news/afe/202610230262.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230262</guid>
+     <pubDate>Fri, 23 Oct 2026 21:31:55 +0800</pubDate>
+     <description><![CDATA[（中央社記者梁家柔台北23日電）颱風薔琵暴風圈逐漸籠罩台灣，截至今天晚間8時，全台曾停電戶數超過14.6萬戶，現已復電逾12.2萬戶，復電率近84%。台電表示，針對主要停電區域已派員積極搶修，也同時啟動跨區支援機制，將在兼顧安全下加速搶修。]]></description>
+     </item>
+     <item>
+     <title>憂車載感測器蒐集情報　美軍禁比亞迪進沖繩嘉手納基地</title>
+     <link>https://www.cna.com.tw/news/aopl/202610230253.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230253</guid>
+     <pubDate>Fri, 23 Oct 2026 20:57:36 +0800</pubDate>
+     <description><![CDATA[（中央社首爾23日綜合外電報導）韓聯社今天報導，在華府將中國汽車製造商比亞迪列入其認定協助中國軍方的企業名單後，美軍出於安全考量，已禁止比亞迪電動車進入美軍駐日本空軍基地。]]></description>
+     </item>
+     <item>
+     <title>今彩539第115257期開獎</title>
+     <link>https://www.cna.com.tw/news/ahel/202610230251.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230251</guid>
+     <pubDate>Fri, 23 Oct 2026 20:51:31 +0800</pubDate>
+     <description><![CDATA[（中央社台北23日電）今彩539第115257期開獎，中獎號碼17、03、07、14、27。3星彩中獎號碼551，4星彩中獎號碼7604。]]></description>
+     </item>
+     <item>
+     <title>大樂透第115099期開獎</title>
+     <link>https://www.cna.com.tw/news/ahel/202610230247.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230247</guid>
+     <pubDate>Fri, 23 Oct 2026 20:44:23 +0800</pubDate>
+     <description><![CDATA[（中央社台北23日電）大樂透第115099期今晚開獎。中獎號碼為40、38、33、09、45、10，特別號02。]]></description>
+     </item>
+     <item>
+     <title>布倫特原油觸及每桶115美元　創5月初以來新高</title>
+     <link>https://www.cna.com.tw/news/aopl/202610230245.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230245</guid>
+     <pubDate>Fri, 23 Oct 2026 20:32:18 +0800</pubDate>
+     <description><![CDATA[（中央社倫敦23日綜合外電報導）在中東戰火引發市場對能源供應的憂慮之際，國際油價指標倫敦北海布倫特原油在今天交易時段觸及每桶115美元，創5月初以來新高。]]></description>
+     </item>
+     <item>
+     <title>台積電10/24運動會取消　基層員工每人發3萬元獎金</title>
+     <link>https://www.cna.com.tw/news/afe/202610230240.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230240</guid>
+     <pubDate>Fri, 23 Oct 2026 20:18:07 +0800</pubDate>
+     <description><![CDATA[（中央社記者張建中新竹23日電）薔琵颱風來襲，台積電考量人員安全，決定取消辦理原訂24日舉行的2026台積電運動會。不過，台積電依然對基層員工發放獎金，每人獎金自去年的新台幣2.5萬元，提高至3萬元。]]></description>
+     </item>
+     <item>
+     <title>115年非典工作者占比14年新低　有子女婦女勞參率逼近8成</title>
+     <link>https://www.cna.com.tw/news/afe/202610230225.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230225</guid>
+     <pubDate>Fri, 23 Oct 2026 19:52:35 +0800</pubDate>
+     <description><![CDATA[（中央社記者潘姿羽台北23日電）主計總處今天公布最新人力運用調查統計，結果顯示，115年5月非典型（部分時間、臨時性或人力派遣）工作者計79.3萬人，占全體就業人數6.82%，為102年以來最低水準。另外，主計總處也指出，政策支持托育之下，有子女婦女勞動力參與率已接近8成，創波段新高。]]></description>
+     </item>
+     <item>
+     <title>出國熱潮帶動　民眾前9月網路投保保費收入年增近2成</title>
+     <link>https://www.cna.com.tw/news/afe/202610230219.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230219</guid>
+     <pubDate>Fri, 23 Oct 2026 19:03:22 +0800</pubDate>
+     <description><![CDATA[（中央社記者蘇思云台北23日電）金管會公布2026年前9月網路投保情形，產險業與壽險業前9月網路投保件數合計833.5萬件，年成長17.79%，保費收入新台幣54.36億元，年增18.17%。金管會表示，最主要是民眾出國旅遊增加，帶動旅平險、旅行不便險網路投保較去年同期增加。]]></description>
+     </item>
+     <item>
+     <title>回應美國川普政府要求　日本研議擴大防衛費計算範圍</title>
+     <link>https://www.cna.com.tw/news/aopl/202610230217.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230217</guid>
+     <pubDate>Fri, 23 Oct 2026 19:00:17 +0800</pubDate>
+     <description><![CDATA[（中央社東京23日綜合外電報導）為因應2027年度以後增加防衛費的需求，日本政府正研議擴大防衛費的計算範圍，將更多項目納入。此舉是為了顧及美國川普（Donald Trump）政府要求大幅提高防衛費的立場。]]></description>
+     </item>
+     <item>
+     <title>9月汽機車零售回溫年增20.3%　經部預估後市溫和成長</title>
+     <link>https://www.cna.com.tw/news/afe/202610230213.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230213</guid>
+     <pubDate>Fri, 23 Oct 2026 18:48:10 +0800</pubDate>
+     <description><![CDATA[（中央社記者曾筠庭台北23日電）經濟部統計處今天公布9月批發、零售及餐飲業營業額統計，其中汽機車零售業因車市買氣回溫，年增20.3%，創歷年同月新高。經濟部統計處副處長陳玉芳表示，除部分進口車交車數增加，國內車商也有新車款上市，加上業者持續推出促銷方案，預估接下來車市零售可望呈現溫和成長態勢。]]></description>
+     </item>
+     <item>
+     <title>9月製造業生產低於預期　經部：伺服器產品組合變動影響</title>
+     <link>https://www.cna.com.tw/news/afe/202610230204.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230204</guid>
+     <pubDate>Fri, 23 Oct 2026 18:18:51 +0800</pubDate>
+     <description><![CDATA[（中央社記者曾筠庭台北23日電）經濟部原先預估，9月製造業生產指數介於146.03至150.03，但今天公布9月製造業生產指數143.31，表現低於預期。經濟部統計處副處長陳玉芳表示，主因9月電腦、電子產品及光學製品業生產呈現月減，其中伺服器受到廠商產品組合變動影響。]]></description>
+     </item>
+     <item>
+     <title>玉晶光引資3M股價逆勢　自結9月每股盈餘3.85元</title>
+     <link>https://www.cna.com.tw/news/afe/202610230198.aspx</link>
+     <guid isPermaLink="false">CNA/2026-10-23/202610230198</guid>
+     <pubDate>Fri, 23 Oct 2026 18:06:38 +0800</pubDate>
+     <description><![CDATA[（中央社記者潘姿羽台北23日電）玉晶光近日宣布與全球科技創新巨擘3M集團達成戰略合作，3M參與認購私募股權，激勵玉晶光股價強漲，達公布注意交易資訊標準。玉晶光今天公告自結9月歸屬母公司淨利新台幣4.34億元，年減15%，每股盈餘3.85元。]]></description>
+     </item>
+  </channel>
+</rss>

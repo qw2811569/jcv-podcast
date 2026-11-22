@@ -1,0 +1,63 @@
+{
+  "verdict": "REJECT",
+  "task": "task_e_6adc4abb5d5883238aff58c2e1528f8f",
+  "fixed_candidate_seed": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "native_index_tree_not_commit": "ff2314212c87f4554cf91533548caf40976a644e",
+  "source2_pins_exact_to_package": true,
+  "independent_bounded_identities_exact": 39,
+  "legacy_closure_bytes_exact": true,
+  "normal_public_API_setup_success": true,
+  "fresh_reader_experiments": 8,
+  "negative_wrong_acceptances": 7,
+  "setup_errors": 0,
+  "node_runtime": {
+    "execPath": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "version": "v24.13.1",
+    "pid": 4042378
+  },
+  "execution": {
+    "argv": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "--import",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/probe.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+    "environment_overrides": {
+      "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/tmp",
+      "NODE_OPTIONS": "removed"
+    },
+    "started_at": "2026-10-24T06:29:23.658489+00:00",
+    "ended_at": "2026-10-24T06:29:23.867761+00:00",
+    "elapsed_ns": 209269092,
+    "pid": 4042378,
+    "exit": 1,
+    "stdout": {
+      "bytes": 26643,
+      "sha256": "53084cd0f3db3b4111f41f1f43923ca531cda1cc469d1ca97e163a6370f72913",
+      "inode": 12586768
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inode": 12586769
+    },
+    "node_binary": {
+      "bytes": 122523096,
+      "sha256": "d95de52ccb76fb2c5775bf176f29f3025e4b19352c092aad51ce5d930717359f",
+      "inode": 531307
+    }
+  },
+  "observation_layer": "public reader semantic acceptance; no downstream effect/two-process fence/native proof",
+  "controller_focused5_run_by_reviewer": false,
+  "author_runtime_claim_mismatch": "REPORT Node24 versus author runtime Node22.22.2; original unchanged",
+  "source_or_original_test_edits": false,
+  "writer_CLI_models_network_notifications_Cloud_CI_VM_calls": false,
+  "report": {
+    "bytes": 9279,
+    "sha256": "9a5b99244ef7b080cf14517f1ec74ef733ded60367201cca4d2898555140b1b9"
+  },
+  "source_accepted": false,
+  "API_accepted": false,
+  "K_S2_native_formal_accepted": false
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "S-A-R1-effects-census/v1",
+  "status": "PARTIAL_STATIC",
+  "groups": {
+    "F04-E01": [
+      "context-before-first-fetch",
+      "requiredRange",
+      "root-contained-output",
+      "paired-draft-leaf"
+    ],
+    "F05-E01": [
+      "pre-check raw pair pins",
+      "post-check exact-pair rejection",
+      "owned rollback",
+      "final readback"
+    ],
+    "F06-E01": [
+      "async-lexical-context",
+      "preclose guarded recovery/commit"
+    ],
+    "F06-E02": [
+      "async-lexical-context",
+      "postclose guarded recovery/commit"
+    ],
+    "F06-E03": [
+      "async-lexical-context",
+      "late-start guarded recovery/commit"
+    ]
+  },
+  "not_proven": [
+    "two-OS barrier receipts",
+    "all public caller normal chains",
+    "full prepared-pair recovery matrix"
+  ]
+}

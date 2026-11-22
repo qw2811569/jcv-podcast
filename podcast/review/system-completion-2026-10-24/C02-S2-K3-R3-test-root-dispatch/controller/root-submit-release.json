@@ -1,0 +1,16 @@
+{
+  "schema": "k3-r3-test-root-submit-release/v1",
+  "decision": "SUBMIT_RELEASE",
+  "at": "2026-10-24T07:17:52.574072+00:00",
+  "seed": "a645891dc259913359fbf5dfe6e190b2bcd37b46",
+  "root_gitshow_required_exact": 13,
+  "prior_native_R2_blobs_root_gitshow_exact": 25,
+  "product_diff_vs_R2_native_tree": [],
+  "helper_entirely_readonly": true,
+  "remote_exact": true,
+  "prompt_sha256": "b4c3f47ab4ac6a98dbe5f4dd3f8fd84d11418656fdaf1975555dd2f98ca7da03",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "validation": "author/controller each direct only once; no helper or historical raw edits; source scope and three test hunk gates; original Pi/root acceptance afterwards",
+  "source_acceptance": false
+}

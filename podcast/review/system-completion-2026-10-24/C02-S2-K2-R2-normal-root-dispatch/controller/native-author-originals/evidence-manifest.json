@@ -1,0 +1,62 @@
+{
+  "schema": "k2-r2-native-source-evidence/v1",
+  "status": "SOURCE_COMPLETE_CONTROLLER_NODE24_AND_ACCEPTANCE_PENDING",
+  "runtime": "v22.22.2",
+  "focused5": {
+    "exit": 0,
+    "tests": 39,
+    "pass": 39,
+    "fail": 0
+  },
+  "pi_cases": {
+    "positive": 1,
+    "negative_typed_critical": 7
+  },
+  "files": [
+    {
+      "path": "API-CONTRACT.md",
+      "bytes": 1732,
+      "sha256": "882a1485477d8502b6a4fe4a33297509a49cc33fa5bd952358838b969c0d0ed8"
+    },
+    {
+      "path": "api-contract.json",
+      "bytes": 994,
+      "sha256": "a339d949a64af1570c0528efc00887e04dab0d3ad7668017689e1eca1aaf76b2"
+    },
+    {
+      "path": "focused5-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "focused5-attempt1.stdout",
+      "bytes": 7483,
+      "sha256": "7c1f183b48c61e53204ec9811534fca8a20baa32b63be94e84cc4048ad4ff558"
+    },
+    {
+      "path": "focused5-pre-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "focused5-pre-final.stdout",
+      "bytes": 6739,
+      "sha256": "6ee3f09bd394fa6589cddef2d09ecfb54cf166f859932efad5800aa32bb44bd8"
+    },
+    {
+      "path": "focused5-runtime.json",
+      "bytes": 1047,
+      "sha256": "516c8195aa23c414207eff788f4b120c1e2b308b8ecf7c6341e2c1ae494e3d89"
+    },
+    {
+      "path": "focused5.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "focused5.stdout",
+      "bytes": 7918,
+      "sha256": "3275ced9463af242befb71359d8a7825daec07439c992b09faae54f37f713ef6"
+    }
+  ]
+}

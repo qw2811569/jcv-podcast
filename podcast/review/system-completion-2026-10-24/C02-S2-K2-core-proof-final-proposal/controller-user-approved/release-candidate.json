@@ -1,0 +1,36 @@
+{
+  "schema": "K2-core-user-approved-submit-release-candidate/v1",
+  "at": "2026-10-24T18:55:03.955014+00:00",
+  "decision": "READY_FOR_ROOT_EXACT_REVIEW_NO_SUBMIT_RELEASE_GRANTED_HERE",
+  "user_approved_Core_scope": true,
+  "Root_seed_created_and_readback": true,
+  "Root_submit_release_pending": true,
+  "Cloud_environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/calendar-core-proof-final-20261025",
+  "seed": "21211305270c9a3e7e13602bc04903e27f53b554",
+  "tree": "06b1dc59287794168869ce8227c48c079bf2a98c",
+  "parent": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "actual_full_UTF8_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/actual-author-prompt.md",
+    "sha256": "17630cf3d48bf997d67e02f0cfe6c6a0dde00bad63952d439ddd9fc847c1550d",
+    "UTF8_bytes": 85626,
+    "unicode_codepoints": 73722,
+    "UTF16_units": 73722,
+    "UTF8_limit_margin": 39374,
+    "unicode_limit_margin": 25278,
+    "UTF16_limit_margin": 25278,
+    "native131071_margin": 45445,
+    "all_three_preflight_gates_PASS": true
+  },
+  "submission_must_pass_complete_prompt_string_not_filepointer": true,
+  "attempts": 1,
+  "preflight": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/dispatch-preflight.json",
+    "bytes": 9914,
+    "sha256": "6deda6b6c57c585440a61362ba77d67b6292162a2d419c2d6e094fe11eaa9539"
+  },
+  "single_user_approved_4dev_2final_1Pi": true,
+  "native_char_and_UTF8_all_gates_PASS": true,
+  "source_acceptance_or_fullDone": false,
+  "controller_has_not_submitted": true
+}

@@ -1,0 +1,509 @@
+{
+  "producer": {
+    "status": "WRITTEN",
+    "descriptor": {
+      "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+      "binding_ref": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8"
+      },
+      "view_generation": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c"
+    },
+    "reused": false,
+    "bound_at": "2026-10-24T14:26:41.813+00:00"
+  },
+  "request_ref": {
+    "path": "requests/ep68.json",
+    "bytes": 2189,
+    "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+  },
+  "artifacts": [
+    {
+      "name": "normal-import.json",
+      "value": {
+        "contract": "calendar-source-normal-import/v1",
+        "entry": "NORMAL_SOURCE_ONLY",
+        "extraction_ref": {
+          "bytes": 183535,
+          "path": "input/receipts/extraction-audit.json",
+          "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+        },
+        "imported_at": "2026-10-24T14:26:41.813+00:00",
+        "inputs": {
+          "annual": {
+            "bytes": 3774,
+            "path": "input/official/annual.json",
+            "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+          },
+          "tpex_raw": {
+            "bytes": 703,
+            "path": "input/official/tpex.json",
+            "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+          },
+          "tpex_text": {
+            "bytes": 470,
+            "path": "input/official/tpex.html",
+            "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+          },
+          "twse_raw": {
+            "bytes": 113085,
+            "path": "input/official/twse.pdf",
+            "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+          },
+          "twse_text": {
+            "bytes": 363,
+            "path": "input/official/twse.txt",
+            "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+          }
+        },
+        "retrieval_ref": {
+          "bytes": 1903,
+          "path": "input/receipts/direct-readback.json",
+          "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+        }
+      },
+      "raw_base64": "ewogICJjb250cmFjdCI6ICJjYWxlbmRhci1zb3VyY2Utbm9ybWFsLWltcG9ydC92MSIsCiAgImVudHJ5IjogIk5PUk1BTF9TT1VSQ0VfT05MWSIsCiAgImV4dHJhY3Rpb25fcmVmIjogewogICAgImJ5dGVzIjogMTgzNTM1LAogICAgInBhdGgiOiAiaW5wdXQvcmVjZWlwdHMvZXh0cmFjdGlvbi1hdWRpdC5qc29uIiwKICAgICJzaGEyNTYiOiAiYmEyNGI0MDFkMDU5MTY2OTA0MGU0ODVlM2M5ODYwMTRjMjNmOTc5NmVkNDI0MzE1MjY0Njc4ZDI2ZDBhMTU5ZSIKICB9LAogICJpbXBvcnRlZF9hdCI6ICIyMDI2LTEwLTI0VDE0OjI2OjQxLjgxMyswMDowMCIsCiAgImlucHV0cyI6IHsKICAgICJhbm51YWwiOiB7CiAgICAgICJieXRlcyI6IDM3NzQsCiAgICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL2FubnVhbC5qc29uIiwKICAgICAgInNoYTI1NiI6ICI3NjQ0YzFhOGFmNzg0YzA5ZjU0NjcwZmQ3NDEzZjUzNmIxM2ViNzZjNTRkNjU4MDU4ZTg4NzNkMWFlZTMyMTE3IgogICAgfSwKICAgICJ0cGV4X3JhdyI6IHsKICAgICAgImJ5dGVzIjogNzAzLAogICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC90cGV4Lmpzb24iLAogICAgICAic2hhMjU2IjogIjVmNGYwNmRiZTI3YTFiZjVjNGNmODczMWRkYTM1YWQyOWUxNWExMzM4ZThjZjNlMjNjZWYxNWY1M2QwYmMyMjAiCiAgICB9LAogICAgInRwZXhfdGV4dCI6IHsKICAgICAgImJ5dGVzIjogNDcwLAogICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC90cGV4Lmh0bWwiLAogICAgICAic2hhMjU2IjogIjkxMzJmZjIwYThhYTU2OTBiZDc0ODkzMTk3NmYyNjEyYWY4M2VlNzBhZDkxZGM5MTJlMjU1ZmVkMTY5NzFhYTEiCiAgICB9LAogICAgInR3c2VfcmF3IjogewogICAgICAiYnl0ZXMiOiAxMTMwODUsCiAgICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL3R3c2UucGRmIiwKICAgICAgInNoYTI1NiI6ICIwN2NkYjg2NjNiMzZhZDZhODlmNDU2OGZkNjUzZjZiZGI4YzI2OTlhZjYwNzgxMTg3YzFkOGU3NzI3OWNiZDVmIgogICAgfSwKICAgICJ0d3NlX3RleHQiOiB7CiAgICAgICJieXRlcyI6IDM2MywKICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHdzZS50eHQiLAogICAgICAic2hhMjU2IjogIjdhYTFjZjAxYjg0NWI4NjkxMGQ0ZTM5MWU1MDU3OGJmNTg3MTI1MDI2MTI2M2VhOTdmMDM3OTUxZDJmNDUzZjciCiAgICB9CiAgfSwKICAicmV0cmlldmFsX3JlZiI6IHsKICAgICJieXRlcyI6IDE5MDMsCiAgICAicGF0aCI6ICJpbnB1dC9yZWNlaXB0cy9kaXJlY3QtcmVhZGJhY2suanNvbiIsCiAgICAic2hhMjU2IjogIjg5ZjZmYzJiM2VkNjZiN2Q3NzJkY2I3ZjAzOWY4OTNkNmFhNDkxY2I4NzNlYzNhOGY1NDBjOTY4NjBhN2YxMTkiCiAgfQp9Cg==",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/normal-import.json",
+        "bytes": 1366,
+        "sha256": "cb7637b75301d021fd9effe0a1fa2d158bc7fc0830021cbd2b90ef4319c9e0cd"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/normal-import.json",
+        "bytes": 1366,
+        "sha256": "cb7637b75301d021fd9effe0a1fa2d158bc7fc0830021cbd2b90ef4319c9e0cd",
+        "device": "27",
+        "inode": "533062",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533062"
+    },
+    {
+      "name": "profile-adoption.json",
+      "value": {
+        "adopted_at": "2026-10-24T14:26:41.813+00:00",
+        "contract": "calendar-source-profile-adoption/v1",
+        "entry": "NORMAL_ENGINEERING_ADOPTION",
+        "import_ref": {
+          "bytes": 1366,
+          "path": "data/calendar-source-bindings/ep68/normal-import.json",
+          "sha256": "cb7637b75301d021fd9effe0a1fa2d158bc7fc0830021cbd2b90ef4319c9e0cd"
+        },
+        "inputs": {
+          "annual": {
+            "bytes": 3774,
+            "path": "input/official/annual.json",
+            "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+          },
+          "tpex_raw": {
+            "bytes": 703,
+            "path": "input/official/tpex.json",
+            "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+          },
+          "tpex_text": {
+            "bytes": 470,
+            "path": "input/official/tpex.html",
+            "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+          },
+          "twse_raw": {
+            "bytes": 113085,
+            "path": "input/official/twse.pdf",
+            "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+          },
+          "twse_text": {
+            "bytes": 363,
+            "path": "input/official/twse.txt",
+            "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+          }
+        },
+        "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "profile_contract_ref": {
+          "bytes": 12174,
+          "path": "review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+          "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+        }
+      },
+      "raw_base64": "ewogICJhZG9wdGVkX2F0IjogIjIwMjYtMTAtMjRUMTQ6MjY6NDEuODEzKzAwOjAwIiwKICAiY29udHJhY3QiOiAiY2FsZW5kYXItc291cmNlLXByb2ZpbGUtYWRvcHRpb24vdjEiLAogICJlbnRyeSI6ICJOT1JNQUxfRU5HSU5FRVJJTkdfQURPUFRJT04iLAogICJpbXBvcnRfcmVmIjogewogICAgImJ5dGVzIjogMTM2NiwKICAgICJwYXRoIjogImRhdGEvY2FsZW5kYXItc291cmNlLWJpbmRpbmdzL2VwNjgvbm9ybWFsLWltcG9ydC5qc29uIiwKICAgICJzaGEyNTYiOiAiY2I3NjM3Yjc1MzAxZDAyMWZkOWVmZmUwYTFmYTJkMTU4YmM3ZmMwODMwMDIxY2JkMmI5MGVmNDMxOWM5ZTBjZCIKICB9LAogICJpbnB1dHMiOiB7CiAgICAiYW5udWFsIjogewogICAgICAiYnl0ZXMiOiAzNzc0LAogICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC9hbm51YWwuanNvbiIsCiAgICAgICJzaGEyNTYiOiAiNzY0NGMxYThhZjc4NGMwOWY1NDY3MGZkNzQxM2Y1MzZiMTNlYjc2YzU0ZDY1ODA1OGU4ODczZDFhZWUzMjExNyIKICAgIH0sCiAgICAidHBleF9yYXciOiB7CiAgICAgICJieXRlcyI6IDcwMywKICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHBleC5qc29uIiwKICAgICAgInNoYTI1NiI6ICI1ZjRmMDZkYmUyN2ExYmY1YzRjZjg3MzFkZGEzNWFkMjllMTVhMTMzOGU4Y2YzZTIzY2VmMTVmNTNkMGJjMjIwIgogICAgfSwKICAgICJ0cGV4X3RleHQiOiB7CiAgICAgICJieXRlcyI6IDQ3MCwKICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHBleC5odG1sIiwKICAgICAgInNoYTI1NiI6ICI5MTMyZmYyMGE4YWE1NjkwYmQ3NDg5MzE5NzZmMjYxMmFmODNlZTcwYWQ5MWRjOTEyZTI1NWZlZDE2OTcxYWExIgogICAgfSwKICAgICJ0d3NlX3JhdyI6IHsKICAgICAgImJ5dGVzIjogMTEzMDg1LAogICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC90d3NlLnBkZiIsCiAgICAgICJzaGEyNTYiOiAiMDdjZGI4NjYzYjM2YWQ2YTg5ZjQ1NjhmZDY1M2Y2YmRiOGMyNjk5YWY2MDc4MTE4N2MxZDhlNzcyNzljYmQ1ZiIKICAgIH0sCiAgICAidHdzZV90ZXh0IjogewogICAgICAiYnl0ZXMiOiAzNjMsCiAgICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL3R3c2UudHh0IiwKICAgICAgInNoYTI1NiI6ICI3YWExY2YwMWI4NDViODY5MTBkNGUzOTFlNTA1NzhiZjU4NzEyNTAyNjEyNjNlYTk3ZjAzNzk1MWQyZjQ1M2Y3IgogICAgfQogIH0sCiAgInByb2ZpbGUiOiAiVFdTRV9DQUxFTkRBUl9ZRUFSX1ZJRVdfS05PV05fRVhDRVBUSU9OUy92MSIsCiAgInByb2ZpbGVfY29udHJhY3RfcmVmIjogewogICAgImJ5dGVzIjogMTIxNzQsCiAgICAicGF0aCI6ICJyZXZpZXcvc3lzdGVtLWNvbXBsZXRpb24tMjAyNi0xMC0yNC9DMDItUzItZm9yd2FyZC1wcm9maWxlLWNsYXJpZmljYXRpb24vY2xhcmlmaWNhdGlvbi5tZCIsCiAgICAic2hhMjU2IjogImMzZmNjMTMxZDJlNzBlYmY1ZDc1NGU2NTdlMGE1NmU0ZDY4OTMxNTU5YWUxMWZiMTY3OTViYmMzZmY1MjExYmYiCiAgfQp9Cg==",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+        "bytes": 1510,
+        "sha256": "f87ff08bb6b3d1ad1cdd4a4c8c9bd6f438a6a4e01ea3540b8091055ab53d1467"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+        "bytes": 1510,
+        "sha256": "f87ff08bb6b3d1ad1cdd4a4c8c9bd6f438a6a4e01ea3540b8091055ab53d1467",
+        "device": "27",
+        "inode": "533063",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533063"
+    },
+    {
+      "name": "registry-snapshot.json",
+      "value": {
+        "schema_version": 1,
+        "active_episode": "ep68",
+        "episodes": {
+          "ep68": {
+            "episode": 68,
+            "air_date": "2026-10-30",
+            "weekday": "fri",
+            "slot_type": "fri",
+            "previous_published_episode": "ep67",
+            "status": "planned",
+            "exception": null
+          }
+        }
+      },
+      "raw_base64": "ewogICJzY2hlbWFfdmVyc2lvbiI6IDEsCiAgImFjdGl2ZV9lcGlzb2RlIjogImVwNjgiLAogICJlcGlzb2RlcyI6IHsKICAgICJlcDY4IjogewogICAgICAiZXBpc29kZSI6IDY4LAogICAgICAiYWlyX2RhdGUiOiAiMjAyNi0xMC0zMCIsCiAgICAgICJ3ZWVrZGF5IjogImZyaSIsCiAgICAgICJzbG90X3R5cGUiOiAiZnJpIiwKICAgICAgInByZXZpb3VzX3B1Ymxpc2hlZF9lcGlzb2RlIjogImVwNjciLAogICAgICAic3RhdHVzIjogInBsYW5uZWQiLAogICAgICAiZXhjZXB0aW9uIjogbnVsbAogICAgfQogIH0KfQo=",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+        "bytes": 293,
+        "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+        "bytes": 293,
+        "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+        "device": "27",
+        "inode": "533065",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533065"
+    },
+    {
+      "name": "year-view.json",
+      "value": {
+        "annual_ref": {
+          "bytes": 3774,
+          "path": "input/official/annual.json",
+          "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+        },
+        "contract": "closure-bundle/v3",
+        "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+        "exceptions": [
+          {
+            "closure": "FULL_DAY",
+            "date": "2026-10-23",
+            "sources": [
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "f87ff08bb6b3d1ad1cdd4a4c8c9bd6f438a6a4e01ea3540b8091055ab53d1467"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "PDF.js extraction reused from pinned audit",
+                  "record_id": "twse_pdf",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "8a8216d6a0fa351b01a1638507a10203",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "cb7637b75301d021fd9effe0a1fa2d158bc7fc0830021cbd2b90ef4319c9e0cd"
+                },
+                "issuer": "Taiwan Stock Exchange",
+                "market": "twse",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 113085,
+                  "path": "input/official/twse.pdf",
+                  "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+                },
+                "retrieval": {
+                  "market": "twse",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TWSE_CLOSURE_PDF",
+                "text_ref": {
+                  "bytes": 363,
+                  "path": "input/official/twse.txt",
+                  "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+                },
+                "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+              },
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "f87ff08bb6b3d1ad1cdd4a4c8c9bd6f438a6a4e01ea3540b8091055ab53d1467"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "UTF8 JSON data.content",
+                  "record_id": "tpex_detail",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "23117",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "cb7637b75301d021fd9effe0a1fa2d158bc7fc0830021cbd2b90ef4319c9e0cd"
+                },
+                "issuer": "Taipei Exchange",
+                "market": "tpex",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 703,
+                  "path": "input/official/tpex.json",
+                  "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+                },
+                "retrieval": {
+                  "market": "tpex",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TPEX_CLOSURE_JSON",
+                "text_ref": {
+                  "bytes": 470,
+                  "path": "input/official/tpex.html",
+                  "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+                },
+                "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+              }
+            ]
+          }
+        ],
+        "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "scope": {
+          "calendar_year": 2026,
+          "from": "2026-01-01",
+          "market": "TWSE",
+          "through": "2026-12-31"
+        },
+        "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+      },
+      "raw_base64": "ewogICJhbm51YWxfcmVmIjogewogICAgImJ5dGVzIjogMzc3NCwKICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL2FubnVhbC5qc29uIiwKICAgICJzaGEyNTYiOiAiNzY0NGMxYThhZjc4NGMwOWY1NDY3MGZkNzQxM2Y1MzZiMTNlYjc2YzU0ZDY1ODA1OGU4ODczZDFhZWUzMjExNyIKICB9LAogICJjb250cmFjdCI6ICJjbG9zdXJlLWJ1bmRsZS92MyIsCiAgImV4Y2VwdGlvbl9pbnZlbnRvcnkiOiAiRVhQTElDSVRfS05PV05fRkFDVFNfTk9UX0ZVVFVSRV9DT01QTEVURU5FU1MiLAogICJleGNlcHRpb25zIjogWwogICAgewogICAgICAiY2xvc3VyZSI6ICJGVUxMX0RBWSIsCiAgICAgICJkYXRlIjogIjIwMjYtMTAtMjMiLAogICAgICAic291cmNlcyI6IFsKICAgICAgICB7CiAgICAgICAgICAiYWRvcHRpb25fcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiAxNTEwLAogICAgICAgICAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L3Byb2ZpbGUtYWRvcHRpb24uanNvbiIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiZjg3ZmYwOGJiNmIzZDFhZDFjZGQ0YTRjOGM5YmQ2ZjQzOGE2YTRlMDFlYTM1NDBiODA5MTA1NWFiNTNkMTQ2NyIKICAgICAgICAgIH0sCiAgICAgICAgICAiYWZmZWN0ZWRfZGF0ZSI6ICIyMDI2LTEwLTIzIiwKICAgICAgICAgICJleHRyYWN0aW9uIjogewogICAgICAgICAgICAibWV0aG9kIjogIlBERi5qcyBleHRyYWN0aW9uIHJldXNlZCBmcm9tIHBpbm5lZCBhdWRpdCIsCiAgICAgICAgICAgICJyZWNvcmRfaWQiOiAidHdzZV9wZGYiLAogICAgICAgICAgICAicmVmIjogewogICAgICAgICAgICAgICJieXRlcyI6IDE4MzUzNSwKICAgICAgICAgICAgICAicGF0aCI6ICJpbnB1dC9yZWNlaXB0cy9leHRyYWN0aW9uLWF1ZGl0Lmpzb24iLAogICAgICAgICAgICAgICJzaGEyNTYiOiAiYmEyNGI0MDFkMDU5MTY2OTA0MGU0ODVlM2M5ODYwMTRjMjNmOTc5NmVkNDI0MzE1MjY0Njc4ZDI2ZDBhMTU5ZSIKICAgICAgICAgICAgfQogICAgICAgICAgfSwKICAgICAgICAgICJpZCI6ICI4YTgyMTZkNmEwZmEzNTFiMDFhMTYzODUwN2ExMDIwMyIsCiAgICAgICAgICAiaW1wb3J0X3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMTM2NiwKICAgICAgICAgICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OC9ub3JtYWwtaW1wb3J0Lmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogImNiNzYzN2I3NTMwMWQwMjFmZDllZmZlMGExZmEyZDE1OGJjN2ZjMDgzMDAyMWNiZDJiOTBlZjQzMTljOWUwY2QiCiAgICAgICAgICB9LAogICAgICAgICAgImlzc3VlciI6ICJUYWl3YW4gU3RvY2sgRXhjaGFuZ2UiLAogICAgICAgICAgIm1hcmtldCI6ICJ0d3NlIiwKICAgICAgICAgICJwdWJsaXNoZWQiOiB7CiAgICAgICAgICAgICJhdCI6IG51bGwsCiAgICAgICAgICAgICJkYXRlIjogIjIwMjYtMTAtMjIiLAogICAgICAgICAgICAicHJlY2lzaW9uIjogImRhdGUiCiAgICAgICAgICB9LAogICAgICAgICAgInJhd19yZWYiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDExMzA4NSwKICAgICAgICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHdzZS5wZGYiLAogICAgICAgICAgICAic2hhMjU2IjogIjA3Y2RiODY2M2IzNmFkNmE4OWY0NTY4ZmQ2NTNmNmJkYjhjMjY5OWFmNjA3ODExODdjMWQ4ZTc3Mjc5Y2JkNWYiCiAgICAgICAgICB9LAogICAgICAgICAgInJldHJpZXZhbCI6IHsKICAgICAgICAgICAgIm1hcmtldCI6ICJ0d3NlIiwKICAgICAgICAgICAgInJlZiI6IHsKICAgICAgICAgICAgICAiYnl0ZXMiOiAxOTAzLAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2RpcmVjdC1yZWFkYmFjay5qc29uIiwKICAgICAgICAgICAgICAic2hhMjU2IjogIjg5ZjZmYzJiM2VkNjZiN2Q3NzJkY2I3ZjAzOWY4OTNkNmFhNDkxY2I4NzNlYzNhOGY1NDBjOTY4NjBhN2YxMTkiCiAgICAgICAgICAgIH0KICAgICAgICAgIH0sCiAgICAgICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTAtMjRUMDE6NTU6MDAuODQ0NjY3KzAwOjAwIiwKICAgICAgICAgICJzY29wZSI6ICJGVUxMX0RBWSIsCiAgICAgICAgICAic291cmNlX3R5cGUiOiAiVFdTRV9DTE9TVVJFX1BERiIsCiAgICAgICAgICAidGV4dF9yZWYiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDM2MywKICAgICAgICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHdzZS50eHQiLAogICAgICAgICAgICAic2hhMjU2IjogIjdhYTFjZjAxYjg0NWI4NjkxMGQ0ZTM5MWU1MDU3OGJmNTg3MTI1MDI2MTI2M2VhOTdmMDM3OTUxZDJmNDUzZjciCiAgICAgICAgICB9LAogICAgICAgICAgInVybCI6ICJodHRwczovL3d3dy50d3NlLmNvbS50dy9zdGF0aWNGaWxlcy9uZXdzL25ld3MvdHNlY25ld3MvOGE4MjE2ZDZhMGZhMzUxYjAxYTE2Mzg1MDc5NDAyMDIucGRmIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImFkb3B0aW9uX3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMTUxMCwKICAgICAgICAgICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OC9wcm9maWxlLWFkb3B0aW9uLmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogImY4N2ZmMDhiYjZiM2QxYWQxY2RkNGE0YzhjOWJkNmY0MzhhNmE0ZTAxZWEzNTQwYjgwOTEwNTVhYjUzZDE0NjciCiAgICAgICAgICB9LAogICAgICAgICAgImFmZmVjdGVkX2RhdGUiOiAiMjAyNi0xMC0yMyIsCiAgICAgICAgICAiZXh0cmFjdGlvbiI6IHsKICAgICAgICAgICAgIm1ldGhvZCI6ICJVVEY4IEpTT04gZGF0YS5jb250ZW50IiwKICAgICAgICAgICAgInJlY29yZF9pZCI6ICJ0cGV4X2RldGFpbCIsCiAgICAgICAgICAgICJyZWYiOiB7CiAgICAgICAgICAgICAgImJ5dGVzIjogMTgzNTM1LAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2V4dHJhY3Rpb24tYXVkaXQuanNvbiIsCiAgICAgICAgICAgICAgInNoYTI1NiI6ICJiYTI0YjQwMWQwNTkxNjY5MDQwZTQ4NWUzYzk4NjAxNGMyM2Y5Nzk2ZWQ0MjQzMTUyNjQ2NzhkMjZkMGExNTllIgogICAgICAgICAgICB9CiAgICAgICAgICB9LAogICAgICAgICAgImlkIjogIjIzMTE3IiwKICAgICAgICAgICJpbXBvcnRfcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiAxMzY2LAogICAgICAgICAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L25vcm1hbC1pbXBvcnQuanNvbiIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiY2I3NjM3Yjc1MzAxZDAyMWZkOWVmZmUwYTFmYTJkMTU4YmM3ZmMwODMwMDIxY2JkMmI5MGVmNDMxOWM5ZTBjZCIKICAgICAgICAgIH0sCiAgICAgICAgICAiaXNzdWVyIjogIlRhaXBlaSBFeGNoYW5nZSIsCiAgICAgICAgICAibWFya2V0IjogInRwZXgiLAogICAgICAgICAgInB1Ymxpc2hlZCI6IHsKICAgICAgICAgICAgImF0IjogbnVsbCwKICAgICAgICAgICAgImRhdGUiOiAiMjAyNi0xMC0yMiIsCiAgICAgICAgICAgICJwcmVjaXNpb24iOiAiZGF0ZSIKICAgICAgICAgIH0sCiAgICAgICAgICAicmF3X3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogNzAzLAogICAgICAgICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC90cGV4Lmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogIjVmNGYwNmRiZTI3YTFiZjVjNGNmODczMWRkYTM1YWQyOWUxNWExMzM4ZThjZjNlMjNjZWYxNWY1M2QwYmMyMjAiCiAgICAgICAgICB9LAogICAgICAgICAgInJldHJpZXZhbCI6IHsKICAgICAgICAgICAgIm1hcmtldCI6ICJ0cGV4IiwKICAgICAgICAgICAgInJlZiI6IHsKICAgICAgICAgICAgICAiYnl0ZXMiOiAxOTAzLAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2RpcmVjdC1yZWFkYmFjay5qc29uIiwKICAgICAgICAgICAgICAic2hhMjU2IjogIjg5ZjZmYzJiM2VkNjZiN2Q3NzJkY2I3ZjAzOWY4OTNkNmFhNDkxY2I4NzNlYzNhOGY1NDBjOTY4NjBhN2YxMTkiCiAgICAgICAgICAgIH0KICAgICAgICAgIH0sCiAgICAgICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTAtMjRUMDE6NTQ6MDUuNDk0MTE4KzAwOjAwIiwKICAgICAgICAgICJzY29wZSI6ICJGVUxMX0RBWSIsCiAgICAgICAgICAic291cmNlX3R5cGUiOiAiVFBFWF9DTE9TVVJFX0pTT04iLAogICAgICAgICAgInRleHRfcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiA0NzAsCiAgICAgICAgICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL3RwZXguaHRtbCIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiOTEzMmZmMjBhOGFhNTY5MGJkNzQ4OTMxOTc2ZjI2MTJhZjgzZWU3MGFkOTFkYzkxMmUyNTVmZWQxNjk3MWFhMSIKICAgICAgICAgIH0sCiAgICAgICAgICAidXJsIjogImh0dHBzOi8vd3d3LnRwZXgub3JnLnR3L3d3dy96aC10dy9uZXdzL2RldGFpbD9pZD0yMzExNyIKICAgICAgICB9CiAgICAgIF0KICAgIH0KICBdLAogICJwcm9maWxlIjogIlRXU0VfQ0FMRU5EQVJfWUVBUl9WSUVXX0tOT1dOX0VYQ0VQVElPTlMvdjEiLAogICJzY29wZSI6IHsKICAgICJjYWxlbmRhcl95ZWFyIjogMjAyNiwKICAgICJmcm9tIjogIjIwMjYtMDEtMDEiLAogICAgIm1hcmtldCI6ICJUV1NFIiwKICAgICJ0aHJvdWdoIjogIjIwMjYtMTItMzEiCiAgfSwKICAic291cmNlX2FzX29mIjogIjIwMjYtMTAtMjRUMDE6NTg6NTIuNTI1NTc3KzAwOjAwIgp9Cg==",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "bytes": 4702,
+        "sha256": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c",
+        "device": "27",
+        "inode": "533064",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533064"
+    },
+    {
+      "name": "binding.json",
+      "value": {
+        "authority_refs": [
+          {
+            "bytes": 1404,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+            "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+          },
+          {
+            "bytes": 1336,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+            "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+          }
+        ],
+        "bound_at": "2026-10-24T14:26:41.813+00:00",
+        "contract": "episode-calendar-source-binding/v1",
+        "episode": "ep68",
+        "policy_ref": {
+          "bytes": 2156,
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "previous_binding_ref": null,
+        "purpose": "FORWARD_ISSUANCE",
+        "registry_air_date": "2026-10-30",
+        "registry_ref": {
+          "bytes": 293,
+          "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+          "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+        },
+        "required_calendar_range": {
+          "from": "2026-10-26",
+          "through": "2026-11-06"
+        },
+        "selection_date": "2026-10-30",
+        "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+        "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "view_ref": {
+          "bytes": 4702,
+          "path": "data/calendar-source-bindings/ep68/year-view.json",
+          "sha256": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c"
+        }
+      },
+      "raw_base64": "ewogICJhdXRob3JpdHlfcmVmcyI6IFsKICAgIHsKICAgICAgImJ5dGVzIjogMTQwNCwKICAgICAgInBhdGgiOiAiZGF0YS9zdHJhdGVneS1ldmFsdWF0aW9uL3Jlc2VhcmNoLW1haW5saW5lLXNoYWRvdy12Mi1hbWVuZG1lbnQtYXV0aG9yaXR5LTIwMjYtMDktMjUuanNvbiIsCiAgICAgICJzaGEyNTYiOiAiZDVlNDA1NGYzMTcyM2QwYzhjMmY3OGYwM2E2NTM1YjhmMWUyMzQzYjMxNDNmZWQ3MmI0ZjE2MDVjYzk1ZTNkMSIKICAgIH0sCiAgICB7CiAgICAgICJieXRlcyI6IDEzMzYsCiAgICAgICJwYXRoIjogImRhdGEvc3RyYXRlZ3ktZXZhbHVhdGlvbi9yZXNlYXJjaC1tYWlubGluZS1zaGFkb3ctdjMtYW1lbmRtZW50LWF1dGhvcml0eS0yMDI2LTA5LTI2Lmpzb24iLAogICAgICAic2hhMjU2IjogImRjYmM3YzU0NjBjMjVhMmU3NzQ4NWE2ZGVhZTMxNzBlMzY5YzRiOGY5YWFhMGVlNzNiOGQyYWQ1MDJhZWFkYjEiCiAgICB9CiAgXSwKICAiYm91bmRfYXQiOiAiMjAyNi0xMC0yNFQxNDoyNjo0MS44MTMrMDA6MDAiLAogICJjb250cmFjdCI6ICJlcGlzb2RlLWNhbGVuZGFyLXNvdXJjZS1iaW5kaW5nL3YxIiwKICAiZXBpc29kZSI6ICJlcDY4IiwKICAicG9saWN5X3JlZiI6IHsKICAgICJieXRlcyI6IDIxNTYsCiAgICAicGF0aCI6ICJkYXRhL3N0cmF0ZWd5LWV2YWx1YXRpb24vcmVzZWFyY2gtbWFpbmxpbmUtc2hhZG93LXBvbGljeS12My5qc29uIiwKICAgICJzaGEyNTYiOiAiMTdkMmYyMjZiMTIxYzIzMzYwYzZiODE4YWRlY2I0YmEyOGY3NzhlYjExOGQ0MDdmOWQ0MjU2ZjM3MjY0ZGI4NCIKICB9LAogICJwcmV2aW91c19iaW5kaW5nX3JlZiI6IG51bGwsCiAgInB1cnBvc2UiOiAiRk9SV0FSRF9JU1NVQU5DRSIsCiAgInJlZ2lzdHJ5X2Fpcl9kYXRlIjogIjIwMjYtMTAtMzAiLAogICJyZWdpc3RyeV9yZWYiOiB7CiAgICAiYnl0ZXMiOiAyOTMsCiAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L3JlZ2lzdHJ5LXNuYXBzaG90Lmpzb24iLAogICAgInNoYTI1NiI6ICJmMDMwOWQ1NDU2ZDVmNDczZTE3M2MwOGY5NWI5N2ZmZTYyZjdlYmNlNTQ3NmJkZjdmM2U0OTdkYTU2MTRlNTc2IgogIH0sCiAgInJlcXVpcmVkX2NhbGVuZGFyX3JhbmdlIjogewogICAgImZyb20iOiAiMjAyNi0xMC0yNiIsCiAgICAidGhyb3VnaCI6ICIyMDI2LTExLTA2IgogIH0sCiAgInNlbGVjdGlvbl9kYXRlIjogIjIwMjYtMTAtMzAiLAogICJzb3VyY2VfY3V0b2ZmX2F0IjogIjIwMjYtMTAtMzBUMjA6MDA6MDArMDg6MDAiLAogICJzb3VyY2VfcHJvZmlsZSI6ICJUV1NFX0NBTEVOREFSX1lFQVJfVklFV19LTk9XTl9FWENFUFRJT05TL3YxIiwKICAidmlld19yZWYiOiB7CiAgICAiYnl0ZXMiOiA0NzAyLAogICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OC95ZWFyLXZpZXcuanNvbiIsCiAgICAic2hhMjU2IjogImVjNWYzMTAzYmI2ZDg0YzdjYzg5NWM0NDg2YTY4YzY4OWFmYjRhZjZmYjVmMzkwMDhjYTJhOTM4YzkxM2FiMWMiCiAgfQp9Cg==",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/binding.json",
+        "bytes": 1525,
+        "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8",
+        "device": "27",
+        "inode": "533066",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533066"
+    },
+    {
+      "name": "intent.json",
+      "value": {
+        "binding_ref": {
+          "bytes": 1525,
+          "path": "data/calendar-source-bindings/ep68/binding.json",
+          "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8"
+        },
+        "contract": "calendar-source-binding-intent/v1",
+        "episode": "ep68",
+        "request_path": "requests/ep68.json",
+        "request_sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5"
+      },
+      "raw_base64": "ewogICJiaW5kaW5nX3JlZiI6IHsKICAgICJieXRlcyI6IDE1MjUsCiAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L2JpbmRpbmcuanNvbiIsCiAgICAic2hhMjU2IjogIjhhZjVhYzhhODNiYWY1MzZmYWMxNTA4MTJmOTlmZDI5OTcwODhlZmVkYTM5ZGNjYjdlMWVlODI0NmQwZWE1YTgiCiAgfSwKICAiY29udHJhY3QiOiAiY2FsZW5kYXItc291cmNlLWJpbmRpbmctaW50ZW50L3YxIiwKICAiZXBpc29kZSI6ICJlcDY4IiwKICAicmVxdWVzdF9wYXRoIjogInJlcXVlc3RzL2VwNjguanNvbiIsCiAgInJlcXVlc3Rfc2hhMjU2IjogIjA2ODJmODc5ZmQ5MjNkYTA0Mjg1ZTg2MjE4MTk2ZTA2ZWM4MTg1NDNkYzJlMjdiYTk3M2RjZmYwZmMzYTI3YTUiCn0K",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/intent.json",
+        "bytes": 390,
+        "sha256": "597ce49b883737d36f37a46aa45af4d580be3ebaa9e3242a103fae642ed45f6f"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/intent.json",
+        "bytes": 390,
+        "sha256": "597ce49b883737d36f37a46aa45af4d580be3ebaa9e3242a103fae642ed45f6f",
+        "device": "27",
+        "inode": "533067",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533067"
+    },
+    {
+      "name": "pin.json",
+      "value": {
+        "binding_ref": {
+          "bytes": 1525,
+          "path": "data/calendar-source-bindings/ep68/binding.json",
+          "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8"
+        },
+        "contract": "calendar-source-binding-pin/v1",
+        "episode": "ep68",
+        "view_generation": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c"
+      },
+      "raw_base64": "ewogICJiaW5kaW5nX3JlZiI6IHsKICAgICJieXRlcyI6IDE1MjUsCiAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L2JpbmRpbmcuanNvbiIsCiAgICAic2hhMjU2IjogIjhhZjVhYzhhODNiYWY1MzZmYWMxNTA4MTJmOTlmZDI5OTcwODhlZmVkYTM5ZGNjYjdlMWVlODI0NmQwZWE1YTgiCiAgfSwKICAiY29udHJhY3QiOiAiY2FsZW5kYXItc291cmNlLWJpbmRpbmctcGluL3YxIiwKICAiZXBpc29kZSI6ICJlcDY4IiwKICAidmlld19nZW5lcmF0aW9uIjogImVjNWYzMTAzYmI2ZDg0YzdjYzg5NWM0NDg2YTY4YzY4OWFmYjRhZjZmYjVmMzkwMDhjYTJhOTM4YzkxM2FiMWMiCn0K",
+      "ref": {
+        "path": "data/calendar-source-bindings/ep68/pin.json",
+        "bytes": 348,
+        "sha256": "8e9b84097eff7cdaaa1ce22ac054e515f79d4e3beb01ebc81dd34dd7fa1db12b"
+      },
+      "pin": {
+        "path": "data/calendar-source-bindings/ep68/pin.json",
+        "bytes": 348,
+        "sha256": "8e9b84097eff7cdaaa1ce22ac054e515f79d4e3beb01ebc81dd34dd7fa1db12b",
+        "device": "27",
+        "inode": "533068",
+        "nlink": 1,
+        "missing": false
+      },
+      "device": "27",
+      "inode": "533068"
+    }
+  ],
+  "inputs": {
+    "annual": {
+      "path": "input/official/annual.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    "twse_raw": {
+      "path": "input/official/twse.pdf",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+    },
+    "twse_text": {
+      "path": "input/official/twse.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+    },
+    "tpex_raw": {
+      "path": "input/official/tpex.json",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+    },
+    "tpex_text": {
+      "path": "input/official/tpex.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+    }
+  },
+  "retrieval_ref": {
+    "path": "input/receipts/direct-readback.json",
+    "bytes": 1903,
+    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+  },
+  "extraction_ref": {
+    "path": "input/receipts/extraction-audit.json",
+    "bytes": 183535,
+    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+  },
+  "policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "bytes": 2156,
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "authority_refs": [
+    {
+      "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+    },
+    {
+      "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+    }
+  ]
+}

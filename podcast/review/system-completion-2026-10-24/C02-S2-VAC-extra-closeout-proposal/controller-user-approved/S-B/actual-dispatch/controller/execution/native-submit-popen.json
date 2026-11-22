@@ -1,0 +1,18 @@
+{
+  "argv_file": "native-submit-argv.json",
+  "argv_prefix": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/s2-vabc-owner-extra-20261025",
+    "--attempts",
+    "1"
+  ],
+  "pid": 1165770,
+  "start_utc": "2026-10-24T20:55:15.613399+00:00",
+  "start_ns": 1792875315613424040,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024"
+}

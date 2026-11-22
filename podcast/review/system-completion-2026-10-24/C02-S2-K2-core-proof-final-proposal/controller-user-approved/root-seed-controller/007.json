@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "show-ref",
+    "--verify",
+    "refs/heads/p3/calendar-core-proof-final-20261025"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3840497,
+  "start_utc": "2026-10-24T18:41:31.952637+00:00",
+  "start_ns": 1792867291952652432,
+  "end_utc": "2026-10-24T18:41:31.959151+00:00",
+  "end_ns": 1792867291959172779,
+  "exit": 128,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 76,
+  "stderr_sha256": "16d0f5b346c4b553809186847b94aef85b1bdbe08aceabe92aa559d9c26ca3f6",
+  "temporary_index_only": false
+}

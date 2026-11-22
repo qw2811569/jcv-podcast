@@ -1,0 +1,76 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+  "expected_head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+  "head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+  "head_exact": true,
+  "branch": "refs/heads/p3/calendar-fresh-s1-review-20261024",
+  "branch_ref_head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "git_dir": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-fresh-s1-review-20261024",
+  "git_admin_pointer": "gitdir: /home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-fresh-s1-review-20261024",
+  "status": {
+    "porcelain_entries": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "untracked_leaves": 0,
+    "ignored_leaves": 0
+  },
+  "tracked": {
+    "head_count": 11684,
+    "index_count": 11684,
+    "byte_exact_count": 11684,
+    "byte_exact_bytes": 901600693,
+    "modes": {
+      "100644": 11676,
+      "100755": 8
+    },
+    "streamed_actual_Git_blob_compare": true,
+    "canonical_leaf_census_sha256": "7f07510040cb636f09dce7bd442862c58cca4e90f7713cff63f2a9f74348a2fa",
+    "anomalies_count": 0,
+    "anomalies": []
+  },
+  "filesystem": {
+    "allocated_unique_inode_bytes": 934273024,
+    "apparent_including_directory_bytes": 906343955,
+    "unique_inodes": 12788,
+    "directories": 1103,
+    "leaves": 11685,
+    "untracked_nonadmin_unique_leaves": [],
+    "unique_leaf_count": 0,
+    "symlink_count": 0,
+    "symlinks": [],
+    "hardlink_count": 0,
+    "hardlink_allocated_bytes": 0,
+    "hardlinks": [],
+    "errors": []
+  },
+  "commands": {
+    "root_fresh_no_force_remove_argv": [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "worktree",
+      "remove",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+    ],
+    "restore_preserved_branch_argv": [
+      "git",
+      "--git-dir",
+      "/home/chenkuichen/app/jcv-podcast/.git",
+      "worktree",
+      "add",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "p3/calendar-fresh-s1-review-20261024"
+    ],
+    "restore_exact_detached_argv": [
+      "git",
+      "--git-dir",
+      "/home/chenkuichen/app/jcv-podcast/.git",
+      "worktree",
+      "add",
+      "--detach",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "3333a607522f625708b7eaf38a8f5399feda29cb"
+    ]
+  },
+  "seconds": 27.250050158938393
+}

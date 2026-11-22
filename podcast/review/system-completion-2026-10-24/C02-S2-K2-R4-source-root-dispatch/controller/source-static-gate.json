@@ -1,0 +1,87 @@
+{
+  "schema": "c02-k2-r4-source-static-gate/v1",
+  "at": "2026-10-24T08:15:09.175574+00:00",
+  "verdict": "SOURCE_STATIC_INCOMPLETE_PENDING_ROOT",
+  "source_accepted": false,
+  "not_Pi_verdict": true,
+  "task": "task_e_6adc6739a060832393a4fa348548eb28",
+  "candidate_tree": "0b59b426fe37715d752a23e3b00543b2524caf86",
+  "SC01": {
+    "status": "SOURCE_STATIC_COMPLETE_PENDING_TEST",
+    "finding": "Authority triples are built from raw verified against caller authority refs in this same census; raw.length exported, original P/Q wire untouched, ordered P3/P2/BASE null kept.",
+    "line": 159
+  },
+  "SC02": {
+    "status": "SOURCE_STATIC_INCOMPLETE",
+    "findings": [
+      {
+        "id": "SC02_LOCK_MKDIR",
+        "line": 88,
+        "caller_line": 224,
+        "finding": "withLock mkdirSync occurs outside any typed source boundary. consumeLeaf calls withLock directly. A source ancestor changed to a regular file after read can raise native EEXIST/ENOTDIR at mkdir before acquire/fresh. This is not actual openSync foreign-lock BUSY.",
+        "dynamic_test": false
+      },
+      {
+        "id": "SC02_LOCK_METADATA_WRITE",
+        "line": 93,
+        "finding": "Source lock metadata write and caller effect share the same primary catch; a write failure is thrown raw as primary, unlike caller errors which must preserve identity. consumeLeaf has no outer source conversion, by design. Source-write stage still requires its own typed boundary.",
+        "dynamic_test": false
+      },
+      {
+        "id": "SC02_LOST_FS_CAUSE",
+        "line": 209,
+        "finding": "refForExisting catches filesystem errors without binding/passing error and creates typed BOUND_ARTIFACT_MISSING without cause. Subsequent boundary preserves that already-typed instance, so original missing owned artifact ENOENT cause cannot be recovered.",
+        "dynamic_test": false
+      }
+    ]
+  },
+  "author_harness": {
+    "verdict": "INCOMPLETE_PROOF_NOT_PRODUCT_RED",
+    "runtime": "v22.22.2",
+    "syntax_exit": 0,
+    "focused_exit": 1,
+    "failed_at": "first SC01 order assertion",
+    "actual_lineage_order": "P3 -> P2",
+    "incorrect_expected": "caller Q list P2 -> P3",
+    "remaining_cases": "NOT_REACHED",
+    "executed_harness_bytes": "NOT_RETAINED; final submitted harness corrected after this only run",
+    "final_harness_sha256": "26cdbd9eca6ad0fcfbcae838113ccffe64d99433e1a383a5a01dfe719cc207bf"
+  },
+  "api": [
+    {
+      "path": "native-author-originals/API-CONTRACT.md",
+      "bytes": 1627,
+      "sha256": "a4a94fe4906ef0e6610041355fcada99e0eed7d7aa2b575015aa1ebdccff74a8"
+    },
+    {
+      "path": "native-author-originals/code-table.json",
+      "bytes": 811,
+      "sha256": "362f42f9c4650838dfaae2c9a6a33a01a8fec8ff41be9b6041c0d858d5abacca"
+    }
+  ],
+  "code_table": {
+    "schema": "k2-r4-source-code-table/v1",
+    "critical": true,
+    "new_or_fixed_boundaries": {
+      "ROOT_INVALID": "physical root resolution",
+      "ANNUAL_INVALID": "legacy annual parser",
+      "POLICY_INVALID": "legacy lineage load/effective-policy assertion",
+      "JSON_INVALID": "JSON decoding, including same-intent JSON",
+      "DATE_INVALID": "invalid date or clock value",
+      "LOCK_INVALID": "non-EEXIST lock acquisition or cleanup failure",
+      "BUSY": "only an existing foreign lock observed by atomic lock acquisition",
+      "SOURCE_INVALID": "otherwise-untyped source-stage exception"
+    },
+    "preservation": {
+      "already_typed": "same instance and code",
+      "caller_leaf_effect": "same thrown identity; outside source conversion",
+      "wrapped_source_error": "original error retained as cause"
+    }
+  },
+  "readonly6_exact": true,
+  "original_protected94_exact": true,
+  "controller_tests": 0,
+  "controller_focused5": false,
+  "no_source_authorship": true,
+  "no_extra_submit_Pi_or_WT": true
+}

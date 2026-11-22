@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-24T01:26:10.407922+00:00",
+  "latest": [
+    {
+      "type": "compaction",
+      "timestamp": "2026-10-24T01:25:51.635Z",
+      "role": null,
+      "stopReason": null
+    },
+    {
+      "type": "message",
+      "timestamp": "2026-10-24T01:26:00.946Z",
+      "role": "assistant",
+      "stopReason": "toolUse"
+    },
+    {
+      "type": "message",
+      "timestamp": "2026-10-24T01:26:01.094Z",
+      "role": "toolResult",
+      "stopReason": null
+    },
+    {
+      "type": "message",
+      "timestamp": "2026-10-24T01:26:09.109Z",
+      "role": "assistant",
+      "stopReason": "toolUse"
+    },
+    {
+      "type": "message",
+      "timestamp": "2026-10-24T01:26:09.286Z",
+      "role": "toolResult",
+      "stopReason": null
+    }
+  ],
+  "reports": [
+    {
+      "name": "report.md",
+      "bytes": 31809
+    }
+  ]
+}

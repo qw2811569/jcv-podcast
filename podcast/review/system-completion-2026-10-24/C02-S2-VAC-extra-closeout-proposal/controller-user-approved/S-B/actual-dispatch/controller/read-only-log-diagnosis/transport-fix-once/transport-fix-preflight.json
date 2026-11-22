@@ -1,0 +1,63 @@
+{
+  "status": "ROOT_NAMED_ONE_BOUNDED_TRANSPORT_FIX_PREPARED",
+  "old_driver": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/public-tui-readonly-driver.py",
+    "bytes": 6781,
+    "sha256": "0a585b5db209da2137b65537de5ec8bac301a843000d9e801a610777afde6eba"
+  },
+  "new_driver": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/transport-fix-once/public-tui-readonly-driver-v2.py",
+    "bytes": 8893,
+    "sha256": "d3ecce1e2efb76c6cd2e50b5780ff1e59792386a5d29818391bad730a04e4674"
+  },
+  "old_negative_kept": true,
+  "old_PTY_sources": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/controller/execution/native-detail-readback/launch-readonly-tui.py",
+      "bytes": 190,
+      "sha256": "501fbabc1632bef6f3e0a014650832f74fa49c49ba9cc5ce6c213579ecd9930f",
+      "exact_source": "import fcntl,termios,struct,os\nfcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack(\"HHHH\",60,240,0,0))\nos.execv(\"/home/chenkuichen/.local/bin/codex\",[\"/home/chenkuichen/.local/bin/codex\",\"cloud\"])\n",
+      "contains_auto_cursor_response": false
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/native-detail-readback/launch-readonly-tui.py",
+      "bytes": 190,
+      "sha256": "501fbabc1632bef6f3e0a014650832f74fa49c49ba9cc5ce6c213579ecd9930f",
+      "exact_source": "import fcntl,termios,struct,os\nfcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack(\"HHHH\",60,240,0,0))\nos.execv(\"/home/chenkuichen/.local/bin/codex\",[\"/home/chenkuichen/.local/bin/codex\",\"cloud\"])\n",
+      "contains_auto_cursor_response": false
+    }
+  ],
+  "cursor_source_boundary": "Old3line launcher relies on full terminal layer. This RAM driver supplies standard CSI6n response through its existing VT cursor coordinates; no API/endpoint added.",
+  "synthetic_cursor_fixture": {
+    "live": false,
+    "responses": [
+      "\u001b[1;1R",
+      "\u001b[12;34R"
+    ],
+    "split_query": true
+  },
+  "true_ID_title_associations": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/exact-task-association.json",
+      "bytes": 2106,
+      "sha256": "d60581d71ba01eaa0fd653f53dbea390cbcc227f5c3e1e4dc340b162016c8ea8",
+      "task_id": "task_e_6add1b37f55c8323851682c1351f7cae",
+      "exact_matches": 1,
+      "unique_title": true,
+      "title": "Execute owner-extra source/test task"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/read-only-log-diagnosis/exact-task-association.json",
+      "bytes": 2098,
+      "sha256": "96c4ad805fb7040df42a634aa598daa5b708acb7cbc8cc79847e329f82f69690",
+      "task_id": "task_e_6add10c4d46483238ac6be17033d390f",
+      "exact_matches": 1,
+      "unique_title": true,
+      "title": "Recover original R scope errors"
+    }
+  ],
+  "required_before_Enter": "exact native-list ID + unique title, and actual currently highlighted title in live TUI; no ordering-only choice",
+  "max_new_details_each_owner": 1,
+  "no_rawTTY_or_thinking_persistence": true,
+  "Pi_models_Cloud_submit_author_commands_diff_apply": 0
+}

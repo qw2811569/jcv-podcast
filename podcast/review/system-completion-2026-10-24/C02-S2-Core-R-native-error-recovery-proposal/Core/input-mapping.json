@@ -1,0 +1,622 @@
+{
+  "schema": "C02-S2-Core-R-native-error-recovery-input-mapping/v1",
+  "owner": "Core",
+  "verified_at_utc": "2026-10-24T19:52:37.390246+00:00",
+  "parent_seed": "21211305270c9a3e7e13602bc04903e27f53b554",
+  "parent_tree": "06b1dc59287794168869ce8227c48c079bf2a98c",
+  "actual_new_seed_not_guessed": null,
+  "unique_required_code_doc_input_count": 42,
+  "all_parent_pins_exact": true,
+  "inputs": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 33632,
+      "sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+      "git_blob": "bb927caf7ff7bfca9499e04acd95434b2d29ed7e"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34358,
+      "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+      "git_blob": "c2f2b046787899f1421d4c1ae321811c99559ef7"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "git_blob": "678a014cff3364b987d13ff90334c51a044dd4df"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a"
+    },
+    {
+      "path": "package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "git_blob": "b5b24f6285e64766d08b46b518624702ff26d3ae"
+    },
+    {
+      "path": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "git_blob": "31755b09dfed55e7474e317d90762f960a4b9a4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "git_blob": "24957a1448c5eef8eed4e6e08b04aa95e372f9ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "git_blob": "58b7d99fd24dd37ce7649348505a7819452f5c4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "git_blob": "0ac591a3fb2736499bea671332bf21ec7e4d3d6b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "git_blob": "246347847710f5cad165ffababc713ae207823a4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "git_blob": "df5a2901f00af62511e5345611a66b07e44a42cf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "git_blob": "556f1a405f5d8ae754f0843f7ec6cf270cdbe8f9"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 22072,
+      "sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "git_blob": "be62ffc9aa5d314d3c040495e374a9e200f0a5c5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+      "bytes": 5931,
+      "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384",
+      "git_blob": "9599c8cbb56c14e3f0f045d38ae347ec182619eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+      "bytes": 2575,
+      "sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459",
+      "git_blob": "31c4e4c0158760eec562b27abb0317f407a3aede"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+      "bytes": 685,
+      "sha256": "02d1154d9deb3e34b0fc52aac3ede0da7e860ba9ce155c42cdda1d1844ad1fbf",
+      "git_blob": "4a1dea6d4b69da706a44e7b9d3b27e77f4e1d3b8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+      "bytes": 4828,
+      "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695",
+      "git_blob": "7703550fbf1b0846583b5c077f300d2bf8209e20"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+      "bytes": 2049,
+      "sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652",
+      "git_blob": "c74cd47ff84f31bfe45107bcdfd0dd39a7ce768e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+      "bytes": 1374,
+      "sha256": "7080ce9fbd8cb885b463faac58537f2b2b7c90e28206070fea47bf0ec731447b",
+      "git_blob": "b56bbc4ee52a26cfb5eb74ca1a4083bd4dd4311d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+      "bytes": 476,
+      "sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1",
+      "git_blob": "7c83eb02769ce17d79796fd9902f7f060c2dcbe3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+      "bytes": 3083,
+      "sha256": "7b5fb26edd685e25791088c496890b22805dc1f979c83cc6d8f9cf0ec7b92dc8",
+      "git_blob": "6dc3dd96a6f2f989ed6b1ffc1da522d5cf11b71a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b",
+      "git_blob": "0226b77c25ae005e2ab9f0b41ded7e5367be1366"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+      "bytes": 5538,
+      "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e",
+      "git_blob": "6e4eb1acc9acc37228d5acf87fc0eb94d12036e6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/work-order-draft.md",
+      "bytes": 5000,
+      "sha256": "5b38325e5d260912b87a289aa86895029726b7f15e1fcc9750d7e8b08bce2d24",
+      "git_blob": "0a548a8fed5c88a0cfb050e1b14edcd6ea0fd222"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/case-map.json",
+      "bytes": 8486,
+      "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e",
+      "git_blob": "d7cefbd61ce54202fc2bd2981fb5e22aebf39b6d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+      "bytes": 14201,
+      "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a",
+      "git_blob": "f15a521d4e8d2b9235f96e4bc2d3f73c0db634ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5",
+      "git_blob": "0191572e1c2f6d5ea6ff988c1fa795b7a58cdf49"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+      "git_blob": "0f43c4ab2fdd9d5b036b11d090c0e0cf6ca028ca"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03",
+      "git_blob": "ed8496c4dfbb40103cd85055d1380f6d0badd4d3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+      "git_blob": "739b1535eb8c449b59c230d2d4d198d87f476570"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+      "bytes": 2213,
+      "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582",
+      "git_blob": "074fe3092266d9353c3a13fee074895d27b3d412"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+      "bytes": 1142,
+      "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34",
+      "git_blob": "dd9d7d1130ee5374bae92a87bede5ded298764fd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+      "bytes": 7163,
+      "sha256": "16ef7752c4d4d70350fa9e7427d94eb3bbab9b8fee087b3a3c72960c519359b6",
+      "git_blob": "7c4c8fe144ba80e622a4c4150e6203089f7d738c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json",
+      "bytes": 32476,
+      "sha256": "b067c183cddcf8a0d975e85f4eb32ca8dbccb524e5f991e99d12ef4da15743fc",
+      "git_blob": "23afe883996d4211e78e536091d7f8c55861b985"
+    }
+  ],
+  "original_added_readonly_authority_count": 14,
+  "original_added_readonly_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+      "bytes": 5931,
+      "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384",
+      "git_blob": "9599c8cbb56c14e3f0f045d38ae347ec182619eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+      "bytes": 2575,
+      "sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459",
+      "git_blob": "31c4e4c0158760eec562b27abb0317f407a3aede"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+      "bytes": 685,
+      "sha256": "02d1154d9deb3e34b0fc52aac3ede0da7e860ba9ce155c42cdda1d1844ad1fbf",
+      "git_blob": "4a1dea6d4b69da706a44e7b9d3b27e77f4e1d3b8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+      "bytes": 4828,
+      "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695",
+      "git_blob": "7703550fbf1b0846583b5c077f300d2bf8209e20"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+      "bytes": 2049,
+      "sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652",
+      "git_blob": "c74cd47ff84f31bfe45107bcdfd0dd39a7ce768e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+      "bytes": 1374,
+      "sha256": "7080ce9fbd8cb885b463faac58537f2b2b7c90e28206070fea47bf0ec731447b",
+      "git_blob": "b56bbc4ee52a26cfb5eb74ca1a4083bd4dd4311d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+      "bytes": 476,
+      "sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1",
+      "git_blob": "7c83eb02769ce17d79796fd9902f7f060c2dcbe3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+      "bytes": 3083,
+      "sha256": "7b5fb26edd685e25791088c496890b22805dc1f979c83cc6d8f9cf0ec7b92dc8",
+      "git_blob": "6dc3dd96a6f2f989ed6b1ffc1da522d5cf11b71a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+      "bytes": 2707,
+      "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b",
+      "git_blob": "0226b77c25ae005e2ab9f0b41ded7e5367be1366"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+      "bytes": 5538,
+      "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e",
+      "git_blob": "6e4eb1acc9acc37228d5acf87fc0eb94d12036e6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+      "bytes": 2213,
+      "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582",
+      "git_blob": "074fe3092266d9353c3a13fee074895d27b3d412"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+      "bytes": 1142,
+      "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34",
+      "git_blob": "dd9d7d1130ee5374bae92a87bede5ded298764fd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+      "bytes": 7163,
+      "sha256": "16ef7752c4d4d70350fa9e7427d94eb3bbab9b8fee087b3a3c72960c519359b6",
+      "git_blob": "7c4c8fe144ba80e622a4c4150e6203089f7d738c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json",
+      "bytes": 32476,
+      "sha256": "b067c183cddcf8a0d975e85f4eb32ca8dbccb524e5f991e99d12ef4da15743fc",
+      "git_blob": "23afe883996d4211e78e536091d7f8c55861b985"
+    }
+  ],
+  "missing_mandatory_Git_authorities_to_add": [],
+  "new_mandatory_Git_authority_count": 0,
+  "Root_new_seed_docs_only": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2690,
+      "sha256": "4469d581f757043054ebd7f9868044c56e8cc39c488bb2bc8e41f14324baab33"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 1152,
+      "sha256": "076d2783c16dcbc4ef32854c19087dc9db8f3312d924ea565b78c95773b18bef"
+    }
+  ],
+  "source_and_old_docs_must_be_byte_exact_in_new_seed": true,
+  "old_full_task_transport": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/author-task.md",
+    "bytes": 39489,
+    "sha256": "ce407142872ecbe8ac207c8ad3d92a98981e7b691f90fb207f66af9896f425cb",
+    "codepoints": 34005,
+    "UTF16_units": 34005
+  },
+  "old_actual_prompt_pin_provenance_only": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/actual-author-prompt.md",
+    "bytes": 85626,
+    "sha256": "17630cf3d48bf997d67e02f0cfe6c6a0dde00bad63952d439ddd9fc847c1550d"
+  },
+  "other_contracts": {
+    "native_mapped_three": [
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.mjs",
+        "bytes": 34358,
+        "sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+        "git_blob": "c2f2b046787899f1421d4c1ae321811c99559ef7",
+        "native_task_id": "task_e_6adcb3630b508323a91a62b4782cbe6b",
+        "origin_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/native-author-originals/executed-helper.mjs",
+        "origin_classification": "unaccepted preserved native mapped as candidate input; not prior product acceptance"
+      },
+      {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 33632,
+        "sha256": "41363b3ae10e77f1a10276876a6c3e1f29021fd0e34aedba49e86aa47af78f5e",
+        "git_blob": "bb927caf7ff7bfca9499e04acd95434b2d29ed7e",
+        "native_task_id": "task_e_6adcbfa1f02c8323bade1b7b3deda20c",
+        "origin_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/native-unit-candidate.txt",
+        "origin_classification": "unaccepted preserved native mapped as candidate input; not prior product acceptance"
+      },
+      {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 22072,
+        "sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+        "git_blob": "be62ffc9aa5d314d3c040495e374a9e200f0a5c5",
+        "native_task_id": "task_e_6adcc5a0fda483239feef1b3c3ab058c",
+        "origin_artifact": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-fence-candidate.txt",
+        "origin_classification": "unaccepted preserved native mapped as candidate input; not prior product acceptance"
+      }
+    ],
+    "readonly17_paths": [
+      "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "podcast/tools/lib/research-mainline-lineage.mjs",
+      "podcast/tools/lib/research-mainline-strategy.mjs",
+      "package.json",
+      "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+      "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json"
+    ],
+    "U2_suffix": {
+      "bytes": 15221,
+      "sha256": "a178e2ce214bc0ec9466760aadf1e6dd5be25f59070e9d6ac6a821f700014d2a",
+      "actual_unit_prefix_bytes": 18411,
+      "suffix_to_EOF": true,
+      "U2_local_binding_shapes_protected": true
+    },
+    "full_original_30_provenance_refs": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/reference-delivery-map.json",
+      "bytes": 26670,
+      "sha256": "6a082a8aab1acd1cbd742c15de6f4bb5cf3a4fdd84d6b271a00f4a2dd1c8bf8e"
+    },
+    "mandatory_full_authority_refs20": [
+      {
+        "number": 1,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/work-order.md",
+        "bytes": 5931,
+        "sha256": "adf27d41e5120ff35fea30c641aed828954a781267797a4305414eef370a6384",
+        "git_blob": "9599c8cbb56c14e3f0f045d38ae347ec182619eb",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 2,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/native-report.txt",
+        "bytes": 2575,
+        "sha256": "13f38928e300c8384348c504c20ea4e4b428f820defe18fb3fbe481045256459",
+        "git_blob": "31c4e4c0158760eec562b27abb0317f407a3aede",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 3,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-admission-order-work-order/pi-initial-review/root-final-disposition.json",
+        "bytes": 685,
+        "sha256": "02d1154d9deb3e34b0fc52aac3ede0da7e860ba9ce155c42cdda1d1844ad1fbf",
+        "git_blob": "4a1dea6d4b69da706a44e7b9d3b27e77f4e1d3b8",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 6,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/work-order.md",
+        "bytes": 4828,
+        "sha256": "a6e7d4401cd8f9d980da8e91ff63de1a14958524535da493b0d85fa2e019b695",
+        "git_blob": "7703550fbf1b0846583b5c077f300d2bf8209e20",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 7,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md",
+        "bytes": 2049,
+        "sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652",
+        "git_blob": "c74cd47ff84f31bfe45107bcdfd0dd39a7ce768e",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 8,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/receipt-adaptation.md",
+        "bytes": 1374,
+        "sha256": "7080ce9fbd8cb885b463faac58537f2b2b7c90e28206070fea47bf0ec731447b",
+        "git_blob": "b56bbc4ee52a26cfb5eb74ca1a4083bd4dd4311d",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 9,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/authorized-boundary-pins.json",
+        "bytes": 476,
+        "sha256": "f477c8e66e6c704540bbc78cd72deb6deb4158f4a80036f1a7bd4020e5b7ccc1",
+        "git_blob": "7c83eb02769ce17d79796fd9902f7f060c2dcbe3",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 15,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/receipt-closeout.md",
+        "bytes": 3083,
+        "sha256": "7b5fb26edd685e25791088c496890b22805dc1f979c83cc6d8f9cf0ec7b92dc8",
+        "git_blob": "6dc3dd96a6f2f989ed6b1ffc1da522d5cf11b71a",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 16,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-independent-review/F-report.md",
+        "bytes": 2707,
+        "sha256": "4a6126e94cde563e99422ea7915f0d8da15ad376d752765738af840f58f3863b",
+        "git_blob": "0226b77c25ae005e2ab9f0b41ded7e5367be1366",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 17,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/proof-contract-and-anchor-map.md",
+        "bytes": 5538,
+        "sha256": "93bca38871fe86507730bc5ab65e0302f244ac523ea508da476039fc678d5f3e",
+        "git_blob": "6e4eb1acc9acc37228d5acf87fc0eb94d12036e6",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 18,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/work-order-draft.md",
+        "bytes": 5000,
+        "sha256": "5b38325e5d260912b87a289aa86895029726b7f15e1fcc9750d7e8b08bce2d24",
+        "git_blob": "0a548a8fed5c88a0cfb050e1b14edcd6ea0fd222",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 19,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/case-map.json",
+        "bytes": 8486,
+        "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e",
+        "git_blob": "d7cefbd61ce54202fc2bd2981fb5e22aebf39b6d",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 20,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/seed-inputs/original-unit-before-U1.txt",
+        "bytes": 8814,
+        "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+        "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 21,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+        "bytes": 14201,
+        "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a",
+        "git_blob": "f15a521d4e8d2b9235f96e4bc2d3f73c0db634ed",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 22,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+        "bytes": 7208,
+        "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5",
+        "git_blob": "0191572e1c2f6d5ea6ff988c1fa795b7a58cdf49",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 23,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+        "bytes": 38266,
+        "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+        "git_blob": "0f43c4ab2fdd9d5b036b11d090c0e0cf6ca028ca",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 24,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+        "bytes": 6582,
+        "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03",
+        "git_blob": "ed8496c4dfbb40103cd85055d1380f6d0badd4d3",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 25,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+        "bytes": 26310,
+        "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+        "git_blob": "739b1535eb8c449b59c230d2d4d198d87f476570",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 28,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md",
+        "bytes": 2213,
+        "sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582",
+        "git_blob": "074fe3092266d9353c3a13fee074895d27b3d412",
+        "full_read_from_actual_seed": true
+      },
+      {
+        "number": 30,
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/root-disposition.json",
+        "bytes": 1142,
+        "sha256": "ad3a74fd8e5b698fd933c1d03fb2ff6d300c648f12dbd7c2b50663a1aa705c34",
+        "git_blob": "dd9d7d1130ee5374bae92a87bede5ded298764fd",
+        "full_read_from_actual_seed": true
+      }
+    ],
+    "Core_originals2": [
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/work-order.md",
+        "bytes": 7163,
+        "sha256": "16ef7752c4d4d70350fa9e7427d94eb3bbab9b8fee087b3a3c72960c519359b6",
+        "git_blob": "7c4c8fe144ba80e622a4c4150e6203089f7d738c"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/input-pins.json",
+        "bytes": 32476,
+        "sha256": "b067c183cddcf8a0d975e85f4eb32ca8dbccb524e5f991e99d12ef4da15743fc",
+        "git_blob": "23afe883996d4211e78e536091d7f8c55861b985"
+      }
+    ],
+    "pure_node_regular_copy_closure": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/proof-view-closure.json",
+      "bytes": 30487,
+      "sha256": "03f5410369acc82f7a9a82f8467bf79d5eeaf84f5b8e43ee6915e84526095945"
+    }
+  },
+  "compose_pending_Root_actual_new_seed": true
+}

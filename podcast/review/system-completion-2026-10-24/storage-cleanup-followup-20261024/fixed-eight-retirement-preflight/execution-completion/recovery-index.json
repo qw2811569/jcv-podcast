@@ -1,0 +1,221 @@
+{
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+      "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+      "branch": "refs/heads/p3/event-runtime-r2-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+        "b348f2a61bae4a00d9ad574079eea9e9259639cd"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+        "p3/event-runtime-r2-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r2-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "24cf8d0f9eb2c25006a6c557fe78bfd7943ced116b4dd1032346ca2058688a70",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 0
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+      "head": "5b616ce097494199655bf7bc1e06bbf6aaeff8a9",
+      "branch": "refs/heads/p3/event-runtime-r4-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+        "5b616ce097494199655bf7bc1e06bbf6aaeff8a9"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+        "p3/event-runtime-r4-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-event-runtime-r4-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "23fd77cd6433aebf6cea8bbef9e179226909e175607a31ac4ad8364e54a5bda1",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 1
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+      "head": "a4bfc8d017a1712dee903116d9261a0ae7bc87b6",
+      "branch": "refs/heads/p3/c14-ci-r2-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+        "a4bfc8d017a1712dee903116d9261a0ae7bc87b6"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+        "p3/c14-ci-r2-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-r2-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "7cb92310f0723420a4064ca149c37cc78e99e214a2acc646826f6edcb3a4c12a",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 2
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+      "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+      "branch": "refs/heads/p3/c14-ci-closure-r3-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+        "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+        "p3/c14-ci-closure-r3-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-ci-closure-r3-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "0ae6819614ae8661c559f76afcbb05232ca1aaf0ceadbc50a05db1921f616140",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 3
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+      "head": "809575dbdce57b6681f5e8318a1cd68f76767981",
+      "branch": "refs/heads/p3/c14-row-retention-r4-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+        "809575dbdce57b6681f5e8318a1cd68f76767981"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+        "p3/c14-row-retention-r4-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-row-retention-r4-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "f0c458e5590bcd8afa20355f07886253112e1b013d064f5f027bdf55fa59f94a",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 4
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+      "head": "9654fd631965667b906b03a342b27307d034ca16",
+      "branch": "refs/heads/p3/c14-session-alignment-r5-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+        "9654fd631965667b906b03a342b27307d034ca16"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+        "p3/c14-session-alignment-r5-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-c14-session-alignment-r5-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "f46014a7f8e9796a3202689b36075d6aef79e438adca84f666355d1882be6a79",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 5
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+      "head": "9e9115d0e941db81f0552128d492f6b7f0a827d1",
+      "branch": "refs/heads/p3/calendar-fresh-s1-20261024",
+      "absent": true,
+      "restore_detached_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+        "9e9115d0e941db81f0552128d492f6b7f0a827d1"
+      ],
+      "restore_preserved_branch_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+        "p3/calendar-fresh-s1-20261024"
+      ],
+      "restore_precondition": "physical path absent and branch resolves to exact head above; do not overwrite an occupied path",
+      "private_original_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024/p3-calendar-fresh-s1-20261024/preserved-manifest.json",
+      "private_original_manifest_sha256": "5bb02c90a1c0ff11a9a8dc3c5a8408dc08d24228c8f6e52fe0d4d692b0eead8e",
+      "private_restore_instructions": "originals[] preserves expected_original metadata and per-leaf restore_parent_argv/restore_argv/restore_mode_after_sha_match_argv; do not follow node_modules links or overwrite unrelated files",
+      "original_plan_tree_index": 6
+    }
+  ],
+  "private_payloads": 16,
+  "private_bytes": 90913,
+  "private_mode": {
+    "directories": "0700",
+    "raw_and_manifests": "0600"
+  },
+  "archive_never_staged_or_uploaded": true
+}

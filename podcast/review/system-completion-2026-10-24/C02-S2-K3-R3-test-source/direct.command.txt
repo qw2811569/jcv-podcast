@@ -1,0 +1,1 @@
+/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs

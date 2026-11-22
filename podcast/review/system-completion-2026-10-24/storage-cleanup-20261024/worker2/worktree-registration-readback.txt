@@ -1,0 +1,409 @@
+worktree /home/chenkuichen/app/jcv-podcast
+HEAD 61be6aef29358dc57aba4f2d418f32c22cb59350
+branch refs/heads/migration/podcast-standalone-20261007
+
+worktree /home/chenkuichen/app/jcv-podcast-formal
+HEAD 624412f0d9081872f85e6a1642f440b71e3998ef
+branch refs/heads/formal-vm-runtime
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/binding-accept
+HEAD 61860289052b429e0d69c9415b2bda0827778431
+branch refs/heads/fix/recording-added-card-scope-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-integration
+HEAD 72cdb2adfdbc483cad58778fe4b621c6de9e70cb
+branch refs/heads/fix/p3-ledger-integration-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-method-coverage
+HEAD 0e921969694ba18b5ab52720ffd44058f5ac85ab
+branch refs/heads/fix/p3-ledger-method-coverage-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-r44-integration
+HEAD b82328dcc8e22dd71046648e3d664c2ceed3339d
+branch refs/heads/feat/bug-ledger-friday-readers-20261019
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-resume-r39
+HEAD 19e3063630e2f19af26af8329ef1dd039d745652
+branch refs/heads/fix/p3-ledger-resume-r39-20261019
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018
+HEAD 6b39e36292fef75b2445af4daf4a09b33c3e8469
+branch refs/heads/fix/bug45-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bugfix-accepted
+HEAD 32b393f4a6894af2ea81f4f174fcc44468941e2e
+branch refs/heads/fix/p3-bugfix-accepted-20261016
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bugfix-batch
+HEAD 436e7fdf759d0ec4fc333647f1f21e2028b18abe
+branch refs/heads/fix/p3-production-bugfix-batch-20261016
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate
+HEAD 4dfb7da9e6fffd529f9940cce5b04230d41c19d0
+branch refs/heads/fix/p3-production-deploy-candidate-20261016
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016
+HEAD 3166a5e72f6e52c82adb17a67d57262b1e0459c0
+branch refs/heads/feat/claude-app-build-prep-20261016
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-card-rescue
+HEAD 8975c2ec121b624331303b0f1fd7dcd2ec23dd00
+branch refs/heads/fix/ep64-card-rescue-20261016
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-attest-r5
+HEAD d5b40812a50f0895b0c46d4faa34a053238d3a5a
+branch refs/heads/fix/ep64-r7-attestation-resume-r5-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-decoder-r5
+HEAD 1ed55490b937a073a37d717efe87e098c383e5fc
+branch refs/heads/fix/ep64-r7-portable-decoder-r5-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-owner
+HEAD 05e80e06458efb78c07e17915358c9bf1606d606
+branch refs/heads/fix/ep64-cards-r7-owner-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6
+HEAD a28a299e8c356300115ce63ee5e92895ea8b008b
+branch refs/heads/fix/ep64-cards-r7-window-r6-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards
+HEAD 05e80e06458efb78c07e17915358c9bf1606d606
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow
+HEAD 6739e7b7adc5bc81db5aba49bb098b9223b3dce5
+branch refs/heads/feat/ep65-dual-flow-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r4
+HEAD 0f41134aec34b20b7e806e6d322ceaf04d7839eb
+branch refs/heads/fix/ep65-flow-r4-ci-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5
+HEAD 0f41134aec34b20b7e806e6d322ceaf04d7839eb
+branch refs/heads/fix/ep65-flow-r5-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated
+HEAD 0e921969694ba18b5ab52720ffd44058f5ac85ab
+branch refs/heads/fix/ep65-flow-r5-integrated-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r6
+HEAD 4b9d8a444e54565cab6316565973d66947213380
+branch refs/heads/fix/ep65-flow-r6-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission
+HEAD 0e921969694ba18b5ab52720ffd44058f5ac85ab
+branch refs/heads/ep65-r6-a-reading-permission
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake
+HEAD 0e921969694ba18b5ab52720ffd44058f5ac85ab
+branch refs/heads/fix/ep65-r6-app-intake-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-b2-register-recovery
+HEAD 56a4f707c95eb4d103a3e1e7bcf907f32b9ea664
+branch refs/heads/fix/ep65-r6-b2-register-recovery-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-r7-b-skill
+HEAD 4b9d8a444e54565cab6316565973d66947213380
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/ep65-r7-d-author
+HEAD 4b9d8a444e54565cab6316565973d66947213380
+branch refs/heads/ep65-r7-d-author
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/finmind-research-gate/.tmp/l1-baseline
+HEAD c80d280fb5363b0517fb06fa4281f0ff21a68c9e
+detached
+prunable gitdir file points to non-existent location
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-alert-staging-20261018
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-cards-2200
+HEAD 786b48272c7ea5a1c9cd23cc39118dc3aa0a2c14
+branch refs/heads/feat/friday-cards-2200-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation
+HEAD 35c27b4017b57b5c6561e19323e5b0dd7c1a3161
+branch refs/heads/feat/friday-r11-peer-isolation
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat
+HEAD 0e84d230bd81b582d5d92df792de42af36d98ff8
+branch refs/heads/feat/friday-r12-ci-compat
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture
+HEAD 34975bbb20804c9361b7a5755c6038eedb55b50c
+branch refs/heads/fix/friday-r13-ci-fixture
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-r18-tool-ci
+HEAD 5e5f82dcb396ff459150c66415a5b588d6b8be5b
+branch refs/heads/feat/friday-operator-ci-20261019
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed
+HEAD 1c2fcdcebcb9542050d18285924edfa4f6500468
+branch refs/heads/fix/friday-cards-r8-typed-20261018
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/integrate-ep64-cards
+HEAD 36824d14ac3b08798c961091844068bcdc162adf
+branch refs/heads/fix/integrate-ep64-cards-20261017
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-ff-review-20261021
+HEAD 575d25f963c2355dc4e6e14034ef0de7d0b02dfb
+branch refs/heads/p3/b3-ff-review-20261021
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022
+HEAD ee1f967dab3a0c369d6616fac52178a30d437eaf
+branch refs/heads/p3/b3-r2-completion-20261022
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-internal-20261022
+HEAD cc910b80a7b55c195db146f79aa8072fa6e39031
+branch refs/heads/p3/b3-r2-internal-20261022
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-resume-20261021
+HEAD 23d19029c50363378806bc8837f42f76043d6a9b
+branch refs/heads/p3/b3-resume-20261021
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-owner-extra-review-20261023
+HEAD 749cda80b29674001696a21b7034d35461f8aa2c
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-r1-review-20261023
+HEAD fbbc71da1f279805af8006dd4d226eb851748411
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023
+HEAD fbbc71da1f279805af8006dd4d226eb851748411
+branch refs/heads/p3/c06-prior-debt-runtime-r1-base-20261023
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-b1-b3-review-20261023
+HEAD 11e0117c149ac22b73984b2d023445261d4aca86
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-historical-extra-review-20261023
+HEAD e3e8483f81aa3a3a39f6b78c68d9e011c4115496
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024
+HEAD d573be80b0df267aaf170db74f1075dbd0e7daed
+branch refs/heads/p3/c14-ci-closure-r3-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024
+HEAD a4bfc8d017a1712dee903116d9261a0ae7bc87b6
+branch refs/heads/p3/c14-ci-r2-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024
+HEAD 622f12fde5efd17ece9382f143ab07502617f9fb
+branch refs/heads/p3/calendar-fresh-s1-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated
+HEAD 4b9b414fe2d3ee1b76224c43c5886458e9b043a9
+branch refs/heads/ci/p3-dedicated-runner-20261017
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-cloud-b3-native-20261021
+HEAD 619d7b242e0b2e42dab66eeaa794426fe87ff9ca
+branch refs/heads/p3/cloud-b3-native-20261021
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020
+HEAD 4a382a4177ac8f6f46271d097c2afa2fd08f2a28
+branch refs/heads/p3/ep65-completion-20261020
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-base-20261023
+HEAD 8d95d274297ae1cd16a720796e67f03151aef07b
+branch refs/heads/p3/event-runtime-adapter-base-20261023
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-review-20261023
+HEAD 8d95d274297ae1cd16a720796e67f03151aef07b
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023
+HEAD 85fb27079441e92135b4d77e3b37083032fa4652
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-core-review-20261023
+HEAD cfb7210d8f267a3bae36fba7ee050c1998826a33
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023
+HEAD 950e174937b7fc9c432d4218223199c81912a5b2
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024
+HEAD b348f2a61bae4a00d9ad574079eea9e9259639cd
+branch refs/heads/p3/event-runtime-r2-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024
+HEAD 109fe585be7a80605f8aa537b350d1049d518ad1
+branch refs/heads/p3/event-runtime-r2-review-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024
+HEAD 7a46a5a7f22fbaa0bdf1c6ec80b2941a79cd17d2
+branch refs/heads/p3/event-runtime-r3-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020
+HEAD 92092dc3db3906163c6961ea8d9ff160db4da28e
+branch refs/heads/p3/friday-completion-20261020
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021
+HEAD 0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37
+branch refs/heads/p3/friday-integration-20261021
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-native-completion-20261020
+HEAD d41a548efff968d9bd6a3546450e6284009578dc
+branch refs/heads/p3/friday-native-completion-20261020
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021
+HEAD 0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37
+branch refs/heads/p3/m2-resume-20261021
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023
+HEAD f121923dbff2d12d067d3d3b47c8538159008307
+branch refs/heads/p3/system-completion-20261023
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024
+HEAD 622f12fde5efd17ece9382f143ab07502617f9fb
+branch refs/heads/p3/system-completion-r2-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024
+HEAD c0628ea69c5f2c4d23ecd6937f433562c32adeb7
+branch refs/heads/p3/web-resume-r2-20261024
+
+worktree /home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef
+HEAD 61be6aef29358dc57aba4f2d418f32c22cb59350
+detached
+
+worktree /home/chenkuichen/app/jcv-podcast/.tmp/branch-close-20261016/worktree
+HEAD 570e36036a995e5eae6bb8acb061b2f1791decfd
+branch refs/heads/docs/close-editorial-valuation-v1-20261016
+
+worktree /home/chenkuichen/app/test.worktrees/podcast-review-contract
+HEAD 2e5e0bc30f5ca96202880d38f46249ce56c7b1a9
+detached
+
+worktree /mnt/data/ep65-flow-r10/c
+HEAD d18e4f1aee28a2b92c198d8078225117e9650893
+detached
+
+worktree /mnt/data/ep65-flow-r10/d
+HEAD 5fe1e80ec4d8adf891d9fa88e68358687c35619b
+detached
+
+worktree /mnt/data/ep65-flow-r11/c
+HEAD 5fe1e80ec4d8adf891d9fa88e68358687c35619b
+detached
+
+worktree /mnt/data/ep65-flow-r11/d
+HEAD 5fe1e80ec4d8adf891d9fa88e68358687c35619b
+detached
+
+worktree /mnt/data/ep65-flow-r11/integration
+HEAD 824c13904ea7bcf3efebfeab0f3ebaf16ecd7fa6
+detached
+
+worktree /mnt/data/ep65-flow-r14
+HEAD 5f547e617a38854865541d7b12de9636d24ee902
+branch refs/heads/ep65/flow-r14-writer-integration-20261018
+
+worktree /mnt/data/ep65-flow-r7
+HEAD 77c359c50ba9e22def7512fbff7e689db0bf86bb
+branch refs/heads/feat/ep65-flow-r7-20261018
+
+worktree /mnt/data/ep65-flow-r8
+HEAD 1c27df8e6defadd4fa9116c543960aa3b34a2ead
+branch refs/heads/feat/ep65-flow-r8-20261018
+
+worktree /mnt/data/ep65-flow-r9
+HEAD d18e4f1aee28a2b92c198d8078225117e9650893
+detached
+
+worktree /mnt/data/ep65-r7-b2
+HEAD 9a30cb8fc35e88b73e6626c2b94e2792231b9939
+detached
+
+worktree /mnt/data/ep65-r7-d2
+HEAD 9a30cb8fc35e88b73e6626c2b94e2792231b9939
+detached
+
+worktree /mnt/data/ep65-r8-b
+HEAD 77c359c50ba9e22def7512fbff7e689db0bf86bb
+detached
+
+worktree /mnt/data/ep65-r8-d
+HEAD 77c359c50ba9e22def7512fbff7e689db0bf86bb
+detached
+
+worktree /mnt/data/ep65-r9-provider-fix
+HEAD df78af881056ff0361bb65d488560b24189e0110
+detached
+
+worktree /mnt/data/p3-ledger-r14-diagnostic
+HEAD 1c27df8e6defadd4fa9116c543960aa3b34a2ead
+detached
+
+worktree /mnt/data/worktrees/p3-bug-ledger-context-r8
+HEAD 4b9d8a444e54565cab6316565973d66947213380
+branch refs/heads/fix/ep65-author-context-ledger-r8-20261018
+
+worktree /mnt/data/worktrees/p3-bug-ledger-integration-r11
+HEAD f468696eaea45fd3c976bf3b8f52fba4055d689a
+branch refs/heads/fix/p3-ledger-integration-r11-20261018
+
+worktree /mnt/data/worktrees/p3-bug43-r24
+HEAD 824c13904ea7bcf3efebfeab0f3ebaf16ecd7fa6
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r10-generations
+HEAD 2216d36181cb29b64a0fb60bae8b659ef2cad811
+branch refs/heads/feat/friday-r10-generations
+
+worktree /mnt/data/worktrees/p3-friday-r4-baseline
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r4-closure
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r4-final
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r4-font
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r4-resume
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r5-attempt-foundation
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r5-carousel-qa
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r5-integrated
+HEAD 7155926d86cbbb894d7b2a471458f0ade7d36309
+branch refs/heads/feat/friday-cards-r5-source-20261018
+
+worktree /mnt/data/worktrees/p3-friday-r5-overlay
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r5-three-role
+HEAD ea8b1d216ef1341ffc4bf41cf48076feee34a41e
+detached
+
+worktree /mnt/data/worktrees/p3-friday-r6-fixture
+HEAD c9efbb1a2c7cb13e55a559b96c05af82d193e66c
+branch refs/heads/fix/friday-cards-r6-monitoring-20261018
+
+worktree /mnt/data/worktrees/p3-friday-r6-integrated
+HEAD ec36b89aade3020221eed7fdca54eee6835d95bd
+branch refs/heads/feat/friday-cards-r6-integrated-20261018
+
+worktree /mnt/data/worktrees/p3-friday-r7-journal
+HEAD 2f7015a424e95e5cbc743f7bf55a7b3b677ceb85
+branch refs/heads/fix/friday-cards-r7-reject-journal-20261018
+

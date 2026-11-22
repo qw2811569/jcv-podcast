@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "256da3276e24c50f86a027649d79f2f79e3a453a",
+    "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/root-ruling.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574653,
+  "start_utc": "2026-10-24T20:00:31.266182+00:00",
+  "start_ns": 1792872031266198546,
+  "end_utc": "2026-10-24T20:00:31.286421+00:00",
+  "end_ns": 1792872031286440117,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

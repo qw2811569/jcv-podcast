@@ -1,0 +1,7 @@
+started_utc=2026-10-24T20:12:54.765035420Z
+cwd=/workspace/jcv-podcast
+execPath=/root/.nvm/versions/node/v22.22.2/bin/node
+version=v22.22.2
+pid=5851
+exit=0
+ended_utc=2026-10-24T20:13:00.416619805Z

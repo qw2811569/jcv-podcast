@@ -1,0 +1,111 @@
+{
+  "schema": "c02-k2-r1-native-review-package/v1",
+  "at": "2026-10-24T06:18:25.650068+00:00",
+  "verdict": "REJECT_SOURCE_SEMANTICS_AND_INCOMPLETE_MINIMUM_NEGATIVES_0ADOPTION",
+  "task": "task_e_6adc4abb5d5883238aff58c2e1528f8f",
+  "seed": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "candidate_tree": "ff2314212c87f4554cf91533548caf40976a644e",
+  "native_full_diff": {
+    "bytes": 53289,
+    "sha256": "a1335d5eb5a15757f30ac96e81e582ae3e7c2e5244d834fb94d03c521ffd4b2a"
+  },
+  "native_blob_count": 16,
+  "protected_exact": 94,
+  "author_originals_exact": 10,
+  "author_manifest_checks": [
+    {
+      "path": "API-CONTRACT.md",
+      "bytes": 1738,
+      "sha256": "ec0eadbc9ebd6a9bd01cff21b8d2272e59080259a67bba30867ad2b3d1eb46cb"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 940,
+      "sha256": "ade1b9a2a9aa7595ed75297ca32f09056b4d12a7bb070bb447caa354ced154d1"
+    },
+    {
+      "path": "api-contract.json",
+      "bytes": 1014,
+      "sha256": "c33983e094e603b7ebe9ab33bee3715ab331d840b3c186664f060300045e21ef"
+    },
+    {
+      "path": "case-results.json",
+      "bytes": 488,
+      "sha256": "97bef3a678abcaefac15b1e785f6cf8b95e5ee0100ea2bf99d09be246a08636c"
+    },
+    {
+      "path": "focused5-runtime.json",
+      "bytes": 641,
+      "sha256": "2f1af4516148893eea5defcebb689c4ca3a88bd406883e85173ab0dbda60a5ee"
+    },
+    {
+      "path": "focused5.raw",
+      "bytes": 6299,
+      "sha256": "372cf186d9daf03c8cf7368581a3c72fc70a27e6e8283b42d07b506b34d7939a"
+    },
+    {
+      "path": "negative-cli-runtime.json",
+      "bytes": 440,
+      "sha256": "0395a9d1f5168e619d537ec7880efddca8ab2ee65bfd64eebad488b0b1fcbe0e"
+    },
+    {
+      "path": "negative-cli.raw",
+      "bytes": 81,
+      "sha256": "c3a178271331fbc4b2b8db1ed7b46ef4b6d7d811a5a9d295683aed9dc2ccc0a5"
+    },
+    {
+      "path": "normal-cli-and-readback-pins.json",
+      "bytes": 568,
+      "sha256": "a332964b40e0bd8c786f5e6355018264c6257ba54ad6a17cbf3f28e37ae61a89"
+    }
+  ],
+  "author_manifest_mismatches": [],
+  "source_files": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 18665,
+      "sha256": "a5466c94fb858a7a4bfabd13622334c5b7085ddf6924c28fd2f31fdd941d619a",
+      "git_blob": "46887d88b2b5081fda9352a27ed1f180dcf65099"
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf"
+    }
+  ],
+  "static_notify_gate": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/static-notify-gate.json",
+    "bytes": 556,
+    "sha256": "cc29b009a000b50db695f7fa218102e9566b48ac78104f4aee9faee96b7c43b9"
+  },
+  "counterexample": {
+    "id": "K2-R1-CE01-resigned-invalid-purpose-fresh-reader",
+    "node": "v24.13.1",
+    "exit": 1,
+    "verdict": "RED_ACCEPTED_CLOSED_SCHEMA_INVALID_PURPOSE",
+    "normal_setup_success": true,
+    "receipt": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/counterexample-invalid-purpose.json",
+      "bytes": 926,
+      "sha256": "c90d53012aaf5900e9b938f256cdb62f8df557a9972741281b0070be40106096"
+    },
+    "raw": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/counterexample-invalid-purpose.stdout",
+      "bytes": 944,
+      "sha256": "f533768bbf03bbdb1dc35b0eb8c550d1d3eda413ad1179c43f757d26460d925f"
+    }
+  },
+  "focused5_started": false,
+  "suite_pid": null,
+  "controller_bounded_probe_count": 1,
+  "author_runtime_report_inconsistent": true,
+  "source_accepted": false,
+  "API_accepted": false,
+  "ref_advanced": false,
+  "closeout": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/review-closeout.md",
+    "bytes": 5210,
+    "sha256": "04d025fc2f3597918ed49b442347d8e4b7e71d6a72124ca8a8e3137d8735e1a8"
+  }
+}

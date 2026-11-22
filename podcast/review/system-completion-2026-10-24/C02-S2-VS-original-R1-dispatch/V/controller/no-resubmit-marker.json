@@ -1,0 +1,11 @@
+{
+  "schema": "V-original-R1-no-resubmit/v1",
+  "at": "2026-10-24T15:21:43.980859+00:00",
+  "attempts": 1,
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "prompt_sha256": "907e4ddb6a1f144357176754d9c3be6b6adb796d633722548641168fb7175422",
+  "status": "DISPATCH_RESERVED_BEFORE_POPEN",
+  "automatic_retry": false
+}

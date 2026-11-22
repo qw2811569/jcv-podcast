@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-24T16:38:13.240970+00:00",
+  "ruling_bytes": 5475,
+  "ruling_sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+  "applies_only_to_unstarted_packages": [
+    "M",
+    "T",
+    "R",
+    "X"
+  ],
+  "original_source_paths": 20,
+  "original_selected_tests": 20,
+  "new_Cloud_rounds_added_to_previous_failed_tickets": 0,
+  "maximum_development_commands_per_new_initial_package": 3,
+  "final_focused_commands_per_new_initial_package": 1,
+  "source_accepted": false,
+  "seed_not_yet_created": true,
+  "actual_submit_authorized": false
+}

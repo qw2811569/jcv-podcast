@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/tools/run-podcast-card-job.test.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:49:00.158886+00:00",
+  "ended_at_utc": "2026-10-24T17:49:00.167335+00:00",
+  "elapsed_ns": "8472590",
+  "exit": 0,
+  "stdout_bytes": 199307,
+  "stdout_sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,13 @@
+ROOT CURRENT EXECUTION RELEASE — S-C 原唯一 R1
+
+你收到的是 Root 正式派送的 source/test 執行指令。Root 已放行你現在立即實作 S-C 原唯一 R1，交真正產品與測試修改及原定證據；不要再只準備工單、metadata、pins 或回覆 READY。
+
+本 current grant 取代下方 sealed 歷史內文所有 DRAFT／NOT_SUBMITTED／等待 Root SUBMIT_RELEASE／只做 metadata／0產品修改等「作者尚未獲執行權」的製備階段文字；它們不是本次作者的停工理由。只覆蓋執行時序與身分，不改 source 接受狀態、scope、Done、金融／日期／guard／normal／原件／停止點或額度；0自行派新模型/agent/Cloud/Pi、0外送/VM/CI/正式writer 等禁令仍有效。
+
+從唯一 seed4ddf9c7805eff2dcf8dee68907658f6b2044ef46/tree d586fca55c054db61c0e23c8b819dc100d4788e4、branch p3/calendar-vs-r1-20261024 開始。只改 sealed 工單列的原2source/3existing tests，共5檔，以及原 C02-S2-VS-S-C-source/R1/ 小證據；K2old4d64/K3a129、四legacy body、其他owner全部唯讀，不採U1 failedprefix/c836。你不是唯一作業者，不回滾別人。
+
+這是原唯一 targeted-fix R1，不重開實作或初審、不重置 budget。原初票與唯一Pi初審已用；R1全部五組實質修正、每原 phase/target/catch/resume 的 normal 與兩OS採證全部靜態齊後，才按 sealed 中原 exact argv 跑 focused 至多一次。第一個新 RED（含 syntax/setup）保完整raw/partial/missing即停；跑後不改source/test/expected/fixture、不probe、不重跑、不擴suite。metadata空交付/READY無diff不授自動重試；實際run與額度有疑問停交Root判真receipt，不能自判未用後再派。
+
+依 sealed 全部五修點與原Done施工，不能只修兩語法或只交拒絕。缺真readonly API/資料則交精確producer→consumer/path/契約與未驗範圍，不造stub/wrapper/fake-node或降legacy；跨票pending不免frozenfixture可做的真Nodewriter正例。保final-before/executed/after/delivered同bytes、原117/17/100 raw與所有原assert；依原launcher交真native source/test delta及證據。K2/原92/43rows90groups/fullK2/C14/CI/fullS2/native/formal仍held。
+
+===== BEGIN HISTORICAL SEALED S-C AUTHOR BODY; ORIGINAL 109141 BYTES; SHA256 8d84f7567a8513b5707f0e302985767996b8a7880585d801b7017d924a9c626b; CURRENT EXECUTION GRANT ABOVE CONTROLS WAITING TEXT =====

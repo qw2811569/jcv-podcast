@@ -1,0 +1,15 @@
+{
+  "schema": "R-first-Pi-root-disposition/v1",
+  "at_utc": "2026-10-24T18:18:20.238829+00:00",
+  "decision": "REJECT_SOURCE_AND_PROOF_INCOMPLETE",
+  "report_bytes": 2679,
+  "report_sha256": "91e1eb7daec0ee8852a905b97547b49e42b29f81579f40bc5747c0abb3cdb449",
+  "root_full_report_read": true,
+  "initial_implementation_used": true,
+  "initial_Pi_used": true,
+  "original_R1_used": false,
+  "source_accepted": false,
+  "actual_raw_missing_not_no_execution": true,
+  "next": "originalR1 exact4prod4tests, preserve sync legacy, fix start/wait leaf boundary and nested onSpawn, required immutable binding and each canonical group",
+  "all_final_gates_held": true
+}

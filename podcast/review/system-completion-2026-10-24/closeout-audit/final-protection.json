@@ -1,0 +1,72 @@
+{
+  "schema": "p3-closeout-audit-protection/v1",
+  "at": "2026-10-24T01:06:42.354395+00:00",
+  "coverage": {
+    "legacy73": true,
+    "original9_retained": [
+      1,
+      8,
+      15,
+      21,
+      39,
+      40,
+      44,
+      46,
+      47
+    ],
+    "new_closed": 0,
+    "C00_C15_only": true,
+    "per_id_done_owner_gate_nonempty": true
+  },
+  "immutable_audit_inputs": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/legacy/bug-ledger-original.json",
+      "sha256": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99",
+      "same_as_audit_initial": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/legacy/proof-matrix.json",
+      "sha256": "c9b94fa41326eda0f704ff83a586a1e2d8e1a5d20ce815965609b7dbcfbd6975",
+      "same_as_audit_initial": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/requirements.json",
+      "sha256": "67b0aa8cbb10e3c3abac3bed612c5e9dcb5e7feff4ee832337b328b04187a9b5",
+      "same_as_audit_initial": true
+    }
+  ],
+  "EP66_selected_snapshot_unchanged": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+    "bytes": 14155,
+    "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+  },
+  "C08_sealed_source_still_exact": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+      "same_as_C08_source_seal": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/lib/podcast-web-session.test.mjs",
+      "same_as_C08_source_seal": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/lib/podcast-source-freeze.mjs",
+      "same_as_C08_source_seal": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "same_as_C08_source_seal": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/run-podcast-author-job.mjs",
+      "same_as_C08_source_seal": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/run-podcast-author-job.test.mjs",
+      "same_as_C08_source_seal": true
+    }
+  ],
+  "operations_scope": "only closeout-audit directory writes; no source edits issued; no claim entire shared root tree immutable during parallel work",
+  "external_mutations": 0,
+  "model_vm_ci_calls": 0
+}

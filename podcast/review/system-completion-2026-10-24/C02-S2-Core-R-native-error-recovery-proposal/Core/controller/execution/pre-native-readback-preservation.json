@@ -1,0 +1,91 @@
+{
+  "at_utc": "2026-10-24T20:52:56.900012+00:00",
+  "owner": "CoreRecovery",
+  "task_id": "task_e_6add10bc46a88323b3c8794e174ccc59",
+  "seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+  "protected": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "sealed_metadata": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-author-prompt.md",
+      "bytes": 96462,
+      "sha256": "144bc257fea141358356868eecebb17af6c9589002e3121ac4c48fd491a80809"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-current-grant.json",
+      "bytes": 2928,
+      "sha256": "6fd51b74ed80318085a88bd4b6d3e00037cfac11bd6019b94f4fc401aa22fc86"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-seed-receipt.json",
+      "bytes": 1448,
+      "sha256": "d14da6bcb8f027982274e9f566df8b7d9e3fd4cf1c821a4e86a6d96d56689187"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/author-input-manifest.json",
+      "bytes": 25238,
+      "sha256": "77c7535a424adf971c78fe44797717746a41356af87e1b90b1b66cdf23d68f62"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/author-preamble.md",
+      "bytes": 4298,
+      "sha256": "2b644f6ace8a480e77e3c8aaa89df3e8f47b5aed912ccd2aff65de1aa0221ec0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/author-task.md",
+      "bytes": 48204,
+      "sha256": "f35f5e55faec3e50384bcd0cb2f3e45d2e9174560bb53985b228c7bf31a82ee0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/compose.stdout",
+      "bytes": 48258,
+      "sha256": "7ea30c9add8af0e374ffe22d4b2d958a026ff05950a0d88d40c4fbb635aec386"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/composition-receipt.json",
+      "bytes": 5354,
+      "sha256": "447c5723ce1f16e7781fb107f2c65ecad77f8d3d9e8175b36706f9a2606492c7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/current-approval.json",
+      "bytes": 7469,
+      "sha256": "3ff20acd188c7814643d142665325e9fdd2abdf6389896c851a6ec3c61686dda"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/input-mapping.json",
+      "bytes": 30524,
+      "sha256": "9cb95023ab90fe72983b0adbce8ee686600e22d2e4f29ee355635fe5e5c6b252"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/package-plan.md",
+      "bytes": 2423,
+      "sha256": "76d1836de31e119140412d592377fc17d089b2dcf55ec3f3361bfc24398a649e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/release-candidate.json",
+      "bytes": 1914,
+      "sha256": "301d6009976442d618082139f150d51e03cc884009af6e4cdc41fecaeb885691"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/root-submit-release.json",
+      "bytes": 1749,
+      "sha256": "1052a91cd4f7d888f1b96f4c030f269e181caf33cb22c90144fcb8e6c396f1fe"
+    }
+  ],
+  "existing_native_submit": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/native-submit.json",
+    "bytes": 1365,
+    "sha256": "0dd48983bd20edf831c5b4952a77ef0a523fff5da7c4f8e02822a281372b16b4"
+  },
+  "scope": "Only same-task readonly native status plus one full; no source/test/index/refs/apply"
+}

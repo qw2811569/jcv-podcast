@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-24T02:16:34.626338+00:00",
+  "sharedContextRevision": 87,
+  "stateSha256": "9c027d8d04f7b01f4acc9df13573b73b7831e655f4b5446b0b11c44bc70da737",
+  "check": "PASS",
+  "authoritativeHandoff": "/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-24-ci-boot-observe.md",
+  "holdAbsentSince": "2026-10-24T02:01:54Z",
+  "admissionResumed": true,
+  "p3OldHQueuedJobNaturallyStarted": {
+    "run": 39970356054,
+    "job": 120471084575,
+    "runner": 158,
+    "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+    "startedAt": "2026-10-24T02:05:17Z"
+  },
+  "noNewH2CiAccepted": true,
+  "rootDidNotRemoveForeignHoldOrWakeVm": true
+}

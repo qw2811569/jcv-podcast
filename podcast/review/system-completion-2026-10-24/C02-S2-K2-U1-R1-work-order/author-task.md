@@ -1,0 +1,15 @@
+執行 K2-U1-R1：完成原 U1 的唯一 targeted fix，原16不增不減，不重寫 helper，不把本票當全92。controller 只有在另一明確 Root SUBMIT_RELEASE 後才會真正提交本 Cloud task；收到真 task 即按本票施工，不因凍結 draft/dispatch-draft 的歷史標頭再停等。你不獨占 repo，不回退他人、K3 或 dirty/untracked。
+
+Root SEED_RELEASE 原件在 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/root-seed-release.json，SHA256 9ee5ed62fc7da9859f191eac4c260330a0ba3f5759c596848969ca528b3aa6f5。起點是同 branch p3/calendar-normal-k2-20261024，原 HEAD a40549dd 與未採 U1 native index tree91ce6a2c；本 checkout seed 已封這兩個 native 產品 blob 與必要 metadata，這不代表來源接受。
+
+先全文讀本目錄 work-order-draft.md、targeted-fix-map.json、source-readonly-pins.json、evidence-delivery.json、root-seed-release.json。恢復原 assert 的權威已物化在 seed-inputs/original-unit-before-U1.txt（8814B，SHA0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6），不依賴淺 clone 的舊 commit。原 U1 case-map.json 與原89 census/Pi16 harness/report/projection、原 closeout/gate/observed exports、R4 API/code 契約的相對路徑都在本票 pins，逐份讀，不能只讀 ID。
+
+只准改兩產品檔：podcast/tools/lib/calendar-source-binding.test.mjs、podcast/tools/testlib/calendar-source-binding-fixture.mjs。helper34204B/SHA4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f、其餘七pins/所有其他source/tests、R5 fence三directcases、P/Q/official/runtime全 readonly。按精確8項 hunk 與16 closure 一次靜態寫齊：effect property語法、ep68字串與三代policy全名、原assert、inode pins、真mutation/legal prerequisites、持久receipt/normaltruth、actual fixture contract及native證據交付。fixture第12/54/58行實際source suffix都是合法單backslash+n（hex5c6e）；原newline判讀已撤回，三處照原樣，不做newline修正。f.ref/API refs維持精確path/bytes/sha256三欄，inode只放診斷pins。
+
+原16 mutation/expected一字義務不換：N5同步request/B原v2與intentSHA；N6只B cutoff→LINKAGE並保原同步TIME回歸；A雙TWSE+TPEx text；B status成功；C合法active推進READY/reused、七件bytes/inode/bound不變；D真alternate完整caller/PIN/intent→PATH；E真previous檔triple→REBIND；F月13→DATE。P0真default clock；RANGE真另一Friday。完整G/B/annual含週末例外/PQ fulltriples/range、deepfreeze/newhandle/callback1都要真assert與receipt。
+
+source/16IDs/exports/診斷寫齊後封九檔完整executed-before與pins；只一次原focused5（兩legacy含內）與既有loader/五檔順序見work-order，不另syntax/probe/harness/suite。不install/stub。真Node版本如實報，Node22不能標Node24。保存actual argv/execPath/version/PID/cwd/UTC起訖/hrtime/stdout/stderr/exit/footer，16逐subtest/raw/receipt與完整before/after版；執行後不得再改source/test/fixture或重跑。失敗保實際raw/partial receipts/缺件清單立即停，不補造setup成功或normal原件。
+
+新 evidence 只 podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/，依 evidence-delivery.json 精確47個小檔。P0/RANGE producer返回即存七件實際bytes/JSON/ref/inode與request，cleanup前持久存逐案實際mutations/guard/canonical delta。FIXTURE-CONTRACT.md/json只封實際exports/signatures/side effects/ref/receipt/sourceSHA，不能generic平台。普通具名git add先；只有check-ignore實際命中的本票小檔可git add -f，不add-A/整review/secret/大raw。必把實際存在的raw/執行版/receipts/契約納native patch，失敗件也交，未產生的列missing不造檔。
+
+原 U1 TUI final 僅聲稱v22.22.2/33pass/1filefail/parse失敗後停止；raw與執行版未交，不能倒稱16跑過或以此抵本票唯一真跑。Done只本16原義/setup0/真receipts/兩normal/fixture contract/唯一focused5綠/readonly scope exact；缺任一保原件、INCOMPLETE/0採。92=16+後U2的37+F的39不縮；U2/F未由本票授權。0新WT/Claude/Pi/Cloud/model/agent/外部checkout/搬憑證/金融API/VM/CI/部署/Notion/通知。Root採用與全K2/S2/V/S/nativeformal另判。

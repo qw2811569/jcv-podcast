@@ -1,0 +1,7 @@
+{
+  "kind": "METADATA_SIZE_ASSERTION",
+  "first_draft_bytes": 5220,
+  "max_bytes": 5000,
+  "product_tests_refs_mutation": 0,
+  "correction": "Trim repeated prose only before writing bounded draft"
+}

@@ -1,0 +1,23 @@
+{
+  "owner": "K-PRODUCT-FINAL-SOURCE-20261027",
+  "controller_PID": 1946892,
+  "at_utc": "2026-10-27T08:40:04.451633+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/K-PRODUCT-FINAL-SOURCE-20261027/root-release.json",
+    "bytes": 1244,
+    "sha256": "efb617eabafe1310a90c22f5964336d32c4771d87e97ba4afa6adfc7bc6bf66f",
+    "dev": 2049,
+    "inode": 12929149,
+    "mtime_ns": 1793090402997462196
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/K-PRODUCT-FINAL-SOURCE-20261027/actualstdin.txt",
+    "bytes": 310742,
+    "sha256": "fb80a8c8de24d60e97673958e5c0da3f25bda5ae9bc57533b3ff0b15dbef30fe",
+    "dev": 2049,
+    "inode": 12929148,
+    "mtime_ns": 1793090402790529703
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

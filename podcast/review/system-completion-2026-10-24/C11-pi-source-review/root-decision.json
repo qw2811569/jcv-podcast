@@ -1,0 +1,66 @@
+{
+  "at": "2026-10-24T02:39:04.133663+00:00",
+  "decision": "REJECT_SOURCE_NOT_ADOPTED",
+  "sourceAdopted": false,
+  "nativeAccepted": false,
+  "formalAccepted": false,
+  "piTransport": {
+    "completed": true,
+    "isError": false,
+    "signalSent": false
+  },
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024",
+  "sourcePins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 143210,
+      "sha256": "eb825de2d56b9390a53579e9280f73918544e53821eed4269ca7bc89845ca364",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/check-card-source-alignment.test.mjs",
+      "bytes": 143983,
+      "sha256": "b4801235a9d99b34cb1a3f5bdb8fa3f8bdb20a569120107fad5cebfd9fbaa799",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.mjs",
+      "bytes": 7945,
+      "sha256": "b8219cce6c23ee39a17974dab7bc8abd15d891c5c9ff4c5e001524afe694d643",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "bytes": 6945,
+      "sha256": "948e0517d709100537dfd956ab5b86ede71d8565b14ad96e5985866672fb543e",
+      "exact": true
+    }
+  ],
+  "allSourcePinsExact": true,
+  "originalManifestEntriesChecked": 158,
+  "originalManifestMismatches": [],
+  "reportPins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-source-review/report.md",
+      "bytes": 13426,
+      "sha256": "c06eb3bdcdb9f5db10925a4fb2a929bb2a78a1da13d6c64372273350b0a3ddd1"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-source-review/summary.json",
+      "bytes": 5845,
+      "sha256": "333fb4923478b49e7196439f57952b16cd064a9ef32c34da41fd7e12a1cf25c6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-source-review/evidence-manifest.json",
+      "bytes": 28063,
+      "sha256": "c06a1cd8aca6961472f9078b9274a58f5b57a72cb71cbcef3c54cbe5e86be2df"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-source-review/native-pi-envelope.json",
+      "bytes": 1498,
+      "sha256": "263976029c6bb8d5c02f9e5ec6ed6eeff55d058f093115beda814fdeb5c17903"
+    }
+  ],
+  "repair": "fresh named narrow Cloud ticket on accepted f709 base; rejected delta only an explicit unaccepted starting point",
+  "originalEvidenceOrAssertionsModified": false
+}

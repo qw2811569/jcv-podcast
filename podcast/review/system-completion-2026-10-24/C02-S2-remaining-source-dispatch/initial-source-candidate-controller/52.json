@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "git",
+    "push",
+    "origin",
+    "refs/heads/p3/s2-consumer-initial-source-20261025:refs/heads/p3/s2-consumer-initial-source-20261025"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:51:48.398969+00:00",
+  "ended_at_utc": "2026-10-24T17:51:50.520539+00:00",
+  "elapsed_ns": "2121593100",
+  "exit": 0,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 386,
+  "stderr_sha256": "df202dca5d08b7e9bb0f0409644ec2bd225ee89bbe375c6b4870c9b9cd1a48f4"
+}

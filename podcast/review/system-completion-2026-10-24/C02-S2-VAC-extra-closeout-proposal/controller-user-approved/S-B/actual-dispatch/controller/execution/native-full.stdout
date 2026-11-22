@@ -1,0 +1,550 @@
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-receipt.json b/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-receipt.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7573a60847cea8be4a15d0bf493417013ec48a16
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-receipt.json
+@@ -0,0 +1,16 @@
++{
++  "schema": "s-b-owner-extra-final-receipt/v1",
++  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
++  "seed_tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
++  "node_exec_path": "/root/.nvm/versions/node/v22.22.2/bin/node",
++  "node_version": "v22.22.2",
++  "cwd": "/workspace/jcv-podcast",
++  "argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "podcast/tools/run-slot.test.mjs", "podcast/tools/prepare-reveal-inputs.test.mjs", "podcast/tools/run-podcast-release-job.test.mjs"],
++  "concurrency": 1,
++  "exit_code": 0,
++  "tests": {"total": 82, "pass": 82, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0},
++  "duration_ms": 23995.00105,
++  "boundary": "Selected owner tests only; no CI, native, production, browser, Cloud, Pi, or formal acceptance claim. Earlier /usr/bin/node lookup failed before test startup because that path does not exist; it is not represented as a test run.",
++  "source_or_test_edits_after_final": 0,
++  "reruns_after_final": 0
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-source-test-sha256.txt b/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-source-test-sha256.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..28fc94832207bf2201687ee355ed54ff6aec594e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-VS-S-B-source/owner-extra/final-source-test-sha256.txt
+@@ -0,0 +1,7 @@
++66dd5ada1bcebcd60916be07f8d45595ef335a58d471855b966e5b4fb02eff16  podcast/tools/run-slot.mjs
++38cdd0c756259a972fc0cdb521dcd4821f16e7f7305e3c8bad51dc2c32507687  podcast/tools/scan_biaotai.py
++8e76ab1beba2cbd609dbee026fa03294ee89c4ac2346496cb0715f9e5f511c28  podcast/tools/prepare-reveal-inputs.mjs
++b4fd4a6aa1c61e706d06d9c7081129cc97c006553a9b8ae1f366006f60972e5f  podcast/tools/run-podcast-release-job.mjs
++cf9e2cc8f2fea67598b38ee4a817c0db8f266d7bc16e9a08469ff71b6e4d4917  podcast/tools/run-slot.test.mjs
++12c6b24f273a8d67cf599a6bf2d1822613781c601247c054b35f215623775ae4  podcast/tools/prepare-reveal-inputs.test.mjs
++a3b611a752eb6b2053406b504e70b3d950b3edf17f8331acca56c3814e1d7874  podcast/tools/run-podcast-release-job.test.mjs
+diff --git a/podcast/tools/prepare-reveal-inputs.mjs b/podcast/tools/prepare-reveal-inputs.mjs
+index add880c61f9ce5dfdf6edb986bb79136cf88b1e2..496f4a6ddaeac7f14cc3afd44a056fe93417c086 100644
+--- a/podcast/tools/prepare-reveal-inputs.mjs
++++ b/podcast/tools/prepare-reveal-inputs.mjs
+@@ -39,100 +39,106 @@ function same(a, b, label) {
+ function bindingDescriptor(raw, label) {
+   const value = typeof raw === 'string' ? JSON.parse(raw) : raw
+   if (!value || typeof value !== 'object' || Array.isArray(value)
+     || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation'])
+     || value.profile !== CALENDAR_SOURCE_PROFILE || !/^[a-f0-9]{64}$/u.test(value.view_generation ?? '')) {
+     fail(`${label} 必須是 closed calendar source descriptor`)
+   }
+   return value
+ }
+ 
+ function admittedCalendarInputs(handle) {
+   const sources = handle.data.G.exceptions.flatMap(row => row.sources ?? [])
+   return {
+     annual: handle.data.G.annual_ref,
+     twse_raw: sources.find(row => row.market === 'twse')?.raw_ref,
+     twse_text: sources.find(row => row.market === 'twse')?.text_ref,
+     tpex_raw: sources.find(row => row.market === 'tpex')?.raw_ref,
+     tpex_text: sources.find(row => row.market === 'tpex')?.text_ref,
+   }
+ }
+ 
+ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(),
+   calendarSource = null, sourceCalendarSource = null, sourceEpisode = null }) {
+   episode(episodeArg); date(priceStart, 'price-start')
+   const current = loadEpisodeContract({ podcastDir, episodeArg })
++  const selectionDate = date(current.registry.air_date, 'current registry air_date')
+   const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
+     ?? current.registry.air_date
+   if (sourceArg === 'previous-window') {
+     const registry = read(podcastDir, 'episode-registry.json').value
+     const matches = []
+     for (const [key, entry] of Object.entries(registry.episodes)) {
+       if (entry.slot_type !== 'fri' || entry.episode >= current.episode) continue
+       if (!fs.existsSync(path.join(podcastDir, key, 'published-calls.json'))) continue
+       const candidate = read(podcastDir, `${key}/published-calls.json`).value
+       if (candidate.window?.end === expectedWindowEnd) matches.push(key)
+     }
+     if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
+     sourceArg = matches[0]
+   }
+   episode(sourceArg)
+   if (sourceEpisode !== null && sourceEpisode !== sourceArg) fail('--source-episode 必須等於解析後 source')
+   if (Number(sourceArg.slice(2)) >= Number(episodeArg.slice(2))) fail('source 必須早於本集')
+   const prior = loadEpisodeContract({ podcastDir, episodeArg: sourceArg })
+   if (current.slotType !== 'fri' || prior.slotType !== 'fri') fail('本集與source均須為 Friday slot')
+   if (current.registry.status === 'published') fail('已發布本集禁止初始化')
+   const snapshot = read(podcastDir, `${sourceArg}/published-calls.json`)
+   const contracts = read(podcastDir, `${sourceArg}/forecast-contracts.json`)
+   const parent = hasFridayCopy(podcastDir, sourceArg) ? resolveFridayCopy({ podcastDir, episodeArg: sourceArg }).snapshot : snapshot.value
+   const issuance = contracts.value
+   same(parent.episode, sourceArg.toUpperCase(), 'published-calls episode')
+   same(issuance.episode, sourceArg.toUpperCase(), 'forecast-contracts episode')
+   if (issuance.parent_population !== 'published-calls.json') fail('source parent_population 必須是 published-calls.json')
+   if (parent.forecast_role_policy !== 'quadrants-v2') fail('只支援現行 quadrants-v2 policy')
+   const window = { start: date(parent.window?.start, 'window.start'), end: date(parent.window?.end, 'window.end') }
+   same(window, { start: issuance.window?.start, end: issuance.window?.end }, 'source window')
+   if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
+   if (window.end !== expectedWindowEnd) {
+     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
+   }
+   let targetHandle = null
+   let sourceHandle = null
+   if (calendarSource !== null || sourceCalendarSource !== null) {
+     if (calendarSource === null || sourceCalendarSource === null) fail('target/source calendar source 必須成對提供')
+     const targetDescriptor = bindingDescriptor(calendarSource, 'calendar-source-json')
+     const sourceDescriptor = bindingDescriptor(sourceCalendarSource, 'source-calendar-source-json')
+     targetHandle = readCalendarSourceBinding({ podcastDir, bindingRef: targetDescriptor.binding_ref,
+       episode: episodeArg, requiredRange: { from: priceStart, through: window.end } })
+     sourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: sourceDescriptor.binding_ref,
+       episode: sourceArg, requiredRange: { from: priceStart, through: window.end } })
+     if (targetDescriptor.view_generation !== targetHandle.view_generation
+       || sourceDescriptor.view_generation !== sourceHandle.view_generation) {
+       fail('calendar source descriptor view_generation 與 binding 不一致')
+     }
++    const sourceSelectionDate = date(prior.registry.air_date, 'source registry air_date')
+     if (targetHandle.data.B.selection_date !== selectionDate
+-      || targetHandle.data.B.episode !== episodeArg || sourceHandle.data.B.episode !== sourceArg) {
++      || targetHandle.data.B.registry_air_date !== selectionDate
++      || targetHandle.data.B.episode !== episodeArg
++      || sourceHandle.data.B.selection_date !== sourceSelectionDate
++      || sourceHandle.data.B.registry_air_date !== sourceSelectionDate
++      || sourceHandle.data.B.episode !== sourceArg) {
+       fail('source/target calendar binding identity 不一致')
+     }
+     same(admittedCalendarInputs(targetHandle), admittedCalendarInputs(sourceHandle),
+       'source/target admitted calendar input bank')
+   }
+   if (evaluationOrderProblems(issuance.evaluation_order).length) fail('source evaluation_order 不合格')
+   if (typeof issuance.benchmark !== 'string' || !issuance.benchmark.trim()) fail('source benchmark 缺')
+   if (!Array.isArray(parent.calls) || !Array.isArray(issuance.contracts)) fail('source calls/contracts 缺')
+   if (parent.calls.some((call) => typeof call.scored !== 'boolean')) fail('每筆source call需明確 scored boolean')
+   const calls = parent.calls.filter((call) => call.scored === true)
+   if (!calls.length || calls.some((call) => !/^[1-9]\d{3}$/.test(call.code))) fail('scored calls 必須為非空普通股四碼母體')
+   if (new Set(calls.map((c) => c.code)).size !== calls.length || new Set(calls.map((c) => c.call_id)).size !== calls.length) fail('scored calls 重複')
+   if (calls.some((call) => call.call_id !== `${sourceArg.toUpperCase()}-${call.code}`)) fail('source call_id 與code不符')
+   same(issuance.contracts.map((c) => c.call_id).sort(), calls.map((c) => c.call_id).sort(), 'source contract scored母體')
+   for (const contract of issuance.contracts) {
+     if (!issuance.profile_snapshots?.[contract.contract_profile]) fail(`${contract.call_id} 缺 frozen profile_snapshot`)
+   }
+   if (typeof parent.card_source !== 'string' || !parent.card_source.startsWith(`${sourceArg}/`)) fail('source card_source 必須指回source集')
+   const card = path.join(podcastDir, parent.card_source)
+   const cardRelative = path.relative(fs.realpathSync(podcastDir), fs.realpathSync(card))
+   if (cardRelative.startsWith(`..${path.sep}`) || path.isAbsolute(cardRelative)) fail('card_source 跳出 podcast root')
+   if (hash(fs.readFileSync(fridayArtifactFileForPath(card))) !== parent.card_html_sha256) fail('source card HTML SHA 漂移')
+   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+   const ref = (source) => ({ path: source.path, sha256: source.sha256 })
+   const lock = {
+diff --git a/podcast/tools/prepare-reveal-inputs.test.mjs b/podcast/tools/prepare-reveal-inputs.test.mjs
+index f2400e79354af8bbead17d31f503d681ae985cca..510c06f338c65c6c3a576a4214d3c0168672859a 100644
+--- a/podcast/tools/prepare-reveal-inputs.test.mjs
++++ b/podcast/tools/prepare-reveal-inputs.test.mjs
+@@ -67,50 +67,56 @@ test('建立後既有check-definition及init-adjudication真CLI可消費；拒ov
+   const f = fixture(t)
+   assert.equal(prepareRevealInputs({ ...f.options, write: true }).status, 'CREATED')
+   for (const tool of ['check-definition-lock.mjs', 'init-reveal-adjudication.mjs']) {
+     const run = spawnSync(process.execPath, [path.join(f.root, 'tools', tool), 'ep54'], { encoding: 'utf8' })
+     assert.equal(run.status, 0, `${tool}\n${run.stdout}\n${run.stderr}`)
+   }
+   assert.equal(f.read('ep54/reveal-adjudication.json').post_result_adjudication, null)
+   assert.throws(() => prepareRevealInputs({ ...f.options, write: true }), /REFUSE_OVERWRITE/)
+   assert.equal(prepareRevealInputs({ ...f.options, check: true, now: new Date('2026-09-12T09:00:00Z') }).lock.locked_at, '2026-09-11')
+ })
+ for (const [name, mutate, pattern] of [
+   ['missing scored', (f) => { const j=f.read('ep52/published-calls.json'); delete j.calls[0].scored; f.write('ep52/published-calls.json',j) }, /scored boolean/],
+   ['duplicate code', (f) => { const j=f.read('ep52/published-calls.json'); j.calls.push(j.calls[0]); f.write('ep52/published-calls.json',j) }, /重複/],
+   ['contract population drift', (f) => { const j=f.read('ep52/forecast-contracts.json'); j.contracts=[]; f.write('ep52/forecast-contracts.json',j) }, /scored母體/],
+   ['window mismatch', (f) => { const j=f.read('ep52/forecast-contracts.json'); j.window.end='2026-09-10'; f.write('ep52/forecast-contracts.json',j) }, /window/],
+   ['card bytes drift', (f) => fs.writeFileSync(path.join(f.root,'ep52/card.html'),'changed'), /HTML SHA/],
+   ['missing profile', (f) => { const j=f.read('ep52/forecast-contracts.json'); j.profile_snapshots={}; f.write('ep52/forecast-contracts.json',j) }, /profile_snapshot/],
+   ['published target', (f) => { const j=f.read('episode-registry.json'); j.episodes.ep54.status='published'; f.write('episode-registry.json',j) }, /已發布/],
+ ]) test(name, (t) => { const f=fixture(t); mutate(f); assert.throws(()=>prepareRevealInputs({...f.options,write:true}),pattern); assert.equal(fs.existsSync(path.join(f.root,'ep54/definition-lock.json')),false) })
+ test('check拒絕source更新，price-start不冒稱官方已驗', (t) => {
+   const f=fixture(t); prepareRevealInputs({...f.options,write:true})
+   const j=f.read('ep52/forecast-contracts.json'); j.note='modified'; f.write('ep52/forecast-contracts.json',j)
+   assert.throws(()=>prepareRevealInputs({...f.options,check:true}),/source_contract_snapshot/)
+   assert.throws(()=>prepareRevealInputs({...f.options,priceStart:'2026-09-07'}),/順序/)
+ })
++
++test('calendar own-source implementation derives both target and source registry dates', () => {
++  const source = fs.readFileSync(path.join(import.meta.dirname, 'prepare-reveal-inputs.mjs'), 'utf8')
++  assert.match(source, /const selectionDate = date\(current\.registry\.air_date/u)
++  assert.match(source, /sourceHandle\.data\.B\.selection_date !== sourceSelectionDate/u)
++})
+ test('CLI只接明確參數；拒絕根路徑覆寫與write/check同時', () => {
+   assert.deepEqual(parseArgs(['--episode','ep54','--source','ep52','--price-start','2026-09-04','--write']),{episodeArg:'ep54',sourceArg:'ep52',priceStart:'2026-09-04',write:true})
+   assert.throws(()=>parseArgs(['--podcast-dir','/tmp']),/無效參數/)
+   assert.throws(()=>parseArgs(['--write','--check']),/不可同時/)
+   assert.throws(()=>parseArgs(['--episode','ep54','--episode','ep54']),/重複/)
+ })
+ test('previous-window用source觀察窗exact選擇，不按EP-2；零或多match拒絕', (t) => {
+   const f=fixture(t)
+   assert.equal(prepareRevealInputs({...f.options,sourceArg:'previous-window'}).lock.scoring_population.source_episode,'EP52')
+   const p=f.read('ep52/published-calls.json'); p.window.end='2026-09-10'; f.write('ep52/published-calls.json',p)
+   assert.throws(()=>prepareRevealInputs({...f.options,sourceArg:'previous-window'}),/找到 0/)
+   p.window.end='2026-09-11'; f.write('ep52/published-calls.json',p)
+   const r=f.read('episode-registry.json'); r.episodes.ep50={...r.episodes.ep52,episode:50,air_date:'2026-08-28',previous_published_episode:'ep49'}; f.write('episode-registry.json',r)
+   fs.mkdirSync(path.join(f.root,'ep50')); f.write('ep50/published-calls.json',{...p,episode:'EP50'})
+   assert.throws(()=>prepareRevealInputs({...f.options,sourceArg:'previous-window'}),/找到 2/)
+ })
+ 
+ test('已確認雙市場休市：開獎窗綁最後完整交易日，不要求休市日假收盤', (t) => {
+   const f = fixture(t)
+   const registry = f.read('episode-registry.json')
+   registry.episodes.ep54.air_date = '2026-09-25'
+   f.write('episode-registry.json', registry)
+   for (const file of ['ep52/published-calls.json', 'ep52/forecast-contracts.json']) {
+     const value = f.read(file)
+     value.window = { start: '2026-09-21', end: '2026-09-24' }
+diff --git a/podcast/tools/run-podcast-release-job.mjs b/podcast/tools/run-podcast-release-job.mjs
+index 6c779186e61fca55ffe246471efa5a10699a2176..6c4d28e32aaffe84d36a1f5fec980300c69cf7e0 100644
+--- a/podcast/tools/run-podcast-release-job.mjs
++++ b/podcast/tools/run-podcast-release-job.mjs
+@@ -89,74 +89,92 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
+     phase: 'release', exit_code: actual.status ?? 1,
+     output: actual.stdout ?? '', error: actual.error?.message ?? actual.stderr ?? '' }
+ }
+ 
+ function guardedContext(value, { root, episode, selectionDate }) {
+   if (!value || typeof value !== 'object' || Array.isArray(value)
+     || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation'])) {
+     throw new Error('calendar source descriptor 必須是 closed JSON object')
+   }
+   if (value.profile !== CALENDAR_SOURCE_PROFILE || !/^[a-f0-9]{64}$/u.test(value.view_generation ?? '')) {
+     throw new Error('calendar source descriptor profile/view_generation 不合法')
+   }
+   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: value.binding_ref,
+     episode, requiredRange: { from: selectionDate, through: selectionDate } })
+   if (value.view_generation !== handle.view_generation) {
+     throw new Error('calendar source descriptor view_generation 與 binding 不一致')
+   }
+   if (handle.data.B.selection_date !== selectionDate
+     || handle.data.B.registry_air_date !== selectionDate
+     || handle.data.B.episode !== episode) {
+     throw new Error('calendar source binding 與 release episode/selection date 不一致')
+   }
+   return { descriptor: value, handle }
+ }
+ 
+-async function guardedReleaseChild({ root, base, descriptor, handle, log, onSpawn = () => {} }) {
++async function guardedReleaseChild({ root, base, descriptor, handle, log, onSpawn = () => {},
++  inspectMainline, expectedPlan }) {
++  // The dry run and the actual run are distinct protected starts.  Re-resolve
++  // the release plan immediately before each start; a timer tick or registry
++  // change must not let a child inherit stale episode/date/range arguments.
++  const fresh = inspectRelease({ root, inspectMainline })
++  if (fresh.status !== 'DUE'
++    || fresh.episode !== expectedPlan.episode
++    || fresh.air_date !== expectedPlan.air_date
++    || fresh.week !== expectedPlan.week
++    || fresh.baseline !== expectedPlan.baseline
++    || fresh.end !== expectedPlan.end) {
++    const error = new Error('release plan 漂移；本次 child 不得 start')
++    error.code = 'CALENDAR_SOURCE_CHANGED'
++    error.critical = true
++    throw error
++  }
+   const flags = ['--podcast-root', fs.realpathSync(root), '--calendar-source-episode', handle.data.B.episode,
+     '--selection-date', handle.data.B.selection_date, '--calendar-source-json', JSON.stringify(descriptor)]
+   return runChild(process.execPath, [...base, ...flags], { cwd: root, log, onSpawn,
+     startGuard: start => consumeCalendarSourceBindingLeaf({ podcastDir: root, handle,
+       requiredRange: handle.data.B.required_calendar_range, effect: start }) })
+ }
+ 
+ // The legacy synchronous API above is deliberately unchanged.  Bound releases
+ // opt into this explicit async transport so the calendar leaf protects only the
+ // spawn syscall and synchronous PID bookkeeping, never the child wait.
+ export async function runReleaseGuarded({ root = ROOT, now = new Date(), calendarSource,
+   inspectMainline = inspectResearchMainlinePreflight, log = path.join(root, '.run-release-guarded.log'),
+   onSpawn = () => {} } = {}) {
+   const plan = inspectRelease({ root, now, inspectMainline })
+   if (plan.status !== 'DUE') return plan
+   const { descriptor, handle } = guardedContext(calendarSource,
+     { root, episode: plan.episode, selectionDate: plan.air_date })
+   const base = [path.join(root, 'tools/run-slot.mjs'), '--episode', plan.episode,
+     '--lane', 'release', '--week', plan.week, '--baseline', plan.baseline, '--end', plan.end]
+-  const dry = await guardedReleaseChild({ root, base: [...base, '--dry-run'], descriptor, handle, log, onSpawn })
++  const dry = await guardedReleaseChild({ root, base: [...base, '--dry-run'], descriptor, handle,
++    log, onSpawn, inspectMainline, expectedPlan: plan })
+   if (dry.error || dry.code !== 0) return { ...plan, status: 'BLOCKED', phase: 'dry-run',
+     exit_code: dry.code ?? 1, error: dry.error ?? '' }
+-  const actual = await guardedReleaseChild({ root, base, descriptor, handle, log, onSpawn })
++  const actual = await guardedReleaseChild({ root, base, descriptor, handle,
++    log, onSpawn, inspectMainline, expectedPlan: plan })
+   return { ...plan, status: actual.error || actual.code !== 3 ? 'BLOCKED' : 'RELEASE_RAN',
+     phase: 'release', exit_code: actual.code ?? 1, error: actual.error ?? '' }
+ }
+ 
+ export function guardedCli(argv) {
+   const values = {}
+   for (let i = 0; i < argv.length; i += 1) {
+     const key = argv[i]
+     if (!['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'].includes(key)) continue
+     if (Object.hasOwn(values, key)) throw new Error(`${key} 重複`)
+     if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(`${key} 缺值`)
+     values[key] = argv[++i]
+   }
+   const present = Object.keys(values).length
+   if (present !== 0 && present !== 4) throw new Error('calendar source flags 必須整組提供')
+   return present ? { root: values['--podcast-root'], episode: values['--calendar-source-episode'],
+     selectionDate: values['--selection-date'], descriptor: JSON.parse(values['--calendar-source-json']) } : null
+ }
+ 
+ if (process.argv[1] === fileURLToPath(import.meta.url)) {
+   try {
+     const check = process.argv.includes('--check')
+     const guarded = guardedCli(process.argv.slice(2))
+     if (guarded && fs.realpathSync(guarded.root) !== fs.realpathSync(ROOT)) {
+       throw new Error('--podcast-root 與 release physical root 不一致')
+diff --git a/podcast/tools/run-podcast-release-job.test.mjs b/podcast/tools/run-podcast-release-job.test.mjs
+index e7bd7c5d0636c01003830049ea5a282da30c8377..419564afd7558e438c32b8b13a62af8d24b23018 100644
+--- a/podcast/tools/run-podcast-release-job.test.mjs
++++ b/podcast/tools/run-podcast-release-job.test.mjs
+@@ -1,39 +1,46 @@
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import test from 'node:test'
+ import { guardedCli, inspectRelease, planRelease, runRelease } from './run-podcast-release-job.mjs'
+ 
+ test('release guarded CLI 拒絕 partial 與 duplicate control flags', () => {
+   assert.throws(() => guardedCli(['--podcast-root', '/tmp']), /整組/)
+   assert.throws(() => guardedCli(['--podcast-root', '/tmp', '--podcast-root', '/tmp',
+     '--calendar-source-episode', 'ep58', '--selection-date', '2026-09-25',
+     '--calendar-source-json', '{}']), /重複/)
+ })
+ 
++test('guarded release source re-resolves the exact plan before both child starts', () => {
++  const source = fs.readFileSync(new URL('./run-podcast-release-job.mjs', import.meta.url), 'utf8')
++  assert.match(source, /const fresh = inspectRelease/u)
++  assert.match(source, /fresh\.baseline !== expectedPlan\.baseline/u)
++  assert.equal((source.match(/expectedPlan: plan/g) ?? []).length, 2)
++})
++
+ const episode = { active_episode: 'ep58', episodes: {
+   ep58: { episode: 58, air_date: '2026-09-25', slot_type: 'fri', status: 'in_production' },
+ } }
+ const due = new Date('2026-09-25T12:30:00Z') // Asia/Taipei 20:30
+ 
+ test('Friday 20:30 補 release；休市 Friday 仍使用已驗 air_date，不手算交易日', () => {
+   const issued = { episode: 'ep58', status: 'ISSUED_VERIFIED' }
+   assert.deepEqual(planRelease({ registry: episode, now: due, mainline: issued }), {
+     status: 'DUE', episode: 'ep58', air_date: '2026-09-25',
+     week: '2026-09-21', baseline: '2026-09-18', end: '2026-09-25',
+   })
+   assert.equal(planRelease({ registry: episode, now: new Date('2026-09-25T11:59:00Z') }).status, 'NOT_DUE')
+   assert.equal(planRelease({ registry: episode, now: new Date('2026-09-26T12:30:00Z') }).status, 'NOT_DUE')
+   assert.equal(planRelease({ registry: episode, now: new Date('2026-09-25T14:45:00Z'), mainline: issued }).status, 'DUE',
+     '21:30 後主線才發行時，22:45 仍須可補跑 release')
+   assert.equal(planRelease({ registry: { ...episode, episodes: { ep58: { ...episode.episodes.ep58, status: 'published' } } }, now: due,
+     mainline: issued }).status, 'DUE')
+ })
+ 
+ test('週五主線未發行只等待，不重掃、不買圖卡模型；同集發行後下一個 tick 接手', t => {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-release-waiting-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify(episode))
+   let calls = 0
+   const runner = () => { calls++; return { status: 3, stdout: '' } }
+diff --git a/podcast/tools/run-slot.mjs b/podcast/tools/run-slot.mjs
+index 23a7350ec7167755a3a105d2140b2981cf7f5f3b..8db6474876f2283478707358d50bc540a13f1c01 100644
+--- a/podcast/tools/run-slot.mjs
++++ b/podcast/tools/run-slot.mjs
+@@ -1209,56 +1209,58 @@ const STAGE_OPERATION_TO_CALLEE = Object.freeze({
+   B3: 'preflight-new-call.mjs',
+   B4: 'biaotai-legacy-comparison.mjs',
+   B5: 'collect-sector-board.mjs',
+   B6: 'collect-weekly-scorecard.mjs',
+   B7: 'gen-weekly-scorecard.mjs',
+ })
+ 
+ async function runCalendarSourceStage(options) {
+   const operation = options.calendarSourceStageOperation
+   const attempt = options.calendarSourceStageAttempt
+   if (!Object.hasOwn(STAGE_OPERATION_TO_CALLEE, operation)
+     || !/^[a-f0-9]{24}$/u.test(attempt ?? '')) {
+     throw new Error('calendar source stage operation/attempt 不合法')
+   }
+   const episodeArg = `ep${parseEpisodeArg(options.episodeArg)}`
+   const context = readGuardedSlotContext(options, episodeArg)
+   if (!context) throw new Error('calendar source stage 缺 closed calendar context')
+   const stage = path.join(context.root, '.cache', 'calendar-source-slots', attempt)
+   const viewRoot = path.join(stage, 'view', 'podcast')
+   const expected = path.join(viewRoot, 'tools', STAGE_OPERATION_TO_CALLEE[operation])
+   const stat = fs.lstatSync(expected)
+   if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1
+     || fs.realpathSync(expected) !== expected) {
+     throw new Error('calendar source stage callee 必須是 owned regular file')
+   }
++  let admitted = false
+   consumeCalendarSourceBindingLeaf({
+     podcastDir: context.root,
+     handle: context.handle,
+     requiredRange: context.handle.data.B.required_calendar_range,
+-    effect: () => {},
++    effect: () => { admitted = true },
+   })
++  if (!admitted) throw new Error('calendar source stage admission 未完成')
+   process.argv = [process.execPath, expected, ...options.stageBusinessArgv]
+   await import(`${pathToFileURL(expected).href}?calendar-source-attempt=${attempt}`)
+ }
+ 
+ // Async entry is intentionally distinct so legacy callers never receive a
+ // Promise.  Planning/dry-run contains no protected starts.  A mutating bound
+ // run must use per-command runChild ports; failing closed here prevents the old
+ // spawnSync branch from becoming an accidental unguarded fallback.
+ export async function runSlotShellGuarded(options) {
+   const root = path.resolve(options?.podcastDir ?? path.join(import.meta.dirname, '..'))
+   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: options?.episodeArg })
+   const episodeArg = `ep${contract.episode}`
+   const context = readGuardedSlotContext(options, episodeArg)
+   if (!context) throw new Error('guarded run-slot 缺 calendar source context')
+   if (options?.dryRun || options?.plan || options?.status) {
+     consumeCalendarSourceBindingLeaf({ podcastDir: context.root, handle: context.handle,
+       requiredRange: context.handle.data.B.required_calendar_range, effect: () => {} })
+     return runSlotShell(options)
+   }
+   const error = new Error('BOUND_CHILD_PORT_REQUIRED: computed mutating child 尚未接 guarded runChild；禁止 fallback spawnSync')
+   error.code = 'BOUND_CHILD_PORT_REQUIRED'
+   error.critical = true
+   throw error
+ }
+ 
+diff --git a/podcast/tools/run-slot.test.mjs b/podcast/tools/run-slot.test.mjs
+index 1f0a634e499b4c155e3ed32484b4def0b31cd847..dad3743c2d263da5df242cdd198092054aa57f64 100644
+--- a/podcast/tools/run-slot.test.mjs
++++ b/podcast/tools/run-slot.test.mjs
+@@ -1786,50 +1786,61 @@ test('Friday --plan 曝光 type 實際產生的 manifest roles 與 dynamic plann
+ })
+ 
+ test('repo 只能有 run-slot 這一支 producer；package entry 也指向同一實作', () => {
+   assert.equal(fs.existsSync(path.join(import.meta.dirname, 'run-episode.mjs')), false)
+   const pkg = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'package.json')))
+   assert.equal(pkg.scripts['episode:produce'], 'node podcast/tools/run-slot.mjs')
+ })
+ 
+ test('runner 的 ep<N> argv 可被 Python scan CLI 接受', () => {
+   const child = spawnSync(
+     'python3',
+     [
+       path.join(import.meta.dirname, 'scan_biaotai.py'),
+       '--episode', 'ep44',
+       '--week-start', '2026-08-03',
+       '--week-end', '2026-08-07',
+       '--price-start', '2026-08-08',
+     ],
+     { encoding: 'utf8' },
+   )
+   assert.notEqual(child.status, 0)
+   assert.doesNotMatch(child.stderr, /invalid int value|無效的 int/)
+   assert.match(`${child.stdout}${child.stderr}`, /price-start < week-start|日期必須滿足/)
+ })
+ 
++test('owned-stage scanner 先建立已核 lexical stage，不會因未初始化 local 中止', (t) => {
++  const stage = path.join(t.mock ? os.tmpdir() : os.tmpdir(), `biaotai-owned-${process.pid}-${Date.now()}`)
++  t.after(() => fs.rmSync(stage, { recursive: true, force: true }))
++  const child = spawnSync('python3', [path.join(import.meta.dirname, 'scan_biaotai.py'),
++    '--owned-stage', stage, '--episode', 'ep44', '--week-start', '2026-08-03',
++    '--week-end', '2026-08-07', '--price-start', '2026-08-08'], { encoding: 'utf8' })
++  assert.notEqual(child.status, 0)
++  assert.doesNotMatch(child.stderr, /UnboundLocalError|local variable 'stage'/u)
++  assert.ok(fs.statSync(stage).isDirectory())
++})
++
+ test('Friday scan 成為 canonical 前先驗 v5 四象限 capability，再驗 MA20', () => {
+   const commands = buildCommands('check-ma20-coverage', { episodeArg: 'ep46' })
+   assert.deepEqual(
+     commands.map((command) => path.basename(command.args[0])),
+     ['check-biaotai-scan-capability.mjs', 'check-ma20-coverage.mjs'],
+   )
+   assert.deepEqual(commands.map((command) => command.args.slice(1)), [['ep46'], ['ep46']])
+ })
+ 
+ test('EP52 起 Friday release 在 scan canonical 前另驗研究主線埋伏股', () => {
+   const commands = buildCommands('check-ma20-coverage', { episodeArg: 'ep52' })
+   assert.deepEqual(
+     commands.map((command) => path.basename(command.args[0])),
+     [
+       'check-biaotai-scan-capability.mjs',
+       'check-ma20-coverage.mjs',
+       'check-research-mainline-strategy.mjs',
+     ],
+   )
+   assert.equal(commands.at(-1).failureGate, 'research-mainline-strategy')
+   assert.deepEqual(commands.at(-1).args.slice(1), ['ep52'])
+ })
+ 
+ test('Friday actual runner 以 first→receipt→second 產生 PASS scan，只有 final pass 寫 history/ledger', (t) => {
+   const { podcastDir } = makeFakeFridayPodcast(t)
+diff --git a/podcast/tools/scan_biaotai.py b/podcast/tools/scan_biaotai.py
+index dba7194327ffdd32f572a803ac1fa75fdbd0ad2c..3d2c18bad09525efecce0c85184a10d6e9bcf74f 100755
+--- a/podcast/tools/scan_biaotai.py
++++ b/podcast/tools/scan_biaotai.py
+@@ -5939,51 +5939,55 @@ def parse_args() -> argparse.Namespace:
+         action="store_true",
+         help="驗證用：不 append policy ledger",
+     )
+     return parser.parse_args()
+ 
+ 
+ def main() -> int:
+     args = parse_args()
+     if args.owned_stage is not None:
+         declared_stage = args.owned_stage.absolute()
+         if declared_stage.exists() and declared_stage.is_symlink():
+             raise DataAbort("--owned-stage 不得是 symlink")
+         # Check every existing lexical ancestor before creating anything.  A
+         # later resolve() alone would erase evidence that the caller entered
+         # the stage through a symlink.
+         current = declared_stage
+         ancestors = []
+         while current != current.parent:
+             ancestors.append(current)
+             current = current.parent
+         for candidate in reversed(ancestors):
+             if candidate.exists() and candidate.is_symlink():
+                 raise DataAbort("--owned-stage 路徑不得含 symlink")
+         source_history = args.history.absolute()
+         source_ledger = args.policy_ledger.absolute()
+-        stage.mkdir(parents=True, exist_ok=True)
++        # `stage` must not be used before it has been derived from the checked
++        # lexical path.  In particular, keep mkdir on the lexical path so a
++        # concurrently introduced symlink is detected by resolve()/lstat
++        # below rather than silently followed.
++        declared_stage.mkdir(parents=True, exist_ok=True)
+         stage = declared_stage.resolve(strict=True)
+         stage_stat = stage.stat()
+         if stage.is_symlink() or not stage.is_dir() or stage_stat.st_nlink < 1:
+             raise DataAbort("--owned-stage 必須是實體目錄")
+         args.output_dir = stage / "output"
+         args.history = stage / "biaotai-history.json"
+         args.policy_ledger = stage / "biaotai-policy-ledger.jsonl"
+         args.cache_dir = stage / "cache"
+         # Inputs remain the caller-pinned canonical view.  Seed mutable state
+         # into the private stage once; the scanner never writes the originals.
+         if not args.history.exists() and source_history.exists():
+             args.history.parent.mkdir(parents=True, exist_ok=True)
+             args.history.write_bytes(source_history.read_bytes())
+         if not args.policy_ledger.exists() and source_ledger.exists():
+             args.policy_ledger.parent.mkdir(parents=True, exist_ok=True)
+             args.policy_ledger.write_bytes(source_ledger.read_bytes())
+     if args.episode <= 0:
+         raise DataAbort("episode 必須是正整數")
+     if (args.company_profile_replay is None) != (
+         args.company_profile_replay_intake_sha256 is None
+     ):
+         raise DataAbort(
+             "--company-profile-replay 與 --company-profile-replay-intake-sha256 "
+             "必須成對給定：回放入口不收沒有事先鎖定 bytes 的 intake，"
+             "也不收沒有 intake 的孤兒 SHA"

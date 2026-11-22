@@ -1,0 +1,1 @@
+Root本輪評估釐清（供獨立判斷，不代裁）：ALS的operation isolation是可判替代實作，不能只因未用lexical參數就當新bug；查兩async/legacy不串context的證據。runNode把所有bound child.error/status改critical，須區分source與普通業務錯，不自造新門。請依原契約查legacy --out與新增containment、required flags/residue/dupJSON/typed/purpose/range及每prepared effect；不要以Root triage代替看碼。

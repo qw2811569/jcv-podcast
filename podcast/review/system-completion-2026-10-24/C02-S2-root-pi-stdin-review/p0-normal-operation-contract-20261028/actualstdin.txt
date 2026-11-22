@@ -1,0 +1,780 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root一次契約方向覆核：單一正常operation交接
+
+這是既有05a的下一份具體契約核對，0tools／Source exec／寫入／派工。只給方向裁定ADOPT／ADOPT_MODS／REJECT及必要具體修改，不接受Source、不增加Source／測試額度。上票98>80 STOP不可重開或本地續修洗額度；原凍T與dev4+final1全0不變。Claude兩次provider拒絕已停，這輪不另開會話。
+
+Root已讀契約並核真callee，特別請裁三個未封點：
+1. standalone P→nested W以同L及既有read-only custody私有交接，不能偽造mutex permit／增加公開input欄位；W mutex內P也沿原permit。請把可行內部契約講清，避免呼scope形狀不合再返工。
+2. 合法intent unlink後只承接W原held inode／generation／nlink0退休證據；opaque帳不做authority、不接受caller retired flag。採用何種最小私有證據傳遞？
+3. 新必要owner prepare-industry-map.mjs：首次dateLabel的lazy require即觸發schema eager IO。請核同檔延後初始化＋共用schema bytes驗證方向，legacy仍走原規則、native無fallback；一般Node loader不擴框架。web-session、episode-contract另兩pure bytes接縫請一併核契約而非code接受。
+
+請明示這份文件是否足以封normal-operation交接；若仍有猜測，具名缺什麼契約，不要求立刻重派Source。command ledger下一步由Root另裁，不能給新80額度。篇幅以繁中約1200字內，0tools。
+
+## 完整契約（本輪實物）
+
+# P0 單一正常 operation 交接契約
+
+狀態：**READONLY_CONTRACT_DRAFT；待 Root／原 Pi 核約，未授 Source 施工或 GO。** 本文件只封 producer→consumer 與必要 owner，不修改產品／測試，不建立新票。原 `task_e_6ae0ea6c2e8c832384f9fab7bcdf2c4b` 的 Source REJECT／98>80 停票、凍結 T、P0 dev4＋final1 尚全 0 均保留。
+
+依據為[原 Pi 根因／最小順序裁定](../../../../triad/p0-shared-resource-root-diagnosis/report.md)、[Root 停票裁定](../../../../cloud/desktop-p0-shared-resource-source/root-source-disposition.json)及兩份獨審。四份 candidate 原文、四個既有 Git blob、六份權威回執的實核 bytes／SHA 在 [pins.json](pins.json)；下文行號只指該母體，不代表 main 已採用。沒有執行 Source，也沒有把靜態拒項改記為實跑失敗。
+
+## 1. 完整正常線與共同不變量
+
+`W 最早 mint L → 真 permit 一次綁定 → authority／admission → 三 role／IMAP → A／P 共用 → materialize／freeze → intent 合法退休 → guard archive → 子 scope／既有 child 收尾 → 最初 owner 最後退休 L`
+
+L 是 process-local opaque 資源帳，無 pathname、reader callback、approved flag 或可調 cap；它不授予讀寫／authority。真正 authority、mutex permit、held FD／namespace 仍由原 owner 核驗。固定上限沿原 ABI：單檔 32MiB、同 operation distinct content high-water 合計 256MiB、physical files 1024、held directories 256、depth32；不加新資源類型或 Node loader 框架。
+
+最初 owner 建立唯一 operation identity、PID、generation 及 L。真正 permit record 與私有子 scope 必須核同一組 identity，不能只保存 operation/generation 而沒有 consumer。standalone 公開 P read 由 P 建唯一 owner；內部 nested W read 借此帳及原有 read-only custody，不憑空製造 mutex permit。W mutex 內的 P read 則沿真正 permit 借帳。任何支路不得以省略 permit、重建 context 或換 generation 另 mint。
+
+所有 open、whole-byte allocation、業務 read／write 前均先核共享 first poison；原 optional-absence／業務拒絕分類沿舊規則，不把正常 ENOENT 一律升成 critical。真正 critical／resource 錯由捕獲它的 owner 依原 typed 邊界分類一次，登記為同一 L 的 first poison，保原 instance／family／cause。sibling 再進入時重拋同一原物件。poison 後只可做必要純收尾；不能為了 close 清除 poison、重建 intent、回滾未知後態或繼續業務 IO。
+
+## 2. 階段交接表
+
+| 階段／真位置 | Producer 的責任 | Consumer／收尾的必要條件 |
+|---|---|---|
+| W `withNativeWriterMutex:284`、`FileScope`／`inContext:344` | 第一個 FileScope／root／lock 之前 mint L；所有祖先、lock 及來源 open 前 reserve；held/named identity 核後 commit；permit 只綁一次 | `checkPermit` 除既有 root／mutex 核驗外，核該 operation 的 private L 綁定。lock busy／pre-permit 失敗也由最初 owner 收尾，不另 mint |
+| authority：W `352–359` → web-session `452–489` | W 以同 L 持 binding／anchor、同 generation bytes；固定 root／staging metadata 檢查保持原順序 | 改接原 web-session 同檔 pure bytes body，消除 `readRegularIn:191/204/210` 再 open／whole-read；保 WAITING／partial／legacy migration／invalid／BOUND 各狀態，DTO 不是授權 |
+| admission：W `655–692` → episode-contract `433–497` | W 以同 L 持 registry／types 的原 bytes、refs、generation | 原 episode-contract 同檔抽 bytes 入口，共用所有 registry/types 驗證與 contract 組裝；不再以 `/proc/self/fd` 交原 `readJson:19–40` 無界重讀；保原 SHA、date/status/marker 規則 |
+| 三 role／IMAP：W capture；IMAP `240–334` | W 三 role 原 held／named／absence 雙證沿 L 交 handoff；IMAP 自有 open 各自 reserve／commit | IMAP 只關自己 descriptors；借 W 的 FD 不加入 descriptors。active key／PID／generation／contract 與完整 handoff 比對維持；不能重讀 pathname 當原觀察 |
+| IMAP explicit schema：IMAP `9–14` → prepare `13–15` | 固定 16149B schema 的讀取、配置及解析沿同 L；原 SHA pin 必核 | 第一次 `dateLabel` helper require 就會觸發 eager schema read，早於 BindingReadScope；必移除這個 eager explicit IO 接縫，不能只改之後 validPacket caller。一般 module loader 讀碼維持既有 closure |
+| A：`snapshotFile:359–389`、`ensureContent:337–357` | 非 own open 前 reserve；一次真 commit 同步本地 physical 記錄；metadata 保 `raw:null`；首次內容 promotion 前核舊 generation | wholeBytes／guard rename 全走同 L charge；真 allocation length 必與已核同 generation size 一致。A 不重購 slot、不讀無關大 WAV、不在 open 失敗留下 reservation |
+| P：`prepareNativePhasePacket:217–266`、`readNativePhasePacket:193`、`heldWriterState:134` | 兩個正常內部 packet read 與 nested W 走私有同 operation 入口；public API 形狀不變 | prepare 內 P／W 均借原 L；standalone P 及其 W read 只用 P owner 的一帳。packet inventory 與 source guards 持續至最終正常返回檢查，不能只保 materialize 前 snapshot |
+| W own output：`writeOnce:395–426`／`writePreparationBytes:1422–1466` | `O_EXCL` 前 reserve file；真 created identity 後 commit；新增／增長內容及 same-FD readback 在 allocation/read 前 charge | own 不豁免 quota；charge 不可隱性新增未 commit inode。保原 O_EXCL、fsync、namespace before→effect→after 及原 Buffer whole-byte 雙證 |
+| freeze／intent：W `1628–1655`、`finishPhase:981–1008`、`notePreparationIntentRetired:1416` | 先完成 SOURCE_FROZEN after-state／packet 雙證，再唯一合法 unlink；由 W 留原 held inode／size／mtime 及完整 retired ns | 已證 own-retired FD 的 nlink0 只在這條原 custody 續讀，不對一般 nlink1 來源放寬、不刷新 baseline。quota 只計同 physical high-water；保持 absence、same-FD whole bytes、guard archive 與最後 guard |
+| 所有正常／錯誤出口：W `323–333/378–393`、A `525–537`、IMAP `188–193`、P `94` | 原 owner 逐一撤銷未 commit reservation、關自有 FD、撤銷 active handles／ambient tokens；必要時沿原 child 協定關 pipe、核 EOF、wait/reap 與清場 | IMAP capture → W FileScope → A 自有FD（原 `closePreparationContext`）及各 P scope 保原收尾順序；借用 FD 不重關。一次 close 失敗仍嘗試其餘收尾。最初 owner 最後 retire L；primary 不被 secondary 蓋掉 |
+
+## 3. 最小私有 API 契約草案
+
+以下是**待核約的行為簽名**，不是新增 export 或已存在實作；由必要 owner 在原檔共用規則，public W 十 API／P 三 API 保持原形。
+
+| 私有行為 | 具名輸入／輸出與拒絕條件 |
+|---|---|
+| mint／borrow／assert-operation | 只由最初 owner mint。借用須核 opaque handle、owner operation/PID/generation、active 及真 permit 或既有 standalone read custody；caller JSON 或 quota handle 本身不能取得 authority |
+| reserve(kind, known-held-custody?) → reservation | 每次真 open 前由將 open 的 owner 呼叫；未知 identity 保守預留新 slot。只有原 owner 已持有並核同 generation 的真 identity 可用內部重用路徑，不用 dev:ino 猜來源；cap 邊界不得因 local countFile 重購同一已 commit slot |
+| commit(reservation, held-identity) | 由 open owner 核原 named/held custody 後一次 commit；reservation 必屬同 L／kind／operation。依真 physical identity 去重，不更新來源 baseline；失敗仍關真 FD、撤銷未 commit reservation |
+| cancel(reservation) | 由建立 reservation 的 scope 在 open 未成功或 commit 未成立時於 finally 撤銷；poison 狀態仍允許這項純收尾。只取消 speculative token，不退還已 commit file／directory／content high-water |
+| charge(committed-identity, original-generation, allocation-length) | 由實際 allocation/read owner 在 effect 前呼叫；owner 先核 held/named 與舊 generation，帳再核已 commit identity、實際配置長度、單檔與剩額。不能用當下較小 size charge 卻以舊大 size 配置。重讀不重購，增長計增量，縮小與 close 不退款，零長度仍有已計身份 |
+| record-first-poison(error)／assert-healthy | 所有 A/W/IMAP/P critical producer 都寫同 L；後續 consumer 在 effect 前讀同 L。保第一個真正 typed 物件；不能僅有 `poison:null`／getter 而 producer 仍 `fail(null)` |
+| cleanup／retire-owner | cleanup 可帶 poison 操作 reservation／自有 FD；retire 只有最初 owner 可做，且在所有子 scope／既有 child／reservation 收尾之後。即使留下 secondary，也要完成可完成的 retirement；primary 仍為 first poison，無 primary 才沿既有 typed close error 帶第一 secondary 作 cause |
+
+合法 intent 退休的例外證據由 W 原 private preparation record 生產並核驗，quota 不新增接受 caller `retired:true`、nlink0 flag 或可偽造 authority 的公開參數。失敗取消 reservation 與 source/FD 關閉須 finally 保障；不得依賴會因 poison 先拒的正常 `resourceState()` 才能執行 cleanup。
+
+## 4. 純 bytes 接縫與必要 owner
+
+本輪只**提名七個最小 Source scope**：既有 A／W／P／IMAP，加 `podcast/tools/lib/podcast-web-session.mjs`、`podcast/tools/lib/episode-contract.mjs`、`podcast/tools/prepare-industry-map.mjs`。`packet-v1.schema.json` 只讀且 pin 不變，不因納帳改 schema。這是必要 owner 提案，尚未授權這七檔施工。
+
+三個純 bytes 接縫都只接受同步、已持有的 Buffer／原固定 labels，必核輸入型別及原 closed domain／canonical 規則，不改動輸入、不得以外來完成 DTO 跳過驗證。helper 不核 filesystem generation，也不宣稱 Buffer 自帶 custody；前後同代、same-FD、named/held、pin、L charge 與首次 poison 都由呼叫它的 W／IMAP owner 在 IO 邊界保證。需要 metadata 檢查的 legacy wrapper仍在原位置做，不塞進 pure helper 或以 caller boolean 代證。
+
+1. **web-session 同檔共用原規則。** 先由已核 binding Buffer、既有固定 location 解析／驗 canonical binding，產生內部 DTO；再以同代 anchor Buffer 完成原互綁驗證。legacy wrapper 保原 IO／missing／partial／migration／staging checks，native W 保原 held metadata checks，兩者調同一純驗證 body。DTO 無 reader、budget、approved flag，不能改 fixed root，不自帶 filesystem authority；禁止複製 `bindingDocument`／exactKeys／canonical-byte 規則。
+2. **episode-contract 同檔分 IO 與驗證。** bytes 入口接 W 已核 registry/types 兩份 Buffer、原 episodeArg 與原 source path labels；labels 不被打開。legacy `loadEpisodeContract` 讀入後亦呼同 body，共用完整 validateType／validateRegistryEntry、auto resolution、SHA 與組裝；保原 `EpisodeContractError` 及 native critical error 邊界。完成後 DTO exports 不可代替這個入口驗證。
+3. **prepare-industry-map 最小 schema 接縫。** module top-level 不可在 native first helper call 時先 explicit read/parse schema。schema 驗證 body 由原檔共用，native 接 IMAP 同 L 有限讀、核 pin 的 schema Buffer；legacy 沿原功能取得 schema，不能讓 native 缺 Buffer 時 fallback 自讀。Ajv 規則與業務輸出不改，不擴大成通用 module loader。需要明確的內部純bytes入口／延後初始化；僅在 IMAP 後段加 charge 無法補回前面 eager allocation。
+
+## 5. 靜態核約與之後的正常驗收條件
+
+以下是 review matrix，**本輪全部未執行**，不是新增測試結果或 Source 採用。
+
+| 要證明的真正常流程 | 必核 producer→consumer／負件 | 完成證據要求 |
+|---|---|---|
+| 一條乾淨合法 Wed IMAP preparation → frozen 成功 | 最早 W、authority、admission、schema、三 role、IMAP、A、P 到最後收尾同一 L；無 stub／略過 guard | 先完整 Source／runtime closure 核准，再依原 T／Root dev1 門取得正常原件；局部 typeof／invalid-root 不替代 |
+| 已有 SOURCE_FROZEN packet 重用與 standalone P read | P 225／266／193／W nested 134 不重 mint，保 public ABI | 分別可核原 branch／operation trace，不能拿 diagnostic 分支綠代正常支路 |
+| intent 唯一合法退休後可正常 archive／return | 原 W held nlink0／retired ns／absence／whole bytes 都通；一般 nlink0／foreign drift 仍拒 | 原 after-state 保留；不重建 intent、不提前 release／fresh baseline，不把清理失敗變成製作成功 |
+| 首次 open、own write、metadata→content 與 exact cap 邊界 | 每個真 open 前 reserve；commit 一次；allocate 的確切 length 先 charge；open／identity失敗無殘 reservation | 對照真 call sites 與凍 oracle；不弱化 assertion、不以 source 不同版本拼 suite |
+| shared critical 發生後 sibling 停止、cleanup仍完 | first poison 有 producer；sibling 真 IO delta0；未commit取消、已commit不退款；close 保 primary／cause | 原獨立 drift／typed／cleanup assertions仍保；純拒絕 case 不代正常線 |
+| held packet inventory與既有 child 完整收尾 | inventory 到最後return檢查不中斷；每個child按原close／EOF／wait-reap；未讀bytes／partial不冒成功 | 具名正常原件，不用 stub、controller exited 或空 diff 代 native 完成 |
+
+## 6. 待 Root／原 Pi 裁定與停止點
+
+先裁定本契約的七個必要 owner 與私有行為簽名，特別是 standalone P → nested W 的**非 mutex read custody**、nlink0 只承接 W 原退休證據的私有形式、schema 延後初始化如何保 legacy 同規則／無 native fallback；不得由作者自行新增權限或第八 owner。
+
+核約不等於重開原停票。若後續要施工，Root 必須先依現有授權範圍作明確 Source／owner／command ledger 裁定；原 98>80、UNKNOWN 舊用量與負件保留，不能把本文件當新80額度。完整 Source／closure 審查後才有原 Root dev1，凍 T 不改、P0 dev4＋final1 仍全0；required4／H2／73native／formal／手機／自然製稿未通過。
+
+本文件交回即停：0產品／test／runtime改動、0SUT／AST／compile／import／probe／suite、0模型／Cloud／新派工／網路；只讀具名檔與既有Git物件，沒有工作樹副本。離線MVP的12素材／34引用／14case為獨立已交成果，不代此契約或完整Desktop驗收。
+
+## 契約與母體pins
+
+```json
+{
+  "schema": "podcast-p0-normal-operation-contract-pins/v1",
+  "at_utc": "2026-10-28T02:37:10.115940+00:00",
+  "scope": "READONLY_CONTRACT_DRAFT_ONLY_NO_SOURCE_AUTHORIZATION",
+  "source_input": "8f38f2cd690e8cffc854cde3cb9836df0f95dd5a",
+  "candidate_tree": "e03c0d4ceb4e5cdd50ddc11d404310b8a4d63b45",
+  "sources": [
+    {
+      "role": "unadopted_candidate",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-p0-shared-resource-source/native/podcast/tools/lib/podcast-native-writer.mjs",
+      "logical_path": "podcast/tools/lib/podcast-native-writer.mjs",
+      "bytes": 114805,
+      "sha256": "a1399681a43fdd617aa6499c82de7fb1521de8d6283fd7547864d6525c97f6ff"
+    },
+    {
+      "role": "unadopted_candidate",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-p0-shared-resource-source/native/podcast/tools/lib/podcast-native-phases.mjs",
+      "logical_path": "podcast/tools/lib/podcast-native-phases.mjs",
+      "bytes": 22456,
+      "sha256": "c324784ae404b9166d12036891a73f523c14b9589020e348241112ef0e76c53d"
+    },
+    {
+      "role": "unadopted_candidate",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-p0-shared-resource-source/native/podcast/tools/lib/industry-map-binding.mjs",
+      "logical_path": "podcast/tools/lib/industry-map-binding.mjs",
+      "bytes": 26231,
+      "sha256": "6d56d85c14a8849dda0de83b41907e13d95fd2704eb7102c0c854df1b478bfc2"
+    },
+    {
+      "role": "unadopted_candidate",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-p0-shared-resource-source/native/podcast/tools/lib/podcast-native-read-context.mjs",
+      "logical_path": "podcast/tools/lib/podcast-native-read-context.mjs",
+      "bytes": 49272,
+      "sha256": "c53ff7b200263567aa3564522797bf21f87e208ab659e2b993ed948da6683a95"
+    },
+    {
+      "role": "existing_input_git_blob",
+      "logical_path": "podcast/tools/lib/podcast-web-session.mjs",
+      "blob": "e393604c27f28803d410658c07ff2c7bd0fd305c",
+      "bytes": 81241,
+      "sha256": "24ce301aa18e06041ebb9b55f04f7f06d0d71d25a3df3758f8d755384bea356f"
+    },
+    {
+      "role": "existing_input_git_blob",
+      "logical_path": "podcast/tools/lib/episode-contract.mjs",
+      "blob": "2f28aeb40d84afc0e21656084ae1beecb16395f7",
+      "bytes": 20552,
+      "sha256": "56c22150b9e2e84c0895f588716e06c8d90769f859929fbc95769cc4f459a7c4"
+    },
+    {
+      "role": "existing_input_git_blob",
+      "logical_path": "podcast/tools/prepare-industry-map.mjs",
+      "blob": "70f8323ac33c4bd11435661a97badc2486613ef2",
+      "bytes": 19869,
+      "sha256": "2dfe3c5ea71378f4402f28d9da9255d6fbf7ec32be61fd2220ac636cff25754c"
+    },
+    {
+      "role": "existing_input_git_blob",
+      "logical_path": "podcast/tools/schema/packet-v1.schema.json",
+      "blob": "ddcf23a41b3d5441bc6467ab937602b50f6e9403",
+      "bytes": 16149,
+      "sha256": "d15c36781bd3e0e18808134844599945e1342690779e371753ae7db127f8eaac"
+    }
+  ],
+  "authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/p0-shared-resource-root-diagnosis/report.md",
+      "bytes": 3112,
+      "sha256": "95b08eec643dd72f40dd11210e4bb06c1c3fb1b2f7704846321e45f6978d7ded"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-p0-shared-resource-source/root-source-disposition.json",
+      "bytes": 3190,
+      "sha256": "49aad4bafcb07135698a0f5d76adbdd9d171f499662d9d8dc398fd2cd1180a3d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-products/desktop-p0-normal-product/metadata/shared-resource-independent-a/report.md",
+      "bytes": 8572,
+      "sha256": "c87bad03423c97a8e423846682b9de44e5779fbf009cb61f6b170c3cbb783868"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-products/desktop-p0-normal-product/metadata/shared-resource-independent-wp-imap/report.md",
+      "bytes": 7751,
+      "sha256": "3e582395a8d48453d3076a5a50baf2c372f4ef2306a7ea396da76c8c898b80d6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-products/desktop-p0-normal-product/metadata/shared-resource-normal-seam-map/report.md",
+      "bytes": 3683,
+      "sha256": "69b1ce940c4ee71f9f68a264668d46edea28d6ce9fda70371106dd026a481867"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-products/desktop-p0-normal-product/metadata/shared-resource-normal-seam-map/pins.json",
+      "bytes": 2420,
+      "sha256": "a902a0364fa6ec15e9f43b6a3f30b9ff6e2011867ac2e2cd8ee863c627a6ec39"
+    }
+  ],
+  "protected_before": {
+    "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "index_path": "/home/chenkuichen/app/jcv-podcast/.git/index",
+    "index_sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+  },
+  "graph_boundary": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "source_coverage": "excluded or not_tracked; parent coverage checked; exact text/Git-blob fallback used",
+    "absence_claim": false
+  },
+  "source_authorization": false,
+  "source_accepted": false,
+  "go_allowed": false
+}
+```
+
+## 原Pi方向全文（既有，不是新Source授權）
+
+**結論：耗時有真實技術原因，但一天估時失準、接縫未封就拆票，以及命令計帳失守，是Root可避免的管理返工，不能全歸因於安全要求太高。下一步應先封正常operation交接契約，不立即再派四owner改碼。**本輪0工具／執行／寫入／派工；以下只裁方向，不接受候選Source或增加額度。
+
+### 一、難點與責任
+
+真正難點不是「多加幾個cap」，而是同一操作穿過W、authority helper、admission、IMAP、A、P：每層原本自行開檔、配置Buffer、包錯與關資源。局部有界，不代表整鏈同帳；前後檢查也不能補讀取前的配置限制。合法intent unlink後，原FD仍須讀回，nlink=0又不能被誤判foreign。這些是合理技術成本。
+
+但producer改了、真callee仍自行讀；ledger有poison欄位卻沒有寫入者；P正常支路另mint帳；own write漏預留，都是接縫契約未先落實所致。這些是靜態拒項，不冒實跑失敗。Root須負責完整呼叫圖、逐項producer→consumer對照與combined command計帳。24 shell加可見child下限74已至少98，超過80；本票停票成立，不能換票或本地續寫洗額度。
+
+### 二、最小下一步
+
+先封一張正常線契約：最早W mint L→permit一次綁定→authority／admission→IMAP／A／P共享→freeze→intent退休→guard archive→子scope關閉→最初owner最後退休L。
+
+其中逐項指定：誰預留、誰以真identity commit、誰charge allocation、誰保存first poison、誰撤銷未成功open的reservation，以及誰關FD。已commit高水位不退款；poison後業務IO停止，但純cleanup仍可完成並保primary。
+
+authority接縫方向成立：由`podcast-web-session.mjs`同檔抽原純bytes驗證，legacy wrapper與native共用規則；DTO只是已解析資料，不授權、不接reader callback。這是必要owner範圍提案，**不是現在授權施工**。
+
+正常成功須同時做到：單一L貫穿真支路、首次配置前受限、合法退休FD按W原證據接受、packet inventory持至最後return、child依原協定完成close／EOF／wait-reap與清場。不能靠略過guard、重建intent或換帳成功。之後仍是完整Source／closure→dev1，門不變。
+
+### 三、兩項接縫裁定
+
+**episode-contract：**現有完成後DTO不能替代registry／types入口驗證。優先在原檔抽最小純bytes入口，吃W已核同generation的兩份Buffer，共用原驗證與組裝，不複製規則；需先列明必要owner。若保留同heldFD重讀，必須由固定內部有限讀入口核原generation及allocation length，不能仍交無界`readFileSync`。
+
+**IMAP schema：**固定pin不等於零資源成本。該16149B schema若被explicit read／解析，應納同operation L並沿原pin驗證；一般Node module loader讀碼不納此工程，維持既有runtime closure。
+
+離線MVP的12素材／34 observations／14case是獨立進展，不代Desktop接受，省時仍UNKNOWN；Claude連兩次拒絕後停用也不補新session。下一份應是可核交接契約，不是更多READY。
+## 真callee摘錄 podcast/tools/lib/podcast-native-writer.mjs
+
+```text
+284: export async function withNativeWriterMutex(input, action) {
+285:   let scope, fd, primary, held, permit, resourceLedger
+286:   try {
+287:     const { podcastDir } = options(input, ['podcastDir'], ['podcastDir'], 'NATIVE_WRITER_PODCAST_ROOT_INVALID')
+288:     const root = assertRoot(podcastDir)
+289:     if (typeof action !== 'function') fail('NATIVE_WRITER_MUTEX_ACTION_INVALID')
+290:     resourceLedger = createNativeResourceLedger(Object.freeze({ kind: 'writer-mutex' }))
+291:     scope = new FileScope(resourceLedger); scope.dir(root)
+292:     const dir = scope.dir(path.join(root, 'data', 'author-jobs'), { create: true })
+293:     const lock = path.join(dir.path, 'worker.lock'), namedPath = childPath(dir, 'worker.lock')
+294:     let before
+295:     try { before = fs.lstatSync(namedPath) }
+296:     catch (error) { if (error.code !== 'ENOENT') throw error }
+297:     if (before && !regular(before)) fail('NATIVE_WRITER_MUTEX_INVALID')
+298:     scope.verify()
+299:     const lockReservation = reserveNativeResource(resourceLedger, 'file')
+300:     try { fd = fs.openSync(namedPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600) }
+301:     catch (error) { cancelNativeResource(resourceLedger, lockReservation); throw error }
+302:     const stat = fs.fstatSync(fd), named = fs.lstatSync(namedPath)
+303:     if (!regular(stat) || !regular(named) || stat.dev !== named.dev || stat.ino !== named.ino ||
+```
+```text
+344: function inContext(root, permit, action) {
+345:   const heldPermit = permit === undefined ? null : checkPermit(root, permit)
+346:   const resourceLedger = heldPermit?.resourceLedger ?? createNativeResourceLedger(Object.freeze({ kind: 'writer-read' }))
+347:   const ownsResourceLedger = heldPermit === null
+348:   const scope = new FileScope(resourceLedger); let retained = false
+349:   let primary
+350:   try {
+351:     const rootDir = scope.dir(root)
+352:     const location = resolveFixedAuthorityRoot({ podcastDir: root })
+353:     const binding = scope.read(rootDir, AUTHORITY_BINDING_FILE, { optional: true, keep: true })
+354:     if (!binding) fail('NATIVE_WRITER_AUTHORITY_WAITING')
+355:     parse(binding)
+356:     const authorityDir = scope.dir(location.authority_root)
+357:     const anchor = scope.read(authorityDir, AUTHORITY_ANCHOR_FILE, { keep: true })
+358:     parse(anchor)
+359:     const authority = resolveLineageAuthority({ podcastDir: root })
+360:     scope.unchanged(binding); scope.unchanged(anchor)
+```
+```text
+797: export function readNativeWriter(input) {
+798:   try {
+799:     const args = options(input, ['podcastDir', 'writerRef'], ['podcastDir', 'writerRef', 'permit'], 'NATIVE_WRITER_REF_INVALID')
+800:     const root = assertRoot(args.podcastDir)
+801:     const writerRef = ownWire(args.writerRef, REF_KEYS, validateRef, 'NATIVE_WRITER_REF_INVALID')
+802:     if (args.permit !== undefined) checkPermit(root, args.permit)
+803:     return inContext(root, args.permit, ctx => {
+804:       const history = loadHistory(ctx, writerRef.request_id, writerRef)
+805:       const baseDir = journal(ctx)
+806:       if (!baseDir) unknown('missing own namespace')
+807:       if (history.record.state !== 'CANCELLED') pointerMatches(readPointer(ctx, baseDir), history)
+808:       const intent = history.record.state === 'CANCELLED' ? null : readIntent(ctx, baseDir)
+809:       if (intent && history.record.state === 'PREPARING') {
+810:         if (intent.value.schema === 'podcast-native-writer-intent/v4') {
+811:           if (intent.value.operation !== 'prepare-research' || !equal(intent.value.writer_ref, writerRef) ||
+812:               !equal(intent.value.request, history.request) || !equal(intent.value.previous_record_ref, history.recordSnapshot.ref)) unknown('preparing phase intent')
+813:         } else intentMatches(intent, history, 'reserve')
+814:       } else if (intent && !equal(intent.value.writer_ref, writerRef)) unknown('foreign pending intent')
+815:       ctx.guard()
+```
+```text
+1416: function notePreparationIntentRetired(entry) {
+1417:   const snapshot = entry.intent.snapshot, stat = fs.fstatSync(snapshot.fd)
+1418:   if (entry.intentRetired || stat.nlink !== 0 ||
+1419:       ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs'].some(key => stat[key] !== snapshot.stat[key])) unknown('own intent unlink identity')
+1420:   entry.intentRetired = { ns: fullIdentity(fs.fstatSync(snapshot.fd, { bigint: true })) }
+1421: }
+1422: function writePreparationBytes(entry, absolute, bytes, guardOwner = null) {
+```
+
+## 真callee摘錄 podcast/tools/lib/podcast-native-phases.mjs
+
+```text
+125:   const recordPath = path.join(owner, 'records', recordNames.at(-1)), eventPath = path.join(owner, 'events', eventNames.at(-1))
+126:   const record = parseNativeJson(scope.read(recordPath), { code: 'NATIVE_PHASE_PACKET_INVALID' })
+127:   const event = parseNativeJson(scope.read(eventPath), { code: 'NATIVE_PHASE_PACKET_INVALID' })
+128:   if (record.state !== 'CANCELLED') {
+129:     scope.list(base)
+130:     scope.read(path.join(base, 'active.json'))
+131:     try { scope.read(path.join(base, 'intent.json')) } catch (error) { if (error.code !== 'ENOENT') throw error }
+132:   }
+133:   scope.verify()
+134:   const state = writer.readNativeWriter({ podcastDir: args.podcastDir, writerRef: ref, ...(permit === undefined ? {} : { permit }) })
+135:   scope.verify()
+136:   const matches = (value, absolute) => {
+137:     fields(value, ['path', 'bytes', 'sha256'], 'NATIVE_PHASE_PACKET_INVALID')
+138:     const held = scope.byPath.get(absolute)
+139:     if (!held || value.path !== absolute || value.bytes !== held.raw.length || value.sha256 !== sha(held.raw)) fail('NATIVE_PHASE_PACKET_INVALID', 'W returned a different held original')
+140:   }
+141:   matches(state.request_ref, requestPath); matches(state.record_ref, recordPath); matches(state.event_ref, eventPath)
+142:   if (!equal(state.writer_ref, ref) || !equal(state.request, request) || !equal(record.writer_ref, ref) ||
+143:       !equal(record.request_ref, state.request_ref) || !equal(record.event_ref, state.event_ref) ||
+144:       state.state !== record.state || state.sequence !== record.sequence || state.observed_at !== record.observed_at ||
+145:       event.state !== record.state || event.sequence !== record.sequence || event.observed_at !== record.observed_at ||
+146:       event.owner_id !== ref.owner_id || event.request_sha256 !== ref.request_sha256) fail('NATIVE_PHASE_PACKET_INVALID', 'held W state binding')
+147:   if (state.schema === 'podcast-native-writer-read/v4') for (const key of ['phase_ref', 'packet_ref', 'grant_packet_ref', 'provider_ref']) {
+148:     if (!equal(state[key], record[key])) fail('NATIVE_PHASE_PACKET_INVALID', 'held W phase binding')
+```
+```text
+193: export function readNativePhasePacket(input) {
+194:   const scope = new ReadScope(); let primary
+195:   try {
+196:     const args = fields(input, ['podcastDir', 'writerRef', 'phaseRef', 'stagingRoot'], 'NATIVE_PHASE_INPUT_INVALID')
+197:     root(args.podcastDir)
+198:     resolveStagingRoot({ outputRoot: args.stagingRoot, podcastDir: args.podcastDir, protectedRoots: [path.dirname(args.podcastDir)] })
+199:     const state = heldWriterState(args, scope)
+200:     const snapshot = packetSnapshot(args, state, scope)
+201:     const checked = validateNativeResearchPacket({ request: state.request, writerRef: args.writerRef, phaseRef: args.phaseRef, ...snapshot })
+202:     scope.verify()
+203:     const result = cloneFrozen({ status: 'NATIVE_PHASE_PACKET_READ', writer_ref: args.writerRef, phase_ref: args.phaseRef, packet_ref: args.phaseRef.packet_ref, manifest: checked.manifest })
+204:     scope.verify(); return result
+205:   } catch (error) {
+206:     if (isNativeReadContextError(error)) { primary = error; throw error }
+207:     primary = error instanceof NativePhaseError || error instanceof writer.NativeWriterError ? error : new NativePhaseError('NATIVE_PHASE_PACKET_INVALID', 'packet read failed', error)
+208:     throw primary
+209:   } finally { scope.close(primary) }
+210: }
+211: 
+212: export async function prepareNativePhasePacket(input) {
+213:   try {
+214:     const args = fields(input, ['podcastDir', 'writerRef', 'phase', 'outputRoot'], 'NATIVE_PHASE_INPUT_INVALID')
+215:     root(args.podcastDir); if (args.phase !== 'research') fail('NATIVE_PHASE_NOT_AUTHORIZED')
+```
+```text
+217:     return await writer.withNativeWriterMutex({ podcastDir: args.podcastDir }, async permit => {
+218:       const resourceLedger = writer.nativeWriterResourceLedger(permit)
+219:       const state = writer.readNativeWriter({ podcastDir: args.podcastDir, writerRef: args.writerRef, permit })
+220:       const scope = new ReadScope(resourceLedger); let pending, primary
+221:       try { pending = pendingIntent(scope, state) } catch (error) { primary = error; throw error } finally { scope.close(primary) }
+222:       if (state.state !== 'PREPARING') {
+223:         if (!['SOURCE_FROZEN', 'GRANTED', 'STARTED'].includes(state.state) || !state.phase_ref || packetRoot(state.phase_ref) !== args.outputRoot) fail('NATIVE_PHASE_PACKET_INVALID', 'phase output conflict')
+224:         if (!pending) {
+225:           const checked = readNativePhasePacket({ podcastDir: args.podcastDir, writerRef: args.writerRef, phaseRef: state.phase_ref, stagingRoot: args.outputRoot })
+226:           return cloneFrozen({ status: 'NATIVE_RESEARCH_PACKET_READY', writer_ref: args.writerRef, phase_ref: state.phase_ref, packet_ref: state.packet_ref, observed_at: checked.manifest.core.observed_at, air_date: state.request.air_date })
+227:         }
+228:         if (state.state !== 'SOURCE_FROZEN' || pending.operation !== 'prepare-research') throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'partial phase transition')
+229:       } else {
+230:         if (pending) throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'pending preparation')
+```
+```text
+263:       }
+264:       const begun = requireWriter('beginNativeResearchPreparation')({ podcastDir: args.podcastDir, writerRef: args.writerRef, outputRoot: args.outputRoot, permit })
+265:       const made = await requireWriter('materializeNativeResearchPreparation')({ podcastDir: args.podcastDir, preparationHandle: begun.preparation_handle, permit })
+266:       readNativePhasePacket({ podcastDir: args.podcastDir, writerRef: args.writerRef, phaseRef: made.phase_ref, stagingRoot: args.outputRoot })
+267:       const frozen = await requireWriter('freezeNativeResearchPacket')({ podcastDir: args.podcastDir, writerRef: args.writerRef, phaseRef: made.phase_ref, preparationHandle: begun.preparation_handle, permit })
+268:       return cloneFrozen({ status: 'NATIVE_RESEARCH_PACKET_READY', writer_ref: args.writerRef, phase_ref: frozen.phase_ref, packet_ref: frozen.packet_ref, observed_at: frozen.observed_at, air_date: state.request.air_date })
+```
+
+## 真callee摘錄 podcast/tools/lib/industry-map-binding.mjs
+
+```text
+1: import fs from 'node:fs'
+2: import path from 'node:path'
+3: import { createHash } from 'node:crypto'
+4: import { isDeepStrictEqual } from 'node:util'
+5: import { createRequire } from 'node:module'
+6: import { createNativeResourceLedger, releaseNativeResourceLedger, reserveNativeResource,
+7:   commitNativeResource, cancelNativeResource, chargeNativeResourceContent } from './podcast-native-read-context.mjs'
+8: // Keep historical/Friday portable consumers independent of IMAP schema/Ajv.
+9: // Node 24 require(esm) preserves the synchronous checker API; load only on use.
+10: const require = createRequire(import.meta.url)
+11: const helper = name => (...args) => require('../prepare-industry-map.mjs')[name](...args)
+12: const contained = helper('contained'), read = helper('read'), write = helper('write')
+13: const validPacket = helper('validPacket'), dateLabel = helper('dateLabel')
+14: const protectEpisode = helper('protectEpisode'), withIndustryMapLock = helper('withIndustryMapLock')
+15: 
+16: const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+17: const json = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
+18: const present = (root, relative) => Boolean(fs.lstatSync(contained(root, relative), { throwIfNoEntry: false }))
+```
+```text
+240: export function captureNativeIndustryMapBinding(input) {
+241:   const keys = input && Object.hasOwn(input, 'resourceLedger') ? ['podcastDir', 'contract', 'resourceLedger'] : ['podcastDir', 'contract']
+242:   const { podcastDir, contract: suppliedContract, resourceLedger } = nativeFields(input, keys)
+243:   const contract = ownedBinding(minimalContract(suppliedContract))
+244:   const root = path.resolve(podcastDir), key = nativeKey(root, contract.episodeArg)
+245:   if (ACTIVE_NATIVE_BINDINGS.has(key)) fail('NATIVE_SNAPSHOT_ALREADY_ACTIVE')
+246:   if (!industryMapEnabled(contract)) return Object.freeze({ binding: null, snapshot_handle: null })
+247:   if (typeof contract.episodeArg !== 'string' || !/^ep[1-9][0-9]*$/u.test(contract.episodeArg)) fail('NATIVE_SNAPSHOT_EPISODE')
+248:   const scope = new BindingReadScope(resourceLedger)
+249:   let retained = false, hasPrimary = false
+250:   try {
+251:     scope.open(podcastDir)
+252:     const binding = ownedBinding(resolveBinding(scope.root, contract, false, scope))
+253:     scope.verify()
+254:     const handle = Object.freeze({}), result = Object.freeze({ binding: ownedBinding(binding), snapshot_handle: handle })
+255:     if (ACTIVE_NATIVE_BINDINGS.has(key)) fail('NATIVE_SNAPSHOT_ALREADY_ACTIVE')
+256:     const entry = { active: true, pid: process.pid, scope, binding, key, generation: Symbol('native-industry-map'),
+257:       contract, episode: contract.episodeArg, handedOff: false }
+258:     NATIVE_BINDINGS.set(handle, entry)
+259:     ACTIVE_NATIVE_BINDINGS.set(key, { entry, generation: entry.generation })
+```
+
+## 真callee摘錄 podcast/tools/lib/podcast-native-read-context.mjs
+
+```text
+1: import fs from 'node:fs'
+2: import path from 'node:path'
+3: import { fileURLToPath } from 'node:url'
+4: import { isDeepStrictEqual as equal } from 'node:util'
+5: import crypto from 'node:crypto'
+6: import { NativeWriterError, NativePhaseError } from './podcast-native-errors.mjs'
+7: 
+8: const CONTEXTS = new WeakMap(), TOKENS = new WeakMap(), ERRORS = new WeakSet(), MISSING = new WeakSet()
+9: const RESOURCE_LEDGERS = new WeakMap(), RESOURCE_RESERVATIONS = new WeakMap()
+10: const LEASES = new Map(), STACK = []
+11: const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+12: const CAPS = Object.freeze({ file: 32 * 1024 * 1024, bytes: 256 * 1024 * 1024, files: 1024, directories: 256, depth: 32 })
+13: const KEYS = ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeNs', 'ctimeNs', 'nlink']
+14: let ambient = null, nextGeneration = 0, nextEntryGeneration = 0, nextLease = -1
+15: const fdPath = fd => `/proc/self/fd/${fd}`
+16: const childPath = (dir, name) => `${fdPath(dir.fd)}/${name}`
+17: const generation = stat => KEYS.map(key => String(stat[key])).join(':')
+18: const identity = (a, b) => a.dev === b.dev && a.ino === b.ino && a.mode === b.mode && a.uid === b.uid && a.gid === b.gid
+19: const regular = stat => stat.isFile() && stat.nlink === 1n
+20: const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+21: 
+22: // Private, process-local resource accounting shared by every native reader in
+23: // one writer operation.  It deliberately carries no paths or authority.
+24: export function createNativeResourceLedger(operation) {
+25:   if (operation === null || typeof operation !== 'object') fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource operation')
+26:   const handle = Object.freeze(Object.create(null))
+27:   RESOURCE_LEDGERS.set(handle, { operation, pid: process.pid, generation: Symbol('native-resource-ledger'), active: true,
+28:     files: new Map(), directories: new Set(), bytes: 0, reservations: new Set(), poison: null })
+29:   return handle
+30: }
+31: function resourceState(handle) {
+32:   const state = handle && typeof handle === 'object' ? RESOURCE_LEDGERS.get(handle) : null
+33:   if (!state || !state.active || state.pid !== process.pid) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource ledger lifetime')
+34:   if (state.poison) throw state.poison
+35:   return state
+36: }
+37: export function reserveNativeResource(handle, kind) {
+38:   const state = resourceState(handle)
+39:   if (!['file', 'directory'].includes(kind)) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource kind')
+40:   const used = kind === 'file' ? state.files.size : state.directories.size
+41:   const pending = [...state.reservations].filter(item => item.kind === kind).length
+42:   const cap = kind === 'file' ? CAPS.files : CAPS.directories
+43:   if (used + pending >= cap) fail(null, 'NATIVE_READ_CAPACITY', kind === 'file' ? '1024 regular files' : '256 held directories including ancestors')
+44:   const reservation = Object.freeze(Object.create(null)), record = { state, kind, active: true }
+45:   state.reservations.add(record); RESOURCE_RESERVATIONS.set(reservation, record); return reservation
+46: }
+47: export function commitNativeResource(handle, reservation, stat) {
+48:   const state = resourceState(handle), record = RESOURCE_RESERVATIONS.get(reservation)
+49:   if (!record || !record.active || record.state !== state) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource reservation')
+50:   record.active = false; state.reservations.delete(record); RESOURCE_RESERVATIONS.delete(reservation)
+51:   const key = `${stat.dev}:${stat.ino}`
+52:   if (record.kind === 'file') state.files.set(key, Math.max(state.files.get(key) ?? 0, 0))
+53:   else state.directories.add(key)
+54: }
+55: export function cancelNativeResource(handle, reservation) {
+56:   const state = resourceState(handle), record = RESOURCE_RESERVATIONS.get(reservation)
+57:   if (!record || !record.active || record.state !== state) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource reservation')
+58:   record.active = false; state.reservations.delete(record); RESOURCE_RESERVATIONS.delete(reservation)
+59: }
+60: export function chargeNativeResourceContent(handle, stat) {
+61:   const state = resourceState(handle)
+62:   if (!stat?.isFile?.() || stat.nlink !== 1n && stat.nlink !== 1 || stat.size < 0 || BigInt(stat.size) > BigInt(CAPS.file)) fail(null, 'NATIVE_READ_CAPACITY', 'regular file <=32MiB')
+63:   const key = `${stat.dev}:${stat.ino}`, size = Number(stat.size), prior = state.files.get(key) ?? 0, delta = Math.max(0, size - prior)
+64:   if (!Number.isSafeInteger(size) || state.bytes + delta > CAPS.bytes) fail(null, 'NATIVE_READ_CAPACITY', '256MiB total')
+65:   state.files.set(key, Math.max(prior, size)); state.bytes += delta
+66: }
+67: export function releaseNativeResourceLedger(handle) {
+68:   const state = resourceState(handle)
+69:   if (state.reservations.size) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'outstanding resource reservation')
+70:   state.active = false; RESOURCE_LEDGERS.delete(handle)
+71: }
+72: 
+73: function poison(state, error) {
+74:   if (!(error instanceof NativeWriterError) && !(error instanceof NativePhaseError)) {
+75:     error = new NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', `NATIVE_READ_IO_FAILED ${error?.message ?? String(error)}`, error)
+76:   }
+77:   ERRORS.add(error)
+78:   if (state) state.poison ??= error
+79:   return state?.poison ?? error
+80: }
+81: function fail(state, code, detail = '', cause) {
+82:   const family = ['NATIVE_READ_SOURCE_DRIFT', 'NATIVE_READ_SOURCE_UNSAFE', 'NATIVE_READ_RECORDING_MARKER_PRESENT'].includes(code)
+83:     ? 'NATIVE_WRITER_OWNERSHIP_UNKNOWN' : 'NATIVE_WRITER_PREPARATION_INVALID'
+84:   throw poison(state, new NativeWriterError(family, detail ? `${code} ${detail}` : code, cause))
+85: }
+86: export function isNativeReadContextError(error) { return error !== null && typeof error === 'object' && ERRORS.has(error) }
+87: function live(handle, { poisoned = true } = {}) {
+88:   const state = handle && typeof handle === 'object' ? CONTEXTS.get(handle) : null
+89:   if (!state || state.pid !== process.pid || !state.active) fail(state, 'NATIVE_READ_CONTEXT_INVALID', 'handle/PID/lifetime')
+90:   if (poisoned && state.poison) throw state.poison
+91:   return state
+92: }
+93: function guarded(state, action) {
+94:   try { return action() }
+95:   catch (error) { if (MISSING.has(error)) throw error; throw poison(state, error) }
+96: }
+97: function canonicalRoot(value) {
+98:   return typeof value === 'string' && path.isAbsolute(value) && path.resolve(value) === value && !value.includes('\0') && path.basename(value) === 'podcast'
+99: }
+100: function rootFor(state, absolute) {
+101:   const roots = state.roots.filter(root => absolute === root || absolute.startsWith(root + path.sep)).sort((a, b) => b.length - a.length)
+102:   if (!roots.length) {
+103:     if (state.roots.some(root => root.startsWith(absolute === '/' ? '/' : absolute + path.sep))) return null
+104:     fail(state, 'NATIVE_READ_PATH_UNSUPPORTED', absolute)
+105:   }
+106:   const root = roots[0], relative = path.relative(root, absolute)
+107:   if (relative && relative.split(path.sep).length > CAPS.depth) fail(state, 'NATIVE_READ_CAPACITY', 'depth32')
+108:   return root
+109: }
+110: function absolutePath(state, value) {
+111:   let file = value
+112:   if (file instanceof URL) {
+113:     if (file.protocol !== 'file:') fail(state, 'NATIVE_READ_PATH_UNSUPPORTED', 'URL scheme')
+114:     try { file = fileURLToPath(file) }
+115:     catch (error) { fail(state, 'NATIVE_READ_PATH_UNSUPPORTED', 'file URL', error) }
+116:   } else if (Buffer.isBuffer(file)) {
+117:     const decoded = file.toString('utf8')
+118:     if (!Buffer.from(decoded, 'utf8').equals(file)) fail(state, 'NATIVE_READ_PATH_UNSUPPORTED', 'lossless UTF8 Buffer required')
+119:     file = decoded
+120:   }
+121:   if (typeof file !== 'string' || !file || file.includes('\0')) fail(state, 'NATIVE_READ_PATH_UNSUPPORTED', 'path type/NUL')
+122:   const absolute = path.resolve(file)
+123:   rootFor(state, absolute)
+124:   return absolute
+125: }
+```
+
+## 真callee摘錄 podcast/tools/lib/podcast-web-session.mjs
+
+```text
+182:     // Walk from / so a symlink above root cannot redirect the descriptor walk.
+183:     // Linux's descriptor namespace anchors each child lookup to its held parent.
+184:     let currentPath = '/', parent = null
+185:     for (const part of ['', ...path.dirname(file).slice(1).split('/').filter(Boolean)]) {
+186:       const named = parent === null ? '/' : `/proc/self/fd/${parent}/${part}`
+187:       if (parent !== null) currentPath = path.join(currentPath, part)
+188:       verifyDirectories()
+189:       const before = fs.lstatSync(named)
+190:       if (!before.isDirectory() || before.isSymbolicLink()) fail('STAGING_UNSAFE_PATH', file)
+191:       const fd = fs.openSync(named, directoryFlags)
+192:       descriptors.push(fd)
+193:       const held = fs.fstatSync(fd), after = fs.lstatSync(named)
+194:       if (!held.isDirectory() || held.nlink < 1 || !after.isDirectory() ||
+195:           ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== before[key] || after[key] !== held[key]) ||
+196:           fs.readlinkSync(`/proc/self/fd/${fd}`) !== currentPath) fail('STAGING_UNSAFE_PATH', file)
+197:       directories.push({ fd, named, path: currentPath, stat: held })
+198:       parent = fd
+199:     }
+200:     verifyDirectories()
+201:     const named = `/proc/self/fd/${parent}/${path.basename(file)}`
+202:     const before = fs.lstatSync(named)
+203:     if (!regular(before)) fail('STAGING_UNSAFE_PATH', file)
+204:     const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+205:     descriptors.push(fd)
+206:     // A swapped FIFO must be rejected before any read, rather than waiting for a writer.
+207:     const held = fs.fstatSync(fd)
+208:     if (!regular(held) || !sameFile(before, held) || fs.readlinkSync(`/proc/self/fd/${fd}`) !== file) fail('STAGING_UNSAFE_PATH', file)
+209:     verifyDirectories()
+210:     const bytes = fs.readFileSync(fd)
+211:     const after = fs.fstatSync(fd), current = fs.lstatSync(named)
+212:     if (!regular(after) || !regular(current) || !sameFile(held, after) || !sameFile(after, current) ||
+213:         bytes.length !== after.size) fail('STAGING_UNSAFE_PATH', file)
+214:     verifyDirectories()
+215:     return bytes
+216:   } catch (error) { primary = error; throw error }
+217:   finally {
+218:     let cleanup
+219:     for (const fd of descriptors.reverse()) {
+```
+```text
+452: export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {
+453:   let location
+454:   try { location = resolveFixedAuthorityRoot({ podcastDir }) }
+455:   catch (error) { if (!(error instanceof WebSessionError)) throw error; return authorityResult(error.code, error.message) }
+456:   const { podcast_root: podcastRoot, authority_root: fixedRoot } = location
+457:   const file = path.join(podcastRoot, AUTHORITY_BINDING_FILE)
+458:   let stat
+459:   try { stat = fs.lstatSync(file) } catch (error) {
+460:     if (error.code !== 'ENOENT') return authorityResult('AUTHORITY_BINDING_INVALID', error.message)
+461:     if (lexists(fixedRoot)) return authorityResult('AUTHORITY_PARTIAL_INITIALIZATION', `${fixedRoot} 已存在但 ${AUTHORITY_BINDING_FILE} 未發佈；不自動刪除或重建`)
+462:     return authorityResult(AUTHORITY_BINDING_WAITING, `${AUTHORITY_BINDING_FILE} 不存在；未經 controller provision 前不寫 packet、不保留額度`)
+463:   }
+464:   if (stat.isSymbolicLink() || !stat.isFile()) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_BINDING_FILE} 必須是 regular file`)
+465:   let binding, bindingBytes
+466:   try { bindingBytes = readRegularIn(podcastRoot, file); binding = JSON.parse(bindingBytes) }
+467:   catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
+468:   if (binding?.schema === LEGACY_AUTHORITY_BINDING_SCHEMA) return authorityResult(AUTHORITY_MIGRATION_REQUIRED, 'v1 binding 指向舊 authority；搬遷不在本票，舊原件不動')
+469:   if (binding?.authority_root !== fixedRoot) {
+470:     return authorityResult(AUTHORITY_MIGRATION_REQUIRED, `binding authority_root=${binding?.authority_root} ≠ 固定 ${fixedRoot}；不跟隨舊指標`)
+471:   }
+472:   const expected = bindingDocument(location, binding.approved_by, binding.approved_at)
+473:   if (!exactKeys(binding, AUTHORITY_BINDING_KEYS) || typeof binding.approved_by !== 'string' || !binding.approved_by.trim() ||
+474:       !Number.isFinite(Date.parse(binding.approved_at)) || !bindingBytes.equals(jsonBytes(expected.binding))) {
+475:     return authorityResult('AUTHORITY_BINDING_INVALID', 'binding schema／root／repo／binding_id／scope／canonical_consumer_enabled 不符')
+476:   }
+477:   let authorityRoot
+478:   try {
+479:     authorityRoot = resolveStagingRoot({ outputRoot: fixedRoot, podcastDir: podcastRoot,
+480:       protectedRoots: [...protectedRoots, location.repo_root, ...(stagingRoot ? [stagingRoot] : [])] })
+481:   } catch (error) {
+482:     if (!(error instanceof WebSessionError)) throw error
+483:     return authorityResult('AUTHORITY_BINDING_INVALID', `authority_root ${error.message}`)
+484:   }
+485:   let anchorBytes
+486:   try { anchorBytes = readRegularIn(authorityRoot, path.join(authorityRoot, AUTHORITY_ANCHOR_FILE)) }
+487:   catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE}：${error.message}`) }
+488:   if (!anchorBytes.equals(jsonBytes(expected.anchor))) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE} 未與 binding 互綁`)
+489:   return { status: 'AUTHORITY_BOUND', root: authorityRoot, binding_id: binding.binding_id }
+490: }
+```
+
+## 真callee摘錄 podcast/tools/lib/episode-contract.mjs
+
+```text
+19: function readJson(file, label) {
+20:   let source
+21:   try {
+22:     source = fs.readFileSync(file, 'utf8')
+23:   } catch (error) {
+24:     if (isNativeReadContextError(error)) throw error
+25:     fail(`${label} 無法讀取：${error.message}`)
+26:   }
+27:   let value
+28:   try {
+29:     value = JSON.parse(source)
+30:   } catch (error) {
+31:     if (isNativeReadContextError(error)) throw error
+32:     fail(`${label} JSON 解析失敗：${error.message}`)
+33:   }
+34:   if (!value || typeof value !== 'object' || Array.isArray(value)) {
+35:     fail(`${label} 根節點必須是 object`)
+36:   }
+37:   return {
+38:     value,
+39:     sha256: createHash('sha256').update(source).digest('hex'),
+40:   }
+41: }
+```
+```text
+433: export function loadEpisodeContract({
+434:   podcastDir,
+435:   episodeArg,
+436:   episodeTypesPath: explicitEpisodeTypesPath,
+437:   episodeRegistryPath: explicitEpisodeRegistryPath,
+438: }) {
+439:   const episodeTypesPath = explicitEpisodeTypesPath
+440:     ? path.resolve(explicitEpisodeTypesPath)
+441:     : path.join(podcastDir, 'tools', 'episode-types.json')
+442:   const episodeRegistryPath = explicitEpisodeRegistryPath
+443:     ? path.resolve(explicitEpisodeRegistryPath)
+444:     : path.join(podcastDir, 'episode-registry.json')
+445:   const episodeTypes = readJson(episodeTypesPath, 'episode-types.json')
+446:   const episodeRegistry = readJson(episodeRegistryPath, 'episode-registry.json')
+447: 
+448:   closedObject(episodeTypes.value, 'episode-types.json', {
+449:     required: ['schema_version', 'types'],
+450:     allowed: ['schema_version', 'types'],
+451:   })
+452:   if (episodeTypes.value.schema_version !== 1) fail('episode-types.json schema_version 必須是 1')
+453:   closedObject(episodeTypes.value.types, 'episode-types.types', {
+454:     allowed: Object.keys(episodeTypes.value.types),
+455:   })
+456:   if (!Object.keys(episodeTypes.value.types).length) fail('episode-types.types 不得為空')
+457:   for (const [key, type] of Object.entries(episodeTypes.value.types)) validateType(type, key)
+458: 
+459:   closedObject(episodeRegistry.value, 'episode-registry.json', {
+460:     required: ['schema_version', 'active_episode', 'episodes'],
+461:     allowed: ['schema_version', 'active_episode', 'episodes'],
+462:   })
+463:   if (episodeRegistry.value.schema_version !== 1) fail('episode-registry.json schema_version 必須是 1')
+464:   if (!/^ep\d+$/.test(episodeRegistry.value.active_episode)) {
+465:     fail('episode-registry.active_episode 必須是 ep<N>')
+466:   }
+467:   closedObject(episodeRegistry.value.episodes, 'episode-registry.episodes', {
+468:     allowed: Object.keys(episodeRegistry.value.episodes),
+469:   })
+470:   for (const [key, entry] of Object.entries(episodeRegistry.value.episodes)) {
+471:     validateRegistryEntry(entry, key, episodeTypes.value.types)
+472:   }
+473:   if (!Object.hasOwn(episodeRegistry.value.episodes, episodeRegistry.value.active_episode)) {
+474:     fail(`episode-registry.active_episode=${episodeRegistry.value.active_episode} 不在 episodes`)
+475:   }
+476: 
+477:   const resolvedEpisodeArg = episodeArg === 'auto' ? episodeRegistry.value.active_episode : episodeArg
+478:   if (!/^ep\d+$/.test(String(resolvedEpisodeArg ?? ''))) {
+479:     fail(`集號要寫成 ep<N> 或 auto，收到「${String(resolvedEpisodeArg ?? '')}」`)
+480:   }
+481:   const registry = episodeRegistry.value.episodes[resolvedEpisodeArg]
+482:   if (!registry) fail(`episode registry 裡 ${resolvedEpisodeArg} 不存在；禁止 fallback 奇偶或目錄名`)
+483:   const type = episodeTypes.value.types[registry.slot_type]
+484: 
+485:   const contract = {
+486:     episode: registry.episode,
+487:     episodeArg: resolvedEpisodeArg,
+488:     slotType: registry.slot_type,
+489:     registry,
+490:     type,
+491:     sources: {
+492:       episodeTypes: { path: episodeTypesPath, sha256: episodeTypes.sha256 },
+493:       episodeRegistry: { path: episodeRegistryPath, sha256: episodeRegistry.sha256 },
+494:     },
+495:   }
+496:   contract.legacySegmentProjection = legacySegmentProjectionForType(type)
+497:   return contract
+498: }
+```
+
+## 真callee摘錄 podcast/tools/prepare-industry-map.mjs
+
+```text
+1: #!/usr/bin/env node
+2: import fs from 'node:fs'
+3: import path from 'node:path'
+4: import os from 'node:os'
+5: import { createHash, randomUUID } from 'node:crypto'
+6: import { spawnSync } from 'node:child_process'
+7: import { pathToFileURL } from 'node:url'
+8: import Ajv2020 from 'ajv/dist/2020.js'
+9: import { planImport } from './lib/industry-map-import-plan.mjs'
+10: 
+11: const RELEASE = /^[0-9]{8}-[0-9]{4}-[0-9a-f]{8}$/u
+12: const HASH = /^[0-9a-f]{64}$/u
+13: const schema = JSON.parse(fs.readFileSync(new URL('./schema/packet-v1.schema.json', import.meta.url)))
+14: // The producer's schema constrains inherited types inside allOf/then.
+15: const validate = new Ajv2020({ strict: true, strictTypes: false, allErrors: true }).compile(schema)
+16: const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+17: const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
+18: const consumedFiles = ['cowork/industry-map-deferred.json', 'cowork/brief.research.json', 'cowork/brief.writing.json',
+19:   'cowork/staged/research-pack.md', 'cowork/source-freeze.json', 'cowork/industry-map-consumed.json',
+20:   'research.md', 'research-codex.md', 'research-claude.md', 'draft.md']
+21: 
+22: export function dateLabel(value) {
+23:   if (typeof value !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(value)) throw new Error('IMAP_INVALID_DATE')
+24:   const date = new Date(`${value}T00:00:00Z`)
+25:   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw new Error('IMAP_INVALID_DATE')
+26:   return `${value}(${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getUTCDay()]})`
+27: }
+28: 
+29: function reference(packet, bytes) {
+30:   return { releaseId: packet.releaseId, packetSha256: digest(bytes), marketTradeDate: packet.marketTradeDate }
+```
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-normal-operation-contract-20261028

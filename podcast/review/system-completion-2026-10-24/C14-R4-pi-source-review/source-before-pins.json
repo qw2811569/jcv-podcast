@@ -1,0 +1,136 @@
+{
+  "at": "2026-10-24T02:29:44.608095+00:00",
+  "physicalCandidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "refs": {
+    "HEAD": "07104272fb477ad5b6a42d36c97865f6fef529a6",
+    "f709ca7c283e6e49c60012bdeb39e01574895d62": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+    "43b8a981257f1b0492f691e497b477cfd75a7c55": "43b8a981257f1b0492f691e497b477cfd75a7c55",
+    "07104272fb477ad5b6a42d36c97865f6fef529a6": "07104272fb477ad5b6a42d36c97865f6fef529a6",
+    "d573be80b0df267aaf170db74f1075dbd0e7daed": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+    "09f6d41b": "09f6d41b7ea24ed02d7f062384bf3b943a2cd825",
+    "p3/c14-row-retention-r4-20261024": "07104272fb477ad5b6a42d36c97865f6fef529a6"
+  },
+  "sources": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": false
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "matchesManifest": true,
+      "matchesSeal": true,
+      "acceptedBaseMatches": true,
+      "seedMatchesUnacceptedPrior": true,
+      "unchangedFromSeed": true
+    }
+  ]
+}

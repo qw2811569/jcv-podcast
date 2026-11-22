@@ -1,0 +1,36 @@
+{
+  "schema": "p3-root-fixed-seven-private-preservation-execution-release/v1",
+  "status": "RELEASED_ONE_USE_EXACT_SEVEN",
+  "at": "2026-10-24T06:20:19+00:00",
+  "owner": "/root/c14_ci_r2",
+  "plan": {
+    "path": "archive-plan.json",
+    "sha256": "a5666575080a251669211b78756bc24c2d42444e24254167ed98f3ed3f1666af"
+  },
+  "sealed_manifest": {
+    "path": "manifest.json",
+    "sha256": "0532fe91c299029d1af8d8ff2d348914961633b7a518b3cf22d35aa67f904e65"
+  },
+  "root_readback": "root-plan-verification.json",
+  "exact_tree_count": 7,
+  "exact_unique_leaves": 16,
+  "unique_payload_bytes": 90913,
+  "per_tree_payload_cap": 1000000,
+  "private_parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.tmp/storage-unique-preserved-20261024",
+  "privacy": "parent/subdirs0700; raw/manifest0600; git-ignored local only; never stage or upload",
+  "allowed": "prepare one-use controller, fresh exact per-tree HEAD/branch/commonGit/unchanged tracked index and all unique inode/mode/uid/gid/mtime/ctime/hash, current PID/alias no active consumers; exclusively preserve all 16 unique leaves with fsync/full SHA readback; revalidate original identity and unique set; unlink only verified same unique files or symlink itself; fresh clean untracked/ignored/tracked; git worktree remove without force; preserve refs and verify root protected sources/canonical dependency target and private archive",
+  "forbidden": [
+    "eighth tree p3-web-resume-r2-20261024",
+    "H/E/root/main/activeK2/activeK3 retirement",
+    "force/git clean/recursive unique removal",
+    "source modification or index reset",
+    "copying symlink target",
+    "unpreserved unique unlink",
+    "stage/upload private payloads",
+    "expanding candidate list"
+  ],
+  "gate_failure": "stop without force; preserve originals/private copy; if unique already removed restore only missing exact paths, never overwrite differing new work",
+  "atime_note": "own read changes atime; preserve original stored atime, compare identity using inode/device/mode/uid/gid/size/mtime/ctime/hash",
+  "accounting": "record removed target allocated bytes and retained private allocated bytes separately; do not attribute concurrent df wholesale; include archive and Git recovery commands",
+  "completion": "root will independently verify final receipts/private archive hashes/removal/ref/source state"
+}

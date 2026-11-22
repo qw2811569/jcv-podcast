@@ -1,0 +1,40 @@
+{
+  "classification": "LOCAL_SYNTHETIC",
+  "fixture_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-V-prehistory-local-proof/fixture",
+  "clock": "real Date.now; no global mock",
+  "registry": {
+    "path": "episode-registry.json",
+    "bytes": 675,
+    "sha256": "50ba1c0be06cacea7b517ced59f7d8cccc6c4aca8135edac558dde4086cd9a73",
+    "inode": 12585940,
+    "device": 2049
+  },
+  "lineage": [
+    {
+      "ref": {
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "version": "research-mainline-shadow-v3",
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+      },
+      "authority_recorded_at": "2026-09-26T16:25:48+08:00"
+    },
+    {
+      "ref": {
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "version": "research-mainline-shadow-v2",
+        "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+      },
+      "authority_recorded_at": "2026-09-25T20:14:55+08:00"
+    },
+    {
+      "ref": {
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+        "version": "research-mainline-shadow-v1",
+        "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+      },
+      "authority_recorded_at": null
+    }
+  ],
+  "original_authorities_not_synthetic": true,
+  "fixture_role_signatures_not_native": true
+}

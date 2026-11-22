@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "git",
+    "commit",
+    "-m",
+    "docs: include required root verification referenced by K2 releases"
+  ],
+  "exit": 0,
+  "at": "2026-10-24T06:02:03.280638+00:00"
+}

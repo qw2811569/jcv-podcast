@@ -1,0 +1,21 @@
+{
+  "task_id": null,
+  "native_observed_task_ids": [],
+  "pid": 3652539,
+  "started_at_utc": "2026-10-24T18:27:13.177181+00:00",
+  "started_at_ns": 1792866433177208619,
+  "completed_at_utc": "2026-10-24T18:27:18.083166+00:00",
+  "completed_at_ns": 1792866438083191485,
+  "exit": 1,
+  "uncertain_cli_still_running": false,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 200,
+  "stderr_sha256": "bda13a48bacb9b7ea7d1b4a99a3b0ceb5ea29134a9cdf9bb0d7b9c28a7dededd",
+  "actual_prompt_bytes": 124529,
+  "actual_prompt_sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777",
+  "state": "UNCERTAIN_STOP_NO_RESUBMIT",
+  "original_R1_number": 1,
+  "attempts": 1,
+  "automatic_retry": false
+}

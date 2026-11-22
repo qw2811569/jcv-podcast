@@ -1,0 +1,77 @@
+{
+  "schema": "p3-native-entry-guide-receipt/v1",
+  "at": "2026-10-24",
+  "status": "READY_FOR_ROOT_REVIEW_NOT_PUBLISHED",
+  "artifact": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "live_version_read": "1792771998-0c27 (Version 5)",
+    "privacy": "private, owned by user",
+    "contract": "0.2.89",
+    "capabilities": {
+      "downloads": {}
+    },
+    "live_index_sha256": "cdabdac7db8ca6bf49519ba75d14aea714dcb7b9aa3c63ae8824bd94641d6220",
+    "live_core_equals_v41_source": true,
+    "foreign_content_found": false,
+    "published_this_turn": false
+  },
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+    "bytes": 310094,
+    "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+    "publish_skeleton_wrapped_test_copy": {
+      "bytes": 310640,
+      "sha256": "03956ebeacb8d7edd40ddf077bd2f156b4ac5faa998873837c0f1d9c52d504f8",
+      "note": "531-byte publish skeleton + source + '\\n</body></html>'; the expected readback after publish"
+    },
+    "title_unchanged": "韭菜之聲工作台｜成品導覽",
+    "tabs": [
+      "之後怎麼用 (default, #daily)",
+      "第一次設定（已完成）(#setup)",
+      "成品導覽 (#tour; V3 bytes from line 5 verbatim)"
+    ],
+    "zip": {
+      "embedded": "original bytes, base64",
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    },
+    "status_lines": [
+      "帳號設定：已完成",
+      "自動製稿：系統串接中",
+      "排程：尚未建立"
+    ],
+    "status_source": "provided in the work order, marked 更新於2026-10-24; not detected by the page",
+    "official_links": [
+      "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    ]
+  },
+  "browser_check": {
+    "runner": "chromium 141.0.7390.37",
+    "desktop_1280": "43/43",
+    "mobile_390": "43/43",
+    "console_errors_or_warnings": 0,
+    "page_errors": 0,
+    "download": {
+      "filename": "jcv-podcast-writer-0.4.2.zip",
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    },
+    "simulated_host_download_ok": true,
+    "scope": "new 43-check suite for this page (old 68 checks not re-run); local file:// Chromium only"
+  },
+  "not_verified": [
+    "claude.ai native viewer while signed in (real save prompt, clicks)",
+    "Claude mobile app / real phone; 390 width is responsive layout only",
+    "real schedule creation or any account state"
+  ],
+  "claims_not_made": [
+    "schedule created",
+    "automatic drafting connected",
+    "single-job lock enforced",
+    "Notion / notification / unrecorded episodes verified",
+    "system acceptance"
+  ]
+}

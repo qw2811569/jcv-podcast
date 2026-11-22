@@ -1,0 +1,1721 @@
+{
+  "read": {
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "binding_ref": {
+      "path": "data/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1525,
+      "sha256": "7d83191f8b9b0cb8a5e76a4996c217a9d355b919aa66959c6bb0eff1cffbd4d8"
+    },
+    "view_generation": "bd334dd509d603a982ddd4ebc62d8e7ac367776443eac42cb9092f4d32901fc4",
+    "applied_exceptions": [],
+    "data": {
+      "G": {
+        "annual_ref": {
+          "bytes": 3774,
+          "path": "input/official/annual.json",
+          "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+        },
+        "contract": "closure-bundle/v3",
+        "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+        "exceptions": [
+          {
+            "closure": "FULL_DAY",
+            "date": "2026-10-23",
+            "sources": [
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "PDF.js extraction reused from pinned audit",
+                  "record_id": "twse_pdf",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "8a8216d6a0fa351b01a1638507a10203",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+                },
+                "issuer": "Taiwan Stock Exchange",
+                "market": "twse",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 113085,
+                  "path": "input/official/twse.pdf",
+                  "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+                },
+                "retrieval": {
+                  "market": "twse",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TWSE_CLOSURE_PDF",
+                "text_ref": {
+                  "bytes": 363,
+                  "path": "input/official/twse.txt",
+                  "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+                },
+                "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+              },
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "UTF8 JSON data.content",
+                  "record_id": "tpex_detail",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "23117",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+                },
+                "issuer": "Taipei Exchange",
+                "market": "tpex",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 703,
+                  "path": "input/official/tpex.json",
+                  "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+                },
+                "retrieval": {
+                  "market": "tpex",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TPEX_CLOSURE_JSON",
+                "text_ref": {
+                  "bytes": 470,
+                  "path": "input/official/tpex.html",
+                  "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+                },
+                "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+              }
+            ]
+          }
+        ],
+        "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "scope": {
+          "calendar_year": 2026,
+          "from": "2026-01-01",
+          "market": "TWSE",
+          "through": "2026-12-31"
+        },
+        "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+      },
+      "B": {
+        "authority_refs": [
+          {
+            "bytes": 1404,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+            "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+          },
+          {
+            "bytes": 1336,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+            "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+          }
+        ],
+        "bound_at": "2026-10-24T10:33:42.138+00:00",
+        "contract": "episode-calendar-source-binding/v1",
+        "episode": "ep68",
+        "policy_ref": {
+          "bytes": 2156,
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "previous_binding_ref": null,
+        "purpose": "FORWARD_ISSUANCE",
+        "registry_air_date": "2026-10-30",
+        "registry_ref": {
+          "bytes": 293,
+          "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+          "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+        },
+        "required_calendar_range": {
+          "from": "2026-10-26",
+          "through": "2026-11-06"
+        },
+        "selection_date": "2026-10-30",
+        "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+        "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "view_ref": {
+          "bytes": 4702,
+          "path": "data/calendar-source-bindings/ep68/year-view.json",
+          "sha256": "bd334dd509d603a982ddd4ebc62d8e7ac367776443eac42cb9092f4d32901fc4"
+        }
+      },
+      "annual_view": {
+        "market": "TWSE",
+        "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+        "year": 2026,
+        "closed_dates": [
+          "2026-01-01",
+          "2026-02-12",
+          "2026-02-13",
+          "2026-02-15",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-02-20",
+          "2026-02-27",
+          "2026-02-28",
+          "2026-04-03",
+          "2026-04-04",
+          "2026-04-05",
+          "2026-04-06",
+          "2026-05-01",
+          "2026-06-19",
+          "2026-09-25",
+          "2026-09-28",
+          "2026-10-09",
+          "2026-10-10",
+          "2026-10-25",
+          "2026-10-26",
+          "2026-12-25"
+        ],
+        "trading_exception_dates": [
+          "2026-01-02",
+          "2026-02-11",
+          "2026-02-23"
+        ]
+      },
+      "policy": {
+        "effective_ref": {
+          "bytes": 2156,
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "effective_policy": {
+          "contract_version": "research-mainline-shadow-policy-v3",
+          "strategy_id": "research-mainline-shadow-v1",
+          "policy_version": "research-mainline-shadow-v3",
+          "effective_from": {
+            "episode": "ep60",
+            "selection_date": "2026-10-02"
+          },
+          "cadence": {
+            "slot_type": "fri",
+            "max_stock_calls": 2,
+            "cash_allowed": true,
+            "execution_timing": "FIRST_TRADING_DAY_OPEN",
+            "friday_close_entry_allowed": false,
+            "review_every_weekly_sequences": 4
+          },
+          "calendar_contract": {
+            "market": "TWSE",
+            "evidence_role": "CALENDAR",
+            "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+            "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+            "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+            "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+            "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+          },
+          "selection_contract": {
+            "lane": "research_first",
+            "nomination_basis": [
+              "supply_chain_role",
+              "expectation_gap",
+              "fundamental_comparison",
+              "next_week_catalyst",
+              "peer_comparison"
+            ],
+            "chips_role": "risk_only",
+            "chips_nomination_authority": false,
+            "legacy_strategy_nomination_authority": false,
+            "ambush_momentum_ceiling_pct": 3,
+            "momentum_may_be_labeled_ambush": false
+          },
+          "verdict_contract": {
+            "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+            "large_hit_min_inclusive": 20,
+            "hit_min_exclusive": 10,
+            "hit_max_exclusive": 20,
+            "tie_min_inclusive": 5,
+            "tie_max_inclusive": 10,
+            "miss_max_exclusive": 5
+          },
+          "revision": {
+            "kind": "AMENDMENT",
+            "parent_policy_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "version": "research-mainline-shadow-v2",
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+            },
+            "reviewed_range": null,
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+            },
+            "retroactive": false
+          }
+        },
+        "lineage": [
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+            },
+            "version": "research-mainline-shadow-v3",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v3",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v3",
+              "effective_from": {
+                "episode": "ep60",
+                "selection_date": "2026-10-02"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "FIRST_TRADING_DAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "calendar_contract": {
+                "market": "TWSE",
+                "evidence_role": "CALENDAR",
+                "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+                "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+                "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+                "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+                "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "AMENDMENT",
+                "parent_policy_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+                  "version": "research-mainline-shadow-v2",
+                  "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+                },
+                "reviewed_range": null,
+                "authority_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+                  "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+                },
+                "retroactive": false
+              }
+            },
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+            },
+            "authority": {
+              "contract_version": "research-mainline-policy-amendment-authority-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v3",
+              "parent_policy_version": "research-mainline-shadow-v2",
+              "effective_from": {
+                "episode": "ep60",
+                "selection_date": "2026-10-02"
+              },
+              "amended_fields": [
+                "calendar_contract.closed_friday",
+                "calendar_contract.exit_rule",
+                "calendar_contract.no_entry_before_friday",
+                "verdict_contract.metric"
+              ],
+              "ruling": {
+                "date": "2026-09-26",
+                "source_type": "OWNER_DIRECT_VERBATIM",
+                "owner_words_verbatim": true,
+                "summary": "本人原話：『休市跟選股有什麼關聯，就記錄到禮拜四的收盤價，當週最後一天開市的收盤價』。選股照常進行；進場仍是選股週後第一個 TWSE 交易日開盤，出場改為同週最後一個 TWSE 交易日收盤。週五休市而週四開市時用週四收盤；整週無交易日才因無價格證據擋下。選股門檻、檔數、CASH、四週檢討與既有 v1/v2 cohort 不變。",
+                "relay_evidence": "2026-09-26 本人於此工作對話直接裁示；本欄 summary 首句引號內為本人原話，其餘為 Codex 將規則操作化的解釋。"
+              },
+              "retroactive": false,
+              "recorded_by": "codex",
+              "recorded_at": "2026-09-26T16:25:48+08:00"
+            }
+          },
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+            },
+            "version": "research-mainline-shadow-v2",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v2",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v2",
+              "effective_from": {
+                "episode": "ep58",
+                "selection_date": "2026-09-25"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "FIRST_TRADING_DAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "calendar_contract": {
+                "market": "TWSE",
+                "evidence_role": "CALENDAR",
+                "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+                "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+                "exit_rule": "SAME_WEEK_FRIDAY_CLOSE",
+                "closed_friday": "BLOCK",
+                "no_entry_before_friday": "BLOCK"
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "first_trading_day_open_to_friday_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "AMENDMENT",
+                "parent_policy_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+                  "version": "research-mainline-shadow-v1",
+                  "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+                },
+                "reviewed_range": null,
+                "authority_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+                  "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+                },
+                "retroactive": false
+              }
+            },
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+            },
+            "authority": {
+              "contract_version": "research-mainline-policy-amendment-authority-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v2",
+              "parent_policy_version": "research-mainline-shadow-v1",
+              "effective_from": {
+                "episode": "ep58",
+                "selection_date": "2026-09-25"
+              },
+              "amended_fields": [
+                "cadence.execution_timing",
+                "calendar_contract",
+                "verdict_contract.metric"
+              ],
+              "ruling": {
+                "date": "2026-09-25",
+                "source_type": "OWNER_OPTION_RULING_RELAYED",
+                "owner_words_verbatim": false,
+                "summary": "本人 2026-09-25(Fri) 就研究主線埋伏股的進場時點做選項裁決：改為選股週後第一個 TWSE 交易日開盤。起因是 2026-09-28(Mon) 教師節休市，v1 固定週一開盤無法執行。只改進場時點；選股規則、檔數、CASH、四週檢討、開獎門檻與同週週五收盤出場不變，已凍結的 v1 cohort 與結果不回寫。",
+                "relay_evidence": "Codex 派工 brief .tmp/podcast-ep58-repair/q1-first-trading-day-claude-brief.md（sha256 6f3e5901ecc81ee1ed2ae5a411e0231e43613c963e739ddde28b426d9af71915）轉述；brief 明載這是選項裁決、不得冒稱本人逐字原話。本檔不是本人原話，正式裁決紀錄以 Codex 依本人對話原件登錄者為準。"
+              },
+              "retroactive": false,
+              "recorded_by": "claude-code",
+              "recorded_at": "2026-09-25T20:14:55+08:00"
+            }
+          },
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+            },
+            "version": "research-mainline-shadow-v1",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v1",
+              "effective_from": {
+                "episode": "ep52",
+                "selection_date": "2026-09-04"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "MONDAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "monday_open_to_friday_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "BASE",
+                "parent_policy_ref": null,
+                "reviewed_range": null,
+                "retroactive": false
+              }
+            },
+            "authority_ref": null,
+            "authority": null
+          }
+        ]
+      },
+      "registry_identity": {
+        "episode": "ep68",
+        "air_date": "2026-10-30",
+        "slot_type": "fri",
+        "weekday": "fri"
+      },
+      "range": {
+        "requested": {
+          "from": "2026-11-02",
+          "through": "2026-11-06"
+        },
+        "binding": {
+          "from": "2026-10-26",
+          "through": "2026-11-06"
+        },
+        "scope": {
+          "calendar_year": 2026,
+          "from": "2026-01-01",
+          "market": "TWSE",
+          "through": "2026-12-31"
+        }
+      }
+    }
+  },
+  "refresh": {
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "binding_ref": {
+      "path": "data/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1525,
+      "sha256": "7d83191f8b9b0cb8a5e76a4996c217a9d355b919aa66959c6bb0eff1cffbd4d8"
+    },
+    "view_generation": "bd334dd509d603a982ddd4ebc62d8e7ac367776443eac42cb9092f4d32901fc4",
+    "applied_exceptions": [],
+    "data": {
+      "G": {
+        "annual_ref": {
+          "bytes": 3774,
+          "path": "input/official/annual.json",
+          "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+        },
+        "contract": "closure-bundle/v3",
+        "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+        "exceptions": [
+          {
+            "closure": "FULL_DAY",
+            "date": "2026-10-23",
+            "sources": [
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "PDF.js extraction reused from pinned audit",
+                  "record_id": "twse_pdf",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "8a8216d6a0fa351b01a1638507a10203",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+                },
+                "issuer": "Taiwan Stock Exchange",
+                "market": "twse",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 113085,
+                  "path": "input/official/twse.pdf",
+                  "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+                },
+                "retrieval": {
+                  "market": "twse",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TWSE_CLOSURE_PDF",
+                "text_ref": {
+                  "bytes": 363,
+                  "path": "input/official/twse.txt",
+                  "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+                },
+                "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+              },
+              {
+                "adoption_ref": {
+                  "bytes": 1510,
+                  "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                  "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+                },
+                "affected_date": "2026-10-23",
+                "extraction": {
+                  "method": "UTF8 JSON data.content",
+                  "record_id": "tpex_detail",
+                  "ref": {
+                    "bytes": 183535,
+                    "path": "input/receipts/extraction-audit.json",
+                    "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                  }
+                },
+                "id": "23117",
+                "import_ref": {
+                  "bytes": 1366,
+                  "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                  "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+                },
+                "issuer": "Taipei Exchange",
+                "market": "tpex",
+                "published": {
+                  "at": null,
+                  "date": "2026-10-22",
+                  "precision": "date"
+                },
+                "raw_ref": {
+                  "bytes": 703,
+                  "path": "input/official/tpex.json",
+                  "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+                },
+                "retrieval": {
+                  "market": "tpex",
+                  "ref": {
+                    "bytes": 1903,
+                    "path": "input/receipts/direct-readback.json",
+                    "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                  }
+                },
+                "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+                "scope": "FULL_DAY",
+                "source_type": "TPEX_CLOSURE_JSON",
+                "text_ref": {
+                  "bytes": 470,
+                  "path": "input/official/tpex.html",
+                  "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+                },
+                "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+              }
+            ]
+          }
+        ],
+        "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "scope": {
+          "calendar_year": 2026,
+          "from": "2026-01-01",
+          "market": "TWSE",
+          "through": "2026-12-31"
+        },
+        "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+      },
+      "B": {
+        "authority_refs": [
+          {
+            "bytes": 1404,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+            "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+          },
+          {
+            "bytes": 1336,
+            "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+            "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+          }
+        ],
+        "bound_at": "2026-10-24T10:33:42.138+00:00",
+        "contract": "episode-calendar-source-binding/v1",
+        "episode": "ep68",
+        "policy_ref": {
+          "bytes": 2156,
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "previous_binding_ref": null,
+        "purpose": "FORWARD_ISSUANCE",
+        "registry_air_date": "2026-10-30",
+        "registry_ref": {
+          "bytes": 293,
+          "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+          "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+        },
+        "required_calendar_range": {
+          "from": "2026-10-26",
+          "through": "2026-11-06"
+        },
+        "selection_date": "2026-10-30",
+        "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+        "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+        "view_ref": {
+          "bytes": 4702,
+          "path": "data/calendar-source-bindings/ep68/year-view.json",
+          "sha256": "bd334dd509d603a982ddd4ebc62d8e7ac367776443eac42cb9092f4d32901fc4"
+        }
+      },
+      "annual_view": {
+        "market": "TWSE",
+        "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+        "year": 2026,
+        "closed_dates": [
+          "2026-01-01",
+          "2026-02-12",
+          "2026-02-13",
+          "2026-02-15",
+          "2026-02-16",
+          "2026-02-17",
+          "2026-02-18",
+          "2026-02-19",
+          "2026-02-20",
+          "2026-02-27",
+          "2026-02-28",
+          "2026-04-03",
+          "2026-04-04",
+          "2026-04-05",
+          "2026-04-06",
+          "2026-05-01",
+          "2026-06-19",
+          "2026-09-25",
+          "2026-09-28",
+          "2026-10-09",
+          "2026-10-10",
+          "2026-10-25",
+          "2026-10-26",
+          "2026-12-25"
+        ],
+        "trading_exception_dates": [
+          "2026-01-02",
+          "2026-02-11",
+          "2026-02-23"
+        ]
+      },
+      "policy": {
+        "effective_ref": {
+          "bytes": 2156,
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        },
+        "effective_policy": {
+          "contract_version": "research-mainline-shadow-policy-v3",
+          "strategy_id": "research-mainline-shadow-v1",
+          "policy_version": "research-mainline-shadow-v3",
+          "effective_from": {
+            "episode": "ep60",
+            "selection_date": "2026-10-02"
+          },
+          "cadence": {
+            "slot_type": "fri",
+            "max_stock_calls": 2,
+            "cash_allowed": true,
+            "execution_timing": "FIRST_TRADING_DAY_OPEN",
+            "friday_close_entry_allowed": false,
+            "review_every_weekly_sequences": 4
+          },
+          "calendar_contract": {
+            "market": "TWSE",
+            "evidence_role": "CALENDAR",
+            "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+            "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+            "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+            "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+            "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+          },
+          "selection_contract": {
+            "lane": "research_first",
+            "nomination_basis": [
+              "supply_chain_role",
+              "expectation_gap",
+              "fundamental_comparison",
+              "next_week_catalyst",
+              "peer_comparison"
+            ],
+            "chips_role": "risk_only",
+            "chips_nomination_authority": false,
+            "legacy_strategy_nomination_authority": false,
+            "ambush_momentum_ceiling_pct": 3,
+            "momentum_may_be_labeled_ambush": false
+          },
+          "verdict_contract": {
+            "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+            "large_hit_min_inclusive": 20,
+            "hit_min_exclusive": 10,
+            "hit_max_exclusive": 20,
+            "tie_min_inclusive": 5,
+            "tie_max_inclusive": 10,
+            "miss_max_exclusive": 5
+          },
+          "revision": {
+            "kind": "AMENDMENT",
+            "parent_policy_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "version": "research-mainline-shadow-v2",
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+            },
+            "reviewed_range": null,
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+            },
+            "retroactive": false
+          }
+        },
+        "lineage": [
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+              "bytes": 2156,
+              "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+            },
+            "version": "research-mainline-shadow-v3",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v3",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v3",
+              "effective_from": {
+                "episode": "ep60",
+                "selection_date": "2026-10-02"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "FIRST_TRADING_DAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "calendar_contract": {
+                "market": "TWSE",
+                "evidence_role": "CALENDAR",
+                "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+                "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+                "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+                "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+                "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "AMENDMENT",
+                "parent_policy_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+                  "version": "research-mainline-shadow-v2",
+                  "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+                },
+                "reviewed_range": null,
+                "authority_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+                  "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+                },
+                "retroactive": false
+              }
+            },
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+              "bytes": 1336,
+              "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+            },
+            "authority": {
+              "contract_version": "research-mainline-policy-amendment-authority-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v3",
+              "parent_policy_version": "research-mainline-shadow-v2",
+              "effective_from": {
+                "episode": "ep60",
+                "selection_date": "2026-10-02"
+              },
+              "amended_fields": [
+                "calendar_contract.closed_friday",
+                "calendar_contract.exit_rule",
+                "calendar_contract.no_entry_before_friday",
+                "verdict_contract.metric"
+              ],
+              "ruling": {
+                "date": "2026-09-26",
+                "source_type": "OWNER_DIRECT_VERBATIM",
+                "owner_words_verbatim": true,
+                "summary": "本人原話：『休市跟選股有什麼關聯，就記錄到禮拜四的收盤價，當週最後一天開市的收盤價』。選股照常進行；進場仍是選股週後第一個 TWSE 交易日開盤，出場改為同週最後一個 TWSE 交易日收盤。週五休市而週四開市時用週四收盤；整週無交易日才因無價格證據擋下。選股門檻、檔數、CASH、四週檢討與既有 v1/v2 cohort 不變。",
+                "relay_evidence": "2026-09-26 本人於此工作對話直接裁示；本欄 summary 首句引號內為本人原話，其餘為 Codex 將規則操作化的解釋。"
+              },
+              "retroactive": false,
+              "recorded_by": "codex",
+              "recorded_at": "2026-09-26T16:25:48+08:00"
+            }
+          },
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+              "bytes": 2091,
+              "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+            },
+            "version": "research-mainline-shadow-v2",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v2",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v2",
+              "effective_from": {
+                "episode": "ep58",
+                "selection_date": "2026-09-25"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "FIRST_TRADING_DAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "calendar_contract": {
+                "market": "TWSE",
+                "evidence_role": "CALENDAR",
+                "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+                "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+                "exit_rule": "SAME_WEEK_FRIDAY_CLOSE",
+                "closed_friday": "BLOCK",
+                "no_entry_before_friday": "BLOCK"
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "first_trading_day_open_to_friday_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "AMENDMENT",
+                "parent_policy_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+                  "version": "research-mainline-shadow-v1",
+                  "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+                },
+                "reviewed_range": null,
+                "authority_ref": {
+                  "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+                  "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+                },
+                "retroactive": false
+              }
+            },
+            "authority_ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+              "bytes": 1404,
+              "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+            },
+            "authority": {
+              "contract_version": "research-mainline-policy-amendment-authority-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v2",
+              "parent_policy_version": "research-mainline-shadow-v1",
+              "effective_from": {
+                "episode": "ep58",
+                "selection_date": "2026-09-25"
+              },
+              "amended_fields": [
+                "cadence.execution_timing",
+                "calendar_contract",
+                "verdict_contract.metric"
+              ],
+              "ruling": {
+                "date": "2026-09-25",
+                "source_type": "OWNER_OPTION_RULING_RELAYED",
+                "owner_words_verbatim": false,
+                "summary": "本人 2026-09-25(Fri) 就研究主線埋伏股的進場時點做選項裁決：改為選股週後第一個 TWSE 交易日開盤。起因是 2026-09-28(Mon) 教師節休市，v1 固定週一開盤無法執行。只改進場時點；選股規則、檔數、CASH、四週檢討、開獎門檻與同週週五收盤出場不變，已凍結的 v1 cohort 與結果不回寫。",
+                "relay_evidence": "Codex 派工 brief .tmp/podcast-ep58-repair/q1-first-trading-day-claude-brief.md（sha256 6f3e5901ecc81ee1ed2ae5a411e0231e43613c963e739ddde28b426d9af71915）轉述；brief 明載這是選項裁決、不得冒稱本人逐字原話。本檔不是本人原話，正式裁決紀錄以 Codex 依本人對話原件登錄者為準。"
+              },
+              "retroactive": false,
+              "recorded_by": "claude-code",
+              "recorded_at": "2026-09-25T20:14:55+08:00"
+            }
+          },
+          {
+            "ref": {
+              "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+              "bytes": 1285,
+              "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+            },
+            "version": "research-mainline-shadow-v1",
+            "policy": {
+              "contract_version": "research-mainline-shadow-policy-v1",
+              "strategy_id": "research-mainline-shadow-v1",
+              "policy_version": "research-mainline-shadow-v1",
+              "effective_from": {
+                "episode": "ep52",
+                "selection_date": "2026-09-04"
+              },
+              "cadence": {
+                "slot_type": "fri",
+                "max_stock_calls": 2,
+                "cash_allowed": true,
+                "execution_timing": "MONDAY_OPEN",
+                "friday_close_entry_allowed": false,
+                "review_every_weekly_sequences": 4
+              },
+              "selection_contract": {
+                "lane": "research_first",
+                "nomination_basis": [
+                  "supply_chain_role",
+                  "expectation_gap",
+                  "fundamental_comparison",
+                  "next_week_catalyst",
+                  "peer_comparison"
+                ],
+                "chips_role": "risk_only",
+                "chips_nomination_authority": false,
+                "legacy_strategy_nomination_authority": false,
+                "ambush_momentum_ceiling_pct": 3,
+                "momentum_may_be_labeled_ambush": false
+              },
+              "verdict_contract": {
+                "metric": "monday_open_to_friday_close_return_pct",
+                "large_hit_min_inclusive": 20,
+                "hit_min_exclusive": 10,
+                "hit_max_exclusive": 20,
+                "tie_min_inclusive": 5,
+                "tie_max_inclusive": 10,
+                "miss_max_exclusive": 5
+              },
+              "revision": {
+                "kind": "BASE",
+                "parent_policy_ref": null,
+                "reviewed_range": null,
+                "retroactive": false
+              }
+            },
+            "authority_ref": null,
+            "authority": null
+          }
+        ]
+      },
+      "registry_identity": {
+        "episode": "ep68",
+        "air_date": "2026-10-30",
+        "slot_type": "fri",
+        "weekday": "fri"
+      },
+      "range": {
+        "requested": {
+          "from": "2026-11-02",
+          "through": "2026-11-06"
+        },
+        "binding": {
+          "from": "2026-10-26",
+          "through": "2026-11-06"
+        },
+        "scope": {
+          "calendar_year": 2026,
+          "from": "2026-01-01",
+          "market": "TWSE",
+          "through": "2026-12-31"
+        }
+      }
+    }
+  },
+  "leaf": {
+    "G": {
+      "annual_ref": {
+        "bytes": 3774,
+        "path": "input/official/annual.json",
+        "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+      },
+      "contract": "closure-bundle/v3",
+      "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+      "exceptions": [
+        {
+          "closure": "FULL_DAY",
+          "date": "2026-10-23",
+          "sources": [
+            {
+              "adoption_ref": {
+                "bytes": 1510,
+                "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+              },
+              "affected_date": "2026-10-23",
+              "extraction": {
+                "method": "PDF.js extraction reused from pinned audit",
+                "record_id": "twse_pdf",
+                "ref": {
+                  "bytes": 183535,
+                  "path": "input/receipts/extraction-audit.json",
+                  "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                }
+              },
+              "id": "8a8216d6a0fa351b01a1638507a10203",
+              "import_ref": {
+                "bytes": 1366,
+                "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+              },
+              "issuer": "Taiwan Stock Exchange",
+              "market": "twse",
+              "published": {
+                "at": null,
+                "date": "2026-10-22",
+                "precision": "date"
+              },
+              "raw_ref": {
+                "bytes": 113085,
+                "path": "input/official/twse.pdf",
+                "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+              },
+              "retrieval": {
+                "market": "twse",
+                "ref": {
+                  "bytes": 1903,
+                  "path": "input/receipts/direct-readback.json",
+                  "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                }
+              },
+              "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+              "scope": "FULL_DAY",
+              "source_type": "TWSE_CLOSURE_PDF",
+              "text_ref": {
+                "bytes": 363,
+                "path": "input/official/twse.txt",
+                "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+              },
+              "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+            },
+            {
+              "adoption_ref": {
+                "bytes": 1510,
+                "path": "data/calendar-source-bindings/ep68/profile-adoption.json",
+                "sha256": "8aa618a5c4f9f92f2d3a284ff63171634888e2d2c37447ac96490281cff5b779"
+              },
+              "affected_date": "2026-10-23",
+              "extraction": {
+                "method": "UTF8 JSON data.content",
+                "record_id": "tpex_detail",
+                "ref": {
+                  "bytes": 183535,
+                  "path": "input/receipts/extraction-audit.json",
+                  "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+                }
+              },
+              "id": "23117",
+              "import_ref": {
+                "bytes": 1366,
+                "path": "data/calendar-source-bindings/ep68/normal-import.json",
+                "sha256": "0b496dd033f8669465b82f446e5d2c9dc6528420ad0079dbc47af8d74bf86168"
+              },
+              "issuer": "Taipei Exchange",
+              "market": "tpex",
+              "published": {
+                "at": null,
+                "date": "2026-10-22",
+                "precision": "date"
+              },
+              "raw_ref": {
+                "bytes": 703,
+                "path": "input/official/tpex.json",
+                "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+              },
+              "retrieval": {
+                "market": "tpex",
+                "ref": {
+                  "bytes": 1903,
+                  "path": "input/receipts/direct-readback.json",
+                  "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+                }
+              },
+              "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+              "scope": "FULL_DAY",
+              "source_type": "TPEX_CLOSURE_JSON",
+              "text_ref": {
+                "bytes": 470,
+                "path": "input/official/tpex.html",
+                "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+              },
+              "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+            }
+          ]
+        }
+      ],
+      "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+      "scope": {
+        "calendar_year": 2026,
+        "from": "2026-01-01",
+        "market": "TWSE",
+        "through": "2026-12-31"
+      },
+      "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+    },
+    "B": {
+      "authority_refs": [
+        {
+          "bytes": 1404,
+          "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+          "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+        },
+        {
+          "bytes": 1336,
+          "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+          "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+        }
+      ],
+      "bound_at": "2026-10-24T10:33:42.138+00:00",
+      "contract": "episode-calendar-source-binding/v1",
+      "episode": "ep68",
+      "policy_ref": {
+        "bytes": 2156,
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+      },
+      "previous_binding_ref": null,
+      "purpose": "FORWARD_ISSUANCE",
+      "registry_air_date": "2026-10-30",
+      "registry_ref": {
+        "bytes": 293,
+        "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+        "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+      },
+      "required_calendar_range": {
+        "from": "2026-10-26",
+        "through": "2026-11-06"
+      },
+      "selection_date": "2026-10-30",
+      "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+      "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+      "view_ref": {
+        "bytes": 4702,
+        "path": "data/calendar-source-bindings/ep68/year-view.json",
+        "sha256": "bd334dd509d603a982ddd4ebc62d8e7ac367776443eac42cb9092f4d32901fc4"
+      }
+    },
+    "annual_view": {
+      "market": "TWSE",
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "year": 2026,
+      "closed_dates": [
+        "2026-01-01",
+        "2026-02-12",
+        "2026-02-13",
+        "2026-02-15",
+        "2026-02-16",
+        "2026-02-17",
+        "2026-02-18",
+        "2026-02-19",
+        "2026-02-20",
+        "2026-02-27",
+        "2026-02-28",
+        "2026-04-03",
+        "2026-04-04",
+        "2026-04-05",
+        "2026-04-06",
+        "2026-05-01",
+        "2026-06-19",
+        "2026-09-25",
+        "2026-09-28",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-12-25"
+      ],
+      "trading_exception_dates": [
+        "2026-01-02",
+        "2026-02-11",
+        "2026-02-23"
+      ]
+    },
+    "policy": {
+      "effective_ref": {
+        "bytes": 2156,
+        "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+      },
+      "effective_policy": {
+        "contract_version": "research-mainline-shadow-policy-v3",
+        "strategy_id": "research-mainline-shadow-v1",
+        "policy_version": "research-mainline-shadow-v3",
+        "effective_from": {
+          "episode": "ep60",
+          "selection_date": "2026-10-02"
+        },
+        "cadence": {
+          "slot_type": "fri",
+          "max_stock_calls": 2,
+          "cash_allowed": true,
+          "execution_timing": "FIRST_TRADING_DAY_OPEN",
+          "friday_close_entry_allowed": false,
+          "review_every_weekly_sequences": 4
+        },
+        "calendar_contract": {
+          "market": "TWSE",
+          "evidence_role": "CALENDAR",
+          "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+          "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+          "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+          "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+          "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+        },
+        "selection_contract": {
+          "lane": "research_first",
+          "nomination_basis": [
+            "supply_chain_role",
+            "expectation_gap",
+            "fundamental_comparison",
+            "next_week_catalyst",
+            "peer_comparison"
+          ],
+          "chips_role": "risk_only",
+          "chips_nomination_authority": false,
+          "legacy_strategy_nomination_authority": false,
+          "ambush_momentum_ceiling_pct": 3,
+          "momentum_may_be_labeled_ambush": false
+        },
+        "verdict_contract": {
+          "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+          "large_hit_min_inclusive": 20,
+          "hit_min_exclusive": 10,
+          "hit_max_exclusive": 20,
+          "tie_min_inclusive": 5,
+          "tie_max_inclusive": 10,
+          "miss_max_exclusive": 5
+        },
+        "revision": {
+          "kind": "AMENDMENT",
+          "parent_policy_ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+            "version": "research-mainline-shadow-v2",
+            "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+          },
+          "reviewed_range": null,
+          "authority_ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+            "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+          },
+          "retroactive": false
+        }
+      },
+      "lineage": [
+        {
+          "ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+            "bytes": 2156,
+            "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+          },
+          "version": "research-mainline-shadow-v3",
+          "policy": {
+            "contract_version": "research-mainline-shadow-policy-v3",
+            "strategy_id": "research-mainline-shadow-v1",
+            "policy_version": "research-mainline-shadow-v3",
+            "effective_from": {
+              "episode": "ep60",
+              "selection_date": "2026-10-02"
+            },
+            "cadence": {
+              "slot_type": "fri",
+              "max_stock_calls": 2,
+              "cash_allowed": true,
+              "execution_timing": "FIRST_TRADING_DAY_OPEN",
+              "friday_close_entry_allowed": false,
+              "review_every_weekly_sequences": 4
+            },
+            "calendar_contract": {
+              "market": "TWSE",
+              "evidence_role": "CALENDAR",
+              "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+              "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+              "exit_rule": "LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE",
+              "closed_friday": "USE_LAST_TRADING_DAY_CLOSE",
+              "no_entry_before_friday": "ALLOW_FRIDAY_OPEN_TO_CLOSE"
+            },
+            "selection_contract": {
+              "lane": "research_first",
+              "nomination_basis": [
+                "supply_chain_role",
+                "expectation_gap",
+                "fundamental_comparison",
+                "next_week_catalyst",
+                "peer_comparison"
+              ],
+              "chips_role": "risk_only",
+              "chips_nomination_authority": false,
+              "legacy_strategy_nomination_authority": false,
+              "ambush_momentum_ceiling_pct": 3,
+              "momentum_may_be_labeled_ambush": false
+            },
+            "verdict_contract": {
+              "metric": "first_trading_day_open_to_last_trading_day_close_return_pct",
+              "large_hit_min_inclusive": 20,
+              "hit_min_exclusive": 10,
+              "hit_max_exclusive": 20,
+              "tie_min_inclusive": 5,
+              "tie_max_inclusive": 10,
+              "miss_max_exclusive": 5
+            },
+            "revision": {
+              "kind": "AMENDMENT",
+              "parent_policy_ref": {
+                "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+                "version": "research-mainline-shadow-v2",
+                "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+              },
+              "reviewed_range": null,
+              "authority_ref": {
+                "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+                "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+              },
+              "retroactive": false
+            }
+          },
+          "authority_ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+            "bytes": 1336,
+            "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+          },
+          "authority": {
+            "contract_version": "research-mainline-policy-amendment-authority-v1",
+            "strategy_id": "research-mainline-shadow-v1",
+            "policy_version": "research-mainline-shadow-v3",
+            "parent_policy_version": "research-mainline-shadow-v2",
+            "effective_from": {
+              "episode": "ep60",
+              "selection_date": "2026-10-02"
+            },
+            "amended_fields": [
+              "calendar_contract.closed_friday",
+              "calendar_contract.exit_rule",
+              "calendar_contract.no_entry_before_friday",
+              "verdict_contract.metric"
+            ],
+            "ruling": {
+              "date": "2026-09-26",
+              "source_type": "OWNER_DIRECT_VERBATIM",
+              "owner_words_verbatim": true,
+              "summary": "本人原話：『休市跟選股有什麼關聯，就記錄到禮拜四的收盤價，當週最後一天開市的收盤價』。選股照常進行；進場仍是選股週後第一個 TWSE 交易日開盤，出場改為同週最後一個 TWSE 交易日收盤。週五休市而週四開市時用週四收盤；整週無交易日才因無價格證據擋下。選股門檻、檔數、CASH、四週檢討與既有 v1/v2 cohort 不變。",
+              "relay_evidence": "2026-09-26 本人於此工作對話直接裁示；本欄 summary 首句引號內為本人原話，其餘為 Codex 將規則操作化的解釋。"
+            },
+            "retroactive": false,
+            "recorded_by": "codex",
+            "recorded_at": "2026-09-26T16:25:48+08:00"
+          }
+        },
+        {
+          "ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+            "bytes": 2091,
+            "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+          },
+          "version": "research-mainline-shadow-v2",
+          "policy": {
+            "contract_version": "research-mainline-shadow-policy-v2",
+            "strategy_id": "research-mainline-shadow-v1",
+            "policy_version": "research-mainline-shadow-v2",
+            "effective_from": {
+              "episode": "ep58",
+              "selection_date": "2026-09-25"
+            },
+            "cadence": {
+              "slot_type": "fri",
+              "max_stock_calls": 2,
+              "cash_allowed": true,
+              "execution_timing": "FIRST_TRADING_DAY_OPEN",
+              "friday_close_entry_allowed": false,
+              "review_every_weekly_sequences": 4
+            },
+            "calendar_contract": {
+              "market": "TWSE",
+              "evidence_role": "CALENDAR",
+              "source": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+              "entry_rule": "FIRST_TWSE_TRADING_DAY_OF_WEEK_AFTER_SELECTION",
+              "exit_rule": "SAME_WEEK_FRIDAY_CLOSE",
+              "closed_friday": "BLOCK",
+              "no_entry_before_friday": "BLOCK"
+            },
+            "selection_contract": {
+              "lane": "research_first",
+              "nomination_basis": [
+                "supply_chain_role",
+                "expectation_gap",
+                "fundamental_comparison",
+                "next_week_catalyst",
+                "peer_comparison"
+              ],
+              "chips_role": "risk_only",
+              "chips_nomination_authority": false,
+              "legacy_strategy_nomination_authority": false,
+              "ambush_momentum_ceiling_pct": 3,
+              "momentum_may_be_labeled_ambush": false
+            },
+            "verdict_contract": {
+              "metric": "first_trading_day_open_to_friday_close_return_pct",
+              "large_hit_min_inclusive": 20,
+              "hit_min_exclusive": 10,
+              "hit_max_exclusive": 20,
+              "tie_min_inclusive": 5,
+              "tie_max_inclusive": 10,
+              "miss_max_exclusive": 5
+            },
+            "revision": {
+              "kind": "AMENDMENT",
+              "parent_policy_ref": {
+                "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+                "version": "research-mainline-shadow-v1",
+                "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+              },
+              "reviewed_range": null,
+              "authority_ref": {
+                "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+                "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+              },
+              "retroactive": false
+            }
+          },
+          "authority_ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+            "bytes": 1404,
+            "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+          },
+          "authority": {
+            "contract_version": "research-mainline-policy-amendment-authority-v1",
+            "strategy_id": "research-mainline-shadow-v1",
+            "policy_version": "research-mainline-shadow-v2",
+            "parent_policy_version": "research-mainline-shadow-v1",
+            "effective_from": {
+              "episode": "ep58",
+              "selection_date": "2026-09-25"
+            },
+            "amended_fields": [
+              "cadence.execution_timing",
+              "calendar_contract",
+              "verdict_contract.metric"
+            ],
+            "ruling": {
+              "date": "2026-09-25",
+              "source_type": "OWNER_OPTION_RULING_RELAYED",
+              "owner_words_verbatim": false,
+              "summary": "本人 2026-09-25(Fri) 就研究主線埋伏股的進場時點做選項裁決：改為選股週後第一個 TWSE 交易日開盤。起因是 2026-09-28(Mon) 教師節休市，v1 固定週一開盤無法執行。只改進場時點；選股規則、檔數、CASH、四週檢討、開獎門檻與同週週五收盤出場不變，已凍結的 v1 cohort 與結果不回寫。",
+              "relay_evidence": "Codex 派工 brief .tmp/podcast-ep58-repair/q1-first-trading-day-claude-brief.md（sha256 6f3e5901ecc81ee1ed2ae5a411e0231e43613c963e739ddde28b426d9af71915）轉述；brief 明載這是選項裁決、不得冒稱本人逐字原話。本檔不是本人原話，正式裁決紀錄以 Codex 依本人對話原件登錄者為準。"
+            },
+            "retroactive": false,
+            "recorded_by": "claude-code",
+            "recorded_at": "2026-09-25T20:14:55+08:00"
+          }
+        },
+        {
+          "ref": {
+            "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+            "bytes": 1285,
+            "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+          },
+          "version": "research-mainline-shadow-v1",
+          "policy": {
+            "contract_version": "research-mainline-shadow-policy-v1",
+            "strategy_id": "research-mainline-shadow-v1",
+            "policy_version": "research-mainline-shadow-v1",
+            "effective_from": {
+              "episode": "ep52",
+              "selection_date": "2026-09-04"
+            },
+            "cadence": {
+              "slot_type": "fri",
+              "max_stock_calls": 2,
+              "cash_allowed": true,
+              "execution_timing": "MONDAY_OPEN",
+              "friday_close_entry_allowed": false,
+              "review_every_weekly_sequences": 4
+            },
+            "selection_contract": {
+              "lane": "research_first",
+              "nomination_basis": [
+                "supply_chain_role",
+                "expectation_gap",
+                "fundamental_comparison",
+                "next_week_catalyst",
+                "peer_comparison"
+              ],
+              "chips_role": "risk_only",
+              "chips_nomination_authority": false,
+              "legacy_strategy_nomination_authority": false,
+              "ambush_momentum_ceiling_pct": 3,
+              "momentum_may_be_labeled_ambush": false
+            },
+            "verdict_contract": {
+              "metric": "monday_open_to_friday_close_return_pct",
+              "large_hit_min_inclusive": 20,
+              "hit_min_exclusive": 10,
+              "hit_max_exclusive": 20,
+              "tie_min_inclusive": 5,
+              "tie_max_inclusive": 10,
+              "miss_max_exclusive": 5
+            },
+            "revision": {
+              "kind": "BASE",
+              "parent_policy_ref": null,
+              "reviewed_range": null,
+              "retroactive": false
+            }
+          },
+          "authority_ref": null,
+          "authority": null
+        }
+      ]
+    },
+    "registry_identity": {
+      "episode": "ep68",
+      "air_date": "2026-10-30",
+      "slot_type": "fri",
+      "weekday": "fri"
+    },
+    "range": {
+      "requested": {
+        "from": "2026-11-02",
+        "through": "2026-11-06"
+      },
+      "binding": {
+        "from": "2026-10-26",
+        "through": "2026-11-06"
+      },
+      "scope": {
+        "calendar_year": 2026,
+        "from": "2026-01-01",
+        "market": "TWSE",
+        "through": "2026-12-31"
+      }
+    }
+  },
+  "callback_calls": 1
+}

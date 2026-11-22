@@ -1,0 +1,56 @@
+{
+  "at_utc": "2026-10-24T19:12:04.975815+00:00",
+  "owner": "M",
+  "task_id": "task_e_6adcffdc34148323a2bd8d1fe1c692b8",
+  "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "protected": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "sealed_metadata": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/actual-author-prompt.md",
+      "bytes": 91586,
+      "sha256": "fff095c475d3cc34f3245cc11bdd4e3911d2a22cea2674975b9bba81f4a49856"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/author-preamble.md",
+      "bytes": 1308,
+      "sha256": "3937f6b48b0644ea9c94a7737470b4e4ad51dcd9ef2cf09fd2f8e39f5d3a98cd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/author-task.md",
+      "bytes": 46318,
+      "sha256": "046746a622cd049320d3e72d33f352389d7a3941c588d49f6039d459f473b56d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/pins.json",
+      "bytes": 3741,
+      "sha256": "5c508b9260a3211cbad2fc88f1b6abf33249068c4946197cbedd40b16404799e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/reading-map.md",
+      "bytes": 2166,
+      "sha256": "bf71f49227eae97bafb9f2ced93666f67dbeda81c32872ab0c9214afffd445e5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/root-submit-release.json",
+      "bytes": 1965,
+      "sha256": "7178de22ec9f79aa272df63a350fdb25824c5e5b8fd8d0acabd2d59fde36e954"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/work-order.md",
+      "bytes": 6800,
+      "sha256": "ac98247897a6728978889012b1800e2bc73f8d63213cdf097416e93bfbfb239b"
+    }
+  ],
+  "existing_native_submit": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-submit.json",
+    "bytes": 1365,
+    "sha256": "14135a693d840f2852b7277497f83cd882851111ed83a32dc46efa7deb1f6097"
+  },
+  "scope": "Only same-task readonly native status plus one full; no source/test/index/refs/apply"
+}

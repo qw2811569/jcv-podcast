@@ -1,0 +1,64 @@
+{
+  "status": "USER_APPROVED_EXECUTE_THIS_RECOVERY_NATIVE_TASK",
+  "owner": "Core",
+  "approval_call": "call_2481c44989f8421297485175da393187",
+  "actual_seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+  "actual_tree": "59c17a2de35d0b3e42c6e8d04bf34a71bde6a7aa",
+  "actual_branch": "p3/calendar-core-recovery-20261025",
+  "historical_parent_only": "21211305270c9a3e7e13602bc04903e27f53b554",
+  "new_real_Cloud_tasks_max": 1,
+  "attempts": 1,
+  "new_development_commands_max": 4,
+  "syntax_probe_each_counts_one_if_permitted": true,
+  "frozen_final_direct_argv": [
+    [
+      "$ACTUAL_NODE_BIN",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 |C02-S2-K2-F finite executable cases$|C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes$)",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    [
+      "$ACTUAL_NODE_BIN",
+      "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs",
+      "$ACTUAL_PHYSICAL_PROOF_VIEW_ROOT"
+    ]
+  ],
+  "final_first_RED_partial_missing_stops_second": true,
+  "post_freeze_source_proof_edits_reruns": 0,
+  "remaining_original_Pi_reviews": 1,
+  "browser_install_exception": false,
+  "old_native_ERROR_task": "task_e_6add010f113c8323b17e0593934608b1",
+  "old_author_commands_and_cause": "UNKNOWN_NOT_ZEROED",
+  "new_controller_execution_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/",
+  "old_marker_reuse": false,
+  "actual_rules_docs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 3721,
+      "sha256": "d94e38765b160b05c2eb9deee87eed5db04efe0ce294441f90117cf33f71a2df",
+      "git_blob": "d5eb1165ed0da119fe6aa027b45ff5f5b3779a8d",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/AGENTS.md"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 2183,
+      "sha256": "d33fe137fa6b7673c561c4bc0ccac5fb7bb1a261d2e9292d68d40f61cd54e868",
+      "git_blob": "72834d846524f416fd6e03b2034583deafa6c4ea",
+      "authority_source": "/home/chenkuichen/app/jcv-podcast/CLAUDE.md"
+    }
+  ],
+  "original_inputs42_and_authorities14_exact": true,
+  "readonly17_and_U2_suffix_preserved": true,
+  "historical_full_task_pin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/author-task.md",
+    "bytes": 39489,
+    "sha256": "ce407142872ecbe8ac207c8ad3d92a98981e7b691f90fb207f66af9896f425cb",
+    "codepoints": 34005,
+    "UTF16_units": 34005
+  },
+  "precedence": "Current recovery grant and actual seed override historical source/seed/single-task/wait/marker; all original scope/API/Done/negative/proof unchanged",
+  "no_repetition_of_original_three_steps_or_Drive_exchange": true
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "c02-k2-r4-source-draft/v1",
+  "status": "DRAFT_ROOT_REVIEW_NOT_SEED_RELEASE",
+  "at": "2026-10-24T08:01:56.810809+00:00",
+  "work_order": {
+    "path": "work-order-draft.md",
+    "bytes": 4824,
+    "sha256": "af863cd6a829daee4533eb5cdbee4e833d681dca8223da4f30ea6e9f270ee574"
+  },
+  "starting_tree": "15bb826cd85e3125a3cac8f3b830e5ac4ed2956b",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 32579,
+      "sha256": "a3209f1785e0e44a03700cb4b0d0f90fe99bfeee74db58a005b11846e157b56b",
+      "git_blob": "f46c7f6e1eddb1e15f6f30781c809931409535dd",
+      "readonly": false
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 8814,
+      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
+      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 3650,
+      "sha256": "be8b61b554142d416b914f83681cd3f0ce6634535f00400f47e0760a75b9bb58",
+      "git_blob": "25673cda228e6ee68587fe6aa3fa882abd18d8ab",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true
+    }
+  ],
+  "references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json",
+      "bytes": 3331,
+      "sha256": "dfd232fd2ed8131396112793e80a0556a9494e11db7c9c888107e80df1e0b98f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/candidate-recovery.json",
+      "bytes": 18064,
+      "sha256": "0c93a38f3fabc82fd285ec50790ae5460e842f0322dadf06e06de4d4865c1312"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/work-order.md",
+      "bytes": 5991,
+      "sha256": "7cf2e4ad38c12d07a6e8d5469ed442850e6035756d3220af3a30a5a850b38c46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-work-order/root-seed-release.json",
+      "bytes": 4553,
+      "sha256": "4aa6c9a4953ae70ae4936b2ecba373fb6c11083c06704ddeb3f971d0ce37a764"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-pi-review/report.md",
+      "bytes": 11987,
+      "sha256": "f94ad2763c97f77806b4e7b6931962a16c0b5294fe1e32050d0e96d529d62b89"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.md",
+      "bytes": 2010,
+      "sha256": "1cc609fffa06f716849f6cdd4caeff830829c1603708d3d92975c2dfa2640ca6",
+      "origin": "R3_NATIVE_UNACCEPTED"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.json",
+      "bytes": 900,
+      "sha256": "04b16ddbdeefe8e0211f733504761b2a5fb1d30de9bb7ccec3d347669f898f53",
+      "origin": "R3_NATIVE_UNACCEPTED"
+    }
+  ],
+  "helper_only": true,
+  "no_source_refs_tests_WT_Cloud_Pi_mutation": true
+}

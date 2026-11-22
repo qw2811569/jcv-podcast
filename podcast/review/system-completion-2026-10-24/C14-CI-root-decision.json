@@ -1,0 +1,46 @@
+{
+  "schema": "p3-c14-twelve-source-root-decision/v1",
+  "at": "2026-10-24T02:13:48.382444+00:00",
+  "verdict": "REJECT",
+  "sourceAdopted": false,
+  "sourceSeal": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "piThread": "f689ba75-f693-47c3-b2ff-f1aa9e46657c",
+  "threadRole": "original whole-plan thread used for this new engineering review; not preexisting C14 engineering acceptance",
+  "nativeFinalAt": "2026-10-24T02:08:06.010Z",
+  "blockingFindings": [
+    {
+      "id": "R1",
+      "area": "A",
+      "severity": "blocking",
+      "summary": "Six duplicated closure helpers delete both ordinary-share market rows after date replacement; rehashing empty packs does not preserve market evidence."
+    }
+  ],
+  "areas": {
+    "A": "REJECT_R1",
+    "B": "NO_NARROW_BLOCKER_FOUND",
+    "C": "NO_NARROW_BLOCKER_FOUND",
+    "D": "FULL_NATIVE_EXIT1_RED_SINGLE_ISOLATION_PASS_NOT_FULL_GREEN"
+  },
+  "nativeFullFriday": {
+    "tests": 806,
+    "pass": 805,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "source": {
+    "paths": 12,
+    "stable": true
+  },
+  "formal": false,
+  "nativeCiAccepted": false,
+  "rootMetadataCorrection": {
+    "subject": "conditional TimeoutExpired warning is not a report of an actual historical exception",
+    "rootRequestText": "原wrapper恢復後可能TimeoutExpired必保，不當nativeexit",
+    "observed": "worker full stdout/kernel exit1 and normal wrapper exit1; raw stderr empty; no TimeoutExpired occurred in this run",
+    "preservePiOriginalReport": true,
+    "fabricateMissingExceptionRaw": false,
+    "changesSourceR1Verdict": false
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "owner": "R",
+  "task_id": "task_e_6add035f8268832386540ab3e2680985",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6add035f8268832386540ab3e2680985"
+  ],
+  "pid": 139296,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T19:21:06.292686+00:00",
+  "started_at_ns": 1792869666292678483,
+  "completed_at_utc": "2026-10-24T19:21:06.853706+00:00",
+  "completed_at_ns": 1792869666853538041,
+  "elapsed_ns": 560859558,
+  "exit": 1,
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/status-001.stdout",
+  "stdout_bytes": 72,
+  "stdout_sha256": "eed0e7fe6d9180555d14eb7c8c61ecf3828655f90a840f75303d37dc2019b849",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/R/controller/execution/status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Execute R1 author fix task",
+  "READY": false
+}

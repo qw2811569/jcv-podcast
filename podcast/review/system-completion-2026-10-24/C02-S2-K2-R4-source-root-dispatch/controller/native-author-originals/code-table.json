@@ -1,0 +1,19 @@
+{
+  "schema": "k2-r4-source-code-table/v1",
+  "critical": true,
+  "new_or_fixed_boundaries": {
+    "ROOT_INVALID": "physical root resolution",
+    "ANNUAL_INVALID": "legacy annual parser",
+    "POLICY_INVALID": "legacy lineage load/effective-policy assertion",
+    "JSON_INVALID": "JSON decoding, including same-intent JSON",
+    "DATE_INVALID": "invalid date or clock value",
+    "LOCK_INVALID": "non-EEXIST lock acquisition or cleanup failure",
+    "BUSY": "only an existing foreign lock observed by atomic lock acquisition",
+    "SOURCE_INVALID": "otherwise-untyped source-stage exception"
+  },
+  "preservation": {
+    "already_typed": "same instance and code",
+    "caller_leaf_effect": "same thrown identity; outside source conversion",
+    "wrapped_source_error": "original error retained as cause"
+  }
+}

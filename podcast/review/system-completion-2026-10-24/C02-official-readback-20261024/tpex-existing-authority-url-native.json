@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-24T01:54:05.494118+00:00",
+  "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117",
+  "source": "existing accepted closure-witness.mjs exact official URL; no endpoint or ID inferred",
+  "method": "GET",
+  "timeoutSeconds": 30,
+  "status": 200,
+  "contentType": "application/json;charset=UTF-8",
+  "bytes": 703,
+  "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+  "finalUrl": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117",
+  "body": "tpex-existing-authority-url-native.body"
+}

@@ -1,0 +1,51 @@
+{
+  "status": "INCOMPLETE_RUNTIME_RED",
+  "before": {
+    "test": {
+      "bytes": 21758,
+      "sha256": "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de"
+    },
+    "helper": {
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+    }
+  },
+  "after": {
+    "test": {
+      "bytes": 23537,
+      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e"
+    },
+    "helper": {
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+    }
+  },
+  "regions": {
+    "prefix": {
+      "bytes": 811,
+      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
+    },
+    "old_python": {
+      "bytes": 1192,
+      "sha256": "bf7ceed448ab6f642a34b038b89cd68b53d2431647446e59b35dc9b6427156aa"
+    },
+    "new_python": {
+      "bytes": 2971,
+      "sha256": "4bb18b2832622dbd5d00f203c3d54c963b95bf75db734127f707cee287e73db2"
+    },
+    "complete_suffix": {
+      "bytes": 19755,
+      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
+    },
+    "testbody": {
+      "bytes": 19500,
+      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
+    }
+  },
+  "gates": {
+    "prefix_exact": true,
+    "suffix_exact": true,
+    "helper_exact": true,
+    "python_compile": true
+  }
+}

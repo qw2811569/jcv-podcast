@@ -1,0 +1,175 @@
+{
+  "schema": "V-R1-source-version-readback/v1",
+  "at": "2026-10-24T16:12:13.974878+00:00",
+  "source_files": [
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 60242,
+      "sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-job.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 9488,
+      "sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/run-research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/run-research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/run-research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/run-research-mainline-job.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/run-research-mainline-job.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 85432,
+      "sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-strategy.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6632,
+      "sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/lib/research-mainline-lineage.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 25759,
+      "sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/check-research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/check-research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/check-research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/check-research-mainline-strategy.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/check-research-mainline-strategy.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "bytes": 54438,
+      "sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/run-research-mainline-job.test.mjs"
+      ]
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "bytes": 53423,
+      "sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "native_candidate_execution_before_executed_after_delivered_equal": true,
+      "review_copies": [
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-source-candidates/podcast/tools/research-mainline-strategy.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/execution-before/podcast/tools/research-mainline-strategy.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/executed/podcast/tools/research-mainline-strategy.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/after/podcast/tools/research-mainline-strategy.test.mjs",
+        "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-author-originals/delivered/podcast/tools/research-mainline-strategy.test.mjs"
+      ]
+    }
+  ],
+  "four_immutable_legacy_functions": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "function_bytes": 2159,
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "whole_declaration_and_body_exact_accepted84": true,
+      "candidate_byte_range_half_open": [
+        9333,
+        11492
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "function_bytes": 2297,
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "whole_declaration_and_body_exact_accepted84": true,
+      "candidate_byte_range_half_open": [
+        2426,
+        4723
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "function_bytes": 435,
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "whole_declaration_and_body_exact_accepted84": true,
+      "candidate_byte_range_half_open": [
+        4836,
+        5271
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "function_bytes": 443,
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "whole_declaration_and_body_exact_accepted84": true,
+      "candidate_byte_range_half_open": [
+        5272,
+        5715
+      ]
+    }
+  ],
+  "execution_before_and_delivered_diff_equal": true,
+  "node_exec_path_file": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "execution_before_metadata_verbatim": "schema=V-original-R1-execution-before/v1\nseed=4ddf9c7805eff2dcf8dee68907658f6b2044ef46\ntree=d586fca55c054db61c0e23c8b819dc100d4788e4\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nnode_version=v22.22.2\nfocused_runs_max=1\nargv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/run-research-mainline-job.test.mjs podcast/tools/research-mainline-strategy.test.mjs\n1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d  podcast/tools/lib/research-mainline-job.mjs\nef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43  podcast/tools/run-research-mainline-job.mjs\nde31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96  podcast/tools/lib/research-mainline-strategy.mjs\n0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85  podcast/tools/lib/research-mainline-lineage.mjs\ne599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23  podcast/tools/check-research-mainline-strategy.mjs\ne6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82  podcast/tools/run-research-mainline-job.test.mjs\n37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078  podcast/tools/research-mainline-strategy.test.mjs\n",
+  "focused_footer_verbatim": "started_at=2026-10-24T16:04:05.653582644Z\nended_at=2026-10-24T16:04:08.006078804Z\nexit_code=1\n",
+  "focused_manifest": {
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/run-research-mainline-job.test.mjs",
+      "podcast/tools/research-mainline-strategy.test.mjs"
+    ],
+    "started_at": "2026-10-24T16:04:05.653582644Z",
+    "ended_at": "2026-10-24T16:04:08.006078804Z",
+    "exit_code": "1",
+    "stdout": {
+      "bytes": 18591,
+      "sha256": "39b83eb6de56c56ea8d50a8960b6e84798c2b313daa79c2ea3daa3d9282f211b"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "scope_negatives": [],
+  "source_accepted": false,
+  "product_apply": false,
+  "controller_tests": 0
+}

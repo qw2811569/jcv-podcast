@@ -1,0 +1,9 @@
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-event-runtime-r2-20261024", "archived": 1, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-event-runtime-r4-20261024", "archived": 2, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-c14-ci-r2-20261024", "archived": 3, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-c14-ci-closure-r3-20261024", "archived": 4, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-c14-row-retention-r4-20261024", "archived": 5, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-c14-session-alignment-r5-20261024", "archived": 6, "removed": 0}
+{"stage": "PRIVATE_PRESERVED", "tree": "p3-calendar-fresh-s1-20261024", "archived": 7, "removed": 0}
+{"stage": "NO_FORCE_REMOVED", "tree": "p3-event-runtime-r2-20261024", "archived": 7, "removed": 1}
+{"stage": "STOPPED", "archived": 7, "removed": 1, "error": {"name": "AssertionError", "message": ""}}

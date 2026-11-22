@@ -1,0 +1,9 @@
+{
+  "kind": "CONTROLLER_RELEASE_FIELD_KEY_ERROR",
+  "error": "KeyError: required_seed_files_verified_by_root_git_show",
+  "actual_field": "required_inputs_independently_gitshow_verified",
+  "preflight_called": 0,
+  "native_exec_called": 0,
+  "source_refs_mutated": false,
+  "correction": "Use actual R5 exact release field with same required115 assertion; SHA/seed/prompt/attempts unchanged"
+}

@@ -1,0 +1,229 @@
+{
+  "schema": "remaining-first-initial-review-final-reading-map/v1",
+  "status": "PREPARED_NOT_SENT_PACKAGING_LIMIT_CLARIFIED",
+  "owner": "X",
+  "at_utc": "2026-10-24T17:45:24.646519+00:00",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/pi-initial-review-preparation/supplied-text-initial-review.txt",
+    "bytes": 121278,
+    "sha256": "721e2633bb7f36be9ae00cc1223aa027e3fbc0676f5eb4b853dbcb9104b25cb0"
+  },
+  "maximum_Root_header_bytes": 3722,
+  "active_work_order_original_exact": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/work-order-final.md",
+    "bytes": 18770,
+    "sha256": "b1f43f4d872afc62a942bf4fdab332ab8fe02c31eddefad738c073449e1ed136",
+    "full_embedded_unchanged": true
+  },
+  "sections": [
+    {
+      "section": "PREFACE",
+      "offset": 27,
+      "bytes": 1495,
+      "sha256": "2afe321c9dd6152c6f1e949f72471b27894dc74a91c626cc3ff57e3c1c4e29ec"
+    },
+    {
+      "section": "FULL_ACTIVE_WORK_ORDER_EXACT",
+      "offset": 1595,
+      "bytes": 18770,
+      "sha256": "b1f43f4d872afc62a942bf4fdab332ab8fe02c31eddefad738c073449e1ed136"
+    },
+    {
+      "section": "COMMON_CONTRACT_EXACT_README_LINES_9_25_CURRENT_TIMING_OVERRIDDEN_BY_ACTIVE_WORK_ORDER",
+      "offset": 20517,
+      "bytes": 3928,
+      "sha256": "61154f3f60405344808bd7d7cf88b471b528c95a12083d5db465cbc1c652ba87"
+    },
+    {
+      "section": "NATIVE_VERSION_AND_EVIDENCE_FACTS",
+      "offset": 24602,
+      "bytes": 1561,
+      "sha256": "25d88d95bd4bfe2f289cebcb7a779dd58f2e22c316f181ef529605ae614fd254"
+    },
+    {
+      "section": "ALL_OWNED_VERSION_PINS",
+      "offset": 26256,
+      "bytes": 1398,
+      "sha256": "ee523fab6f7b188d037aa71c77a532e0308012cb5340c33910dd637802adcb12"
+    },
+    {
+      "section": "ALL_PRODUCT_AND_TEST_HUNKS_EXACT_ORDERED_CHANGED_BYTES",
+      "offset": 27768,
+      "bytes": 27427,
+      "sha256": "606c32e6dcc71a04f80a6b88548cdba1d5fb65a8e53f83bfac52524830325bd7"
+    },
+    {
+      "section": "SOURCE_CONTEXT_COMPLETION_EXACT_EXCERPTS",
+      "offset": 55327,
+      "bytes": 65465,
+      "sha256": "eade856a68dcdf2565fc56183330de5289f0c054d41c5cf1d461a300861be6b6"
+    },
+    {
+      "section": "REVIEW_FOOTER",
+      "offset": 120883,
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    }
+  ],
+  "context_ranges": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "variant": "NATIVE_CANDIDATE",
+      "blob": "06eb20dc4c97676ba533f3e4680f87f382e0ebcb",
+      "bytes": 88026,
+      "sha256": "b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935",
+      "requested_ranges": [
+        [
+          13,
+          14
+        ],
+        [
+          29,
+          32
+        ],
+        [
+          87,
+          91
+        ],
+        [
+          179,
+          190
+        ],
+        [
+          237,
+          254
+        ],
+        [
+          278,
+          280
+        ],
+        [
+          285,
+          287
+        ],
+        [
+          390,
+          455
+        ],
+        [
+          484,
+          553
+        ],
+        [
+          561,
+          607
+        ],
+        [
+          710,
+          757
+        ],
+        [
+          880,
+          993
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "variant": "NATIVE_CANDIDATE",
+      "blob": "ae12bdc42bee10b6214e0a45e35e38a983e953ac",
+      "bytes": 79140,
+      "sha256": "8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092",
+      "requested_ranges": [
+        [
+          52,
+          118
+        ],
+        [
+          165,
+          205
+        ],
+        [
+          345,
+          347
+        ],
+        [
+          502,
+          574
+        ],
+        [
+          636,
+          675
+        ],
+        [
+          690,
+          720
+        ],
+        [
+          752,
+          756
+        ],
+        [
+          822,
+          1130
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/notion-recording-delivery.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "e849157f6315ab6b5add0dfd450cbacfe2c73a2a",
+      "bytes": 10107,
+      "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17",
+      "requested_ranges": [
+        [
+          56,
+          132
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "964a34ca26178455cb1cf0ee8f700adcfe9d5e35",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+      "requested_ranges": [
+        [
+          29,
+          48
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "variant": "UNCHANGED_SEED_READONLY",
+      "blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "requested_ranges": [
+        [
+          23,
+          28
+        ],
+        [
+          225,
+          228
+        ]
+      ],
+      "all_requested_lines_supplied_exactly": true
+    }
+  ],
+  "U3_new_side_positions_verified_against_actual_candidate_lines": 311,
+  "ordered_added_deleted_and_full_reconstruction_proof": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/root-static-review/hunk-reconstruction-pins.json",
+  "first_size_conflict_and_old_map_preserved": true,
+  "version_and_evidence_reading": "ALL_OWNED_VERSION_PINS separates native candidate from unchanged/undelivered seed. NATIVE_VERSION_AND_EVIDENCE_FACTS says raw/TAP/runtime/normal/two-OS NOT_DELIVERED, not evidence of not-run. No author before/executed/after claim.",
+  "other_readonly_paths": "Only provenance unless exact excerpt supplied here; no tools/external-file lookup required of Pi.",
+  "calls": {
+    "Pi": 0,
+    "Cloud": 0,
+    "models": 0,
+    "product_tests": 0,
+    "apply": 0,
+    "product_source_test_index_refs_writes": 0
+  }
+}

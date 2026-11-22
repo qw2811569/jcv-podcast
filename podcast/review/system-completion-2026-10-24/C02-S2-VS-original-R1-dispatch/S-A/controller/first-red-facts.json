@@ -1,0 +1,141 @@
+{
+  "schema": "SA-R1-first-new-RED-factual-readback/v1",
+  "at": "2026-10-24T16:24:55.917102+00:00",
+  "task_id": "task_e_6adcd9d5901483239e21b51f948497c1",
+  "full": {
+    "bytes": 372300,
+    "sha256": "aef1314ac4a554eb6f5d6f2fd72f6681a2ee3a6e84afe0f75cd31b7353db863e",
+    "reads": 1
+  },
+  "native_scope": {
+    "changed_source": 4,
+    "changed_test": 1,
+    "unchanged_source": 2,
+    "unchanged_test": 3,
+    "evidence": 19,
+    "total_native_files": 24,
+    "unexpected": []
+  },
+  "raw_footer": [
+    "# tests 67",
+    "# suites 0",
+    "# pass 64",
+    "# fail 3",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 4519.748714"
+  ],
+  "actual_execution": {
+    "schema": "S-A-R1-execution/v1",
+    "node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "node_version": "v22.22.2",
+    "argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/recording-market-pack.test.mjs",
+      "podcast/tools/collect-editorial-intake.test.mjs",
+      "podcast/tools/lib/editorial-intake.test.mjs",
+      "podcast/tools/check-editorial-intake.test.mjs"
+    ],
+    "cwd": "/workspace/jcv-podcast",
+    "controller_pid": 5946,
+    "started_at": "2026-10-24T16:18:41.797163220Z",
+    "ended_at": "2026-10-24T16:18:46.523054302Z",
+    "exit": 1,
+    "runs": 1
+  },
+  "first_failure": {
+    "id": 60,
+    "name": "collect-market-pack CLI：最新 T86 缺時 recording 仍落 price-ready draft，未加 flag 則不產出",
+    "source_error": "CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT",
+    "source_line": "collect-market-pack.mjs:111",
+    "test_location": "recording-market-pack.test.mjs:394",
+    "other_failed_ids": [
+      61,
+      62
+    ],
+    "legacy_full_expected_exit2_actual1": true
+  },
+  "source_before_timestamp_present": false,
+  "before_time_proof": "No sealed_at/mtime or before-capture time in source-before; do not assert pre-run chronology from matching hashes",
+  "same10_final_before_executed_after_native_or_unchanged_seed": [
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 41818,
+      "sha256": "fac5aa05526efaea738f107e70d84f14ca0accc3bedb49f03c7de48d4c0b0025",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 42567,
+      "sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 32640,
+      "sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "bytes": 8176,
+      "sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "bytes": 23278,
+      "sha256": "22db80fde72971d8c09aea19ec537b795ddacd8d75dd4d9f3c3a8ebefabff32d",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "bytes": 7250,
+      "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "bytes": 19166,
+      "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "bytes": 27073,
+      "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    }
+  ],
+  "normal_and_twoOS": "not proven; effects-census PARTIAL_STATIC, no normal/receipts directories delivered",
+  "author_after_run_change_claim": "README states no post-run source/test/expected/fixture edit and no rerun; execution records runs1",
+  "controller_tests": 0,
+  "product_apply": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

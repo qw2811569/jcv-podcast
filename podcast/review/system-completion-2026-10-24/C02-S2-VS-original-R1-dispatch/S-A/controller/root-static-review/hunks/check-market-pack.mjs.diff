@@ -1,0 +1,71 @@
+diff --git a/podcast/tools/check-market-pack.mjs b/podcast/tools/check-market-pack.mjs
+index 42672af4f7656254788c8880af85aa80623831ae..4389c0db9da4d667c5b104aae1e8f4e7c0616f05 100644
+--- a/podcast/tools/check-market-pack.mjs
++++ b/podcast/tools/check-market-pack.mjs
+@@ -38,55 +38,65 @@ const recordingProfile = profile === 'recording'
+ const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+ const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
+ if (!packPath) {
+   console.error('用法：node tools/check-market-pack.mjs ep42｜--pack <path> [--profile recording]')
+   process.exit(2)
+ }
+ if (!fs.existsSync(packPath)) {
+   console.error(`找不到 ${packPath}`)
+   console.error('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
+   process.exit(2)
+ }
+ const packRaw = fs.readFileSync(packPath)
+ const pack = JSON.parse(packRaw)
+ const sourceValue = flag => { const i = process.argv.indexOf(flag); return i < 0 ? null : process.argv[i + 1] }
+ const sourceJson = sourceValue('--calendar-source-json')
+ const sourceEpisode = sourceValue('--calendar-source-episode')
+ const sourceDate = sourceValue('--selection-date')
+ const sourceRoot = sourceValue('--podcast-root')
+ const sourceFlags = [sourceJson, sourceEpisode, sourceDate, sourceRoot]
+ if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+ let calendarHandle = null
+ if (sourceJson) {
+   let descriptor
+   try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+   if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation' || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${pack.episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+-  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
++  const requestedDates = Array.isArray(pack.session_dates) ? [...pack.session_dates].sort() : []
++  if (!requestedDates.length) throw new Error('CALENDAR_SOURCE_RANGE_MISSING')
++  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode,
++    requiredRange: { from: requestedDates[0], through: requestedDates.at(-1) } })
+   const companionPath = `${packPath}.calendar-source.json`
+   if (!fs.existsSync(companionPath)) throw new Error('CALENDAR_SOURCE_COMPANION_MISSING')
+   const companion = JSON.parse(fs.readFileSync(companionPath, 'utf8'))
+   const ref = { path: path.relative(podcastDir, packPath).split(path.sep).join('/'), bytes: packRaw.length, sha256: crypto.createHash('sha256').update(packRaw).digest('hex') }
++  const keys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
++    && Object.keys(value).sort().join(',') === [...expected].sort().join(',')
++  if (!keys(companion, ['contract', 'artifact_ref', 'binding_ref', 'episode', 'date', 'purpose', 'generations'])
++    || !keys(companion.artifact_ref, ['path', 'bytes', 'sha256'])
++    || !keys(companion.binding_ref, ['path', 'bytes', 'sha256'])
++    || !keys(companion.generations, ['view_generation'])
++    || companion.contract !== 'calendar-source-companion/v1') throw new Error('CALENDAR_SOURCE_COMPANION_INVALID')
+   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate
+     || JSON.stringify(companion.artifact_ref) !== JSON.stringify(ref) || JSON.stringify(companion.binding_ref) !== JSON.stringify(calendarHandle.binding_ref)
+     || companion.episode !== sourceEpisode || companion.date !== sourceDate || companion.purpose !== calendarHandle.data.B.purpose || companion.generations?.view_generation !== calendarHandle.view_generation) throw new Error('CALENDAR_SOURCE_COMPANION_MISMATCH')
+   refreshCalendarSourceBinding({ podcastDir: sourceRoot, handle: calendarHandle })
+ }
+ 
+ const errors = []
+ // ---- 0. 先驗簽字的 schema，再跑語義 gate ----------------------------------
+ // Codex R31 §E3：checker 原本從沒載過 market-pack.schema.json，只手動驗 required key
+ // 是否存在。結果 fixture 一路飄離契約（root 混進 `_note`、rows 混進 schema 禁止的
+ // `crosscheck`）仍然 PASS。契約沒被機械執行，就只是一份文件。
+ const schemaPath = path.join(podcastDir, 'tools/market-pack.schema.json')
+ try {
+   const require_ = createRequire(import.meta.url)
+   const Ajv = require_('ajv')
+   const ajv = new Ajv({ allErrors: true })
+   const validate = ajv.compile(JSON.parse(fs.readFileSync(schemaPath, 'utf8')))
+   if (!validate(pack)) {
+     for (const e of (validate.errors ?? []).slice(0, 12)) {
+       // ajv 6 叫 dataPath、8 起改名 instancePath。兩個都收，否則升版之後
+       // schema 錯誤會變成沒有位置的訊息，查不出是哪個欄位壞了。
+       const at_ = e.instancePath ?? e.dataPath ?? ''
+       errors.push(`schema${at_}：${e.message}${e.params?.additionalProperty ? `（多出 ${e.params.additionalProperty}）` : ''}`)
+     }
+   }

@@ -1,0 +1,44 @@
+{
+  "schema": "M-original-R1-named-submit-release/v1",
+  "at_utc": "2026-10-24T18:56:53.924343+00:00",
+  "decision": "ROOT_NAMED_FIRST_AUTHOR_R1_SUBMIT_RELEASE",
+  "owner": "M",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/actual-author-prompt.md",
+    "bytes": 91586,
+    "sha256": "fff095c475d3cc34f3245cc11bdd4e3911d2a22cea2674975b9bba81f4a49856"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 91586,
+    "Unicode_codepoints": 73926,
+    "UTF16_code_units": 73926
+  },
+  "all_sealed_files_independently_exact": true,
+  "official_fresh_compose_entire_stdout_exact": true,
+  "checked_Git_inputs": 86,
+  "owned_source_test_inputs": 22,
+  "old_rest_words_and_full_Pi_Done_raw_rules_preserved": true,
+  "full_current_transport_receipt_once": true,
+  "root_read_current_preface_workorder_and_transport_map": true,
+  "native_remote_readback": "d3406a716b22b4da42b5c589d7a9ade867fff59b\trefs/heads/p3/s2-original-r1-author-inputs-20261025\n",
+  "maximum_new_author_tasks": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "original_R1_not_reset": true,
+  "author_validation_budget": "max3dev plus freeze original unfiltered focused final exactly once; final RED stops and no later source edits/retest",
+  "original_Pi_R1_recheck": 1,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "submit_plan_sha256": "50bbbe5895e4e15df82ead3239fad4d2681a1fe341cafbf54cd29761c66902a7",
+  "new_execution_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution",
+  "prior_T_413_no_task_no_author": false,
+  "old_release_marker_reuse": false,
+  "root_product_tests": 0,
+  "root_product_edits": 0
+}

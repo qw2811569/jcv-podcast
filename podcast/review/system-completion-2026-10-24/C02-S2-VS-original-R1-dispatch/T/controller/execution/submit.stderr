@@ -1,0 +1,1 @@
+Error: http error: create_task failed: POST https://chatgpt.com/backend-api/wham/tasks failed: 413 Payload Too Large; content-type=application/json; body={"detail":"Prompt exceeds 100000 characters"}

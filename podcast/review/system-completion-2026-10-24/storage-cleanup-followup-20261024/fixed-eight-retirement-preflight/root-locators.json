@@ -1,0 +1,197 @@
+{
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "accepted_current_source_checks": [
+    {
+      "package": "C04-C05-R4-root-adoption",
+      "root_decision": "podcast/review/system-completion-2026-10-24/C04-C05-R4-root-adoption/root-decision.json",
+      "decision_sha256": "8ea6e38b6937c1492072f7f6cf993f5f6dceeb430e630c062e143709f5cb858f",
+      "source_count": 10,
+      "all_sources_exact": true,
+      "pins": [
+        {
+          "path": "podcast/tools/lib/event-runtime-scope.mjs",
+          "expected_sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+          "actual_sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/prepare-cowork-materials.mjs",
+          "expected_sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+          "actual_sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/build-cowork-brief.mjs",
+          "expected_sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+          "actual_sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/check-cowork-brief.mjs",
+          "expected_sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+          "actual_sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/podcast-author-context.mjs",
+          "expected_sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+          "actual_sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/event-runtime-scope.test.mjs",
+          "expected_sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+          "actual_sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+          "expected_sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+          "actual_sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/build-cowork-brief.test.mjs",
+          "expected_sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+          "actual_sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/check-cowork-brief.test.mjs",
+          "expected_sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+          "actual_sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+          "expected_sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+          "actual_sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "package": "C14-R5-root-adoption",
+      "root_decision": "podcast/review/system-completion-2026-10-24/C14-R5-root-adoption/root-decision.json",
+      "decision_sha256": "696325aea5e4ded7b82ebf48b4d8b9244c25de5498b07e3c631f59e9ab5dc841",
+      "source_count": 12,
+      "all_sources_exact": true,
+      "pins": [
+        {
+          "path": ".github/workflows/podcast-ci.yml",
+          "expected_sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+          "actual_sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/friday-card-scope.test.mjs",
+          "expected_sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+          "actual_sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+          "expected_sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+          "actual_sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/friday-recovery-busy.test.mjs",
+          "expected_sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+          "actual_sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+          "expected_sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+          "actual_sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/friday-recovery-render.test.mjs",
+          "expected_sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+          "actual_sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+          "expected_sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+          "actual_sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+          "expected_sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+          "actual_sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/post-close-trigger.sh",
+          "expected_sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+          "actual_sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/post-close-trigger.test.mjs",
+          "expected_sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+          "actual_sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+          "expected_sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+          "actual_sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+          "expected_sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+          "actual_sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "package": "C02-S1-root-adoption",
+      "root_decision": "podcast/review/system-completion-2026-10-24/C02-S1-root-adoption/root-decision.json",
+      "decision_sha256": "a6e67b9e1a0126825191dfa2e490f09d364c124b92bd727fc716430cc1a8e55e",
+      "source_count": 3,
+      "all_sources_exact": true,
+      "pins": [
+        {
+          "path": "podcast/tools/lib/closure-witness.mjs",
+          "expected_sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+          "actual_sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/closure-witness.test.mjs",
+          "expected_sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+          "actual_sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+          "exact": true
+        },
+        {
+          "path": "podcast/tools/lib/market-closure.mjs",
+          "expected_sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+          "actual_sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+          "exact": true
+        }
+      ]
+    }
+  ],
+  "C14_native_author_and_review_original_copy": {
+    "receipt": "podcast/review/system-completion-2026-10-24/C14-R5-root-adoption/copy-receipt.json",
+    "receipt_sha256": "5f7ce2147984369c6357c27ad6c6c6506408c7fbdc77ceb30bbedba492d7b0fb",
+    "destination": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5",
+    "file_count": 191,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "C04_and_S1_Pi_originals": {
+    "prior_fresh_package": "podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/review-tree-retirement/root-preservation.json",
+    "sha256": "f1bcee32dcaaf0e974dc15178602bffd70b534ebbda93867208b04e09a0208ab",
+    "C04_Pi_manifest_86_exact": true,
+    "S1_written_manifest_16_exact": "podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/review-tree-retirement/root-pi-s1-manifest-check.json"
+  },
+  "old_REJECT_or_seed_sources_not_claimed_root_exact": "Their complete tracked source/author raw are preserved by each live candidate branch/HEAD/path in the common Git; seven-byte-verification checks actual bytes and availability of every required object. No branch is proposed for deletion."
+}

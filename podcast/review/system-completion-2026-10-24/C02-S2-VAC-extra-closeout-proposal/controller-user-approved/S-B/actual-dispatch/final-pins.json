@@ -1,0 +1,45 @@
+{
+  "status": "SEALED_ROOT_FULL_REVIEW_NOT_SUBMITTED",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/author-preamble.md",
+      "bytes": 1476,
+      "sha256": "892902a5bc196cee8adad832cc601eef74a48f66d7128058ddcd465386eaacaf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/author-task.md",
+      "bytes": 46007,
+      "sha256": "b9b63564d24b4bd195597df3af85d8320e08fa5f886dca613c9f8aff5bf2f21f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/actual-author-prompt.md",
+      "bytes": 91443,
+      "sha256": "7cbc192ccff82810ebca17d846362e76bee7a6d5da4b574db3fd07e947b92ade"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/compose-native.json",
+      "bytes": 2346,
+      "sha256": "251b274f0ab23779f3e4384ae3cbc22726c74cf46ce2681148388fb040a8754c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/input-pins.json",
+      "bytes": 28624,
+      "sha256": "500b023d69ad0ad7be482863b5592e21cef662b7ff4b1f1d766ea7d3e5001e50"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/readiness.json",
+      "bytes": 2348,
+      "sha256": "26e2d5e672a5abe0ad3272dedde70772bc6260a014f7a9bdab14fc80c7eb4149"
+    }
+  ],
+  "Root_adopted_stage_clarification": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/root-stage-boundary-clarification.md",
+    "bytes": 5631,
+    "sha256": "da49ed6b62430f31643ea2e2ba4f519965ea9d18623da137584f0f41d7276777"
+  }
+}

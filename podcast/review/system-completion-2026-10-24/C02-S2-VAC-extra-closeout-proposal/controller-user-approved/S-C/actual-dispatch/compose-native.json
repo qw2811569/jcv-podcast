@@ -1,0 +1,45 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T20:18:09.640738+00:00",
+  "completed_at_utc": "2026-10-24T20:18:09.814686+00:00",
+  "elapsed_ns": 173980290,
+  "exit": 0,
+  "stdin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-task.md",
+    "bytes": 38348,
+    "sha256": "4fc3537ea534f9389e09d97e2a928ff9ce578cf85e9493874be2e641643ca8aa"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-preamble.md",
+    "bytes": 1151,
+    "sha256": "9f0ac08e335ebee2c4c9a03f0ad5ccf52b870cb3ab8a2b776a21b46ad3f76088"
+  },
+  "stdout_actual_payload": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/actual-author-prompt.md",
+    "bytes": 83459,
+    "sha256": "70bbac38106820e1bc0b12fe37696a1a9553d5efa2157af2a0814d831ed24f51"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "official_full_context_transform": "complete generated page plus native runtime identity insertion; raw AI_CONTEXT substring count is inapplicable",
+  "source_context": {
+    "revision": 89,
+    "source_bytes": 43610,
+    "source_sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce",
+    "check_stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    }
+  }
+}

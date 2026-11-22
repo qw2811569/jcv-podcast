@@ -1,0 +1,7 @@
+{
+  "source": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-B/actual-dispatch/controller/read-only-log-diagnosis/tui-close-and-public-pins.json",
+  "raw_TTY_sha256": "251a29e698db4383d6af43a6cfd4c5510aa28d43d23fac240ed22e63902bcd95",
+  "raw_TTY_bytes": 95,
+  "TUI_openings": 1,
+  "no_diff_exec_apply_or_model": true
+}

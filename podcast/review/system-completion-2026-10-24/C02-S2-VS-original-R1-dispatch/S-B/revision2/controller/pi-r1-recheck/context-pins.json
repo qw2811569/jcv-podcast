@@ -1,0 +1,66 @@
+{
+  "source_contexts": [
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "first_line": 903,
+      "last_line": 1407,
+      "bytes": 20033,
+      "sha256": "bb686e7613e349c473b59a80aff80dd239844492c8541b6aff5abcd2858d1830",
+      "full_native_file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-source-candidates/podcast/tools/run-slot.mjs",
+        "bytes": 56682,
+        "sha256": "24e880cf3bac040a6dd3bc9f2dae9f12be9f7c0503724da6e21c3df06bca4095"
+      }
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "first_line": 60,
+      "last_line": 192,
+      "bytes": 10026,
+      "sha256": "9c170daf6991cd912cc97739ba93b53c6c1414f1bd50919db8a11c32a9f32251",
+      "full_native_file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-source-candidates/podcast/tools/prepare-reveal-inputs.mjs",
+        "bytes": 14826,
+        "sha256": "fa04e0baa39bb54ec47a6530052b5146c76955c8196f435b5fce5103d36da5d9"
+      }
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "first_line": 76,
+      "last_line": 182,
+      "bytes": 6352,
+      "sha256": "d4cb4385b0892d3ae7e1b6851e56e206c00f1afcaf718094832e68d677bc3817",
+      "full_native_file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-source-candidates/podcast/tools/run-podcast-release-job.mjs",
+        "bytes": 11139,
+        "sha256": "8c36c529ac475ac5e8face3ea12eae79c80c7673c0e953c09ca21361e68b920c"
+      }
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "first_line": 5945,
+      "last_line": 5980,
+      "bytes": 1971,
+      "sha256": "a660f822f9e1b2c810c5c8b5bea97a706d1a7424cd8ed236235e09ece14594dd",
+      "full_native_file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-source-candidates/podcast/tools/scan_biaotai.py",
+        "bytes": 320833,
+        "sha256": "32aa8d088cef19685e54b9405b859c5b6d27516e73247a25b8396721222c1c45"
+      }
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "first_line": 1794,
+      "last_line": 1809,
+      "bytes": 549,
+      "sha256": "357f46be28091e4c4f002a2999fcc5d2146d67416603457cd705a5ef2b10a315",
+      "full_native_file": {
+        "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-B/revision2/controller/native-source-candidates/podcast/tools/run-slot.test.mjs",
+        "bytes": 85116,
+        "sha256": "7e0b896b19388e88177fa9ae475a6ced4be4c614adef104af11c51759a65b979"
+      }
+    }
+  ],
+  "not_complete_large_legacy_python": true,
+  "all_new_removed_changed_code_complete": true
+}

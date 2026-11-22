@@ -1,0 +1,6 @@
+{
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "ad945352b9a2dc9079bc87cfe0a46f47571815de756af84cfb17b6a3397ff528",
+  "controller_delta": "R4 helper task/root SUBMIT_RELEASE SHA/seed/prompt4696B/89census only; native P3 preflight/exec/status/diff same",
+  "source_authorship": false
+}

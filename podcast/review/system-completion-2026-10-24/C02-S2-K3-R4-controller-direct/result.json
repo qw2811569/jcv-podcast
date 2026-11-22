@@ -1,0 +1,70 @@
+{
+  "schema": "k3-r4-true-local-controller-direct/v1",
+  "status": "PASS_LOCAL_DIRECT_ONLY__SOURCE_ACCEPTANCE_PENDING_ROOT_PI",
+  "runtime": "v24.13.1",
+  "source": "TRUE_LOCAL_CONTROLLER_EXECUTION",
+  "direct_invocations": 1,
+  "inner": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "skip": 0
+  },
+  "outer": {
+    "files": 1,
+    "pass": 1,
+    "fail": 0,
+    "not_added_to_inner_case_count": true
+  },
+  "same_original_L4": {
+    "wrapper_pgid": 10810,
+    "descendant_pid": 10820,
+    "original_group_false_and_initial_alive_asserts_executed": true,
+    "strict_processGroupAlive_false_assertion_passed": true,
+    "owned_descendant_reap": [
+      {
+        "pid": 10820,
+        "status": 9
+      }
+    ]
+  },
+  "coordinator_actual": {
+    "cause": null,
+    "drained": true,
+    "kill_pgid": [],
+    "owned_reap": [
+      {
+        "pid": 10820,
+        "status": 9
+      }
+    ],
+    "term_pgid": [],
+    "timeout": false,
+    "worker_exit": 0
+  },
+  "direct_outer_pid": 10718,
+  "direct_outer_pgid": 10718,
+  "direct_os_session_id": 10718,
+  "tool_exec_session": "none: command completed during initial tool call",
+  "controller_runner_pid": 10714,
+  "source_assertions_unchanged": true,
+  "source_coordinator_not_wrapped_or_assisted": true,
+  "TMPDIR_only_controlled_env_override": true,
+  "pid_readback": {
+    "10718": {
+      "proc_exists": false
+    },
+    "10810": {
+      "proc_exists": false
+    },
+    "10820": {
+      "proc_exists": false
+    }
+  },
+  "owned_fixture_root_empty_after_test": true,
+  "cloud_R4_both_author_reds_retained": true,
+  "cloud_proc_children_visibility_and_failure_cause": "UNPROVEN; own_reap[] plus caught FileNotFoundError->[] is only a hypothesis/line to review, not an attributed environment cause. Local PASS does not overturn CloudRED.",
+  "author_mislabelled_controller_stream_not_reused_here": true,
+  "source_acceptance": false,
+  "fullK_S2_complete": false
+}

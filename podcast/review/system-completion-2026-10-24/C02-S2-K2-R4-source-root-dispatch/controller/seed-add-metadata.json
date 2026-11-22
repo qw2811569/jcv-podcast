@@ -1,0 +1,19 @@
+{
+  "start": "2026-10-24T08:05:20.418685+00:00",
+  "end": "2026-10-24T08:05:20.481426+00:00",
+  "argv": [
+    "git",
+    "add",
+    "--sparse",
+    "--",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/work-order-draft.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/draft-manifest.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/root-seed-release.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/author-prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/source-completeness-gate.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-root-dispatch/controller/candidate-recovery.json"
+  ],
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,2641 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# 原Pi CI helper final-only完整Source審
+
+0工具/執行/寫入/派工。請給PREDEV_SOURCE_READY_CONDITIONAL或具體P0/P1。只審以下完整三Source及有界唯一final方案。原4dev永久4/4，0加dev、0換unit、0重設cap；原unique final尚0/1、尚未freeze，只有Root+本次Pi Source接受才freeze並用這唯一final；任何final RED/UNKNOWN立即永久STOP。此前Root說STOP已停止dev，本次僅把已授且未用final前的Source具體恢復方案審完，未增加執行額度。
+
+Wrapper/adapter來源Root及原Pi6mod方向/後Root全文讀已核，原H1/v2.1/YAML/sevenpins/M1原樣。Node24 process.execve同PID進Python H1真正唯一subreaper；1800總/900group monotonic deadlines不重置；full source blob capsule/catalog/wholeframes/archive/raw/fullpins/filebackedstdio/Unknown停後組不放寬。此票不是H2或required4，12真mechanismcases/2goldens原保。
+
+四dev皆前6PASS後HALTED：dev1原未知；dev2 actual ENXIO reopen Node socket fd；dev3改真FIFO達grandchild但terminalZ還重讀EACCES；dev4 grandchild run0真normal/EOF/H1reap已通，timeout-two run1則proc stat第一次R/argv後已空，非原子snapshot誤分類仍EACCES。全負件完整留且不倒改綠。五後案未啟動，不能預簽。新Source只修selftest觀測：保兩份raw stat和各state；兩已證livephase每次generation/FIFO實核一次；emptyargv僅pending非absence；live/live fd未知必HARNESS，只有已證終場候選且samegeneration/twoFIFO/真exitclose/trueEOF/strict完整frames+H1 pins+census+provenance+waitpid+owned absence全閉，pending才能CLOSED（所有原error留存）。不把EACCES當absent；只能原identity ENOENT/ESRCH回null。
+
+最近獨立auditor先發現live-fd error可被後來reap洗掉P1，已作兩hunk精確修（Source下附），未執行。請尤其核資格與最終reconcile不抹liveunknown；現5未達cases必真final全PASS才可Root採。
+
+
+
+## 原件 metadata/root-dev4-stop-analysis.md
+```text
+# CI wrapper dev4 STOP：唯讀原因與下一有界方案
+
+2026-10-27 13:38 UTC。只新增本檔；0 Source 修改／0執行／0重跑。本票 `CI_CAPTURE_WRAPPER_V1` **dev4/4 已用、unique final0，STOP**。未用 final 不代表授權續跑；不藉新票或新版本返還舊額度。
+
+## 結論
+
+dev4 outer capture 自然完結 `CAPTURE_COMPLETE_PROOF_REJECT`、exit1、`execution_unknown=false`、pins unchanged。Node完整footer：12 tests／6 PASS／6 FAIL／0 cancelled／0 skipped，47,646.381178ms。6個FAIL中，只有 `CW-OWN-GRANDCHILD-TERM-PIPE` 有實際新失敗；後5個是 `GLOBAL_LAUNCH_STOP: OWNERSHIP_OR_OBSERVER_UNKNOWN`，未啟動，不可當5個產品缺陷。
+
+前6案（含2goldens）PASS。第7案的 **第一個 grandchild run0 已完成正常鏈及原斷言，才進入第二個 timeout-two run1**；不是同一個 grandchild 始終未達。
+
+## 原件確定的第一原因
+
+run1 selftest `observe()` L490 的 `readlink('/proc/2663844/fd/1')` 回 `EACCES`，被保為 `OBSERVER` secondary 與 Harness primary cause；Source L552–557 將其設 global STOP。原件沒有其它獨立 secondary 根因。
+
+13:30:01.427Z 的 phase 是 `other`：PID2663844／start_ticks132554165／`state='R'`／argv=[]。`identity()` L89–94 實作為 first stat → cmdline → last stat，只比 start_ticks，卻回傳 **first[0] 的 state**。因此這是非原子的混合觀察，不能稱已證 Z，也不能把 R+空argv當作仍有可讀 descriptor table 的證據。f66修只對 Z/X 免除重取fd，對此樣本不生效；phase從python變other使原phase-based dedup再次讀fd。
+
+這次EACCES仍是實際HARNESS_ERROR，不能事後改PASS或當absent。原proc stat/cmdline/FD三者沒有同一原子snapshot，確切kernel內部狀態仍 UNKNOWN；可證的是目前observer在已成功核實的兩個live phase之後，重新以空argv階段要求不必要的fd觀察。
+
+## 已到達與未到達
+
+| 子流程 | 真實證據 | 界線 |
+|---|---|---|
+| run0 grandchild | root2662034/start132553340；Node/Python真同FIFO2049:541273；Leaf2662442亦同FIFO，setsid後sid=pgid2662442；Parent/Leaf stderr均0B。H1實際TERM→KILL、waitpid Leaf2662442 status9、Parent2662441 status0，finalizer complete=true、residual/unknown_adopted均[]。wrapper exit0/close0、真EOF457938B、observerError=null；footer complete=true/unknown=false | 原 normal/reap/escaped assertions已通過，否則不會到run1 |
+| run1 timeout-two | root2663844/start132554165；Node/Python真同FIFO2049:544059；Leaf2664643同FIFO、setsid/ignoreTERM原件。inner capture stop_reason=deadline、exit124、cleanup TERM/KILL、direct_reaped=true；其returncode1不能取代exit124。H1完整waitpid Leaf2664643 status9、finalizer complete=true、residual/unknown_adopted[]。wrapper exit1/close1、真EOF504993B、outer passive residual[] | 同步observer EACCES使run在decoder之前throw；預定timeout assertions及後5案尚未執行 |
+
+run1 inner footer完整且可解：complete=false、execution_unknown=true、export_incomplete=false；只有flow，沒有flow-next，primary SUITE_EXIT、secondary CAPTURE_EXECUTION_UNKNOWN/CANONICAL_PROOF_REJECT/H1_SUPERVISOR_REJECT。這是故障子流程既定的timeout負件，不是outer controller unknown。所有兩run CHUNK/END bytes+SHA已離線逐payload核實；未呼叫候選decoder。run1 canonical的Node pending-Promise/cancelled footer是deadline後原件，原capture `stop_reason=deadline` 與H1回收不可省略或改叫一般成功。
+
+## 下一個可裁定的最小工單建議（未派工／未授新額度）
+
+Owner只 `podcast/tools/test-desktop-ci-contracts.test.mjs`；wrapper dcdb57…／adapter732d21…／H1／v2.1／原12 IDs、strict decoder、expected／deadlines／FIFO機制全凍。不可再只加另一個terminal state特例。
+
+1. 把root observer封成 **已核Node → 已核Python → 等待真正child終場** 的單向觀察紀錄。兩個live phase各核actual argv/start_ticks/FIFO physical identity一次；空cmdline不能產生第三個需重新讀fd的live phase。未知非空argv／新generation仍HARNESS。保留first/last stat與cmdline各自原值和時序，不能把first state當整段原子狀態。
+2. 末端空argv／fd消失／EACCES若發生，保存原錯誤與before/after，不即時吞掉或宣稱absence；只能在**相同root generation、先前兩live FIFO證據、實際exit+close、真FIFO EOF、full decoded H1 own-provenance/waitpid/census無殘留**全數成立後歸為已閉合終場觀察。任一缺件、live階段EACCES、完整正常身分未曾到達、未reap或pipe未EOF，仍HARNESS/globalSTOP/retain。
+3. 不能把末端判定當signal authority；所有kill仍只用原fresh同generation ownership。也不能改H1、降為leader已死、destroy/unref冒EOF，或修改expected讓行為通過。
+4. Root/Pi先靜審具體狀態與原件格式。未另有明確授權，不改Source或啟dev/final。若後續准施工，仍完整同12 selector，需run0正常、run1真deadline後不啟flow-next、live故障保持HARNESS、foreign preserved、淺clone C/T、hash/frame/cap全部真到達；0HARNESS才可申請一次final。這是新因果方案建議，**不是重新發原4dev**，也不保證未到5案沒有其它問題。
+
+## 凍結與證據
+
+selftest draft與physical Source皆f66a31f6c88d40589ae6ac94267caa762d070741165150683a50a17ba8f1f35c；本分析未改任何Source／runtime／manifest／舊metadata／raw／Git refs。wrapper dcdb與adapter732d不變。
+
+相對raw根：`cloud-results/desktop-ci-capture-wrapper-runtime3/raw/dev-4/`（實體位於本unit的selected `source/` 中）。
+
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/operation.json` — 19965B, SHA256 `32f7166be75164aa1f8f9203572c754af2a71bc70f11735e8b370875ec5f412f`
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/proof-errors.json` — 2507B, SHA256 `9eae09fb3174e254dc1ae083c34bffbc95c98ae30af81da5e06048dfd9cdf36d`
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/run-0.process.json` — 18947B, SHA256 `9894421a1180ff7fcad8a6a97e508f981c1b943957f076738f4dbbc1f5986bb9`
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/run-0.stdout.bin` — 457938B, SHA256 `169b39d0107446c3f322a94c59e3a8c16739b6b78a1cc795fee49f41facbc8bc`
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/run-1.process.json` — 19942B, SHA256 `270ba1deb50dcb3d2dd564b15904357c683078104b1def95ced134fc4e9d6aec`
+- `cases/CW-OWN-GRANDCHILD-TERM-PIPE/run-1.stdout.bin` — 504993B, SHA256 `3429dde1cd7a9ca1bd468abc6ddfe4fc764089e2f7c9821bac1fced1b8373a20`
+
+完整archive：`podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-ci-capture-wrapper-runtime3/archive/dev-4.tar.gz.base64`，7612772B，SHA256 `2cde98cac83aac7ae0272139ce08c36ef77fd90409ed0f69a2b3f7ca555b6113`，198 files；已離線核encoded bytes/SHA及tar filecount，原件未改。
+
+```
+
+## 原件 metadata/ci-final-only-independent-field-review.md
+```text
+# CI final-only observer 欄位獨立窄審
+
+裁定：欄位／型別相容，但 **ADOPT_MODS：1 個 live-unknown P1**。沒有新測試、Source import／AST／compile／probe／suite／模型／API；只讀 Source 與既有 dev4 frames／archive JSON，未執行 SUT，未改 Source。
+
+審核 selftest 68803B／`2009866166b388ade1a4358eb2aebaa8c56c30b1f104902484b80020ecdd4b41`；full delta 15276B／`6b43b6ff8f8bb131874f29f287e162414d02389b3ab9fece236c5003492d083e`。原 H1 source 實算 `d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64`。
+
+## 實際欄位確認
+
+已從原 dev4 `CW-OWN-GRANDCHILD-TERM-PIPE/run-{0,1}.stdout.bin` 逐 frame 重組並核 bytes/SHA，解析 group-receipt；其 supervisor 與 safe-subset archive 內 `h1/flow/receipt.json` 完整 JSON 相等。canonical-base64 亦只在記憶體解碼讀原 receipt，無解壓到工作樹或執行。
+
+- `subreaper`、`repository_census_unchanged`、`repository_pins_unchanged` 在兩原件都真存在且為 boolean true；top-level `unknown_adopted` 為空 array。對應 H1 source :381、:460–462、:483–484。
+- `finalizer.complete` 是 boolean true，`residual`／`unknown_adopted` 是空 array；`direct_results`／`adopted_reaps` 是 arrays。對應 H1 :239–242、:285–288、:318／327。
+- direct identity.pid/start_ticks 為 integer、waited 為 boolean true。run0 exit=0；run1 exit=124，不能混稱成功。adopted 為 `waited === pid`（integer）或 `already_reaped === true`，與新 selftest :640–644 接受的兩種形式相符。
+- H1 start_ticks 為 integer，外層 observer start_ticks 為 string；`String(target.start_ticks)` 比較正確。兩 run 所有 direct/adopted identity 均與 saved owned map 的 pid／ticks 相符，adopted 都有真 provenance。
+- run1 footer 仍 `complete:false, execution_unknown:true`，外層 exit/close code=1、residual=[]；新 reconcile 沒有改寫 footer，原 timeout negative assertion仍保留。
+
+原件雜湊：run0 stdout `169b39d0107446c3f322a94c59e3a8c16739b6b78a1cc795fee49f41facbc8bc`；run1 stdout `3429dde1cd7a9ca1bd468abc6ddfe4fc764089e2f7c9821bac1fced1b8373a20`。H1 archived receipt run0 `10993a1765fef74b50405cbe8bed035e9a5fcc14a73ee74a824dfc77bcbbd6d6`；run1 `ac8d41049d585ec1df41394b848f47c65114f124e3fcdd4550a93263c592983f`。
+
+## 唯一 P1
+
+selftest :482 的 pending eligibility 只要求 own root／same generation／先前兩個 live FIFO；:518 對任何 fd read error 都能進此分支，沒有要求該次 identity 已終場。即使 before/after identity 都是同一個仍 live 的 Python（非空 argv、R/S），也可先記 PENDING。
+
+`:632–633` 又明許 identity_after 的完整 argv 等於既有 Python phase；日後正常 exit/close/EOF、absence 與 H1 reap 通過，就在 :649 將該 live EACCES 也改成 CLOSED。這違反本提案自己的「Live-phase failure cannot reconcile」條件。日後正常退出不能反證較早 live fd 未知只是終場觀察。
+
+需限定：該次原始 before/after 必有 empty cmdline／Z/X／已可證 absence 的終場轉移證據，才容許 terminal reconcile；兩次仍 live 的 fd error 必維持 HARNESS/global stop/retention。保留原 error、兩 live FIFO 與全部 final closure 門，不把此修正變成額外 dev 或執行授權。
+
+四個 dev 已用；unique final 仍 0/1。本審沒有 GO、adoption 或 native/CI 完成宣稱。
+
+```
+
+## 原件 metadata/runtime3/final-only-live-fd-guard/selftest-minimal.delta.patch
+```text
+--- before-200986/selftest.test.mjs
++++ after/selftest.test.mjs
+@@ -479,7 +479,10 @@
+           const pendingFd = (kind, processRow, error, beforeIdentity, afterIdentity, afterError = null) => {
+             channel.proof.pending_fd1 ??= []
+             const prior = liveFifo()
+-            const eligible = processRow.pid === child.pid && own && processRow.start_ticks === own.start_ticks && prior.every(Boolean)
++            const terminalAfter = afterIdentity === null || (afterIdentity &&
++              (['Z', 'X'].includes(afterIdentity.state) || afterIdentity.argv.length === 0))
++            const eligible = processRow.pid === child.pid && own && processRow.start_ticks === own.start_ticks &&
++              prior.every(Boolean) && !afterError && terminalAfter
+             const entry = { kind, pid: processRow.pid, start_ticks: processRow.start_ticks, phase,
+               error: error ? errorRecord(error) : null, identity_before: beforeIdentity, identity_after: afterIdentity,
+               identity_after_error: afterError ? errorRecord(afterError) : null, prior_live_fd1: prior,
+@@ -629,8 +632,9 @@
+       for (const pending of channel.proof.pending_fd1) {
+         if (!pending.eligible_terminal || pending.identity_after_error ||
+             (pending.identity_after && pending.identity_after.start_ticks !== own.start_ticks)) throw new HarnessError('pending fd identity not exact own generation')
+-        if (pending.identity_after?.argv.length && !phases.some(item => item.phase === 'python' &&
+-            item.identity.argv.join('\0') === pending.identity_after.argv.join('\0'))) throw new HarnessError('pending fd observed an unexpected live executable')
++        const terminalAfter = pending.identity_after === null || (pending.identity_after &&
++          (['Z', 'X'].includes(pending.identity_after.state) || pending.identity_after.argv.length === 0))
++        if (!terminalAfter) throw new HarnessError('pending fd uncertainty occurred in an actual live phase')
+       }
+       for (const { supervisor } of innerReaps) {
+         const final = supervisor.finalizer
+
+```
+
+## 原件 metadata/runtime3/final-only-observer-source-correction/final-only-plan.md
+```text
+# 同票唯一 final 書面提案；不是 GO
+
+原4dev永久4/4、全部原件保留，沒有新的dev或重跑。final仍0/1。只改draft selftest，physical runtime仍f66；本作者0 Source/Node/import/AST/compile/probe/controller/API/model執行。
+
+Root/Pi先核full delta、pending條件與完整原件。核准後由Root機械封此唯一test新版、保持wrapper/Py/H1/v2.1/其餘dependency精確，另記Source before/after。仍同unit/同12IDs/同expected/同4dev+unique final1；不得換unit或返額度。
+
+僅Root另明確final-only GO後，使用原Root固定capture唯一final命令；本文件不是啟動授權。自然收全12 footer/exit/所有原件/archive。前6或局部通過不能代0HARNESS全12；故障/缺件原樣停，final後0改碼/0重跑。本票達不到全12與原source門即REJECT，不能用pack/admission或手改case指數救綠。
+
+正常觀察兩個live Node/Python各核actualFIFO一次；空argv只是pending，非新livephase。所有fd未知都保存原error+before/after；live兩phase未核全不允解釋為終場。pending只有原same-generation、真exit/close、真EOF、root與actualowned child absence及strict decoded H1 own-provenance/wait/reap/census/pins全閉時才閉；原error保留。未閉仍HARNESS/globalSTOP/retain。原timeout-two與後5handler斷言一字未改。
+
+```
+
+## 完整Source podcast/tools/test-desktop-ci-contracts.mjs 34948B SHA256 dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4
+```js
+#!/usr/bin/env node
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
+import { isolatedEnvironment, verifyLauncherFixture, FIXTURE_DIR, LAUNCHER_FILES } from './test-isolated-runtime.mjs'
+import { parseNativeJson, hasExactKeys } from './lib/podcast-native-json.mjs'
+
+// SOURCE-ONLY DRAFT. No callbacks/argv/env overrides select commands at runtime.
+export const FRAME_SCHEMA = 'podcast-ci-capture-frames/v1'
+export const POLICY_PATH = 'podcast/ci/desktop-capture.policy.json'
+export const CATALOG_PATH = 'podcast/ci/desktop-capture.catalog.json'
+export const ADAPTER_PATH = 'scripts/ci/desktop-ci-capture-adapter.py'
+export const SOURCE_OBJECTS_PATH = 'podcast/ci/desktop-capture.source-objects.json'
+const MAX_OUTPUT = 128 * 1024 * 1024
+const TOTAL_MS = 1800000
+const CLEANUP_MS = 15000
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+let artifactRootForFailure = null
+const setupState = { source_commit: null, tree_commit: null, private_input: null }
+const setupSecondary = []
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
+const mono = () => Number(process.hrtime.bigint()) / 1e6
+const fail = code => { throw Object.assign(new Error(code), { code }) }
+const exact = (value, keys) => { if (!hasExactKeys(value, keys)) fail('CI_WRAPPER_CLOSED_SCHEMA') }
+function clean(value) {
+  if (typeof value !== 'string' || !value || value.startsWith('/') || value.includes('\\') ||
+      /[\u0000-\u001f\u007f]/u.test(value) || value.split('/').some(part => !part || ['.', '..', '.git'].includes(part))) fail('CI_WRAPPER_PATH')
+  return value
+}
+function sourceRef(value) { if (typeof value !== 'string' || !/^[a-f0-9]{40}$/u.test(value)) fail('CI_WRAPPER_SOURCE_REF'); return value }
+function checkedList(values) {
+  if (!Array.isArray(values) || !values.length || new Set(values).size !== values.length) fail('CI_WRAPPER_PATH_LIST')
+  values.forEach(clean); return values
+}
+function strict(raw) { return parseNativeJson(raw, { code: 'CI_WRAPPER_JSON' }) }
+function importSourceObjects(work, raw, source, deadline) {
+  const capsule = strict(raw)
+  exact(capsule, ['schema', 'source_commit', 'root_tree', 'total_bytes', 'object_count', 'max_depth', 'objects'])
+  if (capsule.schema !== 'podcast-ci-source-objects/v1' || capsule.source_commit !== source ||
+      !/^[a-f0-9]{40}$/u.test(capsule.root_tree) || !Array.isArray(capsule.objects) ||
+      !capsule.objects.length || capsule.objects.length > 20000 || capsule.object_count !== capsule.objects.length ||
+      !Number.isSafeInteger(capsule.max_depth) || capsule.max_depth < 0 || capsule.max_depth > 64 ||
+      raw.length > 32 * 1024 * 1024) fail('CI_WRAPPER_SOURCE_OBJECTS')
+  const objects = new Map(); let total = 0
+  for (const item of capsule.objects) {
+    exact(item, ['type', 'oid', 'bytes', 'sha256', 'base64'])
+    if (!['commit', 'tree'].includes(item.type) || !/^[a-f0-9]{40}$/u.test(item.oid) ||
+        objects.has(item.oid) || !Number.isSafeInteger(item.bytes) || item.bytes < 0) fail('CI_WRAPPER_OBJECT_SHAPE')
+    const body = Buffer.from(item.base64, 'base64')
+    if (body.toString('base64') !== item.base64 || body.length !== item.bytes || sha(body) !== item.sha256) fail('CI_WRAPPER_OBJECT_PIN')
+    total += body.length
+    if (total > 16 * 1024 * 1024) fail('CI_WRAPPER_OBJECT_BYTES')
+    const oid = git(work, ['hash-object', '-t', item.type, '-w', '--stdin'], deadline, body).toString().trim()
+    if (oid !== item.oid) fail('CI_WRAPPER_OBJECT_OID')
+    objects.set(oid, { ...item, body })
+  }
+  if (total !== capsule.total_bytes || objects.get(source)?.type !== 'commit' ||
+      [...objects.values()].filter(item => item.type === 'commit').length !== 1) fail('CI_WRAPPER_OBJECT_COUNT')
+  const root = /^tree ([a-f0-9]{40})\n/u.exec(objects.get(source).body.toString('utf8'))?.[1]
+  if (root !== capsule.root_tree) fail('CI_WRAPPER_OBJECT_ROOT')
+  const reached = new Set([source])
+  const heights = new Map(), active = new Set(), blobs = new Set()
+  const walk = (oid, depth) => {
+    if (depth > 64) fail('CI_WRAPPER_OBJECT_DEPTH')
+    if (heights.has(oid)) { if (depth + heights.get(oid) > 64) fail('CI_WRAPPER_OBJECT_DEPTH'); return heights.get(oid) }
+    if (active.has(oid)) fail('CI_WRAPPER_OBJECT_CYCLE')
+    const item = objects.get(oid)
+    if (item?.type !== 'tree') fail('CI_WRAPPER_OBJECT_TREE_MISSING')
+    reached.add(oid); active.add(oid); let height = 0
+    for (let offset = 0; offset < item.body.length;) {
+      const space = item.body.indexOf(32, offset), nul = item.body.indexOf(0, space + 1)
+      if (space < offset || nul <= space || nul + 21 > item.body.length) fail('CI_WRAPPER_OBJECT_TREE')
+      const mode = item.body.subarray(offset, space).toString('ascii')
+      const name = new TextDecoder('utf-8', { fatal: true }).decode(item.body.subarray(space + 1, nul))
+      if (!name || name.includes('/') || ['.', '..', '.git'].includes(name)) fail('CI_WRAPPER_OBJECT_NAME')
+      const child = item.body.subarray(nul + 1, nul + 21).toString('hex')
+      if (['40000', '040000'].includes(mode)) height = Math.max(height, 1 + walk(child, depth + 1))
+      else {
+        if (!['100644', '100755', '120000'].includes(mode)) fail('CI_WRAPPER_OBJECT_BLOB_MISSING')
+        blobs.add(child)
+      }
+      offset = nul + 21
+    }
+    active.delete(oid); heights.set(oid, height)
+    if (depth + height > 64) fail('CI_WRAPPER_OBJECT_DEPTH')
+    return height
+  }
+  if (walk(root, 0) !== capsule.max_depth) fail('CI_WRAPPER_OBJECT_DEPTH')
+  if (reached.size !== objects.size) fail('CI_WRAPPER_OBJECT_EXTRA')
+  const blobList = [...blobs]
+  const checked = git(work, ['cat-file', '--batch-check'], deadline, Buffer.from(blobList.join('\n') + '\n')).toString().trimEnd().split('\n')
+  if (checked.length !== blobList.length || checked.some((line, at) => {
+    const [oid, type] = line.split(' '); return oid !== blobList[at] || type !== 'blob'
+  })) fail('CI_WRAPPER_OBJECT_BLOB_MISSING')
+}
+function before(deadline) { if (mono() >= deadline) fail('CI_WRAPPER_WHOLE_DEADLINE') }
+function git(repo, args, deadline, input) {
+  before(deadline)
+  const result = spawnSync('/usr/bin/git', ['--no-optional-locks', '-c', 'core.pager=cat', '-C', repo, ...args], {
+    input, timeout: Math.max(1, Math.min(5000, Math.floor(deadline - mono()))), killSignal: 'SIGKILL',
+    maxBuffer: 32 * 1024 * 1024, env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent',
+      GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', LANG: 'C.UTF-8',
+      GIT_AUTHOR_NAME: 'CI private input', GIT_AUTHOR_EMAIL: 'ci@local.invalid',
+      GIT_COMMITTER_NAME: 'CI private input', GIT_COMMITTER_EMAIL: 'ci@local.invalid' },
+  })
+  if (result.error || result.status !== 0 || result.signal) fail('CI_WRAPPER_GIT:' + args[0])
+  return result.stdout
+}
+function writeVerified(file, raw, mode = 0o644) {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
+  const fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, mode)
+  let primary
+  try {
+    fs.writeFileSync(fd, raw); fs.fchmodSync(fd, mode); fs.fsyncSync(fd)
+    const before = fs.fstatSync(fd), output = Buffer.alloc(raw.length)
+    for (let offset = 0; offset < raw.length;) {
+      const count = fs.readSync(fd, output, offset, Math.min(65536, raw.length - offset), offset)
+      if (!count) fail('CI_WRAPPER_PRIVATE_COPY_SHORT'); offset += count
+    }
+    if (fs.readSync(fd, Buffer.alloc(1), 0, 1, raw.length) !== 0) fail('CI_WRAPPER_PRIVATE_COPY_EXTRA')
+    const after = fs.fstatSync(fd), named = fs.lstatSync(file)
+    const keys = ['dev', 'ino', 'mode', 'nlink', 'size', 'mtimeMs', 'ctimeMs']
+    if (!before.isFile() || before.nlink !== 1 || keys.some(key => before[key] !== after[key] || after[key] !== named[key]) || !output.equals(raw)) fail('CI_WRAPPER_PRIVATE_COPY_DRIFT')
+  } catch (error) { primary = error; throw error }
+  finally {
+    try { fs.closeSync(fd) } catch (error) {
+      if (!primary) throw error
+      setupSecondary.push({ code: 'SETUP_CLOSE_FAILED', detail: { message: error.message, file } })
+    }
+  }
+}
+
+function archiveMembers(gzip, rows) {
+  const tar = gunzipSync(gzip, { maxOutputLength: MAX_OUTPUT + 20000 * 2048 + 1024 })
+  const members = new Map(); let pax = null; let eof = false
+  for (let at = 0; at + 512 <= tar.length;) {
+    const header = tar.subarray(at, at + 512); at += 512
+    if (header.every(value => value === 0)) {
+      if (tar.length - at < 512 || !tar.subarray(at).every(value => value === 0)) fail('CI_WRAPPER_TAR_EOF')
+      eof = true; break
+    }
+    const text = (from, length) => header.subarray(from, from + length).toString('utf8').replace(/\0.*$/su, '')
+    const integer = (from, length) => { const value = text(from, length).trim(); if (!/^[0-7]+$/u.test(value)) fail('CI_WRAPPER_TAR_NUMBER'); return parseInt(value, 8) }
+    const checksum = [...header].reduce((sum, value, index) => sum + (index >= 148 && index < 156 ? 32 : value), 0)
+    if (checksum !== integer(148, 8)) fail('CI_WRAPPER_TAR_CHECKSUM')
+    const size = integer(124, 12)
+    if (!Number.isSafeInteger(size) || size > 33554432 || at + size > tar.length) fail('CI_WRAPPER_TAR_CAP')
+    const body = tar.subarray(at, at + size); at += Math.ceil(size / 512) * 512
+    const type = text(156, 1)
+    if (type === 'x') {
+      if (pax) fail('CI_WRAPPER_TAR_PAX')
+      pax = {}
+      for (let offset = 0; offset < body.length;) {
+        const space = body.indexOf(32, offset), length = Number(body.subarray(offset, space).toString('ascii'))
+        if (space < offset || !Number.isSafeInteger(length) || length <= 0 || offset + length > body.length || body[offset + length - 1] !== 10) fail('CI_WRAPPER_TAR_PAX')
+        const record = body.subarray(space + 1, offset + length - 1).toString('utf8'), equal = record.indexOf('=')
+        if (equal < 1 || record.slice(0, equal) !== 'path' || Object.hasOwn(pax, 'path')) fail('CI_WRAPPER_TAR_PAX')
+        pax.path = record.slice(equal + 1); offset += length
+      }
+      continue
+    }
+    if (!['0', ''].includes(type)) fail('CI_WRAPPER_TAR_TYPE')
+    const prefix = text(345, 155), name = clean(pax?.path ?? (prefix ? prefix + '/' : '') + text(0, 100)); pax = null
+    if (members.has(name) || members.size >= 20000) fail('CI_WRAPPER_TAR_DUPLICATE')
+    members.set(name, { bytes: body, mode: integer(100, 8) })
+  }
+  if (!eof || pax || !Array.isArray(rows) || !rows.length || rows.length !== members.size) fail('CI_WRAPPER_TAR_INVENTORY')
+  const seen = new Set()
+  for (const row of rows) {
+    exact(row, ['path', 'bytes', 'sha256', 'mode']); clean(row.path)
+    const member = members.get(row.path)
+    if (!member || seen.has(row.path) || member.bytes.length !== row.bytes || sha(member.bytes) !== row.sha256 || member.mode !== parseInt(row.mode, 8)) fail('CI_WRAPPER_TAR_MEMBER_HASH')
+    seen.add(row.path)
+  }
+  return members
+}
+
+// The caller supplies the fixed, already sealed Root catalog, never a footer's
+// self-declared group list. Incomplete exports stay readable but cannot be green.
+export function decodeFrames(bytes, catalog) {
+  exact(catalog, ['schema', 'source_commit', 'groups'])
+  if (catalog.schema !== 'podcast-ci-capture-catalog/v2' || !Array.isArray(catalog.groups) ||
+      !catalog.groups.length || catalog.groups.length > 4) fail('CI_WRAPPER_FRAME_CATALOG')
+  sourceRef(catalog.source_commit)
+  const names = []
+  for (const group of catalog.groups) {
+    exact(group, ['group_id', 'manifest_path', 'bytes', 'sha256'])
+    clean(group.group_id); clean(group.manifest_path)
+    if (group.group_id.includes('/') || names.includes(group.group_id) || !Number.isSafeInteger(group.bytes) || group.bytes < 1 ||
+        !/^[a-f0-9]{64}$/u.test(group.sha256)) fail('CI_WRAPPER_FRAME_CATALOG')
+    names.push(group.group_id)
+  }
+  if (!Buffer.isBuffer(bytes) || bytes.length > MAX_OUTPUT || !bytes.length || bytes.at(-1) !== 10) fail('CI_WRAPPER_FRAME_TRUNCATED')
+  const output = new Map(); const sequence = []; let current = null; let footer = null
+  for (const line of new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, -1)).split('\n')) {
+    const row = strict(Buffer.from(line))
+    if (footer || row.schema !== FRAME_SCHEMA) fail('CI_WRAPPER_FRAME_SCHEMA')
+    if (row.type === 'BEGIN' || row.type === 'END') {
+      exact(row, ['type', 'schema', 'group', 'kind', 'bytes', 'sha256'])
+      if (!Number.isSafeInteger(row.bytes) || row.bytes < 0 || !/^[a-f0-9]{64}$/u.test(row.sha256)) fail('CI_WRAPPER_FRAME_PIN')
+      const key = clean(row.group) + ':' + clean(row.kind)
+      if (row.type === 'BEGIN') {
+        if (current || output.has(key)) fail('CI_WRAPPER_FRAME_DUPLICATE')
+        current = { key, declaration: row, parts: [], length: 0 }
+      } else {
+        if (!current || current.key !== key || current.declaration.bytes !== row.bytes ||
+            current.declaration.sha256 !== row.sha256) fail('CI_WRAPPER_FRAME_END')
+        const raw = Buffer.concat(current.parts)
+        if (raw.length !== row.bytes || sha(raw) !== row.sha256) fail('CI_WRAPPER_FRAME_HASH')
+        output.set(key, raw); sequence.push(key); current = null
+      }
+    } else if (row.type === 'CHUNK') {
+      exact(row, ['type', 'schema', 'group', 'kind', 'offset', 'bytes', 'sha256', 'base64'])
+      if (!current || current.key !== row.group + ':' + row.kind || row.offset !== current.length ||
+          !Number.isSafeInteger(row.bytes) || row.bytes <= 0 || row.bytes > 24576 || typeof row.base64 !== 'string') fail('CI_WRAPPER_FRAME_OFFSET')
+      const raw = Buffer.from(row.base64, 'base64')
+      if (raw.toString('base64') !== row.base64 || raw.length !== row.bytes || sha(raw) !== row.sha256) fail('CI_WRAPPER_FRAME_CHUNK_HASH')
+      current.length += raw.length
+      if (current.length > current.declaration.bytes) fail('CI_WRAPPER_FRAME_OVERFLOW')
+      current.parts.push(raw)
+    } else if (row.type === 'FOOTER') {
+      exact(row, ['type', 'schema', 'complete', 'execution_unknown', 'export_incomplete', 'primary', 'secondary',
+        'groups', 'source_commit', 'tree_commit', 'private_input', 'artifact_root'])
+      if (current || typeof row.complete !== 'boolean' || typeof row.execution_unknown !== 'boolean' ||
+          typeof row.export_incomplete !== 'boolean' || !Array.isArray(row.groups) || !Array.isArray(row.secondary)) fail('CI_WRAPPER_FOOTER')
+      for (const failure of [row.primary, ...row.secondary].filter(value => value !== null)) {
+        exact(failure, ['code', 'detail_sha256'])
+        if (typeof failure.code !== 'string' || !failure.code || !/^[a-f0-9]{64}$/u.test(failure.detail_sha256)) fail('CI_WRAPPER_FOOTER_FAILURE')
+      }
+      if (row.source_commit !== null && row.source_commit !== catalog.source_commit) fail('CI_WRAPPER_FRAME_CATALOG')
+      for (const ref of [row.tree_commit, row.private_input]) if (ref !== null) sourceRef(ref)
+      if (row.artifact_root !== null && (typeof row.artifact_root !== 'string' || !/^\/tmp\/jcv-ci-capture-[A-Za-z0-9_-]+$/u.test(row.artifact_root))) fail('CI_WRAPPER_ARTIFACT_ROOT')
+      if (row.complete && (row.execution_unknown || row.export_incomplete || row.primary || row.secondary.length ||
+          row.groups.length !== names.length || row.source_commit !== catalog.source_commit)) fail('CI_WRAPPER_FALSE_GREEN')
+      footer = row
+    } else fail('CI_WRAPPER_FRAME_TYPE')
+  }
+  if (current || !footer) fail('CI_WRAPPER_FRAME_TRUNCATED')
+  const ledgerRaw = output.get('wrapper:failure-ledger')
+  if (!ledgerRaw) fail('CI_WRAPPER_REQUIRED_FRAME')
+  const failures = strict(ledgerRaw)
+  if (!Array.isArray(failures)) fail('CI_WRAPPER_FAILURE_LEDGER')
+  for (const item of failures) {
+    exact(item, ['code', 'detail', 'detail_json'])
+    if (typeof item.code !== 'string' || typeof item.detail_json !== 'string' ||
+        JSON.stringify(strict(Buffer.from(item.detail_json))) !== JSON.stringify(item.detail)) fail('CI_WRAPPER_FAILURE_LEDGER')
+  }
+  const summaries = failures.map(item => ({ code: item.code, detail_sha256: sha(Buffer.from(item.detail_json)) }))
+  if (JSON.stringify(footer.primary) !== JSON.stringify(summaries[0] ?? null) ||
+      JSON.stringify(footer.secondary) !== JSON.stringify(summaries.slice(1))) fail('CI_WRAPPER_FAILURE_BINDING')
+  if (!footer.complete && !failures.length) fail('CI_WRAPPER_FALSE_INCOMPLETE')
+  const expectedOrder = []
+  for (const kind of ['handoff', 'setup-failure']) if (output.has('wrapper:' + kind)) expectedOrder.push('wrapper:' + kind)
+  if (footer.complete && !output.has('wrapper:handoff')) fail('CI_WRAPPER_REQUIRED_FRAME')
+  if (output.has('wrapper:setup-failure') && (footer.complete || footer.groups.length)) fail('CI_WRAPPER_FALSE_GREEN')
+  if (footer.groups.length > names.length) fail('CI_WRAPPER_GROUP_SET')
+  for (let at = 0; at < footer.groups.length; at++) {
+    const group = footer.groups[at]
+    exact(group, ['group_id', 'manifest_ref', 'supervisor_status', 'inner_exit', 'case_gate', 'pins_unchanged',
+      'execution_unknown', 'canonical_available', 'unsafe_count', 'safe_subset_bytes', 'safe_subset_sha256',
+      'receipt_sha256', 'frame_refs', 'omitted_kinds'])
+    if (group.group_id !== names[at]) fail('CI_WRAPPER_GROUP_SET')
+    const declaration = catalog.groups[at]
+    exact(group.manifest_ref, ['path', 'bytes', 'sha256'])
+    if (group.manifest_ref.path !== declaration.manifest_path || group.manifest_ref.bytes !== declaration.bytes ||
+        group.manifest_ref.sha256 !== declaration.sha256) fail('CI_WRAPPER_GROUP_MANIFEST')
+    for (const flag of ['case_gate', 'pins_unchanged', 'execution_unknown', 'canonical_available']) if (typeof group[flag] !== 'boolean') fail('CI_WRAPPER_GROUP_SCHEMA')
+    if (![group.supervisor_status, group.inner_exit].every(value => value === null || Number.isInteger(value)) ||
+        !Number.isSafeInteger(group.unsafe_count) || group.unsafe_count < 0 || !Array.isArray(group.frame_refs) ||
+        !Array.isArray(group.omitted_kinds) || new Set(group.omitted_kinds).size !== group.omitted_kinds.length) fail('CI_WRAPPER_GROUP_SCHEMA')
+    const required = [...(group.canonical_available ? ['canonical-base64', 'canonical-manifest'] : []),
+      'safe-subset-gzip', 'safe-subset-manifest', 'group-receipt']
+    const emitted = []
+    for (const ref of group.frame_refs) {
+      exact(ref, ['kind', 'bytes', 'sha256'])
+      if (!required.includes(ref.kind) || emitted.includes(ref.kind)) fail('CI_WRAPPER_GROUP_FRAMES')
+      const raw = output.get(group.group_id + ':' + ref.kind)
+      if (!raw || ref.bytes !== raw.length || ref.sha256 !== sha(raw)) fail('CI_WRAPPER_GROUP_FRAME_HASH')
+      emitted.push(ref.kind); expectedOrder.push(group.group_id + ':' + ref.kind)
+    }
+    if (JSON.stringify(emitted) !== JSON.stringify(required.filter(kind => !group.omitted_kinds.includes(kind))) ||
+        group.omitted_kinds.some(kind => !required.includes(kind)) ||
+        (group.omitted_kinds.length && (!footer.export_incomplete || !failures.length))) fail('CI_WRAPPER_GROUP_FRAMES')
+    const receiptRaw = output.get(group.group_id + ':group-receipt')
+    const gzip = output.get(group.group_id + ':safe-subset-gzip')
+    const manifestRaw = output.get(group.group_id + ':safe-subset-manifest')
+    if (gzip && (gzip.length !== group.safe_subset_bytes || sha(gzip) !== group.safe_subset_sha256)) fail('CI_WRAPPER_SAFE_ARCHIVE_HASH')
+    if (manifestRaw) {
+      const rows = strict(manifestRaw)
+      if (!Array.isArray(rows) || !rows.length || new Set(rows.map(row => row.path)).size !== rows.length) fail('CI_WRAPPER_SAFE_MANIFEST')
+      for (const row of rows) { exact(row, ['path', 'bytes', 'sha256', 'mode']); clean(row.path)
+        if (!Number.isSafeInteger(row.bytes) || row.bytes < 0 || !/^[a-f0-9]{64}$/u.test(row.sha256) || !/^[0-7]{4}$/u.test(row.mode)) fail('CI_WRAPPER_SAFE_MANIFEST') }
+    }
+    if (receiptRaw) {
+      if (sha(receiptRaw) !== group.receipt_sha256) fail('CI_WRAPPER_RECEIPT_HASH')
+      const receipt = strict(receiptRaw)
+      exact(receipt, ['group_id', 'manifest_ref', 'supervisor_status', 'supervisor', 'inner_outcome',
+        'canonical_archive', 'canonical_manifest', 'canonical_error', 'safe_subset_manifest', 'refused',
+        'observation_errors', 'export_errors'])
+      if (receipt.group_id !== group.group_id || JSON.stringify(receipt.manifest_ref) !== JSON.stringify(group.manifest_ref) ||
+          receipt.supervisor_status !== group.supervisor_status || receipt.refused.length !== group.unsafe_count ||
+          (manifestRaw && !json(receipt.safe_subset_manifest).equals(manifestRaw))) fail('CI_WRAPPER_RECEIPT_BINDING')
+      const inner = receipt.inner_outcome ?? {}
+      if (group.inner_exit !== (inner.returncode ?? null) || group.case_gate !== (inner.case_gate ?? false) ||
+          group.pins_unchanged !== (inner.pins_unchanged ?? false) || (inner.execution_unknown && !group.execution_unknown) ||
+          group.canonical_available !== (receipt.canonical_archive !== null && receipt.canonical_manifest !== null)) fail('CI_WRAPPER_RECEIPT_BINDING')
+      if (gzip && manifestRaw) archiveMembers(gzip, strict(manifestRaw))
+      if (group.canonical_available) {
+        const encoded = output.get(group.group_id + ':canonical-base64')
+        const canonicalManifest = output.get(group.group_id + ':canonical-manifest')
+        if (encoded && (receipt.canonical_archive?.bytes !== encoded.length || receipt.canonical_archive?.sha256 !== sha(encoded))) fail('CI_WRAPPER_CANONICAL_HASH')
+        if (canonicalManifest && !json(receipt.canonical_manifest).equals(canonicalManifest)) fail('CI_WRAPPER_CANONICAL_HASH')
+        if (canonicalManifest && encoded) {
+          const m = strict(canonicalManifest)
+          exact(m, ['files', 'gzip_bytes', 'gzip_sha256', 'base64_bytes', 'base64_sha256'])
+          const joined = encoded.toString('ascii').replace(/\n/gu, ''), blob = Buffer.from(joined, 'base64')
+          if (!encoded.length || encoded.at(-1) !== 10 || blob.toString('base64') !== joined ||
+              m.base64_bytes !== encoded.length || m.base64_sha256 !== sha(encoded) || m.gzip_bytes !== blob.length || m.gzip_sha256 !== sha(blob)) fail('CI_WRAPPER_CANONICAL_HASH')
+          const members = archiveMembers(blob, m.files)
+          const rawReceipt = strict(members.get('raw/final/receipt.json')?.bytes ?? Buffer.alloc(0))
+          const rawManifest = members.get('raw/final/manifest.json')?.bytes
+          if (!rawManifest || rawManifest.length !== group.manifest_ref.bytes || sha(rawManifest) !== group.manifest_ref.sha256 ||
+              rawReceipt.manifest_sha256 !== group.manifest_ref.sha256) fail('CI_WRAPPER_INNER_MANIFEST_BINDING')
+          for (const name of ['stdout.bin', 'stderr.bin']) {
+            const original = members.get('raw/final/' + name)?.bytes, pin = rawReceipt.streams?.[name]
+            if (!original || pin?.bytes !== original.length || pin?.sha256 !== sha(original)) fail('CI_WRAPPER_INNER_STREAM_BINDING')
+          }
+        }
+      }
+      if (footer.complete && (!receipt.supervisor?.finalizer?.complete || receipt.supervisor.finalizer.residual?.length ||
+          receipt.supervisor.finalizer.unknown_adopted?.length || receipt.inner_outcome?.case_gate !== true ||
+          receipt.inner_outcome?.pins_unchanged !== true || receipt.inner_outcome?.returncode !== 0 || group.omitted_kinds.length ||
+          receipt.supervisor.finalizer.direct_results?.length !== 1 || !receipt.supervisor.finalizer.direct_results.every(row => row.waited === true && Number.isInteger(row.exit)) ||
+          group.case_gate !== true || group.pins_unchanged !== true || group.inner_exit !== 0 ||
+          group.supervisor_status !== 0 || group.execution_unknown || group.unsafe_count || !group.canonical_available)) fail('CI_WRAPPER_FALSE_GREEN')
+    } else if (footer.complete) fail('CI_WRAPPER_REQUIRED_FRAME')
+  }
+  if (output.has('wrapper:actual-checkout')) expectedOrder.push('wrapper:actual-checkout')
+  if (footer.complete) {
+    const actual = output.get('wrapper:actual-checkout')
+    if (!actual) fail('CI_WRAPPER_REQUIRED_FRAME')
+    const proof = strict(actual); exact(proof, ['before', 'after', 'unchanged', 'errors'])
+    if (proof.unchanged !== true || proof.errors.length) fail('CI_WRAPPER_FALSE_GREEN')
+  }
+  expectedOrder.push('wrapper:failure-ledger')
+  if (JSON.stringify(sequence) !== JSON.stringify(expectedOrder)) fail('CI_WRAPPER_FRAME_ORDER')
+  return { payloads: output, footer }
+}
+
+function procIdentity(pid) {
+  try {
+    const first = fs.readFileSync('/proc/' + pid + '/stat', 'utf8')
+    const ticks = first.slice(first.lastIndexOf(')') + 2).split(' ')[19]
+    const argv = fs.readFileSync('/proc/' + pid + '/cmdline').toString('utf8').split('\0').filter(Boolean)
+    const last = fs.readFileSync('/proc/' + pid + '/stat', 'utf8')
+    if (ticks !== last.slice(last.lastIndexOf(')') + 2).split(' ')[19]) return null
+    return { pid, start_ticks: ticks, argv }
+  } catch { return null }
+}
+
+function setupFailure(error) {
+  const failures = [{ code: error.code ?? 'CI_WRAPPER_SETUP_REFUSED',
+    detail: { name: error.name, message: error.message, stack: error.stack } }, ...setupSecondary]
+  const footer = { type: 'FOOTER', schema: FRAME_SCHEMA, complete: false, execution_unknown: false,
+    export_incomplete: true, primary: null, secondary: [], groups: [], ...setupState, artifact_root: artifactRootForFailure }
+  const make = () => {
+    const frames = []
+    const blob = (kind, raw) => {
+      const common = { schema: FRAME_SCHEMA, group: 'wrapper', kind, bytes: raw.length, sha256: sha(raw) }
+      frames.push({ type: 'BEGIN', ...common })
+      for (let at = 0; at < raw.length; at += 24576) {
+        const part = raw.subarray(at, at + 24576)
+        frames.push({ type: 'CHUNK', schema: FRAME_SCHEMA, group: 'wrapper', kind,
+          offset: at, bytes: part.length, sha256: sha(part), base64: part.toString('base64') })
+      }
+      frames.push({ type: 'END', ...common })
+    }
+    failures.forEach(item => { item.detail_json = json(item.detail).toString() })
+    const summaries = failures.map(item => ({ code: item.code, detail_sha256: sha(Buffer.from(item.detail_json)) }))
+    footer.primary = summaries[0]; footer.secondary = summaries.slice(1)
+    blob('setup-failure', json({ pid: process.pid, argv: process.argv, complete: false }))
+    blob('failure-ledger', json(failures)); frames.push(footer)
+    return Buffer.from(frames.map(frame => JSON.stringify(frame)).join('\n') + '\n')
+  }
+  if (artifactRootForFailure) {
+    try { writeVerified(path.join(artifactRootForFailure, 'node-setup-failure.json'), json(failures), 0o600) }
+    catch (secondary) { failures.push({ code: 'SETUP_FAILURE_SAVE', detail: { message: secondary.message } }) }
+  }
+  let output = make()
+  if (artifactRootForFailure) {
+    const at = setupSecondary.length
+    try { writeVerified(path.join(artifactRootForFailure, 'node-failure.frames.jsonl'), output, 0o600) }
+    catch (secondary) {
+      failures.push({ code: 'SETUP_FRAME_SAVE', detail: { message: secondary.message } }, ...setupSecondary.slice(at))
+      output = make() // Preserve original primary; include every later IO failure.
+    }
+  }
+  try {
+    for (let at = 0; at < output.length;) {
+      const written = fs.writeSync(1, output, at, output.length - at)
+      if (!written) throw new Error('SETUP_CHANNEL_SHORT')
+      at += written
+    }
+  } catch (secondary) {
+    process.stderr.write(JSON.stringify({ code: 'SETUP_CHANNEL_INCOMPLETE', message: secondary.message,
+      primary: failures[0], secondary: failures.slice(1), artifact_root: artifactRootForFailure }) + '\n')
+  }
+  return 1
+}
+
+export async function main() {
+  const started = mono(); const deadline = started + TOTAL_MS
+  const notices = [], handlers = new Map()
+  for (const name of ['SIGTERM', 'SIGINT', 'SIGHUP']) { const handler = () => notices.push(name); handlers.set(name, handler); process.on(name, handler) }
+  try {
+  if (process.platform !== 'linux' || process.argv.length !== 2 || fs.realpathSync(process.cwd()) !== fs.realpathSync(ROOT)) fail('CI_WRAPPER_ENTRY')
+  if (process.version !== 'v24.13.1' || typeof process.execve !== 'function') fail('CI_WRAPPER_NODE_RUNTIME_EXECVE_REQUIRED')
+  const capsule = fs.mkdtempSync('/tmp/jcv-ci-capture-'); artifactRootForFailure = capsule
+  fs.chmodSync(capsule, 0o700)
+  const tree = sourceRef(git(ROOT, ['rev-parse', 'HEAD'], deadline).toString().trim()); setupState.tree_commit = tree
+  const catalogRaw = git(ROOT, ['show', tree + ':' + CATALOG_PATH], deadline)
+  const catalog = strict(catalogRaw); exact(catalog, ['schema', 'source_commit', 'groups'])
+  if (catalog.schema !== 'podcast-ci-capture-catalog/v2') fail('CI_WRAPPER_CATALOG')
+  const source = sourceRef(catalog.source_commit); setupState.source_commit = source
+  // Required workflows stay fetch-depth1. Import only the declared C commit
+  // and necessary trees into this new private ODB; existing T blobs are a
+  // read-only alternate. No fetch, parent history, duplicate blob bundle or
+  // actual-checkout object/index/ref mutation is needed.
+  const work = path.join(capsule, 'work'); fs.mkdirSync(work, { mode: 0o700 })
+  const template = path.join(capsule, 'git-template'); fs.mkdirSync(template, { mode: 0o700 })
+  git(work, ['init', '-q', '--template=' + template], deadline)
+  const objectsName = git(ROOT, ['rev-parse', '--git-path', 'objects'], deadline).toString().trim()
+  writeVerified(path.join(work, '.git/objects/info/alternates'), Buffer.from(path.resolve(ROOT, objectsName) + '\n'))
+  importSourceObjects(work, git(ROOT, ['show', tree + ':' + SOURCE_OBJECTS_PATH], deadline), source, deadline)
+  const policyRaw = git(work, ['show', source + ':' + POLICY_PATH], deadline)
+  const policy = strict(policyRaw); exact(policy, ['schema', 'source_paths', 'metadata_paths', 'groups', 'limits'])
+  if (policy.schema !== 'podcast-ci-capture-policy/v1') fail('CI_WRAPPER_POLICY')
+  const paths = checkedList(policy.source_paths), metadata = checkedList(policy.metadata_paths)
+  if (paths.some(value => metadata.includes(value)) || !paths.includes(POLICY_PATH) || !paths.includes(ADAPTER_PATH) ||
+      !metadata.includes(CATALOG_PATH) || !metadata.includes(SOURCE_OBJECTS_PATH) || metadata.some(value => !/\.(json|md)$/u.test(value))) fail('CI_WRAPPER_SCOPE')
+  const changed = git(work, ['diff', '--no-ext-diff', '--name-only', '-z', source, tree], deadline).toString().split('\0').filter(Boolean)
+  if (changed.some(value => !metadata.includes(value))) fail('CI_WRAPPER_T_SOURCE_DELTA')
+  const sourceRows = git(work, ['ls-tree', '-r', '-z', source], deadline).toString().split('\0').filter(Boolean)
+    .map(value => { const [header, name] = value.split('\t'); const [mode, type, blob] = header.split(' '); return { name, mode, type, blob } })
+  const entries = new Map(sourceRows.map(row => [row.name, row]))
+  for (const relative of [...paths, ...metadata]) {
+    before(deadline - CLEANUP_MS)
+    const bytes = git(work, ['show', (paths.includes(relative) ? source : tree) + ':' + relative], deadline)
+    const row = paths.includes(relative) ? entries.get(relative) : { mode: '100644', type: 'blob' }
+    if (!row || row.type !== 'blob' || !['100644', '100755'].includes(row.mode)) fail('CI_WRAPPER_SOURCE_TYPE')
+    writeVerified(path.join(work, relative), bytes, row.mode === '100755' ? 0o755 : 0o644)
+  }
+  const fixture = verifyLauncherFixture(work)
+  const home = path.join(capsule, 'home'), workspace = path.join(capsule, 'workspace'), guardBin = path.join(capsule, 'guard-bin')
+  for (const directory of [home, workspace, guardBin]) fs.mkdirSync(directory, { mode: 0o700 })
+  for (const file of fixture.files) writeVerified(path.join(workspace, file.path), file.bytes, file.path.endsWith('.sh') ? 0o500 : 0o400)
+  for (const cli of ['claude', 'codex', 'gemini']) writeVerified(path.join(guardBin, cli), Buffer.from('#!/bin/sh\nexit 127\n'), 0o555)
+  const envFile = path.join(capsule, 'empty.env'); writeVerified(envFile, Buffer.alloc(0), 0o600)
+  git(work, ['add', '--force', '--', ...paths, ...metadata], deadline)
+  const selectedTree = git(work, ['write-tree'], deadline).toString().trim()
+  const privateInput = git(work, ['commit-tree', selectedTree, '-p', source], deadline, Buffer.from('Private frozen CI input\n')).toString().trim()
+  git(work, ['update-ref', 'HEAD', privateInput], deadline); setupState.private_input = privateInput
+  const excludes = policy.groups.map(group => '/' + strict(git(work, ['show', privateInput + ':' + clean(group.manifest_path)], deadline)).unit + '/raw/')
+  const exclude = path.join(work, '.git/info/exclude')
+  fs.mkdirSync(path.dirname(exclude), { recursive: true, mode: 0o700 })
+  fs.writeFileSync(exclude, excludes.join('\n') + '\n', { flag: 'wx', mode: 0o600 })
+  const env = isolatedEnvironment({ home, workspace, envFile, guardBin, withWorkspace: true, env: { LANG: process.env.LANG, TZ: process.env.TZ } })
+  // This is a fixed OS runtime, not a caller PATH/host override. Its real
+  // version/hash are closed before any suite; missing Python3.12 is a concrete
+  // pre-H2 dependency, never a synthetic successful probe.
+  const python = fs.realpathSync('/usr/bin/python3')
+  const version = spawnSync(python, ['--version'], { env, timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 65536 })
+  if (version.error || version.status !== 0 || !/^Python 3\.12\.[0-9]+$/u.test(version.stdout.toString().trim())) fail('CI_WRAPPER_PYTHON_RUNTIME')
+  const runtime = { node: { path: process.execPath, version: process.version, sha256: sha(fs.readFileSync(process.execPath)) },
+    python: { path: python, version: version.stdout.toString().trim(), sha256: sha(fs.readFileSync(python)) } }
+  writeVerified(path.join(capsule, 'context.json'), json({ work, actual_checkout: ROOT, source_commit: source,
+    tree_commit: tree, private_input: privateInput, started_monotonic: started / 1000,
+    deadline_monotonic: deadline / 1000, node_identity: procIdentity(process.pid), runtime }), 0o400)
+  await new Promise(resolve => setImmediate(resolve))
+  if (notices.length) fail('CI_WRAPPER_SETUP_SIGNAL:' + notices.join(','))
+  before(deadline - CLEANUP_MS)
+  process.chdir(work)
+  // Node has no asynchronous child, relay, timeout-killer or owned open FD here.
+  // Linux execve preserves PID/startticks; Python alone owns H1 and remaining budget.
+  process.execve(python, [python, '-I', '-B', path.join(work, ADAPTER_PATH), path.join(capsule, 'context.json')], env)
+  fail('CI_WRAPPER_EXECVE_RETURNED')
+  } finally { for (const [name, handler] of handlers) process.removeListener(name, handler) }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => { process.exitCode = setupFailure(error) })
+}
+
+```
+
+## 完整Source scripts/ci/desktop-ci-capture-adapter.py 45026B SHA256 732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6
+```python
+#!/usr/bin/env python3
+"""Fixed private CI bridge; original capture/H1 are never rewritten.
+
+SOURCE-ONLY DRAFT. Root must freeze policy/C/T and approve execution separately.
+"""
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import select
+import signal
+import math
+import subprocess
+import sys
+import tarfile
+import time
+import types
+
+PREFIX = 'podcast/review/system-completion-2026-10-26/desktop-ready/'
+CAPTURE = PREFIX + 'node-source-capture-v2.1.py'
+CAPTURE_SHA = '949b2ded0a9678cd9cf6b5de0b4cb57b02ff41d1f8f4bc88a9cefd9fed1d669f'
+H1_PATH = 'scripts/ci/podcast-desktop-preflight.py'
+H1_SHA = 'd70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64'
+POLICY = 'podcast/ci/desktop-capture.policy.json'
+CATALOG = 'podcast/ci/desktop-capture.catalog.json'
+SOURCE_OBJECTS = 'podcast/ci/desktop-capture.source-objects.json'
+SCHEMA = 'podcast-ci-capture-frames/v1'
+CHUNK = 24576
+MAX_TOTAL = 1800.0
+MAX_CAPTURE = 900.0
+EXPORT_RESERVE = 60.0
+CLEANUP_RESERVE = 15.0
+MAX_FILE = 32 * 1024 * 1024
+MAX_RAW = 128 * 1024 * 1024
+MAX_ENCODED = 128 * 1024 * 1024
+MAX_MEMBERS = 20000
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def closed(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError('JSON_DUPLICATE_KEY')
+        value[key] = item
+    return value
+
+
+def load(raw):
+    return json.loads(raw, object_pairs_hook=closed, parse_constant=lambda value: (_ for _ in ()).throw(ValueError('JSON_NONFINITE')))
+
+
+def exact(value, keys):
+    if type(value) is not dict or set(value) != set(keys):
+        raise ValueError('CLOSED_SCHEMA')
+
+
+def error_value(error):
+    return {'type': type(error).__name__, 'message': str(error), 'io_secondary': list(getattr(error, '__notes__', []))}
+
+
+def js(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
+
+
+def generation(item):
+    return (item.st_dev, item.st_ino, item.st_mode, item.st_nlink, item.st_uid, item.st_gid,
+            item.st_size, item.st_mtime_ns, item.st_ctime_ns)
+
+
+def directory_identity(item):
+    # An unrelated /tmp sibling can change its parent's timestamps/link count.
+    # Authority here is the held inode and its exact named parent entry. The
+    # enumerated directory itself additionally has a full generation barrier.
+    return (item.st_dev, item.st_ino, item.st_mode, item.st_uid, item.st_gid)
+
+
+def clean_relative(value):
+    if (type(value) is not str or not value or value.startswith('/') or '\\' in value
+            or any(ord(c) < 32 or ord(c) == 127 for c in value)
+            or any(part in ('', '.', '..', '.git') for part in value.split('/'))):
+        raise ValueError('RELATIVE_PATH')
+    return value
+
+
+class HeldChain:
+    """Retain every root-to-parent fd until the leaf/read/enumeration is done."""
+    def __init__(self, relative, directory=False):
+        relative = clean_relative(relative)
+        absolute = Path.cwd() / relative
+        components = absolute.parts[1:] if directory else absolute.parent.parts[1:]
+        self.rows = []
+        self.name = None if directory else absolute.name
+        try:
+            descriptor = os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.rows.append((descriptor, None, None, directory_identity(os.fstat(descriptor))))
+            for name in components:
+                parent = self.rows[-1][0]
+                descriptor = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
+                try:
+                    held = os.fstat(descriptor)
+                    named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                    if not stat.S_ISDIR(held.st_mode) or directory_identity(held) != directory_identity(named):
+                        raise ValueError('ANCESTOR_NAMED_DRIFT')
+                except BaseException:
+                    os.close(descriptor)
+                    raise
+                self.rows.append((descriptor, parent, name, directory_identity(held)))
+            self.fd = self.rows[-1][0]
+            self.verify()
+        except BaseException as primary:
+            try:
+                self.close()
+            except BaseException as secondary:
+                primary.add_note('secondary ancestor close: ' + repr(secondary))
+            raise
+
+    def verify(self):
+        for descriptor, parent, name, original in self.rows:
+            if directory_identity(os.fstat(descriptor)) != original:
+                raise ValueError('ANCESTOR_FD_DRIFT')
+            if parent is not None and directory_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != original:
+                raise ValueError('ANCESTOR_NAMED_DRIFT')
+
+    def close(self):
+        errors = []
+        while self.rows:
+            descriptor = self.rows.pop()[0]
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                errors.append(error_value(error))
+        if errors:
+            raise OSError('ANCESTOR_CLOSE_FAILED:' + json.dumps(errors))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, primary, tb):
+        try:
+            self.close()
+        except BaseException as secondary:
+            if primary is None:
+                raise
+            primary.add_note('secondary close: ' + repr(secondary))
+        return False
+
+
+WHOLE_DEADLINE = float('inf')
+
+
+def deadline_check(deadline):
+    if time.monotonic() >= deadline:
+        raise TimeoutError('WHOLE_WRAPPER_DEADLINE')
+
+
+def snapshot(_capture, relative, *, limit=MAX_FILE, with_identity=False):
+    with HeldChain(relative) as chain:
+        descriptor = None
+        primary = None
+        try:
+            chain.verify()
+            descriptor = os.open(chain.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=chain.fd)
+            first = os.fstat(descriptor)
+            named = os.stat(chain.name, dir_fd=chain.fd, follow_symlinks=False)
+            if not stat.S_ISREG(first.st_mode) or first.st_nlink != 1 or generation(first) != generation(named):
+                raise ValueError('UNSAFE_LEAF_NO_READ')
+            if first.st_size > limit:
+                raise ValueError('FILE_CAP')
+            output = bytearray()
+            while True:
+                deadline_check(WHOLE_DEADLINE)
+                chunk = os.read(descriptor, min(65536, limit + 1 - len(output)))
+                if not chunk:
+                    break
+                output.extend(chunk)
+                if len(output) > limit:
+                    raise ValueError('FILE_CAP')
+            chain.verify()
+            last = os.fstat(descriptor)
+            named = os.stat(chain.name, dir_fd=chain.fd, follow_symlinks=False)
+            if generation(first) != generation(last) or generation(last) != generation(named) or len(output) != last.st_size:
+                raise ValueError('SNAPSHOT_NAMED_GENERATION_DRIFT')
+            info = {'bytes': len(output), 'sha256': sha(output), 'mode': format(stat.S_IMODE(last.st_mode), '04o')}
+            if with_identity:
+                info['generation'] = list(generation(last))
+            return bytes(output), info
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except BaseException as secondary:
+                    if primary is None:
+                        raise
+                    primary.add_note('secondary leaf close: ' + repr(secondary))
+
+
+def private_module(file, expected_sha, name):
+    raw, _ = snapshot(None, str(file.relative_to(Path.cwd())))
+    if sha(raw) != expected_sha:
+        raise ValueError('PRIVATE_MODULE_PIN')
+    module = types.ModuleType(name)
+    module.__file__ = str(file)
+    exec(compile(raw, str(file), 'exec'), module.__dict__)
+    return module
+
+
+def git(*argv, cwd=None, data=None):
+    deadline_check(WHOLE_DEADLINE)
+    result = subprocess.run(['/usr/bin/git', '--no-optional-locks', '-c', 'core.pager=cat', *argv],
+        cwd=cwd, input=data, capture_output=True, timeout=max(.001, min(5, WHOLE_DEADLINE - time.monotonic())), check=False)
+    if result.returncode:
+        raise ValueError('GIT_READ_FAILED:' + argv[0])
+    if len(result.stdout) > MAX_FILE:
+        raise ValueError('GIT_OUTPUT_CAP')
+    return result.stdout
+
+
+@contextlib.contextmanager
+def at_directory(directory):
+    descriptor = os.open('.', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    primary = None
+    try:
+        os.chdir(directory)
+        yield
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            os.fchdir(descriptor)
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note('secondary fchdir: ' + repr(error))
+        try:
+            os.close(descriptor)
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note('secondary cwd close: ' + repr(error))
+        if primary is not None and sys.exc_info()[0] is None:
+            raise primary
+
+
+def safe_export(capture, roots, deadline, limits):
+    payload, refused = {}, []
+    total = 0
+
+    def reject(relative, reason, detail=None):
+        refused.append({'path': relative, 'reason': reason, 'detail': detail})
+
+    def walk(relative, depth=0):
+        nonlocal total
+        if depth > 64:
+            raise ValueError('EXPORT_DEPTH_CAP')
+        deadline_check(deadline)
+        checkpoint = set(payload)
+        try:
+            with HeldChain(relative, directory=True) as chain:
+                first = os.fstat(chain.fd)
+                names = sorted(os.listdir(chain.fd))
+                if len(names) + len(payload) > limits['max_members']:
+                    raise ValueError('EXPORT_MEMBER_CAP')
+                for name in names:
+                    deadline_check(deadline)
+                    child = clean_relative(relative + '/' + name)
+                    try:
+                        chain.verify()
+                        item = os.stat(name, dir_fd=chain.fd, follow_symlinks=False)
+                        if stat.S_ISDIR(item.st_mode):
+                            walk(child, depth + 1)
+                        elif stat.S_ISREG(item.st_mode) and item.st_nlink == 1:
+                            raw, info = snapshot(capture, child, limit=limits['max_file_bytes'])
+                            if child in payload or len(payload) >= limits['max_members'] or total + len(raw) > limits['max_raw_bytes']:
+                                raise ValueError('EXPORT_RAW_CAP_OR_DUPLICATE')
+                            payload[child] = (raw, info)
+                            total += len(raw)
+                        else:
+                            reject(child, 'UNSAFE_LEAF_NO_READ', {'mode': item.st_mode, 'nlink': item.st_nlink})
+                    except Exception as error:
+                        reject(child, type(error).__name__, str(error))
+                chain.verify()
+                if generation(first) != generation(os.fstat(chain.fd)) or names != sorted(os.listdir(chain.fd)):
+                    raise ValueError('EXPORT_DIRECTORY_GENERATION_DRIFT')
+        except BaseException:
+            # No member sampled through a substituted directory can escape.
+            for name in set(payload) - checkpoint:
+                total -= len(payload.pop(name)[0])
+            raise
+
+    for root in roots:
+        try:
+            walk(clean_relative(root))
+        except Exception as error:
+            reject(root, type(error).__name__, str(error))
+    return payload, refused
+
+def archive_bytes(payload, extra, limits):
+    payload = dict(payload)
+    for name, raw in extra.items():
+        if name in payload:
+            raise ValueError('ARCHIVE_DUPLICATE')
+        payload[name] = (raw, {'bytes': len(raw), 'sha256': sha(raw), 'mode': '0600'})
+    if len(payload) > limits['max_members'] or sum(len(raw) for raw, _ in payload.values()) > limits['max_raw_bytes']:
+        raise ValueError('EXPORT_RAW_CAP')
+    output = io.BytesIO()
+    rows = []
+    with tarfile.open(fileobj=output, mode='w:gz') as archive:
+        for name, (raw, info) in sorted(payload.items()):
+            entry = tarfile.TarInfo(name)
+            entry.size, entry.mode = len(raw), int(info['mode'], 8)
+            archive.addfile(entry, io.BytesIO(raw))
+            rows.append({'path': name, **info})
+    return output.getvalue(), rows
+
+
+def store_private(file, raw):
+    file = file if file.is_absolute() else Path.cwd() / file
+    # Only wrapper-owned capsule outputs, never repair the child proof tree.
+    # Held parent descriptors prevent a substituted export ancestor redirect.
+    with at_directory('/'):
+        with HeldChain(str(file).lstrip('/')) as chain:
+            descriptor = os.open(chain.name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=chain.fd)
+            primary = None
+            try:
+                with os.fdopen(descriptor, 'r+b', closefd=False) as stream:
+                    stream.write(raw); stream.flush(); os.fsync(descriptor)
+                first = os.fstat(descriptor)
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                got = bytearray()
+                while len(got) <= len(raw):
+                    part = os.read(descriptor, min(65536, len(raw) + 1 - len(got)))
+                    if not part:
+                        break
+                    got.extend(part)
+                last = os.fstat(descriptor)
+                chain.verify()
+                named = os.stat(chain.name, dir_fd=chain.fd, follow_symlinks=False)
+                if bytes(got) != raw or generation(first) != generation(last) or generation(last) != generation(named) or last.st_nlink != 1:
+                    raise ValueError('PRIVATE_EXPORT_READBACK_DRIFT')
+                os.fsync(chain.fd)
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                try:
+                    os.close(descriptor)
+                except BaseException as secondary:
+                    if primary is None:
+                        raise
+                    primary.add_note('secondary export close: ' + repr(secondary))
+
+
+class Emitter:
+    def __init__(self, deadline, cap):
+        self.deadline, self.cap, self.total = deadline, cap, 0
+        self.spool = None
+        self.transport_failure = None
+        try:
+            os.set_blocking(1, False)
+        except BaseException as error:
+            self.transport_failure = error_value(error)
+
+    def attach(self, capsule):
+        self.spool = os.open(capsule / 'adapter.frames-prefix.jsonl',
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+
+    def line(self, value, terminal=False):
+        raw = json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode() + b'\n'
+        if self.total + len(raw) > self.cap:
+            raise ValueError('ENCODED_EXPORT_CAP')
+        if not terminal:
+            deadline_check(self.deadline)
+        if self.spool is not None:
+            for at in range(0, len(raw), 65536):
+                part = memoryview(raw)[at:at + 65536]
+                while part:
+                    count = os.write(self.spool, part)
+                    if count <= 0:
+                        raise OSError('LOCAL_FRAME_WRITE_SHORT')
+                    part = part[count:]
+        offset = 0
+        try:
+            while offset < len(raw):
+                deadline_check(self.deadline)
+                remaining = self.deadline - time.monotonic()
+                if not select.select([], [1], [], max(0, remaining))[1]:
+                    raise TimeoutError('FRAME_CHANNEL_DEADLINE')
+                try:
+                    count = os.write(1, raw[offset:])
+                except BlockingIOError:
+                    continue
+                if count <= 0:
+                    raise BrokenPipeError('FRAME_CHANNEL_SHORT')
+                offset += count
+        except BaseException as error:
+            self.transport_failure = error_value(error)
+            raise
+        self.total += len(raw)
+
+    def frames(self, group, kind, raw):
+        common = {'schema': SCHEMA, 'group': group, 'kind': kind, 'bytes': len(raw), 'sha256': sha(raw)}
+        frames = [{'type': 'BEGIN', **common}]
+        for offset in range(0, len(raw), CHUNK):
+            part = raw[offset:offset + CHUNK]
+            frames.append({'type': 'CHUNK', 'schema': SCHEMA, 'group': group, 'kind': kind,
+                'offset': offset, 'bytes': len(part), 'sha256': sha(part),
+                'base64': base64.b64encode(part).decode('ascii')})
+        frames.append({'type': 'END', **common})
+        cost = sum(len(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode()) + 1 for item in frames)
+        return frames, cost
+
+    def blob(self, group, kind, raw, terminal=False):
+        frames, cost = self.frames(group, kind, raw)
+        reserve = 2048 if terminal else min(8192, self.cap // 4)
+        if self.total + cost > self.cap - reserve:
+            raise ValueError('ENCODED_EXPORT_CAP')
+        for frame in frames:
+            self.line(frame, terminal=terminal)
+        return {'kind': kind, 'bytes': len(raw), 'sha256': sha(raw)}
+
+    def close_prefix(self):
+        if self.spool is None:
+            return
+        descriptor, self.spool = self.spool, None
+        primary = None
+        try:
+            os.fsync(descriptor)
+        except BaseException as error:
+            primary = error
+        try:
+            os.close(descriptor)
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note('secondary prefix close: ' + repr(error))
+        if primary is not None:
+            raise primary
+
+def validate_source_objects(capture, context):
+    source_objects = load(snapshot(capture, SOURCE_OBJECTS)[0])
+    exact(source_objects, ['schema', 'source_commit', 'root_tree', 'total_bytes', 'object_count', 'max_depth', 'objects'])
+    if (source_objects['schema'] != 'podcast-ci-source-objects/v1'
+            or source_objects['source_commit'] != context['source_commit']
+            or not 1 <= len(source_objects['objects']) <= 20000
+            or source_objects['object_count'] != len(source_objects['objects'])
+            or type(source_objects['max_depth']) is not int or not 0 <= source_objects['max_depth'] <= 64):
+        raise ValueError('SOURCE_OBJECT_SCHEMA')
+    total_object_bytes = 0
+    declared = set()
+    commits = []
+    for item in source_objects['objects']:
+        exact(item, ['type', 'oid', 'bytes', 'sha256', 'base64'])
+        if item['type'] not in ('commit', 'tree') or item['oid'] in declared:
+            raise ValueError('SOURCE_OBJECT_TYPE_OR_DUPLICATE')
+        body = base64.b64decode(item['base64'], validate=True)
+        if (base64.b64encode(body).decode() != item['base64'] or len(body) != item['bytes']
+                or sha(body) != item['sha256']):
+            raise ValueError('SOURCE_OBJECT_PIN')
+        result = git('hash-object', '-t', item['type'], '--stdin', data=body)
+        if result.decode().strip() != item['oid']:
+            raise ValueError('SOURCE_OBJECT_OID')
+        declared.add(item['oid']); total_object_bytes += len(body)
+        if item['type'] == 'commit':
+            commits.append(item['oid'])
+    if (total_object_bytes != source_objects['total_bytes'] or total_object_bytes > 16 * 1024 * 1024
+            or commits != [context['source_commit']]):
+        raise ValueError('SOURCE_OBJECT_COUNTS')
+    root_tree = git('rev-parse', context['source_commit'] + '^{tree}').decode().strip()
+    required_objects = {context['source_commit'], root_tree}
+    maximum_depth = 0
+    for line in git('ls-tree', '-r', '-d', '-z', context['source_commit']).split(b'\0'):
+        if not line:
+            continue
+        header, name = line.split(b'\t', 1)
+        if len(name.split(b'/')) > 64:
+            raise ValueError('SOURCE_OBJECT_DEPTH')
+        maximum_depth = max(maximum_depth, len(name.split(b'/')))
+        required_objects.add(header.decode().split()[2])
+    if (root_tree != source_objects['root_tree'] or required_objects != declared
+            or maximum_depth != source_objects['max_depth']):
+        raise ValueError('SOURCE_OBJECT_MISSING_OR_EXTRA')
+
+
+def main():
+    global WHOLE_DEADLINE
+    started = time.monotonic()
+    WHOLE_DEADLINE = started + MAX_TOTAL
+    footer = {'type': 'FOOTER', 'schema': SCHEMA, 'complete': False, 'execution_unknown': False,
+        'export_incomplete': False, 'primary': None, 'secondary': [], 'groups': [],
+        'source_commit': None, 'tree_commit': None, 'private_input': None, 'artifact_root': None}
+    emitter = Emitter(WHOLE_DEADLINE, MAX_ENCODED)
+    failures, signals_seen = [], []
+    capsule = work = capture = context = None
+    actual = {'before': {}, 'after': {}, 'unchanged': False, 'errors': []}
+    expected_files = {}
+    limits = {'max_file_bytes': MAX_FILE, 'max_raw_bytes': MAX_RAW, 'max_members': MAX_MEMBERS, 'max_encoded_bytes': MAX_ENCODED}
+    old_signals = {}
+
+    def failure(code, detail=None):
+        item = {'code': code, 'detail': detail, 'detail_json': js(detail).decode('utf8')}
+        failures.append(item)
+        summary = {'code': code, 'detail_sha256': sha(item['detail_json'].encode())}
+        if footer['primary'] is None:
+            footer['primary'] = summary
+        else:
+            footer['secondary'].append(summary)
+        if type(detail) is dict:
+            for secondary in detail.get('io_secondary', []):
+                failure('SECONDARY_IO', {'during': code, 'message': secondary})
+
+    def attempt(code, action):
+        try:
+            return action()
+        except BaseException as error:
+            failure(code, error_value(error))
+            footer['export_incomplete'] = True
+            return None
+
+    def notice(number, _frame):
+        signals_seen.append(signal.Signals(number).name)
+
+    def actual_read():
+        if git('rev-parse', 'HEAD', cwd=context['actual_checkout']).decode().strip() != context['tree_commit']:
+            raise ValueError('ACTUAL_T_HEAD_DRIFT')
+        result = {}
+        with at_directory(context['actual_checkout']):
+            for relative, expected in expected_files.items():
+                raw, info = snapshot(capture, relative, with_identity=True)
+                if raw != expected:
+                    raise ValueError('ACTUAL_CHECKOUT_PIN_DRIFT:' + relative)
+                result[relative] = info
+        return result
+
+    try:
+        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            old_signals[sig] = signal.signal(sig, notice)
+        if len(sys.argv) != 2:
+            raise ValueError('FIXED_CONTEXT_ARGV')
+        context_file = Path(sys.argv[1])
+        if not context_file.is_absolute() or '..' in context_file.parts:
+            raise ValueError('FIXED_CONTEXT_PATH')
+        capsule = context_file.parent
+        directory = os.stat(capsule, follow_symlinks=False)
+        if (not stat.S_ISDIR(directory.st_mode) or not capsule.name.startswith('jcv-ci-capture-')
+                or directory.st_uid != os.getuid() or stat.S_IMODE(directory.st_mode) != 0o700):
+            raise ValueError('OWN_PRIVATE_CAPSULE')
+        footer['artifact_root'] = str(capsule)
+        emitter.attach(capsule)
+        with at_directory(capsule):
+            context = load(snapshot(None, 'context.json')[0])
+        exact(context, ['work', 'actual_checkout', 'source_commit', 'tree_commit', 'private_input',
+            'started_monotonic', 'deadline_monotonic', 'node_identity', 'runtime'])
+        work = capsule / 'work'
+        if context['work'] != str(work) or Path.cwd() != work:
+            raise ValueError('PRIVATE_CWD')
+        exact(context['runtime'], ['node', 'python'])
+        runtime_python = context['runtime']['python']
+        exact(runtime_python, ['path', 'version', 'sha256'])
+        if (sys.version_info[:2] != (3, 12) or str(Path(sys.executable).resolve()) != runtime_python['path']
+                or sha(Path(sys.executable).read_bytes()) != runtime_python['sha256']):
+            raise ValueError('ACTUAL_PYTHON_RUNTIME')
+        origin = context['node_identity']
+        exact(origin, ['pid', 'start_ticks', 'argv'])
+        self_stat = Path('/proc/self/stat').read_text()
+        self_ticks = self_stat[self_stat.rfind(')') + 2:].split()[19]
+        self_argv = Path('/proc/self/cmdline').read_bytes().decode().rstrip('\0').split('\0')
+        if (origin['pid'] != os.getpid() or origin['start_ticks'] != self_ticks or
+                self_argv != [runtime_python['path'], '-I', '-B', str(work / 'scripts/ci/desktop-ci-capture-adapter.py'), str(context_file)]):
+            raise ValueError('EXECVE_PID_OR_ARGV_HANDOFF')
+        if (type(context['started_monotonic']) not in (int, float)
+                or type(context['deadline_monotonic']) not in (int, float)
+                or not math.isfinite(context['started_monotonic']) or not math.isfinite(context['deadline_monotonic'])
+                or abs(context['deadline_monotonic'] - context['started_monotonic'] - MAX_TOTAL) > .000001
+                or context['started_monotonic'] > started or context['deadline_monotonic'] > started + MAX_TOTAL):
+            raise ValueError('INHERITED_WHOLE_BUDGET')
+        WHOLE_DEADLINE = context['deadline_monotonic']
+        deadline_check(WHOLE_DEADLINE - EXPORT_RESERVE - CLEANUP_RESERVE)
+        emitter.deadline = WHOLE_DEADLINE
+        footer.update({key: context[key] for key in ['source_commit', 'tree_commit', 'private_input']})
+        emitter.blob('wrapper', 'handoff', js({'node': origin,
+            'python': {'pid': os.getpid(), 'start_ticks': self_ticks, 'argv': self_argv},
+            'started_monotonic': context['started_monotonic'], 'deadline_monotonic': WHOLE_DEADLINE}))
+        capture = private_module(work / CAPTURE, CAPTURE_SHA, 'fixed_capture_v21')
+        supervisor = private_module(work / H1_PATH, H1_SHA, 'fixed_native_h1')
+        policy = load(snapshot(capture, POLICY)[0])
+        exact(policy, ['schema', 'source_paths', 'metadata_paths', 'groups', 'limits'])
+        if policy['schema'] != 'podcast-ci-capture-policy/v1':
+            raise ValueError('POLICY_SCHEMA')
+        catalog = load(snapshot(capture, CATALOG)[0])
+        exact(catalog, ['schema', 'source_commit', 'groups'])
+        if catalog['schema'] != 'podcast-ci-capture-catalog/v2' or catalog['source_commit'] != context['source_commit']:
+            raise ValueError('CATALOG_SOURCE_BINDING')
+        validate_source_objects(capture, context)
+        limits = policy['limits']
+        exact(limits, ['max_file_bytes', 'max_raw_bytes', 'max_members', 'max_encoded_bytes'])
+        for key, maximum in [('max_file_bytes', MAX_FILE), ('max_raw_bytes', MAX_RAW),
+                ('max_members', MAX_MEMBERS), ('max_encoded_bytes', MAX_ENCODED)]:
+            minimum = 16384 if key == 'max_encoded_bytes' else 1
+            if type(limits[key]) is not int or not minimum <= limits[key] <= maximum:
+                raise ValueError('EXPORT_LIMITS')
+        emitter.cap = limits['max_encoded_bytes']
+        if type(policy['groups']) is not list or not policy['groups'] or len(policy['groups']) > 4:
+            raise ValueError('GROUPS')
+        if [item['group_id'] for item in catalog['groups']] != [item['group_id'] for item in policy['groups']]:
+            raise ValueError('CATALOG_GROUPS')
+        source_paths = capture.paths(policy['source_paths'])
+        metadata_paths = capture.paths(policy['metadata_paths'])
+        diff = git('diff', '--no-ext-diff', '--name-only', '-z', context['source_commit'], context['tree_commit']).split(b'\0')
+        if any(os.fsdecode(name) not in metadata_paths for name in diff if name):
+            raise ValueError('T_SOURCE_DELTA')
+        for relative in source_paths + metadata_paths:
+            ref = context['source_commit'] if relative in source_paths else context['tree_commit']
+            expected_files[relative] = git('show', ref + ':' + relative)
+        actual['before'] = actual_read()
+        attempt('ACTUAL_BEFORE_SAVE', lambda: store_private(capsule / 'actual-before.json', js(actual['before'])))
+        for group, declared in zip(policy['groups'], catalog['groups']):
+            if footer['execution_unknown'] or emitter.transport_failure or signals_seen:
+                footer['execution_unknown'] = True
+                failure('GLOBAL_LAUNCH_STOP', {'signals': signals_seen, 'transport': emitter.transport_failure})
+                break
+            deadline_check(WHOLE_DEADLINE - EXPORT_RESERVE - CLEANUP_RESERVE)
+            exact(group, ['group_id', 'manifest_path', 'manifest_template', 'with_workspace', 'capture_timeout_seconds'])
+            exact(declared, ['group_id', 'manifest_path', 'bytes', 'sha256'])
+            name = capture.clean(group['group_id'])
+            if '/' in name or type(group['with_workspace']) is not bool:
+                raise ValueError('FIXED_GROUP')
+            manifest_ref = {'path': declared['manifest_path'], 'bytes': declared['bytes'], 'sha256': declared['sha256']}
+            result = {'group_id': name, 'manifest_ref': manifest_ref, 'supervisor_status': None, 'supervisor': None,
+                'inner_outcome': None, 'canonical_archive': None, 'canonical_manifest': None, 'canonical_error': None,
+                'safe_subset_manifest': None, 'refused': [], 'observation_errors': [], 'export_errors': []}
+            output = capsule / 'h1' / name
+            stream_log = capsule / ('h1-' + name + '.frames.txt')
+            manifest = None
+            launched = False
+            group_unknown = False
+            original_discover = supervisor.discover_owned
+            old_workspace = {key: os.environ.get(key) for key in ['PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE']}
+            try:
+                raw_manifest, _ = snapshot(capture, group['manifest_path'])
+                if declared['manifest_path'] != group['manifest_path'] or declared['bytes'] != len(raw_manifest) or declared['sha256'] != sha(raw_manifest):
+                    raise ValueError('MANIFEST_PIN')
+                manifest = load(raw_manifest)
+                if manifest != dict(group['manifest_template'], dependency_ref=context['source_commit']):
+                    raise ValueError('MANIFEST_POLICY_DRIFT')
+                if manifest['require_all_cases_pass'] is not True or manifest['dev_tests'] != manifest['final_tests']:
+                    raise ValueError('ALL_PASS_POLICY')
+                timeout = group['capture_timeout_seconds']
+                if type(timeout) not in (int, float) or not 0 < timeout <= MAX_CAPTURE:
+                    raise ValueError('CAPTURE_DEADLINE')
+                timeout = min(timeout, WHOLE_DEADLINE - time.monotonic() - EXPORT_RESERVE - CLEANUP_RESERVE)
+                if timeout <= 0:
+                    raise TimeoutError('NO_SUITE_BUDGET')
+                exclude = Path(git('rev-parse', '--git-path', 'info/exclude').decode().strip())
+                if '/' + manifest['unit'] + '/raw/' not in exclude.read_text().splitlines():
+                    raise ValueError('EXACT_RAW_EXCLUDE')
+                output.parent.mkdir(mode=0o700, exist_ok=True)
+                argv = [sys.executable, '-I', '-B', str(work / CAPTURE), '--manifest', group['manifest_path'],
+                    '--manifest-sha256', sha(raw_manifest), '--mode', 'capture', '--stage', 'final', '--timeout-seconds', str(timeout)]
+                def observed_discover(runs):
+                    table = original_discover(runs)
+                    for run in runs:
+                        target = output / run['name'] / 'output' / 'owned-observer.json'
+                        try:
+                            temporary = target.with_name('owned-observer.next')
+                            temporary.write_bytes(js({'pid': os.getpid(), 'owned': list(run['owned'].values()),
+                                'provenance': run['provenance'], 'observed_monotonic': time.monotonic()}))
+                            os.replace(temporary, target)
+                        except BaseException as error:
+                            result['observation_errors'].append(error_value(error))
+                    return table
+                supervisor.discover_owned = observed_discover
+                if not group['with_workspace']:
+                    for key in old_workspace:
+                        os.environ.pop(key, None)
+                launched = True
+                with stream_log.open('x', encoding='utf8') as stream, contextlib.redirect_stdout(stream):
+                    status, h1 = supervisor.run_supervisor(work, output,
+                        min(timeout + CLEANUP_RESERVE, WHOLE_DEADLINE - time.monotonic() - EXPORT_RESERVE),
+                        specs=[{'name': 'capture', 'argv': argv, 'cwd': str(work)}], require_overlap=False)
+                result['supervisor_status'], result['supervisor'] = status, h1
+                cleanup = h1.get('finalizer', {})
+                if (not cleanup.get('complete') or cleanup.get('residual') or cleanup.get('unknown_adopted')
+                        or len(cleanup.get('direct_results', [])) != 1
+                        or any(not item.get('waited') for item in cleanup.get('direct_results', []))):
+                    group_unknown = True
+                    failure('OWNERSHIP_INCOMPLETE', {'group': name, 'finalizer': cleanup})
+                if h1.get('timed_out') or h1.get('requested_signal'):
+                    group_unknown = True
+                    failure('H1_EXECUTION_UNKNOWN', {'group': name, 'timeout': h1.get('timed_out'), 'signal': h1.get('requested_signal')})
+                if result['observation_errors']:
+                    failure('PROVENANCE_OBSERVER_IO', {'group': name, 'errors': result['observation_errors']})
+                try:
+                    outcome = load(snapshot(capture, manifest['unit'] + '/final.outcome.json')[0])
+                    result['inner_outcome'] = outcome
+                    if outcome.get('returncode') not in (0, None):
+                        failure('SUITE_EXIT', {'group': name, 'exit': outcome['returncode']})
+                    elif not outcome.get('pins_unchanged'):
+                        failure('SOURCE_PIN_DRIFT', {'group': name, 'pin_error': outcome.get('pin_error')})
+                    elif not outcome.get('case_gate'):
+                        failure('CASE_PROOF_REJECT', {'group': name, 'case_error': outcome.get('case_error')})
+                    if outcome.get('execution_unknown'):
+                        group_unknown = True
+                        failure('CAPTURE_EXECUTION_UNKNOWN', {'group': name})
+                    result['canonical_archive'] = capture.validate(manifest, 'final')
+                    result['canonical_manifest'] = load(snapshot(capture, manifest['unit'] + '/archive/final.manifest.json')[0])
+                    if not result['canonical_archive']['case_gate'] or result['canonical_archive']['execution_unknown']:
+                        failure('CANONICAL_PROOF_REJECT', {'group': name, 'archive': result['canonical_archive']})
+                except BaseException as error:
+                    result['canonical_error'] = error_value(error)
+                    failure('CANONICAL_EXPORT', {'group': name, **error_value(error)})
+                if status != 0:
+                    failure('H1_SUPERVISOR_REJECT', {'group': name, 'status': status,
+                        'primary': h1.get('primary_failure'), 'secondary': h1.get('secondary_failures'), 'cleanup_failures': h1.get('cleanup_failures')})
+            except BaseException as error:
+                failure('GROUP_REFUSED', {'group': name, **error_value(error)})
+                group_unknown = launched
+            finally:
+                supervisor.discover_owned = original_discover
+                for key, value in old_workspace.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+            footer['execution_unknown'] = footer['execution_unknown'] or group_unknown
+            safe, refused = {}, []
+            roots = []
+            if manifest is not None:
+                roots.append('work/' + manifest['unit'])
+            if output.exists():
+                roots.append(str(output.relative_to(capsule)))
+            try:
+                with at_directory(capsule):
+                    safe, refused = safe_export(capture, roots, WHOLE_DEADLINE, limits)
+            except BaseException as error:
+                failure('SAFE_EXPORT_CONTEXT', error_value(error))
+                footer['export_incomplete'] = True
+                footer['execution_unknown'] = True
+            result['refused'] = refused
+            if refused:
+                footer['export_incomplete'] = True
+                failure('SAFE_SUBSET_INCOMPLETE', {'group': name, 'refused': refused})
+            extra = {'bridge/' + name + '/outcome.json': js(result), 'bridge/actual-before.json': js(actual['before']),
+                'bridge/catalog.json': js(catalog), 'bridge/policy.json': js(policy), 'bridge/runtime.json': js(context['runtime'])}
+            if stream_log.exists():
+                try:
+                    with at_directory(capsule):
+                        original = attempt('H1_STREAM_SNAPSHOT', lambda: snapshot(capture, stream_log.name)[0])
+                    if original is not None:
+                        extra['bridge/' + name + '/h1.frames.txt'] = original
+                except BaseException as error:
+                    failure('H1_STREAM_CONTEXT', error_value(error))
+                    footer['export_incomplete'] = True
+            packed = attempt('SAFE_ARCHIVE_BUILD', lambda: archive_bytes(safe, extra, limits))
+            blob, members = packed if packed is not None else (None, None)
+            result['safe_subset_manifest'] = members
+            exports = capsule / 'exports'
+            attempt('EXPORT_DIRECTORY', lambda: exports.mkdir(mode=0o700, exist_ok=True))
+            if blob is not None:
+                for suffix, data in [('tar.gz', blob), ('manifest.json', js(members))]:
+                    attempt('LOCAL_EXPORT_' + suffix, lambda suffix=suffix, data=data: store_private(exports / (name + '.' + suffix), data))
+            receipt_raw = js(result)
+            attempt('LOCAL_EXPORT_receipt', lambda: store_private(exports / (name + '.receipt.json'), receipt_raw))
+            required = ([ 'canonical-base64', 'canonical-manifest'] if result['canonical_archive'] is not None else []) + ['safe-subset-gzip', 'safe-subset-manifest', 'group-receipt']
+            frame_refs, omitted, prepared = [], [], {}
+            for kind in required:
+                try:
+                    if kind == 'canonical-base64':
+                        data = snapshot(capture, manifest['unit'] + '/archive/final.tar.gz.base64', limit=MAX_RAW)[0]
+                    elif kind == 'canonical-manifest':
+                        data = js(result['canonical_manifest'])
+                    elif kind == 'safe-subset-gzip':
+                        if blob is None: raise ValueError('SAFE_ARCHIVE_UNAVAILABLE')
+                        data = blob
+                    elif kind == 'safe-subset-manifest':
+                        if members is None: raise ValueError('SAFE_MANIFEST_UNAVAILABLE')
+                        data = js(members)
+                    else:
+                        data = receipt_raw
+                    prepared[kind] = data
+                except BaseException as error:
+                    omitted.append(kind)
+                    footer['export_incomplete'] = True
+                    failure('FRAME_EXPORT', {'group': name, 'kind': kind, **error_value(error)})
+            group_cost = sum(emitter.frames(name, kind, data)[1] for kind, data in prepared.items())
+            if emitter.total + group_cost > emitter.cap - min(8192, emitter.cap // 2):
+                # Reserve failure ledger/footer as a unit. Do not burn the cap
+                # on a partial normal prefix and then lose all failure frames.
+                omitted = list(required)
+                footer['export_incomplete'] = True
+                failure('FRAME_EXPORT', {'group': name, 'kinds': required, 'message': 'ENCODED_EXPORT_CAP'})
+            else:
+                for kind in required:
+                    if kind not in prepared:
+                        continue
+                    try:
+                        frame_refs.append(emitter.blob(name, kind, prepared[kind]))
+                    except BaseException as error:
+                        omitted.append(kind)
+                        footer['export_incomplete'] = True
+                        failure('FRAME_EXPORT', {'group': name, 'kind': kind, **error_value(error)})
+            outcome = result['inner_outcome'] or {}
+            footer['groups'].append({'group_id': name, 'manifest_ref': manifest_ref,
+                'supervisor_status': result['supervisor_status'], 'inner_exit': outcome.get('returncode'),
+                'case_gate': outcome.get('case_gate', False), 'pins_unchanged': outcome.get('pins_unchanged', False),
+                'execution_unknown': group_unknown or outcome.get('execution_unknown', launched),
+                'canonical_available': result['canonical_archive'] is not None, 'unsafe_count': len(refused),
+                'safe_subset_bytes': len(blob) if blob is not None else None,
+                'safe_subset_sha256': sha(blob) if blob is not None else None, 'receipt_sha256': sha(receipt_raw),
+                'frame_refs': frame_refs, 'omitted_kinds': omitted})
+            if footer['execution_unknown'] or emitter.transport_failure or signals_seen:
+                # No next group can launch after an uncertain ownership/timeout.
+                break
+    except BaseException as error:
+        failure('WRAPPER_REFUSED', error_value(error))
+        if isinstance(error, (TimeoutError, BrokenPipeError)):
+            footer['execution_unknown'] = True
+        footer['export_incomplete'] = True
+    finally:
+        if context is not None and expected_files:
+            try:
+                actual['after'] = actual_read()
+                actual['unchanged'] = actual['before'] == actual['after']
+                if not actual['unchanged']:
+                    raise ValueError('ACTUAL_CHECKOUT_AFTER_DRIFT')
+            except BaseException as error:
+                actual['errors'].append(error_value(error))
+                failure('ACTUAL_CHECKOUT_AFTER', error_value(error))
+                footer['export_incomplete'] = True
+            if capsule is not None:
+                attempt('ACTUAL_AFTER_SAVE', lambda: store_private(capsule / 'actual-after.json', js(actual)))
+            attempt('ACTUAL_FRAME_EXPORT', lambda: emitter.blob('wrapper', 'actual-checkout', js(actual)))
+        if signals_seen:
+            footer['execution_unknown'] = True
+            failure('WRAPPER_SIGNAL', {'signals': signals_seen})
+        if emitter.transport_failure:
+            footer['execution_unknown'] = True
+            footer['export_incomplete'] = True
+            failure('FRAME_CHANNEL_INCOMPLETE', emitter.transport_failure)
+        attempt('PREFIX_CLOSE', emitter.close_prefix)
+        for sig, handler in old_signals.items():
+            attempt('SIGNAL_RESTORE', lambda sig=sig, handler=handler: signal.signal(sig, handler))
+    # All owned raw has been salvaged before terminal IO. No finally error can
+    # discard the original primary; every later failure appends a secondary.
+    if capsule is not None:
+        attempt('FAILURE_LEDGER_SAVE', lambda: store_private(capsule / 'failure-ledger.json', js(failures)))
+    footer['complete'] = not failures and not footer['execution_unknown'] and not footer['export_incomplete']
+    if capsule is not None:
+        attempt('TERMINAL_SAVE', lambda: store_private(capsule / 'terminal-footer.json', js(footer)))
+    footer['complete'] = not failures and not footer['execution_unknown'] and not footer['export_incomplete']
+    try:
+        emitter.blob('wrapper', 'failure-ledger', js(failures), terminal=True)
+        emitter.line(footer, terminal=True)
+    except BaseException as error:
+        sys.stderr.write(json.dumps({'code': 'FOOTER_INCOMPLETE', 'primary': footer['primary'],
+            'secondary': footer['secondary'] + [error_value(error)], 'execution_unknown': True,
+            'artifact_root': footer['artifact_root']}) + '\n')
+        return 1
+    return 0 if footer['complete'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+
+```
+
+## 完整Source podcast/tools/test-desktop-ci-contracts.test.mjs 69067B SHA256 99176aa94193823ba8b9c99e1500d8e8d5fbcc181513589ef8ae058cceb5ab93
+```js
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import test from 'node:test'
+import { spawn, spawnSync } from 'node:child_process'
+import { gunzipSync } from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+import { decodeFrames, POLICY_PATH, CATALOG_PATH, ADAPTER_PATH, SOURCE_OBJECTS_PATH } from './test-desktop-ci-contracts.mjs'
+import { FIXTURE_DIR, LAUNCHER_FILES } from './test-isolated-runtime.mjs'
+
+// These are mechanism fixtures, not a claim that K/P0/PhaseII/native IO passed.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const PREFIX = 'podcast/review/system-completion-2026-10-26/desktop-ready/'
+const CAPTURE = PREFIX + 'node-source-capture-v2.1.py'
+const WRAPPER = 'podcast/tools/test-desktop-ci-contracts.mjs'
+const SELF = 'podcast/tools/test-desktop-ci-contracts.test.mjs'
+const H1 = 'scripts/ci/podcast-desktop-preflight.py'
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
+const utc = () => new Date().toISOString()
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+let launchStopped = null
+function bounded(promise, milliseconds) {
+  let timer
+  return Promise.race([promise, new Promise(resolve => { timer = setTimeout(() => resolve(null), milliseconds) })])
+    .finally(() => clearTimeout(timer))
+}
+class HarnessError extends Error {}
+const nativeIO = new Set(['ENOSPC', 'EACCES', 'EPERM', 'EROFS', 'EIO', 'ENOENT', 'ENOTDIR', 'EISDIR', 'EMFILE', 'ENFILE', 'ENOMEM', 'EFBIG', 'EDQUOT', 'EEXIST', 'EBUSY', 'ENOTEMPTY', 'EPIPE', 'ENXIO', 'ENODEV', 'ETIMEDOUT', 'ESRCH'])
+function errorRecord(error) {
+  return { name: error?.name, code: error?.code, message: error?.message ?? String(error), stack: error?.stack,
+    cause: error?.cause ? { name: error.cause.name, code: error.cause.code, message: error.cause.message, stack: error.cause.stack } : null,
+    secondary: error?.secondary ?? [] }
+}
+function setupFailure(error, phase) {
+  launchStopped ??= phase + ': ' + (error.message ?? String(error))
+  if (error instanceof HarnessError) return error
+  return new HarnessError(phase + ': ' + error.message, { cause: error })
+}
+const FIXED_READS = [
+  '.github/workflows/podcast-ci.yml', '.github/workflows/friday-operator-ci.yml',
+  'scripts/ci/p3-wake.py', 'scripts/ci/p3-guest.py', 'scripts/ci/jcv-p3-ci-runner.service',
+  'scripts/ci/p3-runner-readback.py', 'podcast/tools/friday-ci-contract.test.mjs',
+  '.github/workflows/podcast-desktop-preflight-native.yml', '.github/workflows/podcast-desktop-preflight.yml',
+  H1, 'scripts/ci/podcast-desktop-preflight.test.py',
+  'podcast/tools/prepare-research-mainline-calendar.test.mjs', 'podcast/tools/record-research-mainline-missed.test.mjs',
+  'podcast/tools/lib/prior-debt-context.test.mjs', 'podcast/tools/lib/podcast-source-freeze.test.mjs',
+  'podcast/tools/lib/author-resume-authority.test.mjs', 'podcast/tools/ep65-writer-cap.test.mjs',
+  'podcast/tools/ep65-writer-stream.test.mjs', 'podcast/tools/ep65-writer-recovery.test.mjs',
+  'podcast/tools/run-cowork-handoff.test.mjs', 'podcast/tools/run-podcast-inbox-job.test.mjs',
+  'podcast/tools/cowork-receipt-freshness.test.mjs', 'podcast/tools/lib/cowork-handoff-receipt.test.mjs',
+]
+const DEPENDENCIES = [...new Set([WRAPPER, SELF, ADAPTER_PATH, CAPTURE, H1,
+  'podcast/tools/test-isolated-runtime.mjs', 'podcast/tools/lib/podcast-native-json.mjs',
+  ...FIXED_READS, FIXTURE_DIR + '/source-pins.json', ...LAUNCHER_FILES.map(name => FIXTURE_DIR + '/' + name)])]
+const IDS = ['CW-GOLDEN-REAL-CAPTURE', 'CW-ZERO-STREAM', 'CW-CHECKOUT-PIN-DRIFT',
+  'CW-AFTER-PIN-DRIFT', 'CW-UNSAFE-RAW', 'CW-PRIMARY-SECONDARY', 'CW-OWN-GRANDCHILD-TERM-PIPE',
+  'CW-FOREIGN-PRESERVED', 'CW-T-METADATA-ONLY', 'CW-HASH-MISMATCH', 'CW-FRAME-TRUNCATION', 'CW-EXPORT-BOUND']
+
+function write(root, relative, raw, mode = 0o644) {
+  const target = path.join(root, relative)
+  fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
+  fs.writeFileSync(target, raw, { flag: 'wx', mode })
+}
+function git(repo, argv, input, raw = false) {
+  const result = spawnSync('/usr/bin/git', ['--no-optional-locks', '-C', repo, ...argv], {
+    input, timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 32 * 1024 * 1024,
+    env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_AUTHOR_NAME: 'CI test fixture', GIT_AUTHOR_EMAIL: 'fixture@local.invalid',
+      GIT_COMMITTER_NAME: 'CI test fixture', GIT_COMMITTER_EMAIL: 'fixture@local.invalid' },
+  })
+  if (result.error || result.status !== 0) throw new HarnessError('own Git fixture failed: ' + argv[0])
+  return raw ? result.stdout : result.stdout.toString().trim()
+}
+function sourceObjects(repo, source) {
+  const root = git(repo, ['rev-parse', source + '^{tree}'])
+  const treeRows = git(repo, ['ls-tree', '-r', '-d', '-z', source], undefined, true).toString().split('\0').filter(Boolean)
+  const trees = treeRows.map(line => line.split('\t')[0].split(' ')[2])
+  const items = [[source, 'commit'], ...[...new Set([root, ...trees])].map(oid => [oid, 'tree'])]
+    .map(([oid, type]) => { const raw = git(repo, ['cat-file', type, oid], undefined, true)
+      return { oid, type, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') } })
+  return json({ schema: 'podcast-ci-source-objects/v1', source_commit: source, root_tree: root,
+    total_bytes: items.reduce((sum, item) => sum + item.bytes, 0), object_count: items.length,
+    max_depth: Math.max(0, ...treeRows.map(line => line.split('\t')[1].split('/').length)), objects: items })
+}
+function identity(pid, includeArgv = true) {
+  try {
+    const readStat = () => fs.readFileSync('/proc/' + pid + '/stat', 'utf8')
+    const firstRaw = readStat(), first = firstRaw.slice(firstRaw.lastIndexOf(')') + 2).split(' ')
+    const raw = includeArgv ? fs.readFileSync('/proc/' + pid + '/cmdline') : Buffer.alloc(0)
+    const lastRaw = readStat(), last = lastRaw.slice(lastRaw.lastIndexOf(')') + 2).split(' ')
+    if (first[19] !== last[19]) throw new HarnessError('process generation changed during identity read')
+    return { pid, ppid: Number(last[1]), pgid: Number(last[2]), sid: Number(last[3]), state: last[0], start_ticks: last[19],
+      stat_before: firstRaw, stat_after: lastRaw, state_before: first[0], state_after: last[0],
+      argv: raw.toString().split('\0').filter(Boolean), raw_cmdline_base64: raw.toString('base64') }
+  } catch (error) {
+    if (['ENOENT', 'ESRCH'].includes(error.code)) return null
+    throw new HarnessError('proc identity UNKNOWN: ' + error.message)
+  }
+}
+function processTable() {
+  const table = new Map()
+  for (const name of fs.readdirSync('/proc')) if (/^[1-9][0-9]*$/u.test(name)) {
+    const row = identity(Number(name), false); if (row) table.set(row.pid, row)
+  }
+  return table
+}
+function observeOwned(owned) {
+  const table = processTable(); let added
+  do {
+    added = false
+    for (const row of table.values()) {
+      const parent = table.get(row.ppid), proven = owned.get(row.ppid)
+      if (!owned.has(row.pid) && parent && proven && parent.start_ticks === proven.start_ticks) {
+        const full = identity(row.pid)
+        if (full && full.start_ticks === row.start_ticks) { owned.set(row.pid, full); added = true }
+      }
+    }
+  } while (added)
+  return table
+}
+
+const LEAF = `import os,sys,time,json,signal
+observer,witness=sys.argv[1:]
+signal.signal(signal.SIGTERM,lambda *_:None)
+pid=os.getpid()
+until=time.monotonic()+10
+while time.monotonic()<until:
+ try:
+  info=json.load(open(observer))
+  if any(edge['child']['pid']==pid for edge in info['provenance']): break
+ except (FileNotFoundError,ValueError,KeyError): pass
+ time.sleep(.01)
+else: raise RuntimeError('true H1 parent edge never observed')
+os.setsid()
+raw=open('/proc/self/stat').read(); ticks=raw[raw.rfind(')')+2:].split()[19]
+json.dump({'pid':pid,'start_ticks':ticks,'sid':os.getsid(0),'pgid':os.getpgrp(),'ignoreTERM':True,'pipe_inherited':True},open(witness,'w'))
+while True: time.sleep(.1)
+`
+const PIPE_PARENT = `import os,sys,json,subprocess,time
+leaf,observer,witness=sys.argv[1:]
+parent=os.getppid(); adapter=None
+for _ in range(12):
+ argv=open('/proc/%d/cmdline'%parent,'rb').read().split(bytes([0]))
+ if any(item.endswith(b'desktop-ci-capture-adapter.py') for item in argv): adapter=parent; break
+ raw=open('/proc/%d/stat'%parent).read(); parent=int(raw[raw.rfind(')')+2:].split()[1])
+ if parent<=1: break
+if adapter is None: raise RuntimeError('own adapter ancestor not found')
+# This is an actual inherited pipe, not a fake receipt flag. The leaf receives
+# this already-open own ancestor stdout pipe at spawn and holds it through setsid.
+fd=os.open('/proc/%d/fd/1'%adapter,os.O_WRONLY|os.O_NONBLOCK)
+with open(os.path.join(os.path.dirname(witness),'leaf.stderr.bin'),'xb',buffering=0) as leaf_errors:
+ child=subprocess.Popen([sys.executable,'-I','-c',leaf,observer,witness],stdout=fd,stderr=leaf_errors)
+os.close(fd)
+until=time.monotonic()+10
+while not os.path.exists(witness) and time.monotonic()<until: time.sleep(.01)
+if not os.path.exists(witness): raise RuntimeError('leaf never reached true observed escape')
+`
+
+function nodeProgram(mode, actualRoot) {
+  return Buffer.from(`import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawn,spawnSync} from 'node:child_process';
+const mode=${JSON.stringify(mode)};const root=process.env.PODCAST_NATIVE_PROOF_ROOT;const actualRoot=${JSON.stringify(actualRoot)};
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+fs.mkdirSync(path.join(root,'fixture-golden'),{recursive:true});
+const raw=mode==='cap'?crypto.randomBytes(131072):Buffer.from(JSON.stringify({pid:process.pid,argv:process.argv,at:new Date().toISOString(),mechanism:'real capture fixture'})+'\\n');
+const witness='fixture-golden/witness.bin';fs.writeFileSync(path.join(root,witness),raw);fs.writeFileSync(path.join(root,'fixture-golden/empty-stderr.bin'),Buffer.alloc(0));
+const refs=[{path:witness,bytes:raw.length,sha256:mode==='hash'?'0'.repeat(64):sha(raw)},{path:'fixture-golden/empty-stderr.bin',bytes:0,sha256:sha(Buffer.alloc(0))}];
+fs.writeFileSync(path.join(root,'index.json'),JSON.stringify({schema:'podcast-conformance-case-index/v1',cases:[{case_id:'fixture-golden',status:'PASS',evidence:refs}]}));
+if(mode==='drift')fs.appendFileSync(import.meta.filename,'\\n// actual post-launch source drift\\n');
+if(mode==='aftercheckout')fs.appendFileSync(path.join(actualRoot,'podcast/tools/fixtures/ci-capture-mechanism.test.mjs'),'\\n// actual checkout drift after private copy\\n');
+if(mode==='swap'){fs.mkdirSync(path.join(root,'fixture-golden/race-dir'));fs.writeFileSync(path.join(root,'fixture-golden/race-dir/large.bin'),Buffer.alloc(16777216,83));}
+if(mode==='unsafe'){fs.symlinkSync('witness.bin',path.join(root,'fixture-golden/unsafe-link'));spawnSync('/usr/bin/mkfifo',[path.join(root,'fixture-golden/unsafe-fifo')]);fs.linkSync(path.join(root,witness),path.join(root,'fixture-golden/unsafe-hardlink'));}
+if(mode==='grandchild'||mode==='timeout'){
+ const observer=path.join(process.env.JCV_PREFLIGHT_OUTPUT,'owned-observer.json');const escaped=path.join(root,'fixture-golden/escaped.json');
+ const parentErrors=fs.openSync(path.join(root,'fixture-golden/pipe-parent.stderr.bin'),'wx',0o600);
+ try { const c=spawn('/usr/bin/python3',['-I','-c',${JSON.stringify(PIPE_PARENT)},${JSON.stringify(LEAF)},observer,escaped],{stdio:['ignore','ignore',parentErrors]});c.unref(); } finally { fs.closeSync(parentErrors); }
+ const until=Date.now()+12000;while(!fs.existsSync(escaped)&&Date.now()<until)await new Promise(r=>setTimeout(r,10));
+ for(const name of ['pipe-parent.stderr.bin','leaf.stderr.bin']){const relative='fixture-golden/'+name;const file=path.join(root,relative);if(fs.existsSync(file)){const bytes=fs.readFileSync(file);refs.push({path:relative,bytes:bytes.length,sha256:sha(bytes)});}}
+ fs.writeFileSync(path.join(root,'index.json'),JSON.stringify({schema:'podcast-conformance-case-index/v1',cases:[{case_id:'fixture-golden',status:'PASS',evidence:refs}]}));
+ if(!fs.existsSync(escaped))throw new Error('actual child provenance/escape not reached');
+ if(mode==='timeout')await new Promise(r=>setTimeout(r,30000));
+}
+console.log('mechanism fixture complete');
+`)
+}
+function pythonFailure() {
+  return Buffer.from(`import os,json,hashlib,pathlib,sys
+r=pathlib.Path(os.environ['PODCAST_NATIVE_PROOF_ROOT']);(r/'fixture-golden').mkdir()
+b=b'actual primary-seven witness\\n';p=r/'fixture-golden/witness.bin';p.write_bytes(b)
+(r/'index.json').write_text(json.dumps({'schema':'podcast-conformance-case-index/v1','cases':[{'case_id':'fixture-golden','status':'PASS','evidence':[{'path':'fixture-golden/witness.bin','bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}]}]}))
+(r/'fixture-golden/unsafe-link').symlink_to('witness.bin')
+print('real direct Python exit7 before unsafe export');sys.exit(7)
+`)
+}
+
+function fixture(mode = 'normal', register) {
+  try {
+  const root = fs.mkdtempSync('/tmp/ci-wrapper-fixture-')
+  register(root) // Register the real resource before every later fallible setup.
+  fs.chmodSync(root, 0o700)
+  const template = path.join(root, 'empty-template'); fs.mkdirSync(template)
+  for (const relative of DEPENDENCIES) {
+    const source = path.join(ROOT, relative)
+    if (!fs.existsSync(source)) throw new HarnessError('fixed genuine dependency missing: ' + relative)
+    const raw = fs.readFileSync(source)
+    write(root, relative, raw, fs.statSync(source).mode & 0o111 ? 0o755 : 0o644)
+  }
+  const producer = mode === 'primary' ? 'podcast/tools/fixtures/ci-capture-mechanism.test.py' : 'podcast/tools/fixtures/ci-capture-mechanism.test.mjs'
+  write(root, producer, mode === 'primary' ? pythonFailure() : nodeProgram(mode === 'timeout-two' ? 'timeout' : mode, root))
+  const sourcePaths = [...new Set([...DEPENDENCIES, producer, POLICY_PATH])].sort()
+  const snapshots = [WRAPPER, ADAPTER_PATH, CAPTURE, H1, producer]
+  const capture = { unit: 'podcast/review/ci-mechanism/flow', engine: mode === 'primary' ? 'python-script' : 'node-test',
+    max_dev: 1, source_paths: sourcePaths, source_owner_paths: snapshots, snapshot_paths: snapshots,
+    dev_tests: [producer], final_tests: [producer], required_cases: ['fixture-golden'], golden_case_ids: ['fixture-golden'],
+    require_all_cases_pass: true, outbound_limit_bytes: 32000000 }
+  const manifestPath = 'podcast/ci/capture/flow.json'
+  const groups = [{ group_id: 'flow', manifest_path: manifestPath, manifest_template: capture,
+    with_workspace: false, capture_timeout_seconds: mode.startsWith('timeout') ? 2 : 30 }]
+  if (mode === 'timeout-two') groups.push({ group_id: 'flow-next', manifest_path: 'podcast/ci/capture/flow-next.json',
+    manifest_template: { ...capture, unit: 'podcast/review/ci-mechanism/flow-next' }, with_workspace: false, capture_timeout_seconds: 30 })
+  const policy = { schema: 'podcast-ci-capture-policy/v1', source_paths: sourcePaths,
+    metadata_paths: [CATALOG_PATH, SOURCE_OBJECTS_PATH, ...groups.map(group => group.manifest_path)], groups,
+    limits: { max_file_bytes: 33554432, max_raw_bytes: 134217728, max_members: 20000,
+      max_encoded_bytes: mode === 'cap' ? 16384 : 134217728 } }
+  write(root, POLICY_PATH, json(policy))
+  git(root, ['init', '-q', '--template=' + template]); git(root, ['add', '--all'])
+  git(root, ['commit', '-q', '-m', 'mechanism Source C; no production acceptance'])
+  const C = git(root, ['rev-parse', 'HEAD'])
+  write(root, SOURCE_OBJECTS_PATH, sourceObjects(root, C))
+  const catalog = { schema: 'podcast-ci-capture-catalog/v2', source_commit: C, groups: [] }
+  for (const group of groups) {
+    const raw = json({ ...group.manifest_template, dependency_ref: C })
+    write(root, group.manifest_path, raw)
+    catalog.groups.push({ group_id: group.group_id, manifest_path: group.manifest_path, bytes: raw.length, sha256: sha(raw) })
+  }
+  write(root, CATALOG_PATH, json(catalog)); git(root, ['add', '--all']); git(root, ['commit', '-q', '-m', 'Root metadata T only'])
+  return { root, mode, producer, C, T: git(root, ['rev-parse', 'HEAD']), catalog, policy, manifestPath }
+  } catch (error) { throw setupFailure(error, 'FIXTURE_SETUP') }
+}
+
+function tarMembers(gzip) {
+  const tar = gunzipSync(gzip, { maxOutputLength: 134217728 })
+  const result = new Map(); result.modes = new Map(); let pax = {}; let eof = false
+  for (let at = 0; at + 512 <= tar.length;) {
+    const header = tar.subarray(at, at + 512); at += 512
+    if (header.every(value => value === 0)) {
+      assert.ok(tar.length - at + 512 >= 1024 && tar.subarray(at - 512).every(value => value === 0), 'two zero EOF blocks and no extra tar payload')
+      eof = true; break
+    }
+    const text = (start, length) => header.subarray(start, start + length).toString().replace(/\0.*$/su, '')
+    const declaredChecksum = parseInt(text(148, 8).trim(), 8)
+    const checksum = [...header].reduce((sum, value, position) => sum + (position >= 148 && position < 156 ? 32 : value), 0)
+    assert.equal(checksum, declaredChecksum, 'independent tar header checksum')
+    const size = parseInt(text(124, 12).trim() || '0', 8)
+    assert.ok(Number.isSafeInteger(size) && size >= 0 && at + size <= tar.length)
+    const body = tar.subarray(at, at + size); at += Math.ceil(size / 512) * 512
+    if (text(156, 1) === 'x') {
+      let position = 0; pax = {}
+      while (position < body.length) {
+        const space = body.indexOf(32, position); const length = Number(body.subarray(position, space).toString())
+        assert.ok(length > 0 && position + length <= body.length)
+        const row = body.subarray(space + 1, position + length - 1).toString(); const split = row.indexOf('=')
+        pax[row.slice(0, split)] = row.slice(split + 1); position += length
+      }
+      continue
+    }
+    assert.ok(['0', ''].includes(text(156, 1)), 'archive only regular payload members')
+    const name = pax.path ?? text(0, 100); pax = {}
+    assert.ok(name && !name.startsWith('/') && !name.split('/').some(part => ['..', '.', '.git', ''].includes(part)))
+    assert.ok(!result.has(name)); result.set(name, Buffer.from(body)); result.modes.set(name, parseInt(text(100, 8).trim(), 8))
+  }
+  assert.ok(eof && Object.keys(pax).length === 0)
+  return result
+}
+
+function safeLocalFile(file, maximum = 134217728) {
+  const parts = path.resolve(file).split('/').filter(Boolean), rows = []
+  let leaf, primary, closeFailure
+  const dirId = item => [item.dev, item.ino, item.mode, item.uid, item.gid]
+  const same = (a, b, keys) => keys.every(key => a[key] === b[key])
+  try {
+    rows.push({ fd: fs.openSync('/', fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW), parent: null })
+    rows[0].identity = dirId(fs.fstatSync(rows[0].fd, { bigint: true }))
+    for (const name of parts.slice(0, -1)) {
+      const parent = rows.at(-1).fd
+      const fd = fs.openSync('/proc/self/fd/' + parent + '/' + name, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW)
+      rows.push({ fd, parent, name, identity: dirId(fs.fstatSync(fd, { bigint: true })) })
+    }
+    const verify = () => {
+      for (const row of rows) {
+        assert.deepEqual(dirId(fs.fstatSync(row.fd, { bigint: true })), row.identity)
+        if (row.parent !== null) assert.deepEqual(dirId(fs.lstatSync('/proc/self/fd/' + row.parent + '/' + row.name, { bigint: true })), row.identity)
+      }
+    }
+    verify()
+    const named = '/proc/self/fd/' + rows.at(-1).fd + '/' + parts.at(-1)
+    leaf = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+    const first = fs.fstatSync(leaf, { bigint: true })
+    const keys = ['dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'size', 'mtimeNs', 'ctimeNs']
+    if (!first.isFile() || first.nlink !== 1n || first.size > BigInt(maximum) || !same(first, fs.lstatSync(named, { bigint: true }), keys)) throw new HarnessError('unsafe local original')
+    const chunks = []; let total = 0
+    while (true) {
+      const chunk = Buffer.alloc(Math.min(65536, maximum + 1 - total)), count = fs.readSync(leaf, chunk)
+      if (!count) break
+      total += count; if (total > maximum) throw new HarnessError('local original cap')
+      chunks.push(chunk.subarray(0, count))
+    }
+    verify()
+    if (!same(first, fs.fstatSync(leaf, { bigint: true }), keys) || !same(first, fs.lstatSync(named, { bigint: true }), keys) || BigInt(total) !== first.size) throw new HarnessError('local original generation drift')
+    return Buffer.concat(chunks)
+  } catch (error) { primary = error; throw error }
+  finally {
+    for (const fd of [leaf, ...rows.map(row => row.fd).reverse()].filter(value => value !== undefined)) {
+      try { fs.closeSync(fd) } catch (secondary) { if (primary) (primary.secondary ??= []).push(String(secondary)); else closeFailure ??= secondary }
+    }
+    if (closeFailure) throw closeFailure
+  }
+}
+
+function actualCatalog(f) {
+  try {
+    const T = git(f.root, ['rev-parse', 'HEAD'])
+    const raw = git(f.root, ['show', T + ':' + CATALOG_PATH], undefined, true)
+    const value = JSON.parse(raw)
+    const freeze = item => { if (item && typeof item === 'object') { Object.values(item).forEach(freeze); Object.freeze(item) }; return item }
+    // This is the actual immutable T metadata, not an inherited fixture pin.
+    // The original C policy remains unchanged and the SUT must reject drift.
+    return { T, raw, catalog: freeze(value) }
+  } catch (error) { throw setupFailure(error, 'ACTUAL_T_CATALOG_SETUP') }
+}
+
+const channelMono = () => Number(process.hrtime.bigint()) / 1e6
+function fifoChannel(context) {
+  const root = fs.mkdtempSync('/tmp/ci-wrapper-channel-'); context.extraRoots.add(root)
+  const channel = { root, file: path.join(root, 'stdout.fifo'), read: null, write: null,
+    proof: { kind: 'OWN_POSIX_FIFO', root, created_utc: utc(), eof: false, bytes: 0, descriptors: [], observed_fd1: [] } }
+  ;(context.channelResources ??= []).push(channel.proof)
+  try {
+    fs.chmodSync(root, 0o700)
+    const argv = ['/usr/bin/mkfifo', '--mode=600', '--', channel.file]
+    const made = spawnSync(argv[0], argv.slice(1), { timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 65536,
+      env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent' } })
+    channel.proof.mkfifo = { argv, exit: made.status, signal: made.signal, stdout: made.stdout?.toString('base64'), stderr: made.stderr?.toString('base64') }
+    if (made.error || made.status !== 0 || made.signal) throw new HarnessError('own mkfifo failed', { cause: made.error })
+    const named = fs.lstatSync(channel.file)
+    if (!named.isFIFO() || named.uid !== process.getuid() || (named.mode & 0o777) !== 0o600) throw new HarnessError('own FIFO identity')
+    channel.proof.identity = { dev: named.dev, ino: named.ino, mode: named.mode, isFIFO: named.isFIFO() }
+    channel.read = fs.openSync(channel.file, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW)
+    channel.proof.descriptors.push({ role: 'read', fd: channel.read, opened_utc: utc() })
+    channel.write = fs.openSync(channel.file, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW)
+    channel.proof.descriptors.push({ role: 'write', fd: channel.write, opened_utc: utc() })
+    for (const fd of [channel.read, channel.write]) { const held = fs.fstatSync(fd); if (!held.isFIFO() || held.dev !== named.dev || held.ino !== named.ino) throw new HarnessError('FIFO descriptor identity drift') }
+    return channel
+  } catch (error) {
+    for (const role of ['write', 'read']) if (channel[role] !== null) {
+      try { fs.closeSync(channel[role]); channel[role] = null } catch (secondary) { context.frameworkError('FIFO_SETUP_CLOSE:' + role, secondary) }
+    }
+    context.setupIncomplete = true; context.retainRoots = true
+    throw setupFailure(error, 'FIFO_SETUP')
+  }
+}
+async function drainFifo(context, channel, chunks, deadline) {
+  const buffer = Buffer.alloc(65536)
+  try {
+    while (channelMono() < deadline) {
+      let count
+      try { count = fs.readSync(channel.read, buffer, 0, buffer.length, null) }
+      catch (error) { if (['EAGAIN', 'EWOULDBLOCK'].includes(error.code)) { await delay(2); continue }; throw error }
+      if (count === 0) { channel.proof.eof = true; channel.proof.eof_utc = utc(); return true }
+      channel.proof.bytes += count
+      if (channel.proof.bytes > 134217728) throw new HarnessError('FIFO raw byte bound exceeded')
+      chunks.push(Buffer.from(buffer.subarray(0, count)))
+    }
+    throw new HarnessError('FIFO drain deadline without actual EOF')
+  } catch (error) {
+    channel.proof.error = errorRecord(error); context.unreaped = true
+    context.frameworkError('FIFO_DRAIN_UNKNOWN', error); return false
+  } finally {
+    if (channel.read !== null) {
+      try { fs.closeSync(channel.read); channel.proof.read_closed_utc = utc(); channel.read = null }
+      catch (error) { context.unreaped = true; context.frameworkError('FIFO_READ_CLOSE_UNKNOWN', error) }
+    }
+  }
+}
+
+async function run(context, f) {
+  if (launchStopped) throw new HarnessError('global launch stopped: ' + launchStopped)
+  let expected
+  try { expected = actualCatalog(f) }
+  catch (error) { context.setupIncomplete = true; context.retainRoots = true; throw error }
+  context.tryProof('ACTUAL_T_CATALOG_SAVE', () => context.save('run-' + context.runs + '.catalog.json', expected.raw))
+  if (context.proofIncomplete) throw new HarnessError('actual T catalog proof incomplete', { cause: context.firstFrameworkError })
+  const argv = [process.execPath, path.join(f.root, WRAPPER)]
+  const channel = ['grandchild', 'timeout-two'].includes(f.mode) ? fifoChannel(context) : null
+  let child
+  try { child = spawn(argv[0], argv.slice(1), { cwd: f.root, env: { PATH: path.dirname(process.execPath) + ':/usr/bin:/bin', HOME: '/nonexistent', LANG: 'C.UTF-8' }, stdio: ['ignore', channel ? channel.write : 'pipe', 'pipe'] }) }
+  catch (error) {
+    if (channel) for (const role of ['write', 'read']) if (channel[role] !== null) {
+      const fd = channel[role]; channel[role] = null
+      try { fs.closeSync(fd); channel.proof[role + '_closed_on_spawn_error'] = utc() }
+      catch (secondary) { context.unreaped = true; context.frameworkError('FIFO_SPAWN_CLOSE_UNKNOWN:' + role, secondary) }
+    }
+    context.setupIncomplete = true; context.retainRoots = true; throw setupFailure(error, 'FIFO_WRAPPER_SPAWN')
+  }
+  const resource = { pid: child.pid, argv, root: f.root, started_utc: utc(), stdout_channel: channel?.proof ?? { kind: 'ORIGINAL_NODE_CHANNEL' } }
+  context.processes.push(resource) // Before every later fallible observation.
+  const chunks = [], errors = [], phases = [], actions = [], owned = new Map()
+  let processProof
+  let exit, close, spawnError, own, observerError, watching = true, timedOut = false, swapped = null
+  const exitPromise = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve(exit) }))
+  const closePromise = new Promise(resolve => child.once('close', (code, signal) => { close = { code, signal }; resolve(close) }))
+  const spawnPromise = new Promise(resolve => child.once('error', error => { spawnError = errorRecord(error); resolve({ spawnError }) }))
+  if (channel) {
+    const fd = channel.write; channel.write = null // One close attempt; never retry a possibly reused fd.
+    try { fs.closeSync(fd); channel.proof.parent_write_closed_utc = utc() }
+    catch (error) { context.unreaped = true; context.frameworkError('FIFO_PARENT_WRITE_CLOSE_UNKNOWN', error) }
+  } else child.stdout.on('data', raw => chunks.push(Buffer.from(raw)))
+  child.stderr.on('data', raw => errors.push(Buffer.from(raw)))
+  const fifoDone = channel ? drainFifo(context, channel, chunks, channelMono() + 220000) : Promise.resolve(true)
+  const completed = Promise.all([closePromise, fifoDone])
+
+  const signalOwn = (pid, tick, signalName) => {
+    const row = identity(pid)
+    if (!row) { actions.push({ pid, signal: signalName, absence: true, utc: utc() }); return false }
+    if (row.start_ticks !== tick) throw new HarnessError('refuse signal: changed PID generation')
+    process.kill(pid, signalName); actions.push({ pid, signal: signalName, identity: row, utc: utc() }); return true
+  }
+  const observe = async () => {
+    while (watching) {
+      try {
+        const row = identity(child.pid)
+        if (row) {
+          const phase = row.argv.join('\0') === argv.join('\0') ? 'node' :
+            row.argv.length === 5 && row.argv[1] === '-I' && row.argv[2] === '-B' && row.argv[3].endsWith('/' + ADAPTER_PATH) ? 'python' :
+              channel && row.argv.length === 0 ? 'terminal_pending' : 'other'
+          if (channel && (phase === 'other' || (phase === 'node' && phases.some(item => item.phase === 'python')))) throw new HarnessError('unexpected live root phase')
+          if (phase === 'node' && !own) { own = row; owned.set(row.pid, row) }
+          if (own && row.start_ticks !== own.start_ticks) throw new HarnessError('exec changed PID generation')
+          if (!phases.length || phases.at(-1).phase !== phase || phases.at(-1).identity.argv.join('\0') !== row.argv.join('\0')) phases.push({ phase, identity: row, utc: utc() })
+          if (phase === 'python') {
+            const capsule = path.dirname(row.argv[4])
+            if (!/^\/tmp\/jcv-ci-capture-[A-Za-z0-9_-]+$/u.test(capsule) || fs.realpathSync(capsule) !== capsule || fs.lstatSync(capsule).uid !== process.getuid()) throw new HarnessError('passive exec capsule identity')
+            context.capsules.add(capsule); resource.capsule = capsule
+            if (f.mode === 'swap' && !swapped) {
+              const target = path.join(capsule, 'work', f.policy.groups[0].manifest_template.unit, 'raw/final/cases/fixture-golden/race-dir')
+              const links = []
+              for (const name of fs.readdirSync('/proc/' + child.pid + '/fd')) {
+                try { links.push({ fd: Number(name), path: fs.readlinkSync('/proc/' + child.pid + '/fd/' + name) }) }
+                catch (error) { if (!['ENOENT', 'ESRCH'].includes(error.code)) throw error }
+              }
+              if (links.some(link => link.path === target) && links.some(link => link.path === path.join(capsule, 'work'))) {
+                if (!own) throw new HarnessError('swap reached without original Node identity')
+                signalOwn(child.pid, own.start_ticks, 'SIGSTOP')
+                try {
+                  const until = Date.now() + 2000
+                  while (identity(child.pid)?.state !== 'T' && Date.now() < until) await delay(1)
+                  if (identity(child.pid)?.state !== 'T') throw new HarnessError('actual adapter STOP not observed')
+                  const entry = links.find(link => link.path === target)
+                  const held = fs.statSync('/proc/' + child.pid + '/fd/' + entry.fd)
+                  const before = fs.lstatSync(target)
+                  if (held.ino !== before.ino || held.dev !== before.dev) throw new HarnessError('target did not hold original directory')
+                  const retention = path.join(capsule, 'test-retention'); fs.mkdirSync(retention, { mode: 0o700 })
+                  const original = path.join(retention, 'race-original')
+                  fs.renameSync(target, original); fs.mkdirSync(target, { mode: before.mode & 0o777 })
+                  fs.copyFileSync(path.join(original, 'large.bin'), path.join(target, 'large.bin'))
+                  swapped = { target, original, passive_fds: links, held: { dev: held.dev, ino: held.ino },
+                    replacement: { dev: fs.lstatSync(target).dev, ino: fs.lstatSync(target).ino },
+                    original_sha256: sha(safeLocalFile(path.join(original, 'large.bin'))), utc: utc() }
+                  context.object('ancestor-swap.json', swapped)
+                } finally { signalOwn(child.pid, own.start_ticks, 'SIGCONT') }
+              }
+            }
+          }
+          if (owned.size) observeOwned(owned)
+          const liveFifo = () => ['node', 'python'].map(expectedPhase => channel.proof.observed_fd1.find(item =>
+            item.pid === row.pid && item.start_ticks === row.start_ticks && item.phase === expectedPhase &&
+            item.isFIFO && item.dev === channel.proof.identity.dev && item.ino === channel.proof.identity.ino))
+          const pendingFd = (kind, processRow, error, beforeIdentity, afterIdentity, afterError = null) => {
+            channel.proof.pending_fd1 ??= []
+            const prior = liveFifo()
+            const terminalAfter = afterIdentity === null || (afterIdentity &&
+              (['Z', 'X'].includes(afterIdentity.state) || afterIdentity.argv.length === 0))
+            const eligible = processRow.pid === child.pid && own && processRow.start_ticks === own.start_ticks &&
+              prior.every(Boolean) && !afterError && terminalAfter
+            const entry = { kind, pid: processRow.pid, start_ticks: processRow.start_ticks, phase,
+              error: error ? errorRecord(error) : null, identity_before: beforeIdentity, identity_after: afterIdentity,
+              identity_after_error: afterError ? errorRecord(afterError) : null, prior_live_fd1: prior,
+              eligible_terminal: Boolean(eligible), status: 'PENDING', utc: utc() }
+            channel.proof.pending_fd1.push(entry)
+            if (!eligible || afterError) throw new HarnessError('fd observation unknown before both live FIFO phases', { cause: error ?? afterError })
+          }
+          // Empty cmdline is neither a new live phase nor proof of absence.
+          // Keep it pending until actual wait, FIFO EOF and full H1 reap close.
+          const pendingRoot = channel && (phase === 'terminal_pending' || ['Z', 'X'].includes(row.state))
+          if (pendingRoot && !channel.proof.pending_fd1?.some(item => item.kind === 'EMPTY_OR_TERMINAL_ROOT')) {
+            let afterIdentity, afterError
+            try { afterIdentity = identity(child.pid) } catch (error) { afterError = error }
+            pendingFd('EMPTY_OR_TERMINAL_ROOT', row, null, row, afterIdentity, afterError)
+          }
+          if (channel) for (const processRow of owned.values()) {
+            if (pendingRoot && processRow.pid === row.pid && processRow.start_ticks === row.start_ticks) continue
+            const fdPhase = processRow.pid === child.pid ? phase : 'observed_descendant'
+            if (channel.proof.observed_fd1.some(item => item.pid === processRow.pid && item.phase === fdPhase && item.start_ticks === processRow.start_ticks)) continue
+            let beforeIdentity
+            try {
+              beforeIdentity = identity(processRow.pid)
+              if (!beforeIdentity || beforeIdentity.start_ticks !== processRow.start_ticks) throw new HarnessError('fd observation identity changed or unavailable')
+              const link = fs.readlinkSync('/proc/' + processRow.pid + '/fd/1'), info = fs.statSync('/proc/' + processRow.pid + '/fd/1')
+              const afterIdentity = identity(processRow.pid)
+              if (!afterIdentity || afterIdentity.start_ticks !== processRow.start_ticks) throw new HarnessError('fd observation generation not stable')
+              if (processRow.pid === child.pid && [beforeIdentity, afterIdentity].some(item =>
+                item.argv.join('\0') !== row.argv.join('\0') || ['Z', 'X'].includes(item.state))) throw new HarnessError('actual live fd phase was not stable')
+              channel.proof.observed_fd1.push({ pid: processRow.pid, start_ticks: processRow.start_ticks,
+                phase: fdPhase, link, identity_before: beforeIdentity, identity_after: afterIdentity,
+                dev: info.dev, ino: info.ino, mode: info.mode, isFIFO: info.isFIFO(), isSocket: info.isSocket(), utc: utc() })
+              if (processRow.pid === child.pid && (!info.isFIFO() || info.dev !== channel.proof.identity.dev || info.ino !== channel.proof.identity.ino)) throw new HarnessError('actual wrapper/adapter fd1 is not the own FIFO')
+            } catch (error) {
+              let afterIdentity, afterError
+              try { afterIdentity = identity(processRow.pid) } catch (secondary) { afterError = secondary }
+              pendingFd('FD_READ_UNKNOWN', processRow, error, beforeIdentity ?? processRow, afterIdentity, afterError)
+            }
+          }
+        }
+      } catch (error) { observerError = error; break }
+      await delay(2)
+    }
+  }
+  const observer = observe()
+  let runPrimary
+  try {
+    const settled = await bounded(Promise.race([completed, spawnPromise]), 180000)
+    if (!settled) {
+      timedOut = true; launchStopped = 'PARENT_WATCHDOG_UNKNOWN'; context.unreaped = true
+      if (own) signalOwn(child.pid, own.start_ticks, 'SIGTERM')
+      if (!await bounded(completed, 20000)) {
+        // Descendants first; let the actual Python reaper finish its waitpid.
+        for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGTERM')
+        await delay(2000)
+        for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGKILL')
+        if (!await bounded(completed, 10000) && own) signalOwn(child.pid, own.start_ticks, 'SIGKILL')
+        await bounded(completed, 5000)
+      }
+    }
+    await bounded(exitPromise, 1000)
+  } catch (error) { runPrimary = error; throw error }
+  finally {
+    if (channel) {
+      const settled = await bounded(fifoDone, 220000)
+      if (settled !== true || !channel.proof.eof) { context.unreaped = true; context.frameworkError('FIFO_EOF_UNPROVEN', new HarnessError('no true FIFO EOF')) }
+      if (channel.write !== null) {
+        try { fs.closeSync(channel.write); channel.write = null; channel.proof.parent_write_closed_utc = utc() }
+        catch (error) { context.unreaped = true; context.frameworkError('FIFO_WRITE_CLOSE_UNKNOWN', error) }
+      }
+    }
+    watching = false
+    try { await observer } catch (error) { context.frameworkError('OBSERVER_SETTLE', error) }
+    const residual = []
+    for (const row of owned.values()) {
+      try {
+        const current = identity(row.pid)
+        if (channel && row.pid === child.pid) {
+          channel.proof.terminal_after = { identity: current, exit, close, eof: channel.proof.eof, utc: utc() }
+        }
+        if (current?.start_ticks === row.start_ticks) residual.push(current)
+      }
+      catch (error) { residual.push({ pid: row.pid, unknown: String(error) }) }
+    }
+    resource.exit = exit; resource.close = close; resource.ended_utc = utc(); resource.residual = residual
+    if (observerError) context.frameworkError('OBSERVER', observerError)
+    processProof = { ...resource, own, phases, owned: [...owned.values()], actions,
+      spawnError, timedOut, observerError: observerError ? errorRecord(observerError) : null, primary: runPrimary ? errorRecord(runPrimary) : null,
+      C: f.C, T: expected.T, catalog_bytes: expected.raw.length, catalog_sha256: sha(expected.raw), root: f.root }
+    context.tryProof('PROCESS_SAVE', () => context.object('run-' + context.runs + '.process.json', processProof))
+    if (channel?.proof.pending_fd1?.length) context.tryProof('PENDING_FD_SAVE', () => context.object('run-' + context.runs + '.fd1-pending.json', channel.proof))
+    context.tryProof('STDOUT_SAVE', () => context.save('run-' + context.runs + '.stdout.bin', Buffer.concat(chunks)))
+    context.tryProof('STDERR_SAVE', () => context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors)))
+    context.runs++
+    if (!exit || !close || residual.length || timedOut || observerError) {
+      context.unreaped = true; launchStopped = 'OWNERSHIP_OR_OBSERVER_UNKNOWN'
+      // Never destroy/unref a pipe and claim cleanup. Retain every fixture and
+      // stop all later launches; a direct leader wait is not descendant reap.
+    }
+  }
+  if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
+  if (!own || !exit || !close || timedOut || observerError || spawnError || context.unreaped) throw new HarnessError('real wrapper identity/wait/census incomplete; UNKNOWN')
+  const raw = Buffer.concat(chunks), stderr = Buffer.concat(errors)
+  let decoded
+  try { decoded = decodeFrames(raw, expected.catalog) }
+  catch (error) { throw new HarnessError('actual wrapper frames invalid: ' + error.message) }
+  const handed = decoded.payloads.has('wrapper:handoff')
+  if (handed) {
+    const phase = phases.find(row => row.phase === 'python')
+    if (!phase || phase.identity.pid !== own.pid || phase.identity.start_ticks !== own.start_ticks) throw new HarnessError('true same-PID exec phase not observed')
+    const transfer = JSON.parse(decoded.payloads.get('wrapper:handoff'))
+    assert.equal(transfer.node.pid, own.pid); assert.equal(transfer.python.pid, own.pid)
+    assert.equal(transfer.node.start_ticks, own.start_ticks); assert.equal(transfer.python.start_ticks, own.start_ticks)
+  }
+  if (f.mode === 'swap' && !swapped) throw new HarnessError('real held-ancestor swap boundary NOT_REACHED')
+  const capsule = decoded.footer.artifact_root
+  if (capsule) {
+    context.capsules.add(capsule)
+    const exports = path.join(capsule, 'exports')
+    if (fs.existsSync(exports)) for (const name of fs.readdirSync(exports)) { if (context.tryProof('LOCAL_EXPORT_SAVE:' + name, () => context.save('local-exports/' + context.runs + '/' + name, safeLocalFile(path.join(exports, name))))) context.savedLocalExports++ }
+    for (const name of ['context.json', 'adapter.frames-prefix.jsonl', 'failure-ledger.json', 'terminal-footer.json', 'node-setup-failure.json', 'node-failure.frames.jsonl']) {
+      if (fs.existsSync(path.join(capsule, name))) context.tryProof('TERMINAL_SAVE:' + name, () => context.save('local-terminal/' + context.runs + '/' + name, safeLocalFile(path.join(capsule, name))))
+    }
+  }
+  const innerReaps = []
+  for (const group of decoded.footer.groups) {
+    context.tryProof('INNER_REAP_PROOF:' + group.group_id, () => {
+      try {
+        const framed = decoded.payloads.get(group.group_id + ':group-receipt')
+        const detail = JSON.parse(framed ?? safeLocalFile(path.join(capsule, 'exports', group.group_id + '.receipt.json')))
+        if (group.supervisor_status === null && !group.execution_unknown) return // Explicitly never launched.
+        const final = detail.supervisor?.finalizer
+        if (!final?.complete || final.residual?.length || final.unknown_adopted?.length || final.direct_results?.length !== 1 ||
+            !final.direct_results.every(row => row.waited === true && Number.isInteger(row.exit))) throw new HarnessError('inner reap proof incomplete')
+        innerReaps.push({ group_id: group.group_id, supervisor: detail.supervisor })
+      } catch (error) { context.unreaped = true; throw error }
+    })
+  }
+  for (const [key, data] of decoded.payloads) context.tryProof('INNER_SAVE:' + key, () => context.save('inner/' + context.runs + '/' + key.replace(':', '/') + '.bin', data))
+  if (channel?.proof.pending_fd1?.length) context.tryProof('PENDING_FD_RECONCILE', () => {
+    try {
+      const prior = ['node', 'python'].map(phase => channel.proof.observed_fd1.find(item =>
+        item.pid === own.pid && item.start_ticks === own.start_ticks && item.phase === phase && item.isFIFO &&
+        item.dev === channel.proof.identity.dev && item.ino === channel.proof.identity.ino))
+      const after = channel.proof.terminal_after
+      if (!handed || prior.some(item => !item) || !exit || !close || exit.code !== close.code || exit.signal !== close.signal ||
+          !channel.proof.eof || !after || after.identity !== null || resource.residual.length || !innerReaps.length) throw new HarnessError('terminal fd closure incomplete')
+      for (const pending of channel.proof.pending_fd1) {
+        if (!pending.eligible_terminal || pending.identity_after_error ||
+            (pending.identity_after && pending.identity_after.start_ticks !== own.start_ticks)) throw new HarnessError('pending fd identity not exact own generation')
+        const terminalAfter = pending.identity_after === null || (pending.identity_after &&
+          (['Z', 'X'].includes(pending.identity_after.state) || pending.identity_after.argv.length === 0))
+        if (!terminalAfter) throw new HarnessError('pending fd uncertainty occurred in an actual live phase')
+      }
+      for (const { supervisor } of innerReaps) {
+        const final = supervisor.finalizer
+        if (supervisor.subreaper !== true || supervisor.repository_census_unchanged !== true || supervisor.repository_pins_unchanged !== true ||
+            supervisor.unknown_adopted?.length || !final.complete || final.residual.length || final.unknown_adopted.length) throw new HarnessError('terminal H1 census incomplete')
+        const provenance = supervisor.groups.flatMap(group => group.provenance ?? [])
+        for (const result of [...final.direct_results, ...final.adopted_reaps]) {
+          const target = result.identity
+          if (!target || !owned.has(target.pid) || owned.get(target.pid).start_ticks !== String(target.start_ticks) ||
+              identity(target.pid) !== null || (result.waited !== true && result.waited !== target.pid && result.already_reaped !== true)) throw new HarnessError('terminal H1 wait/provenance identity incomplete')
+          if (!final.direct_results.includes(result) && !provenance.some(edge => edge.child.pid === target.pid && String(edge.child.start_ticks) === String(target.start_ticks))) throw new HarnessError('terminal adopted process lacks real provenance')
+        }
+      }
+      channel.proof.terminal_resolution = { status: 'CLOSED_TERMINAL_OBSERVATION', prior_live_fd1: prior,
+        after, h1_reap_groups: innerReaps.map(item => item.group_id), utc: utc() }
+      for (const pending of channel.proof.pending_fd1) pending.status = 'CLOSED_TERMINAL_OBSERVATION'
+    } catch (error) { context.unreaped = true; throw error }
+    finally { context.tryProof('RESOLVED_PROCESS_SAVE', () => context.object('run-' + (context.runs - 1) + '.process.json', processProof)) }
+  })
+  if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
+  return { raw, stderr, exit, ...decoded, catalog: expected.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
+}
+
+function receipt(result) { return JSON.parse(result.payloads.get('flow:group-receipt').toString()) }
+function ledger(result) { return JSON.parse(result.payloads.get('wrapper:failure-ledger').toString()) }
+function normal(result) {
+  try {
+  assert.equal(result.exit.code, 0); assert.equal(result.footer.complete, true)
+  const detail = receipt(result); assert.equal(detail.supervisor.finalizer.complete, true)
+  assert.deepEqual(detail.supervisor.finalizer.residual, []); assert.deepEqual(detail.supervisor.finalizer.unknown_adopted, [])
+  assert.equal(detail.supervisor.finalizer.direct_results.length, 1)
+  for (const direct of detail.supervisor.finalizer.direct_results) {
+    assert.equal(direct.waited, true); assert.equal(direct.exit, 0)
+    assert.ok(result.owned.some(row => row.pid === direct.identity.pid && row.start_ticks === String(direct.identity.start_ticks)), 'passive true capture PID/generation matches actual H1 waited child')
+    assert.equal(identity(direct.identity.pid), null)
+  }
+  const members = tarMembers(result.payloads.get('flow:safe-subset-gzip'))
+  const expected = JSON.parse(result.payloads.get('flow:safe-subset-manifest').toString())
+  assert.equal(members.size, expected.length)
+  for (const ref of expected) { const raw = members.get(ref.path); assert.ok(raw); assert.equal(raw.length, ref.bytes); assert.equal(sha(raw), ref.sha256); assert.equal(members.modes.get(ref.path), parseInt(ref.mode, 8)) }
+  const indexName = [...members.keys()].find(name => name.endsWith('/raw/final/cases/index.json'))
+  assert.ok(indexName)
+  const index = JSON.parse(members.get(indexName)); assert.equal(index.schema, 'podcast-conformance-case-index/v1')
+  assert.equal(index.cases.length, 1); assert.equal(index.cases[0].case_id, 'fixture-golden'); assert.equal(index.cases[0].status, 'PASS')
+  const casePrefix = indexName.slice(0, -'index.json'.length)
+  for (const ref of index.cases[0].evidence) { const raw = members.get(casePrefix + ref.path); assert.ok(raw); assert.equal(raw.length, ref.bytes); assert.equal(sha(raw), ref.sha256) }
+  for (const name of ['stdout.bin', 'stderr.bin']) {
+    const raw = members.get(indexName.replace('cases/index.json', name)); assert.ok(raw)
+    assert.equal(raw.length, detail.inner_outcome.streams[name].bytes); assert.equal(sha(raw), detail.inner_outcome.streams[name].sha256)
+  }
+  assert.equal(detail.inner_outcome.case_gate, true); assert.equal(detail.inner_outcome.pins_unchanged, true)
+  return { detail, members }
+  } catch (error) { throw new HarnessError('normal mechanism control failed: ' + error.message) }
+}
+
+function footerFailure(result, code) {
+  assert.equal(result.exit.code, 1); assert.equal(result.footer.complete, false)
+  assert.ok(ledger(result).some(row => row.code === code || row.detail?.message === code || row.detail?.code === code), code)
+}
+function commitMetadata(f, mutate) {
+  try {
+    mutate()
+    git(f.root, ['add', '--all']); git(f.root, ['commit', '-q', '-m', 'own adversarial T metadata subcase'])
+  } catch (error) { throw setupFailure(error, 'T_METADATA_SETUP') }
+}
+function changedManifest(f, mutate) {
+  commitMetadata(f, () => {
+    const name = path.join(f.root, f.manifestPath), manifest = JSON.parse(fs.readFileSync(name))
+    mutate(manifest)
+    const raw = json(manifest); fs.writeFileSync(name, raw)
+    const catalogName = path.join(f.root, CATALOG_PATH), catalog = JSON.parse(fs.readFileSync(catalogName))
+    catalog.groups[0].bytes = raw.length; catalog.groups[0].sha256 = sha(raw)
+    fs.writeFileSync(catalogName, json(catalog))
+  })
+}
+function encodedBlob(group, kind, raw) {
+  const common = { schema: 'podcast-ci-capture-frames/v1', group, kind, bytes: raw.length, sha256: sha(raw) }
+  const frames = [{ type: 'BEGIN', ...common }]
+  for (let offset = 0; offset < raw.length; offset += 24576) { const part = raw.subarray(offset, offset + 24576)
+    frames.push({ type: 'CHUNK', schema: common.schema, group, kind, offset, bytes: part.length, sha256: sha(part), base64: part.toString('base64') }) }
+  frames.push({ type: 'END', ...common }); return frames
+}
+
+const handlers = {
+  'CW-GOLDEN-REAL-CAPTURE': async c => {
+    const f = c.fixture(); const result = await run(c, f); const out = normal(result)
+    assert.equal(out.detail.inner_outcome.streams['stderr.bin'].bytes, 0)
+    const phases = result.phases.filter(row => ['node', 'python'].includes(row.phase))
+    assert.deepEqual(phases.map(row => row.phase), ['node', 'python'])
+    assert.equal(phases[0].identity.pid, phases[1].identity.pid)
+    assert.equal(phases[0].identity.start_ticks, phases[1].identity.start_ticks)
+  },
+  'CW-ZERO-STREAM': async c => { const { members } = normal(await run(c, c.fixture())); assert.ok([...members].some(([name, raw]) => name.endsWith('/empty-stderr.bin') && raw.length === 0)) },
+  'CW-CHECKOUT-PIN-DRIFT': async c => {
+    const f = c.fixture(); fs.appendFileSync(path.join(f.root, f.producer), '\n// real before drift\n')
+    const result = await run(c, f); assert.equal(result.exit.code, 1); assert.equal(result.footer.complete, false)
+    assert.ok(ledger(result).some(row => row.detail?.message?.startsWith('ACTUAL_CHECKOUT_PIN_DRIFT:')))
+    assert.deepEqual(result.footer.groups, [])
+    assert.ok(result.payloads.has('wrapper:failure-ledger'))
+  },
+  'CW-AFTER-PIN-DRIFT': async c => {
+    const result = await run(c, c.fixture('drift')); assert.equal(result.footer.complete, false)
+    assert.equal(result.footer.primary.code, 'SOURCE_PIN_DRIFT'); const detail = receipt(result)
+    assert.equal(detail.inner_outcome.pins_unchanged, false); assert.ok(result.payloads.get('flow:safe-subset-gzip').length)
+    const actual = await run(c, c.fixture('aftercheckout'))
+    footerFailure(actual, 'ACTUAL_CHECKOUT_AFTER')
+    assert.equal(receipt(actual).inner_outcome.pins_unchanged, true, 'private source unchanged; actual checkout after check must catch it')
+    const proof = JSON.parse(actual.payloads.get('wrapper:actual-checkout'))
+    assert.equal(proof.unchanged, false); assert.ok(proof.errors.length)
+  },
+  'CW-UNSAFE-RAW': async c => {
+    const result = await run(c, c.fixture('unsafe')); assert.equal(result.footer.complete, false); assert.equal(result.footer.export_incomplete, true)
+    const detail = receipt(result); assert.ok(detail.refused.some(row => row.path.endsWith('unsafe-link')))
+    assert.ok(detail.refused.some(row => row.path.endsWith('unsafe-fifo'))); assert.ok(detail.refused.some(row => row.path.endsWith('unsafe-hardlink')))
+    const members = tarMembers(result.payloads.get('flow:safe-subset-gzip')); assert.ok([...members.keys()].some(name => name.endsWith('/stdout.bin')))
+    assert.ok(![...members.keys()].some(name => /unsafe-(link|fifo|hardlink)$/u.test(name)))
+    const raced = await run(c, c.fixture('swap'))
+    assert.ok(raced.swapped, 'passive held-FD boundary, STOP/swap/CONT actually reached')
+    assert.notEqual(raced.swapped.held.ino, raced.swapped.replacement.ino)
+    assert.equal(raced.footer.complete, false); assert.equal(raced.footer.export_incomplete, true)
+    assert.ok(receipt(raced).refused.some(row => /ANCESTOR_|GENERATION_DRIFT/u.test(JSON.stringify(row))))
+    const safe = tarMembers(raced.payloads.get('flow:safe-subset-gzip'))
+    assert.ok(![...safe.keys()].some(name => name.endsWith('/race-dir/large.bin')), 'no sampled member through substituted ancestor escapes')
+  },
+  'CW-PRIMARY-SECONDARY': async c => {
+    const result = await run(c, c.fixture('primary')); assert.equal(result.footer.primary.code, 'SUITE_EXIT')
+    const failures = ledger(result); assert.equal(failures[0].detail.exit, 7)
+    assert.ok(failures.some(row => row.code === 'CANONICAL_EXPORT')); assert.equal(result.footer.complete, false)
+    assert.equal(receipt(result).inner_outcome.returncode, 7)
+    assert.ok(result.payloads.get('flow:safe-subset-gzip').length, 'safe raw survives original exit7 and export secondary')
+  },
+  'CW-OWN-GRANDCHILD-TERM-PIPE': async c => {
+    const { detail, members } = normal(await run(c, c.fixture('grandchild')))
+    const reaps = detail.supervisor.finalizer.adopted_reaps
+    assert.ok(reaps.some(row => row.waited === row.identity.pid && row.status !== undefined), 'actual waitpid of observed descendant')
+    assert.ok(detail.supervisor.finalizer.actions.some(row => row.phase === 'kill' && row.detail.sent.length))
+    const escaped = [...members].find(([name]) => name.endsWith('/escaped.json')); assert.ok(escaped)
+    const witness = JSON.parse(escaped[1]); assert.equal(witness.pipe_inherited, true); assert.equal(witness.ignoreTERM, true)
+    assert.equal(identity(witness.pid), null, 'actual escaped leaf gone, not a boolean receipt')
+    const timeout = await run(c, c.fixture('timeout-two')); assert.equal(timeout.footer.complete, false)
+    assert.equal(receipt(timeout).supervisor.finalizer.complete, true); assert.equal(timeout.footer.execution_unknown, true)
+    assert.deepEqual(timeout.footer.groups.map(row => row.group_id), ['flow'])
+    assert.ok(!fs.existsSync(path.join(timeout.footer.artifact_root, 'work/podcast/review/ci-mechanism/flow-next/final.intent.json')))
+    assert.ok(!timeout.process.residual.length)
+  },
+  'CW-FOREIGN-PRESERVED': async c => {
+    const child = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' })
+    const resource = { pid: child.pid, argv: [process.execPath, '-e', 'setInterval(()=>{},1000)'], foreign: true, started_utc: utc() }
+    c.processes.push(resource)
+    child.once('error', error => { resource.error = String(error) })
+    const closed = new Promise(resolve => child.once('close', (code, signal) => { resource.close = { code, signal }; resolve(resource.close) })); let own
+    try {
+      for (let at = 0; at < 100 && !own; at++) { own = identity(child.pid); if (!own) await delay(5) }
+      normal(await run(c, c.fixture())); assert.ok(own); assert.equal(identity(child.pid)?.start_ticks, own.start_ticks)
+    } finally {
+      const now = identity(child.pid)
+      if (now && own?.start_ticks === now.start_ticks) child.kill('SIGKILL')
+      if (!await bounded(closed, 7000)) { c.unreaped = true; launchStopped = 'FOREIGN_FIXTURE_REAP_UNKNOWN' }
+      c.object('foreign.json', { own, after: identity(child.pid), fixture_only_cleanup: true, resource })
+    }
+  },
+  'CW-T-METADATA-ONLY': async c => {
+    const deep = c.fixture(); normal(await run(c, deep))
+    const parent = fs.mkdtempSync('/tmp/ci-wrapper-shallow-'); c.extraRoots.add(parent)
+    const shallowRoot = path.join(parent, 'checkout')
+    git(parent, ['clone', '-q', '--depth=1', '--no-local', 'file://' + deep.root, shallowRoot])
+    const shallow = { ...deep, root: shallowRoot }
+    assert.equal(git(shallowRoot, ['rev-parse', '--is-shallow-repository']), 'true')
+    assert.equal(git(shallowRoot, ['rev-list', '--count', '--all']), '1')
+    const missingBefore = spawnSync('/usr/bin/git', ['-C', shallowRoot, 'cat-file', '-e', deep.C], { timeout: 5000 })
+    assert.notEqual(missingBefore.status, 0)
+    normal(await run(c, shallow))
+    const missingAfter = spawnSync('/usr/bin/git', ['-C', shallowRoot, 'cat-file', '-e', deep.C], { timeout: 5000 })
+    assert.notEqual(missingAfter.status, 0, 'source capsule only imports into private ODB')
+    const source = c.fixture()
+    commitMetadata(source, () => fs.appendFileSync(path.join(source.root, source.producer), '\n// disallowed T source\n'))
+    footerFailure(await run(c, source), 'CI_WRAPPER_T_SOURCE_DELTA')
+    const unlisted = c.fixture()
+    commitMetadata(unlisted, () => write(unlisted.root, 'podcast/ci/unlisted.json', json({ not_approved: true })))
+    footerFailure(await run(c, unlisted), 'CI_WRAPPER_T_SOURCE_DELTA')
+    const selector = c.fixture()
+    changedManifest(selector, manifest => { manifest.dev_tests = [SELF]; manifest.final_tests = [SELF] })
+    footerFailure(await run(c, selector), 'MANIFEST_POLICY_DRIFT')
+    const expected = c.fixture()
+    changedManifest(expected, manifest => { manifest.required_cases = ['forged-expected']; manifest.golden_case_ids = ['forged-expected'] })
+    footerFailure(await run(c, expected), 'MANIFEST_POLICY_DRIFT')
+  },
+  'CW-HASH-MISMATCH': async c => {
+    const result = await run(c, c.fixture('hash')); const detail = receipt(result)
+    assert.match(detail.inner_outcome.case_error, /EVIDENCE_HASH/u); assert.equal(detail.inner_outcome.returncode, 0)
+    assert.equal(result.footer.primary.code, 'CASE_PROOF_REJECT'); assert.equal(result.footer.complete, false)
+  },
+  'CW-FRAME-TRUNCATION': async c => {
+    const result = await run(c, c.fixture()); normal(result)
+    const lines = result.raw.toString().trimEnd().split('\n').map(line => JSON.parse(line))
+    const encode = rows => Buffer.from(rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+    const rejects = (raw, code) => assert.throws(() => decodeFrames(raw, result.catalog), error => error.code === code)
+    rejects(result.raw.subarray(0, -1), 'CI_WRAPPER_FRAME_TRUNCATED')
+    rejects(encode(lines.slice(0, -1)), 'CI_WRAPPER_FRAME_TRUNCATED')
+    rejects(encode([lines.at(-1)]), 'CI_WRAPPER_REQUIRED_FRAME')
+    const at = lines.findIndex(row => row.type === 'CHUNK')
+    const offset = structuredClone(lines); offset[at].offset++
+    rejects(encode(offset), 'CI_WRAPPER_FRAME_OFFSET')
+    const changed = structuredClone(lines), bytes = Buffer.from(changed[at].base64, 'base64'); bytes[0] ^= 1; changed[at].base64 = bytes.toString('base64')
+    rejects(encode(changed), 'CI_WRAPPER_FRAME_CHUNK_HASH')
+    const blocks = []; let begin = 0
+    for (let index = 0; index < lines.length; index++) if (lines[index].type === 'END') { blocks.push(lines.slice(begin, index + 1)); begin = index + 1 }
+    rejects(encode([...blocks[0], ...blocks[0], ...blocks.slice(1).flat(), lines.at(-1)]), 'CI_WRAPPER_FRAME_DUPLICATE')
+    rejects(encode([...blocks[1], ...blocks[0], ...blocks.slice(2).flat(), lines.at(-1)]), 'CI_WRAPPER_FRAME_ORDER')
+    const missing = blocks.filter(block => block[0].group !== 'flow')
+    rejects(encode([...missing.flat(), lines.at(-1)]), 'CI_WRAPPER_GROUP_FRAME_HASH')
+    const forged = structuredClone(lines); forged.at(-1).groups[0].group_id = 'forged-group'
+    rejects(encode(forged), 'CI_WRAPPER_GROUP_SET')
+    const receiptBlock = blocks.findIndex(block => block[0].group === 'flow' && block[0].kind === 'group-receipt')
+    const changedReceipt = JSON.parse(result.payloads.get('flow:group-receipt')); changedReceipt.supervisor_status = 99
+    const tampered = [...blocks.slice(0, receiptBlock).flat(), ...encodedBlob('flow', 'group-receipt', json(changedReceipt)), ...blocks.slice(receiptBlock + 1).flat(), lines.at(-1)]
+    rejects(encode(tampered), 'CI_WRAPPER_GROUP_FRAME_HASH')
+    c.object('decoder-corruptions.json', { variants: ['truncatedLF', 'missingFooter', 'emptyGreenFooter', 'offset', 'changedBytes', 'duplicate', 'reorder', 'missingGroupPayload', 'forgedGroup', 'changedReceipt'], all_actual_positive_first: true })
+  },
+  'CW-EXPORT-BOUND': async c => {
+    const result = await run(c, c.fixture('cap')); assert.equal(result.footer.complete, false); assert.equal(result.footer.export_incomplete, true)
+    assert.ok(ledger(result).some(row => row.detail?.message === 'ENCODED_EXPORT_CAP'))
+    assert.ok(result.raw.length <= 16384)
+    assert.ok(c.savedLocalExports > 0, 'full available local archive remains when outward frames exceed bound')
+  },
+}
+
+function publishCaseIndex(file, value, caseId) {
+  const raw = json(value), pending = file + '.' + caseId + '.pending'
+  const fd = fs.openSync(pending, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600)
+  let primary
+  try { fs.writeFileSync(fd, raw); fs.fsyncSync(fd) }
+  catch (error) { primary = error; throw error }
+  finally { try { fs.closeSync(fd) } catch (error) { if (primary) (primary.secondary ??= []).push(String(error)); else throw error } }
+  fs.renameSync(pending, file)
+  const parent = fs.openSync(path.dirname(file), fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW)
+  let parentPrimary
+  try { fs.fsyncSync(parent) } catch (error) { parentPrimary = error; throw error }
+  finally { try { fs.closeSync(parent) } catch (error) { if (parentPrimary) (parentPrimary.secondary ??= []).push(String(error)); else throw error } }
+  if (!safeLocalFile(file, 33554432).equals(raw)) throw new HarnessError('case index readback drift')
+}
+
+for (const id of IDS) test(id, { concurrency: false }, async () => {
+  const proof = process.env.PODCAST_NATIVE_PROOF_ROOT
+  if (!proof || !path.isAbsolute(proof)) throw new HarnessError('Root absolute proof root required')
+  const directory = path.join(proof, id)
+  try { fs.mkdirSync(directory, { mode: 0o700 }) }
+  catch (error) { throw setupFailure(error, 'CASE_PROOF_DIRECTORY_SETUP') }
+  const artifacts = new Set()
+  const context = { runs: 0, capsules: new Set(), extraRoots: new Set(), processes: [], savedLocalExports: 0,
+    proofErrors: [], retainRoots: false, proofIncomplete: false, setupIncomplete: false,
+    fixture(mode) {
+      try { return fixture(mode, root => this.extraRoots.add(root)) }
+      catch (error) { this.setupIncomplete = true; this.retainRoots = true; throw error }
+    },
+    save(relative, bytes) { write(directory, relative, bytes, 0o600); artifacts.add(relative) },
+    object(relative, value) { this.save(relative, json(value)) },
+    frameworkError(phase, error) {
+      this.proofErrors.push({ phase, error: errorRecord(error) }); this.firstFrameworkError ??= error
+      this.proofIncomplete = true; this.retainRoots = true
+      launchStopped ??= phase + ': ' + (error.message ?? String(error))
+    },
+    tryProof(phase, action) {
+      try { action(); return true } catch (error) { this.frameworkError(phase, error); return false }
+    } }
+  let primary; let status = 'PASS'
+  const cleanup = [], secondary = []
+  try {
+    if (launchStopped) throw new HarnessError('GLOBAL_LAUNCH_STOP: ' + launchStopped)
+    await handlers[id](context)
+  } catch (error) {
+    primary = error
+    status = error instanceof HarnessError || nativeIO.has(error.code) || context.proofIncomplete || context.setupIncomplete || IDS.slice(0, 2).includes(id) ? 'HARNESS_ERROR' : 'EXPECTED_RED'
+    if (status === 'HARNESS_ERROR') { context.retainRoots = true; launchStopped ??= error.message }
+  } finally {
+    for (const resource of context.processes) if (!resource.close) context.unreaped = true
+    if (context.unreaped || context.proofIncomplete || context.setupIncomplete) {
+      status = 'HARNESS_ERROR'; context.retainRoots = true; launchStopped ??= 'PROOF_SETUP_OR_REAP_INCOMPLETE'
+    }
+    const roots = [...new Set([...context.extraRoots, ...context.capsules])]
+    // Cold proof and the pre-cleanup operation are sealed BEFORE any root can
+    // be removed. A process save error cannot skip either original stream.
+    context.tryProof('OPERATION_SAVE', () => context.object('operation.json', {
+      case_id: id, status, phase: 'BEFORE_CLEANUP', pid: process.pid, argv: process.argv, utc: utc(),
+      cleanup_plan: roots.map(root => ({ root, retained: context.retainRoots, reason: context.retainRoots ? 'PROOF_SETUP_OR_REAP_INCOMPLETE' : 'REMOVE_ONLY_AFTER_PROOF_SEAL' })),
+      primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors,
+      global_launch_stop: launchStopped, processes: context.processes, channel_resources: context.channelResources ?? [],
+      source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
+        locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } }))
+    if (context.proofErrors.length) context.tryProof('IO_FAILURES_SAVE', () => context.object('proof-errors.json', {
+      primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors }))
+    context.tryProof('INVENTORY_SAVE', () => context.object('inventory.json', { files: [...artifacts].sort() }))
+    const evidence = []
+    for (const name of [...artifacts].sort()) {
+      context.tryProof('PROOF_READBACK:' + name, () => {
+        const raw = safeLocalFile(path.join(directory, name))
+        evidence.push({ path: id + '/' + name, bytes: raw.length, sha256: sha(raw) })
+      })
+    }
+    if (context.proofIncomplete) { status = 'HARNESS_ERROR'; context.retainRoots = true }
+    const indexFile = path.join(proof, 'index.json')
+    let index, indexSealed = false
+    context.tryProof('INDEX_SEAL', () => {
+      index = fs.existsSync(indexFile) ? JSON.parse(safeLocalFile(indexFile, 33554432)) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
+      if (index.schema !== 'podcast-conformance-case-index/v1' || index.cases.some(row => row.case_id === id)) throw new HarnessError('index schema or duplicate')
+      index.cases.push({ case_id: id, status, evidence }); publishCaseIndex(indexFile, index, id)
+      indexSealed = true
+    })
+    if (context.proofIncomplete || !indexSealed) { status = 'HARNESS_ERROR'; context.retainRoots = true }
+    for (const root of roots) {
+      if (context.retainRoots || context.unreaped) { cleanup.push({ root, retained: 'PROOF_SETUP_OR_REAP_INCOMPLETE' }); continue }
+      try { fs.rmSync(root, { recursive: true }); cleanup.push({ root, removed: true }) }
+      catch (error) {
+        status = 'HARNESS_ERROR'; context.retainRoots = true; context.frameworkError('FIXTURE_CLEANUP', error)
+        cleanup.push({ root, retained: true, error: errorRecord(error) })
+      }
+    }
+    // After a cleanup failure all remaining scenes are retained. The already
+    // sealed raw copies stay available; updating only the case status cannot
+    // disguise cleanup failure as a PASS.
+    if (index?.cases.some(row => row.case_id === id) && status !== index.cases.find(row => row.case_id === id).status) {
+      context.tryProof('INDEX_FAILURE_STATUS', () => {
+        index.cases.find(row => row.case_id === id).status = status
+        publishCaseIndex(indexFile, index, id + '-failure')
+      })
+    }
+    if (status === 'HARNESS_ERROR' || context.proofIncomplete) {
+      status = 'HARNESS_ERROR'; launchStopped ??= 'HARNESS_OR_CLEANUP_FAILED'
+      process.stderr.write(JSON.stringify({ schema: 'ci-wrapper-harness-failure/v1', case_id: id,
+        primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors, cleanup,
+        retained_roots: roots.filter(root => cleanup.some(row => row.root === root && row.retained)) }) + '\n')
+    }
+  }
+  if (primary) throw primary
+  if (status !== 'PASS') throw new HarnessError('proof/setup/cleanup incomplete', { cause: context.firstFrameworkError })
+})
+
+```
+
+## 真H1 GitHub窄證
+```json
+{
+  "utc": "2026-10-27 13:25:07 UTC",
+  "repo": {
+    "id": "1408213190",
+    "name": "jcv-podcast",
+    "owner": {
+      "login": "qw2811569",
+      "id": 46075776,
+      "type": "User",
+      "avatar_url": "https://avatars.githubusercontent.com/u/46075776?v=4",
+      "url": "https://api.github.com/users/qw2811569"
+    },
+    "repository_full_name": "qw2811569/jcv-podcast",
+    "permissions": {
+      "admin": true,
+      "maintain": true,
+      "pull": true,
+      "push": true,
+      "triage": true
+    },
+    "allow_auto_merge": false,
+    "allow_merge_commit": true,
+    "allow_rebase_merge": true,
+    "allow_squash_merge": true,
+    "allow_update_branch": false,
+    "clone_url": "https://github.com/qw2811569/jcv-podcast.git",
+    "size": 333740,
+    "default_branch": "migration/podcast-standalone-20261007",
+    "git_commits_url": "https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}",
+    "git_refs_url": "https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}",
+    "git_url": "git://github.com/qw2811569/jcv-podcast.git",
+    "master_branch": null,
+    "visibility": "private",
+    "archived": false,
+    "is_code_search_indexed": null
+  },
+  "h1_latest_jobs": {
+    "jobs": [
+      {
+        "id": 121801950854,
+        "name": "native supplemental groups",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 40388198750,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Identify native checkout and runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify focused supervisor contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run complete named supplemental groups",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "Fresh native GitHub read-only; H1 only; no required4/H2/final integrated acceptance."
+}
+
+```
+不以此代本Source接受、new final、required4/H2或native/formal。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_ci-helper-final-only-source-20261027

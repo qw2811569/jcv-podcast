@@ -1,0 +1,2 @@
+│› [READY] Execute owner╭Details: Execute owner-extra source/test task  • 8%───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮                       │
+↑/↓: Move  r: Refresh  Enter: Open  a: Apply (disabled)  o : Set Env  n : New Task  q: Quit

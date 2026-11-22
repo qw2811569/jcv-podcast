@@ -1,0 +1,44 @@
+diff --git a/podcast/tools/run-podcast-delivery-job.test.mjs b/podcast/tools/run-podcast-delivery-job.test.mjs
+index 4510350df59e34f0dc31ed6bf3657e1a3723bd25..4e3101c0352c3a110ac5969097628ebb67c49595 100644
+--- a/podcast/tools/run-podcast-delivery-job.test.mjs
++++ b/podcast/tools/run-podcast-delivery-job.test.mjs
+@@ -407,7 +407,7 @@
+   f.options.runner = async (file, args, options) => {
+     if (!failed && file === '/bin/bash' && path.basename(args.at(-1)) === 'codex-1.md') {
+       failed = true; f.activity.models++
+-      options.onSpawn({ pid: 73002, pgid: 73002 })
++      options.startGuard(() => options.onSpawn({ pid: 73002, pgid: 73002 }))
+       return { code: 124, pid: 73002, pgid: 73002, group_gone: false }
+     }
+     return original(file, args, options)
+@@ -972,6 +972,30 @@
+   assert.throws(() => adoptDelivery(f.root, f.ep, p), /ADOPTION_DRIFT/u)
+   assert.equal(fs.readFileSync(path.join(f.root, f.ep, 'draft.md'), 'utf8'), 'owner edit')
+ })
++test('F25 adoption takes a fresh source leaf for every canonical target and stops after bound-source drift', t => {
++  const f = fixture(t)
++  for (const name of ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']) {
++    f.write(`${f.job}/proposal-1/${name}`, `candidate ${name}`)
++  }
++  const proposal = deliveryProposal(f.root, f.ep, `${f.job}/proposal-1`)
++  let leaves = 0
++  const sourceError = Object.assign(new Error('CALENDAR_SOURCE_BINDING_DRIFT'), { code: 'BINDING_DRIFT', critical: true })
++  assert.throws(() => adoptDelivery(f.root, f.ep, proposal, { sourceEffect: effect => {
++    leaves += 1
++    if (leaves === 2) throw sourceError
++    return effect()
++  } }), error => error === sourceError)
++  assert.equal(leaves, 2)
++  const adopted = Object.entries(proposal).filter(([name, item]) => {
++    const file = path.join(f.root, f.ep, name)
++    return fs.existsSync(file) && sha256(fs.readFileSync(file)) === item.after
++  })
++  assert.equal(adopted.length, 1, '第一個合法 effect 保留；漂移後第二個及後續 target 零寫入')
++  for (const [name, item] of Object.entries(proposal).slice(1)) {
++    const file = path.join(f.root, f.ep, name)
++    assert.ok(!fs.existsSync(file) || sha256(fs.readFileSync(file)) !== item.after, name)
++  }
++})
+ test('real recording-ready gate rejects underspecified fixture despite model ACCEPT; no Notion write', async t => {
+   const f = fixture(t)
+   const stub = f.options.runner

@@ -1,0 +1,3017 @@
+TAP version 13
+# Subtest: current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+not ok 1 - current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+  ---
+  duration_ms: 172.245617
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:69:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:71:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+not ok 2 - negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+  ---
+  duration_ms: 156.849113
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED status 只能是 READY 或 RECORDING_DATA_READY_RELEASE_BLOCKED/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:84:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+not ok 3 - negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+  ---
+  duration_ms: 151.43785
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED started_at Asia\/Taipei 日期漂移：active air_date=2026-09-02 witness=2026-09-01/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:90:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+not ok 4 - negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+  ---
+  duration_ms: 156.190052
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED recording_lane_exit_code 只能是 0 或 3/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:99:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+not ok 5 - negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+  ---
+  duration_ms: 159.050347
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:102:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED exit_code 必須是 0/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:110:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+not ok 6 - negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+  ---
+  duration_ms: 162.143191
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED schema_version/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:116:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：CLI episode 必須等於 registry active_episode
+not ok 7 - negative：CLI episode 必須等於 registry active_episode
+  ---
+  duration_ms: 171.022429
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /POST_CLOSE_WITNESS_BLOCKED 只允許 active_episode：requested=ep52 active=ep51/u. Input:
+    
+    'file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373\n' +
+      '      for await (const chunk of process.stdin) chunks.push(chunk)\n' +
+      '          ^^^^^\n' +
+      '\n' +
+      'SyntaxError: Unexpected reserved word\n' +
+      '    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n' +
+      '    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)\n' +
+      '    at #translate (node:internal/modules/esm/loader:546:20)\n' +
+      '    at afterLoad (node:internal/modules/esm/loader:596:29)\n' +
+      '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)\n' +
+      '    at #createModuleJob (node:internal/modules/esm/loader:624:36)\n' +
+      '    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)\n' +
+      '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)\n' +
+      '    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)\n' +
+      '\n' +
+      'Node.js v22.22.2\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:130:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bound writer publishes raw bytes to each fixed target with an own calendar companion
+not ok 8 - bound writer publishes raw bytes to each fixed target with an own calendar companion
+  ---
+  duration_ms: 291.145727
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:166:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.mjs:373
+          for await (const chunk of process.stdin) chunks.push(chunk)
+              ^^^^^
+    
+    SyntaxError: Unexpected reserved word
+        at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+        at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+        at #translate (node:internal/modules/esm/loader:546:20)
+        at afterLoad (node:internal/modules/esm/loader:596:29)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+        at #createModuleJob (node:internal/modules/esm/loader:624:36)
+        at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    
+    Node.js v22.22.2
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    #translate (node:internal/modules/esm/loader:546:20)
+    afterLoad (node:internal/modules/esm/loader:596:29)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:170:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bound writer source drift is critical and causes zero next-target mutation
+not ok 9 - bound writer source drift is critical and causes zero next-target mutation
+  ---
+  duration_ms: 230.10023
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:185:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-post-close-witness.test.mjs:189:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: real producer shells: overlapping second does no work; failure releases OS lock for third
+not ok 10 - real producer shells: overlapping second does no work; failure releases OS lock for third
+  ---
+  duration_ms: 142.52224
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-producer-lock.test.mjs:130:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    first shell exited before collector: 2
+    /tmp/post-close-os-lock-HGHHDz/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-os-lock-HGHHDz/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    waitForCollector (file:///workspace/jcv-podcast/podcast/tools/post-close-producer-lock.test.mjs:110:30)
+    async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-producer-lock.test.mjs:133:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: producer lock symlink is rejected without touching witness or target
+ok 11 - producer lock symlink is rejected without touching witness or target
+  ---
+  duration_ms: 48.284344
+  type: 'test'
+  ...
+# Subtest: producer lock directory is rejected without touching witness or target
+ok 12 - producer lock directory is rejected without touching witness or target
+  ---
+  duration_ms: 47.939893
+  type: 'test'
+  ...
+# Subtest: consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence
+ok 13 - consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence
+  ---
+  duration_ms: 519.349961
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=0 不改錄音結果
+not ok 14 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=0 不改錄音結果
+  ---
+  duration_ms: 127.382812
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:270:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-I7Js7C/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-I7Js7C/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:272:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=9/check=-1 不改錄音結果
+not ok 15 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=9/check=-1 不改錄音結果
+  ---
+  duration_ms: 118.360439
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:270:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-oaqXIr/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-oaqXIr/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:272:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=8 不改錄音結果
+not ok 16 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=8 不改錄音結果
+  ---
+  duration_ms: 121.720447
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:270:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-cdMJFM/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-cdMJFM/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:272:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first：renderer 一次都沒被呼叫，release lane 也沒有
+not ok 17 - EP53 週三 raw-first：renderer 一次都沒被呼叫，release lane 也沒有
+  ---
+  duration_ms: 124.487096
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:317:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-UB62Ge/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-UB62Ge/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:319:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first：交接後 witness bytes 不再變動（brief 綁的 SHA 不會當場失效）
+not ok 18 - EP53 週三 raw-first：交接後 witness bytes 不再變動（brief 綁的 SHA 不會當場失效）
+  ---
+  duration_ms: 124.632236
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:330:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-gm4ygU/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-gm4ygU/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:332:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first negative：原料 checker 紅就停在原地，不寫 READY、不交接
+not ok 19 - EP53 週三 raw-first negative：原料 checker 紅就停在原地，不寫 READY、不交接
+  ---
+  duration_ms: 125.560383
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:337:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-seaBSY/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-seaBSY/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:346:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta
+not ok 20 - EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta
+  ---
+  duration_ms: 119.567374
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:359:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:362:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP59 週三 raw-first：已驗 late-start 取代 preclose/postclose，canonical market／sector／scorecard 仍照常跑
+not ok 21 - EP59 週三 raw-first：已驗 late-start 取代 preclose/postclose，canonical market／sector／scorecard 仍照常跑
+  ---
+  duration_ms: 119.805352
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:369:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-2I7HbQ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-2I7HbQ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:377:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP59 late-start negative：與 preclose 同時存在時停止，不混用候選底
+not ok 22 - EP59 late-start negative：與 preclose 同時存在時停止，不混用候選底
+  ---
+  duration_ms: 124.243821
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:397:3'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'phase')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:405:28)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP59 late-start negative：與 postclose 同時存在時停止，不混用候選底
+not ok 23 - EP59 late-start negative：與 postclose 同時存在時停止，不混用候選底
+  ---
+  duration_ms: 127.681518
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:397:3'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'phase')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:405:28)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness
+not ok 24 - EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness
+  ---
+  duration_ms: 120.936937
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:417:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-n0rW4U/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-n0rW4U/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:425:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接
+not ok 25 - EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接
+  ---
+  duration_ms: 124.284102
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:440:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /RETRY_BLOCKED episode=ep59 mode=handoff-retry phase=editorial-intake-provenance-conflict exit=2/u. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:452:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first：canonical 已存在就跳過重抓，但 checker 一次都不准省
+not ok 26 - EP53 週三 raw-first：canonical 已存在就跳過重抓，但 checker 一次都不准省
+  ---
+  duration_ms: 124.877018
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:469:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-mJFiTN/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-mJFiTN/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:474:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 週三 raw-first negative：既有 canonical 壞掉時 BLOCK，不得交接
+not ok 27 - EP53 週三 raw-first negative：既有 canonical 壞掉時 BLOCK，不得交接
+  ---
+  duration_ms: 118.829
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:495:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-n5nYvx/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-n5nYvx/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:502:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 recording、不碰 witness
+not ok 28 - 重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 recording、不碰 witness
+  ---
+  duration_ms: 123.490368
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:534:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-T1b7XY/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-T1b7XY/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:536:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes
+not ok 29 - 重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes
+  ---
+  duration_ms: 114.973403
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:555:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-HtgbbC/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-HtgbbC/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:559:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試 negative：既有 canonical 壞掉時 BLOCK，且保留舊 witness bytes
+not ok 30 - 重試 negative：既有 canonical 壞掉時 BLOCK，且保留舊 witness bytes
+  ---
+  duration_ms: 119.274054
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:570:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Qb530M/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Qb530M/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:574:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試：交接失敗過但沒人消費 staged 時，補跑交接；仍不重抓、不改 witness
+not ok 31 - 重試：交接失敗過但沒人消費 staged 時，補跑交接；仍不重抓、不改 witness
+  ---
+  duration_ms: 120.279484
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:583:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Lwerx3/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Lwerx3/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:590:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試 negative：staged 產出已存在但交接沒成功時停下，不在消費者背後重建 brief
+not ok 32 - 重試 negative：staged 產出已存在但交接沒成功時停下，不在消費者背後重建 brief
+  ---
+  duration_ms: 117.703284
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:607:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-qAp7nZ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-qAp7nZ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:617:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試：brief 已落地、交接收據完全缺失（process 死在寫 receipt 之前）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+not ok 33 - 重試：brief 已落地、交接收據完全缺失（process 死在寫 receipt 之前）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+  ---
+  duration_ms: 118.589191
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:639:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Ru36DP/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Ru36DP/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:650:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試：brief 已落地、交接收據是 BLOCKED（prepare 或 check 失敗，但 brief 已寫出）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+not ok 34 - 重試：brief 已落地、交接收據是 BLOCKED（prepare 或 check 失敗，但 brief 已寫出）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+  ---
+  duration_ms: 116.640251
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:639:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-B9xDSe/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-B9xDSe/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:650:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試 negative：brief 已落地但與 current 來源漂移（receipt 缺失）時 BLOCK，不得補跑 prepare
+not ok 35 - 重試 negative：brief 已落地但與 current 來源漂移（receipt 缺失）時 BLOCK，不得補跑 prepare
+  ---
+  duration_ms: 116.667575
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:668:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-kHTA5P/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-kHTA5P/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:677:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: brief symlink present 與 current witness：保留連結並擋下，不視為可補建
+not ok 36 - brief symlink present 與 current witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 122.410441
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:690:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-JIq6Jt/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-JIq6Jt/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:698:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: brief symlink dangling 與 current witness：保留連結並擋下，不視為可補建
+not ok 37 - brief symlink dangling 與 current witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 117.591666
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:690:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-NgfFNt/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-NgfFNt/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:698:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: brief symlink present 與 missing witness：保留連結並擋下，不視為可補建
+not ok 38 - brief symlink present 與 missing witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 114.949319
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:690:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-13YHgZ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-13YHgZ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:698:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: brief symlink dangling 與 missing witness：保留連結並擋下，不視為可補建
+not ok 39 - brief symlink dangling 與 missing witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 122.814339
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:690:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-DOttg2/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-DOttg2/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:698:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 重試 missing witness 加既有 brief 必須保留版本，不退成首次交付
+ok 40 - 重試 missing witness 加既有 brief 必須保留版本，不退成首次交付
+  ---
+  duration_ms: 121.4982
+  type: 'test'
+  ...
+# Subtest: 重試 invalid witness 加既有 brief 必須保留版本，不退成首次交付
+ok 41 - 重試 invalid witness 加既有 brief 必須保留版本，不退成首次交付
+  ---
+  duration_ms: 112.49614
+  type: 'test'
+  ...
+# Subtest: 重試：舊 witness 過不了 checker 就當首次交付，允許重建
+not ok 42 - 重試：舊 witness 過不了 checker 就當首次交付，允許重建
+  ---
+  duration_ms: 122.40602
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:720:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-htpIdt/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-htpIdt/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:728:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP52 及更早：重試分類完全不介入，舊路徑仍照原樣重跑
+not ok 43 - EP52 及更早：重試分類完全不介入，舊路徑仍照原樣重跑
+  ---
+  duration_ms: 115.809652
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:734:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-dGfpFc/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-dGfpFc/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:740:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP52 pilot 不由排程追溯重建 Cowork brief
+not ok 44 - EP52 pilot 不由排程追溯重建 Cowork brief
+  ---
+  duration_ms: 119.340485
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:745:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-NIvQ5f/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-NIvQ5f/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:753:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP53 播出日仍 active EP52 時，在任何 producer 與 Cowork 呼叫前停止
+not ok 45 - EP53 播出日仍 active EP52 時，在任何 producer 與 Cowork 呼叫前停止
+  ---
+  duration_ms: 117.710238
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:759:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:769:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=0
+not ok 46 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=0
+  ---
+  duration_ms: 110.158242
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:776:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-pnbayW/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-pnbayW/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:781:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=9/check=-1
+not ok 47 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=9/check=-1
+  ---
+  duration_ms: 117.862619
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:776:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-VeqQHS/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-VeqQHS/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:781:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=8
+not ok 48 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=8
+  ---
+  duration_ms: 113.45602
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:776:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-yeCK1C/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-yeCK1C/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:781:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：Node <22 在 producer 前 fail-closed，寫 witness＋alert
+not ok 49 - negative：Node <22 在 producer 前 fail-closed，寫 witness＋alert
+  ---
+  duration_ms: 115.887932
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:813:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:816:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: negative：真 producer 非零會留下 argv、exit、alert，不再只躺在 launchd log
+not ok 50 - negative：真 producer 非零會留下 argv、exit、alert，不再只躺在 launchd log
+  ---
+  duration_ms: 116.877712
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:824:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-jpwjZG/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-jpwjZG/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:833:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P0 negative：active 還是過期 EP48 時，在 producer 前 fail-closed，不得重跑舊集
+not ok 51 - P0 negative：active 還是過期 EP48 時，在 producer 前 fail-closed，不得重跑舊集
+  ---
+  duration_ms: 121.959163
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:845:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:861:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 成功也有 READY witness，但不建 alert
+not ok 52 - 成功也有 READY witness，但不建 alert
+  ---
+  duration_ms: 153.315176
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:868:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Ct0iDt/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Ct0iDt/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:873:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status
+not ok 53 - RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status
+  ---
+  duration_ms: 131.467261
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:903:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-8R6aKQ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-8R6aKQ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:906:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RSS 對帳失敗只告警、照常收料，registry bytes 不動
+not ok 54 - RSS 對帳失敗只告警、照常收料，registry bytes 不動
+  ---
+  duration_ms: 124.575721
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:917:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-PYuphk/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-PYuphk/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:922:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: strategy evaluation 非零只留 release witness，不擋錄音、不告警
+not ok 55 - strategy evaluation 非零只留 release witness，不擋錄音、不告警
+  ---
+  duration_ms: 125.753581
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:929:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-UHvcqf/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-UHvcqf/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:938:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0
+not ok 56 - release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0
+  ---
+  duration_ms: 129.476741
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:947:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-jU6Tvo/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-jU6Tvo/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:958:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: release dry-run 紅就跳過 actual，留下明示 sentinel 且不擋錄音
+not ok 57 - release dry-run 紅就跳過 actual，留下明示 sentinel 且不擋錄音
+  ---
+  duration_ms: 122.378363
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:965:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-b89Sgi/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-b89Sgi/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:976:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday：15:30 不等無關晚場法說，先 collect＋check postclose intake，通過才跑 recording
+not ok 58 - P1 Friday：15:30 不等無關晚場法說，先 collect＋check postclose intake，通過才跑 recording
+  ---
+  duration_ms: 125.980642
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:993:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-LV0l8t/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-LV0l8t/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:999:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY
+not ok 59 - P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY
+  ---
+  duration_ms: 138.310575
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1015:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-h1xhwh/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-h1xhwh/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1024:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday negative：postclose checker 非零時 fail-closed，release／evaluation 不得先跑
+not ok 60 - P1 Friday negative：postclose checker 非零時 fail-closed，release／evaluation 不得先跑
+  ---
+  duration_ms: 120.836442
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1037:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-qBFSAI/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-qBFSAI/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1046:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑
+not ok 61 - P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑
+  ---
+  duration_ms: 118.720025
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1058:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-4ESXn8/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-4ESXn8/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1067:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday 17:30：canonical＋READY witness 已存在時保留 witness bytes，不重跑 collect／recording
+not ok 62 - P1 Friday 17:30：canonical＋READY witness 已存在時保留 witness bytes，不重跑 collect／recording
+  ---
+  duration_ms: 131.940096
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1076:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-RQLkqp/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-RQLkqp/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1088:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=0
+not ok 63 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=0
+  ---
+  duration_ms: 124.509383
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1100:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-6aBOGJ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-6aBOGJ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1114:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=9/check=-1
+not ok 64 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=9/check=-1
+  ---
+  duration_ms: 126.692502
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1100:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-k2G1RZ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-k2G1RZ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1114:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=8
+not ok 65 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=8
+  ---
+  duration_ms: 120.168357
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1100:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-tbWNZS/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-tbWNZS/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1114:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Friday 17:30 negative：canonical 存在但 READY witness checker 紅時 fail-closed，不靜默 SKIP
+not ok 66 - P1 Friday 17:30 negative：canonical 存在但 READY witness checker 紅時 fail-closed，不靜默 SKIP
+  ---
+  duration_ms: 125.259039
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-8juxXz/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-8juxXz/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1151:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P1 Wednesday：不建立 Friday-only postclose delta
+not ok 67 - P1 Wednesday：不建立 Friday-only postclose delta
+  ---
+  duration_ms: 119.851147
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Ia5NTP/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Ia5NTP/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1166:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane 週二對週三集：週二先獨立出卡，preclose 不写 T 日 witness
+not ok 68 - T-1 lane 週二對週三集：週二先獨立出卡，preclose 不写 T 日 witness
+  ---
+  duration_ms: 119.315498
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1202:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Y9tCw1/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Y9tCw1/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1204:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane 週二對週三集：還沒有盤前底時才 collect，並在同一輪 check
+not ok 69 - T-1 lane 週二對週三集：還沒有盤前底時才 collect，並在同一輪 check
+  ---
+  duration_ms: 116.535747
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1225:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-3uLnIU/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-3uLnIU/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1227:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane 週四對週五集：週二先獨立出卡，preclose 不写 T 日 witness
+not ok 70 - T-1 lane 週四對週五集：週二先獨立出卡，preclose 不写 T 日 witness
+  ---
+  duration_ms: 150.693729
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1202:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-h6bGC7/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-h6bGC7/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1204:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane 週四對週五集：還沒有盤前底時才 collect，並在同一輪 check
+not ok 71 - T-1 lane 週四對週五集：還沒有盤前底時才 collect，並在同一輪 check
+  ---
+  duration_ms: 116.294094
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1225:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-gKg1RW/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-gKg1RW/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1227:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24
+not ok 72 - T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24
+  ---
+  duration_ms: 125.065664
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1242:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-c7ZBPB/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-c7ZBPB/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1247:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留
+not ok 73 - T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留
+  ---
+  duration_ms: 116.617014
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1254:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-EldBj2/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-EldBj2/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1259:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 W04 桌面通知正文具名到期；其他告警仍用原通用正文且 W04 只發一次
+not ok 74 - T-1 W04 桌面通知正文具名到期；其他告警仍用原通用正文且 W04 只發一次
+  ---
+  duration_ms: 122.412856
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1268:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-wCzeAZ/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-wCzeAZ/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1279:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 W04 已採用：到期檢查通過，收卡與盤前底照跑
+not ok 75 - T-1 W04 已採用：到期檢查通過，收卡與盤前底照跑
+  ---
+  duration_ms: 124.866562
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1286:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-B2l6KB/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-B2l6KB/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1291:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 非 W04：不啟動 W04 到期檢查
+not ok 76 - T-1 非 W04：不啟動 W04 到期檢查
+  ---
+  duration_ms: 117.976439
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1298:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-lKq4Vr/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-lKq4Vr/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1303:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 EP61 非 W04：仍呼叫共用檢查器，NOT_APPLICABLE 不告警且盤前收料照跑
+not ok 77 - T-1 EP61 非 W04：仍呼叫共用檢查器，NOT_APPLICABLE 不告警且盤前收料照跑
+  ---
+  duration_ms: 120.292369
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1308:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-RnA4Oe/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-RnA4Oe/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1313:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋下且不碰 preclose
+not ok 78 - T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋下且不碰 preclose
+  ---
+  duration_ms: 120.473527
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1321:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1327:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理
+not ok 79 - T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理
+  ---
+  duration_ms: 120.345398
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1333:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'phase')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1339:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness
+not ok 80 - T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness
+  ---
+  duration_ms: 119.715715
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1344:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-X2VdGM/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-X2VdGM/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1349:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness
+not ok 81 - 週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness
+  ---
+  duration_ms: 121.740363
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1362:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1367:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit
+not ok 82 - T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit
+  ---
+  duration_ms: 125.160808
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1377:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-c5FJVg/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-c5FJVg/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1382:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: launchd plist 明帶 >=22 的絕對 Node，不依賴預設 PATH
+ok 83 - launchd plist 明帶 >=22 的絕對 Node，不依賴預設 PATH
+  ---
+  duration_ms: 1.099997
+  type: 'test'
+  ...
+# Subtest: 週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief
+not ok 84 - 週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief
+  ---
+  duration_ms: 123.678053
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1504:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-kO0KOf/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-kO0KOf/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1519:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-delivery，不會被前一輪的 BLOCKED witness 判成已交付
+not ok 85 - 週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-delivery，不會被前一輪的 BLOCKED witness 判成已交付
+  ---
+  duration_ms: 128.112797
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1582:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1588:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: launchd plist 真解析：週三五各有五次機會，最後重試在 Cowork 18:30 前
+ok 86 - launchd plist 真解析：週三五各有五次機會，最後重試在 Cowork 18:30 前
+  ---
+  duration_ms: 87.339388
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+not ok 87 - RESUME_AFTER_RAW EP54 17:16 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 126.428381
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1713:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-TBdvA5/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-TBdvA5/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1716:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+not ok 88 - RESUME_AFTER_RAW EP54 17:16 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 121.144696
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1713:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-54SVl6/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-54SVl6/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1716:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 89 - RESUME_AFTER_RAW EP54 17:16 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 126.17388
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-5AXr1x/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-5AXr1x/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 90 - RESUME_AFTER_RAW EP54 17:16 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 121.374619
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-FkRa4X/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-FkRa4X/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 91 - RESUME_AFTER_RAW EP54 17:16 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 122.915893
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-S5tp7D/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-S5tp7D/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+ok 92 - RESUME_AFTER_RAW EP54 17:16 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 119.921127
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有brief與missing witness：保留所有來源，不重新交接或改witness
+ok 93 - RESUME_AFTER_RAW EP54 17:16 已有brief與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 127.312219
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+ok 94 - RESUME_AFTER_RAW EP54 17:16 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 120.464407
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有staged與missing witness：保留所有來源，不重新交接或改witness
+ok 95 - RESUME_AFTER_RAW EP54 17:16 已有staged與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 130.549694
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP52 17:16：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+not ok 96 - RESUME_AFTER_RAW EP52 17:16：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+  ---
+  duration_ms: 123.265369
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1787:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-IY1zCI/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-IY1zCI/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1790:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+not ok 97 - RESUME_AFTER_RAW EP54 17:30 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 119.844439
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1713:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-2V1Bly/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-2V1Bly/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1716:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+not ok 98 - RESUME_AFTER_RAW EP54 17:30 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 129.833404
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1713:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-1W4v41/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-1W4v41/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1716:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 99 - RESUME_AFTER_RAW EP54 17:30 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 117.263502
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-PhpAc8/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-PhpAc8/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 100 - RESUME_AFTER_RAW EP54 17:30 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 118.599683
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-e9ev5q/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-e9ev5q/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+not ok 101 - RESUME_AFTER_RAW EP54 17:30 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 116.574987
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1751:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-U2lxRe/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-U2lxRe/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1753:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+ok 102 - RESUME_AFTER_RAW EP54 17:30 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 122.701698
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有brief與missing witness：保留所有來源，不重新交接或改witness
+ok 103 - RESUME_AFTER_RAW EP54 17:30 已有brief與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 118.571334
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+ok 104 - RESUME_AFTER_RAW EP54 17:30 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 118.136165
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有staged與missing witness：保留所有來源，不重新交接或改witness
+ok 105 - RESUME_AFTER_RAW EP54 17:30 已有staged與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 116.339303
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP52 17:30：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+not ok 106 - RESUME_AFTER_RAW EP52 17:30：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+  ---
+  duration_ms: 121.172797
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1787:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-s6ascn/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-s6ascn/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1790:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: REVEAL_INPUTS EP54：prepare或definition checker失敗就BLOCKED，不進recording、初始化裁定或交Cowork
+not ok 107 - REVEAL_INPUTS EP54：prepare或definition checker失敗就BLOCKED，不進recording、初始化裁定或交Cowork
+  ---
+  duration_ms: 126.687103
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1800:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-wg974h/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-wg974h/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 11
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 11
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1806:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: REVEAL_INPUTS EP54：缺裁定檔時初始化失敗就BLOCKED，不進recording或交Cowork
+not ok 108 - REVEAL_INPUTS EP54：缺裁定檔時初始化失敗就BLOCKED，不進recording或交Cowork
+  ---
+  duration_ms: 124.105745
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1820:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-KhWpNL/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-KhWpNL/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 13
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 13
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1822:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init，完整保留bytes後再recording
+not ok 109 - REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init，完整保留bytes後再recording
+  ---
+  duration_ms: 123.173013
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1838:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-Y8MsZs/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-Y8MsZs/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1847:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接
+not ok 110 - EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接
+  ---
+  duration_ms: 124.062542
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1861:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1869:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底
+not ok 111 - EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底
+  ---
+  duration_ms: 122.721044
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1876:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'phase')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1883:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉
+not ok 112 - EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉
+  ---
+  duration_ms: 119.65467
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1886:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1897:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知
+not ok 113 - IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知
+  ---
+  duration_ms: 127.167997
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1904:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /tmp/post-close-trigger-ohp2DM/tools/post-close-trigger.sh: line 153: syntax error near unexpected token `)'
+    /tmp/post-close-trigger-ohp2DM/tools/post-close-trigger.sh: line 153: `)" || return $?'
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1906:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bug7: official postclose data pending preserves failed command exit and retries in same tree
+not ok 114 - bug7: official postclose data pending preserves failed command exit and retries in same tree
+  ---
+  duration_ms: 126.820955
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1913:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1923:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bug7: dense but finite formal retry calendar covers official-data gap
+ok 115 - bug7: dense but finite formal retry calendar covers official-data gap
+  ---
+  duration_ms: 1.639285
+  type: 'test'
+  ...
+# Subtest: bug7: Wednesday retries start ten minutes after the 15:01 first attempt
+ok 116 - bug7: Wednesday retries start ten minutes after the 15:01 first attempt
+  ---
+  duration_ms: 0.282998
+  type: 'test'
+  ...
+# Subtest: review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry
+not ok 117 - review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry
+  ---
+  duration_ms: 121.739036
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1952:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1960:30)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..117
+# tests 117
+# suites 0
+# pass 17
+# fail 100
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15682.179459

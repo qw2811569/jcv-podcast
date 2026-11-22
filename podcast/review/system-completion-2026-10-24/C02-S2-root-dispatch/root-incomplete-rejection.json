@@ -1,0 +1,38 @@
+{
+  "schema": "c02-s2-root-incomplete-source-rejection/v1",
+  "at": "2026-10-24T05:00:50.599152+00:00",
+  "status": "REJECT_INCOMPLETE",
+  "task": "task_e_6adc3810f44c83238d6aa56664713c4e",
+  "native_state": "READY is transport completion only; author REPORT says INCOMPLETE/not READY",
+  "native_full_diff": {
+    "bytes": 38186,
+    "sha256": "0e08d9b2b9e5c9c55837212b6a7eefaba6e3370b3b41ac667674e12c7e8150c5"
+  },
+  "author_report": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-s2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-source/REPORT.md",
+    "bytes": 1892,
+    "sha256": "2b598f146e88908650cd632a1f5aaee92454d6f716260bf2426e04581d237ca3"
+  },
+  "source_adopted_paths": 0,
+  "root_head_preserved": true,
+  "required_work_absent": [
+    "normal official YearView importer and producer to B/episode pin",
+    "legal forward STOCK producer/decision/review/v4/checker/consumer/freeze chain",
+    "named actual writer/send/start wiring",
+    "90 minimum effect groups plus actual phase/batch expansions and two-OS-process evidence",
+    "required deduplicated focused union"
+  ],
+  "author_six_micro_cases": "partial unit claims only; not source/core/all-consumer acceptance",
+  "full43_controller_union": "not started per worker; root directed no broad regression of admitted incomplete delivery",
+  "static_findings_not_dynamic_tests": [
+    "canonical JSON sorts scope keys while validateYearView compares insertion-order JSON strings",
+    "withFreshCalendarBinding refreshes without physical source-bank leaf lock; append revalidation precedes lock acquisition",
+    "policy/registry/authority ref bytes alone do not establish the required semantic lineage",
+    "verifyForwardCalendarSource does not validate supplied binding_ref.bytes"
+  ],
+  "controller_tests_run": 0,
+  "originals_preserved": true,
+  "next": "Keep original failed attempt and unaccepted partial source; bounded core-first implementation work orders within unchanged approved design, then finance/ingestion/writing/delivery dependencies; final S2 Done remains unchanged",
+  "no_new_approval_inferred_from_failure": true,
+  "continuing_user_authorization": "User instructed to continue system construction until complete; each new source work order still receives explicit root scope/release; no retry/reset of this one-submit ticket"
+}

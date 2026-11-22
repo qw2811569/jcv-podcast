@@ -1,0 +1,5 @@
+❌ --scope-extend prior 卡圖 cards/card.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變
+❌ --scope-extend prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變
+❌ --scope-extend prior 卡圖 cards/matrix.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變
+❌ --scope-extend prior 卡圖 cards/reveal.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變
+RECORD 中止：prior 卡圖未經 current 成品逐張證明未變。

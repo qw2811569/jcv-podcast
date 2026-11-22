@@ -1,0 +1,341 @@
+{
+  "schema": "c08-drive-probe-native-tool-readbacks/v1",
+  "operations": {
+    "folder_listing": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "files": [
+            {
+              "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+              "title": "readback.json",
+              "mime_type": "application/json",
+              "size": "365",
+              "url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+              "display_url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+              "file_or_folder": "file",
+              "created_time": "2026-10-24T01:36:53.668Z",
+              "modified_time": "2026-10-24T01:36:53.668Z",
+              "parent_ids": null,
+              "drive_id": null,
+              "current_user_can_share": null,
+              "has_augmented_permissions": null,
+              "shared": true,
+              "permissions": null,
+              "source_visibility_status": "access_not_verified",
+              "can_download": true,
+              "can_list_children": false
+            },
+            {
+              "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+              "title": "echo-input.txt",
+              "mime_type": "text/plain",
+              "size": "479",
+              "url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+              "display_url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+              "file_or_folder": "file",
+              "created_time": "2026-10-24T01:36:52.367Z",
+              "modified_time": "2026-10-24T01:36:52.367Z",
+              "parent_ids": null,
+              "drive_id": null,
+              "current_user_can_share": null,
+              "has_augmented_permissions": null,
+              "shared": true,
+              "permissions": null,
+              "source_visibility_status": "access_not_verified",
+              "can_download": true,
+              "can_list_children": false
+            },
+            {
+              "id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+              "title": "jcv-podcast-讀寫驗證-20261024.json",
+              "mime_type": "application/json",
+              "size": "479",
+              "url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+              "display_url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+              "file_or_folder": "file",
+              "created_time": "2026-10-24T01:29:32.094Z",
+              "modified_time": "2026-10-24T01:29:32.094Z",
+              "parent_ids": null,
+              "drive_id": null,
+              "current_user_can_share": null,
+              "has_augmented_permissions": null,
+              "shared": true,
+              "permissions": null,
+              "source_visibility_status": "access_not_verified",
+              "can_download": true,
+              "can_list_children": false
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    "folder_metadata": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+          "title": "韭菜之聲-Claude製稿交換",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "url": "https://drive.google.com/drive/folders/1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+          "display_url": "https://drive.google.com/drive/folders/1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+          "file_or_folder": "folder",
+          "created_time": "2026-10-24T01:27:34.054Z",
+          "modified_time": "2026-10-24T01:27:34.054Z",
+          "parent_ids": [
+            "11W-G7-8tTdfWqfaYSvixSODR7ZNPICf1"
+          ],
+          "drive_id": null,
+          "current_user_can_share": null,
+          "has_augmented_permissions": null,
+          "shared": null,
+          "permissions": [
+            {
+              "type": "user",
+              "role": "writer",
+              "emailAddress": "[redacted identity; inspected native metadata]",
+              "domain": null,
+              "displayName": "[redacted identity; inspected native metadata]",
+              "allowFileDiscovery": null
+            },
+            {
+              "type": "user",
+              "role": "owner",
+              "emailAddress": "[redacted identity; inspected native metadata]",
+              "domain": null,
+              "displayName": "[redacted identity; inspected native metadata]",
+              "allowFileDiscovery": null
+            }
+          ],
+          "source_visibility_status": "permission_metadata_available"
+        },
+        "isError": false
+      }
+    },
+    "input_metadata": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "id": "1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ",
+          "title": "jcv-podcast-讀寫驗證-20261024.json",
+          "mime_type": "application/json",
+          "size": "479",
+          "url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+          "display_url": "https://drive.google.com/file/d/1lOdU4dj120SG0Xry3wqCiTkWVaXqOJgZ/view?usp=drivesdk",
+          "file_or_folder": "file",
+          "created_time": "2026-10-24T01:29:32.094Z",
+          "modified_time": "2026-10-24T01:29:32.094Z",
+          "parent_ids": [
+            "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+          ],
+          "drive_id": null,
+          "current_user_can_share": null,
+          "has_augmented_permissions": null,
+          "shared": null,
+          "permissions": null,
+          "source_visibility_status": "access_not_verified"
+        },
+        "isError": false
+      }
+    },
+    "echo_metadata": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+        "title": "echo-input.txt",
+        "mime_type": "text/plain",
+        "size": "479",
+        "url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+        "display_url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view?usp=drivesdk",
+        "file_or_folder": "file",
+        "created_time": "2026-10-24T01:36:52.367Z",
+        "modified_time": "2026-10-24T01:36:52.367Z",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      },
+      "isError": false
+    },
+    "readback_metadata": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+        "title": "readback.json",
+        "mime_type": "application/json",
+        "size": "365",
+        "url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+        "display_url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view?usp=drivesdk",
+        "file_or_folder": "file",
+        "created_time": "2026-10-24T01:36:53.668Z",
+        "modified_time": "2026-10-24T01:36:53.668Z",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      },
+      "isError": false
+    },
+    "echo_raw_fetch": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "",
+        "title": "echo-input.txt",
+        "url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view",
+        "file_name": "echo-input.txt",
+        "mime_type": "text/plain",
+        "file_ext": "txt",
+        "b64_string": null,
+        "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "created_time": "2026-10-24T01:36:52.367Z",
+        "modified_time": "2026-10-24T01:36:52.367Z",
+        "is_empty": null,
+        "file_uri": {
+          "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+          "file_id": "sediment://file_0000000035c08206869c82de83366a77",
+          "mime_type": "text/plain",
+          "file_name": "echo-input.txt"
+        },
+        "file_size_bytes": 479,
+        "display_url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c/view",
+        "display_title": "echo-input.txt",
+        "structuredContent": {
+          "title": "echo-input.txt",
+          "content": "",
+          "id": "1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+          "parent_ids": [
+            "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+          ],
+          "drive_id": null,
+          "created_time": "2026-10-24T01:36:52.367Z",
+          "modified_time": "2026-10-24T01:36:52.367Z",
+          "is_empty": null,
+          "mime_type": "text/plain",
+          "file_name": "echo-input.txt",
+          "file_size_bytes": 479,
+          "url": "https://drive.google.com/file/d/1iUO306Nmew-8fGdmuAuPcvxbHPaYdN2c",
+          "file_uri": {
+            "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+            "file_id": "sediment://file_0000000035c08206869c82de83366a77",
+            "mime_type": "text/plain",
+            "file_name": "echo-input.txt",
+            "size": 479
+          },
+          "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+          "file_id": "sediment://file_0000000035c08206869c82de83366a77"
+        }
+      },
+      "isError": false
+    },
+    "readback_raw_fetch": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "content": "",
+        "title": "readback.json",
+        "url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view",
+        "file_name": "readback.json",
+        "mime_type": "application/json",
+        "file_ext": "json",
+        "b64_string": null,
+        "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "created_time": "2026-10-24T01:36:53.668Z",
+        "modified_time": "2026-10-24T01:36:53.668Z",
+        "is_empty": null,
+        "file_uri": {
+          "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+          "file_id": "sediment://file_00000000260c8206bd9b3a1b814afc62",
+          "mime_type": "application/json",
+          "file_name": "readback.json"
+        },
+        "file_size_bytes": 365,
+        "display_url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X/view",
+        "display_title": "readback.json",
+        "structuredContent": {
+          "title": "readback.json",
+          "content": "",
+          "id": "1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+          "parent_ids": [
+            "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+          ],
+          "drive_id": null,
+          "created_time": "2026-10-24T01:36:53.668Z",
+          "modified_time": "2026-10-24T01:36:53.668Z",
+          "is_empty": null,
+          "mime_type": "application/json",
+          "file_name": "readback.json",
+          "file_size_bytes": 365,
+          "url": "https://drive.google.com/file/d/1nIAt4OdGYwrjyq9ZpjNQMtfe0h5cWd2X",
+          "file_uri": {
+            "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+            "file_id": "sediment://file_00000000260c8206bd9b3a1b814afc62",
+            "mime_type": "application/json",
+            "file_name": "readback.json",
+            "size": 365
+          },
+          "download_url": "[REDACTED_SIGNED_CAPABILITY_USED_ONLY_VIA_NOECHO_TTY_STDIN]",
+          "file_id": "sediment://file_00000000260c8206bd9b3a1b814afc62"
+        }
+      },
+      "isError": false
+    }
+  },
+  "redaction": "Signed capabilities removed recursively; email/display identities redacted; provider fields otherwise retained."
+}

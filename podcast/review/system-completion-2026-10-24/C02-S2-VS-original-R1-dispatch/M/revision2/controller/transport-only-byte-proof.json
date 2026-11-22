@@ -1,0 +1,172 @@
+{
+  "schema": "R1-revision2-transport-only-byte-proof/v1",
+  "owner": "M",
+  "at_utc": "2026-10-24T18:48:47.149497+00:00",
+  "old_actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/actual-author-prompt.md",
+    "bytes": 124739,
+    "sha256": "637ade500013d364a024458487c5c6791e15d2648a6da90b3600c57934f10b3b",
+    "codepoints": 105449,
+    "UTF16units": 105449
+  },
+  "old_body": {
+    "bytes": 80135,
+    "sha256": "7b5cc4484b4723ac6d0fbe1a40f47f3763552b73894b183085de57f6874dee89"
+  },
+  "new_body": {
+    "bytes": 46318,
+    "sha256": "046746a622cd049320d3e72d33f352389d7a3941c588d49f6039d459f473b56d"
+  },
+  "authorized_body_edits": [
+    {
+      "old_start": 28785,
+      "old_end": 30119,
+      "kind": "REPLACE_SOURCE_RECEIPT_AND_LABEL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "old_bytes": 1334,
+      "old_sha256": "c18d4e105e70806467db29bbc264404b0402d6cd23b2ef1684fd22895d12d5dc",
+      "new_from": 28785,
+      "new_bytes": 2706,
+      "new_sha256": "9b290077d2893c21c8a4149b4028063be4cefb43445fc6a4df6636983c229e47"
+    },
+    {
+      "old_start": 35645,
+      "old_end": 42294,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "old_bytes": 6649,
+      "old_sha256": "c971236eb12ac88c811205ed3e762324dd09c61d14039e60c930ef328410e348",
+      "new_from": 37017,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_start": 42294,
+      "old_end": 50636,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "old_bytes": 8342,
+      "old_sha256": "666b48296ddafe130882b76e921a29919b3f48d299b86cefb1996b958c06d578",
+      "new_from": 37017,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_start": 50636,
+      "old_end": 70834,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "old_bytes": 20198,
+      "old_sha256": "fba42801d8e56a29ba8e29eed8a3f6ec71ad74896a4e02da3fad5a80bcb9a67c",
+      "new_from": 37017,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_other_body_byte_segments_unchanged": [
+    {
+      "old_from": 0,
+      "new_from": 0,
+      "bytes": 28785,
+      "sha256": "c2927f0315f3786561ed0663cab26e77b973b50c6eca28b7ac28f3ffe115699c"
+    },
+    {
+      "old_from": 30119,
+      "new_from": 31491,
+      "bytes": 5526,
+      "sha256": "ee9f1661ebe63f3f6aa3e401f9c9244e3c5fa5529ce20c8411eb33aa23ddf589"
+    },
+    {
+      "old_from": 42294,
+      "new_from": 37017,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_from": 50636,
+      "new_from": 37017,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_from": 70834,
+      "new_from": 37017,
+      "bytes": 9301,
+      "sha256": "5694b455746856d9a2e384931dabead6734746964ea601bbea81c1239f9302ff"
+    }
+  ],
+  "all_other_full_sections_retained_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/work-order.md",
+      "bytes": 6800,
+      "sha256": "ac98247897a6728978889012b1800e2bc73f8d63213cdf097416e93bfbfb239b",
+      "old_body_offset": 60
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e",
+      "old_body_offset": 6890
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2",
+      "old_body_offset": 16125
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/root-disposition.json",
+      "bytes": 776,
+      "sha256": "e2562ddab7988a70091a936ebeb8d5fd35fbc501c7dae772ed434606493fe749",
+      "old_body_offset": 22816
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "old_body_offset": 23651
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "old_body_offset": 30163
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/M-allowed-api-section.txt",
+      "bytes": 1735,
+      "sha256": "a4f4b1208f0523055915ca00e2361dda853b97094cf7203effc9a7700a2051e2",
+      "old_body_offset": 70868
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/M-readonly-ports-notes-lines29-41.txt",
+      "bytes": 4783,
+      "sha256": "3308305d6d44b0bdcfe0f5e9a55e0afa203e4fff81fbffb6c2735d435cbe2195",
+      "old_body_offset": 72657
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/new-seed-remote-readback.stdout",
+      "bytes": 91,
+      "sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb",
+      "old_body_offset": 77488
+    }
+  ],
+  "workorder_copy_exact": true,
+  "only_preamble_first_paragraph_changed": {
+    "old_first_bytes": 313,
+    "old_first_sha256": "043de3348f59309676637d31ea7ede523c8b7ddd36bdfc2b577b40ed63d84d95",
+    "new_first_bytes": 977,
+    "new_first_sha256": "631077f779b2a598b314cbc023f186f2b1763ab04554486e3925835fb205b63b",
+    "rest_bytes": 329,
+    "rest_sha256": "acc4a3971cac3202254209887b67d5551d02edda0cd252378184044be872ea5b",
+    "rest_exact": true
+  },
+  "all_Pi_Done_raw_rules_words_unchanged": true,
+  "full_three_authorities_not_truncated": "exact old full bodies now same Git blobs in d340; author must read all",
+  "old_original_R1_used": false,
+  "T_old_submit_is_definitive_413_no_task": false,
+  "new_transport_correction_submits": 0,
+  "new_model_or_test_rounds": 0,
+  "newbody_receipt_full_once": true,
+  "submit": 0
+}

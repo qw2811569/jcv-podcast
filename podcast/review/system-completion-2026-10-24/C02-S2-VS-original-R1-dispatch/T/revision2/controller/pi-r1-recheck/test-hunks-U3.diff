@@ -1,0 +1,26 @@
+diff --git a/podcast/tools/compute-verdicts.test.mjs b/podcast/tools/compute-verdicts.test.mjs
+index 575af0cb6321151e3c641c08324c4763361a3eb7..e720b43d049a1e07f8d29d9d4d776bbe78bcef29 100644
+--- a/podcast/tools/compute-verdicts.test.mjs
++++ b/podcast/tools/compute-verdicts.test.mjs
+@@ -52,6 +52,7 @@
+   'tools/lib/research-mainline-lineage.mjs',
+   'tools/lib/research-mainline-settlement-profile.mjs',
+   'tools/lib/research-mainline-price-evidence.mjs',
++  'tools/lib/calendar-source-binding.mjs',
+   'tools/lib/reveal-daily-contract.mjs',
+   'tools/lib/market-fetch.mjs',
+   'tools/lib/official-vm-transport.mjs',
+diff --git a/podcast/tools/record-research-mainline-missed.test.mjs b/podcast/tools/record-research-mainline-missed.test.mjs
+index a9a34b4b73f1b74e233221d151aac2126d71a713..e7f068ff6204d04432dda5307f119c8358aff390 100644
+--- a/podcast/tools/record-research-mainline-missed.test.mjs
++++ b/podcast/tools/record-research-mainline-missed.test.mjs
+@@ -57,7 +57,8 @@
+     expectedSha256: bound.expectedSha256, write: true, clock: () => new Date('2026-10-24T06:30:00Z') })
+   fs.appendFileSync(path.join(bound.root, bound.request.inputs.twse_text.path), 'foreign')
+   assert.throws(() => recordMissedIssuance({ podcastDir: bound.root, episode: 'ep68', reason: 'deadline passed',
+-    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor }),
++    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor,
++    calendarSelectionDate: '2026-10-30' }),
+   error => error?.critical === true && error?.code === 'REF_DRIFT')
+   assert.equal(fs.existsSync(path.join(bound.root, 'ep68/research-mainline-shadow-settlement.json')), false)
+ })

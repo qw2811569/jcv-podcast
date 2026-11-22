@@ -1,0 +1,8 @@
+{
+  "at_utc": "2026-10-24T19:20:27.626038+00:00",
+  "Root_preflight_assertion": "assumed plan absent though X already has sealed immutable NOT-EXECUTED plan",
+  "all_prior_input49_or_unique_source_and19authority_checks_completed": true,
+  "full_fresh_compose_completed_exact": true,
+  "fix": "reuse exact sealed plan after pin/prefix/payload checks; no payload/plan edit",
+  "source_product_tests_Cloud_submit": 0
+}

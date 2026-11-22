@@ -1,0 +1,7 @@
+{
+  "parent": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/dispatch.py",
+  "parent_sha256": "bad40491cf91941c1645ca46b6db64555956218cc16e0392616361707aa805f2",
+  "controller_delta": "R2 task name and exact root SUBMIT_RELEASE/55 required Git+physical+SHA gate, same existing P3 native preflight/exec/status/diff",
+  "new_round_named_R2": true,
+  "source_authorship": false
+}

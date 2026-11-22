@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/pi-gpt",
+    "--mode",
+    "json",
+    "-p",
+    "--session",
+    "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+    "--no-tools",
+    "--no-extensions",
+    "--no-mcp",
+    "--no-skills",
+    "--no-prompt-templates",
+    "--no-context-files"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "PID": 2193504,
+  "OS_process_group": 2193504,
+  "Pi_session": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "Pi_session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "start_UTC": "2026-10-27T10:36:48.693634+00:00",
+  "start_ns": 1793097408693655401,
+  "stdin_in_argv": false,
+  "new_Pi_session": false,
+  "Python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "Python_executable": "/usr/bin/python3"
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "T-original-R1-Pi-recheck-sealed-metadata/v1",
+  "at_utc": "2026-10-24T19:44:31.793573+00:00",
+  "status": "PREPARED_NOT_SENT_FULL_OVERSIZE_AUTHORIZED",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "UTF8_bytes": 424669,
+    "Unicode_codepoints": 399369,
+    "UTF16_units": 399369,
+    "sha256": "651229d011b95be3fb4075b5dc6daefa045361173e2aeb0cb5a86000f44b4283"
+  },
+  "reading_map": "final-reading-map.md",
+  "validation_receipt": "validation-receipt.json",
+  "metadata_files_before_this_manifest": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/all-48-evidence-lossless-dictionary.txt",
+      "bytes": 219849,
+      "sha256": "2466d56b2931ecc711cfa772e124db83fab4382c2158d49e51f72e0d4c278ead"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/all-five-hunks-U3.diff",
+      "bytes": 22066,
+      "sha256": "013d39e9d61c23a0b16019e6dbfb01f603c06974ef1c4e49983f22f632942fa3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/build-hunks.py",
+      "bytes": 5733,
+      "sha256": "ec606cf26162afad30e6e66fcbc6d4ca5ef8539ad9edad70f994d23a09cf43d5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/execution-version-ledger.json",
+      "bytes": 12605,
+      "sha256": "1162362a1802af0f85f8680b471d069c0708258bdb383a71e2694b3da400daa5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/final-reading-map.md",
+      "bytes": 10345,
+      "sha256": "4a0f40faec12276336dbe95d2cd57da8f26ab0b44612bfc4abf833e8f2f85501"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/hunk-reconstruction-pins.json",
+      "bytes": 5888,
+      "sha256": "8401ce991d840bd6841b6c259ba4b9e7d5fde609daadcc25b09dde5e0873d7c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/packet-reading-map.json",
+      "bytes": 4737,
+      "sha256": "b2098910a577a0dfa39f8bd1c5c41ac826de3f010cb0e7584cde828233c44774"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/product-hunks-U3.diff",
+      "bytes": 20355,
+      "sha256": "76926d4fa35d4621922e1440d47cf8c9cbc932691cfd95739e0a27b382eb821b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/raw-evidence-dictionary-map.json",
+      "bytes": 31945,
+      "sha256": "3e79782405f3336e63beab8f45c8429be6b3fa1ca4a668d89223e701c8e3865f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/source-context-pins.json",
+      "bytes": 5857,
+      "sha256": "460c37af82d97ce58a07f673eba09d0810f8589e9d0573ffd2d88a504da14c61"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/source-contexts.txt",
+      "bytes": 112259,
+      "sha256": "ac43fc2db92ecfc93de72c135993cbd10ba8bd74fc8c61dbfb0badd783241e5b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/source-reading-map.md",
+      "bytes": 2550,
+      "sha256": "bda58ae822133726b6d6714d12693fac464cf9df98a0b59add7e6107790243da"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+      "bytes": 424669,
+      "sha256": "651229d011b95be3fb4075b5dc6daefa045361173e2aeb0cb5a86000f44b4283"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/test-hunks-U3.diff",
+      "bytes": 1711,
+      "sha256": "aa3a3898dd1a1c6455af1f9014af6e283f950651eb6ebde93ec1c654352f58a9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/validation-receipt.json",
+      "bytes": 19756,
+      "sha256": "c70dbe6bd058f1c5e19565e7541ea4bc75f54667c79ab874ae7658356a106f2c"
+    }
+  ],
+  "native_task_id": "task_e_6add002946008323bbc0dc593591d160",
+  "source_seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "native_full_pin": {
+    "bytes": 340035,
+    "sha256": "02f1c9a717f530dc0bf06bccd8f7362ca8bb814c13ea573d6e3019eeb374f4ce"
+  },
+  "native_inventory_pin": {
+    "bytes": 40979,
+    "sha256": "fcdd1b93aace1ba61d3fcb6d569ed2c1a511409fd6124ef3ea3c4e7e2f4e9202"
+  },
+  "protected": {
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "RootR2_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "RootR2_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+  },
+  "Root_size_ruling": "Root explicitly removed 122KB preparation target; complete supplied-text oversized packet; transport chosen by Root separately",
+  "all_unique_authority_code_raw_preserved": true,
+  "R1_used": true,
+  "Pi_or_model_or_new_Cloud_or_tests_or_source_or_apply_here": 0,
+  "normal_twoOS_effects": "PENDING per exact author originals; source/proof acceptance by original Pi and Root only"
+}

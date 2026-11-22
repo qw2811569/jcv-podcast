@@ -1,0 +1,930 @@
+{
+  "schema": "k2-uf-controller-native-delivery-proof-gate/v1",
+  "at": "2026-10-24T12:24:11.353039+00:00",
+  "scope": "Static readback of unique native full diffs, author source/raw/evidence; no controller suite/probe",
+  "seed": "e18c6d7a6d9860aaa44c66adee1364d325fa56fe",
+  "candidate_index_tree": "94a8cac4534139acbfadb577b2f1b73ee57117a0",
+  "tree_is_commit": false,
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "owners": {
+    "U2": {
+      "task": "task_e_6adc9deaf12883239fb39149319c5b2e",
+      "native_full": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/u2-native-full.diff",
+        "bytes": 1551886,
+        "sha256": "fd1b07ec1948b15ce025718b1754d4ef27f8d5a55d64b979e528a3960d02203a"
+      },
+      "native_file_count": 16,
+      "author_evidence_count": 15,
+      "delivered_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 28041,
+        "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312"
+      },
+      "source_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca",
+      "raw": {
+        "stdout": {
+          "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/selected.stdout",
+          "bytes": 23637,
+          "sha256": "dd1710191b1b5004db0dddff269044009a3c373c9744178370092949788fcf04"
+        },
+        "stderr": {
+          "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/selected.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exit_code": 1,
+        "finite_counts": {
+          "FAIL": 4,
+          "PASS": 33
+        },
+        "footer_including_parents": {
+          "tests": 38,
+          "pass": 33,
+          "fail": 5,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "finite_results": [
+          {
+            "finiteID": "API-triples",
+            "status": "FAIL",
+            "raw_subtest_line": 3,
+            "raw_result_line": 4
+          },
+          {
+            "finiteID": "API-deepfreeze",
+            "status": "PASS",
+            "raw_subtest_line": 399,
+            "raw_result_line": 400
+          },
+          {
+            "finiteID": "API-clone",
+            "status": "PASS",
+            "raw_subtest_line": 405,
+            "raw_result_line": 406
+          },
+          {
+            "finiteID": "API-spread",
+            "status": "PASS",
+            "raw_subtest_line": 411,
+            "raw_result_line": 412
+          },
+          {
+            "finiteID": "API-data-only",
+            "status": "PASS",
+            "raw_subtest_line": 417,
+            "raw_result_line": 418
+          },
+          {
+            "finiteID": "API-crossroot",
+            "status": "PASS",
+            "raw_subtest_line": 423,
+            "raw_result_line": 424
+          },
+          {
+            "finiteID": "API-refresh-leaf-data",
+            "status": "PASS",
+            "raw_subtest_line": 429,
+            "raw_result_line": 430
+          },
+          {
+            "finiteID": "PQ-P3-missing",
+            "status": "PASS",
+            "raw_subtest_line": 435,
+            "raw_result_line": 436
+          },
+          {
+            "finiteID": "PQ-P3-drift",
+            "status": "PASS",
+            "raw_subtest_line": 441,
+            "raw_result_line": 442
+          },
+          {
+            "finiteID": "PQ-P2-missing",
+            "status": "PASS",
+            "raw_subtest_line": 447,
+            "raw_result_line": 448
+          },
+          {
+            "finiteID": "PQ-P2-drift",
+            "status": "PASS",
+            "raw_subtest_line": 453,
+            "raw_result_line": 454
+          },
+          {
+            "finiteID": "PQ-BASE-missing",
+            "status": "PASS",
+            "raw_subtest_line": 459,
+            "raw_result_line": 460
+          },
+          {
+            "finiteID": "PQ-BASE-drift",
+            "status": "PASS",
+            "raw_subtest_line": 465,
+            "raw_result_line": 466
+          },
+          {
+            "finiteID": "PQ-Q-v2-missing",
+            "status": "PASS",
+            "raw_subtest_line": 471,
+            "raw_result_line": 472
+          },
+          {
+            "finiteID": "PQ-Q-v2-drift",
+            "status": "PASS",
+            "raw_subtest_line": 477,
+            "raw_result_line": 478
+          },
+          {
+            "finiteID": "PQ-Q-v3-missing",
+            "status": "PASS",
+            "raw_subtest_line": 483,
+            "raw_result_line": 484
+          },
+          {
+            "finiteID": "PQ-Q-v3-drift",
+            "status": "PASS",
+            "raw_subtest_line": 489,
+            "raw_result_line": 490
+          },
+          {
+            "finiteID": "PQ-duplicate-authority",
+            "status": "PASS",
+            "raw_subtest_line": 495,
+            "raw_result_line": 496
+          },
+          {
+            "finiteID": "PQ-missing-authority",
+            "status": "PASS",
+            "raw_subtest_line": 501,
+            "raw_result_line": 502
+          },
+          {
+            "finiteID": "REG-episode-missing",
+            "status": "PASS",
+            "raw_subtest_line": 507,
+            "raw_result_line": 508
+          },
+          {
+            "finiteID": "REG-row-episode",
+            "status": "PASS",
+            "raw_subtest_line": 513,
+            "raw_result_line": 514
+          },
+          {
+            "finiteID": "REG-air-date",
+            "status": "PASS",
+            "raw_subtest_line": 519,
+            "raw_result_line": 520
+          },
+          {
+            "finiteID": "REG-slot",
+            "status": "PASS",
+            "raw_subtest_line": 525,
+            "raw_result_line": 526
+          },
+          {
+            "finiteID": "REG-weekday",
+            "status": "PASS",
+            "raw_subtest_line": 531,
+            "raw_result_line": 532
+          },
+          {
+            "finiteID": "REG-first-inactive",
+            "status": "PASS",
+            "raw_subtest_line": 537,
+            "raw_result_line": 538
+          },
+          {
+            "finiteID": "PATH-view",
+            "status": "PASS",
+            "raw_subtest_line": 543,
+            "raw_result_line": 544
+          },
+          {
+            "finiteID": "PATH-registry",
+            "status": "PASS",
+            "raw_subtest_line": 549,
+            "raw_result_line": 550
+          },
+          {
+            "finiteID": "PATH-import",
+            "status": "PASS",
+            "raw_subtest_line": 555,
+            "raw_result_line": 556
+          },
+          {
+            "finiteID": "PATH-adoption",
+            "status": "PASS",
+            "raw_subtest_line": 561,
+            "raw_result_line": 562
+          },
+          {
+            "finiteID": "AUX-issuer",
+            "status": "PASS",
+            "raw_subtest_line": 567,
+            "raw_result_line": 568
+          },
+          {
+            "finiteID": "AUX-url",
+            "status": "PASS",
+            "raw_subtest_line": 573,
+            "raw_result_line": 574
+          },
+          {
+            "finiteID": "AUX-id",
+            "status": "PASS",
+            "raw_subtest_line": 579,
+            "raw_result_line": 580
+          },
+          {
+            "finiteID": "AUX-receipt-census",
+            "status": "FAIL",
+            "raw_subtest_line": 585,
+            "raw_result_line": 586
+          },
+          {
+            "finiteID": "AUX-audit-record",
+            "status": "FAIL",
+            "raw_subtest_line": 616,
+            "raw_result_line": 617
+          },
+          {
+            "finiteID": "AUX-import-entry",
+            "status": "PASS",
+            "raw_subtest_line": 647,
+            "raw_result_line": 648
+          },
+          {
+            "finiteID": "AUX-closed-keys",
+            "status": "PASS",
+            "raw_subtest_line": 653,
+            "raw_result_line": 654
+          },
+          {
+            "finiteID": "AUX-raw-text",
+            "status": "FAIL",
+            "raw_subtest_line": 659,
+            "raw_result_line": 660
+          }
+        ]
+      },
+      "view": {
+        "manifest_refs": [
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/source-before-manifest.json",
+            "bytes": 5404,
+            "sha256": "208c00137927898546f8dce8224ff11f91960075fa66447989d7c22af06fd987"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/source-after-manifest.json",
+            "bytes": 5404,
+            "sha256": "208c00137927898546f8dce8224ff11f91960075fa66447989d7c22af06fd987"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/view-before-manifest.json",
+            "bytes": 5416,
+            "sha256": "341aea6f3ba18dcd8665ca9646da4ab89fd06594a3180099deb71f489eec4438"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/view-after-manifest.json",
+            "bytes": 5416,
+            "sha256": "341aea6f3ba18dcd8665ca9646da4ab89fd06594a3180099deb71f489eec4438"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/historical-u1-before-manifest.json",
+            "bytes": 14482,
+            "sha256": "bd49bee3b694090a26cb80d869e91152e47a3277847dc4804bb17435adc99c76"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/historical-u1-after-manifest.json",
+            "bytes": 14482,
+            "sha256": "bd49bee3b694090a26cb80d869e91152e47a3277847dc4804bb17435adc99c76"
+          }
+        ],
+        "selected_paths": 19,
+        "source_before_after_exact": true,
+        "view_before_after_exact": true,
+        "source_view_delivered_bytes_sha_exact": true,
+        "all_leaf_nlink1_and_different_source_view_inode": true,
+        "explicit_regular_field_on_all_view_leaves": false,
+        "historical47_sha_inode_before_after_exact": true,
+        "historical47_content_matches_frozen_seed": true,
+        "boundary": "Static author-manifest readback; no controller product execution and no independent Cloud filesystem lstat/ancestor witness."
+      },
+      "source_accepted": false,
+      "controller_product_execution": false,
+      "verdict": "REJECT_RED_AND_INCOMPLETE_ORIGINAL_CONTRACT",
+      "author_declared_execution": {
+        "schema": "k2-u2-red-partial/v1",
+        "status": "RED_STOP_NO_RETRY",
+        "expected_count": 37,
+        "receipt_count": 33,
+        "missing_IDs": [
+          "API-triples",
+          "AUX-receipt-census",
+          "AUX-audit-record",
+          "AUX-raw-text"
+        ],
+        "tap_failed_names": [
+          "API-triples",
+          "AUX-receipt-census",
+          "AUX-audit-record",
+          "AUX-raw-text",
+          "C02-S2-K2-U2 finite executable cases"
+        ],
+        "exit_code": 1,
+        "source_sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "view_source_sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "selected_run_count": 1,
+        "node": "v22.22.2",
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-name-pattern=^C02-S2-K2-U2 finite executable cases",
+          "podcast/tools/lib/calendar-source-binding.test.mjs"
+        ],
+        "cwd": "/tmp/jcv-k2-u2-proof-20261024-5785"
+      },
+      "receipt": {
+        "declared_schema": "k2-u2-runtime-cases/v1",
+        "actual_rows": 33,
+        "failed_case_receipts_missing": [
+          "API-triples",
+          "AUX-receipt-census",
+          "AUX-audit-record",
+          "AUX-raw-text"
+        ],
+        "raw_location_null_count": 33
+      }
+    },
+    "F": {
+      "task": "task_e_6adc9dea2dec832380cce775527f56e1",
+      "native_full": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/f-native-full.diff",
+        "bytes": 773148,
+        "sha256": "b457cf7fcfb77e0caf7734c59eb4b65951e864d3de6c4660ed4f602616af0d56"
+      },
+      "native_file_count": 54,
+      "author_evidence_count": 53,
+      "delivered_source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 19979,
+        "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb"
+      },
+      "source_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af",
+      "raw": {
+        "stdout": {
+          "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+          "bytes": 5787,
+          "sha256": "3cc2b76163f7c00900781a2e7949d6991cffa87e990d76b07bc4847a09be7b88"
+        },
+        "stderr": {
+          "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exit_code": 0,
+        "finite_counts": {
+          "PASS": 39
+        },
+        "footer_including_parents": {
+          "tests": 41,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "finite_results": [
+          {
+            "finiteID": "REF-annual-missing",
+            "status": "PASS",
+            "raw_subtest_line": 3,
+            "raw_result_line": 4
+          },
+          {
+            "finiteID": "REF-annual-drift",
+            "status": "PASS",
+            "raw_subtest_line": 9,
+            "raw_result_line": 10
+          },
+          {
+            "finiteID": "REF-twse_raw-missing",
+            "status": "PASS",
+            "raw_subtest_line": 15,
+            "raw_result_line": 16
+          },
+          {
+            "finiteID": "REF-twse_raw-drift",
+            "status": "PASS",
+            "raw_subtest_line": 21,
+            "raw_result_line": 22
+          },
+          {
+            "finiteID": "REF-twse_text-missing",
+            "status": "PASS",
+            "raw_subtest_line": 27,
+            "raw_result_line": 28
+          },
+          {
+            "finiteID": "REF-twse_text-drift",
+            "status": "PASS",
+            "raw_subtest_line": 33,
+            "raw_result_line": 34
+          },
+          {
+            "finiteID": "REF-tpex_raw-missing",
+            "status": "PASS",
+            "raw_subtest_line": 39,
+            "raw_result_line": 40
+          },
+          {
+            "finiteID": "REF-tpex_raw-drift",
+            "status": "PASS",
+            "raw_subtest_line": 45,
+            "raw_result_line": 46
+          },
+          {
+            "finiteID": "REF-tpex_text-missing",
+            "status": "PASS",
+            "raw_subtest_line": 51,
+            "raw_result_line": 52
+          },
+          {
+            "finiteID": "REF-tpex_text-drift",
+            "status": "PASS",
+            "raw_subtest_line": 57,
+            "raw_result_line": 58
+          },
+          {
+            "finiteID": "PART-only-normal-import.json",
+            "status": "PASS",
+            "raw_subtest_line": 63,
+            "raw_result_line": 64
+          },
+          {
+            "finiteID": "PART-only-profile-adoption.json",
+            "status": "PASS",
+            "raw_subtest_line": 69,
+            "raw_result_line": 70
+          },
+          {
+            "finiteID": "PART-only-registry-snapshot.json",
+            "status": "PASS",
+            "raw_subtest_line": 75,
+            "raw_result_line": 76
+          },
+          {
+            "finiteID": "PART-only-year-view.json",
+            "status": "PASS",
+            "raw_subtest_line": 81,
+            "raw_result_line": 82
+          },
+          {
+            "finiteID": "PART-only-binding.json",
+            "status": "PASS",
+            "raw_subtest_line": 87,
+            "raw_result_line": 88
+          },
+          {
+            "finiteID": "PART-only-intent.json",
+            "status": "PASS",
+            "raw_subtest_line": 93,
+            "raw_result_line": 94
+          },
+          {
+            "finiteID": "PART-delete-PIN",
+            "status": "PASS",
+            "raw_subtest_line": 99,
+            "raw_result_line": 100
+          },
+          {
+            "finiteID": "PIN-contract",
+            "status": "PASS",
+            "raw_subtest_line": 105,
+            "raw_result_line": 106
+          },
+          {
+            "finiteID": "PIN-episode",
+            "status": "PASS",
+            "raw_subtest_line": 111,
+            "raw_result_line": 112
+          },
+          {
+            "finiteID": "PIN-binding-path",
+            "status": "PASS",
+            "raw_subtest_line": 117,
+            "raw_result_line": 118
+          },
+          {
+            "finiteID": "PIN-generation",
+            "status": "PASS",
+            "raw_subtest_line": 123,
+            "raw_result_line": 124
+          },
+          {
+            "finiteID": "TIME-offset-equal",
+            "status": "PASS",
+            "raw_subtest_line": 129,
+            "raw_result_line": 130
+          },
+          {
+            "finiteID": "TIME-cutoff-minus1us",
+            "status": "PASS",
+            "raw_subtest_line": 135,
+            "raw_result_line": 136
+          },
+          {
+            "finiteID": "TIME-import-before-asof1us",
+            "status": "PASS",
+            "raw_subtest_line": 141,
+            "raw_result_line": 142
+          },
+          {
+            "finiteID": "TIME-import-after-adopt1us",
+            "status": "PASS",
+            "raw_subtest_line": 147,
+            "raw_result_line": 148
+          },
+          {
+            "finiteID": "TIME-adopt-after-bound1us",
+            "status": "PASS",
+            "raw_subtest_line": 153,
+            "raw_result_line": 154
+          },
+          {
+            "finiteID": "BUSY-then-drift-retry",
+            "status": "PASS",
+            "raw_subtest_line": 159,
+            "raw_result_line": 160
+          },
+          {
+            "finiteID": "TYPED-date-rollover",
+            "status": "PASS",
+            "raw_subtest_line": 165,
+            "raw_result_line": 166
+          },
+          {
+            "finiteID": "TYPED-root",
+            "status": "PASS",
+            "raw_subtest_line": 171,
+            "raw_result_line": 172
+          },
+          {
+            "finiteID": "TYPED-intent-JSON",
+            "status": "PASS",
+            "raw_subtest_line": 177,
+            "raw_result_line": 178
+          },
+          {
+            "finiteID": "TYPED-annual-parser",
+            "status": "PASS",
+            "raw_subtest_line": 183,
+            "raw_result_line": 184
+          },
+          {
+            "finiteID": "TYPED-invalid-clock",
+            "status": "PASS",
+            "raw_subtest_line": 189,
+            "raw_result_line": 190
+          },
+          {
+            "finiteID": "EFFECT-error",
+            "status": "PASS",
+            "raw_subtest_line": 195,
+            "raw_result_line": 196
+          },
+          {
+            "finiteID": "EFFECT-EEXIST",
+            "status": "PASS",
+            "raw_subtest_line": 201,
+            "raw_result_line": 202
+          },
+          {
+            "finiteID": "EFFECT-typed",
+            "status": "PASS",
+            "raw_subtest_line": 207,
+            "raw_result_line": 208
+          },
+          {
+            "finiteID": "A-raw-drift-companion",
+            "status": "PASS",
+            "raw_subtest_line": 213,
+            "raw_result_line": 214
+          },
+          {
+            "finiteID": "LOCK-parent-regularfile",
+            "status": "PASS",
+            "raw_subtest_line": 226,
+            "raw_result_line": 227
+          },
+          {
+            "finiteID": "LOCK-metadata-writefail",
+            "status": "PASS",
+            "raw_subtest_line": 232,
+            "raw_result_line": 233
+          },
+          {
+            "finiteID": "MISSING-owned-cause",
+            "status": "PASS",
+            "raw_subtest_line": 238,
+            "raw_result_line": 239
+          }
+        ]
+      },
+      "view": {
+        "manifest_refs": [
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-before.json",
+            "bytes": 5857,
+            "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-after.json",
+            "bytes": 5857,
+            "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-before.json",
+            "bytes": 5904,
+            "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-after.json",
+            "bytes": 5904,
+            "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-before.json",
+            "bytes": 15628,
+            "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+          },
+          {
+            "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-after.json",
+            "bytes": 15628,
+            "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+          }
+        ],
+        "selected_paths": 19,
+        "source_before_after_exact": true,
+        "view_before_after_exact": true,
+        "source_view_delivered_bytes_sha_exact": true,
+        "all_leaf_nlink1_and_different_source_view_inode": true,
+        "explicit_regular_field_on_all_view_leaves": true,
+        "historical47_sha_inode_before_after_exact": true,
+        "historical47_content_matches_frozen_seed": true,
+        "boundary": "Static author-manifest readback; no controller product execution and no independent Cloud filesystem lstat/ancestor witness."
+      },
+      "source_accepted": false,
+      "controller_product_execution": false,
+      "verdict": "PASS_SELECTED_39_RAW_REJECT_INCOMPLETE_ORIGINAL_CONTRACT",
+      "author_declared_execution": {
+        "selected_run_count": 1,
+        "command_argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+          "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+        ],
+        "command_pid": 7058,
+        "cwd": "/workspace/jcv-podcast/.proof-views/C02-S2-K2-F-regular-copy-20261024",
+        "runtime_version": "v22.22.2",
+        "timing": {
+          "utc_start": "2026-10-24T12:05:32.091053544Z",
+          "utc_end": "2026-10-24T12:05:35.493221192Z",
+          "elapsed_ns": "3401830272"
+        },
+        "stdout_ref": {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+          "bytes": 5787,
+          "sha256": "3cc2b76163f7c00900781a2e7949d6991cffa87e990d76b07bc4847a09be7b88"
+        },
+        "stderr_ref": {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exit_code": 0,
+        "actual_footer": {
+          "tests": 41,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "source_changed_after_run": false
+      },
+      "receipt": {
+        "declared_schema": "k2-uf-shared-case-receipts/v1",
+        "actual_rows": 39,
+        "empty_invocation_count": 39,
+        "line1_location_count": 20,
+        "declared_seed": "74749ef36a3e4c31b74999f7401c950c12749668",
+        "declared_source_tree": "a4b6c72db521168453123273869bd8402dd7b8f7",
+        "lineage_matches_actual_dispatch_seed": false,
+        "local_case_files": 39,
+        "boundary": "Top-level closed shape is present; empty arrays can satisfy JSON shape but do not satisfy original runtime invariants. The declared seed/tree are stale U1R1 predecessor references, separate from actual e18c dispatch and delivered source pins."
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "U2-RAW-4FAIL",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        83,
+        101,
+        102,
+        103
+      ],
+      "line_sha256": {
+        "83": "9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93",
+        "101": "c81099456602ef373ae52e9ebc96477cb6a85ef933264a2236fc5ac9901c5a77",
+        "102": "7f17c5e5cf34ebb47fd047498bca1c077a5d10145ff72a801f090f2303cdf349",
+        "103": "33cb9812596a0c4ac7fb48dba3428ec8ba9f07f375ab7e4502e7d004607d1418"
+      },
+      "observation": "Actual raw failures: API-triples compares normalized annual_view with raw annual JSON; AUX-receipt-census adds forbidden binding.retrieval_ref and sees SCHEMA_INVALID instead of RECEIPT_INVALID; AUX-audit-record leaves transitive linkage stale and sees LINKAGE_INVALID instead of EXTRACTION_INVALID; AUX-raw-text leaves receipt linkage stale and sees RECEIPT_INVALID instead of SOURCE_ADMISSION_INVALID. These do not establish the intended product guard result."
+    },
+    {
+      "id": "U2-PQ-SURFACES",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        90
+      ],
+      "line_sha256": {
+        "90": "15febd945a5056be3cc86e30f4f1f9c224e0ab08cc26ce99216f253b90cfae9f"
+      },
+      "observation": "Ten original P/Q missing/drift IDs exercise read/refresh/leaf but omit the required sameintent check."
+    },
+    {
+      "id": "U2-DEEPFREEZE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        84
+      ],
+      "line_sha256": {
+        "84": "e13291cf0c4477ed514ba01086eb451129990443f60146c63c53c00a99048459"
+      },
+      "observation": "API-deepfreeze recursively visits the original read handle only; it records read+refresh+leaf without executing freeze traversal for refresh/leaf handles."
+    },
+    {
+      "id": "U2-DEFAULT-RANGE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        83
+      ],
+      "line_sha256": {
+        "83": "9c3d7708ee8f88bd1b6a2c90c58a392b7009bbec2f4159ac546ecbf834d8ee93"
+      },
+      "observation": "API-triples creates refresh(null) but only asserts the explicit leaf range; original default null-range full-B requirement remains unproven. API-refresh-leaf-data uses the explicit range throughout."
+    },
+    {
+      "id": "U2-RECEIPT-SUBSTANCE",
+      "owner": "U2",
+      "source_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "lines": [
+        77,
+        78,
+        79,
+        81
+      ],
+      "line_sha256": {
+        "77": "ce4b60f12836d2774042c0471212d34b7cae43d6d08a60ec7ce8ac3e4fca7c95",
+        "78": "bc2d2179afcb3efe5c05a4ad51a6dd9e321ca579f5b32dddf36c2864e4cb8834",
+        "79": "1128199548b6072c330c30a285949a16173d6921331babdcb0ea453d1c641121",
+        "81": "af310a07d97c21e5555567b783d840de120697a8a1bd3d9dae81959bbff02d97"
+      },
+      "observation": "Delivered case-runtime has only 33 successful rows under a different top-level schema; source mapping keys differ, assertion_lines empty and raw_location null. Baseline/input/artifact/mutation refs are empty. Returned invocation args stay empty; some timings are synthesized defaults. canonical_delta assertion_passed is unconditional without expected-zero comparison. Common before/after pins span multiple API calls instead of per-entry post-injection/pre-API captures. Four failed cases throw before emit and have no actual-error case receipt; preserve their true raw failures."
+    },
+    {
+      "id": "F-AGGREGATE-EMPTY",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        9,
+        10,
+        20
+      ],
+      "line_sha256": {
+        "9": "68789b805a8aa47f17c7b84cebc31afaa082b0a386410eb2722e4aa6290c57db",
+        "10": "793c96672a42e7da6908820c4fd4f27d12a39d979b4ace648c95494b84c6ebef",
+        "20": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1"
+      },
+      "observation": "All 39 aggregate rows have invocations=[], null baseline prepare return, empty input/artifact/mutation/reseal refs, and no per-call receipt link. Twenty aggregate source locations point to line1. The separate local case files carry actual runtime/pins/errors for many cases, but do not fill this shared contract; do not discard that narrow progress."
+    },
+    {
+      "id": "F-BEFORE-TIMING",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        20,
+        29,
+        31,
+        32
+      ],
+      "line_sha256": {
+        "20": "7c93be480249405264e1a54faf0a57377e580cca2df773ae87736867309ca4d1",
+        "29": "ca1dac3cf8485057c3bdb2ffcb1cfa908cb59feececcced6836a9fd3295a9fba",
+        "31": "bebc957262897e0ef42ceb8143bef45d5824ed115581e52ebb1d9499c896ca3a",
+        "32": "d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"
+      },
+      "observation": "runRecorded captures before prior to body injection, then after after the entire body. Some bodies independently assert true post-injection snapshots; their local receipt does not carry that inner snapshot as required per-entry before. Injection deltas cannot stand in for zero canonical delta around the API."
+    },
+    {
+      "id": "F-PART-PIN-SURFACES",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        32
+      ],
+      "line_sha256": {
+        "32": "d0c65d433eac3cad7d4ade646583df5873605d8332f09bc9a13775645cf36abf"
+      },
+      "observation": "PART-delete-PIN covers optional readPin and prepare with default write:false; original sameintent write:true is missing."
+    },
+    {
+      "id": "F-ROOT-SURFACES",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        43
+      ],
+      "line_sha256": {
+        "43": "f79911460200bf0264206849bd901c6afdad0a60eec992e9276f11a87c82d041"
+      },
+      "observation": "TYPED-root executes only readPin; original prepare/read/refresh/leaf/readPin contract is incomplete. Its recorded before/after are captured after the API."
+    },
+    {
+      "id": "F-BUSY-ORDER",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        40
+      ],
+      "line_sha256": {
+        "40": "4704c2b9003c3f7cb8151088b793a4b810d29c8faa0a4fe477fae37b651f1df5"
+      },
+      "observation": "BUSY-then-drift-retry injects raw drift before the first BUSY call, whereas the original sequence requires BUSY and foreign-lock inode/bytes check first, then raw drift and retry. Existing lock preservation and actual REF_DRIFT retry assertions are retained."
+    },
+    {
+      "id": "F-R5-ACTUAL-ERROR",
+      "owner": "F",
+      "source_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "lines": [
+        53,
+        54,
+        55
+      ],
+      "line_sha256": {
+        "53": "2fab8767eccfa6b0daeefbc8ca10e92b7934f96b34cb4ee1d59435016ac752d8",
+        "54": "11a3080557235b5a9e92bfe2185ddd23adfe41a84f7ebeaf1c8b4dbbd44b7d52",
+        "55": "a9f93c70e7272a3f2dd6df25f6244f5192528c84f9f529e9e93d1359bdd24a7c"
+      },
+      "observation": "Original R5 source assertions remain: LOCK_INVALID with exact filesystem cause; sentinel EIO cause identity; owned missing ENOENT. Local receipts omit actual errors for LOCK-parent-regularfile and MISSING-owned-cause, while LOCK-metadata-writefail serializes the EIO sentinel rather than the actual wrapped LOCK_INVALID error/cause."
+    }
+  ],
+  "protection": {
+    "required_seed_paths_verified_with_only_two_owned_test_overlays": 233,
+    "native_files_verified_against_index_physical_sha_and_native_blob": 70,
+    "author_originals_preserved_exact": 68,
+    "protected_blobs_exact": 94,
+    "U1_unit_prefix_bytes": 12820,
+    "U1_unit_prefix_sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f",
+    "HEAD_advanced": false,
+    "other_source_delta": 0,
+    "untracked_observed": [
+      {
+        "path": "error.log",
+        "original_sha256": "dc7a82483031b3cd32ffaa7627fa2e03f2307706bb3bb59aed15050c44809452",
+        "original_exact_prefix_bytes": 31959,
+        "original_inode_retained": true,
+        "actual_bytes": 37421,
+        "actual_sha256": "738c403d12f37858a21cb98b99191b84a07579010182c8b4b6eec5f55b016528",
+        "appended_bytes": 5462,
+        "boundary": "Original bytes/inode preserved; current untracked log has appended bytes observed during native collection. No content rewrite/stage/revert by controller; append producer is not inferred."
+      }
+    ]
+  },
+  "partition": {
+    "U1": 16,
+    "U2": 37,
+    "F": 39,
+    "union_unique": 92,
+    "accepted_unique_count_claimed": null,
+    "boundary": "Do not sum parent footer counts or layered runs as unique acceptance. U1 remains INCOMPLETE and its one targeted repair budget is unchanged."
+  },
+  "next_action": "Preserve RED and incomplete receipts; no correction/retry/helper edit. Any later seed is candidate input only under separately named Root release.",
+  "controller_tests": 0,
+  "new_Cloud_tasks_during_audit": 0,
+  "source_accepted": false
+}

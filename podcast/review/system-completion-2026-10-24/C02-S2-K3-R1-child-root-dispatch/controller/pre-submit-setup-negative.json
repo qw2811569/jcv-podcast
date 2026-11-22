@@ -1,0 +1,5 @@
+{
+  "failure": "root seed-readback receipt is in controller/, not dispatch root; first setup assertion stopped before creating dispatcher",
+  "submission_attempts": 0,
+  "recovery": "read exact actual controller/root-seed-readback-SUBMIT-RELEASE.json; no source changes"
+}

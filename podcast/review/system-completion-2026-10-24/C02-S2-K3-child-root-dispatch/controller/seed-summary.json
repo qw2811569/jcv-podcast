@@ -1,0 +1,9 @@
+{
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "seed": "f06898bf7cf794b088ac269fea9aa62de4b51d72",
+  "branch": "p3/calendar-child-k3-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "initial_allocated_bytes": 42205184,
+  "source_diff_zero": true,
+  "prepared_at": "2026-10-24T05:48:24.108140+00:00"
+}

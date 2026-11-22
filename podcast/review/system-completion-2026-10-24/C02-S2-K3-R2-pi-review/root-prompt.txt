@@ -1,0 +1,19 @@
+請在原05a工程thread做 K3-R2 一次有限source覆核，這是既有K generic child guard的收斂，不重開S2設計，也不審K2（它另一Cloud進行中）。Root已全文讀兩source/tests與controller REPORT；已獨立核169固定檔、25native blobs、2source/readonly9依賴 exact。尚0採用，原author SOURCE_COMPLETE不能當gate。
+
+accepted ROOT=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024，HEAD84ee22d780edcc1f1f0a15dc93d5d7c6d4645458。
+candidate=/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024，HEAD1fb0ca838bc084370de5f5130f000ef8a50c3f59是seed，native index tree b85a2cb4f65c9198c05ef1fdec719671210c0ea0不是commit；task task_e_6adc5459af40832388645b5c68bfa6c4。
+helper podcast/tools/lib/run-child.mjs 7368B SHAa129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000；
+test podcast/tools/lib/run-child.test.mjs 18942B SHA6126ff131ee9497b354a1ddebf134770738d05bfda9eaea841d5b93d19532f79。
+R=ROOT/podcast/review/system-completion-2026-10-24。
+先讀 R/C02-S2-K3-R2-child-root-dispatch/controller/{REPORT.md,review-package.json,source-seal.json,validation/closure.json,root-review-preflight.json}，
+再兩candidate完整source/test、accepted原run-child（保legacy contract）；R/C02-S2-K3-R2-child-work-order/{draft.md,root-seed-release.json,addendum/addendum.md}是本次有限要求，其他歷史只按需原件。原Cloud三版rescueRED與本機各版Node24PASS完整分層，不推Node22因果。R2 local direct14/card3/rescue1各唯一exit0，不加成unique/native；別重跑三suite/真正callerCLI。
+
+已知三缺項必須如實判定，不能換案蓋過：
+1 原L4 wrapper的ownedPGID+surviving descendant，kill後仍assertProcessStopped允zombie；新增terminal是另一直接child。原PGID未emit，本機某descendant後來PROC absent不能倒推groupgone。要求原ownedgroup actual processGroupAlive(-PGID,0) false；必要test-only subreaper協調可行，不能改product/caller/Pythonwrapper，不能殺foreign。
+2 B2 writer-close正常race1000ms，但超時kill後第二awaitclose仍無deadline。
+3 G6 swallowed no-child startthrow如今真快reject；test無自己的bounded race，舊bug會掛至controller60s。原350ms pending probe必保。
+R2 source有真進度：S2 ownedFD close-beforeclose時async一次有界close，reject觀察EBADF／原erroridentity／真groupgone，testfinally不代產品關logFD；S3 afterclose/reuse foreign仍可寫且typedcleanup/code/cause/log_fd_closedfalse/group_gonetrue；nochildsticky+latch、L1append/G4zero/B2guard內freshhash。讀碼核實。source新增fstat/closefallback不限定startGuard，請評估真正legacycontract缺陷是否存在，勿用任意惡意hook的不可識別FD平台擴需求。合作guard/FD ownership界線內，cleanupfalse不能洗127/吞critical，group_gone必真。
+
+請給獨立窄裁定，明確 SOURCE_CHILD_START_GUARD_ACCEPTED 或 REJECT/INCOMPLETE；已知缺項不准抹掉。若是test-proof-only缺項，指出最小test hunk；若helper仍有實際契約bug，給具體觸發及最小source hunk。請把所有必要修正收成一份有限清單，不增加新功能/無限corner。
+動態限一次小harness（最多4具名案）若為裁定必要，真public API，含原L4 ownedPGID strictgone最有價值；各child/等待有deadline、只ownedprocess finally回收，不用stub全OS。缺環境就真INCOMPLETE；不重跑fullsuite/Cloud/VM/model/通知/network，不改product/test/fixtures或舊raw。test-only OUTPUT Python subreaper若必要可用現有stdlib，不install；不能冒產品已修。
+OUTPUT=R/C02-S2-K3-R2-pi-review，新folder只寫report.md/必要harness與argv/runtime/raw/exit/case結果/有限beforeafter原件pins/manifest，自己fixture回收，不覆舊Pi OUTPUT。保candidate/accepted source/HEAD與必要raw首末identity exact。最終直接返回裁定、locator、實驗結果與缺項，並正常退出MCP。

@@ -1,0 +1,12 @@
+{
+  "scope": "S-B original R1",
+  "implemented": [
+    "closed paired B1-B7 stage controls with literal argv separator",
+    "same-process fixed staged callee import after primary binding validation",
+    "descriptor generation and release/reveal identity validation",
+    "source/target admitted five-input bank comparison",
+    "lexical symlink rejection before Python owned-stage creation",
+    "transitive reveal checker fixture closure"
+  ],
+  "not_claimed": ["external V/A data integration", "B4 production multi-row mutation", "B7 browser residue", "two-OS production drift receipt", "formal acceptance"]
+}

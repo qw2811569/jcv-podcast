@@ -1,0 +1,15 @@
+{
+  "decision": "INCOMPLETE_0ADOPTION",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "native_final_at": "2026-10-24T07:08:36.704Z",
+  "mcp_is_error": false,
+  "independent_cases": 4,
+  "pass": 4,
+  "necessary_helper_source_changes_identified": 0,
+  "required_test_hunks": [
+    "same original L4 owned wrapper-descendant PGID strictgone",
+    "writer second close wait and finally deadline",
+    "G6 each no-child case own 350ms bound"
+  ],
+  "next": "same worktree TEST_ONLY_R3 draft; helper entire file readonly; root two-phase release; no source acceptance or historical RED erasure"
+}

@@ -1,0 +1,13 @@
+{
+  "owner": "S-C",
+  "task_id": "task_e_6add1b3742188323a1078831e8fcf92d",
+  "attempt": 1,
+  "at_utc": "2026-10-24T21:04:28.938094+00:00",
+  "state": "FULL_REQUEST_COMMITTED_NO_RETRY",
+  "READY_status": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/execution/status-003.json",
+    "bytes": 1208,
+    "sha256": "000efc391b3c9825efb23d3c682b64e5b59de54cb3006c69f46b15386591354e"
+  },
+  "never_apply": true
+}

@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-10-24T12:54:49.666289+00:00",
+  "finished_at": "2026-10-24T12:54:56.519691+00:00",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "argv": [
+    "codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/calendar-normal-k2-20261024",
+    "--attempts",
+    "1",
+    "<exact prompt in /home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-A-author-prompt.md>"
+  ],
+  "exit": 0,
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.stderr",
+  "stdout_sha256": "0957a34e5bce0f785eaca4e552efe2b61dc14bf55d9d7cdd628add825101d275",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "actual_prompt": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-A-author-prompt.md",
+    "bytes": 56562,
+    "sha256": "ca9e8e74a95598819388bf45427d5361fd6299c411fe7e4973f2cf13cba6fd52"
+  },
+  "exact_complete_argv": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/controller/vs-candidate-s-a-submit.argv.json",
+    "bytes": 58731,
+    "sha256": "c7aefd9de259f4b57d572402a2b86c0b88c5e91a83a9b10f119bcaacf4e8e478"
+  }
+}

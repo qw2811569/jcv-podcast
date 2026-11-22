@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "list",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--limit",
+    "20",
+    "--json"
+  ],
+  "pid": 3447555,
+  "exit": 0,
+  "started_at_utc": "2026-10-24T17:13:04.051033+00:00",
+  "started_at_ns": 1792861984051072295,
+  "ended_at_utc": "2026-10-24T17:13:06.623187+00:00",
+  "ended_at_ns": 1792861986623213051,
+  "stdout_bytes": 10929,
+  "stdout_sha256": "1ca96aca3645a9f8312709b1e07e6eed814e90cbe012d8331972efce11ee7275",
+  "task": {
+    "id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adce5b9aaf08323a321e1c96c68c243",
+    "title": "Modify allowlist for Cloud task",
+    "status": "ready",
+    "updated_at": "2026-10-24T17:10:43.356101989Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 4,
+      "lines_added": 116,
+      "lines_removed": 24
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "title_unique_in_native_list": true
+}

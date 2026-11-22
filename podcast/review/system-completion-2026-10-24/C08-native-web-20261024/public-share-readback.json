@@ -1,0 +1,45 @@
+{
+  "schema": "owner-web-share-public-read/v1",
+  "started_at": "2026-10-24T01:19:45.851Z",
+  "url": "https://claude.ai/share/8f329302-cb6b-4b4b-9a06-1172be569afc",
+  "anonymous_context": true,
+  "new_claude_conversations": 0,
+  "responses": [
+    {
+      "url": "https://claude.ai/share/8f329302-cb6b-4b4b-9a06-1172be569afc",
+      "status": 200
+    },
+    {
+      "url": "https://claude.ai/api/chat_snapshots/8f329302-cb6b-4b4b-9a06-1172be569afc?rendering_mode=messages&render_all_tools=true",
+      "status": 403
+    },
+    {
+      "url": "https://claude.ai/edge-api/bootstrap?statsig_hashing_algorithm=djb2&growthbook_format=sdk&cache_bust=1&include_system_prompts=false",
+      "status": 403
+    },
+    {
+      "url": "https://claude.ai/api/challenge_redirect?to=https%3A%2F%2Fclaude.ai%2Fshare%2F8f329302-cb6b-4b4b-9a06-1172be569afc",
+      "status": 307
+    },
+    {
+      "url": "https://claude.ai/api/challenge_redirect?to=https%3A%2F%2Fclaude.ai%2Fshare%2F8f329302-cb6b-4b4b-9a06-1172be569afc",
+      "status": 403
+    },
+    {
+      "url": "https://claude.ai/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a4f527c9ecbd4a16",
+      "status": 200
+    },
+    {
+      "url": "https://claude.ai/cdn-cgi/challenge-platform/h/b/fo/2206462477:1792800619:D8oUXNYwxX_zM_WzpAGGWzHFtaLmVKBkF8gpQ-LZAi8/a4f527c9ecbd4a16/RIV2Zd4HOzXa.Tc4PeM21KzHpHaGzXRoal_juiPNMy0-1792804788-1.2.1.1-mbcfwgOE9qpUIOzNUZfETKCqzEz26fpX5PdxNJQChuXnNhp2FpTkbTsIKBYy_7vy",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "result": "PUBLIC_SHARE_LOADED_NOT_AUTHENTICATED_WEB_TOOL_PROOF",
+  "http_status": 200,
+  "title": "Just a moment...",
+  "visible_text_bytes": 257,
+  "html_bytes": 29141,
+  "html_sha256": "cd0b22503aff9a57c8e0bc05f498fb55787ec8bf73a3d286d61efafd42b98501",
+  "ended_at": "2026-10-24T01:19:51.608Z"
+}

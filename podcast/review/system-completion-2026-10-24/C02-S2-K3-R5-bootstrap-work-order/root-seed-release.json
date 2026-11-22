@@ -1,0 +1,107 @@
+{
+  "schema": "root-seed-release/v1",
+  "at": "2026-10-24T08:08:46.514694+00:00",
+  "decision": "SEED_RELEASE_ONLY_NOT_SUBMIT",
+  "owner": "/root/c08_resume_r2",
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "branch": "p3/calendar-child-k3-20261024",
+  "starting_head": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "starting_native_tree": "04a27c1dc0ee136dba7e8c7179ddc262ca797571",
+  "work_order": {
+    "path": "work-order.md",
+    "bytes": 2867,
+    "sha256": "43b089667dce9e15a3614933b3d46ab2dbee08c51fcd903f3a14a62e00376277"
+  },
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "readonly_exact": true,
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 23537,
+      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e",
+      "git_blob": "52e10de7f03903a7ae1a9f800c38d211041b8696",
+      "index_exact": true,
+      "readonly": false
+    }
+  ],
+  "readonly_regions": [
+    {
+      "name": "prefix",
+      "offset": 0,
+      "bytes": 811,
+      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
+    },
+    {
+      "name": "suffix",
+      "offset": 3782,
+      "bytes": 19755,
+      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
+    },
+    {
+      "name": "testbody",
+      "offset": 4037,
+      "bytes": 19500,
+      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
+    }
+  ],
+  "references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-pi-final-review/report.md",
+      "bytes": 6613,
+      "sha256": "7b8c310c07189236977fc08db466d9ff261e7ab57644cefe40117cb81d5b2f11"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-pi-final-review/manifest.json",
+      "bytes": 795,
+      "sha256": "085bb17bb42830987937aa504e2f2ffdaa5f9b2c8f5db48982dc172509c7f27a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/report.md",
+      "bytes": 2507,
+      "sha256": "70c40585de019ee3608b73bff4e4c925fdbf9410be1efcf1b98a785e42479ab6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/result.json",
+      "bytes": 1919,
+      "sha256": "021e177067508bca8379c309e0bd424738b8938c2ab4ea31926ac864ea3b4bf6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/manifest.json",
+      "bytes": 1503,
+      "sha256": "961594bf391718da3aeeb7c14dae7ce74930cada7bfbf18d9644563c8d91c91c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/review-package.json",
+      "bytes": 1678,
+      "sha256": "a19c3b49684ba1434b1424d8a849094c0d630c570e2d428b076546712725da06"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/source-seal.json",
+      "bytes": 5428,
+      "sha256": "65318e4528a4b3eeb9412a47ebc8c16452ce9e3dfc6c0cfa79b3b8321a364ff4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/stream-provenance-correction.json",
+      "bytes": 965,
+      "sha256": "e5886e343097d6aefc378dec73c88f4c84b8d4c7f435aced4fdef3c7199ac6b2"
+    }
+  ],
+  "allowlist": [
+    "podcast/tools/lib/run-child.test.mjs: existing embedded Python coordinator only"
+  ],
+  "helper_readonly": true,
+  "test_assertions_readonly": true,
+  "new_author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-source/",
+  "author_tests": "one short unavailable branch harness only; no full direct/card/rescue",
+  "next_gate": "root independent actual seed Gitshow/remote then unique native submit attempts1",
+  "no_new_worktree_claude_pi": true,
+  "source_adopted": false,
+  "fullK_S2_native_formal": false,
+  "controller_metadata_correction": "Initial prefix probe incorrectly expected an extra newline at editable offset811; failed before release/seed/source mutation. Preserved original byte ranges from source-seal and matched exact import ctypes at offset811."
+}

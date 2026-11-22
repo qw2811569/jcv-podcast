@@ -1,0 +1,330 @@
+{
+  "schema": "c02-s2-preparation/v1",
+  "at": "2026-10-24T02:03:22.104911+00:00",
+  "status": "PREPARED_NOT_DISPATCHABLE_WAIT_ROOT_ACCEPTED_FRESH_BASE",
+  "dispatch_count": 0,
+  "implementation_author": "future true Codex Cloud native task; controller does not author source",
+  "reference_head": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "reference_head_is_dispatch_base": false,
+  "required_base": [
+    "root-adopted C02 S1 actual accepted source",
+    "root-adopted truly accepted C04 R3 or successor cumulative source",
+    "current accepted C06 and C08",
+    "fresh exclusive source ownership and exact remote=local commit"
+  ],
+  "rejected_dependency_explicitly_removed": "109fe585be7a80605f8aa537b350d1049d518ad1 is REJECTED, never an adopted dependency",
+  "production_hunk_allowlist": [
+    "podcast/tools/prepare-research-mainline-calendar.mjs",
+    "podcast/tools/podcast-mainline-preflight-trigger.sh",
+    "podcast/tools/collect-market-pack.mjs",
+    "podcast/tools/check-market-pack.mjs",
+    "podcast/tools/lib/recording-market-pack.mjs",
+    "podcast/tools/collect-editorial-intake.mjs",
+    "podcast/tools/lib/editorial-intake.mjs",
+    "podcast/tools/check-editorial-intake.mjs",
+    "podcast/tools/run-slot.mjs",
+    "podcast/tools/scan_biaotai.py",
+    "podcast/tools/prepare-reveal-inputs.mjs",
+    "podcast/tools/lib/trading-checkpoint.mjs",
+    "podcast/tools/lib/research-mainline-job.mjs",
+    "podcast/tools/check-research-mainline-strategy.mjs",
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/check-post-close-witness.mjs",
+    "podcast/tools/run-cowork-handoff.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/lib/podcast-source-freeze.mjs",
+    "podcast/tools/run-podcast-author-job.mjs",
+    "podcast/tools/run-podcast-release-job.mjs"
+  ],
+  "new_paths": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "doc_paths": [
+    "docs/contracts/trading-calendar-sources-v2.md"
+  ],
+  "existing_direct_test_allowlist": [
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/check-editorial-intake.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs",
+    "podcast/tools/collect-editorial-intake.test.mjs",
+    "podcast/tools/lib/editorial-intake.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/trading-checkpoint.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/prepare-reveal-inputs.test.mjs",
+    "podcast/tools/recording-market-pack.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs",
+    "podcast/tools/run-podcast-release-job.test.mjs",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/run-slot.test.mjs"
+  ],
+  "proposed_new_direct_tests": [
+    "podcast/tools/lib/podcast-author-context.test.mjs"
+  ],
+  "reference_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-pi-design-review/report.md",
+      "bytes": 32030,
+      "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-pi-design-review/report.json",
+      "bytes": 22144,
+      "sha256": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-pi-design-review/controller-final-readback.json",
+      "bytes": 8368,
+      "sha256": "83ca3651fa59c2253b0615665fff705276fef97a6f7b0149b1977807f0cff159"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/report.md",
+      "bytes": 8051,
+      "sha256": "8d9815157e260b90f9733336c41ad862276f54ef8ac71d9cebaf16eb836fef6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/review-package.json",
+      "bytes": 9107,
+      "sha256": "9e0dd0955d4f69f555f61db962ad83177372c13ec62b1384f04c7bef70991de2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S1-pi-review/report.md",
+      "bytes": 14908,
+      "sha256": "b320e3743f7726bdb277ed318569876622a8bfcc0f5faa879f203c7d43c663e7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S1-pi-review/report.json",
+      "bytes": 85926,
+      "sha256": "2dd137d7030197f136f466fdc7cd16f4830614f07a8ddab4fc0f7dcc8922b5a1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S1-pi-review/evidence-manifest.json",
+      "bytes": 69343,
+      "sha256": "7e6a7f808b3aedbff719c3a2478141c79e5eedfa12283426f90d75301547117f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S1-pi-review/controller-source-review-closeout.json",
+      "bytes": 3724,
+      "sha256": "7723e68b9995349d1fea10a44a6bcf9c8fa12b43da06146c1aeef1ba150b54c4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/report.md",
+      "bytes": 12194,
+      "sha256": "7149286be9101193f6863eda96a5d8f3fd347b7957d88cf9516ba1c8e077c11a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/summary.json",
+      "bytes": 5687,
+      "sha256": "f51c701ebaeabc7e9a886c87d09b67483e53ec382fa589cd6af21eacc6535edd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/evidence-manifest.json",
+      "bytes": 13426,
+      "sha256": "efca33a1cbe566d5ab20c19dffd5e832543627ba29bd04c68890301417170867"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/controller-native-review-closeout.json",
+      "bytes": 6759,
+      "sha256": "1f04ced93d2df72c56732dbd0821cc70d81be16ba9a2e6903e099011e0433165"
+    }
+  ],
+  "exploratory_production_pins_requires_repin": [
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 20148,
+      "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+    },
+    {
+      "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "bytes": 1652,
+      "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb"
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 38314,
+      "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 39459,
+      "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76"
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-pack.mjs",
+      "bytes": 2596,
+      "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "bytes": 50427,
+      "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 10935,
+      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "bytes": 20890,
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "bytes": 57195,
+      "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52036,
+      "sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 8460,
+      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 23418,
+      "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155788,
+      "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13566,
+      "sha256": "0b8a7ecbdbc030533e3b77c1d366d5c4b596f746580c2b510b91c9b897b5eb5a"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 14918,
+      "sha256": "e7b97b90a8e60096691550f8781d8374ea6bbf517d31ddca75347f5949f028e6"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "bytes": 6244,
+      "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+    }
+  ],
+  "official_readback": {
+    "at": "2026-10-24T01:58:52.525577+00:00",
+    "scope": "fresh exact direct issuer native-source readback; not producer or full calendar acceptance",
+    "status": "BOTH_DIRECT_PRIMARY_ORIGINALS_READ_BACK_BYTE_EXACT",
+    "markets": [
+      {
+        "market": "twse",
+        "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf",
+        "status": 200,
+        "bytes": 113085,
+        "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+        "freshRetrievedAt": "2026-10-24T01:55:00.844667+00:00",
+        "oldNativeFetchedAt": "2026-10-23T05:12:45.281Z",
+        "byteExactToOriginalNativeAudit": true
+      },
+      {
+        "market": "tpex",
+        "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117",
+        "status": 200,
+        "bytes": 703,
+        "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+        "freshRetrievedAt": "2026-10-24T01:54:05.494118+00:00",
+        "oldNativeFetchedAt": "2026-10-23T05:12:45.303Z",
+        "byteExactToOriginalNativeAudit": true
+      }
+    ],
+    "priorNegativeRetained": "tpex-followup-20261024.json and browser/web parser failures remain historical bounded discovery results, superseded for direct native source availability",
+    "oldAuditPath": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+    "oldAuditSha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+    "pdfTextReuse": {
+      "source": "old native official PDF.js embedded text extraction; not freshly extracted today",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "samePDFBytesFreshlyVerified": true
+    },
+    "calendarOrRuntimeWrites": false,
+    "noRetrievedTimeBackdating": true,
+    "remaining": "true producer binding/consumer/fence and forward financial authority profile; do not claim originals absent"
+  },
+  "financial_authority_gate": "No legal forward policy/calendar-contract/profile adoption inferred; full positive requires actual lawful lineage. Engineering binding/doc is not authority.",
+  "not_authorized_here": [
+    "submit Cloud",
+    "call Pi again",
+    "edit production",
+    "VM/CI/formal/source adoption"
+  ],
+  "S1_review": {
+    "verdict": "SOURCE_FRESH_PRIMITIVE_ACCEPTED_NARROW",
+    "native_final": "2026-10-24T02:03:10.518Z",
+    "mcp_isError": false,
+    "independent_Node24": "65/65",
+    "root_source_adoption": "f709ca7c283e6e49c60012bdeb39e01574895d62, 3 source/test actual paths accepted"
+  },
+  "C04_dependency": {
+    "review": "ACCEPT_NARROW",
+    "native_final": "2026-10-24T02:42:21.773Z",
+    "sealed_reference": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+    "accepted_review_subject": "f709ca7c -> f690c097 full cumulative9 actual changed /10scope",
+    "root_adoption": "pending root decision and fresh integrated base; no dispatch inferred",
+    "pi_output": "../C04-C05-R4-pi-review/"
+  }
+}

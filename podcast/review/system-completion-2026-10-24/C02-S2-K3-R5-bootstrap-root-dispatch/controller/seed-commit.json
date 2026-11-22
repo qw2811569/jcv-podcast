@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "commit",
+    "-m",
+    "chore: seal K3 R5 bootstrap fail-closed native seed"
+  ],
+  "start": "2026-10-24T08:14:26.257884+00:00",
+  "end": "2026-10-24T08:14:26.334273+00:00",
+  "exit": 0
+}

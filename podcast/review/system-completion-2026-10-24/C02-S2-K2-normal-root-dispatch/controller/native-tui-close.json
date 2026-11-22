@@ -1,0 +1,10 @@
+{
+  "action": "Esc details then q close ownreadonlynativeTUI; no apply/newtask",
+  "result": {
+    "chunk_id": "7d7a3a",
+    "wall_time_seconds": 0.000094885,
+    "exit_code": 0,
+    "original_token_count": 7,
+    "output": "\u001b[?25h\u001b[?2004l\u001b[<1u\u001b[?1049l"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "T-original-R1-native-official-compose/v1",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3522365,
+  "started_at_utc": "2026-10-24T18:04:29.939259+00:00",
+  "started_at_ns": 1792865069939276082,
+  "completed_at_utc": "2026-10-24T18:04:30.057987+00:00",
+  "completed_at_ns": 1792865070058014249,
+  "exit": 0,
+  "stdin": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/author-task.md",
+    "bytes": 79948,
+    "sha256": "5111558fe1824537d571c7bf57fb49f645d8832c60f194808f4ab1b0f19e1037"
+  },
+  "preamble": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/author-preamble.md",
+    "bytes": 621,
+    "sha256": "2abbcc0ff61535a268430c8fd3110f119856687577fcfe35287676a954ea59e2"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/actual-author-prompt.md",
+    "bytes": 124529,
+    "sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "full_context": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "shared_check": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "started_at_utc": "2026-10-24T18:04:29.813519+00:00",
+    "completed_at_utc": "2026-10-24T18:04:29.937940+00:00",
+    "exit": 0,
+    "stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    "stderr": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    }
+  },
+  "body_full_exact_occurrences": 1,
+  "preamble_full_exact_occurrences": 1,
+  "context_full_exact_occurrences": 0,
+  "hard_131071_bytes": true,
+  "Root_125000_byte_limit": true,
+  "remaining_within_Root_limit": 471,
+  "model_Pi_Cloud_submit": 0,
+  "product_tests": 0,
+  "Git_seed_index_refs_writes": 0
+}

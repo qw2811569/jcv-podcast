@@ -1,0 +1,12 @@
+{
+  "schema": "owner-claude-setup-attestation/v1",
+  "owner_statement": "三步做完了",
+  "owner_share_url": "https://claude.ai/share/8f329302-cb6b-4b4b-9a06-1172be569afc",
+  "source": "current-turn user messages",
+  "account_steps_reported_complete": true,
+  "independently_verified": false,
+  "D1_private_exchange_identity": "PENDING",
+  "D2_same_web_conversation_source_read": "PENDING",
+  "D3_raw3_native_transport": "PENDING",
+  "new_claude_conversations": 0
+}

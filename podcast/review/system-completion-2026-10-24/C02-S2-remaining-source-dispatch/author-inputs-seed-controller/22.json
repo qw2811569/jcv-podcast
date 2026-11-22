@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268:podcast/tools/prepare-friday-release.test.mjs"
+  ],
+  "temporary_index": false,
+  "at_utc": "2026-10-24T18:33:25.038430+00:00",
+  "ended_at_utc": "2026-10-24T18:33:25.053079+00:00",
+  "elapsed_ns": "14675287",
+  "exit": 0,
+  "stdout_sha256": "e2503d25aaeb3cbd59c34c72de94e4a0a0f8724bbe743d056698b5884b7a9173",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

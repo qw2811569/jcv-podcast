@@ -1,0 +1,30 @@
+{
+  "verdict": "INCOMPLETE_NOT_ACCEPTED",
+  "source_child_start_guard_accepted": false,
+  "source_patch_demonstrated_required": false,
+  "mandatory_test_hunks": [
+    "T1 original L4 same ownedPGID strictgone with bounded owned subreaper coordination",
+    "T2 writer normal and post-kill close waits/finally both bounded",
+    "T3 each G6 mode own350ms race; original pending RED retained"
+  ],
+  "probe_cases": 4,
+  "probe_pass": 4,
+  "probe_setup_errors": 0,
+  "suite_reruns": 0,
+  "original17_before_after_exact": true,
+  "additional6_original_stream_pins_exact": true,
+  "source2_exact": true,
+  "heads_unchanged": {
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024": "1fb0ca838bc084370de5f5130f000ef8a50c3f59"
+  },
+  "originalCloudRED_not_overturned": true,
+  "no_Node22_cause_claim": true,
+  "no_K2_or_S2_redesign": true,
+  "scope": "cooperative guard and ownedFD only; no extra feature/platform requirement",
+  "report": {
+    "bytes": 8575,
+    "sha256": "57fd82e5462eaeada6a46e3c82624af2f9ee8e53309a758e240662508853b222",
+    "inode": 12587375
+  }
+}

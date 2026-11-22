@@ -1,0 +1,71 @@
+v22.22.2
+TAP version 13
+# Subtest: L1 legacy success preserves streams, shape, pid and synchronous onSpawn
+ok 1 - L1 legacy success preserves streams, shape, pid and synchronous onSpawn
+  ---
+  duration_ms: 236.399888
+  type: 'test'
+  ...
+# Subtest: L2 legacy nonzero, null timeout and real timeout outcomes
+ok 2 - L2 legacy nonzero, null timeout and real timeout outcomes
+  ---
+  duration_ms: 439.475335
+  type: 'test'
+  ...
+# Subtest: L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
+ok 3 - L3 legacy failures retain rejection identity, async error 127, and onSpawn 127
+  ---
+  duration_ms: 109.116537
+  type: 'test'
+  ...
+# Subtest: L4 inherited fd, surviving descendant result, and pgid protection
+ok 4 - L4 inherited fd, surviving descendant result, and pgid protection
+  ---
+  duration_ms: 1218.535733
+  type: 'test'
+  ...
+# Subtest: G1 guard encloses actual start and synchronous bookkeeping only
+ok 5 - G1 guard encloses actual start and synchronous bookkeeping only
+  ---
+  duration_ms: 180.620255
+  type: 'test'
+  ...
+# Subtest: G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
+ok 6 - G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects
+  ---
+  duration_ms: 169.584056
+  type: 'test'
+  ...
+# Subtest: G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
+ok 7 - G4 reuse, AsyncFunction and ordinary thenables reject and clean started group
+  ---
+  duration_ms: 638.683133
+  type: 'test'
+  ...
+# Subtest: G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
+ok 8 - G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping
+  ---
+  duration_ms: 882.197164
+  type: 'test'
+  ...
+# Subtest: B1 transparent OS barrier detects drift before guard
+ok 9 - B1 transparent OS barrier detects drift before guard
+  ---
+  duration_ms: 37.365941
+  type: 'test'
+  ...
+# Subtest: B2 transparent OS barrier rechecks bytes immediately before actual start
+ok 10 - B2 transparent OS barrier rechecks bytes immediately before actual start
+  ---
+  duration_ms: 34.005173
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4246.94694

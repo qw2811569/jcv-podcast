@@ -1,0 +1,140 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Root 下一個有界Source-only窄修的方向覆核
+
+續原05a。0tools/Sourceexec/write/再派工。前read-context方向ADOPT_MODS已折工單/ABI，A/B/C Source-only已交，B/C互審無當前fixed W normal線ownerP1；A核心/交易獨審發現2個真正P1，**尚0產品suite**、T100凍、原4dev+final1全0。Root已先封待修Source與原負件，未採用/封runtime/GO。請只審以下修法是否有必要mod，ADOPT或ADOPT_MODS；不是請SourceReady，也不加試驗。
+
+兩P1：合法guard ownrename自身namespace generation未校準；新context NATIVE_READ_*自有Error或rawError品牌穿到public，違反凍T真Writer/Phase class+family code+critical/cause。新44owner是pure errors module，保W/P原export constructor實例不產循環，不加caller factory/callback。原soleambient/fixedreadcontext/FDlease/locator分帳/gates保原。補lossyBuffer roundtrip早拒2行ABI邊界，不增新caller。
+
+## exact Root修正工單
+# Root：read-context 兩個實際 P1 的有界 Source-only 修正
+
+承接原 P0 product，仍 4dev＋uniqueFinal1 全0；凍結 T100／11selectors／6goldens不動，不是新的執行票。本人已授同範圍有界窄修；只交私有候選，Root與原Pi完整Source審後才可GO。
+
+先讀原 `desktop-p0-read-context-source-closure.md`、A ABI v1／locator補充、A/B/C報告與兩獨審原件。A原候選已停編，原pins/負件永久保，不能用新檔冒原Source。
+
+## Root 具名 ownership
+
+只改 `local-products/desktop-p0-normal-product/draft/`：
+
+1. `podcast/tools/lib/podcast-native-writer.mjs`（基線108697B／1b0f5bc0e1460812efb53ff88e4bbdf8e02a6f93ca2809acd5f9b7f104a0b7a3）
+2. `podcast/tools/lib/podcast-native-phases.mjs`（21291B／b6d5079697d06223b318b06f842e92eb9556d2fe59ec1f174bcec9d42785af84）
+3. `podcast/tools/lib/podcast-native-read-context.mjs`（35090B／4c2c12fe5973cf65c28def5a5c0aa8c9138e41b79a25bc431f90a95e2bde8ab9）
+4. NEW `podcast/tools/lib/podcast-native-errors.mjs`，僅原兩Error classes，純模組，0IO／clock／W/P imports／caller callbacks。
+
+這是Root明定第44個產品owner；未來selected closure由1667＋三新檔＝1670。原43-owner準備原件保原不改成已通過。facade、B29、C6、Q/M/IMAP、所有T、private source/及其Gitindex/ref均不由作者改。你不是唯一作者，保留他方改動，不跨scope或revert。
+
+## P1-1：合法 own guard rename 的自身 namespace generation
+
+實質原件：`metadata/read-context-a-independent-wp-audit/report.md`，9424B／5833e31db1f214c6a6c9075b8a03ac0f8f578b84280db43c7624bea3953a903e。
+
+W新 `writePreparationBytes` 會track `.session-lock`自身namespace；SOURCE_FROZEN完整接受／退休原intent後，`releasePreparationGuard`把該dir rename到`.session-lock-released/<token>`，原碼只更新FileScope dir.path/parent/name及兩parent names，沒有校準被搬目錄自身full generation與Map key。合法rename改ctime，next guard誤拒，屬真正正常路徑P1。
+
+僅增加精確own rename校準：實際rename前核held inode／原path／owner檔／完整names＋beforegeneration；after核同dir inode/權限/owner/currentnames、目標具名identity與完整aftergeneration、兩parent原own-operation校準。先安裝自身Mapkey／generation的真rename收據，再下一個guard。不得忽略所有ctime、任意晚重建baseline、關掉namespace checks或釋放context提早避錯。若context曾實際持該dir或其來源，也要保同held ownership/新路徑的合法交接，不能只修W一張Map留下另一層拒正常路徑。沒有觀察到的Source不虛造rebaseline。
+
+## P1-2：首次 typed error 必須是真正原Writer/Phase class
+
+凍T `native-p0-contract-fixture.mjs:568–580` 真要求code `/^NATIVE_(?:WRITER|PHASE)_/`、與family相符的實際imported class instance、critical:true、完整cause；worker serialized以實際instanceof記錄。新context的 `NativeReadContextError`／NATIVE_READ_*及直接brand rawfsError會在真FIFO／foreign/pathdrift negative穿到P/W，因它們保brand原物件而違約。不能改T白名單、假造flag、靠字串冒class或在API出口再洗掉已brand原primary。
+
+最小方案：
+
+- 把W/P原 `NativeWriterError`／`NativePhaseError` class定義逐byte搬到新純errors module；原W/P各自import＋re-export同constructor。原W10／P3 public exports集合、constructor/name/critical/cause及legacy效果不變，避免context↔W/P import cycle。
+- context在**首次** `fail`／`poison`邊界即建立真正的 `NativeWriterError`、Writer family code與完整cause，再WeakSet brand／存first poison；已有真正Writer/Phase class或已brand錯誤原物件原樣保留。原W guard注入SourceCritical同實例、普通OS primary作typed error的cause；所有既有catch仍原物件重拋，不能caller error factory／callback。
+- 沿原native error分類：來源identity/namespace/integrity漂移對應既有 `NATIVE_WRITER_OWNERSHIP_UNKNOWN`；privatecontext參數/未支援選項/容量等違約對應 `NATIVE_WRITER_PREPARATION_INVALID`，detail保原NATIVE_READ_*原因；rawIO首次轉typed並保原cause。不要更改原W其他已定錯誤codes或依T case名字硬寫分支。
+- 同context的Buffer path只接受可無損UTF8 roundtrip，否則於目標IO前typed unsupported；不能toString lossy改成另一個U+FFFD檔名。這是已宣告Buffer ABI的小型接縫，不擴新的caller。
+
+## 交回與上限
+
+一次有界Source-only修正，0 SUT／Node/Python-source／AST／syntax／compile／import／probe／suite／網路／模型／Cloud／CI／再派工；純bytes/Gitobjects/metadata允許。遇額外真owner/API依賴，具名HELD回Root，不自行擴權。先把純Error class與code/identity語意補為 `metadata/read-context-corrections/typed-error-addendum.json`，給B/C/Root讀同SHA，不改已封ABI原檔。SOURCE_ONLY非執行例可寫，不執行。
+
+交精確4Source pins／完整delta／0exec命令帳／原class byte等價與public出口維持的文字證據／ownrename before→effect→after鏈；保存原A負件與root指出的typed/Buffer問題。metadata只在 `metadata/read-context-corrections/`。交回即停，Root與原Pi再核，不能把編輯完成當SourceReady。原4dev＋final1、T、所有舊票cap/負件保原。
+
+
+## 獨立W/P全文Source審查原件
+# A W／P 交易接線獨立 Source-only 覆核
+
+結論：**1 個 P1，W 正常 guard rename 收尾未校準目錄自身 generation。** 目前 A／W 候選不可據此進 projection／封 commit／SourceReady／GO。這是 Source 推導，沒有執行或製造 native 負件；整包維持 **HELD／UNTESTED／UNADOPTED**。
+
+Root 授權一次 W/P caller 獨立唯讀覆核。W 1636 行／108697B、P 267 行／21291B 全文已讀；context 只讀 caller ABI、freshness reentry、snapshot 借用與 release 所需片段。context 核心由 B 另審，本報不重做或代簽。A／B／C／T Source、main／R2／K2 HEAD/index 均未改；只寫本目錄。
+
+## 審查 pins
+
+- A source-pins.json：1906B，SHA256 `309924960a4f8c778e751fea34185b57c7ea77cd991d3bc13e1c452f986b4bfe`。
+- W candidate：108697B，SHA256 `1b0f5bc0e1460812efb53ff88e4bbdf8e02a6f93ca2809acd5f9b7f104a0b7a3`。
+- P candidate：21291B，SHA256 `b6d5079697d06223b318b06f842e92eb9556d2fe59ec1f174bcec9d42785af84`。
+- 四份 A draft 全 SHA 逐件核對 source-pins 相同。W baseline Git blob `2f9e59e9df390316752cacf38c29b17fe0cde7f1`，107075B／SHA `1024a74d9e3d9972af27a4ce99e89b9926c825cddfbb98ee87573cbba748e867`；P baseline `2a31efa7206d747997b17662d8b89a24c87bfed8`，19928B／SHA `7f0a1466c053205819e741297750cca154657e7a91db40d862007c2003e85581`，均由既有 Git object 獨立 byte hash 核回。
+- A report 及 complete.delta.patch 已讀，patch SHA256 `c35b6c5234659f9b46fe5283b7d9f5a6dc7a4f56b28cc2d834ed805c1e7aa44e`；完整 W/P delta 另獨立抽讀，沒有 selection4 舊基底回蓋。
+
+## P1-WP-OWN-GUARD-DIR-RENAME
+
+位置：W `writePreparationBytes:1375`、`releasePreparationGuard:1151–1158`、`checkPreparationInputFacts:1212–1214`。
+
+**合法觸發**：乾淨、無 foreign mutation 的正常 prepare→materialize→freeze，執行既有 `.session-lock` rename 收尾，且該合法 directory rename 更新目錄 `ctimeNs`（Linux filesystem 的正常 metadata 變化）。不需改原件、FIFO、惡意 caller 或非法輸入。
+
+精確順序：
+
+1. materialize 呼 `acquirePreparationGuard`；它 mkdir `.session-lock`、取得 held directory，並用 `writePreparationBytes(.../.session-lock/owner)` 產生 owner（W `1045–1051`）。
+2. A 新加的 `trackPreparationNamespace(entry, dir)`（W `1375`）因此把 **`.session-lock` 自身**納入 `entry.namespaces`。owner O_EXCL 寫入後，`advancePreparationNamespace` 以完整 generation／完整 names `['owner']` 建最新 baseline。generation 的 keys 包含 `ctimeNs`（W `867`／`1182`）。
+3. freeze 在完整 packet／SOURCE_FROZEN after-state 驗證及原 intent 退休後，呼 `releasePreparationGuard`（W `1591–1592`）。
+4. release 的 `fs.renameSync` 把原 held directory 搬到 `.session-lock-released/<token>`（W `1151`）。接著只改同一 `guard.directory` 物件的 path／parent／name（`1152–1155`），並校準兩個**父目錄**的 remove/add names（`1156–1157`）。
+5. 程式未校準被搬動目錄自身的 namespace generation，且 map key 仍是舊 `.session-lock` path。下一個 `ctx.guard()`（`1158`）進 `checkPreparationInputFacts`，其 stored `expected.dir` 已因物件 alias 指到新 path，但 `expected.generation` 仍是 rename 前的 full generation。
+6. 原正確 fail-closed 判準 `current.generation !== expected.generation`（`1214`）於合法 rename 的 ctime 變化後成立，拋 `NATIVE_WRITER_OWNERSHIP_UNKNOWN preparation namespace generation drift`。`NATIVE_RESEARCH_SOURCE_FROZEN` 結果在 `1594–1595` 才回傳，因此本正常線被拒；可能已有實體 SOURCE_FROZEN／intent 已退休的真後態必須保留，不能改寫成成功或清除以重試。
+
+這是本輪新增「追所有 write directory」與原 guard move 的介面缺口。baseline 沒有在 writePreparationBytes 追 `.session-lock` 自身；現有 parent namespace 校準只證兩個父 names 差異，不能代證 moved directory 的合法 metadata 變化。
+
+**最小修正**：只在這一次具名 own rename 處，保留 rename 前 held FD／dev/ino／path／full generation／完整 `['owner']` inventory，驗證 rename 後 named/held 同 inode、精確目標、同 owner names/bytes 以及兩個父目錄既有 remove/add 事實，再把這個 moved directory 的 namespace key 與 full generation 校準成可追溯的 own-rename 事實。若 context 同時觀察了該目錄，須讓同一有證據的 rename 事實閉合其觀察，不能偷換新 baseline。不得刪掉 track、略過 ctime／generation、清空 namespaces、用 pathname 最新值任意刷新，或把 guard 提早 release。維持其他全量 namespace／absence／source checks、原 intent 退休與 cleanup-only recovery。
+
+本報沒有改碼，也未跑 rename probe；Root 已接獲此 P1 並暫停 A/W projection。應由 Root 收斂本報與 B core 審查後，再一次具名 Source-only 窄修。
+
+## 其餘指定界線的 Source 觀察
+
+| 界線 | 觀察 |
+|---|---|
+| mint 與首次 discovery | W 原 admission 以 held registry/type FD 交原 contract；既有 IMAP safe held capture 仍在本票例外界線。W `1458–1461` 在第一次原 builder discovery 之前 mint；第二次 build／checker 都用 entry.readContext。 |
+| guard 不遞迴 | W `ctx.guard` 保留 permit／原 binding／anchor／ctx.checks 後才 assert context。core verify 的 `checking` 只跳過自身 context reentry；它仍先呼原 assertFresh，遞迴 W guard 的原 checks 不略過。兩層不是互相無限重入。 |
+| 同 held descriptor | W heldSource `900` 直接回 nativeReadSourceSnapshot 的同一 snapshot。captureSource 只存參照，沒有把 context-owned FD 加到 FileScope.resources；scope.unchanged 支援其 stat/ns/dir/name 形狀。 |
+| 真 own files | `writePreparationBytes` 是 O_EXCL FD→fstat→creatingFiles `{fd,stat,snapshot:null}`→write/fsync→whole same-FD readback→唯一 own.snapshot，然後 FD 留在 W scope；既有檔只比較 bytes、沒有改寫同 inode。context 只借 W snapshot／FD，不另關它。 |
+| 真 own dirs／namespaces | 一般 mkdir 在 own 操作前 track 父，成功後 lstat 記 createdDirs，held open 再驗 identity；session/import lock 也記同 Map。advance 先驗 named dev/ino/mode，完整 names 必須是上一 snapshot 的單一 add/remove 差，再存 previous/operation。operation.own 為真操作後的 `{dev,ino}`，不是 caller 的 boolean。此 producer 證據已分享 B；其餘 core 安全判斷由 B 負責。 |
+| generation ABI | W fullIdentity 與 context KEYS 完全同序：dev,ino,mode,uid,gid,size,mtimeNs,ctimeNs,nlink，以 colon join；current／previous 都相同。上述 P1 是漏校準自身 rename，不是格式不合。 |
+| 第二 build／check／expected | materialize `1528` 第二次 build、`1532` checker 都收同 entry.readContext；C expected 原 builder 繼承 ambient，不 mint。write mechanics 在 scoped readonly entry 外，保 W 原六 write mechanics。 |
+| 完整接受與 release 次序 | Source 次序保持 packet 檢查→SOURCE_FROZEN transition→finishPhase 完整 packet/history→精確 intent unlink／noteRetired→guard archive→ctx.guard→invalidate→closePreparationContext。P1 正發生 guard archive，故尚不能接受；不能把次序圖當正常已完成。 |
+| FD cleanup／primary | closePreparationContext 先退 IMAP capture、關 W scope，再 release context；context release 只關自己 fds，不驗已關 W FD／不作磁碟 cleanup。借用 W FD 未進 context 自有 fds；不見 double-close 接線。已有 primary 時 cleanup 不覆蓋，critical predicate 保品牌原物件。 |
+| P 免費缺料診斷 | P `prepareNativePhasePacket:210` 原 mutex action 內才診斷。heldWriterState 重核原件、私有 empty own Maps mint；只呼 fixed builder。原 CoworkBriefError 缺料再用同 context snapshot 的初始 absence／assert 確認才能 WAITING_SOURCE；品牌 critical 先原物件重拋。finally 退 diagnosticScope/context，不做 disk cleanup。 |
+| recovery | complete SOURCE_FROZEN pending recovery 不重 mint／不重 builder/checker；沿原完整 packet/guard 原件。cleanup-only 使用歷史 intent 的 derived ref，沒有假 held FD、沒有重建 intent。 |
+
+## Root 既有 inventory／cleanup 原候選保全
+
+直接以 existing Git blob 與 draft 的具名 literal function span 做 SHA（不 parse JS grammar）：
+
+| 原段 | baseline／candidate 相同 SHA256 |
+|---|---|
+| W packetSnapshot 至下一 function header | `f409809c28a75c0fe433988717519c5086234aa4de22e68b32e8914cbdd8de53` |
+| W cleanupRetiredPreparationGuard 至下一 function header | `e74c71e550ad32da289bb75808131b2bf4adc564bde2fd79360b3c867b22e193` |
+| P packetSnapshot 至下一 export header | `175c8db269e5f617ffbeffdc9db47a96a95aad615d89906aa11b5ab3422f3f32` |
+
+上表證保留這些原 Source bytes，不證其執行通過；也不把它們當新的產品測試。
+
+## 停止與未驗證範圍
+
+只有上述 1 個 caller P1；未追加其他 speculative P1。context core／lease options／caps／全部合法域由 B 與 Root 另審，不以本報代證。Node／Python SUT、AST、syntax、compile、import、probe、suite、Cloud、CI、模型與再派工全 0；4 dev＋唯一 final1 全 **0 used**，T 未改。所有修正與原 Pi 全文覆核、projection／同版後續 gate 均仍待 Root；本次審查完成後停止。
+
+
+## 真凍T原文（僅閱讀，未執行）
+```text
+export function requireTyped(event, code = /^NATIVE_(?:WRITER|PHASE)_/u) {
+  if (event.value?.status === 'NOT_REACHED') throw new NotReached(JSON.stringify(event.value.capability_attempt))
+  assert.ok(event.error, 'actual API must reject')
+  if (typeof code === 'string') assert.equal(event.error.code, code)
+  else assert.match(event.error.code ?? '', code)
+  const family = event.error.code.startsWith('NATIVE_PHASE_') ? 'phase' : 'writer'
+  assert.equal(event.error[family === 'phase' ? 'instanceof_native_phase_error' : 'instanceof_native_writer_error'], true,
+    'must be the actual corresponding imported class instance, not plain Error with code')
+  assert.equal(event.error.critical, true, 'Root scope: typed schema/authority/ownership/integrity/permit/phase violations')
+  assert.equal(typeof event.error.has_own_cause, 'boolean')
+  assert.equal(typeof event.error.cause_is_error, 'boolean')
+  assert.ok(Object.hasOwn(event.error, 'cause'), 'complete serialized actual cause chain is required')
+  return event.error
+```
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_p0-read-context-review-correction-direction

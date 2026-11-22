@@ -1,0 +1,14 @@
+{
+  "start": "2026-10-24T08:05:22.904420+00:00",
+  "end": "2026-10-24T08:05:23.869055+00:00",
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/calendar-normal-k2-20261024"
+  ],
+  "exit": 0,
+  "stdout_sha256": "03a684169fc59669ad2ac8a1ac46064fd86f99daef95d26bf299b18677c2c5c8",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

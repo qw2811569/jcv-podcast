@@ -1,0 +1,113 @@
+{
+  "schema": "remaining-initial-review-reading-map/v1",
+  "owner": "M",
+  "status": "HELD_SIZE_CONFLICT",
+  "at_utc": "2026-10-24T17:42:04.478394+00:00",
+  "packet_bytes": 122502,
+  "packet_sha256": "8fdb9ef768a6bb75ebdbc87b4f402f69307f1cfde01d54eed05eb1e54b8fba39",
+  "target_under_110000": false,
+  "hard_under_115000": false,
+  "sections": [
+    {
+      "section": "PREFACE",
+      "offset": 27,
+      "bytes": 1444,
+      "sha256": "0d28db46d3370c02ee3e0c98c0a9392f8345520ebc78483891490522b883e634"
+    },
+    {
+      "section": "FULL_ACTIVE_WORK_ORDER_EXACT",
+      "offset": 1544,
+      "bytes": 23695,
+      "sha256": "7e0c6fb99c96092e225e7fe55a6c63e409484ee858bcecfe0c6b4db72691afe6"
+    },
+    {
+      "section": "COMMON_CONTRACT_EXACT_README_LINES_9_25_CURRENT_TIMING_OVERRIDDEN_BY_ACTIVE_WORK_ORDER",
+      "offset": 25391,
+      "bytes": 3928,
+      "sha256": "61154f3f60405344808bd7d7cf88b471b528c95a12083d5db465cbc1c652ba87"
+    },
+    {
+      "section": "NATIVE_VERSION_AND_EVIDENCE_FACTS",
+      "offset": 29476,
+      "bytes": 1553,
+      "sha256": "c5757d9ae0598a842cf4bca9e6c0808de09f8382e0e9e46015f749fdc5878c38"
+    },
+    {
+      "section": "ALL_OWNED_VERSION_PINS",
+      "offset": 31122,
+      "bytes": 4338,
+      "sha256": "7e0a4f0d6420ed82cf058baea9589604efaa555b6c9a5e2f77256fac9ab704d7"
+    },
+    {
+      "section": "ALL_PRODUCT_AND_TEST_HUNKS_EXACT_ORDERED_CHANGED_BYTES",
+      "offset": 35574,
+      "bytes": 13224,
+      "sha256": "66603418bbc1adb4e14244f50ba4a6fd7af487a57f424fe1b793dcb38dbca35f"
+    },
+    {
+      "section": "SOURCE_CONTEXT_COMPLETION_EXACT_EXCERPTS",
+      "offset": 48930,
+      "bytes": 73086,
+      "sha256": "ddc5df88b03e2feb132c5497ee08a84d1428ed7044ff648d586a9cc7278a6015"
+    },
+    {
+      "section": "REVIEW_FOOTER",
+      "offset": 122107,
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    }
+  ],
+  "active_work_order_exact": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/work-order-final.md",
+    "bytes": 23695,
+    "sha256": "7e0c6fb99c96092e225e7fe55a6c63e409484ee858bcecfe0c6b4db72691afe6",
+    "full_embedded_unchanged": true
+  },
+  "U3_reconstruction_pins": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/root-static-review/hunk-reconstruction-pins.json",
+  "context_coverage": "All requested range lines exact, supplied once by context-completion or U3 new side; full unselected source files are not claimed inline.",
+  "graph_coverage": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "all_13_requested_production_paths": "excluded under tools; missing/not_tracked; path_has_more=false; source fallback to exact seed/native blobs; no reindex/calltrace inference"
+  },
+  "artifacts": {
+    "review-preface.txt": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/review-preface.txt",
+      "bytes": 1444,
+      "sha256": "0d28db46d3370c02ee3e0c98c0a9392f8345520ebc78483891490522b883e634"
+    },
+    "review-footer.txt": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/review-footer.txt",
+      "bytes": 364,
+      "sha256": "0166dbc7a3b70862d1e8b4d13c60e09b2e73b11d31ce93be90cdf709fa605349"
+    },
+    "source-context-completion.txt": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/source-context-completion.txt",
+      "bytes": 73086,
+      "sha256": "ddc5df88b03e2feb132c5497ee08a84d1428ed7044ff648d586a9cc7278a6015"
+    },
+    "all-owned-version-pins.json": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/all-owned-version-pins.json",
+      "bytes": 5342,
+      "sha256": "fbbb237fe81be01dae53e3ee1b0379c1939a8565780174fcb97981438ead70cc"
+    },
+    "native-evidence-facts.json": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/native-evidence-facts.json",
+      "bytes": 1680,
+      "sha256": "72dc0d8c1f7755e909ac94d65af33c84262ee160454065b1f5234491d6d5a54a"
+    },
+    "context-range-map.json": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/context-range-map.json",
+      "bytes": 12748,
+      "sha256": "ad6cb61e99ce9b6a5b25a294a889ff515cd5876049cab6ccd239c2c8be956f8e"
+    },
+    "supplied-text-initial-review.SIZE_CONFLICT.txt": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/supplied-text-initial-review.SIZE_CONFLICT.txt",
+      "bytes": 122502,
+      "sha256": "8fdb9ef768a6bb75ebdbc87b4f402f69307f1cfde01d54eed05eb1e54b8fba39"
+    }
+  },
+  "tools_or_models_submitted": 0,
+  "product_test_executions": 0,
+  "source_test_index_refs_mutations": 0
+}

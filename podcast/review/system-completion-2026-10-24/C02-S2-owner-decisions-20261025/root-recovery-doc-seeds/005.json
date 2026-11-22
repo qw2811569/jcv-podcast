@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "pid": 509069,
+  "start_utc": "2026-10-24T19:50:04.563974+00:00",
+  "start_ns": 1792871404564004730,
+  "end_utc": "2026-10-24T19:50:04.567939+00:00",
+  "end_ns": 1792871404567959286,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "250110862b3b46e0db5bd4acdfc55afd35e591b4fcca695a78c44ed74c13a075",
+  "temporary_index_only": false
+}

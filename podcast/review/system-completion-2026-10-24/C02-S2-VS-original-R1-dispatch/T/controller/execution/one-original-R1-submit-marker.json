@@ -1,0 +1,10 @@
+{
+  "at_utc": "2026-10-24T18:27:13.177181+00:00",
+  "at_ns": 1792866433177208619,
+  "release_sha256": "0d5d58cad722520aacd3965a944ec38909e9a674a812384dd4952b13b2567ad3",
+  "original_R1_number": 1,
+  "attempts": 1,
+  "state": "RESERVED_ONCE_DO_NOT_RESUBMIT_IF_UNCERTAIN",
+  "actual_prompt_bytes": 124529,
+  "actual_prompt_sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777"
+}

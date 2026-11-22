@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+    "head": "35c27b4017b57b5c6561e19323e5b0dd7c1a3161",
+    "branch": "feat/friday-r11-peer-isolation",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation/node_modules",
+      "target": "/mnt/data/worktrees/p3-friday-r10-generations/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 58,
+      "inode": 11614859,
+      "dev": 2049,
+      "mtime_ns": 1792327942947426820
+    },
+    "headAncestorOfLiveRemote622f12f": true
+  }
+]

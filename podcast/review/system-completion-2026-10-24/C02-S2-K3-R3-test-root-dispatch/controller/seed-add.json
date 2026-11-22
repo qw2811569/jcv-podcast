@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "add",
+    "--sparse",
+    "--",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/draft.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/pins.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-work-order/root-seed-release.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/report.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/coordinate.py",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/probe.mjs",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/L4-descendant.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/results.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/execution.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/seed-inputs/provenance.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K3-R3-test-root-dispatch/seed-inputs/author-prompt.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "exit": 0,
+  "at": "2026-10-24T07:16:22.756319+00:00"
+}

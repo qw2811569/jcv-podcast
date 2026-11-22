@@ -1,0 +1,15 @@
+{
+  "schema": "X-first-Pi-root-review-release/v1",
+  "at_utc": "2026-10-24T18:23:37.029271+00:00",
+  "packet_bytes": 121278,
+  "packet_sha256": "721e2633bb7f36be9ae00cc1223aa027e3fbc0676f5eb4b853dbcb9104b25cb0",
+  "prompt_bytes": 121954,
+  "prompt_sha256": "40accd71e0143dbc2426c0eb1a5597ff8d73b5a2010e7bf89abd0f81d57cd955",
+  "native_four_blobs_independently_exact": true,
+  "all_metadata_final_file_pins_exact": true,
+  "root_read": "all changed source/test and activeworkorder, selected Notion call/save+stdio initiation, web authority/cap/sourceeffect and delivery adoption/catch; complete supplemental source snippets supplied for independent Pi",
+  "initial_Pi_unique": true,
+  "original_R1_used": false,
+  "source_accepted": false,
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812"
+}

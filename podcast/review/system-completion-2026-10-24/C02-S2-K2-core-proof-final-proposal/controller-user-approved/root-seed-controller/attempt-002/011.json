@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/tools/lib/calendar-source-binding.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845273,
+  "start_utc": "2026-10-24T18:42:13.780341+00:00",
+  "start_ns": 1792867333780355917,
+  "end_utc": "2026-10-24T18:42:13.789557+00:00",
+  "end_ns": 1792867333789580250,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 34204,
+  "stdout_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

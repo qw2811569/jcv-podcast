@@ -1,0 +1,24 @@
+✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (56.170929ms)
+✔ L2 legacy nonzero, null timeout and real timeout outcomes (139.668638ms)
+✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (10.932501ms)
+✔ L4 inherited fd, surviving descendant result, and pgid protection (372.115926ms)
+✔ G1 guard encloses actual start and synchronous bookkeeping only (46.425283ms)
+✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (281.470581ms)
+✔ S2 guarded log-fd close failure owns, observes, and drains the real child (257.37693ms)
+✔ S3 guarded cleanup never closes a descriptor reused for a foreign file (256.042549ms)
+✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (63.030341ms)
+✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (510.557196ms)
+✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (763.13919ms)
+✔ G6 swallowed guarded no-child start errors reject with original identity (3.459536ms)
+✔ B1 transparent OS barrier detects drift before guard (44.001391ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2838.598656},{"event":"request","monotonic_ms":2842.513789},{"event":"ack","monotonic_ms":2874.930263},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2875.022957}]
+✔ B2 transparent OS barrier rechecks bytes immediately before actual start (43.305969ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2881.320246},{"event":"request","monotonic_ms":2884.869432},{"event":"ack","monotonic_ms":2917.124539},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2917.199136},{"event":"guard-check","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2917.713585}]
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3960.390588

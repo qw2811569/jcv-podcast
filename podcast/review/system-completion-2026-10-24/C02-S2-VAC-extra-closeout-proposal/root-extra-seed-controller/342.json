@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "c11dcec2372a51181584e4f2f7771b7b27885dca:podcast/tools/scan_biaotai.py"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 575122,
+  "start_utc": "2026-10-24T20:00:33.335912+00:00",
+  "start_ns": 1792872033335929055,
+  "end_utc": "2026-10-24T20:00:33.341331+00:00",
+  "end_ns": 1792872033341351943,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "e714efbf066ddf53ee6e1e3e338b26dba307cbfa1775070d93b9981858b61592",
+  "temporary_index_only": false
+}

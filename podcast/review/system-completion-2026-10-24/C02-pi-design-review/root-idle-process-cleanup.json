@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-24T01:43:02.681810+00:00",
+  "pid": 3329904,
+  "signalSent": true,
+  "scope": "finished native review process only; no new review call",
+  "mcpTransportOutcome": "await original worker cell62",
+  "identityReadback": "3329904 3225298 Sat Oct 24 09:14:26 2026 pi",
+  "startTicks": "102221682",
+  "lastNativeFinalTimestamp": "2026-10-24T01:30:01.439Z",
+  "preservedPins": {
+    "native-final.txt": "857535463920ae8db29d8a2e0241a1127514d842e0451b3abd0c5d64ef4c100e",
+    "native-session-final.json": "5e1eb2450bf5d54c1118b85fa32c07df27b800a7e01f6721053244876f6f8720",
+    "report.json": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33",
+    "report.md": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a",
+    "evidence-manifest.json": "f7aef44e3b60cfe2a94db0beba3d685db83c662970d1a6355bfdfe294e3bfb3f"
+  },
+  "status": "SIGTERM_FINISHED_REVIEW_AFTER_NATIVE_FINAL_PRESERVED",
+  "signal": "SIGTERM",
+  "processExistsAfterSignal": false,
+  "preservedPinsStillExact": true
+}

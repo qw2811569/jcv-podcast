@@ -1,0 +1,707 @@
+diff --git a/podcast/tools/check-market-pack.mjs b/podcast/tools/check-market-pack.mjs
+index 42672af4f7656254788c8880af85aa80623831ae..4389c0db9da4d667c5b104aae1e8f4e7c0616f05 100644
+--- a/podcast/tools/check-market-pack.mjs
++++ b/podcast/tools/check-market-pack.mjs
+@@ -38,55 +38,65 @@ const recordingProfile = profile === 'recording'
+ const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+ const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
+ if (!packPath) {
+   console.error('用法：node tools/check-market-pack.mjs ep42｜--pack <path> [--profile recording]')
+   process.exit(2)
+ }
+ if (!fs.existsSync(packPath)) {
+   console.error(`找不到 ${packPath}`)
+   console.error('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
+   process.exit(2)
+ }
+ const packRaw = fs.readFileSync(packPath)
+ const pack = JSON.parse(packRaw)
+ const sourceValue = flag => { const i = process.argv.indexOf(flag); return i < 0 ? null : process.argv[i + 1] }
+ const sourceJson = sourceValue('--calendar-source-json')
+ const sourceEpisode = sourceValue('--calendar-source-episode')
+ const sourceDate = sourceValue('--selection-date')
+ const sourceRoot = sourceValue('--podcast-root')
+ const sourceFlags = [sourceJson, sourceEpisode, sourceDate, sourceRoot]
+ if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+ let calendarHandle = null
+ if (sourceJson) {
+   let descriptor
+   try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+   if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation' || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${pack.episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+-  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
++  const requestedDates = Array.isArray(pack.session_dates) ? [...pack.session_dates].sort() : []
++  if (!requestedDates.length) throw new Error('CALENDAR_SOURCE_RANGE_MISSING')
++  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode,
++    requiredRange: { from: requestedDates[0], through: requestedDates.at(-1) } })
+   const companionPath = `${packPath}.calendar-source.json`
+   if (!fs.existsSync(companionPath)) throw new Error('CALENDAR_SOURCE_COMPANION_MISSING')
+   const companion = JSON.parse(fs.readFileSync(companionPath, 'utf8'))
+   const ref = { path: path.relative(podcastDir, packPath).split(path.sep).join('/'), bytes: packRaw.length, sha256: crypto.createHash('sha256').update(packRaw).digest('hex') }
++  const keys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
++    && Object.keys(value).sort().join(',') === [...expected].sort().join(',')
++  if (!keys(companion, ['contract', 'artifact_ref', 'binding_ref', 'episode', 'date', 'purpose', 'generations'])
++    || !keys(companion.artifact_ref, ['path', 'bytes', 'sha256'])
++    || !keys(companion.binding_ref, ['path', 'bytes', 'sha256'])
++    || !keys(companion.generations, ['view_generation'])
++    || companion.contract !== 'calendar-source-companion/v1') throw new Error('CALENDAR_SOURCE_COMPANION_INVALID')
+   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate
+     || JSON.stringify(companion.artifact_ref) !== JSON.stringify(ref) || JSON.stringify(companion.binding_ref) !== JSON.stringify(calendarHandle.binding_ref)
+     || companion.episode !== sourceEpisode || companion.date !== sourceDate || companion.purpose !== calendarHandle.data.B.purpose || companion.generations?.view_generation !== calendarHandle.view_generation) throw new Error('CALENDAR_SOURCE_COMPANION_MISMATCH')
+   refreshCalendarSourceBinding({ podcastDir: sourceRoot, handle: calendarHandle })
+ }
+ 
+ const errors = []
+ // ---- 0. 先驗簽字的 schema，再跑語義 gate ----------------------------------
+ // Codex R31 §E3：checker 原本從沒載過 market-pack.schema.json，只手動驗 required key
+ // 是否存在。結果 fixture 一路飄離契約（root 混進 `_note`、rows 混進 schema 禁止的
+ // `crosscheck`）仍然 PASS。契約沒被機械執行，就只是一份文件。
+ const schemaPath = path.join(podcastDir, 'tools/market-pack.schema.json')
+ try {
+   const require_ = createRequire(import.meta.url)
+   const Ajv = require_('ajv')
+   const ajv = new Ajv({ allErrors: true })
+   const validate = ajv.compile(JSON.parse(fs.readFileSync(schemaPath, 'utf8')))
+   if (!validate(pack)) {
+     for (const e of (validate.errors ?? []).slice(0, 12)) {
+       // ajv 6 叫 dataPath、8 起改名 instancePath。兩個都收，否則升版之後
+       // schema 錯誤會變成沒有位置的訊息，查不出是哪個欄位壞了。
+       const at_ = e.instancePath ?? e.dataPath ?? ''
+       errors.push(`schema${at_}：${e.message}${e.params?.additionalProperty ? `（多出 ${e.params.additionalProperty}）` : ''}`)
+     }
+   }
+diff --git a/podcast/tools/collect-editorial-intake.mjs b/podcast/tools/collect-editorial-intake.mjs
+index 9d1ce75c0f65bec1ff522a82e6c5c3e3d6874010..87d062c3adf6464f21893eedbed1d8d3c14e9b28 100644
+--- a/podcast/tools/collect-editorial-intake.mjs
++++ b/podcast/tools/collect-editorial-intake.mjs
+@@ -1,55 +1,56 @@
+ #!/usr/bin/env node
+ 
+ import fs from 'node:fs'
+ import crypto from 'node:crypto'
+ import path from 'node:path'
+ import { spawnSync } from 'node:child_process'
+ import { fileURLToPath } from 'node:url'
++import { AsyncLocalStorage } from 'node:async_hooks'
+ 
+ import { loadEpisodeContract } from './lib/episode-contract.mjs'
+ import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
+ import { freezeRaw } from './lib/market-fetch.mjs'
+ import { readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+ import {
+   assertLateStartWindow,
+   buildLateStartIntake,
+   buildPostcloseDelta,
+   buildPrecloseIntake,
+   dateLabel,
+   eventIntersects,
+   lateStartRecordingSessionCandidates,
+   parseMopsConferenceHtml,
+   parseTrackingUniverse,
+   sha256Bytes,
+ } from './lib/editorial-intake.mjs'
+ 
+ const THIS_FILE = fileURLToPath(import.meta.url)
+ const PODCAST_DIR = path.resolve(path.dirname(THIS_FILE), '..')
+ const MOPS_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
+ const MOPS_REFERER = 'https://mopsov.twse.com.tw/mops/web/t100sb02_1'
+-let ACTIVE_CALENDAR_HANDLE = null
++const CALENDAR_CONTEXT = new AsyncLocalStorage()
+ 
+ function usage() {
+   return [
+     '用法：node tools/collect-editorial-intake.mjs --episode ep<N>|auto --phase preclose|postclose|late-start',
+     '      --week YYYY-MM-DD --baseline YYYY-MM-DD [--podcast-dir path]',
+     '',
+     'preclose 於收盤前建立廣泛候選底；postclose 只寫相對 preclose 的 delta；',
+     'late-start 給已錯過收盤前窗的集數，於 air date 15:01（Asia/Taipei）後建立錄音優先候選底，',
+     '不等當日收盤表，並明示事前性、delta 與 air-date market session 的缺口。',
+   ].join('\n')
+ }
+ 
+ function parseArgs(argv) {
+   const options = { podcastDir: PODCAST_DIR }
+   const valueFlags = new Set(['--episode', '--phase', '--week', '--baseline', '--podcast-dir', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
+   for (let index = 0; index < argv.length; index += 1) {
+     const flag = argv[index]
+     if (!valueFlags.has(flag) || !argv[index + 1]) throw new Error(usage())
+     const value = argv[++index]
+     if (flag === '--episode') options.episodeArg = value
+     if (flag === '--phase') options.phase = value
+     if (flag === '--week') options.week = value
+     if (flag === '--baseline') options.baseline = value
+     if (flag === '--podcast-dir') options.podcastDir = path.resolve(value)
+     if (flag === '--podcast-root') options.sourceRoot = path.resolve(value)
+@@ -70,59 +71,74 @@ function taipeiTimestamp(now = new Date()) {
+     timeZone: 'Asia/Taipei',
+     year: 'numeric', month: '2-digit', day: '2-digit',
+     hour: '2-digit', minute: '2-digit', second: '2-digit',
+     hourCycle: 'h23',
+   }).formatToParts(now).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]))
+   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+08:00`
+ }
+ 
+ function sha256File(file) {
+   return sha256Bytes(fs.readFileSync(file))
+ }
+ 
+ function relativePosix(root, file) {
+   const rel = path.relative(root, file)
+   if (!rel || path.isAbsolute(rel) || rel === '..' || rel.startsWith(`..${path.sep}`)) {
+     throw new Error(`source snapshot 跳出 podcast repo：${file}`)
+   }
+   return rel.split(path.sep).join('/')
+ }
+ 
+ function receipt(root, file, extra = {}) {
+   return { path: relativePosix(root, file), sha256: sha256File(file), ...extra }
+ }
+ 
+ function runNode(podcastDir, args, { allow = [0] } = {}) {
+-  const child = spawnSync(process.execPath, args, {
++  const context = CALENDAR_CONTEXT.getStore()
++  const contextAware = new Set(['collect-market-pack.mjs', 'check-market-pack.mjs', 'promote-draft.mjs', 'check-editorial-intake.mjs'])
++  const childArgs = context && contextAware.has(path.basename(args[0])) && !args.includes('--calendar-source-json')
++    ? [...args,
++        '--podcast-root', context.root,
++        '--calendar-source-episode', context.handle.data.B.episode,
++        '--selection-date', context.handle.data.B.selection_date,
++        '--calendar-source-json', JSON.stringify({ profile: context.handle.profile, binding_ref: context.handle.binding_ref, view_generation: context.handle.view_generation })]
++    : args
++  const child = spawnSync(process.execPath, childArgs, {
+     cwd: podcastDir,
+     encoding: 'utf8',
+     maxBuffer: 64 * 1024 * 1024,
+   })
+   process.stdout.write(child.stdout ?? '')
+   process.stderr.write(child.stderr ?? '')
+   if (child.error || !allow.includes(child.status)) {
+-    throw new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
++    const error = new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
++    error.code = 'CHILD_PROCESS_FAILED'
++    error.critical = Boolean(context)
++    error.stdout = child.stdout
++    error.stderr = child.stderr
++    error.exitCode = child.status
++    throw error
+   }
+   return child.status
+ }
+ 
+ // check-market-pack 對分層 as-of 仍回 exit 0，所以 receipt 不能用 exit code
+ // 猜 provenance。這個標籤必須從已通過 checker 的 pack payload 本身投影。
+ export function marketPackReceiptValidation(pack, { passLabel, airDate = null }) {
+   const layered = pack?.extensions?.recording_freshness?.is_fallback === true
+   const airDateExcluded = airDate !== null
+     && pack?.extensions?.recording_freshness?.price_as_of < airDate
+   if (airDateExcluded && layered) return 'REVIEW_REQUIRED_FROZEN_AS_OF_AND_LAYERED_INSTITUTIONAL_AS_OF'
+   if (airDateExcluded) return 'REVIEW_REQUIRED_FROZEN_AS_OF'
+   if (layered) return 'REVIEW_REQUIRED_LAYERED_AS_OF'
+   return passLabel
+ }
+ 
+ function monthKeys(startDate, endDate) {
+   const output = []
+   let cursor = new Date(`${startDate.slice(0, 7)}-01T00:00:00Z`)
+   const end = new Date(`${endDate.slice(0, 7)}-01T00:00:00Z`)
+   while (cursor <= end) {
+     output.push({ year: cursor.getUTCFullYear(), month: cursor.getUTCMonth() + 1 })
+     cursor.setUTCMonth(cursor.getUTCMonth() + 1)
+   }
+   return output
+@@ -296,105 +312,110 @@ function sameInode(left, right) {
+   const a = fs.statSync(left)
+   const b = fs.statSync(right)
+   return a.dev === b.dev && a.ino === b.ino
+ }
+ 
+ export function publishPreparedCommit({ prepared, output }) {
+   try {
+     fs.linkSync(prepared, output)
+   } catch (error) {
+     if (error.code !== 'EEXIST' || !sameInode(prepared, output)) throw error
+   }
+   fs.unlinkSync(prepared)
+   return output
+ }
+ 
+ export function recoverPreparedCommit({ episodeDir, phase, output, finalSources }) {
+   const prefix = preparedPrefix(output)
+   const preparedNames = fs.existsSync(episodeDir)
+     ? fs.readdirSync(episodeDir).filter((name) => name.startsWith(prefix))
+     : []
+ 
+   if (fs.existsSync(output)) {
+     if (!fs.existsSync(finalSources)) {
+       throw new Error(`${phase} canonical artifact 已存在，但 source snapshot 缺失：${finalSources}`)
+     }
++    if (CALENDAR_CONTEXT.getStore() && !fs.existsSync(`${output}.calendar-source.json`)) {
++      throw new Error(`${phase} canonical artifact 已存在，但 calendar source companion 缺失`)
++    }
+     if (preparedNames.length > 1) {
+       throw new Error(`${phase} 已完成卻殘留多個 prepared commit：${preparedNames.join('、')}`)
+     }
+     if (preparedNames.length === 1) {
+       const prepared = path.join(episodeDir, preparedNames[0])
+       if (!sameInode(prepared, output)) {
+         throw new Error(`${phase} canonical 與殘留 prepared commit 不是同一筆 transaction`)
+       }
+       fs.unlinkSync(prepared)
+       return 'recovered'
+     }
+     return 'complete'
+   }
+   if (preparedNames.length > 1) {
+     throw new Error(`${phase} 有多個 prepared commit，拒絕猜測：${preparedNames.join('、')}`)
+   }
+   if (preparedNames.length === 0) {
+     if (fs.existsSync(finalSources)) {
+       throw new Error(`${phase} source snapshot 已存在，但 canonical artifact／prepared commit 缺失：${finalSources}`)
+     }
+     return 'clean'
+   }
+ 
+   const preparedName = preparedNames[0]
+   const prepared = path.join(episodeDir, preparedName)
+   const stageName = preparedName.slice(prefix.length)
+   const stageDir = path.join(episodeDir, '.editorial-intake-staging', stageName)
+   let payload
+   try {
+     payload = JSON.parse(fs.readFileSync(prepared, 'utf8'))
+   } catch (error) {
+     throw new Error(`${phase} prepared commit JSON 無法解析：${error.message}`)
+   }
+   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
+     throw new Error(`${phase} prepared commit 根節點必須是 object`)
+   }
+ 
+   const stageExists = fs.existsSync(stageDir)
+   const finalExists = fs.existsSync(finalSources)
+   if (stageExists && finalExists) {
+     throw new Error(`${phase} stage 與 final source snapshot 同時存在，拒絕猜測 transaction 狀態`)
+   }
+   if (!stageExists && !finalExists) {
+     throw new Error(`${phase} prepared commit 找不到對應 stage 或 final source snapshot`)
+   }
+   if (stageExists) moveStage(stageDir, finalSources)
+   publishPreparedCommit({ prepared, output })
++  writeCalendarCompanion(output)
+   return 'recovered'
+ }
+ 
+ function writeCalendarCompanion(output) {
+-  if (!ACTIVE_CALENDAR_HANDLE) return
++  const context = CALENDAR_CONTEXT.getStore()
++  if (!context) return
+   const raw = fs.readFileSync(output)
+-  const artifact = { path: relativePosix(ACTIVE_CALENDAR_ROOT, output), bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') }
+-  const companion = { contract: 'calendar-source-companion/v1', artifact_ref: artifact, binding_ref: ACTIVE_CALENDAR_HANDLE.binding_ref, episode: ACTIVE_CALENDAR_HANDLE.data.B.episode, date: ACTIVE_CALENDAR_HANDLE.data.B.selection_date, purpose: ACTIVE_CALENDAR_HANDLE.data.B.purpose, generations: { view_generation: ACTIVE_CALENDAR_HANDLE.view_generation } }
++  const artifact = { path: relativePosix(context.root, output), bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') }
++  const companion = { contract: 'calendar-source-companion/v1', artifact_ref: artifact, binding_ref: context.handle.binding_ref, episode: context.handle.data.B.episode, date: context.handle.data.B.selection_date, purpose: context.handle.data.B.purpose, generations: { view_generation: context.handle.view_generation } }
+   fs.writeFileSync(`${output}.calendar-source.json`, `${JSON.stringify(companion, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+ }
+ 
+ export function commitPreparedSnapshot({ output, finalSources, stageDir, payload }) {
+   const prepared = prepareSnapshotCommit({ output, stageDir, payload })
+   try {
+     moveStage(stageDir, finalSources)
+   } catch (error) {
+     if (fs.existsSync(prepared)) fs.unlinkSync(prepared)
+     throw error
+   }
+   publishPreparedCommit({ prepared, output })
+   writeCalendarCompanion(output)
+   return output
+ }
+ 
+ async function collectPreclose({ podcastDir, contract, week, baseline }) {
+   const episodeDir = path.join(podcastDir, contract.episodeArg)
+   const output = path.join(episodeDir, 'editorial-intake.preclose.json')
+   const finalSources = path.join(episodeDir, 'editorial-intake-sources', 'preclose')
+   fs.mkdirSync(episodeDir, { recursive: true })
+   const existing = guardedCalendarEffect(() => recoverPreparedCommit({ episodeDir, phase: 'preclose', output, finalSources }))
+   if (existing === 'complete') {
+     console.log(`ALREADY_EXISTS ${relativePosix(podcastDir, output)}`)
+     return output
+@@ -652,61 +673,62 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
+     marketPackReceipt: stagedReceipt(podcastDir, packSnapshot, finalPack, {
+       // 這個標籤來自 pack payload，不是 exit code。check-market-pack 的分層 as-of
+       // 只印在 stdout 而仍然 exit 0，用 exit code 推導永遠推不出 REVIEW_REQUIRED。
+       validation: marketPackReceiptValidation(pack, { passLabel: 'PASS_FULL_SESSION', airDate }),
+     }),
+     sectorBoard: JSON.parse(fs.readFileSync(boardSnapshot, 'utf8')),
+     sectorBoardReceipt: stagedReceipt(podcastDir, boardSnapshot, finalBoard, { validation: 'PASS_FULL_MARKET' }),
+     conferenceEvents: mops.events,
+     conferenceReceipts: rewriteReceiptPaths(mops.receipts, stage, finalSources, podcastDir),
+     trackingStocks: parseTrackingUniverse(trackingRaw),
+     trackingReceipt: stagedReceipt(podcastDir, trackingSnapshot, finalTracking, {
+       canonical_source: WORKSPACE_TRACKING_SOURCE_PATH,
+     }),
+     priorContext: priorContextReceipts({ podcastDir, contract }),
+   })
+   guardedCalendarEffect(() => commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload }))
+   console.log(
+     `LATE_START_INTAKE_READY ${relativePosix(podcastDir, output)}`
+     + ` candidates=${payload.coverage.candidate_union_count}`
+     + ` gaps=${payload.gap_labels.map((label) => label.id).join(',')}`,
+   )
+   return output
+ }
+ 
+ function guardedCalendarEffect(effect) {
+-  return ACTIVE_CALENDAR_HANDLE
+-    ? consumeCalendarSourceBindingLeaf({ podcastDir: ACTIVE_CALENDAR_ROOT, handle: ACTIVE_CALENDAR_HANDLE, effect })
++  const context = CALENDAR_CONTEXT.getStore()
++  return context
++    ? consumeCalendarSourceBindingLeaf({ podcastDir: context.root, handle: context.handle, effect })
+     : effect()
+ }
+-let ACTIVE_CALENDAR_ROOT = null
+ 
+ export async function main(argv = process.argv.slice(2)) {
+   const options = parseArgs(argv)
++  let calendarContext = null
+   if (options.sourceJson) {
+     if (fs.realpathSync(options.sourceRoot) !== fs.realpathSync(options.podcastDir)) throw new Error('CALENDAR_SOURCE_ROOT_MISMATCH')
+     let descriptor
+     try { descriptor = JSON.parse(options.sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+     if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation') throw new Error('CALENDAR_SOURCE_JSON_INVALID')
+     const resolved = loadEpisodeContract({ podcastDir: options.podcastDir, episodeArg: options.episodeArg })
+     if (resolved.episodeArg !== options.sourceEpisode) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+-    ACTIVE_CALENDAR_ROOT = fs.realpathSync(options.podcastDir)
+-    ACTIVE_CALENDAR_HANDLE = readCalendarSourceBinding({ podcastDir: ACTIVE_CALENDAR_ROOT, bindingRef: descriptor.binding_ref, episode: options.sourceEpisode })
+-    if (ACTIVE_CALENDAR_HANDLE.profile !== descriptor.profile || ACTIVE_CALENDAR_HANDLE.view_generation !== descriptor.view_generation || ACTIVE_CALENDAR_HANDLE.data.B.selection_date !== options.sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
++    const root = fs.realpathSync(options.podcastDir)
++    const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: options.sourceEpisode })
++    if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation || handle.data.B.selection_date !== options.sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
++    calendarContext = Object.freeze({ root, handle })
+   }
+-  dateLabel(options.week)
+-  dateLabel(options.baseline)
+-  const contract = loadEpisodeContract({
+-    podcastDir: options.podcastDir,
+-    episodeArg: options.episodeArg,
++  return CALENDAR_CONTEXT.run(calendarContext, async () => {
++    dateLabel(options.week)
++    dateLabel(options.baseline)
++    const contract = loadEpisodeContract({ podcastDir: options.podcastDir, episodeArg: options.episodeArg })
++    if (options.phase === 'preclose') return collectPreclose({ ...options, contract })
++    if (options.phase === 'late-start') return collectLateStart({ ...options, contract })
++    return collectPostclose({ ...options, contract })
+   })
+-  if (options.phase === 'preclose') return collectPreclose({ ...options, contract })
+-  if (options.phase === 'late-start') return collectLateStart({ ...options, contract })
+-  return collectPostclose({ ...options, contract })
+ }
+ 
+ if (process.argv[1] === THIS_FILE) {
+   main().catch((error) => {
+     console.error(`EDITORIAL_INTAKE_BLOCKED ${error.message}`)
+     process.exit(1)
+   })
+ }
+diff --git a/podcast/tools/collect-market-pack.mjs b/podcast/tools/collect-market-pack.mjs
+index 32a898065efd887efda97bf13aef5057052a3dd1..69973dc692cc91c2afd53444e88eac0c4f9dcee2 100644
+--- a/podcast/tools/collect-market-pack.mjs
++++ b/podcast/tools/collect-market-pack.mjs
+@@ -41,80 +41,101 @@ import crypto from 'node:crypto'
+ 
+ // 上櫃 master 必須等 calendar source context 驗證後才開始抓取。
+ const tpexMaster = new Map()
+ 
+ const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
+ const episode = parseEpisodeArg(arg('--episode'))
+ 
+ const sourceJson = arg('--calendar-source-json')
+ const sourceEpisode = arg('--calendar-source-episode')
+ const sourceDate = arg('--selection-date')
+ const sourceRoot = arg('--podcast-root')
+ const sourceFlags = [sourceJson, sourceEpisode, sourceDate, sourceRoot]
+ if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+ let calendarHandle = null
+ if (sourceJson) {
+   const root = fs.realpathSync(sourceRoot)
+   if (root !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+   let descriptor
+   try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+   const keys = Object.keys(descriptor).sort().join(',')
+   if (keys !== 'binding_ref,profile,view_generation') throw new Error('CALENDAR_SOURCE_JSON_INVALID')
+   calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
+   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+ }
+ 
+-// First official fetch occurs only after the explicit bound context is validated.
+-{
+-  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
+-  for (const r of json) {
+-    const c = String(r.SecuritiesCompanyCode ?? '').trim()
+-    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
+-  }
+-}
+-
+ const sessionsArg = arg('--sessions')
+ const weekArg = arg('--week')
+ if (!sessionsArg && !weekArg) { console.error('缺 --sessions <iso,iso,...> 或 --week <該週任一日>'); process.exit(2) }
+ 
+ const isoAddDays = (iso, n) => {
+   const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n)
+   return d.toISOString().slice(0, 10)
+ }
+ const weekdayIndex = (iso) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
+ 
+ // --week 展開成該 ISO 週的週一到週五（實際有沒有開盤由抓取結果決定）
+ let candidateDates
+ if (sessionsArg) candidateDates = sessionsArg.split(',').map((s) => s.trim()).filter(Boolean).sort()
+ else {
+   const mon = isoAddDays(weekArg, -weekdayIndex(weekArg))
+   candidateDates = [0, 1, 2, 3, 4].map((i) => isoAddDays(mon, i))
+ }
+ // 只排除已由上市、上櫃官方雙重確認的休市日；來源故障不得推成休市。
+ candidateDates = candidateDates.filter((date) => !confirmedDualMarketClosure(date))
+ 
+-const outDir = arg('--out', path.join(podcastDir, `ep${episode}`))
++// The operation, including its real requested range, is fixed before the first
++// official read.  Re-reading with requiredRange binds this invocation rather
++// than merely proving that some calendar binding exists.
++if (calendarHandle && candidateDates.length) {
++  calendarHandle = readCalendarSourceBinding({
++    podcastDir: fs.realpathSync(sourceRoot),
++    bindingRef: calendarHandle.binding_ref,
++    episode: sourceEpisode,
++    requiredRange: { from: candidateDates[0], through: candidateDates.at(-1) },
++  })
++}
++
++// First official fetch occurs only after explicit context and operation range validation.
++{
++  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
++  for (const r of json) {
++    const c = String(r.SecuritiesCompanyCode ?? '').trim()
++    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
++  }
++}
++
++const requestedOutDir = arg('--out', path.join(podcastDir, `ep${episode}`))
++const outDir = path.resolve(requestedOutDir)
++const physicalRoot = fs.realpathSync(podcastDir)
++const relativeOut = path.relative(physicalRoot, outDir)
++if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
++let outCursor = physicalRoot
++for (const part of relativeOut.split(path.sep)) {
++  outCursor = path.join(outCursor, part)
++  if (fs.existsSync(outCursor) && fs.lstatSync(outCursor).isSymbolicLink()) throw new Error('CALENDAR_SOURCE_OUTPUT_SYMLINK')
++}
+ const provisional = process.argv.includes('--provisional')
+ const recording = process.argv.includes('--recording')
+ const recordingInstitutionalFallbackDate = arg('--recording-institutional-fallback-date')
+ if (recordingInstitutionalFallbackDate !== null) {
+   if (!recording) {
+     console.error('--recording-institutional-fallback-date 只能與 --recording 併用；full release pack 不得放寬法人資料')
+     process.exit(2)
+   }
+   if (!/^\d{4}-\d{2}-\d{2}$/u.test(recordingInstitutionalFallbackDate)) {
+     console.error('--recording-institutional-fallback-date 必須是 YYYY-MM-DD')
+     process.exit(2)
+   }
+   const parsed = new Date(`${recordingInstitutionalFallbackDate}T00:00:00Z`)
+   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== recordingInstitutionalFallbackDate) {
+     console.error(`--recording-institutional-fallback-date 不是有效日期：${recordingInstitutionalFallbackDate}`)
+     process.exit(2)
+   }
+   if (!candidateDates.includes(recordingInstitutionalFallbackDate)) {
+     console.error(`--recording-institutional-fallback-date ${recordingInstitutionalFallbackDate} 不在本次請求日期內`)
+     process.exit(2)
+   }
+ }
+ 
+ // 盤後才算 final：13:30 收盤，官方全表約 14:30 後才齊。
+ // R31 §B3 定案：provisional 不進 canonical，final 蓋過先跑的。
+diff --git a/podcast/tools/promote-draft.mjs b/podcast/tools/promote-draft.mjs
+index 71ec3ac34f31a557073cf9f1a87a50bbe9b478f4..5b72fba91c76b66f735276f6434645121256c624 100644
+--- a/podcast/tools/promote-draft.mjs
++++ b/podcast/tools/promote-draft.mjs
+@@ -1,91 +1,120 @@
+ #!/usr/bin/env node
+ // promote-draft.mjs — draft 通過 checker 才升格成 canonical（R31 §B1）
+ //
+ // 為什麼要這一步：collector 直接寫 market-pack.json 的話，FAIL 的產出也會留在那裡，
+ // 下游（render、卡、口播）分不出「這份驗過了」還是「這份只是跑過了」。
+ // 所以 collector 只寫 .draft.json，通過 checker 才 rename——
+ // **任何 FAIL/DATA_CONFLICT 都不留下可被下游誤吃的 canonical artifact。**
+ //
+ // 用法：node tools/promote-draft.mjs ep42 market-pack
+ //       node tools/promote-draft.mjs ep42 recording-market-pack
+ //       node tools/promote-draft.mjs ep42 sector-board
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { execFileSync } from 'node:child_process'
+ import crypto from 'node:crypto'
+-import { readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
++import { CalendarSourceBindingError, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
++
++const fail = (code, message, cause) => { throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause }) }
++const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
++const exactKeys = (value, keys, label) => {
++  if (!value || typeof value !== 'object' || Array.isArray(value)
++    || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('SCHEMA_INVALID', `${label} keys are not closed`)
++}
++const sameRef = (left, right, label) => {
++  exactKeys(left, ['path', 'bytes', 'sha256'], label)
++  exactKeys(right, ['path', 'bytes', 'sha256'], label)
++  if (left.path !== right.path || left.bytes !== right.bytes || left.sha256 !== right.sha256) fail('CALENDAR_SOURCE_COMPANION_MISMATCH', `${label} drifted`)
++}
+ 
+ const defaultPodcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+ const [epArg, kind] = process.argv.slice(2, 4)
+ const value = flag => { const i = process.argv.indexOf(flag); return i < 0 ? null : process.argv[i + 1] }
+ const requestedRoot = value('--podcast-root')
+ const podcastDir = requestedRoot ? fs.realpathSync(requestedRoot) : defaultPodcastDir
+ const sourceJson = value('--calendar-source-json')
+ const sourceEpisode = value('--calendar-source-episode')
+ const sourceDate = value('--selection-date')
+ const sourceFlags = [sourceJson, sourceEpisode, sourceDate, requestedRoot]
+ if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+ let calendarHandle = null
+ if (sourceJson) {
+   let descriptor
+   try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+   if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation' || sourceEpisode !== epArg) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+   calendarHandle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
+   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+ }
+ if (!epArg || !['market-pack', 'recording-market-pack', 'sector-board'].includes(kind)) {
+   console.error('用法：node tools/promote-draft.mjs ep42 market-pack｜recording-market-pack｜sector-board')
+   process.exit(2)
+ }
+ const draft = path.join(podcastDir, epArg, `${kind}.draft.json`)
+ const final = path.join(podcastDir, epArg, `${kind}.json`)
+ if (!fs.existsSync(draft)) { console.error(`找不到 ${path.relative(podcastDir, draft)}`); process.exit(2) }
+ 
+ const isMarketPack = ['market-pack', 'recording-market-pack'].includes(kind)
+ const checker = isMarketPack ? 'check-market-pack.mjs' : 'check-sector-board.mjs'
+ const flag = isMarketPack ? '--pack' : '--scan'
+ const contextArgs = calendarHandle ? ['--podcast-root', podcastDir, '--calendar-source-episode', sourceEpisode, '--selection-date', sourceDate, '--calendar-source-json', sourceJson] : []
+ const extra = kind === 'sector-board' && fs.existsSync(path.join(podcastDir, epArg, 'market-pack.json'))
+   ? ['--market-pack', path.join(podcastDir, epArg, 'market-pack.json')] : []
+ if (kind === 'recording-market-pack') extra.push('--profile', 'recording')
+ 
++const sidecarPath = `${draft}.calendar-source.json`
++const checkedPayload = calendarHandle ? fs.readFileSync(draft) : null
++const checkedCompanion = calendarHandle ? fs.readFileSync(sidecarPath) : null
+ try {
+   const out = execFileSync(process.execPath, [path.join(podcastDir, 'tools', checker), flag, draft, ...extra, ...contextArgs],
+     { cwd: podcastDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+   console.log(out.trim().split('\n').slice(-1)[0])
+ } catch (e) {
+-  console.error(`${e.stdout ?? ''}${e.stderr ?? ''}`.trim().split('\n').slice(-6).join('\n'))
++  console.error(`${e.stdout ?? ''}${e.stderr ?? ''}`.trim())
+   console.error(`\nBLOCK: ${kind} 沒通過 checker，不升格。canonical 位置維持原狀（或保持不存在）。`)
+   process.exit(1)
+ }
+ 
+ // Checker success is not a lease: a bound promotion re-reads the exact pair and B/G in the final leaf.
+ const promote = () => {
+   if (!calendarHandle) { fs.renameSync(draft, final); return }
+-  const sidecarPath = `${draft}.calendar-source.json`
+   if (!fs.existsSync(sidecarPath)) throw new Error('CALENDAR_SOURCE_COMPANION_MISSING')
+   const payload = fs.readFileSync(draft)
+   const companionRaw = fs.readFileSync(sidecarPath)
++  if (!payload.equals(checkedPayload) || !companionRaw.equals(checkedCompanion)) fail('CHECKED_PAIR_DRIFT', 'draft payload or companion changed after checker')
+   let companion
+   try { companion = JSON.parse(companionRaw) } catch { throw new Error('CALENDAR_SOURCE_COMPANION_INVALID') }
+-  const sha = crypto.createHash('sha256').update(payload).digest('hex')
++  exactKeys(companion, ['contract', 'artifact_ref', 'binding_ref', 'episode', 'date', 'purpose', 'generations'], 'companion')
++  exactKeys(companion.artifact_ref, ['path', 'bytes', 'sha256'], 'companion.artifact_ref')
++  exactKeys(companion.binding_ref, ['path', 'bytes', 'sha256'], 'companion.binding_ref')
++  exactKeys(companion.generations, ['view_generation'], 'companion.generations')
++  const sha = sha256(payload)
+   const draftRel = path.relative(podcastDir, draft).split(path.sep).join('/')
+   if (Object.keys(companion).sort().join(',') !== 'artifact_ref,binding_ref,contract,date,episode,generations,purpose'
+     || companion.contract !== 'calendar-source-companion/v1' || companion.artifact_ref?.path !== draftRel
+     || companion.artifact_ref?.bytes !== payload.length || companion.artifact_ref?.sha256 !== sha
+-    || JSON.stringify(companion.binding_ref) !== JSON.stringify(calendarHandle.binding_ref)
++    || companion.artifact_ref?.sha256 !== sha
+     || companion.episode !== sourceEpisode || companion.date !== sourceDate
+     || companion.purpose !== calendarHandle.data.B.purpose
+     || companion.generations?.view_generation !== calendarHandle.view_generation) throw new Error('CALENDAR_SOURCE_COMPANION_MISMATCH')
++  sameRef(companion.binding_ref, calendarHandle.binding_ref, 'companion.binding_ref')
+   const finalRel = path.relative(podcastDir, final).split(path.sep).join('/')
+   const finalCompanion = { ...companion, artifact_ref: { ...companion.artifact_ref, path: finalRel } }
+   const finalSidecar = `${final}.calendar-source.json`
+   if (fs.existsSync(final) || fs.existsSync(finalSidecar)) throw new Error('CALENDAR_SOURCE_TARGET_EXISTS')
++  const finalCompanionRaw = Buffer.from(`${JSON.stringify(finalCompanion, null, 2)}\n`)
+   fs.renameSync(draft, final)
+-  try { fs.writeFileSync(finalSidecar, `${JSON.stringify(finalCompanion, null, 2)}\n`, { flag: 'wx', mode: 0o600 }) }
+-  catch (error) { fs.renameSync(final, draft); throw error }
++  try { fs.writeFileSync(finalSidecar, finalCompanionRaw, { flag: 'wx', mode: 0o600 }) }
++  catch (error) {
++    // Roll back only our exact rename.  Never overwrite a concurrent draft winner.
++    const ownsFinal = fs.existsSync(final) && fs.readFileSync(final).equals(checkedPayload)
++    const draftAbsent = !fs.existsSync(draft)
++    if (ownsFinal && draftAbsent) fs.renameSync(final, draft)
++    throw error
++  }
++  if (!fs.readFileSync(final).equals(checkedPayload) || !fs.readFileSync(finalSidecar).equals(finalCompanionRaw)) fail('PROMOTION_READBACK_FAILED', 'promoted pair readback differs')
++  if (!fs.readFileSync(sidecarPath).equals(checkedCompanion)) fail('CHECKED_PAIR_DRIFT', 'draft companion changed before cleanup')
+   fs.unlinkSync(sidecarPath)
+ }
+ if (calendarHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarHandle, effect: promote })
+ else promote()
+ console.log(`PROMOTED: ${path.relative(podcastDir, final)}`)
+diff --git a/podcast/tools/recording-market-pack.test.mjs b/podcast/tools/recording-market-pack.test.mjs
+index 551f0479eeef0272c5693e4deb3116c4980f870e..cc8528ac3636702beba66bbca3527ba6c368b4ba 100644
+--- a/podcast/tools/recording-market-pack.test.mjs
++++ b/podcast/tools/recording-market-pack.test.mjs
+@@ -519,48 +519,53 @@ test('偽造 institutional_as_of 等於 price_as_of 必須變紅', (t) => {
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /不得把 price_as_of 偽裝成法人已發布/u)
+ })
+ 
+ test('recording checker 不接受尚無真實收盤 row 的 Friday as_of', (t) => {
+   const pack = makeRecordingPack(t)
+   pack.extensions.recording_freshness.price_as_of = '2026-08-28'
+   const child = runChecker(pack)
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /不得把尚無收盤 row 的星期五寫成 as_of/u)
+ })
+ 
+ test('fallback pack 不加 recording profile 時維持 all-or-nothing', (t) => {
+   const pack = makeRecordingPack(t)
+   const child = runChecker(pack, [])
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /非 recording profile 維持 all-or-nothing/u)
+ })
+ 
+ test('promote recording-market-pack 使用 process.execPath，PATH 沒有 node 仍可 atomic rename', (t) => {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recording-pack-promote-'))
+   cleanupDir(t, root)
+   const toolsDir = path.join(root, 'tools')
+   const episodeDir = path.join(root, 'ep99')
+   fs.mkdirSync(toolsDir, { recursive: true })
++  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
+   fs.mkdirSync(episodeDir, { recursive: true })
+   fs.copyFileSync(PROMOTER, path.join(toolsDir, 'promote-draft.mjs'))
++  fs.copyFileSync(path.join(import.meta.dirname, 'lib/calendar-source-binding.mjs'), path.join(toolsDir, 'lib/calendar-source-binding.mjs'))
++  for (const name of ['research-mainline-lineage.mjs', 'research-mainline-strategy.mjs']) {
++    fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(toolsDir, 'lib', name))
++  }
+   fs.writeFileSync(path.join(toolsDir, 'check-market-pack.mjs'), `
+ if (!process.argv.includes('--profile') || !process.argv.includes('recording')) process.exit(9)
+ console.log('PASS stub')
+ console.log('REVIEW_REQUIRED stub')
+ `)
+   fs.writeFileSync(path.join(episodeDir, 'recording-market-pack.draft.json'), '{}\n')
+ 
+   const child = spawnSync(process.execPath, [
+     path.join(toolsDir, 'promote-draft.mjs'),
+     'ep99',
+     'recording-market-pack',
+   ], {
+     cwd: root,
+     encoding: 'utf8',
+     env: { ...process.env, PATH: '/definitely-no-node-here' },
+   })
+   assert.equal(child.status, 0, child.stderr || child.stdout)
+   assert.match(child.stdout, /REVIEW_REQUIRED stub/u)
+   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.draft.json')), false)
+   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.json')), true)
+ })

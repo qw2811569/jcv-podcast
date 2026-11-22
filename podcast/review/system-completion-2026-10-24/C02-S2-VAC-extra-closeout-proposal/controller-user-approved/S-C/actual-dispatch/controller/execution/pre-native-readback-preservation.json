@@ -1,0 +1,76 @@
+{
+  "at_utc": "2026-10-24T20:57:06.002013+00:00",
+  "owner": "S-C",
+  "task_id": "task_e_6add1b3742188323a1078831e8fcf92d",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "protected": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "sealed_metadata": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/actual-author-prompt.md",
+      "bytes": 83459,
+      "sha256": "70bbac38106820e1bc0b12fe37696a1a9553d5efa2157af2a0814d831ed24f51"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-preamble.md",
+      "bytes": 1151,
+      "sha256": "9f0ac08e335ebee2c4c9a03f0ad5ccf52b870cb3ab8a2b776a21b46ad3f76088"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-task.md",
+      "bytes": 38348,
+      "sha256": "4fc3537ea534f9389e09d97e2a928ff9ce578cf85e9493874be2e641643ca8aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/compose-native.json",
+      "bytes": 2335,
+      "sha256": "038535cb50f6bd158b88e2b73da4390449712edbb4d3f6843bc3933ac6621a10"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/delegated-submit-release.json",
+      "bytes": 1458,
+      "sha256": "dd8cabc2fde0b3ecb0030ebefd5e2c06f905d7efae447e35b47def18fe8f8688"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/final-pins.json",
+      "bytes": 2002,
+      "sha256": "15d9259827eb849c822d3a58296637fceaf5c3f55960449343d572b8a61ea0ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/input-pins.json",
+      "bytes": 34283,
+      "sha256": "b48b48ef8d4f526cbf22c1f0980fdad6383016823ee919779617dc9a04d3ec80"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/protected-readback.json",
+      "bytes": 1036,
+      "sha256": "a887fb0863e6cd5066d2b5ddfd680497d641a2fe6b42b4791f97d6a9ce386ae7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/readiness.json",
+      "bytes": 2851,
+      "sha256": "e3ad0a588d2419d5ca56b78e429a2b52d6c37c8c35d801a40573b8f63cedc791"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/reading-map.md",
+      "bytes": 2236,
+      "sha256": "d52c19cc552c84c2d01ae2ebf9d058448ff9307eb21aee631fdb3aff72811391"
+    }
+  ],
+  "existing_native_submit": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/controller/execution/native-submit.json",
+    "bytes": 1516,
+    "sha256": "7f067710ec28cf005e03f0da89ddb14b8aa0c94285fa1f3edd3feee692c58236"
+  },
+  "scope": "Only same-task readonly native status plus one full; no source/test/index/refs/apply"
+}

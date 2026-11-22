@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "06b1dc59287794168869ce8227c48c079bf2a98c:podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/controller/pi-initial-review/report.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845628,
+  "start_utc": "2026-10-24T18:42:15.722545+00:00",
+  "start_ns": 1792867335722561258,
+  "end_utc": "2026-10-24T18:42:15.731243+00:00",
+  "end_ns": 1792867335731264544,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 2213,
+  "stdout_sha256": "79f50fd458111797b14057af1129ba53c36bf1eaa0957f438d399a9f0d074582",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

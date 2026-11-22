@@ -1,0 +1,68 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+  "branch": "refs/heads/p3/c14-ci-closure-r3-20261024",
+  "branch_ref_head": "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "tracked_changes": [],
+  "porcelain_entries_count": 2,
+  "porcelain_sha256": "c0375be1ea55e1bec73c33e48fc350a932d82998758e2c75ff6ac6d755e1e5b7",
+  "unique_leaves": [
+    {
+      "path": "error.log",
+      "git_class": "untracked",
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 12906267,
+      "device": 2049,
+      "bytes": 5334,
+      "allocated_bytes": 8192,
+      "mtime_ns": 1792805163471491661,
+      "ctime_ns": 1792805163471491661,
+      "atime_ns": 1792804245033553351,
+      "nlink": 1,
+      "type": "file",
+      "sha256": "7ea1d10337fab7f7011d4b5accfc864c0df6bd2dc8d596d8bff06adab969d144"
+    },
+    {
+      "path": "node_modules",
+      "git_class": "untracked",
+      "mode_octal": "0o777",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 12906279,
+      "device": 2049,
+      "bytes": 46,
+      "allocated_bytes": 0,
+      "mtime_ns": 1792804344974542299,
+      "ctime_ns": 1792804344974542299,
+      "atime_ns": 1792804344975542299,
+      "nlink": 1,
+      "type": "symlink",
+      "sha256": "e46780257323cb09396f74ec77de8074b41f065910dec21267f28ae71a3773dd",
+      "target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "physical_target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "target_not_read_or_copied": true,
+      "resolved_target_identity": {
+        "device": 2049,
+        "inode": 8183631,
+        "type": "directory"
+      }
+    }
+  ],
+  "unique_leaf_count": 2,
+  "unique_payload_regular_bytes": 5334,
+  "unique_symlink_count": 1,
+  "owner_status": "closed-or-active status must be joined to actual root adoption/proc/source locator; filename alone is not proof",
+  "restore_exact_commit_argv": [
+    "git",
+    "--git-dir",
+    "/home/chenkuichen/app/jcv-podcast/.git",
+    "worktree",
+    "add",
+    "--detach",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+    "56bc6c6d4e2433f8fe312c44c3b7761d65fa628a"
+  ]
+}

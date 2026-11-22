@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "git",
+    "commit-tree",
+    "098de08df19a36ef998c00cc557c835a8a651417",
+    "-p",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:51:48.386167+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.391969+00:00",
+  "elapsed_ns": "5821978",
+  "exit": 0,
+  "stdout_bytes": 41,
+  "stdout_sha256": "6d18c43a6851d75228ee828b9b65541f36fbc1b87f98cf24a8692a5f5897bd4b",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,37 @@
+{
+  "active_episode": "ep66",
+  "episodes": {
+    "ep52": {
+      "slot_type": "fri",
+      "air_date": "2026-09-04"
+    },
+    "ep54": {
+      "slot_type": "fri",
+      "air_date": "2026-09-11"
+    },
+    "ep56": {
+      "slot_type": "fri",
+      "air_date": "2026-09-18"
+    },
+    "ep58": {
+      "slot_type": "fri",
+      "air_date": "2026-09-25"
+    },
+    "ep60": {
+      "slot_type": "fri",
+      "air_date": "2026-10-02"
+    },
+    "ep62": {
+      "slot_type": "fri",
+      "air_date": "2026-10-09"
+    },
+    "ep64": {
+      "slot_type": "fri",
+      "air_date": "2026-10-16"
+    },
+    "ep66": {
+      "slot_type": "fri",
+      "air_date": "2026-10-23"
+    }
+  }
+}

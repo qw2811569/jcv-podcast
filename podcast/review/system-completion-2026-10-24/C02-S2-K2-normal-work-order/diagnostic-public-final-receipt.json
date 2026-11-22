@@ -1,0 +1,33 @@
+{
+  "schema": "c02-k2-public-final-projection/v1",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "native_path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+  "native_assistant": {
+    "line": 358,
+    "id": "46aa6ea6",
+    "timestamp": "2026-10-24T05:38:23.387Z",
+    "stopReason": "stop"
+  },
+  "projection": {
+    "bytes": 3382,
+    "sha256": "d6080d55bc577c8b002a4749a469dcb68001f64e18bbcad9db6f8367ad8505c8"
+  },
+  "native_text_exact_response": true,
+  "mcp_content_exact_structuredContent": true,
+  "diagnostic_md_only_adds_trailing_newline": true,
+  "MCP_isError": false,
+  "reasoning_or_thinking_copied": false,
+  "source_adopted_paths": 0,
+  "product_tests": 0,
+  "root_recipe_only": true,
+  "mcp_envelope": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-diagnostic/mcp-envelope.json",
+    "bytes": 7034,
+    "sha256": "a43b97a1d38759b963c2b17a5fa1588f9fa7db327179a6705fb8b61935a5f001"
+  },
+  "root_decision": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-diagnostic/root-decision.json",
+    "bytes": 466,
+    "sha256": "29c362cab8fffac28440b6739964f224b63af14161e490db5ddab30038f51805"
+  }
+}

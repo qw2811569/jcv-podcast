@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-24T19:01:13.443423+00:00",
+  "Root_check_error": "initial literal full-path presence assertion ignored explicitly supplied common prefix plus relative authority paths",
+  "initial_stopped_before_compose_or_submit": true,
+  "all42_Git_bytes_pins_were_already_exact": true,
+  "now_resolved_same_full_paths_and_full_SHA42": true,
+  "source_or_test_or_author_failure": false,
+  "actual_payload_modified": false
+}

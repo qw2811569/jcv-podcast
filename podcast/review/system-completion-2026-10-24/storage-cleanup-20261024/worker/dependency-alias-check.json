@@ -1,0 +1,183 @@
+{
+  "roots": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/binding-accept/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ci-dedicated/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-ep65-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-completion-20261020/node_modules",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021/node_modules",
+    "/mnt/data/tmp/node-compile-cache",
+    "/mnt/data/tmp/p4-orchestrator-20261018/node-compile-cache"
+  ],
+  "allShallowNodeModulesAliases": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r7-d-author/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-r44-integration/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-cards-2200/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-decoder-r5/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-card-rescue/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-attest-r5/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/integrate-ep64-cards/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-accepted/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-batch/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-alert-staging-20261018/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-owner/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r6/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r4/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-resume-r39/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-resume/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r6-integrated/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-attempt-foundation/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-integrated/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-font/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-final/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r10-generations/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-closure/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r6-fixture/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-overlay/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-three-role/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r5-carousel-qa/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-bug43-r24/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-bug-ledger-context-r8/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r7-journal/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-bug-ledger-integration-r11/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-integration/node_modules"
+    }
+  ],
+  "matches": []
+}

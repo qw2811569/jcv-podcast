@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "5af50c29b1391e99cf8d309ae2acbcc87597a45d:podcast/tools/freeze-published-calls.test.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:49:00.119066+00:00",
+  "ended_at_utc": "2026-10-24T17:49:00.125941+00:00",
+  "elapsed_ns": "6898156",
+  "exit": 0,
+  "stdout_bytes": 64262,
+  "stdout_sha256": "32bcdd046f3b115abfb37d077642543e05f34a422c1b32374048b767c1332924",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

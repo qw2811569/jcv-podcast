@@ -1,0 +1,24 @@
+{
+  "status": "SEALED_UNEXECUTED_CONTROLLER_DRAFT",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 10775,
+      "sha256": "791ed7e96636bbc82602583936fd69c58340787debf1a85eacb3fad262fd24c2"
+    },
+    {
+      "path": "closure_controller.py",
+      "bytes": 41423,
+      "sha256": "ac6281068084d2d0a1bd3107a231ce2d3b3df07ee3503147cc29c77cef0ca415"
+    },
+    {
+      "path": "draft-validation.json",
+      "bytes": 12187,
+      "sha256": "1f362792248e300ed0e344be37508a7d9fe8dd07b1e8e935b5c352bfa25064ef"
+    }
+  ],
+  "totalArtifactBytes": 64385,
+  "limitBytes": 1000000,
+  "rootHeadMetadataOnly": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "controllerStagesExecuted": false
+}

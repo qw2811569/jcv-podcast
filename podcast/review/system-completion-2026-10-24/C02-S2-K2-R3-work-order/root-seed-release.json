@@ -1,0 +1,93 @@
+{
+  "schema": "k2-r3-root-seed-release/v1",
+  "decision": "SEED_RELEASE",
+  "at": "2026-10-24T07:43:54.240712+00:00",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "current_head": "5ec97fa61caf7bc8279687403f26100913c09b8c",
+  "native_starting_index_tree": "6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6",
+  "starting_status": "R2_NATIVE_UNACCEPTED_PROGRESS",
+  "product_scope": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "readonly_entire_files": [
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "git_blob": "53236c7ea0fb3506f4e37d109c66c5b0601d60bf",
+      "readonly": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "git_blob": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "readonly": true
+    }
+  ],
+  "work_order_sha256": "7cf2e4ad38c12d07a6e8d5469ed442850e6035756d3220af3a30a5a850b38c46",
+  "final_manifest_sha256": "7189466d8c78fac4b637f1731357763e9b2e079534fc92311fd060e8b08f39a6",
+  "admitted_input_content": {
+    "annual": {
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    "twse_raw": {
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+    },
+    "twse_text": {
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+    },
+    "tpex_raw": {
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+    },
+    "tpex_text": {
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+    }
+  },
+  "admission_rule": "Fixed known-profile content bytes/SHA anchors, allow any safe owned-copy input path; do not derive expected admission hashes from request or mutable audit. Preserve original receipts/audit links.",
+  "native_pi_final": "2026-10-24T07:36:29.415Z REJECT_INCOMPLETE; 16 cases/setup0; root read final11987B report and verified8 manifest artifacts/73 before-after identities; MCP transport still pending, never claim normal completion",
+  "approved": "All eight finite fixes and H1-H6 adopted. Exact handle.data shape in work order/Pi H2; actual data not prose. Normal producer/mainline remains; no reset to84. Original five-product-file allowlist and all readonly guards preserved.",
+  "clarifications": {
+    "G_KEYS": 7,
+    "B_KEYS": [
+      "contract",
+      "source_profile",
+      "view_ref",
+      "episode",
+      "registry_ref",
+      "registry_air_date",
+      "selection_date",
+      "purpose",
+      "required_calendar_range",
+      "policy_ref",
+      "authority_refs",
+      "source_cutoff_at",
+      "bound_at",
+      "previous_binding_ref"
+    ],
+    "B_count": 14,
+    "D_KEYS": 15,
+    "report_B15_parenthetical": "counting typo only; no new B key",
+    "total_existing_source_owners": 41,
+    "total_fence_rows": 43,
+    "minimum_effect_groups": 90,
+    "strict_actual_Friday": true
+  },
+  "seed_permission": "same existing WT only preserve current exact native progress/originals plus correct R3 release/work order/final manifest/required report-harness-results-runtime-manifest/official inputs/PQ and author prompt; push/census; root independent gitshow before SUBMIT_RELEASE. Controller product edits zero.",
+  "source_permission_after_submit": "Real Cloud author immediately implements only listed five paths, no waiting on old seed-stage headings; data shape already decided, no new owner question.",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/",
+  "validation": "Finite16 plus original missing negative matrix; source complete then one required focused5 each author/controller; true runtime/target errors/callback/census/raw; no wrapper green or original Pi OUTPUT overwrite; original05a/root source acceptance later; full K/S2/native still pending",
+  "no_new_worktree_Claude_Pi": true
+}

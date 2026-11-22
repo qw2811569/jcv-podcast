@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-24T15:44:41.251513+00:00",
+  "purpose": "Close only completed read-only native CLI TUI after supplied final was captured; no task cancel/API/mutation",
+  "script_pid": 3076395,
+  "local_process_tree": [
+    {
+      "pid": 3076395,
+      "comm": "script",
+      "argv0": "script",
+      "argv_last": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/native-detail-readback/tui.raw",
+      "read_only_cloud_UI": false
+    },
+    {
+      "pid": 3076401,
+      "comm": "MainThread",
+      "argv0": "node",
+      "argv_last": "cloud",
+      "read_only_cloud_UI": true
+    },
+    {
+      "pid": 3076413,
+      "comm": "codex",
+      "argv0": "/home/chenkuichen/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+      "argv_last": "cloud",
+      "read_only_cloud_UI": true
+    }
+  ],
+  "closed_local_client_pid": 3076413,
+  "signal": "SIGTERM",
+  "Cloud_task_unchanged": true,
+  "TUI_openings": 1,
+  "TUI_restarts": 0,
+  "cloud_diff_calls": 0,
+  "new_task_calls": 0
+}

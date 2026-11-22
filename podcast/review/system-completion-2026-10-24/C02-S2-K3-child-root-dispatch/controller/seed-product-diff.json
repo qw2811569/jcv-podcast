@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "f06898bf7cf794b088ac269fea9aa62de4b51d72",
+    "--",
+    "podcast/tools"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "exit": 0,
+  "at": "2026-10-24T05:48:22.251538+00:00"
+}

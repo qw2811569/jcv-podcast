@@ -1,0 +1,58 @@
+diff --git a/podcast/tools/recording-market-pack.test.mjs b/podcast/tools/recording-market-pack.test.mjs
+index 551f0479eeef0272c5693e4deb3116c4980f870e..cc8528ac3636702beba66bbca3527ba6c368b4ba 100644
+--- a/podcast/tools/recording-market-pack.test.mjs
++++ b/podcast/tools/recording-market-pack.test.mjs
+@@ -519,48 +519,53 @@ test('偽造 institutional_as_of 等於 price_as_of 必須變紅', (t) => {
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /不得把 price_as_of 偽裝成法人已發布/u)
+ })
+ 
+ test('recording checker 不接受尚無真實收盤 row 的 Friday as_of', (t) => {
+   const pack = makeRecordingPack(t)
+   pack.extensions.recording_freshness.price_as_of = '2026-08-28'
+   const child = runChecker(pack)
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /不得把尚無收盤 row 的星期五寫成 as_of/u)
+ })
+ 
+ test('fallback pack 不加 recording profile 時維持 all-or-nothing', (t) => {
+   const pack = makeRecordingPack(t)
+   const child = runChecker(pack, [])
+   assert.notEqual(child.status, 0, child.stderr || child.stdout)
+   assert.match(`${child.stdout}${child.stderr}`, /非 recording profile 維持 all-or-nothing/u)
+ })
+ 
+ test('promote recording-market-pack 使用 process.execPath，PATH 沒有 node 仍可 atomic rename', (t) => {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'recording-pack-promote-'))
+   cleanupDir(t, root)
+   const toolsDir = path.join(root, 'tools')
+   const episodeDir = path.join(root, 'ep99')
+   fs.mkdirSync(toolsDir, { recursive: true })
++  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
+   fs.mkdirSync(episodeDir, { recursive: true })
+   fs.copyFileSync(PROMOTER, path.join(toolsDir, 'promote-draft.mjs'))
++  fs.copyFileSync(path.join(import.meta.dirname, 'lib/calendar-source-binding.mjs'), path.join(toolsDir, 'lib/calendar-source-binding.mjs'))
++  for (const name of ['research-mainline-lineage.mjs', 'research-mainline-strategy.mjs']) {
++    fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(toolsDir, 'lib', name))
++  }
+   fs.writeFileSync(path.join(toolsDir, 'check-market-pack.mjs'), `
+ if (!process.argv.includes('--profile') || !process.argv.includes('recording')) process.exit(9)
+ console.log('PASS stub')
+ console.log('REVIEW_REQUIRED stub')
+ `)
+   fs.writeFileSync(path.join(episodeDir, 'recording-market-pack.draft.json'), '{}\n')
+ 
+   const child = spawnSync(process.execPath, [
+     path.join(toolsDir, 'promote-draft.mjs'),
+     'ep99',
+     'recording-market-pack',
+   ], {
+     cwd: root,
+     encoding: 'utf8',
+     env: { ...process.env, PATH: '/definitely-no-node-here' },
+   })
+   assert.equal(child.status, 0, child.stderr || child.stdout)
+   assert.match(child.stdout, /REVIEW_REQUIRED stub/u)
+   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.draft.json')), false)
+   assert.equal(fs.existsSync(path.join(episodeDir, 'recording-market-pack.json')), true)
+ })

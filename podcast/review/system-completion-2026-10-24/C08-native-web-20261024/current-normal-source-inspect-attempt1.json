@@ -1,0 +1,10 @@
+{
+  "status": "HARNESS_IMPORT_ENTRY_FAILURE_NOT_PRODUCT_GATE_RESULT",
+  "command": "Node24 --import existing dependency loader --input-type=module - [stdin driver]",
+  "error": "ENOENT lstat '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/-' from check-post-close-witness.mjs:231 import guard",
+  "reason": "Imported existing module resolves process.argv[1]; stdin '-' has no physical file. Use real driver pathname.",
+  "node_exit": "not_separately_captured; stderr uncaught ENOENT observed",
+  "outer_shell_exit": 0,
+  "outer_shell_exit_reason": "followed by cat of empty stdout; not counted as PASS",
+  "production_or_provider_writes": 0
+}

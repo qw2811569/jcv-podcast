@@ -1,0 +1,26 @@
+{
+  "owner": "M",
+  "task_id": "task_e_6adcffdc34148323a2bd8d1fe1c692b8",
+  "at_utc": "2026-10-24T19:13:29.193381+00:00",
+  "protected_before": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "protected_after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "same_as_collection_initial": true,
+  "all_3HEAD_2index_preserved": true,
+  "sealed_metadata_preserved": true,
+  "controller_product_tests": 0,
+  "physical_apply": false,
+  "no_new_Cloud": true,
+  "no_Pi": true
+}

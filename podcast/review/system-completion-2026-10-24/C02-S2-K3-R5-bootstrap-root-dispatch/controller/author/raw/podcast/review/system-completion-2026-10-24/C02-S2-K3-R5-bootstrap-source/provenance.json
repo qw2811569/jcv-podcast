@@ -1,0 +1,14 @@
+{
+  "schema": "k3-r5-bootstrap-source-provenance/v1",
+  "authorized_seed": "1e49669171d37363134aa791ba254d9f03fb34f3",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "scope_authority": "C02-S2-K3-R5-bootstrap-work-order/root-seed-release.json",
+  "release_sha256": "b6707a843af8b74a1ac5fe9255bb67834c2ddcb53afbd43a6bdb7f0e45e183b9",
+  "prior_test_sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e",
+  "helper_readonly_sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+  "author_harness_invocations": 1,
+  "full_suite_invocations": 0,
+  "card_rescue_invocations": 0,
+  "source_adopted": false,
+  "fullK_S2_native_formal": false
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b947148323b02c5c35203538e6"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3452881,
+  "started_at_utc": "2026-10-24T17:15:32.401255+00:00",
+  "started_at_ns": 1792862132401269042,
+  "completed_at_utc": "2026-10-24T17:15:32.964784+00:00",
+  "completed_at_ns": 1792862132964805203,
+  "exit": 1,
+  "stdout_path": "status-004.stdout",
+  "stdout_bytes": 93,
+  "stdout_sha256": "374132e83a722151dad56e0b86e9de9cb4a9b5861f0c2c8b939e9ab5fe07b3bb",
+  "stderr_path": "status-004.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "owner": "X",
+  "task_id": "task_e_6adce5b947148323b02c5c35203538e6",
+  "first_line": "[PENDING] Update allowlist for source/test implementation",
+  "READY": false
+}

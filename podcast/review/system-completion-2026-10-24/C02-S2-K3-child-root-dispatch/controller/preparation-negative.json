@@ -1,0 +1,6 @@
+{
+  "stage": "initial sparse pattern creation",
+  "failure": "FileNotFoundError: own new worktree git info directory absent",
+  "product_source_touched": false,
+  "recovery": "create only own git worktree info directory, continue same branch; no duplicate WT/task"
+}

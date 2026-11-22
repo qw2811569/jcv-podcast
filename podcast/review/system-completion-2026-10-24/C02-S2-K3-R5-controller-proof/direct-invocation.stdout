@@ -1,0 +1,35 @@
+✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (56.061465ms)
+✔ L2 legacy nonzero, null timeout and real timeout outcomes (135.110303ms)
+✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (10.274539ms)
+✔ L4 inherited fd, surviving descendant result, and pgid protection (395.336236ms)
+ℹ owned-wrapper-pgid=226805 descendant=226812
+✔ G1 guard encloses actual start and synchronous bookkeeping only (44.066582ms)
+✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (279.955305ms)
+✔ S2 guarded log-fd close failure owns, observes, and drains the real child (256.885741ms)
+✔ S3 guarded cleanup never closes a descriptor reused for a foreign file (255.933982ms)
+✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (64.220924ms)
+✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (509.358569ms)
+✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (762.980138ms)
+✔ G6 swallowed guarded no-child start errors reject with original identity (3.070743ms)
+✔ B1 transparent OS barrier detects drift before guard (44.567143ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2848.110355},{"event":"request","monotonic_ms":2852.074471},{"event":"ack","monotonic_ms":2883.844925},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2883.912234}]
+✔ B2 transparent OS barrier rechecks bytes immediately before actual start (42.89121ms)
+ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":2891.580757},{"event":"request","monotonic_ms":2895.087661},{"event":"ack","monotonic_ms":2927.584076},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2927.652799},{"event":"guard-check","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":2927.96707}]
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2974.628589
+RUN_CHILD_COORDINATOR {"cause": null, "children_error": null, "drained": true, "kill_pgid": [], "owned_reap": [{"pid": 226812, "status": 9}], "term_pgid": [], "timeout": false, "worker_exit": 0}
+✔ podcast/tools/lib/run-child.test.mjs (3164.665163ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3179.851966

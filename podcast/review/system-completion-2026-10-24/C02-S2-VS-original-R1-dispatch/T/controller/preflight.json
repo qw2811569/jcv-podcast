@@ -1,0 +1,37 @@
+{
+  "schema": "T-original-R1-static-preflight/v1",
+  "at_utc": "2026-10-24T18:06:13.524382+00:00",
+  "status": "READY_FOR_ROOT_ACTUAL_PIN_REVIEW_NOT_SUBMITTED",
+  "scope": "original T 3prod/3tests; one original R1 unused",
+  "seed": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e",
+  "tree": "098de08df19a36ef998c00cc557c835a8a651417",
+  "branch": "p3/s2-consumer-initial-source-20261025",
+  "parent": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "checks": {
+    "exact_own6": true,
+    "frozen_foreign_API28": true,
+    "all20_initial_native_blobs": true,
+    "four_full_legacy_declarations_bodies": true,
+    "all18_authority_pins_fresh_new_seed": true,
+    "10_not_in_seed_required_authorities_full_once": true,
+    "8_exact_seed_authority_reads": true,
+    "compact1278_receipt_full_once": true,
+    "official_compose_exact": true,
+    "shared_context_revision89_PASS": true,
+    "new_workorder_full_once": true,
+    "current_execution_preamble_in_actual": true,
+    "actual124529_UTF8_under125000": true,
+    "protected3HEAD2index_preserved": true
+  },
+  "execution_evidence_boundary": "Initial 17/36/syntax/freeze selfreports only. No initial raw/TAP/runtime/normal/two-OS proof backfilled. R1 future dev/final require true new raw source-before/executed/after and original normal/two-OS obligations.",
+  "dispatch_not_done": [
+    "Root full new workorder/current621B preamble/actual pin review",
+    "Root named SUBMIT_RELEASE for exactly this original R1",
+    "Fresh original native ENV/CLI submit preflight and single-attempt Popen only after Root release"
+  ],
+  "models_Cloud_Pi_product_tests": 0,
+  "product_source_test_index_refs_seed_mutations": 0,
+  "submit": 0,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

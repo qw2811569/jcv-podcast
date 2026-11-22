@@ -1,0 +1,76 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+  "expected_head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+  "head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+  "head_exact": true,
+  "branch": "refs/heads/p3/event-runtime-r4-review-20261024",
+  "branch_ref_head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "git_dir": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-event-runtime-r4-review-20261024",
+  "git_admin_pointer": "gitdir: /home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-event-runtime-r4-review-20261024",
+  "status": {
+    "porcelain_entries": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "untracked_leaves": 0,
+    "ignored_leaves": 0
+  },
+  "tracked": {
+    "head_count": 11820,
+    "index_count": 11820,
+    "byte_exact_count": 11820,
+    "byte_exact_bytes": 903103054,
+    "modes": {
+      "100644": 11812,
+      "100755": 8
+    },
+    "streamed_actual_Git_blob_compare": true,
+    "canonical_leaf_census_sha256": "5308092f48af79aa884ac749cd79ba41efca8b4f51b9fc21af6d84a5f00828c8",
+    "anomalies_count": 0,
+    "anomalies": []
+  },
+  "filesystem": {
+    "allocated_unique_inode_bytes": 936501248,
+    "apparent_including_directory_bytes": 907870891,
+    "unique_inodes": 12930,
+    "directories": 1109,
+    "leaves": 11821,
+    "untracked_nonadmin_unique_leaves": [],
+    "unique_leaf_count": 0,
+    "symlink_count": 0,
+    "symlinks": [],
+    "hardlink_count": 0,
+    "hardlink_allocated_bytes": 0,
+    "hardlinks": [],
+    "errors": []
+  },
+  "commands": {
+    "root_fresh_no_force_remove_argv": [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "worktree",
+      "remove",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024"
+    ],
+    "restore_preserved_branch_argv": [
+      "git",
+      "--git-dir",
+      "/home/chenkuichen/app/jcv-podcast/.git",
+      "worktree",
+      "add",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "p3/event-runtime-r4-review-20261024"
+    ],
+    "restore_exact_detached_argv": [
+      "git",
+      "--git-dir",
+      "/home/chenkuichen/app/jcv-podcast/.git",
+      "worktree",
+      "add",
+      "--detach",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "f690c0978cf92c3b2551b7a54842fc52f9210163"
+    ]
+  },
+  "seconds": 23.622007936006412
+}

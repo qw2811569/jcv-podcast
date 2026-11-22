@@ -1,0 +1,20 @@
+接續原05a：K3-R2已正常收件，helper無必修source缺陷、僅三test hunks，另worker準備test-onlyR3，請這次只審K2-R2正常日曆核心。這是一次收斂缺口的有限工程review，不是重開S2設計/acceptance。ROOT=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024，HEAD84ee22d780edcc1f1f0a15dc93d5d7c6d4645458；CANDIDATE=/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024，HEAD5ec97fa61caf7bc8279687403f26100913c09b8c metadata seed，native index tree6a122fe8b57f4ffdaa8d375e627e6b62b3efe0e6不是commit；task task_e_6adc577f7388832389244c8458fb9cb3。
+R=ROOT/podcast/review/system-completion-2026-10-24。先讀R/C02-S2-K2-R2-normal-root-dispatch/controller/{review-closeout.md,review-package.json,root-review-preflight.json,source-completeness-gate.json,combined-source-pins.json}，root已獨立23文件+六累積native來源/WT/index/blob exact，全文讀27738B helper。
+核心helper SHA3dd559d79eb8ae3e5e16247d5a10a68fee63567e7bdcc0a271533718497e25fe；完整讀candidate該helper、三bindingtests/fixture、作者API-CONTRACT/api-contract/evidence-manifest/runtime。原R1的7個真穿hash負件/正常factory在R/C02-S2-K2-R1-pi-reject-review，不能覆舊OUTPUT。R2 source作者真Node22 39PASS+三次raw保，controller因source缺件 focused5未啟，tests0，不冒動態RED或source接受。
+
+確定未交：read/refresh/leaf回handle仍僅profile/ref/gen/applied_exceptions，私有provenance只有root/ref/E，沒有可供V消費的已驗G/annualview/B/PQ資料，API-CONTRACT文字叫derive但無資料API；validateRequest仍硬coded要cover11/02–06。請建議一個最小、具體、可實作的已驗資料回傳形狀（plain深freeze資料＋private handle，與原caller三元組相容），讓V在fresh/同sourceleaf內真用G/annual/facts/ownB/PQ/range導原v3window；不能借legacyannualbrand/叫V手造parsedcalendar/改原legacyparser。不是新增功能，是R2既定Done，這次要明確到作者不會又只補prose。
+
+root另已讀碼列六個假設（尚非動態RED），請集中真核：
+a 两descriptor可能都TWSE，缺market唯一twse+tpex；fresh沒重跑全5來源validateSources，是否可重簽G/B/PIN後接受重複descriptor並漏TPEx。
+b fresh整個snapshot E row deepEqual current.row，合法同E status進度可能誤拒，既定只釘E/date/slot/weekday身份；snapshot triple immutable，current無關active/status應可進。
+c prepare在existing intent前 requireActive=true，合法sameintent在active移到別E後可能誤拒。
+d callerB alternate same-byte路徑，改完整PIN/intent後是否可越固定pathsFor(E).binding。
+e previous_binding_ref非null未驗，declaredunsupported generation/rebind是否被放過。
+f 月13日期可逃成無critical的RangeError，反公共typedcriticalcontract。
+確定或排除每項，給具體實測/碼位置，不擴任意惡意OSwriter平台。raw/text閉市語義、每fresh P/Q transitive／完整typedaux／private brand／sameintentleaf仍按既定原契約檢查；不推新金融裁示。
+
+動態只一次小harness，最多16具名cases，用真candidate public APIs/normalfixture及原5officialinputs/PQ，不能stub dependency或copy WT/產品source；可用最多兩個小owned bank fixture以避免跨case污染。P0初始化請用正常producer實際當下clock（fixture request截止若合法即可），保完整原G/B/PIN/triples；若caller fixture clock是synthetic就明列，不冒native。先精確重演你原P0+N1–7共8例，N5同步request/B及intent requestSHA以穿真正policy語義，原其餘突變點及requiredrefs保。再測上面必要假設；合法status/active resume為正例，不要把其錯拒當綠。通用range可用owned registry/request的另一合法2026 Friday selection及覆選週+下一週range正常producer，不能偷改canonical/金融now。每案reset同baseline，重簽必要G/B/request/intent/PIN/ref的path/bytes/SHA都一致，到目標語義門；setup failure另列。只證真reader/producer/API結果，未呼下游writer，不冒nextMutation0或雙OS。
+若16案不足，優先8原例+6假設+API資料觀察與通用range，最多16不額外probe/fullsuite。沒有nodewriterCLI/通知/金融API/Cloud/VM/網路/產品test修改。runtime Node24絕對路徑沿既有ROOT C04-C05-R4/dependencies.mjs真loader，不install。每案必要error class/critical/code與actualhandle/triple/clock記錄，ownedfixture最後回收；保source/refs/舊raw首末exact。
+
+OUTPUT=R/C02-S2-K2-R2-pi-review，僅新report.md/harness/runtime/argv/raw/exit/results/boundedpins/manifest。裁定顯然至少INCOMPLETE；重點把所有本範圍必要修補收斂一份有限hunks+對應真case，指明可沿用normalproducer部分，讓下一張小票直接完工而不從84重寫。提供最小資料API形狀，舊prepare整檔與closure-witness整檔readonly、G7/B14/D15/aux/hash契約與原金融尺不變。新api定稿不能成再問owner的門。根據實際證據裁，不用39綠補缺。最後返回public裁定/locator/有限清單，請實際封manifest並正常退出MCP。
+

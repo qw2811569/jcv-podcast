@@ -1,0 +1,33 @@
+{
+  "schema": "native-prewrite-grant-readiness-root-read/v1",
+  "at_utc": "2026-10-24T18:50:00.262038+00:00",
+  "draft_bytes": 12572,
+  "draft_sha256": "6327c27a43c5720a12f21b0979c4c8381e472e2113de05b7600499c846b6c3ac",
+  "root_full_text_read": true,
+  "decision": "READINESS_DRAFT_NOT_DISPATCHABLE_KEEP_SOURCE_AND_PROVIDER_DEPENDENCIES_SEPARATE",
+  "waiting_for": [
+    "M original R1 exact post-source candidate and API handoff",
+    "X original R1 exact post-source candidate and API handoff",
+    "fresh formal identity and actual headless provider inventory after explicit auth completion",
+    "concrete limited new allowlist/normal evidence/Root source dispatch after overlaps clear"
+  ],
+  "existing_completed": [
+    "ordinary Claude web three settings",
+    "private Drive echo smoke16",
+    "private native guide v6 narrow source/runtime/publication readback"
+  ],
+  "uncompleted": [
+    "global prewrite grant with persistent unknown ownership",
+    "headless request/grant provider public seam",
+    "same lineage through original inbox and canonical delivery consumer",
+    "native normal role policy without actor override",
+    "server-verifiable original human adoption",
+    "real signed-in phone/native notification/natural schedule proof"
+  ],
+  "trigger_mutations": 0,
+  "new_Claude_sessions": 0,
+  "writer_starts": 0,
+  "credential_transfer": 0,
+  "native_or_formal_accepted": false,
+  "does_not_block_independent_authorized_source_tickets": true
+}

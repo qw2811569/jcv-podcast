@@ -1,0 +1,154 @@
+{
+  "at": 1792804996.8828542,
+  "selectedAuthorityPins": [
+    {
+      "path": "/home/chenkuichen/.config/jcv-development/tools/dev-cache-clean.py",
+      "bytes": 11647,
+      "sha256": "c0672ea6931e0de0d17d0f321a9f1867f1b9aeedb3b366b88af1b28069e4a3b7"
+    },
+    {
+      "path": "/home/chenkuichen/.config/jcv-development/dev-cache-policy.json",
+      "bytes": 664,
+      "sha256": "0d049b70bbda3e29461917865c6d83f733af1d4779e1064bd7235650c745118f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/phase2b-c-prepare.py",
+      "bytes": 2981,
+      "sha256": "5b57ca8f3cc149a9d17f1e48a92e6a91958a65e33abc2ed065a0d2b36d4cfcbb"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/phase2b-c-package.json",
+      "bytes": 792,
+      "sha256": "8dfe8701af45f83e424e58961d4634bbad4ff9e94057562ae819b6dae3901804"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/phase2b-c-report.md",
+      "bytes": 8328,
+      "sha256": "443525af3be6ee16db3627e1aee8ecd7daf0b530ba6069618a0827217839a68e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/storage-cold-custody-manifest.json",
+      "bytes": 24689,
+      "sha256": "16e2da344b13bc6be26ce396f18cd128e499119f826fbbe05848d76e36e39821"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/storage-cold-custody-result.json",
+      "bytes": 43391,
+      "sha256": "b268c199aef0cc1b800f41b7a2e0223da6909c163b8368562d3301dbd57e92ec"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/storage-root-reclamation-readback.json",
+      "bytes": 1349,
+      "sha256": "749e21b9485fdef334e92e95152e6979b28d7ac253de5cbaf7d2f83826b0c694"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-20261024/inventory.json",
+      "bytes": 10951,
+      "sha256": "1ef9b042bbb93c8e23983e21d20e1156ead644cdfac633dd7b3107f40318ef0e"
+    }
+  ],
+  "archiveConsumerLinks": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r4-root",
+      "symlink": true,
+      "linkTarget": "/mnt/data/p3-archive-20261018/review/formal-cutover-2026-10-15/cards-r4-root",
+      "targetExists": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r4-c2",
+      "symlink": true,
+      "linkTarget": "/mnt/data/p3-archive-20261018/review/formal-cutover-2026-10-15/cards-r4-c2",
+      "targetExists": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-parallel-c",
+      "symlink": true,
+      "linkTarget": "/mnt/data/p3-archive-20261018/review/formal-cutover-2026-10-15/cards-parallel-c",
+      "targetExists": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r4-engine",
+      "symlink": true,
+      "linkTarget": "/mnt/data/p3-archive-20261018/review/formal-cutover-2026-10-15/cards-r4-engine",
+      "targetExists": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/cards-r6-run",
+      "symlink": true,
+      "linkTarget": "/mnt/data/p3-archive-20261018/review/formal-cutover-2026-10-15/cards-r6-run",
+      "targetExists": true
+    }
+  ],
+  "C13": {
+    "originalDecision": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-23/desktop/storage-root-reclamation-readback.json",
+    "historicalReclaimedBytesNotThisRound": 1407329988,
+    "freshLocalChecks": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-e35de7d/source.tar.gz",
+        "absent": true,
+        "parentPreserved": true
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-a20f9a95e7e1/source.tar.gz",
+        "absent": true,
+        "parentPreserved": true
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-19d9da861015/source.tar.gz",
+        "absent": true,
+        "parentPreserved": true
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-6dbfd958b15e/source.tar.gz",
+        "absent": true,
+        "parentPreserved": true
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-3a2a6d1c639b/source.tar.gz",
+        "absent": true,
+        "parentPreserved": true
+      }
+    ],
+    "latestExcludedPreserved": true,
+    "remainingRemoteVerifiedUndeletedCandidates": 0,
+    "boundary": "Existing C13 remote custody covers exactly the five previously reclaimed source.tar.gz files. It does not cover /mnt/data/p3-archive-20261018, phase2b state spool or arbitrary evidence. No fresh remote/production call made."
+  },
+  "protectedLargeDirectories": [
+    {
+      "path": "/mnt/data/cold",
+      "allocatedBytes": 56252227584,
+      "decision": "PRESERVE",
+      "reason": "historical cold data; global cold-move is move/copy custody, no proof of disposable duplicate"
+    },
+    {
+      "path": "/mnt/data/worktrees",
+      "allocatedBytes": 28033949696,
+      "decision": "PRESERVE",
+      "reason": "source/evidence worktrees, P3 module aliases point shared main dependencies; P4 fresh closure dependencies preserved"
+    },
+    {
+      "path": "/mnt/data/p3-archive-20261018",
+      "allocatedBytes": 23439179776,
+      "decision": "PRESERVE",
+      "reason": "original historical review/scratch receipts; current canonical P3 review paths symlink into five archive trees; no exact independent remote custody proof"
+    },
+    {
+      "path": "/mnt/data/mac-archives",
+      "allocatedBytes": 19977592832,
+      "decision": "PRESERVE",
+      "reason": "archive originals outside bounded disposable cache scope; no exact remote copy proof"
+    },
+    {
+      "path": "/mnt/data/p1-quarantine-20261022",
+      "allocatedBytes": 16482131968,
+      "decision": "PRESERVE",
+      "reason": "other repo quarantine/source/evidence; no verified disposable cache allowlist"
+    },
+    {
+      "path": "/mnt/data/archive",
+      "allocatedBytes": 12017340416,
+      "decision": "PRESERVE",
+      "reason": "mainly archived Codex sessions and other repo data; conversations not disposable cache"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "M-first-Pi-root-review-release/v1",
+  "at_utc": "2026-10-24T17:55:36.821017+00:00",
+  "packet_bytes": 122553,
+  "packet_sha256": "a87620a22ec53c5f3583a8035c4d7db3bf021419021d86a3503ca34705be8971",
+  "prompt_bytes": 123157,
+  "prompt_sha256": "41a60041f1fe081fe69e2c9d781645d712085f6f340b6cd813d48167c00e0092",
+  "native_four_blobs_independently_exact": true,
+  "metadata_all_final_file_pins_exact": true,
+  "root_read": "all changed source/test and active workorder; selected actual financial raw/await/catch and handoff/material source contexts read; remaining supplied context complete per worker source-range proof, independently read by Pi",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "initial_Pi_unique": true,
+  "R1_used": false,
+  "source_accepted": false
+}

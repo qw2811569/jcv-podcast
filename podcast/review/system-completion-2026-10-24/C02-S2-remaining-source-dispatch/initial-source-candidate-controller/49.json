@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "098de08df19a36ef998c00cc557c835a8a651417:podcast/tools/run-podcast-delivery-job.test.mjs"
+  ],
+  "temporary_index": false,
+  "started_at_utc": "2026-10-24T17:51:48.380532+00:00",
+  "ended_at_utc": "2026-10-24T17:51:48.385910+00:00",
+  "elapsed_ns": "5403228",
+  "exit": 0,
+  "stdout_bytes": 41,
+  "stdout_sha256": "4e1bfc36ccae72ef815abb369ce88225964f6bb7b35e1673021b225ffca30af6",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

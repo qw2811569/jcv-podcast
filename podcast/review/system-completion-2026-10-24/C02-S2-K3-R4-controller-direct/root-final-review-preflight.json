@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-24T07:56:26.594232+00:00",
+  "schema": "root-k3-r4-final-preflight/v1",
+  "original_sealed_files": 109,
+  "original_sealed_bytes": 263929,
+  "direct_files_verified": 9,
+  "native_paths_verified": 21,
+  "source_index_blob_exact": true,
+  "readonly_regions_exact": true,
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "candidate_head": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "source_accepted": false,
+  "cloud_two_reds_preserved": true
+}

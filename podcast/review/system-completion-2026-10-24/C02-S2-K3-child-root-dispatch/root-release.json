@@ -1,0 +1,42 @@
+{
+  "schema": "c02-s2-k3-child-root-cloud-release/v1",
+  "status": "RELEASED_ONE_NATIVE_SOURCE_TASK_NOT_YET_SUBMITTED",
+  "at": "2026-10-24T05:46:15+00:00",
+  "owner": "/root/c08_resume_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "branch": "p3/calendar-child-k3-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "work_order": {
+    "path": "C02-S2-K3-child-work-order/draft.md",
+    "bytes": 10610,
+    "sha256": "8f6ea88c71f4a9e82859afefae7c956ff98c240eafdba68ac242b6b690f1e278"
+  },
+  "pins": {
+    "path": "C02-S2-K3-child-work-order/pins.json",
+    "bytes": 4134,
+    "sha256": "50bc0d2c381fe4798ea46ddacf9baffcecef34acc6c4c2c2fc548903e557d2e9"
+  },
+  "root_verification": "../C02-S2-K3-child-work-order/root-verification.json",
+  "source_allowlist": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/",
+  "controller_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K3-child-root-dispatch/controller/",
+  "sparse": "no-checkout, necessary tools and metadata closure only; initial allocated <=54.5 MB; record concrete dependency gap before expansion; no full historical-episode checkout",
+  "submission_limit": 1,
+  "attempts": 1,
+  "controller_product_authorship": false,
+  "author_starting_source": "accepted84ee only; old K run-child reference UNACCEPTED",
+  "pi_source_review": "root requests original05a after genuine complete source delivery and necessary checks",
+  "acceptance": "SOURCE_CHILD_START_GUARD_ACCEPTED only; full K/S2/CI/native/formal unchanged pending",
+  "forbidden": [
+    "new Claude or Pi or subagent",
+    "source changes outside two allowlisted paths",
+    "controller source patches",
+    "VM/CI/deploy/live model or financial calls",
+    "dependency installs or unknown resubmission",
+    "assertion weakening or source-critical errors swallowed as model exit127"
+  ],
+  "requires": "fresh native preflight/env/ref/list; seed pin source/read-only closure; one Cloud task and complete native full.diff/author originals; complete direct tests and named focused regressions with raw truth; root review before any integration"
+}

@@ -1,0 +1,411 @@
+{
+  "schema": "remaining-four-first-implementation-root-submit-release/v1",
+  "at_utc": "2026-10-24T17:02:24.610426+00:00",
+  "approved": true,
+  "decision": "SUBMIT_RELEASE",
+  "by": "Root",
+  "owners": [
+    "M",
+    "T",
+    "R",
+    "X"
+  ],
+  "root_review": "Active prefaces and full changed workorder segments read; historical original workorders previously read in full and verified verbatim; exact native seed and all input/authority bytepins independently rechecked. Candidate APIs remain unaccepted.",
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "remote_readback": "5af50c29b1391e99cf8d309ae2acbcc87597a45d\trefs/heads/p3/s2-consumer-candidate-r1-20261025\n",
+  "tickets": [
+    {
+      "owner": "M",
+      "prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/actual-author-prompt.md",
+      "prompt_bytes": 110176,
+      "prompt_sha256": "e289f7b51ea1968f64bef7b9e51291e8638837bb70890fc8dc4be7878a0829e4",
+      "source_test_count": 22,
+      "source_test_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/run-cowork-handoff.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs",
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs",
+        "podcast/tools/promote-audience-brief.mjs",
+        "podcast/tools/promote-friday-events.mjs",
+        "podcast/tools/lib/audience-brief-revision.mjs",
+        "podcast/tools/collect-candidate-financials.mjs",
+        "podcast/tools/lib/trading-checkpoint.test.mjs",
+        "podcast/tools/run-cowork-handoff.test.mjs",
+        "podcast/tools/prepare-cowork-materials.test.mjs",
+        "podcast/tools/build-cowork-brief.test.mjs",
+        "podcast/tools/check-cowork-brief.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs",
+        "podcast/tools/promote-audience-brief.test.mjs",
+        "podcast/tools/promote-friday-events.test.mjs",
+        "podcast/tools/lib/audience-brief-revision.test.mjs",
+        "podcast/tools/collect-candidate-financials.test.mjs"
+      ],
+      "readonly_API_count": 36,
+      "authorities": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        }
+      ],
+      "full_current_preamble_at_actual_payload_start": true,
+      "native_fresh_compose_repeated_stdout_exact": true,
+      "full_author_task_and_active_order_once": true,
+      "seed_receipt_once": true,
+      "allowed_dev_commands": 3,
+      "final_focused_unfiltered_commands": 1,
+      "final_RED_stop": true,
+      "source_accepted": false
+    },
+    {
+      "owner": "T",
+      "prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/actual-author-prompt.md",
+      "prompt_bytes": 104171,
+      "prompt_sha256": "cd99144a3b80acd5b2a8b638d3961281da775e654c86989a70fce67be07f5150",
+      "source_test_count": 6,
+      "source_test_paths": [
+        "podcast/tools/record-research-mainline-missed.mjs",
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/compute-verdicts.mjs",
+        "podcast/tools/record-research-mainline-missed.test.mjs",
+        "podcast/tools/settle-research-mainline.test.mjs",
+        "podcast/tools/compute-verdicts.test.mjs"
+      ],
+      "readonly_API_count": 28,
+      "authorities": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/T-work-order.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        }
+      ],
+      "full_current_preamble_at_actual_payload_start": true,
+      "native_fresh_compose_repeated_stdout_exact": true,
+      "full_author_task_and_active_order_once": true,
+      "seed_receipt_once": true,
+      "allowed_dev_commands": 3,
+      "final_focused_unfiltered_commands": 1,
+      "final_RED_stop": true,
+      "source_accepted": false
+    },
+    {
+      "owner": "R",
+      "prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/R/actual-author-prompt.md",
+      "prompt_bytes": 105171,
+      "prompt_sha256": "0cf9bd79ad2a335737c4126e6fdd27ab65900ea87f6d2cdb2b7033fbe3db1dd6",
+      "source_test_count": 8,
+      "source_test_paths": [
+        "podcast/tools/prepare-friday-release.mjs",
+        "podcast/tools/freeze-published-calls.mjs",
+        "podcast/tools/selection-validation.mjs",
+        "podcast/tools/run-podcast-card-job.mjs",
+        "podcast/tools/prepare-friday-release.test.mjs",
+        "podcast/tools/freeze-published-calls.test.mjs",
+        "podcast/tools/selection-validation.test.mjs",
+        "podcast/tools/run-podcast-card-job.test.mjs"
+      ],
+      "readonly_API_count": 29,
+      "authorities": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/R-work-order.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        }
+      ],
+      "full_current_preamble_at_actual_payload_start": true,
+      "native_fresh_compose_repeated_stdout_exact": true,
+      "full_author_task_and_active_order_once": true,
+      "seed_receipt_once": true,
+      "allowed_dev_commands": 3,
+      "final_focused_unfiltered_commands": 1,
+      "final_RED_stop": true,
+      "source_accepted": false
+    },
+    {
+      "owner": "X",
+      "prompt_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/actual-author-prompt.md",
+      "prompt_bytes": 105249,
+      "prompt_sha256": "5315ff2945615cbd81df69104c49804336cf243326f317bc0a8808bdc83b6698",
+      "source_test_count": 4,
+      "source_test_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/podcast-web-session.mjs",
+        "podcast/tools/run-podcast-delivery-job.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs"
+      ],
+      "readonly_API_count": 29,
+      "authorities": [
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/X-work-order.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+          "delivery": "FULL_VERBATIM_INLINE_ONCE",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+          "delivery": "EXACT_SEED_GIT",
+          "independently_exact": true
+        }
+      ],
+      "full_current_preamble_at_actual_payload_start": true,
+      "native_fresh_compose_repeated_stdout_exact": true,
+      "full_author_task_and_active_order_once": true,
+      "seed_receipt_once": true,
+      "allowed_dev_commands": 3,
+      "final_focused_unfiltered_commands": 1,
+      "final_RED_stop": true,
+      "source_accepted": false
+    }
+  ],
+  "allowed_submits_per_ticket": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "source_or_tests_accepted": false,
+  "physical_product_edits": 0,
+  "controller_product_tests": 0,
+  "new_worktrees": 0,
+  "gates": "43rows/90groups/92unique/fullK2/C14/same-tree four-required CI/native/formal all held",
+  "no_reset_to_other_tickets": true,
+  "note": "AI_CONTEXT raw-page substring is not native compose format; exact fresh official compose stdout independently matched for all four without altering prompts."
+}

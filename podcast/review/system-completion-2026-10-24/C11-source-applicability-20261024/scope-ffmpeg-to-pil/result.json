@@ -1,0 +1,28 @@
+{
+  "id": "scope-ffmpeg-to-pil",
+  "synthetic": true,
+  "cliExecuted": true,
+  "node": "v24.13.1",
+  "exit": 1,
+  "signal": null,
+  "error": null,
+  "toolSourceSha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+  "receiptUnchanged": true,
+  "receiptBeforeSha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca",
+  "receiptAfterSha256": "5de3b5f219dddf655270a719a650db5f2bb7ae43f1679c2793641d903b72b8ca",
+  "pngBytes": 84,
+  "pngSha256": "45de21ffab40ab163631e2099398905fd938a640068b491506af93f57e0ab7a1",
+  "pngIhdrSize": "2x2",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels"
+  },
+  "externalRawRgbaExact": true,
+  "ffmpegRawRgbaSha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+  "pilRawRgbaSha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+  "rawRgbaBytes": 16,
+  "pillowVersion": "10.2.0",
+  "observation": "same RGBA hash and dimensions rejected solely because method family labels differ"
+}

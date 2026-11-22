@@ -1,0 +1,27 @@
+{
+  "schema": "drive-probe-native-download/v1",
+  "at": "2026-10-24T01:41:40.337279+00:00",
+  "method": "connector file_uri signed capability -> noecho TTY stdin -> HTTPS GET; no URL persisted",
+  "files": [
+    {
+      "key": "echo",
+      "local_name": "drive-echo-input.txt",
+      "http_status": 200,
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "content_type": "text/plain",
+      "download_url_persisted": false,
+      "download_url_in_shell_argv": false
+    },
+    {
+      "key": "readback",
+      "local_name": "drive-readback.json",
+      "http_status": 200,
+      "bytes": 365,
+      "sha256": "9c5b7414f1497cb067089b90a9a16aa96163dde11e98f199fd28c7a6ba736aca",
+      "content_type": "application/json",
+      "download_url_persisted": false,
+      "download_url_in_shell_argv": false
+    }
+  ]
+}

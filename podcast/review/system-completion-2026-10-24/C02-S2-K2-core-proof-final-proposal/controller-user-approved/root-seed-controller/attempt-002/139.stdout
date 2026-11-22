@@ -1,0 +1,435 @@
+{
+  "schema": "k2-u1-r1-controller-static-proof-gate/v1",
+  "at": "2026-10-24T10:44:52.383292+00:00",
+  "verdict": "REJECT_INCOMPLETE_ORIGINAL_ASSERTIONS_AND_RECEIPT_CONTRACT",
+  "source_accepted": false,
+  "not_Pi_verdict": true,
+  "not_dynamic_RED": true,
+  "task": "task_e_6adc88ef42188323b1166f255e5b0991",
+  "candidate_tree": "a4b6c72db521168453123273869bd8402dd7b8f7",
+  "native_files": 49,
+  "native_products": 2,
+  "native_evidence_files": 47,
+  "actual_original16_TAP_all_pass": true,
+  "author_focused5": {
+    "runtime": "v22.22.2",
+    "exit": 0,
+    "footer": {
+      "tests": 52,
+      "pass": 52,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "executed9_before_after_delivered_exact": true,
+  "original94protected_exact": true,
+  "other168_required_inputs_exact": true,
+  "manifest_file_entries": 46,
+  "manifest_file_hash_issues": [],
+  "findings": [
+    {
+      "id": "R1-F01",
+      "kind": "MISSING_REQUIRED_PRIOR_ASSERTIONS",
+      "unit_lines": [
+        36,
+        41,
+        64,
+        65
+      ],
+      "finding": "IMPORT_REQUIRED/zero-write and real B bytes are restored; sameintent descriptor/reused and correct Friday identity are present. Original synchronized request+B TIME assertion, omitted-requiredRange full-B assertion, annual market/effective policy-B full refs and read/refresh deep-freeze assertions remain absent. Real52PASS does not restore their asserted meaning.",
+      "original_assertion_authority": [
+        {
+          "original_source_line": 50,
+          "exact_original": "    ['N6 cutoff 1us early',s=>{s.request.source_cutoff_at='2026-10-24T01:55:00.844666+00:00';s.binding.source_cutoff_at=s.request.source_cutoff_at}],"
+        },
+        {
+          "original_source_line": 67,
+          "exact_original": "    assert.equal(handle.data.policy.lineage.length,3);assert.equal(handle.data.policy.effective_ref.sha256,handle.data.B.policy_ref.sha256)"
+        },
+        {
+          "original_source_line": 68,
+          "exact_original": "    assert.equal(handle.data.annual_view.market,'TWSE');assert.ok(handle.data.annual_view.trading_exception_dates.length>0)"
+        },
+        {
+          "original_source_line": 69,
+          "exact_original": "    assert.deepEqual(handle.data.range.requested,{from:'2026-10-26',through:'2026-11-06'});assert.ok(Object.isFrozen(handle.data.policy.lineage[0].policy))"
+        }
+      ],
+      "source_has_TIME_ORDER_INVALID": false,
+      "source_has_synchronized_cutoff_mutation": false
+    },
+    {
+      "id": "R1-F02",
+      "kind": "INCOMPLETE_ACTUAL_PER_CASE_RECEIPTS_AND_PRECONDITIONS",
+      "unit_lines": [
+        27,
+        56,
+        58,
+        61,
+        62,
+        63
+      ],
+      "finding": "All16 real TAP results exist. Author receipts mostly record mutation ID and expected guard, not caught actual error/name/code/critical/cause/callback or actual mutation/non-target-prerequisite state. All16 lack exact subtest/source/raw positions and per-case runtime/clock/UTC/ns fields; setup_error is a literal null in common record. This is incomplete receipt delivery, not a claim tests failed.",
+      "observed_receipts": [
+        {
+          "finiteID": "O16-P0",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "actual",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": false
+        },
+        {
+          "finiteID": "O16-N1",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N2",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N3",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N4",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N5",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N6",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-N7",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "expected_guard",
+            "caller",
+            "before",
+            "after",
+            "request_ref",
+            "view_ref"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-A-market-census",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-B-status-progress",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "actual",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-C-sameintent-active-progress",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "actual",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-D-alternate-binding",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-E-previous-binding",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-F-month13",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-API-data",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "entry",
+            "actual",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        },
+        {
+          "finiteID": "O16-RANGE-generic-Friday",
+          "actual_keys": [
+            "finiteID",
+            "source",
+            "raw",
+            "setup_error",
+            "mutation",
+            "actual",
+            "before",
+            "after"
+          ],
+          "has_actual_error_capture": false,
+          "has_exact_subtest_source_raw_positions": false,
+          "has_per_case_runtime_clock_UTC_ns": false,
+          "setup_error": null,
+          "before_equals_after": true
+        }
+      ]
+    },
+    {
+      "id": "R1-F03",
+      "kind": "POST_API_VALUES_LABELED_BEFORE_AND_INCOMPLETE_API_BOUNDARIES",
+      "unit_lines": [
+        45,
+        60,
+        64,
+        65
+      ],
+      "finding": "C/API/RANGE record before:pins(f),after:pins(f) only after API invocation. C separately asserts seven artifacts with real inode pins before/after, which is retained narrow progress; its full-bank receipt is not an actual before snapshot. API-data/RANGE do not assert whole canonical pre/post zero delta; P0 combines producer creations with read instead of separately proving the read delta."
+    },
+    {
+      "id": "R1-F04",
+      "kind": "NORMAL_TRUTH_REFS_AND_FIXTURE_CONTRACT_INCOMPLETE",
+      "unit_lines": [
+        37,
+        64
+      ],
+      "finding": "Both normal cases now directly deliver actual seven JSON files/request with byte/SHA/inode and interlinks verified. Their truth receipts omit required P2/BASE full refs. Actual full API payloads are delivered and original P/Q raw refs independently verified here, but full-triple/path/raw assertions and fresh leaf-handle/read+refresh freeze assertions were not implemented. Fixture contract names/signatures match actual8 exports but does not seal required state/receipt protocol details."
+    },
+    {
+      "id": "R1-F05",
+      "kind": "CONCRETE_EVIDENCE_OVERWRITE_SIDE_EFFECT_BEFORE_ANY_FUTURE_RUN",
+      "unit_lines": [
+        24,
+        25,
+        27,
+        37
+      ],
+      "finding": "Every future execution of this unit writes directly into the same hard-coded R1-source historical evidence prefix, including case-receipts/api-data/normal truth. No controller run has been made; original native evidence also retained under controller/native-author-originals. Preserve these originals; do not run controller suite or add a wrapper to mask the issue."
+    }
+  ],
+  "full92_not_reduced_or_closed": true,
+  "controller_tests": 0,
+  "second_fix_or_submit": false,
+  "new_Pi": false,
+  "native_formal": false,
+  "manifest_excludes_itself": true,
+  "all46_manifest_rows_and47_actual_evidence_files_exact": true,
+  "seven_readonly_source_tests_including_helper_exact": true
+}

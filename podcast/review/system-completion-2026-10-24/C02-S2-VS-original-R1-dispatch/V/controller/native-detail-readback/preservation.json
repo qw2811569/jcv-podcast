@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-24T15:49:24.846534+00:00",
+  "source610_bytes_SHA_inode_exact": 610,
+  "observed_source_changes": [],
+  "heads_index_exact_preflight": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "K2_index_entries_sha256": "7d22cab4731d7ae72fef3e455fbf8eaffffcd81ec9c108acd44f0d52028cba7d"
+  },
+  "old_native_full_and_stderr_preserved": true,
+  "sealed_91295_prompt_preserved": true,
+  "product_apply": 0,
+  "tests": 0,
+  "new_tasks": 0,
+  "diff_rereads": 0,
+  "refs_edits": 0
+}

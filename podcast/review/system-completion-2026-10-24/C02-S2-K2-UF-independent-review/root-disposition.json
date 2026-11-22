@@ -1,0 +1,32 @@
+{
+  "schema": "root-k2-uf-independent-review-disposition/v1",
+  "decision": "ADOPT_INITIAL_REJECT_FINDINGS_PREPARE_ORIGINAL_ONE_TARGETED_FIX_EACH",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "completed_reviews": {
+    "U2": 1,
+    "F": 1
+  },
+  "infrastructure_failed_combined_spawn": {
+    "error": "E2BIG",
+    "verdict": false
+  },
+  "U2": "REJECT_U2_RED_AND_INCOMPLETE",
+  "F": "REJECT_F_INCOMPLETE_ORIGINAL_CONTRACT",
+  "true_initial_progress_preserved": {
+    "U2_IDs_pass": 33,
+    "U2_IDs_fail": 4,
+    "F_IDs_pass": 39
+  },
+  "original_selected_reruns_authorized_now": false,
+  "single_targeted_fix_scope": {
+    "U2": "unit owned suffix only; old12820B prefix immutable",
+    "F": "fence only; legacy assertions/cause identities retained"
+  },
+  "helper_fixture_not_editable_by_these_authors": true,
+  "U2_dependency": "new static helper admission ordering defect must be independently corrected and pinned before U2 original targeted selected run; exact guard is not changed",
+  "original_U1_extra_ticket_still_pending_user": true,
+  "original_budgets_not_reset": true,
+  "source_accepted": false,
+  "full92_K2_S2_43_CI_native_formal": false
+}
+

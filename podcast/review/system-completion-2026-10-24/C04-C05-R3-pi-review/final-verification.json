@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/finalize.py"
+  ],
+  "exit": 0,
+  "head": "b7bea80311e31c20f82f43118504a04bd31f88a8",
+  "candidate_clean": true,
+  "final_fresh_source_reference_protected_author_pins_exact": true,
+  "before_after_uncompressed_identical": true,
+  "before_after_raw_bytes": 63678,
+  "before_after_raw_sha256": "cf98bb443627aee9cee10e0992242ee5214ce9e7656e9b8a5d1fb2cdc76e4b74",
+  "original_54_names_exact_and_54_green": true,
+  "supplemental_distinct_pass": 3,
+  "supplemental_distinct_assertion_red": 2,
+  "tmp_empty": true,
+  "outside_output_writes": 0,
+  "acceptance": "REJECT, no source adoption"
+}

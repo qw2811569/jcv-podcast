@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "list",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--limit",
+    "20",
+    "--json"
+  ],
+  "pid": 3651515,
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "started_at_utc": "2026-10-24T18:27:09.699983+00:00",
+  "started_at_ns": 1792866429699999026,
+  "completed_at_utc": "2026-10-24T18:27:12.105816+00:00",
+  "completed_at_ns": 1792866432105835298,
+  "exit": 0,
+  "stdout_path": "cloud-list-preflight.stdout",
+  "stdout_bytes": 10942,
+  "stdout_sha256": "10240d1859cde8ffaec09b2a85f81b9ac27929bfa06d4128beb8205d03078769",
+  "stderr_path": "cloud-list-preflight.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

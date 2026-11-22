@@ -1,0 +1,62 @@
+{
+  "name": "binding.json",
+  "value": {
+    "authority_refs": [
+      {
+        "bytes": 1404,
+        "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+        "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+      },
+      {
+        "bytes": 1336,
+        "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+        "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+      }
+    ],
+    "bound_at": "2026-10-24T14:26:41.813+00:00",
+    "contract": "episode-calendar-source-binding/v1",
+    "episode": "ep68",
+    "policy_ref": {
+      "bytes": 2156,
+      "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+    },
+    "previous_binding_ref": null,
+    "purpose": "FORWARD_ISSUANCE",
+    "registry_air_date": "2026-10-30",
+    "registry_ref": {
+      "bytes": 293,
+      "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+    },
+    "required_calendar_range": {
+      "from": "2026-10-26",
+      "through": "2026-11-06"
+    },
+    "selection_date": "2026-10-30",
+    "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+    "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "view_ref": {
+      "bytes": 4702,
+      "path": "data/calendar-source-bindings/ep68/year-view.json",
+      "sha256": "ec5f3103bb6d84c7cc895c4486a68c689afb4af6fb5f39008ca2a938c913ab1c"
+    }
+  },
+  "raw_base64": "ewogICJhdXRob3JpdHlfcmVmcyI6IFsKICAgIHsKICAgICAgImJ5dGVzIjogMTQwNCwKICAgICAgInBhdGgiOiAiZGF0YS9zdHJhdGVneS1ldmFsdWF0aW9uL3Jlc2VhcmNoLW1haW5saW5lLXNoYWRvdy12Mi1hbWVuZG1lbnQtYXV0aG9yaXR5LTIwMjYtMDktMjUuanNvbiIsCiAgICAgICJzaGEyNTYiOiAiZDVlNDA1NGYzMTcyM2QwYzhjMmY3OGYwM2E2NTM1YjhmMWUyMzQzYjMxNDNmZWQ3MmI0ZjE2MDVjYzk1ZTNkMSIKICAgIH0sCiAgICB7CiAgICAgICJieXRlcyI6IDEzMzYsCiAgICAgICJwYXRoIjogImRhdGEvc3RyYXRlZ3ktZXZhbHVhdGlvbi9yZXNlYXJjaC1tYWlubGluZS1zaGFkb3ctdjMtYW1lbmRtZW50LWF1dGhvcml0eS0yMDI2LTA5LTI2Lmpzb24iLAogICAgICAic2hhMjU2IjogImRjYmM3YzU0NjBjMjVhMmU3NzQ4NWE2ZGVhZTMxNzBlMzY5YzRiOGY5YWFhMGVlNzNiOGQyYWQ1MDJhZWFkYjEiCiAgICB9CiAgXSwKICAiYm91bmRfYXQiOiAiMjAyNi0xMC0yNFQxNDoyNjo0MS44MTMrMDA6MDAiLAogICJjb250cmFjdCI6ICJlcGlzb2RlLWNhbGVuZGFyLXNvdXJjZS1iaW5kaW5nL3YxIiwKICAiZXBpc29kZSI6ICJlcDY4IiwKICAicG9saWN5X3JlZiI6IHsKICAgICJieXRlcyI6IDIxNTYsCiAgICAicGF0aCI6ICJkYXRhL3N0cmF0ZWd5LWV2YWx1YXRpb24vcmVzZWFyY2gtbWFpbmxpbmUtc2hhZG93LXBvbGljeS12My5qc29uIiwKICAgICJzaGEyNTYiOiAiMTdkMmYyMjZiMTIxYzIzMzYwYzZiODE4YWRlY2I0YmEyOGY3NzhlYjExOGQ0MDdmOWQ0MjU2ZjM3MjY0ZGI4NCIKICB9LAogICJwcmV2aW91c19iaW5kaW5nX3JlZiI6IG51bGwsCiAgInB1cnBvc2UiOiAiRk9SV0FSRF9JU1NVQU5DRSIsCiAgInJlZ2lzdHJ5X2Fpcl9kYXRlIjogIjIwMjYtMTAtMzAiLAogICJyZWdpc3RyeV9yZWYiOiB7CiAgICAiYnl0ZXMiOiAyOTMsCiAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY4L3JlZ2lzdHJ5LXNuYXBzaG90Lmpzb24iLAogICAgInNoYTI1NiI6ICJmMDMwOWQ1NDU2ZDVmNDczZTE3M2MwOGY5NWI5N2ZmZTYyZjdlYmNlNTQ3NmJkZjdmM2U0OTdkYTU2MTRlNTc2IgogIH0sCiAgInJlcXVpcmVkX2NhbGVuZGFyX3JhbmdlIjogewogICAgImZyb20iOiAiMjAyNi0xMC0yNiIsCiAgICAidGhyb3VnaCI6ICIyMDI2LTExLTA2IgogIH0sCiAgInNlbGVjdGlvbl9kYXRlIjogIjIwMjYtMTAtMzAiLAogICJzb3VyY2VfY3V0b2ZmX2F0IjogIjIwMjYtMTAtMzBUMjA6MDA6MDArMDg6MDAiLAogICJzb3VyY2VfcHJvZmlsZSI6ICJUV1NFX0NBTEVOREFSX1lFQVJfVklFV19LTk9XTl9FWENFUFRJT05TL3YxIiwKICAidmlld19yZWYiOiB7CiAgICAiYnl0ZXMiOiA0NzAyLAogICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OC95ZWFyLXZpZXcuanNvbiIsCiAgICAic2hhMjU2IjogImVjNWYzMTAzYmI2ZDg0YzdjYzg5NWM0NDg2YTY4YzY4OWFmYjRhZjZmYjVmMzkwMDhjYTJhOTM4YzkxM2FiMWMiCiAgfQp9Cg==",
+  "ref": {
+    "path": "data/calendar-source-bindings/ep68/binding.json",
+    "bytes": 1525,
+    "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8"
+  },
+  "pin": {
+    "path": "data/calendar-source-bindings/ep68/binding.json",
+    "bytes": 1525,
+    "sha256": "8af5ac8a83baf536fac150812f99fd2997088efeda39dccb7e1ee8246d0ea5a8",
+    "device": "27",
+    "inode": "533066",
+    "nlink": 1,
+    "missing": false
+  },
+  "device": "27",
+  "inode": "533066"
+}

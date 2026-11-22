@@ -1,0 +1,209 @@
+{
+  "schema": "X-R1-recheck-exact-source-context/v1",
+  "at_utc": "2026-10-24T19:51:45.161930+00:00",
+  "source_seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "context_bytes": 265143,
+  "context_sha256": "7fa2447bf30b7358def6d81bf277c81d4c33728c66d3562d9a70ac677cc4cc80",
+  "sources": [
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "reason": "Complete owned delivery source: API/CLI actual subject, context, outer ownership, all stage/budget/start/PID/await/Notion/save/adoption/catches/finally.",
+      "full_file_bytes": 90363,
+      "full_file_sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf",
+      "full_file_git_blob": "e34fa31ade270fc80cc385bd8f0ad500139f9c38",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 1068,
+          "bytes": 90363,
+          "sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "reason": "Complete owned web source: schemas/strict keys, packet source/ref readback, source fence, immutable context/reservations/receipt/partial/resume/readLineage/cutover/caps.",
+      "full_file_bytes": 79504,
+      "full_file_sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0",
+      "full_file_git_blob": "f6f3281f237b2e1a33aa7cddb4b4c5215850c19d",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 1153,
+          "bytes": 79504,
+          "sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Frozen K2 real strict raw JSON/B schema/purpose/range/refs/handle/PIN/leaf/error, no guessed missing indirect validation.",
+      "full_file_bytes": 34204,
+      "full_file_sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "full_file_git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 260,
+          "bytes": 34204,
+          "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Frozen K3 true sync start/onSpawn and cleanup identity, waiting outside start guard.",
+      "full_file_bytes": 7368,
+      "full_file_sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "full_file_git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 177,
+          "bytes": 7368,
+          "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Actual delivery import resolves K3 by reexport, not a replacement runChild.",
+      "full_file_bytes": 280824,
+      "full_file_sha256": "89f6a2d5f805814a002148d7302349bb204617a020c33d8670187d7e8b9f7358",
+      "full_file_git_blob": "945cb013db826300aefb80ed5239488839a82a16",
+      "exact_ranges": [
+        {
+          "from": 45,
+          "through": 49,
+          "bytes": 217,
+          "sha256": "7b208f04012d104862392ae54975bad415c29aac7533bf00bd4e30ff6a1dcc17"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/notion-stdio-client.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Fixed real request writes stdin synchronously before call first await; source only, no credentials/env reads or transport execution.",
+      "full_file_bytes": 3068,
+      "full_file_sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a",
+      "full_file_git_blob": "964a34ca26178455cb1cf0ee8f700adcfe9d5e35",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 53,
+          "bytes": 3068,
+          "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/notion-recording-delivery.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Every actual RPC/search/read/readback/create/update/append/resume/response-save code; no live Notion.",
+      "full_file_bytes": 10107,
+      "full_file_sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17",
+      "full_file_git_blob": "e849157f6315ab6b5add0dfd450cbacfe2c73a2a",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 132,
+          "bytes": 10107,
+          "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "variant": "NATIVE_R1_CANDIDATE",
+      "reason": "Existing fixture/injected runner and RPC, corrected real failing case context, complete new F25 case, original unexpected-descriptor negative.",
+      "full_file_bytes": 121673,
+      "full_file_sha256": "84eb9c0a73414db01ec71b2ff89201b8419186b4de5b869210f6f3386974ab94",
+      "full_file_git_blob": "4e3101c0352c3a110ac5969097628ebb67c49595",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 102,
+          "bytes": 8306,
+          "sha256": "4520ed888a6d13a7b1fc3a9fecaac002dbdb00865b63e86679a71fa5ffc453aa"
+        },
+        {
+          "from": 402,
+          "through": 435,
+          "bytes": 2060,
+          "sha256": "c0919f5ac28fb34d0febe3b8751f8d8f6765b0bd41bcd75fd7fe70935c5d9a35"
+        },
+        {
+          "from": 965,
+          "through": 998,
+          "bytes": 2092,
+          "sha256": "43354e5001e56e451c5755ca355a351abcf1abeb794d790bd7838e76124508fc"
+        },
+        {
+          "from": 1428,
+          "through": 1436,
+          "bytes": 610,
+          "sha256": "331044a16d9a0369840e63f804d5303cf195d83ba8d6c547b02da10981b48958"
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "variant": "UNCHANGED_D340_READONLY",
+      "reason": "Unchanged original webtest import/fixture/stage/provision, both final FAIL true race cases and legacy context/cap preservation.",
+      "full_file_bytes": 141720,
+      "full_file_sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c",
+      "full_file_git_blob": "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      "exact_ranges": [
+        {
+          "from": 1,
+          "through": 52,
+          "bytes": 3849,
+          "sha256": "d14843a3dbbf7f28ca5df1a65c42c1459952793dac3b8e43acd396a422eec13d"
+        },
+        {
+          "from": 622,
+          "through": 804,
+          "bytes": 10366,
+          "sha256": "de363a7237bcb0d24005e6b7f7f543173d77a280d33da5bb71ea906003dd255f"
+        },
+        {
+          "from": 1068,
+          "through": 1124,
+          "bytes": 3387,
+          "sha256": "e7b1b948ce30a4a6be533811ed9b069761c6a57fbb89cc66f13ce955bbb851cc"
+        },
+        {
+          "from": 1308,
+          "through": 1347,
+          "bytes": 2483,
+          "sha256": "055735330972e594516fa7da1f3dc25b5763e61a0a29ce426205ca544ee62a89"
+        },
+        {
+          "from": 2153,
+          "through": 2180,
+          "bytes": 2242,
+          "sha256": "f04ca5234dbb204ac1d4c471b0ca2a593f7128cfa3ad01842b66aae0e9c4fb6f"
+        }
+      ]
+    }
+  ],
+  "owned_two_products_full_files_supplied": true,
+  "complete_unchanged_webtest_in_Git_pinned_not_claimed_as_execution": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "exists": true,
+      "git_blob": "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      "bytes": 141720,
+      "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c",
+      "classification": "UNCHANGED_OR_UNDELIVERED_OWNED_PATH",
+      "unchanged_base_input_only_not_author_executed_proof": true
+    }
+  ],
+  "all_two_products_two_tests_scope_kept": true,
+  "source_or_tests_or_models_executed": 0
+}

@@ -1,0 +1,40 @@
+{
+  "observed_at": "2026-10-24T09:39:23.828Z",
+  "request_started_at": "2026-10-24T09:39:21.613Z",
+  "method": "GET",
+  "transport": "existing gh CLI, read-only fallback",
+  "fallback_reason": "GitHub plugin normalized responses omitted head/run timestamps, job runner fields, and Actions check-run details",
+  "command": "gh api repos/qw2811569/jcv-agent-bridge/actions/runs/39123239843 --jq '{id,workflow_id,name,path,event,run_number,run_attempt,status,conclusion,head_branch,head_sha,created_at,updated_at,run_started_at,html_url,check_suite_id,pull_requests:[.pull_requests[]?|{number,head:{ref:.head.ref,sha:.head.sha},base:{ref:.base.ref,sha:.base.sha}}]}'",
+  "exit_code": 0,
+  "result": {
+    "check_suite_id": 106020353842,
+    "conclusion": "success",
+    "created_at": "2026-10-18T11:26:25Z",
+    "event": "pull_request",
+    "head_branch": "ep65/phone-r7-default-20261018",
+    "head_sha": "48110ae0e441e1f9e9148e658ce94f13885f709f",
+    "html_url": "https://github.com/qw2811569/jcv-agent-bridge/actions/runs/39123239843",
+    "id": 39123239843,
+    "name": "p2-ci",
+    "path": ".github/workflows/p2-ci.yml",
+    "pull_requests": [
+      {
+        "base": {
+          "ref": "migration/standalone-20261007",
+          "sha": "481038952608979ef171e4ab70bbb174fc578794"
+        },
+        "head": {
+          "ref": "ep65/phone-r7-default-20261018",
+          "sha": "48110ae0e441e1f9e9148e658ce94f13885f709f"
+        },
+        "number": 5
+      }
+    ],
+    "run_attempt": 1,
+    "run_number": 38,
+    "run_started_at": "2026-10-18T11:26:25Z",
+    "status": "completed",
+    "updated_at": "2026-10-18T11:30:39Z",
+    "workflow_id": 384324323
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "at": "2026-10-24T16:25:32.974918+00:00",
+  "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events?sort_order=asc&cursor=626",
+  "response_bytes": 233352,
+  "response_sha256": "444a6c91d554bd062387eccd82ff0a04b8bf7ca76c39daad5a6bf3f71072d098",
+  "tool_uses": [
+    {
+      "sequence_num": "641",
+      "id": "toolu_01XiMijtvazCukAEzRGTBAmT",
+      "name": "mcp__claude-code-remote__list_triggers",
+      "input": {
+        "limit": 100
+      }
+    }
+  ],
+  "results": [
+    {
+      "sequence_num": "643",
+      "tool_use_id": "toolu_01XiMijtvazCukAEzRGTBAmT",
+      "is_error": false,
+      "raw_text_bytes": 37672,
+      "raw_text_sha256": "90db0e6e05737da0e847498cb430dbc7f38528f61974905e4ca92cc61638c284",
+      "parsed_top_keys": [
+        "data",
+        "has_more"
+      ],
+      "account_total": 6,
+      "has_more": false,
+      "selected_podcast_tasks": [
+        {
+          "id": "trig_01U3eu1AMvsNmh5gzYHigYLp",
+          "name": "韭菜之聲｜週四週六口吻審稿（雲端）",
+          "cron_expression": "30 1 * * 4,6",
+          "enabled": false,
+          "next_run_at": "2026-10-03T01:36:38.946338896Z",
+          "created_at": "2026-10-01T07:36:46.316925Z",
+          "updated_at": "2026-10-01T08:26:28.367521Z",
+          "response_field_names": [
+            "id",
+            "name",
+            "cron_expression",
+            "enabled",
+            "next_run_at",
+            "created_at",
+            "updated_at",
+            "persist_session",
+            "mcp_connections",
+            "creator",
+            "api_token_hint",
+            "enabled_plugins",
+            "extra_marketplaces",
+            "ended_reason",
+            "last_fired_at",
+            "notifications",
+            "created_via",
+            "suspension_reason",
+            "derived_state",
+            "last_run",
+            "created_surface",
+            "created_kind"
+          ]
+        },
+        {
+          "id": "trig_01MdbaS6jd2FfFLD9NXCPvp5",
+          "name": "韭菜之聲｜週三週五研究與寫稿",
+          "cron_expression": "30 8,10 * * 3,5",
+          "enabled": false,
+          "next_run_at": "2026-10-02T08:33:22.726925016Z",
+          "created_at": "2026-09-07T06:37:47.059287Z",
+          "updated_at": "2026-10-01T06:30:14.436643Z",
+          "response_field_names": [
+            "id",
+            "name",
+            "cron_expression",
+            "enabled",
+            "next_run_at",
+            "created_at",
+            "updated_at",
+            "persist_session",
+            "mcp_connections",
+            "api_token_hint",
+            "enabled_plugins",
+            "extra_marketplaces",
+            "ended_reason",
+            "last_fired_at",
+            "created_via",
+            "suspension_reason",
+            "derived_state",
+            "last_run",
+            "created_surface",
+            "created_kind"
+          ]
+        },
+        {
+          "id": "trig_01Aojp4dDZcJmhnV1z6RDPcv",
+          "name": "[未綁定空殼·勿用] jiucai-podcast-research-writing — 待以綁定 Mac 資料夾方式重建",
+          "cron_expression": "30 8,10 * * 3,5",
+          "enabled": false,
+          "next_run_at": "2026-09-09T08:32:53.773852569Z",
+          "created_at": "2026-09-07T06:26:27.066196Z",
+          "updated_at": "2026-09-07T06:30:04.542004Z",
+          "response_field_names": [
+            "id",
+            "name",
+            "cron_expression",
+            "enabled",
+            "next_run_at",
+            "created_at",
+            "updated_at",
+            "persist_session",
+            "mcp_connections",
+            "api_token_hint",
+            "enabled_plugins",
+            "extra_marketplaces",
+            "ended_reason",
+            "last_fired_at",
+            "notifications",
+            "created_via",
+            "suspension_reason",
+            "derived_state",
+            "last_run",
+            "created_surface",
+            "created_kind"
+          ]
+        }
+      ],
+      "unrelated_tasks_count": 3,
+      "unrelated_names_prompts_omitted": true
+    }
+  ],
+  "thinking_included": false,
+  "data_minimization": "Store only Podcast IDs/names/schedule/state and field names; all task prompts and unrelated rows removed from this newly created derived projection. Native response raw hash retained."
+}

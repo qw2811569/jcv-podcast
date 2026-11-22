@@ -1,0 +1,103 @@
+{
+  "schema": "v-legacy-leaf-body-pins/v1",
+  "status": "READ_ONLY_BODY_BOUNDARY_NOT_SOURCE_ACCEPTANCE",
+  "base_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "base_tree": "1d45dacb970361bedb1d98307095798257a1222b",
+  "encoding": "UTF-8 raw bytes, LF retained; intervals [start,end), body includes original newline after opening brace and excludes closing brace",
+  "immutable_functions": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "export": "parseResearchMainlineTradingCalendar",
+      "declaration_line": 240,
+      "closing_line": 285,
+      "declaration_raw": "export function parseResearchMainlineTradingCalendar(raw) {",
+      "function_byte_range_half_open": [
+        9240,
+        11399
+      ],
+      "function_bytes": 2159,
+      "function_sha256": "1fc67978a0e9ffa63e3f5dc9a0e42f6df969f6dca87722c7ed29e36c10e3ae4f",
+      "body_byte_range_half_open": [
+        9299,
+        11397
+      ],
+      "body_bytes": 2098,
+      "body_sha256": "bd2287db1b657fd843ada2f19f4eddd431997926adf18e0acc7180cc0bd625fd",
+      "accepted_file_bytes": 84746,
+      "accepted_file_sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "accepted_git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "working_equal_accepted": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "loadResearchMainlinePolicyLineage",
+      "declaration_line": 57,
+      "closing_line": 95,
+      "declaration_raw": "export function loadResearchMainlinePolicyLineage({ podcastDir, activeRef }) {",
+      "function_byte_range_half_open": [
+        2384,
+        4681
+      ],
+      "function_bytes": 2297,
+      "function_sha256": "dbd09845073abee20845fa0e5b587a53ec31bebda62e22aca24bc888e5255fff",
+      "body_byte_range_half_open": [
+        2462,
+        4679
+      ],
+      "body_bytes": 2217,
+      "body_sha256": "cf6a7c41a2873138c2d8d88f5cee772063e88725eb28f80f4dda6b6ec54245d2",
+      "accepted_file_bytes": 6550,
+      "accepted_file_sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "accepted_git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "working_equal_accepted": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "expectedResearchMainlinePolicyEntry",
+      "declaration_line": 98,
+      "closing_line": 106,
+      "declaration_raw": "export function expectedResearchMainlinePolicyEntry(lineage, { episode, selection_date: selectionDate }) {",
+      "function_byte_range_half_open": [
+        4794,
+        5229
+      ],
+      "function_bytes": 435,
+      "function_sha256": "8ecdbaf44c4824a3dadc3d0d11539d8bc92142290aa72419a39a8e9e27e8ca6d",
+      "body_byte_range_half_open": [
+        4900,
+        5227
+      ],
+      "body_bytes": 327,
+      "body_sha256": "fd61de01df4b358975260997fd7882ac5f91dc76d471b0f052f8f9b5a955fe54",
+      "accepted_file_bytes": 6550,
+      "accepted_file_sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "accepted_git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "working_equal_accepted": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "export": "assertResearchMainlinePolicyRefIsEffective",
+      "declaration_line": 108,
+      "closing_line": 114,
+      "declaration_raw": "export function assertResearchMainlinePolicyRefIsEffective(lineage, { episode, selection_date: selectionDate, policyRef, label }) {",
+      "function_byte_range_half_open": [
+        5230,
+        5673
+      ],
+      "function_bytes": 443,
+      "function_sha256": "1e78bde4886576df36ced8bac88dc55694046fcca11f84dfcb3b220d298509b9",
+      "body_byte_range_half_open": [
+        5361,
+        5671
+      ],
+      "body_bytes": 310,
+      "body_sha256": "a623ce5630a5937f1cddea86785907c7e5fa9ce9020839054018734d766cb104",
+      "accepted_file_bytes": 6550,
+      "accepted_file_sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "accepted_git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "working_equal_accepted": true
+    }
+  ],
+  "rule": "Do not add K gate/read/PIN/leaf or module-init gate in these functions or shared legacy validators. New gates only at higher job/CLI/checker and separate v4 dispatch. Body hashes and whole-declaration hashes must remain exact in all final candidates."
+}
+

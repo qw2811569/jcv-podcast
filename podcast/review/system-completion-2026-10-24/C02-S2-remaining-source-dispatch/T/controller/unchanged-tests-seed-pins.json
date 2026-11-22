@@ -1,0 +1,22 @@
+{
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tests": [
+    {
+      "path": "podcast/tools/settle-research-mainline.test.mjs",
+      "git_blob": "0d5debd5cca200cd617a40b5a78659ac69b2e014",
+      "bytes": 21510,
+      "sha256": "de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.test.mjs",
+      "git_blob": "575af0cb6321151e3c641c08324c4763361a3eb7",
+      "bytes": 47312,
+      "sha256": "470666d65f9987c270bcddcaa8903643063c70e1d7a8a2bec8a58c1ccfb98579",
+      "seed_equals_accepted84": true,
+      "observed_physical_equals_seed": true
+    }
+  ],
+  "unchanged_means_no_native_delta_not_proof_of_execution": true
+}

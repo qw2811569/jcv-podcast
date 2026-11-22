@@ -1,0 +1,218 @@
+{
+  "schema": "X-original-R1-Pi-recheck-execution-facts/v1",
+  "at_utc": "2026-10-24T19:54:42.572875+00:00",
+  "task_id": "task_e_6add05000eb4832395c9a37137f6daf1",
+  "runs": [
+    {
+      "run": "dev-1",
+      "raw_metadata_complete": "utc=2026-10-24T19:21:31.438748320Z\ncwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\npid=5911\nnamespace_pid=pid:[4026532171]\nargv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/run-podcast-delivery-job.test.mjs podcast/tools/lib/podcast-web-session.test.mjs \n",
+      "argv_level": "only exact metadata argv string; not actual argv NUL/JSON receipt",
+      "PID": "5911",
+      "metadata_utc": "2026-10-24T19:21:31.438748320Z",
+      "end_UTC": "NOT_DELIVERED",
+      "absolute_Node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "version": "v22.22.2",
+      "cwd": "/workspace/jcv-podcast",
+      "namespace_pid": "pid:[4026532171]",
+      "exit_recorded": "0\n",
+      "unfiltered_original_selected_argv": true,
+      "test_name_filter_present": false,
+      "TAP_footer_present": true,
+      "full_TAP_footer": "1..126\n# tests 126\n# suites 0\n# pass 126\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 128686.495246\n",
+      "TAP_counts": {
+        "tests": 126,
+        "suites": 0,
+        "pass": 126,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_not_ok_lines": [],
+      "before_after_four_hash_records": [
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.mjs",
+          "sha256": "b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.mjs",
+          "sha256": "8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092"
+        },
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+          "sha256": "ffeb705f6a8898eaef43fe9e2a24001d2828609e5f712a3c80134ebae4ae9439"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+          "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c"
+        }
+      ],
+      "before_after_equal": true,
+      "executed_snapshot": "NOT_DELIVERED",
+      "import_closure": "NOT_DELIVERED",
+      "before_after_creation_timing": "sha256 files contain no creation UTC; metadata single UTC does not independently pin snapshot creation order",
+      "full_stdout_bytes": 50658,
+      "full_stdout_sha256": "c584ba89b133867a256e19d27eca6de8bd67dedb8a1de79777a6b1e98fdb4c60"
+    },
+    {
+      "run": "dev-2",
+      "raw_metadata_complete": "utc=2026-10-24T19:24:43.337328542Z\ncwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\npid=8981\nnamespace_pid=pid:[4026532171]\nargv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/run-podcast-delivery-job.test.mjs podcast/tools/lib/podcast-web-session.test.mjs \n",
+      "argv_level": "only exact metadata argv string; not actual argv NUL/JSON receipt",
+      "PID": "8981",
+      "metadata_utc": "2026-10-24T19:24:43.337328542Z",
+      "end_UTC": "NOT_DELIVERED",
+      "absolute_Node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "version": "v22.22.2",
+      "cwd": "/workspace/jcv-podcast",
+      "namespace_pid": "pid:[4026532171]",
+      "exit_recorded": "1\n",
+      "unfiltered_original_selected_argv": true,
+      "test_name_filter_present": false,
+      "TAP_footer_present": true,
+      "full_TAP_footer": "1..127\n# tests 127\n# suites 0\n# pass 126\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 131216.895524\n",
+      "TAP_counts": {
+        "tests": 127,
+        "suites": 0,
+        "pass": 126,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_not_ok_lines": [
+        "not ok 45 - reviewer 孫程序尚存活時不重叫模型；整個 group 消失後才重試同版"
+      ],
+      "before_after_four_hash_records": [
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.mjs",
+          "sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.mjs",
+          "sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0"
+        },
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+          "sha256": "b7932a7cb09ab45ea5d0fa8a03e9b66a018292636dfe8f070e05271e23e8397b"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+          "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c"
+        }
+      ],
+      "before_after_equal": true,
+      "executed_snapshot": "NOT_DELIVERED",
+      "import_closure": "NOT_DELIVERED",
+      "before_after_creation_timing": "sha256 files contain no creation UTC; metadata single UTC does not independently pin snapshot creation order",
+      "full_stdout_bytes": 51619,
+      "full_stdout_sha256": "21154833236b36d88dcef97cbc13eb893ab714356a7d814c1396a7951dfcae82"
+    },
+    {
+      "run": "dev-3",
+      "raw_metadata_complete": "utc=2026-10-24T19:27:19.812594056Z\ncwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\npid=11998\nnamespace_pid=pid:[4026532171]\nargv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 --test-name-pattern=reviewer\\ 孫程序\\|F25\\ adoption podcast/tools/run-podcast-delivery-job.test.mjs \n",
+      "argv_level": "only exact metadata argv string; not actual argv NUL/JSON receipt",
+      "PID": "11998",
+      "metadata_utc": "2026-10-24T19:27:19.812594056Z",
+      "end_UTC": "NOT_DELIVERED",
+      "absolute_Node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "version": "v22.22.2",
+      "cwd": "/workspace/jcv-podcast",
+      "namespace_pid": "pid:[4026532171]",
+      "exit_recorded": "0\n",
+      "unfiltered_original_selected_argv": false,
+      "test_name_filter_present": true,
+      "TAP_footer_present": true,
+      "full_TAP_footer": "1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 641.637585\n",
+      "TAP_counts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_not_ok_lines": [],
+      "before_after_four_hash_records": [
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.mjs",
+          "sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.mjs",
+          "sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0"
+        },
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+          "sha256": "84eb9c0a73414db01ec71b2ff89201b8419186b4de5b869210f6f3386974ab94"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+          "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c"
+        }
+      ],
+      "before_after_equal": true,
+      "executed_snapshot": "NOT_DELIVERED",
+      "import_closure": "NOT_DELIVERED",
+      "before_after_creation_timing": "sha256 files contain no creation UTC; metadata single UTC does not independently pin snapshot creation order",
+      "full_stdout_bytes": 634,
+      "full_stdout_sha256": "fa01affcab894e87ff1a6b69f68c75aaa94910d91bdf2238b23519998c6ef718"
+    },
+    {
+      "run": "final",
+      "raw_metadata_complete": "utc=2026-10-24T19:27:26.517727408Z\ncwd=/workspace/jcv-podcast\nnode=/root/.nvm/versions/node/v22.22.2/bin/node\nversion=v22.22.2\npid=12036\nnamespace_pid=pid:[4026532171]\nargv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 podcast/tools/run-podcast-delivery-job.test.mjs podcast/tools/lib/podcast-web-session.test.mjs \n",
+      "argv_level": "only exact metadata argv string; not actual argv NUL/JSON receipt",
+      "PID": "12036",
+      "metadata_utc": "2026-10-24T19:27:26.517727408Z",
+      "end_UTC": "NOT_DELIVERED",
+      "absolute_Node": "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "version": "v22.22.2",
+      "cwd": "/workspace/jcv-podcast",
+      "namespace_pid": "pid:[4026532171]",
+      "exit_recorded": "1\n",
+      "unfiltered_original_selected_argv": true,
+      "test_name_filter_present": false,
+      "TAP_footer_present": false,
+      "full_TAP_footer": null,
+      "TAP_counts": "NOT_AVAILABLE_PARTIAL_NO_FOOTER",
+      "raw_not_ok_lines": [
+        "not ok 10 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）",
+        "not ok 18 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation"
+      ],
+      "before_after_four_hash_records": [
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.mjs",
+          "sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.mjs",
+          "sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0"
+        },
+        {
+          "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+          "sha256": "84eb9c0a73414db01ec71b2ff89201b8419186b4de5b869210f6f3386974ab94"
+        },
+        {
+          "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+          "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c"
+        }
+      ],
+      "before_after_equal": true,
+      "executed_snapshot": "NOT_DELIVERED",
+      "import_closure": "NOT_DELIVERED",
+      "before_after_creation_timing": "sha256 files contain no creation UTC; metadata single UTC does not independently pin snapshot creation order",
+      "full_stdout_bytes": 26636,
+      "full_stdout_sha256": "292c54ab4a64a6bb719badec69e82b4d8daac9c8c8407f3904e13291c70eda3e"
+    }
+  ],
+  "final_status": "PARTIAL_NO_TAP_FOOTER_EXIT_1",
+  "final_metadata_PID": "12036",
+  "termination_parent_PID": "12077",
+  "PID_difference_not_resolved": true,
+  "termination_reason": "author receipt/selfreport only; no independent process diagnostic",
+  "normal25groups_twoOS_per_effect_counters_checked_pairs_cleanup": "dedicated artifacts NOT_DELIVERED; source mapping census and existing tests are not a substitute",
+  "final_no_rerun_or_edits": "author selfreport plus delivered before/after hashes; no executed snapshot/import closure",
+  "full_native_scope": "2prod+1test changed; original webtest unchanged d340; 28evidence =31 files",
+  "original_R1_used_not_reset": true,
+  "controller_Pi_newCloud_tests_sourceEdits_apply": 0
+}

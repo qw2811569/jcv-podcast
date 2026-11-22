@@ -1,0 +1,27 @@
+{
+  "status": "SEALED_BEFORE_AUTHORIZED_SETUP_CONTINUATION",
+  "prior_attempt": "../execution-r1/result.json",
+  "prior_exit_code": 1,
+  "prior_archived": 0,
+  "prior_removed": 0,
+  "correction": "Create missing ignored rootR2/.tmp parent0700; reject symlink parent; private remains exclusive0700. All originals/identity/hash/source/live/ref gates identical.",
+  "files": [
+    {
+      "path": "execute-seven.py",
+      "bytes": 15284,
+      "sha256": "13a3e1ad002839b0304f323672afb09b02f01be8b51c05d77bf687cfef5c02dd"
+    },
+    {
+      "path": "live-gate.py",
+      "bytes": 3033,
+      "sha256": "b6ffb2b886302cc54f428629a0220a786a4e26dc85c7b54a7298115bde39466e"
+    },
+    {
+      "path": "guard-inputs.json",
+      "bytes": 16975,
+      "sha256": "d89494b2314db09881c8da18ca5f0ae90a3eda2ad39c6564177fa6f51d19bd7d"
+    }
+  ],
+  "old_files_not_overwritten": true,
+  "root_continuation_authorized": true
+}

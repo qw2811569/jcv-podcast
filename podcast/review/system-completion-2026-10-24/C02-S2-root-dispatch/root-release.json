@@ -1,0 +1,43 @@
+{
+  "schema": "c02-s2-root-cloud-release/v1",
+  "at": "2026-10-24T04:40:56.646819+00:00",
+  "status": "RELEASED_FOR_ONE_NATIVE_CODEX_CLOUD_SOURCE_TASK_NOT_YET_SUBMITTED",
+  "owner": "/root/c04_event_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "package": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/review-package.json",
+    "bytes": 2732,
+    "sha256": "b227526ee9e1f3e18f9c6a0ccb1be902e8d8f8db7daf5d8b507ca6ff54fddab7"
+  },
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/manifest.json",
+    "bytes": 8869,
+    "sha256": "dc9a4e4e23d0e8fe830d4472b746bd1071f23b4ec461864554e8c318f5598934"
+  },
+  "fresh_verification": "sealed-package-verification.json",
+  "isolated_branch": "p3/calendar-source-s2-20261024",
+  "isolated_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-s2-20261024",
+  "sparse_initial": "suggested-sparse-core.txt (609 tracked files; 50.356 MiB blob estimate)",
+  "sparse_expansion": "Only actual required exact dependency/known 8 candidates after preserving concrete preflight gap; no full source checkout",
+  "bounded_seed_inputs_bytes": 430137,
+  "author_evidence_root": "podcast/review/system-completion-2026-10-24/C02-S2-source/",
+  "root_controller_evidence_root": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/",
+  "contract": "Entire sealed v3 package, original Pi modifications, and adopted year-view clarification",
+  "actual_task_id": null,
+  "native_submit_limit": 1,
+  "codex_attempts": 1,
+  "controller_source_authorship": false,
+  "protected_rules": "41 existing narrow production hunks +1 new binding; 34 existing tests,4 new tests,1 new fixture,1 contract doc; exact protected identities and source intersections retained",
+  "source_acceptance": false,
+  "source_review": "After READY/full CLI status/diff/source/evidence seals and necessary focused validation, root calls original Pi05a once for engineering source review",
+  "closure_gate": "Known C14 mechanics are root owned; concrete integration error must be preserved and sent to root, not evaded by author",
+  "environment_gate": "Refresh shared-context PASS, physical/common Git, native Cloud environment and local/remote seed; no environment identity guessing",
+  "constraints": [
+    "Use existing P3 launcher only",
+    "No new Claude/Pi/subagents/CI/VM/deploy/Notion or live financial calls",
+    "Never resubmit an ambiguous launch; recover task identity/status",
+    "Preserve original RED/weak-runtime/raw omissions, no rewritten receipts",
+    "No source edits by controller, assertions or policy weakening, full install, credential copies, or other worktrees mutation",
+    "This release is execution authorization from root within the user's continuing system-construction authorization; not a source acceptance"
+  ]
+}

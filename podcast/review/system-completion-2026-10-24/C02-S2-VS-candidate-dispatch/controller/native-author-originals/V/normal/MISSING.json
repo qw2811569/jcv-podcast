@@ -1,0 +1,12 @@
+{
+  "status": "NOT_EXECUTED_FIRST_RED",
+  "reason": "PODCAST_WORKSPACE_ROOT_UNSET before job test module loaded",
+  "not_claimed": [
+    "ep68 sequence 9 STOCK",
+    "10/30 issuance",
+    "11/02 entry",
+    "11/06 exit",
+    "v4 COMMITTED transaction",
+    "normal B/G/companion/checker/index/journal"
+  ]
+}

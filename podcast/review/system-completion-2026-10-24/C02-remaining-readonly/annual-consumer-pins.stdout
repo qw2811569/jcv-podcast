@@ -1,0 +1,17 @@
+234:  base.calendar_sha256 = calendar?.sha256 ?? null
+254:  base.window_key = sha(JSON.stringify([episode, selectionDate, sequence, effective.ref, base.calendar_sha256]))
+363:  const keys = ['contract_version', 'strategy_id', 'episode', 'selection_date', 'evidence_as_of', 'calls', 'source_refs']
+370:    || !Array.isArray(proposal.calls) || !Array.isArray(proposal.source_refs)) {
+375:  for (const [index, ref] of proposal.source_refs.entries()) {
+379:        message: `提案 source_refs[${index}] 只能是 {role,path,sha256} 且 role ∈ ${[...PROPOSAL_ROLES].join('/')}；memo／互審／日曆由 lane 自己釘` }
+386:        message: `提案 source_refs[${index}] ${ref.path} 缺檔或 bytes 與簽的 sha256 不一致` }
+521:    ...(v2 ? [pin('CALENDAR', paths.calendar)] : []),
+523:  if (v2 && sourceRefs.at(-1).sha256 !== calendar.sha256) throw new Error('calendar bytes changed after gate')
+541:    source_refs: sourceRefs,
+549:  if (!raw) return { contract_version: JOB_STATE_CONTRACT, window_key: windowKey, stages: {}, runs: [] }
+593:    return `${common}你是 Claude 的決策整理者，不是第三份獨立 memo。先讀 ${root}/${paths.codex_memo} 與 ${root}/${paths.claude_memo} 的原文，再讀已驗研究原料。只能寫兩檔：${root}/${paths.universe} 與 ${root}/${paths.proposal}；先寫 candidate universe，再以它的 exact SHA 建 proposal.source_refs 中唯一 UNIVERSE 引用。候選池至少兩檔、至少一檔 deep dive；入選 STOCK 必須存在於 deep_dive_stock_ids，且至少一份 memo 有可追溯的深挖。兩份 memo 意見不同時保留異議，不用交集規則刪掉單方找到的機會；下一輪 mutual review 由兩方逐條裁決。不能將缺證據或分歧擅自改成 CASH。proposal 必須符合 research-mainline-decision-proposal-v0 的 closed keys：contract_version、strategy_id、episode、selection_date、evidence_as_of、calls、source_refs；source_refs 每筆只有 role、path、sha256，STOCK 必須含 MAINLINE／UNIVERSE／CATALYST／PEER／MARKET，CASH 必須含 MAINLINE／UNIVERSE。所有 source_refs 要指向真實存在的 podcast 相對路徑和當前 bytes。照 policy 與既有 validator 的完整 schema 建檔；寫完在 ${root} 跑 node tools/run-research-mainline-job.mjs --check-inputs --episode ${ep}，依錯誤修到 DECISION_INPUT_READY 才結束。這個命令唯讀，不會叫另一個模型或發行。不要改其他檔。`
+605:  return `${common}${role}\n引用任何舊 MAINLINE_DECISION_SHA256 行時，務必加 > 引用前綴或放入 fenced code block；引用不算你的簽名。只有你同意提案的 calls 與 source_refs 全部內容時，才在你段落最後獨立一行寫：\n${signLine}\n不同意就不寫這行，改寫具體反對理由；不得替對方簽名，不得改提案。（workspace ${workspaceRoot}）`
+660:  const state = readState(root, paths, gate.window_key)
+661:  if (state.window_key !== gate.window_key) {
+745:        ? JSON.parse(readIf(root, paths.proposal)).source_refs.map(ref => ref.path) : []),
+747:        ? JSON.parse(readIf(root, paths.proposal_r2)).source_refs.map(ref => ref.path) : []),

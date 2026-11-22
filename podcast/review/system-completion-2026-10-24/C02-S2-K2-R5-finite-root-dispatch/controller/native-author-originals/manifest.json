@@ -1,0 +1,48 @@
+{
+  "schema": "k2-r5-finite-source-manifest/v1",
+  "status": "PASS",
+  "focused5_attempts": 1,
+  "finiteIDs": 92,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/REPORT.md",
+      "bytes": 601,
+      "sha256": "565ee696f89d469a1226af012b9549f3a2511b480fedaaea11bc2fb72a9b4f70"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/case-census.json",
+      "bytes": 2327,
+      "sha256": "b742098eaad75734ee5e770c420ce664f01bae809ac5b5e5b5fbeb6021e94f0e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stdout",
+      "bytes": 9039,
+      "sha256": "fb9d0be5800c35aac6d78bbd03a15b39ffcb5d40b0a36d1c5e08e3dc16bd0bdd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/post-run-pins.json",
+      "bytes": 1375,
+      "sha256": "51a3fdef9a122ef0b489a00ca4d744e130e8d3c1334142a31e8a176cbb56cf47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/pre-run-pins.json",
+      "bytes": 1349,
+      "sha256": "8f47d8b3ca3ef77c5f47d9ea43da9628211b94130cf550d72f366283ceffd9be"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/runtime.json",
+      "bytes": 1023,
+      "sha256": "0c8bfe3a81624dbb6c16bc8e0cca934bda28e2a3c7b372848ce82f451d751aba"
+    }
+  ]
+}

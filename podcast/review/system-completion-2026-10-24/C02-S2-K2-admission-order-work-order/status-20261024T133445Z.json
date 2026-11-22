@@ -1,0 +1,12 @@
+{
+  "at": "20261024T133445Z",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adcb3630b508323a91a62b4782cbe6b"
+  ],
+  "exit": 1,
+  "stdout": "[PENDING] Fix admission-order sequence defect\njcv-p3-review  •  2m ago\nno diff\n",
+  "stderr": ""
+}

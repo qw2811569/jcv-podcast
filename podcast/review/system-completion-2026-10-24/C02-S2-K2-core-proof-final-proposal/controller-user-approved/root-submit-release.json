@@ -1,0 +1,95 @@
+{
+  "schema": "Core-user-approved-single-task-submit-release/v1",
+  "at_utc": "2026-10-24T19:01:15.154321+00:00",
+  "decision": "ROOT_NAMED_USER_APPROVED_CORE_SINGLE_SUBMIT_RELEASE",
+  "source": {
+    "seed": "21211305270c9a3e7e13602bc04903e27f53b554",
+    "tree": "06b1dc59287794168869ce8227c48c079bf2a98c",
+    "branch": "p3/calendar-core-proof-final-20261025",
+    "parent": "8f2a63807e4db6923177219adc2076829678c5a0"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-proposal/controller-user-approved/actual-author-prompt.md",
+    "bytes": 85626,
+    "sha256": "17630cf3d48bf997d67e02f0cfe6c6a0dde00bad63952d439ddd9fc847c1550d"
+  },
+  "actual_counts": {
+    "UTF8_bytes": 85626,
+    "Unicode_codepoints": 73722,
+    "UTF16_code_units": 73722
+  },
+  "user_approval_call": "call_0c1c67fb35d145b38e3e4e0b58e1de38",
+  "Root_full_preface_instructions_original_workorder_and_tables_read": true,
+  "all42_Git_inputs_independently_exact": true,
+  "twenty_authorities_fourteen_metadata_three_native_seventeen_readonly_exact": true,
+  "U2_suffix_exact": true,
+  "all30_oldref_provenance_retained": true,
+  "full_original_workorder_approval_instructions_current_seed_receipt_once": true,
+  "fresh_official_compose_stdout_plus_task_exact": true,
+  "native_remote_readback": "21211305270c9a3e7e13602bc04903e27f53b554\trefs/heads/p3/calendar-core-proof-final-20261025\n",
+  "author_validation_budget": {
+    "same_real_Cloud_task": 1,
+    "attempts": 1,
+    "syntax_probes_also_consume_this_limit": true,
+    "every_success_failure_has_immutable_source_and_raw": true,
+    "final_batch_count": 1,
+    "first_final_RED_stops_remaining_command": true,
+    "source_or_proof_changes_after_freeze": 0,
+    "final_raw_argv_templates": [
+      [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 |C02-S2-K2-F finite executable cases$|C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes$)",
+        "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+      ],
+      [
+        "$ACTUAL_NODE_BIN",
+        "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs",
+        "$ACTUAL_PHYSICAL_PROOF_VIEW_ROOT"
+      ]
+    ],
+    "original_Pi_same_final_version_reviews": 1,
+    "automatic_next_Cloud_or_fix": false,
+    "max_author_started_development_verification_commands": 4,
+    "author_command_count_rule": "Each development verification command explicitly started by the author counts once; syntax and probe commands each count once.",
+    "internal_process_count_rule": {
+      "Node_test_builtin_workers_count_as_extra_author_commands": false,
+      "two_OS_children_required_by_existing_tests_count_as_extra_author_commands": false,
+      "per_PID_evidence_still_required": true,
+      "does_not_authorize_new_variants_or_extra_author_commands": true
+    },
+    "final_batch_direct_author_commands": 2
+  },
+  "two_final_argv_exact": [
+    [
+      "$ACTUAL_NODE_BIN",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "--test-name-pattern=^(?:C02-S2-K2-normal |C02-S2-K2 caller |C02-S2-K2-U1 |C02-S2-K2-F finite executable cases$|C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes$)",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    [
+      "$ACTUAL_NODE_BIN",
+      "podcast/review/system-completion-2026-10-24/C02-S2-K2-core-proof-final-source/proof.mjs",
+      "$ACTUAL_PHYSICAL_PROOF_VIEW_ROOT"
+    ]
+  ],
+  "source_proof_edit_between_final_commands": 0,
+  "first_final_RED_stops_second": true,
+  "original_Pi_same_final_version_reviews": 1,
+  "maximum_new_author_tasks": 1,
+  "attempts": 1,
+  "automatic_retry": false,
+  "no_common3dev_or_browser_exception": true,
+  "submit_plan_sha256": "a84d6fb24bd82ef56ef5f043ff4a6998ca4b8dd841044596a81fcb37cf333f67",
+  "root_product_tests": 0,
+  "root_product_edits": 0,
+  "physical_adoption": false,
+  "source_accepted": false,
+  "all_final_gates_held": true
+}

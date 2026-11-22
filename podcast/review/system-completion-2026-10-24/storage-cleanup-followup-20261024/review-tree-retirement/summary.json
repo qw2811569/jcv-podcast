@@ -1,0 +1,80 @@
+{
+  "schema": "p3-two-review-tree-retirement-readonly/v1",
+  "started_at": "2026-10-24T05:54:38.523733+00:00",
+  "ended_at": "2026-10-24T06:00:11.484616+00:00",
+  "root_head_before": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "root_head_after": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "scope_exactly_two_trees": true,
+  "trees": [
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+      "head": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+      "branch": "refs/heads/p3/event-runtime-r4-review-20261024",
+      "verdict": "READY_FOR_ROOT_FRESH_NO_FORCE_REMOVE",
+      "blockers": [],
+      "allocated_bytes": 936501248,
+      "unique_inodes": 12930,
+      "tracked_byte_exact": 11820,
+      "detail": "p3-event-runtime-r4-review-20261024.json",
+      "restore_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+        "f690c0978cf92c3b2551b7a54842fc52f9210163"
+      ]
+    },
+    {
+      "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+      "head": "3333a607522f625708b7eaf38a8f5399feda29cb",
+      "branch": "refs/heads/p3/calendar-fresh-s1-review-20261024",
+      "verdict": "READY_FOR_ROOT_FRESH_NO_FORCE_REMOVE",
+      "blockers": [],
+      "allocated_bytes": 934273024,
+      "unique_inodes": 12788,
+      "tracked_byte_exact": 11684,
+      "detail": "p3-calendar-fresh-s1-review-20261024.json",
+      "restore_argv": [
+        "git",
+        "--git-dir",
+        "/home/chenkuichen/app/jcv-podcast/.git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+        "3333a607522f625708b7eaf38a8f5399feda29cb"
+      ]
+    }
+  ],
+  "process_snapshot": "process-snapshot.json",
+  "alias_snapshot": "alias-snapshot.json",
+  "runtime_references": "runtime-reference-snapshot.json",
+  "root_preservation": "root-preservation.json",
+  "mutations_performed": false,
+  "root_fresh_no_force_removal_required": true,
+  "process_coverage_limitations": {
+    "permission_denied_counts": {
+      "cwd": 197,
+      "root": 197,
+      "exe": 197,
+      "environ": 197,
+      "maps": 28,
+      "fd_dir": 197
+    },
+    "vanished_counts": {
+      "cwd": 1,
+      "root": 1,
+      "exe": 1,
+      "cmdline": 1,
+      "environ": 1,
+      "maps": 1
+    },
+    "no_claim_for_unreadable_nonowned_kernel_or_privileged_process_fields": true
+  },
+  "alias_walk_errors": 3,
+  "source_scan_errors": 0,
+  "source_scan_oversize": 0
+}

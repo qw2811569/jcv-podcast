@@ -1,0 +1,35 @@
+{
+  "cases": 7,
+  "allReceiptPreserved": true,
+  "sameRgbaExternallyEqual": true,
+  "exits": [
+    [
+      "scope-ffmpeg-to-pil",
+      1
+    ],
+    [
+      "scope-no-external-decoders",
+      1
+    ],
+    [
+      "verify-ffmpeg-to-pil",
+      1
+    ],
+    [
+      "verify-no-external-decoders",
+      1
+    ],
+    [
+      "scope-changed-one-channel",
+      1
+    ],
+    [
+      "scope-changed-dimensions",
+      1
+    ],
+    [
+      "verify-same-pixels-reencoded",
+      0
+    ]
+  ]
+}

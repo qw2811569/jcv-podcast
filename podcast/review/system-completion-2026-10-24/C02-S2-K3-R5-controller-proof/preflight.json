@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-24T08:32:32.898926+00:00",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "controller_pid": 226681,
+  "own_proc_children_readable": true,
+  "own_proc_children": "",
+  "release_sha256": "3aaf25a43858fb755e7b3c1fbdf9931f28f048fc2c22758157c142602d42d606",
+  "node_version": "v24.13.1",
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "extra_capability_probe": false,
+  "preload_or_subreaper_assistance": false
+}

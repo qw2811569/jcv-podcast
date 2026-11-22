@@ -1,0 +1,45 @@
+{
+  "schema": "X-original-R1-static-preflight/v1",
+  "at_utc": "2026-10-24T19:14:06.515461+00:00",
+  "status": "READY_FOR_ROOT_ACTUAL_PIN_REVIEW_NOT_SUBMITTED",
+  "source": {
+    "seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+    "tree": "222a05bccc19c3a2a1bf0dc99f863ffbd7cd8268",
+    "branch": "p3/s2-original-r1-author-inputs-20261025",
+    "parent": "a1939fd6ce3ba949a69ca1c80a33830b8a69025e"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/actual-author-prompt.md",
+    "bytes": 94763,
+    "sha256": "841a291b8a95a18416d564e937d95f9a78ba889341353ca37918cc7eeddb0864"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 94763,
+    "Unicode_codepoints": 75581,
+    "UTF16_code_units": 75581
+  },
+  "checks": {
+    "owned4_exact": true,
+    "readonly_API29_exact": true,
+    "readonly_Notion_initiation_sources_exact": true,
+    "all_initial20_unchanged": true,
+    "legacy4_full_exact": true,
+    "newseed_3metadata_docs_only": true,
+    "19_authority_inputs_checked": true,
+    "8_missing_full_inline_once": true,
+    "11_existing_Git_full_reads_required": true,
+    "original_X7299_and_scope_Done_25groups_full": true,
+    "initial_Pi4614_RootBoundary4374_unspent5127_full": true,
+    "preserve_correct_Notion_initiation_awaitoutside": true,
+    "all_char_and_byte_limits": true,
+    "official_compose_once_fullshared_exact": true,
+    "protected3HEAD2index_exact": true
+  },
+  "initial_proof_not_backfilled": "4native+2unbound tests only; dev/final raw/versionchain/normal/twoOS missing, not proof no execution",
+  "first_R1_execution_used": false,
+  "Root_named_SUBMIT_release_pending": true,
+  "submit": 0,
+  "models_Pi_product_tests": 0,
+  "source_test_Git_index_refs_writes": 0,
+  "all_final_acceptance_gates_held": true
+}

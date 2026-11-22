@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T06:46:44.931826+00:00",
+  "finished_at": "2026-10-24T06:46:45.033605+00:00",
+  "exit": 0,
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "check"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/shared-context.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/shared-context.stderr",
+  "stdout_sha256": "211d56fba1acf18acb4b12c0ca37ccae0c200c79ec36da4ce2cf3c623918e638",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,45 @@
+{
+  "status": "READY_FOR_ROOT_SUBMIT_RELEASE",
+  "owner": "Core",
+  "approval_call": "call_2481c44989f8421297485175da393187",
+  "seed": "2ccbd5b949581a8cba8df4d620d62fceb800a355",
+  "tree": "59c17a2de35d0b3e42c6e8d04bf34a71bde6a7aa",
+  "branch": "p3/calendar-core-recovery-20261025",
+  "parent": "21211305270c9a3e7e13602bc04903e27f53b554",
+  "actual_author_prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-author-prompt.md",
+    "bytes": 96462,
+    "sha256": "144bc257fea141358356868eecebb17af6c9589002e3121ac4c48fd491a80809",
+    "UTF8_bytes": 96462,
+    "unicode_codepoints": 82964,
+    "UTF16_units": 82964
+  },
+  "limits": {
+    "UTF8_max": 125000,
+    "codepoints_max": 99000,
+    "UTF16_max": 99000,
+    "native_single_argv_max": 131071
+  },
+  "all_limits_PASS": true,
+  "new_seed_inputs_exact": 44,
+  "current_grant": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/actual-current-grant.json",
+    "bytes": 2928,
+    "sha256": "6fd51b74ed80318085a88bd4b6d3e00037cfac11bd6019b94f4fc401aa22fc86"
+  },
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/author-input-manifest.json",
+    "bytes": 25238,
+    "sha256": "77c7535a424adf971c78fe44797717746a41356af87e1b90b1b66cdf23d68f62"
+  },
+  "composition": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/composition-receipt.json",
+    "bytes": 5354,
+    "sha256": "447c5723ce1f16e7781fb107f2c65ecad77f8d3d9e8175b36706f9a2606492c7"
+  },
+  "attempts": 1,
+  "new_submit_marker_root": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/Core/controller/execution/",
+  "Cloud_not_submitted": true,
+  "Pi_not_called": true,
+  "source_test_edits_or_runs": 0
+}

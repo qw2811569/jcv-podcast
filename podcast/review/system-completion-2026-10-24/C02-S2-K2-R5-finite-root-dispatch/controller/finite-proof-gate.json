@@ -1,0 +1,49 @@
+{
+  "schema": "c02-k2-r5-finite-controller-gate/v1",
+  "at": "2026-10-24T08:36:47.327706+00:00",
+  "verdict": "REJECT_INCOMPLETE_FINITE_PROOF",
+  "source_static_status": "SOURCE_STATIC_COMPLETE_PENDING_TEST",
+  "source_accepted": false,
+  "not_Pi_verdict": true,
+  "task": "task_e_6adc6c90a7b883239b052c5805a93933",
+  "candidate_tree": "ce8e4a5414be2a2c4ee09c04dea80efa8202c913",
+  "helper_only_three_hunks": true,
+  "outside_permitted_functions_exact": true,
+  "executed_helper_four_tests_before_after_exact": true,
+  "author_manifest_entries_exact": 8,
+  "author_runtime": "v22.22.2",
+  "author_actual_focused5": {
+    "tests": 45,
+    "passed": 45,
+    "failed": 0,
+    "exit": 0
+  },
+  "three_direct_cases_present_and_passed_by_author": [
+    "LOCK-parent-regularfile",
+    "LOCK-metadata-writefail",
+    "MISSING-owned-cause"
+  ],
+  "listed_finiteIDs": 92,
+  "complete_finite92_execution": false,
+  "findings": [
+    {
+      "id": "P01",
+      "type": "INCOMPLETE_FINITE_PROOF_NOT_PRODUCT_RED",
+      "finding": "Author case-census contains only the correct 92 names; no per-ID mutation, entry, actual guard/cause/callback/setup/runtime/normal truth refs. ID list does not execute obligations."
+    },
+    {
+      "id": "P02",
+      "type": "INCOMPLETE_FINITE_IMPLEMENTATION",
+      "finding": "Native product delta is helper plus three new fence subtests only. Unit/integration/fixture remain R3 bytes. Existing tests cover some behavior but do not implement full89 obligations. Inherited N5 mutates only B, not synchronized request/B/intent; O16-A duplicate TWSE+TPEx drift and O16-E true previous-ref are absent. Five refs across four fresh entries, parentPQ, isolated chronology, partial/PIN matrix and normal seven-artifact actual receipts not fully delivered."
+    },
+    {
+      "id": "P03",
+      "type": "AUTHOR_METADATA_OVERCLAIM",
+      "finding": "REPORT and manifest describe PASS with92finite; actual TAP45/45 is genuine but is not92fixed obligations. Preserve original claims and raw; do not edit them or claim source acceptance."
+    }
+  ],
+  "controller_tests": 0,
+  "controller_focused5_started": false,
+  "readonly_and94protected_exact": true,
+  "controller_source_authorship": false
+}

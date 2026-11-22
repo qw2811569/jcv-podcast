@@ -1,0 +1,16 @@
+{
+  "schema": "k3-r4-bootstrap-root-submit-release/v1",
+  "decision": "SUBMIT_RELEASE",
+  "at": "2026-10-24T07:33:21.850784+00:00",
+  "seed": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "root_gitshow_required_exact": 10,
+  "prior_native_R3_blobs_root_gitshow_exact": 14,
+  "readonly_regions_and_helper_exact": true,
+  "remote_exact": true,
+  "prompt_sha256": "688e81047b0a235ffe672f247de75749d681118557d1f88c18e9e9717019698e",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "scope": "only original embedded Python bytes, prefix and suffix exact",
+  "validation": "Source completeness and bounded own-worker drain gate before one direct run each author/controller; actual inner14 and owned PGID proof; no extra product repair or new WT/Pi/Claude",
+  "source_acceptance": false
+}

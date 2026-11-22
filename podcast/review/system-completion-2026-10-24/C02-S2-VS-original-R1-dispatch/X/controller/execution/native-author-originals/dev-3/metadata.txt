@@ -1,0 +1,7 @@
+utc=2026-10-24T19:27:19.812594056Z
+cwd=/workspace/jcv-podcast
+node=/root/.nvm/versions/node/v22.22.2/bin/node
+version=v22.22.2
+pid=11998
+namespace_pid=pid:[4026532171]
+argv=/root/.nvm/versions/node/v22.22.2/bin/node --test --test-concurrency=1 --test-name-pattern=reviewer\ 孫程序\|F25\ adoption podcast/tools/run-podcast-delivery-job.test.mjs 

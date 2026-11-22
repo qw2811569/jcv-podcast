@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "hash-object",
+    "-w",
+    "--stdin"
+  ],
+  "temporary_index": false,
+  "at_utc": "2026-10-24T18:33:24.243816+00:00",
+  "ended_at_utc": "2026-10-24T18:33:24.257497+00:00",
+  "elapsed_ns": "13699710",
+  "exit": 0,
+  "stdout_sha256": "9daa5dda0e9b39dbede0f7331afafa6d3d503f4a13dc3b764a69453ae26392d1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

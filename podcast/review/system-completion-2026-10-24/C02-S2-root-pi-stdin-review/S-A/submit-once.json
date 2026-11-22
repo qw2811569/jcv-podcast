@@ -1,0 +1,23 @@
+{
+  "owner": "S-A",
+  "controller_PID": 1797925,
+  "at_utc": "2026-10-24T21:31:32.571651+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/root-release.json",
+    "bytes": 1902,
+    "sha256": "058b961ac72d82db8382c4ed7c8ab81d03d8a884a3ba3756c13a2db41981190d",
+    "dev": 2049,
+    "inode": 12593798,
+    "mtime_ns": 1792877490103093477
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/actualstdin.txt",
+    "bytes": 705768,
+    "sha256": "ac17818c110de5bdf4db5e528c98a6eadd73bfea1c755f1ee5cc697f643fdd38",
+    "dev": 2049,
+    "inode": 12593797,
+    "mtime_ns": 1792877490059480285
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

@@ -1,0 +1,127 @@
+{
+  "authorization": "root second bounded cleanup continuation; obsolete inactive install binaries and installed-extension download caches only",
+  "roots": [
+    {
+      "root": "/home/chenkuichen/.vscode-server/cli/servers/Stable-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/code-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/extensions/anthropic.claude-code-2.1.307-linux-x64",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/extensions/openai.codex-audio-26.1007.21434",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.chatgpt-26.51021.22027-linux-x64",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/anthropic.claude-code-2.1.309-linux-x64",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/openai.codex-audio-26.1021.22027",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    },
+    {
+      "root": "/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs/.trash",
+      "rebuild": [
+        "VS Code Remote installs exact server commit as required; gallery extension reinstall; installed extension remains for deleted VSIX cache"
+      ],
+      "authority": []
+    }
+  ],
+  "producerConsumerEvidence": {
+    "obsolete": {
+      "anthropic.claude-code-2.1.300-linux-x64": true,
+      "anthropic.claude-code-2.1.301-linux-x64": true,
+      "anthropic.claude-code-2.1.304-linux-x64": true,
+      "anthropic.claude-code-2.1.307-linux-x64": true,
+      "openai.codex-audio-26.1007.21434": true,
+      "openai.chatgpt-26.51007.21434-linux-x64": true
+    },
+    "currentExtensions": [
+      "anthropic.claude-code-2.1.309-linux-x64",
+      "iqbalabiyoga.pi-vscode-chat-0.2.3",
+      "ms-ceintl.vscode-language-pack-zh-hant-1.131.2026090407",
+      "openai.chatgpt-26.51021.22027-linux-x64",
+      "openai.codex-audio-26.1021.22027"
+    ],
+    "serverLru": [
+      "Stable-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1",
+      "Stable-2a59476c9bfcb90b3ddc372c36762471b7dfad1c",
+      "Stable-07f806f999227108933c2e30515b26eecc1fda74"
+    ],
+    "protectedStable": [
+      "6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1",
+      "2a59476c9bfcb90b3ddc372c36762471b7dfad1c",
+      "07f806f999227108933c2e30515b26eecc1fda74"
+    ],
+    "metadataPins": [
+      {
+        "path": "/home/chenkuichen/.vscode-server/extensions/.obsolete",
+        "bytes": 276,
+        "sha256": "4cdc6e24011738e57c9427060f264a0db8edf02d52373172c97e092964fa7007",
+        "mustPreserve": true
+      },
+      {
+        "path": "/home/chenkuichen/.vscode-server/extensions/extensions.json",
+        "bytes": 3673,
+        "sha256": "29d6eca0355d8c07867c2c01701060156799033b1bf2a4c731db48c1175ece0d",
+        "mustPreserve": true
+      },
+      {
+        "path": "/home/chenkuichen/.vscode-server/cli/servers/lru.json",
+        "bytes": 151,
+        "sha256": "86b364eef3e7f9c9beee3b01aa3b025d2b53dce9632b62673da9e98733240834",
+        "mustPreserve": true
+      },
+      {
+        "path": "/home/chenkuichen/.vscode-server/cli/servers/Stable-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1/server/product.json",
+        "bytes": 66251,
+        "sha256": "793dcd256b97cdd489e7b588b0682e68407b121e7d959ad6a472c6e251756f70",
+        "mustPreserve": false
+      },
+      {
+        "path": "/home/chenkuichen/.vscode-server/cli/servers/Stable-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1/server/package.json",
+        "bytes": 838,
+        "sha256": "e4480790cfa5fe4767bcad6a923c7a8f05894ab751acf5cb48ed24ade131de26",
+        "mustPreserve": false
+      }
+    ]
+  },
+  "preserved": [
+    "all current and active VSCode/Claude/Codex install versions",
+    "VSCode settings, session db, logs, extension metadata",
+    "all project source/worktrees/evidence",
+    "ASR models, global browsers, native Chrome155",
+    "all P1 worktrees; concurrent independent cleanup seen"
+  ]
+}

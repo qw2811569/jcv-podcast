@@ -1,0 +1,384 @@
+{
+  "schema": "F-R1-native-receipt-closeout/v1",
+  "at": "2026-10-24T15:06:08.714905+00:00",
+  "task": "task_e_6adcc5a0fda483239feef1b3c3ab058c",
+  "verdict": "SELECTED_PASS_EVIDENCE_CONTRACT_INCOMPLETE_STOP",
+  "source_accepted": false,
+  "product_or_index_apply": false,
+  "full": {
+    "at": "2026-10-24T14:58:48.735711+00:00",
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-full.diff",
+    "bytes": 1836737,
+    "sha256": "750180a819ab60e2f13d72fc53a819e0a2305d46ef6ed9b5e6ed084e950212f8",
+    "exit": 0
+  },
+  "native_scope": {
+    "count": 64,
+    "product_count": 1,
+    "evidence_count": 63,
+    "candidate": {
+      "source_fence_in_native_diff": true,
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "source_bytes": 22072,
+      "source_sha256": "bad3ff875f0a5a8ce037b8d0ae56944ae8bd06cbc89e096a6a796eccabcea99d",
+      "native_new_blob": "be62ffc9aa5d314d3c040495e374a9e200f0a5c5"
+    },
+    "native_blob_checks_all_exact": true,
+    "unallowed_paths": []
+  },
+  "actual_execution": {
+    "schema": "k2-f-r1-execution/v1",
+    "status": "SELECTED_PASS_EVIDENCE_CONTRACT_INCOMPLETE",
+    "selected_run_count": 1,
+    "command_argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    "command_pid": 6039,
+    "cwd": "/tmp/C02-S2-K2-F-R1-proof-view-ar4wmB",
+    "runtime_version": "v22.22.2",
+    "timing": {
+      "utc_start": "2026-10-24T14:54:07.134814534Z",
+      "utc_end": "2026-10-24T14:54:10.629565000Z",
+      "elapsed_ns": "3474009950"
+    },
+    "exit_code": 0,
+    "actual_footer": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "runtime_receipt_dir": "/tmp/C02-S2-K2-F-R1-evidence-AsNYB1",
+    "case_receipt_count": 39,
+    "finite_ids": [
+      "A-raw-drift-companion",
+      "BUSY-then-drift-retry",
+      "EFFECT-EEXIST",
+      "EFFECT-error",
+      "EFFECT-typed",
+      "LOCK-metadata-writefail",
+      "LOCK-parent-regularfile",
+      "MISSING-owned-cause",
+      "PART-delete-PIN",
+      "PART-only-binding.json",
+      "PART-only-intent.json",
+      "PART-only-normal-import.json",
+      "PART-only-profile-adoption.json",
+      "PART-only-registry-snapshot.json",
+      "PART-only-year-view.json",
+      "PIN-binding-path",
+      "PIN-contract",
+      "PIN-episode",
+      "PIN-generation",
+      "REF-annual-drift",
+      "REF-annual-missing",
+      "REF-tpex_raw-drift",
+      "REF-tpex_raw-missing",
+      "REF-tpex_text-drift",
+      "REF-tpex_text-missing",
+      "REF-twse_raw-drift",
+      "REF-twse_raw-missing",
+      "REF-twse_text-drift",
+      "REF-twse_text-missing",
+      "TIME-adopt-after-bound1us",
+      "TIME-cutoff-minus1us",
+      "TIME-import-after-adopt1us",
+      "TIME-import-before-asof1us",
+      "TIME-offset-equal",
+      "TYPED-annual-parser",
+      "TYPED-date-rollover",
+      "TYPED-intent-JSON",
+      "TYPED-invalid-clock",
+      "TYPED-root"
+    ],
+    "source_changed_after_run": false,
+    "stdout_ref": {
+      "path": "selected.stdout",
+      "bytes": 5854,
+      "sha256": "6d569ab1738a41117b88f4ba74b223228ec2092da259b09c6af468cc102fc567"
+    },
+    "stderr_ref": {
+      "path": "selected.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "true_finite_IDs": 39,
+  "true_finite_PASS": 39,
+  "footer_includes_two_parents": true,
+  "author_explicit_incomplete": true,
+  "receipt_schema": {
+    "source_schema_sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed",
+    "structural_error_count": 440,
+    "missing_IDs": [],
+    "closed_schema_invocations_absent": 39,
+    "detailed_readback": {
+      "path": "receipt-schema-and-variants.json",
+      "bytes": 18155,
+      "sha256": "d0d2c993e8e393333146677d94c39c269c7b3306873f01aa4a4eb1f1c4698404"
+    },
+    "boundary": "Pure metadata structural readback, no product import or execution."
+  },
+  "new_variant_actuals": [
+    {
+      "finiteID": "PART-delete-PIN",
+      "source_line": 32,
+      "entries": [
+        {
+          "entry": "readPin-optional",
+          "error_code": "BOUND_ARTIFACT_MISSING",
+          "cause_code": null,
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "prepare-sameintent-readonly",
+          "error_code": "BOUND_ARTIFACT_MISSING",
+          "cause_code": null,
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "prepare-sameintent-write",
+          "error_code": "BOUND_ARTIFACT_MISSING",
+          "cause_code": null,
+          "actual_before_after_equal": true
+        }
+      ],
+      "callback_count": null
+    },
+    {
+      "finiteID": "BUSY-then-drift-retry",
+      "source_line": 40,
+      "entries": [
+        {
+          "entry": "leaf-busy",
+          "error_code": "BUSY",
+          "cause_code": "EEXIST",
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "refresh-retry",
+          "error_code": "REF_DRIFT",
+          "cause_code": null,
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "leaf-retry",
+          "error_code": "REF_DRIFT",
+          "cause_code": null,
+          "actual_before_after_equal": true
+        }
+      ],
+      "callback_count": 0
+    },
+    {
+      "finiteID": "TYPED-root",
+      "source_line": 43,
+      "entries": [
+        {
+          "entry": "prepare",
+          "error_code": "ROOT_INVALID",
+          "cause_code": "ENOENT",
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "read",
+          "error_code": "ROOT_INVALID",
+          "cause_code": "ENOENT",
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "refresh",
+          "error_code": "ROOT_INVALID",
+          "cause_code": "ENOENT",
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "leaf",
+          "error_code": "ROOT_INVALID",
+          "cause_code": "ENOENT",
+          "actual_before_after_equal": true
+        },
+        {
+          "entry": "readPin",
+          "error_code": "ROOT_INVALID",
+          "cause_code": "ENOENT",
+          "actual_before_after_equal": true
+        }
+      ],
+      "callback_count": 0
+    }
+  ],
+  "R5_actuals": [
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "actual_persisted_error": {
+        "name": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true
+      },
+      "callback_count": null,
+      "actual_before_after_equal": true,
+      "raw_PASS": true
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "actual_persisted_error": {
+        "name": "CalendarSourceBindingError",
+        "message": "calendar source binding lock metadata could not be written",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause": {
+          "name": "Error",
+          "message": "owned lock metadata write failed",
+          "code": "EIO",
+          "critical": null,
+          "identity_to_sentinel": true
+        },
+        "identity_to_sentinel": false
+      },
+      "callback_count": 0,
+      "actual_before_after_equal": true,
+      "raw_PASS": true
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "actual_persisted_error": {
+        "name": "CalendarSourceBindingError",
+        "message": "data/calendar-source-bindings/ep68/intent.json is missing from an owned binding",
+        "code": "BOUND_ARTIFACT_MISSING",
+        "critical": true,
+        "cause": {
+          "name": "Error",
+          "message": "ENOENT: no such file or directory, open '/tmp/calendar-binding-hrt5xo/data/calendar-source-bindings/ep68/intent.json'",
+          "code": "ENOENT",
+          "critical": null,
+          "identity_to_sentinel": false
+        },
+        "identity_to_sentinel": false
+      },
+      "callback_count": 0,
+      "actual_before_after_equal": true,
+      "raw_PASS": true
+    }
+  ],
+  "retained_original_variants": {
+    "REF_ten_cases_four_entries_each": true,
+    "PIN_four_cases_two_modes_each": true,
+    "EFFECT_three_identity": [
+      {
+        "finiteID": "EFFECT-error",
+        "identity_to_sentinel": true,
+        "callback_count": 1,
+        "actual_before_after_equal": true
+      },
+      {
+        "finiteID": "EFFECT-EEXIST",
+        "identity_to_sentinel": true,
+        "callback_count": 1,
+        "actual_before_after_equal": true
+      },
+      {
+        "finiteID": "EFFECT-typed",
+        "identity_to_sentinel": true,
+        "callback_count": 1,
+        "actual_before_after_equal": true
+      }
+    ]
+  },
+  "delivery_protection": {
+    "manifest_entries": 62,
+    "native_evidence_files": 63,
+    "self_excluding_manifest_exact": true,
+    "source_view_closure_count": 19,
+    "readonly_inputs": 18,
+    "all_four_manifests_bytes_sha_and_before_after_identity_exact": true,
+    "view_regular_nlink1_source_different_inode": true,
+    "executed_and_delivered_source_exact": true,
+    "historical_U1_before_after_count": 47,
+    "historical_U1_sha_inode_manifests_identical_and_sha_matches_seed": true,
+    "original_F_source_protection": "run-owned mkdtemp receipt dir; old F-source excluded from native diff; all required539 and VS87 remain exact",
+    "controller_required539_git_blob_sha_exact": true,
+    "controller_required539_physical_only_original_VS87_overlays": true,
+    "controller_VS87_physical_and_index_exact": true,
+    "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "origin_tracking_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "index_tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "negative_findings": [
+    {
+      "id": "F-R1-AGGREGATE",
+      "finding": "All 39 rows lack required invocations/source/setup/baseline/mutation/reseal/cleanup fields. Top-level partial aggregate explicitly declares INCOMPLETE_CLOSED_SHARED_SCHEMA; no closed-schema completion.",
+      "schema_structural_error_count": 440
+    },
+    {
+      "id": "F-R1-PERCALL",
+      "finding": "recordCase/runRecorded remain unchanged: baseline snapshot before body mutation and case-end snapshot are reused across REF/PIN/TIME and other entries. Genuine per-call snapshots are newly persisted for PART-delete-PIN(3), BUSY(3), TYPED-root(5); remaining actual args, timing, clock, injection/API/cleanup deltas and canonical assertions were not completed.",
+      "source_lines": [
+        14,
+        20,
+        29,
+        31,
+        34
+      ]
+    },
+    {
+      "id": "F-R1-TIME",
+      "finding": "All five TIME bodies remain byte-exact to old source; no new actual asof/cutoff/bound records and non-target legal-precondition assertions required by the repair. Some mutation timestamps and offset/bound pair exist, but missing actual per-call observations cannot be inferred from PASS.",
+      "source_lines": [
+        36,
+        37,
+        38
+      ]
+    },
+    {
+      "id": "F-R1-R5-PARENT",
+      "finding": "Parent predicate now captures real error and executed predicate requires cause EEXIST, but receipt serializes the Error directly and persists only name/code/critical: message/cause absent, callback_count absent. Metadata and owned-missing errorFrame receipts retain actual wrapped errors/cause.",
+      "source_lines": [
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "id": "F-R1-FAIL-CAPTURE",
+      "finding": "All three R5 finally blocks and TYPED-invalid-clock still record status PASS unconditionally; TYPED-root only records on successful loop. This run is truly PASS, but mandated truthful failure-first receipt handling was not implemented.",
+      "source_lines": [
+        43,
+        46,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "id": "F-R1-NORMAL-RAW",
+      "finding": "Native 63 evidence files persist pin inventories, not complete normal baseline/request/seven-artifact/input raw objects. Case fixture cleanup removes those temp trees; no native normal/request/artifact data paths were delivered. Required baseline/full-data refs therefore incomplete."
+    }
+  ],
+  "native_originals_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-UF-R1-work-orders/F-R1-dispatch/controller/native-author-originals",
+  "native_path_inventory": {
+    "path": "native-inventory.json",
+    "bytes": 57872,
+    "sha256": "95d34e5f4b3251f396264d3cc61b23ca59836da82d2b2e6f4d4097d9b678a934"
+  },
+  "stop": {
+    "author_R1_selected_runs_observed_claim": 1,
+    "source_edits_after_run_from_manifests": false,
+    "new_controller_tests": 0,
+    "product_apply": false,
+    "index_apply": false,
+    "resubmit": false,
+    "rerun": false,
+    "Pi_or_Claude": false,
+    "next": "Hand original source/evidence and failures to Root for original narrow review/disposition; no automatic repair or new budget. U1/U2/F/92/K2/S2/full5/CI/native/formal remain held."
+  }
+}

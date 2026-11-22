@@ -1,0 +1,31 @@
+{
+  "name": "intent.json",
+  "value": {
+    "binding_ref": {
+      "bytes": 1525,
+      "path": "data/calendar-source-bindings/ep69/binding.json",
+      "sha256": "9faa65f350bd19784966934210347069261613cbce123746bb3d26585667aba3"
+    },
+    "contract": "calendar-source-binding-intent/v1",
+    "episode": "ep69",
+    "request_path": "requests/ep69.json",
+    "request_sha256": "44325c286ca166ba72ea96ac927d5a8d87c0f0b949892f5249d6c1a8a0bd018f"
+  },
+  "raw_base64": "ewogICJiaW5kaW5nX3JlZiI6IHsKICAgICJieXRlcyI6IDE1MjUsCiAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY5L2JpbmRpbmcuanNvbiIsCiAgICAic2hhMjU2IjogIjlmYWE2NWYzNTBiZDE5Nzg0OTY2OTM0MjEwMzQ3MDY5MjYxNjEzY2JjZTEyMzc0NmJiM2QyNjU4NTY2N2FiYTMiCiAgfSwKICAiY29udHJhY3QiOiAiY2FsZW5kYXItc291cmNlLWJpbmRpbmctaW50ZW50L3YxIiwKICAiZXBpc29kZSI6ICJlcDY5IiwKICAicmVxdWVzdF9wYXRoIjogInJlcXVlc3RzL2VwNjkuanNvbiIsCiAgInJlcXVlc3Rfc2hhMjU2IjogIjQ0MzI1YzI4NmNhMTY2YmE3MmVhOTZhYzkyN2Q1YThkODdjMGYwYjk0OTg5MmY1MjQ5ZDZjMWE4YTBiZDAxOGYiCn0K",
+  "ref": {
+    "path": "data/calendar-source-bindings/ep69/intent.json",
+    "bytes": 390,
+    "sha256": "232b1d609908171a8f2c80b5c463cf5859a2aaa1bad8962c5660d87f2f91d0e4"
+  },
+  "pin": {
+    "path": "data/calendar-source-bindings/ep69/intent.json",
+    "bytes": 390,
+    "sha256": "232b1d609908171a8f2c80b5c463cf5859a2aaa1bad8962c5660d87f2f91d0e4",
+    "device": "27",
+    "inode": "533109",
+    "nlink": 1,
+    "missing": false
+  },
+  "device": "27",
+  "inode": "533109"
+}

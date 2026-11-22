@@ -1,0 +1,75 @@
+{
+  "attribution": "Additional read identities captured during review, not represented as task-start snapshots.",
+  "files": {
+    "podcast/tools/promote-draft.mjs": {
+      "exists": true,
+      "bytes": 2476,
+      "sha256": "d207af683413d4c6e20d4676a8773fabde6fc937f91f8f5d71937780dac5b1fc"
+    },
+    "podcast/tools/collect-candidate-financials.mjs": {
+      "exists": true,
+      "bytes": 61373,
+      "sha256": "7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2"
+    },
+    "podcast/tools/collect-candidate-financials.test.mjs": {
+      "exists": true,
+      "bytes": 54494,
+      "sha256": "1ad5fdb38f8c9b5e47e4337ac7afb1ee2b9dce9750061300724576ba3f606fe4"
+    },
+    "podcast/tools/build-research-market-history.mjs": {
+      "exists": true,
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583"
+    },
+    "podcast/tools/collect-research-documents.mjs": {
+      "exists": true,
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    "podcast/tools/collect-research-news.mjs": {
+      "exists": true,
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    "podcast/tools/lib/notion-recording-delivery.mjs": {
+      "exists": true,
+      "bytes": 10107,
+      "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17"
+    },
+    "podcast/tools/lib/notion-stdio-client.mjs": {
+      "exists": true,
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+    },
+    "podcast/tools/lib/friday-companion-promotion.mjs": {
+      "exists": true,
+      "bytes": 22772,
+      "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049"
+    },
+    "podcast/tools/check-research-mainline-strategy.mjs": {
+      "exists": true,
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+    },
+    "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json": {
+      "exists": true,
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+    },
+    "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json": {
+      "exists": true,
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json": {
+      "exists": true,
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+    },
+    "podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/final-source-pins.json": {
+      "exists": true,
+      "bytes": 4475,
+      "sha256": "4859aa22c27318198ef6a102761e9b2664f904833fe219ca3a32237fea308297"
+    }
+  }
+}

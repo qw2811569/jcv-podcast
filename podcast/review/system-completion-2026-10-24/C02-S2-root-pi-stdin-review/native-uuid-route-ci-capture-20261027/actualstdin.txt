@@ -1,0 +1,112 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+# Native Desktop attachment route and vetted CI capture: bounded design decision
+Root seeks ADOPT_WITH_MODIFICATIONS or REJECT of only these two designs, no Source/native acceptance, no execution/tools by reviewer. User original day deadline14:06Z; same three original reviewers, no new Claude conversation; original limits retained. Source final REJECTs never reopen. Root can resolve concrete mods and dispatch Source-only within user original scope.
+
+A. Incoming Native Desktop P0/P1 packet
+Installed Claude2.1.309 public native code exact audited. POST /api/oauth/file_upload (multipart file only, max30MiB), returns real UUID. GET /api/oauth/files/<actualUUID>/content actual raw. Same originalCSE cse_018F8YnQM393vnvF5npzqFeN (original Desktop conversation3233672d-c071-5353-afee-f01f6ba9abb8) accepts user event file_attachments [{file_uuid,file_name,is_image:false,sha256,file_size}], shouldQueryfalse. Own account credentials never transferred/saved. Actual canary UUIDbbf5f7e8-2d7a-455d-89f6-7557482db672 273bytes1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff; Root upload201 GETexact; originalsession ingestion result207=0turn0APIms. file_suggestions unexpectedly incurred separate1modelack, preserved. read_file control DENIED preserved; !bash account gate400 preserved, neither bypassed/settings changed. Ordinary originalconversation user attachment permission was used once; actual Bash tool236 read alreadylanded attachment with Python pathlib bytes, base64 stdout; Root independent events GET decoded all273exact, result242 success2turn1Bash. Whole witness appended below. This is normal original-session toolpath, not borrowed Cloud task or Drive preview.
+Proposal replace UNACCEPTED AppsSDK raw IO on this core path with pinned official native UUID attachment sender: source packet archive <=32MiB split into <=16MiB fixed fragments and closed manifest (order/index/fileUUID/length/SHA256/wholelength/SHA256/phase/request/packet binding). 32MiB is full whole packet bound, not truncation. Upload each actual part once, read back each knownUUID once, ingress allparts+manifest+small verifier onezeroquery originalsession event, then one ordinary user request invokes fixed Python verifier insideactualcontainer. Resolve actualattachmentroot from verified originalnativepublicpath (do not allow arbitrarytrustedpath/cwd/settings). Before extract fullbytes/reassembly expectedlength/fullhash, regulararchive, no symlink/hardlink/pathtraversal, total cap. Existing P0/P1 packet filebytes and manifest binding checked before any grant; no modelcopy/reconstructbase64. Root keeps actual native Bash stdout/event/session/task provenance, receiverinputwholelength/hash equal sender. Native32MiB random technical trial only; not a Podcast production/phone proof. Only1 writer job at time and original normal grants govern actualpacket.
+
+B. Outgoing research/raw3
+Output model creates ONE PRIMARY native Google Document through originalDesktop connected Drive tool with complete closed JSON envelope, instead of serializing an existing localfile to a giant toolcall/base64. Envelope includes nonce,phase,request_id,packet_id,providerRefs correlation, and files role→fullUTF8 Markdown text (research onefile or raw3threeexactfiles). This JSON Document IS primary generated return, no earlierlocalcopy falselyclaimed. Read back same document by actualtool read_file_content; Root verifies actual originalCSE toolcreate/resultdocumentID+readtoolcontent, extracts fullJSONstring values→UTF8 exactbytes once, canonicalexplicit UTF8/NFC? NO implicit Unicode normalization. GoogleDocs export outerXML/newline is transport only; do not equate wholeexportedDocSHA withfileSHA. Existing controller stage/receipt binds actualpayload UTF8bytes, freshnonce,parent phase/packet/request, originalnative session and actual tool/run events; optional native runID nullable notfabricated. No IDsfrommodelclaims alone. A bounded technicalrealDocument Unicode/newline 3text return probe must pass wholeexactstrings before adoption. If tooltruncates/escapesloss, stop thisroute; no manualcopy/newauth. Existing user selectedDrivefolder1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2 only. Actual research/raw3 remains separate acceptedproducer/consumer path, packets/sources not yetready. OldSDK source+14IOpass+allREDnegative retained UNADOPTED; noreset/loopingnewrawSDKtickets.
+
+C. CI proof consumer replacement design
+Latest custom helper+13passingtests SOURCE REJECT, same unit2dev+final1 consumed; unused2 retired. MissingrealOSproof, pathnameTOCTOU, drift skipsarchive, cleanup gaps. Preserve allsource/raw; no same-unit rerun/fix afterfinal. Need original required4workflow/M1/sevenpins exact unchanged; onefinaltree andnativeH2 onlyafter Source accepted. Proposal minimize new securitycode: fixedthin Node wrapper uses existing ISR isolatedEnvironment factory+verifyLauncherFixture unchanged, fixedsubprocess(no callback/CLI commandinjection) runs alreadyvetted node-source-capture-v2.1.py with Rootpinned catalog manifests for K/P0/PhaseII and selectednativeIOtests. It installs proofenv AFTER ISRfactory via captureitself; onegroupprivateproofdir/index/concurrency1. Existingcapturer same-fd nofollow evidence, allcaseIDs/goldens/allPASS, completepins/fullrawregulararchive used instead of reimplementing readers. Frozen Source commit C (allproduct/tests/runtime but no capturemanifests) dependency_ref for all sourcepins; finaltree T may add onlyRootcapturermanifests/receipts/catalogmetadata relative C. Thus no selfreferentialT. Before actualsuite allclosurefixed andC/Tdiffallowed exactly. Wrapper invokes fixedcapturer --stagefinal uniquepergroup inephemeralworkdir, streams distinctfullarchivebase64 frames+closed footer no40k outputtruncation; capturetools included archive. Broad package fast retains alloriginaltests, newlyheavycontracttests excludedonlyfromautomaticgenericglob andrunthroughfull fixedcatalog inside SAMEfastjob. No originalselector removed/skipped; all4requiredchecks mustpasssameT. Python portability/Node24/runtime dependencies closed upfront. Wrapper own fixed deadline/PGID bound and forwarding inherited NodeCI env viaISR filtered+explicit subset, original suite fullstdio captured; if wrappertimeout SourceUNKNOWN, neverfakePASS. Thin wrapper tests use actual child ignoreTERM+grandchild+inheritedpipe, unsafeproof existingcapturebehavior; fullinner receipts archived, eachcase exact type/no plainexitweakassertions. Newnameddesign/scope limits must beexplicit beforeGO, originalcaps remainretired. No newCI source accepted justdesign.
+
+Questions: Is official incomingUUID+primaryJSONDoc outgoing a viable normal productionpath underoriginaluser scope, and what exact binding/size/tool/read gates are required? Any fundamental blocker? Is reusing vettedv2.1 preferable and feasible for requiredCI without selfreference/changed four workflows? Reply bounded to concrete P1 corrections/adoption decision, no newgoldenfalseclaims. Root will performactualtests andmaintainnotyetcomplete board.
+
+## Exact native wholebyte witness
+{
+  "status": "PASS_NATIVE_UUID_ATTACHMENT_TO_ORIGINAL_CSE_PYTHON_BYTES_273",
+  "native_CSE": "cse_018F8YnQM393vnvF5npzqFeN",
+  "upload_file_uuid": "bbf5f7e8-2d7a-455d-89f6-7557482db672",
+  "bytes": 273,
+  "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+  "actual_native_tool_witness": [
+    {
+      "tool_use": {
+        "sequence": "236",
+        "id": "toolu_012s8vapo92cztmMNAxkLd8Y",
+        "name": "Bash",
+        "input": {
+          "command": "python3 -I -c '\nimport sys,os,stat,hashlib,base64,json\np=sys.argv[1]\nst=os.lstat(p)\nwith open(p,\"rb\") as f: b=f.read()\nprint(json.dumps({\"nonce\":\"attachhash9b58\",\"path\":p,\"bytes\":len(b),\"sha256\":hashlib.sha256(b).hexdigest(),\"base64\":base64.b64encode(b).decode(),\"regular_file\":stat.S_ISREG(st.st_mode),\"tool\":\"Bash (python3 -I, open(path,\\\"rb\\\").read())\"},ensure_ascii=False))\n' \"/mnt/user-data/attachments/3233672d-c071-5353-afee-f01f6ba9abb8/bbf5f7e8-jcv-native-attachment-canary-io9b58c261.json\"",
+          "description": "Read the attachment's raw bytes once and output size, hash, base64 as JSON"
+        }
+      },
+      "tool_result_sequence": "237",
+      "actual_public_tool_stdout": "{\"nonce\": \"attachhash9b58\", \"path\": \"/mnt/user-data/attachments/3233672d-c071-5353-afee-f01f6ba9abb8/bbf5f7e8-jcv-native-attachment-canary-io9b58c261.json\", \"bytes\": 273, \"sha256\": \"1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff\", \"base64\": \"eyJzY2hlbWEiOiJqY3YtcmF3LXByZWxvYWQtY2FuYXJ5L3YxIiwicHVycG9zZSI6IlByZXBhcmVkIHplcm8tTExNIHJhdy1maWxlIHRyYW5zcG9ydCBkaWFnbm9zdGljOyBleGVjdXRpb24gaXMgbm90IGF1dGhvcml6ZWQgeWV0LiIsInByZXBhcmVkX2F0X3V0YyI6IjIwMjYtMTAtMjZUMTc6NDk6NTguNDI5NDUyKzAwOjAwIiwidXRmOF9zYW1wbGUiOiLnuYHpq5TkuK3mlofvvI/ljp/lp4sgYnl0ZXPvvI/lsL7mj5vooYwiLCJwb2RjYXN0X2RlbGl2ZXJ5X2NsYWltIjpmYWxzZX0K\", \"regular_file\": true, \"tool\": \"Bash (python3 -I, open(path,\\\"rb\\\").read())\"}",
+      "parsed": {
+        "nonce": "attachhash9b58",
+        "path": "/mnt/user-data/attachments/3233672d-c071-5353-afee-f01f6ba9abb8/bbf5f7e8-jcv-native-attachment-canary-io9b58c261.json",
+        "bytes": 273,
+        "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+        "base64": "eyJzY2hlbWEiOiJqY3YtcmF3LXByZWxvYWQtY2FuYXJ5L3YxIiwicHVycG9zZSI6IlByZXBhcmVkIHplcm8tTExNIHJhdy1maWxlIHRyYW5zcG9ydCBkaWFnbm9zdGljOyBleGVjdXRpb24gaXMgbm90IGF1dGhvcml6ZWQgeWV0LiIsInByZXBhcmVkX2F0X3V0YyI6IjIwMjYtMTAtMjZUMTc6NDk6NTguNDI5NDUyKzAwOjAwIiwidXRmOF9zYW1wbGUiOiLnuYHpq5TkuK3mlofvvI/ljp/lp4sgYnl0ZXPvvI/lsL7mj5vooYwiLCJwb2RjYXN0X2RlbGl2ZXJ5X2NsYWltIjpmYWxzZX0K",
+        "regular_file": true,
+        "tool": "Bash (python3 -I, open(path,\"rb\").read())"
+      },
+      "source_exact": true
+    }
+  ],
+  "native_response_metadata": {
+    "bytes": 28973,
+    "sha256": "5fba025f9c5720ae1cf35bb44699ffa3a2446f6392af67e261428047f91e6fa4"
+  },
+  "shouldQuery_false_ingress": {
+    "native_result_sequence": 207,
+    "turns": 0,
+    "API_ms": 0
+  },
+  "later_lookup_ack": {
+    "native_result_sequence": 227,
+    "turns": 1
+  },
+  "ordinary_authorized_attachment_hash": {
+    "native_result_sequence": 242,
+    "turns": 2,
+    "Bash_calls": 1
+  },
+  "read_file_control_denied_preserved": true,
+  "settings_auth_permission_changes": 0,
+  "new_Claude_sessions": 0,
+  "full_packet_32MiB_or_manufacturing_acceptance": false
+}
+
+## CI Source rejection summary
+# CI proof consumer：SOURCE REJECT，既有執行原件保留
+
+此為本輪離線 Source／proof 審查，沒有執行候選、測試、模型、Cloud、API 或 CI。候選 tree `c6b4868f606f58850d76414b80e0258e0a537ac8` 的16檔 bytes/SHA 全符；兩 Source 分別18019B／`c6517b2a10803c310e335f2396f8ba67dfce46e9dde156de499c9e356860621c`、12919B／`592265a8b174c865430b61c7ecf687c0d830cebf13c81a9ebf2c1887d254c486`。以下 line 指 native/podcast/tools/ 下的實檔。
+
+## 實際執行與原件
+
+`commands-readback.json` 核對已回收 safe native 全44個 command records，為22個 unique native IDs 在兩個 view 重複，非44次執行。逐一審查所有 rendered commands：只有固定 Root capture 的 dev1、dev2、final；另 Python heredoc 只讀 brief，沒有額外 Node/import/compile/filter/probe。原 command 字串不冒稱 kernel argv；真 Node argv 在 archive receipt。4個 fileChange 發生在 events88/95/135/142，final capture 是154，之後0次 Source patch。原兩次 metadata fail 仍為0 Source；本票實耗2dev＋final1，封版後 unused dev 不可再用。
+
+三份 archive 全部嚴格核 base64 原件 SHA/bytes、canonical decoding、single gzip EOF、tar regular-only、乾淨相對 name、唯一 count、mode、bytes/SHA，再以 O_EXCL 寫到本目錄 unpacked/，未執行還原檔。
+
+| stage | 實際完整 TAP footer | exit | outer stdout/stderr | tar members |
+|---|---|---|---|---|
+| dev-1 | 12 tests，11 pass／1 fail，0 skip | 1 | 3131B／0B | 18 |
+| dev-2 | 13 tests，13 pass／0 fail，0 skip | 0 | 2618B／0B | 18 |
+| final | 13 tests，13 pass／0 fail，0 skip | 0 | 2610B／0B | 18 |
+
+皆為 Node `v22.22.2`，非 Node24；Python controller `3.11.15`。三次皆 incomplete=false、direct_reaped=true、14個 before/after pins 相同；final 14 pins 亦與 seal、還原 source 及候選相符。完整 stdout/stderr/footer、manifest、PID、argv 在 `archive-readback.json` 及 `unpacked/<stage>/raw/<stage>/`。dev1真 RED 原因是 export-cap selftest 收到 status0；不以後兩次綠件洗掉。
+
+## 具體阻點
+
+1. **P1：regular/no-alias 仍有 pathname TOCTOU。** helper L44–60 的 safeFile 先逐層 lstat 再回傳字串，pinFile／verifyIndex L131、142 隨後 readFileSync(path)；walkRegular L120–123 也相同。檢查後可換 leaf 或祖先為 symlink/FIFO，讀取會跟到新物件或阻塞，沒有被讀 descriptor 的 type/identity／完整 bytes 對照。preexisting symlink case 不證這個交接。需要機械 safe snapshot 的同一開啟物件身分與完整 byte 證據，並真觸發檢查後替換；不能只再加 lstat。
+
+2. **P1：漂移／unsafe artifact 會切斷整個 raw export，primary／secondary 未落完整原件。** helper L245–252 先 afterPins，pin mismatch 即跳出，連已完成的 stdout/stderr/runtime/before pins／child receipt 都不封包；walkRegular 遇一個 bad-link 也令整包 bundle 消失。catch 只保 primary 或忽略第二錯，沒有 secondary 原件。CLI L271–274 不輸出 results，因此普通 RED 的 error 也未成 durable group outcome。需各失敗分帳保存 primary/secondary 與可安全取得的全 regular raw，unsafe leaf只記拒讀 facts，不跟隨它；archive 失敗保留原件並明示 export incomplete。
+
+3. **P1：要求的真 grandchild／ignoreTERM／inherited-pipe 驗收缺席，global bound 未完整。** helper L172–185 已改善為獨立 TERM→250ms KILL，L182 有 close bound，這部分可確認是實碼進步；但 L187 等兩個 file-stream end 無獨立期限，整體時鐘 L217 才開始、group setup/export 不再檢 total remaining。selftest L151–160 只做單一 hang child，僅斷言 timed_out=true，沒有真 grandchild、忽略 TERM、殘留／實際 wait/pipe closure／bounded elapsed 斷言或其原件；無法當作 Root 指定 cleanup 驗收。不得以外層 controller direct_reaped 代內層群組 cleanup。
+
+4. **P1：共享 proof 合法輸入會誤拒，且數個必要反例未測到所稱原因。** helper L140 要每個 evidence.bytes>=1，拒絕 v1 schema 合法的0byte streams，即使同 case 有其他非空原件；契約應是每 case 至少一個非空。test L134 的 hash mismatch 在 row 宣告前使用 row，實際為 producer ReferenceError，L142 僅 exit1 會假證 hash consumer 拒絕。drift L156、cap L165、primary+archive L170 亦只查 exit／非0，沒有核對實際 typed refusal、第一 primary 或完整安全原件出口。需要有效 index 的真錯 SHA，以及各自明確原因與完整 archive assertions，保留原 positive 與所有既有案例。
+
+此外，三份 outer archive 各18 members 恰為14 executed-sources＋manifest/receipt/完整 outer stdio；**0 cases、0 inner proof frames**。selftest 在記憶體解析子 receiver frames 後沒有將真 inner catalog、OS receipt、stdout/stderr、全 frames／還原 members 保存到 Root capture proof root；故無法離線獨立覆核所稱每個 synthetic case／cleanup。此缺件與第2–4點合併處理，不另增 scope。
+
+## 可確認的窄改善與交界
+
+helper L10、23–26 重用 accepted `parseNativeJson/hasExactKeys`；三 archive 內 dependency 是完整2197B、SHA `3d4f628ca7e1326c2d0e7b5dd1bdb0214fb8e7bd43f9b969da6101793a9b8803`，不是少抄 parser。synthetic fixture L50 確實複製此 module。新增 UTF8/BOM/escaped duplicate 等 cases 的 Source 存在，但目前 exit-only 斷言不獨立證明每個 parser trigger。
+
+此審查為 **SOURCE REJECT**，不否認真 final13PASS／14pins原件。不能據此跑真 K/P0/Raw 或 H2。後續由 Root 彙整此報告與原件送原 Pi；本 agent 不加輪、不開工單、不派模型／CI，不修改任何 Source、P0 draft 或 K projection。
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_native-uuid-route-ci-capture-20261027

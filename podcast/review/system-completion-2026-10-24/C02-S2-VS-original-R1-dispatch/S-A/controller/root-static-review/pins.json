@@ -1,0 +1,140 @@
+{
+  "schema": "SA-R1-static-review-native-hunks/v1",
+  "at": "2026-10-24T16:24:55.924152+00:00",
+  "task_id": "task_e_6adcd9d5901483239e21b51f948497c1",
+  "source_full_bytes": 372300,
+  "source_full_sha256": "aef1314ac4a554eb6f5d6f2fd72f6681a2ee3a6e84afe0f75cd31b7353db863e",
+  "full_reads": 1,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/1-test-full-hunks.diff",
+      "bytes": 3064,
+      "sha256": "2b560e7c20f7ef04cb6737902d777ec494a153393f2ffa2cef0a5ddc74058527"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/4-products-full-hunks.diff",
+      "bytes": 37371,
+      "sha256": "de64a87000df91b285f4d4449e143e6f923ed40a48518dfa1ca729446eb65e57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/all5-changed-full-hunks.diff",
+      "bytes": 40435,
+      "sha256": "d2828b3864b0b8beb1ff4e461e37f0aa10ba70dc8695f1deab10de19975d85ba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/first-failure-and-footer.raw.txt",
+      "bytes": 6568,
+      "sha256": "04834b22272046d1e8161e65b1fe8044a58c76117704187438e889315997f318"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/first-red-facts.json",
+      "bytes": 5033,
+      "sha256": "99c13b94071e93ea525a63e106ac4b70aa2409ec08ac8bea0165cd81b3f9e250"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/hunks/check-market-pack.mjs.diff",
+      "bytes": 5334,
+      "sha256": "751e8047dee152decd75dca38b16ef393eb171c5afce1168f3204fc66cd6914b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/hunks/collect-editorial-intake.mjs.diff",
+      "bytes": 16633,
+      "sha256": "e05d96baed76df3d5fc20b2d1ec62afd5aa5b93a81d2153fb7603587e7f7ff66"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/hunks/collect-market-pack.mjs.diff",
+      "bytes": 6228,
+      "sha256": "c8fa9366cb8e92ac7436e0788bbf9a0a6a751e4f0df43ba720a10049c8065b7a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/hunks/promote-draft.mjs.diff",
+      "bytes": 9176,
+      "sha256": "30f7515fcf650b43aef8a964abbf87ee07be050f79b3223604a2d1044798acbb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/hunks/recording-market-pack.test.mjs.diff",
+      "bytes": 3064,
+      "sha256": "2b560e7c20f7ef04cb6737902d777ec494a153393f2ffa2cef0a5ddc74058527"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/root-static-review/reading-map.md",
+      "bytes": 1622,
+      "sha256": "50e78c0ea618547212f151dcc8287bbcf737774dd4d1b8a747847ea474e016c5"
+    }
+  ],
+  "owned10_pin_facts": [
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 41818,
+      "sha256": "fac5aa05526efaea738f107e70d84f14ca0accc3bedb49f03c7de48d4c0b0025",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 42567,
+      "sha256": "9d6e4804fddaab405d11941e8eb324b4f66d5fc5451b88734be96963c7bd4104",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 32640,
+      "sha256": "52af956573c3be6fa60c6823297cadeafa002b80c36b2ec088396d1851cbf89a",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "bytes": 8176,
+      "sha256": "0a59aac1f70ef2bd66249856aae5112df887ff9bdf190ede2bc58cf15c6d83ec",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "bytes": 23278,
+      "sha256": "22db80fde72971d8c09aea19ec537b795ddacd8d75dd4d9f3c3a8ebefabff32d",
+      "origin": "native_changed",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "bytes": 7250,
+      "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "bytes": 19166,
+      "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "bytes": 27073,
+      "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2",
+      "origin": "unchanged_seed_reference",
+      "final_before_executed_after_exact": true
+    }
+  ],
+  "source_accepted": false,
+  "controller_tests": 0,
+  "product_apply": 0
+}

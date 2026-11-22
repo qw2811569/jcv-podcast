@@ -1,0 +1,12 @@
+{
+  "schema": "s-c-owner-extra-final/v1",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "tree": "c11dcec2372a51181584e4f2f7771b7b27885dca",
+  "node_exec_path": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node_version": "v22.22.2",
+  "cwd": "/workspace/jcv-podcast",
+  "started_at_utc": "2026-10-24T20:59:04.437219501Z",
+  "argv": ["/root/.nvm/versions/node/v22.22.2/bin/node", "--test", "--test-concurrency=1", "podcast/tools/post-close-trigger.test.mjs", "podcast/tools/post-close-producer-lock.test.mjs", "podcast/tools/check-post-close-witness.test.mjs"],
+  "concurrency": 1,
+  "unfiltered": true
+}

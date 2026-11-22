@@ -1,0 +1,72 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+    "head": "35c27b4017b57b5c6561e19323e5b0dd7c1a3161",
+    "branch": "feat/friday-r11-peer-isolation",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation/node_modules",
+      "target": "/mnt/data/worktrees/p3-friday-r10-generations/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 58,
+      "inode": 11614859,
+      "dev": 2049,
+      "mtime_ns": 1792327942947426820
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat",
+    "head": "0e84d230bd81b582d5d92df792de42af36d98ff8",
+    "branch": "feat/friday-r12-ci-compat",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r12-ci-compat/node_modules",
+      "target": "/mnt/data/worktrees/p3-friday-r10-generations/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 58,
+      "inode": 11625601,
+      "dev": 2049,
+      "mtime_ns": 1792328346163444243
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture",
+    "head": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+    "branch": "fix/friday-r13-ci-fixture",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r13-ci-fixture/node_modules",
+      "target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 46,
+      "inode": 11628672,
+      "dev": 2049,
+      "mtime_ns": 1792332426604932577
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated",
+    "head": "0e921969694ba18b5ab52720ffd44058f5ac85ab",
+    "branch": "fix/ep65-flow-r5-integrated-20261018",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r5-integrated/node_modules",
+      "target": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 46,
+      "inode": 12104786,
+      "dev": 2049,
+      "mtime_ns": 1792297198274087168
+    }
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed",
+    "head": "1c2fcdcebcb9542050d18285924edfa4f6500468",
+    "branch": "fix/friday-cards-r8-typed-20261018",
+    "generatedDependencyAlias": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r8-typed/node_modules",
+      "target": "/mnt/data/worktrees/p3-friday-r7-journal/node_modules",
+      "resolved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+      "size": 53,
+      "inode": 12064716,
+      "dev": 2049,
+      "mtime_ns": 1792321009035069999
+    }
+  }
+]

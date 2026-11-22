@@ -1,0 +1,920 @@
+
+FILE podcast/tools/run-podcast-delivery-job.mjs | NATIVE_CANDIDATE | blob=06eb20dc4c97676ba533f3e4680f87f382e0ebcb | bytes=88026 | SHA256=b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935
+Requested complete source ranges L13-14,L29-32,L87-91,L179-190,L237-254,L278-280,L285-287,L390-455,L484-553,L561-607,L710-757,L880-993; candidate lines already present on the U3 new side are not repeated.
+--- L13-14 exact bytes ---
+import { openNotionClient } from './lib/notion-stdio-client.mjs'
+import { recordingProjection, syncRecordingNotion } from './lib/notion-recording-delivery.mjs'
+--- L87-91 exact bytes ---
+function atomic(file, value) {
+  const temp = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n', { mode: 0o600 })
+  fs.renameSync(temp, file)
+}
+--- L179-190 exact bytes ---
+export function adoptDelivery(root, ep, proposal) {
+  // Check the complete set before writing any part; preserve all unknown edits.
+  for (const [name, item] of Object.entries(proposal)) {
+    const current = fingerprint(root, `${ep}/${name}`)
+    if (![item.before, item.after].includes(current) || fingerprint(root, item.source) !== item.after) throw Error(`DELIVERY_ADOPTION_DRIFT ${name}`)
+    if (name === 'audience-brief.json') validateAudienceRevisionCheckpoint({ root, ep, bytes: fs.readFileSync(safeFile(root, item.source)) })
+  }
+  for (const [name, item] of Object.entries(proposal)) {
+    if (fingerprint(root, `${ep}/${name}`) === item.after) continue
+    atomic(safeFile(root, `${ep}/${name}`), fs.readFileSync(safeFile(root, item.source), 'utf8'))
+  }
+}
+--- L244-251 exact bytes ---
+  // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。
+  const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+  // R059: a Wednesday EP62+ version is only reviewed or adopted on a READY market projection.
+  const requireMarketProjection = () => {
+    const projection = marketProjection({ contract, podcastDir: root })
+    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) {
+      throw Error(`DELIVERY_MARKET_PROJECTION_BLOCKED ${projection.status}：${projection.issues.join('；')}`)
+--- L285-287 exact bytes ---
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now)
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))
+  const base = { episode: ep, air_date: contract.registry.air_date, author: authorName, scope: candidateContext ? 'candidate_only' : 'recording-script-and-notion; not cards or publishing', ...(candidateContext ? { candidate_review: candidateReview } : {}) }
+--- L390-392 exact bytes ---
+  let guard
+  try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }
+  catch (error) { if (error.message.includes('BUSY')) return { ...base, status: 'WAITING_COWORK' }; throw error }
+--- L400-413 exact bytes ---
+    : ''
+  const note = message => {
+    if (!guard) {
+      try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }
+      catch (error) {
+        if (!error.message.includes('BUSY')) throw error
+        state.pending_feedback = message; persist(); return false
+      }
+    }
+    // Feedback is prose, never a second machine-readable self-review. Keep
+    // complete model issues in state JSON; quote every line at the text boundary,
+    // including old pending_feedback replayed after a BUSY writer guard.
+    // The editorial validator also scans unanchored fences: quoting alone is
+    // insufficient. Render backticks as entities; raw JSON keeps exact feedback.
+--- L421-455 exact bytes ---
+    // The active episode can change while the other writer is releasing its guard.
+    if (authorTransactionPending()) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+    if (inspect({ podcastDir: root, episodeArg: ep, now }).state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: 'INPUT_CHANGED' }
+    fs.mkdirSync(jobDir, { recursive: true })
+    const inputs = deliveryInputs(root, ep)
+    // Our append-only delivery notes must not re-charge reviews. Match everything
+    // else plus staged checker above; Cowork self-review changes are checked there.
+    delete inputs[`${ep}/cowork/review.md`]
+    const inputSha = digest(inputs)
+    const priorExists = fs.existsSync(stateFile)
+    const prior = priorExists ? json(stateFile) : null
+    // A state from another episode or with malformed ownership hashes is evidence
+    // to inspect, never a base to resume from or overwrite (EP61 review R1-1).
+    if (priorExists && !deliveryStateValid(prior, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID', next_action: INVALID_STATE_ACTION }
+    if (prior?.active_child && groupAlive(prior.active_child.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: prior.active_child,
+      next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
+    const inputRevisionChanged = prior?.input_sha256 !== inputSha
+    // Inherit receipt ownership only from this episode's own valid delivery state.
+    const priorOwned = prior?.schema_version === 'podcast-delivery/v1' && prior?.episode === ep
+    const codeRepair = repair
+      && !prior?.accepted
+      && ['REPAIR_REQUIRED', 'WRITING_REVIEW_REQUIRED'].includes(prior?.status)
+      && Number(prior?.attempts) >= 2
+    state = prior?.input_sha256 === inputSha && !codeRepair
+      ? prior
+      : {
+          ...base,
+          schema_version: 'podcast-delivery/v1',
+          input_sha256: inputSha,
+          attempts: codeRepair ? 0 : (prior?.attempts ?? 0),
+          screen_rejects: prior?.screen_rejects ?? 0,
+          // Keep actual paid-call cost across revisions and Code repair cycles;
+          // steps are reset per run and cannot explain a long recording day.
+          model_usage_history: prior?.model_usage_history ?? [],
+          // 各輪快照與封存原文跨版本保留（含 Code repair），是下一輪 diff 審查的基準。
+--- L484-523 exact bytes ---
+    if (prior && (prior.model_usage_history_incomplete || !Array.isArray(prior.model_usage_history))) {
+      state.model_usage_history_incomplete = true
+    }
+    // A parent can die after onSpawn persisted active_child but before exec()
+    // appended its usage. Once the group is gone, retain that paid call as an
+    // unknown receipt instead of silently clearing the only evidence of it.
+    if (prior?.active_child && ['claude-review', 'codex-review', 'claude-final-review'].includes(prior.active_child.label)) {
+      const child = prior.active_child
+      const last = state.model_usage_history.at(-1)
+      const alreadyRecorded = prior.status === 'REVIEW_PROCESS_WAITING' &&
+        last?.attempt === prior.attempts && last?.label === child.label
+      if (!alreadyRecorded) state.model_usage_history.push({
+        attempt: prior.attempts ?? null, label: child.label ?? 'unknown-review',
+        usage_status: 'missing_parent_died', duration_ms: null, usage: null,
+      })
+    }
+    if (state.active_child) delete state.active_child
+    if (state.status === 'REVIEW_PROCESS_WAITING') delete state.next_action
+    const knownReceipt = fingerprint(root, `${ep}/cowork/delivery-receipt.json`)
+    if (knownReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(knownReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+    // A committed receipt that vanished is missing evidence, not a first delivery.
+    if (knownReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')
+    if (candidateContext) { state.candidate_review = candidateReview; state.scope = 'candidate_only'; state.self_review_source = candidateContext.arm === 'B' ? 'CANDIDATE_SELF_REVIEW_SUPPLIED' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL' }
+    if (state.pending_feedback) { if (note(state.pending_feedback)) delete state.pending_feedback; persist() }
+    // An editorial REJECT needs a new input version, not another paid opinion
+    // about identical bytes. Normal scheduled runs keep the two-round cap.
+    // A Code-authorized repair is the explicit exception for a revised version
+    // after the cap: it resets one fresh verification cycle and records the
+    // old input/status, so a stale rejection cannot deadlock a corrected draft.
+    if (state.awaiting_revision && !state.accepted) return state
+    state.steps = []
+    state.event_files = eventFiles
+    const unchanged = () => {
+      if (authorTransactionPending()) return false
+      const current = deliveryInputs(root, ep); delete current[`${ep}/cowork/review.md`]
+      return digest(current) === inputSha
+    }
+    const exec = async (label, file, args, cwd = root, env = process.env) => {
+      if (candidateContext) candidateContext = await validateCandidateReview({ podcastDir: root, candidateReview })
+      const started = new Date().toISOString()
+--- L532-553 exact bytes ---
+      const usageStatus = !modelStep ? null : r.code === 127 && r.error ? 'not_started'
+        : usage ? 'recorded' : r.code === 124 ? 'missing_killed' : 'missing_receipt'
+      const finished = new Date().toISOString()
+      const step = { label, code: r.code, started_at: started, finished_at: finished,
+        duration_ms: Date.parse(finished) - Date.parse(started), ...(usage ? { usage } : {}),
+        ...(modelStep ? { usage_status: usageStatus, log_offset_start: logOffset,
+          log_offset_end: logSlice.end, log_truncated: logSlice.truncated } : {}),
+        ...(r.pgid ? { pgid: r.pgid, group_gone: r.group_gone } : {}) }
+      state.steps.push(step)
+      if (modelStep) {
+        state.model_usage_history ??= []
+        state.model_usage_history.push({ attempt: state.attempts, ...step })
+      }
+      if (r.group_gone === false) {
+        state.active_child = { pid: r.pid, pgid: r.pgid, label }
+        persist()
+        throw Error('DELIVERY_CHILD_PROCESS_ALIVE')
+      }
+      delete state.active_child
+      persist()
+      return r.code === 0
+    }
+--- L561-580 exact bytes ---
+        return state
+      }
+      // Owner-edited canonical text would fail adoption after two paid calls.
+      // Use the very same copy check now, without altering the episode budget.
+      preflightManuscriptCopies(root, ep)
+      // 先驗基準再扣額度：快照被改動就在這裡 fail closed，不叫模型、不耗用額度。
+      state.rounds ??= []
+      const roundNo = state.rounds.length + 1
+      const roundDir = `data/delivery-jobs/${ep}/round-${roundNo}`
+      fs.mkdirSync(safeFile(root, `${roundDir}/snapshot`), { recursive: true })
+      const scope = planReviewScope(root, ep, state.rounds, inputs, roundDir)
+      const snapshot = {}
+      for (const name of Object.values(COPIES)) {
+        const target = `${roundDir}/snapshot/${name}`
+        fs.copyFileSync(safeFile(root, `${ep}/cowork/staged/${name}`), safeFile(root, target))
+        snapshot[target] = fingerprint(root, target)
+      }
+      const voiceScriptPath = `${roundDir}/snapshot/broadcast-script.md`
+      const voiceScriptSha = snapshot[voiceScriptPath]
+      const voiceCandidatePath = `${roundDir}/voice-candidates.json`
+--- L594-607 exact bytes ---
+      const roundStartedMs = Date.now() - 1000
+      const round = { round: roundNo, attempt: state.attempts, dir: roundDir, input_sha256: inputSha, source_sha256: sourceDigest(ep, inputs), snapshot, ...(voiceCandidateReceipt ? { voice_candidates: voiceCandidateReceipt } : {}), reviewer_context: reviewContext, scope, started_at: now.toISOString() }
+      state.rounds.push(round)
+      // 被退回時封存本輪完整原文（之後 attempt 編號可能因 repair 重用而被覆寫）與 issues。
+      const closeRound = (verdict, issues) => {
+        round.verdict = verdict; round.issues = issues; round.archived_reviews = {}
+        fs.mkdirSync(safeFile(root, `${roundDir}/reviews`), { recursive: true })
+        for (const file of [claudeMemo, claudeInitial, codexReview, claudeReview]) {
+          // 只封存本輪產生的原文；repair 後 attempt 編號重用時，舊輪同名檔不得冒充本輪。
+          if (!fs.existsSync(file) || fs.statSync(file).mtimeMs < roundStartedMs) continue
+          const target = `${roundDir}/reviews/${path.basename(file)}`
+          fs.copyFileSync(file, safeFile(root, target)); round.archived_reviews[target] = fingerprint(root, target)
+        }
+        round.record_sha256 = roundRecordSha(round)
+--- L710-745 exact bytes ---
+      // 未授權實驗（預設關閉，見 UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE）：Claude 初讀 ACCEPT 的當輪快照稿
+      // 先上 Notion 錄音頁並通知；這裡沒跑完整 check-recording-ready。失敗只記在 state.recordable，互審 lane 照常往 Codex 走。
+      if (unauthorizedSingleReviewRecordable && initialDecision?.verdict === 'ACCEPT') {
+        const scriptText = fs.readFileSync(safeFile(root, voiceScriptPath), 'utf8')
+        const titleText = fs.readFileSync(safeFile(root, `${roundDir}/snapshot/title-and-description.md`), 'utf8')
+        const version = { round: roundNo, script_sha256: sha(scriptText), title_sha256: sha(titleText) }
+        const notice = async result => { try { await recordableNotice({ episode: ep, author: authorName, ...result }) } catch { /* 通知失敗不改 lane 結果 */ } }
+        let projection = null
+        try { projection = recordingProjection(scriptText, titleText) }
+        catch (error) { state.recordable = { status: 'PROJECTION_INVALID', ...version, error: error.message }; persist() }
+        const fixed = projection ? inspectWednesdayFixedUnits({ script: scriptText, contract, podcastDir: root }) : null
+        if (fixed?.issues.length) {
+          state.recordable = { status: 'FIXED_UNIT_BLOCKED', ...version, projection_sha256: projection.sha256, issues: fixed.issues }; persist()
+        } else if (projection && state.recordable?.status === 'DELIVERED' && state.recordable.projection_sha256 === projection.sha256) {
+          // 同一版已交過（同輸入的前一輪）：不重寫、不重發通知。
+        } else if (projection) {
+          const receiptRelative = `${ep}/cowork/staged-notion-sync.json`
+          const receiptPath = safeFile(root, receiptRelative)
+          const existing = fs.existsSync(receiptPath) ? json(receiptPath) : null
+          const delivered = (synced, reused) => {
+            state.recordable = { status: 'DELIVERED', ...version, projection_sha256: projection.sha256, url: synced.page_url, page_id: synced.page_id,
+              readback_sha256: synced.readback_sha256 ?? null, readback_at: synced.readback_at, layout_version: synced.layout_version ?? projection.layout_version,
+              receipt: receiptRelative, basis: 'claude-key-fact-read-accept', reused, delivered_at: new Date().toISOString() }
+            persist()
+          }
+          if (existing && (existing.episode !== ep || existing.projection_sha256 !== projection.sha256)) {
+            const oldLines = new Set(existing.paragraphs ?? [])
+            const changed = projection.paragraphs.filter(line => line !== null && !oldLines.has(line))
+            state.notion_fork = { ...forkSignal(existing, projection, 'recordable'), changed_lines: changed.length, first_changed: changed[0]?.slice(0, 60) ?? null }
+            state.recordable = { status: 'PAGE_FORKED', ...version, projection_sha256: projection.sha256, fork: state.notion_fork }
+            persist()
+            await notice({ status: 'RECORDABLE_PAGE_FORKED', notion_fork: state.notion_fork, next_action: forkNextAction(state.notion_fork) })
+          } else if (existing?.status === 'DELIVERED' && existing.page_id && existing.readback_at) {
+            // 同版頁已由前一輪或人工 staged 交過：不重讀、不重寫；正式採用時仍逐 block 重讀。
+            delivered(existing, true)
+          } else {
+--- L754-757 exact bytes ---
+            if (state.recordable?.status === 'DELIVERED') await notice({ status: 'RECORDABLE_DELIVERED', recordable: state.recordable })
+          }
+        }
+      }
+--- L880-911 exact bytes ---
+    adoptDelivery(root, ep, state.accepted.proposal) // read/check-only for an unchanged adopted set
+    if (candidateContext) {
+      state.status = 'CANDIDATE_REVIEWED'; state.completed_at = new Date().toISOString();
+      state.self_review_source = candidateContext.arm === 'B' ? 'CANDIDATE_SELF_REVIEW_SUPPLIED' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL';
+      persist(); return state
+    }
+    const script = fs.readFileSync(path.join(root, ep, 'draft.md'), 'utf8')
+    const title = fs.readFileSync(path.join(root, ep, 'title-and-description.md'), 'utf8')
+    const projection = recordingProjection(script, title)
+    // An urgent staged sync may have created and read back the same page before
+    // formal acceptance. Reuse its durable intent; syncRecordingNotion still
+    // re-reads every live block and rejects owner edits or source drift.
+    const stagedNotionPath = safeFile(root, `${ep}/cowork/staged-notion-sync.json`)
+    if (!state.notion && fs.existsSync(stagedNotionPath)) {
+      const priorNotion = json(stagedNotionPath)
+      if (priorNotion.episode !== ep || priorNotion.projection_sha256 !== projection.sha256 ||
+          priorNotion.status !== 'DELIVERED' || !priorNotion.page_id || !priorNotion.readback_at) {
+        // F2：本人手上的頁停在較早版本時要有明確訊號；落後的是我們的交付時序，不是主持人。
+        if (priorNotion.projection_sha256 && priorNotion.projection_sha256 !== projection.sha256) {
+          state.notion_fork = forkSignal(priorNotion, projection, 'formal-adoption')
+          state.next_action = forkNextAction(state.notion_fork)
+          persist()
+        }
+        throw Error('NOTION_STAGED_RECEIPT_MISMATCH')
+      }
+      state.notion = priorNotion
+      state.notion_recovered_from = {
+        path: path.relative(root, stagedNotionPath), sha256: fingerprint(root, path.relative(root, stagedNotionPath)),
+      }
+      persist()
+    }
+    requireMarketProjection()
+--- L920-944 exact bytes ---
+    // This is the single recording link for this exact accepted manuscript.
+    // A staged page may exist earlier, but it never receives this final witness.
+    state.recording_version = {
+      url: state.notion.page_url, page_id: state.notion.page_id,
+      script_sha256: sha(script), title_sha256: sha(title),
+      projection_sha256: projection.sha256,
+      readback_sha256: state.notion.readback_sha256,
+      readback_at: state.notion.readback_at,
+      layout_version: state.notion.layout_version ?? 1,
+    }
+    persist()
+    requireMarketProjection()
+    const receiptRelative = `${ep}/cowork/delivery-receipt.json`
+    const previousReceipt = fingerprint(root, receiptRelative)
+    if (previousReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(previousReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+    if (previousReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')
+    const receipt = { episode: ep, checked_at: state.notion.readback_at, status: 'recording_ready', integrator: 'Codex',
+      independent_review: localAuthor ? state.accepted.reviews.filter(p => p.includes('codex-review-')) : state.accepted.reviews,
+      second_read: localAuthor ? state.accepted.reviews.filter(p => p.includes('claude-final-')) : [],
+      review_roles: reviewRoles, script_sha256: sha(script), title_sha256: sha(title),
+      research_sha256: fingerprint(root, `${ep}/cowork/staged/research-pack.md`),
+      checks: { writing_check: 'PASS', recording_ready: 'READY', consumer_status: 'SELF_REVIEWED_DRAFT', notion_full_script_equal: true, notion_blocks: state.notion.managed_ids.length },
+      notion: { page_id: state.notion.page_id, url: state.notion.page_url, status: 'content_readback_verified' },
+      recording_version: state.recording_version,
+      delivery_job: path.relative(root,stateFile), limits: ['圖卡與發布另驗；此回執不宣稱自然排程已驗或Notion狀態欄已改。'] }
+--- L952-993 exact bytes ---
+    // dashboards report a false failure after recovery.
+    delete state.error
+    delete state.next_action
+    delete state.notion_fork
+    state.status = 'DELIVERED'; state.completed_at = new Date().toISOString(); persist()
+    note(`唯一錄音版（${projection.sha256.slice(0, 12)}）：${state.notion.page_url}\npage_id: ${state.notion.page_id}\ndraft source: ${ep}/cowork/staged/broadcast-script.md SHA256 ${sha(script)}\ntitle source: ${ep}/cowork/staged/title-and-description.md SHA256 ${sha(title)}\nreadback_at: ${state.notion.readback_at}\n受管理block IDs與內容識別：${path.relative(root, stateFile)} recording_version；共${state.notion.managed_ids.length} blocks。錄前驗收通過，圖卡與公開發布另驗。`)
+    return state
+  } catch (error) {
+    if (!state) throw error
+    if (error.message === 'DELIVERY_CHILD_PROCESS_ALIVE') {
+      state.status = 'REVIEW_PROCESS_WAITING'
+      state.error = error.message
+      state.next_action = '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。'
+      persist()
+      return state
+    }
+    const reviewerFailure = !state.accepted && !state.awaiting_revision &&
+      (REVIEW_EXECUTION_FAILURES.has(error.message) || error.message === 'DELIVERY_INPUT_CHANGED_DURING_REVIEW' || error.message.startsWith('DELIVERY_SUPPORT_MISSING '))
+    state.status = state.accepted ? 'DELIVERY_REPAIR_REQUIRED'
+      : reviewerFailure ? (state.attempts >= 2 ? 'REPAIR_REQUIRED' : 'REVIEW_RETRY_REQUIRED')
+        : 'WRITING_REVIEW_REQUIRED'
+    state.error = error.message
+    if (!state.accepted && state.attempts >= 2) {
+      const topIssue = state.review_issues?.find(issue => typeof issue === 'string' && issue.trim())
+      state.next_action = `${recordableLead()}${topIssue ? `錄前最先處理：${topIssue}。` : ''}${REVIEW_BUDGET_ACTION}`
+    }
+    else if (reviewerFailure) state.next_action = `${recordableLead()}互審程序未交有效裁決，稿件暫不退修；下一次排程以同版來源重試互審，不叫主筆改稿。`
+    else if (!state.accepted && recordableLead()) state.next_action = `${recordableLead()}${authorName}依互審 issues 修正後重簽當版自審；新版以差異重審，程式下一個 tick 自動接手。`
+    // 已採用版本沒有待答問題；舊輪的問句不能蓋掉交付層的具體訊號（例如 F2 分叉）。
+    if (state.owner_question && !state.accepted) state.next_action = `請本人回答：${state.owner_question}。${state.attempts >= 2 ? REVIEW_BUDGET_ACTION : `由${authorName}依答案整合後重簽當版自審。`}`
+    persist()
+    note(reviewerFailure
+      ? `互審執行失敗：${error.message}。看 ${path.relative(root, jobDir)} 當輪 log；這不是稿件反證，不要求${authorName}改稿。${state.next_action ?? ''}`
+      : `Code交付待修：${error.message}。${state.owner_question && !state.accepted ? `請本人回答：${state.owner_question}。` : ''}${state.notion_fork ? state.next_action : ''}看 ${path.relative(root, jobDir)} 當輪原文反證與log。稿件需改時由${authorName}整合、重簽當版自審；同版不重抓原料。${state.attempts >= 2 && !state.notion_fork ? state.next_action : ''}`)
+    return state
+  } finally {
+    if (guard) {
+      release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
+      if (!candidateContext) reconcile({ podcastDir: root, episode: ep, trigger: 'guard-release' })
+    }
+  }
+}
+
+FILE podcast/tools/lib/podcast-web-session.mjs | NATIVE_CANDIDATE | blob=ae12bdc42bee10b6214e0a45e35e38a983e953ac | bytes=79140 | SHA256=8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092
+Requested complete source ranges L52-118,L165-205,L345-347,L502-574,L636-675,L690-720,L752-756,L822-1130; candidate lines already present on the U3 new side are not repeated.
+--- L57-70 exact bytes ---
+export const WEB_NORMAL_ENABLED_BY_DEFAULT = false
+export const RAW3_FILES = Object.freeze(['broadcast-script.md', 'title-and-description.md', 'candidate-review.md'])
+export const NORMAL_REVISION_CAP = 1
+export const NATIVE_DEPENDENCIES = Object.freeze({
+  D1: 'WAITING_PRIVATE_DRIVE_IDENTITY',
+  D2: 'WAITING_WEB_SOURCE_READ',
+  D3: 'WAITING_RAW3_TRANSPORT',
+})
+export const CANONICAL_BINDING_WAITING = 'WAITING_CANONICAL_LINEAGE_BINDING'
+export const AUTHORITY_BINDING_FILE = 'web-normal-authority-binding.json'
+export const AUTHORITY_BINDING_SCHEMA = 'podcast-web-normal-authority-binding/v2'
+export const LEGACY_AUTHORITY_BINDING_SCHEMA = 'podcast-web-normal-authority-binding/v1'
+export const AUTHORITY_ANCHOR_FILE = 'authority.json'
+export const AUTHORITY_ANCHOR_SCHEMA = 'podcast-web-normal-authority/v2'
+--- L91-118 exact bytes ---
+export const WEB_NORMAL_LINEAGE_SCHEMA = 'podcast-web-normal-lineage/v2'
+export const WEB_NORMAL_CONTEXT_SCHEMA = 'podcast-web-normal-revision-context/v2'
+export const LEGACY_CONTEXT_UNAVAILABLE = 'LEGACY_REVISION_CONTEXT_UNAVAILABLE'
+const AUTHORITY_SCOPE = 'web normal staging budget authority; canonical consumer not enabled'
+const AUTHORITY_BINDING_KEYS = ['schema', 'binding_id', 'podcast_root', 'repo_root', 'repo_identity', 'authority_root', 'approved_by', 'approved_at', 'scope', 'canonical_consumer_enabled']
+const AUTHORITY_ANCHOR_KEYS = ['schema', 'binding_id', 'podcast_root', 'authority_root']
+const LEGACY_RESERVATION_KEYS = ['schema', 'subject_id', 'subject_key', 'authority_binding_id', 'revision', 'parent_digest', 'raw3_digest', 'raw3', 'packet_id', 'observed_at', 'reserving_request_id']
+const RESERVATION_KEYS = ['schema', 'subject_id', 'subject_key', 'authority_binding_id', 'revision', 'parent_digest', 'raw3_digest', 'raw3', 'packet_id', 'context_digest', 'observed_at', 'reserving_request_id']
+const CONTEXT_KEYS = ['schema', 'subject_id', 'subject_key', 'authority_binding_id', 'packet_id', 'core', 'research', 'merge_base', 'prior_adopted', 'writing_brief']
+const PRIOR_ADOPTED_FILES = ['broadcast-script.md', 'title-and-description.md']
+const COMPLETION_EVENTS = new Set(['CANDIDATE_STAGED', 'RESUMED_COMPLETE', 'NOOP_SAME_INTENT'])
+// 這些入口只走原 checker；注入替代 checker／verifier／inspect 或另指 authority 都是繞過，不收。
+const REFUSED_OVERRIDES = ['briefChecker', 'stagedChecker', 'inspect', 'verifySelectionValidation', 'authorityRoot', 'stagingRoot', 'stateBase', 'repoRoot']
+const WRITING_READY_STATES = new Set(['WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED', 'SELF_REVIEWED_DRAFT'])
+const RESEARCH_WAIT_STATES = new Set(['RESEARCH_REQUIRED', 'RESEARCH_REPAIR_REQUIRED'])
+const PREPARE_WAIT_STATES = new Set(['WRITING_PREPARE_REQUIRED', 'WRITING_BINDING_BLOCKED'])
+const PROTECTED_STATES = new Set(['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED', 'INBOX_TRANSACTION_BLOCKED', 'SKIPPED'])
+const MODULE_REPO_ROOT = path.resolve(import.meta.dirname, '../../..')
+const SHA_RE = /^[a-f0-9]{64}$/u
+const CLAIMS = Object.freeze({ accepted: false, adopted: false, ready: false, recording_ready: false, canonical: false, published: false })
+
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const stableSha = value => sha(Buffer.from(JSON.stringify(value), 'utf8'))
+const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+
+export class WebSessionError extends Error {
+  constructor(code, detail = '') { super(detail ? `${code} ${detail}` : code); this.name = 'WebSessionError'; this.code = code }
+}
+--- L165-205 exact bytes ---
+function stagingDir(stagingRoot, relativeParts) {
+  let current = stagingRoot
+  for (const part of relativeParts) {
+    if (!part || part === '.' || part === '..' || part.includes('/') || part.includes('\\')) fail('STAGING_UNSAFE_PATH', relativeParts.join('/'))
+    current = path.join(current, part)
+    try { fs.mkdirSync(current, { mode: 0o700 }) } catch (error) { if (error.code !== 'EEXIST') throw error }
+    const stat = fs.lstatSync(current)
+    if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', current)
+  }
+  return current
+}
+
+function readRegularIn(root, file) {
+  const stat = fs.lstatSync(file)
+  if (stat.isSymbolicLink() || !stat.isFile() || !within(root, fs.realpathSync(file))) fail('STAGING_UNSAFE_PATH', file)
+  return fs.readFileSync(file)
+}
+
+// 不可變寫入：O_EXCL 建檔＋fsync；已存在時 bytes 必須逐位元相同，否則保留現場 fail closed。
+function writeOnce(file, bytes) {
+  try {
+    const fd = fs.openSync(file, 'wx', 0o600)
+    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+    return 'written'
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error
+    const stat = fs.lstatSync(file)
+    if (stat.isSymbolicLink() || !stat.isFile() || !fs.readFileSync(file).equals(bytes)) fail('FOREIGN_MUTATION_PRESERVED', file)
+    return 'existing'
+  }
+}
+
+function appendJournal(dir, event) {
+  const file = path.join(dir, 'journal.jsonl')
+  try { const stat = fs.lstatSync(file); if (stat.isSymbolicLink() || !stat.isFile()) fail('STAGING_UNSAFE_PATH', file) }
+  catch (error) { if (error instanceof WebSessionError || error.code !== 'ENOENT') throw error }
+  fs.appendFileSync(file, `${JSON.stringify({ ...event, at: new Date().toISOString() })}\n`, { mode: 0o600 })
+}
+
+// ---- read-only source inspection ----
+
+--- L345-347 exact bytes ---
+const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) &&
+  JSON.stringify(Object.keys(value)) === JSON.stringify(keys)
+
+--- L502-512 exact bytes ---
+function packetFiles(core) {
+  const seen = new Map()
+  const add = item => { if (item && !seen.has(item.path)) seen.set(item.path, { path: item.path, sha256: item.sha256, bytes: item.bytes }) }
+  add(core.research_brief); add(core.writing_brief); add(core.source_freeze)
+  if (core.method_manifest) { add(core.method_manifest); for (const input of core.method_manifest.inputs) add(input) }
+  for (const item of core.research_stage) add(item)
+  for (const item of core.sources) add(item)
+  return [...seen.values()].sort((a, b) => a.path.localeCompare(b.path, 'en'))
+}
+
+export function webNormalPacketId(core) {
+--- L520-522 exact bytes ---
+  const source = inspectWebNormalSource({ podcastDir: root, ...options })
+  if (source.status !== 'SOURCE_READY') return { ...source, writes: 0 }
+  // packet 也是輸出：未具固定 authority 前零寫入。
+--- L543-545 exact bytes ---
+  }
+  const manifest = {
+    schema: WEB_NORMAL_PACKET_SCHEMA, packet_id: packetId, staging_only: true,
+--- L553-574 exact bytes ---
+
+// 從 staging root 讀回 packet：manifest 自證 packet_id，所有副本逐件 SHA／bytes readback。
+export function readWebNormalPacket({ stagingRoot, episode, packetId }) {
+  if (!SHA_RE.test(String(packetId ?? ''))) fail('PACKET_ID_INVALID', String(packetId))
+  const dir = path.join(stagingRoot, episode, 'packets', packetId)
+  let manifest
+  try { manifest = JSON.parse(readRegularIn(stagingRoot, path.join(dir, 'manifest.json'))) }
+  catch (error) { if (error instanceof WebSessionError) throw error; fail('PACKET_NOT_FOUND', `${episode}/${packetId}`) }
+  if (manifest.schema !== WEB_NORMAL_PACKET_SCHEMA || manifest.packet_id !== packetId || webNormalPacketId(manifest.core) !== packetId ||
+      manifest.core?.episode !== episode) fail('PACKET_MANIFEST_DRIFT', packetId)
+  const expected = packetFiles(manifest.core)
+  if (JSON.stringify(expected.map(({ path: p, sha256, bytes }) => [p, sha256, bytes])) !==
+      JSON.stringify(manifest.files.map(({ path: p, sha256, bytes }) => [p, sha256, bytes]))) fail('PACKET_MANIFEST_DRIFT', 'file list')
+  for (const item of manifest.files) {
+    const bytes = readRegularIn(stagingRoot, path.join(dir, ...item.packet_path.split('/')))
+    if (sha(bytes) !== item.sha256 || bytes.length !== item.bytes) fail('PACKET_READBACK_MISMATCH', item.path)
+  }
+  return manifest
+}
+
+// ---- raw3 + self-review ----
+
+--- L636-675 exact bytes ---
+export function normalSubject({ episode, airDate, slotType }) {
+  const key = `normal-author:${episode}:${airDate}:${slotType}`
+  return { key, id: sha(Buffer.from(key, 'utf8')) }
+}
+
+function lineagePaths(authorityRoot, subject, episode, create = true) {
+  if (!create) {
+    const dir = path.join(authorityRoot, episode, 'normal-lineage', subject.id)
+    return { dir, reservations: path.join(dir, 'reservations'), revisions: path.join(dir, 'revisions') }
+  }
+  const dir = stagingDir(authorityRoot, [episode, 'normal-lineage', subject.id])
+  return { dir, reservations: stagingDir(dir, ['reservations']), revisions: stagingDir(dir, ['revisions']) }
+}
+
+function readJsonIfPresent(root, file) {
+  try { fs.lstatSync(file) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  try { return JSON.parse(readRegularIn(root, file)) }
+  catch (error) { if (error instanceof WebSessionError) throw error; fail('LINEAGE_UNREADABLE_PRESERVED', file) }
+}
+
+function realDirectory(file) {
+  const stat = fs.lstatSync(file)
+  if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', file)
+}
+
+function onlyEntries(dir, allowed) {
+  if (!lexists(dir)) return []
+  realDirectory(dir)
+  const names = fs.readdirSync(dir).sort()
+  for (const name of names) if (!allowed(name)) fail('LINEAGE_FOREIGN_ENTRY_PRESERVED', path.join(dir, name))
+  return names
+}
+
+function subjectDocument(subject, identity) {
+  return { schema: WEB_NORMAL_LINEAGE_SCHEMA, subject_key: subject.key, subject_id: subject.id,
+    episode: identity.episode, air_date: identity.air_date, slot_type: identity.slot_type, authority_binding_id: identity.authority_binding_id,
+    cap: { revisions: ['r0', 'r1'], max_revision: NORMAL_REVISION_CAP, rule: 'r0 then one exact-parent r1; r2 rejected' },
+    budget_scope: 'single fixed authority lineage shared with any future canonical consumer; output roots hold copies only; not a canonical allowance',
+    canonical_binding: CANONICAL_BINDING_WAITING }
+}
+--- L690-720 exact bytes ---
+function raw3Metadata(raw3) {
+  return Array.isArray(raw3) && raw3.length === RAW3_FILES.length && raw3.every((item, index) =>
+    exactKeys(item, ['name', 'sha256', 'bytes']) && item.name === RAW3_FILES[index] && SHA_RE.test(item.sha256) && Number.isInteger(item.bytes) && item.bytes > 0)
+}
+
+// reservation 原件：exact key／順序／序列化 bytes、raw3 metadata 自證 digest、r0 parent=null、r1 parent=r0。
+// v1（無 context_digest）只辨識、不認證：標 legacy，保留原 cap／bytes，由呼叫端回 LEGACY_REVISION_CONTEXT_UNAVAILABLE。
+function loadReservations(root, paths, subject, identity) {
+  const found = [], bytes = []
+  let legacy = false
+  for (const name of onlyEntries(paths.reservations, name => /^r[01]\.json$/u.test(name) || (name.startsWith('.') && name.endsWith('.tmp')))) {
+    if (name.startsWith('.')) continue
+    const file = path.join(paths.reservations, name)
+    const value = readJsonIfPresent(root, file)
+    const raw = readRegularIn(root, file)
+    if (value?.schema === WEB_NORMAL_STAGING_SCHEMA) {
+      if (!exactKeys(value, LEGACY_RESERVATION_KEYS) || `r${value.revision}.json` !== name) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', name)
+      legacy = true; found[value.revision] = value; bytes[value.revision] = raw
+      continue
+    }
+    if (!exactKeys(value, RESERVATION_KEYS) || !raw.equals(jsonBytes(value)) || value.schema !== WEB_NORMAL_LINEAGE_SCHEMA ||
+        value.subject_id !== subject.id || value.subject_key !== subject.key || value.authority_binding_id !== identity.authority_binding_id ||
+        `r${value.revision}.json` !== name || !SHA_RE.test(value.raw3_digest ?? '') || !raw3Metadata(value.raw3) ||
+        stableSha(value.raw3.map(item => [item.name, item.sha256, item.bytes])) !== value.raw3_digest ||
+        !SHA_RE.test(value.packet_id ?? '') || !SHA_RE.test(value.context_digest ?? '') || !Number.isFinite(Date.parse(value.observed_at)) ||
+        !(value.reserving_request_id === null || typeof value.reserving_request_id === 'string')) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', name)
+    found[value.revision] = value; bytes[value.revision] = raw
+  }
+  if (found[0] && found[0].parent_digest !== null) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', 'r0 parent')
+  if (found[1] && (!found[0] || found[1].parent_digest !== found[0].raw3_digest)) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', 'r1 parent')
+  return { found, bytes, legacy }
+--- L752-756 exact bytes ---
+function writeRevisionContext(paths, context) {
+  const blobs = stagingDir(paths.dir, ['blobs'])
+  for (const bytes of [context.research, context.mergeBase, context.writingBrief].filter(Boolean)) writeOnce(path.join(blobs, sha(bytes)), bytes)
+  writeOnce(path.join(stagingDir(paths.dir, ['contexts']), `${context.digest}.json`), context.bytes)
+}
+--- L822-930 exact bytes ---
+function readJournal(root, dir) {
+  const file = path.join(dir, 'journal.jsonl')
+  if (!lexists(file)) return []
+  const text = readRegularIn(root, file).toString('utf8')
+  const lines = text.split('\n')
+  const tail = lines.pop()
+  const events = lines.map(line => { try { return JSON.parse(line) } catch { fail('LINEAGE_UNREADABLE_PRESERVED', file) } })
+  if (tail) { try { events.push(JSON.parse(tail)) } catch { /* crash 半行保留不解讀 */ } }
+  return events
+}
+
+// 同一唯讀驗證器：retry、r1 前置、readback、plan 都走這裡。每個 v2 reservation 先驗自己綁的 context；
+// 完成（receipt 存在、journal 記完成、或已有 r1）的 revision 以 raw3＋context＋reservation 經唯一生成器
+// 逐 byte 重建 merged／envelope／receipt 比對；未完成的只驗已落地 raw，其餘由 writeOnce 續接比對。
+function validateLineage(root, paths, subject, identity) {
+  const state = { reservations: [], completed: [false, false], receipts: [], reservationBytes: [], contexts: [], journal: [], legacy: false }
+  if (!lexists(paths.dir)) return state
+  onlyEntries(paths.dir, name => ['subject.json', 'reservations', 'revisions', 'contexts', 'blobs', 'journal.jsonl'].includes(name))
+  onlyEntries(path.join(paths.dir, 'contexts'), name => /^[a-f0-9]{64}\.json$/u.test(name))
+  onlyEntries(path.join(paths.dir, 'blobs'), name => SHA_RE.test(name))
+  const subjectFile = path.join(paths.dir, 'subject.json')
+  const subjectPresent = lexists(subjectFile)
+  state.journal = readJournal(root, paths.dir)
+  const { found, bytes, legacy } = loadReservations(root, paths, subject, identity)
+  const subjectBytes = subjectPresent ? readRegularIn(root, subjectFile) : null
+  let subjectLegacy = false
+  if (subjectBytes && !subjectBytes.equals(jsonBytes(subjectDocument(subject, identity)))) {
+    try { subjectLegacy = JSON.parse(subjectBytes)?.schema === WEB_NORMAL_STAGING_SCHEMA } catch { subjectLegacy = false }
+    if (!subjectLegacy) fail('LINEAGE_SUBJECT_INVALID_PRESERVED', subjectFile)
+  }
+  if (legacy || subjectLegacy) {
+    // v1 原件沒有可認證的歷史 context：不重建、不改寫、不遷移，只回報已用 cap。
+    return { ...state, legacy: true, reservations: found, reservationBytes: bytes }
+  }
+  if (found.some(Boolean) && !subjectPresent) fail('LINEAGE_SUBJECT_MISSING_PRESERVED', subjectFile)
+  onlyEntries(paths.revisions, name => /^r[01]$/u.test(name) && Boolean(found[Number(name.slice(1))]))
+  for (const reservation of found.filter(Boolean)) {
+    state.contexts[reservation.revision] = loadRevisionContext(root, paths, reservation, subject, identity)
+  }
+  for (const reservation of found.filter(Boolean)) {
+    const n = reservation.revision
+    const dir = path.join(paths.revisions, `r${n}`)
+    onlyEntries(dir, name => ['raw', 'derived', 'receipt.json'].includes(name))
+    onlyEntries(path.join(dir, 'raw'), name => RAW3_FILES.includes(name))
+    onlyEntries(path.join(dir, 'derived'), name => ['review.merged.md', 'envelope.json'].includes(name))
+    const receiptFile = path.join(dir, 'receipt.json')
+    const finished = lexists(receiptFile) || Boolean(n === 0 && found[1]) ||
+      state.journal.some(event => COMPLETION_EVENTS.has(event?.event) && event.revision === n)
+    const raw = {}
+    for (const item of reservation.raw3) {
+      const file = path.join(dir, 'raw', item.name)
+      if (!lexists(file)) { if (finished) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/raw/${item.name}`); continue }
+      const back = readRegularIn(root, file)
+      if (sha(back) !== item.sha256 || back.length !== item.bytes) fail('RAW3_READBACK_MISMATCH', `r${n}/${item.name}`)
+      raw[item.name] = back
+    }
+    if (!finished) continue
+    const derived = {}
+    for (const name of ['envelope.json', 'review.merged.md']) {
+      const file = path.join(dir, 'derived', name)
+      if (!lexists(file)) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/derived/${name}`)
+      derived[name] = readRegularIn(root, file)
+    }
+    if (!lexists(receiptFile)) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/receipt.json`)
+    let rebuilt
+    try { rebuilt = buildRevisionDerived({ raw, context: state.contexts[n], reservation }) }
+    catch (error) { if (!(error instanceof WebSessionError)) throw error; fail('LINEAGE_DERIVED_INVALID_PRESERVED', `r${n} 無法由 raw3＋context 重建：${error.message}`) }
+    if (!derived['review.merged.md'].equals(rebuilt.mergedBytes)) fail('LINEAGE_DERIVED_INVALID_PRESERVED', `r${n}/derived/review.merged.md`)
+    if (!derived['envelope.json'].equals(rebuilt.envelopeBytes)) fail('LINEAGE_DERIVED_INVALID_PRESERVED', `r${n}/derived/envelope.json`)
+    const expected = jsonBytes(receiptDocument(reservation, { reservationSha: sha(bytes[n]),
+      envelopeSha: sha(rebuilt.envelopeBytes), mergedSha: sha(rebuilt.mergedBytes) }))
+    if (!readRegularIn(root, receiptFile).equals(expected)) fail('LINEAGE_RECEIPT_INVALID_PRESERVED', `r${n}/receipt.json`)
+    state.completed[n] = true
+    state.receipts[n] = JSON.parse(expected)
+  }
+  state.reservations = found
+  state.reservationBytes = bytes
+  return state
+}
+
+function writeSubject(paths, subject, identity) {
+  // validateLineage 已核既有 subject 的 exact bytes；這裡只在缺檔時 O_EXCL 建立，存在者 writeOnce 再比一次。
+  writeOnce(path.join(paths.dir, 'subject.json'), jsonBytes(subjectDocument(subject, identity)))
+}
+
+function completeRevision({ authorityRoot, paths, reservation, raw, derived, faults }) {
+  const dir = stagingDir(paths.revisions, [`r${reservation.revision}`])
+  const rawDir = stagingDir(dir, ['raw'])
+  for (const name of RAW3_FILES) {
+    writeOnce(path.join(rawDir, name), raw[name])
+    faults?.(`raw:${name}`)
+  }
+  for (const name of RAW3_FILES) {
+    const back = readRegularIn(authorityRoot, path.join(rawDir, name))
+    const expected = reservation.raw3.find(item => item.name === name)
+    if (sha(back) !== expected.sha256 || back.length !== expected.bytes) fail('RAW3_READBACK_MISMATCH', name)
+  }
+  const derivedDir = stagingDir(dir, ['derived'])
+  const { mergedBytes, envelopeBytes } = derived
+  writeOnce(path.join(derivedDir, 'review.merged.md'), mergedBytes)
+  writeOnce(path.join(derivedDir, 'envelope.json'), envelopeBytes)
+  faults?.('derived')
+  const receipt = receiptDocument(reservation, {
+    reservationSha: sha(readRegularIn(authorityRoot, path.join(paths.reservations, `r${reservation.revision}.json`))),
+    envelopeSha: sha(envelopeBytes), mergedSha: sha(mergedBytes) })
+  writeOnce(path.join(dir, 'receipt.json'), jsonBytes(receipt))
+  faults?.('receipt')
+  return receipt
+}
+--- L938-943 exact bytes ---
+  const refused = refuseOverrides(overrides)
+  if (refused) return { ...refused, writes: 0 }
+  const root = fs.realpathSync(path.resolve(podcastDir))
+  const source = inspectWebNormalSource({ podcastDir: root, now, mode, actor, replay })
+  if (source.status !== 'SOURCE_READY') return { ...source, writes: 0 }
+  // 額度 namespace 只有固定 authority；缺 binding 在 packet 讀取、journal、reservation 之前回 WAITING。
+--- L951-969 exact bytes ---
+    native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
+  // 1. packet 必須是本 output root 內、與現行來源同版的那一份；舊包不消耗額度。packet 只是副本。
+  let packet
+  try { packet = readWebNormalPacket({ stagingRoot, episode: core.episode, packetId }) }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+  // 2. 先正規化 raw3 並識別 exact-intent winner。既有 reservation 必須先由
+  // validateLineage 綁回 immutable historical context；只有新 reservation 才用現行 source。
+  // 這保留所有新請求的 current-source integrity gate，同時避免合法的 historical receipt
+  // 在研究更新後被錯拿 current research 驗證。
+  let raw
+  try { raw = normalizeRaw3(raw3) }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+  const digest = raw3Digest(raw)
+  const paths = lineagePaths(authority.root, subject, core.episode, false)
+  const validate = () => validateLineage(authority.root, paths, subject, identity)
+  let state
+  try { state = validate() }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+  // v1 lineage 沒有可認證的歷史 context：保留原 cap／bytes，不 NOOP、不續接、不再 reserve。
+--- L977-1019 exact bytes ---
+  // 3. 同一 logical intent（同 bytes）不論 request ID 都是同一 revision；但 parent 仍須 exact（r0=null、r1=r0），
+  //    錯／null／舊 parent 即使 bytes 相同也拒絕，不以 NOOP 或續接繞過 CAS。
+  const sameIndex = reservations.findIndex(item => item?.raw3_digest === digest)
+  let reservation = sameIndex >= 0 ? reservations[sameIndex] : null
+  let target
+  if (reservation) {
+    target = reservation.revision
+    const expectedParent = target === 0 ? null : reservations[0].raw3_digest
+    if (parentDigest !== expectedParent) {
+      return reject(target === 0 || parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT',
+        `同一原件 r${target} 的 parent 必須 exact 為 ${expectedParent}；同 bytes 重送不略過 CAS`)
+    }
+    if (reservation.packet_id !== packetId) {
+      return reject(state.completed[target] ? 'STALE_PACKET' : 'REJECTED_PACKET_MISMATCH', '同一原件已綁另一 packet；不重綁')
+    }
+    if (state.completed[target]) return noopResult(state, target)
+  } else if (!reservations[0]) {
+    if (packetId !== webNormalPacketId(core)) return reject('STALE_PACKET', `packet ${packetId} 不是現行來源版本 ${webNormalPacketId(core)}`)
+    if (parentDigest !== null) return reject('REJECTED_WRONG_PARENT', 'r0 不得帶 parent')
+    target = 0
+  } else if (!reservations[1]) {
+    if (!state.completed[0]) return reject('RESERVATION_INCOMPLETE_RESUME_REQUIRED', 'r0 reservation 未完成；以同一 r0 原件續接，不能改送新內容')
+    if (parentDigest !== reservations[0].raw3_digest) return reject(parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT', `r1 parent 必須 exact 等於 r0 ${reservations[0].raw3_digest}`)
+    target = 1
+  } else return reject('REJECTED_REVISION_CAP', 'normal lineage 已用 r0＋r1；r2 拒絕，新 ID／session／packet／content／output root 不重設')
+  if (!reservation && packetId !== webNormalPacketId(core)) {
+    return reject('STALE_PACKET', `packet ${packetId} 不是現行來源版本 ${webNormalPacketId(core)}`)
+  }
+  // 4. context：續接既有 reservation 只用它自己保存的 context；新 reservation 才從現行真來源擷取。
+  let context = reservation ? state.contexts[target] : null
+  if (!context) {
+    try { context = captureRevisionContext({ root, core, packetId, subject, identity }) }
+    catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+  }
+  const draft = reservation ?? { subject_id: subject.id, revision: target, observed_at: now.toISOString(), reserving_request_id: requestId }
+  let derived
+  try { derived = buildRevisionDerived({ raw, context, reservation: draft }) }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+  if (Object.hasOwn(derived.completed.selfReview, 'voice_revision')) {
+    return reject('GAP_VOICE_REVISION_UNSUPPORTED', 'voice-only revision 需在同集 cowork/ 內比對原稿；staging 不寫 podcast root')
+  }
+  // 真 consumer preflight：context 綁定的 writing brief、research 歷史 bytes、合併後 review 走 checkStagedContent。
+  const briefBytes = context.writingBrief
+--- L1036-1039 exact bytes ---
+      revision: target, parent_digest: target === 0 ? null : reservations[0].raw3_digest, raw3_digest: digest,
+      raw3: RAW3_FILES.map(name => ({ name, sha256: sha(raw[name]), bytes: raw[name].length })),
+      packet_id: packetId, context_digest: context.digest, observed_at: draft.observed_at, reserving_request_id: requestId,
+    }
+--- L1058-1063 exact bytes ---
+    catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+    if (state.completed[target]) return noopResult(state, target)
+    reservation = state.reservations[target]
+    // 勝者 reservation＋其 context 重新生成：不沿用本呼叫者的 observed_at、request 或現行 research／staged／review。
+    try { derived = buildRevisionDerived({ raw, context: state.contexts[target], reservation }) }
+    catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+--- L1077-1130 exact bytes ---
+  }
+}
+
+// ---- lineage readback / cutover planning ----
+
+// readback 只認固定 authority；同一驗證器，任何完成後漂移都 throw 具名錯誤（原件保留）。
+export function readNormalLineage({ podcastDir, episode, airDate, slotType }) {
+  const subject = normalSubject({ episode, airDate, slotType })
+  const authority = resolveLineageAuthority({ podcastDir })
+  const empty = { subject_id: subject.id, subject_key: subject.key, reservations: [], receipts: [], journal: [] }
+  if (authority.status !== 'AUTHORITY_BOUND') return { ...empty, status: authority.status, errors: authority.errors }
+  const identity = { episode, air_date: airDate, slot_type: slotType, authority_binding_id: authority.binding_id }
+  const state = validateLineage(authority.root, lineagePaths(authority.root, subject, episode, false), subject, identity)
+  if (state.legacy) {
+    return { ...empty, status: LEGACY_CONTEXT_UNAVAILABLE, authority_root: authority.root, authority_binding_id: authority.binding_id,
+      reservations: state.reservations.filter(Boolean), journal: state.journal,
+      errors: ['v1 lineage 沒有可認證 revision context；原 cap／bytes 保留，不承認為 LINEAGE_READ、不遷移'] }
+  }
+  return { ...empty, status: 'LINEAGE_READ', authority_root: authority.root, authority_binding_id: authority.binding_id,
+    reservations: state.reservations.filter(Boolean), receipts: state.receipts.filter(Boolean),
+    completed: state.completed, journal: state.journal }
+}
+
+// 切換規劃從固定 authority 讀共同 0→1 上限；不靠 caller 列 root。列出的 output root 若自帶舊式
+// per-root lineage 就是第二個 counter，直接拒絕。本票沒有 canonical consumer：結果永遠是具名 WAITING。
+export function planCanonicalCutover({ podcastDir, stagingRoots = [], episode, airDate, slotType }) {
+  const subject = normalSubject({ episode, airDate, slotType })
+  const base = { subject_id: subject.id, subject_key: subject.key, canonical_consumer_enabled: false, claims: { ...CLAIMS } }
+  const authority = resolveLineageAuthority({ podcastDir })
+  if (authority.status !== 'AUTHORITY_BOUND') return { ...base, status: authority.status, errors: authority.errors }
+  const foreign = stagingRoots.filter(root => lexists(path.join(root, episode, 'normal-lineage')))
+  if (foreign.length) return { ...base, status: 'REJECTED_SECOND_COUNTER', roots: foreign, authority_root: authority.root,
+    errors: ['output root 內另有 normal lineage；切換不得初始化或承認第二個 counter'] }
+  let lineage
+  try { lineage = readNormalLineage({ podcastDir, episode, airDate, slotType }) }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return { ...base, status: error.code, authority_root: authority.root, errors: [error.message] } }
+  if (lineage.status === LEGACY_CONTEXT_UNAVAILABLE) {
+    const used = lineage.reservations.length ? lineage.reservations.at(-1).revision : null
+    return { ...base, status: LEGACY_CONTEXT_UNAVAILABLE, authority_root: authority.root,
+      shared_cap: { max_revision: NORMAL_REVISION_CAP, reserved_through: used, remaining_revisions: used === null ? null : NORMAL_REVISION_CAP - used },
+      errors: lineage.errors }
+  }
+  if (!lineage.reservations.length) return { ...base, status: 'WAITING_CANDIDATE_LINEAGE', authority_root: authority.root, errors: [] }
+  const last = lineage.reservations.at(-1).revision
+  return {
+    ...base, status: CANONICAL_BINDING_WAITING, authority_root: authority.root, authority_binding_id: authority.binding_id,
+    shared_cap: { max_revision: NORMAL_REVISION_CAP, reserved_through: last, remaining_revisions: NORMAL_REVISION_CAP - last },
+    reservation_digests: lineage.reservations.map(item => ({ revision: item.revision, raw3_digest: item.raw3_digest, parent_digest: item.parent_digest })),
+    receipt_sha256: lineage.receipts.map(item => ({ revision: item.revision, sha256: sha(jsonBytes(item)) })),
+    requirement: '未來 canonical consumer 必須逐位元匯入同一 authority／subject／reservation／receipt 並共用此 0→1 上限；不可複製 raw 後另起額度。',
+    errors: ['canonical lineage binding 證據不存在；本票不啟用 canonical consumer'],
+  }
+}
+
+
+FILE podcast/tools/lib/notion-recording-delivery.mjs | UNCHANGED_SEED_READONLY | blob=e849157f6315ab6b5add0dfd450cbacfe2c73a2a | bytes=10107 | SHA256=8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17
+Requested complete source ranges L56-132; candidate lines already present on the U3 new side are not repeated.
+--- L56-132 exact bytes ---
+async function children(client, pageId) {
+  const results = []
+  let cursor
+  do {
+    const response = await client.call('API_get_block_children', { block_id: pageId, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) })
+    results.push(...response.results)
+    cursor = response.has_more ? response.next_cursor : null
+  } while (cursor)
+  return results
+}
+
+// No automatic overwrite of an existing or owner-edited page. A partially-created
+// page resumes by exact prefix readback, including a lost append response.
+export async function syncRecordingNotion({ client, episode, projection, prior = null, save, sourceVersion = null, databaseId = '2f241c31-5276-80b9-aacb-dec0a438b0a8' }) {
+  if (projection.episode !== episode) throw Error('NOTION_PROJECTION_EPISODE_MISMATCH')
+  if (sourceVersion && (!/^[a-f0-9]{64}$/u.test(sourceVersion.script_sha256 ?? '') || !/^[a-f0-9]{64}$/u.test(sourceVersion.title_sha256 ?? ''))) throw Error('NOTION_SOURCE_VERSION_INVALID')
+  if (prior?.source_version && sourceVersion && JSON.stringify(prior.source_version) !== JSON.stringify(sourceVersion)) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')
+  let state = prior ? structuredClone(prior) : { episode, projection_sha256: projection.sha256, status: 'PENDING' }
+  if (state.episode !== episode || state.projection_sha256 !== projection.sha256) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')
+  if (!state.page_id && state.status === 'CREATING') throw Error('NOTION_CREATE_UNCERTAIN_RECONCILE_REQUIRED')
+  if (!state.page_id) {
+    const matches = []
+    let cursor
+    do {
+      const result = await client.call('API_post_search', { query: `EP.${Number(episode.slice(2))}`, filter: { property: 'object', value: 'page' }, ...(cursor ? { start_cursor: cursor } : {}) })
+      matches.push(...result.results.filter(p => new RegExp(`^EP[.\\s]*${Number(episode.slice(2))}(?:[^0-9]|$)`, 'iu').test(pageTitle(p))))
+      cursor = result.has_more ? result.next_cursor : null
+    } while (cursor)
+    if (matches.length) throw Error('NOTION_EXISTING_PAGE_REVIEW_REQUIRED')
+    // Persist intent before external mutation. A lost create response must not cause
+    // duplicate pages: the next run's search will stop for an explicit reconciliation.
+    state.status = 'CREATING'; await save(state)
+    const database = await client.call('API_retrieve_a_database', { database_id: databaseId })
+    const dataSourceId = database.data_sources?.[0]?.id
+    const schema = dataSourceId ? await client.call('API_retrieve_a_data_source', { data_source_id: dataSourceId }) : database
+    const titleKey = Object.entries(schema.properties ?? {}).find(([, p]) => p.type === 'title')?.[0]
+    if (!titleKey) throw Error('NOTION_TITLE_PROPERTY_MISSING')
+    const page = await client.call('API_post_page', {
+      parent: dataSourceId ? { type: 'data_source_id', data_source_id: dataSourceId } : { database_id: databaseId },
+      properties: { [titleKey]: { title: [{ text: { content: projection.title } }] } },
+    })
+    state = { ...state, parent_id: dataSourceId ?? databaseId, page_id: page.id, page_url: page.url, status: 'APPENDING', managed_ids: [], paragraphs: [] }
+    await save(state)
+  }
+  const page = await client.call('API_retrieve_a_page', { page_id: state.page_id })
+  const parent = page.parent?.database_id ?? page.parent?.data_source_id
+  if (pageTitle(page) !== projection.title || page.archived || page.in_trash || key(parent) !== key(state.parent_id ?? databaseId)) throw Error('NOTION_OWNER_EDIT_OR_PAGE_STATE')
+  let blocks = await children(client, state.page_id)
+  const actual = blocks.map(blockText)
+  const matches = (block, i) => validBlock(block) && blockText(block) === projection.paragraphs[i]
+    && (projection.layout_version !== 2 || block.type === projection.blocks[i].type)
+  if (actual.length > projection.paragraphs.length || blocks.some((b, i) => !matches(b, i))) throw Error('NOTION_OWNER_EDIT_PRESERVED')
+  if ((state.managed_ids ?? []).some((id, i) => key(blocks[i]?.id) !== key(id))) throw Error('NOTION_MANAGED_BLOCKS_CHANGED')
+  if (state.status === 'DELIVERED' && actual.length !== projection.paragraphs.length) throw Error('NOTION_OWNER_EDIT_PRESERVED')
+  // A shorter page can only be resumed when all previously acknowledged blocks exist.
+  if (actual.length < (state.paragraphs?.length ?? 0)) throw Error('NOTION_OWNER_EDIT_PRESERVED')
+  while (blocks.length < projection.paragraphs.length) {
+    const start = blocks.length
+    const next = projection.layout_version === 2
+      ? projection.blocks.slice(start, start + 80)
+      : projection.paragraphs.slice(start, start + 80).map(text => ({ text, type: text === null ? 'divider' : 'paragraph' }))
+    await client.call('API_patch_block_children', { block_id: state.page_id, children: next.map(notionBlock) })
+    blocks = await children(client, state.page_id)
+    const texts = blocks.map(blockText)
+    if (blocks.length !== Math.min(start + 80, projection.paragraphs.length) || blocks.some((b, i) => !matches(b, i)) || texts.some((s, i) => s !== projection.paragraphs[i])) throw Error('NOTION_READBACK_MISMATCH')
+    state = { ...state, status: 'APPENDING', managed_ids: blocks.map(b => b.id), paragraphs: texts }
+    await save(state)
+  }
+  const finalPage = await client.call('API_retrieve_a_page', { page_id: state.page_id })
+  const finalBlocks = await children(client, state.page_id)
+  if (pageTitle(finalPage) !== projection.title || finalPage.archived || finalPage.in_trash || key(finalPage.parent?.database_id ?? finalPage.parent?.data_source_id) !== key(state.parent_id ?? databaseId) || finalBlocks.length !== projection.paragraphs.length || finalBlocks.some((b, i) => !matches(b, i))) throw Error('NOTION_FINAL_READBACK_MISMATCH')
+  state = { ...state, ...(sourceVersion ? { source_version: sourceVersion } : {}), status: 'DELIVERED', managed_ids: finalBlocks.map(b => b.id), paragraphs: projection.paragraphs,
+    layout_version: projection.layout_version, readback_at: new Date().toISOString(),
+    readback_sha256: readbackDigest(finalBlocks) }
+  await save(state)
+  return state
+}
+
+FILE podcast/tools/lib/notion-stdio-client.mjs | UNCHANGED_SEED_READONLY | blob=964a34ca26178455cb1cf0ee8f700adcfe9d5e35 | bytes=3068 | SHA256=5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a
+Requested complete source ranges L29-48; candidate lines already present on the U3 new side are not repeated.
+--- L29-48 exact bytes ---
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const key = ++id
+    const timer = setTimeout(() => { pending.delete(key); reject(Error('NOTION_MCP_TIMEOUT')) }, timeoutMs)
+    pending.set(key, { resolve, reject, timer })
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: key, method, params }) + '\n')
+  })
+  try {
+    await request('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'podcast-delivery', version: '1' } })
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n')
+    const { tools } = await request('tools/list', {})
+    return {
+      close,
+      async call(name, args) {
+        const actual = tools.find(t => t.name.replaceAll('-', '_') === name)?.name
+        if (!actual) throw Error(`NOTION_MCP_TOOL_MISSING ${name}`)
+        const result = await request('tools/call', { name: actual, arguments: args })
+        if (result.isError) throw Error(`NOTION_MCP_TOOL_FAILED ${name}`)
+        const raw = result.content?.filter(c => c.type === 'text').map(c => c.text).join('\n')
+        let value; try { value = JSON.parse(raw) } catch { throw Error(`NOTION_MCP_INVALID_RESULT ${name}`) }
+        if (value.object === 'error' || value.status >= 400) throw Error(`NOTION_API_ERROR ${name} code=${value.code ?? value.status}`)
+
+FILE podcast/tools/lib/calendar-source-binding.mjs | UNCHANGED_SEED_READONLY | blob=efc06c5319f3801504dc9dac3f2c911b509af1be | bytes=34204 | SHA256=4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f
+Requested complete source ranges L23-28,L225-228; candidate lines already present on the U3 new side are not repeated.
+--- L23-28 exact bytes ---
+export class CalendarSourceBindingError extends Error {
+  constructor(code, message, options = {}) { super(message, options); this.name = 'CalendarSourceBindingError'; this.code = code; this.critical = true }
+}
+const fail = (code, message, cause) => { throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause }) }
+function boundary(code, effect) { try { return effect() } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail(code, error?.message || String(error), error) } }
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+--- L225-228 exact bytes ---
+function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}
+export function refreshCalendarSourceBinding({podcastDir,handle,requiredRange=null}){const p=provenance(podcastDir,handle);return readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange})}
+export function consumeCalendarSourceBindingLeaf({podcastDir,handle,requiredRange=null,effect}){if(typeof effect!=='function')fail('EFFECT_INVALID','effect must be synchronous function');const p=provenance(podcastDir,handle);return withLock(p.root,()=>{const current=readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange});const out=effect(current);if(out&&typeof out.then==='function')fail('ASYNC_EFFECT_UNSUPPORTED','source leaf effect must initiate synchronously');return out})}
+export function readCalendarSourceBindingPin({podcastDir,episode,required=false}){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir));return boundary('PIN_INVALID',()=>{if(!/^ep\d+$/u.test(episode))fail('PIN_INVALID','episode is invalid');const paths=pathsFor(episode),p=paths.pin,owned=[paths.import,paths.adoption,paths.registry,paths.view,paths.binding,paths.intent];if(!fs.existsSync(safe(root,p))){if(required||owned.some(rel=>fs.existsSync(safe(root,rel))))fail('BOUND_ARTIFACT_MISSING','owned binding PIN is missing');return null}const pin=readRef(root,refForExisting(root,p),'pin',{json:true}).value;exact(pin,PIN_KEYS,'pin');if(pin.contract!=='calendar-source-binding-pin/v1'||pin.episode!==episode||pin.binding_ref?.path!==paths.binding||pin.view_generation!==readRef(root,pin.binding_ref,'pin.binding_ref',{json:true}).value.view_ref.sha256)fail('PIN_INVALID','PIN semantics are invalid');return deepFreeze(pin)})}

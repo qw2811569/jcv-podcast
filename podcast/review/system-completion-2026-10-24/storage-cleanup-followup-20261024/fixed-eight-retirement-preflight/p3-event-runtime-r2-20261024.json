@@ -1,0 +1,43 @@
+{
+  "tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+  "head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+  "branch": "refs/heads/p3/event-runtime-r2-20261024",
+  "branch_ref_head": "b348f2a61bae4a00d9ad574079eea9e9259639cd",
+  "common_git": "/home/chenkuichen/app/jcv-podcast/.git",
+  "tracked_changes": [],
+  "porcelain_entries_count": 1,
+  "porcelain_sha256": "2120d66ac0fa18b533dfe56be961dd1d18811bad07520fbe21092549ea25c698",
+  "unique_leaves": [
+    {
+      "path": "error.log",
+      "git_class": "untracked",
+      "mode_octal": "0o664",
+      "uid": 1001,
+      "gid": 1002,
+      "inode": 12880653,
+      "device": 2049,
+      "bytes": 3754,
+      "allocated_bytes": 4096,
+      "mtime_ns": 1792803444315612619,
+      "ctime_ns": 1792803444315612619,
+      "atime_ns": 1792811888822099498,
+      "nlink": 1,
+      "type": "file",
+      "sha256": "ba17f3b627304e347549a8f6a38bfd934d074ef3e24ad81e7dc97caa63ce059e"
+    }
+  ],
+  "unique_leaf_count": 1,
+  "unique_payload_regular_bytes": 3754,
+  "unique_symlink_count": 0,
+  "owner_status": "closed-or-active status must be joined to actual root adoption/proc/source locator; filename alone is not proof",
+  "restore_exact_commit_argv": [
+    "git",
+    "--git-dir",
+    "/home/chenkuichen/app/jcv-podcast/.git",
+    "worktree",
+    "add",
+    "--detach",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+    "b348f2a61bae4a00d9ad574079eea9e9259639cd"
+  ]
+}

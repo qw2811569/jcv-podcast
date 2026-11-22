@@ -1,0 +1,26 @@
+{
+  "schema": "V-R1-post-full-negative-preservation/v1",
+  "at": "2026-10-24T15:26:17.480508+00:00",
+  "source610_baseline": {
+    "path": "source610-preflight.json",
+    "bytes": 256573,
+    "sha256": "6867dac03eea28d78f33077a678a42a7441d1da616eec7398b95a085ecfab068"
+  },
+  "source610_counts": {
+    "files": 610,
+    "byte_sha_exact": 610,
+    "inode_exact": 610
+  },
+  "observed_changes": [],
+  "heads_index": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "K2_index_entries_sha256": "7d22cab4731d7ae72fef3e455fbf8eaffffcd81ec9c108acd44f0d52028cba7d"
+  },
+  "heads_index_equal_preflight": true,
+  "source_byte_SHA_and_inode_all_preserved": true,
+  "product_apply": false,
+  "controller_tests": 0
+}

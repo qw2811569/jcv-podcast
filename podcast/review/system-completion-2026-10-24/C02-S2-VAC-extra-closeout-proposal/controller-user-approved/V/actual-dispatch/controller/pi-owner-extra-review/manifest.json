@@ -1,0 +1,164 @@
+{
+  "schema": "owner-extra-original-Pi-review-supplied-text/v1",
+  "owner": "V",
+  "status": "PREPARED_NOT_DISPATCHED_SOURCE_UNACCEPTED",
+  "at_utc": "2026-10-24T21:16:08.189232+00:00",
+  "task_id": "task_e_6add1b37ccfc8323b130e891c21c7f74",
+  "seed": "276264284161cadbfa63137cc0ad60c4a8e6129c",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+    "bytes": 722926,
+    "sha256": "c6f35f1294f65eefb2d3f63ff9ff82ef0b351ab8687b3478f3804d51706649fa"
+  },
+  "sections": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/sections.json",
+    "bytes": 55318,
+    "sha256": "79c1ab6ef60e19577be080269115f9f82fd93423c5391f78f4e01a97497685ea"
+  },
+  "all_current_native_code_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/all-current-native-code-hunks.diff",
+    "bytes": 12799,
+    "sha256": "e344dd0eaf133123873d945e1b9b8406283f5786832b7e988ad09570bd0c2aef"
+  },
+  "reading_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+    "bytes": 15604,
+    "sha256": "28c2b0dae633339b72588fcf8cd30c33942634273084de92a69416ae5012cb0a"
+  },
+  "current_owned_objects": [
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "seed_bytes": 25759,
+      "seed_sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23",
+      "candidate_blob": "0718ca3aadfb89ba85177f5dbaaab2933209286e",
+      "candidate_bytes": 25759,
+      "candidate_sha256": "e599ecc0bfef7dd3cbf1ee77742335075c98d193f7c93fed210af4dada6f4d23"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "198504801abb3f764f414ec7539d6892bafc0b54",
+      "seed_bytes": 60242,
+      "seed_sha256": "1547fa3a3d22ec948bac940ab0a5fe51e23f4eb00b9f43a03addd9681845301d",
+      "candidate_blob": "4bb3dd97ae3f69a49083ef41de6b395a95f9634d",
+      "candidate_bytes": 60498,
+      "candidate_sha256": "7143990c7f25b8e7e4cac1162df2da7725d390158c39742fccb48fe163c54267"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "seed_bytes": 6632,
+      "seed_sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85",
+      "candidate_blob": "51b3b7446ad3257389492461a50bd9f33eade3d8",
+      "candidate_bytes": 6632,
+      "candidate_sha256": "0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "seed_bytes": 85432,
+      "seed_sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96",
+      "candidate_blob": "fbf8e3c097a9dd1234588a196144c990cce83c98",
+      "candidate_bytes": 85432,
+      "candidate_sha256": "de31f7a9feeaeeba2dfe5276478064d798fb779131e6f7103733651149364c96"
+    },
+    {
+      "path": "podcast/tools/research-mainline-strategy.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "seed_bytes": 53423,
+      "seed_sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078",
+      "candidate_blob": "69dffff20dafd1738036b3e7ae6259f798b47639",
+      "candidate_bytes": 53423,
+      "candidate_sha256": "37135e0019b033e1945d42077f6fb2239f9c0c8d880834b306e74f60994e0078"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "changed_this_extra": true,
+      "seed_blob": "19cc4d1e8adb29aa8b0f816282143d0e6d6294ef",
+      "seed_bytes": 9488,
+      "seed_sha256": "ef0ad4272b48efa704e9c179e1aa11644e5d63c647d7663417b7e4fdbb56ad43",
+      "candidate_blob": "b9b0162dffc11ff2eda9425e2e64d8d182107771",
+      "candidate_bytes": 10093,
+      "candidate_sha256": "8fdd381297747ff17629480d19b78849561157aef4f3fda4522f91e994f7edf4"
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.test.mjs",
+      "changed_this_extra": false,
+      "seed_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "seed_bytes": 54438,
+      "seed_sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82",
+      "candidate_blob": "0cd1d7a957b073efb324f0112cd96d08450a941a",
+      "candidate_bytes": 54438,
+      "candidate_sha256": "e6032e0776e9fed0ae108d0a969fd673d7efc870640e2bd5db2350ca62d9bc82"
+    }
+  ],
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/execution/native-full.stdout",
+    "bytes": 670939,
+    "sha256": "85615bdce514cc4b9637f7b2d90484d4d4e44c5106ee837971e7e011028eaa25"
+  },
+  "native_inventory": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/V/actual-dispatch/controller/execution/native-inventory.json",
+    "bytes": 31374,
+    "sha256": "10f181062a5445239b1b42257a6a27b934c68821905780ddd1bdbf8e19225d92"
+  },
+  "true_TAP_raws": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/owner-extra/dev2/stdout.log",
+      "section": "V-071",
+      "footer": {
+        "tests": 63,
+        "pass": 59,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2074.318397
+      },
+      "not_ok_lines": [
+        "not ok 24 - v4 calendar source CLI transport is closed and all-or-nothing",
+        "not ok 40 - 截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零",
+        "not ok 46 - r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源",
+        "not ok 57 - 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格"
+      ],
+      "full_raw_supplied": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-V-source/owner-extra/final/stdout.log",
+      "section": "V-095",
+      "footer": {
+        "tests": 63,
+        "pass": 63,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 2333.110411
+      },
+      "not_ok_lines": [],
+      "full_raw_supplied": true
+    }
+  ],
+  "evidence_count": 35,
+  "exact_full_alias_count": 23,
+  "material_gaps": [
+    "沒有獨立 executed 快照；before/after 七檔與候選同 bytes 的配對已核，但不能把名稱當成 pre-run chronology 的獨立證明。",
+    "dev1/dev2 未交各版完整 before/executed/after、PID/UTC/ns；final 有 argv/cwd/start/end/runtime/exit/raw，但沒有 actual PID/ns 原件。",
+    "未交本次 normal seq9 STOCK→COMMITTED→完整 checker、所有 phase/attempt/resume/catch/cleanup effect census、兩個 OS process/barrier/next-effect-delta 與 source/pair/canonical 原件。",
+    "真 runtime v22.22.2；Node24/C04、43rows/90groups/92/fullK2/CI/native/formal 未由此 focused 結果證明。"
+  ],
+  "all_changed_code_U3_supplied": 2,
+  "all_owned_source_test_bodies_supplied": 7,
+  "Pi_calls": 0,
+  "Cloud_calls": 0,
+  "controller_tests": 0,
+  "source_accepted": false,
+  "root_full_packet_read_claimed": false,
+  "protected_same_before_after": true,
+  "no_new_implementation_or_review_budget": true
+}

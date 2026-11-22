@@ -1,0 +1,1 @@
+本票為P3原S-C唯一targeted-fix R1 metadata派送草稿，需Root另SUBMIT_RELEASE；目前0source/tests/Cloud/Pi/models/seed/submit。只在真具名native task內核seed4ddf9c7/tree d586，原2source/3tests與五修點全部靜態齊後才原一次focused，firstRED保原停，跑後不改source。原初審REJECT與117/17/100 raw全保、不重置budget、不採U1 failed新prefix/c836；K2old4d64/K3a129 readonly。共用頁revision89只證controller環境，不是Cloud actor證明。無自行模型/agent/Cloud/Pi/VM/CI/外送。

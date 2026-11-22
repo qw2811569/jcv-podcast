@@ -1,0 +1,27 @@
+[p3/calendar-normal-k2-20261024 29327932] docs: seed K2 R2 from explicitly unaccepted native R1 progress
+ 26 files changed, 2135 insertions(+)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/api-contract.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/case-results.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/focused5-runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/focused5.raw
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/negative-cli-runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/negative-cli.raw
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-source/normal-cli-and-readback-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/execution.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/native-public-final.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/probe.mjs
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/report.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/results.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-pi-reject-review/summary.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/draft-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/root-seed-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-work-order/work-order-draft.md
+ create mode 100644 podcast/tools/calendar-source-binding-fence.integration.test.mjs
+ create mode 100644 podcast/tools/calendar-source-binding.integration.test.mjs
+ create mode 100644 podcast/tools/lib/calendar-source-binding.mjs
+ create mode 100644 podcast/tools/lib/calendar-source-binding.test.mjs
+ create mode 100644 podcast/tools/testlib/calendar-source-binding-fixture.mjs

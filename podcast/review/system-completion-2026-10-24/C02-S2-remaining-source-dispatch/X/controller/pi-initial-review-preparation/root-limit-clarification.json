@@ -1,0 +1,38 @@
+{
+  "schema": "remaining-first-review-packaging-limit-clarification/v1",
+  "at_utc": "2026-10-24T17:45:24.646519+00:00",
+  "owner": "X",
+  "scope": "Only not-yet-submitted M/X original unique initial supplied-text Pi review metadata",
+  "root_instruction_exact": "Root已全文讀X兩prod U324907與兩tests2520，原碼可收審。停止為115KB切必要context；這個115KB是製備預留值，真native Pi singleargv硬限131071 UTF8（本輪115187已真到native），並非source/acceptance門。Root現在對『尚未送Pi的M/X原唯一初審包』明示允 packet＋Root header合計≤125000B，留6KB硬限margin，0增加Pi/修輪/測試額度。你首稿M122502/X121227可在此界線封一次；全部active authority/changedcode/必要caller/catch/caps/context保，0截必要碼迎合數字。保首SIZE_CONFLICT原件/pins與原115KB製備限制紀錄，另封final packet exact與root-limit-clarification metadata，說明僅工具包裝上限較正，不改任何Done/normal/gates。少量純重複header可整理但不必耗多輪；尚未送就不要更新已原byteauthority。請交Root readingmap新增上下文行段與final SHA/bytes，0Pi仍由Root。",
+  "old_preparation_limit": {
+    "target_bytes": 110000,
+    "hard_bytes": 115000,
+    "first_draft_status": "HELD_SIZE_CONFLICT",
+    "first_draft_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/X/controller/pi-initial-review-preparation/supplied-text-initial-review.SIZE_CONFLICT.txt",
+    "bytes": 121227,
+    "sha256": "e955a97ee30641a0721a72c4bf0d43f59c0e96c027c1b0a05a513d7a611ef93c",
+    "original_reading_map_sha256": "be0217340f385a30c3f8aed52982d26cf1a06f205c582444a4dbcca44f8de378",
+    "preserved_exact": true
+  },
+  "new_packaging_limit": {
+    "packet_plus_Root_header_max_bytes": 125000,
+    "native_single_argument_hard_bytes": 131071,
+    "reserve_from_packaging_max_bytes": 6071,
+    "packet_bytes": 121278,
+    "maximum_additional_Root_header_bytes": 3722,
+    "Root_must_bound_actual_header_and_check_combined": true
+  },
+  "unchanged": {
+    "active_work_order_original_bytes": true,
+    "all_changed_raw_lines_and_native_blobs": true,
+    "all_first_draft_context_code": true,
+    "normal_two_OS_effects_and_Done": true,
+    "initial_Pi_and_targeted_fix_counts": true,
+    "author_3_dev_and_one_final_budget": true,
+    "source_acceptance_and_all_final_gates_held": true
+  },
+  "only_final_packet_difference_from_first_draft": "Preface narrows phrase all authority to accurate active-work-order including full original ticket/current Root ruling; no authority/source/context/test code bytes changed.",
+  "this_preparation_model_Pi_Cloud_calls": 0,
+  "product_test_executions": 0,
+  "product_source_test_index_refs_writes": 0
+}

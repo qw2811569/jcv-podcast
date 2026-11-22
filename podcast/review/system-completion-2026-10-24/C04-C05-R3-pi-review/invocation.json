@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T01:48:32.668186+00:00",
+  "threadId": "9d27bfef-e818-4cc8-99b6-2c05c1cd6f55",
+  "session": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T12-34-10-089Z_9d27bfef-e818-4cc8-99b6-2c05c1cd6f55.jsonl",
+  "promptSha256": "6fe839735d2c72a4b8e4d2e573422e36dac996b7472abf1f76900f79fe241c56",
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024",
+  "seal": "b7bea80311e31c20f82f43118504a04bd31f88a8",
+  "nativeTask": "task_e_6adc0a65784083239950d8986d49e194",
+  "status": "DISPATCH_PREPARED",
+  "sourceReviewOnly": true
+}

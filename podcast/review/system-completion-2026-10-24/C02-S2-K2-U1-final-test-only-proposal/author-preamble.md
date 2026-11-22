@@ -1,0 +1,1 @@
+本票是本人已核准的 P3 額外 U1 test-only 一次票。共用頁為 controller fresh 環境 facts；真 Cloud execution root 只取本 task 的 same8f2 checkout，不把 controller cwd／index 當 Cloud source。唯一可改產品是原 unit prefix，U2 suffix及全部helper/factory readonly；一實作、一原Pi，失敗停。原生排程／手機與單writer裁定屬獨立線，本票無 auth／排程／VM／CI／部署／通知或自行派模型權。

@@ -1,0 +1,1968 @@
+
+FILE podcast/tools/record-research-mainline-missed.mjs
+VARIANT NATIVE_R1_CANDIDATE; full file 11200B SHA256 c849a1c0bb10bd1e118c8065713c60568de9e86365dc6bcbc971354fece61052; Git blob 98e415329c278f27479a0dab41cf243e2ae05fa1
+BEGIN EXACT SOURCE L1–L153
+#!/usr/bin/env node
+// Record a missed deadline, never manufacture a retrospective STOCK/CASH call.
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+import {
+  CANONICAL_RESEARCH_MAINLINE_INDEX,
+  RESEARCH_MAINLINE_SETTLEMENT_CONTRACT, RESEARCH_MAINLINE_STRATEGY_ID,
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
+  RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
+  normalizeResearchMainlineEpisode, researchMainlineWeekday,
+  parseResearchMainlineTradingCalendar, resolveResearchMainlineExecutionWindow,
+  validateResearchMainlineIndex,
+  validateResearchMainlineSettlement,
+} from './lib/research-mainline-strategy.mjs'
+import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage } from './lib/research-mainline-lineage.mjs'
+
+const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+const bytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
+function contained(root, relative) {
+  const resolved = path.resolve(root, relative)
+  if (!resolved.startsWith(`${root}${path.sep}`)) throw new Error('path escapes root')
+  let current = root
+  for (const part of path.relative(root, resolved).split(path.sep)) {
+    current = path.join(current, part)
+    if (fs.existsSync(current) && fs.lstatSync(current).isSymbolicLink()) throw new Error(`symlink rejected: ${relative}`)
+  }
+  return resolved
+}
+function sourceHandle({ podcastDir, episode, selectionDate, calendarSource }) {
+  const pin = readCalendarSourceBindingPin({ podcastDir, episode })
+  if (calendarSource == null) {
+    if (pin) readCalendarSourceBindingPin({ podcastDir, episode, required: true })
+    if (pin) throw new Error('calendar source context required for bound episode')
+    return null
+  }
+  if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE || typeof calendarSource.view_generation !== 'string') throw new Error('invalid calendar source descriptor')
+  const handle = readCalendarSourceBinding({ podcastDir, bindingRef: calendarSource.binding_ref, episode })
+  if (handle.view_generation !== calendarSource.view_generation || handle.data.B.selection_date !== selectionDate
+      || handle.data.B.purpose !== 'FORWARD_ISSUANCE'
+      || (pin && JSON.stringify(pin.binding_ref) !== JSON.stringify(calendarSource.binding_ref))) throw new Error('calendar source context mismatch')
+  return handle
+}
+function parseSourceDescriptor(raw) {
+  const keys=[...String(raw).matchAll(/"((?:\\.|[^"\\])*)"\s*:/gu)].map(match=>JSON.parse(`"${match[1]}"`))
+  if(new Set(keys).size!==keys.length)throw new Error('duplicate calendar source JSON key')
+  const value=JSON.parse(raw), exact=(object,expected)=>object&&typeof object==='object'&&!Array.isArray(object)&&Object.keys(object).length===expected.length&&expected.every(key=>Object.hasOwn(object,key))
+  if(!exact(value,['profile','binding_ref','view_generation'])||!exact(value.binding_ref,['path','bytes','sha256']))throw new Error('calendar source descriptor keys must be closed')
+  return value
+}
+
+export function recordMissedIssuance({ podcastDir, episode: input, reason, now = new Date(), write = false, calendarSource = null, calendarSelectionDate = null }) {
+  const root = fs.realpathSync(podcastDir)
+  const episode = normalizeResearchMainlineEpisode(input, 'episode')
+  if (typeof reason !== 'string' || !reason.trim()) throw new Error('reason required')
+  const timestamp = new Date(now)
+  if (!Number.isFinite(timestamp.getTime())) throw new Error('invalid now')
+  const registryPath = contained(root, 'episode-registry.json')
+  const registryRaw = fs.readFileSync(registryPath)
+  const row = JSON.parse(registryRaw).episodes?.[episode]
+  if (!row || row.slot_type !== 'fri' || researchMainlineWeekday(row.air_date) !== 'Fri') throw new Error('registered Friday required')
+  if ((calendarSource === null) !== (calendarSelectionDate === null)) throw new Error('calendar source context must be complete')
+  if (calendarSelectionDate !== null && calendarSelectionDate !== row.air_date) throw new Error('calendar source selection_date mismatch')
+  const calendarHandle = sourceHandle({ podcastDir: root, episode, selectionDate: row.air_date, calendarSource })
+  const cutoff = new Date(`${row.air_date}T23:59:59.999+08:00`)
+  if (timestamp <= cutoff) throw new Error('deadline not passed; cannot declare MISSED_ISSUANCE')
+  const issuancePath = contained(root, `${episode}/research-mainline-shadow-issuance.json`)
+  const settlementPath = contained(root, `${episode}/research-mainline-shadow-settlement.json`)
+  const indexPath = contained(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const indexRaw = fs.readFileSync(indexPath)
+  const index = validateResearchMainlineIndex(JSON.parse(indexRaw))
+  // active policy 可換版（v2 起首個交易日開盤）；週次序號仍從 lineage 根部的 v1 起算，不因換版重置。
+  let lineage
+  try {
+    lineage = loadResearchMainlinePolicyLineage({ podcastDir: root, activeRef: index.active_policy_ref })
+  } catch (error) { throw new Error(`active policy mismatch: ${error.message}`) }
+  const policyPath = contained(root, index.active_policy_ref.path)
+  const policyRaw = fs.readFileSync(policyPath)
+  if (index.active_policy_ref.sha256 !== hash(policyRaw) || index.active_policy_ref.version !== lineage[0].policy.policy_version) throw new Error('active policy mismatch')
+  const policy = lineage.at(-1).policy
+  if (index.entries.some(entry => entry.episode === episode) || fs.existsSync(issuancePath) || fs.existsSync(settlementPath)) throw new Error('episode already has authority; refusing overwrite')
+  const weekly = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
+  const sequence = weekly.length + 1
+  const expected = new Date(`${policy.effective_from.selection_date}T00:00:00Z`)
+  expected.setUTCDate(expected.getUTCDate() + 7 * (sequence - 1))
+  if (row.air_date !== expected.toISOString().slice(0, 10) || Number(episode.slice(2)) < Number(policy.effective_from.episode.slice(2))) throw new Error('non-consecutive selection date/episode')
+  // A holiday-blocked v2 week is not automatically a procedural miss. Only
+  // record MISSED when the official calendar proves this cohort had a valid
+  // entry/Friday-exit window; otherwise ask for the owner's calendar ruling.
+  const effective = expectedResearchMainlinePolicyEntry(lineage, { episode, selection_date: row.air_date })
+  let calendarPath = null
+  let calendarRaw = null
+  if ([RESEARCH_MAINLINE_POLICY_CONTRACT_V2, RESEARCH_MAINLINE_POLICY_CONTRACT_V3].includes(effective.policy.contract_version)) {
+    calendarPath = contained(root, `${episode}/research-mainline-trading-calendar-${row.air_date}.json`)
+    try { calendarRaw = fs.readFileSync(calendarPath) }
+    catch (error) { throw new Error(`v2 official calendar required before MISSED_ISSUANCE: ${error.message}`) }
+    const calendar = parseResearchMainlineTradingCalendar(calendarRaw)
+    resolveResearchMainlineExecutionWindow({ selectionDate: row.air_date,
+      entryTiming: 'FIRST_TRADING_DAY_OPEN', exitRule: effective.policy.calendar_contract.exit_rule, calendar })
+  }
+  const settlement = validateResearchMainlineSettlement({
+    contract_version: RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID, episode, cohort_kind: 'WEEKLY', sequence,
+    settled_at: timestamp.toISOString(), issuance_ref: null, price_evidence_ref: null,
+    status: 'MISSED_ISSUANCE', window: null, results: [], reason: reason.trim(), source_refs: [],
+  })
+  const raw = bytes(settlement)
+  const ref = { path: `${episode}/research-mainline-shadow-settlement.json`, sha256: hash(raw) }
+  const updated = structuredClone(index)
+  updated.entries.push({ episode, cohort_kind: 'WEEKLY', sequence, selection_date: row.air_date, issuance_ref: null, settlement_ref: ref })
+  validateResearchMainlineIndex(updated)
+  if (write) {
+    const lock = contained(root, 'data/strategy-evaluation/.process-settlement-lock')
+    fs.mkdirSync(lock) // No timeout-based lock stealing.
+    const temporary = `${indexPath}.${randomUUID()}.tmp`
+    try {
+      if (fs.existsSync(issuancePath) || fs.existsSync(settlementPath)
+        || !fs.readFileSync(indexPath).equals(indexRaw)
+        || !fs.readFileSync(policyPath).equals(policyRaw)
+        || (calendarPath && !fs.readFileSync(calendarPath).equals(calendarRaw))
+        || !fs.readFileSync(registryPath).equals(registryRaw)) throw new Error('authority changed during prepare')
+      const publish = () => {
+        fs.writeFileSync(settlementPath, raw, { flag: 'wx' })
+        fs.writeFileSync(temporary, bytes(updated), { flag: 'wx' })
+        if (!fs.readFileSync(indexPath).equals(indexRaw)) throw new Error('stale index; settlement retained for recovery')
+        fs.renameSync(temporary, indexPath)
+      }
+      if (calendarHandle) consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle, effect: publish })
+      else publish()
+    } finally {
+      if (fs.existsSync(temporary)) fs.unlinkSync(temporary)
+      fs.rmdirSync(lock)
+    }
+  }
+  return { episode, status: settlement.status, settlement_ref: ref, settlement, written: write }
+}
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const [episode, ...args] = process.argv.slice(2)
+  const reasonIndex = args.indexOf('--reason')
+  try {
+    const value = flag => { const i = args.indexOf(flag); return i < 0 ? null : args[i + 1] }
+    const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+    const supplied = sourceFlags.filter(flag => args.includes(flag))
+    const valued = new Set(['--reason', ...sourceFlags])
+    if (!episode || reasonIndex < 0 || !args[reasonIndex + 1] || ![0,4].includes(supplied.length) || new Set(args.filter(x => valued.has(x))).size !== args.filter(x => valued.has(x)).length || args.some((arg, i) => arg.startsWith('--') ? !valued.has(arg) && arg !== '--write' : i === 0 || !valued.has(args[i - 1]))) throw new Error('Usage: node tools/record-research-mainline-missed.mjs ep<N> --reason "reason" [--write] [--podcast-root ABS --calendar-source-episode epN --selection-date DATE --calendar-source-json JSON]')
+    const root = supplied.length ? fs.realpathSync(value('--podcast-root')) : fs.realpathSync(path.resolve(import.meta.dirname, '..'))
+    if (supplied.length && (root !== path.normalize(value('--podcast-root')) || value('--calendar-source-episode') !== episode)) throw new Error('calendar source operation/root mismatch')
+    const descriptor = supplied.length ? parseSourceDescriptor(value('--calendar-source-json')) : null
+    console.log(JSON.stringify(recordMissedIssuance({ podcastDir: root, episode, reason: args[reasonIndex + 1], write: args.includes('--write'), calendarSource: descriptor, calendarSelectionDate: value('--selection-date') }), null, 2))
+  } catch (error) { console.error(`BLOCK${error?.code ? ` [${error.code}] critical=${error.critical === true}` : ''}: ${error.message}`); process.exitCode = 1 }
+}
+
+END EXACT SOURCE L1–L153
+
+FILE podcast/tools/settle-research-mainline.mjs
+VARIANT NATIVE_R1_CANDIDATE; full file 24013B SHA256 2b5dc3e70415c0839b69afb95b8f912434250f4392f7891cd592cca9506007af; Git blob bbce54563a755b8e38f41a45eea7e7b6e8879ddf
+BEGIN EXACT SOURCE L57–L160
+export class ResearchMainlineSettlementProducerError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'ResearchMainlineSettlementProducerError'
+  }
+}
+
+function fail(message) {
+  throw new ResearchMainlineSettlementProducerError(message)
+}
+function parseSourceDescriptor(raw) {
+  const keys=[...String(raw).matchAll(/"((?:\\.|[^"\\])*)"\s*:/gu)].map(match=>JSON.parse(`"${match[1]}"`))
+  if(new Set(keys).size!==keys.length)fail('calendar source JSON 有 duplicate key')
+  const value=JSON.parse(raw), exact=(object,expected)=>object&&typeof object==='object'&&!Array.isArray(object)&&Object.keys(object).length===expected.length&&expected.every(key=>Object.hasOwn(object,key))
+  if(!exact(value,['profile','binding_ref','view_generation'])||!exact(value.binding_ref,['path','bytes','sha256']))fail('calendar source descriptor keys 必須 closed')
+  return value
+}
+
+function sha256(raw) {
+  return createHash('sha256').update(raw).digest('hex')
+}
+
+function asDate(value, label) {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value)
+  if (Number.isNaN(date.getTime())) fail(`${label} 不是有效時間`)
+  return date
+}
+
+function requireClosedWindow(now, exitDate) {
+  // 台股 13:30 收盤；14:00 才准 producer 進場，避免盤中或收盤撮合尚未定稿時結算。
+  const earliest = new Date(`${exitDate}T14:00:00+08:00`)
+  if (now.getTime() < earliest.getTime()) {
+    fail(`尚未到 ${exitDate}(${researchMainlineWeekday(exitDate)}) 14:00 Asia/Taipei，禁止預造官方收盤價`)
+  }
+}
+
+function containedFile(root, path, label) {
+  if (!existsSync(path) || !statSync(path).isFile()) fail(`${label} 不存在或不是一般檔案`)
+  const realRoot = realpathSync(root)
+  const realFile = realpathSync(path)
+  const physical = relative(realRoot, realFile)
+  if (physical === '..' || physical.startsWith('../') || isAbsolute(physical)) {
+    fail(`${label} symlink 逃出 podcast root`)
+  }
+  return realFile
+}
+
+function containedDirectory(root, path, label) {
+  if (!existsSync(path) || !statSync(path).isDirectory()) fail(`${label} 不存在或不是目錄`)
+  const realRoot = realpathSync(root)
+  const realDirectory = realpathSync(path)
+  const physical = relative(realRoot, realDirectory)
+  if (physical === '..' || physical.startsWith('../') || isAbsolute(physical)) {
+    fail(`${label} symlink 逃出 podcast root`)
+  }
+  return realDirectory
+}
+
+function readJson(root, path, label) {
+  const file = containedFile(root, path, label)
+  const raw = readFileSync(file)
+  try {
+    return {
+      raw,
+      sha256: sha256(raw),
+      value: JSON.parse(raw.toString('utf8')),
+    }
+  } catch (error) {
+    fail(`${label} 不是合法 JSON：${error.message}`)
+  }
+}
+
+function jsonBytes(value) {
+  return Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8')
+}
+
+function writeNewFileAtomically(root, target, raw, label) {
+  const parent = containedDirectory(root, dirname(target), `${label} parent`)
+  const temporary = resolve(parent, `.${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`)
+  try {
+    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })
+    // link(2) publishes the fully written inode only when target is absent; it
+    // cannot silently overwrite a concurrent or manually created settlement.
+    linkSync(temporary, target)
+  } catch (error) {
+    fail(`${label} 原子建立失敗：${error.message}`)
+  } finally {
+    if (existsSync(temporary)) unlinkSync(temporary)
+  }
+}
+
+function replaceFileAtomically(root, target, raw, label) {
+  const parent = containedDirectory(root, dirname(target), `${label} parent`)
+  const temporary = resolve(parent, `.research-mainline-index.tmp-${process.pid}-${randomBytes(6).toString('hex')}`)
+  try {
+    writeFileSync(temporary, raw, { flag: 'wx', mode: 0o644 })
+    renameSync(temporary, target)
+  } catch (error) {
+    fail(`${label} 原子更新失敗：${error.message}`)
+  } finally {
+    if (existsSync(temporary)) unlinkSync(temporary)
+  }
+}
+
+
+END EXACT SOURCE L57–L160
+BEGIN EXACT SOURCE L333–L555
+export function settleResearchMainline({
+  podcastDir,
+  revealEpisode: revealEpisodeInput,
+  now: nowInput = new Date(),
+  write = false,
+  calendarSource = null,
+  calendarSelectionDate = null,
+}) {
+  const root = resolve(podcastDir)
+  containedDirectory(root, root, 'podcast root')
+  const revealEpisode = normalizeResearchMainlineEpisode(revealEpisodeInput, 'revealEpisode')
+  const lockLoaded = readJson(
+    root,
+    resolve(root, revealEpisode, 'definition-lock.json'),
+    `${revealEpisode}/definition-lock.json`,
+  )
+  if (lockLoaded.value?.episode !== revealEpisode.toUpperCase()) {
+    fail(`${revealEpisode}/definition-lock.json episode 必須是 ${revealEpisode.toUpperCase()}`)
+  }
+  const episode = normalizeResearchMainlineEpisode(
+    lockLoaded.value?.scoring_population?.source_episode,
+    `${revealEpisode}.definition-lock.scoring_population.source_episode`,
+  )
+  if (Number(episode.slice(2)) >= Number(revealEpisode.slice(2))) {
+    fail(`${revealEpisode} source_episode=${episode} 必須早於 reveal episode`)
+  }
+  const now = asDate(nowInput, 'now')
+  const indexPath = resolve(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const indexLoaded = readJson(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const index = validateResearchMainlineIndex(indexLoaded.value)
+  if ((calendarSource === null) !== (calendarSelectionDate === null)) fail('calendar source context 必須完整')
+  const calendarPin = readCalendarSourceBindingPin({ podcastDir: root, episode })
+  const sourceRequired = calendarSource !== null || calendarPin !== null
+  if (sourceRequired && !calendarSource) fail('bound source episode 必須提供 calendar source context')
+  let calendarHandle = null
+  if (calendarSource) {
+    if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE || typeof calendarSource.view_generation !== 'string') fail('calendar source descriptor profile 不合法')
+    calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode })
+    if (calendarHandle.view_generation !== calendarSource.view_generation
+        || calendarHandle.data.B.selection_date !== calendarSelectionDate
+        || calendarHandle.data.B.purpose !== 'FORWARD_ISSUANCE'
+        || (calendarPin && JSON.stringify(calendarPin.binding_ref) !== JSON.stringify(calendarSource.binding_ref))) fail('calendar source context 不一致')
+  }
+  const entry = index.entries.find((candidate) => candidate.episode === episode)
+  if (!entry) {
+    return {
+      episode,
+      reveal_episode: revealEpisode,
+      skipped: true,
+      skip_reason: 'SOURCE_EPISODE_NOT_INDEXED',
+      written: false,
+    }
+  }
+  if (entry.settlement_ref !== null) {
+    const canonicalSettlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
+    if (entry.settlement_ref.path !== canonicalSettlementPath) {
+      fail(`${episode} settlement_ref.path 必須是 canonical ${canonicalSettlementPath}`)
+    }
+    const existing = readJson(
+      root,
+      resolve(root, canonicalSettlementPath),
+      `${episode} indexed settlement`,
+    )
+    if (existing.sha256 !== entry.settlement_ref.sha256) {
+      fail(`${episode} indexed settlement current bytes 與 index SHA 不一致`)
+    }
+    if (entry.issuance_ref) {
+      const issuanceLoaded = readJson(root, resolve(root, entry.issuance_ref.path), `${episode} indexed issuance`)
+      if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) fail(`${episode} indexed issuance SHA 不一致`)
+      const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir: root, issuance: issuanceLoaded.value })
+      const priceEvidence = existing.value.status === 'CLOSED_POSITIONS'
+        ? loadResearchMainlinePriceEvidenceResolver({ podcastDir: root, artifactRef: existing.value.price_evidence_ref })
+        : null
+      validateResearchMainlineSettlement(existing.value, { issuance: issuanceLoaded.value, calendar, priceEvidence })
+    } else validateResearchMainlineSettlement(existing.value)
+    return {
+      episode,
+      reveal_episode: revealEpisode,
+      skipped: true,
+      skip_reason: 'ALREADY_SETTLED',
+      settlement_ref: entry.settlement_ref,
+      written: false,
+    }
+  }
+  if (entry.issuance_ref === null) fail(`${episode} index entry 沒有 frozen issuance；不得用 settlement 補造 issuance`)
+  const issuancePath = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
+  if (entry.issuance_ref.path !== issuancePath) {
+    fail(`${episode} issuance_ref.path 必須是 canonical ${issuancePath}`)
+  }
+  const issuanceLoaded = readJson(root, resolve(root, issuancePath), `${episode} issuance`)
+  if (issuanceLoaded.sha256 !== entry.issuance_ref.sha256) {
+    fail(`${episode} issuance current bytes 與 index SHA 不一致`)
+  }
+  // v2 首個交易日開盤：進場日由 issuance 釘住的官方休市表重算，不信 issuance 自填。
+  const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir: root, issuance: issuanceLoaded.value })
+  const issuance = validateResearchMainlineIssuance(issuanceLoaded.value, { calendar })
+  if (
+    issuance.episode !== entry.episode
+    || issuance.cohort_kind !== entry.cohort_kind
+    || issuance.sequence !== entry.sequence
+    || issuance.selection_date !== entry.selection_date
+  ) fail(`${episode} issuance identity 與 canonical index 不一致`)
+  if (calendarHandle && (calendarHandle.data.B.selection_date !== issuance.selection_date || calendarSelectionDate !== issuance.selection_date)) fail('calendar source context 與 issuance 不一致')
+
+  const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
+  requireClosedWindow(now, exitDate)
+  const stockIds = issuance.calls
+    .filter((call) => call.kind === 'STOCK')
+    .map((call) => String(call.stock_id))
+  const priceEvidence = stockIds.length
+    ? loadPinnedPriceEvidence({
+      podcastDir: root,
+      revealEpisode,
+      stockIds,
+      entryDate: issuance.execution.entry_date,
+      exitDate,
+    })
+    : null
+  const generated = buildSettlement({
+    issuance,
+    issuanceRef: entry.issuance_ref,
+    now,
+    priceEvidence,
+  })
+  validateResearchMainlineSettlement(generated, {
+    issuance,
+    priceEvidence: priceEvidence?.resolver ?? null,
+    calendar,
+  })
+
+  const settlementPath = `${episode}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`
+  const absoluteSettlementPath = resolve(root, settlementPath)
+  let settlement = generated
+  let settlementRaw = jsonBytes(generated)
+  let adoptedOrphan = false
+  if (existsSync(absoluteSettlementPath)) {
+    const existing = readJson(root, absoluteSettlementPath, `${episode} orphan settlement`)
+    validateResearchMainlineSettlement(existing.value, {
+      issuance,
+      priceEvidence: priceEvidence?.resolver ?? null,
+      calendar,
+    })
+    if (JSON.stringify(withoutSettledAt(existing.value)) !== JSON.stringify(withoutSettledAt(generated))) {
+      fail(`${episode} canonical settlement 已存在但內容與本次官方重算不一致；拒絕覆寫`)
+    }
+    settlement = existing.value
+    settlementRaw = existing.raw
+    adoptedOrphan = true
+  }
+  const settlementRef = { path: settlementPath, sha256: sha256(settlementRaw) }
+  const updatedIndex = structuredClone(index)
+  updatedIndex.entries.find((candidate) => candidate.episode === episode).settlement_ref = settlementRef
+  validateResearchMainlineIndex(updatedIndex)
+
+  if (write) {
+    const publish = () => {
+        const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
+        const currentIssuance = readFileSync(containedFile(root, resolve(root, issuancePath), `${episode} issuance`))
+        const currentDefinition = readFileSync(containedFile(root, resolve(root, revealEpisode, 'definition-lock.json'), `${revealEpisode}/definition-lock.json`))
+        if (sha256(currentIndex) !== indexLoaded.sha256 || sha256(currentIssuance) !== issuanceLoaded.sha256 || sha256(currentDefinition) !== lockLoaded.sha256) fail('settlement authority 在 producer 執行期間已改變')
+        if (!adoptedOrphan) writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+        replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    }
+    if (calendarHandle) {
+      const settlementLock = resolve(root, 'data/strategy-evaluation/.process-settlement-lock')
+      try { mkdirSync(settlementLock) } catch (error) { fail(`shared settlement lock 無法取得：${error.message}`) }
+      try { consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle, effect: publish }) }
+      finally { rmdirSync(settlementLock) }
+    } else publish()
+  }
+  return {
+    episode,
+    reveal_episode: revealEpisode,
+    skipped: false,
+    settlement,
+    settlement_ref: settlementRef,
+    price_evidence_episode: priceEvidence?.episode ?? null,
+    adopted_orphan: adoptedOrphan,
+    written: Boolean(write),
+  }
+}
+
+export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {
+  const valueFlags = new Set(['--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
+  const positional = []; const values = {}; let write = false
+  for (let i=0;i<argv.length;i+=1) { const token=argv[i]; if(token==='--write'){write=true;continue} if(valueFlags.has(token)){if(Object.hasOwn(values,token)||!argv[i+1]||argv[i+1].startsWith('--')){console.error(USAGE);return 2}values[token]=argv[++i];continue} if(token.startsWith('--')){console.error(USAGE);return 2} positional.push(token) }
+  if (positional.length !== 1 || ![0, 4].includes(Object.keys(values).length)) {
+    console.error(USAGE)
+    return 2
+  }
+  try {
+    const hasSource = Object.keys(values).length === 4
+    const root = hasSource ? realpathSync(values['--podcast-root']) : realpathSync(podcastDir)
+    if (hasSource && (root !== resolve(values['--podcast-root']) || values['--calendar-source-episode'] === '')) fail('calendar source root/episode 不合法')
+    const calendarSource = hasSource ? parseSourceDescriptor(values['--calendar-source-json']) : null
+    if (hasSource && values['--calendar-source-episode'] !== calendarSource?.binding_ref?.path?.match(/\/([^/]+)\/binding\.json$/u)?.[1]) fail('calendar source episode 與 descriptor path 不一致')
+    const result = settleResearchMainline({
+      podcastDir: root,
+      revealEpisode: positional[0],
+      now,
+      write,
+      calendarSource,
+      calendarSelectionDate: values['--selection-date'] ?? null,
+    })
+    if (result.skipped) {
+      console.log(`SKIP source=${result.episode} reveal=${result.reveal_episode} reason=${result.skip_reason}`)
+    } else {
+      console.log(
+        `${result.written ? 'WROTE' : 'PREVIEW'} ${result.settlement_ref.path} `
+        + `sha256=${result.settlement_ref.sha256} status=${result.settlement.status}`
+        + ` source=${result.episode} reveal=${result.reveal_episode}`,
+      )
+    }
+    return 0
+  } catch (error) {
+    console.error(`BLOCK${error?.code ? ` [${error.code}] critical=${error.critical === true}` : ''}: ${error.message}`)
+    return 1
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  process.exitCode = main()
+}
+
+END EXACT SOURCE L333–L555
+
+FILE podcast/tools/compute-verdicts.mjs
+VARIANT NATIVE_R1_CANDIDATE; full file 78792B SHA256 3b807118c0990c629c943079beb4f715cffb95ac90eac4d2998638b44e23979a; Git blob 54d0e1d874e9bd3604955494eb973af7ab20e688
+BEGIN EXACT SOURCE L1–L145
+#!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
+// 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
+//
+// 為什麼要這支：EP42 的開獎判定花了 3h20m 三輪三方 review，而**淨產出是 0 個判定改善**
+// （命中數全程 3 檔，命中率上升全部來自分母 7→5）。判定本身是四則運算＋窗內路徑，
+// 沒有一段 code 在算它——verdict 一直是 LLM 讀散文填進 scoring-population.json 的。
+// 這是「確定性重複流程要進 runner」（CLAUDE.md 鐵律 15）最貴的一個違反。
+//
+// 判定尺（2026-08-08 主持人裁定「全格一律用期末超額報酬」，取代 2026-08-01 裁定）：
+//   全部 → 純期末超額 vs threshold；② 格窗內收紅天數（stage_a）路徑作廢——
+//          大盤上漲時它會把所有勸退判成失敗，量錯了東西。
+//
+// ⚠ 2026-08-21 更正一段長期錯誤的檔頭敘述：
+//   舊版這裡寫「法人型 invalidation atom 一律不計分（實查 EP42 七檔從沒觸發過）」，
+//   並據此完全不執行 invalidation。兩件事都要更正：
+//   (1) 2026-08-08 裁定的範圍全 repo 每一處記載都只寫「② 格 stage_a 路徑作廢」
+//       （ep44/definition-lock.json、ep44/scoring-population.json、ep44/rundown.md、ep44/card04-draft.md），
+//       **沒有一處說它廢掉 invalidation**。而 2026-07-31 主持人裁定一（價格原子讀 any_window）從未被推翻。
+//   (2) 「從沒觸發過」是經驗觀察不是裁定，而且只涵蓋法人型；EP46 八顆 atom 全是價格型，
+//       實算之下 EP44-3017／EP44-3081 在 EP46 窗內都觸發了。
+//   結果：EP40 起四集的 evaluation_order 都宣告四步，runner 只做三步，沒有任何 gate 發現。
+//   （限定：這句講的是 runner 少做一步。各集實際公開的數字是不是因此錯，要逐集另證——
+//    EP42 的公開值就不是這支 runner 產的，是人工裁定＋卡面路徑。）
+//   ⚠ 範圍限定：這句講的是 **runner 少做一步**。各集實際公開的命中率是不是因此錯，
+//   要逐集另證——EP42 的公開值就不是這支 runner 產的（人工裁定＋卡面路徑）。
+//   現在 invalidation 已實作，且 evaluation_order 宣告了 runner 沒實作的步驟一律 BLOCK。
+//
+// 用法：
+//   node tools/compute-verdicts.mjs ep42                    # 算，印表
+//   node tools/compute-verdicts.mjs ep42 --write            # 寫進 ep42/verdicts.computed.json
+//   node tools/compute-verdicts.mjs ep42 --verify           # 比對現有 scoring-population.json
+//   node tools/compute-verdicts.mjs ep42 --sync-scoring-population # 由本次結果對齊既有計分母體（保留證據欄）
+//   node tools/compute-verdicts.mjs ep42 --daily <json>     # 餵逐日收盤（② 格需要）
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { parseCmp, cmpHolds, VERDICT_WORDS, atomProblems, invalidationAuthorityProblems, isoDateProblems, invalidationPayloadSha256 } from './lib/threshold-grammar.mjs'
+import { strictPositiveInt, describeValue } from './lib/strict-number.mjs'
+import { IMPLEMENTED_STEPS, evaluationOrderProblems } from './lib/evaluation-plan.mjs'
+import { evaluateQ4ReturnBand, Q4_RETURN_BAND_DIRECTION } from './lib/q4-return-band.mjs'
+import {
+  validateResearchMainlineIssuance,
+  validateResearchMainlinePolicy,
+  validateResearchMainlineSettlement,
+} from './lib/research-mainline-strategy.mjs'
+import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainline-price-evidence.mjs'
+import { loadResearchMainlineCalendarForIssuance } from './lib/research-mainline-lineage.mjs'
+import {
+  RESEARCH_MAINLINE_SETTLEMENT_DIRECTION,
+  evaluateResearchMainlineSettlementProfile,
+  researchMainlineSettlementProfileProblems,
+} from './lib/research-mainline-settlement-profile.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+
+const argv = process.argv.slice(2)
+const sourceValue = flag => { const positions=argv.flatMap((value,index)=>value===flag?[index]:[]); if(positions.length>1){console.error(`❌ ${flag} 重複`);process.exit(2)} const i=positions[0]; if(i===undefined)return null; if(!argv[i+1]||argv[i+1].startsWith('--')){console.error(`❌ ${flag} 缺值`);process.exit(2)} return argv[i+1] }
+const sourceContext = { root:sourceValue('--podcast-root'), episode:sourceValue('--calendar-source-episode'), selectionDate:sourceValue('--selection-date'), json:sourceValue('--calendar-source-json') }
+const sourceSupplied = Object.values(sourceContext).filter(value=>value!==null).length
+if (sourceSupplied !== 0 && sourceSupplied !== 4) { console.error('❌ calendar source context 必須四項完整提供'); process.exit(2) }
+const knownFlags = new Set(['--write','--verify','--sync-scoring-population','--daily','--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
+for (const token of argv) if (token.startsWith('--') && !knownFlags.has(token)) { console.error(`❌ unknown flag: ${token}`); process.exit(2) }
+for (const flag of knownFlags) if (argv.filter(token => token === flag).length > 1) { console.error(`❌ ${flag} 重複`); process.exit(2) }
+const defaultPodcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const podcastDir = sourceSupplied ? fs.realpathSync(sourceContext.root) : defaultPodcastDir
+if (sourceSupplied && (path.resolve(sourceContext.root)!==podcastDir || path.normalize(sourceContext.root)!==podcastDir)) { console.error('❌ --podcast-root 必須是 physical ABS podcast path'); process.exit(2) }
+const valueFlagNames = new Set(['--daily','--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
+const positionals = argv.filter((value,index) => !value.startsWith('--') && !valueFlagNames.has(argv[index-1]))
+const ep = positionals.length === 1 && /^ep\d+$/.test(positionals[0]) ? positionals[0] : null
+const arg = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null }
+const doWrite = argv.includes('--write')
+const doVerify = argv.includes('--verify')
+const doSyncScoringPopulation = argv.includes('--sync-scoring-population')
+let calendarSourceHandle = null
+const parseSourceDescriptor = raw => { const keys=[...String(raw).matchAll(/"((?:\\.|[^"\\])*)"\s*:/gu)].map(match=>JSON.parse(`"${match[1]}"`));if(new Set(keys).size!==keys.length)throw new Error('duplicate key');const value=JSON.parse(raw),exact=(object,expected)=>object&&typeof object==='object'&&!Array.isArray(object)&&Object.keys(object).length===expected.length&&expected.every(key=>Object.hasOwn(object,key));if(!exact(value,['profile','binding_ref','view_generation'])||!exact(value.binding_ref,['path','bytes','sha256']))throw new Error('closed keys required');return value }
+
+if (!ep) {
+  console.error('用法：node tools/compute-verdicts.mjs ep42 [--write] [--verify] [--sync-scoring-population] [--daily <json>]')
+  process.exit(2)
+}
+
+const readJson = (rel, required = true) => {
+  const p = path.join(podcastDir, rel)
+  if (!fs.existsSync(p)) {
+    if (!required) return null
+    console.error(`❌ 缺 ${rel}`)
+    process.exit(1)
+  }
+  return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(p), 'utf8'))
+}
+const sha256File = (rel) => createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(podcastDir, rel)))).digest('hex')
+const assertLockedSource = (ref, expectedPath, label) => {
+  if (!ref || ref.path !== expectedPath || !/^[0-9a-f]{64}$/.test(String(ref.sha256 ?? ''))) {
+    console.error(`❌ definition-lock.scoring_population.${label} 必須鎖 ${expectedPath} 的 sha256`)
+    process.exit(1)
+  }
+  const actualSha = sha256File(expectedPath)
+  if (actualSha !== ref.sha256) {
+    console.error(`❌ ${expectedPath} SHA 漂移：lock=${ref.sha256}，actual=${actualSha}`)
+    process.exit(1)
+  }
+}
+
+// ── 輸入 ───────────────────────────────────────────────────
+if (ep === 'ep38') {
+  const legacyGaps = ['definition-lock.json', 'forecast-contracts.json', 'reveal-scan-contract.json']
+    .filter((file) => !fs.existsSync(path.join(podcastDir, ep, file)))
+  if (legacyGaps.length) {
+    console.error(`❌ LEGACY_CONTRACT_GAP: ${ep.toUpperCase()} 缺 ${legacyGaps.join('、')}`)
+    console.error('   既有 ep38/verdicts.computed.json 是明載 post_hoc_independent_recomputation 的凍結檔；runner 不得假裝由缺件契約重算成功。')
+    process.exit(1)
+  }
+}
+
+const lock = readJson(`${ep}/definition-lock.json`)
+
+// 母體來自 definition-lock 指名的來源集的 issuance snapshot。
+// `forecast-contracts.parent_population` 只寫檔名（'published-calls.json'），不含集號，
+// 集號的權威是 definition-lock.scoring_population.source_episode（開工第一件事就鎖的那個）。
+const srcEp = lock?.scoring_population?.source_episode
+if (!srcEp) { console.error('❌ definition-lock.scoring_population.source_episode 缺——母體來源沒鎖'); process.exit(1) }
+const normalizedSourceEpisode = String(srcEp).toLowerCase()
+const calendarPin = readCalendarSourceBindingPin({ podcastDir, episode: normalizedSourceEpisode })
+if (calendarPin && sourceSupplied === 0) { console.error('❌ bound source episode 必須提供 calendar source context'); process.exit(1) }
+if (sourceSupplied === 4) {
+  let descriptor
+  try { descriptor=parseSourceDescriptor(sourceContext.json) } catch (error) { console.error(`❌ --calendar-source-json 不是 closed JSON: ${error.message}`); process.exit(2) }
+  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE || sourceContext.episode !== normalizedSourceEpisode) { console.error('❌ calendar source operation/context 與 source episode 不一致'); process.exit(1) }
+  calendarSourceHandle=readCalendarSourceBinding({podcastDir,bindingRef:descriptor.binding_ref,episode:normalizedSourceEpisode})
+  if(calendarSourceHandle.view_generation!==descriptor.view_generation
+      || calendarSourceHandle.data.B.selection_date!==sourceContext.selectionDate
+      || calendarSourceHandle.data.B.purpose!=='FORWARD_ISSUANCE'
+      || (calendarPin && JSON.stringify(calendarPin.binding_ref)!==JSON.stringify(descriptor.binding_ref))){console.error('❌ calendar source binding generation/date/purpose 不一致');process.exit(1)}
+}
+const targetEpisodeNumber = Number(ep.slice(2))
+const sourceContractRel = `${String(srcEp).toLowerCase()}/forecast-contracts.json`
+
+// EP49 起，錄音開獎線與本集新 call 發行線分檔。
+// 舊集的 combined forecast-contracts 只是明示的 legacy adapter；新集就算有
+// forecast-contracts.json 也不得靜默 fallback，否則新 call 線仍會卡住錄音線。
+const revealAdjudicationRel = `${ep}/reveal-adjudication.json`
+const legacyCombinedRel = `${ep}/forecast-contracts.json`
+const separateRevealExists = fs.existsSync(path.join(podcastDir, revealAdjudicationRel))
+
+END EXACT SOURCE L1–L145
+BEGIN EXACT SOURCE L570–L650
+const researchProfiles = Object.entries(sourceSnaps)
+  .filter(([, profile]) => profile?.direction === RESEARCH_MAINLINE_SETTLEMENT_DIRECTION)
+if (researchProfiles.length) {
+  const firstProfile = researchProfiles[0][1]
+  for (const [profileId, profile] of researchProfiles) {
+    const problems = researchMainlineSettlementProfileProblems(profile)
+    if (problems.length) {
+      console.error(`❌ ${sourceContractRel} profile ${profileId} 研究主線開獎尺不合格`)
+      for (const problem of problems) console.error(`   ${problem}`)
+      process.exit(1)
+    }
+    if (JSON.stringify(profile.policy_ref) !== JSON.stringify(firstProfile.policy_ref)
+        || JSON.stringify(profile.issuance_ref) !== JSON.stringify(firstProfile.issuance_ref)) {
+      console.error('❌ 同一 source episode 的 research-mainline profiles 不得指向不同 policy／issuance')
+      process.exit(1)
+    }
+  }
+  assertLockedSource(firstProfile.policy_ref, firstProfile.policy_ref.path, 'research_mainline_policy_ref')
+  assertLockedSource(firstProfile.issuance_ref, firstProfile.issuance_ref.path, 'research_mainline_issuance_ref')
+  const researchPolicy = validateResearchMainlinePolicy(readJson(firstProfile.policy_ref.path))
+  const issuanceInput = readJson(firstProfile.issuance_ref.path)
+  const researchCalendar = loadResearchMainlineCalendarForIssuance({ podcastDir, issuance: issuanceInput })
+  const researchIssuance = validateResearchMainlineIssuance(issuanceInput, {
+    policy: researchPolicy,
+    calendar: researchCalendar,
+  })
+  if (calendarSourceHandle && sourceContext.selectionDate!==researchIssuance.selection_date) { console.error('❌ calendar source selection_date 與 issuance 不一致'); process.exit(1) }
+  researchReturnBasis = researchIssuance.policy_ref.version === 'research-mainline-shadow-v3'
+    ? 'first_trading_day_open_to_last_trading_day_close_total_return'
+    : researchIssuance.policy_ref.version === 'research-mainline-shadow-v2'
+      ? 'first_trading_day_open_to_friday_close_total_return'
+      : 'monday_open_to_friday_close_total_return'
+  if (JSON.stringify(researchIssuance.policy_ref) !== JSON.stringify(firstProfile.policy_ref)) {
+    console.error('❌ research-mainline issuance.policy_ref 與 forecast profile 不一致')
+    process.exit(1)
+  }
+  const settlementRel = `${String(srcEp).toLowerCase()}/research-mainline-shadow-settlement.json`
+  const settlementInput = readJson(settlementRel)
+  let priceEvidence = null
+  if (settlementInput?.status === 'CLOSED_POSITIONS') {
+    try {
+      priceEvidence = loadResearchMainlinePriceEvidenceResolver({
+        podcastDir,
+        artifactRef: settlementInput.price_evidence_ref,
+      })
+    } catch (error) {
+      console.error(`❌ ${settlementRel} 官方價格證據未通過回讀：${error.message}`)
+      process.exit(1)
+    }
+  }
+  const settlement = validateResearchMainlineSettlement(settlementInput, {
+    issuance: researchIssuance,
+    priceEvidence,
+    calendar: researchCalendar,
+  })
+  if (settlement.status !== 'CLOSED_POSITIONS') {
+    console.error(`❌ ${settlementRel} status=${settlement.status}，研究主線個股 call 尚未關閉`)
+    process.exit(1)
+  }
+  if (JSON.stringify(settlement.issuance_ref) !== JSON.stringify(firstProfile.issuance_ref)) {
+    console.error(`❌ ${settlementRel}.issuance_ref 沒有 exact bind forecast profile`)
+    process.exit(1)
+  }
+  const settlementByCode = new Map(settlement.results.map((result) => [String(result.stock_id), result]))
+  const researchCallIds = [...sourceByCall.values()]
+    .filter((sourceCall) => sourceSnaps[sourceCall.contract_profile]?.direction === RESEARCH_MAINLINE_SETTLEMENT_DIRECTION)
+    .map((sourceCall) => sourceCall.call_id)
+  const issuanceCallIds = researchIssuance.calls
+    .filter((call) => call.kind === 'STOCK')
+    .map((call) => `${String(srcEp).toUpperCase()}-${call.stock_id}`)
+  if (JSON.stringify(researchCallIds) !== JSON.stringify(issuanceCallIds)) {
+    console.error(`❌ research profile calls 不是 issuance exact roster：contract=${researchCallIds.join(',')} issuance=${issuanceCallIds.join(',')}`)
+    process.exit(1)
+  }
+  for (const callId of researchCallIds) {
+    const code = callId.match(/(\d{4,6}[A-Z]?)$/u)?.[1]
+    const result = settlementByCode.get(code)
+    if (!result) { console.error(`❌ ${callId}: settlement 缺這檔`); process.exit(1) }
+    researchSettlementByCallId.set(callId, result)
+  }
+}
+
+END EXACT SOURCE L570–L650
+BEGIN EXACT SOURCE L1241–L1319
+}
+
+if (doWrite) {
+  const p = path.join(podcastDir, ep, 'verdicts.computed.json')
+  const writeVerdict = () => fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\n`)
+  if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:writeVerdict});else writeVerdict()
+  console.log(`\n寫出 ${ep}/verdicts.computed.json`)
+  const populationPath = path.join(podcastDir, ep, 'scoring-population.json')
+  if (!fs.existsSync(populationPath)) {
+    const writePopulation = () => fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\n`)
+    if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:writePopulation});else writePopulation()
+    console.log(`建立 ${ep}/scoring-population.json（frozen card-first 母體）`)
+  }
+}
+
+if (doSyncScoringPopulation) {
+  const rel = `${ep}/scoring-population.json`
+  const p = path.join(podcastDir, rel)
+  if (!fs.existsSync(p)) {
+    console.error(`❌ --sync-scoring-population：缺 ${rel}；本 producer 只對齊既有 card-first 母體，不自行發明證據列`)
+    process.exit(1)
+  }
+  if (pending) {
+    console.error(`❌ --sync-scoring-population：仍有 ${pending} 筆 data_pending，不寫半套終局`)
+    process.exit(1)
+  }
+  const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(p), 'utf8'))
+  const resultByCode = new Map(results.map((result) => [result.code, result]))
+  const itemCodes = (pop.items || []).map((item) => String(item.stock || '').match(/\d{4,6}[A-Z]?/)?.[0] ?? null)
+  const missing = [...resultByCode.keys()].filter((code) => !itemCodes.includes(code))
+  const extra = itemCodes.filter((code) => !resultByCode.has(code))
+  if (missing.length || extra.length || itemCodes.some((code) => !code)) {
+    console.error(`❌ --sync-scoring-population：母體不相等（missing=${missing.join(',') || 'none'}；extra=${extra.join(',') || 'none'}）`)
+    process.exit(1)
+  }
+  pop.verification_status = 'computed'
+  pop.note = 'items 由 tools/compute-verdicts.mjs --sync-scoring-population 對齊；verdict/excess/profile/trace 不得手改，改判定要回到 source issuance contract 與 reveal adjudication。'
+  pop.expected_strip = strip
+  pop.hit_rate_pct = out.hit_rate_pct
+  pop.hit_rate_basis = out.hit_rate_basis
+  pop.verdict_provenance = {
+    source_contracts: sourceContractRel,
+    reveal_adjudication: revealAdjudicationSourceRel,
+    reveal_adjudication_mode: revealAdjudicationMode,
+    post_result_adjudication: adjudication ? {
+      schema_version: adjudication.schema_version,
+      source_episode: adjudication.source_episode,
+      target_episode: adjudication.target_episode,
+      decided_at: adjudication.decided_at,
+      authority: adjudication.authority,
+      timing: adjudication.timing,
+      authority_provenance: adjudication.authority_provenance,
+      invalidation_void: invalidationVoid,
+      favorable_effect_disclosure: computedFavorableDisclosure,
+      effects: computedEffects,
+    } : null,
+  }
+  pop.items = pop.items.map((item) => {
+    const code = String(item.stock).match(/\d{4,6}[A-Z]?/)[0]
+    const result = resultByCode.get(code)
+    return {
+      ...item,
+      verdict: result.verdict,
+      excess_pp: result.excess_pp,
+      metric_values: result.metric_values,
+      contract_profile: result.issuance_profile,
+      effective_profile: result.profile,
+      baseline_verdict: result.baseline_verdict,
+      post_result_ruling: result.post_result_ruling,
+      effect_on_host: expectedEffects.get(result.call_id)?.effect_on_host ?? null,
+      verdict_trace: result.trace,
+    }
+  })
+  const syncPopulation = () => fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\n`)
+  if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:syncPopulation});else syncPopulation()
+  console.log(`\nSYNCED: ${rel}（保留 ${pop.items.length} 筆 card/evidence 欄，只覆寫機械 verdict 派生欄）`)
+}
+
+process.exit(exitCode)
+
+END EXACT SOURCE L1241–L1319
+
+FILE podcast/tools/record-research-mainline-missed.test.mjs
+VARIANT NATIVE_R1_CANDIDATE; full file 10341B SHA256 6ae5bdddd8e5b7658cc417e943b43d17240332015174d7e0faa02a76600f46cc; Git blob e7f068ff6204d04432dda5307f119c8358aff390
+BEGIN EXACT SOURCE L1–L155
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
+import { validateResearchMainlineSettlement } from './lib/research-mainline-strategy.mjs'
+import { prepareCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+import { makeCalendarSourceBindingFixture } from './testlib/calendar-source-binding-fixture.mjs'
+const repo = path.resolve(import.meta.dirname, '../..')
+const policyRel = 'data/strategy-evaluation/research-mainline-shadow-policy-v1.json'
+const indexRel = 'data/strategy-evaluation/research-mainline-shadow-index.json'
+// 正式 index 在 2026-10-03 已結算出 EP60（seq 5）。這兩條要測的是「EP60 截止當下還沒有紀錄」，
+// 所以複製正式 index 後截掉 EP60 的 entry，不能隨正式資料長大而變紅（Codex R8 G 類）。
+// Index as it stood before EP60 was registered. Later weeks (EP62 onward) must go too,
+// or removing only EP60 leaves a sequence gap the validator rightly rejects.
+function withoutEp60(index) {
+  return { ...index, entries: index.entries.filter(entry => Number(String(entry.episode).slice(2)) < 60) }
+}
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'missed-issuance-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(root, 'data/strategy-evaluation'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'ep52'))
+  const policyRaw = fs.readFileSync(path.resolve(import.meta.dirname, '..', policyRel))
+  const policy = JSON.parse(policyRaw)
+  fs.writeFileSync(path.join(root, policyRel), policyRaw)
+  const index = { contract_version: 'research-mainline-shadow-index-v1', strategy_id: policy.strategy_id,
+    active_policy_ref: { path: policyRel, sha256: createHash('sha256').update(policyRaw).digest('hex'), version: policy.policy_version }, entries: [], reviews: [] }
+  fs.writeFileSync(path.join(root, indexRel), JSON.stringify(index))
+  fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({ episodes: { ep52: { slot_type: 'fri', air_date: '2026-09-04' } } }))
+  return { root, options: { podcastDir: root, episode: 'ep52', reason: 'Fixture: deadline passed without issuance', now: new Date('2026-09-05T00:00:00+08:00') } }
+}
+test('preview is read-only; write appends a real MISSED record, never CASH or fake calls', t => {
+  const f = fixture(t)
+  const before = fs.readFileSync(path.join(f.root, indexRel))
+  const preview = recordMissedIssuance(f.options)
+  assert.equal(preview.status, 'MISSED_ISSUANCE')
+  assert.deepEqual(preview.settlement.results, [])
+  assert.equal(preview.settlement.issuance_ref, null)
+  assert.ok(fs.readFileSync(path.join(f.root, indexRel)).equals(before))
+  assert.equal(fs.existsSync(path.join(f.root, preview.settlement_ref.path)), false)
+  const result = recordMissedIssuance({ ...f.options, write: true })
+  assert.equal(result.settlement.settled_at, '2026-09-04T16:00:00.000Z')
+  const index = JSON.parse(fs.readFileSync(path.join(f.root, indexRel)))
+  assert.equal(index.entries.length, 1)
+  assert.equal(index.entries[0].issuance_ref, null)
+  assert.deepEqual(index.entries[0].settlement_ref, result.settlement_ref)
+  assert.doesNotThrow(() => validateResearchMainlineSettlement(result.settlement))
+  assert.throws(() => recordMissedIssuance({ ...f.options, write: true }), /already has authority/)
+})
+test('bound MISSED rejects source drift before any settlement effect', t => {
+  const bound = makeCalendarSourceBindingFixture(repo)
+  t.after(bound.cleanup)
+  const made = prepareCalendarSourceBinding({ podcastDir: bound.root, requestPath: bound.requestPath,
+    expectedSha256: bound.expectedSha256, write: true, clock: () => new Date('2026-10-24T06:30:00Z') })
+  fs.appendFileSync(path.join(bound.root, bound.request.inputs.twse_text.path), 'foreign')
+  assert.throws(() => recordMissedIssuance({ podcastDir: bound.root, episode: 'ep68', reason: 'deadline passed',
+    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor,
+    calendarSelectionDate: '2026-10-30' }),
+  error => error?.critical === true && error?.code === 'REF_DRIFT')
+  assert.equal(fs.existsSync(path.join(bound.root, 'ep68/research-mainline-shadow-settlement.json')), false)
+})
+test('cutoff, missing reason, non-Friday, skipped sequence and policy drift are rejected', t => {
+  const f = fixture(t)
+  assert.throws(() => recordMissedIssuance({ ...f.options, now: '2026-09-04T23:59:59+08:00' }), /deadline not passed/)
+  assert.throws(() => recordMissedIssuance({ ...f.options, reason: ' ' }), /reason required/)
+  const registry = path.join(f.root, 'episode-registry.json')
+  fs.writeFileSync(registry, JSON.stringify({ episodes: { ep52: { slot_type: 'wed', air_date: '2026-09-04' } } }))
+  assert.throws(() => recordMissedIssuance(f.options), /Friday required/)
+  fs.writeFileSync(registry, JSON.stringify({ episodes: { ep52: { slot_type: 'fri', air_date: '2026-09-11' } } }))
+  assert.throws(() => recordMissedIssuance({ ...f.options, now: '2026-09-12T00:00:00+08:00' }), /non-consecutive/)
+  fs.writeFileSync(registry, JSON.stringify({ episodes: { ep52: { slot_type: 'fri', air_date: '2026-09-04' } } }))
+  fs.appendFileSync(path.join(f.root, policyRel), '\n')
+  assert.throws(() => recordMissedIssuance(f.options), /policy mismatch/)
+})
+test('existing issuance, orphan settlement, symlink, or live lock cannot be overwritten', t => {
+  const f = fixture(t)
+  const issuance = path.join(f.root, 'ep52/research-mainline-shadow-issuance.json')
+  fs.writeFileSync(issuance, '{}')
+  assert.throws(() => recordMissedIssuance(f.options), /already has authority/)
+  fs.unlinkSync(issuance)
+  fs.symlinkSync(path.join(f.root, policyRel), issuance)
+  assert.throws(() => recordMissedIssuance(f.options), /symlink rejected/)
+  fs.unlinkSync(issuance)
+  fs.mkdirSync(path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock'))
+  assert.throws(() => recordMissedIssuance({ ...f.options, write: true }), /EEXIST/)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep52/research-mainline-shadow-settlement.json')), false)
+})
+test('concurrent index edit is preserved and an interrupted settlement is never silently overwritten', t => {
+  const f = fixture(t)
+  const indexPath = path.join(f.root, indexRel)
+  const before = fs.readFileSync(indexPath, 'utf8')
+  const originalWrite = fs.writeFileSync
+  t.mock.method(fs, 'writeFileSync', (file, ...args) => {
+    const result = originalWrite(file, ...args)
+    if (String(file).endsWith('/ep52/research-mainline-shadow-settlement.json')) fs.appendFileSync(indexPath, '\n')
+    return result
+  })
+  assert.throws(() => recordMissedIssuance({ ...f.options, write: true }), /stale index/)
+  assert.equal(fs.readFileSync(indexPath, 'utf8'), `${before}\n`)
+  assert.equal(fs.existsSync(path.join(f.root, 'data/strategy-evaluation/.process-settlement-lock')), false)
+  assert.throws(() => recordMissedIssuance(f.options), /already has authority/)
+})
+
+test('v2 休市週不能被過期漏發工具自動寫成 MISSED', t => {
+  const f = fixture(t)
+  const realRoot = path.resolve(import.meta.dirname, '..')
+  const index = withoutEp60(JSON.parse(fs.readFileSync(path.join(realRoot, indexRel))))
+  const v2Path = 'data/strategy-evaluation/research-mainline-shadow-policy-v2.json'
+  index.active_policy_ref = { path: v2Path, version: 'research-mainline-shadow-v2',
+    sha256: createHash('sha256').update(fs.readFileSync(path.join(realRoot, v2Path))).digest('hex') }
+  const realIndex = Buffer.from(JSON.stringify(index))
+  const active = index.active_policy_ref
+  const activePolicy = JSON.parse(fs.readFileSync(path.join(realRoot, active.path)))
+  for (const rel of [active.path, activePolicy.revision.authority_ref.path]) {
+    fs.copyFileSync(path.join(realRoot, rel), path.join(f.root, rel))
+  }
+  fs.writeFileSync(path.join(f.root, indexRel), realIndex)
+  fs.mkdirSync(path.join(f.root, 'ep60'))
+  fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {
+    ep60: { slot_type: 'fri', air_date: '2026-10-02' },
+  } }))
+  const options = { ...f.options, episode: 'ep60', now: new Date('2026-10-03T00:01:00+08:00') }
+  assert.throws(() => recordMissedIssuance(options), /v2 official calendar required/u)
+  const calendarRel = 'ep60/research-mainline-trading-calendar-2026-10-02.json'
+  fs.copyFileSync(path.join(realRoot, 'ep58/下週族群風向/twse-holiday-schedule.json'), path.join(f.root, calendarRel))
+  assert.throws(() => recordMissedIssuance(options), /交裁決/u)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep60/research-mainline-shadow-settlement.json')), false)
+  assert.ok(fs.readFileSync(path.join(f.root, indexRel)).equals(realIndex))
+})
+
+test('v3 週五休市但週四開市時仍有選股週；逾期未發可記 MISSED，不能誤判規則缺口', t => {
+  const f = fixture(t)
+  const realRoot = path.resolve(import.meta.dirname, '..')
+  const realIndex = Buffer.from(JSON.stringify(withoutEp60(JSON.parse(fs.readFileSync(path.join(realRoot, indexRel))))))
+  const active = JSON.parse(realIndex).active_policy_ref
+  for (const rel of [
+    'data/strategy-evaluation/research-mainline-shadow-policy-v2.json',
+    'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
+    active.path,
+    'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
+  ]) fs.copyFileSync(path.join(realRoot, rel), path.join(f.root, rel))
+  fs.writeFileSync(path.join(f.root, indexRel), realIndex)
+  fs.mkdirSync(path.join(f.root, 'ep60'))
+  fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {
+    ep60: { slot_type: 'fri', air_date: '2026-10-02' },
+  } }))
+  fs.copyFileSync(path.join(realRoot, 'ep58/下週族群風向/twse-holiday-schedule.json'),
+    path.join(f.root, 'ep60/research-mainline-trading-calendar-2026-10-02.json'))
+  const preview = recordMissedIssuance({ ...f.options, episode: 'ep60', now: new Date('2026-10-03T00:01:00+08:00') })
+  assert.equal(preview.status, 'MISSED_ISSUANCE')
+  assert.equal(fs.existsSync(path.join(f.root, 'ep60/research-mainline-shadow-settlement.json')), false)
+})
+
+END EXACT SOURCE L1–L155
+
+FILE podcast/tools/compute-verdicts.test.mjs
+VARIANT NATIVE_R1_CANDIDATE; full file 47355B SHA256 ba42f3b200b3d22a96874d2be1b1ec57590ef947a96ffefe7b43a11f8f6b3deb; Git blob e720b43d049a1e07f8d29d9d4d776bbe78bcef29
+BEGIN EXACT SOURCE L1–L145
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+const toolsDir = path.dirname(fileURLToPath(import.meta.url))
+const podcastDir = path.resolve(toolsDir, '..')
+
+const fixtureFiles = [
+  'tools/compute-verdicts.mjs',
+  'tools/init-reveal-adjudication.mjs',
+  'tools/lib/friday-copy-amendment.mjs',
+  'tools/lib/card-writer-lease.mjs',
+  'tools/lib/research-card-lane.mjs',
+  // Actual research-card-lane static closure; retain exact import and missing-dependency assertions.
+  'tools/lib/friday-card-generation.mjs',
+  'tools/lib/friday-archive-write-once.mjs',
+  'tools/lib/friday-source-bindings.mjs',
+  'tools/lib/friday-repair-transaction.mjs',
+  'tools/lib/friday-review-pair-journal.mjs',
+  'tools/lib/friday-typed-repair-findings.mjs',
+  'tools/lib/friday-cards-policy.mjs',
+  'tools/lib/research-mainline-statuses.mjs',
+  'tools/lib/card-registry-source.mjs',
+  'tools/lib/model-usage.mjs',
+  'tools/lib/card-artifact-classification.mjs',
+  'tools/lib/card-output-applicability.mjs',
+  'tools/lib/research-card-completion.mjs',
+  'tools/lib/episode-contract.mjs',
+  'tools/lib/friday-release-markers.mjs',
+  'tools/lib/ep62-reselection.mjs',
+  'tools/lib/ep62-copy-cleanup.mjs',
+  'tools/lib/friday-copy-cleanup-text.mjs',
+  'tools/lib/ep62-promotion-state.mjs',
+  'tools/lib/disclosure-stock-name.mjs',
+  'tools/preflight-new-call.mjs',
+  'tools/lib/biaotai-seat-policy.mjs',
+  'tools/lib/q1-sector-confirmation.mjs',
+  'tools/lib/strategy-governance.mjs',
+  'tools/lib/workspace-roots.mjs',
+
+  // 門檻與原子文法的唯一定義；compute-verdicts 匯入它，fixture 少了它整支跑不起來
+  'tools/lib/threshold-grammar.mjs',
+  'tools/lib/strict-number.mjs',
+  'tools/lib/evaluation-plan.mjs',
+  'tools/lib/q4-return-band.mjs',
+  'tools/lib/research-mainline-strategy.mjs',
+  'tools/lib/research-mainline-lineage.mjs',
+  'tools/lib/research-mainline-settlement-profile.mjs',
+  'tools/lib/research-mainline-price-evidence.mjs',
+  'tools/lib/calendar-source-binding.mjs',
+  'tools/lib/reveal-daily-contract.mjs',
+  'tools/lib/market-fetch.mjs',
+  'tools/lib/official-vm-transport.mjs',
+  'tools/collect-reveal-scan.mjs',
+  'ep44/forecast-contracts.json',
+  'ep44/published-calls.json',
+  'ep44/下週族群風向/EP44-下週族群風向.html',
+  'ep46/definition-lock.json',
+  'ep46/forecast-contracts.json',
+  'ep46/reveal-scan-contract.json',
+  'ep46/scoring-population.json',
+  // evaluation_order 宣告了 invalidation，那一步要吃窗內逐日收盤。
+  // 少了這一份，fixture 會全數落到 data_pending——那正是 runner 現在該有的行為
+  // （2026-08-21 前它是靜默跳過），所以 fixture 必須把契約宣告要的資料備齊。
+  'ep46/reveal-daily.json',
+]
+
+const q4ReturnBandRunnerFixtureFiles = [
+  'ep48/forecast-contracts.json',
+  'ep48/published-calls.json',
+  'ep50/definition-lock.json',
+  'ep50/reveal-adjudication.json',
+  'ep50/reveal-scan-contract.json',
+  'ep50/reveal-daily.json',
+  'ep50/scoring-population.json',
+]
+
+// 用 Node 的 ESM parser 走全部靜態 import／re-export，不用 regex 猜多行語法；
+// 只讀依賴、不 evaluate 模組，不會觸發行情抓取。動態 import 不在此檢查範圍。
+function inspectFixtureImports(root) {
+  return spawnSync(process.execPath, ['--experimental-vm-modules', '--input-type=module', '-e', `
+    import fs from 'node:fs'
+    import path from 'node:path'
+    import { SourceTextModule } from 'node:vm'
+    import { isBuiltin } from 'node:module'
+    const [root, entries] = process.argv.slice(1)
+    const visited = new Set()
+    function visit(file) {
+      if (visited.has(file)) return
+      visited.add(file)
+      const parsed = new SourceTextModule(fs.readFileSync(file, 'utf8'), { identifier: file })
+      for (const specifier of parsed.dependencySpecifiers) {
+        if (isBuiltin(specifier)) continue
+        if (!specifier.startsWith('.')) throw new Error('未處理的依賴：' + specifier)
+        const target = path.resolve(path.dirname(file), specifier)
+        const relative = path.relative(root, target)
+        if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('依賴超出 fixture：' + specifier)
+        visit(target)
+      }
+    }
+    for (const entry of JSON.parse(entries)) visit(path.join(root, entry))
+    console.log(JSON.stringify([...visited].map(file => path.relative(root, file)).sort()))
+  `, root, JSON.stringify(fixtureFiles.filter(file => file.endsWith('.mjs')))], {
+    encoding: 'utf8', timeout: 10000,
+  })
+}
+
+test('fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失敗', (t) => {
+  const fixture = makeFixture()
+  t.after(() => fs.rmSync(fixture.root, { recursive: true, force: true }))
+  const complete = inspectFixtureImports(fixture.podcastDir)
+  assert.equal(complete.status, 0, complete.stderr)
+  const closure = JSON.parse(complete.stdout)
+  assert.deepEqual(closure, fixtureFiles.filter(file => file.endsWith('.mjs')).sort())
+  console.log('FIXTURE_IMPORT_CLOSURE ' + JSON.stringify(closure))
+  for (const missing of ['tools/lib/official-vm-transport.mjs', 'tools/lib/threshold-grammar.mjs', 'tools/lib/card-writer-lease.mjs', 'tools/lib/research-mainline-statuses.mjs']) {
+    const target = path.join(fixture.podcastDir, missing)
+    fs.unlinkSync(target)
+    const broken = inspectFixtureImports(fixture.podcastDir)
+    assert.equal(broken.status, 1, '移除依賴後檢查不得通過')
+    assert.ok(broken.stderr.includes(path.basename(missing)), broken.stderr)
+    fs.copyFileSync(path.join(podcastDir, missing), target)
+    assert.equal(inspectFixtureImports(fixture.podcastDir).status, 0)
+    console.log('FIXTURE_MISSING_DEPENDENCY_BLOCKED ' + missing)
+  }
+})
+
+function makeFixture({ declareVerdictIfFired = true } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'compute-verdicts-'))
+  const fixturePodcastDir = path.join(root, 'podcast')
+  for (const rel of fixtureFiles) {
+    const dest = path.join(fixturePodcastDir, rel)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(path.join(podcastDir, rel), dest)
+  }
+  // EP44-3017／EP44-3081 的 invalidation 在 EP46 窗內確實觸發，而 production 契約
+  // **沒有寫 verdict_if_fired**——runner 不替契約發明觸發後判什麼，所以 production 資料會 BLOCK。
+  // 那是刻意的 fail-closed（由下面「production 契約缺 verdict_if_fired → BLOCK」那支測試守著）。
+  // 其餘測試要量的是別的規則，所以 fixture 預設把這個欄位補齊，讓它們不會被這條先攔下來。
+  {
+
+END EXACT SOURCE L1–L145
+
+FILE podcast/tools/settle-research-mainline.test.mjs
+VARIANT UNCHANGED_D340_READONLY; full file 21510B SHA256 de3483c3e89c38230682c120f517d5f5f9b83475bd8e09c79cefbb96449d5515; Git blob 0d5debd5cca200cd617a40b5a78659ac69b2e014
+BEGIN EXACT SOURCE L1–L585
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+
+import {
+  buildRevealScanContract,
+  sealTradingCalendar,
+} from './collect-reveal-scan.mjs'
+import {
+  CANONICAL_RESEARCH_MAINLINE_INDEX,
+  RESEARCH_MAINLINE_INDEX_CONTRACT,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
+  RESEARCH_MAINLINE_STRATEGY_ID,
+} from './lib/research-mainline-strategy.mjs'
+import {
+  RESEARCH_MAINLINE_SETTLEMENT_BASENAME,
+  deriveAdjustmentFromVerifiedScanRow,
+  settleResearchMainline,
+} from './settle-research-mainline.mjs'
+
+const STOCK_ID = '3189'
+const SOURCE_EPISODE = 'ep52'
+const REVEAL_EPISODE = 'ep54'
+const BASE_DATE = '2026-09-04'
+const ENTRY_DATE = '2026-09-07'
+const EXIT_DATE = '2026-09-11'
+const DATES = [BASE_DATE, '2026-09-07', '2026-09-08', '2026-09-09', '2026-09-10', EXIT_DATE]
+
+const sha256 = (raw) => createHash('sha256').update(raw).digest('hex')
+
+function writeJson(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const raw = `${JSON.stringify(value, null, 2)}\n`
+  fs.writeFileSync(file, raw)
+  return sha256(raw)
+}
+
+function pinRaw(podcastDir, value) {
+  const raw = JSON.stringify(value)
+  const hash = sha256(raw)
+  const file = path.join(podcastDir, 'data', 'raw', `${hash}.json`)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, raw)
+  return { hash, file }
+}
+
+function marketPayloads(date, index) {
+  const compact = date.replaceAll('-', '')
+  const open = index === 1 ? 100 : 90 + index
+  const close = index === DATES.length - 1 ? 105 : 95 + index
+  return {
+    open,
+    close,
+    twse: {
+      date: compact,
+      stat: 'OK',
+      tables: [{
+        title: `${date} 每日收盤行情`,
+        fields: ['證券代號', '證券名稱', '開盤價', '收盤價'],
+        data: [[STOCK_ID, '測試甲', String(open), String(close)]],
+      }],
+    },
+    tpex: {
+      date: compact,
+      stat: 'ok',
+      tables: [{
+        title: `${date} 上櫃股票行情`,
+        fields: ['代號', '名稱', '收盤', '開盤'],
+        data: [['8299', '測試乙', '500', '495']],
+      }],
+    },
+  }
+}
+
+function benchmarkPayload(date, value) {
+  return {
+    date: date.replaceAll('-', ''),
+    stat: 'OK',
+    tables: [{
+      title: '報酬指數(臺灣證券交易所)',
+      fields: ['報酬指數', '收盤指數'],
+      data: [['發行量加權股價報酬指數', String(value)]],
+    }],
+  }
+}
+
+function policyRef(seed = 'policy') {
+  return {
+    path: 'data/strategy-evaluation/research-mainline-shadow-policy-v1.json',
+    version: 'research-mainline-shadow-v1',
+    sha256: sha256(seed),
+  }
+}
+
+function stockCall() {
+  return {
+    kind: 'STOCK',
+    stock_id: STOCK_ID,
+    name: '測試甲',
+    market: 'TWSE',
+    editorial_label: 'AMBUSH',
+    prior_week_return_pct: 2.5,
+    price_lane: 'QUIET',
+    supply_chain_role: '位在需求先轉強、財報尚未完整反映的一層',
+    expectation_gap: '市場仍用舊產品週期定價，新需求尚未被一致預期納入',
+    nomination_provenance: {
+      source: 'RESEARCH_MAINLINE',
+      basis: [
+        'supply_chain_role',
+        'expectation_gap',
+        'fundamental_comparison',
+        'next_week_catalyst',
+        'peer_comparison',
+      ],
+      chips_nomination_authority: false,
+      legacy_strategy_nomination_authority: false,
+    },
+    fundamental_comparison: {
+      period: '2026-H1',
+      prior_period: '2025-H1',
+      revenue_yoy_pct: 12.5,
+      gross_margin_change_pp: -1.2,
+      operating_income_yoy_pct: 8.4,
+      operating_margin_change_pp: -0.8,
+      evidence: '官方當期與去年同期損益，沒有把營收成長直接等同獲利成長',
+    },
+    next_week_catalyst: '2026-09-09(Wed) 公開營收與客戶新品節點可驗證接單方向',
+    peer_comparison: [{
+      stock_id: '3037',
+      name: '測試乙',
+      why_candidate_is_better: '候選股基期較低且催化時間更近',
+    }],
+    cash_comparison: '可驗催化與反轉彈性讓一席試驗比全數現金更有資訊量',
+    chip_risk: {
+      role: 'risk_only',
+      nomination_authority: false,
+      verdict: 'WATCH',
+      evidence: '籌碼只降低信念，不作為入選原因',
+    },
+    checkpoint: '下週營收或量價結構至少一項確認主線',
+    invalidation: '催化未出現且同層領先股同步轉弱就撤回',
+  }
+}
+
+function sourceRefs({ episode = SOURCE_EPISODE, selectionDate = BASE_DATE, cash = false } = {}) {
+  const refs = [
+    { role: 'MAINLINE', path: 'evidence/research.md', sha256: sha256('mainline') },
+    {
+      role: 'UNIVERSE',
+      path: `${episode}/research-mainline-candidate-universe-${selectionDate}.json`,
+      sha256: sha256('universe'),
+    },
+    { role: 'CODEX_MEMO', path: `evidence/research-mainline-codex-${selectionDate}.md`, sha256: sha256('codex') },
+    { role: 'CLAUDE_MEMO', path: `evidence/research-mainline-claude-${selectionDate}.md`, sha256: sha256('claude') },
+    { role: 'MUTUAL_REVIEW', path: `evidence/research-mainline-mutual-review-${selectionDate}.md`, sha256: sha256('mutual') },
+  ]
+  if (!cash) refs.splice(1, 0,
+    { role: 'CATALYST', path: 'evidence/catalyst.json', sha256: sha256('catalyst') },
+    { role: 'PEER', path: 'evidence/peer.json', sha256: sha256('peer') },
+    { role: 'MARKET', path: 'evidence/market.json', sha256: sha256('market') },
+  )
+  return refs
+}
+
+function issuance({ cash = false } = {}) {
+  return {
+    contract_version: RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+    episode: SOURCE_EPISODE,
+    cohort_kind: 'WEEKLY',
+    sequence: 1,
+    status: 'FROZEN',
+    selection_date: BASE_DATE,
+    issued_at: `${BASE_DATE}T20:00:00+08:00`,
+    evidence_as_of: BASE_DATE,
+    policy_ref: policyRef(),
+    execution: {
+      entry_date: ENTRY_DATE,
+      entry_timing: 'MONDAY_OPEN',
+      friday_close_entry_allowed: false,
+    },
+    calls: cash
+      ? [{ kind: 'CASH', reason: '沒有合格股票', reentry_checkpoint: '等待可驗催化' }]
+      : [stockCall()],
+    source_refs: sourceRefs({ cash }),
+  }
+}
+
+function canonicalIndex(issuanceSha, { entries = null } = {}) {
+  return {
+    contract_version: RESEARCH_MAINLINE_INDEX_CONTRACT,
+    strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
+    active_policy_ref: policyRef(),
+    entries: entries ?? [{
+      episode: SOURCE_EPISODE,
+      cohort_kind: 'WEEKLY',
+      sequence: 1,
+      selection_date: BASE_DATE,
+      issuance_ref: {
+        path: `${SOURCE_EPISODE}/research-mainline-shadow-issuance.json`,
+        sha256: issuanceSha,
+      },
+      settlement_ref: null,
+    }],
+    reviews: [],
+  }
+}
+
+function setupBase(t, { cash = false, indexEntries = null } = {}) {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'settle-research-mainline-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  const source = issuance({ cash })
+  const issuancePath = path.join(podcastDir, SOURCE_EPISODE, 'research-mainline-shadow-issuance.json')
+  const issuanceSha = writeJson(issuancePath, source)
+  writeJson(
+    path.join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX),
+    canonicalIndex(issuanceSha, { entries: indexEntries }),
+  )
+  fs.mkdirSync(path.join(podcastDir, REVEAL_EPISODE), { recursive: true })
+  writeJson(path.join(podcastDir, REVEAL_EPISODE, 'definition-lock.json'), {
+    episode: REVEAL_EPISODE.toUpperCase(),
+    scoring_population: {
+      codes: [STOCK_ID],
+      source_episode: SOURCE_EPISODE.toUpperCase(),
+    },
+  })
+  return { podcastDir, source }
+}
+
+function addVerifiedRevealEvidence(podcastDir) {
+  const sourceSnapshot = { calls: [{ code: STOCK_ID, name: '測試甲', scored: true }] }
+  const sourcePath = path.join(podcastDir, SOURCE_EPISODE, 'published-calls.json')
+  const sourceSha = writeJson(sourcePath, sourceSnapshot)
+  const lock = {
+    episode: REVEAL_EPISODE.toUpperCase(),
+    scoring_population: {
+      codes: [STOCK_ID],
+      source_episode: SOURCE_EPISODE.toUpperCase(),
+      source_published_snapshot: {
+        path: `${SOURCE_EPISODE}/published-calls.json`,
+        sha256: sourceSha,
+      },
+    },
+    evaluation_window: { start: ENTRY_DATE, end: EXIT_DATE },
+    price_window: {
+      start_rule: 'previous_trading_session(evaluation_window.start)',
+      start_expected: BASE_DATE,
+      end: EXIT_DATE,
+    },
+  }
+
+  const marketDays = {}
+  const sourceHashes = {}
+  const rawFiles = {}
+  const dailySeries = []
+  for (const [index, date] of DATES.entries()) {
+    const payload = marketPayloads(date, index)
+    const twse = pinRaw(podcastDir, payload.twse)
+    const tpex = pinRaw(podcastDir, payload.tpex)
+    rawFiles[`${date}:twse`] = twse.file
+    sourceHashes[date] = { twse: twse.hash, tpex: tpex.hash }
+    marketDays[date] = {
+      date,
+      status: 'COMPLETE',
+      twse: {
+        url: `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${date.replaceAll('-', '')}&type=ALLBUT0999&response=json`,
+        raw_sha256: twse.hash,
+        quotes: { [STOCK_ID]: { name: '測試甲', close: payload.close } },
+      },
+      tpex: {
+        url: `https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=${encodeURIComponent(date.replaceAll('-', '/'))}&response=json`,
+        raw_sha256: tpex.hash,
+        quotes: { '8299': { name: '測試乙', close: 500 } },
+      },
+    }
+    dailySeries.push({ date, open: payload.open, close: payload.close })
+  }
+  const calendar = sealTradingCalendar({
+    contract_version: 'dual-market-session-calendar-v1',
+    source_policy: 'fixture official dual market intersection',
+    fetch_policy: 'force_refresh',
+    observations: DATES.map((date) => ({
+      date,
+      status: 'COMPLETE',
+      twse_source_sha256: sourceHashes[date].twse,
+      tpex_source_sha256: sourceHashes[date].tpex,
+    })),
+  })
+  const benchmarkStart = pinRaw(podcastDir, benchmarkPayload(BASE_DATE, 1000))
+  const benchmarkEnd = pinRaw(podcastDir, benchmarkPayload(EXIT_DATE, 1010))
+  const twseActions = pinRaw(podcastDir, {
+    stat: 'OK',
+    strDate: BASE_DATE.replaceAll('-', ''),
+    endDate: EXIT_DATE.replaceAll('-', ''),
+    fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'],
+    data: [],
+  })
+  const reduction = pinRaw(podcastDir, {
+    stat: 'OK',
+    title: '上市公司減資恢復買賣參考價格',
+    strDate: '20250911',
+    endDate: '20260911',
+    fields: ['恢復買賣日期', '股票代號'],
+    data: [],
+  })
+  const parValue = pinRaw(podcastDir, {
+    stat: 'OK',
+    title: '上市公司變更股票面額恢復買賣參考價格',
+    params: {
+      action: 'TWTB8U',
+      startDate: '20250911',
+      endDate: '20260911',
+      response: 'json',
+    },
+    fields: ['恢復買賣日期', '股票代號'],
+    data: [],
+  })
+  const tpexSuspension = pinRaw(podcastDir, [{
+    SecuritiesCompanyCode: '9999',
+    DateOfSuspendedTrading: '1150101',
+    DateOfResumedTrading: '1150102',
+  }])
+  const scan = buildRevealScanContract({
+    episodeArg: REVEAL_EPISODE,
+    lock,
+    sourceCalls: sourceSnapshot.calls,
+    calendar,
+    marketDays,
+    benchmark: {
+      name: '發行量加權股價報酬指數',
+      start_date: BASE_DATE,
+      start_value: 1000,
+      end_date: EXIT_DATE,
+      end_value: 1010,
+      return_pct: 1,
+      source_urls: [
+        `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${BASE_DATE.replaceAll('-', '')}&type=IND&response=json`,
+        `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${EXIT_DATE.replaceAll('-', '')}&type=IND&response=json`,
+      ],
+      raw_sha256: [benchmarkStart.hash, benchmarkEnd.hash],
+    },
+    corporateActions: [],
+    corporateActionSources: [{
+      source_id: 'twse_corporate_actions',
+      dataset: 'TWSE TWT49U/TWT49UDetail',
+      url: `https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${BASE_DATE.replaceAll('-', '')}&endDate=${EXIT_DATE.replaceAll('-', '')}&response=json`,
+      raw_sha256: twseActions.hash,
+    }],
+    exclusionChecks: {
+      twse_reduction_resume_rows: 0,
+      twse_par_value_resume_rows: 0,
+      tpex_target_suspension_rows: 0,
+      sources: [{
+        dataset: 'TWSE TWTAUU',
+        url: 'https://www.twse.com.tw/exchangeReport/TWTAUU?startDate=20250911&endDate=20260911&response=json',
+        raw_sha256: reduction.hash,
+      }, {
+        dataset: 'TWSE TWTB8U',
+        url: 'https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20250911&endDate=20260911&response=json',
+        raw_sha256: parValue.hash,
+      }, {
+        dataset: 'TPEx tpex_spendi_history',
+        url: 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history',
+        raw_sha256: tpexSuspension.hash,
+      }],
+    },
+  })
+  const daily = {
+    episode: REVEAL_EPISODE,
+    base_day: BASE_DATE,
+    price_window: { start: BASE_DATE, end: EXIT_DATE },
+    observation_window: { start: ENTRY_DATE, end: EXIT_DATE },
+    official_trading_days: 5,
+    official_source_sha256: Object.fromEntries(DATES.map((date) => [date, sourceHashes[date]])),
+    series: { [STOCK_ID]: dailySeries },
+  }
+  writeJson(path.join(podcastDir, REVEAL_EPISODE, 'definition-lock.json'), lock)
+  writeJson(path.join(podcastDir, REVEAL_EPISODE, 'reveal-scan-contract.json'), scan)
+  writeJson(path.join(podcastDir, REVEAL_EPISODE, 'reveal-daily.json'), daily)
+  return { rawFiles }
+}
+
+test('reveal episode lock 推回 source issuance，機械結算 Monday open 到 Friday close 並更新 index SHA', (t) => {
+  const fx = setupBase(t)
+  addVerifiedRevealEvidence(fx.podcastDir)
+  const result = settleResearchMainline({
+    podcastDir: fx.podcastDir,
+    revealEpisode: REVEAL_EPISODE,
+    now: '2026-09-11T15:00:00+08:00',
+    write: true,
+  })
+  assert.equal(result.skipped, false)
+  assert.equal(result.episode, SOURCE_EPISODE)
+  assert.equal(result.reveal_episode, REVEAL_EPISODE)
+  assert.equal(result.settlement.status, 'CLOSED_POSITIONS')
+  assert.equal(result.settlement.price_evidence_ref.path, `${REVEAL_EPISODE}/reveal-daily.json`)
+  assert.deepEqual(result.settlement.results[0].entry_price_source, { date: ENTRY_DATE, field: 'open' })
+  assert.deepEqual(result.settlement.results[0].exit_price_source, { date: EXIT_DATE, field: 'close' })
+  assert.equal(result.settlement.results[0].entry_price, 100)
+  assert.equal(result.settlement.results[0].exit_price, 105)
+  assert.equal(result.settlement.results[0].return_pct, 5)
+  assert.equal(result.settlement.results[0].verdict, '平手')
+  assert.deepEqual(
+    {
+      cash: result.settlement.results[0].adjustment.cash_distribution_per_entry_share,
+      factor: result.settlement.results[0].adjustment.exit_share_factor,
+    },
+    { cash: 0, factor: 1 },
+  )
+  assert.match(result.settlement.results[0].adjustment.evidence, /reveal-scan-contract\.json sha256=.*明確無 action/u)
+
+  const settlementFile = path.join(fx.podcastDir, SOURCE_EPISODE, RESEARCH_MAINLINE_SETTLEMENT_BASENAME)
+  const settlementRaw = fs.readFileSync(settlementFile)
+  assert.equal(sha256(settlementRaw), result.settlement_ref.sha256)
+  const index = JSON.parse(fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX), 'utf8'))
+  assert.deepEqual(index.entries[0].settlement_ref, result.settlement_ref)
+})
+
+test('source episode 未被 index 登記時是成功 SKIP，不建立 MISSED 或 settlement', (t) => {
+  const fx = setupBase(t, { indexEntries: [] })
+  const before = fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX))
+  const result = settleResearchMainline({
+    podcastDir: fx.podcastDir,
+    revealEpisode: REVEAL_EPISODE,
+    now: '2026-09-11T15:00:00+08:00',
+    write: true,
+  })
+  assert.equal(result.skipped, true)
+  assert.equal(result.skip_reason, 'SOURCE_EPISODE_NOT_INDEXED')
+  assert.equal(
+    fs.existsSync(path.join(fx.podcastDir, SOURCE_EPISODE, RESEARCH_MAINLINE_SETTLEMENT_BASENAME)),
+    false,
+  )
+  assert.deepEqual(fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)), before)
+})
+
+test('已標 settlement 的 index 只有 current canonical bytes 通過才准 SKIP', (t) => {
+  const fx = setupBase(t)
+  const indexPath = path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+  index.entries[0].settlement_ref = {
+    path: `${SOURCE_EPISODE}/${RESEARCH_MAINLINE_SETTLEMENT_BASENAME}`,
+    sha256: 'f'.repeat(64),
+  }
+  writeJson(indexPath, index)
+  assert.throws(
+    () => settleResearchMainline({
+      podcastDir: fx.podcastDir,
+      revealEpisode: REVEAL_EPISODE,
+      now: '2026-09-11T15:00:00+08:00',
+      write: true,
+    }),
+    /indexed settlement 不存在/u,
+  )
+})
+
+test('EP50 window 尚未發生時整筆拒絕，不能預造價格或改 index', (t) => {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'settle-research-mainline-future-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  const pilot = {
+    ...issuance(),
+    episode: 'ep50',
+    cohort_kind: 'PILOT',
+    sequence: 0,
+    selection_date: '2026-08-30',
+    issued_at: '2026-08-30T15:23:17+08:00',
+    evidence_as_of: '2026-08-30',
+    execution: {
+      entry_date: '2026-08-31',
+      entry_timing: 'MONDAY_OPEN',
+      friday_close_entry_allowed: false,
+    },
+    calls: [{ ...stockCall(), next_week_catalyst: '2026-09-01(Tue) 公司活動可驗證需求方向' }],
+    source_refs: sourceRefs({ episode: 'ep50', selectionDate: '2026-08-30' }),
+  }
+  const issuanceSha = writeJson(path.join(podcastDir, 'ep50', 'research-mainline-shadow-issuance.json'), pilot)
+  const index = canonicalIndex(issuanceSha, { entries: [{
+    episode: 'ep50',
+    cohort_kind: 'PILOT',
+    sequence: 0,
+    selection_date: '2026-08-30',
+    issuance_ref: { path: 'ep50/research-mainline-shadow-issuance.json', sha256: issuanceSha },
+    settlement_ref: null,
+  }] })
+  const indexPath = path.join(podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)
+  writeJson(indexPath, index)
+  writeJson(path.join(podcastDir, 'ep52', 'definition-lock.json'), {
+    episode: 'EP52',
+    scoring_population: { codes: [STOCK_ID], source_episode: 'EP50' },
+  })
+  const before = fs.readFileSync(indexPath)
+  assert.throws(
+    () => settleResearchMainline({
+      podcastDir,
+      revealEpisode: 'ep52',
+      now: '2026-08-30T20:00:00+08:00',
+      write: true,
+    }),
+    /尚未到 2026-09-04\(Fri\).*禁止預造/u,
+  )
+  assert.deepEqual(fs.readFileSync(indexPath), before)
+  assert.equal(fs.existsSync(path.join(podcastDir, 'ep50', RESEARCH_MAINLINE_SETTLEMENT_BASENAME)), false)
+})
+
+test('已登記 cohort 缺官方 raw 或 reveal-daily 時 fail closed 且零 mutation', (t) => {
+  const fx = setupBase(t)
+  const before = fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX))
+  assert.throws(
+    () => settleResearchMainline({
+      podcastDir: fx.podcastDir,
+      revealEpisode: REVEAL_EPISODE,
+      now: '2026-09-11T15:00:00+08:00',
+      write: true,
+    }),
+    /reveal-daily\.json.*不存在/u,
+  )
+  assert.deepEqual(fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)), before)
+  assert.equal(
+    fs.existsSync(path.join(fx.podcastDir, SOURCE_EPISODE, RESEARCH_MAINLINE_SETTLEMENT_BASENAME)),
+    false,
+  )
+})
+
+test('pinned official raw 漂移時不得相信 reveal-daily current JSON', (t) => {
+  const fx = setupBase(t)
+  const evidence = addVerifiedRevealEvidence(fx.podcastDir)
+  fs.appendFileSync(evidence.rawFiles[`${ENTRY_DATE}:twse`], ' ')
+  const before = fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX))
+  assert.throws(
+    () => settleResearchMainline({
+      podcastDir: fx.podcastDir,
+      revealEpisode: REVEAL_EPISODE,
+      now: '2026-09-11T15:00:00+08:00',
+      write: true,
+    }),
+    /官方 raw 回讀.*raw.*SHA.*不一致/u,
+  )
+  assert.deepEqual(fs.readFileSync(path.join(fx.podcastDir, CANONICAL_RESEARCH_MAINLINE_INDEX)), before)
+})
+
+test('adjustment 只有已驗 scan 明確無公司行動才准填 0/1', () => {
+  const options = {
+    entryDate: ENTRY_DATE,
+    exitDate: EXIT_DATE,
+    scanPath: `${REVEAL_EPISODE}/reveal-scan-contract.json`,
+    scanSha256: 'a'.repeat(64),
+  }
+  assert.deepEqual(
+    deriveAdjustmentFromVerifiedScanRow({ id: STOCK_ID, corporate_action_flag: false }, options),
+    {
+      cash_distribution_per_entry_share: 0,
+      exit_share_factor: 1,
+      evidence: `${REVEAL_EPISODE}/reveal-scan-contract.json sha256=${'a'.repeat(64)} 已重播官方公司行動來源；${ENTRY_DATE}(Mon)→${EXIT_DATE}(Fri) 明確無 action，故 cash=0、factor=1`,
+    },
+  )
+  assert.throws(
+    () => deriveAdjustmentFromVerifiedScanRow({
+      id: STOCK_ID,
+      corporate_action_flag: true,
+      corporate_actions: [{
+        code: STOCK_ID,
+        date: '2026-09-09',
+        source_evidence_id: 'twse_corporate_actions',
+      }],
+    }, options),
+    /有公司行動.*需專用調整資料.*禁止猜 0\/1/u,
+  )
+})
+
+test('CASH cohort 不需要價格 fallback，但仍等 Friday close 後才正式結算', (t) => {
+  const fx = setupBase(t, { cash: true })
+  const result = settleResearchMainline({
+    podcastDir: fx.podcastDir,
+    revealEpisode: REVEAL_EPISODE,
+    now: '2026-09-11T15:00:00+08:00',
+    write: true,
+  })
+  assert.equal(result.settlement.status, 'CLOSED_CASH')
+  assert.equal(result.settlement.price_evidence_ref, null)
+  assert.deepEqual(result.settlement.results, [])
+  assert.match(result.settlement.reason, /不灌成失準/u)
+})
+
+END EXACT SOURCE L1–L585
+
+FILE podcast/tools/lib/calendar-source-binding.mjs
+VARIANT UNCHANGED_D340_READONLY; full file 34204B SHA256 4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f; Git blob efc06c5319f3801504dc9dac3f2c911b509af1be
+BEGIN EXACT SOURCE L1–L28
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { loadResearchMainlinePolicyLineage, assertResearchMainlinePolicyRefIsEffective } from './research-mainline-lineage.mjs'
+import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+
+export const CALENDAR_SOURCE_PROFILE = 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1'
+export const CALENDAR_BINDING_CONTRACT = 'episode-calendar-source-binding/v1'
+const SHA = /^[a-f0-9]{64}$/u
+const G_KEYS = ['contract','profile','scope','source_as_of','exception_inventory','annual_ref','exceptions']
+const B_KEYS = ['contract','source_profile','view_ref','episode','registry_ref','registry_air_date','selection_date','purpose','required_calendar_range','policy_ref','authority_refs','source_cutoff_at','bound_at','previous_binding_ref']
+const D_KEYS = ['issuer','market','source_type','id','url','affected_date','scope','published','retrieved_at','raw_ref','text_ref','retrieval','extraction','import_ref','adoption_ref']
+const PROFILE_REF = { path: 'review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md', bytes: 12174, sha256: 'c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf' }
+const INPUT_NAMES = ['annual','twse_raw','twse_text','tpex_raw','tpex_text']
+const ADMITTED_INPUTS = { annual:[3774,'7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'], twse_raw:[113085,'07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f'], twse_text:[363,'7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7'], tpex_raw:[703,'5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220'], tpex_text:[470,'9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1'] }
+const HANDLE_PROVENANCE = new WeakMap()
+const IMPORT_KEYS = ['contract','entry','inputs','retrieval_ref','extraction_ref','imported_at']
+const ADOPTION_KEYS = ['contract','entry','profile','profile_contract_ref','import_ref','inputs','adopted_at']
+const INTENT_KEYS = ['contract','episode','request_path','request_sha256','binding_ref']
+const PIN_KEYS = ['contract','episode','binding_ref','view_generation']
+
+export class CalendarSourceBindingError extends Error {
+  constructor(code, message, options = {}) { super(message, options); this.name = 'CalendarSourceBindingError'; this.code = code; this.critical = true }
+}
+const fail = (code, message, cause) => { throw new CalendarSourceBindingError(code, message, cause === undefined ? {} : { cause }) }
+function boundary(code, effect) { try { return effect() } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail(code, error?.message || String(error), error) } }
+const sha = raw => createHash('sha256').update(raw).digest('hex')
+
+END EXACT SOURCE L1–L28
+BEGIN EXACT SOURCE L103–L116
+function validateRequest(request) {
+  exact(request, ['contract','episode','selection_date','purpose','required_calendar_range','source_cutoff_at','inputs','retrieval_ref','extraction_ref','policy_ref','authority_refs'], 'request')
+  if (request.contract !== 'calendar-source-binding-request/v1' || !/^ep\d+$/u.test(request.episode)) fail('REQUEST_INVALID','request identity is invalid')
+  if (!['FORWARD_ISSUANCE','RECORDING_KNOWN_FACTS'].includes(request.purpose)) fail('REQUEST_INVALID','purpose is invalid')
+  date(request.selection_date,'selection_date'); range(request.required_calendar_range,'required_calendar_range'); micros(request.source_cutoff_at,'source_cutoff_at')
+  const selected = new Date(`${request.selection_date}T00:00:00Z`)
+  if (selected.getUTCDay() !== 5) fail('DATE_INVALID','selection_date must be an actual Friday')
+  const monday = new Date(selected); monday.setUTCDate(monday.getUTCDate()-4)
+  const end = new Date(selected); end.setUTCDate(end.getUTCDate()+(request.purpose==='FORWARD_ISSUANCE'?7:0))
+  const needed={from:monday.toISOString().slice(0,10),through:end.toISOString().slice(0,10)}
+  if(request.required_calendar_range.from>needed.from||request.required_calendar_range.through<needed.through)fail('REQUEST_INVALID',`${request.purpose} range does not cover its selected-week requirement`)
+  exact(request.inputs, INPUT_NAMES, 'inputs')
+  if (!Array.isArray(request.authority_refs) || request.authority_refs.length !== 2) fail('REQUEST_INVALID','two authority refs are required')
+  return request
+
+END EXACT SOURCE L103–L116
+BEGIN EXACT SOURCE L174–L228
+function pathsFor(episode) { const base=`data/calendar-source-bindings/${episode}`; return {base,import:`${base}/normal-import.json`,adoption:`${base}/profile-adoption.json`,registry:`${base}/registry-snapshot.json`,view:`${base}/year-view.json`,binding:`${base}/binding.json`,intent:`${base}/intent.json`,pin:`${base}/pin.json`} }
+function validateDescriptor(root,d,request,importRef,adoptionRef) {
+  exact(d,D_KEYS,'descriptor')
+  readRef(root,d.raw_ref,'descriptor.raw_ref'); readRef(root,d.text_ref,'descriptor.text_ref')
+  const expected=sourceDescriptor(root,d.market,request,JSON.parse(readRef(root,request.retrieval_ref,'retrieval_ref').toString()),JSON.parse(readRef(root,request.extraction_ref,'extraction_ref').toString()),JSON.parse(readRef(root,importRef,'import_ref').toString()).imported_at,JSON.parse(readRef(root,adoptionRef,'adoption_ref').toString()).adopted_at)
+  expected.import_ref=importRef; expected.adoption_ref=adoptionRef
+  if(!isDeepStrictEqual(d,expected))fail('DESCRIPTOR_INVALID',`${d.market} descriptor semantic fields drifted`)
+}
+function fresh(root, bindingRef, expectedEpisode = null) {
+  const binding = readRef(root,bindingRef,'binding_ref',{json:true}).value; exact(binding,B_KEYS,'Binding')
+  if (binding.contract !== CALENDAR_BINDING_CONTRACT || !/^ep\d+$/u.test(binding.episode) || (expectedEpisode && binding.episode !== expectedEpisode)) fail('BINDING_INVALID','binding identity is invalid')
+  const p=pathsFor(binding.episode); if(bindingRef.path!==p.binding||binding.view_ref?.path!==p.view||binding.registry_ref?.path!==p.registry)fail('PATH_INVALID','binding/view/registry must use fixed per-episode paths')
+  if(binding.previous_binding_ref!==null)fail('REBIND_UNSUPPORTED','previous_binding_ref is unsupported'); const intent=readRef(root,refForExisting(root,p.intent),'intent',{json:true}).value; exact(intent,INTENT_KEYS,'intent')
+  const pin=readRef(root,refForExisting(root,p.pin),'pin',{json:true}).value; exact(pin,PIN_KEYS,'pin')
+  sameRef(pin.binding_ref,bindingRef,'pin.binding_ref');sameRef(intent.binding_ref,bindingRef,'intent.binding_ref')
+  if(intent.contract!=='calendar-source-binding-intent/v1'||pin.contract!=='calendar-source-binding-pin/v1'||intent.episode!==binding.episode||pin.episode!==binding.episode)fail('PIN_INVALID','PIN/intent identity is invalid')
+  if(intent.binding_ref.path!==p.binding||pin.binding_ref.path!==p.binding)fail('PATH_INVALID','PIN/intent binding path is not canonical')
+  const requestRaw=boundary('REQUEST_INVALID',()=>readRef(root,{path:intent.request_path,bytes:fs.statSync(safe(root,intent.request_path)).size,sha256:intent.request_sha256},'intent.request'))
+  const request=boundary('REQUEST_INVALID',()=>validateRequest(JSON.parse(requestRaw))); if(request.episode!==binding.episode)fail('LINKAGE_INVALID','request episode differs')
+  const view=readRef(root,binding.view_ref,'view_ref',{json:true}).value; exact(view,G_KEYS,'YearView')
+  if (view.contract!=='closure-bundle/v3'||view.profile!==CALENDAR_SOURCE_PROFILE||binding.source_profile!==CALENDAR_SOURCE_PROFILE||binding.purpose!==request.purpose) fail('PROFILE_INVALID','view/binding profile or purpose is invalid')
+  if(!isDeepStrictEqual(view.scope,{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'})||view.source_as_of!=='2026-10-24T01:58:52.525577+00:00'||view.exception_inventory!=='EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS')fail('VIEW_INVALID','YearView fixed scope/as-of/inventory drifted')
+  sameRef(view.annual_ref,request.inputs.annual,'annual_ref'); const calendar=boundary('ANNUAL_INVALID',()=>parseResearchMainlineTradingCalendar(readRef(root,view.annual_ref,'annual_ref')));if(calendar.year!==view.scope.calendar_year)fail('VIEW_INVALID','annual year differs')
+  if(!Array.isArray(view.exceptions)||view.exceptions.length!==1||view.exceptions[0].date!=='2026-10-23'||view.exceptions[0].closure!=='FULL_DAY'||!Array.isArray(view.exceptions[0].sources)||view.exceptions[0].sources.length!==2)fail('VIEW_INVALID','known exception inventory is invalid')
+  const markets=view.exceptions[0].sources.map(x=>x.market).sort();if(!isDeepStrictEqual(markets,['tpex','twse']))fail('VIEW_INVALID','source market census must be exactly TWSE and TPEx')
+  const importRef=view.exceptions[0].sources[0].import_ref, adoptionRef=view.exceptions[0].sources[0].adoption_ref
+  if(importRef?.path!==p.import||adoptionRef?.path!==p.adoption)fail('PATH_INVALID','import/adoption paths are not canonical')
+  const imp=readRef(root,importRef,'import_ref',{json:true}).value;exact(imp,IMPORT_KEYS,'import');if(imp.contract!=='calendar-source-normal-import/v1'||imp.entry!=='NORMAL_SOURCE_ONLY'||!isDeepStrictEqual(imp.inputs,request.inputs))fail('IMPORT_INVALID','normal import semantic fields drifted');sameRef(imp.retrieval_ref,request.retrieval_ref,'import.retrieval_ref');sameRef(imp.extraction_ref,request.extraction_ref,'import.extraction_ref')
+  const adoption=readRef(root,adoptionRef,'adoption_ref',{json:true}).value;exact(adoption,ADOPTION_KEYS,'adoption');if(adoption.contract!=='calendar-source-profile-adoption/v1'||adoption.entry!=='NORMAL_ENGINEERING_ADOPTION'||adoption.profile!==CALENDAR_SOURCE_PROFILE||!isDeepStrictEqual(adoption.inputs,request.inputs))fail('ADOPTION_INVALID','profile adoption semantic fields drifted');sameRef(adoption.profile_contract_ref,PROFILE_REF,'profile_contract_ref');sameRef(adoption.import_ref,importRef,'adoption.import_ref');readRef(root,PROFILE_REF,'profile_contract_ref')
+  for(const d of view.exceptions[0].sources){sameRef(d.import_ref,importRef,'descriptor.import_ref');sameRef(d.adoption_ref,adoptionRef,'descriptor.adoption_ref');validateDescriptor(root,d,request,importRef,adoptionRef)}
+  sameRef(binding.registry_ref,refForExisting(root,p.registry),'registry_ref'); const current=validateRegistry(root,binding.episode,binding.registry_air_date,false);const snapshot=boundary('REGISTRY_INVALID',()=>JSON.parse(readRef(root,binding.registry_ref,'registry_ref').toString()));const old=snapshot.episodes?.[binding.episode],identity=x=>x&&({episode:x.episode,air_date:x.air_date,slot_type:x.slot_type,weekday:x.weekday});if(!isDeepStrictEqual(identity(old),identity(current.row)))fail('REGISTRY_INVALID','fixed episode registry identity drifted')
+  if(binding.registry_air_date!==request.selection_date||binding.selection_date!==request.selection_date||!isDeepStrictEqual(binding.required_calendar_range,request.required_calendar_range)||binding.source_cutoff_at!==request.source_cutoff_at)fail('LINKAGE_INVALID','binding/request semantic linkage drifted')
+  sameRef(binding.policy_ref,request.policy_ref,'binding.policy_ref');if(!isDeepStrictEqual(binding.authority_refs,request.authority_refs))fail('LINKAGE_INVALID','binding authorities differ from request');const policy=boundary('POLICY_INVALID',()=>policyCensus(root,request));const sources=validateSources(root,request,imp.imported_at,adoption.adopted_at)
+  range(binding.required_calendar_range,'binding.required_calendar_range');if(binding.required_calendar_range.from<view.scope.from||binding.required_calendar_range.through>view.scope.through)fail('RANGE_INVALID','binding range is outside view scope')
+  const bound=micros(binding.bound_at,'bound_at'), cutoff=micros(binding.source_cutoff_at,'source_cutoff_at'), imported=micros(imp.imported_at,'imported_at'), adopted=micros(adoption.adopted_at,'adopted_at'), asof=micros(view.source_as_of,'source_as_of');if(asof>imported||imported>adopted||adopted>bound||bound>cutoff)fail('TIME_ORDER_INVALID','source/import/adoption/bound/cutoff chronology is invalid')
+  if (binding.view_ref.sha256!==pin.view_generation) fail('PIN_INVALID','view generation mismatch')
+  return {binding,view,pin,intent,calendar:sources.annual,policy,registry:current.row}
+}
+function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`,error) }; return refFor(rel,raw) }
+
+export function readCalendarSourceBinding({podcastDir,bindingRef,episode,requiredRange=null}) {
+  const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)); const result=boundary('SOURCE_INVALID',()=>fresh(root,bindingRef,episode))
+  if(requiredRange)range(requiredRange,'requiredRange')
+  if (requiredRange && (requiredRange.from<result.binding.required_calendar_range.from || requiredRange.through>result.binding.required_calendar_range.through)) fail('RANGE_INVALID','caller range is outside binding range')
+  const requested=requiredRange?structuredClone(requiredRange):structuredClone(result.binding.required_calendar_range)
+  const data={G:structuredClone(result.view),B:structuredClone(result.binding),annual_view:{market:result.calendar.market,sha256:result.calendar.sha256,year:result.calendar.year,closed_dates:[...result.calendar.closed_dates],trading_exception_dates:[...result.calendar.trading_exception_dates]},policy:{effective_ref:structuredClone(result.binding.policy_ref),effective_policy:structuredClone(result.policy.effective.policy),lineage:result.policy.lineage},registry_identity:{episode:result.binding.episode,air_date:result.registry.air_date,slot_type:result.registry.slot_type,weekday:result.registry.weekday},range:{requested,binding:structuredClone(result.binding.required_calendar_range),scope:structuredClone(result.view.scope)}}
+  const handle=deepFreeze({profile:CALENDAR_SOURCE_PROFILE,binding_ref:{...bindingRef},view_generation:result.binding.view_ref.sha256,applied_exceptions:result.view.exceptions.filter(x=>x.date>=requested.from&&x.date<=requested.through),data})
+  HANDLE_PROVENANCE.set(handle,{root,bindingRef:{...bindingRef},episode:result.binding.episode,data:handle.data})
+  return handle
+}
+
+function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}
+export function refreshCalendarSourceBinding({podcastDir,handle,requiredRange=null}){const p=provenance(podcastDir,handle);return readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange})}
+export function consumeCalendarSourceBindingLeaf({podcastDir,handle,requiredRange=null,effect}){if(typeof effect!=='function')fail('EFFECT_INVALID','effect must be synchronous function');const p=provenance(podcastDir,handle);return withLock(p.root,()=>{const current=readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange});const out=effect(current);if(out&&typeof out.then==='function')fail('ASYNC_EFFECT_UNSUPPORTED','source leaf effect must initiate synchronously');return out})}
+export function readCalendarSourceBindingPin({podcastDir,episode,required=false}){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir));return boundary('PIN_INVALID',()=>{if(!/^ep\d+$/u.test(episode))fail('PIN_INVALID','episode is invalid');const paths=pathsFor(episode),p=paths.pin,owned=[paths.import,paths.adoption,paths.registry,paths.view,paths.binding,paths.intent];if(!fs.existsSync(safe(root,p))){if(required||owned.some(rel=>fs.existsSync(safe(root,rel))))fail('BOUND_ARTIFACT_MISSING','owned binding PIN is missing');return null}const pin=readRef(root,refForExisting(root,p),'pin',{json:true}).value;exact(pin,PIN_KEYS,'pin');if(pin.contract!=='calendar-source-binding-pin/v1'||pin.episode!==episode||pin.binding_ref?.path!==paths.binding||pin.view_generation!==readRef(root,pin.binding_ref,'pin.binding_ref',{json:true}).value.view_ref.sha256)fail('PIN_INVALID','PIN semantics are invalid');return deepFreeze(pin)})}
+
+END EXACT SOURCE L174–L228
+BEGIN EXACT SOURCE L248–L256
+    const importRef=writeCreate(root,p.import,canonical(importValue))
+    const adoptionValue={contract:'calendar-source-profile-adoption/v1',entry:'NORMAL_ENGINEERING_ADOPTION',profile:CALENDAR_SOURCE_PROFILE,profile_contract_ref:PROFILE_REF,import_ref:importRef,inputs:census,adopted_at:now}
+    const adoptionRef=writeCreate(root,p.adoption,canonical(adoptionValue))
+    descriptors.forEach(d=>{d.import_ref=importRef;d.adoption_ref=adoptionRef})
+    const view={contract:'closure-bundle/v3',profile:CALENDAR_SOURCE_PROFILE,scope:{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'},source_as_of:'2026-10-24T01:58:52.525577+00:00',exception_inventory:'EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS',annual_ref:request.inputs.annual,exceptions:[{date:'2026-10-23',closure:'FULL_DAY',sources:descriptors}]}; exact(view,G_KEYS,'YearView')
+    const viewRef=writeCreate(root,p.view,canonical(view)); const registryRef=writeCreate(root,p.registry,registry.raw)
+    const binding={contract:CALENDAR_BINDING_CONTRACT,source_profile:CALENDAR_SOURCE_PROFILE,view_ref:viewRef,episode:request.episode,registry_ref:registryRef,registry_air_date:request.selection_date,selection_date:request.selection_date,purpose:request.purpose,required_calendar_range:request.required_calendar_range,policy_ref:request.policy_ref,authority_refs:request.authority_refs,source_cutoff_at:request.source_cutoff_at,bound_at:now,previous_binding_ref:null}; exact(binding,B_KEYS,'Binding')
+    const bindingRef=writeCreate(root,p.binding,canonical(binding)); const intent={contract:'calendar-source-binding-intent/v1',episode:request.episode,request_path:requestPath,request_sha256:expectedSha256,binding_ref:bindingRef}; const pin={contract:'calendar-source-binding-pin/v1',episode:request.episode,binding_ref:bindingRef,view_generation:viewRef.sha256}
+    writeCreate(root,p.intent,canonical(intent)); writeCreate(root,p.pin,canonical(pin)); fresh(root,bindingRef,request.episode)
+
+END EXACT SOURCE L248–L256
+
+FILE podcast/tools/lib/research-mainline-lineage.mjs
+VARIANT UNCHANGED_D340_READONLY; full file 6632B SHA256 0a4a9c988bbabb962c970400e6cde805b7824c8c3cffb89a17d935656cdbda85; Git blob 51b3b7446ad3257389492461a50bd9f33eade3d8
+BEGIN EXACT SOURCE L1–L126
+// 研究主線 policy 版本鏈與 v2 交易日曆的唯一讀檔入口。
+// active policy 可以換版，但鏈尾必須回到原 v1 BASE bytes；每一集只能用「當時生效」的那一版。
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+
+import {
+  CANONICAL_RESEARCH_MAINLINE_POLICY,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+  RESEARCH_MAINLINE_POLICY_PATH_PATTERN,
+  ResearchMainlineStrategyError,
+  normalizeResearchMainlineEpisode,
+  parseResearchMainlineTradingCalendar,
+  validateResearchMainlineAmendmentAuthority,
+  validateResearchMainlinePolicy,
+} from './research-mainline-strategy.mjs'
+
+const MAX_LINEAGE_DEPTH = 32
+const SHA256 = /^[a-f0-9]{64}$/u
+
+function fail(message) {
+  throw new ResearchMainlineStrategyError(message)
+}
+
+const sha256 = (raw) => createHash('sha256').update(raw).digest('hex')
+const episodeNo = (value) => Number(normalizeResearchMainlineEpisode(value).slice(2))
+
+function readContained(podcastDir, rel, label) {
+  if (typeof rel !== 'string' || !rel.trim() || path.isAbsolute(rel) || rel.includes('\\') || rel.split('/').includes('..')) {
+    fail(`${label} 必須是 podcast-relative POSIX path`)
+  }
+  const root = path.resolve(podcastDir)
+  const target = path.resolve(root, rel)
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) fail(`${label} 找不到檔案：${rel}`)
+  const realRoot = fs.realpathSync(root)
+  const physical = path.relative(realRoot, fs.realpathSync(target))
+  if (physical === '..' || physical.startsWith(`..${path.sep}`) || path.isAbsolute(physical)) {
+    fail(`${label} symlink 逃出 podcast root：${rel}`)
+  }
+  return fs.readFileSync(target)
+}
+
+function readPinned(podcastDir, ref, label) {
+  if (!ref || typeof ref !== 'object' || !SHA256.test(String(ref.sha256 ?? ''))) fail(`${label} 缺 sha256`)
+  const raw = readContained(podcastDir, ref.path, `${label}.path`)
+  if (sha256(raw) !== ref.sha256) fail(`${label}.sha256 與 current bytes 不一致：${ref.path}`)
+  try {
+    return { raw, value: JSON.parse(raw.toString('utf8')) }
+  } catch (error) {
+    fail(`${label} 不是合法 JSON：${error.message}`)
+  }
+}
+
+// 回傳 newest → root。root 必須是 canonical v1 BASE；AMENDMENT 必須有已驗授權且實際改動欄位與授權相符。
+export function loadResearchMainlinePolicyLineage({ podcastDir, activeRef }) {
+  if (!activeRef || typeof activeRef !== 'object') fail('active_policy_ref 缺件')
+  if (!RESEARCH_MAINLINE_POLICY_PATH_PATTERN.test(String(activeRef.path ?? ''))) {
+    fail(`active_policy_ref.path 必須是 data/strategy-evaluation/research-mainline-shadow-policy-v<N>.json：${activeRef.path}`)
+  }
+  const lineage = []
+  const seen = new Set()
+  let ref = activeRef
+  while (ref) {
+    if (lineage.length >= MAX_LINEAGE_DEPTH) fail('research-mainline policy lineage 過深')
+    if (seen.has(ref.path)) fail(`research-mainline policy lineage cycle：${ref.path}`)
+    seen.add(ref.path)
+    if (!RESEARCH_MAINLINE_POLICY_PATH_PATTERN.test(String(ref.path ?? ''))) fail(`policy ref path 不合法：${ref.path}`)
+    const loaded = readPinned(podcastDir, ref, `policy ${ref.path}`)
+    const policy = validateResearchMainlinePolicy(loaded.value)
+    if (policy.policy_version !== ref.version) fail(`policy ${ref.path} version 與 ref 不一致`)
+    lineage.push({ ref: { path: ref.path, version: ref.version, sha256: ref.sha256 }, policy, authority: null })
+    if (policy.revision.kind === 'BASE') {
+      if (ref.path !== CANONICAL_RESEARCH_MAINLINE_POLICY) fail(`lineage root 必須是 ${CANONICAL_RESEARCH_MAINLINE_POLICY}`)
+      break
+    }
+    ref = policy.revision.parent_policy_ref
+  }
+  if (lineage.at(-1)?.policy.revision.kind !== 'BASE') fail('research-mainline policy lineage 沒有回到 BASE')
+  for (let index = 0; index < lineage.length - 1; index += 1) {
+    const child = lineage[index].policy
+    const parent = lineage[index + 1].policy
+    if (
+      episodeNo(child.effective_from.episode) <= episodeNo(parent.effective_from.episode)
+      || child.effective_from.selection_date <= parent.effective_from.selection_date
+    ) fail(`policy ${child.policy_version} effective_from 必須嚴格晚於 parent ${parent.policy_version}`)
+    if (child.revision.kind === 'AMENDMENT') {
+      const authorityRef = child.revision.authority_ref
+      const authority = readPinned(podcastDir, authorityRef, `${child.policy_version} amendment authority`).value
+      lineage[index].authority = validateResearchMainlineAmendmentAuthority(authority, { policy: child, parent })
+    }
+  }
+  return lineage
+}
+
+// 每一集只能用 selection 當時生效的那一版：最新一版中 effective_from 不晚於該集者。
+export function expectedResearchMainlinePolicyEntry(lineage, { episode, selection_date: selectionDate }) {
+  const number = episodeNo(episode)
+  const entry = lineage.find(({ policy }) => (
+    episodeNo(policy.effective_from.episode) <= number
+    && policy.effective_from.selection_date <= selectionDate
+  ))
+  if (!entry) fail(`${episode} ${selectionDate} 早於所有 research-mainline policy 的 effective_from`)
+  return entry
+}
+
+export function assertResearchMainlinePolicyRefIsEffective(lineage, { episode, selection_date: selectionDate, policyRef, label }) {
+  const expected = expectedResearchMainlinePolicyEntry(lineage, { episode, selection_date: selectionDate })
+  if (!isDeepStrictEqual(policyRef, expected.ref)) {
+    fail(`${label} 必須是 ${episode}（${selectionDate}）當時生效的 ${expected.ref.version}：${expected.ref.path}`)
+  }
+  return expected
+}
+
+// v1 issuance 回 null（週一不靠日曆）；v2 issuance 讀它自己釘住的 CALENDAR bytes。
+export function loadResearchMainlineCalendarForIssuance({ podcastDir, issuance }) {
+  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance?.contract_version)) return null
+  const refs = (Array.isArray(issuance.source_refs) ? issuance.source_refs : []).filter((ref) => ref?.role === 'CALENDAR')
+  if (refs.length !== 1) fail('v2 issuance.source_refs 必須精確有 1 筆 CALENDAR')
+  if (!SHA256.test(String(refs[0].sha256 ?? ''))) fail('v2 issuance CALENDAR 缺 sha256')
+  const raw = readContained(podcastDir, refs[0].path, 'v2 issuance CALENDAR')
+  if (sha256(raw) !== refs[0].sha256) fail(`v2 issuance CALENDAR sha256 與 current bytes 不一致：${refs[0].path}`)
+  return parseResearchMainlineTradingCalendar(raw)
+}
+
+END EXACT SOURCE L1–L126

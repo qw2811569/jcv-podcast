@@ -1,0 +1,32 @@
+{
+  "schema": "root-submit-release/v1",
+  "at": "2026-10-24T08:18:48.416779+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "owner": "/root/c08_resume_r2",
+  "seed": "1e49669171d37363134aa791ba254d9f03fb34f3",
+  "branch": "p3/calendar-child-k3-20261024",
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-bootstrap-root-dispatch/seed-inputs/author-prompt.md",
+    "bytes": 3542,
+    "sha256": "658276d88f3e36b89ce1865c232107f2e7993c7181651215875be6d9ae79a2e2",
+    "git_blob": "91245b04f0c898956b8f6085727f8b16cce06eea",
+    "gitshow_exact": true,
+    "physical_exact": true
+  },
+  "author_attempts": 1,
+  "required_inputs_independently_gitshow_verified": 14,
+  "prior_native_paths_independently_gitshow_verified": 21,
+  "readonly_regions_independently_verified": 3,
+  "source_delta_vs_R4_native": [],
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "remote_exact": true,
+  "required_census_sha256": "6c07f9e4100d43972d8d54b2d342e7ffb441cc00640bf464db03be3c29b4168b",
+  "allow_product_path": "podcast/tools/lib/run-child.test.mjs: existing Python string hunk only",
+  "author_proof": "single unavailable branch harness only; no full14/card/rescue",
+  "source_accepted": false,
+  "no_new_worktrees_claude_pi": true,
+  "on_ready": "single native full.diff, only Python hunk and exact helper/JS regions first, then ask root for new controller direct proof; no auto-redo"
+}

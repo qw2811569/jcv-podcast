@@ -1,0 +1,109 @@
+{
+  "at_utc": "2026-10-24T20:55:13.727002+00:00",
+  "verification_actor": "delegated_controller /root/external_owner_readback",
+  "Root_delegated_four_named_submissions": true,
+  "Root_full_unread_package_review_claimed": false,
+  "checks": [
+    {
+      "name": "cli-version",
+      "argv": [
+        "/home/chenkuichen/.local/bin/codex",
+        "--version"
+      ],
+      "pid": 1163048,
+      "start_utc": "2026-10-24T20:55:10.152495+00:00",
+      "end_utc": "2026-10-24T20:55:10.256209+00:00",
+      "elapsed_ns": 103721410,
+      "exit": 0,
+      "stdout_bytes": 18,
+      "stdout_sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cloud-exec-help",
+      "argv": [
+        "/home/chenkuichen/.local/bin/codex",
+        "cloud",
+        "exec",
+        "--help"
+      ],
+      "pid": 1163087,
+      "start_utc": "2026-10-24T20:55:10.256282+00:00",
+      "end_utc": "2026-10-24T20:55:10.336693+00:00",
+      "elapsed_ns": 80433369,
+      "exit": 0,
+      "stdout_bytes": 1244,
+      "stdout_sha256": "dc42c5a0cd1bcf097b54cb3d9d9ca51743e499d46d1acad880ce1e61fa65be32",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cloud-list",
+      "argv": [
+        "/home/chenkuichen/.local/bin/codex",
+        "cloud",
+        "list",
+        "--env",
+        "6ad1968ccfd48191988f35f28ba7b8a8",
+        "--limit",
+        "20",
+        "--json"
+      ],
+      "pid": 1163115,
+      "start_utc": "2026-10-24T20:55:10.336772+00:00",
+      "end_utc": "2026-10-24T20:55:12.633997+00:00",
+      "elapsed_ns": 2297242609,
+      "exit": 0,
+      "stdout_bytes": 10967,
+      "stdout_sha256": "8cb6773e8ff2ccb72699ac408e9645b2dcde620f394912156e39c5d9f74cdde0",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "shared-context",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/.config/jcv-development/shared-context.py",
+        "check"
+      ],
+      "pid": 1163650,
+      "start_utc": "2026-10-24T20:55:12.634107+00:00",
+      "end_utc": "2026-10-24T20:55:12.754030+00:00",
+      "elapsed_ns": 119941792,
+      "exit": 0,
+      "stdout_bytes": 221,
+      "stdout_sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "remote-seed",
+      "argv": [
+        "git",
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/p3/s2-vabc-owner-extra-20261025"
+      ],
+      "pid": 1163708,
+      "start_utc": "2026-10-24T20:55:12.754161+00:00",
+      "end_utc": "2026-10-24T20:55:13.726929+00:00",
+      "elapsed_ns": 972780697,
+      "exit": 0,
+      "stdout_bytes": 84,
+      "stdout_sha256": "c3bf1a08154bcd5ba519f01d5020a5e93cf7e7b34042c9d2fc8737df48bbc681",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "protected": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "physical_cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal"
+}

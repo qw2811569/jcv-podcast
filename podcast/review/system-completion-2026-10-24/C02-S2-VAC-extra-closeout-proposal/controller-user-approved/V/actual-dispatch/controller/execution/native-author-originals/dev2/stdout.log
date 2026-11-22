@@ -1,0 +1,462 @@
+TAP version 13
+# Subtest: v4 issuance contract has an independent public identity
+ok 1 - v4 issuance contract has an independent public identity
+  ---
+  duration_ms: 2.454122
+  type: 'test'
+  ...
+# Subtest: policy is a closed independent research-first contract
+ok 2 - policy is a closed independent research-first contract
+  ---
+  duration_ms: 7.591171
+  type: 'test'
+  ...
+# Subtest: issuance allows at most two stocks or one CASH and chips never nominate
+ok 3 - issuance allows at most two stocks or one CASH and chips never nominate
+  ---
+  duration_ms: 58.28118
+  type: 'test'
+  ...
+# Subtest: candidate universe makes broad discovery auditable without claiming full-market exhaustiveness
+ok 4 - candidate universe makes broad discovery auditable without claiming full-market exhaustiveness
+  ---
+  duration_ms: 2.39023
+  type: 'test'
+  ...
+# Subtest: fundamentals are exact prior-year comparables and catalysts are dated inside the execution week
+ok 5 - fundamentals are exact prior-year comparables and catalysts are dated inside the execution week
+  ---
+  duration_ms: 3.748879
+  type: 'test'
+  ...
+# Subtest: EP50 pilot freezes on the exact Sunday and enters on the exact Monday
+ok 6 - EP50 pilot freezes on the exact Sunday and enters on the exact Monday
+  ---
+  duration_ms: 1.907167
+  type: 'test'
+  ...
+# Subtest: price lanes are exact, momentum cannot enter issuance, and entry is Monday open only
+ok 7 - price lanes are exact, momentum cannot enter issuance, and entry is Monday open only
+  ---
+  duration_ms: 7.588207
+  type: 'test'
+  ...
+# Subtest: verdict boundaries exactly preserve 10 as tie and 20 as large hit
+ok 8 - verdict boundaries exactly preserve 10 as tie and 20 as large hit
+  ---
+  duration_ms: 0.206006
+  type: 'test'
+  ...
+# Subtest: settlement keeps CLOSED_CASH and MISSED_ISSUANCE as distinct states
+ok 9 - settlement keeps CLOSED_CASH and MISSED_ISSUANCE as distinct states
+  ---
+  duration_ms: 2.504881
+  type: 'test'
+  ...
+# Subtest: settlement derives the same-week Friday return from prices and explicit adjustments
+ok 10 - settlement derives the same-week Friday return from prices and explicit adjustments
+  ---
+  duration_ms: 7.482018
+  type: 'test'
+  ...
+# Subtest: four-week review requires distinct canonical evidence and a machine-verifiable 10/10 signoff
+ok 11 - four-week review requires distinct canonical evidence and a machine-verifiable 10/10 signoff
+  ---
+  duration_ms: 3.798219
+  type: 'test'
+  ...
+# Subtest: the fifth freeze fails until sequences 1-4 have an indexed valid review
+ok 12 - the fifth freeze fails until sequences 1-4 have an indexed valid review
+  ---
+  duration_ms: 13.733141
+  type: 'test'
+  ...
+# Subtest: fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week
+ok 13 - fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week
+  ---
+  duration_ms: 5.994164
+  type: 'test'
+  ...
+# Subtest: 第五週又漏發也不能繞過前四週 review；如實記漏發後可補交真 review
+ok 14 - 第五週又漏發也不能繞過前四週 review；如實記漏發後可補交真 review
+  ---
+  duration_ms: 6.180478
+  type: 'test'
+  ...
+# Subtest: a REVISE decision can only take effect after the reviewed cohort
+ok 15 - a REVISE decision can only take effect after the reviewed cohort
+  ---
+  duration_ms: 8.011418
+  type: 'test'
+  ...
+# Subtest: recording reveal validates source CASH while current Friday issuance remains release-blocked
+ok 16 - recording reveal validates source CASH while current Friday issuance remains release-blocked
+  ---
+  duration_ms: 23.57088
+  type: 'test'
+  ...
+# Subtest: recording reveal rejects stale source hash, wrong source population and mismatched CASH settlement window
+ok 17 - recording reveal rejects stale source hash, wrong source population and mismatched CASH settlement window
+  ---
+  duration_ms: 23.353089
+  type: 'test'
+  ...
+# Subtest: recording reveal requires indexed settlement; legacy does not invent new initialization prerequisites
+ok 18 - recording reveal requires indexed settlement; legacy does not invent new initialization prerequisites
+  ---
+  duration_ms: 10.905029
+  type: 'test'
+  ...
+# Subtest: CLI leaves EP50 pilot optional but fails closed on a missing EP52 Friday issuance
+ok 19 - CLI leaves EP50 pilot optional but fails closed on a missing EP52 Friday issuance
+  ---
+  duration_ms: 3.697862
+  type: 'test'
+  ...
+# Subtest: CLI accepts terminal MISSED_ISSUANCE and VOID rows without issuance while preserving the WEEKLY sequence
+ok 20 - CLI accepts terminal MISSED_ISSUANCE and VOID rows without issuance while preserving the WEEKLY sequence
+  ---
+  duration_ms: 12.634389
+  type: 'test'
+  ...
+# Subtest: no-issuance terminal cannot unlock EP58 before deadline or masquerade as VOID_SOURCE
+ok 21 - no-issuance terminal cannot unlock EP58 before deadline or masquerade as VOID_SOURCE
+  ---
+  duration_ms: 0.4213
+  type: 'test'
+  ...
+# Subtest: CLI verifies the canonical policy/index/episode issuance and every source ref byte
+ok 22 - CLI verifies the canonical policy/index/episode issuance and every source ref byte
+  ---
+  duration_ms: 12.502431
+  type: 'test'
+  ...
+# Subtest: 選股 writer 不載入圖卡 producer；圖卡改壞不得讓研究主線在 import 階段死掉
+ok 23 - 選股 writer 不載入圖卡 producer；圖卡改壞不得讓研究主線在 import 階段死掉
+  ---
+  duration_ms: 3.135405
+  type: 'test'
+  ...
+# Subtest: v4 calendar source CLI transport is closed and all-or-nothing
+not ok 24 - v4 calendar source CLI transport is closed and all-or-nothing
+  ---
+  duration_ms: 3.9683
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:28:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:42:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 10/02 選股遇 10/09(Fri) 休市：v3 用 10/08 收盤，不能因休市取消選股；未交四週 review 仍擋
+ok 25 - 10/02 選股遇 10/09(Fri) 休市：v3 用 10/08 收盤，不能因休市取消選股；未交四週 review 仍擋
+  ---
+  duration_ms: 73.409145
+  type: 'test'
+  ...
+# Subtest: 缺當週日曆 bytes：不推定交易日、不叫模型
+ok 26 - 缺當週日曆 bytes：不推定交易日、不叫模型
+  ---
+  duration_ms: 4.819827
+  type: 'test'
+  ...
+# Subtest: 官方日曆 producer 週四盤後可為 exact 週五預抓原始 bytes；只讀驗證、不覆寫壞檔
+ok 27 - 官方日曆 producer 週四盤後可為 exact 週五預抓原始 bytes；只讀驗證、不覆寫壞檔
+  ---
+  duration_ms: 86.043714
+  type: 'test'
+  ...
+# Subtest: 日曆可算但前四週 review 缺件：唯一 blocker 是 review，零呼叫
+ok 28 - 日曆可算但前四週 review 缺件：唯一 blocker 是 review，零呼叫
+  ---
+  duration_ms: 8.36053
+  type: 'test'
+  ...
+# Subtest: index 宣稱已發行也須驗真檔與 commit journal，不把中斷寫入報成完成
+ok 29 - index 宣稱已發行也須驗真檔與 commit journal，不把中斷寫入報成完成
+  ---
+  duration_ms: 50.469746
+  type: 'test'
+  ...
+# Subtest: 雙方簽同一 SHA：寫出 issuance＋index，真 checker 通過，讀回 exact bytes；重跑不重買
+ok 30 - 雙方簽同一 SHA：寫出 issuance＋index，真 checker 通過，讀回 exact bytes；重跑不重買
+  ---
+  duration_ms: 36.83867
+  type: 'test'
+  ...
+# Subtest: 排程入口從 registry 核對當日 exact 週五集，交同一 writer；active 漂移時零模型
+ok 31 - 排程入口從 registry 核對當日 exact 週五集，交同一 writer；active 漂移時零模型
+  ---
+  duration_ms: 33.709723
+  type: 'test'
+  ...
+# Subtest: 中途失敗後重跑：已完成的 memo／互審沿用，只補失敗的 stage
+ok 32 - 中途失敗後重跑：已完成的 memo／互審沿用，只補失敗的 stage
+  ---
+  duration_ms: 28.041827
+  type: 'test'
+  ...
+# Subtest: 前集 RSS 上架對帳改 registry，不得讓本集研究 stage 假性漂移並永久停住
+ok 33 - 前集 RSS 上架對帳改 registry，不得讓本集研究 stage 假性漂移並永久停住
+  ---
+  duration_ms: 21.655763
+  type: 'test'
+  ...
+# Subtest: 本集 registry 身分或日期在模型執行中改動，仍必須擋住發行
+ok 34 - 本集 registry 身分或日期在模型執行中改動，仍必須擋住發行
+  ---
+  duration_ms: 18.552609
+  type: 'test'
+  ...
+# Subtest: 雙方簽的 SHA 不一致：不寫 issuance／index，重跑也不再花錢
+ok 35 - 雙方簽的 SHA 不一致：不寫 issuance／index，重跑也不再花錢
+  ---
+  duration_ms: 21.832459
+  type: 'test'
+  ...
+# Subtest: 缺提案：模型前停在 DECISION_INPUT_REQUIRED，零呼叫、不寫 CASH
+ok 36 - 缺提案：模型前停在 DECISION_INPUT_REQUIRED，零呼叫、不寫 CASH
+  ---
+  duration_ms: 3.281831
+  type: 'test'
+  ...
+# Subtest: 兩份 memo 先獨立完成，缺提案與候選池時由同一 producer stage 產雙檔再雙簽
+ok 37 - 兩份 memo 先獨立完成，缺提案與候選池時由同一 producer stage 產雙檔再雙簽
+  ---
+  duration_ms: 33.696441
+  type: 'test'
+  ...
+# Subtest: 寫入後 checker 拒絕：只還原自己寫的 bytes，journal 留 ROLLED_BACK 證據
+ok 38 - 寫入後 checker 拒絕：只還原自己寫的 bytes，journal 留 ROLLED_BACK 證據
+  ---
+  duration_ms: 18.948867
+  type: 'test'
+  ...
+# Subtest: 別人持有 job 鎖或結算鎖：不搶、不叫模型
+ok 39 - 別人持有 job 鎖或結算鎖：不搶、不叫模型
+  ---
+  duration_ms: 16.880575
+  type: 'test'
+  ...
+# Subtest: 截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零
+not ok 40 - 截止後：不發 STOCK／CASH、不代記 MISSED、零呼叫；CLI --check 非零
+  ---
+  duration_ms: 4.260931
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:501:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /--now is only accepted/u. Input:
+    
+    'Error: PODCAST_WORKSPACE_ROOT_UNSET'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
+  stack: |-
+    resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+    main (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.mjs:86:86)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:513:24)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:513:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 組裝在截止前但拿到 commit 鎖時已跨午夜，不得用舊 issued_at 補發
+ok 41 - 組裝在截止前但拿到 commit 鎖時已跨午夜，不得用舊 issued_at 補發
+  ---
+  duration_ms: 1.622371
+  type: 'test'
+  ...
+# Subtest: 互審簽名要來自各自的 stage：代簽、竄改對方原文都不發行
+ok 42 - 互審簽名要來自各自的 stage：代簽、竄改對方原文都不發行
+  ---
+  duration_ms: 44.428344
+  type: 'test'
+  ...
+# Subtest: Codex 回應引用 Claude 簽名原句，不誤算為第二次 Claude 簽署
+ok 43 - Codex 回應引用 Claude 簽名原句，不誤算為第二次 Claude 簽署
+  ---
+  duration_ms: 22.771296
+  type: 'test'
+  ...
+# Subtest: 真拒簽後只有一輪 r2：保留 v1 原文、雙方簽新版 SHA、issuance 釘 r2 互審
+ok 44 - 真拒簽後只有一輪 r2：保留 v1 原文、雙方簽新版 SHA、issuance 釘 r2 互審
+  ---
+  duration_ms: 36.212753
+  type: 'test'
+  ...
+# Subtest: Claude 先拒簽、Codex 仍簽時也只進一輪 r2；不得由 Codex 代補 Claude 的 v1 簽名
+ok 45 - Claude 先拒簽、Codex 仍簽時也只進一輪 r2；不得由 Codex 代補 Claude 的 v1 簽名
+  ---
+  duration_ms: 30.182504
+  type: 'test'
+  ...
+# Subtest: r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源
+not ok 46 - r2 producer 在交稿前可用唯讀 --check-inputs --revision 驗 closed schema 與來源
+  ---
+  duration_ms: 20.848424
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:674:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    前置檢查通過；writer 模式依 state 補缺的 memo／互審，再組 issuance
+    + actual - expected
+    
+    + 'MODEL_STAGE_FAILED'
+    - 'ISSUED'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ISSUED'
+  actual: 'MODEL_STAGE_FAILED'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:701:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: r2 仍拒簽：具名 DECISION_DISPUTED，重跑不叫模型、不發行、不變成 CASH
+ok 47 - r2 仍拒簽：具名 DECISION_DISPUTED，重跑不叫模型、不發行、不變成 CASH
+  ---
+  duration_ms: 33.115123
+  type: 'test'
+  ...
+# Subtest: v1 拒簽時已過 23:00：不再買 r2 模型，具名保留分歧
+ok 48 - v1 拒簽時已過 23:00：不再買 r2 模型，具名保留分歧
+  ---
+  duration_ms: 16.36242
+  type: 'test'
+  ...
+# Subtest: r2 不能換候選池、動 v1 來源或加 v1 未提及的新來源；違反時不買第二輪互審
+ok 49 - r2 不能換候選池、動 v1 來源或加 v1 未提及的新來源；違反時不買第二輪互審
+  ---
+  duration_ms: 56.473154
+  type: 'test'
+  ...
+# Subtest: 拒簽點名新來源：當時不存在不得由 r2 當場造檔；當時已存在的絕對路徑可釘 SHA 後引用
+ok 50 - 拒簽點名新來源：當時不存在不得由 r2 當場造檔；當時已存在的絕對路徑可釘 SHA 後引用
+  ---
+  duration_ms: 47.857902
+  type: 'test'
+  ...
+# Subtest: 拒簽點名後來補上的檔或 lane 自己的 state：r2 沒引用就不假報 SOURCE_DRIFT
+ok 51 - 拒簽點名後來補上的檔或 lane 自己的 state：r2 沒引用就不假報 SOURCE_DRIFT
+  ---
+  duration_ms: 56.099667
+  type: 'test'
+  ...
+# Subtest: 拒簽只點名既存編輯檔：r2 未引用時，同 stage 與跨 run 的正常編修不構成來源漂移
+ok 52 - 拒簽只點名既存編輯檔：r2 未引用時，同 stage 與跨 run 的正常編修不構成來源漂移
+  ---
+  duration_ms: 67.829757
+  type: 'test'
+  ...
+# Subtest: r2 實際引用拒簽點名檔：編輯後即使改釘新版 SHA 也不得發行
+ok 53 - r2 實際引用拒簽點名檔：編輯後即使改釘新版 SHA 也不得發行
+  ---
+  duration_ms: 23.261967
+  type: 'test'
+  ...
+# Subtest: 拒簽 stage 自己新造的來源，即使在拒簽文點名也不是 r2 合格證據
+ok 54 - 拒簽 stage 自己新造的來源，即使在拒簽文點名也不是 r2 合格證據
+  ---
+  duration_ms: 38.998523
+  type: 'test'
+  ...
+# Subtest: 拒簽後 r2 才造來源：第一次擋下後重跑不可重建 pin 並偷渡發行
+ok 55 - 拒簽後 r2 才造來源：第一次擋下後重跑不可重建 pin 並偷渡發行
+  ---
+  duration_ms: 47.574127
+  type: 'test'
+  ...
+# Subtest: 互審 stage 先造檔、Codex stage 中斷後重跑：盤點不可重建並使新檔變合格
+ok 56 - 互審 stage 先造檔、Codex stage 中斷後重跑：盤點不可重建並使新檔變合格
+  ---
+  duration_ms: 24.073503
+  type: 'test'
+  ...
+# Subtest: 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格
+not ok 57 - 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格
+  ---
+  duration_ms: 67.964385
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:903:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    已凍結；等開獎集 settle-research-mainline 結算
+    + actual - expected
+    
+    + 'ISSUED'
+    - 'DECISION_INPUT_INVALID'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'DECISION_INPUT_INVALID'
+  actual: 'ISSUED'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:927:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: r2 已引用來源在互審 stage 被改，當場停止且不花 Codex r2 互審額度
+ok 58 - r2 已引用來源在互審 stage 被改，當場停止且不花 Codex r2 互審額度
+  ---
+  duration_ms: 22.253595
+  type: 'test'
+  ...
+# Subtest: fenced 或引述的 v1 簽名行不是本人簽名，只有獨立行才有效
+ok 59 - fenced 或引述的 v1 簽名行不是本人簽名，只有獨立行才有效
+  ---
+  duration_ms: 0.254335
+  type: 'test'
+  ...
+# Subtest: r2 引用 fenced v1 簽名行不算第二次簽署；兩方簽 r2 仍可發行
+ok 60 - r2 引用 fenced v1 簽名行不算第二次簽署；兩方簽 r2 仍可發行
+  ---
+  duration_ms: 26.737284
+  type: 'test'
+  ...
+# Subtest: 模型在 stage 中改到提案／index：PROTECTED_SOURCE_CHANGED，不發行
+ok 61 - 模型在 stage 中改到提案／index：PROTECTED_SOURCE_CHANGED，不發行
+  ---
+  duration_ms: 13.870336
+  type: 'test'
+  ...
+# Subtest: 提案過不了既有 issuance validator（CASH 混 STOCK）：模型前就停，不花錢
+ok 62 - 提案過不了既有 issuance validator（CASH 混 STOCK）：模型前就停，不花錢
+  ---
+  duration_ms: 4.160073
+  type: 'test'
+  ...
+# Subtest: 23:00 後只組裝不叫模型：缺 memo 就停在 SPAWN_WINDOW_CLOSED
+ok 63 - 23:00 後只組裝不叫模型：缺 memo 就停在 SPAWN_WINDOW_CLOSED
+  ---
+  duration_ms: 4.324446
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 59
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2074.318397

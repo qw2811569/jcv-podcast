@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-controller-proof/unavailable-proof.py"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "start": "2026-10-24T08:32:36.160454+00:00",
+  "controller_runner_pid": 226681,
+  "pid": 226912,
+  "pgid": 226912,
+  "os_session": 226912,
+  "timeout_s": 10,
+  "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R5-controller-proof/tmp",
+  "source": "TRUE_LOCAL_CONTROLLER",
+  "run_number": 1,
+  "wrapper_or_reap_assist": false
+}

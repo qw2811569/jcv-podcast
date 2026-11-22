@@ -1,0 +1,17 @@
+{
+  "schema": "k2-r3-root-submit-release/v1",
+  "decision": "SUBMIT_RELEASE",
+  "at": "2026-10-24T07:49:11.068489+00:00",
+  "seed": "0cb28e609cd42a850f63243b17bcb0eb0dee9230",
+  "required_inputs_root_gitshow_exact": 78,
+  "prior_R2_native_paths_root_gitshow_exact": 13,
+  "product_diff_vs_R2_native_tree": [],
+  "readonly_prepare_closure_exact": true,
+  "remote_exact": true,
+  "author_prompt_sha256": "f6d07b855cefbd1954b125b8a961fc83d64e45c489588a5949c9e172f708db32",
+  "normal_fixture_union": "2026-10-26 through 2026-11-06, preserve actual 10/30 selection and original16 mutation points",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "controller_source_authorship": false,
+  "post_submit": "Only five product paths; source completeness/data API and finite cases first then necessary focused5 once; no new WT/Pi/Claude, no original raw overwrite; actual native receipts and source acceptance later"
+}

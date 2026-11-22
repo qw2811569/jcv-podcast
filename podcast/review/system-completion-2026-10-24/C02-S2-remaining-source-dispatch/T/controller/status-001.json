@@ -1,0 +1,24 @@
+{
+  "owner": "T",
+  "task_id": "task_e_6adce5b9aaf08323a321e1c96c68c243",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b9aaf08323a321e1c96c68c243"
+  ],
+  "pid": 3439929,
+  "started_at_utc": "2026-10-24T17:08:26.188513+00:00",
+  "started_at_ns": 1792861706188525681,
+  "completed_at_utc": "2026-10-24T17:08:26.820110+00:00",
+  "completed_at_ns": 1792861706820155388,
+  "exit": 1,
+  "stdout_path": "status-001.stdout",
+  "stdout_bytes": 77,
+  "stdout_sha256": "2bdc1fc29d81c12256c9ac5056392ee71c6fcb6cb5dc7d7f26bf512c531da6c9",
+  "stderr_path": "status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Modify allowlist for Cloud task",
+  "READY": false
+}

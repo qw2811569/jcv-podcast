@@ -1,0 +1,8 @@
+{
+  "kind": "METADATA_SIZE_ASSERTIONS",
+  "first_candidate_bytes": 5462,
+  "second_candidate_bytes": 5014,
+  "max_bytes": 5000,
+  "product_or_tests_executed": 0,
+  "correction": "Trim duplicated prose only; all89 original remains immutable reference"
+}

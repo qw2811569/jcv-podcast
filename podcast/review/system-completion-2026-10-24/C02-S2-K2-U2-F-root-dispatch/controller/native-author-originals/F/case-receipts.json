@@ -1,0 +1,1871 @@
+{
+  "schema": "k2-uf-shared-case-receipts/v1",
+  "owner": "F",
+  "fixture_status": "UNACCEPTED_FROZEN_READONLY_CANDIDATE",
+  "seed": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "source_tree": "a4b6c72db521168453123273869bd8402dd7b8f7",
+  "fixture_ref": {
+    "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "bytes": 6268,
+    "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335"
+  },
+  "helper_ref": {
+    "path": "podcast/tools/lib/calendar-source-binding.mjs",
+    "bytes": 34204,
+    "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f"
+  },
+  "original_case_authorities": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json",
+      "bytes": 3070,
+      "sha256": "261290ccb89203eb4a2d04a4552d63ca438a50c00ed58b17847d03bfd35778a5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json",
+      "bytes": 17975,
+      "sha256": "1d57d955d02c88c3ce6730d04e3d8cb18eb28068aaa23032c1bf0e2fc9b63af7"
+    }
+  ],
+  "expected_count": 39,
+  "observed_case_count": 39,
+  "missing_IDs": [],
+  "proof_view": {
+    "source_root": "/workspace/jcv-podcast",
+    "view_root": "/workspace/jcv-podcast/.proof-views/C02-S2-K2-F-regular-copy-20261024",
+    "regular_copy_only": true,
+    "hardlinks": false,
+    "symlinks": false,
+    "source_patch_stub_or_redirect": false,
+    "source_before_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-before.json",
+      "bytes": 5857,
+      "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+    },
+    "view_before_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-before.json",
+      "bytes": 5904,
+      "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+    },
+    "view_after_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/view-after.json",
+      "bytes": 5904,
+      "sha256": "e54ad542d774acc24e1ad7100b37ec79e1cf1c9cff1dd8815f53e5052b431215"
+    },
+    "source_after_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/source-after.json",
+      "bytes": 5857,
+      "sha256": "b37709c6587fe27e7350f0222e0a03b67230ad558325c2c42001fdea4f4263c7"
+    },
+    "historical_U1_before_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-before.json",
+      "bytes": 15628,
+      "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+    },
+    "historical_U1_after_manifest_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/historical-u1-after.json",
+      "bytes": 15628,
+      "sha256": "fbdf48dd3a46dd5a65b5b471419530beb065e3db80fd3041a2fb543fb7017c52"
+    },
+    "all_transitive_inputs_sealed": true
+  },
+  "execution": {
+    "selected_run_count": 1,
+    "command_argv": [
+      "/root/.nvm/versions/node/v22.22.2/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+    ],
+    "command_pid": 7058,
+    "cwd": "/workspace/jcv-podcast/.proof-views/C02-S2-K2-F-regular-copy-20261024",
+    "runtime_version": "v22.22.2",
+    "timing": {
+      "utc_start": "2026-10-24T12:05:32.091053544Z",
+      "utc_end": "2026-10-24T12:05:35.493221192Z",
+      "elapsed_ns": "3401830272"
+    },
+    "stdout_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+      "bytes": 5787,
+      "sha256": "3cc2b76163f7c00900781a2e7949d6991cffa87e990d76b07bc4847a09be7b88"
+    },
+    "stderr_ref": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exit_code": 0,
+    "actual_footer": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "source_changed_after_run": false
+  },
+  "cases": [
+    {
+      "finiteID": "REF-annual-missing",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-annual-missing",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 3,
+        "result_line": 4,
+        "result_name": "REF-annual-missing"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"missing\", \"name\": \"annual\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-annual-drift",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-annual-drift",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 9,
+        "result_line": 10,
+        "result_name": "REF-annual-drift"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"drift\", \"name\": \"annual\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-twse_raw-missing",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-twse_raw-missing",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 15,
+        "result_line": 16,
+        "result_name": "REF-twse_raw-missing"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"missing\", \"name\": \"twse_raw\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-twse_raw-drift",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-twse_raw-drift",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 21,
+        "result_line": 22,
+        "result_name": "REF-twse_raw-drift"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"drift\", \"name\": \"twse_raw\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-twse_text-missing",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-twse_text-missing",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 27,
+        "result_line": 28,
+        "result_name": "REF-twse_text-missing"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"missing\", \"name\": \"twse_text\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-twse_text-drift",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-twse_text-drift",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 33,
+        "result_line": 34,
+        "result_name": "REF-twse_text-drift"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"drift\", \"name\": \"twse_text\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-tpex_raw-missing",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-tpex_raw-missing",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 39,
+        "result_line": 40,
+        "result_name": "REF-tpex_raw-missing"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"missing\", \"name\": \"tpex_raw\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-tpex_raw-drift",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-tpex_raw-drift",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 45,
+        "result_line": 46,
+        "result_name": "REF-tpex_raw-drift"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"drift\", \"name\": \"tpex_raw\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-tpex_text-missing",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-tpex_text-missing",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 51,
+        "result_line": 52,
+        "result_name": "REF-tpex_text-missing"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"missing\", \"name\": \"tpex_text\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "REF-tpex_text-drift",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "REF-tpex_text-drift",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 57,
+        "result_line": 58,
+        "result_name": "REF-tpex_text-drift"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"kind\": \"drift\", \"name\": \"tpex_text\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-normal-import.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-normal-import.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 63,
+        "result_line": 64,
+        "result_name": "PART-only-normal-import.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"normal-import.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-profile-adoption.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-profile-adoption.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 69,
+        "result_line": 70,
+        "result_name": "PART-only-profile-adoption.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"profile-adoption.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-registry-snapshot.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-registry-snapshot.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 75,
+        "result_line": 76,
+        "result_name": "PART-only-registry-snapshot.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"registry-snapshot.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-year-view.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-year-view.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 81,
+        "result_line": 82,
+        "result_name": "PART-only-year-view.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"year-view.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-binding.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-binding.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 87,
+        "result_line": 88,
+        "result_name": "PART-only-binding.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"binding.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-only-intent.json",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-only-intent.json",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 93,
+        "result_line": 94,
+        "result_name": "PART-only-intent.json"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"only\": \"intent.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PART-delete-PIN",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PART-delete-PIN",
+        "ID_declaration_line": 32,
+        "API_call_line": 32,
+        "assertion_lines": [
+          32
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 99,
+        "result_line": 100,
+        "result_name": "PART-delete-PIN"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"deleted\": \"pin.json\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PIN-contract",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PIN-contract",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 105,
+        "result_line": 106,
+        "result_name": "PIN-contract"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"field\": \"contract\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PIN-episode",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PIN-episode",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 111,
+        "result_line": 112,
+        "result_name": "PIN-episode"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"field\": \"episode\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PIN-binding-path",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PIN-binding-path",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 117,
+        "result_line": 118,
+        "result_name": "PIN-binding-path"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"field\": \"binding-path\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "PIN-generation",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "PIN-generation",
+        "ID_declaration_line": 1,
+        "API_call_line": 1,
+        "assertion_lines": [
+          1
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 123,
+        "result_line": 124,
+        "result_name": "PIN-generation"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"field\": \"generation\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TIME-offset-equal",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TIME-offset-equal",
+        "ID_declaration_line": 36,
+        "API_call_line": 36,
+        "assertion_lines": [
+          36
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 129,
+        "result_line": 130,
+        "result_name": "TIME-offset-equal"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"bound\": \"2026-10-24T06:30:00.000+00:00\", \"cutoff\": \"2026-10-24T14:30:00.000+08:00\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TIME-cutoff-minus1us",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TIME-cutoff-minus1us",
+        "ID_declaration_line": 37,
+        "API_call_line": 37,
+        "assertion_lines": [
+          37
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 135,
+        "result_line": 136,
+        "result_name": "TIME-cutoff-minus1us"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"cutoff\": \"2026-10-24T06:29:59.999999+00:00\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TIME-import-before-asof1us",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TIME-import-before-asof1us",
+        "ID_declaration_line": 38,
+        "API_call_line": 38,
+        "assertion_lines": [
+          38
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 141,
+        "result_line": 142,
+        "result_name": "TIME-import-before-asof1us"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"adopted_at\": \"2026-10-24T06:29:00.000000+00:00\", \"bound_at\": \"2026-10-24T06:30:00.000+00:00\", \"imported_at\": \"2026-10-24T01:58:52.525576+00:00\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TIME-import-after-adopt1us",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TIME-import-after-adopt1us",
+        "ID_declaration_line": 38,
+        "API_call_line": 38,
+        "assertion_lines": [
+          38
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 147,
+        "result_line": 148,
+        "result_name": "TIME-import-after-adopt1us"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"adopted_at\": \"2026-10-24T06:29:00.000000+00:00\", \"bound_at\": \"2026-10-24T06:30:00.000+00:00\", \"imported_at\": \"2026-10-24T06:29:00.000001+00:00\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TIME-adopt-after-bound1us",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TIME-adopt-after-bound1us",
+        "ID_declaration_line": 38,
+        "API_call_line": 38,
+        "assertion_lines": [
+          38
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 153,
+        "result_line": 154,
+        "result_name": "TIME-adopt-after-bound1us"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"adopted_at\": \"2026-10-24T06:30:00.000001+00:00\", \"bound_at\": \"2026-10-24T06:30:00.000+00:00\", \"imported_at\": \"2026-10-24T06:29:00.000000+00:00\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "BUSY-then-drift-retry",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "BUSY-then-drift-retry",
+        "ID_declaration_line": 40,
+        "API_call_line": 40,
+        "assertion_lines": [
+          40
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 159,
+        "result_line": 160,
+        "result_name": "BUSY-then-drift-retry"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"drift\": \"tpex_raw\", \"lock\": \"foreign\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TYPED-date-rollover",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TYPED-date-rollover",
+        "ID_declaration_line": 42,
+        "API_call_line": 42,
+        "assertion_lines": [
+          42
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 165,
+        "result_line": 166,
+        "result_name": "TYPED-date-rollover"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TYPED-root",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TYPED-root",
+        "ID_declaration_line": 43,
+        "API_call_line": 43,
+        "assertion_lines": [
+          43
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 171,
+        "result_line": 172,
+        "result_name": "TYPED-root"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"root\": \"/tmp/calendar-binding-BYEey2/missing\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TYPED-intent-JSON",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TYPED-intent-JSON",
+        "ID_declaration_line": 44,
+        "API_call_line": 44,
+        "assertion_lines": [
+          44
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 177,
+        "result_line": 178,
+        "result_name": "TYPED-intent-JSON"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"intent\": \"invalid JSON\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TYPED-annual-parser",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TYPED-annual-parser",
+        "ID_declaration_line": 45,
+        "API_call_line": 45,
+        "assertion_lines": [
+          45
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 183,
+        "result_line": 184,
+        "result_name": "TYPED-annual-parser"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"annual\": \"invalid parser input\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "TYPED-invalid-clock",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "TYPED-invalid-clock",
+        "ID_declaration_line": 46,
+        "API_call_line": 46,
+        "assertion_lines": [
+          46
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 189,
+        "result_line": 190,
+        "result_name": "TYPED-invalid-clock"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "FRESH_FACTORY_PRE_CREATION",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"clock\": \"Invalid Date\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "EFFECT-error",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "EFFECT-error",
+        "ID_declaration_line": 48,
+        "API_call_line": 48,
+        "assertion_lines": [
+          48
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 195,
+        "result_line": 196,
+        "result_name": "EFFECT-error"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"effect\": \"throws sentinel\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "EFFECT-EEXIST",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "EFFECT-EEXIST",
+        "ID_declaration_line": 48,
+        "API_call_line": 48,
+        "assertion_lines": [
+          48
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 201,
+        "result_line": 202,
+        "result_name": "EFFECT-EEXIST"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"effect\": \"throws sentinel\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "EFFECT-typed",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "EFFECT-typed",
+        "ID_declaration_line": 48,
+        "API_call_line": 48,
+        "assertion_lines": [
+          48
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 207,
+        "result_line": 208,
+        "result_name": "EFFECT-typed"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"effect\": \"throws sentinel\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "A-raw-drift-companion",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "A-raw-drift-companion",
+        "ID_declaration_line": 49,
+        "API_call_line": 49,
+        "assertion_lines": [
+          49
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 213,
+        "result_line": 214,
+        "result_name": "A-raw-drift-companion"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"drift\": \"tpex_raw\", \"sources\": [\"twse\", \"twse\"]}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "LOCK-parent-regularfile",
+        "ID_declaration_line": 53,
+        "API_call_line": 53,
+        "assertion_lines": [
+          53
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 226,
+        "result_line": 227,
+        "result_name": "LOCK-parent-regularfile"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"data_parent\": \"regular file\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "LOCK-metadata-writefail",
+        "ID_declaration_line": 54,
+        "API_call_line": 54,
+        "assertion_lines": [
+          54
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 232,
+        "result_line": 233,
+        "result_name": "LOCK-metadata-writefail"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"owned_wx_fd\": \"EIO\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "status": "PASS",
+      "source": {
+        "file": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "subtest_full_name": "MISSING-owned-cause",
+        "ID_declaration_line": 55,
+        "API_call_line": 55,
+        "assertion_lines": [
+          55
+        ]
+      },
+      "raw_location": {
+        "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/selected.stdout",
+        "subtest_start_line": 238,
+        "result_line": 239,
+        "result_name": "MISSING-owned-cause"
+      },
+      "setup": {
+        "status": "OK",
+        "error": null
+      },
+      "baseline": {
+        "kind": "PRODUCED_AND_FRESH_READ",
+        "actual_prepare_return_json": null,
+        "input_refs": [],
+        "actual_artifact_refs": [],
+        "legal_prerequisite_assertions": []
+      },
+      "mutation": {
+        "original_census_mutation": "{\"intent\": \"unlinked\"}",
+        "changed_values": [],
+        "refs_before": [],
+        "refs_after_injection": [],
+        "non_target_prerequisites_asserted": true
+      },
+      "reseal": {
+        "recipe": "OWNED_FS_INJECTION",
+        "state_fields_used": [],
+        "refs_after": [],
+        "intentionally_retained_pins": []
+      },
+      "invocations": [],
+      "cleanup_after_receipt": true
+    }
+  ]
+}

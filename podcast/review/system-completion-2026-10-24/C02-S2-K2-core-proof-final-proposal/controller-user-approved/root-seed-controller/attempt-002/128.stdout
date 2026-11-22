@@ -1,0 +1,16 @@
+{
+  "schema": "Root-admission-source-review-disposition/v1",
+  "decision": "ADOPT_INCOMPLETE_PURE_RAW_CONTRACT_AND_SETUP_FAIL",
+  "completed_semantic_reviews": 1,
+  "source_accepted": false,
+  "helper_early_guard_placement_static_correct_for_valid_JSON_AUX": true,
+  "pure_raw_contract_not_met": true,
+  "captured_helper_sha256": "c8365f519fc7c89872a38436e8ce531b2f9d263ea644b395829570aa082f82cc",
+  "captured_helper_applied": false,
+  "Root_exact_candidate_mapping_permitted_by_Pi_but_not_released": true,
+  "old_failed_proof_replayed": false,
+  "new_helper_edit_released": false,
+  "full_gates_held": true,
+  "MCP_timeout_original_retained": true,
+  "native_final_recovered": true
+}

@@ -1,0 +1,48 @@
+{
+  "scope": "privileged read-only exact two prefixes; no raw argv/env values retained",
+  "euid": 0,
+  "at": "2026-10-24T05:58:05.354606+00:00",
+  "observed_pids": 384,
+  "read_counts": {
+    "cwd": 384,
+    "root": 384,
+    "exe": 215,
+    "cmdline": 384,
+    "environ": 215,
+    "maps": 384,
+    "fd": 3998
+  },
+  "permission_denied": {},
+  "vanished": {
+    "exe": 169,
+    "environ": 169
+  },
+  "external_matches": [],
+  "known_current_audit_matches": [
+    {
+      "pid": 3985189,
+      "fields": [
+        {
+          "field": "cmdline",
+          "target_prefixes": [
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+          ]
+        }
+      ]
+    },
+    {
+      "pid": 3992114,
+      "fields": [
+        {
+          "field": "cmdline",
+          "target_prefixes": [
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024"
+          ]
+        }
+      ]
+    }
+  ],
+  "live_argv_input_matches": []
+}

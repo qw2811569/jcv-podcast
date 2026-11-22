@@ -1,0 +1,9 @@
+{
+  "scope": "Actual working source/launcher/config files across registered P3 worktrees; historical podcast/review/docs bodies excluded, live argv input files scanned above",
+  "roots": 293,
+  "files_examined": 79947,
+  "bytes_examined": 1613498170,
+  "errors_count": 0,
+  "oversize_count": 0,
+  "matches": []
+}

@@ -1,0 +1,132 @@
+{
+  "schema": "R1-revision2-official-compose/v1",
+  "owner": "T",
+  "at_utc": "2026-10-24T18:54:36.431851+00:00",
+  "status": "PASS_METADATA_ONLY_NOT_SUBMITTED",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "compose",
+    "--preamble",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/author-preamble.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 4026623,
+  "started_at_utc": "2026-10-24T18:54:36.186754+00:00",
+  "started_at_ns": 1792868076186780292,
+  "completed_at_utc": "2026-10-24T18:54:36.431851+00:00",
+  "completed_at_ns": 1792868076431878665,
+  "exit": 0,
+  "stdin": {
+    "bytes": 46131,
+    "sha256": "e276cc0cebf7445619df3c09f482e835c4866cce2dce099468091220741c8907"
+  },
+  "preamble": {
+    "bytes": 1470,
+    "sha256": "0836ef729a59b4bfc583adef269ea5144421c7290f6276b0d36ea14f11c601ad"
+  },
+  "actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/actual-author-prompt.md",
+    "bytes": 91561,
+    "sha256": "687d8c0c4ce9c1116c2f4d44157ebfc0d544c0f0f403620a1c55679b04dc4a89"
+  },
+  "distinct_counts": {
+    "UTF8_bytes": 91561,
+    "Unicode_codepoints": 72411,
+    "UTF16_code_units": 72411
+  },
+  "limits": {
+    "UTF8_bytes": 125000,
+    "Unicode_codepoints": 99000,
+    "UTF16_code_units": 99000,
+    "native_chars": 100000,
+    "native_single_argv_bytes": 131071
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/compose.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "shared_check": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "exit": 0,
+    "stdout": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/shared-context-check.stdout",
+      "bytes": 221,
+      "sha256": "838264cb73ad90ad5501c2d5151a7abde84cdbbbf4d4a526de68228281df3904"
+    },
+    "stderr": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/shared-context-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": {
+      "status": "PASS",
+      "revision": 89,
+      "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    }
+  },
+  "source_context": {
+    "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+    "bytes": 43610,
+    "sha256": "922bae3525e1f5aec0b97d9bfc18230ce0266880be2b863917cd019fc001c2ce"
+  },
+  "official_formatter_reconstructed_exact": true,
+  "context_identity_insertion_expected": "本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。",
+  "full_current_receipt_once": true,
+  "all_other_full_sections_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/work-order.md",
+      "bytes": 13780,
+      "sha256": "fd9610fa7e944abfe15101d465bcb418ea1158fe87ee5d84eabcd1ca227d71cd",
+      "actual_offset": 45495,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa",
+      "actual_offset": 59309,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/report.md",
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+      "actual_offset": 77025,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/root-disposition.json",
+      "bytes": 639,
+      "sha256": "f32fc0d27f3a71d56878bfb1cb544940e0f0ba11a6b5cd246e507934c6150e65",
+      "actual_offset": 79468,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "actual_offset": 80166,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/new-seed-remote-readback.stdout",
+      "bytes": 91,
+      "sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb",
+      "actual_offset": 88045,
+      "full_once": true
+    }
+  ],
+  "three_full_authorities_in_exact_Git_not_truncated": true,
+  "original_actual_and_workorder_preserved": true,
+  "official_compose_invocations": 1,
+  "product_tests_models_Pi_submit": 0,
+  "source_test_Git_index_ref_writes": 0
+}

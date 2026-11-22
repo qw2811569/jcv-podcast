@@ -1,0 +1,56 @@
+{
+  "schema": "ep66-existing-wrapper-offline-asr/v1",
+  "started_at": "2026-10-24T01:32:24.999491+00:00",
+  "argv": [
+    "/home/chenkuichen/app/jcv-podcast/.venv/bin/python",
+    "-u",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/transcribe.py",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/ep66.mp3",
+    "large-v3",
+    "--out-dir",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft"
+  ],
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/transcribe.py",
+      "sha256": "a00f245fb6a607b9fe41b3287f9c25deb84b75197e2b67988d3709c3d550cf05"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/vendor/transcription/transcribe.py",
+      "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/kuishu-prompt.txt",
+      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
+    }
+  ],
+  "audio_sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c",
+  "offline_flags": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "thread_limits": 4,
+  "new_installs": 0,
+  "canonical_or_binding_write": false,
+  "status": "ASR_DRAFT_COMPLETE",
+  "exit": 0,
+  "seconds": 2163.5345864250557,
+  "finished_at": "2026-10-24T02:08:28.534607+00:00",
+  "outputs": [
+    {
+      "path": "asr-draft/ep66.srt",
+      "bytes": 36621,
+      "sha256": "b19685c1f9355cb93c298a9661088385a64578092a0b2e70f1c28e27a89f1247"
+    },
+    {
+      "path": "asr-draft/ep66.txt",
+      "bytes": 25039,
+      "sha256": "e959635aaee5076a4fa3d37ca802f5cff359d382180b6452e4dd79ba90269957"
+    },
+    {
+      "path": "asr-draft/ep66.逐字稿.txt",
+      "bytes": 21575,
+      "sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014"
+    }
+  ]
+}

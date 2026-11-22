@@ -1,0 +1,117 @@
+{
+  "schema": "C02-S2-root-review-disposition-20261025/v1",
+  "at_utc": "2026-10-24T21:49:20.728208+00:00",
+  "root_has_read_all_six_complete_public_reports": true,
+  "rows": [
+    {
+      "owner": "M",
+      "review_completed": true,
+      "Pi_verdict": "**裁定：REJECT_M_R1；source未閉合，21群proof亦INCOMPLETE。** 僅依supplied text，0工具。原R1已用、final RED停票；不授補修或重跑。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/M/run/report.md",
+      "report_bytes": 3010,
+      "report_sha256": "1147d96f2d0aecb3cebacdd17010d8be9606379ac5b71a4bbb938cf52fc9995d",
+      "native_PID": 1454060,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "X",
+      "review_completed": true,
+      "Pi_verdict": "**裁定：REJECT_X_R1；source未閉合，25群proof亦INCOMPLETE。** 本次僅supplied-text覆核，0工具。原R1已用，不授補碼、重跑或新Cloud；review完成不等Source採用。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/X/run/report.md",
+      "report_bytes": 3941,
+      "report_sha256": "a2070437af79caed054f0c116bc0e9b993c1c16868a6389cf0dce58252527cac",
+      "native_PID": 1534807,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "V",
+      "review_completed": true,
+      "Pi_verdict": "**REJECT_V_EXTRA：code未閉合；normal proof INCOMPLETE。** 僅審inline，0工具；本次已准額外票及唯一覆核已用，不要求重複批准、不授下一修。路徑前綴均`podcast/tools/`。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/V/run/report.md",
+      "report_bytes": 2602,
+      "report_sha256": "914b71151dd34223ca4a1862fb0b8666d503f05c13e82e450c2583c10c974e82",
+      "native_PID": 1720424,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "S-A",
+      "review_completed": true,
+      "Pi_verdict": "**REJECT_S_A_EXTRA：code未閉合；五groups normal proof INCOMPLETE。** 本次僅審inline，0工具；不要求重複批准、不授下一修。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-A/run/report.md",
+      "report_bytes": 2871,
+      "report_sha256": "8c5bfade8adb2a6c44816bd61284a70de51e99cf7f0e744d6f1ae60f57c39540",
+      "native_PID": 1798166,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "S-B",
+      "review_completed": true,
+      "Pi_verdict": "**REJECT_S_B_EXTRA：code未閉合；11groups normal／兩OS proof INCOMPLETE。** 僅依inline，0工具；不授補修或重跑，不要求重複批准。以下路徑前綴均為`podcast/tools/`。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-B/run/report.md",
+      "report_bytes": 2772,
+      "report_sha256": "bc68da358e015dfc2e12b7e3572744ec3f7f439ec96a3a4cb2c8b5d22b0826c4",
+      "native_PID": 1907593,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "S-C",
+      "review_completed": true,
+      "Pi_verdict": "**REJECT_S_C_EXTRA：code未閉合；F42 normal／兩OS proof INCOMPLETE。** 本次僅supplied-text、0工具。以下路徑均在`podcast/tools/`。",
+      "report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/S-C/run/report.md",
+      "report_bytes": 2692,
+      "report_sha256": "2337a983fddb19e67fbf9ddc796d4a73ba4b82c9d7ff4be7d1da7319f029a6c5",
+      "native_PID": 2013545,
+      "source_accepted": false,
+      "source_applied": false,
+      "normal_full_K2_CI_native_formal": "HELD",
+      "remaining_same_ticket_source_fixes": 0
+    },
+    {
+      "owner": "T",
+      "review_completed": false,
+      "status": "HELD_NEGATIVE_NO_RETRY",
+      "controller_failures": [
+        "CLI_NONZERO",
+        "JSON_INVALID",
+        "MESSAGE_ROLE_FORMAT"
+      ],
+      "report_bytes": 0,
+      "same_ticket_retry_performed": false,
+      "source_accepted": false
+    }
+  ],
+  "Core_recovery": {
+    "task": "task_e_6add10bc46a88323b3c8794e174ccc59",
+    "status": "INCOMPLETE_DEVELOPMENT_BUDGET_EXHAUSTED",
+    "dev04": "REBIND_UNSUPPORTED true failure; proof modified after fourth run without further execution",
+    "final_commands_run": 0,
+    "source_accepted": false
+  },
+  "R_recovery": {
+    "task": "task_e_6add10c4d46483238ac6be17033d390f",
+    "status": "ERROR",
+    "author_commands": "UNKNOWN",
+    "source_accepted": false
+  },
+  "controller_note": "T system-message parser failure was repaired before unused M/X reviews; original T negative and all sentinels remain. No source/final/Pi caps reset.",
+  "source_products_applied": 0,
+  "new_worktrees": 0,
+  "integration_budget_reset": false,
+  "normal_proof_counts_summed": false,
+  "accepted84_and_old_native_B3_negative_preserved": true
+}

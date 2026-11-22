@@ -1,0 +1,53 @@
+{
+  "schema": "S2-remaining-consumer-readonly-R1-candidate-seed/v1",
+  "at": "2026-10-24T16:44:40.757604+00:00",
+  "decision": "CANDIDATE_DEPENDENCY_SEED_NOT_SOURCE_ACCEPTANCE",
+  "parent": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "seed": "5af50c29b1391e99cf8d309ae2acbcc87597a45d",
+  "tree": "9c3626d556b17c8c3c2957d3f247f10e42909e37",
+  "branch": "p3/s2-consumer-candidate-r1-20261025",
+  "exact_native_files": 88,
+  "source_test_changed_paths": 17,
+  "evidence_new_paths": 71,
+  "failed_foreign_tests_preserved": true,
+  "K2old4d64_K3a129_and_fixture_unchanged": true,
+  "proofs_remain_RED_and_unaccepted": true,
+  "no_root_or_K2_physical_adoption": true,
+  "native_inputs": [
+    {
+      "owner": "V",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/V/controller/current-execution/controller/native-full.diff",
+      "bytes": 1351512,
+      "sha256": "22ada2b3f2114f4f6fe8ab59c8a08de0798eab5e0f52fb4d401ee228762a002a",
+      "source_test_paths": 7,
+      "evidence_paths": 36
+    },
+    {
+      "owner": "S-C",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-C/controller/current-execution/s-c-native-full.diff",
+      "bytes": 284001,
+      "sha256": "aa170ffd458528450a2f1ba8db80b53dc4e446c75e933695921ad602194ab8d0",
+      "source_test_paths": 5,
+      "evidence_paths": 16
+    },
+    {
+      "owner": "S-A",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/S-A/controller/s-a-native-full.diff",
+      "bytes": 372300,
+      "sha256": "aef1314ac4a554eb6f5d6f2fd72f6681a2ee3a6e84afe0f75cd31b7353db863e",
+      "source_test_paths": 5,
+      "evidence_paths": 19
+    }
+  ],
+  "push_started_at": "2026-10-24T16:44:37.191000+00:00",
+  "push_exit": 0,
+  "push_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "push_stderr_sha256": "581ce8b4d45901fa08f64246c3bd9dfd46585f6e7d3203654d365bd2a5c3695e",
+  "remote_exact": true,
+  "source_accepted": false,
+  "all_final_gates_held": true,
+  "new_worktree_created": false,
+  "Cloud_submits": 0,
+  "product_tests": 0,
+  "whitespace_diagnostic_retained_exit": 2
+}

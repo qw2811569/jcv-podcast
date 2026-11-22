@@ -1,0 +1,8 @@
+{
+  "schema":"c02-s2-effect-census/v1",
+  "implemented_groups":[
+    {"group":"F38-run-child-actual-spawn","source":"podcast/tools/lib/run-child.mjs","guard":"startGuard","positive_case":"C02-S2-runChild invokes startGuard at actual spawn","negative_case":"C02-S2-runChild refuses a guard that does not initiate"}
+  ],
+  "unimplemented_work_order_groups":"F01-F37,F39-F43",
+  "complete":false
+}

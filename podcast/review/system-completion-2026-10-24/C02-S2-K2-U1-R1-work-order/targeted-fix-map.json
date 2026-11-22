@@ -1,0 +1,429 @@
+{
+  "schema": "k2-u1-r1-single-targeted-fix-map/v1",
+  "status": "DRAFT_ROOT_REVIEW_NO_PRODUCT_EDITS",
+  "at": "2026-10-24T09:53:13.067270+00:00",
+  "candidate_head": "a40549dd3ed53f2f99e9dc1a66611bb4f0540c26",
+  "candidate_index_tree": "91ce6a2c7d846b97e9cb1116b9f1c58de4c08a91",
+  "native_source_origin": {
+    "task": "task_e_6adc7242212883238f80cb2ca04cbe12",
+    "diff_bytes": 24996,
+    "diff_sha256": "f5832bc4b6fac4b546e97bea0d42886957290058fbd3d63dd0047f28fd7b2a27",
+    "source_accepted": false
+  },
+  "allow_product_paths": [
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "targeted_fix_hunks": [
+    {
+      "id": "H01-API-effect-property",
+      "anchor": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "source_bytes": 9345,
+        "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+        "before_exact": "effect=current=>",
+        "byte_offset": 7971,
+        "line": 58
+      },
+      "required_change": "Use valid object property effect:current=>; preserve synchronous inspection callback, exactly one call and capture its actual fresh handle/data.",
+      "classification": "STATIC_SYNTAX_DEFECT; author final reports parse failure, suite raw and executed-version proof missing"
+    },
+    {
+      "id": "H02-B-identity-expectation",
+      "anchor": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "source_bytes": 9345,
+        "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+        "before_exact": "assert.equal(handle.data.registry_identity.episode,68)",
+        "byte_offset": 5833,
+        "line": 53
+      },
+      "required_change": "Expect existing helper data.registry_identity.episode string 'ep68'; actual registry row.episode remains number68. Only current status mutates. Do not change helper, snapshot or identity to fit the erroneous assertion."
+    },
+    {
+      "id": "H03-PQ-expectation-full-triples",
+      "anchor": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "source_bytes": 9345,
+        "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+        "before_exact": "assert.deepEqual(observed.policy.lineage.map(row=>row.version),['v3','v2','BASE'])",
+        "byte_offset": 8236,
+        "line": 58
+      },
+      "required_versions": [
+        "research-mainline-shadow-v3",
+        "research-mainline-shadow-v2",
+        "research-mainline-shadow-v1"
+      ],
+      "required_change": "Assert actual P3/P2/BASE newest-to-base full policy data and exact path/bytes/SHA from original raw; effective_ref equals B.policy_ref; authority_ref uses matching actual Q full triple by path/raw, both BASE authority fields null. Do not rely on caller Q order or rewrite original P/Q."
+    },
+    {
+      "id": "H04-restore-prior-unit-assertions",
+      "anchor": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "source_bytes": 9345,
+        "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+        "before_exact": "test('C02-S2-K2-normal source creates and freshly reads an immutable binding'",
+        "byte_offset": 2159,
+        "line": 35
+      },
+      "required_change": "Restore original asserted meaning in existing smoke/original16 blocks; no new finiteID or extra suite. Use seed unit plus removed native diff hunks, not old test names.",
+      "restore_semantics": [
+        "Before write:true, first normal check returns IMPORT_REQUIRED; all owned output leaves/set/bytes/SHA/inode unchanged.",
+        "Normal write returns WRITTEN; descriptor.binding_ref.bytes equals actual B bytes (and actual full triple).",
+        "Read applied_exceptions=[]; sameintent reused=true, bound_at and full descriptor unchanged.",
+        "Bad caller bytes critically rejects; deleted owned PIN remains a critical missing-PIN failure.",
+        "Prior synchronized request+B cutoff assertion remains typed critical TIME_ORDER_INVALID, separate from original finite O16-N6 B-only LINKAGE_INVALID. No new finiteID and no shared coverage claim.",
+        "Retain data keys, lineage length3, effective policy/B SHA equality, annual market=TWSE, complete trading_exception_dates including weekend exceptions and deep policy freeze.",
+        "Omitted requiredRange still projects full B range 2026-10-26 through 2026-11-06, while explicit range assertions remain.",
+        "Generic Friday returns registry_identity.air_date=2026-11-13; malformed month is typed DATE_INVALID; alternate path uses the now exact PATH_INVALID guard."
+      ]
+    },
+    {
+      "id": "H05-pin-inode-canonical-zero-write",
+      "anchors": [
+        {
+          "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+          "source_bytes": 6182,
+          "source_sha256": "24722c18e05581ddf336cbda6b534a262b158f2a00d11dbdd0f596dcb8a20228",
+          "before_exact": "export const pinCalendarBindingBank = fixture =>",
+          "byte_offset": 1477,
+          "line": 20
+        },
+        {
+          "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+          "source_bytes": 9345,
+          "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+          "before_exact": "const assertNoCanonicalWrite=(before,after)=>assert.deepEqual(after,before)",
+          "byte_offset": 1402,
+          "line": 29
+        },
+        {
+          "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+          "source_bytes": 9345,
+          "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+          "before_exact": "const before=artifacts(f),ready=prepare(prepareArgs(f)),after=artifacts(f)",
+          "byte_offset": 6235,
+          "line": 54
+        }
+      ],
+      "required_change": "Read actual canonical leaf set/bytes/SHA/device/inode before and after every API; compare inode and bytes, not just parsed JSON or refs. sameintent all seven files/bound_at/descriptor unchanged and reused true. Diagnostics outside canonical bank; owned source-lock acquire/cleanup separately listed. Preserve f.ref and every API wire ref as exact three-key path/bytes/sha256 triple: inode is only separate pin/receipt metadata."
+    },
+    {
+      "id": "H06-original16-persistent-receipts",
+      "anchors": [
+        {
+          "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+          "source_bytes": 9345,
+          "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+          "before_exact": "test('C02-S2-K2-U1 original Pi16 executable finite projection'",
+          "byte_offset": 3091,
+          "line": 38
+        },
+        {
+          "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+          "source_bytes": 9345,
+          "source_sha256": "e7391fcebe4115384d76b6cf7600789191fe697d391ffd650349c4068ccde5e8",
+          "before_exact": "function artifacts(f,episode='ep68')",
+          "byte_offset": 1767,
+          "line": 32
+        }
+      ],
+      "required_change": "Keep all 16 current executable source subtests. Complete only previously required mutation/legal-prerequisite assertions, actual receipts and normal truth/data as case_obligations below. Use existing unit/fixture narrow helpers; no external executable harness/probe/new test path. Record setup errors as failing SETUP_ERROR separately, actual exact guard/return/callback and canonical pins before cleanup. Save actual seven file bytes/request immediately at producer return. No synthetic success for setup/parse failure."
+    },
+    {
+      "id": "H07-author-fixture-contract",
+      "anchor": {
+        "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "source_bytes": 6182,
+        "source_sha256": "24722c18e05581ddf336cbda6b534a262b158f2a00d11dbdd0f596dcb8a20228",
+        "before_exact": "export function makeCalendarSourceBindingFixture(repoRoot) {",
+        "byte_offset": 3068,
+        "line": 38
+      },
+      "required_change": "Seal actual named exports/signatures/args/returns/side effects, canonical JSON, snapshot/reset/reseal behavior, triple vs inode metadata and exact receipt schema in FIXTURE-CONTRACT.md/json tied to delivered source SHA. Factory API stays compatible. Observed exports are source facts, not accepted contract; no generic mutation/receipt platform. Preserve all three valid newline suffixes.",
+      "observed_current_exports": [
+        "calendarBindingMaterialJSON",
+        "readCalendarBindingJSON",
+        "putCalendarBindingJSON",
+        "snapshotCalendarBindingBank",
+        "pinCalendarBindingBank",
+        "resetCalendarBindingBank",
+        "resealCalendarBindingState",
+        "makeCalendarSourceBindingFixture"
+      ]
+    },
+    {
+      "id": "H08-native-evidence-delivery",
+      "required_change": "All actual small files explicitly listed in evidence-delivery.json must appear in native diff, including real failure raw and before/after source. All47 proposed paths had no ignore match; do not assign prior missing proof to ignore. Ordinary named git add first; -f only a particular listed small file with real ignore match. No add-A/whole review/secret/large raw."
+    }
+  ],
+  "normal_serialization_readonly_correction": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/newline-static-readback.json",
+    "sha256": "5a19c6e99ac1606a0d28ceb197397a7acf80cad78ac4c3a59c4fa689a948c463",
+    "instruction": "Three actual suffixes are valid single-backslash+n source (hex5c6e). Prior controller finding withdrawn; these bytes must not change."
+  },
+  "original16_authority": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-work-order/case-map.json",
+    "sha256": "59e29440ed3b9a764bbba3a35a531dd49c0650406acf5cc7cbed28d3195feb7e",
+    "exact_to_original89": true
+  },
+  "case_obligations": [
+    {
+      "finiteID": "O16-P0",
+      "input_mutation": "Normal factory, real default Date, prepare write→read; normal explicit CLI check/write is separate transport assertion",
+      "entry": "prepare+read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "WRITTEN/READY",
+        "critical": null,
+        "expected_guard": "normal source-only producer/read, applied_exceptions=[]"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Real default Date, no clock injection; WRITTEN and [] exceptions. Directly persist seven actual file bytes/JSON/refs/inodes and request at producer return, with original input/receipt/audit/profile/PQ refs; zero fresh-read delta.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N1",
+      "input_mutation": "B.purpose=INVALID_PURPOSE; request unchanged",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "PROFILE_INVALID",
+        "critical": true,
+        "expected_guard": "fresh profile/purpose equality"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Assert only B purpose INVALID_PURPOSE actually written, request purpose baseline; exact PROFILE_INVALID/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N2",
+      "input_mutation": "G.scope.calendar_year=2027",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "fixed YearView scope"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Assert G scope calendar_year2027 actually written and unrelated fields baseline; exact VIEW_INVALID/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N3",
+      "input_mutation": "G.exception_inventory=[]",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "known facts inventory"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Assert G exception_inventory=[] actually written with original exception body; exact VIEW_INVALID/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N4",
+      "input_mutation": "D[twse].published={date:2026-10-22,at:2026-10-22T00:00:00+08:00,precision:date}",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "DESCRIPTOR_INVALID",
+        "critical": true,
+        "expected_guard": "descriptor exact published/date precision; no invented midnight"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Assert full published date/at/precision object including invented midnight actually written and other provenance refs valid; exact DESCRIPTOR_INVALID/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N5",
+      "input_mutation": "Both request.policy_ref and B.policy_ref = actual original v2 full triple; update intent.request_sha256",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "POLICY_INVALID",
+        "critical": true,
+        "expected_guard": "effective-v3 policy guard, NOT linkage/hash"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Actual original v2 full triple in both request/B; intent requestSHA matches rewritten request; necessary DAG links valid; exact POLICY_INVALID/critical, not LINKAGE/JSON.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N6",
+      "input_mutation": "Only B.source_cutoff_at=2026-10-24T01:55:00.844666+00:00; request untouched",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LINKAGE_INVALID",
+        "critical": true,
+        "expected_guard": "original B-only linkage case; NOT isolated 1us chronology"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Only B cutoff at original early1us literal; request unchanged; exact LINKAGE_INVALID/critical. Prior synchronized TIME assertion preserved separately without new finiteID or borrowing its coverage.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-N7",
+      "input_mutation": "normal owned adoption.entry=OWNER_FINANCIAL_APPROVAL",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "ADOPTION_INVALID",
+        "critical": true,
+        "expected_guard": "engineering adoption entry"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Actual owned adoption financial entry and updated adoption refs in both D rows; exact ADOPTION_INVALID/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "input_mutation": "G sources=[clone(TWSE),clone(TWSE)] AND append owned foreign bytes to TPEx text; retain original complete request/import five refs",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "VIEW_INVALID",
+        "critical": true,
+        "expected_guard": "exact twse+tpex census; separate REF tests independently prove missing TPEx is freshly read"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Actual duplicated TWSE descriptors and TPEx text append; original complete request/import five refs retained; exact VIEW_INVALID/critical, not replacement by raw-drift companion.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "input_mutation": "Only current registry ep68.status=recorded; immutable snapshot/E/date/slot unchanged",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "SUCCESS",
+        "critical": null,
+        "expected_guard": "identity projection permits status progress"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Only current ep68 status recorded; immutable snapshot/E/date/slot unchanged; success identity ep68 string with legal numeric row68 and zero canonical API delta.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "input_mutation": "Only current active_episode→valid ep69 as original harness; same request/intent; prepare sameintent",
+      "entry": "sameintent prepare",
+      "reseal": "S",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "READY reused",
+        "critical": null,
+        "expected_guard": "sameintent no active requirement; bound_at and all 7 artifacts exact"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Only legal unrelated active progress/addition to ep69; original E/request/intent unchanged; READY/reused true; seven actual file bytes/SHA/inode, bound_at and full descriptor unchanged.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "input_mutation": "Copy B exact bytes to alternate-binding.json; caller/PIN/intent all point to alternate full triple; original B remains",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "PATH_INVALID",
+        "critical": true,
+        "expected_guard": "fixed B path, NOT missing-file/ref mismatch"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Alternate B exists with baseline exact bytes, original B remains; caller/PIN/intent all point to true alternate triple; exact PATH_INVALID/critical, not missing/ref drift.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "input_mutation": "Create owned previous-binding.json from baseline B exact bytes and set B.previous_binding_ref to true nonnull full triple",
+      "entry": "read",
+      "reseal": "S",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "REBIND_UNSUPPORTED",
+        "critical": true,
+        "expected_guard": "unsupported previous binding, NOT nonexistent reference/setup"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Previous file exists with baseline B exact bytes; previous_binding_ref is a true nonnull triple; exact REBIND_UNSUPPORTED/critical.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "input_mutation": "Consumer requiredRange.from=2026-13-01; all source/request artifacts baseline",
+      "entry": "read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "DATE_INVALID",
+        "critical": true,
+        "expected_guard": "typed actual date validation, not RangeError"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Caller from=2026-13-01, all artifacts/request baseline; exact CalendarSourceBindingError DATE_INVALID/critical, not RangeError/setup.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-API-data",
+      "input_mutation": "Read→refresh→synchronous leaf inspection, leaf callback exactly1; emit complete actual data",
+      "entry": "read/refresh/leaf",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "SUCCESS",
+        "critical": null,
+        "expected_guard": "G/B/annual/PQ/range accessible through new frozen private handles"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Syntax/full-version literals fixed before single run. Actual full G/B/annual with weekend exceptions/effective P and Q full triples/range for read/refresh/leaf; recursively frozen, new handles and callback exactly1. Preserve omitted-range full B regression within existing assertions. No keys-only substitute.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "input_mutation": "Second normal owned ep69 Friday 2026-11-13; request range11/09–20, cutoff11/13T20:00+08; original five inputs/PQ; normal producer→fresh requiredRange11/16–20",
+      "entry": "prepare+read",
+      "reseal": "normal constructor only",
+      "expected": {
+        "outcome": "SUCCESS",
+        "code": "WRITTEN/READY",
+        "critical": null,
+        "expected_guard": "generic coverage, not old fixed 11/02–06"
+      },
+      "required": "actual executable subtest/assert + raw/receipt link; not ID prose",
+      "this_round_required_closure": "Separate actual ep69 request selection11-13/range11-09..20/cutoff11-13T20+08, no injected clock. Persist seven real files at producer return, then caller11-16..20 and correct air_date/full refs. No fixed old Friday shortcut.",
+      "common_receipt": "Actual subtest/file/source/raw mapping, true mutation, legal non-target prerequisites, reseal full refs, exact error or return/callback/setup and actual canonical set/bytes/SHA/inode before/after."
+    }
+  ],
+  "guard_and_budget": {
+    "no_new_finiteID": true,
+    "original92_not_reduced": true,
+    "counts": {
+      "U1": 16,
+      "U2": 37,
+      "F": 39
+    },
+    "author_targeted_fix_rounds": 1,
+    "author_original_focused5_runs": 1,
+    "extra_syntax_probe_suite_retry": 0,
+    "on_failure": "Preserve actual raw, partial receipts and complete before/after source; explicit missing list, no post-run correction/rerun.",
+    "controller_product_authorship": false,
+    "controller_tests": 0,
+    "seven_readonly_source_tests_including_helper": true
+  }
+}

@@ -1,0 +1,26 @@
+[p3/calendar-child-k3-20261024 900a37f6] docs: seed K3 R1 released unaccepted source and complete references
+ 25 files changed, 1957 insertions(+), 22 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/root-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/seed-inputs/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/seed-inputs/provenance.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-work-order/draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-work-order/pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-work-order/root-verification.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/matrix.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/pins-after.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-diagnostic/report.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-root-dispatch/controller/candidate-recovery.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-root-dispatch/controller/native-full.diff
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stderr.txt
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt
+ create mode 100644 podcast/tools/lib/run-child.test.mjs

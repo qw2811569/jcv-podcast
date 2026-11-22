@@ -1,0 +1,27 @@
+{
+  "schema": "c02-k2-r1-root-seed-readback-submit-release/v1",
+  "at": "2026-10-24T06:04:54.894841+00:00",
+  "status": "SUBMIT_RELEASE_ONE_NATIVE_TASK",
+  "seed": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "remote_exact": true,
+  "branch": "p3/calendar-normal-k2-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "independent_git_show_checks": 36,
+  "all_seed_files_git_physical_root_exact": true,
+  "required_release_paths": [
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/root-release.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/root-release.json"
+  ],
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R1-normal-root-dispatch/controller/calendar-normal-k2-r1-prompt.md",
+    "bytes": 9903,
+    "sha256": "af9b72931e848ab454e5b849b9343175195cc958daf4ec867cb2596eb3319539"
+  },
+  "product_diff_zero": true,
+  "submission_limit": 1,
+  "attempts": 1,
+  "source_acceptance": false,
+  "original_empty_diff_attempt_retained": true,
+  "full_K_S2_acceptance": false,
+  "R0_metadata_type_negative_preserved": true
+}

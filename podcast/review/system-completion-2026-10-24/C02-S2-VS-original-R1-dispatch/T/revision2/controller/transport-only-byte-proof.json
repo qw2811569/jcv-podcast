@@ -1,0 +1,154 @@
+{
+  "schema": "R1-revision2-transport-only-byte-proof/v1",
+  "owner": "T",
+  "at_utc": "2026-10-24T18:48:47.182397+00:00",
+  "old_actual": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/actual-author-prompt.md",
+    "bytes": 124529,
+    "sha256": "0e7ef3a9b948a1d2609c70f843301f99c122a8c430aa21fe41216982f4e5a777",
+    "codepoints": 103809,
+    "UTF16units": 103809
+  },
+  "old_body": {
+    "bytes": 79948,
+    "sha256": "5111558fe1824537d571c7bf57fb49f645d8832c60f194808f4ab1b0f19e1037"
+  },
+  "new_body": {
+    "bytes": 46131,
+    "sha256": "e276cc0cebf7445619df3c09f482e835c4866cce2dce099468091220741c8907"
+  },
+  "authorized_body_edits": [
+    {
+      "old_start": 39870,
+      "old_end": 41204,
+      "kind": "REPLACE_SOURCE_RECEIPT_AND_LABEL",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "old_bytes": 1334,
+      "old_sha256": "c18d4e105e70806467db29bbc264404b0402d6cd23b2ef1684fd22895d12d5dc",
+      "new_from": 39870,
+      "new_bytes": 2706,
+      "new_sha256": "9b290077d2893c21c8a4149b4028063be4cefb43445fc6a4df6636983c229e47"
+    },
+    {
+      "old_start": 41341,
+      "old_end": 47990,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "old_bytes": 6649,
+      "old_sha256": "c971236eb12ac88c811205ed3e762324dd09c61d14039e60c930ef328410e348",
+      "new_from": 42713,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_start": 47990,
+      "old_end": 56332,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "old_bytes": 8342,
+      "old_sha256": "666b48296ddafe130882b76e921a29919b3f48d299b86cefb1996b958c06d578",
+      "new_from": 42713,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_start": 56332,
+      "old_end": 76530,
+      "kind": "MOVE_FULL_AUTHORITY_TO_EXACT_GIT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "old_bytes": 20198,
+      "old_sha256": "fba42801d8e56a29ba8e29eed8a3f6ec71ad74896a4e02da3fad5a80bcb9a67c",
+      "new_from": 42713,
+      "new_bytes": 0,
+      "new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_other_body_byte_segments_unchanged": [
+    {
+      "old_from": 0,
+      "new_from": 0,
+      "bytes": 39870,
+      "sha256": "9fbe95607e3f1a7975af192c306435e4e1eb7a7e93f6b4f8c15211a92dbefd38"
+    },
+    {
+      "old_from": 41204,
+      "new_from": 42576,
+      "bytes": 137,
+      "sha256": "b51566c4365f8ad75b8c78d7525ddd6aeae3ce6def192bead3b8253b06937962"
+    },
+    {
+      "old_from": 47990,
+      "new_from": 42713,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_from": 56332,
+      "new_from": 42713,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "old_from": 76530,
+      "new_from": 42713,
+      "bytes": 3418,
+      "sha256": "11632d2db839b93b916892258ee60d11c4c091db05832a9b305b91941cf38726"
+    }
+  ],
+  "all_other_full_sections_retained_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/work-order.md",
+      "bytes": 13780,
+      "sha256": "fd9610fa7e944abfe15101d465bcb418ea1158fe87ee5d84eabcd1ca227d71cd",
+      "old_body_offset": 65
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa",
+      "old_body_offset": 13879
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/report.md",
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+      "old_body_offset": 31595
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/root-disposition.json",
+      "bytes": 639,
+      "sha256": "f32fc0d27f3a71d56878bfb1cb544940e0f0ba11a6b5cd246e507934c6150e65",
+      "old_body_offset": 34038
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "old_body_offset": 34736
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/new-seed-remote-readback.stdout",
+      "bytes": 91,
+      "sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb",
+      "old_body_offset": 41243
+    }
+  ],
+  "workorder_copy_exact": true,
+  "only_preamble_first_paragraph_changed": {
+    "old_first_bytes": 194,
+    "old_first_sha256": "65cdf864842c67008dadc1c677de5740ee97d7571a0c48a53948dca9fe6a5a4d",
+    "new_first_bytes": 1043,
+    "new_first_sha256": "40d794f9f9753498bec7caf4f9808b9e0e9680f91df2ef0588b4958ccbdb6cbc",
+    "rest_bytes": 425,
+    "rest_sha256": "5671543bf780e123d64c32c2c685abf786dea52cb07b0f8f1c6fdc2a07b0cb1f",
+    "rest_exact": true
+  },
+  "all_Pi_Done_raw_rules_words_unchanged": true,
+  "full_three_authorities_not_truncated": "exact old full bodies now same Git blobs in d340; author must read all",
+  "old_original_R1_used": false,
+  "T_old_submit_is_definitive_413_no_task": true,
+  "new_transport_correction_submits": 0,
+  "new_model_or_test_rounds": 0,
+  "newbody_receipt_full_once": true,
+  "submit": 0
+}

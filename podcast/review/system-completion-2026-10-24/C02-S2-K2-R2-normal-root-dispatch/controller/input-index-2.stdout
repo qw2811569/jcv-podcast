@@ -1,0 +1,65 @@
+{
+  "schema": "k2-r2-root-seed-release/v1",
+  "decision": "SEED_RELEASE",
+  "at": "2026-10-24T06:49:41.846943+00:00",
+  "candidate_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "current_head": "180a40a2473928508e1120386d5d4a38150d5a07",
+  "native_starting_index_tree": "ff2314212c87f4554cf91533548caf40976a644e",
+  "startingpoint_status": "NATIVE_R1_UNACCEPTED_PROGRESS_NOT_ACCEPTED_SOURCE",
+  "product_scope": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 18665,
+      "sha256": "a5466c94fb858a7a4bfabd13622334c5b7085ddf6924c28fd2f31fdd941d619a",
+      "git_blob": "46887d88b2b5081fda9352a27ed1f180dcf65099"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 2453,
+      "sha256": "7c52c26907dbe1534969affc05d126d14115d42e9f779ff2944f8bc46c2011ca",
+      "git_blob": "4e10ec9656cd5a528bd1275a9d7a3c4f0f590701"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 1196,
+      "sha256": "fc41d4ef81e36cf9e47c8b8989f6ca635d9ee070304a069b61a13a8c29f64a8e",
+      "git_blob": "a47189b69c13fce44b1cc7fc49bbbf3190e21290"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 3606,
+      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66"
+    }
+  ],
+  "readonly_entire_files": [
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+    }
+  ],
+  "work_order_sha256": "e9452f9630bbb93865505e2f0217ccb8481e00066a5bf6d2efc427a37e0a73dc",
+  "draft_manifest_sha256": "df072ab847382862b953548bcdc58f5be42a1589a842f7567c6dbda0146a72b2",
+  "reference_checks": 6,
+  "approved": "All six bounded corrections and finite Done in work-order-draft.md adopted; original closed G7/B14/D15 and existing root auxiliary addendum/design stay authoritative. No seven-if-only patch. Preserve normal producer inputs/mainline, legacy bytes and original evidence.",
+  "seed_permission": "same existing WT only; preserve native unaccepted progress in explicit seed, required references/new correct release/author prompt; push; deliver complete required-input census. Root independently git-shows every required seed input before separate SUBMIT_RELEASE. Controller cannot implement source.",
+  "source_permission_after_submit": "Native author immediately may implement only five listed product paths. Do not wait due to seed-phase headings. readonly prepare is native R1 unaccepted progress, not an already-adopted source claim; final combined acceptance must include it.",
+  "native_submit_limit": 1,
+  "attempts": 1,
+  "evidence_prefix": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R2-normal-source/",
+  "validation": "Preserve old Pi OUTPUT; new owned harness path only. Every semantic negative crosses hashes/linkage and initialized normal reader. Source completeness before necessary focused5 once each author/controller; honest runtime and new actual errors/callback evidence. Full K/S2 and all-consumer/twoOS remain pending.",
+  "no_new_worktree_or_Claude_or_Pi": true
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "06b1dc59287794168869ce8227c48c079bf2a98c:podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-final-test-only-proposal/execution-amendment.md"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845592,
+  "start_utc": "2026-10-24T18:42:15.580977+00:00",
+  "start_ns": 1792867335580993123,
+  "end_utc": "2026-10-24T18:42:15.589602+00:00",
+  "end_ns": 1792867335589624016,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 2049,
+  "stdout_sha256": "582a67a3f8b169bf764367e815eceaffe7a2afdbb348799565f710058b3f9652",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

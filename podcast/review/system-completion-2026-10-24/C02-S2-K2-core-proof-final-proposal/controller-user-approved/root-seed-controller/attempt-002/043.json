@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "8f2a63807e4db6923177219adc2076829678c5a0:podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 3845352,
+  "start_utc": "2026-10-24T18:42:14.166417+00:00",
+  "start_ns": 1792867334166432291,
+  "end_utc": "2026-10-24T18:42:14.175107+00:00",
+  "end_ns": 1792867334175375387,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 1404,
+  "stdout_sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

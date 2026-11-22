@@ -1,0 +1,739 @@
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/REPORT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..760496e98ef08daec35fe3abc7bbb3f54da79fca
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/REPORT.md
+@@ -0,0 +1,7 @@
++# K2-R5-FINITE source report
++
++- Result: focused five-file command PASS, exit 0, one author attempt.
++- Runtime: v22.22.2 at `/root/.nvm/versions/node/v22.22.2/bin/node`; PID 5874.
++- Source: three narrow helper boundaries only; sealed before execution and unchanged afterward.
++- Added direct finite cases: `LOCK-parent-regularfile`, `LOCK-metadata-writefail`, and `MISSING-owned-cause`; all passed with exact typed code/cause/callback/cleanup assertions.
++- Census: immutable 89-ID work order plus 3 direct cases = 92 finite IDs. This is source-only evidence, not full S2/STOCK/native-formal acceptance.
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/case-census.json b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/case-census.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..40e273349a2445dd82c339d9f3e606c16483f6ed
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/case-census.json
+@@ -0,0 +1,100 @@
++{
++  "schema": "k2-r5-finite-census/v1",
++  "base_count": 89,
++  "append_count": 3,
++  "finite_count": 92,
++  "finiteIDs": [
++    "O16-P0",
++    "O16-N1",
++    "O16-N2",
++    "O16-N3",
++    "O16-N4",
++    "O16-N5",
++    "O16-N6",
++    "O16-N7",
++    "O16-A-market-census",
++    "O16-B-status-progress",
++    "O16-C-sameintent-active-progress",
++    "O16-D-alternate-binding",
++    "O16-E-previous-binding",
++    "O16-F-month13",
++    "O16-API-data",
++    "O16-RANGE-generic-Friday",
++    "REF-annual-missing",
++    "REF-annual-drift",
++    "REF-twse_raw-missing",
++    "REF-twse_raw-drift",
++    "REF-twse_text-missing",
++    "REF-twse_text-drift",
++    "REF-tpex_raw-missing",
++    "REF-tpex_raw-drift",
++    "REF-tpex_text-missing",
++    "REF-tpex_text-drift",
++    "API-triples",
++    "API-deepfreeze",
++    "API-clone",
++    "API-spread",
++    "API-data-only",
++    "API-crossroot",
++    "API-refresh-leaf-data",
++    "PQ-P3-missing",
++    "PQ-P3-drift",
++    "PQ-P2-missing",
++    "PQ-P2-drift",
++    "PQ-BASE-missing",
++    "PQ-BASE-drift",
++    "PQ-Q-v2-missing",
++    "PQ-Q-v2-drift",
++    "PQ-Q-v3-missing",
++    "PQ-Q-v3-drift",
++    "PQ-duplicate-authority",
++    "PQ-missing-authority",
++    "REG-episode-missing",
++    "REG-row-episode",
++    "REG-air-date",
++    "REG-slot",
++    "REG-weekday",
++    "REG-first-inactive",
++    "PATH-view",
++    "PATH-registry",
++    "PATH-import",
++    "PATH-adoption",
++    "PART-only-normal-import.json",
++    "PART-only-profile-adoption.json",
++    "PART-only-registry-snapshot.json",
++    "PART-only-year-view.json",
++    "PART-only-binding.json",
++    "PART-only-intent.json",
++    "PART-delete-PIN",
++    "PIN-contract",
++    "PIN-episode",
++    "PIN-binding-path",
++    "PIN-generation",
++    "TIME-offset-equal",
++    "TIME-cutoff-minus1us",
++    "TIME-import-before-asof1us",
++    "TIME-import-after-adopt1us",
++    "TIME-adopt-after-bound1us",
++    "BUSY-then-drift-retry",
++    "TYPED-date-rollover",
++    "TYPED-root",
++    "TYPED-intent-JSON",
++    "TYPED-annual-parser",
++    "TYPED-invalid-clock",
++    "EFFECT-error",
++    "EFFECT-EEXIST",
++    "EFFECT-typed",
++    "AUX-issuer",
++    "AUX-url",
++    "AUX-id",
++    "AUX-receipt-census",
++    "AUX-audit-record",
++    "AUX-raw-text",
++    "AUX-import-entry",
++    "AUX-closed-keys",
++    "A-raw-drift-companion",
++    "LOCK-parent-regularfile",
++    "LOCK-metadata-writefail",
++    "MISSING-owned-cause"
++  ]
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.exit b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stderr b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stdout b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..79b8d400e9bedb267ae3a380b96a5c0014bc2638
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stdout
+@@ -0,0 +1,284 @@
++TAP version 13
++# Subtest: C02-S2-K2 drift and one-microsecond cutoff are fenced
++ok 1 - C02-S2-K2 drift and one-microsecond cutoff are fenced
++  ---
++  duration_ms: 57.555359
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
++ok 2 - C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
++  ---
++  duration_ms: 49.811374
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
++ok 3 - C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
++  ---
++  duration_ms: 64.735331
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 foreign drift after read prevents refresh and leaf effect
++ok 4 - C02-S2-K2 foreign drift after read prevents refresh and leaf effect
++  ---
++  duration_ms: 37.728044
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
++    # Subtest: LOCK-parent-regularfile
++    ok 1 - LOCK-parent-regularfile
++      ---
++      duration_ms: 35.64591
++      type: 'test'
++      ...
++    # Subtest: LOCK-metadata-writefail
++    ok 2 - LOCK-metadata-writefail
++      ---
++      duration_ms: 35.510709
++      type: 'test'
++      ...
++    # Subtest: MISSING-owned-cause
++    ok 3 - MISSING-owned-cause
++      ---
++      duration_ms: 19.244242
++      type: 'test'
++      ...
++    1..3
++ok 5 - C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
++  ---
++  duration_ms: 91.499209
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 explicit CLI check/write stays source-only
++ok 6 - C02-S2-K2 explicit CLI check/write stays source-only
++  ---
++  duration_ms: 323.871981
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2-normal source creates and freshly reads an immutable binding
++ok 7 - C02-S2-K2-normal source creates and freshly reads an immutable binding
++  ---
++  duration_ms: 101.926514
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 caller triple and deleted PIN fail critically
++ok 8 - C02-S2-K2 caller triple and deleted PIN fail critically
++  ---
++  duration_ms: 33.755492
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2 Pi P0 succeeds and N1-N7 semantic mutations all reject critically
++    # Subtest: N1 purpose
++    ok 1 - N1 purpose
++      ---
++      duration_ms: 57.674063
++      type: 'test'
++      ...
++    # Subtest: N2 2027 scope
++    ok 2 - N2 2027 scope
++      ---
++      duration_ms: 36.302701
++      type: 'test'
++      ...
++    # Subtest: N3 empty inventory
++    ok 3 - N3 empty inventory
++      ---
++      duration_ms: 38.567373
++      type: 'test'
++      ...
++    # Subtest: N4 date-only midnight
++    ok 4 - N4 date-only midnight
++      ---
++      duration_ms: 40.595195
++      type: 'test'
++      ...
++    # Subtest: N5 effective v2 substitution
++    ok 5 - N5 effective v2 substitution
++      ---
++      duration_ms: 47.174492
++      type: 'test'
++      ...
++    # Subtest: N6 cutoff 1us early
++    ok 6 - N6 cutoff 1us early
++      ---
++      duration_ms: 48.650453
++      type: 'test'
++      ...
++    # Subtest: N7 fake financial adoption
++    ok 7 - N7 fake financial adoption
++      ---
++      duration_ms: 34.887699
++      type: 'test'
++      ...
++    1..7
++ok 9 - C02-S2-K2 Pi P0 succeeds and N1-N7 semantic mutations all reject critically
++  ---
++  duration_ms: 306.246731
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2-R3 exposes frozen verified data and permits identity-stable registry progress
++ok 10 - C02-S2-K2-R3 exposes frozen verified data and permits identity-stable registry progress
++  ---
++  duration_ms: 39.041444
++  type: 'test'
++  ...
++# Subtest: C02-S2-K2-R3 generic Friday range succeeds and strict date/path/rebind cases reject
++ok 11 - C02-S2-K2-R3 generic Friday range succeeds and strict date/path/rebind cases reject
++  ---
++  duration_ms: 37.171114
++  type: 'test'
++  ...
++# Subtest: official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
++ok 12 - official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
++  ---
++  duration_ms: 26.292102
++  type: 'test'
++  ...
++# Subtest: verified closure snapshot cannot acquire different claims after readback
++ok 13 - verified closure snapshot cannot acquire different claims after readback
++  ---
++  duration_ms: 12.382727
++  type: 'test'
++  ...
++# Subtest: wrong hash, issuer, one market, path escape and body contradiction fail closed before output
++ok 14 - wrong hash, issuer, one market, path escape and body contradiction fail closed before output
++  ---
++  duration_ms: 12.245597
++  type: 'test'
++  ...
++# Subtest: two independent CLI processes cannot replace a generation
++ok 15 - two independent CLI processes cannot replace a generation
++  ---
++  duration_ms: 144.095134
++  type: 'test'
++  ...
++# Subtest: annual hex alone and independently hashed contradictory text are rejected without output
++ok 16 - annual hex alone and independently hashed contradictory text are rejected without output
++  ---
++  duration_ms: 6.806676
++  type: 'test'
++  ...
++# Subtest: read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
++ok 17 - read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
++  ---
++  duration_ms: 8.150407
++  type: 'test'
++  ...
++# Subtest: input and output ancestor symlinks fail before mkdir, lock, temp, or append
++ok 18 - input and output ancestor symlinks fail before mkdir, lock, temp, or append
++  ---
++  duration_ms: 7.203597
++  type: 'test'
++  ...
++# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
++ok 19 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
++  ---
++  duration_ms: 11.488263
++  type: 'test'
++  ...
++# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
++ok 20 - C02-S1-stale brand rejects every source drift and missing source through both APIs
++  ---
++  duration_ms: 48.287942
++  type: 'test'
++  ...
++# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
++ok 21 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
++  ---
++  duration_ms: 13.27199
++  type: 'test'
++  ...
++# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
++ok 22 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
++  ---
++  duration_ms: 7.250784
++  type: 'test'
++  ...
++# Subtest: C02-S1-replaced source symlink and malformed generation fail closed
++ok 23 - C02-S1-replaced source symlink and malformed generation fail closed
++  ---
++  duration_ms: 36.10877
++  type: 'test'
++  ...
++# Subtest: 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
++ok 24 - 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
++  ---
++  duration_ms: 34.63274
++  type: 'test'
++  ...
++# Subtest: 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
++ok 25 - 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
++  ---
++  duration_ms: 56.197183
++  type: 'test'
++  ...
++# Subtest: 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
++    # Subtest: ep60/cowork/brief.research.json
++    ok 1 - ep60/cowork/brief.research.json
++      ---
++      duration_ms: 7.925655
++      type: 'test'
++      ...
++    # Subtest: ep60/research-mainline-shadow-issuance.json
++    ok 2 - ep60/research-mainline-shadow-issuance.json
++      ---
++      duration_ms: 7.762612
++      type: 'test'
++      ...
++    1..2
++ok 26 - 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
++  ---
++  duration_ms: 17.93633
++  type: 'test'
++  ...
++# Subtest: fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
++    # Subtest: pin
++    ok 1 - pin
++      ---
++      duration_ms: 12.974604
++      type: 'test'
++      ...
++    # Subtest: registry
++    ok 2 - registry
++      ---
++      duration_ms: 8.269765
++      type: 'test'
++      ...
++    1..2
++ok 27 - fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
++  ---
++  duration_ms: 21.840604
++  type: 'test'
++  ...
++# Subtest: 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
++ok 28 - 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
++  ---
++  duration_ms: 35.570257
++  type: 'test'
++  ...
++# Subtest: symlink calendar path 與不完整 control 皆拒絕
++ok 29 - symlink calendar path 與不完整 control 皆拒絕
++  ---
++  duration_ms: 9.84219
++  type: 'test'
++  ...
++# Subtest: 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
++ok 30 - 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
++  ---
++  duration_ms: 14.543638
++  type: 'test'
++  ...
++# Subtest: state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
++ok 31 - state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
++  ---
++  duration_ms: 58.590984
++  type: 'test'
++  ...
++1..31
++# tests 45
++# suites 0
++# pass 45
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 2253.790832
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/manifest.json b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..daf1d1a07b0002bc05db1a33fc39c3d0b74cf864
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/manifest.json
+@@ -0,0 +1,48 @@
++{
++  "schema": "k2-r5-finite-source-manifest/v1",
++  "status": "PASS",
++  "focused5_attempts": 1,
++  "finiteIDs": 92,
++  "files": [
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/REPORT.md",
++      "bytes": 601,
++      "sha256": "565ee696f89d469a1226af012b9549f3a2511b480fedaaea11bc2fb72a9b4f70"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/case-census.json",
++      "bytes": 2327,
++      "sha256": "b742098eaad75734ee5e770c420ce664f01bae809ac5b5e5b5fbeb6021e94f0e"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.exit",
++      "bytes": 2,
++      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/focused5.raw.stdout",
++      "bytes": 9039,
++      "sha256": "fb9d0be5800c35aac6d78bbd03a15b39ffcb5d40b0a36d1c5e08e3dc16bd0bdd"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/post-run-pins.json",
++      "bytes": 1375,
++      "sha256": "51a3fdef9a122ef0b489a00ca4d744e130e8d3c1334142a31e8a176cbb56cf47"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/pre-run-pins.json",
++      "bytes": 1349,
++      "sha256": "8f47d8b3ca3ef77c5f47d9ea43da9628211b94130cf550d72f366283ceffd9be"
++    },
++    {
++      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/runtime.json",
++      "bytes": 1023,
++      "sha256": "0c8bfe3a81624dbb6c16bc8e0cca934bda28e2a3c7b372848ce82f451d751aba"
++    }
++  ]
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/post-run-pins.json b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/post-run-pins.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..06be4e12bd85a71b3bac76c371b28534300fb831
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/post-run-pins.json
+@@ -0,0 +1,37 @@
++{
++  "schema": "k2-r5-execution-seal/v1",
++  "phase": "after-focused5",
++  "files": [
++    {
++      "path": "podcast/tools/lib/calendar-source-binding.mjs",
++      "bytes": 34204,
++      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
++      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
++    },
++    {
++      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
++      "bytes": 8814,
++      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
++      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551"
++    },
++    {
++      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
++      "bytes": 1064,
++      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
++      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
++    },
++    {
++      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
++      "bytes": 6787,
++      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
++      "git_blob": "613f66a08d30a832c72466054002234f01855b05"
++    },
++    {
++      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
++      "bytes": 3606,
++      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
++      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66"
++    }
++  ],
++  "matches_pre_run": true
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/pre-run-pins.json b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/pre-run-pins.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d024d55ea88c958d189820670d23ce1e9c0c421f
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/pre-run-pins.json
+@@ -0,0 +1,36 @@
++{
++  "schema": "k2-r5-execution-seal/v1",
++  "phase": "before-focused5",
++  "files": [
++    {
++      "path": "podcast/tools/lib/calendar-source-binding.mjs",
++      "bytes": 34204,
++      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
++      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be"
++    },
++    {
++      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
++      "bytes": 8814,
++      "sha256": "0929096a7a16d58a49f1da00decf2bf4e625a3744a0a827a13e38a40a6704cf6",
++      "git_blob": "1064140e93cce0ca5125fb6a46d7d644e6a4c551"
++    },
++    {
++      "path": "podcast/tools/calendar-source-binding.integration.test.mjs",
++      "bytes": 1064,
++      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
++      "git_blob": "9463e0384dee84ed991431224ccd9f64846ec886"
++    },
++    {
++      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
++      "bytes": 6787,
++      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
++      "git_blob": "613f66a08d30a832c72466054002234f01855b05"
++    },
++    {
++      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
++      "bytes": 3606,
++      "sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
++      "git_blob": "902d9c08d5d7b1192d8ba0bc91d6c7832459cb66"
++    }
++  ]
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/runtime.json b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/runtime.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b52baa2b5226a713ac8e877e87afd180073393ca
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-source/runtime.json
+@@ -0,0 +1,29 @@
++{
++  "schema": "k2-r5-focused5-runtime/v1",
++  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
++  "version": "v22.22.2",
++  "pid": 5874,
++  "argv": [
++    "/root/.nvm/versions/node/v22.22.2/bin/node",
++    "--import",
++    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
++    "--test",
++    "--test-concurrency=1",
++    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
++    "podcast/tools/lib/closure-witness.test.mjs",
++    "podcast/tools/lib/calendar-source-binding.test.mjs",
++    "podcast/tools/calendar-source-binding.integration.test.mjs",
++    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
++  ],
++  "cwd": "/workspace/jcv-podcast",
++  "start_utc": "2026-10-24T08:31:56.417313787Z",
++  "end_utc": "2026-10-24T08:31:58.746567906Z",
++  "start_hrtime_ns": 1792830716424346324,
++  "end_hrtime_ns": 1792830718744792841,
++  "elapsed_ns": 2320446517,
++  "stdout": "focused5.raw.stdout",
++  "stderr": "focused5.raw.stderr",
++  "exit": 0,
++  "finite_census": 92,
++  "attempt": 1
++}
+diff --git a/podcast/tools/calendar-source-binding-fence.integration.test.mjs b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+index 25673cda228e6ee68587fe6aa3fa882abd18d8ab..613f66a08d30a832c72466054002234f01855b05 100644
+--- a/podcast/tools/calendar-source-binding-fence.integration.test.mjs
++++ b/podcast/tools/calendar-source-binding-fence.integration.test.mjs
+@@ -1,14 +1,20 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { fileURLToPath } from 'node:url'
+ import { prepareCalendarSourceBinding, readCalendarSourceBinding, refreshCalendarSourceBinding, consumeCalendarSourceBindingLeaf, CalendarSourceBindingError } from './lib/calendar-source-binding.mjs'
+ import { makeCalendarSourceBindingFixture } from './testlib/calendar-source-binding-fixture.mjs'
+ const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')
+ test('C02-S2-K2 drift and one-microsecond cutoff are fenced',()=>{const f=makeCalendarSourceBindingFixture(repo);try{fs.appendFileSync(path.join(f.root,f.request.inputs.twse_text.path),'x');assert.throws(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256}),/does not match/u)}finally{f.cleanup()}})
+ test('C02-S2-K2 private handle rejects clone/spread and deep-freezes public data',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});for(const clone of [structuredClone(handle),{...handle}]){let calls=0;assert.throws(()=>refreshCalendarSourceBinding({podcastDir:f.root,handle:clone}),e=>e instanceof CalendarSourceBindingError&&e.critical);assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle:clone,effect:()=>{calls++}}),/private binding handle/u);assert.equal(calls,0)}assert.ok(Object.isFrozen(handle.binding_ref));assert.ok(Object.isFrozen(handle.applied_exceptions));assert.throws(()=>{handle.binding_ref.path='foreign'})}finally{f.cleanup()}})
+ 
+ test('C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});let calls=0;assert.equal(consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:fresh=>{calls++;return fresh.view_generation}}),handle.view_generation);assert.equal(calls,1);fs.writeFileSync(path.join(f.root,'data/calendar-source-bundles.lock'),'busy\n');assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),e=>e.code==='BUSY');assert.equal(calls,1);fs.unlinkSync(path.join(f.root,'data/calendar-source-bundles.lock'));assert.equal(refreshCalendarSourceBinding({podcastDir:f.root,handle}).view_generation,handle.view_generation)}finally{f.cleanup()}})
+ 
+ test('C02-S2-K2 foreign drift after read prevents refresh and leaf effect',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});fs.appendFileSync(path.join(f.root,f.request.inputs.twse_text.path),'foreign');let calls=0;assert.throws(()=>refreshCalendarSourceBinding({podcastDir:f.root,handle}),e=>e.critical);assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),e=>e.critical);assert.equal(calls,0)}finally{f.cleanup()}})
++
++test('C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes',async t=>{
++  await t.test('LOCK-parent-regularfile',()=>{const f=makeCalendarSourceBindingFixture(repo);const parked=`${f.root}/data.parked`;const data=`${f.root}/data`;try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});fs.renameSync(data,parked);fs.writeFileSync(data,'foreign-lock-parent\n');const before=fs.statSync(data),raw=fs.readFileSync(data);let calls=0;assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),error=>error instanceof CalendarSourceBindingError&&error.code==='LOCK_INVALID'&&error.critical===true&&error.cause?.code==='EEXIST');assert.equal(calls,0);assert.deepEqual(fs.readFileSync(data),raw);assert.equal(fs.statSync(data).ino,before.ino)}finally{if(fs.existsSync(data)&&fs.statSync(data).isFile())fs.unlinkSync(data);if(fs.existsSync(parked))fs.renameSync(parked,data);f.cleanup()}})
++  await t.test('LOCK-metadata-writefail',()=>{const f=makeCalendarSourceBindingFixture(repo);const lock=path.join(f.root,'data/calendar-source-bundles.lock'),originalOpen=fs.openSync,originalWrite=fs.writeFileSync;let ownedFd, calls=0;const sentinel=Object.assign(new Error('owned lock metadata write failed'),{code:'EIO'});try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'});fs.openSync=function(file,flags,...rest){const fd=originalOpen.call(this,file,flags,...rest);if(path.resolve(file)===lock&&flags==='wx')ownedFd=fd;return fd};fs.writeFileSync=function(target,...args){if(target===ownedFd)throw sentinel;return originalWrite.call(this,target,...args)};assert.throws(()=>consumeCalendarSourceBindingLeaf({podcastDir:f.root,handle,effect:()=>{calls++}}),error=>error instanceof CalendarSourceBindingError&&error.code==='LOCK_INVALID'&&error.critical===true&&error.cause===sentinel);assert.equal(calls,0);assert.equal(fs.existsSync(lock),false)}finally{fs.openSync=originalOpen;fs.writeFileSync=originalWrite;f.cleanup()}})
++  await t.test('MISSING-owned-cause',()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')});const intent=path.join(f.root,'data/calendar-source-bindings/ep68/intent.json');fs.unlinkSync(intent);let calls=0;assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'}),error=>error instanceof CalendarSourceBindingError&&error.code==='BOUND_ARTIFACT_MISSING'&&error.critical===true&&error.cause?.code==='ENOENT');assert.equal(calls,0)}finally{f.cleanup()}})
++})
+diff --git a/podcast/tools/lib/calendar-source-binding.mjs b/podcast/tools/lib/calendar-source-binding.mjs
+index 75d956b5faa6b102a225dbdec42188f7dc32f9f3..efc06c5319f3801504dc9dac3f2c911b509af1be 100644
+--- a/podcast/tools/lib/calendar-source-binding.mjs
++++ b/podcast/tools/lib/calendar-source-binding.mjs
+@@ -62,57 +62,60 @@ function micros(value, label) {
+   const base = Date.UTC(+y,+m-1,+d,+h,+mi,+s)
+   const check = new Date(base)
+   if (!Number.isFinite(base) || check.getUTCFullYear() !== +y || check.getUTCMonth() !== +m-1 || check.getUTCDate() !== +d) fail('TIME_INVALID', `${label} is invalid`)
+   const offset = (+oh * 60 + +om) * 60_000 * (sign === '+' ? 1 : -1)
+   return BigInt(base - offset) * 1000n + BigInt(f.padEnd(6,'0'))
+ }
+ function date(value,label) {
+   const m=/^(\d{4})-(\d\d)-(\d\d)$/u.exec(value)
+   if(!m) fail('DATE_INVALID',`${label} must be YYYY-MM-DD`)
+   const d=new Date(`${value}T00:00:00Z`)
+   if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==value) fail('DATE_INVALID',`${label} is not a real date`)
+   return value
+ }
+ function sameRef(a,b,label) { exact(a,['path','bytes','sha256'],label); exact(b,['path','bytes','sha256'],label); if(!isDeepStrictEqual(a,b)) fail('LINKAGE_INVALID',`${label} triple does not match`) }
+ function deepFreeze(value) { if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))deepFreeze(child)}return value }
+ function range(value,label){exact(value,['from','through'],label);date(value.from,`${label}.from`);date(value.through,`${label}.through`);if(value.from>value.through)fail('RANGE_INVALID',`${label} is reversed`);return value}
+ function refFor(rel, raw) { return { path: rel, bytes: raw.length, sha256: sha(raw) } }
+ function writeCreate(root, rel, raw) {
+   const file = safe(root, rel)
+   fs.mkdirSync(path.dirname(file), { recursive: true })
+   try { fs.writeFileSync(file, raw, { flag: 'wx' }) }
+   catch (error) { if (error.code !== 'EEXIST') throw error; if (!fs.readFileSync(file).equals(raw)) fail('CREATE_ONLY_CONFLICT', `${rel} already contains different bytes`) }
+   return refFor(rel, raw)
+ }
+ function withLock(root, effect) {
+-  const rel = 'data/calendar-source-bundles.lock'; const lock = safe(root, rel)
+-  fs.mkdirSync(path.dirname(lock), { recursive: true })
++  const rel = 'data/calendar-source-bundles.lock'; let lock
++  try { lock = safe(root, rel); fs.mkdirSync(path.dirname(lock), { recursive: true }) }
++  catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('LOCK_INVALID', 'calendar source binding lock could not be prepared', error) }
+   let fd
+   try { fd = fs.openSync(lock, 'wx') }
+   catch (error) { if (error.code === 'EEXIST') fail('BUSY', 'calendar source binding lock is busy', error); fail('LOCK_INVALID', 'calendar source binding lock could not be acquired', error) }
+   let value, primary, cleanup
+-  try { fs.writeFileSync(fd, `${process.pid}\n`); value = effect() } catch (error) { primary = error }
++  try { fs.writeFileSync(fd, `${process.pid}\n`) }
++  catch (error) { primary = error instanceof CalendarSourceBindingError ? error : new CalendarSourceBindingError('LOCK_INVALID', 'calendar source binding lock metadata could not be written', { cause: error }) }
++  if (!primary) { try { value = effect() } catch (error) { primary = error } }
+   try { fs.closeSync(fd) } catch (error) { cleanup = error }
+   try { fs.unlinkSync(lock) } catch (error) { cleanup ??= error }
+   if (primary) throw primary
+   if (cleanup) fail('LOCK_INVALID', 'calendar source binding lock could not be released', cleanup)
+   return value
+ }
+ function validateRequest(request) {
+   exact(request, ['contract','episode','selection_date','purpose','required_calendar_range','source_cutoff_at','inputs','retrieval_ref','extraction_ref','policy_ref','authority_refs'], 'request')
+   if (request.contract !== 'calendar-source-binding-request/v1' || !/^ep\d+$/u.test(request.episode)) fail('REQUEST_INVALID','request identity is invalid')
+   if (!['FORWARD_ISSUANCE','RECORDING_KNOWN_FACTS'].includes(request.purpose)) fail('REQUEST_INVALID','purpose is invalid')
+   date(request.selection_date,'selection_date'); range(request.required_calendar_range,'required_calendar_range'); micros(request.source_cutoff_at,'source_cutoff_at')
+   const selected = new Date(`${request.selection_date}T00:00:00Z`)
+   if (selected.getUTCDay() !== 5) fail('DATE_INVALID','selection_date must be an actual Friday')
+   const monday = new Date(selected); monday.setUTCDate(monday.getUTCDate()-4)
+   const end = new Date(selected); end.setUTCDate(end.getUTCDate()+(request.purpose==='FORWARD_ISSUANCE'?7:0))
+   const needed={from:monday.toISOString().slice(0,10),through:end.toISOString().slice(0,10)}
+   if(request.required_calendar_range.from>needed.from||request.required_calendar_range.through<needed.through)fail('REQUEST_INVALID',`${request.purpose} range does not cover its selected-week requirement`)
+   exact(request.inputs, INPUT_NAMES, 'inputs')
+   if (!Array.isArray(request.authority_refs) || request.authority_refs.length !== 2) fail('REQUEST_INVALID','two authority refs are required')
+   return request
+ }
+ function validateRegistry(root, episode, selectionDate, requireActive) {
+   const rel = 'episode-registry.json'; const raw = boundary('REGISTRY_INVALID',()=>fs.readFileSync(safe(root,rel))); const registry = boundary('REGISTRY_INVALID',()=>JSON.parse(raw))
+   const row = registry.episodes?.[episode]
+   if (!row || `ep${row.episode}`!==episode || row.air_date !== selectionDate || row.slot_type !== 'fri' || row.weekday !== 'fri' || new Date(`${date(row.air_date,'registry.air_date')}T00:00:00Z`).getUTCDay()!==5) fail('REGISTRY_INVALID',`${episode} is not the fixed Friday identity`)
+@@ -184,51 +187,51 @@ function fresh(root, bindingRef, expectedEpisode = null) {
+   const pin=readRef(root,refForExisting(root,p.pin),'pin',{json:true}).value; exact(pin,PIN_KEYS,'pin')
+   sameRef(pin.binding_ref,bindingRef,'pin.binding_ref');sameRef(intent.binding_ref,bindingRef,'intent.binding_ref')
+   if(intent.contract!=='calendar-source-binding-intent/v1'||pin.contract!=='calendar-source-binding-pin/v1'||intent.episode!==binding.episode||pin.episode!==binding.episode)fail('PIN_INVALID','PIN/intent identity is invalid')
+   if(intent.binding_ref.path!==p.binding||pin.binding_ref.path!==p.binding)fail('PATH_INVALID','PIN/intent binding path is not canonical')
+   const requestRaw=boundary('REQUEST_INVALID',()=>readRef(root,{path:intent.request_path,bytes:fs.statSync(safe(root,intent.request_path)).size,sha256:intent.request_sha256},'intent.request'))
+   const request=boundary('REQUEST_INVALID',()=>validateRequest(JSON.parse(requestRaw))); if(request.episode!==binding.episode)fail('LINKAGE_INVALID','request episode differs')
+   const view=readRef(root,binding.view_ref,'view_ref',{json:true}).value; exact(view,G_KEYS,'YearView')
+   if (view.contract!=='closure-bundle/v3'||view.profile!==CALENDAR_SOURCE_PROFILE||binding.source_profile!==CALENDAR_SOURCE_PROFILE||binding.purpose!==request.purpose) fail('PROFILE_INVALID','view/binding profile or purpose is invalid')
+   if(!isDeepStrictEqual(view.scope,{market:'TWSE',calendar_year:2026,from:'2026-01-01',through:'2026-12-31'})||view.source_as_of!=='2026-10-24T01:58:52.525577+00:00'||view.exception_inventory!=='EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS')fail('VIEW_INVALID','YearView fixed scope/as-of/inventory drifted')
+   sameRef(view.annual_ref,request.inputs.annual,'annual_ref'); const calendar=boundary('ANNUAL_INVALID',()=>parseResearchMainlineTradingCalendar(readRef(root,view.annual_ref,'annual_ref')));if(calendar.year!==view.scope.calendar_year)fail('VIEW_INVALID','annual year differs')
+   if(!Array.isArray(view.exceptions)||view.exceptions.length!==1||view.exceptions[0].date!=='2026-10-23'||view.exceptions[0].closure!=='FULL_DAY'||!Array.isArray(view.exceptions[0].sources)||view.exceptions[0].sources.length!==2)fail('VIEW_INVALID','known exception inventory is invalid')
+   const markets=view.exceptions[0].sources.map(x=>x.market).sort();if(!isDeepStrictEqual(markets,['tpex','twse']))fail('VIEW_INVALID','source market census must be exactly TWSE and TPEx')
+   const importRef=view.exceptions[0].sources[0].import_ref, adoptionRef=view.exceptions[0].sources[0].adoption_ref
+   if(importRef?.path!==p.import||adoptionRef?.path!==p.adoption)fail('PATH_INVALID','import/adoption paths are not canonical')
+   const imp=readRef(root,importRef,'import_ref',{json:true}).value;exact(imp,IMPORT_KEYS,'import');if(imp.contract!=='calendar-source-normal-import/v1'||imp.entry!=='NORMAL_SOURCE_ONLY'||!isDeepStrictEqual(imp.inputs,request.inputs))fail('IMPORT_INVALID','normal import semantic fields drifted');sameRef(imp.retrieval_ref,request.retrieval_ref,'import.retrieval_ref');sameRef(imp.extraction_ref,request.extraction_ref,'import.extraction_ref')
+   const adoption=readRef(root,adoptionRef,'adoption_ref',{json:true}).value;exact(adoption,ADOPTION_KEYS,'adoption');if(adoption.contract!=='calendar-source-profile-adoption/v1'||adoption.entry!=='NORMAL_ENGINEERING_ADOPTION'||adoption.profile!==CALENDAR_SOURCE_PROFILE||!isDeepStrictEqual(adoption.inputs,request.inputs))fail('ADOPTION_INVALID','profile adoption semantic fields drifted');sameRef(adoption.profile_contract_ref,PROFILE_REF,'profile_contract_ref');sameRef(adoption.import_ref,importRef,'adoption.import_ref');readRef(root,PROFILE_REF,'profile_contract_ref')
+   for(const d of view.exceptions[0].sources){sameRef(d.import_ref,importRef,'descriptor.import_ref');sameRef(d.adoption_ref,adoptionRef,'descriptor.adoption_ref');validateDescriptor(root,d,request,importRef,adoptionRef)}
+   sameRef(binding.registry_ref,refForExisting(root,p.registry),'registry_ref'); const current=validateRegistry(root,binding.episode,binding.registry_air_date,false);const snapshot=boundary('REGISTRY_INVALID',()=>JSON.parse(readRef(root,binding.registry_ref,'registry_ref').toString()));const old=snapshot.episodes?.[binding.episode],identity=x=>x&&({episode:x.episode,air_date:x.air_date,slot_type:x.slot_type,weekday:x.weekday});if(!isDeepStrictEqual(identity(old),identity(current.row)))fail('REGISTRY_INVALID','fixed episode registry identity drifted')
+   if(binding.registry_air_date!==request.selection_date||binding.selection_date!==request.selection_date||!isDeepStrictEqual(binding.required_calendar_range,request.required_calendar_range)||binding.source_cutoff_at!==request.source_cutoff_at)fail('LINKAGE_INVALID','binding/request semantic linkage drifted')
+   sameRef(binding.policy_ref,request.policy_ref,'binding.policy_ref');if(!isDeepStrictEqual(binding.authority_refs,request.authority_refs))fail('LINKAGE_INVALID','binding authorities differ from request');const policy=boundary('POLICY_INVALID',()=>policyCensus(root,request));const sources=validateSources(root,request,imp.imported_at,adoption.adopted_at)
+   range(binding.required_calendar_range,'binding.required_calendar_range');if(binding.required_calendar_range.from<view.scope.from||binding.required_calendar_range.through>view.scope.through)fail('RANGE_INVALID','binding range is outside view scope')
+   const bound=micros(binding.bound_at,'bound_at'), cutoff=micros(binding.source_cutoff_at,'source_cutoff_at'), imported=micros(imp.imported_at,'imported_at'), adopted=micros(adoption.adopted_at,'adopted_at'), asof=micros(view.source_as_of,'source_as_of');if(asof>imported||imported>adopted||adopted>bound||bound>cutoff)fail('TIME_ORDER_INVALID','source/import/adoption/bound/cutoff chronology is invalid')
+   if (binding.view_ref.sha256!==pin.view_generation) fail('PIN_INVALID','view generation mismatch')
+   return {binding,view,pin,intent,calendar:sources.annual,policy,registry:current.row}
+ }
+-function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch { fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`) }; return refFor(rel,raw) }
++function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`,error) }; return refFor(rel,raw) }
+ 
+ export function readCalendarSourceBinding({podcastDir,bindingRef,episode,requiredRange=null}) {
+   const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)); const result=boundary('SOURCE_INVALID',()=>fresh(root,bindingRef,episode))
+   if(requiredRange)range(requiredRange,'requiredRange')
+   if (requiredRange && (requiredRange.from<result.binding.required_calendar_range.from || requiredRange.through>result.binding.required_calendar_range.through)) fail('RANGE_INVALID','caller range is outside binding range')
+   const requested=requiredRange?structuredClone(requiredRange):structuredClone(result.binding.required_calendar_range)
+   const data={G:structuredClone(result.view),B:structuredClone(result.binding),annual_view:{market:result.calendar.market,sha256:result.calendar.sha256,year:result.calendar.year,closed_dates:[...result.calendar.closed_dates],trading_exception_dates:[...result.calendar.trading_exception_dates]},policy:{effective_ref:structuredClone(result.binding.policy_ref),effective_policy:structuredClone(result.policy.effective.policy),lineage:result.policy.lineage},registry_identity:{episode:result.binding.episode,air_date:result.registry.air_date,slot_type:result.registry.slot_type,weekday:result.registry.weekday},range:{requested,binding:structuredClone(result.binding.required_calendar_range),scope:structuredClone(result.view.scope)}}
+   const handle=deepFreeze({profile:CALENDAR_SOURCE_PROFILE,binding_ref:{...bindingRef},view_generation:result.binding.view_ref.sha256,applied_exceptions:result.view.exceptions.filter(x=>x.date>=requested.from&&x.date<=requested.through),data})
+   HANDLE_PROVENANCE.set(handle,{root,bindingRef:{...bindingRef},episode:result.binding.episode,data:handle.data})
+   return handle
+ }
+ 
+ function provenance(podcastDir,handle){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)),p=HANDLE_PROVENANCE.get(handle);if(!p||p.root!==root)fail('PRIVATE_HANDLE_REQUIRED','a current private binding handle is required');return {root,...p}}
+ export function refreshCalendarSourceBinding({podcastDir,handle,requiredRange=null}){const p=provenance(podcastDir,handle);return readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange})}
+ export function consumeCalendarSourceBindingLeaf({podcastDir,handle,requiredRange=null,effect}){if(typeof effect!=='function')fail('EFFECT_INVALID','effect must be synchronous function');const p=provenance(podcastDir,handle);return withLock(p.root,()=>{const current=readCalendarSourceBinding({podcastDir:p.root,bindingRef:p.bindingRef,episode:p.episode,requiredRange});const out=effect(current);if(out&&typeof out.then==='function')fail('ASYNC_EFFECT_UNSUPPORTED','source leaf effect must initiate synchronously');return out})}
+ export function readCalendarSourceBindingPin({podcastDir,episode,required=false}){const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir));return boundary('PIN_INVALID',()=>{if(!/^ep\d+$/u.test(episode))fail('PIN_INVALID','episode is invalid');const paths=pathsFor(episode),p=paths.pin,owned=[paths.import,paths.adoption,paths.registry,paths.view,paths.binding,paths.intent];if(!fs.existsSync(safe(root,p))){if(required||owned.some(rel=>fs.existsSync(safe(root,rel))))fail('BOUND_ARTIFACT_MISSING','owned binding PIN is missing');return null}const pin=readRef(root,refForExisting(root,p),'pin',{json:true}).value;exact(pin,PIN_KEYS,'pin');if(pin.contract!=='calendar-source-binding-pin/v1'||pin.episode!==episode||pin.binding_ref?.path!==paths.binding||pin.view_generation!==readRef(root,pin.binding_ref,'pin.binding_ref',{json:true}).value.view_ref.sha256)fail('PIN_INVALID','PIN semantics are invalid');return deepFreeze(pin)})}
+ 
+ export function prepareCalendarSourceBinding({podcastDir,requestPath,expectedSha256,write=false,clock=()=>new Date()}) {
+   const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir))
+   return boundary('SOURCE_INVALID',()=>{
+   if (!SHA.test(expectedSha256)) fail('REQUEST_INVALID','expected request SHA is invalid')
+   const requestRaw=boundary('REQUEST_INVALID',()=>fs.readFileSync(safe(root,requestPath,'requestPath'))); if(sha(requestRaw)!==expectedSha256) fail('REQUEST_DRIFT','request manifest SHA differs')
+   const request=boundary('JSON_INVALID',()=>validateRequest(JSON.parse(requestRaw))); const p=pathsFor(request.episode)
+   const existing=fs.existsSync(safe(root,p.intent))
+   if(existing)return withLock(root,()=>{if(!fs.existsSync(safe(root,p.pin)))fail('BOUND_ARTIFACT_MISSING','owned intent exists but PIN is missing');const intent=boundary('JSON_INVALID',()=>JSON.parse(fs.readFileSync(safe(root,p.intent))));if(intent.request_sha256!==expectedSha256||intent.request_path!==requestPath)fail('REBIND_UNSUPPORTED','different intent/rebinding is unsupported');const reread=boundary('SOURCE_INVALID',()=>fresh(root,intent.binding_ref,request.episode));return {status:'READY',descriptor:{profile:CALENDAR_SOURCE_PROFILE,binding_ref:intent.binding_ref,view_generation:reread.binding.view_ref.sha256},reused:true,bound_at:reread.binding.bound_at}})

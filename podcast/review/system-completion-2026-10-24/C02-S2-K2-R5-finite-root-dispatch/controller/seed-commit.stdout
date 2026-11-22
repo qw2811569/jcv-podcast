@@ -1,0 +1,28 @@
+[p3/calendar-normal-k2-20261024 f562c007] docs: seed K2 R5 finite from explicitly unaccepted native R4 progress
+ 27 files changed, 2884 insertions(+), 17 deletions(-)
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-root-dispatch/controller/candidate-recovery.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-root-dispatch/controller/final-source-pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-root-dispatch/controller/source-static-gate.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/API-CONTRACT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/REPORT.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/code-table.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.argv.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.exit
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.mjs
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.raw.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.raw.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/runtime.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/syntax.exit
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/syntax.raw.stderr
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/syntax.raw.stdout
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/draft-manifest.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/pi16-reference-projection.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/root-seed-release.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/work-order-draft.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/author-prompt.md
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/pins.json
+ create mode 100644 podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/work-order.md

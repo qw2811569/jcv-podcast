@@ -1,0 +1,22 @@
+{
+  "roots": [
+    "/home/chenkuichen/app",
+    "/mnt/data/worktrees",
+    "/home/chenkuichen/.local/bin",
+    "/home/chenkuichen/.config",
+    "/etc/systemd/system",
+    "/usr/local/bin"
+  ],
+  "pruned_real_directory_names": [
+    ".git",
+    ".cache"
+  ],
+  "symlinks_examined": 1270,
+  "external_into_target": [],
+  "walk_error_count": 3,
+  "walk_error_examples": [
+    "[Errno 13] Permission denied: '/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/r3-candidate/hook-root/var/cache/apt/archives/partial'",
+    "[Errno 13] Permission denied: '/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/r3-candidate/hook-root-first-success/var/cache/apt/archives/partial'",
+    "[Errno 13] Permission denied: '/home/chenkuichen/app/test/.tmp/visual-gate-20261023/webkit-apply2/post-review-replay/hook-root/var/cache/apt/archives/partial'"
+  ]
+}

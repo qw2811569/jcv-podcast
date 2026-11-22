@@ -1,0 +1,748 @@
+TAP version 13
+# Subtest: current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+ok 1 - current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+  ---
+  duration_ms: 250.157489
+  type: 'test'
+  ...
+# Subtest: negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+ok 2 - negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+  ---
+  duration_ms: 184.131253
+  type: 'test'
+  ...
+# Subtest: negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+ok 3 - negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+  ---
+  duration_ms: 223.238831
+  type: 'test'
+  ...
+# Subtest: negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+ok 4 - negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+  ---
+  duration_ms: 196.542313
+  type: 'test'
+  ...
+# Subtest: negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+ok 5 - negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+  ---
+  duration_ms: 186.943744
+  type: 'test'
+  ...
+# Subtest: negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+ok 6 - negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+  ---
+  duration_ms: 559.326887
+  type: 'test'
+  ...
+# Subtest: negative：CLI episode 必須等於 registry active_episode
+ok 7 - negative：CLI episode 必須等於 registry active_episode
+  ---
+  duration_ms: 180.585089
+  type: 'test'
+  ...
+# Subtest: bound writer publishes raw bytes to each fixed target with an own calendar companion
+ok 8 - bound writer publishes raw bytes to each fixed target with an own calendar companion
+  ---
+  duration_ms: 529.063361
+  type: 'test'
+  ...
+# Subtest: bound writer source drift is critical and causes zero next-target mutation
+ok 9 - bound writer source drift is critical and causes zero next-target mutation
+  ---
+  duration_ms: 279.269687
+  type: 'test'
+  ...
+# Subtest: bound writer rejects duplicate JSON authority and non-literal alert without writes
+ok 10 - bound writer rejects duplicate JSON authority and non-literal alert without writes
+  ---
+  duration_ms: 432.516948
+  type: 'test'
+  ...
+# Subtest: bound writer uses fatal UTF-8 decoding while accepting a literal replacement character
+ok 11 - bound writer uses fatal UTF-8 decoding while accepting a literal replacement character
+  ---
+  duration_ms: 613.184477
+  type: 'test'
+  ...
+# Subtest: READY writer rejects a recording exit code that its reader cannot consume
+ok 12 - READY writer rejects a recording exit code that its reader cannot consume
+  ---
+  duration_ms: 245.273675
+  type: 'test'
+  ...
+# Subtest: bound writer publishes the checked final companion triple and passes the bound ready reader
+ok 13 - bound writer publishes the checked final companion triple and passes the bound ready reader
+  ---
+  duration_ms: 677.38212
+  type: 'test'
+  ...
+# Subtest: real producer shells: overlapping second does no work; failure releases OS lock for third
+ok 14 - real producer shells: overlapping second does no work; failure releases OS lock for third
+  ---
+  duration_ms: 3418.836401
+  type: 'test'
+  ...
+# Subtest: producer lock symlink is rejected without touching witness or target
+ok 15 - producer lock symlink is rejected without touching witness or target
+  ---
+  duration_ms: 44.935171
+  type: 'test'
+  ...
+# Subtest: producer lock directory is rejected without touching witness or target
+ok 16 - producer lock directory is rejected without touching witness or target
+  ---
+  duration_ms: 44.475681
+  type: 'test'
+  ...
+# Subtest: R1 bound publication remains inside the existing producer OS-lock lifetime
+ok 17 - R1 bound publication remains inside the existing producer OS-lock lifetime
+  ---
+  duration_ms: 1.907844
+  type: 'test'
+  ...
+# Subtest: consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence
+ok 18 - consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence
+  ---
+  duration_ms: 3390.709111
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=0 不改錄音結果
+ok 19 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=0 不改錄音結果
+  ---
+  duration_ms: 1706.61361
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=9/check=-1 不改錄音結果
+ok 20 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=9/check=-1 不改錄音結果
+  ---
+  duration_ms: 1736.028366
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=8 不改錄音結果
+ok 21 - EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=8 不改錄音結果
+  ---
+  duration_ms: 1742.207787
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：renderer 一次都沒被呼叫，release lane 也沒有
+ok 22 - EP53 週三 raw-first：renderer 一次都沒被呼叫，release lane 也沒有
+  ---
+  duration_ms: 1735.889209
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：交接後 witness bytes 不再變動（brief 綁的 SHA 不會當場失效）
+ok 23 - EP53 週三 raw-first：交接後 witness bytes 不再變動（brief 綁的 SHA 不會當場失效）
+  ---
+  duration_ms: 1776.715792
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first negative：原料 checker 紅就停在原地，不寫 READY、不交接
+ok 24 - EP53 週三 raw-first negative：原料 checker 紅就停在原地，不寫 READY、不交接
+  ---
+  duration_ms: 1568.1781
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta
+ok 25 - EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta
+  ---
+  duration_ms: 1113.760243
+  type: 'test'
+  ...
+# Subtest: EP59 週三 raw-first：已驗 late-start 取代 preclose/postclose，canonical market／sector／scorecard 仍照常跑
+ok 26 - EP59 週三 raw-first：已驗 late-start 取代 preclose/postclose，canonical market／sector／scorecard 仍照常跑
+  ---
+  duration_ms: 1683.943607
+  type: 'test'
+  ...
+# Subtest: EP59 late-start negative：與 preclose 同時存在時停止，不混用候選底
+ok 27 - EP59 late-start negative：與 preclose 同時存在時停止，不混用候選底
+  ---
+  duration_ms: 1111.668367
+  type: 'test'
+  ...
+# Subtest: EP59 late-start negative：與 postclose 同時存在時停止，不混用候選底
+ok 28 - EP59 late-start negative：與 postclose 同時存在時停止，不混用候選底
+  ---
+  duration_ms: 1107.779785
+  type: 'test'
+  ...
+# Subtest: EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness
+ok 29 - EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness
+  ---
+  duration_ms: 1058.125089
+  type: 'test'
+  ...
+# Subtest: EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接
+ok 30 - EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接
+  ---
+  duration_ms: 861.131658
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first：canonical 已存在就跳過重抓，但 checker 一次都不准省
+ok 31 - EP53 週三 raw-first：canonical 已存在就跳過重抓，但 checker 一次都不准省
+  ---
+  duration_ms: 1602.481227
+  type: 'test'
+  ...
+# Subtest: EP53 週三 raw-first negative：既有 canonical 壞掉時 BLOCK，不得交接
+ok 32 - EP53 週三 raw-first negative：既有 canonical 壞掉時 BLOCK，不得交接
+  ---
+  duration_ms: 1319.380288
+  type: 'test'
+  ...
+# Subtest: 重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 recording、不碰 witness
+ok 33 - 重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 recording、不碰 witness
+  ---
+  duration_ms: 958.785183
+  type: 'test'
+  ...
+# Subtest: 重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes
+ok 34 - 重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes
+  ---
+  duration_ms: 960.230394
+  type: 'test'
+  ...
+# Subtest: 重試 negative：既有 canonical 壞掉時 BLOCK，且保留舊 witness bytes
+ok 35 - 重試 negative：既有 canonical 壞掉時 BLOCK，且保留舊 witness bytes
+  ---
+  duration_ms: 917.878731
+  type: 'test'
+  ...
+# Subtest: 重試：交接失敗過但沒人消費 staged 時，補跑交接；仍不重抓、不改 witness
+ok 36 - 重試：交接失敗過但沒人消費 staged 時，補跑交接；仍不重抓、不改 witness
+  ---
+  duration_ms: 1064.590258
+  type: 'test'
+  ...
+# Subtest: 重試 negative：staged 產出已存在但交接沒成功時停下，不在消費者背後重建 brief
+ok 37 - 重試 negative：staged 產出已存在但交接沒成功時停下，不在消費者背後重建 brief
+  ---
+  duration_ms: 869.820871
+  type: 'test'
+  ...
+# Subtest: 重試：brief 已落地、交接收據完全缺失（process 死在寫 receipt 之前）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+ok 38 - 重試：brief 已落地、交接收據完全缺失（process 死在寫 receipt 之前）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+  ---
+  duration_ms: 968.22094
+  type: 'test'
+  ...
+# Subtest: 重試：brief 已落地、交接收據是 BLOCKED（prepare 或 check 失敗，但 brief 已寫出）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+ok 39 - 重試：brief 已落地、交接收據是 BLOCKED（prepare 或 check 失敗，但 brief 已寫出）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare
+  ---
+  duration_ms: 963.435463
+  type: 'test'
+  ...
+# Subtest: 重試 negative：brief 已落地但與 current 來源漂移（receipt 缺失）時 BLOCK，不得補跑 prepare
+ok 40 - 重試 negative：brief 已落地但與 current 來源漂移（receipt 缺失）時 BLOCK，不得補跑 prepare
+  ---
+  duration_ms: 961.059115
+  type: 'test'
+  ...
+# Subtest: brief symlink present 與 current witness：保留連結並擋下，不視為可補建
+ok 41 - brief symlink present 與 current witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 763.952578
+  type: 'test'
+  ...
+# Subtest: brief symlink dangling 與 current witness：保留連結並擋下，不視為可補建
+ok 42 - brief symlink dangling 與 current witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 784.266316
+  type: 'test'
+  ...
+# Subtest: brief symlink present 與 missing witness：保留連結並擋下，不視為可補建
+ok 43 - brief symlink present 與 missing witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 752.363959
+  type: 'test'
+  ...
+# Subtest: brief symlink dangling 與 missing witness：保留連結並擋下，不視為可補建
+ok 44 - brief symlink dangling 與 missing witness：保留連結並擋下，不視為可補建
+  ---
+  duration_ms: 777.700377
+  type: 'test'
+  ...
+# Subtest: 重試 missing witness 加既有 brief 必須保留版本，不退成首次交付
+ok 45 - 重試 missing witness 加既有 brief 必須保留版本，不退成首次交付
+  ---
+  duration_ms: 749.524757
+  type: 'test'
+  ...
+# Subtest: 重試 invalid witness 加既有 brief 必須保留版本，不退成首次交付
+ok 46 - 重試 invalid witness 加既有 brief 必須保留版本，不退成首次交付
+  ---
+  duration_ms: 764.131965
+  type: 'test'
+  ...
+# Subtest: 重試：舊 witness 過不了 checker 就當首次交付，允許重建
+ok 47 - 重試：舊 witness 過不了 checker 就當首次交付，允許重建
+  ---
+  duration_ms: 1584.303941
+  type: 'test'
+  ...
+# Subtest: EP52 及更早：重試分類完全不介入，舊路徑仍照原樣重跑
+ok 48 - EP52 及更早：重試分類完全不介入，舊路徑仍照原樣重跑
+  ---
+  duration_ms: 1350.175526
+  type: 'test'
+  ...
+# Subtest: EP52 pilot 不由排程追溯重建 Cowork brief
+ok 49 - EP52 pilot 不由排程追溯重建 Cowork brief
+  ---
+  duration_ms: 1327.310472
+  type: 'test'
+  ...
+# Subtest: EP53 播出日仍 active EP52 時，在任何 producer 與 Cowork 呼叫前停止
+ok 50 - EP53 播出日仍 active EP52 時，在任何 producer 與 Cowork 呼叫前停止
+  ---
+  duration_ms: 771.677453
+  type: 'test'
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=0
+ok 51 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=0
+  ---
+  duration_ms: 1540.936656
+  type: 'test'
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=9/check=-1
+ok 52 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=9/check=-1
+  ---
+  duration_ms: 1559.566023
+  type: 'test'
+  ...
+# Subtest: EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=8
+ok 53 - EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=8
+  ---
+  duration_ms: 1611.475505
+  type: 'test'
+  ...
+# Subtest: negative：Node <22 在 producer 前 fail-closed，寫 witness＋alert
+ok 54 - negative：Node <22 在 producer 前 fail-closed，寫 witness＋alert
+  ---
+  duration_ms: 245.339456
+  type: 'test'
+  ...
+# Subtest: negative：真 producer 非零會留下 argv、exit、alert，不再只躺在 launchd log
+ok 55 - negative：真 producer 非零會留下 argv、exit、alert，不再只躺在 launchd log
+  ---
+  duration_ms: 1199.899137
+  type: 'test'
+  ...
+# Subtest: P0 negative：active 還是過期 EP48 時，在 producer 前 fail-closed，不得重跑舊集
+ok 56 - P0 negative：active 還是過期 EP48 時，在 producer 前 fail-closed，不得重跑舊集
+  ---
+  duration_ms: 766.781848
+  type: 'test'
+  ...
+# Subtest: 成功也有 READY witness，但不建 alert
+ok 57 - 成功也有 READY witness，但不建 alert
+  ---
+  duration_ms: 1221.379099
+  type: 'test'
+  ...
+# Subtest: RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status
+ok 58 - RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status
+  ---
+  duration_ms: 2702.581163
+  type: 'test'
+  ...
+# Subtest: RSS 對帳失敗只告警、照常收料，registry bytes 不動
+ok 59 - RSS 對帳失敗只告警、照常收料，registry bytes 不動
+  ---
+  duration_ms: 1355.018593
+  type: 'test'
+  ...
+# Subtest: strategy evaluation 非零只留 release witness，不擋錄音、不告警
+ok 60 - strategy evaluation 非零只留 release witness，不擋錄音、不告警
+  ---
+  duration_ms: 1264.039732
+  type: 'test'
+  ...
+# Subtest: release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0
+ok 61 - release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0
+  ---
+  duration_ms: 1239.749378
+  type: 'test'
+  ...
+# Subtest: release dry-run 紅就跳過 actual，留下明示 sentinel 且不擋錄音
+ok 62 - release dry-run 紅就跳過 actual，留下明示 sentinel 且不擋錄音
+  ---
+  duration_ms: 1212.335256
+  type: 'test'
+  ...
+# Subtest: P1 Friday：15:30 不等無關晚場法說，先 collect＋check postclose intake，通過才跑 recording
+ok 63 - P1 Friday：15:30 不等無關晚場法說，先 collect＋check postclose intake，通過才跑 recording
+  ---
+  duration_ms: 1425.571504
+  type: 'test'
+  ...
+# Subtest: P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY
+ok 64 - P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY
+  ---
+  duration_ms: 1174.213953
+  type: 'test'
+  ...
+# Subtest: P1 Friday negative：postclose checker 非零時 fail-closed，release／evaluation 不得先跑
+ok 65 - P1 Friday negative：postclose checker 非零時 fail-closed，release／evaluation 不得先跑
+  ---
+  duration_ms: 1212.655156
+  type: 'test'
+  ...
+# Subtest: P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑
+ok 66 - P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑
+  ---
+  duration_ms: 1129.821505
+  type: 'test'
+  ...
+# Subtest: P1 Friday 17:30：canonical＋READY witness 已存在時保留 witness bytes，不重跑 collect／recording
+ok 67 - P1 Friday 17:30：canonical＋READY witness 已存在時保留 witness bytes，不重跑 collect／recording
+  ---
+  duration_ms: 1136.166107
+  type: 'test'
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=0
+ok 68 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=0
+  ---
+  duration_ms: 1040.172641
+  type: 'test'
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=9/check=-1
+ok 69 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=9/check=-1
+  ---
+  duration_ms: 1019.248842
+  type: 'test'
+  ...
+# Subtest: EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=8
+ok 70 - EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=8
+  ---
+  duration_ms: 1032.65879
+  type: 'test'
+  ...
+# Subtest: P1 Friday 17:30 negative：canonical 存在但 READY witness checker 紅時 fail-closed，不靜默 SKIP
+ok 71 - P1 Friday 17:30 negative：canonical 存在但 READY witness checker 紅時 fail-closed，不靜默 SKIP
+  ---
+  duration_ms: 1211.765114
+  type: 'test'
+  ...
+# Subtest: P1 Wednesday：不建立 Friday-only postclose delta
+ok 72 - P1 Wednesday：不建立 Friday-only postclose delta
+  ---
+  duration_ms: 1232.73426
+  type: 'test'
+  ...
+# Subtest: T-1 lane 週二對週三集：週二先獨立出卡，preclose 不写 T 日 witness
+ok 73 - T-1 lane 週二對週三集：週二先獨立出卡，preclose 不写 T 日 witness
+  ---
+  duration_ms: 904.885875
+  type: 'test'
+  ...
+# Subtest: T-1 lane 週二對週三集：還沒有盤前底時才 collect，並在同一輪 check
+ok 74 - T-1 lane 週二對週三集：還沒有盤前底時才 collect，並在同一輪 check
+  ---
+  duration_ms: 965.235174
+  type: 'test'
+  ...
+# Subtest: T-1 lane 週四對週五集：週二先獨立出卡，preclose 不写 T 日 witness
+ok 75 - T-1 lane 週四對週五集：週二先獨立出卡，preclose 不写 T 日 witness
+  ---
+  duration_ms: 876.053519
+  type: 'test'
+  ...
+# Subtest: T-1 lane 週四對週五集：還沒有盤前底時才 collect，並在同一輪 check
+ok 76 - T-1 lane 週四對週五集：還沒有盤前底時才 collect，並在同一輪 check
+  ---
+  duration_ms: 906.206639
+  type: 'test'
+  ...
+# Subtest: T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24
+ok 77 - T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24
+  ---
+  duration_ms: 964.193172
+  type: 'test'
+  ...
+# Subtest: T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留
+ok 78 - T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留
+  ---
+  duration_ms: 933.088733
+  type: 'test'
+  ...
+# Subtest: T-1 W04 桌面通知正文具名到期；其他告警仍用原通用正文且 W04 只發一次
+ok 79 - T-1 W04 桌面通知正文具名到期；其他告警仍用原通用正文且 W04 只發一次
+  ---
+  duration_ms: 1053.722686
+  type: 'test'
+  ...
+# Subtest: T-1 W04 已採用：到期檢查通過，收卡與盤前底照跑
+ok 80 - T-1 W04 已採用：到期檢查通過，收卡與盤前底照跑
+  ---
+  duration_ms: 914.851859
+  type: 'test'
+  ...
+# Subtest: T-1 非 W04：不啟動 W04 到期檢查
+ok 81 - T-1 非 W04：不啟動 W04 到期檢查
+  ---
+  duration_ms: 903.749323
+  type: 'test'
+  ...
+# Subtest: T-1 EP61 非 W04：仍呼叫共用檢查器，NOT_APPLICABLE 不告警且盤前收料照跑
+ok 82 - T-1 EP61 非 W04：仍呼叫共用檢查器，NOT_APPLICABLE 不告警且盤前收料照跑
+  ---
+  duration_ms: 932.054722
+  type: 'test'
+  ...
+# Subtest: T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋下且不碰 preclose
+ok 83 - T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋下且不碰 preclose
+  ---
+  duration_ms: 760.403564
+  type: 'test'
+  ...
+# Subtest: T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理
+ok 84 - T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理
+  ---
+  duration_ms: 1034.968994
+  type: 'test'
+  ...
+# Subtest: T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness
+ok 85 - T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness
+  ---
+  duration_ms: 908.815646
+  type: 'test'
+  ...
+# Subtest: 週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness
+ok 86 - 週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness
+  ---
+  duration_ms: 913.498498
+  type: 'test'
+  ...
+# Subtest: T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit
+ok 87 - T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit
+  ---
+  duration_ms: 912.666039
+  type: 'test'
+  ...
+# Subtest: launchd plist 明帶 >=22 的絕對 Node，不依賴預設 PATH
+ok 88 - launchd plist 明帶 >=22 的絕對 Node，不依賴預設 PATH
+  ---
+  duration_ms: 1.002868
+  type: 'test'
+  ...
+# Subtest: 週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief
+ok 89 - 週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief
+  ---
+  duration_ms: 4943.125082
+  type: 'test'
+  ...
+# Subtest: 週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-delivery，不會被前一輪的 BLOCKED witness 判成已交付
+ok 90 - 週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-delivery，不會被前一輪的 BLOCKED witness 判成已交付
+  ---
+  duration_ms: 4837.299861
+  type: 'test'
+  ...
+# Subtest: launchd plist 真解析：週三五各有五次機會，最後重試在 Cowork 18:30 前
+ok 91 - launchd plist 真解析：週三五各有五次機會，最後重試在 Cowork 18:30 前
+  ---
+  duration_ms: 78.609747
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+ok 92 - RESUME_AFTER_RAW EP54 17:16 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 1569.665845
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+ok 93 - RESUME_AFTER_RAW EP54 17:16 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 1508.380799
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 94 - RESUME_AFTER_RAW EP54 17:16 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1215.933846
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 95 - RESUME_AFTER_RAW EP54 17:16 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1360.066857
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 96 - RESUME_AFTER_RAW EP54 17:16 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1337.387586
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+ok 97 - RESUME_AFTER_RAW EP54 17:16 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 811.189377
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有brief與missing witness：保留所有來源，不重新交接或改witness
+ok 98 - RESUME_AFTER_RAW EP54 17:16 已有brief與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 765.443721
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+ok 99 - RESUME_AFTER_RAW EP54 17:16 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 779.598235
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:16 已有staged與missing witness：保留所有來源，不重新交接或改witness
+ok 100 - RESUME_AFTER_RAW EP54 17:16 已有staged與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 765.521383
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP52 17:16：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+ok 101 - RESUME_AFTER_RAW EP52 17:16：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+  ---
+  duration_ms: 1197.353568
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+ok 102 - RESUME_AFTER_RAW EP54 17:30 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 1529.563258
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+ok 103 - RESUME_AFTER_RAW EP54 17:30 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變
+  ---
+  duration_ms: 1488.778764
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 104 - RESUME_AFTER_RAW EP54 17:30 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1167.827722
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 105 - RESUME_AFTER_RAW EP54 17:30 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1341.865236
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+ok 106 - RESUME_AFTER_RAW EP54 17:30 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑
+  ---
+  duration_ms: 1322.155943
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+ok 107 - RESUME_AFTER_RAW EP54 17:30 已有brief與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 787.974965
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有brief與missing witness：保留所有來源，不重新交接或改witness
+ok 108 - RESUME_AFTER_RAW EP54 17:30 已有brief與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 766.798225
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+ok 109 - RESUME_AFTER_RAW EP54 17:30 已有staged與blocked witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 822.551905
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP54 17:30 已有staged與missing witness：保留所有來源，不重新交接或改witness
+ok 110 - RESUME_AFTER_RAW EP54 17:30 已有staged與missing witness：保留所有來源，不重新交接或改witness
+  ---
+  duration_ms: 775.474524
+  type: 'test'
+  ...
+# Subtest: RESUME_AFTER_RAW EP52 17:30：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+ok 111 - RESUME_AFTER_RAW EP52 17:30：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑
+  ---
+  duration_ms: 1137.908095
+  type: 'test'
+  ...
+# Subtest: REVEAL_INPUTS EP54：prepare或definition checker失敗就BLOCKED，不進recording、初始化裁定或交Cowork
+ok 112 - REVEAL_INPUTS EP54：prepare或definition checker失敗就BLOCKED，不進recording、初始化裁定或交Cowork
+  ---
+  duration_ms: 2557.046662
+  type: 'test'
+  ...
+# Subtest: REVEAL_INPUTS EP54：缺裁定檔時初始化失敗就BLOCKED，不進recording或交Cowork
+ok 113 - REVEAL_INPUTS EP54：缺裁定檔時初始化失敗就BLOCKED，不進recording或交Cowork
+  ---
+  duration_ms: 1315.211234
+  type: 'test'
+  ...
+# Subtest: REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init，完整保留bytes後再recording
+ok 114 - REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init，完整保留bytes後再recording
+  ---
+  duration_ms: 1474.074129
+  type: 'test'
+  ...
+# Subtest: EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接
+ok 115 - EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接
+  ---
+  duration_ms: 1485.460326
+  type: 'test'
+  ...
+# Subtest: EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底
+ok 116 - EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底
+  ---
+  duration_ms: 1065.136061
+  type: 'test'
+  ...
+# Subtest: EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉
+ok 117 - EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉
+  ---
+  duration_ms: 1016.848814
+  type: 'test'
+  ...
+# Subtest: IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知
+ok 118 - IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知
+  ---
+  duration_ms: 1625.174647
+  type: 'test'
+  ...
+# Subtest: bug7: official postclose data pending preserves failed command exit and retries in same tree
+ok 119 - bug7: official postclose data pending preserves failed command exit and retries in same tree
+  ---
+  duration_ms: 2249.307895
+  type: 'test'
+  ...
+# Subtest: bug7: dense but finite formal retry calendar covers official-data gap
+ok 120 - bug7: dense but finite formal retry calendar covers official-data gap
+  ---
+  duration_ms: 6.141586
+  type: 'test'
+  ...
+# Subtest: bug7: Wednesday retries start ten minutes after the 15:01 first attempt
+ok 121 - bug7: Wednesday retries start ten minutes after the 15:01 first attempt
+  ---
+  duration_ms: 0.306521
+  type: 'test'
+  ...
+# Subtest: review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry
+ok 122 - review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry
+  ---
+  duration_ms: 2463.182455
+  type: 'test'
+  ...
+# Subtest: R1 bound writer keeps both Python heredocs closed and never falls back after Node failure
+ok 123 - R1 bound writer keeps both Python heredocs closed and never falls back after Node failure
+  ---
+  duration_ms: 6.840977
+  type: 'test'
+  ...
+1..123
+# tests 123
+# suites 0
+# pass 123
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138706.451659

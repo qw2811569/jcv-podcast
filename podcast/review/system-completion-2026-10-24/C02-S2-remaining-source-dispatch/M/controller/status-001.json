@@ -1,0 +1,24 @@
+{
+  "owner": "M",
+  "task_id": "task_e_6adce5b8f368832393104aa711879ad0",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adce5b8f368832393104aa711879ad0"
+  ],
+  "pid": 3439930,
+  "started_at_utc": "2026-10-24T17:08:26.187980+00:00",
+  "started_at_ns": 1792861706187996929,
+  "completed_at_utc": "2026-10-24T17:08:26.826828+00:00",
+  "completed_at_ns": 1792861706826849080,
+  "exit": 1,
+  "stdout_path": "status-001.stdout",
+  "stdout_bytes": 87,
+  "stdout_sha256": "a8d252144b838cd03b1b25eda92b92f7d8872126683cbb87340ccd0c9704d314",
+  "stderr_path": "status-001.stderr",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_line": "[PENDING] Execute initial Cloud implementation task",
+  "READY": false
+}

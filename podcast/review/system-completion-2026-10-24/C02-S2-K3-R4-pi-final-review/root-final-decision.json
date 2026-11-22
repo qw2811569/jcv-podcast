@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-24T08:05:33.370753+00:00",
+  "schema": "root-k3-r4-final-decision/v1",
+  "pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "mcp_isError": false,
+  "original_pi_manifest_preserved": true,
+  "original_pi_files_verified": 3,
+  "original_identities_beforeafter_exact": 145,
+  "verdict": "INCOMPLETE_ONE_TEST_BOOTSTRAP_HUNK",
+  "helper_narrow_acceptable": true,
+  "supported_local_14_pass_proof_accepted": true,
+  "both_path_adoption": false,
+  "only_remaining_fix": "test Python owned_children FileNotFoundError sticky fail-closed, pre-worker check, drained=false and nonzero exit; exact hunk in report",
+  "cloud_two_reds_and_limit_breach_preserved": true,
+  "probe_runs": 0,
+  "suite_runs": 0
+}

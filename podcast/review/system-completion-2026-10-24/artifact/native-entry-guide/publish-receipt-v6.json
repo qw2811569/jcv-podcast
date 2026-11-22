@@ -1,0 +1,61 @@
+{
+  "schema": "p3-native-entry-guide-publish-receipt/v1",
+  "at": "2026-10-24",
+  "authorization": "Root named release of commit 4d14babe5e08a5c3921efdf817f65754bbe32c31 (same session)",
+  "artifact": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "before": {
+      "version": "1792771998-0c27",
+      "index_sha256": "cdabdac7db8ca6bf49519ba75d14aea714dcb7b9aa3c63ae8824bd94641d6220",
+      "foreign_content": false
+    },
+    "after": {
+      "version": "1792855186-7307",
+      "label": "Version 6",
+      "privacy": "owned by you, private",
+      "contract": "0.2.89",
+      "capabilities": {
+        "downloads": {}
+      },
+      "title": "韭菜之聲工作台｜成品導覽"
+    },
+    "sharing_changed": false,
+    "capabilities_changed": false,
+    "contract_changed": false,
+    "publish_warning": null,
+    "force_used": false,
+    "new_artifact_created": false,
+    "watch_subscription": "not registered; not claimed"
+  },
+  "source": {
+    "commit": "4d14babe5e08a5c3921efdf817f65754bbe32c31",
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-entry-guide.html",
+    "bytes": 310094,
+    "sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755"
+  },
+  "readback": {
+    "path": "podcast/review/system-completion-2026-10-24/artifact/native-entry-guide/native-readback-v6.html",
+    "readback_bytes": 310640,
+    "readback_sha256": "03956ebeacb8d7edd40ddf077bd2f156b4ac5faa998873837c0f1d9c52d504f8",
+    "prefix_531_equal": true,
+    "suffix_equal": true,
+    "core_bytes": 310094,
+    "core_sha256": "780d4d4255ab0f813d87e213be403b06c38e94daba714215d6f9edc4c0e76755",
+    "core_equals_source": true,
+    "zip_bytes": 160116,
+    "zip_sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+  },
+  "not_verified": [
+    "signed-in claude.ai native viewer clicks and save prompt",
+    "Claude mobile app / real phone"
+  ],
+  "claims_not_made": [
+    "automatic drafting",
+    "single-job lock",
+    "Notion",
+    "notifications",
+    "schedule created",
+    "phone app access"
+  ]
+}

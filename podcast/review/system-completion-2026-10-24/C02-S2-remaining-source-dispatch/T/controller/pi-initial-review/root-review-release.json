@@ -1,0 +1,14 @@
+{
+  "schema": "T-first-Pi-root-release/v1",
+  "at_utc": "2026-10-24T17:33:04.071305+00:00",
+  "packet_bytes": 109970,
+  "packet_sha256": "4dc3b8a1e3d12d76060b41c3d55aebf8d10ce3b533a6435092fac2ec8ebea69f",
+  "prompt_bytes": 110564,
+  "prompt_sha256": "6ddf9519860cbcdc12fdb7c7de20170ec88e0ad00499a4c41992287c7963b117",
+  "root_read": "full native four-file diff and workorder changed segments read; historical original workorder previously full read; seven context blocks and public-final/raw absence boundary now read",
+  "all_7_source_contexts_independently_exact": true,
+  "source_accepted": false,
+  "R1_used": false,
+  "no_tools": true,
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812"
+}

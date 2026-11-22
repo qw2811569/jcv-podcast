@@ -1,0 +1,15 @@
+{
+  "source_dispatch": false,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/S-C-fixed-writer-proposal.md",
+      "bytes": 4549,
+      "sha256": "2e717c990ee4d57ff6e04d93a23e180ec5cafb0ddd124c24b2404f025e4b3346"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-candidate-development-release/root-ruling.md",
+      "bytes": 3497,
+      "sha256": "a52d164fe120129189a3aad8a9dbc2ebb7e4978a9b612da1df98d11c662f72e0"
+    }
+  ]
+}

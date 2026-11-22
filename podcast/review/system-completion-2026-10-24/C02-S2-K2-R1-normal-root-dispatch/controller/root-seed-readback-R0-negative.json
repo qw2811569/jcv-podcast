@@ -1,0 +1,10 @@
+{
+  "schema": "c02-root-controller-precheck-correction/v1",
+  "stage": "before_git_show_or_submit",
+  "original_error": "AssertionError: empty required_missing list was compared to numeric zero",
+  "actual_type": "list",
+  "actual_value": [],
+  "mutation_before_error": false,
+  "submit_before_error": false,
+  "correction": "require exact list type and empty list; no source or pin relaxed"
+}

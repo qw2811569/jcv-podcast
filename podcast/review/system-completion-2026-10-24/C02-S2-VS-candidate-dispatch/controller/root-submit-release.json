@@ -1,0 +1,156 @@
+{
+  "schema": "root-vs-native-submit-release/v1",
+  "at": "2026-10-24T12:52:03.517315+00:00",
+  "decision": "SUBMIT_RELEASE",
+  "approved": true,
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "seed": "8f2a63807e4db6923177219adc2076829678c5a0",
+  "seed_tree": "cfb2cde34f5723a4d5f82d6c2b06693206bbcbe3",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "required_count": 539,
+  "native_count": 72,
+  "only_named_metadata_delta": 102,
+  "required_gitshow_physical_blob_exact": true,
+  "native_candidate_inputs_exact": true,
+  "remote_exact": true,
+  "four_task_wrappers_overlays_and_delivery_read_or_exact_compared_by_root": true,
+  "four_current_contexts_exact_except_expected_identity": true,
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "prompts": {
+    "V": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/V-author-prompt.md",
+      "bytes": 56686,
+      "sha256": "43f4cc41902ccc142e8e03301497cbbb36b655e58767512bfbdf18f7e98cd45c"
+    },
+    "S-A": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-A-author-prompt.md",
+      "bytes": 56562,
+      "sha256": "ca9e8e74a95598819388bf45427d5361fd6299c411fe7e4973f2cf13cba6fd52"
+    },
+    "S-B": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-B-author-prompt.md",
+      "bytes": 56462,
+      "sha256": "9f1e0850bf32163771d4b93aa4cebcd8621ff967295c52afcb7d575d1316d428"
+    },
+    "S-C": {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/S-C-author-prompt.md",
+      "bytes": 57070,
+      "sha256": "5881affd0e0ac9fc0e1c92a5cb44aa99e424b132b3ab60fe93c6b72aed00ff64"
+    }
+  },
+  "tickets": {
+    "V": {
+      "attempts": 1,
+      "source_products": [
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/run-research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/check-research-mainline-strategy.mjs"
+      ],
+      "tests": [
+        "podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/tools/research-mainline-strategy.test.mjs"
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-research-mainline-job.test.mjs",
+        "podcast/tools/research-mainline-strategy.test.mjs"
+      ],
+      "focused_runs_max": 1
+    },
+    "S-A": {
+      "attempts": 1,
+      "source_products": [
+        "podcast/tools/collect-market-pack.mjs",
+        "podcast/tools/check-market-pack.mjs",
+        "podcast/tools/collect-editorial-intake.mjs",
+        "podcast/tools/lib/editorial-intake.mjs",
+        "podcast/tools/check-editorial-intake.mjs",
+        "podcast/tools/promote-draft.mjs"
+      ],
+      "tests": [
+        "podcast/tools/recording-market-pack.test.mjs",
+        "podcast/tools/collect-editorial-intake.test.mjs",
+        "podcast/tools/lib/editorial-intake.test.mjs",
+        "podcast/tools/check-editorial-intake.test.mjs"
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/recording-market-pack.test.mjs",
+        "podcast/tools/collect-editorial-intake.test.mjs",
+        "podcast/tools/lib/editorial-intake.test.mjs",
+        "podcast/tools/check-editorial-intake.test.mjs"
+      ],
+      "focused_runs_max": 1
+    },
+    "S-B": {
+      "attempts": 1,
+      "source_products": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py",
+        "podcast/tools/prepare-reveal-inputs.mjs",
+        "podcast/tools/run-podcast-release-job.mjs"
+      ],
+      "tests": [
+        "podcast/tools/run-slot.test.mjs",
+        "podcast/tools/prepare-reveal-inputs.test.mjs",
+        "podcast/tools/run-podcast-release-job.test.mjs"
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/run-slot.test.mjs",
+        "podcast/tools/prepare-reveal-inputs.test.mjs",
+        "podcast/tools/run-podcast-release-job.test.mjs"
+      ],
+      "focused_runs_max": 1
+    },
+    "S-C": {
+      "attempts": 1,
+      "source_products": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-post-close-witness.mjs"
+      ],
+      "tests": [
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/post-close-producer-lock.test.mjs",
+        "podcast/tools/check-post-close-witness.test.mjs"
+      ],
+      "focused_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "podcast/tools/post-close-trigger.test.mjs",
+        "podcast/tools/post-close-producer-lock.test.mjs",
+        "podcast/tools/check-post-close-witness.test.mjs"
+      ],
+      "focused_runs_max": 1
+    }
+  },
+  "execution_authority": "Four true Codex Cloud tasks in parallel on this same seed, existing P3 entrypoint/ENV. Each one implementation, one future independent review and at most one original targeted fix; no reset.",
+  "dependency_choice": "Cloud direct normal repo-local dependencies; no controller absolute loader. Pure manifest preflight allowed; missing -> exact pending with 0 focused runs, no fake green/install/shim.",
+  "source_classification": {
+    "K2": "UNACCEPTED_CANDIDATE",
+    "K3": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION",
+    "VS": "DEVELOPMENT_ONLY"
+  },
+  "first_RED": "Preserve actual source and complete native raw, no own correction/rerun/extra test; report exact partial/missing.",
+  "source_accepted": false,
+  "original92_43rows_90groups_same_version_K2_C14_CI_native_formal_accepted": false,
+  "no_new_WT_Claude_Pi_or_controller_test": true,
+  "recovery": "READY then one full.diff per ticket; preserve originals and recover each mutually exclusive product/evidence blob sequentially. Do not change seed until originals/protection complete."
+}

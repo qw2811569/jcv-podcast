@@ -1,0 +1,22 @@
+{
+  "schema": "original-unspent-R1-root-execution-ruling/v1",
+  "at_utc": "2026-10-24T17:46:00.391225+00:00",
+  "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+  "bytes": 5127,
+  "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+  "eligible_original_R1": [
+    "S-B",
+    "M",
+    "T",
+    "R",
+    "X"
+  ],
+  "not_submitted": true,
+  "no_budget_reset": true,
+  "dev_max": 3,
+  "final_unfiltered": 1,
+  "browser_only_installed_locked_revision_one_download_in_own_Cloud_sandbox": true,
+  "no_VM_or_OS_or_package_install": true,
+  "official_reference": "https://playwright.dev/docs/browsers",
+  "source_accepted": false
+}

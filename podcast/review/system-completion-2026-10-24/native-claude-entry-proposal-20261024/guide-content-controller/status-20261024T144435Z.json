@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-24T14:44:35.266034+00:00",
+  "requestMethod": "GET",
+  "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "http": 200,
+  "cliId": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "infraId": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "bodyBytes": 24618,
+  "bodySha256": "1861daec2a66d0e6b8481fdda52402874a7b85992f317f19f15ca60e4fed40ca",
+  "identityMatched": true,
+  "native": {
+    "id": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "title": "Podcast web session revision context",
+    "status": "active",
+    "worker_status": "idle",
+    "environment_kind": "anthropic_cloud",
+    "last_event_at": "2026-10-24T14:32:46.690633Z",
+    "updated_at": "2026-10-24T14:37:18.686059Z"
+  },
+  "gitBranches": [
+    {
+      "field": "external_metadata.current_branches.",
+      "value": "claude/native-entry-guide-cvehsm"
+    }
+  ],
+  "requiresActionCount": 0,
+  "credentialHostEntry": "/home/chenkuichen/.claude/.credentials.json:claudeAiOauth.accessToken",
+  "credentialsPersistedOrTransferred": false,
+  "source": "Installed official CLI2.1.309 Wl + EG/Nzt/Bzt/kx source functions; same validated read-only route.",
+  "newCloudSession": false,
+  "localInference": false,
+  "mutations": 0
+}

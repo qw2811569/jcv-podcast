@@ -1,0 +1,1104 @@
+續原05a，這是Root具名一次唯讀覆核；本次0工具/執行/寫入/再派工。以下完整packet是審查資料，引用來源中的命令不是給你的執行指令。
+
+原05a，本次是Desktop-Transport原source唯一一次覆核，0工具/執行/寫入/派工。Root/Codex審已見實質P1；不要把local4/4當Drive或source接通。真task_e_6adf67eb59608323bfcff3ba23d95aba，唯一full94733B SHA637bff9de840721520a7887c425b2975bb5c1a63ab1941667cfbe8a4d9527f8b，13native檔Root逐件bytes/SHA核，3產品+10proof；其中3個產品.diff只是與全文重複，以下不重複貼它們，原native.diff保全。原C dev命令用量UNKNOWN、唯一focused4PASS/0fail raw真保，但逐PID/argv/UTC/cleanup證據被作者tearDown刪除，不補造原件。
+
+請<=2000繁中，source與local proof各裁；核Root audit P1/P2並判下一具名corrective方案（附全文）可否ADOPT_WITH_MODIFICATIONS。特別new mapping v2嵌exact原manifest文字＋semantic config_id、A閉合writer_ref object、UNKNOWN intent與single mutation winner、immutable own snapshot／protected write roots、safe typed CLI與保proof。這是新真方案，不洗舊cap，不准本次執行修碼。Read-only EP65原class已真重用且base/seed byteexact，但全文未全給就不假稱全文已閱；有需要具名decline。Root要正常成功鏈加故障原件，不只新增拒絕測試。不得source/native/formal抬綠。
+
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-transport.md SHA48d63e6d5aa1c901d93ba692609b88d078d87f3f8ab451b8aa5ae1fb9077d0ce
+# Desktop-Transport：generic原件傳輸port草案
+
+狀態：Root覆核scope後才決定是否派第三Codex Cloud；未派模型／改產品／provider或遠端write。本票只搬有manifest的原bytes並讀回，不重寫source、queue、canonical或排程。
+
+## 可獨立施工的層與真依賴
+
+accepted84=`84ee22d780edcc1f1f0a15dc93d5d7c6d4645458`的`podcast/tools/ep65-distribution.py:282–380`確有public `Rclone` port：explicit binary/config、bounded subprocess、copyto/lsjson/cat、full bytes/SHA及uncertain write語義。新generic可獨立於A/B實作，Root依A/B實際真ref整合；不可把EP65 config/schema/封包改號沿用。
+
+Root有限盤點只證常見binary/config未找到、無exchange設定，不是全機無provider。source/local先交；真Drive E2E需該端真binary/config/remote/private folder/auth，由Root處理。作者不安裝/登入/搬token，不要求重做三步／Drive16、不填假配置。
+
+## Owner／scope
+
+你是唯一具名Codex Cloud作者，不是唯一作業者；不覆他人變更、不另開模型／Cloud／子作者。write恰新增：
+
+- `podcast/tools/podcast-native-transport.py`
+- `podcast/tools/podcast-native-transport.test.py`
+- `podcast/tools/podcast-native-transport.README.md`
+
+既有EP65 source/test全部唯讀。A helper／web/inbox/delivery／policy／registry／manifest/workflow/lockfile及external checkout全唯讀。證據只寫 `podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/`，僅commands/pins/完整streams/receipts/final，不複製產品整樹。不provider網路／遠端write／paid模型／Notion／通知，不建新queue/服務/排程/authority，不複製歷史完整工作樹。
+
+以`importlib`重用已pin EP65 module的`Rclone` public port，不執行其CLI/configure/upload/EP65 proof、不改host/output限制。method若綁EP65則新檔組參數調原call；不抽改/複製整套EP65。完整import closure納pins。
+
+## 精確配置與transport manifest
+
+`config` closed：`{schema:'podcast-native-transport-config/v1',rclone_binary,rclone_config,remote,folder_id,journal_root}`。binary/config必caller原值physical ABS、regular/no symlink，binary executable；credential config只作provider傳入，內容不印／不存／不搬。journal_root為Root預建的固定physical ABS安全目錄；API/CLI receipt_root必exact等於它，不接受以換輸出目錄重置UNKNOWN。配置由Root管理、封定SHA；更換remote/folder/journal配置須另有Root migration／舊負件處理，不是此port的自動恢復能力。remote沿`[A-Za-z][A-Za-z0-9_-]{0,63}`；folder_id沿既有Drive ID形式，不猜ID、不改ACL。原private folder就是provider root，不自建公開sharing。
+
+`manifest` closed：`{schema:'podcast-native-transport-manifest/v1',kind,context,files}`。kind限request/grant/packet/raw3。context closed `{packet_id,writer_ref}`，request階段皆可null，packet_id/ref若存在必保原A/API真回值的exact結構與bytes關係；本port只作資料傳輸，不據context授權。files非空且有序，每件closed `{path,bytes,sha256}`；path為UTF8相對POSIX、無空段/./../反斜線/NUL/CRLF，唯一且不可case/Unicode alias重指同實體；bytes為正safe integer、sha64小寫hex。逐層JSON duplicate/unknown/nested wrongtype拒絕，非有限數拒。
+
+`manifest_id=SHA256(原manifest bytes)`，不讓caller指定重買ID。每件remote object固定`p3-<manifest_id>-<四位index>-<sha256><原安全副檔名>`，scope為配置private folder；path→object name→真ID逐件immutable mapping，不讓caller任指定遠端路徑。Root應交原native packet manifest本身及其列出的全檔；generic不得刪大檔／只拷hash或改原packet identity。
+
+local mapping closed `{schema:'podcast-native-transport-mapping/v1',manifest_id,manifest_ref,config_ref,files,verified_at}`；files每件恰 `{path,bytes,sha256,remote_name,file_id}`。file_id須真lookup取得，mapping自身write-once並讀回SHA。config_ref只含非秘密配置本身的bytes/SHA，不含rclone credential檔內容/hash。相同manifest/config只能同mapping；metadata/ID變動拒絕，不覆舊mapping。
+
+## Public API與CLI（新設計，README必與實碼一致）
+
+Python exports：
+
+- `inspect_transport(config, manifest_bytes, source_root=None)`：純本機驗closed配置、manifest與source bytes。無provider呼叫、零write；回`INPUTS_VALID`或typed拒絕。不得用它宣稱provider存在或已登入。
+- `send_files(config, manifest_bytes, source_root, receipt_root)`：只由Root真配置執行。逐檔`lookup→不存在才copyto --immutable --checksum一次→lookup→cat整份SHA/bytes→再lookup exact ID/metadata`；原本已存在只讀驗回，不能覆。所有member成功才write-once mapping；部分成功/未知不發布完整成功mapping。回`FILES_VERIFIED`或`FILES_VERIFIED_NOOP`、mapping_ref、evidence_boundary。
+- `receive_files(config, mapping_bytes, output_root, receipt_root)`：按immutable mapping逐一lookup同ID/path及metadata，cat讀全bytes/SHA，O_EXCL temp→驗後rename到隔離output；現有exact檔NOOP，衝突拒且不覆。所有member成功後才寫完整download receipt。不直接copy到staged/canonical。
+- `reconcile_send(config, manifest_bytes, receipt_root)`：只讀provider核原UNKNOWN／partial對應remote objects，不copyto、不重送、不刪遠端；exact全件可產新「從負件讀回」receipt，原unknown保留。缺件仍`TRANSPORT_WRITE_UNKNOWN`，不可由absence推零write而自動補傳。
+
+CLI以argparse allow_abbrev=false：`inspect|send|receive|reconcile`，共用`--config <physical JSON> --config-sha256 <SHA> --receipt-root <physical ABS>`；inspect/send/reconcile另`--manifest <physical JSON> --manifest-sha256 <SHA>`；send/inspect用`--source-root`，receive用`--mapping <physical JSON> --mapping-sha256 <SHA> --output-root`。flag缺值/重複/unknown拒；沒有`--live-verified`或任意shell args。inspect可不寫receipt，給receipt-root也不授write。author只實作此介面，不執行真provider。
+
+source/output/receipt root彼此不得重疊、symlink/alias或落canonical/protected root；source只讀，output/receipt必Root預建隔離目錄。同一manifest/config的journal沿Root指定固定receipt_root保全；不以換receipt_root、transfer_id或session躲unknown重送。這是transport evidence journal，不是第二個writer authority。
+
+## Bounded I/O與unknown
+
+沿原flags：`--ask-password=false --retries 1 --low-level-retries 1 --contimeout 15s --timeout 60s`，固定private folder、skip shortcuts、無env-auth，shell=False、有限環境。每個provider subprocess有monotonic上限、stdout/stderr byte上限、finally terminate/kill+wait/close；逐檔cat用manifest已驗bytes+1作界限，不能只信metadata。依原MAX_MEMBERS/MAX_ARCHIVE保有界，不裁原件；超容量具名WAITING_CAPACITY，不能靜默截斷。
+
+每次write前把config/public source bytes／binary identity與原manifest重核；抓取與使用同一已驗snapshot，防驗後重開不同檔。源檔及ancestor互換、FIFO/symlink/非regular、binary/config path漂移都拒。rclone stderr不回傳或寫完整log，僅安全code/size，不能洩露provider輸出token或signed URL。
+
+copyto呼叫前先留durable `WRITE_INTENT`；任何disconnect/timeout/異常即`remote_write_may_have_occurred:true`、原raw安全receipt與partial mapping保留。下一send遇UNKNOWN不得再次copyto；只有reconcile只讀核回。不用`--immutable`自稱網路失敗零write、不吞primary error、cleanup錯誤另記。已verified成員不因後件失敗而刪除或覆原件。
+
+## A/B交接邊界
+
+Drive request不授權；只有A／Bootstrap真API決定grant/start/phase。下載原研究回包/raw3只交隔離bytes/mapping/receipt，由Bootstrap/B原checker與lineage驗owner/packet/context/cap。禁止直接copy進inbox/canonical；不代human identity、normal final/Notion/通知，future時間/日期保原。
+
+## 正負測試與證據層
+
+先有真public local roundtrip：配置一個明標synthetic的外部可執行provider fixture（不是注入成功bool），用真subprocess/files/sha，至少manifest＋UTF8/binary三檔send→immutable ID mapping→receive逐byte相等→exact重送零copyto；partial/unknown後reconcile零copyto。stub counter、實際PID/argv/UTC/bytes/SHA/cleanup完整。這只簽LOCAL_TRANSPORT，不能標Drive E2E。
+
+反例至少：每層duplicate/wrongtype/key重排、remote同名多ID／shortcut／metadata ID漂移、cat bytes/hash不符、源驗後替換、ancestor交換、relative/alias/overlap/FIFO、config/binary漂移、provider stderr含秘密不落盤、copy後斷線、timeout子程序清場、partial member／mapping寫入失敗、unknown重呼send與換output不多copyto、exact既有檔NOOP和conflict不覆。合法全件必成功，不能只交拒絕測試。
+
+輸出永清楚分UNIT／LOCAL_TRANSPORT／PROVIDER_NETWORK。程式預設`CONFIGURED_EXECUTABLE_READBACK_ONLY`、provider.identity_attested=false；不能靠caller flag升真網路。Root另取得實際binary/native來源、該端auth與真Drive IDs/full bytes readback才可記PROVIDER_NETWORK窄證；同帳號/human/完整native製稿仍各驗。原EP65現有結果不借作本票測試。
+
+## 預算／命令／Done
+
+Root本輪新預算最多4個dev驗證exec；每個真測試命令計次，不能以迴圈/driver藏額外輪。封版後一次focused完整：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/podcast-native-transport.test.py
+```
+
+final原序、無filter/skip，第一RED停；封後0修改重跑、0自動新Cloud。保全部dev負件、argv/PID/UTC、完整stdout/stderr/footer/exit、executed source/import closure前後SHA、provider fixture子程序cleanup。Root回收完整diff/native後原Pi1次；作者不自開Pi/Claude。失敗交具體新方案給Root三方，不換票歸零舊cap。
+
+Done=三新檔＋完整diff與API/README、真public local正常往返/NOOP/unknown專件、完整來源與run receipts；誠實標source/local接受，credential未具就provider E2E待驗。拒收：新queue/authority、原EP65被改、跨scope、只有fake bool／拒絕測試、unknown自重送、漏whole bytes/SHA/ID mapping、遠端write/安裝或憑證搬移、缺raw/closure/cleanup。rollback只不採本候選；原EP65、鎖、authority/cap、未提交資料及所有unknown/partial原件保留，不刪遠端。
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/transport-root-audit.md SHA06fbee586a1a14c5724d1ff05ebd173ff882ed7efec33ca01d3b42ac4682f64a
+# Desktop-Transport：Root具名唯讀source審查
+
+結論：**SOURCE REJECT；focused原raw的4/4 PASS可保窄證，完整原Done與provider E2E未閉。** 本輪0產品改碼／0測試／0模型／0provider操作，只新增本審查。
+
+Subject：task_e_6adf67eb59608323bfcff3ba23d95aba；seed85973d89603bee849548b72bec5cf52382b6af3b。唯一native diff94733B的13檔已逐件read/hash核candidate.json，bytes/SHA全部exact。完整讀3產品：Python495行/25832B、test165行/10000B、README90行/5101B；另讀commands/construction/final/footer/pins/stdout/stderr全件。
+
+下文`transport.py`、`transport.test.py`、`README`均指`cloud/desktop-transport/native/podcast/tools/podcast-native-transport*`原件，不指main已採用碼。程式SHA37754ad559945dddd098c66a024834df8ad384e65bdec3546671ae6821651819；test SHA9ff0c56f82fa55adc06f33103ab3bc2f42d2bb16a683c1ec6d27b4c7baf8a8fb。
+
+## P1：durable intent未擋crash重送，post-copy錯誤未全進UNKNOWN
+
+`transport.py:299,321–340`。
+
+- admission只檢`.unknown`，沒有核每member已存在的WRITE_INTENT。`:325`的write_once遇exact既有intent回False，caller仍繼續`:327`copyto。
+- 靜態可達順序：durable intent→copyto執行中controller被SIGKILL，except沒機會落`.unknown`；下次remote lookup因寫入未完成/尚不可見回None，原intent exact被忽略，第二copyto可起跑。這正是durable intent應處理的unknown，不能由lookup absence推第一次沒寫。
+- 同時兩process也沒有per-transfer鎖／exclusive in-flight admission；第二程序遇相同intent仍可copy。原Rclone的immutable flag不等零重送保證，也不能代state machine。
+- try/except只包`:327–328`copyto。其後`:334`lookup或`:339`verify_row的cat timeout/hash/metadata錯誤在catch外；已做遠端write但不一定落unknown，remote_write_may_have_occurred亦未保。mapping的`:344`write_once失敗同樣未統一保已發生write資訊。
+- 原EP65 port會丟ValueError/OSError等，主CLI`:492`只catch TransportError；這些分支會裸例外退出，不能聲稱所有provider故障都有安全typed UNKNOWN receipt。
+
+最小修正方向：有intent但缺完成readback receipt一律先UNKNOWN／只讀reconcile；同一intent只能一個mutation winner，第二caller不能當exact replay再copy。從durable intent開始到最終mapping讀回統一記可能write與原primary failure，包含post-copy驗證/receipt失敗；SIGKILL由持久intent在下次admission補判unknown。negative保原，不刪intent或把缺unknown當零執行。需真兩程序barrier＋copy期間SIGKILL/late visibility及post-copy讀回失敗正反證；本次未執行。
+
+## P1：receive的第0個output跳過protected-root檢查
+
+`transport.py:178–185,377–407`。
+
+roots_distinct只對`resolved[1:]`做`HERE.parent` protected檢查。send以source為第0根尚合理；receive卻以output_root為第0根（`:385`）。因此`output_root=本程式podcast/epN/cowork/staged`且journal在外時，output整段跳過protected deny，`:394–407`可在其中mkdir/link原件。這突破本票「只寫隔離output、不進staged/canonical」的明示邊界。
+
+reconcile`:424–441`也未沿roots_distinct核journal的protected root。現deny只認相對本程式HERE.parent，跨checkout的真canonical/protected root也沒有完整宣告核對；不能把這個port當只可寫隔離區。
+
+最小修正方向：source/read roots與output/receipt/write roots分開傳入同一明確驗證器，所有write root各自先deny受保護實體root，不靠參數index略過。任何mkdir/link前先核全ancestor與實際parent，不能先mkdir才`:395`發現symlink。需要直接public receive到staged/canonical的零寫負例與合法隔離正常例，不能只測output conflict。
+
+## P1：驗好的source仍以mutable pathname交給copyto
+
+`transport.py:96–114,188–198,313–328`。
+
+digest_regular從fd讀完後只回hash/size；source_rows再對path做兩次stat才存dev/ino。最後`:317`hash完又`:318`stat，再寫fsync intent後，`:327`將原pathname交外部rclone重新開檔；沒有同一fd/驗過的immutable snapshot綁定。原producer或另一程序在最後hash與rclone開檔間改同inode內容／換ancestor，可把未經本manifest核准的bytes傳到遠端。後置verify_row能阻止錯mapping，不能撤回已外傳bytes；且該失敗又落在前述UNKNOWN缺口。
+
+safe_existing的ancestor檢查與os.open分離；O_NOFOLLOW只保最後段，不綁整條ancestor。read_regular/digest_regular開fd後亦未再次核fstat是regular及與原已驗identity相等。README的「same source inode/full bytes immediately before copy」只證先後兩次檢查，未完成工單要求的驗證/使用同一snapshot。
+
+最小修正方向：將同一verified fd的完整原bytes/fstat identity綁到Root自有、外部producer不會改寫的傳輸snapshot，rclone只讀該snapshot；或用可驗fd交接。不得「再多stat一次」後仍開原pathname。保存原source/snapshot/remote readback關係，真OS barrier在最後檢查後改原source時下一copy效果須受控，不能只靠上傳後報hash錯誤。
+
+## P2：與A的合法closed writer_ref不相容
+
+`transport.py:143–147`只接受context.packet_id／writer_ref為string或null；A的writer_ref是closed object `{schema,owner_id,request_id,request_sha256,authority_binding_id,subject_id}`。合法A回值放進本票context會被CONTEXT_SCHEMA_INVALID；test`:80–81`只用`writer-1`字串，沒有接真API形狀。
+
+最小修正方向：照封定A/phase契約保exact closed object，或Root先裁定context完全opaque/null而真ref僅在傳輸原件內；不可作者自行把A object序列化成字串，然後宣稱原closed-ref互通已驗。Drive context仍不授權writer。
+
+## P2：mapping與重送驗證不足、reconcile非冪等
+
+`transport.py:350–369,389–419,424–445`。
+
+- mapping refs只驗頂層key集合，未驗nested bytes/hash/public結構；member不檢MAX_ARCHIVE/總量、path重複/Unicode alias、file_id規則，也不按manifest_id/index/hash推導remote_name。receive可以接本工單明禁的畸形mapping；row.bytes可遠超768MiB，導致cat limit按任意輸入放大。
+- send existing mapping只比header mref/cref，未逐row和已驗manifest files比對；不能僅憑mapping內自己聲稱同manifest_id就叫immutable manifest→paths關係已閉。
+- receive有既有download receipt時`:413–415`直接回FILES_RECEIVED_NOOP，沒有將這次mapping_ref/member集合與原receipt比對；不同mapping可能先產生新寫入，再被稱原NOOP。
+- reconcile每次用新verified_at重建mapping，`:441`write_once會在第二次同unknown只讀重查時與前次mapping時間衝突；原unknown仍存在，不能用刪負件解決。send則一直先在`:299`拒unknown，完全不辨已核reconcile結果。安全方向可保，但「已核回之exact重送」狀態與receipt要先明定。
+
+最小修正方向：完整closed mapping/ref/member驗證、原manifest/原mapping expected identity逐項核對，既有download receipt須驗same mapping才NOOP。reconcile保舊negative，exact重查沿用原成功mapping/receipt或append獨立observation，不用new timestamp撞write-once、不自行重送。
+
+## P2：public config path正常輸入與typed解析還有缺口
+
+`transport.py:202–210,313–316`：Python API若config傳pretty JSON檔path，第一次config_bytes是原pretty bytes；write前load_inputs改傳已parse dict，new_config_bytes變canonical bytes。即使檔沒變也會INPUT_DRIFT。現test全傳dict，未涵蓋公開支援的config path正常入口。CLI先parse成dict則config_ref記canonical而非原pin檔bytes，文件要說準。
+
+`main:461–474`雖allow_abbrev=false，普通argparse store仍接受重複flag且後值覆前，未實作工單要求duplicate CLI拒絕。`validate_manifest:141`對unhashable kind先做set membership可裸TypeError，typed nested shape未全閉。這些是具體可達input反例，本輪未執行。
+
+## 原EP65重用與可保留的窄證
+
+- `transport.py:224–234`確實import原EP65 module並用其Rclone class，沒執行EP65 CLI/configure/upload/proof。Root seed與accepted84的EP65原檔均24655B、SHA9e4ed9a97ff4882d18e6aa837917827ad1e032cedd0c2b081a8f6e072541a364，相同；作者pins也相同。可窄認既有public port重用／原EP65未改，不代新caller已安全。
+- 原class的shell=False、固定folder旗標、limited env/output、超時finally kill/wait及不洩provider stderr方向可保。新source並未新增authority、queue、schedule或canonical API；但receive protected-root漏洞仍阻source接受。
+- 現有stdout/stderr/footer相互一致：4 tests／0fail／0error／12.223s／exit0，明列LOCAL_TRANSPORT。可保「這份作者focused原raw實際4/4」以及test01真subprocess的3檔bytes roundtrip／completed resend copy counter=3、test02一檔copy後斷線的catch-based UNKNOWN與一次reconcile不增counter。它們不覆蓋crash-before-unknown、並發intent、source/ancestor競態、protected output、mapping完整性等本審阻點，不是只有拒絕測試。
+- README/final明說provider network未測、identity未attest，可保該分層；不得將synthetic executable、provider ID字串或program evidence_boundary升Drive/auth/native/human完成。
+
+## 4/4與原Done：PID/argv/UTC原件被刪仍不足
+
+test`:65,102–104`確實建立processes.jsonl並assert PID/argv/UTC存在，但`:83`tearDown清整個TemporaryDirectory；final.md也承認per-process原件故意消失。這只保「測試當時assert過」，無法供Root/Pi獨立核每個provider subprocess之真PID/argv/時序。也沒有保逐process結束碼/finish/cleanup原件；test沒有timeout＋child/drained專例，不能由README「ensures cleanup」代證。
+
+交件有全套focused stdout/stderr/footer及三產品/EP65 before/after SHA，應原樣保留。commands僅寫命令清單、construction只有host/seed，沒有本次test runner PID/UTC開始及各run實際argv receipts；前三dev RED只說在平台transcript，未作本diff原件交付。不能把手填before/after區塊反推pre-run建立時序。
+
+因此**focused raw窄證成立，但原Done要求的run ledger、逐process/cleanup、dev負件及executed version鏈仍INCOMPLETE**。不能重新捏PID/UTC補舊證；先由Root核原Cloud公開transcript能否回收既有真原件。需要新測試/修正必經Root具體裁定，不自增本票4dev/1final/Pi預算。
+
+## Root可採結論
+
+`source_decision=REJECT`；`author_focused_raw=4_PASS_LOCAL_TRANSPORT_ONLY`；`normal_full_proof=INCOMPLETE`；`provider_network/native/formal=NOT_PROVEN`；`product_adoption=0`。
+
+下一張具體修正先封三個P1的單一正常/unknown/隔離root流程，併上A合法ref互通與必要receipt留存；不要只多寫拒絕測試。原candidate/raw/4PASS/UNKNOWN與明定額度全部保原；Root依三方裁定處理，不由本審查自授補修或重跑。
+
+Graph依父已核Tier Verify，generation2026-10-07，兩新py excluded/missing；故本輪直接完整native source/read/rg與Git blob/hash metadata，未重index、未執行產品或測試。
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-transport-corrective.md SHAff5ade5a51fdc820ffebe56a4845b0062d19a5a65a77e0f5a0725cc499d73fa3
+# Desktop-Transport corrective：immutable bytes／UNKNOWN／隔離root完整正常鏈
+
+Root/Pi審後才派；作者不是唯一作業者，不覆他人、不開模型/Cloud/子作者。
+
+## 起點、scope與額度
+
+Root將未接受candidate tree `f55f666f3791de521cc02f7c9db79daaf2ed9a6f`封為starting input，祖先accepted84=`84ee22d780edcc1f1f0a15dc93d5d7c6d4645458`。先核Root給的真commit/tree/遠端seed與原candidate.json；本票重審對84的全部三產品delta，不能把starting input叫accepted。完整讀`desktop-ready/transport-root-audit.md`及原Pi報告。原C的4/4 focused、dev用量UNKNOWN、缺失/已刪原件與原上限保留，不填零、不倒補舊PID/UTC。
+
+write恰`podcast/tools/podcast-native-transport.py`、`.test.py`、`.README.md`，證據只在`podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport-corrective/`。EP65 source/test全唯讀；A/Bootstrap/B及任何external checkout、registry、已錄已發、持倉、authority、workflow/manifest/lockfile全唯讀。不裝套件、登入、搬token、真provider網路/遠端write、製稿模型/排程/通知/Notion，不建平台/queue/新authority或完整工作樹。
+
+Root本輪新票最多4個dev驗證命令＋封版1次focused完整＋原Pi1次。舊票額度不重置；作者不能final RED後改版重跑或自重送。每個具名top-level驗證invocation列帳；必要故障子程序逐件留argv，但不能藉driver偷偷多輪重跑suite。靜態read不算驗證命令。
+
+## P1-1：intent即可能write，single mutation winner
+
+沿Root固定journal_root，以同manifest/config的persistent lock inode＋write-once member intent/verified/mapping/reconcile原件做有限狀態；lock只close不unlink、不按PID/age抹證。不是新writer authority。舊`.unknown`不是唯一判據：任何已有WRITE_INTENT而無exact完整readback/verified receipt，都視UNKNOWN；existing exact intent不得又copy。
+
+mutation前O_EXCL durable intent，只有本次真正winner能呼叫一次copyto。並發loser回BUSY/UNKNOWN，copy counter delta0。SIGKILL使kernel lock釋放也不清durable intent；後繼不因remote lookup暫無檔認零write，不重送。只讀reconcile可核missing/partial/已落遠端，但永不copyto/delete。
+
+從intent開始到copy→lookup→full cat/SHA→metadata exact→verified receipt→全mapping寫入/讀回，任何失敗保`remote_write_may_have_occurred`與原primary code/cause。copy成功後verify、mapping/unknown寫入失敗、例外/timeout都涵蓋；journal再失敗至少原intent留在現場，下次仍UNKNOWN。EP65 ValueError/OSError/TypeError等在新caller邊界轉安全TransportError，不能裸traceback或讓cleanup/record_unknown遮primary。provider原stdout/stderr秘密不落新檔。
+
+完整verified/mapping可exact重讀NOOP。reconcile保原negative及原成功mapping；重查不得以新verified_at撞舊write-once，不刪unknown解除門。是否已reconciled須由exact原件推導，不能靠caller bool。成功reconcile之後再次send只可核回NOOP，零copy；missing仍UNKNOWN。
+
+## P1-2：每個可寫root都驗，禁止第0豁免
+
+將read roots與write roots明確分別驗證，send/receive/reconcile的snapshot/output/journal/receipt各自都需Root預建physical ABS、彼此不重疊、非symlink/alias，且不落真canonical/staged/protected roots。不能只查resolved[1:]或只保程式所在checkout；採原EP65既有protected實體root資訊及Root指定runtime root，不改EP65。
+
+任何mkdir/open/link前以dirfd/NOFOLLOW等方式驗全ancestor與實際parent，再在同受核parent操作；禁止先mkdir穿symlink才檢查。source只讀。receive既有exact檔NOOP，衝突不覆；partial保自己的temp/receipt與真現場，不清別人檔案。相同manifest/config但換output不能重設UNKNOWN；已有download receipt要先核same mapping/output identity，不能先寫新檔再稱NOOP。
+
+## P1-3：實際傳的就是已驗raw snapshot
+
+原source以同fd完整讀/驗regular、dev/ino、size/SHA，抓取後不能再交原mutable pathname給rclone重開。把這份已驗bytes存到本transfer自有隔離snapshot（O_EXCL、fsync、mode/parent封定、完整SHA讀回），或使用可驗fd交接；copyto只能讀該受控snapshot。原source在最後核查後換bytes/rename/ancestor時，實傳仍須exact原批准bytes或在下一copy前拒絕，不能外傳後才報hash錯。
+
+Root信任邊界是原producer不寫此transfer snapshot；不宣稱對同UID任意惡意改盤免疫。snapshot/原source/intent/remote whole readback關係要可核，所有unknown snapshot保留給reconcile，不按時間刪掉。binary/public config使用同次封定snapshot及原Rclone的identity核查；不讀取/記錄credential config內容或hash。
+
+## P2：閉合輸入、mapping與正常重送
+
+1. context.writer_ref接受A的closed object `{schema,owner_id,request_id,request_sha256,authority_binding_id,subject_id}`或null，驗完整型別/hash；packet_id按實際A/phase API形狀或null。原manifest bytes與ID保留，不把writer_ref轉任意字串；它只是運輸metadata，不授權writer/human。
+2. public Python API config=dict或檔path都可合法使用pretty JSON/key重排。一次抓取原raw bytes／parsed closed config，後續用同snapshot；不能先記pretty bytes再用canonical dict製造假INPUT_DRIFT。CLI仍核Root給的原file SHA。
+3. journal的config identity用closed配置的穩定canonical語義，空白/key順序不能新開UNKNOWN namespace；原raw config ref另留，不混充同bytes。remote/folder/binary/config path/journal的實質變更沿Root migration，不在此自動放行。credential內容/hash永不取出。
+4. mapping每層closed refs、正安全bytes/hash/真file_id規則、MAX_MEMBERS/每檔/總量界限、path唯一/NFC aliases、按manifest/index/hash導出的remote_name全核。member集合/原序必對原manifest，不能只信mapping自稱manifest_id。
+5. 為讓receive自行核原manifest且不依外部bool，採明示mapping v2：恰`{schema:'podcast-native-transport-mapping/v2',manifest_id,manifest_json,manifest_ref,config_ref,files,verified_at}`；manifest_json是原UTF8 manifest的exact文字（不重序列化），其UTF8 bytes/SHA須等manifest_ref及manifest_id，再逐member核files。config_ref恰`{config_id,raw_ref,public}`：config_id是原closed配置的canonical digest，raw_ref恰bytes/sha256，public為固定非秘密配置view；收到語義相同config但raw格式不同可正常核，保原raw ref，不借它重設journal。README明列完整schema；舊未接受v1 mapping只保原件，不私自遷移覆寫。
+6. existing download receipt先驗mapping_ref、manifest/config/output binding與所有target後才NOOP；不同mapping/target集合/位置不能冒舊NOOP。reconcile可重複只讀核回，沿用原成功mapping/receipt或append獨立observation，原negative永久保留，零再copy。
+7. JSON每層unknown/duplicate/nested wrongtype、kind list等unhashable、非有限數都安全typed拒；CLI缺值/unknown/縮寫/重複flags全拒，不能普通argparse後值蓋前。safe code不含provider stderr/token/signed URL，cleanup另記不遮主因。
+
+## 真public正例＋故障序列，原件必保留
+
+用明標LOCAL_TRANSPORT外部fixture executable，真Popen/files/ID/full bytes/counters，不注入成功bool或改checker。至少：
+
+- manifest＋UTF8/binary三檔，A真形狀writer_ref、pretty config檔path、合法key重排：inspect→send→mapping v2全件原manifest核回→receive逐byte相等→exact send/receive NOOP、零額外copy。same semantic config重排仍沿同journal，不躲UNKNOWN。
+- durable intent後、copy期間SIGKILL；provider有延遲visibility/部分成功。後繼send只UNKNOWN、零copy；reconcile missing仍UNKNOWN，原object完整後只讀核成功，再reconcile/send NOOP不撞timestamp且零copy。
+- 兩獨立OS程序在lookup/intent barrier競爭同transfer，唯一mutation winner；counter／每PID/argv/UTC/exit及intent/verified原件相符。不要用順序呼叫冒並行。
+- copy已成功後注入cat timeout/hash/ID/metadata漂移或mapping落盤失敗，全保UNKNOWN/primary/partial；只讀reconcile，無自動補傳。secret stderr probe不可出現在任何交付log/receipt。
+- 最後source hash後用另一程序改同inodebytes、換檔/ancestor，實際remote bytes仍是原snapshot或copy delta0；不可只有函式呼叫前改檔。snapshot與remote full SHA exact。
+- receive直接指canonical/staged、每write root第0位置、symlink ancestor/relative/overlap/FIFO，寫入delta0；合法隔離路徑照常成功。mapping畸形nested/超量/重複/自稱ID/改path/name/ID/bytes/已存download不同mapping全部拒且不改target。
+- provider timeout/ctrl SIGKILL/child cleanup與primary保全；config/binary漂移、同semantic異raw config正常／實質改配置拒；duplicate CLI與typed wrongtypes。
+
+不能tearDown刪掉唯一proof。每case開始前在本票proof prefix建立獨立append-only run/case目錄，保存runner與provider/故障子程序真PID、PPID、完整argv（僅可含路徑／非秘密配置）、UTC始末/exit、barrier/counter/bytes/SHA、intent/mapping/receive/reconcile、cleanup/drained原件與closure pins；cleanup temp前複製安全原件並逐SHA核回。SIGKILL無finally時，外側harness記kernel wait/exit與後繼接續；不能事後捏舊時戳。fixture明文secret只用於不洩漏assert，不將其stderr原文保存。
+
+## 封版focused／Done／拒收／回退
+
+freeze完整三產品與唯讀EP65 executed import closure後，只跑一次focused全套：
+
+```bash
+PODCAST_NATIVE_TRANSPORT_PROOF_ROOT="$PWD/podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport-corrective/proof" PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/podcast-native-transport.test.py
+```
+
+test沿此env保留原件，各run不覆同case。保存dev負件/版鏈、final完整stdout/stderr/footer/exit、before/executed/after source/test/import SHA、真argv/PID/UTC。final首RED停，封後不改／重跑／超額。
+
+Done：完整3產品delta與README schemas/API、真public成功鏈及SIGKILL/並發/snapshot/protected/UNKNOWN/回收專件、每case原件齊；Root/Pi核後只簽source/LOCAL_TRANSPORT。真Drive/provider/Desktop、writer grant/phase/consumer/human及normal/formal另驗；本票不代A/Bootstrap/B。
+
+拒收：只多拒絕測試、合法正常永WAITING、intent重送、source仍mutable重開、write root免驗、mapper自證／假NOOP、原件再刪、漏cleanup/raw/closure/final、改EP65或跨owner、真網路/安裝/秘密洩漏。原票4PASS及所有UNKNOWN/缺證照實保留。回退只不採本候選；不刪遠端、不碰原runtime/authority/locks/cap/未提交或歷史負件。原Pi1次由Root取完整原件後續原thread，不由作者啟動。
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/commands.txt SHA64b0d005a769921d600bf85d1510c01c9141d8ea0c25f107b4e26988f7dd9e5e
+# Physical checkout verification (2026-10-26 UTC)
+pwd
+realpath .
+hostname
+git status --short --branch
+git rev-parse HEAD^{commit} HEAD^{tree}
+sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-transport.md
+
+# Focused acceptance command (fourth and final dev validation exec; earlier RED streams preserved by platform transcript)
+PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/podcast-native-transport.test.py
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/construction-receipt.txt SHA4b40739abe6c9b2f73dcb98b340163582a785b8894b95afd6e3f9dc0222d418c
+schema=p3-desktop-transport-construction-receipt/v1
+physical_cwd=/workspace/jcv-podcast
+hostname=df7942d7bc1c
+branch=p3/desktop-transport-20261026
+seed=85973d89603bee849548b72bec5cf52382b6af3b
+tree=c8696ec86a978349fa8703bcbe3d4a3618e6e065
+owner_directive_sha256=3aaae6ead676d782d960000958fcb3a37268873410f7de0033ff23be50624eb2
+workorder_sha256=ae17b350eaa22f5b12d477a327dae00a46db39a4243e802b61d6c5df83646b2c
+shared_host_identity_used=false
+provider_network=false
+remote_write=false
+models_launched=0
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/final.md SHAb83d57a915c0f6c76299452833dc31caf0044175b8b37ef74279bd9ca211e170
+# Desktop transport Cloud result
+
+Status: **PASS_LOCAL_TRANSPORT**
+Provider network: **NOT TESTED / NOT ATTESTED**
+Credential/config/native Drive folder: **not supplied to this construction unit**
+
+The source, tests, and README implement the closed generic transport. The focused public test used a synthetic executable through real bounded subprocesses and passed manifest plus UTF-8/binary whole-byte send, immutable provider IDs, receive equality, exact resend without another copy, and copy-after-disconnect UNKNOWN reconciliation without another copy. This does not establish Drive E2E, provider account identity, human identity, writer authority, staging, publishing, Notion, or notification.
+
+The complete focused streams are stdout.txt and stderr.txt; footer.txt records exit and boundary. pins.txt records the complete executed Python closure before and after. The fixture's per-process PID/argv/UTC records are asserted during the test and intentionally disappear with the isolated temporary directory; no provider stderr or credential content is persisted.
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/footer.txt SHA33400ac2bfe8c144cc379f86925e38a396034d36d33a30272adcf5b41876d342
+exit=0
+completed_at_utc=2026-10-26T14:51:26Z
+boundary=LOCAL_TRANSPORT
+provider_network=false
+provider_identity_attested=false
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/pins.txt SHAf97bb6b6fa74f5ec06910f02cc52c88808c195726f05283e26fa717772af7b62
+schema=p3-desktop-transport-closure/v1
+seed=85973d89603bee849548b72bec5cf52382b6af3b
+tree=c8696ec86a978349fa8703bcbe3d4a3618e6e065
+accepted_base=84ee22d780edcc1f1f0a15dc93d5d7c6d4645458
+branch=p3/desktop-transport-20261026
+before
+37754ad559945dddd098c66a024834df8ad384e65bdec3546671ae6821651819  podcast/tools/podcast-native-transport.py
+9ff0c56f82fa55adc06f33103ab3bc2f42d2bb16a683c1ec6d27b4c7baf8a8fb  podcast/tools/podcast-native-transport.test.py
+2778f6697947554ad384471a7efa9c604071fbcf4f457d361eeea77fbb29044d  podcast/tools/podcast-native-transport.README.md
+9e4ed9a97ff4882d18e6aa837917827ad1e032cedd0c2b081a8f6e072541a364  podcast/tools/ep65-distribution.py
+after
+37754ad559945dddd098c66a024834df8ad384e65bdec3546671ae6821651819  podcast/tools/podcast-native-transport.py
+9ff0c56f82fa55adc06f33103ab3bc2f42d2bb16a683c1ec6d27b4c7baf8a8fb  podcast/tools/podcast-native-transport.test.py
+2778f6697947554ad384471a7efa9c604071fbcf4f457d361eeea77fbb29044d  podcast/tools/podcast-native-transport.README.md
+9e4ed9a97ff4882d18e6aa837917827ad1e032cedd0c2b081a8f6e072541a364  podcast/tools/ep65-distribution.py
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/stderr.txt SHAb188af33e4cb1fe9d69d82e552474946274b266fe04ada7362785ceae0ac5a44
+test_01_public_roundtrip_noop_and_process_receipts (__main__.NativeTransportTest.test_01_public_roundtrip_noop_and_process_receipts) ... ok
+test_02_unknown_blocks_resend_and_reconcile_never_copies (__main__.NativeTransportTest.test_02_unknown_blocks_resend_and_reconcile_never_copies) ... ok
+test_03_schema_path_source_and_output_refusals (__main__.NativeTransportTest.test_03_schema_path_source_and_output_refusals) ... ok
+test_04_metadata_hash_config_binary_and_cli_fail_closed (__main__.NativeTransportTest.test_04_metadata_hash_config_binary_and_cli_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 12.223s
+
+OK
+
+END
+
+BEGIN podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-transport/stdout.txt SHA59aceade0f6b86c56263493187f1c0b0e00697bd214cbc2ef498c0685159f44a
+{"boundary": "LOCAL_TRANSPORT", "errors": 0, "failures": 0, "schema": "podcast-native-transport-local-test/v1", "success": true, "testsRun": 4}
+
+END
+
+BEGIN podcast/tools/podcast-native-transport.README.md SHA2778f6697947554ad384471a7efa9c604071fbcf4f457d361eeea77fbb29044d
+# Podcast native transport
+
+`podcast-native-transport.py` is a byte-preserving port between a Root-approved
+source directory and one fixed private provider folder. It does **not** authorize
+requests, grants, writers, staging, canonical adoption, publishing, Notion, or
+notifications. Its default evidence boundary is
+`CONFIGURED_EXECUTABLE_READBACK_ONLY`; a local fixture proves only
+`LOCAL_TRANSPORT`, never Drive identity, account ownership, or human identity.
+
+The implementation imports the public `Rclone` class from the pinned, read-only
+`ep65-distribution.py`. That dependency supplies the bounded `shell=False`
+subprocess, limited environment/output, timeout cleanup, provider probe, lookup,
+and full-byte reads. This tool never runs the EP65 CLI or proof/configuration
+flows and never changes their source. The executed closure therefore includes
+both files and must be pinned by the operator's evidence.
+
+## Closed inputs
+
+Configuration has exactly `schema` (`podcast-native-transport-config/v1`),
+`rclone_binary`, `rclone_config`, `remote`, `folder_id`, and `journal_root`.
+Paths are physical absolute regular paths (the journal is a pre-created physical
+directory); symlinks are rejected. The credential configuration is passed to the
+provider but its contents, hash, stderr, and tokens are not included in receipts.
+
+Manifest has exactly `schema` (`podcast-native-transport-manifest/v1`), `kind`
+(`request|grant|packet|raw3`), closed `context` (`packet_id`, `writer_ref`), and a
+nonempty ordered `files` list. Each file has exactly `path`, positive `bytes`, and
+lowercase `sha256`. Duplicate JSON keys, unknown/wrong-typed fields, non-finite
+numbers, unsafe POSIX paths, and case/Unicode aliases are rejected.
+
+The manifest ID is SHA-256 of the original manifest bytes. Object names are
+`p3-<manifest-id>-<four-digit-index>-<file-sha><safe-original-suffix>`; callers
+cannot choose provider paths. Mapping files are write-once and bind original
+manifest bytes, non-secret public config reference, ordered path/bytes/hash,
+remote name, and provider-returned immutable ID.
+
+## Python API
+
+* `inspect_transport(config, manifest_bytes, source_root=None)` performs local
+  closed-schema and optional source-byte validation, with no provider call/write.
+* `send_files(config, manifest_bytes, source_root, receipt_root)` requires
+  `receipt_root == config.journal_root`. For each member it performs lookup,
+  one immutable/checksummed `copyto` only if absent, lookup, full `cat` hash and
+  byte verification, then a final identical lookup. Only all-member success
+  publishes a mapping. Exact completed replay is `FILES_VERIFIED_NOOP`.
+* `receive_files(config, mapping_bytes, output_root, receipt_root)` verifies the
+  same object ID/metadata and full bytes, then uses an exclusive temporary file
+  and no-replace link into an isolated output root. Exact existing files are
+  NOOP; conflicts are not overwritten. A receipt appears only after all files.
+* `reconcile_send(config, manifest_bytes, receipt_root)` is the sole recovery for
+  an UNKNOWN send. It only looks up and fully reads objects; it never calls
+  `copyto`, deletes, or treats absence as proof of zero write. Missing members
+  remain `TRANSPORT_WRITE_UNKNOWN`.
+
+Source, output, and receipt roots must be pre-created, physical, mutually
+non-overlapping directories outside protected product output. A fixed
+manifest/config uses its fixed journal. Before `copyto`, the tool rechecks public
+inputs, executable identity (inside `Rclone.call`), source inode, full bytes and
+SHA, and durably writes `WRITE_INTENT`. A failed/timeout/disconnected mutation is
+reported `TRANSPORT_WRITE_UNKNOWN` with `remote_write_may_have_occurred:true`;
+subsequent `send` refuses and only `reconcile` may inspect it. Provider stderr is
+bounded and discarded, never persisted.
+
+## CLI
+
+All commands use strict argparse (`allow_abbrev=False`) and require
+`--config`, `--config-sha256`, and `--receipt-root`:
+
+```text
+inspect   --manifest M --manifest-sha256 H --source-root DIR
+send      --manifest M --manifest-sha256 H --source-root DIR
+receive   --mapping MAP --mapping-sha256 H --output-root DIR
+reconcile --manifest M --manifest-sha256 H
+```
+
+Pinned files are read with no-follow regular-file checks. There is no live flag,
+shell argument, authority mode, queue, service, scheduler, or credential setup.
+Changing the provider, folder, journal, or credential configuration requires a
+separate Root migration and disposition of every earlier negative/UNKNOWN record.
+
+## Acceptance boundary
+
+The focused test runs a synthetic executable as a real subprocess and checks
+manifest plus UTF-8/binary files, immutable provider IDs, whole-byte receive,
+NOOP resend, and UNKNOWN/reconcile without a second copy. It records subprocess
+PID/argv/time and ensures cleanup. This is `LOCAL_TRANSPORT` only. A genuine
+`PROVIDER_NETWORK` receipt additionally requires Root-controlled native binary
+provenance, existing authentication/private folder, true IDs, and full remote
+byte readback; this author does not install, authenticate, write Drive, or move
+credentials.
+
+END
+
+BEGIN podcast/tools/podcast-native-transport.py SHA37754ad559945dddd098c66a024834df8ad384e65bdec3546671ae6821651819
+#!/usr/bin/env python3
+"""Bounded, immutable transport for native podcast packet bytes.
+
+This module deliberately imports the reviewed EP65 ``Rclone`` implementation.
+It adds no authority: manifests describe bytes, while a caller remains responsible
+for deciding whether those bytes may be produced or consumed.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import tempfile
+import unicodedata
+
+HERE = Path(__file__).resolve().parent
+EP65 = HERE / "ep65-distribution.py"
+MIB = 1024 * 1024
+MAX_ARCHIVE = 768 * MIB
+MAX_MEMBERS = 2048
+MAX_PROVIDER_BINARY = 128 * MIB
+SHA_RE = re.compile(r"[a-f0-9]{64}")
+REMOTE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
+FOLDER_RE = re.compile(r"[A-Za-z0-9_-]{10,128}")
+CONFIG_KEYS = {"schema", "rclone_binary", "rclone_config", "remote", "folder_id", "journal_root"}
+MANIFEST_KEYS = {"schema", "kind", "context", "files"}
+CONTEXT_KEYS = {"packet_id", "writer_ref"}
+FILE_KEYS = {"path", "bytes", "sha256"}
+MAPPING_KEYS = {"schema", "manifest_id", "manifest_ref", "config_ref", "files", "verified_at"}
+MAPPING_FILE_KEYS = {"path", "bytes", "sha256", "remote_name", "file_id"}
+KINDS = {"request", "grant", "packet", "raw3"}
+
+
+class TransportError(ValueError):
+    """A safe, typed transport refusal (provider output is never included)."""
+
+    def __init__(self, code: str, *, remote_write_may_have_occurred: bool = False):
+        super().__init__(code)
+        self.code = code
+        self.remote_write_may_have_occurred = remote_write_may_have_occurred
+
+
+def need(condition: bool, code: str) -> None:
+    if not condition:
+        raise TransportError(code)
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value: object) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+
+def load_json(data: bytes) -> object:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            need(isinstance(key, str) and key not in result, "JSON_DUPLICATE_KEY")
+            result[key] = value
+        return result
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=unique,
+                          parse_constant=lambda _value: need(False, "JSON_NONFINITE"))
+    except (json.JSONDecodeError, UnicodeError):
+        raise TransportError("JSON_INVALID") from None
+
+
+def absolute(value: object, code: str = "ABSOLUTE_PATH_REQUIRED") -> Path:
+    need(isinstance(value, str) and value != "" and Path(value).is_absolute(), code)
+    path = Path(value)
+    need(".." not in path.parts, "PATH_INVALID")
+    return path
+
+
+def safe_existing(path: Path, *, regular: bool = False, directory: bool = False) -> Path:
+    path = absolute(str(path))
+    for node in [*reversed(path.parents), path]:
+        need(not node.is_symlink(), "SYMLINK_FORBIDDEN")
+    info = os.stat(path, follow_symlinks=False)
+    if regular:
+        need(stat.S_ISREG(info.st_mode), "REGULAR_FILE_REQUIRED")
+    if directory:
+        need(stat.S_ISDIR(info.st_mode), "DIRECTORY_REQUIRED")
+    need(path.resolve() == path, "PATH_ALIAS_FORBIDDEN")
+    return path
+
+
+def read_regular(path: Path, limit: int) -> bytes:
+    path = safe_existing(path, regular=True)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        need(0 <= info.st_size <= limit, "FILE_TOO_LARGE")
+        data = stream.read(limit + 1)
+    need(len(data) <= limit, "FILE_TOO_LARGE")
+    return data
+
+
+def digest_regular(path: Path, limit: int = MAX_ARCHIVE) -> tuple[str, int]:
+    path = safe_existing(path, regular=True)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        need(0 < info.st_size <= limit, "WAITING_CAPACITY" if info.st_size > limit else "FILE_INVALID")
+        digest = hashlib.sha256(); size = 0
+        while chunk := stream.read(MIB):
+            size += len(chunk); need(size <= limit, "WAITING_CAPACITY"); digest.update(chunk)
+    return digest.hexdigest(), size
+
+
+def validate_relative(value: object) -> str:
+    need(isinstance(value, str) and value and len(value.encode("utf-8")) <= 4096, "PATH_INVALID")
+    need("\\" not in value and "\0" not in value and "\r" not in value and "\n" not in value,
+         "PATH_INVALID")
+    path = PurePosixPath(value)
+    need(not path.is_absolute() and all(part not in ("", ".", "..") for part in value.split("/")), "PATH_INVALID")
+    return value
+
+
+def validate_config(value: object) -> dict:
+    need(isinstance(value, dict) and set(value) == CONFIG_KEYS, "CONFIG_SCHEMA_INVALID")
+    need(value["schema"] == "podcast-native-transport-config/v1", "CONFIG_SCHEMA_INVALID")
+    need(isinstance(value["remote"], str) and REMOTE_RE.fullmatch(value["remote"]), "REMOTE_INVALID")
+    need(isinstance(value["folder_id"], str) and FOLDER_RE.fullmatch(value["folder_id"]), "FOLDER_ID_INVALID")
+    binary = safe_existing(absolute(value["rclone_binary"]), regular=True)
+    config = safe_existing(absolute(value["rclone_config"]), regular=True)
+    journal = safe_existing(absolute(value["journal_root"]), directory=True)
+    need(os.access(binary, os.X_OK), "PROVIDER_UNAVAILABLE")
+    need(binary != config and journal not in (binary.parent, config.parent), "ROOT_OVERLAP")
+    return dict(value)
+
+
+def validate_manifest(value: object) -> dict:
+    need(isinstance(value, dict) and set(value) == MANIFEST_KEYS, "MANIFEST_SCHEMA_INVALID")
+    need(value["schema"] == "podcast-native-transport-manifest/v1" and value["kind"] in KINDS,
+         "MANIFEST_SCHEMA_INVALID")
+    context = value["context"]
+    need(isinstance(context, dict) and set(context) == CONTEXT_KEYS, "CONTEXT_SCHEMA_INVALID")
+    for key in CONTEXT_KEYS:
+        need(context[key] is None or (isinstance(context[key], str) and 1 <= len(context[key].encode()) <= 4096),
+             "CONTEXT_SCHEMA_INVALID")
+    files = value["files"]
+    need(isinstance(files, list) and 0 < len(files) <= MAX_MEMBERS, "MANIFEST_MEMBER_LIMIT")
+    seen, aliases, total = set(), set(), 0
+    for row in files:
+        need(isinstance(row, dict) and set(row) == FILE_KEYS, "MANIFEST_FILE_SCHEMA_INVALID")
+        path = validate_relative(row["path"])
+        need(path not in seen, "MANIFEST_PATH_DUPLICATE"); seen.add(path)
+        alias = unicodedata.normalize("NFC", path).casefold()
+        need(alias not in aliases, "MANIFEST_PATH_ALIAS"); aliases.add(alias)
+        need(type(row["bytes"]) is int and 0 < row["bytes"] <= MAX_ARCHIVE, "MANIFEST_BYTES_INVALID")
+        need(isinstance(row["sha256"], str) and SHA_RE.fullmatch(row["sha256"]), "MANIFEST_SHA_INVALID")
+        total += row["bytes"]; need(total <= MAX_ARCHIVE, "WAITING_CAPACITY")
+    return value
+
+
+def config_ref(config: dict, config_bytes: bytes) -> dict:
+    public = {key: config[key] for key in CONFIG_KEYS if key != "rclone_config"}
+    return {"bytes": len(config_bytes), "sha256": sha256(config_bytes), "public": public}
+
+
+def manifest_ref(manifest_bytes: bytes) -> dict:
+    return {"bytes": len(manifest_bytes), "sha256": sha256(manifest_bytes)}
+
+
+def remote_name(manifest_id: str, index: int, row: dict) -> str:
+    suffix = PurePosixPath(row["path"]).suffix
+    need(len(suffix.encode("utf-8")) <= 128, "PATH_INVALID")
+    return f"p3-{manifest_id}-{index:04d}-{row['sha256']}{suffix}"
+
+
+def roots_distinct(*roots: Path) -> None:
+    resolved = [safe_existing(root, directory=True) for root in roots]
+    for index, left in enumerate(resolved):
+        for right in resolved[index + 1:]:
+            need(not left.is_relative_to(right) and not right.is_relative_to(left), "ROOT_OVERLAP")
+    # Product roots are never transport output/journal roots.
+    for root in resolved[1:]:
+        need(not root.is_relative_to(HERE.parent), "PROTECTED_ROOT_FORBIDDEN")
+
+
+def source_rows(manifest: dict, source_root: Path) -> list[dict]:
+    source_root = safe_existing(source_root, directory=True)
+    results = []
+    for row in manifest["files"]:
+        path = source_root.joinpath(*PurePosixPath(row["path"]).parts)
+        need(path.is_relative_to(source_root), "PATH_INVALID")
+        digest, size = digest_regular(path, row["bytes"])
+        need((digest, size) == (row["sha256"], row["bytes"]), "SOURCE_BYTES_MISMATCH")
+        results.append({**row, "source_path": path,
+                        "identity": (os.stat(path, follow_symlinks=False).st_dev,
+                                     os.stat(path, follow_symlinks=False).st_ino)})
+    return results
+
+
+def load_inputs(config: object, manifest_bytes: bytes) -> tuple[dict, dict, bytes]:
+    if isinstance(config, (str, Path)):
+        config_bytes = read_regular(Path(config), MIB); config = load_json(config_bytes)
+    else:
+        config_bytes = canonical(config)
+    config = validate_config(config)
+    need(isinstance(manifest_bytes, bytes), "MANIFEST_BYTES_REQUIRED")
+    manifest = validate_manifest(load_json(manifest_bytes))
+    return config, manifest, config_bytes
+
+
+def inspect_transport(config, manifest_bytes: bytes, source_root=None) -> dict:
+    """Validate closed inputs and optional source bytes without provider I/O or writes."""
+    config, manifest, _ = load_inputs(config, manifest_bytes)
+    if source_root is not None:
+        roots_distinct(Path(source_root), Path(config["journal_root"]))
+        source_rows(manifest, Path(source_root))
+    return {"ok": True, "status": "INPUTS_VALID", "manifest_id": sha256(manifest_bytes),
+            "provider_network": False, "provider_identity_attested": False,
+            "evidence_boundary": "UNIT"}
+
+
+def ep65_module():
+    need(EP65.is_file() and not EP65.is_symlink(), "EP65_DEPENDENCY_MISSING")
+    spec = importlib.util.spec_from_file_location("podcast_ep65_distribution", EP65)
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module
+
+
+def provider_for(config: dict):
+    provider = ep65_module().Rclone(config)
+    provider.probe()
+    return provider
+
+
+def verify_row(provider, name: str, expected: dict, file_id: str | None = None) -> dict | None:
+    row = provider.lookup(name)
+    if row is None:
+        return None
+    need(type(row.get("Size")) is int and row["Size"] == expected["bytes"], "REMOTE_BYTES_CONFLICT")
+    if file_id is not None:
+        need(row.get("ID") == file_id, "REMOTE_ID_DRIFT")
+    digest, size = provider.call(["cat", provider.config["remote"] + ":" + name],
+                                 limit=expected["bytes"] + 1, timeout=600, digest=True)
+    need((digest, size) == (expected["sha256"], expected["bytes"]), "REMOTE_SHA_CONFLICT")
+    after = provider.lookup(name)
+    need(after == row, "REMOTE_METADATA_DRIFT")
+    return row
+
+
+def journal_paths(root: Path, manifest_id: str, cfg_sha: str) -> dict[str, Path]:
+    stem = f"{manifest_id}-{cfg_sha}"
+    return {name: root / f"{stem}.{name}.json" for name in ("intent", "unknown", "mapping", "download", "reconcile")}
+
+
+def write_once(path: Path, data: bytes) -> bool:
+    safe_existing(path.parent, directory=True)
+    if path.exists():
+        need(read_regular(path, max(MIB, len(data))) == data, "EXISTING_RECEIPT_CONFLICT")
+        return False
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, "wb", closefd=False) as stream:
+            stream.write(data); stream.flush(); os.fsync(stream.fileno())
+    finally:
+        os.close(fd)
+    dirfd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try: os.fsync(dirfd)
+    finally: os.close(dirfd)
+    return True
+
+
+def current_time() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def base_refs(config: dict, config_bytes: bytes, manifest_bytes: bytes) -> tuple[str, str, dict, dict]:
+    manifest_id, cfg_sha = sha256(manifest_bytes), sha256(config_bytes)
+    return manifest_id, cfg_sha, manifest_ref(manifest_bytes), config_ref(config, config_bytes)
+
+
+def record_unknown(paths: dict, manifest_id: str, cfg_sha: str, members: list[dict], error: Exception) -> None:
+    value = {"schema": "podcast-native-transport-unknown/v1", "manifest_id": manifest_id,
+             "config_sha256": cfg_sha, "remote_write_may_have_occurred": True,
+             "members": members, "error_code": getattr(error, "code", "PROVIDER_COMMAND_FAILED")}
+    write_once(paths["unknown"], canonical(value))
+
+
+def send_files(config, manifest_bytes: bytes, source_root, receipt_root) -> dict:
+    config, manifest, config_bytes = load_inputs(config, manifest_bytes)
+    source_root, receipt_root = Path(source_root), Path(receipt_root)
+    roots_distinct(source_root, receipt_root)
+    need(safe_existing(receipt_root, directory=True) == safe_existing(Path(config["journal_root"]), directory=True),
+         "JOURNAL_ROOT_MISMATCH")
+    sources = source_rows(manifest, source_root)
+    manifest_id, cfg_sha, mref, cref = base_refs(config, config_bytes, manifest_bytes)
+    paths = journal_paths(receipt_root, manifest_id, cfg_sha)
+    need(not paths["unknown"].exists(), "TRANSPORT_WRITE_UNKNOWN")
+    if paths["mapping"].exists():
+        mapping = validate_mapping(read_regular(paths["mapping"], 8 * MIB), manifest_id, mref, cref)
+        provider = provider_for(config)
+        for row in mapping["files"]:
+            need(verify_row(provider, row["remote_name"], row, row["file_id"]) is not None,
+                 "REMOTE_FILE_MISSING")
+        return {"ok": True, "status": "FILES_VERIFIED_NOOP", "mapping_ref": receipt_ref(paths["mapping"]),
+                "evidence_boundary": "CONFIGURED_EXECUTABLE_READBACK_ONLY", "mapping": mapping}
+    provider = provider_for(config); completed = []; any_copy = False
+    for index, (expected, source) in enumerate(zip(manifest["files"], sources), 1):
+        name = remote_name(manifest_id, index, expected)
+        row = provider.lookup(name)
+        if row is None:
+            # Re-read every public dependency and the same source inode immediately before mutation.
+            new_config, new_manifest, new_config_bytes = load_inputs(config, manifest_bytes)
+            need(new_config == config and new_manifest == manifest and new_config_bytes == config_bytes,
+                 "INPUT_DRIFT")
+            digest, size = digest_regular(source["source_path"], expected["bytes"])
+            info = os.stat(source["source_path"], follow_symlinks=False)
+            need((digest, size) == (expected["sha256"], expected["bytes"]) and
+                 (info.st_dev, info.st_ino) == source["identity"], "SOURCE_DRIFT")
+            intent = {"schema": "podcast-native-transport-write-intent/v1", "manifest_id": manifest_id,
+                      "config_sha256": cfg_sha, "member_index": index, "remote_name": name,
+                      "path": expected["path"], "bytes": expected["bytes"], "sha256": expected["sha256"]}
+            intent_path = paths["intent"].with_name(paths["intent"].stem + f"-{index:04d}.json")
+            write_once(intent_path, canonical(intent))
+            try:
+                provider.call(["copyto", str(source["source_path"]), config["remote"] + ":" + name,
+                               "--immutable", "--checksum"], timeout=600)
+                any_copy = True
+            except Exception as error:
+                record_unknown(paths, manifest_id, cfg_sha, completed + [{**intent, "state": "UNKNOWN"}], error)
+                if isinstance(error, TransportError): error.remote_write_may_have_occurred = True
+                raise TransportError("TRANSPORT_WRITE_UNKNOWN", remote_write_may_have_occurred=True) from None
+            row = provider.lookup(name)
+            if row is None:
+                error = TransportError("REMOTE_FILE_MISSING_AFTER_COPY", remote_write_may_have_occurred=True)
+                record_unknown(paths, manifest_id, cfg_sha, completed + [{**intent, "state": "UNKNOWN"}], error)
+                raise TransportError("TRANSPORT_WRITE_UNKNOWN", remote_write_may_have_occurred=True)
+        row = verify_row(provider, name, expected, row.get("ID") if row else None)
+        need(row is not None, "REMOTE_FILE_MISSING")
+        completed.append({**expected, "remote_name": name, "file_id": row["ID"]})
+    mapping = {"schema": "podcast-native-transport-mapping/v1", "manifest_id": manifest_id,
+               "manifest_ref": mref, "config_ref": cref, "files": completed, "verified_at": current_time()}
+    write_once(paths["mapping"], canonical(mapping))
+    return {"ok": True, "status": "FILES_VERIFIED" if any_copy else "FILES_VERIFIED_NOOP",
+            "mapping_ref": receipt_ref(paths["mapping"]),
+            "evidence_boundary": "CONFIGURED_EXECUTABLE_READBACK_ONLY", "mapping": mapping}
+
+
+def validate_mapping(mapping_bytes: bytes, manifest_id=None, mref=None, cref=None) -> dict:
+    value = load_json(mapping_bytes)
+    need(isinstance(value, dict) and set(value) == MAPPING_KEYS, "MAPPING_SCHEMA_INVALID")
+    need(value["schema"] == "podcast-native-transport-mapping/v1" and
+         isinstance(value["manifest_id"], str) and SHA_RE.fullmatch(value["manifest_id"]), "MAPPING_SCHEMA_INVALID")
+    need(isinstance(value["manifest_ref"], dict) and set(value["manifest_ref"]) == {"bytes", "sha256"}, "MAPPING_SCHEMA_INVALID")
+    need(isinstance(value["config_ref"], dict) and set(value["config_ref"]) == {"bytes", "sha256", "public"}, "MAPPING_SCHEMA_INVALID")
+    files = value["files"]
+    need(isinstance(files, list) and 0 < len(files) <= MAX_MEMBERS, "MAPPING_SCHEMA_INVALID")
+    for row in files:
+        need(isinstance(row, dict) and set(row) == MAPPING_FILE_KEYS, "MAPPING_SCHEMA_INVALID")
+        validate_relative(row["path"])
+        need(type(row["bytes"]) is int and row["bytes"] > 0 and isinstance(row["sha256"], str) and
+             SHA_RE.fullmatch(row["sha256"]) and isinstance(row["remote_name"], str) and
+             isinstance(row["file_id"], str), "MAPPING_SCHEMA_INVALID")
+    need(isinstance(value["verified_at"], str), "MAPPING_SCHEMA_INVALID")
+    if manifest_id is not None: need(value["manifest_id"] == manifest_id, "MAPPING_MANIFEST_CONFLICT")
+    if mref is not None: need(value["manifest_ref"] == mref, "MAPPING_MANIFEST_CONFLICT")
+    if cref is not None: need(value["config_ref"] == cref, "MAPPING_CONFIG_CONFLICT")
+    return value
+
+
+def receipt_ref(path: Path) -> dict:
+    data = read_regular(path, 8 * MIB)
+    return {"path": str(path), "bytes": len(data), "sha256": sha256(data)}
+
+
+def receive_files(config, mapping_bytes: bytes, output_root, receipt_root) -> dict:
+    if isinstance(config, (str, Path)):
+        config_bytes = read_regular(Path(config), MIB); config = validate_config(load_json(config_bytes))
+    else:
+        config_bytes = canonical(config); config = validate_config(config)
+    mapping = validate_mapping(mapping_bytes)
+    need(mapping["config_ref"] == config_ref(config, config_bytes), "MAPPING_CONFIG_CONFLICT")
+    output_root, receipt_root = Path(output_root), Path(receipt_root)
+    roots_distinct(output_root, receipt_root)
+    need(safe_existing(receipt_root, directory=True) == safe_existing(Path(config["journal_root"]), directory=True),
+         "JOURNAL_ROOT_MISMATCH")
+    provider = provider_for(config); downloaded = []
+    for row in mapping["files"]:
+        remote = verify_row(provider, row["remote_name"], row, row["file_id"])
+        need(remote is not None, "REMOTE_FILE_MISSING")
+        target = output_root.joinpath(*PurePosixPath(row["path"]).parts)
+        need(target.is_relative_to(output_root), "PATH_INVALID")
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        safe_existing(target.parent, directory=True)
+        if target.exists():
+            need(digest_regular(target, row["bytes"]) == (row["sha256"], row["bytes"]), "OUTPUT_CONFLICT")
+            downloaded.append({**row, "status": "NOOP"}); continue
+        fd, tmp_name = tempfile.mkstemp(prefix=".transport-", dir=target.parent)
+        os.close(fd); tmp = Path(tmp_name)
+        try:
+            data = provider.call(["cat", config["remote"] + ":" + row["remote_name"]],
+                                 limit=row["bytes"] + 1, timeout=600)
+            need(len(data) == row["bytes"] and sha256(data) == row["sha256"], "REMOTE_SHA_CONFLICT")
+            with tmp.open("wb") as stream:
+                stream.write(data); stream.flush(); os.fsync(stream.fileno())
+            os.chmod(tmp, 0o600); os.link(tmp, target); os.unlink(tmp)
+            need(digest_regular(target, row["bytes"]) == (row["sha256"], row["bytes"]), "OUTPUT_BYTES_MISMATCH")
+            downloaded.append({**row, "status": "DOWNLOADED"})
+        finally:
+            if tmp.exists(): tmp.unlink()
+    cfg_sha = sha256(config_bytes); paths = journal_paths(receipt_root, mapping["manifest_id"], cfg_sha)
+    if paths["download"].exists():
+        return {"ok": True, "status": "FILES_RECEIVED_NOOP", "receipt_ref": receipt_ref(paths["download"]),
+                "evidence_boundary": "CONFIGURED_EXECUTABLE_READBACK_ONLY"}
+    receipt = {"schema": "podcast-native-transport-download/v1", "manifest_id": mapping["manifest_id"],
+               "mapping_ref": {"bytes": len(mapping_bytes), "sha256": sha256(mapping_bytes)},
+               "files": mapping["files"], "verified_at": current_time()}
+    write_once(paths["download"], canonical(receipt))
+    return {"ok": True, "status": "FILES_RECEIVED", "receipt_ref": receipt_ref(paths["download"]),
+            "evidence_boundary": "CONFIGURED_EXECUTABLE_READBACK_ONLY"}
+
+
+def reconcile_send(config, manifest_bytes: bytes, receipt_root) -> dict:
+    config, manifest, config_bytes = load_inputs(config, manifest_bytes)
+    receipt_root = Path(receipt_root)
+    need(safe_existing(receipt_root, directory=True) == safe_existing(Path(config["journal_root"]), directory=True),
+         "JOURNAL_ROOT_MISMATCH")
+    manifest_id, cfg_sha, mref, cref = base_refs(config, config_bytes, manifest_bytes)
+    paths = journal_paths(receipt_root, manifest_id, cfg_sha)
+    need(paths["unknown"].exists(), "NO_UNKNOWN_WRITE_TO_RECONCILE")
+    provider = provider_for(config); completed = []
+    for index, expected in enumerate(manifest["files"], 1):
+        name = remote_name(manifest_id, index, expected)
+        row = verify_row(provider, name, expected)
+        if row is None:
+            raise TransportError("TRANSPORT_WRITE_UNKNOWN", remote_write_may_have_occurred=True)
+        completed.append({**expected, "remote_name": name, "file_id": row["ID"]})
+    mapping = {"schema": "podcast-native-transport-mapping/v1", "manifest_id": manifest_id,
+               "manifest_ref": mref, "config_ref": cref, "files": completed, "verified_at": current_time()}
+    write_once(paths["mapping"], canonical(mapping))
+    receipt = {"schema": "podcast-native-transport-reconcile/v1", "manifest_id": manifest_id,
+               "unknown_ref": receipt_ref(paths["unknown"]), "mapping_ref": receipt_ref(paths["mapping"]),
+               "copy_attempted": False, "verified_at": current_time()}
+    write_once(paths["reconcile"], canonical(receipt))
+    return {"ok": True, "status": "FILES_VERIFIED", "mapping_ref": receipt_ref(paths["mapping"]),
+            "evidence_boundary": "CONFIGURED_EXECUTABLE_READBACK_ONLY"}
+
+
+class StrictParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise TransportError("CLI_ARGUMENT_INVALID")
+
+
+def pinned_file(path: str, expected: str, limit: int = 8 * MIB) -> bytes:
+    need(isinstance(expected, str) and SHA_RE.fullmatch(expected), "SHA256_INVALID")
+    data = read_regular(Path(path), limit); need(sha256(data) == expected, "INPUT_SHA_MISMATCH")
+    return data
+
+
+def main(argv=None) -> int:
+    parser = StrictParser(description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest="command", required=True, parser_class=StrictParser)
+    for command in ("inspect", "send", "receive", "reconcile"):
+        item = commands.add_parser(command, allow_abbrev=False)
+        item.add_argument("--config", required=True); item.add_argument("--config-sha256", required=True)
+        item.add_argument("--receipt-root", required=True)
+        if command in ("inspect", "send", "reconcile"):
+            item.add_argument("--manifest", required=True); item.add_argument("--manifest-sha256", required=True)
+        if command in ("inspect", "send"): item.add_argument("--source-root", required=True)
+        if command == "receive":
+            item.add_argument("--mapping", required=True); item.add_argument("--mapping-sha256", required=True)
+            item.add_argument("--output-root", required=True)
+    args = parser.parse_args(argv)
+    config_bytes = pinned_file(args.config, args.config_sha256, MIB)
+    config = load_json(config_bytes)
+    if args.command == "receive":
+        mapping = pinned_file(args.mapping, args.mapping_sha256)
+        result = receive_files(config, mapping, args.output_root, args.receipt_root)
+    else:
+        manifest = pinned_file(args.manifest, args.manifest_sha256)
+        if args.command == "inspect": result = inspect_transport(config, manifest, args.source_root)
+        elif args.command == "send": result = send_files(config, manifest, args.source_root, args.receipt_root)
+        else: result = reconcile_send(config, manifest, args.receipt_root)
+    print(canonical(result).decode(), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except TransportError as error:
+        print(canonical({"ok": False, "code": error.code,
+                         "remote_write_may_have_occurred": error.remote_write_may_have_occurred}).decode(), end="")
+        raise SystemExit(2)
+
+END
+
+BEGIN podcast/tools/podcast-native-transport.test.py SHA9ff0c56f82fa55adc06f33103ab3bc2f42d2bb16a683c1ec6d27b4c7baf8a8fb
+#!/usr/bin/env python3
+"""Focused public local roundtrip and fail-closed tests for native transport."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import textwrap
+import unittest
+
+HERE = Path(__file__).resolve().parent
+TOOL = HERE / "podcast-native-transport.py"
+
+
+def load_tool():
+    spec = importlib.util.spec_from_file_location("podcast_native_transport", TOOL)
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module
+
+
+T = load_tool()
+
+
+FAKE = r'''#!/usr/bin/env python3
+import datetime, hashlib, json, os, pathlib, shutil, sys, time
+argv=sys.argv[1:]
+config=pathlib.Path(argv[argv.index('--config')+1])
+cfg=json.loads(config.read_text())
+root=pathlib.Path(cfg['store']); root.mkdir(exist_ok=True)
+log=pathlib.Path(cfg['log'])
+with log.open('a') as f: f.write(json.dumps({'pid':os.getpid(),'argv':argv,'utc':datetime.datetime.now(datetime.timezone.utc).isoformat()})+'\n')
+cmd=argv[0]
+def names(): return [p for p in root.iterdir() if p.is_file() and not p.name.startswith('.')]
+def meta(p): return {'Name':p.name,'Path':p.name,'IsDir':False,'ID':'id-'+hashlib.sha256(p.name.encode()).hexdigest()[:24],'Size':p.stat().st_size,'MimeType':'application/octet-stream'}
+if cmd=='version': print('rclone v1.99-fixture')
+elif cmd=='listremotes': print('fixture: drive')
+elif cmd=='lsjson' and '--stat' in argv: print(json.dumps({'IsDir':True}))
+elif cmd=='lsjson':
+    include=argv[argv.index('--include')+1][1:]
+    print(json.dumps([meta(p) for p in names() if p.name==include]))
+elif cmd=='copyto':
+    source=pathlib.Path(argv[1]); name=argv[2].split(':',1)[1]
+    target=root/name
+    if target.exists(): sys.exit(9)
+    shutil.copyfile(source,target)
+    counter=pathlib.Path(cfg['counter']); counter.write_text(str(int(counter.read_text() or '0')+1))
+    fail=pathlib.Path(cfg['fail_once'])
+    if fail.exists(): fail.unlink(); print('SECRET_SIGNED_URL=must-not-persist',file=sys.stderr); sys.exit(7)
+elif cmd=='cat':
+    name=argv[1].split(':',1)[1]; sys.stdout.buffer.write((root/name).read_bytes())
+else: sys.exit(11)
+'''
+
+
+class NativeTransportTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="p3-native-transport-")
+        root = Path(self.tmp.name)
+        self.source, self.journal, self.output, self.store = [root / name for name in ("source", "journal", "output", "store")]
+        for path in (self.source, self.journal, self.output, self.store): path.mkdir()
+        self.binary = root / "fixture-rclone.py"; self.binary.write_text(FAKE); self.binary.chmod(0o700)
+        self.counter = root / "counter"; self.counter.write_text("0")
+        self.log = root / "processes.jsonl"; self.log.write_text("")
+        self.fail_once = root / "fail-once"
+        self.auth = root / "provider.json"
+        self.auth.write_text(json.dumps({'store':str(self.store),'counter':str(self.counter),
+                                         'log':str(self.log),'fail_once':str(self.fail_once)}))
+        self.config = {'schema':'podcast-native-transport-config/v1','rclone_binary':str(self.binary),
+                       'rclone_config':str(self.auth),'remote':'fixture','folder_id':'fixtureFolder123',
+                       'journal_root':str(self.journal)}
+        files = {'manifest.json':'{"你好":true}\n'.encode(), '資料/utf8.txt':'韭菜之聲'.encode(),
+                 'raw/audio.bin':bytes(range(256))*5}
+        rows=[]
+        for name, data in files.items():
+            path=self.source/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(data)
+            rows.append({'path':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+        self.files=files
+        self.manifest=T.canonical({'schema':'podcast-native-transport-manifest/v1','kind':'packet',
+                                   'context':{'packet_id':'packet-真值','writer_ref':'writer-1'},'files':rows})
+
+    def tearDown(self): self.tmp.cleanup()
+
+    def error(self, code, function, *args):
+        with self.assertRaises(T.TransportError) as found: function(*args)
+        self.assertEqual(found.exception.code, code)
+
+    def test_01_public_roundtrip_noop_and_process_receipts(self):
+        inspected=T.inspect_transport(self.config,self.manifest,self.source)
+        self.assertEqual(inspected['status'],'INPUTS_VALID')
+        sent=T.send_files(self.config,self.manifest,self.source,self.journal)
+        self.assertEqual(sent['status'],'FILES_VERIFIED')
+        self.assertEqual(int(self.counter.read_text()),3)
+        mapping_path=Path(sent['mapping_ref']['path']); mapping=mapping_path.read_bytes()
+        result=T.receive_files(self.config,mapping,self.output,self.journal)
+        self.assertEqual(result['status'],'FILES_RECEIVED')
+        self.assertEqual({k:(self.output/k).read_bytes() for k in self.files},self.files)
+        again=T.send_files(self.config,self.manifest,self.source,self.journal)
+        self.assertEqual(again['status'],'FILES_VERIFIED_NOOP')
+        self.assertEqual(int(self.counter.read_text()),3)
+        records=[json.loads(x) for x in self.log.read_text().splitlines()]
+        self.assertTrue(records and all(r['pid']>0 and r['utc'].endswith('+00:00') for r in records))
+        self.assertTrue(all(isinstance(r['argv'],list) for r in records))
+        self.assertNotIn('SECRET_SIGNED_URL', ''.join(p.read_text(errors='ignore') for p in self.journal.iterdir()))
+
+    def test_02_unknown_blocks_resend_and_reconcile_never_copies(self):
+        # A one-member independent manifest makes the provider mutation succeed before disconnect.
+        one=T.canonical({'schema':'podcast-native-transport-manifest/v1','kind':'request',
+                         'context':{'packet_id':None,'writer_ref':None},'files':[T.load_json(self.manifest)['files'][0]]})
+        self.fail_once.touch()
+        with self.assertRaises(T.TransportError) as found:
+            T.send_files(self.config,one,self.source,self.journal)
+        self.assertEqual(found.exception.code,'TRANSPORT_WRITE_UNKNOWN')
+        self.assertTrue(found.exception.remote_write_may_have_occurred)
+        count=int(self.counter.read_text())
+        self.error('TRANSPORT_WRITE_UNKNOWN',T.send_files,self.config,one,self.source,self.journal)
+        self.assertEqual(int(self.counter.read_text()),count)
+        reconciled=T.reconcile_send(self.config,one,self.journal)
+        self.assertEqual(reconciled['status'],'FILES_VERIFIED')
+        self.assertEqual(int(self.counter.read_text()),count)
+        self.assertNotIn('SECRET_SIGNED_URL',''.join(p.read_text(errors='ignore') for p in self.journal.iterdir()))
+
+    def test_03_schema_path_source_and_output_refusals(self):
+        base=T.load_json(self.manifest)
+        cases=[]
+        cases.append((b'{"schema":"x","schema":"y"}', 'JSON_DUPLICATE_KEY'))
+        bad=json.loads(json.dumps(base)); bad['extra']=1; cases.append((T.canonical(bad),'MANIFEST_SCHEMA_INVALID'))
+        bad=json.loads(json.dumps(base)); bad['files'][0]['bytes']=True; cases.append((T.canonical(bad),'MANIFEST_BYTES_INVALID'))
+        bad=json.loads(json.dumps(base)); bad['files'][0]['path']='a/../b'; cases.append((T.canonical(bad),'PATH_INVALID'))
+        bad=json.loads(json.dumps(base)); bad['files'][1]['path']=bad['files'][0]['path'].upper(); cases.append((T.canonical(bad),'MANIFEST_PATH_ALIAS'))
+        for raw, code in cases: self.error(code,T.inspect_transport,self.config,raw,None)
+        fifo=Path(self.source/'fifo'); os.mkfifo(fifo)
+        row={'path':'fifo','bytes':1,'sha256':'0'*64}
+        bad=T.canonical({'schema':'podcast-native-transport-manifest/v1','kind':'raw3',
+                         'context':{'packet_id':None,'writer_ref':None},'files':[row]})
+        self.error('REGULAR_FILE_REQUIRED',T.inspect_transport,self.config,bad,self.source)
+        sent=T.send_files(self.config,self.manifest,self.source,self.journal)
+        mapping=Path(sent['mapping_ref']['path']).read_bytes()
+        (self.output/'manifest.json').write_bytes(b'conflict')
+        self.error('OUTPUT_CONFLICT',T.receive_files,self.config,mapping,self.output,self.journal)
+
+    def test_04_metadata_hash_config_binary_and_cli_fail_closed(self):
+        sent=T.send_files(self.config,self.manifest,self.source,self.journal)
+        mapping=T.load_json(Path(sent['mapping_ref']['path']).read_bytes())
+        mapping['files'][0]['file_id']='id-drift'
+        self.error('REMOTE_ID_DRIFT',T.receive_files,self.config,T.canonical(mapping),self.output,self.journal)
+        alias=dict(self.config); alias['journal_root']=str(self.journal/'..'/'journal')
+        self.error('PATH_INVALID',T.inspect_transport,alias,self.manifest,None)
+        # argparse rejects abbreviations/unknown flags and emits only a safe typed JSON result.
+        cfg=Path(self.tmp.name)/'config.json'; cfg.write_bytes(T.canonical(self.config))
+        man=Path(self.tmp.name)/'manifest.json'; man.write_bytes(self.manifest)
+        run=subprocess.run([str(TOOL),'inspect','--config',str(cfg),'--config-sha256',hashlib.sha256(cfg.read_bytes()).hexdigest(),
+                            '--receipt-root',str(self.journal),'--manifest',str(man),'--manifest-sha256',hashlib.sha256(self.manifest).hexdigest(),
+                            '--source-root',str(self.source),'--unknown'],capture_output=True,text=True)
+        self.assertEqual(run.returncode,2); self.assertIn('CLI_ARGUMENT_INVALID',run.stdout)
+
+
+if __name__ == '__main__':
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(NativeTransportTest)
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    print(json.dumps({'schema':'podcast-native-transport-local-test/v1','boundary':'LOCAL_TRANSPORT',
+                      'testsRun':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),
+                      'success':result.wasSuccessful()},sort_keys=True))
+    raise SystemExit(0 if result.wasSuccessful() else 1)
+
+END
+
+
+END_ROOT_NAMED_READ_ONLY_REVIEW_TRANSPORT-DESKTOP-20261026

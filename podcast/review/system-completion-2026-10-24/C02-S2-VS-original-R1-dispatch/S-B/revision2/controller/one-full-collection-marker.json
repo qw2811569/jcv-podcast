@@ -1,0 +1,15 @@
+{
+  "task_id": "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+  "at_utc": "2026-10-24T18:13:18.068823+00:00",
+  "at_ns": 1792865598068850015,
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6adcf2d3cb2c8323bb9dc65e67c731e8",
+    "--attempt",
+    "1"
+  ],
+  "state": "ONE_FULL_RESERVED_NO_RETRY",
+  "original_R1_number": 1
+}

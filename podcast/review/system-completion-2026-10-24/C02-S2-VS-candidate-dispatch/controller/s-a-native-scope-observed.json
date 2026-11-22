@@ -1,0 +1,175 @@
+{
+  "schema": "vs-native-owner-scope/v1",
+  "at": "2026-10-24T13:07:29.009500+00:00",
+  "owner": "S-A",
+  "task": "task_e_6adcaa9e40348323b03a8b2b93a8a11d",
+  "full_bytes": 367112,
+  "full_sha256": "066d4b588afd333f3e23e396d5d42e8965a31578922e41326448e874b235bb0c",
+  "changes": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/README.md",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9da0b0c72750cb450ad8e97c27892a780c543ca5",
+      "bytes": 853,
+      "sha256": "244ac0b03307deb4b9e7d3c0845c6a0e16ca441ef3af2322cc3952429dfe9591"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/delivery-manifest.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4b4f12db2d9e6ef1c82b21ee1182dede3ea5a9d5",
+      "bytes": 4410,
+      "sha256": "785bf355630ef95423409c3d61ccd977d757ab75640c1e6deddc9712510161cb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/effects-census.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "a0ac3417d7b9a60588f2be7a8fef99ff28ad0d37",
+      "bytes": 1372,
+      "sha256": "781b6467a9f4a6b64de980d9cd62c49e55f3442abb20ce5038697f6ff580928b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/check-editorial-intake.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "31dedeb8b3e2ce30a64fc928273846b60a5cea12",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/check-editorial-intake.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "92ff2b20fe352411de7d082d6b2c7d9c2ea5f626",
+      "bytes": 27073,
+      "sha256": "4acee0f3ace22d1c95d4beddbdff6fee22bf730c98889f703cbc5db2641d7ca2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/check-market-pack.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "42672af4f7656254788c8880af85aa80623831ae",
+      "bytes": 41721,
+      "sha256": "8e0e89e5543230aaa4da976e372540699e84d607d8b36167c6ec3f3fb1241c6c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/collect-editorial-intake.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "9d1ce75c0f65bec1ff522a82e6c5c3e3d6874010",
+      "bytes": 31427,
+      "sha256": "aa1ddc9987a28e63c3b7cd8b89a0df6c814468f5736f80866047d34385c2531c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/collect-editorial-intake.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e10de803ad7e969b6e741fc967a21102ab13cd1c",
+      "bytes": 7250,
+      "sha256": "c01f865217870ee5291ef96324544e9555545b7279a0213cade4b66032de4164"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/collect-market-pack.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "32a898065efd887efda97bf13aef5057052a3dd1",
+      "bytes": 40716,
+      "sha256": "c04a6d64ef55f629f65b167c932029bc811b84f0736012bf8d6e181e34c38cb5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/lib/editorial-intake.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "7e0af8c6696b3d9c01766154755ce7f8e8ac89cf",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/lib/editorial-intake.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "16f35c6b948c1ac8819350aeb19ec1d94a2d079f",
+      "bytes": 19166,
+      "sha256": "b24aaa34ad4615100da88aa2340b1231123de13dc03a3f4e12a6c74b6ff72bbf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/promote-draft.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "71ec3ac34f31a557073cf9f1a87a50bbe9b478f4",
+      "bytes": 6095,
+      "sha256": "c4fee39f0ecb1ac6ac2df67bee2a09df9f756c836794d95d6c18111c8c9117b9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/executed/podcast/tools/recording-market-pack.test.mjs",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "551f0479eeef0272c5693e4deb3116c4980f870e",
+      "bytes": 22878,
+      "sha256": "34eb6830c1c513d01405583aa932aba059eb1d8672dd8f45ab4c2669a5a4189d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/execution.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "3e5ae35c26d861270dc99678d19cb71402e1ff79",
+      "bytes": 1567,
+      "sha256": "6bc0eb6d2ede1eaa3bbaf050043072ac6d7cc2aefd48ed540a7b58b04d646c96"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/focused.stderr",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/focused.stdout",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "c076f57c76461e481488189da3a675233b7ea641",
+      "bytes": 16933,
+      "sha256": "effe0105e7942cb89e0583feeba18d89ec1a92062043bf8d95e9a29d60441b46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/receipts/readonly-input-pins.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "1ce2f12f4ab7a00ea22a0937f336020f215ed510",
+      "bytes": 1337,
+      "sha256": "c2589e7dd0e0831d1968226f3b53770c3d889d59e7cdf05e8c9b0bce84352fa1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/source-after.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "a6abcc7cea4a9634c016538bbda8b2a338229904",
+      "bytes": 1849,
+      "sha256": "287c025a5e932e57c3d2cf442633ff1f606913e8ddd82db64ee23a05db616832"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-S-A-source/source-before.json",
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "native_new_blob": "4cac66cda9aa55a3aee4fca2388036cac01a6d9d",
+      "bytes": 1874,
+      "sha256": "981740aa903c67c7f14fca0ec53d6ef5c4294a39bb6ebdde8fe3f9b548d7b8c1"
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "native_old_blob": "e53d5fb2a14be47b64ca7b181312b6960e8a226d",
+      "native_new_blob": "42672af4f7656254788c8880af85aa80623831ae",
+      "bytes": 41721,
+      "sha256": "8e0e89e5543230aaa4da976e372540699e84d607d8b36167c6ec3f3fb1241c6c"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "native_old_blob": "18546266c74d72fdb312722398de1992c8e8742f",
+      "native_new_blob": "9d1ce75c0f65bec1ff522a82e6c5c3e3d6874010",
+      "bytes": 31427,
+      "sha256": "aa1ddc9987a28e63c3b7cd8b89a0df6c814468f5736f80866047d34385c2531c"
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "native_old_blob": "9ecb4e73e1ac505e6d628933b96b85b20a5c78e8",
+      "native_new_blob": "32a898065efd887efda97bf13aef5057052a3dd1",
+      "bytes": 40716,
+      "sha256": "c04a6d64ef55f629f65b167c932029bc811b84f0736012bf8d6e181e34c38cb5"
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "native_old_blob": "df9cfafdbee2b3c8a4d56f539be23b6ce4d9d5ab",
+      "native_new_blob": "71ec3ac34f31a557073cf9f1a87a50bbe9b478f4",
+      "bytes": 6095,
+      "sha256": "c4fee39f0ecb1ac6ac2df67bee2a09df9f756c836794d95d6c18111c8c9117b9"
+    }
+  ],
+  "unexpected": [],
+  "scope_and_legacy_body_gate": true,
+  "controller_tests": 0,
+  "source_accepted": false
+}

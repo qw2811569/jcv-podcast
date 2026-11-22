@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-24T02:08:47.223450+00:00",
+  "status": "NATIVE_CLOUD_SUBMITTED_WAITING_READY",
+  "candidatePhysicalRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024",
+  "base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "seed": "41b9951d26668706e9b124997341e8663856310d",
+  "branch": "p3/pixel-source-c11-r2-20261024",
+  "nativeTaskId": "task_e_6adc12db25748323b128be2dc6438956",
+  "evidenceDirectory": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2",
+  "dispatchSha256": "ced76a2ce66e0f09dff7dd28c5b3c9134e9584f78919d0eeb0a70c3f340ae052",
+  "authorSourceEditsByController": 0,
+  "nativeSubmissions": 1,
+  "rootIntegration": false,
+  "sourceAccepted": false,
+  "state": "CONTROLLER_VALIDATED_PENDING_PI",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024",
+  "controller_final": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/controller-final.json",
+  "controller_final_sha256": "f6a488d9b54110ba13e316365b6e19ff410e6d92389e75c161741a9ac4561799",
+  "evidence_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R2/evidence-manifest.json",
+  "evidence_manifest_sha256": "9823e524d78373de8e9ce94dc601ea1e6951e34ee2977adbcda82d1c24c76b9c"
+}

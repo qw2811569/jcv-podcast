@@ -1,0 +1,31 @@
+{
+  "schema": "root-native-submit-argument-audit/v1",
+  "at": "2026-10-24T12:10:02.814469+00:00",
+  "entrypoint_source_sha256": "a0e787523ff7e32e9ef268409215ff9ca741f2dd89f41cbba4be8facb182a90f",
+  "actual_subprocess_uses_full_materialized_prompt": true,
+  "argv_reconstruction_note": "Original receipt argv is display-template with last argument placeholder. dispatcher submit_one uses p.read_text() before subprocess.run; actual_prompt exact file gives original full last argument. No bootstrap/file-pointer-only model invocation.",
+  "tasks": [
+    {
+      "owner": "u2",
+      "task_id": "task_e_6adc9deaf12883239fb39149319c5b2e",
+      "exit": 0,
+      "prompt_bytes": 50365,
+      "prompt_sha256": "618762cdffde61691fee7c27e34a5ffc04dab2d1cba7af5ec1f39156bd080919",
+      "actual_argv_JSON_sha256": "e24e4e0928505c93ddf765835c517214a7218a8b2e161f47b46f0678c1527762",
+      "display_argv_last_arg_is_placeholder_not_a_literal_argument": true,
+      "actual_last_arg_from_immutable_prompt_file": true
+    },
+    {
+      "owner": "f",
+      "task_id": "task_e_6adc9dea2dec832380cce775527f56e1",
+      "exit": 0,
+      "prompt_bytes": 50026,
+      "prompt_sha256": "1f925796f993b6a1008d90ff7e3ff1f98632608b7abe8720be29e3a7cff730ce",
+      "actual_argv_JSON_sha256": "5b29aec7c68ce3778100586edcadae13210f9341fb85a7f2f7397f6c6285f393",
+      "display_argv_last_arg_is_placeholder_not_a_literal_argument": true,
+      "actual_last_arg_from_immutable_prompt_file": true
+    }
+  ],
+  "new_submits": 0,
+  "tests": 0
+}

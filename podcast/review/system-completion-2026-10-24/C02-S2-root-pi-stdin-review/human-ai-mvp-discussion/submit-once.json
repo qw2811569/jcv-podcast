@@ -1,0 +1,23 @@
+{
+  "owner": "human-ai-mvp-discussion",
+  "controller_PID": 2934124,
+  "at_utc": "2026-10-27T15:37:30.129218+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/human-ai-mvp-discussion/root-release.json",
+    "bytes": 1219,
+    "sha256": "9b1dbb4ec48019d06e5492d43b471e8513eb8dc7569d5abc0a2433c535b66a32",
+    "dev": 2049,
+    "inode": 12677445,
+    "mtime_ns": 1793115448317947493
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/human-ai-mvp-discussion/actualstdin.txt",
+    "bytes": 18731,
+    "sha256": "49029d0f5a798861a33d598d48c7ed1a5ba6c6b7691287600500fb1e1a25305c",
+    "dev": 2049,
+    "inode": 12677444,
+    "mtime_ns": 1793115448111057701
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

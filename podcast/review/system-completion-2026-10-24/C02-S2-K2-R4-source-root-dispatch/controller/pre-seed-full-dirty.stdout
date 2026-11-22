@@ -1,0 +1,12 @@
+# branch.oid 0cb28e609cd42a850f63243b17bcb0eb0dee9230
+# branch.head p3/calendar-normal-k2-20261024
+# branch.upstream origin/p3/calendar-normal-k2-20261024
+# branch.ab +0 -0
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 94f05e71eca292b1f8849acce1cdfafc339e4745 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.json
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 8533b30603946eaba06ea0a51d12b9cad1a6a3f3 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/API-CONTRACT.md
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stderr
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 2aa24710db7d2c88941aeb4cd92829524ab20893 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/focused5.raw.stdout
+1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000 d7db9c7ef59f5ecdd88a43e142aa1db49a8f3f94 podcast/review/system-completion-2026-10-24/C02-S2-K2-R3-normal-source/runtime.json
+1 M. N... 100644 100644 100644 c7ab1762b9a3bcce7fd0e242f11bb2b79452b1f3 f46c7f6e1eddb1e15f6f30781c809931409535dd podcast/tools/lib/calendar-source-binding.mjs
+1 M. N... 100644 100644 100644 83338c0083cb064e9ec7f6da8520b1767070b1b0 1064140e93cce0ca5125fb6a46d7d644e6a4c551 podcast/tools/lib/calendar-source-binding.test.mjs
+? error.log

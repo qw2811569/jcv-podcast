@@ -1,0 +1,12 @@
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff:60: trailing whitespace.
+/root/.nvm/versions/node/v24.15.0/bin/node --test --test-name-pattern=真\ OS\ 子程序\|直接子程序退出、孫程序仍在同一\ group\|圖卡前輪子程序尚存活時 podcast/tools/run-podcast-card-job.test.mjs 
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff:100: trailing whitespace.
+ 
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff:623: trailing whitespace.
+/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs /root/.nvm/versions/node/v24.15.0/bin/node --test --test-name-pattern=真\ OS\ 子程序\|直接子程序退出、孫程序仍在同一\ group\|圖卡前輪子程序尚存活時 podcast/tools/run-podcast-card-job.test.mjs /root/.nvm/versions/node/v24.15.0/bin/node --test --test-name-pattern=supervisor\ deadline\ drains\ its\ own\ detached\ descendants podcast/tools/ep64-card-rescue.test.mjs 
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff:639: trailing whitespace.
+/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs 
+/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-child-root-dispatch/controller/native-full.diff:926: trailing whitespace.
+ 
+warning: squelched 9 whitespace errors
+warning: 14 lines add whitespace errors.

@@ -1,0 +1,149 @@
+{
+  "name": "year-view.json",
+  "value": {
+    "annual_ref": {
+      "bytes": 3774,
+      "path": "input/official/annual.json",
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    "contract": "closure-bundle/v3",
+    "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+    "exceptions": [
+      {
+        "closure": "FULL_DAY",
+        "date": "2026-10-23",
+        "sources": [
+          {
+            "adoption_ref": {
+              "bytes": 1510,
+              "path": "data/calendar-source-bindings/ep69/profile-adoption.json",
+              "sha256": "3033290f62d02c65263ca251f8afb147a6f93e42d5bab5039395bba4af7bea2c"
+            },
+            "affected_date": "2026-10-23",
+            "extraction": {
+              "method": "PDF.js extraction reused from pinned audit",
+              "record_id": "twse_pdf",
+              "ref": {
+                "bytes": 183535,
+                "path": "input/receipts/extraction-audit.json",
+                "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+              }
+            },
+            "id": "8a8216d6a0fa351b01a1638507a10203",
+            "import_ref": {
+              "bytes": 1366,
+              "path": "data/calendar-source-bindings/ep69/normal-import.json",
+              "sha256": "889f012bbe714d2317e46a5fc25ed78588db20102c5d9158dcd123b9fd97357d"
+            },
+            "issuer": "Taiwan Stock Exchange",
+            "market": "twse",
+            "published": {
+              "at": null,
+              "date": "2026-10-22",
+              "precision": "date"
+            },
+            "raw_ref": {
+              "bytes": 113085,
+              "path": "input/official/twse.pdf",
+              "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f"
+            },
+            "retrieval": {
+              "market": "twse",
+              "ref": {
+                "bytes": 1903,
+                "path": "input/receipts/direct-readback.json",
+                "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+              }
+            },
+            "retrieved_at": "2026-10-24T01:55:00.844667+00:00",
+            "scope": "FULL_DAY",
+            "source_type": "TWSE_CLOSURE_PDF",
+            "text_ref": {
+              "bytes": 363,
+              "path": "input/official/twse.txt",
+              "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7"
+            },
+            "url": "https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf"
+          },
+          {
+            "adoption_ref": {
+              "bytes": 1510,
+              "path": "data/calendar-source-bindings/ep69/profile-adoption.json",
+              "sha256": "3033290f62d02c65263ca251f8afb147a6f93e42d5bab5039395bba4af7bea2c"
+            },
+            "affected_date": "2026-10-23",
+            "extraction": {
+              "method": "UTF8 JSON data.content",
+              "record_id": "tpex_detail",
+              "ref": {
+                "bytes": 183535,
+                "path": "input/receipts/extraction-audit.json",
+                "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+              }
+            },
+            "id": "23117",
+            "import_ref": {
+              "bytes": 1366,
+              "path": "data/calendar-source-bindings/ep69/normal-import.json",
+              "sha256": "889f012bbe714d2317e46a5fc25ed78588db20102c5d9158dcd123b9fd97357d"
+            },
+            "issuer": "Taipei Exchange",
+            "market": "tpex",
+            "published": {
+              "at": null,
+              "date": "2026-10-22",
+              "precision": "date"
+            },
+            "raw_ref": {
+              "bytes": 703,
+              "path": "input/official/tpex.json",
+              "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220"
+            },
+            "retrieval": {
+              "market": "tpex",
+              "ref": {
+                "bytes": 1903,
+                "path": "input/receipts/direct-readback.json",
+                "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119"
+              }
+            },
+            "retrieved_at": "2026-10-24T01:54:05.494118+00:00",
+            "scope": "FULL_DAY",
+            "source_type": "TPEX_CLOSURE_JSON",
+            "text_ref": {
+              "bytes": 470,
+              "path": "input/official/tpex.html",
+              "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1"
+            },
+            "url": "https://www.tpex.org.tw/www/zh-tw/news/detail?id=23117"
+          }
+        ]
+      }
+    ],
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "scope": {
+      "calendar_year": 2026,
+      "from": "2026-01-01",
+      "market": "TWSE",
+      "through": "2026-12-31"
+    },
+    "source_as_of": "2026-10-24T01:58:52.525577+00:00"
+  },
+  "raw_base64": "ewogICJhbm51YWxfcmVmIjogewogICAgImJ5dGVzIjogMzc3NCwKICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL2FubnVhbC5qc29uIiwKICAgICJzaGEyNTYiOiAiNzY0NGMxYThhZjc4NGMwOWY1NDY3MGZkNzQxM2Y1MzZiMTNlYjc2YzU0ZDY1ODA1OGU4ODczZDFhZWUzMjExNyIKICB9LAogICJjb250cmFjdCI6ICJjbG9zdXJlLWJ1bmRsZS92MyIsCiAgImV4Y2VwdGlvbl9pbnZlbnRvcnkiOiAiRVhQTElDSVRfS05PV05fRkFDVFNfTk9UX0ZVVFVSRV9DT01QTEVURU5FU1MiLAogICJleGNlcHRpb25zIjogWwogICAgewogICAgICAiY2xvc3VyZSI6ICJGVUxMX0RBWSIsCiAgICAgICJkYXRlIjogIjIwMjYtMTAtMjMiLAogICAgICAic291cmNlcyI6IFsKICAgICAgICB7CiAgICAgICAgICAiYWRvcHRpb25fcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiAxNTEwLAogICAgICAgICAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY5L3Byb2ZpbGUtYWRvcHRpb24uanNvbiIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiMzAzMzI5MGY2MmQwMmM2NTI2M2NhMjUxZjhhZmIxNDdhNmY5M2U0MmQ1YmFiNTAzOTM5NWJiYTRhZjdiZWEyYyIKICAgICAgICAgIH0sCiAgICAgICAgICAiYWZmZWN0ZWRfZGF0ZSI6ICIyMDI2LTEwLTIzIiwKICAgICAgICAgICJleHRyYWN0aW9uIjogewogICAgICAgICAgICAibWV0aG9kIjogIlBERi5qcyBleHRyYWN0aW9uIHJldXNlZCBmcm9tIHBpbm5lZCBhdWRpdCIsCiAgICAgICAgICAgICJyZWNvcmRfaWQiOiAidHdzZV9wZGYiLAogICAgICAgICAgICAicmVmIjogewogICAgICAgICAgICAgICJieXRlcyI6IDE4MzUzNSwKICAgICAgICAgICAgICAicGF0aCI6ICJpbnB1dC9yZWNlaXB0cy9leHRyYWN0aW9uLWF1ZGl0Lmpzb24iLAogICAgICAgICAgICAgICJzaGEyNTYiOiAiYmEyNGI0MDFkMDU5MTY2OTA0MGU0ODVlM2M5ODYwMTRjMjNmOTc5NmVkNDI0MzE1MjY0Njc4ZDI2ZDBhMTU5ZSIKICAgICAgICAgICAgfQogICAgICAgICAgfSwKICAgICAgICAgICJpZCI6ICI4YTgyMTZkNmEwZmEzNTFiMDFhMTYzODUwN2ExMDIwMyIsCiAgICAgICAgICAiaW1wb3J0X3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMTM2NiwKICAgICAgICAgICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OS9ub3JtYWwtaW1wb3J0Lmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogIjg4OWYwMTJiYmU3MTRkMjMxN2U0NmE1ZmMyNWVkNzg1ODhkYjIwMTAyYzVkOTE1OGRjZDEyM2I5ZmQ5NzM1N2QiCiAgICAgICAgICB9LAogICAgICAgICAgImlzc3VlciI6ICJUYWl3YW4gU3RvY2sgRXhjaGFuZ2UiLAogICAgICAgICAgIm1hcmtldCI6ICJ0d3NlIiwKICAgICAgICAgICJwdWJsaXNoZWQiOiB7CiAgICAgICAgICAgICJhdCI6IG51bGwsCiAgICAgICAgICAgICJkYXRlIjogIjIwMjYtMTAtMjIiLAogICAgICAgICAgICAicHJlY2lzaW9uIjogImRhdGUiCiAgICAgICAgICB9LAogICAgICAgICAgInJhd19yZWYiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDExMzA4NSwKICAgICAgICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHdzZS5wZGYiLAogICAgICAgICAgICAic2hhMjU2IjogIjA3Y2RiODY2M2IzNmFkNmE4OWY0NTY4ZmQ2NTNmNmJkYjhjMjY5OWFmNjA3ODExODdjMWQ4ZTc3Mjc5Y2JkNWYiCiAgICAgICAgICB9LAogICAgICAgICAgInJldHJpZXZhbCI6IHsKICAgICAgICAgICAgIm1hcmtldCI6ICJ0d3NlIiwKICAgICAgICAgICAgInJlZiI6IHsKICAgICAgICAgICAgICAiYnl0ZXMiOiAxOTAzLAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2RpcmVjdC1yZWFkYmFjay5qc29uIiwKICAgICAgICAgICAgICAic2hhMjU2IjogIjg5ZjZmYzJiM2VkNjZiN2Q3NzJkY2I3ZjAzOWY4OTNkNmFhNDkxY2I4NzNlYzNhOGY1NDBjOTY4NjBhN2YxMTkiCiAgICAgICAgICAgIH0KICAgICAgICAgIH0sCiAgICAgICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTAtMjRUMDE6NTU6MDAuODQ0NjY3KzAwOjAwIiwKICAgICAgICAgICJzY29wZSI6ICJGVUxMX0RBWSIsCiAgICAgICAgICAic291cmNlX3R5cGUiOiAiVFdTRV9DTE9TVVJFX1BERiIsCiAgICAgICAgICAidGV4dF9yZWYiOiB7CiAgICAgICAgICAgICJieXRlcyI6IDM2MywKICAgICAgICAgICAgInBhdGgiOiAiaW5wdXQvb2ZmaWNpYWwvdHdzZS50eHQiLAogICAgICAgICAgICAic2hhMjU2IjogIjdhYTFjZjAxYjg0NWI4NjkxMGQ0ZTM5MWU1MDU3OGJmNTg3MTI1MDI2MTI2M2VhOTdmMDM3OTUxZDJmNDUzZjciCiAgICAgICAgICB9LAogICAgICAgICAgInVybCI6ICJodHRwczovL3d3dy50d3NlLmNvbS50dy9zdGF0aWNGaWxlcy9uZXdzL25ld3MvdHNlY25ld3MvOGE4MjE2ZDZhMGZhMzUxYjAxYTE2Mzg1MDc5NDAyMDIucGRmIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImFkb3B0aW9uX3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogMTUxMCwKICAgICAgICAgICAgInBhdGgiOiAiZGF0YS9jYWxlbmRhci1zb3VyY2UtYmluZGluZ3MvZXA2OS9wcm9maWxlLWFkb3B0aW9uLmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogIjMwMzMyOTBmNjJkMDJjNjUyNjNjYTI1MWY4YWZiMTQ3YTZmOTNlNDJkNWJhYjUwMzkzOTViYmE0YWY3YmVhMmMiCiAgICAgICAgICB9LAogICAgICAgICAgImFmZmVjdGVkX2RhdGUiOiAiMjAyNi0xMC0yMyIsCiAgICAgICAgICAiZXh0cmFjdGlvbiI6IHsKICAgICAgICAgICAgIm1ldGhvZCI6ICJVVEY4IEpTT04gZGF0YS5jb250ZW50IiwKICAgICAgICAgICAgInJlY29yZF9pZCI6ICJ0cGV4X2RldGFpbCIsCiAgICAgICAgICAgICJyZWYiOiB7CiAgICAgICAgICAgICAgImJ5dGVzIjogMTgzNTM1LAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2V4dHJhY3Rpb24tYXVkaXQuanNvbiIsCiAgICAgICAgICAgICAgInNoYTI1NiI6ICJiYTI0YjQwMWQwNTkxNjY5MDQwZTQ4NWUzYzk4NjAxNGMyM2Y5Nzk2ZWQ0MjQzMTUyNjQ2NzhkMjZkMGExNTllIgogICAgICAgICAgICB9CiAgICAgICAgICB9LAogICAgICAgICAgImlkIjogIjIzMTE3IiwKICAgICAgICAgICJpbXBvcnRfcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiAxMzY2LAogICAgICAgICAgICAicGF0aCI6ICJkYXRhL2NhbGVuZGFyLXNvdXJjZS1iaW5kaW5ncy9lcDY5L25vcm1hbC1pbXBvcnQuanNvbiIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiODg5ZjAxMmJiZTcxNGQyMzE3ZTQ2YTVmYzI1ZWQ3ODU4OGRiMjAxMDJjNWQ5MTU4ZGNkMTIzYjlmZDk3MzU3ZCIKICAgICAgICAgIH0sCiAgICAgICAgICAiaXNzdWVyIjogIlRhaXBlaSBFeGNoYW5nZSIsCiAgICAgICAgICAibWFya2V0IjogInRwZXgiLAogICAgICAgICAgInB1Ymxpc2hlZCI6IHsKICAgICAgICAgICAgImF0IjogbnVsbCwKICAgICAgICAgICAgImRhdGUiOiAiMjAyNi0xMC0yMiIsCiAgICAgICAgICAgICJwcmVjaXNpb24iOiAiZGF0ZSIKICAgICAgICAgIH0sCiAgICAgICAgICAicmF3X3JlZiI6IHsKICAgICAgICAgICAgImJ5dGVzIjogNzAzLAogICAgICAgICAgICAicGF0aCI6ICJpbnB1dC9vZmZpY2lhbC90cGV4Lmpzb24iLAogICAgICAgICAgICAic2hhMjU2IjogIjVmNGYwNmRiZTI3YTFiZjVjNGNmODczMWRkYTM1YWQyOWUxNWExMzM4ZThjZjNlMjNjZWYxNWY1M2QwYmMyMjAiCiAgICAgICAgICB9LAogICAgICAgICAgInJldHJpZXZhbCI6IHsKICAgICAgICAgICAgIm1hcmtldCI6ICJ0cGV4IiwKICAgICAgICAgICAgInJlZiI6IHsKICAgICAgICAgICAgICAiYnl0ZXMiOiAxOTAzLAogICAgICAgICAgICAgICJwYXRoIjogImlucHV0L3JlY2VpcHRzL2RpcmVjdC1yZWFkYmFjay5qc29uIiwKICAgICAgICAgICAgICAic2hhMjU2IjogIjg5ZjZmYzJiM2VkNjZiN2Q3NzJkY2I3ZjAzOWY4OTNkNmFhNDkxY2I4NzNlYzNhOGY1NDBjOTY4NjBhN2YxMTkiCiAgICAgICAgICAgIH0KICAgICAgICAgIH0sCiAgICAgICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTAtMjRUMDE6NTQ6MDUuNDk0MTE4KzAwOjAwIiwKICAgICAgICAgICJzY29wZSI6ICJGVUxMX0RBWSIsCiAgICAgICAgICAic291cmNlX3R5cGUiOiAiVFBFWF9DTE9TVVJFX0pTT04iLAogICAgICAgICAgInRleHRfcmVmIjogewogICAgICAgICAgICAiYnl0ZXMiOiA0NzAsCiAgICAgICAgICAgICJwYXRoIjogImlucHV0L29mZmljaWFsL3RwZXguaHRtbCIsCiAgICAgICAgICAgICJzaGEyNTYiOiAiOTEzMmZmMjBhOGFhNTY5MGJkNzQ4OTMxOTc2ZjI2MTJhZjgzZWU3MGFkOTFkYzkxMmUyNTVmZWQxNjk3MWFhMSIKICAgICAgICAgIH0sCiAgICAgICAgICAidXJsIjogImh0dHBzOi8vd3d3LnRwZXgub3JnLnR3L3d3dy96aC10dy9uZXdzL2RldGFpbD9pZD0yMzExNyIKICAgICAgICB9CiAgICAgIF0KICAgIH0KICBdLAogICJwcm9maWxlIjogIlRXU0VfQ0FMRU5EQVJfWUVBUl9WSUVXX0tOT1dOX0VYQ0VQVElPTlMvdjEiLAogICJzY29wZSI6IHsKICAgICJjYWxlbmRhcl95ZWFyIjogMjAyNiwKICAgICJmcm9tIjogIjIwMjYtMDEtMDEiLAogICAgIm1hcmtldCI6ICJUV1NFIiwKICAgICJ0aHJvdWdoIjogIjIwMjYtMTItMzEiCiAgfSwKICAic291cmNlX2FzX29mIjogIjIwMjYtMTAtMjRUMDE6NTg6NTIuNTI1NTc3KzAwOjAwIgp9Cg==",
+  "ref": {
+    "path": "data/calendar-source-bindings/ep69/year-view.json",
+    "bytes": 4702,
+    "sha256": "e136803251229e669830cb7176344d7b4e341bc29a251f0c01cc90cec58c360c"
+  },
+  "pin": {
+    "path": "data/calendar-source-bindings/ep69/year-view.json",
+    "bytes": 4702,
+    "sha256": "e136803251229e669830cb7176344d7b4e341bc29a251f0c01cc90cec58c360c",
+    "device": "27",
+    "inode": "533106",
+    "nlink": 1,
+    "missing": false
+  },
+  "device": "27",
+  "inode": "533106"
+}

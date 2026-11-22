@@ -1,0 +1,57 @@
+[
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/_shared-deps-main/node_modules",
+    "allocatedBytes": 535187456,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-agent-bridge.worktrees/test-portability-20261011/node_modules",
+    "allocatedBytes": 105385984,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-agent-bridge.worktrees/p2-ci-per-repo/node_modules",
+    "allocatedBytes": 90030080,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/mnt/data/worktrees/jcv-courses-closure-20261023/node_modules",
+    "allocatedBytes": 47202304,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/mnt/data/worktrees/jcv-courses-v34/node_modules",
+    "allocatedBytes": 47202304,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-courses.worktrees/p4-ci-per-repo/node_modules",
+    "allocatedBytes": 47198208,
+    "suffix": "node_modules"
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/fix-1499-20261023/dist",
+    "allocatedBytes": 11706368,
+    "suffix": "dist"
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/p1-1416-ui/dist",
+    "allocatedBytes": 11702272,
+    "suffix": "dist"
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/fix-1499-r2-20261023/dist",
+    "allocatedBytes": 11702272,
+    "suffix": "dist"
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/visual-canonical-gate-20261023/dist",
+    "allocatedBytes": 11698176,
+    "suffix": "dist"
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/three-vm-ci-bootstrap/dist",
+    "allocatedBytes": 11542528,
+    "suffix": "dist"
+  }
+]

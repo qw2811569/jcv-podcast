@@ -1,0 +1,132 @@
+{
+  "schema": "M-original-R1-complete-supplied-text-packet-manifest/v1",
+  "status": "SEALED_FOR_ROOT_FULL_REVIEW_NOT_SENT_TO_PI",
+  "at_utc": "2026-10-24T19:36:20.711012+00:00",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/complete-supplied-text-packet.md",
+    "bytes": 440668,
+    "sha256": "33240bb1fdc2d3d798e1c91e9f65129f51780b257e2cb11b4755f0e38e2c949d"
+  },
+  "packet_chars": 396948,
+  "task_id": "task_e_6adcffdc34148323a2bd8d1fe1c692b8",
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/execution/native-full.stdout",
+    "bytes": 978188,
+    "sha256": "80111054c32b1f6a9c99f4264afb3847a57ca8ff4aad88e305df9d8a28e1ca5d"
+  },
+  "full_source_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-11-production-hunks.diff",
+    "bytes": 84419,
+    "sha256": "86341fd6fc7e660f8d6483c0359df0d073f0a6b1db403f7964f2404f7fd04660"
+  },
+  "full_test_hunks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-5-changed-test-hunks.diff",
+    "bytes": 18616,
+    "sha256": "9884b6c105fc463699b434488936549583402de61899bed654ab8c32a1a891d9"
+  },
+  "full_authorities": [
+    {
+      "label": "EFFECTIVE M R1 TRANSPORT/EXECUTION PREFACE",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/author-preamble.md",
+      "bytes": 1308,
+      "sha256": "3937f6b48b0644ea9c94a7737470b4e4ad51dcd9ef2cf09fd2f8e39f5d3a98cd",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL ORIGINAL INITIAL PI REJECT REPORT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL CURRENT M R1 WORK ORDER",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/work-order.md",
+      "bytes": 6800,
+      "sha256": "ac98247897a6728978889012b1800e2bc73f8d63213cdf097416e93bfbfb239b",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL ORIGINAL M11 WORK ORDER",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL COMMON ORIGINAL UNSPENT R1 RULING",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL ORIGINAL ROOT CANDIDATE DEVELOPMENT RULING",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL ROOT M API ALLOWED SECTION",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/M-allowed-api-full.txt",
+      "bytes": 1736,
+      "sha256": "a5fbd1dd074760bbb45f027437f7fdcd1a56491876c7a52ad8ce18653688ccf4",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL ORIGINAL M1-M5 READONLY API NOTES SECTION",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/M-readonly-ports-notes-M-full.txt",
+      "bytes": 4784,
+      "sha256": "0598959a6a938a0b14a82efdea615b0b05aa333f7319ec8f00afcf8b8c23b888",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL EXACT D340 SOURCE TRANSPORT RECEIPT",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-author-inputs-transport-receipt.json",
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5",
+      "exact_raw_occurrences_in_packet": 1
+    },
+    {
+      "label": "FULL M ORIGINAL R1 SUBMIT RELEASE",
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/root-submit-release.json",
+      "bytes": 1965,
+      "sha256": "7178de22ec9f79aa272df63a350fdb25824c5e5b8fd8d0acabd2d59fde36e954",
+      "exact_raw_occurrences_in_packet": 1
+    }
+  ],
+  "source_context": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/necessary-source-contexts-dedup.txt",
+    "bytes": 235085,
+    "sha256": "75e8e0e97e757df5426437f96e285b4cd7b72729d5b63fef30f61d06aaa12fd0"
+  },
+  "source_context_dedup_mapping": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/context-dedup-mapping.json",
+    "bytes": 291023,
+    "sha256": "655b93ba1b96fef75b15deabfb40686a10fb452186e39edb9aca07f661f335ee"
+  },
+  "all_unique_source_lines_retained_in_same_packet": true,
+  "all_old_removed_hunks_preserved": true,
+  "raw_small_byte_groups": 23,
+  "all_actual_failure_blocks": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/all-actual-failure-blocks.txt",
+    "bytes": 3189,
+    "sha256": "a560280d0b7e68a7eb870b91ac75a34cc05ee52dc19f308fd10c89ea41305a86"
+  },
+  "version_proof": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/source-version-proof-readback.json",
+    "bytes": 10700,
+    "sha256": "619337d68854e2b95b2e544f96709552f080b64aa1c3892920668e7f2ca59320"
+  },
+  "corrected_raw_map": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/revision2/controller/pi-r1-recheck/raw-run-readback-corrected.json",
+    "bytes": 43061,
+    "sha256": "8aae245a9919786d08fef2a520ad8e804719979f8364929fb8ba52d82f39f94f"
+  },
+  "full_native_author_evidence_47_raw_files_preserved_in_execution": true,
+  "raw_stream_scope_disclosure": "Full PASS TAP streams, author final.diff and full manifest retained as native originals/pins; packet supplies all actual failure blocks and complete footers instead of repeating hundreds of successful TAP blocks. Those full streams are not supplied text here. No claim all raw was individually reviewed.",
+  "no_Pi_source_tests_apply_index_refs_Cloud": true,
+  "Root_unbounded_packet_authorization": "2026-10-24 Root instruction: complete oversize supplied-text packet and manifest/map, do not cut to122k/131k; Root handles exactly one completed review transport",
+  "controller_final_packet_prose_normalized_before_Root_handoff": true
+}

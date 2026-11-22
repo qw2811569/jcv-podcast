@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/p3/s2-r-recovery-20261025"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 510889,
+  "start_utc": "2026-10-24T19:50:08.329076+00:00",
+  "start_ns": 1792871408329088965,
+  "end_utc": "2026-10-24T19:50:09.159935+00:00",
+  "end_ns": 1792871409159954312,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": false
+}

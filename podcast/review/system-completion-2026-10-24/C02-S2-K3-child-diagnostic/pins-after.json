@@ -1,0 +1,105 @@
+{
+  "at": "2026-10-24T06:03:36.595531+00:00",
+  "all_24_inputs_unchanged": 24,
+  "files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/API-CONTRACT.md",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/REPORT.md",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.exit.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stderr.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/card-focused.stdout.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.exit.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stderr.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/direct-test.stdout.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/manifest.json",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.exit.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stderr.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K3-child-source/rescue-focused.stdout.txt",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/tools/lib/run-child.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024/podcast/tools/lib/run-child.test.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/run-child.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-card-job.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-card-job.test.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/ep64-card-rescue.test.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/ep64-card-rescue-authority.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/ep64-producer-child.py",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-research-mainline-job.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/ep64-card-rescue.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/ep64-reviewed-repair.mjs",
+      "same_bytes": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+      "same_bytes": true
+    }
+  ],
+  "head_root": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "head_candidate": "f06898bf7cf794b088ac269fea9aa62de4b51d72",
+  "source_ref_mutations": false
+}

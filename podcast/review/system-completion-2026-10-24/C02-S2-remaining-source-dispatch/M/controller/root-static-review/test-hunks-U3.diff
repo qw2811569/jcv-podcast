@@ -1,0 +1,54 @@
+diff --git a/podcast/tools/collect-candidate-financials.test.mjs b/podcast/tools/collect-candidate-financials.test.mjs
+index c336ecc88a396466c971889dd283eb74e60e50e6..ca087e0543432e2a083deaf463163212cc3eb9d7 100644
+--- a/podcast/tools/collect-candidate-financials.test.mjs
++++ b/podcast/tools/collect-candidate-financials.test.mjs
+@@ -42,6 +42,16 @@
+   unitCrossCheck,
+ } from './collect-candidate-financials.mjs'
+ 
++test('C02-S2-F13-E06 financial CLI requires complete governed source transport', () => {
++  assert.throws(() => parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  const parsed = parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
++    '--podcast-dir', '/tmp', '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66',
++    '--selection-date', '2026-10-23', '--calendar-source-json',
++    '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}'])
++  assert.equal(parsed.calendarSourceTransport.episode, 'ep66')
++})
++
+ test('財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源', async () => {
+   let calls = 0
+   const url = SOURCES.monthly_revenue_tpex.url
+diff --git a/podcast/tools/lib/trading-checkpoint.test.mjs b/podcast/tools/lib/trading-checkpoint.test.mjs
+index 8d5eeaa92320cffa65d1735acc8457b2f0e00220..9044b180b47a9a656fe3d5103ef573eb1f30bb1f 100644
+--- a/podcast/tools/lib/trading-checkpoint.test.mjs
++++ b/podcast/tools/lib/trading-checkpoint.test.mjs
+@@ -6,12 +6,27 @@
+ import test from 'node:test'
+ import {
+   CHECKPOINT_RULE, checkpointDateLabel, loadCheckpointCalendar, nextCheckpointTradingDay,
+-  normalizeCheckpointDocument, inspectCheckpointDocument,
++  normalizeCheckpointDocument, inspectCheckpointDocument, parseCalendarSourceTransport,
+ } from './trading-checkpoint.mjs'
+ import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
+ 
+ const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'))
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
++
++test('C02-S2-M transport is all-or-none and closed before authority lookup', () => {
++  assert.equal(parseCalendarSourceTransport(['--episode', 'ep66']), null)
++  assert.throws(() => parseCalendarSourceTransport(['--podcast-root', '/tmp']), /完整提供四個欄位/u)
++  assert.throws(() => parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{},"view_generation":"x","extra":true}',
++  ]), /closed K descriptor/u)
++  const transport = parseCalendarSourceTransport([
++    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
++    '--calendar-source-json', '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}',
++  ])
++  assert.deepEqual(Object.keys(transport.descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])
++  assert.equal(transport.episode, 'ep66')
++})
+ function fixture(t, airDate = '2026-10-23') {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))

@@ -1,0 +1,15 @@
+{
+  "status": "FIRST_NEW_RED",
+  "exit_code": 1,
+  "stdout": "../focused.stdout",
+  "stderr": "../focused.stderr",
+  "partial": {
+    "tests": 16,
+    "pass": 15,
+    "fail": 1
+  },
+  "missing": [
+    "remaining post-close-trigger tests",
+    "normal/effect runtime receipts"
+  ]
+}

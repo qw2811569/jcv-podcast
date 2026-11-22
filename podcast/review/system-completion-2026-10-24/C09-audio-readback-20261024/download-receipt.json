@@ -1,0 +1,16 @@
+{
+  "schema": "ep66-native-drive-audio-readback/v1",
+  "at": "2026-10-24T01:23:26.519207+00:00",
+  "file_id": "13IEL7yjzVt-qlPxCfCS9NLDLkK71LEnd",
+  "source_folder_id": "1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+  "source_modified_time": "2026-10-23T14:26:49.355Z",
+  "provider": "Google Drive connector raw fetch / authenticated streamed file reference",
+  "http_status": 200,
+  "path": "podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/ep66.mp3",
+  "bytes": 58377878,
+  "sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c",
+  "source_modified": false,
+  "recording_completed_written": false,
+  "canonical_binding_written": false,
+  "signed_url_persisted": false
+}

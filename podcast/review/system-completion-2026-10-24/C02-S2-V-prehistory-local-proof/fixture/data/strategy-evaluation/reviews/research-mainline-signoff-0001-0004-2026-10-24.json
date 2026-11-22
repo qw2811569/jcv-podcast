@@ -1,0 +1,24 @@
+{
+  "contract_version": "research-mainline-shadow-review-signoff-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "range": {
+    "start_sequence": 1,
+    "end_sequence": 4
+  },
+  "reviewers": {
+    "codex": {
+      "correctness": 10,
+      "regression_safety": 10,
+      "coverage": 10,
+      "decision": "LGTM",
+      "statement": "LOCAL_SYNTHETIC codex fixture role only; not a live model signature or owner financial authority."
+    },
+    "claude": {
+      "correctness": 10,
+      "regression_safety": 10,
+      "coverage": 10,
+      "decision": "LGTM",
+      "statement": "LOCAL_SYNTHETIC claude fixture role only; not a live model signature or owner financial authority."
+    }
+  }
+}

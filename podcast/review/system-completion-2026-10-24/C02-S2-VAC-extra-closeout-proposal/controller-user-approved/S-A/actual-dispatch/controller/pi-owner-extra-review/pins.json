@@ -1,0 +1,33 @@
+{
+  "schema": "owner-extra-Pi-packet-pins/v1",
+  "owner": "S-A",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/packet.md",
+      "bytes": 704942,
+      "sha256": "8aa735d040ab3ce4d3a76814ef489d3899e491139ac581be9861d3178b94a68f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/sections.json",
+      "bytes": 45785,
+      "sha256": "10ed718291dfc0a84f046fed8aa2cf6cc0462ea7747b1736a459adb6e55ec991"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/all-current-native-code-hunks.diff",
+      "bytes": 6329,
+      "sha256": "43ed3052137179a3218e10a9761564b9bdefa5408769666b6dc381495f3567ef"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/reading-map.md",
+      "bytes": 13171,
+      "sha256": "b8a67a4707e842720af6e2d707f29881a2f4307e68905be90f135816c80de4a4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-A/actual-dispatch/controller/pi-owner-extra-review/manifest.json",
+      "bytes": 9581,
+      "sha256": "286b0925199363d657e59fe5c72309586d200250c3217d8684f59e114f16ed7f"
+    }
+  ],
+  "Pi_calls": 0,
+  "source_accepted": false
+}

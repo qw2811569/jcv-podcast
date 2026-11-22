@@ -1,0 +1,23 @@
+{
+  "schema": "root-native-transport-decision/v1",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "native_public_completed_at": "2026-10-24T07:36:29.415Z",
+  "source_decision": "REJECT_INCOMPLETE",
+  "source_adopted": false,
+  "original_cases": 16,
+  "setup_failures": 0,
+  "original_negative_cases": 7,
+  "mcp_isError": true,
+  "mcp_result": "timed out awaiting tools/call after 1800s",
+  "idle_process_exactly_terminated": {
+    "pid": 4121977,
+    "ppid": 2928632,
+    "start_ticks": 104397940,
+    "signal": "SIGTERM",
+    "at": "2026-10-24T07:49:56.012363Z",
+    "children": [],
+    "path_exists_after": false
+  },
+  "boundary": "Native completed decision preserved separately from MCP timeout and termination of the completed idle child. No source edit, rerun, broad process kill, or changed original Pi manifest."
+}
+

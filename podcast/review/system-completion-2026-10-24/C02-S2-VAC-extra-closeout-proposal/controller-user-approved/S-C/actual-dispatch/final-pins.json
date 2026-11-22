@@ -1,0 +1,40 @@
+{
+  "status": "SEALED_ROOT_FULL_REVIEW_NOT_SUBMITTED",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-preamble.md",
+      "bytes": 1151,
+      "sha256": "9f0ac08e335ebee2c4c9a03f0ad5ccf52b870cb3ab8a2b776a21b46ad3f76088"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/author-task.md",
+      "bytes": 38348,
+      "sha256": "4fc3537ea534f9389e09d97e2a928ff9ce578cf85e9493874be2e641643ca8aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/actual-author-prompt.md",
+      "bytes": 83459,
+      "sha256": "70bbac38106820e1bc0b12fe37696a1a9553d5efa2157af2a0814d831ed24f51"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/compose.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/compose-native.json",
+      "bytes": 2335,
+      "sha256": "038535cb50f6bd158b88e2b73da4390449712edbb4d3f6843bc3933ac6621a10"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/input-pins.json",
+      "bytes": 34283,
+      "sha256": "b48b48ef8d4f526cbf22c1f0980fdad6383016823ee919779617dc9a04d3ec80"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/controller-user-approved/S-C/actual-dispatch/readiness.json",
+      "bytes": 2851,
+      "sha256": "e3ad0a588d2419d5ca56b78e429a2b52d6c37c8c35d801a40573b8f63cedc791"
+    }
+  ]
+}

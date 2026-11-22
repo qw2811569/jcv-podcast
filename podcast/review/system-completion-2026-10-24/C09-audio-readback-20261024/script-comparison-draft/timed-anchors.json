@@ -1,0 +1,762 @@
+{
+  "timecodeChecks": {
+    "segments": 433,
+    "firstStart": 4.08,
+    "lastEnd": 1455.6,
+    "audioDuration": 1459.416,
+    "strictlyWithinAudio": true,
+    "monotonicStarts": true,
+    "firstTwoSegments": [
+      {
+        "segment": 1,
+        "start": 4.08,
+        "end": 7.4,
+        "timecode": "00:00:04,080 --> 00:00:07,400",
+        "text": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+      },
+      {
+        "segment": 2,
+        "start": 34.08,
+        "end": 64.06,
+        "timecode": "00:00:34,080 --> 00:01:04,060",
+        "text": "歡迎收聽韭菜之聲,我是奎叔。"
+      }
+    ],
+    "note": "duplicate greeting and long early segment require audio check; do not infer actual repeated speech from ASR alone"
+  },
+  "anchors": [
+    {
+      "needle": "今天我就是可以",
+      "anchor": 3,
+      "start": 34.08,
+      "end": 86.74,
+      "segments": [
+        {
+          "segment": 2,
+          "start": 34.08,
+          "end": 64.06,
+          "timecode": "00:00:34,080 --> 00:01:04,060",
+          "text": "歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "segment": 3,
+          "start": 64.08,
+          "end": 72.32,
+          "timecode": "00:01:04,080 --> 00:01:12,320",
+          "text": "今天我就是可以一大早就開始看一些我想看的一些資訊。"
+        },
+        {
+          "segment": 4,
+          "start": 73.22,
+          "end": 79.66,
+          "timecode": "00:01:13,220 --> 00:01:19,660",
+          "text": "像這禮拜啊,這個也有回答的一些訊息嘛,然後美超委就禮拜三講的東西,"
+        },
+        {
+          "segment": 5,
+          "start": 80.22,
+          "end": 86.74,
+          "timecode": "00:01:20,220 --> 00:01:26,740",
+          "text": "我覺得我還可以深入再講一點點,幫助我們去判斷接下來是哪一個的趨勢這樣。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "本週只有四個交易日",
+      "anchor": 7,
+      "start": 87.56,
+      "end": 108.0,
+      "segments": [
+        {
+          "segment": 6,
+          "start": 87.56,
+          "end": 91.44,
+          "timecode": "00:01:27,560 --> 00:01:31,440",
+          "text": "那我們就是廢話不多說,我們直接進入大盤週報。"
+        },
+        {
+          "segment": 7,
+          "start": 91.8,
+          "end": 93.84,
+          "timecode": "00:01:31,800 --> 00:01:33,840",
+          "text": "今天本週只有四個交易日嘛,"
+        },
+        {
+          "segment": 8,
+          "start": 93.84,
+          "end": 103.56,
+          "timecode": "00:01:33,840 --> 00:01:43,560",
+          "text": "那加權指數一週來看的話是跌了2.7,大概跌了1069個點,最後收在46,041。"
+        },
+        {
+          "segment": 9,
+          "start": 104.0,
+          "end": 108.0,
+          "timecode": "00:01:44,000 --> 00:01:48,000",
+          "text": "櫃買呢,跌了大概是4.64,中小型股跌得比較深。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "00406A",
+      "anchor": 55,
+      "start": 266.36,
+      "end": 277.16,
+      "segments": [
+        {
+          "segment": 54,
+          "start": 266.36,
+          "end": 266.88,
+          "timecode": "00:04:26,360 --> 00:04:26,880",
+          "text": "回落。"
+        },
+        {
+          "segment": 55,
+          "start": 267.14,
+          "end": 273.54,
+          "timecode": "00:04:27,140 --> 00:04:33,540",
+          "text": "那第一個當然就是那個00406A。第二個賣最多就是00981A。"
+        },
+        {
+          "segment": 56,
+          "start": 273.84,
+          "end": 275.38,
+          "timecode": "00:04:33,840 --> 00:04:35,380",
+          "text": "那第三個就是0050。"
+        },
+        {
+          "segment": 57,
+          "start": 275.64,
+          "end": 277.16,
+          "timecode": "00:04:35,640 --> 00:04:37,160",
+          "text": "在我看來啦。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "我都要持有",
+      "anchor": 137,
+      "start": 519.94,
+      "end": 533.76,
+      "segments": [
+        {
+          "segment": 136,
+          "start": 519.94,
+          "end": 523.0,
+          "timecode": "00:08:39,940 --> 00:08:43,000",
+          "text": "哼那又怎樣反正老子就想要母子都買。"
+        },
+        {
+          "segment": 137,
+          "start": 523.26,
+          "end": 525.82,
+          "timecode": "00:08:43,260 --> 00:08:45,820",
+          "text": "偽創跟威穎我都要持有。"
+        },
+        {
+          "segment": 138,
+          "start": 526.08,
+          "end": 527.36,
+          "timecode": "00:08:46,080 --> 00:08:47,360",
+          "text": "偽創我就想說"
+        },
+        {
+          "segment": 139,
+          "start": 527.62,
+          "end": 533.76,
+          "timecode": "00:08:47,620 --> 00:08:53,760",
+          "text": "我覺得長線來講我覺得他是非常看好的。所以我有可能會把我奇鴻賣掉的那個錢。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "我還在思考這個點",
+      "anchor": 142,
+      "start": 537.34,
+      "end": 544.0,
+      "segments": [
+        {
+          "segment": 141,
+          "start": 537.34,
+          "end": 538.62,
+          "timecode": "00:08:57,340 --> 00:08:58,620",
+          "text": "想說要不要就是全部"
+        },
+        {
+          "segment": 142,
+          "start": 538.88,
+          "end": 541.96,
+          "timecode": "00:08:58,880 --> 00:09:01,960",
+          "text": "就是放到偽創。當然我還在思考這個點啊。"
+        },
+        {
+          "segment": 143,
+          "start": 542.2,
+          "end": 543.24,
+          "timecode": "00:09:02,200 --> 00:09:03,240",
+          "text": "因為我不想要我的吃貨。"
+        },
+        {
+          "segment": 144,
+          "start": 543.5,
+          "end": 544.0,
+          "timecode": "00:09:03,500 --> 00:09:04,000",
+          "text": "太分散。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "賺錢的方式",
+      "anchor": 155,
+      "start": 573.5,
+      "end": 583.22,
+      "segments": [
+        {
+          "segment": 154,
+          "start": 573.5,
+          "end": 574.78,
+          "timecode": "00:09:33,500 --> 00:09:34,780",
+          "text": "幫客戶代工。所以"
+        },
+        {
+          "segment": 155,
+          "start": 575.04,
+          "end": 577.08,
+          "timecode": "00:09:35,040 --> 00:09:37,080",
+          "text": "賺錢的方式其實是不一樣的。"
+        },
+        {
+          "segment": 156,
+          "start": 577.34,
+          "end": 580.92,
+          "timecode": "00:09:37,340 --> 00:09:40,920",
+          "text": "他的毛利率不能直接拿來套在這個臺灣的代工廠上面。"
+        },
+        {
+          "segment": 157,
+          "start": 581.18,
+          "end": 583.22,
+          "timecode": "00:09:41,180 --> 00:09:43,220",
+          "text": "時間也對不上啊。為什麼?因為"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "時間也對不上",
+      "anchor": 157,
+      "start": 577.34,
+      "end": 588.86,
+      "segments": [
+        {
+          "segment": 156,
+          "start": 577.34,
+          "end": 580.92,
+          "timecode": "00:09:37,340 --> 00:09:40,920",
+          "text": "他的毛利率不能直接拿來套在這個臺灣的代工廠上面。"
+        },
+        {
+          "segment": 157,
+          "start": 581.18,
+          "end": 583.22,
+          "timecode": "00:09:41,180 --> 00:09:43,220",
+          "text": "時間也對不上啊。為什麼?因為"
+        },
+        {
+          "segment": 158,
+          "start": 583.48,
+          "end": 585.78,
+          "timecode": "00:09:43,480 --> 00:09:45,780",
+          "text": "外資買尾創是從20號就開始。"
+        },
+        {
+          "segment": 159,
+          "start": 586.04,
+          "end": 588.86,
+          "timecode": "00:09:46,040 --> 00:09:48,860",
+          "text": "那臺股那天收盤的時候這份公告還沒有出來。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "臺表課",
+      "anchor": 194,
+      "start": 696.02,
+      "end": 709.06,
+      "segments": [
+        {
+          "segment": 193,
+          "start": 696.02,
+          "end": 700.1,
+          "timecode": "00:11:36,020 --> 00:11:40,100",
+          "text": "然後上禮拜我的下週誰先表態啊。對武黨我們來稍微講一下。"
+        },
+        {
+          "segment": 194,
+          "start": 700.88,
+          "end": 706.26,
+          "timecode": "00:11:40,880 --> 00:11:46,260",
+          "text": "我在講臺表課那時候我就說上週就是已經追高了就別上。"
+        },
+        {
+          "segment": 195,
+          "start": 706.5,
+          "end": 707.78,
+          "timecode": "00:11:46,500 --> 00:11:47,780",
+          "text": "那這四天他大概跌了"
+        },
+        {
+          "segment": 196,
+          "start": 708.04,
+          "end": 709.06,
+          "timecode": "00:11:48,040 --> 00:11:49,060",
+          "text": "2.7%。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "秦城跟宏碩",
+      "anchor": 199,
+      "start": 711.12,
+      "end": 722.12,
+      "segments": [
+        {
+          "segment": 198,
+          "start": 711.12,
+          "end": 715.46,
+          "timecode": "00:11:51,120 --> 00:11:55,460",
+          "text": "所以沒有追就躲過這個下跌。但是我覺得這個沒有表現很好。"
+        },
+        {
+          "segment": 199,
+          "start": 715.72,
+          "end": 718.54,
+          "timecode": "00:11:55,720 --> 00:11:58,540",
+          "text": "秦城跟宏碩上禮拜有講說他流出要幣。"
+        },
+        {
+          "segment": 200,
+          "start": 718.8,
+          "end": 720.58,
+          "timecode": "00:11:58,800 --> 00:12:00,580",
+          "text": "果然秦城他跌了8%多。"
+        },
+        {
+          "segment": 201,
+          "start": 720.84,
+          "end": 722.12,
+          "timecode": "00:12:00,840 --> 00:12:02,120",
+          "text": "宏碩又跌了9%多。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "大發跟智商",
+      "anchor": 203,
+      "start": 722.94,
+      "end": 735.48,
+      "segments": [
+        {
+          "segment": 202,
+          "start": 722.94,
+          "end": 726.52,
+          "timecode": "00:12:02,940 --> 00:12:06,520",
+          "text": "比大盤還升了一大截。所以這個方向是有對上的。"
+        },
+        {
+          "segment": 203,
+          "start": 726.78,
+          "end": 729.34,
+          "timecode": "00:12:06,780 --> 00:12:09,340",
+          "text": "大發跟智商我就說看戲別當佈局。"
+        },
+        {
+          "segment": 204,
+          "start": 729.86,
+          "end": 732.42,
+          "timecode": "00:12:09,860 --> 00:12:12,420",
+          "text": "果然大發他也是跌了0.6%。"
+        },
+        {
+          "segment": 205,
+          "start": 732.66,
+          "end": 735.48,
+          "timecode": "00:12:12,660 --> 00:12:15,480",
+          "text": "智商也是跌了0.4%。沒有往上。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "先講一下800伏特",
+      "anchor": 230,
+      "start": 823.44,
+      "end": 834.7,
+      "segments": [
+        {
+          "segment": 229,
+          "start": 823.44,
+          "end": 826.5,
+          "timecode": "00:13:43,440 --> 00:13:46,500",
+          "text": "看那個交期跟營收會講到哪裡。會講多深。"
+        },
+        {
+          "segment": 230,
+          "start": 827.02,
+          "end": 828.82,
+          "timecode": "00:13:47,020 --> 00:13:48,820",
+          "text": "先講一下800伏特要解決什麼好了。"
+        },
+        {
+          "segment": 231,
+          "start": 829.32,
+          "end": 831.62,
+          "timecode": "00:13:49,320 --> 00:13:51,620",
+          "text": "AI的機櫃他現在越塞越多GPU。"
+        },
+        {
+          "segment": 232,
+          "start": 832.14,
+          "end": 834.7,
+          "timecode": "00:13:52,140 --> 00:13:54,700",
+          "text": "那一個機櫃要吃的電。他是越來越大。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "兩個限制",
+      "anchor": 269,
+      "start": 943.44,
+      "end": 956.24,
+      "segments": [
+        {
+          "segment": 268,
+          "start": 943.44,
+          "end": 945.74,
+          "timecode": "00:15:43,440 --> 00:15:45,740",
+          "text": "直接縮短快到變成14天。"
+        },
+        {
+          "segment": 269,
+          "start": 946.0,
+          "end": 948.3,
+          "timecode": "00:15:46,000 --> 00:15:48,300",
+          "text": "當然這個數字它是有兩個限制的。"
+        },
+        {
+          "segment": 270,
+          "start": 948.82,
+          "end": 950.34,
+          "timecode": "00:15:48,820 --> 00:15:50,340",
+          "text": "當然不能只聽好沒聽壞嘛。"
+        },
+        {
+          "segment": 271,
+          "start": 950.6,
+          "end": 956.24,
+          "timecode": "00:15:50,600 --> 00:15:56,240",
+          "text": "第一個就是14天是算場地已經被拖以後。那現場這一段就是當然可以加速嘛。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "660千瓦",
+      "anchor": 316,
+      "start": 1083.88,
+      "end": 1096.42,
+      "segments": [
+        {
+          "segment": 315,
+          "start": 1083.88,
+          "end": 1089.0,
+          "timecode": "00:18:03,880 --> 00:18:09,000",
+          "text": "他直接展示一整套這個800伏特的配置。大家應該有看到在短儀。"
+        },
+        {
+          "segment": 316,
+          "start": 1089.24,
+          "end": 1091.8,
+          "timecode": "00:18:09,240 --> 00:18:11,800",
+          "text": "一個電源櫃呢。660千瓦。"
+        },
+        {
+          "segment": 317,
+          "start": 1092.32,
+          "end": 1094.62,
+          "timecode": "00:18:12,320 --> 00:18:14,620",
+          "text": "後面接的是DC對DC的轉換。"
+        },
+        {
+          "segment": 318,
+          "start": 1094.88,
+          "end": 1096.42,
+          "timecode": "00:18:14,880 --> 00:18:16,420",
+          "text": "然後連散熱一起整合。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "不同的里程碑",
+      "anchor": 338,
+      "start": 1148.48,
+      "end": 1158.46,
+      "segments": [
+        {
+          "segment": 337,
+          "start": 1148.48,
+          "end": 1150.28,
+          "timecode": "00:19:08,480 --> 00:19:10,280",
+          "text": "展示合格元件。"
+        },
+        {
+          "segment": 338,
+          "start": 1150.78,
+          "end": 1153.6,
+          "timecode": "00:19:10,780 --> 00:19:13,600",
+          "text": "然後客戶交貨。這是三個不同的里程碑。"
+        },
+        {
+          "segment": 339,
+          "start": 1154.12,
+          "end": 1156.68,
+          "timecode": "00:19:14,120 --> 00:19:16,680",
+          "text": "所以光寶現在就是已經走到就是"
+        },
+        {
+          "segment": 340,
+          "start": 1157.18,
+          "end": 1158.46,
+          "timecode": "00:19:17,180 --> 00:19:18,460",
+          "text": "元件已經合格了。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "要庫存",
+      "anchor": 352,
+      "start": 1183.08,
+      "end": 1195.64,
+      "segments": [
+        {
+          "segment": 351,
+          "start": 1183.08,
+          "end": 1185.64,
+          "timecode": "00:19:43,080 --> 00:19:45,640",
+          "text": "可是代價是什麼。當然不會有好沒有壞嘛。"
+        },
+        {
+          "segment": 352,
+          "start": 1186.42,
+          "end": 1188.98,
+          "timecode": "00:19:46,420 --> 00:19:48,980",
+          "text": "代價可能就是一起搬過來。要先備料。也要庫存。"
+        },
+        {
+          "segment": 353,
+          "start": 1189.24,
+          "end": 1192.82,
+          "timecode": "00:19:49,240 --> 00:19:52,820",
+          "text": "要庫存這件事情我覺得就非常的重。而且還要顧良率。"
+        },
+        {
+          "segment": 354,
+          "start": 1193.32,
+          "end": 1195.64,
+          "timecode": "00:19:53,320 --> 00:19:55,640",
+          "text": "保固跟受惠的責任也會變得多。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "要庫存",
+      "anchor": 353,
+      "start": 1186.42,
+      "end": 1198.96,
+      "segments": [
+        {
+          "segment": 352,
+          "start": 1186.42,
+          "end": 1188.98,
+          "timecode": "00:19:46,420 --> 00:19:48,980",
+          "text": "代價可能就是一起搬過來。要先備料。也要庫存。"
+        },
+        {
+          "segment": 353,
+          "start": 1189.24,
+          "end": 1192.82,
+          "timecode": "00:19:49,240 --> 00:19:52,820",
+          "text": "要庫存這件事情我覺得就非常的重。而且還要顧良率。"
+        },
+        {
+          "segment": 354,
+          "start": 1193.32,
+          "end": 1195.64,
+          "timecode": "00:19:53,320 --> 00:19:55,640",
+          "text": "保固跟受惠的責任也會變得多。"
+        },
+        {
+          "segment": 355,
+          "start": 1195.88,
+          "end": 1198.96,
+          "timecode": "00:19:55,880 --> 00:19:58,960",
+          "text": "而且你今天是把它拿到一個地方一起整合再過去。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "八十多家",
+      "anchor": 378,
+      "start": 1258.14,
+      "end": 1275.08,
+      "segments": [
+        {
+          "segment": 377,
+          "start": 1258.14,
+          "end": 1260.44,
+          "timecode": "00:20:58,140 --> 00:21:00,440",
+          "text": "回答八月份的文章裡面。其實"
+        },
+        {
+          "segment": 378,
+          "start": 1261.26,
+          "end": 1268.68,
+          "timecode": "00:21:01,260 --> 00:21:08,680",
+          "text": "他有講過這套規格是開放的。那八十多家業者一起參與。所以在DSX的POD的這個合作名單也是一長串。"
+        },
+        {
+          "segment": 379,
+          "start": 1269.2,
+          "end": 1271.24,
+          "timecode": "00:21:09,200 --> 00:21:11,240",
+          "text": "客戶有很多家可以挑。"
+        },
+        {
+          "segment": 380,
+          "start": 1272.02,
+          "end": 1275.08,
+          "timecode": "00:21:12,020 --> 00:21:15,080",
+          "text": "那展示的再漂亮。那訂單還是要一家一家自己去搶啊。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "可以重壓",
+      "anchor": 417,
+      "start": 1393.04,
+      "end": 1404.04,
+      "segments": [
+        {
+          "segment": 416,
+          "start": 1393.04,
+          "end": 1396.36,
+          "timecode": "00:23:13,040 --> 00:23:16,360",
+          "text": "那這個就可以就是從研究名單然後拔片。"
+        },
+        {
+          "segment": 417,
+          "start": 1396.88,
+          "end": 1398.66,
+          "timecode": "00:23:16,880 --> 00:23:18,660",
+          "text": "可以重壓的一個長期持股。"
+        },
+        {
+          "segment": 418,
+          "start": 1399.18,
+          "end": 1400.98,
+          "timecode": "00:23:19,180 --> 00:23:20,980",
+          "text": "所以這個大家再觀望一下。"
+        },
+        {
+          "segment": 419,
+          "start": 1402.5,
+          "end": 1404.04,
+          "timecode": "00:23:22,500 --> 00:23:24,040",
+          "text": "然後再來就是組裝。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "昨天是完全沒有",
+      "anchor": 431,
+      "start": 1438.14,
+      "end": 1455.6,
+      "segments": [
+        {
+          "segment": 430,
+          "start": 1438.14,
+          "end": 1441.22,
+          "timecode": "00:23:58,140 --> 00:24:01,220",
+          "text": "希望這周的內容對大家是有幫助的。"
+        },
+        {
+          "segment": 431,
+          "start": 1441.52,
+          "end": 1446.9,
+          "timecode": "00:24:01,520 --> 00:24:06,900",
+          "text": "好。那昨天因為禮拜三已經入了嘛。禮拜四我昨天是完全沒有做任何個股的操作。"
+        },
+        {
+          "segment": 432,
+          "start": 1447.4,
+          "end": 1453.54,
+          "timecode": "00:24:07,400 --> 00:24:13,540",
+          "text": "韭菜之聲。祝大家買進就漲停。賣出就跌停。那太空間大家注意出入安全。"
+        },
+        {
+          "segment": 433,
+          "start": 1453.8,
+          "end": 1455.6,
+          "timecode": "00:24:13,800 --> 00:24:15,600",
+          "text": "我是魁叔。下禮拜三見。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    },
+    {
+      "needle": "祝大家買進",
+      "anchor": 432,
+      "start": 1441.52,
+      "end": 1455.6,
+      "segments": [
+        {
+          "segment": 431,
+          "start": 1441.52,
+          "end": 1446.9,
+          "timecode": "00:24:01,520 --> 00:24:06,900",
+          "text": "好。那昨天因為禮拜三已經入了嘛。禮拜四我昨天是完全沒有做任何個股的操作。"
+        },
+        {
+          "segment": 432,
+          "start": 1447.4,
+          "end": 1453.54,
+          "timecode": "00:24:07,400 --> 00:24:13,540",
+          "text": "韭菜之聲。祝大家買進就漲停。賣出就跌停。那太空間大家注意出入安全。"
+        },
+        {
+          "segment": 433,
+          "start": 1453.8,
+          "end": 1455.6,
+          "timecode": "00:24:13,800 --> 00:24:15,600",
+          "text": "我是魁叔。下禮拜三見。"
+        }
+      ],
+      "proofTier": "raw ASR draft text and timecodes; do not treat recognition as manually verified speech"
+    }
+  ]
+}

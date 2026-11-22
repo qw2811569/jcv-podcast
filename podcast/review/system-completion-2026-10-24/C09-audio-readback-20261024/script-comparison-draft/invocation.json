@@ -1,0 +1,47 @@
+{
+  "schema": "ep66-existing-script-comparison-on-asr-draft/v1",
+  "startedAt": "2026-10-24T02:17:58.472817+00:00",
+  "completedAt": "2026-10-24T02:17:58.589182+00:00",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/script-vs-delivery.py",
+    "66",
+    "--podcast-dir",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/comparison-input",
+    "--all",
+    "--json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "exit": 0,
+  "tool": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/script-vs-delivery.py",
+    "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+  },
+  "inputs": [
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "projection": "comparison-input/ep66/draft.md",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "projectionByteExact": true
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.逐字稿.txt",
+      "projection": "comparison-input/ep66/ep66-逐字稿.md",
+      "bytes": 21575,
+      "sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014",
+      "projectionByteExact": true
+    }
+  ],
+  "transcriptTier": "asr_draft; no manual audio verification or canonical recording binding",
+  "projectionPurpose": "existing readonly comparator requires episode filenames; only isolated evidence directory, no canonical aliases/state",
+  "canonicalMutation": false,
+  "notionWrite": false,
+  "ownerRulingsOrLexiconWrite": false,
+  "candidateCounts": {
+    "skipped_candidates": 30,
+    "added_candidates": 88,
+    "reword_candidates": 40
+  },
+  "numericWarning": "old tool only extracts Arabic digits; source manuscript spells most numbers in Chinese, empty numbers.unmatched is not a full numeric correctness proof"
+}

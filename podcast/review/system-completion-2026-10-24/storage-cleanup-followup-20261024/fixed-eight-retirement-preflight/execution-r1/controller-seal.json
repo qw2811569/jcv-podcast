@@ -1,0 +1,26 @@
+{
+  "state": "SEALED_BEFORE_EXECUTION",
+  "files": [
+    {
+      "path": "execute-seven.py",
+      "bytes": 15043,
+      "sha256": "accc798a1f98a7d35fc46d795303dce1c3e06bccd5d7a05ff6cac36a4e280ff0"
+    },
+    {
+      "path": "live-gate.py",
+      "bytes": 3033,
+      "sha256": "b6ffb2b886302cc54f428629a0220a786a4e26dc85c7b54a7298115bde39466e"
+    },
+    {
+      "path": "guard-inputs.json",
+      "bytes": 16975,
+      "sha256": "d89494b2314db09881c8da18ca5f0ae90a3eda2ad39c6564177fa6f51d19bd7d"
+    }
+  ],
+  "command": [
+    "python3",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/fixed-eight-retirement-preflight/execution-r1/execute-seven.py"
+  ],
+  "root_release": "../root-execution-release.json",
+  "no_product_or_unique_mutation_yet": true
+}

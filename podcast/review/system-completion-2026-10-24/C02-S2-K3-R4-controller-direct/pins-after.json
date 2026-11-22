@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-24T07:46:57.775754+00:00",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "exact": true,
+      "after_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 23537,
+      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e",
+      "git_blob": "52e10de7f03903a7ae1a9f800c38d211041b8696",
+      "exact": true,
+      "after_exact": true
+    }
+  ],
+  "readonly_regions_after_exact": true,
+  "original_R4_sealed_package": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller",
+  "original_manifest_sha256": "9a43008d8df7ca6007df16a214e9d5ad146bd3e5165c546f01a65af3296076ff",
+  "original_sealed_files_checked": 109,
+  "original_109_all_exact": true,
+  "no_original_package_overwrite": true,
+  "candidate_head": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "candidate_index_tree": "04a27c1dc0ee136dba7e8c7179ddc262ca797571",
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source_or_ref_mutations": false
+}

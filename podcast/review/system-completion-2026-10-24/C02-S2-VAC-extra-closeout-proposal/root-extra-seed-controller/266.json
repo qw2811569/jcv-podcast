@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "update-index",
+    "--add",
+    "--cacheinfo",
+    "100644",
+    "23a7350ec7167755a3a105d2140b2981cf7f5f3b",
+    "podcast/tools/run-slot.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 574968,
+  "start_utc": "2026-10-24T20:00:32.793411+00:00",
+  "start_ns": 1792872032793419723,
+  "end_utc": "2026-10-24T20:00:32.813146+00:00",
+  "end_ns": 1792872032813169194,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "temporary_index_only": true
+}

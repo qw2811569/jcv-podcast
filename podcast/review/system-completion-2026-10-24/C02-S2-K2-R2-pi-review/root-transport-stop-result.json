@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-24T07:49:56.012363+00:00",
+  "sent": "SIGTERM",
+  "exact_pid": 4121977,
+  "process_path_exists_after": false,
+  "native_final_preserved": true,
+  "source_acceptance": false,
+  "mcp_envelope": "pending tool collect; do not claim normal success"
+}

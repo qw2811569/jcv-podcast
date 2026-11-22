@@ -1,0 +1,1352 @@
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/REPORT.md b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e72f7d482220686a0603d337219f5f24797b50e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/REPORT.md
+@@ -0,0 +1,19 @@
++# K3-R4 SOLE_BOOTSTRAP_HUNK：INCOMPLETE（兩次 direct 均 RED）
++
++## 範圍與靜態 gate
++
++只修改 `podcast/tools/lib/run-child.test.mjs` 原 byte `[811,2003)` 的 embedded coordinator Python string；原 prefix 811B/SHA `b59418d...081` 與完整 suffix 19755B/SHA `450af1c...cb9` 均逐 byte 相同。helper 前後皆 7368B/SHA `a129d15...55000`。新 test 為 23537B/SHA `7703cb5...b0e`，新 Python region 2971B/SHA `4bb18b2...db2`，Python compile gate 通過。`region-helper-pins.json` 保留完整 pin；`r4-string-only.diff` 與 `combined-source-vs-84ee.diff` 分別保留 R4 hunk 與相對 accepted 84ee 的 source diff。
++
++Coordinator 保留 `RUN_CHILD_TEST_SUBREAPER=1` 與移除 `NODE_TEST_CONTEXT`；worker 以自己的 45000ms deadline 及 `start_new_session=True` 啟動。`finally` 僅從 coordinator `/proc/.../children` 取自己的 direct/adopted children，依序有界 TERM 3000ms、KILL＋postkill drain 5000ms；所有 poll/drain 都有 monotonic deadline。raw stream 實際輸出 `worker_exit/timeout/owned_reap/term_pgid/kill_pgid/drained/cause`，沒有把 outer `spawnSync(60000)` 當 cleanup。
++
++## 唯一 author direct
++
++Command：`/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs`；runtime `v24.15.0`；start/end、stdout/stderr/exit 均原樣存檔。exit 1。這次確實執行 inner 14 cases（13 pass、1 fail），不是 R3 的 outer1 假綠。L4 原 same-PGID observation 為 wrapper PGID 6081、descendant 6088，但 `assertGroupGone` 實際得到 `true !== false`，所以 `original_same_pgid_strict_gone=false`。Coordinator raw facts為 `worker_exit=1 timeout=false owned_reap=[] term_pgid=[] kill_pgid=[] drained=true cause=null`；outer file 亦 fail。沒有重跑 author。
++
++## 唯一 controller Node24 direct
++
++同一 command/runtime；start/end、stdout/stderr/exit 均原樣存檔。exit 1。亦確實執行 inner 14 cases（13 pass、1 fail）。L4 wrapper PGID 6282、descendant 6289，same-PGID strict gone 仍 false；raw facts同為 `worker_exit=1 timeout=false owned_reap=[] term_pgid=[] kill_pgid=[] drained=true cause=null`，outer file fail。
++
++## 結論
++
++結果 **INCOMPLETE / RED**。兩輪均證明 inner14 真執行，也均證明原 same-PGID strict-gone 未成立；不以 coordinator 自己最後 `drained=true`、outer file 或其他歷史結果洗綠。依指令保留現況與原始失敗，不弱化 assertion、不加 wrapper、不做 rescue/extra probe/repeat/helper fix，也不宣稱 `SOURCE_CHILD_START_GUARD_ACCEPTED`、fullK、S2、native 或 formal 完成。R3 recursive suppression 與修正 env 後未重跑的負證仍原樣保留。
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.command.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.command.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebef6089839b5232fa67a149bcde79e7eef6cb89
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.command.txt
+@@ -0,0 +1 @@
++/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.end.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.end.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7a47609a126b49484e0277d0ac33bc53218e84d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.end.txt
+@@ -0,0 +1 @@
++2026-10-24T07:35:21,803384562+00:00
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.exit.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.exit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.exit.txt
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.runtime.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.runtime.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3c88209af5074c09cf826196e93283fdc8c2ae8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.runtime.txt
+@@ -0,0 +1 @@
++v24.15.0
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.start.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.start.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a717095b8f7c40371971a1916696845a9923887
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.start.txt
+@@ -0,0 +1 @@
++2026-10-24T07:35:15,487003501+00:00
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stderr.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stdout.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..04b06b3a033cb9f7e853a3d6178e32d6944366b0
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stdout.txt
+@@ -0,0 +1,61 @@
++✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (51.767806ms)
++✔ L2 legacy nonzero, null timeout and real timeout outcomes (121.332432ms)
++✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (6.111642ms)
++✖ L4 inherited fd, surviving descendant result, and pgid protection (3389.882431ms)
++ℹ owned-wrapper-pgid=6081 descendant=6088
++✔ G1 guard encloses actual start and synchronous bookkeeping only (44.292833ms)
++✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (278.116386ms)
++✔ S2 guarded log-fd close failure owns, observes, and drains the real child (255.425701ms)
++✔ S3 guarded cleanup never closes a descriptor reused for a foreign file (253.596534ms)
++✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (62.01468ms)
++✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (506.726407ms)
++✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (758.104049ms)
++✔ G6 swallowed guarded no-child start errors reject with original identity (1.850771ms)
++✔ B1 transparent OS barrier detects drift before guard (45.138703ms)
++ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5789.929822},{"event":"request","monotonic_ms":5793.031028},{"event":"ack","monotonic_ms":5829.279472},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5829.328468}]
++✔ B2 transparent OS barrier rechecks bytes immediately before actual start (40.067343ms)
++ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5833.479415},{"event":"request","monotonic_ms":5835.467058},{"event":"ack","monotonic_ms":5871.933925},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5871.97328},{"event":"guard-check","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5872.134542}]
++ℹ tests 14
++ℹ suites 0
++ℹ pass 13
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 5907.950367
++
++✖ failing tests:
++
++test at podcast/tools/lib/run-child.test.mjs:177:1
++✖ L4 inherited fd, surviving descendant result, and pgid protection (3389.882431ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++  
++  true !== false
++  
++      at assertGroupGone (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:107:10)
++      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:194:3)
++      at async Test.run (node:internal/test_runner/test:1208:7)
++      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: true,
++    expected: false,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
++RUN_CHILD_COORDINATOR {"cause": null, "drained": true, "kill_pgid": [], "owned_reap": [], "term_pgid": [], "timeout": false, "worker_exit": 1}
++✖ podcast/tools/lib/run-child.test.mjs (6223.464909ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 6237.742782
++
++✖ failing tests:
++
++test at podcast/tools/lib/run-child.test.mjs:1:1
++✖ podcast/tools/lib/run-child.test.mjs (6223.464909ms)
++  'test failed'
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/bootstrap-lifecycle-matrix.json b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/bootstrap-lifecycle-matrix.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6807eaeb88f7684b8420fdb29de1e5f063d19509
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/bootstrap-lifecycle-matrix.json
+@@ -0,0 +1,47 @@
++{
++  "status": "INCOMPLETE_RUNTIME_RED",
++  "coordinator": {
++    "worker_deadline_ms": 45000,
++    "term_deadline_ms": 3000,
++    "kill_and_postkill_drain_deadline_ms": 5000,
++    "worker_start_new_session": true,
++    "polls_and_waits_bounded": true
++  },
++  "author": {
++    "exit": 1,
++    "inner_cases": 14,
++    "pass": 13,
++    "fail": 1,
++    "owned_wrapper_pgid": 6081,
++    "owned_descendant": 6088,
++    "original_same_pgid_strict_gone": false,
++    "facts": {
++      "worker_exit": 1,
++      "timeout": false,
++      "owned_reap": [],
++      "term_pgid": [],
++      "kill_pgid": [],
++      "drained": true,
++      "cause": null
++    }
++  },
++  "controller": {
++    "exit": 1,
++    "inner_cases": 14,
++    "pass": 13,
++    "fail": 1,
++    "owned_wrapper_pgid": 6282,
++    "owned_descendant": 6289,
++    "original_same_pgid_strict_gone": false,
++    "facts": {
++      "worker_exit": 1,
++      "timeout": false,
++      "owned_reap": [],
++      "term_pgid": [],
++      "kill_pgid": [],
++      "drained": true,
++      "cause": null
++    }
++  },
++  "outer_file_pass": false
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/combined-source-vs-84ee.diff b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/combined-source-vs-84ee.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..7048693c5d0df7601ca79a12e4659b37f55e4b0a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/combined-source-vs-84ee.diff
+@@ -0,0 +1,640 @@
++diff --git a/podcast/tools/lib/run-child.mjs b/podcast/tools/lib/run-child.mjs
++index 8f3f24c..0512daf 100644
++--- a/podcast/tools/lib/run-child.mjs
+++++ b/podcast/tools/lib/run-child.mjs
++@@ -19,30 +19,21 @@ async function waitGroupGone(pgid, graceMs) {
++ }
++ 
++ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
++-  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
++-  return new Promise(resolve => {
++-    const fd = fs.openSync(log, 'a', 0o600)
++-    let child
++-    try { child = spawn(file, args, { cwd, env, detached: true,
++-      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
++-    finally { fs.closeSync(fd) }
++-    const pgid = child.pid ?? null
+++  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null, startGuard = null } = {}) {
+++  return new Promise((resolve, reject) => {
+++    let child = null
+++    let pgid = null
++     let spawnError = null
++-    try { if (pgid) onSpawn({ pid: pgid, pgid }) }
++-    catch (error) {
++-      spawnError = error
++-      try { process.kill(-pgid, 'SIGKILL') } catch {}
++-    }
++     let expired = false
++     let settled = false
++-    const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
++-      expired = true
++-      if (!pgid) return
++-      try { process.kill(-pgid, 'SIGTERM') } catch {}
++-      setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch {} }, 3000).unref()
++-    }, timeoutMs)
+++    let timer = null
+++    let guardActive = startGuard === null
+++    let started = false
+++    let startViolation = null
+++    let guardedFailure = null
+++    let logFdCleanup = Promise.resolve(true)
++     const settle = async (code, error = null) => {
++-      if (settled) return
+++      if (settled || guardedFailure) return
++       settled = true
++       if (timer) clearTimeout(timer)
++       if (expired && pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
++@@ -50,7 +41,137 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs =
++       resolve({ code: spawnError ? 127 : expired ? 124 : code ?? 1,
++         ...(error || spawnError ? { error: String(error ?? spawnError.message) } : {}), pid: pgid, pgid, group_gone: gone })
++     }
++-    child.once('error', error => { void settle(127, error.message) })
++-    child.once('close', code => { void settle(code) })
+++
+++    const rejectAfterCleanup = error => {
+++      guardedFailure = error
+++      if (timer) clearTimeout(timer)
+++      if (pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
+++      void (async () => {
+++        const [logFdClosed, gone] = await Promise.all([
+++          logFdCleanup,
+++          pgid === null ? true : waitGroupGone(pgid, groupGraceMs)
+++        ])
+++        settled = true
+++        if (logFdClosed && gone) reject(error)
+++        else reject(Object.assign(new Error('started child process group cleanup did not complete'), {
+++          name: 'ChildStartCleanupError',
+++          code: 'CHILD_START_CLEANUP_INCOMPLETE',
+++          cause: error,
+++          pid: pgid,
+++          pgid,
+++          group_gone: gone,
+++          ...(!logFdClosed ? { log_fd_closed: false } : {})
+++        }))
+++      })()
+++    }
+++
+++    const makeError = (name, message) => Object.assign(new Error(message), { name })
+++    const start = () => {
+++      if (!guardActive) {
+++        startViolation ??= makeError('ChildStartGuardExpiredError', 'start is no longer valid')
+++        return undefined
+++      }
+++      if (started) {
+++        const error = makeError('ChildStartGuardReuseError', 'start may be called at most once')
+++        startViolation ??= error
+++        throw error
+++      }
+++      started = true
+++      let fd
+++      let fdIdentity
+++      try {
+++        try {
+++          fd = fs.openSync(log, 'a', 0o600)
+++          fdIdentity = fs.fstatSync(fd)
+++          child = spawn(file, args, { cwd, env, detached: true,
+++            stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
+++          // Capture ownership and observe lifecycle as soon as spawn returns. In
+++          // particular, closeSync and bookkeeping below are allowed to throw.
+++          pgid = child.pid ?? null
+++          child.once('error', error => { void settle(127, error.message) })
+++          child.once('close', code => { void settle(code) })
+++        } finally {
+++          if (fd !== undefined) {
+++            try { fs.closeSync(fd) }
+++            catch (error) {
+++              // close(2) errors are ownership-sensitive: the numeric descriptor
+++              // may already have been closed and reused. Only schedule a second,
+++              // bounded close while it still identifies our opened log file.
+++              let current
+++              try { current = fs.fstatSync(fd) }
+++              catch (checkError) {
+++                if (checkError?.code !== 'EBADF') logFdCleanup = Promise.resolve(false)
+++              }
+++              if (current) {
+++                const stillOwned = current.dev === fdIdentity.dev && current.ino === fdIdentity.ino
+++                if (stillOwned) {
+++                  logFdCleanup = new Promise(resolve => {
+++                    let done = false
+++                    const finish = value => { if (!done) { done = true; resolve(value) } }
+++                    try { fs.close(fd, closeError => finish(closeError == null || closeError.code === 'EBADF')) }
+++                    catch { finish(false) }
+++                    setTimeout(() => finish(false), groupGraceMs).unref()
+++                  })
+++                } else logFdCleanup = Promise.resolve(false)
+++              }
+++              throw error
+++            }
+++          }
+++        }
+++      } catch (error) {
+++        // A guard may catch start()'s exception. Remember post-spawn failures so
+++        // that doing so cannot turn a partially started child into success.
+++        if (startGuard !== null) guardedFailure ??= error
+++        throw error
+++      }
+++      try {
+++        if (pgid) {
+++          const bookkeeping = onSpawn({ pid: pgid, pgid })
+++          if (startGuard !== null && bookkeeping != null && typeof bookkeeping.then === 'function') {
+++            if (bookkeeping instanceof Promise) void bookkeeping.catch(() => {})
+++            throw makeError('ChildStartAsyncBookkeepingError', 'guarded onSpawn must finish synchronously')
+++          }
+++        }
+++      } catch (error) {
+++        if (startGuard !== null) { guardedFailure = error; throw error }
+++        spawnError = error
+++        try { process.kill(-pgid, 'SIGKILL') } catch {}
+++      }
+++      return child
+++    }
+++
+++    if (startGuard !== null) {
+++      if (typeof startGuard !== 'function') {
+++        reject(makeError('ChildStartGuardTypeError', 'startGuard must be a function')); return
+++      }
+++      if (startGuard.constructor?.name === 'AsyncFunction') {
+++        reject(makeError('ChildStartGuardAsyncFunctionError', 'startGuard must not be async')); return
+++      }
+++      guardActive = true
+++      let value
+++      let thrown = null
+++      try { value = startGuard(start) } catch (error) { thrown = error }
+++      guardActive = false
+++      let thenable = false
+++      if (!thrown) {
+++        try { thenable = value != null && typeof value.then === 'function' }
+++        catch (error) { thrown = error }
+++      }
+++      if (thenable && value instanceof Promise) void value.catch(() => {})
+++      const failure = guardedFailure ?? thrown ?? startViolation ??
+++        (thenable ? makeError('ChildStartGuardThenableError', 'startGuard must not return a thenable') : null) ??
+++        (!started ? makeError('ChildStartGuardMissingStartError', 'startGuard must call start synchronously') : null)
+++      if (failure) {
+++        if (started && (pgid !== null || guardedFailure !== null)) { guardedFailure = null; rejectAfterCleanup(failure) } else reject(failure)
+++        return
+++      }
+++    } else start()
+++
+++    timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
+++      expired = true
+++      if (!pgid) return
+++      try { process.kill(-pgid, 'SIGTERM') } catch {}
+++      setTimeout(() => { try { process.kill(-pgid, 'SIGKILL') } catch {} }, 3000).unref()
+++    }, timeoutMs)
++   })
++ }
++diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
++new file mode 100644
++index 0000000..52e10de
++--- /dev/null
+++++ b/podcast/tools/lib/run-child.test.mjs
++@@ -0,0 +1,448 @@
+++import test from 'node:test'
+++import assert from 'node:assert/strict'
+++import fs from 'node:fs'
+++import os from 'node:os'
+++import path from 'node:path'
+++import { spawn, spawnSync } from 'node:child_process'
+++import { createHash } from 'node:crypto'
+++import { performance } from 'node:perf_hooks'
+++import { createRequire, syncBuiltinESMExports } from 'node:module'
+++import { runChild, processGroupAlive } from './run-child.mjs'
+++
+++// Linux leaves an orphaned grandchild as a zombie until its parent (or the
+++// nearest subreaper) collects it.  Run the suite below a tiny, test-only
+++// subreaper so L4 can prove that its original process group really reaches
+++// ESRCH rather than treating a zombie as gone.
+++if (process.platform === 'linux' && process.env.RUN_CHILD_TEST_SUBREAPER !== '1') {
+++  const coordinator = String.raw`
+++import ctypes, json, os, signal, subprocess, sys, time
+++libc = ctypes.CDLL(None, use_errno=True)
+++if libc.prctl(36, 1, 0, 0, 0) != 0:
+++    raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
+++env = os.environ.copy()
+++env['RUN_CHILD_TEST_SUBREAPER'] = '1'
+++# node:test marks its worker environment and otherwise suppresses a nested
+++# direct invocation.  The coordinator is the new test-process parent.
+++env.pop('NODE_TEST_CONTEXT', None)
+++child = None
+++status = None
+++timed_out = False
+++cause = None
+++reaped = []
+++term_sent = []
+++kill_sent = []
+++drained = False
+++def owned_children():
+++    try:
+++        return [int(value) for value in open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()]
+++    except FileNotFoundError:
+++        return []
+++def reap_owned():
+++    for pid in owned_children():
+++        if child is not None and pid == child.pid and child.returncode is None: continue
+++        try:
+++            done, wait_status = os.waitpid(pid, os.WNOHANG)
+++            if done: reaped.append({'pid': done, 'status': wait_status})
+++        except ChildProcessError: pass
+++def signal_owned(sig, recorded):
+++    for pid in owned_children():
+++        try: pgid = os.getpgid(pid)
+++        except ProcessLookupError: continue
+++        if pgid == os.getpgrp(): continue
+++        try:
+++            os.killpg(pgid, sig)
+++            if pgid not in recorded: recorded.append(pgid)
+++        except ProcessLookupError: pass
+++def drain_until(deadline):
+++    while time.monotonic() < deadline:
+++        if child is not None: child.poll()
+++        reap_owned()
+++        if not owned_children(): return True
+++        time.sleep(0.005)
+++    reap_owned()
+++    return not owned_children()
+++try:
+++    child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env, start_new_session=True)
+++    worker_deadline = time.monotonic() + 45
+++    while time.monotonic() < worker_deadline:
+++        status = child.poll()
+++        reap_owned()
+++        if status is not None: break
+++        time.sleep(0.005)
+++    if status is None:
+++        timed_out = True
+++        cause = 'worker deadline exceeded (45000ms)'
+++except BaseException as error:
+++    cause = repr(error)
+++finally:
+++    if owned_children():
+++        signal_owned(signal.SIGTERM, term_sent)
+++        drained = drain_until(time.monotonic() + 3)
+++    else: drained = True
+++    if not drained:
+++        signal_owned(signal.SIGKILL, kill_sent)
+++        drained = drain_until(time.monotonic() + 5)
+++    if child is not None:
+++        observed = child.poll()
+++        if observed is not None: status = observed
+++    if not drained and cause is None: cause = 'owned descendants not drained after TERM/KILL deadlines'
+++facts = {'worker_exit': status, 'timeout': timed_out, 'owned_reap': reaped,
+++         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause}
+++print('RUN_CHILD_COORDINATOR ' + json.dumps(facts, sort_keys=True), flush=True)
+++if cause is not None or not drained or status is None:
+++    sys.exit(124 if timed_out else 125)
+++sys.exit(status)
+++`
+++  const coordinated = spawnSync('python3', ['-c', coordinator, process.execPath, new URL(import.meta.url).pathname],
+++    { stdio: 'inherit', timeout: 60_000 })
+++  if (coordinated.error) throw coordinated.error
+++  process.exit(coordinated.status ?? 1)
+++}
+++
+++const node = process.execPath
+++const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+++
+++async function assertGroupGone(pgid, attempts = 120) {
+++  for (let i = 0; i < attempts && processGroupAlive(pgid); i++) await sleep(25)
+++  assert.equal(processGroupAlive(pgid), false)
+++}
+++
+++async function assertProcessStopped(pid) {
+++  for (let i = 0; i < 120; i++) {
+++    try {
+++      const state = fs.readFileSync(`/proc/${pid}/stat`, 'utf8').split(' ')[2]
+++      if (state === 'Z') return
+++    } catch (error) {
+++      if (error.code === 'ENOENT') return
+++      throw error
+++    }
+++    await sleep(25)
+++  }
+++  assert.fail(`process ${pid} remained runnable`)
+++}
+++
+++function fixture(t) {
+++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-child-test-'))
+++  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+++  return { dir, log: path.join(dir, 'child.log') }
+++}
+++
+++test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn', async t => {
+++  const { log } = fixture(t); const seen = []
+++  fs.writeFileSync(log, 'existing\n')
+++  const promise = runChild(node, ['-e', "console.log('OUT_nonce');console.error('ERR_nonce')"],
+++    { log, onSpawn: value => seen.push(value) })
+++  assert.equal(seen.length, 1)
+++  const result = await promise
+++  assert.deepEqual(Object.keys(result), ['code', 'pid', 'pgid', 'group_gone'])
+++  assert.equal(result.code, 0); assert.equal(result.pid, result.pgid); assert.equal(result.group_gone, true)
+++  assert.deepEqual(seen, [{ pid: result.pid, pgid: result.pgid }])
+++  assert.equal(fs.readFileSync(log, 'utf8'), 'existing\nOUT_nonce\nERR_nonce\n')
+++})
+++
+++test('L2 legacy nonzero, null timeout and real timeout outcomes', async t => {
+++  const { dir } = fixture(t)
+++  const nonzero = await runChild(node, ['-e', 'process.exit(7)'], { log: path.join(dir, 'a') })
+++  assert.equal(nonzero.code, 7); assert.equal(nonzero.group_gone, true)
+++  const untimed = await runChild(node, ['-e', 'setTimeout(()=>{},30)'], { log: path.join(dir, 'b'), timeoutMs: null })
+++  assert.equal(untimed.code, 0); assert.equal(untimed.group_gone, true)
+++  const timed = await runChild(node, ['-e', 'setInterval(()=>{},1000)'],
+++    { log: path.join(dir, 'c'), timeoutMs: 20, groupGraceMs: 3000 })
+++  assert.equal(timed.code, 124); assert.equal(timed.group_gone, true)
+++})
+++
+++test('L3 legacy failures retain rejection identity, async error 127, and onSpawn 127', async t => {
+++  const { dir } = fixture(t)
+++  const openError = await runChild(node, ['-e', ''], { log: dir }).catch(error => error)
+++  assert.equal(openError.code, 'EISDIR')
+++  const originalOpen = fs.openSync; const syncError = new Error('open sentinel')
+++  fs.openSync = () => { throw syncError }
+++  const rejected = await runChild(node, [], { log: path.join(dir, 'sync') }).catch(error => error)
+++  fs.openSync = originalOpen
+++  assert.equal(rejected, syncError)
+++  const spawnError = new Error('spawn sentinel'); const childProcess = createRequire(import.meta.url)('node:child_process')
+++  const originalSpawn = childProcess.spawn
+++  childProcess.spawn = () => { throw spawnError }; syncBuiltinESMExports()
+++  const spawnRejected = await runChild(node, [], { log: path.join(dir, 'spawn-sync') }).catch(error => error)
+++  childProcess.spawn = originalSpawn; syncBuiltinESMExports()
+++  assert.equal(spawnRejected, spawnError)
+++  const missing = await runChild(path.join(dir, 'does-not-exist'), [], { log: path.join(dir, 'missing') })
+++  assert.equal(missing.code, 127); assert.match(missing.error, /ENOENT/)
+++  const sentinel = new Error('legacy onSpawn')
+++  const callback = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], {
+++    log: path.join(dir, 'callback'), onSpawn: () => { throw sentinel }, groupGraceMs: 3000 })
+++  assert.equal(callback.code, 127); assert.equal(callback.error, sentinel.message); assert.equal(callback.group_gone, true)
+++})
+++
+++test('L4 inherited fd, surviving descendant result, and pgid protection', async t => {
+++  const { dir } = fixture(t); const shared = path.join(dir, 'shared')
+++  const fd = fs.openSync(shared, 'w+')
+++  t.after(() => fs.closeSync(fd))
+++  const inherited = await runChild(node, ['-e', "require('fs').writeSync(3,'child')"],
+++    { log: path.join(dir, 'fdlog'), inheritedFd: fd })
+++  assert.equal(inherited.code, 0); fs.writeSync(fd, 'parent')
+++  assert.equal(fs.readFileSync(shared, 'utf8'), 'childparent')
+++  let wrapperPgid
+++  const wrapper = await runChild(node, ['-e',
+++    "const{spawn}=require('child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});c.unref();console.log(c.pid)"],
+++  { log: path.join(dir, 'group'), groupGraceMs: 30, onSpawn: ({ pgid }) => { wrapperPgid = pgid } })
+++  assert.equal(wrapper.group_gone, false); assert.equal(processGroupAlive(wrapperPgid), true)
+++  const descendant = Number(fs.readFileSync(path.join(dir, 'group'), 'utf8').trim())
+++  t.diagnostic(`owned-wrapper-pgid=${wrapperPgid} descendant=${descendant}`)
+++  try { process.kill(-wrapperPgid, 'SIGKILL') } catch {}
+++  await assertProcessStopped(descendant)
+++  await assertGroupGone(wrapperPgid)
+++  assert.equal(processGroupAlive(wrapperPgid), false)
+++  const terminal = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], {
+++    log: path.join(dir, 'strict-group'), timeoutMs: 20, groupGraceMs: 3000 })
+++  assert.equal(terminal.code, 124)
+++  assert.equal(terminal.group_gone, true)
+++  assert.equal(processGroupAlive(terminal.pgid), false)
+++  assert.equal(processGroupAlive(0), true); assert.equal(processGroupAlive(-1), true)
+++})
+++
+++test('G1 guard encloses actual start and synchronous bookkeeping only', async t => {
+++  const { log } = fixture(t); const events = []
+++  const result = await runChild(node, ['-e', "console.log('child')"], { log,
+++    startGuard(start) { events.push('entry'); const child = start(); events.push(`guardexit:${child.pid}`) },
+++    onSpawn({ pid }) { assert.equal(fs.existsSync(log), true); events.push(`spawn:${pid}`) } })
+++  events.push('exit')
+++  assert.deepEqual(events, ['entry', `spawn:${result.pid}`, `guardexit:${result.pid}`, 'exit'])
+++  assert.equal(result.code, 0); assert.equal(result.pid, result.pgid); assert.equal(result.group_gone, true)
+++})
+++
+++test('S1 incomplete guarded cleanup is explicit and retains the original cause and ownership', async t => {
+++  const { log } = fixture(t); const sentinel = new Error('cleanup source failure')
+++  const originalKill = process.kill; let pid; let suppressed = 0
+++  try {
+++    process.kill = (target, signal) => {
+++      if (pid && target === -pid && signal === 'SIGKILL') { suppressed++; return true }
+++      return originalKill(target, signal)
+++    }
+++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log, groupGraceMs: 30,
+++      onSpawn: value => { pid = value.pid }, startGuard(start) { start(); throw sentinel } }).catch(error => error)
+++    assert.equal(error.name, 'ChildStartCleanupError')
+++    assert.equal(error.code, 'CHILD_START_CLEANUP_INCOMPLETE')
+++    assert.equal(error.cause, sentinel); assert.equal(error.pid, pid); assert.equal(error.pgid, pid)
+++    assert.equal(error.group_gone, false); assert.equal(processGroupAlive(pid), true); assert.equal(suppressed, 1)
+++  } finally {
+++    process.kill = originalKill
+++    if (pid) { try { originalKill(-pid, 'SIGKILL') } catch {}; await assertGroupGone(pid) }
+++  }
+++})
+++
+++test('S2 guarded log-fd close failure owns, observes, and drains the real child', async t => {
+++  const { dir, log } = fixture(t); const sentinel = new Error('close sentinel')
+++  const inheritedPath = path.join(dir, 'parent-fd'); const inheritedFd = fs.openSync(inheritedPath, 'w+')
+++  const originalOpen = fs.openSync; const originalClose = fs.closeSync
+++  const originalKill = process.kill
+++  let logFd; let ownedPid; let closeCalls = 0
+++  try {
+++    fs.openSync = (...args) => { const fd = originalOpen(...args); if (args[0] === log) logFd = fd; return fd }
+++    fs.closeSync = fd => {
+++      if (fd === logFd) { closeCalls++; throw sentinel }
+++      return originalClose(fd)
+++    }
+++    process.kill = (target, signal) => {
+++      if (target < 0 && signal === 'SIGKILL') ownedPid = -target
+++      return originalKill(target, signal)
+++    }
+++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log, inheritedFd,
+++      groupGraceMs: 3000,
+++      startGuard(start) { try { start() } catch (error) { assert.equal(error, sentinel) } } }).catch(error => error)
+++    assert.equal(error, sentinel); assert.equal(closeCalls, 1)
+++    assert.equal(Number.isInteger(ownedPid), true); assert.equal(processGroupAlive(ownedPid), false)
+++    assert.throws(() => originalClose(logFd), { code: 'EBADF' })
+++    fs.writeSync(inheritedFd, 'parent-still-open')
+++  } finally {
+++    fs.openSync = originalOpen; fs.closeSync = originalClose; process.kill = originalKill
+++    originalClose(inheritedFd)
+++  }
+++  assert.equal(fs.readFileSync(inheritedPath, 'utf8'), 'parent-still-open')
+++})
+++
+++test('S3 guarded cleanup never closes a descriptor reused for a foreign file', async t => {
+++  const { dir, log } = fixture(t); const sentinel = new Error('close-after-close sentinel')
+++  const foreign = path.join(dir, 'foreign'); const originalOpen = fs.openSync; const originalClose = fs.closeSync
+++  let logFd; let foreignFd
+++  try {
+++    fs.openSync = (...args) => { const fd = originalOpen(...args); if (args[0] === log) logFd = fd; return fd }
+++    fs.closeSync = fd => {
+++      if (fd !== logFd) return originalClose(fd)
+++      originalClose(fd)
+++      foreignFd = originalOpen(foreign, 'w+')
+++      assert.equal(foreignFd, fd)
+++      throw sentinel
+++    }
+++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log, groupGraceMs: 3000,
+++      startGuard(start) { try { start() } catch (caught) { assert.equal(caught, sentinel) } } }).catch(caught => caught)
+++    assert.equal(error.name, 'ChildStartCleanupError')
+++    assert.equal(error.code, 'CHILD_START_CLEANUP_INCOMPLETE')
+++    assert.equal(error.cause, sentinel); assert.equal(error.log_fd_closed, false)
+++    assert.equal(error.group_gone, true)
+++    fs.writeSync(foreignFd, 'foreign-still-open')
+++  } finally {
+++    fs.openSync = originalOpen; fs.closeSync = originalClose
+++    if (foreignFd !== undefined) originalClose(foreignFd)
+++  }
+++  assert.equal(fs.readFileSync(foreign, 'utf8'), 'foreign-still-open')
+++})
+++
+++test('G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects', async t => {
+++  const { dir } = fixture(t)
+++  const sentinel = new Error('source sentinel'); const abort = new DOMException('cancelled', 'AbortError')
+++  for (const name of ['throw', 'abort', 'missing']) {
+++    let saved
+++    const guard = name === 'throw' ? start => { saved = start; throw sentinel }
+++      : name === 'abort' ? start => { saved = start; throw abort }
+++        : start => { saved = start }
+++    const expected = name === 'throw' ? sentinel : name === 'abort' ? abort : 'ChildStartGuardMissingStartError'
+++    const log = path.join(dir, name); if (name === 'throw') fs.writeFileSync(log, 'keep')
+++    const before = name === 'throw' ? fs.statSync(log) : null; let calls = 0
+++    const error = await runChild(node, ['-e', ''], { log, startGuard: guard, onSpawn: () => calls++ }).catch(e => e)
+++    if (typeof expected === 'string') assert.equal(error.name, expected); else assert.equal(error, expected)
+++    if (saved) { queueMicrotask(saved); setTimeout(saved, 0); await sleep(20) }
+++    assert.equal(calls, 0)
+++    if (before) { assert.equal(fs.readFileSync(log, 'utf8'), 'keep'); assert.equal(fs.statSync(log).mtimeMs, before.mtimeMs) }
+++    else assert.equal(fs.existsSync(log), false)
+++  }
+++  let calls = 0; const typeLog = path.join(dir, 'nonfunction')
+++  const typeError = await runChild(node, ['-e', ''], {
+++    log: typeLog, startGuard: 1, onSpawn: () => calls++ }).catch(error => error)
+++  assert.equal(typeError.name, 'ChildStartGuardTypeError'); assert.equal(calls, 0)
+++  assert.equal(fs.existsSync(typeLog), false)
+++})
+++
+++test('G4 reuse, AsyncFunction and ordinary thenables reject and clean started group', async t => {
+++  const { dir } = fixture(t); let count = 0; let pid
+++  const reuse = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'reuse'),
+++    onSpawn: value => { count++; pid = value.pid }, groupGraceMs: 3000,
+++    startGuard(start) { start(); try { start() } catch {} } }).catch(e => e)
+++  assert.equal(reuse.name, 'ChildStartGuardReuseError'); assert.equal(count, 1); assert.equal(processGroupAlive(pid), false)
+++  for (const guard of [async () => {}, () => Promise.resolve()]) {
+++    const log = path.join(dir, Math.random().toString()); let spawned = 0
+++    const error = await runChild(node, ['-e', ''], { log, startGuard: guard, onSpawn: () => spawned++ }).catch(e => e)
+++    assert.match(error.name, /AsyncFunction|Thenable/)
+++    assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false)
+++  }
+++  let afterPid
+++  const after = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'after'), groupGraceMs: 3000,
+++    onSpawn: value => { afterPid = value.pid }, startGuard(start) { start(); return { then() {} } } }).catch(e => e)
+++  assert.equal(after.name, 'ChildStartGuardThenableError'); assert.equal(processGroupAlive(afterPid), false)
+++  const getterSentinel = new Error('then getter')
+++  const getterError = await runChild(node, ['-e', ''], { log: path.join(dir, 'getter'),
+++    startGuard: () => ({ get then() { throw getterSentinel } }) }).catch(error => error)
+++  assert.equal(getterError, getterSentinel)
+++  const rejected = await runChild(node, ['-e', ''], { log: path.join(dir, 'rejected'),
+++    startGuard: () => Promise.reject(new Error('expected rejection')) }).catch(error => error)
+++  assert.equal(rejected.name, 'ChildStartGuardThenableError')
+++})
+++
+++test('G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping', async t => {
+++  const { dir } = fixture(t)
+++  for (const mode of ['guard', 'onSpawn']) {
+++    const sentinel = new Error(mode); let pid
+++    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, mode), groupGraceMs: 3000,
+++      onSpawn: value => { pid = value.pid; if (mode === 'onSpawn') throw sentinel },
+++      startGuard(start) { start(); if (mode === 'guard') throw sentinel } }).catch(e => e)
+++    assert.equal(error, sentinel); assert.equal(processGroupAlive(pid), false)
+++  }
+++  let asyncPid
+++  const asyncError = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'async'),
+++    groupGraceMs: 3000, onSpawn: value => { asyncPid = value.pid; return Promise.reject(new Error('expected bookkeeping rejection')) },
+++    startGuard: start => start() }).catch(e => e)
+++  assert.equal(asyncError.name, 'ChildStartAsyncBookkeepingError'); assert.equal(processGroupAlive(asyncPid), false)
+++})
+++
+++test('G6 swallowed guarded no-child start errors reject with original identity', async t => {
+++  const { dir } = fixture(t)
+++  const cases = [
+++    { name: 'open', log: path.join(dir, 'missing', 'child.log') },
+++    { name: 'spawn', log: path.join(dir, 'spawn.log'), spawnError: new Error('synchronous spawn sentinel') }
+++  ]
+++  for (const item of cases) {
+++    const childProcess = createRequire(import.meta.url)('node:child_process')
+++    const originalSpawn = childProcess.spawn
+++    if (item.spawnError) { childProcess.spawn = () => { throw item.spawnError }; syncBuiltinESMExports() }
+++    let captured; let spawned = 0
+++    try {
+++      let timer
+++      const timeout = new Error(`G6 ${item.name} remained pending after 350ms`)
+++      let error
+++      try {
+++        error = await Promise.race([
+++          runChild(node, [], { log: item.log, timeoutMs: 20,
+++            startGuard(start) { try { start() } catch (caught) { captured = caught } },
+++            onSpawn: () => spawned++ }).catch(caught => caught),
+++          new Promise((resolve, reject) => { timer = setTimeout(() => reject(timeout), 350) })
+++        ])
+++      } finally { clearTimeout(timer) }
+++      assert.equal(error, captured)
+++      if (item.spawnError) assert.equal(error, item.spawnError)
+++      else assert.equal(error.code, 'ENOENT')
+++      assert.equal(spawned, 0)
+++    } finally {
+++      childProcess.spawn = originalSpawn; syncBuiltinESMExports()
+++    }
+++  }
+++})
+++
+++async function driftBarrier(t, label, guardFactory) {
+++  const { dir, log } = fixture(t); const source = path.join(dir, 'source'); fs.writeFileSync(source, 'original')
+++  const request = path.join(dir, 'request'); const ack = path.join(dir, 'ack'); const marker = path.join(dir, 'child-marker')
+++  const digest = value => createHash('sha256').update(value).digest('hex')
+++  const transcript = [{ event: 'original', bytes: 8, sha256: digest('original'), monotonic_ms: performance.now() }]
+++  const writer = spawn(node, ['-e', `const fs=require('fs');while(!fs.existsSync(${JSON.stringify(request)})){};fs.writeFileSync(${JSON.stringify(source)},'drift');fs.writeFileSync(${JSON.stringify(ack)},'ack')`])
+++  let writerClosed = false
+++  const writerClose = new Promise((resolve, reject) => {
+++    writer.once('error', reject)
+++    writer.once('close', () => { writerClosed = true; resolve(true) })
+++  })
+++  const waitWriterClose = async (milliseconds, phase) => {
+++    let timer
+++    try {
+++      return await Promise.race([
+++        writerClose,
+++        new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error(`writer ${phase} close timeout`)), milliseconds) })
+++      ])
+++    } finally { clearTimeout(timer) }
+++  }
+++  t.after(async () => {
+++    if (!writerClosed) writer.kill('SIGKILL')
+++    await waitWriterClose(1000, 'finally')
+++  })
+++  fs.writeFileSync(request, 'go'); transcript.push({ event: 'request', monotonic_ms: performance.now() })
+++  const deadline = performance.now() + 3000
+++  while (!fs.existsSync(ack) && performance.now() < deadline) await sleep(5)
+++  assert.equal(fs.existsSync(ack), true)
+++  const fresh = fs.readFileSync(source)
+++  transcript.push({ event: 'ack', monotonic_ms: performance.now() },
+++    { event: label, bytes: fresh.length, sha256: digest(fresh), monotonic_ms: performance.now() })
+++  let spawned = 0
+++  const error = await runChild(node, ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)},'started')`], { log, onSpawn: () => spawned++,
+++    startGuard: guardFactory(source, transcript) }).catch(e => e)
+++  assert.equal(error.message, 'source drift')
+++  assert.equal(transcript[0].sha256, digest('original')); assert.equal(transcript[3].sha256, digest('drift'))
+++  assert.equal(transcript.every((entry, index) => index === 0 || entry.monotonic_ms >= transcript[index - 1].monotonic_ms), true)
+++  assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false); assert.equal(fs.existsSync(marker), false)
+++  t.diagnostic(`barrier-transcript ${JSON.stringify(transcript)}`)
+++  if (!writerClosed) {
+++    let closedNormally = true
+++    try { await waitWriterClose(1000, 'normal') } catch { closedNormally = false }
+++    if (!closedNormally) { writer.kill('SIGKILL'); await waitWriterClose(1000, 'post-kill') }
+++    assert.equal(closedNormally, true)
+++  }
+++}
+++
+++test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t, 'beforeguard', source => () => {
+++  if (fs.readFileSync(source, 'utf8') !== 'original') throw new Error('source drift')
+++}))
+++
+++test('B2 transparent OS barrier rechecks bytes immediately before actual start', t => driftBarrier(t, 'beforestart',
+++  (source, transcript) => start => {
+++    const fresh = fs.readFileSync(source)
+++    transcript.push({ event: 'guard-check', bytes: fresh.length,
+++      sha256: createHash('sha256').update(fresh).digest('hex'), monotonic_ms: performance.now() })
+++    if (fresh.toString() !== 'original') throw new Error('source drift')
+++    start()
+++  }))
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.command.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.command.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebef6089839b5232fa67a149bcde79e7eef6cb89
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.command.txt
+@@ -0,0 +1 @@
++/root/.nvm/versions/node/v24.15.0/bin/node --test podcast/tools/lib/run-child.test.mjs
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.end.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.end.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..c70158861828634563293bcf29b5f99e8c532cfc
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.end.txt
+@@ -0,0 +1 @@
++2026-10-24T07:35:52,043119139+00:00
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.exit.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.exit.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.exit.txt
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.runtime.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.runtime.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3c88209af5074c09cf826196e93283fdc8c2ae8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.runtime.txt
+@@ -0,0 +1 @@
++v24.15.0
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.start.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.start.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccdfb7bc9901befcbb5b11eb13ef2e0c031e3e27
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.start.txt
+@@ -0,0 +1 @@
++2026-10-24T07:35:45,799745780+00:00
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stderr.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stderr.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stdout.txt b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stdout.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2181375e9842441fc4734bbb90744f4ce90ed4f2
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stdout.txt
+@@ -0,0 +1,61 @@
++✔ L1 legacy success preserves streams, shape, pid and synchronous onSpawn (49.825298ms)
++✔ L2 legacy nonzero, null timeout and real timeout outcomes (124.762305ms)
++✔ L3 legacy failures retain rejection identity, async error 127, and onSpawn 127 (6.785437ms)
++✖ L4 inherited fd, surviving descendant result, and pgid protection (3373.616559ms)
++ℹ owned-wrapper-pgid=6282 descendant=6289
++✔ G1 guard encloses actual start and synchronous bookkeeping only (37.073062ms)
++✔ S1 incomplete guarded cleanup is explicit and retains the original cause and ownership (278.337129ms)
++✔ S2 guarded log-fd close failure owns, observes, and drains the real child (253.97862ms)
++✔ S3 guarded cleanup never closes a descriptor reused for a foreign file (253.56297ms)
++✔ G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects (61.496013ms)
++✔ G4 reuse, AsyncFunction and ordinary thenables reject and clean started group (506.39083ms)
++✔ G5 post-start guard/onSpawn errors keep identity, clean group, and reject async bookkeeping (758.874842ms)
++✔ G6 swallowed guarded no-child start errors reject with original identity (2.003746ms)
++✔ B1 transparent OS barrier detects drift before guard (42.465276ms)
++ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5778.910231},{"event":"request","monotonic_ms":5782.067285},{"event":"ack","monotonic_ms":5819.192794},{"event":"beforeguard","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5819.227414}]
++✔ B2 transparent OS barrier rechecks bytes immediately before actual start (51.182966ms)
++ℹ barrier-transcript [{"event":"original","bytes":8,"sha256":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","monotonic_ms":5820.543993},{"event":"request","monotonic_ms":5822.113951},{"event":"ack","monotonic_ms":5858.210282},{"event":"beforestart","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5858.254963},{"event":"guard-check","bytes":5,"sha256":"0b7a461fefbb68e518e51884369a4b88baffdb40b7e578921f3f88649ebc6494","monotonic_ms":5858.439657}]
++ℹ tests 14
++ℹ suites 0
++ℹ pass 13
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 5898.612955
++
++✖ failing tests:
++
++test at podcast/tools/lib/run-child.test.mjs:177:1
++✖ L4 inherited fd, surviving descendant result, and pgid protection (3373.616559ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++  
++  true !== false
++  
++      at assertGroupGone (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:107:10)
++      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/run-child.test.mjs:194:3)
++      at async Test.run (node:internal/test_runner/test:1208:7)
++      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: true,
++    expected: false,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
++RUN_CHILD_COORDINATOR {"cause": null, "drained": true, "kill_pgid": [], "owned_reap": [], "term_pgid": [], "timeout": false, "worker_exit": 1}
++✖ podcast/tools/lib/run-child.test.mjs (6177.523866ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 6187.74436
++
++✖ failing tests:
++
++test at podcast/tools/lib/run-child.test.mjs:1:1
++✖ podcast/tools/lib/run-child.test.mjs (6177.523866ms)
++  'test failed'
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/manifest.json b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e5d7c6a6bd32754daf1218e98dacc71a30b27c6
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/manifest.json
+@@ -0,0 +1,100 @@
++{
++  "status": "INCOMPLETE_RUNTIME_RED",
++  "files": [
++    {
++      "path": "REPORT.md",
++      "bytes": 2655,
++      "sha256": "99454f98f57267ebdedb954e5823338f4fa864e80ba084ec78355f4ac09c8437"
++    },
++    {
++      "path": "author-direct.command.txt",
++      "bytes": 87,
++      "sha256": "d1c28ecd4cdb2a7074c5a3ccd8a0475ec75925b70b8eddbd736af2ca0fcef028"
++    },
++    {
++      "path": "author-direct.end.txt",
++      "bytes": 36,
++      "sha256": "72d98c84224f3ee85167006b34a5ea206fd4b1a0ff00ffbf0541114f68efef10"
++    },
++    {
++      "path": "author-direct.exit.txt",
++      "bytes": 2,
++      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
++    },
++    {
++      "path": "author-direct.runtime.txt",
++      "bytes": 9,
++      "sha256": "c642a0de246dcdc6c51318fe449646fc5067b981a8d09e9ccdb8141a5756339a"
++    },
++    {
++      "path": "author-direct.start.txt",
++      "bytes": 36,
++      "sha256": "be3311971f9bed4fa30bd32b847b5c94f051fdd9d90c841998dc265b8dad96c9"
++    },
++    {
++      "path": "author-direct.stderr.txt",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "author-direct.stdout.txt",
++      "bytes": 3574,
++      "sha256": "60dcfb318b60cd290409618a9f5fe487202323f65807a68b6143227ed7ab9174"
++    },
++    {
++      "path": "bootstrap-lifecycle-matrix.json",
++      "bytes": 1037,
++      "sha256": "2e4b8462bee91dc8a6d5acd91557c11d9ba026d44f718be473ac33ae2f0d84d7"
++    },
++    {
++      "path": "combined-source-vs-84ee.diff",
++      "bytes": 32326,
++      "sha256": "3a830db9ec38aeb87df6cb56534541659c3425a565e5da4841d38b2d4a103971"
++    },
++    {
++      "path": "controller-direct.command.txt",
++      "bytes": 87,
++      "sha256": "d1c28ecd4cdb2a7074c5a3ccd8a0475ec75925b70b8eddbd736af2ca0fcef028"
++    },
++    {
++      "path": "controller-direct.end.txt",
++      "bytes": 36,
++      "sha256": "9cd0bb4438b2d9d23e45dec205e2dbe4961187a809e27639f0b063cb23fc8324"
++    },
++    {
++      "path": "controller-direct.exit.txt",
++      "bytes": 2,
++      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
++    },
++    {
++      "path": "controller-direct.runtime.txt",
++      "bytes": 9,
++      "sha256": "c642a0de246dcdc6c51318fe449646fc5067b981a8d09e9ccdb8141a5756339a"
++    },
++    {
++      "path": "controller-direct.start.txt",
++      "bytes": 36,
++      "sha256": "f4726c4812ceb517e5c4853ab4b3a82ed74057c50ab10b2b62407024fcaa51bd"
++    },
++    {
++      "path": "controller-direct.stderr.txt",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    {
++      "path": "controller-direct.stdout.txt",
++      "bytes": 3572,
++      "sha256": "78aec5cc727b4a03d0b41604f9c565942361674186b5d55255dcefeb5c19b725"
++    },
++    {
++      "path": "r4-string-only.diff",
++      "bytes": 4353,
++      "sha256": "0f62a24984ed3674f603cba459392828e1c056bc0735743241a20d7538fe9563"
++    },
++    {
++      "path": "region-helper-pins.json",
++      "bytes": 1379,
++      "sha256": "d74e78e43f76793457fa776778443db6f7d5fdd1aa00ee44607fccaa7ce56f16"
++    }
++  ]
++}
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/r4-string-only.diff b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/r4-string-only.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..222c919355a753e890635377645bb09308e7b705
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/r4-string-only.diff
+@@ -0,0 +1,106 @@
++diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
++index 80a4a41..52e10de 100644
++--- a/podcast/tools/lib/run-child.test.mjs
+++++ b/podcast/tools/lib/run-child.test.mjs
++@@ -15,7 +15,7 @@ import { runChild, processGroupAlive } from './run-child.mjs'
++ // ESRCH rather than treating a zombie as gone.
++ if (process.platform === 'linux' && process.env.RUN_CHILD_TEST_SUBREAPER !== '1') {
++   const coordinator = String.raw`
++-import ctypes, os, subprocess, sys, time
+++import ctypes, json, os, signal, subprocess, sys, time
++ libc = ctypes.CDLL(None, use_errno=True)
++ if libc.prctl(36, 1, 0, 0, 0) != 0:
++     raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
++@@ -24,28 +24,73 @@ env['RUN_CHILD_TEST_SUBREAPER'] = '1'
++ # node:test marks its worker environment and otherwise suppresses a nested
++ # direct invocation.  The coordinator is the new test-process parent.
++ env.pop('NODE_TEST_CONTEXT', None)
++-child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env)
++-def reap_adopted():
+++child = None
+++status = None
+++timed_out = False
+++cause = None
+++reaped = []
+++term_sent = []
+++kill_sent = []
+++drained = False
+++def owned_children():
++     try:
++-        children = open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()
+++        return [int(value) for value in open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()]
++     except FileNotFoundError:
++-        children = []
++-    for value in children:
++-        pid = int(value)
++-        if pid == child.pid: continue
++-        try: os.waitpid(pid, os.WNOHANG)
+++        return []
+++def reap_owned():
+++    for pid in owned_children():
+++        if child is not None and pid == child.pid and child.returncode is None: continue
+++        try:
+++            done, wait_status = os.waitpid(pid, os.WNOHANG)
+++            if done: reaped.append({'pid': done, 'status': wait_status})
++         except ChildProcessError: pass
++-while child.poll() is None:
++-    reap_adopted()
++-    time.sleep(0.005)
++-status = child.wait()
++-deadline = time.monotonic() + 3
++-while time.monotonic() < deadline:
++-    reap_adopted()
++-    try:
++-        if not open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().strip(): break
++-    except FileNotFoundError: break
++-    time.sleep(0.005)
+++def signal_owned(sig, recorded):
+++    for pid in owned_children():
+++        try: pgid = os.getpgid(pid)
+++        except ProcessLookupError: continue
+++        if pgid == os.getpgrp(): continue
+++        try:
+++            os.killpg(pgid, sig)
+++            if pgid not in recorded: recorded.append(pgid)
+++        except ProcessLookupError: pass
+++def drain_until(deadline):
+++    while time.monotonic() < deadline:
+++        if child is not None: child.poll()
+++        reap_owned()
+++        if not owned_children(): return True
+++        time.sleep(0.005)
+++    reap_owned()
+++    return not owned_children()
+++try:
+++    child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env, start_new_session=True)
+++    worker_deadline = time.monotonic() + 45
+++    while time.monotonic() < worker_deadline:
+++        status = child.poll()
+++        reap_owned()
+++        if status is not None: break
+++        time.sleep(0.005)
+++    if status is None:
+++        timed_out = True
+++        cause = 'worker deadline exceeded (45000ms)'
+++except BaseException as error:
+++    cause = repr(error)
+++finally:
+++    if owned_children():
+++        signal_owned(signal.SIGTERM, term_sent)
+++        drained = drain_until(time.monotonic() + 3)
+++    else: drained = True
+++    if not drained:
+++        signal_owned(signal.SIGKILL, kill_sent)
+++        drained = drain_until(time.monotonic() + 5)
+++    if child is not None:
+++        observed = child.poll()
+++        if observed is not None: status = observed
+++    if not drained and cause is None: cause = 'owned descendants not drained after TERM/KILL deadlines'
+++facts = {'worker_exit': status, 'timeout': timed_out, 'owned_reap': reaped,
+++         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause}
+++print('RUN_CHILD_COORDINATOR ' + json.dumps(facts, sort_keys=True), flush=True)
+++if cause is not None or not drained or status is None:
+++    sys.exit(124 if timed_out else 125)
++ sys.exit(status)
++ `
++   const coordinated = spawnSync('python3', ['-c', coordinator, process.execPath, new URL(import.meta.url).pathname],
+diff --git a/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/region-helper-pins.json b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/region-helper-pins.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c085c792804bb4d2b3ee787c4a3befe9aeef77a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/region-helper-pins.json
+@@ -0,0 +1,51 @@
++{
++  "status": "INCOMPLETE_RUNTIME_RED",
++  "before": {
++    "test": {
++      "bytes": 21758,
++      "sha256": "ac3a2f9ab016187aaaf5799fd0db876edc48f748d8ee749124efdab7dfb763de"
++    },
++    "helper": {
++      "bytes": 7368,
++      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
++    }
++  },
++  "after": {
++    "test": {
++      "bytes": 23537,
++      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e"
++    },
++    "helper": {
++      "bytes": 7368,
++      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
++    }
++  },
++  "regions": {
++    "prefix": {
++      "bytes": 811,
++      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
++    },
++    "old_python": {
++      "bytes": 1192,
++      "sha256": "bf7ceed448ab6f642a34b038b89cd68b53d2431647446e59b35dc9b6427156aa"
++    },
++    "new_python": {
++      "bytes": 2971,
++      "sha256": "4bb18b2832622dbd5d00f203c3d54c963b95bf75db734127f707cee287e73db2"
++    },
++    "complete_suffix": {
++      "bytes": 19755,
++      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
++    },
++    "testbody": {
++      "bytes": 19500,
++      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
++    }
++  },
++  "gates": {
++    "prefix_exact": true,
++    "suffix_exact": true,
++    "helper_exact": true,
++    "python_compile": true
++  }
++}
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+index 80a4a41945448f3be37bec7bb96dbdbd54d4275a..52e10de7f03903a7ae1a9f800c38d211041b8696 100644
+--- a/podcast/tools/lib/run-child.test.mjs
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -1,73 +1,118 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import { spawn, spawnSync } from 'node:child_process'
+ import { createHash } from 'node:crypto'
+ import { performance } from 'node:perf_hooks'
+ import { createRequire, syncBuiltinESMExports } from 'node:module'
+ import { runChild, processGroupAlive } from './run-child.mjs'
+ 
+ // Linux leaves an orphaned grandchild as a zombie until its parent (or the
+ // nearest subreaper) collects it.  Run the suite below a tiny, test-only
+ // subreaper so L4 can prove that its original process group really reaches
+ // ESRCH rather than treating a zombie as gone.
+ if (process.platform === 'linux' && process.env.RUN_CHILD_TEST_SUBREAPER !== '1') {
+   const coordinator = String.raw`
+-import ctypes, os, subprocess, sys, time
++import ctypes, json, os, signal, subprocess, sys, time
+ libc = ctypes.CDLL(None, use_errno=True)
+ if libc.prctl(36, 1, 0, 0, 0) != 0:
+     raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
+ env = os.environ.copy()
+ env['RUN_CHILD_TEST_SUBREAPER'] = '1'
+ # node:test marks its worker environment and otherwise suppresses a nested
+ # direct invocation.  The coordinator is the new test-process parent.
+ env.pop('NODE_TEST_CONTEXT', None)
+-child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env)
+-def reap_adopted():
++child = None
++status = None
++timed_out = False
++cause = None
++reaped = []
++term_sent = []
++kill_sent = []
++drained = False
++def owned_children():
+     try:
+-        children = open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()
++        return [int(value) for value in open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()]
+     except FileNotFoundError:
+-        children = []
+-    for value in children:
+-        pid = int(value)
+-        if pid == child.pid: continue
+-        try: os.waitpid(pid, os.WNOHANG)
++        return []
++def reap_owned():
++    for pid in owned_children():
++        if child is not None and pid == child.pid and child.returncode is None: continue
++        try:
++            done, wait_status = os.waitpid(pid, os.WNOHANG)
++            if done: reaped.append({'pid': done, 'status': wait_status})
+         except ChildProcessError: pass
+-while child.poll() is None:
+-    reap_adopted()
+-    time.sleep(0.005)
+-status = child.wait()
+-deadline = time.monotonic() + 3
+-while time.monotonic() < deadline:
+-    reap_adopted()
+-    try:
+-        if not open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().strip(): break
+-    except FileNotFoundError: break
+-    time.sleep(0.005)
++def signal_owned(sig, recorded):
++    for pid in owned_children():
++        try: pgid = os.getpgid(pid)
++        except ProcessLookupError: continue
++        if pgid == os.getpgrp(): continue
++        try:
++            os.killpg(pgid, sig)
++            if pgid not in recorded: recorded.append(pgid)
++        except ProcessLookupError: pass
++def drain_until(deadline):
++    while time.monotonic() < deadline:
++        if child is not None: child.poll()
++        reap_owned()
++        if not owned_children(): return True
++        time.sleep(0.005)
++    reap_owned()
++    return not owned_children()
++try:
++    child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env, start_new_session=True)
++    worker_deadline = time.monotonic() + 45
++    while time.monotonic() < worker_deadline:
++        status = child.poll()
++        reap_owned()
++        if status is not None: break
++        time.sleep(0.005)
++    if status is None:
++        timed_out = True
++        cause = 'worker deadline exceeded (45000ms)'
++except BaseException as error:
++    cause = repr(error)
++finally:
++    if owned_children():
++        signal_owned(signal.SIGTERM, term_sent)
++        drained = drain_until(time.monotonic() + 3)
++    else: drained = True
++    if not drained:
++        signal_owned(signal.SIGKILL, kill_sent)
++        drained = drain_until(time.monotonic() + 5)
++    if child is not None:
++        observed = child.poll()
++        if observed is not None: status = observed
++    if not drained and cause is None: cause = 'owned descendants not drained after TERM/KILL deadlines'
++facts = {'worker_exit': status, 'timeout': timed_out, 'owned_reap': reaped,
++         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause}
++print('RUN_CHILD_COORDINATOR ' + json.dumps(facts, sort_keys=True), flush=True)
++if cause is not None or not drained or status is None:
++    sys.exit(124 if timed_out else 125)
+ sys.exit(status)
+ `
+   const coordinated = spawnSync('python3', ['-c', coordinator, process.execPath, new URL(import.meta.url).pathname],
+     { stdio: 'inherit', timeout: 60_000 })
+   if (coordinated.error) throw coordinated.error
+   process.exit(coordinated.status ?? 1)
+ }
+ 
+ const node = process.execPath
+ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+ 
+ async function assertGroupGone(pgid, attempts = 120) {
+   for (let i = 0; i < attempts && processGroupAlive(pgid); i++) await sleep(25)
+   assert.equal(processGroupAlive(pgid), false)
+ }
+ 
+ async function assertProcessStopped(pid) {
+   for (let i = 0; i < 120; i++) {
+     try {
+       const state = fs.readFileSync(`/proc/${pid}/stat`, 'utf8').split(' ')[2]
+       if (state === 'Z') return
+     } catch (error) {
+       if (error.code === 'ENOENT') return
+       throw error
+     }

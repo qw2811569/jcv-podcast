@@ -1,0 +1,30 @@
+{
+  "started_at": "2026-10-24T11:53:10.620265+00:00",
+  "finished_at": "2026-10-24T11:53:10.688108+00:00",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "argv": [
+    "git",
+    "add",
+    "--sparse",
+    "--",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/dispatch-readiness.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/selected-closure-pins.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/root-seed-release.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/author-preamble.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-task.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-task.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/U2-author-prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/F-author-prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/author-brief-provenance.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/U2-prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/F-prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+    "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/review-closeout.md"
+  ],
+  "exit": 0,
+  "stdin_sha256": null,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-24T15:56:27.147488+00:00",
+  "status": "RESERVED_BEFORE_POPEN",
+  "attempts": 1,
+  "automatic_retry": false,
+  "prompt_sha256": "bc0b49cf5cd3e1b69b19e6caf4f40af580c56e9408b16ac1cb8958a9fe60975c",
+  "Root_release_sha256": "ae6d88e78b023685c8e0cd035a992d57f99c1def6db151271460223c49fae159",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024"
+}

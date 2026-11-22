@@ -1,0 +1,75 @@
+{
+  "schema": "k2-r5-three-case-appendix/v1",
+  "base_case_census": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+    "case_count": 89,
+    "immutable": true
+  },
+  "append_count": 3,
+  "total_finiteIDs": 92,
+  "cases": [
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "file": "F",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "setup": "Normal producer/read private handle; move owned data subtree aside and replace data with fixture-owned regular file; preserve originals for finally restore.",
+      "input_mutation": "Only lock parent becomes regular file before leaf.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_code": "EEXIST",
+        "callback_delta": 0,
+        "foreign_regularfile_bytes_inode_unchanged": true
+      },
+      "platform_rule": "Seal exactly one fixture/cause code before product assertion. data-as-file mkdir expects EEXIST; if platform requires a separately named ENOTDIR fixture, declare that unique expectation before the single suite; no OR/actual-driven weakening.",
+      "finally_restore": true,
+      "guard_not_setup_error": true
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "file": "F",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "setup": "Normal private handle; actual atomic open of own lock, scoped exact wx path instrumentation records this owned fd.",
+      "input_mutation": "Intercept only metadata writeFileSync of this own fd; throw one EIO Error sentinel. Every other fs operation delegates original.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_identity": "same EIO sentinel",
+        "callback_delta": 0,
+        "owned_lock_removed": true
+      },
+      "hook_constraints": [
+        "exact owned path/fd/ownership predicate",
+        "no source/PQ/admission read mocking",
+        "finally restore all fs hooks",
+        "no helper/guard stub"
+      ],
+      "guard_not_setup_error": true
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "file": "F",
+      "entry": "readCalendarSourceBinding",
+      "setup": "Normal producer/read full baseline; original caller binding ref.",
+      "input_mutation": "Really unlink fixed per-E intent.json; leave all other refs unchanged.",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "BOUND_ARTIFACT_MISSING",
+        "critical": true,
+        "cause_code": "ENOENT",
+        "callback_delta": 0,
+        "canonical_write_delta": 0
+      },
+      "guard_not_setup_error": true
+    }
+  ],
+  "source_hunks_only": [
+    "withLock source-prelude/mkdir LOCK_INVALID cause",
+    "withLock own-lock metadata write LOCK_INVALID cause; effect untouched",
+    "refForExisting raw cause and original typed identity"
+  ]
+}

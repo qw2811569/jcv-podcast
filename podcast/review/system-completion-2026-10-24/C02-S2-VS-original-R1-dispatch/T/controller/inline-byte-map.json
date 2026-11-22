@@ -1,0 +1,272 @@
+{
+  "schema": "T-original-R1-inline-byte-map/v1",
+  "at_utc": "2026-10-24T18:03:45.847023+00:00",
+  "status": "TASK_PREPARED_NOT_SUBMITTED",
+  "author_task": {
+    "bytes": 79948,
+    "sha256": "5111558fe1824537d571c7bf57fb49f645d8832c60f194808f4ab1b0f19e1037"
+  },
+  "preamble": {
+    "bytes": 621,
+    "sha256": "2abbcc0ff61535a268430c8fd3110f119856687577fcfe35287676a954ea59e2"
+  },
+  "sections": [
+    {
+      "name": "T ORIGINAL R1 WORK ORDER",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/work-order.md",
+      "offset": 65,
+      "bytes": 13780,
+      "sha256": "fd9610fa7e944abfe15101d465bcb418ea1158fe87ee5d84eabcd1ca227d71cd"
+    },
+    {
+      "name": "FULL INITIAL ACTIVE T WORK ORDER; ORIGINAL SCOPE/DONE KEPT",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "offset": 13879,
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa"
+    },
+    {
+      "name": "FULL ORIGINAL INITIAL PI REPORT",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/report.md",
+      "offset": 31595,
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b"
+    },
+    {
+      "name": "FULL ROOT INITIAL REJECT DISPOSITION; R1 WAS UNUSED",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/root-disposition.json",
+      "offset": 34038,
+      "bytes": 639,
+      "sha256": "f32fc0d27f3a71d56878bfb1cb544940e0f0ba11a6b5cd246e507934c6150e65"
+    },
+    {
+      "name": "FULL CURRENT ROOT UNPENT ORIGINAL R1 EXECUTION RULING",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "offset": 34736,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "name": "FULL CURRENT ORIGINAL R1 CANDIDATE AUTHOR RECEIPT",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "offset": 39919,
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8"
+    },
+    {
+      "name": "FULL NATIVE EXACT BRANCH REMOTE READBACK",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/new-seed-remote-readback.stdout",
+      "offset": 41243,
+      "bytes": 91,
+      "sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb"
+    },
+    {
+      "name": "FULL MISSING COMMON CONTRACT",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "offset": 41358,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "name": "FULL MISSING ORIGINAL PARTITION BUDGET",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "offset": 48024,
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5"
+    },
+    {
+      "name": "FULL MISSING ORIGINAL TEST PLAN",
+      "source_path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "offset": 56361,
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+    }
+  ],
+  "all_10_missing_authorities_full_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/T-work-order.md",
+      "role": "ORIGINAL_TICKET_FULL_TEXT",
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 25027
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "role": "CURRENT_AUTHORITY",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 18746
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "role": "ORIGINAL_COMMON_CONTRACT",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 41358
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "role": "ORIGINAL_PARTITION_BUDGET",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 48024
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "role": "ORIGINAL_TEST_UNION",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 56361
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/work-order-final.md",
+      "role": "INITIAL_ACTIVE_WORK_ORDER",
+      "bytes": 17692,
+      "sha256": "e18959677e372f5db33a77345c381e5b738e0b2d13e557ee327a868b53829eaa",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 13879
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/report.md",
+      "role": "INITIAL_PI_FULL_REPORT",
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 31595
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/T/controller/pi-initial-review/root-disposition.json",
+      "role": "ROOT_INITIAL_REJECT_DISPOSITION",
+      "bytes": 639,
+      "sha256": "f32fc0d27f3a71d56878bfb1cb544940e0f0ba11a6b5cd246e507934c6150e65",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 34038
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "role": "CURRENT_UNSPENT_R1_ROOT_RULING",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 34736
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "role": "CURRENT_R1_CANDIDATE_AUTHOR_RECEIPT",
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8",
+      "new_seed_exists": false,
+      "new_seed_exact": false,
+      "git_blob": null,
+      "delivery": "FULL_INLINE_ONCE",
+      "source_metadata_not_execution_proof": true,
+      "full_bytes_occurrences_in_author_task": 1,
+      "offset": 39919
+    }
+  ],
+  "new_work_order_full_once": true,
+  "exact_seed_reads": [
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/controller/continuation-boundary.md",
+      "21aac90349f63a7167e8230a668f5575036a804c",
+      27413,
+      "62d9b9dad04e42e93ed38b4f48396a49eb408f206e3406b151eedb3a6c1fc89d"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/source-scope-draft.json",
+      "d1e4f83bcf4e532f3f08a4b36847cf26ce13d38b",
+      71247,
+      "53deec623d2302991cde3c1353960ec59d5a33f2c22fd456db157344bb4fe8b3"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/contracts-draft.md",
+      "43257fa0eac86e31b400972a71826b50d3828e10",
+      12673,
+      "1faff204be3368b959262537714f65b01f96512ab8b1d6a538b2e23bbdd9ab5d"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/fence-effect-groups-draft.json",
+      "d382857a535a17d763d7e602da10163026ae2c60",
+      142588,
+      "ed07ddd934cf8049d3a87434f14b5adf9aab61bc1dfab12b284eaaf24be14f63"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-S-cli-transport-proposal/root-choice-clarification.md",
+      "5ff5bcc6ac9fac3e8a41196485458c771b7f32bd",
+      3998,
+      "d30ca50f236e36fa165e2573cb3a7b67fa56bb26c7d9ba4c50e7ad4fc44e5c34"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-companion-wire-review/report.md",
+      "c635c59072c7b491ec644767cdbc5da048e4edbc",
+      3869,
+      "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/legacy-body-pins.json",
+      "7369fb1bcf0af0057ac16f956f90981ac82e43d4",
+      4441,
+      "6a52a90ea06c815346966e2ff832b8b889e3a5dd5fb07c1b34adabd493a5b011"
+    ],
+    [
+      "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+      "1b409cd2306785b2532a7eb95dbb74bd88bf3df0",
+      46181,
+      "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+    ]
+  ],
+  "controller_only_big_release_not_author_required": true,
+  "source_accepted": false,
+  "product_test_executions": 0,
+  "compose_or_model_submit_by_this_script": 0
+}

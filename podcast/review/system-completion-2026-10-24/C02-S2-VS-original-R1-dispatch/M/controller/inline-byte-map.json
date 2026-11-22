@@ -1,0 +1,183 @@
+{
+  "schema": "M-original-R1-inline-byte-map/v1",
+  "at_utc": "2026-10-24T18:28:19.513316+00:00",
+  "status": "BODY_READY_NO_COMPOSE_OR_SUBMIT",
+  "body_path": "author-task.md",
+  "body_bytes": 80135,
+  "body_sha256": "7b5cc4484b4723ac6d0fbe1a40f47f3763552b73894b183085de57f6874dee89",
+  "projected_official_compose_bytes": 124739,
+  "projected_sha256": "637ade500013d364a024458487c5c6791e15d2648a6da90b3600c57934f10b3b",
+  "Root_max_bytes": 125000,
+  "sections": [
+    {
+      "section": 1,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/work-order.md",
+      "offset": 60,
+      "bytes": 6800,
+      "sha256": "ac98247897a6728978889012b1800e2bc73f8d63213cdf097416e93bfbfb239b"
+    },
+    {
+      "section": 2,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "offset": 6890,
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e"
+    },
+    {
+      "section": 3,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "offset": 16125,
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2"
+    },
+    {
+      "section": 4,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/root-disposition.json",
+      "offset": 22816,
+      "bytes": 776,
+      "sha256": "e2562ddab7988a70091a936ebeb8d5fd35fbc501c7dae772ed434606493fe749"
+    },
+    {
+      "section": 5,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "offset": 23651,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "section": 6,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "offset": 28834,
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8"
+    },
+    {
+      "section": 7,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "offset": 30163,
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778"
+    },
+    {
+      "section": 8,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "offset": 35662,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "section": 9,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "offset": 42328,
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5"
+    },
+    {
+      "section": 10,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "offset": 50665,
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb"
+    },
+    {
+      "section": 11,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/M-allowed-api-section.txt",
+      "offset": 70868,
+      "bytes": 1735,
+      "sha256": "a4f4b1208f0523055915ca00e2361dda853b97094cf7203effc9a7700a2051e2"
+    },
+    {
+      "section": 12,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/M/controller/M-readonly-ports-notes-lines29-41.txt",
+      "offset": 72657,
+      "bytes": 4783,
+      "sha256": "3308305d6d44b0bdcfe0f5e9a55e0afa203e4fff81fbffb6c2735d435cbe2195"
+    },
+    {
+      "section": 13,
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/controller/new-seed-remote-readback.stdout",
+      "offset": 77488,
+      "bytes": 91,
+      "sha256": "626580b3a18e861de3320331bf0f4325d6b71e13dbc996c6fb4e33b21dda6cdb"
+    }
+  ],
+  "missing_authorities_full_once": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/M-work-order.md",
+      "bytes": 9211,
+      "sha256": "95db320ef2017999d664c7c467372ff16bbd34cc758b592ed53282cedc2f959e",
+      "offset": 6890,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-candidate-development-ruling.md",
+      "bytes": 5475,
+      "sha256": "4c6f57ec85457640545b4c1aaae97212c34bcd2f3d70db4a260d7df747d3c778",
+      "offset": 30163,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining22-readiness/README.md",
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a",
+      "offset": 35662,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-root-dispatch/root-finite-partition.json",
+      "bytes": 8301,
+      "sha256": "d875adcc01a6900551cab4d76d48fad430a1fbf7b9c18275ad4d4ceb82c0cfb5",
+      "offset": 42328,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-work-order/v3-dispatch/test-plan-draft.json",
+      "bytes": 20161,
+      "sha256": "0e0c5ccadbc53615cc00d88455e496357e79b76d9411d61808c33ec7733c27eb",
+      "offset": 50665,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/report.md",
+      "bytes": 6655,
+      "sha256": "b3d8360d6f0331e22d5f0f4800004b56f2c431dea1284263e7c49da59ec929b2",
+      "offset": 16125,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/M/controller/pi-initial-review-preparation/root-disposition.json",
+      "bytes": 776,
+      "sha256": "e2562ddab7988a70091a936ebeb8d5fd35fbc501c7dae772ed434606493fe749",
+      "offset": 22816,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/root-unspent-original-r1-execution-ruling.md",
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5",
+      "offset": 23651,
+      "full_once": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-remaining-source-dispatch/original-r1-candidate-author-receipt.json",
+      "bytes": 1278,
+      "sha256": "a2bf35be2a54c14f6afef8f795aa384d2142fc08b8c77e902f2f86770615d9f8",
+      "offset": 28834,
+      "full_once": true
+    }
+  ],
+  "new_workorder_full_once": true,
+  "M_API_section1735_full_once": true,
+  "M_notes4783_full_once": true,
+  "original_M9211_and_Pi6655_and_ruling5127_and_receipt1278_full_once": true,
+  "seed_authority_columns": [
+    "path",
+    "Git_blob"
+  ],
+  "full_bytes_SHA_pins_retained_in_controller_input": true,
+  "Git_invocations": 0,
+  "product_tests": 0,
+  "Cloud_Pi_models": 0,
+  "official_compose": 0,
+  "submit": 0
+}

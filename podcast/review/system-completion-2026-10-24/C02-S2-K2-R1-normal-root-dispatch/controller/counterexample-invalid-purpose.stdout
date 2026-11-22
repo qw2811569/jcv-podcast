@@ -1,0 +1,26 @@
+{
+  "case": "K2-R1-CE01-resigned-invalid-purpose-fresh-reader",
+  "node": "v24.13.1",
+  "fixture_only": true,
+  "normal_initialized": true,
+  "next_reader_returned": true,
+  "controller_product_edits": false,
+  "normal_fresh_read_succeeded": true,
+  "resigned_binding_ref": {
+    "path": "data/calendar-source-bindings/ep68/binding.json",
+    "bytes": 1524,
+    "sha256": "4413f4a8e92ea14658fcc56e5dcfaba22b7238ed3b46ad8ec02647db6322a545"
+  },
+  "invalid_purpose": "INVALID_PURPOSE",
+  "returned": {
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "binding_ref": {
+      "path": "data/calendar-source-bindings/ep68/binding.json",
+      "bytes": 1524,
+      "sha256": "4413f4a8e92ea14658fcc56e5dcfaba22b7238ed3b46ad8ec02647db6322a545"
+    },
+    "view_generation": "e13a5e0902a695ec03c869829cb06ea2b09f877316b2216306627c35c1e24fd4",
+    "applied_exceptions": []
+  },
+  "verdict": "RED_ACCEPTED_CLOSED_SCHEMA_INVALID_PURPOSE"
+}

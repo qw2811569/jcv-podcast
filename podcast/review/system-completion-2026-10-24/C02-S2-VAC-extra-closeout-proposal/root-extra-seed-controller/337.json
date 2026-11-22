@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "c11dcec2372a51181584e4f2f7771b7b27885dca:podcast/tools/recording-market-pack.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "pid": 575112,
+  "start_utc": "2026-10-24T20:00:33.306913+00:00",
+  "start_ns": 1792872033306921289,
+  "end_utc": "2026-10-24T20:00:33.312226+00:00",
+  "end_ns": 1792872033312245202,
+  "exit": 0,
+  "stdin_bytes": 0,
+  "stdin_sha256": null,
+  "stdout_bytes": 41,
+  "stdout_sha256": "5c86c0cd8fa8584ea1c39703f1544a0d8036056dc3bb3766f99429b8738e6649",
+  "temporary_index_only": false
+}

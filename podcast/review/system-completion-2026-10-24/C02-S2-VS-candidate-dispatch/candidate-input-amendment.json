@@ -1,0 +1,79 @@
+{
+  "schema": "vs-native-k2-observation-amendment/v1",
+  "at": "2026-10-24T12:38:04.269058+00:00",
+  "authority": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/root-seed-release.json",
+    "bytes": 2241,
+    "sha256": "1424eb2a03ce273560781db17d7c7f6d744cd0b90d06777ef6de783b0e808893"
+  },
+  "original_common_pins_preserved": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-candidate-dispatch/common-input-pins.json",
+    "bytes": 46181,
+    "sha256": "a7d93be2285364412e3703ee14af8c7b4a3c8fff8dc317e112c6aa9142760ca8"
+  },
+  "effective_rule": "Replace only these two old observed K2 test-file rows with true delivered native rows; no product/API/fixture/input pin changes and no acceptance promotion.",
+  "replacements": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "before_observed": {
+        "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+        "bytes": 12820,
+        "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f"
+      },
+      "after_exact_native": {
+        "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "bytes": 28041,
+        "sha256": "7560f0ae63703a7eebf7939e23c7db4fec74cfa9227373f6151e72b499907312",
+        "git_blob": "bd2855ca7106b0f7552aca25dc753cf69a0d9bca",
+        "owner": "U2"
+      },
+      "source_accepted": false
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "before_observed": {
+        "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "role": "UNACCEPTED readonly source/fixture/current test; final frozen tests follow calendar U2/F owner handoff",
+        "bytes": 6787,
+        "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd"
+      },
+      "after_exact_native": {
+        "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "bytes": 19979,
+        "sha256": "b94aaded40e2ce1c8fc1691e34ff5ce245e73e3e13c82b7d8bc542202001f7bb",
+        "git_blob": "e2af44f893afd604559648bd33b8d5ea70eb05af",
+        "owner": "F"
+      },
+      "source_accepted": false
+    }
+  ],
+  "U2_F_native_recovery": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/u2-candidate-recovery.json",
+      "bytes": 10689,
+      "sha256": "5ac6217febd00489750d9b61e3519198269f91d1ef9c47123037be177dcee21b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/f-candidate-recovery.json",
+      "bytes": 39023,
+      "sha256": "db801bc6ce2c472114048138b1a46175805a5f2dad8f3a4e55904e966cf9ccd7"
+    }
+  ],
+  "proof_gate": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-root-dispatch/controller/delivery-proof-gate.json",
+    "bytes": 35608,
+    "sha256": "a09bff3458c499752e88e984d24e9989a94bc8a573924b40bd7479df995db5f6"
+  },
+  "K3_explicit_original_protected_replacement": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "original_blob": "8f3f24cdac505859dd99ce53ce115703662193d6",
+      "released_K3_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    }
+  ],
+  "original_protected_unchanged_count": 93,
+  "original_budgets_reset": false
+}

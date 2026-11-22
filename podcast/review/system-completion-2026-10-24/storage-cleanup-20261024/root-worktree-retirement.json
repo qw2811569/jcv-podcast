@@ -1,0 +1,365 @@
+{
+  "schema": "p3-explicit-clean-worktree-retirement/v1",
+  "startedAt": "2026-10-24T01:42:30.331734+00:00",
+  "scope": "five audited reconstructable P3 worktrees; shared Git objects and branches preserved",
+  "before": {
+    "/": {
+      "availableBytes": 23375958016,
+      "totalBytes": 258906374144
+    },
+    "/mnt/data": {
+      "availableBytes": 11844452352,
+      "totalBytes": 210241560576
+    }
+  },
+  "items": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+      "startedAt": "2026-10-24T01:42:30.332021+00:00",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021",
+        "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37"
+      ],
+      "status": "REMOVED_NO_FORCE_BRANCH_AND_COMMIT_PRESERVED",
+      "before": {
+        "/": {
+          "availableBytes": 23375953920,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "validation": {
+        "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+        "branch": "p3/friday-integration-20261021",
+        "manifestSha256": "c9dc852e2c73575e35e14d3bce2cb743322fd4a2bd9ee8a447efd2d6bebbae9b",
+        "trackedFiles": 5050,
+        "trackedIdentityUnchangedSinceExactBlobHash": true,
+        "untracked": [],
+        "ignored": [],
+        "allocatedBytesIncludingDirectories": 763019264,
+        "active": {
+          "at": "2026-10-24T01:42:31.446290+00:00",
+          "inodeHits": [],
+          "pathHits": [],
+          "processArgumentOrEnvironmentHits": [],
+          "aliasHits": []
+        }
+      },
+      "remove": {
+        "command": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-friday-integration-20261021"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "actualRemovedAllocatedBytes": 763019264,
+      "after": {
+        "/": {
+          "availableBytes": 24125079552,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "completedAt": "2026-10-24T01:42:31.726823+00:00"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+      "startedAt": "2026-10-24T01:42:31.727437+00:00",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021",
+        "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37"
+      ],
+      "status": "REMOVED_NO_FORCE_BRANCH_AND_COMMIT_PRESERVED",
+      "before": {
+        "/": {
+          "availableBytes": 24125079552,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "validation": {
+        "head": "0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37",
+        "branch": "p3/m2-resume-20261021",
+        "manifestSha256": "c5abc52c0e92e9fad2918b45ccc8f692f0a2d70ed09c55b65835f61ade6a888a",
+        "trackedFiles": 5050,
+        "trackedIdentityUnchangedSinceExactBlobHash": true,
+        "untracked": [],
+        "ignored": [],
+        "allocatedBytesIncludingDirectories": 762998784,
+        "active": {
+          "at": "2026-10-24T01:42:32.871544+00:00",
+          "inodeHits": [],
+          "pathHits": [],
+          "processArgumentOrEnvironmentHits": [],
+          "aliasHits": []
+        }
+      },
+      "remove": {
+        "command": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-m2-resume-20261021"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "actualRemovedAllocatedBytes": 762998784,
+      "after": {
+        "/": {
+          "availableBytes": 24903729152,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "completedAt": "2026-10-24T01:42:33.185749+00:00"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+      "startedAt": "2026-10-24T01:42:33.187002+00:00",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef",
+        "61be6aef29358dc57aba4f2d418f32c22cb59350"
+      ],
+      "status": "REMOVED_NO_FORCE_BRANCH_AND_COMMIT_PRESERVED",
+      "before": {
+        "/": {
+          "availableBytes": 24903725056,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "validation": {
+        "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+        "branch": "",
+        "manifestSha256": "db797fed38629e57148fcae93d2e7d900739868ea135d517a7b803c5e62d96e6",
+        "trackedFiles": 4689,
+        "trackedIdentityUnchangedSinceExactBlobHash": true,
+        "untracked": [],
+        "ignored": [],
+        "allocatedBytesIncludingDirectories": 730636288,
+        "active": {
+          "at": "2026-10-24T01:42:34.562264+00:00",
+          "inodeHits": [],
+          "pathHits": [],
+          "processArgumentOrEnvironmentHits": [],
+          "aliasHits": []
+        }
+      },
+      "remove": {
+        "command": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/research-gate-pinned-61be6aef"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "actualRemovedAllocatedBytes": 730636288,
+      "after": {
+        "/": {
+          "availableBytes": 25634889728,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "completedAt": "2026-10-24T01:42:34.837002+00:00"
+    },
+    {
+      "path": "/mnt/data/worktrees/p3-friday-r4-baseline",
+      "startedAt": "2026-10-24T01:42:34.838013+00:00",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/mnt/data/worktrees/p3-friday-r4-baseline",
+        "ea8b1d216ef1341ffc4bf41cf48076feee34a41e"
+      ],
+      "status": "REMOVED_NO_FORCE_BRANCH_AND_COMMIT_PRESERVED",
+      "before": {
+        "/": {
+          "availableBytes": 25634889728,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 11844452352,
+          "totalBytes": 210241560576
+        }
+      },
+      "validation": {
+        "head": "ea8b1d216ef1341ffc4bf41cf48076feee34a41e",
+        "branch": "",
+        "manifestSha256": "5ac3236d3a1f1258af7150f109f62fbb5c31f5098b4c5920f0f241d6302e0331",
+        "trackedFiles": 4808,
+        "trackedIdentityUnchangedSinceExactBlobHash": true,
+        "untracked": [],
+        "ignored": [],
+        "allocatedBytesIncludingDirectories": 733835264,
+        "active": {
+          "at": "2026-10-24T01:42:36.745219+00:00",
+          "inodeHits": [],
+          "pathHits": [],
+          "processArgumentOrEnvironmentHits": [],
+          "aliasHits": []
+        }
+      },
+      "remove": {
+        "command": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast",
+          "worktree",
+          "remove",
+          "/mnt/data/worktrees/p3-friday-r4-baseline"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "actualRemovedAllocatedBytes": 733835264,
+      "after": {
+        "/": {
+          "availableBytes": 25635438592,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 12578287616,
+          "totalBytes": 210241560576
+        }
+      },
+      "completedAt": "2026-10-24T01:42:37.530838+00:00"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+      "startedAt": "2026-10-24T01:42:37.532065+00:00",
+      "recoveryCommand": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation",
+        "35c27b4017b57b5c6561e19323e5b0dd7c1a3161"
+      ],
+      "status": "REMOVED_NO_FORCE_BRANCH_AND_COMMIT_PRESERVED",
+      "before": {
+        "/": {
+          "availableBytes": 25635434496,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 12578287616,
+          "totalBytes": 210241560576
+        }
+      },
+      "validation": {
+        "head": "35c27b4017b57b5c6561e19323e5b0dd7c1a3161",
+        "branch": "feat/friday-r11-peer-isolation",
+        "manifestSha256": "81ea104bfaefba7b5bcf41165d309c3da54c0f1899603853f6810a30bf2dbf33",
+        "trackedFiles": 4843,
+        "trackedIdentityUnchangedSinceExactBlobHash": true,
+        "untracked": [
+          "node_modules"
+        ],
+        "ignored": [],
+        "allocatedBytesIncludingDirectories": 736002048,
+        "active": {
+          "at": "2026-10-24T01:42:38.569140+00:00",
+          "inodeHits": [],
+          "pathHits": [],
+          "processArgumentOrEnvironmentHits": [],
+          "aliasHits": []
+        }
+      },
+      "generatedAliasUnlink": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation/node_modules",
+        "rawTarget": "/mnt/data/worktrees/p3-friday-r10-generations/node_modules",
+        "resolvedTargetPreserved": "/home/chenkuichen/app/jcv-podcast/node_modules",
+        "inode": 11614859,
+        "dev": 2049
+      },
+      "remove": {
+        "command": [
+          "git",
+          "-C",
+          "/home/chenkuichen/app/jcv-podcast",
+          "worktree",
+          "remove",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/friday-r11-peer-isolation"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "actualRemovedAllocatedBytes": 736002048,
+      "after": {
+        "/": {
+          "availableBytes": 26372079616,
+          "totalBytes": 258906374144
+        },
+        "/mnt/data": {
+          "availableBytes": 12578287616,
+          "totalBytes": 210241560576
+        }
+      },
+      "completedAt": "2026-10-24T01:42:38.857752+00:00"
+    }
+  ],
+  "actualRemovedAllocatedBytes": 3726491648,
+  "after": {
+    "/": {
+      "availableBytes": 26372079616,
+      "totalBytes": 258906374144
+    },
+    "/mnt/data": {
+      "availableBytes": 12578287616,
+      "totalBytes": 210241560576
+    }
+  },
+  "completedAt": "2026-10-24T01:42:38.859037+00:00",
+  "removedCount": 5,
+  "dfDeltaIsConcurrentNetChangeNotAttributedBytes": true
+}

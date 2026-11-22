@@ -1,0 +1,58 @@
+{
+  "schema": "p3-staging-ci-native-status-preflight/v1",
+  "recorded_at": "2026-10-24 04:51:00 UTC",
+  "physical_controller": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "project": "jcv-code-dev-20261005",
+  "zone": "asia-east1-b",
+  "shared_check": {
+    "chunk_id": "0501ea",
+    "wall_time_seconds": 0.000019416,
+    "exit_code": 0,
+    "original_token_count": 56,
+    "output": "{\"status\": \"PASS\", \"revision\": 88, \"stateSha256\": \"4c1e82db387b477de6bab450bf3f1ae0c966bea1ca4a34395653aae75e2489f4\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n"
+  },
+  "reads": [
+    {
+      "name": "jcv-staging",
+      "initial_session_id": 43350,
+      "exact_cli_completion": {
+        "chunk_id": "6165e6",
+        "wall_time_seconds": 0.000015322,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "{\n  \"id\": \"3948745368206475401\",\n  \"lastStartTimestamp\": \"2026-10-22T09:55:25.183-07:00\",\n  \"name\": \"jcv-staging\",\n  \"status\": \"TERMINATED\"\n}\n"
+      },
+      "parsed": {
+        "id": "3948745368206475401",
+        "lastStartTimestamp": "2026-10-22T09:55:25.183-07:00",
+        "name": "jcv-staging",
+        "status": "TERMINATED"
+      }
+    },
+    {
+      "name": "jcv-ci-1",
+      "initial_session_id": 23088,
+      "exact_cli_completion": {
+        "chunk_id": "fc60d3",
+        "wall_time_seconds": 0.000019366,
+        "exit_code": 0,
+        "original_token_count": 34,
+        "output": "{\n  \"id\": \"955611109486997079\",\n  \"lastStartTimestamp\": \"2026-10-23T18:40:55.317-07:00\",\n  \"name\": \"jcv-ci-1\",\n  \"status\": \"RUNNING\"\n}\n"
+      },
+      "parsed": {
+        "id": "955611109486997079",
+        "lastStartTimestamp": "2026-10-23T18:40:55.317-07:00",
+        "name": "jcv-ci-1",
+        "status": "RUNNING"
+      }
+    }
+  ],
+  "scope": "fresh id/name/status/lastStartTimestamp only; nested disk/network projection was omitted by gcloud format and is not proven here",
+  "mutations": [],
+  "staging_started": false,
+  "CI_dispatched": false,
+  "production_operated": false,
+  "installed_source_verified": false,
+  "loaded_50_minute_budget_verified": false,
+  "next": "After final same-source CI and fixed artifact, refresh full required target disk/network/config facts before bootstrap/install; staging remains stopped until there is an actual test."
+}

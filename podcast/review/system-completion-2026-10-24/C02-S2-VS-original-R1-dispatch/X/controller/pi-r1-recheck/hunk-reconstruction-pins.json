@@ -1,0 +1,90 @@
+{
+  "schema": "X-R1-recheck-U3-reconstruction/v1",
+  "at_utc": "2026-10-24T19:47:39.744920+00:00",
+  "task_id": "task_e_6add05000eb4832395c9a37137f6daf1",
+  "source_seed": "d3406a716b22b4da42b5c589d7a9ade867fff59b",
+  "native_inventory_sha256": "6ba2eb8287ea10adb8a23a5543b02e3089158a2041e3be55b457827b8ec11aeb",
+  "native_full": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.stdout",
+    "bytes": 234266,
+    "sha256": "3418887d5813d1e81e18c7a3c869f0e707ca49726dddb40ee3bd1e244d1d733f"
+  },
+  "changed_source_tests": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "seed_blob": "ae12bdc42bee10b6214e0a45e35e38a983e953ac",
+      "seed_bytes": 79140,
+      "seed_sha256": "8b2d0febe65a1d60b27b030f01aec9e05d72a981d15ce5dd8e8a87e2355ce092",
+      "native_blob": "f6f3281f237b2e1a33aa7cddb4b4c5215850c19d",
+      "native_bytes": 79504,
+      "native_sha256": "722ae59b942413180b054dc8b9d53da7c40b67940f6454ca2d3082ec561727d0",
+      "U3_bytes": 4637,
+      "U3_sha256": "35ea9ab412a66b45dffd2760c948fd79be3e14e92705e91ade47901fcd0d8b5a",
+      "ordered_changed_lines": 30,
+      "ordered_changed_bytes_sha256": "3b8944c19ebef9d9d6a5b0d2519cca41faa139eb19325706d6b2a87bc261d2ef",
+      "ordered_plus_minus_exact": true,
+      "full_candidate_reconstructed_exact": true,
+      "all_U3_new_positions_exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "seed_blob": "06eb20dc4c97676ba533f3e4680f87f382e0ebcb",
+      "seed_bytes": 88026,
+      "seed_sha256": "b0cd78db902264fd4cb16a6e807598a14819a46656f996b66cd422b54e2f4935",
+      "native_blob": "e34fa31ade270fc80cc385bd8f0ad500139f9c38",
+      "native_bytes": 90363,
+      "native_sha256": "bc1e6c2c9f7d3dc8ed5e09e879f78c5c5abfb86b2f4789aac91e6350b68b4baf",
+      "U3_bytes": 12743,
+      "U3_sha256": "337532299175dc75529a5043a96068cb7841a5b870166e9642efa294e71f3eae",
+      "ordered_changed_lines": 65,
+      "ordered_changed_bytes_sha256": "950f6f8df268e5cc8563bedc902d69029becacc0b4ff58fe77a8fab62988732c",
+      "ordered_plus_minus_exact": true,
+      "full_candidate_reconstructed_exact": true,
+      "all_U3_new_positions_exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "seed_blob": "4510350df59e34f0dc31ed6bf3657e1a3723bd25",
+      "seed_bytes": 120291,
+      "seed_sha256": "ffeb705f6a8898eaef43fe9e2a24001d2828609e5f712a3c80134ebae4ae9439",
+      "native_blob": "4e3101c0352c3a110ac5969097628ebb67c49595",
+      "native_bytes": 121673,
+      "native_sha256": "84eb9c0a73414db01ec71b2ff89201b8419186b4de5b869210f6f3386974ab94",
+      "U3_bytes": 2519,
+      "U3_sha256": "e6e77b36b71174c2ec85e9dccfbd216ca9ef9cc327dc109801c3d704b8fe5970",
+      "ordered_changed_lines": 26,
+      "ordered_changed_bytes_sha256": "ce42e632d0e025f5cd44945922f8b338e994898b3d82956656a785e00567c276",
+      "ordered_plus_minus_exact": true,
+      "full_candidate_reconstructed_exact": true,
+      "all_U3_new_positions_exact": true
+    }
+  ],
+  "fourth_test_unchanged_no_hunks": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "exists": true,
+      "git_blob": "e18db92b392ca870c8e9effd2874a519d10c72e6",
+      "bytes": 141720,
+      "sha256": "be7cb1e21eddfa5845b6759b1ab4d5971a55757e67df839f81b9a1a8eed6b51c",
+      "classification": "UNCHANGED_OR_UNDELIVERED_OWNED_PATH",
+      "unchanged_base_input_only_not_author_executed_proof": true
+    }
+  ],
+  "original_two_prod_two_test_scope_kept": true,
+  "artifacts": {
+    "product-hunks-U3.diff": {
+      "bytes": 17380,
+      "sha256": "8c2d23094b375c39de2cd8b876d59808d6e19a259135b932f2fbc6bdd6f077af"
+    },
+    "test-hunks-U3.diff": {
+      "bytes": 2519,
+      "sha256": "e6e77b36b71174c2ec85e9dccfbd216ca9ef9cc327dc109801c3d704b8fe5970"
+    },
+    "all-three-hunks-U3.diff": {
+      "bytes": 19899,
+      "sha256": "02e7c7f33a5530e3cc8b4a4ed9bc4878328a4d21d63d1d80e0c27ca030635033"
+    }
+  },
+  "method": "Only trim native unchanged hunk context to U3; preserve exact native ordered +/- byte lines and reconstruct each full new candidate in memory. No git apply/decoder rerun/product command.",
+  "Cloud_Pi_tests_apply": 0
+}

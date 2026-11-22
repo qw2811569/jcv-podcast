@@ -1,0 +1,41 @@
+{
+  "schema": "v-focused-execution/v1",
+  "runner_pid": 6046,
+  "test_process_pid": 6122,
+  "child_pids_observed": [],
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/run-research-mainline-job.test.mjs",
+    "podcast/tools/research-mainline-strategy.test.mjs"
+  ],
+  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "node_version": "v22.22.2",
+  "cwd": "/workspace/jcv-podcast",
+  "start_utc": "2026-10-24T12:57:55.747036+00:00",
+  "end_utc": "2026-10-24T12:57:56.713186+00:00",
+  "start_unix_ns": 1792846675747123838,
+  "end_unix_ns": 1792846676713182663,
+  "duration_monotonic_ns": 966054407,
+  "exit_code": 1,
+  "timeout": null,
+  "cleanup_actions": [],
+  "stdout_bytes": 5868,
+  "stderr_bytes": 0,
+  "footer": [
+    "#     at resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)",
+    "#     at file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.mjs:18:24",
+    "# Node.js v22.22.2",
+    "# Subtest: podcast/tools/run-research-mainline-job.test.mjs",
+    "# tests 22",
+    "# suites 0",
+    "# pass 21",
+    "# fail 1",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 803.174305"
+  ],
+  "run_count": 1
+}

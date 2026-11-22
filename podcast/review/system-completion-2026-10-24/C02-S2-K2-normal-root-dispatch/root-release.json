@@ -1,0 +1,51 @@
+{
+  "schema": "c02-s2-k2-normal-root-cloud-release/v1",
+  "status": "RELEASED_ONE_NATIVE_SOURCE_TASK_NOT_YET_SUBMITTED",
+  "at": "2026-10-24T05:49:46.848309+00:00",
+  "owner": "/root/c04_event_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "branch": "p3/calendar-normal-k2-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-work-order/final-manifest.json",
+    "bytes": 2546,
+    "sha256": "6b1ce260b37a47c579aa439dc4d6003062c66afcf4968fefdaefb450e96bb85a"
+  },
+  "root_verification": "../C02-S2-K2-normal-work-order/root-verification.json",
+  "source_allowlist": [
+    "podcast/tools/lib/calendar-source-binding.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.mjs"
+  ],
+  "test_allowlist": [
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+    "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+  ],
+  "author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-source/",
+  "controller_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K2-normal-root-dispatch/controller/",
+  "sparse": "no-checkout accepted84ee exact necessary tools and bounded official/receipt/profile inputs once; initial allocated <=54.5MB; concrete dependency gaps may be added with receipts, no historical full checkout",
+  "submission_limit": 1,
+  "attempts": 1,
+  "root_auxiliary_precedence": "root-auxiliary-addendum.md then final-dispatch-note.md; Cloud author owns one small closed auxiliary representation finalization within unchanged top-level and semantic contract",
+  "normal_success": "genuine official five inputs and original receipts/PQ -> normal source-only producer and CLI -> import/adoption -> G/B/PIN -> exact caller triple fresh read; same-intent reuses original receipts/G/B/bound_at; removed PIN cannot downgrade bound target",
+  "legacy": "closure-witness/run-child/shell/strategy/lineage byte-exact84ee; prepare-calendar legacy behavior unchanged, new helper lazy import",
+  "extra_generation_or_rebind": "if not implemented, critical unsupported and not complete history; unchanged full K obligations remain",
+  "controller_product_authorship": false,
+  "source_acceptance": false,
+  "full_K_S2_acceptance": false,
+  "pi_review": "root requests original05a after genuine complete normal delivery and focused5 checks, not repeated design",
+  "forbidden": [
+    "new Claude/Pi/subagent",
+    "source outside allowlist",
+    "controller product patches",
+    "VM/CI/deploy/Notion/model/financial network calls",
+    "policy/authority/annual/economics changes",
+    "dependency installs/stubs/weakening",
+    "unknown submit retry or history/budget reset",
+    "required_refs toy profile or false source/native acceptance"
+  ],
+  "requires": "fresh native ENV/ref/list and seed proof; one actual Cloud task; full native diff and exact author originals; complete normal official input path and smallest semantic negatives; truthful runtimes/argv/raws; once necessary Node24 focused5 on complete delivery; full K/S2 gate remains pending"
+}

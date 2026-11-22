@@ -1,0 +1,41 @@
+{
+  "state": "NATIVE_ORIGINALS_COLLECTED_FINAL_PARTIAL",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.json",
+      "bytes": 1218,
+      "sha256": "6a74328e34ca5f117ffe4852c1fe955522528a4954f2a66c5c234fd65f9b9114"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.stdout",
+      "bytes": 234266,
+      "sha256": "3418887d5813d1e81e18c7a3c869f0e707ca49726dddb40ee3bd1e244d1d733f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-full.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/native-inventory.json",
+      "bytes": 24380,
+      "sha256": "6ba2eb8287ea10adb8a23a5543b02e3089158a2041e3be55b457827b8ec11aeb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/run-version-readback.json",
+      "bytes": 18645,
+      "sha256": "0d39bfa0a1634fe2e59eae222d72a1f27060ac8b8f193700b583fa3ef837dbd1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/actual-failure-blocks.txt",
+      "bytes": 2662,
+      "sha256": "8bcda8a5280e4776d2bfa98ed14b99e6c0ce99d0e898578941c7423982ec5d42"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/X/controller/execution/collection-preservation-closeout.json",
+      "bytes": 1138,
+      "sha256": "a4571bbb9a9602a1aa14df10c0a40a9ffa0f2bc594c2fa7c9c7f2ae6dcd9e718"
+    }
+  ],
+  "source_accepted": false
+}

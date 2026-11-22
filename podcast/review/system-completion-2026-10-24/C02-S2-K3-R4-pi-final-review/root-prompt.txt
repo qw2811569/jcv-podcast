@@ -1,0 +1,18 @@
+沿同一原thread05a繼續，這次是已定K3 generic child primitive的最終窄source工程覆核，不重開S2設計。請直接read現場原件；0production/source/test edits、0Cloud/Claude/CI/VM/外網，不覆寫既有review。正常fullSuite已本機唯一跑完，不重跑14/card/rescue。只對下面兩產品path的最終接受與一個具體test-bootstrap疑點作有限裁定，必要時最多一個短小owned test-only probe，請不要延展多平台/新框架/泛清理。
+ROOT=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024 HEAD84ee22d780edcc1f1f0a15dc93d5d7c6d4645458。
+CANDIDATE=/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024 HEAD38a76f6802bdb19752b7fd422434ef4d33414c1c，index native tree04a27c1dc0ee136dba7e8c7179ddc262ca797571（不是commit）。
+helper podcast/tools/lib/run-child.mjs 7368B SHAa129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000，Gitblob0512daffe7309f46d5d0166e19d0f0b85ab06880，自你R2四案PASS後整檔未改。
+test podcast/tools/lib/run-child.test.mjs 23537B SHA7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e。
+你原R2報告 ROOT/podcast/review/system-completion-2026-10-24/C02-S2-K3-R2-pi-review/report.md 8575B SHA57fd82e5462eaeada6a46e3c82624af2f9ee8e53309a758e240662508853b222：四真案4PASS，helper/FD合作界線無必修，只三testhunks：L4原同wrapper/descendant PGID strict ESRCH、writer第二close/finallybounded、G6兩mode自己350msrace。
+R3三hunks已真完成但author首run被NODE_TEST_CONTEXT suppressed inner0，且舊bootstrap無deadline故root0run拒。R4僅test內Python字串修生命周期；test JSprefix/suffix/constnode至EOF逐byte仍R3 exact。完整source/provenance在：
+1 ROOT/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-root-dispatch/controller/{REPORT.md,review-package.json,source-seal.json,static-closure.json,r4-string-only.diff,combined-source-vs84.diff,provenance-chain.json,stream-provenance-correction.json,evidence-manifest.json}
+   原manifest109件263929B已rootfresh核，21nativepaths同原tree逐blobexact。該舊REPORT/status寫local未啟是當時事實，不改原件。
+2 ROOT/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-controller-direct/{report.md,result.json,invocation.json,preflight.json,proc-child-visibility.json,stdout.txt,stderr.txt,pins-after.json,manifest.json,root-final-review-preflight.json}
+   07:45:13.807–07:45:17.083Z真正本機唯一Node24.13.1 direct --test：exit0/timeoutfalse/inner14PASS0fail0skip；outerfile1另列不加總。outer10718/controller10714，原L4PGID10810/descendant10820 strictprocessGroupAlive(originalPGID)false真通；source自有subreaper owned_reap10820/status9，worker_exit0/timeoutfalse/drainedtrue。controller沒有額外preload/subreaper/wrapper幫產品；只TMPDIR自有空間。真/proc ownchildvisibility/GETsubreaper preflight明確本機可用。helper/test/原109件前後exact，0source/ref/indexmutation。
+必保負件：R4 task_e_6adc5f5e93188323ab142dec73342dd4 nativefull68015B SHA57d670fc42f6741e2e0cf281441e41fac1cad83d4b78bad92bb93f09f2b50d5d。Cloud作者實跑兩次Node24.15（違反限一次），每次inner14=13PASS/1L4strictgone FAIL/exit1。第二套作者誤名controller仍Cloud來源，不是本機。兩raw coordinatorowned_reap[]/drainedtrue只facts，不能抹L4RED/不能定因果。作者原件20份和full都保，root來源更正另檔。
+具體待裁疑點：R4 Python owned_children在/proc/self/task/self/children FileNotFoundError時回[]，可能把capability不可用當drainedtrue；本機確實可見，但Cloud當次能力無材料，不得倒推失敗原因。請有限判斷：
+A helper本身是否可簽SOURCE_CHILD_START_GUARD_ACCEPTED窄接受（你R2已四案PASS，這版helper未改）；
+B 最終test證據是否可在已確認supportedLinuxhost接受並保Cloud差異，還是這個catch需一個具體最小fail-closedhunk才可採；若必修只列精確hunk/預期，不新開廣平台；
+C 來源/超run負件是否只需明確限定，不能宣稱CloudPASS/fullK/S2/native完成。
+若無必修，請明確簽SOURCE_CHILD_START_GUARD_ACCEPTED_NARROW（兩path精確pins＋本機proof界線）。若有必修，僅有限REJECT/INCOMPLETE清單，不擴S2/產品scope。
+OUTPUT只新建 ROOT/podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-pi-final-review/，report.md及必要小pinmanifest即可，不需複製整sealed包，不改舊report。請記實際start/end、head/sourcepins beforeafter與probe有無；最後public text簡列裁定/有限必修/未證界線。

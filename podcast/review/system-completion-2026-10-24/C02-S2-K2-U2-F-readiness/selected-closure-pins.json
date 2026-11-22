@@ -1,0 +1,449 @@
+{
+  "schema": "k2-uf-minimal-dispatch-readiness-pins/v1",
+  "status": "READY_FOR_ROOT_REVIEW_NOT_RELEASED",
+  "at": "2026-10-24T11:39:16.747885+00:00",
+  "same_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+  "HEAD": "74749ef36a3e4c31b74999f7401c950c12749668",
+  "candidate_index_tree": "a4b6c72db521168453123273869bd8402dd7b8f7",
+  "tree_is_commit": false,
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "candidate_accepted": false,
+  "U1_gate_remains": "REJECT_INCOMPLETE_ORIGINAL_ASSERTIONS_AND_RECEIPT_CONTRACT",
+  "U1_targeted_round_reopened": false,
+  "U1_extra_unit_ticket_authorized": false,
+  "original_unique_partition": {
+    "U1": 16,
+    "U2": 37,
+    "F": 39,
+    "union": 92,
+    "overlaps": [],
+    "dropped_IDs": [],
+    "mutation_guard_changes": [],
+    "counts_are_not_author_footer_sums": true
+  },
+  "reference_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/U2-prompt.md",
+      "bytes": 4267,
+      "sha256": "a5219b837815667a561d76de561347bedd05dd1692a5a4b6e9c957c37d633465"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/F-prompt.md",
+      "bytes": 4587,
+      "sha256": "04b8eaeb642c86939e939b72a88d09249283cf33f463776d5e33dc7bc776017e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json",
+      "bytes": 7208,
+      "sha256": "2c0b377623356255dcd6e1593cc1d5dee99c03ae2bef130c5e705aad77b1fdc5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+      "bytes": 38266,
+      "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/work-order.md",
+      "bytes": 8400,
+      "sha256": "130f2dd9aa1474d0afb67bca555b4ca9066b7fa70f40f2a4580320e47f97942e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/case-appendix.json",
+      "bytes": 3070,
+      "sha256": "261290ccb89203eb4a2d04a4552d63ca438a50c00ed58b17847d03bfd35778a5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-R5-finite-work-order/code-map.json",
+      "bytes": 17975,
+      "sha256": "1d57d955d02c88c3ce6730d04e3d8cb18eb28068aaa23032c1bf0e2fc9b63af7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/u1-r1-proof-gate.json",
+      "bytes": 14201,
+      "sha256": "41c30f5201380b1eac73fbc6986d96ce70df10875122a7193846118b2174bb9a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/review-closeout.md",
+      "bytes": 2674,
+      "sha256": "da2aa7c21e6190ecdd567843df2eac3f9159fd7df5bc44f24f25fd1f76c92d70"
+    }
+  ],
+  "selected_runtime_catalog": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "role": "source"
+    },
+    {
+      "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "git_blob": "678a014cff3364b987d13ff90334c51a044dd4df",
+      "role": "source"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "git_blob": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "role": "source"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "git_blob": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "role": "source"
+    },
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 12820,
+      "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f",
+      "git_blob": "9a826db38512a8790730085fe31b1d252a69ef27",
+      "role": "source"
+    },
+    {
+      "path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 6787,
+      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
+      "git_blob": "613f66a08d30a832c72466054002234f01855b05",
+      "role": "source"
+    },
+    {
+      "path": "package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "git_blob": "b5b24f6285e64766d08b46b518624702ff26d3ae",
+      "role": "package_scope"
+    },
+    {
+      "path": "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "git_blob": "b0dfb83161104ad5869cc4e494d4abd5b4200a09",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+      "bytes": 113085,
+      "sha256": "07cdb8663b36ad6a89f4568fd653f6bdb8c2699af60781187c1d8e77279cbd5f",
+      "git_blob": "31755b09dfed55e7474e317d90762f960a4b9a4f",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+      "bytes": 363,
+      "sha256": "7aa1cf01b845b86910d4e391e50578bf5871250261263ea97f037951d2f453f7",
+      "git_blob": "24957a1448c5eef8eed4e6e08b04aa95e372f9ed",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+      "bytes": 703,
+      "sha256": "5f4f06dbe27a1bf5c4cf8731dda35ad29e15a1338e8cf3e23cef15f53d0bc220",
+      "git_blob": "58b7d99fd24dd37ce7649348505a7819452f5c4f",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+      "bytes": 470,
+      "sha256": "9132ff20a8aa5690bd748931976f2612af83ee70ad91dc912e255fed16971aa1",
+      "git_blob": "0ac591a3fb2736499bea671332bf21ec7e4d3d6b",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+      "bytes": 1903,
+      "sha256": "89f6fc2b3ed66b7d772dcb7f039f893d6aa491cb873ec3a8f540c96860a7f119",
+      "git_blob": "246347847710f5cad165ffababc713ae207823a4",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "git_blob": "df5a2901f00af62511e5345611a66b07e44a42cf",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf",
+      "git_blob": "556f1a405f5d8ae754f0843f7ec6cf270cdbe8f9",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "bytes": 1285,
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+      "git_blob": "73ee9f55cbd5631c1a0db607f60370c5c7cfd769",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171",
+      "git_blob": "e9502e5a3e96d0aee3f4fa80f7925523dec9c230",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "git_blob": "bf63944f48bd20df72fc5738780ad47b594de0ab",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "bytes": 1404,
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1",
+      "git_blob": "197e81484daa17d6b4fa294ceb836de7ab6efdab",
+      "role": "fixture_input"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "bytes": 1336,
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1",
+      "git_blob": "6139fb54a0cf9007ad27228fcf1bede3deb362bd",
+      "role": "fixture_input"
+    }
+  ],
+  "owner_dispatch_contracts": {
+    "U2": {
+      "finite_count": 37,
+      "IDs_ref": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json#/owners/U2/finiteIDs",
+      "mutation_entry_guard_authority": "Hash-pinned original89 census plus original R5 appendix/code-map by finiteID; no case semantics edits",
+      "unique_product_path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "local_recorder_only_in_owned_test": true,
+      "recorder_wire_schema": "shared-receipt-schema.json",
+      "shared_fixture_actual_exports": 8,
+      "own_selected_runs": 1,
+      "proposed_selected_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "--test-name-pattern=^C02-S2-K2-U2 finite executable cases",
+        "podcast/tools/lib/calendar-source-binding.test.mjs"
+      ],
+      "command_choice_status": "ROOT_DECISION_PENDING; selected true import closure needs no Ajv; omission is not based on a Pi ban of the old loader",
+      "proof_view_required_regular_copy_paths": [
+        "podcast/tools/lib/calendar-source-binding.test.mjs",
+        "podcast/tools/lib/calendar-source-binding.mjs",
+        "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "package.json",
+        "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+        "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json"
+      ],
+      "future_evidence_prefix_proposal": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-source/"
+    },
+    "F": {
+      "finite_count": 39,
+      "IDs_ref": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-test-work-orders/case-partition.json#/owners/F/finiteIDs",
+      "mutation_entry_guard_authority": "Hash-pinned original89 census plus original R5 appendix/code-map by finiteID; no case semantics edits",
+      "unique_product_path": "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "local_recorder_only_in_owned_test": true,
+      "recorder_wire_schema": "shared-receipt-schema.json",
+      "shared_fixture_actual_exports": 8,
+      "own_selected_runs": 1,
+      "proposed_selected_argv": [
+        "$ACTUAL_NODE_BIN",
+        "--test",
+        "--test-concurrency=1",
+        "--test-name-pattern=^C02-S2-K2-F finite executable cases|^C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes",
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+      ],
+      "command_choice_status": "ROOT_DECISION_PENDING; selected true import closure needs no Ajv; omission is not based on a Pi ban of the old loader",
+      "proof_view_required_regular_copy_paths": [
+        "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+        "podcast/tools/lib/calendar-source-binding.mjs",
+        "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "package.json",
+        "podcast/ep58/下週族群風向/twse-holiday-schedule.json",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-authority-url-native.body",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/twse-existing-native-extraction-reused.txt",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-url-native.body",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/tpex-existing-authority-text.html",
+        "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json",
+        "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+        "podcast/review/system-completion-2026-10-24/C02-S2-forward-profile-clarification/clarification.md",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+        "podcast/data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json"
+      ],
+      "future_evidence_prefix_proposal": "podcast/review/system-completion-2026-10-24/C02-S2-K2-F-source/"
+    }
+  },
+  "U1_unit_protected_prefix": {
+    "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "bytes": 12820,
+    "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f",
+    "rule": "Preserve current original unit/U1/prelude bytes; only append owned cases/necessary imports. No calls to private record/save/persist as a shared API."
+  },
+  "proof_view_contract": [
+    "Future author first finishes only owned product source, then ordinary copies these exact final source/input bytes into own fresh non-Git view, identical relative layout. No new checkout/worktree or full repo/node_modules copy.",
+    "Every copied leaf has real directory ancestors with no symlink. Each view leaf is a regular file with nlink=1 and a different device/inode pair from its source. No .git or link back to checkout; no patch/stub/preload redirect or env wrapper.",
+    "Final authored source=delivered native bytes=view before=view after; all transitive input SHA before/after and original47 U1 historical evidence SHA/inode before/after. Seed baseline and executed final-source pins are separate.",
+    "Historical U1-R1 evidence is not a selected runtime input and is not copied into the view. Copy back only newly emitted actual owner evidence as regular files; never copy source back or patch view source.",
+    "Run direct declared Node argv/cwd once; no NODE_PATH/NODE_OPTIONS override or API/guard replacement. Original R5 exact own-fd EIO injection is that existing explicit test, not a new preload.",
+    "Local recorder/new prefix is outside fixture canonical bank. Capture before after injection and before actual API, after before cleanup/reset; actual error/cause/runtime and post-run raw/source line mapping, no fake before.",
+    "If final authored imports/inputs exceed this sealed closure, stop with exact missing path; no broad tree copy/install/stub or hidden another-checkout read.",
+    "Selectors delimit original37/39 and real skips are reported. No U1/full5 run now, no skip/wrapper as source repair. View only preserves historical evidence; fixed unit save and U1 INCOMPLETE remain."
+  ],
+  "selected_import_closure": {
+    "third_party_packages": [],
+    "relative_edges": {
+      "owner_entry": [
+        "calendar-source-binding.mjs",
+        "calendar-source-binding-fixture.mjs",
+        "node:*"
+      ],
+      "calendar-source-binding.mjs": [
+        "research-mainline-lineage.mjs",
+        "research-mainline-strategy.mjs"
+      ],
+      "research-mainline-lineage.mjs": [
+        "research-mainline-strategy.mjs"
+      ],
+      "strategy_and_fixture": [
+        "node:* only"
+      ]
+    },
+    "coverage": "candidate paths outside indexed main project; exact six source/import literals and manifest files read directly",
+    "future_final_import_recheck_required": true
+  },
+  "future_full5_separate": {
+    "authorized_or_run": false,
+    "complete_full5_closure_verified": false,
+    "original_loader": {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+      "bytes": 462,
+      "sha256": "ddd9e11ed580554224302a52348c7cfe417f8e0d98da731014264892cd4f7124",
+      "absolute_ajv_anchor": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/package.json",
+      "Pi_boundary": "Original dependency import may be declared; prohibited addition is a redirect preload/wrapper"
+    },
+    "readonly_common_dependency_readback": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/package.json",
+        "bytes": 4405,
+        "sha256": "1f9033ee5a6515e7d76938b7072941862d1ed228a6879cc7fe10cdeb75107989",
+        "manifest_version": "8.20.0",
+        "role": "READONLY_COMMON_FOR_FUTURE_FULL5_ONLY_NOT_SELECTED_VIEW",
+        "entry": {
+          "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/dist/ajv.js",
+          "bytes": 2841,
+          "sha256": "edaed56fc546f5551b0d6dc2ff2a9cc25c2d6c83318a086eaa8c3ad0b2479297"
+        }
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-deep-equal/package.json",
+        "bytes": 1496,
+        "sha256": "a5c63940db0260739be9e2ac67f3aac268df4db5770420ee4e34e493152f97d2",
+        "manifest_version": "3.1.3",
+        "role": "READONLY_COMMON_FOR_FUTURE_FULL5_ONLY_NOT_SELECTED_VIEW"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-uri/package.json",
+        "bytes": 1983,
+        "sha256": "a9fff7e32f1e48fd1f9eee683ff19ab75ac068f6cb62c2261a40d7b5bccbf86a",
+        "manifest_version": "3.1.4",
+        "role": "READONLY_COMMON_FOR_FUTURE_FULL5_ONLY_NOT_SELECTED_VIEW"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/node_modules/json-schema-traverse/package.json",
+        "bytes": 1004,
+        "sha256": "156fb24af02845c190701360d06dfda35ef04282e34a734289ea9535ad9819ae",
+        "manifest_version": "1.0.0",
+        "role": "READONLY_COMMON_FOR_FUTURE_FULL5_ONLY_NOT_SELECTED_VIEW"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/node_modules/require-from-string/package.json",
+        "bytes": 511,
+        "sha256": "c0002f7d4c7d7e2a885cf0f97226344902417c3a0980f2beca41962d2bc1f6d8",
+        "manifest_version": "2.0.2",
+        "role": "READONLY_COMMON_FOR_FUTURE_FULL5_ONLY_NOT_SELECTED_VIEW"
+      }
+    ],
+    "selected_owners_use_these_packages": false,
+    "copy_install_or_module_load_done": false
+  },
+  "crosslink_status": "Original U2/F IDs already require independent assertion meanings described in MD; none executed in this readiness and none backfill U1 receipts or increase92 unique IDs.",
+  "known_static_guard_risk": {
+    "finiteID": "AUX-raw-text",
+    "original_expected_code": "SOURCE_ADMISSION_INVALID",
+    "source_pin": {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "git_blob": "efc06c5319f3801504dc9dac3f2c911b509af1be",
+      "role": "source"
+    },
+    "order": [
+      "fresh203 validateDescriptor",
+      "sourceDescriptor153 TPEx raw-text relation",
+      "fresh206 validateSources",
+      "validateSources127 admission"
+    ],
+    "classification": "STATIC_ORDER_INFERENCE_NOT_DYNAMIC_RED",
+    "case_or_guard_changed": false,
+    "future_action": "Keep original case/guard; unique selected run preserves actual first guard/raw; no helper edit or automatic retry."
+  },
+  "package_documents": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/dispatch-readiness.md",
+      "bytes": 5425,
+      "sha256": "ae4d2c5ed83b1e18120913603b825680f9f1a57bdf685d6f2d3a88edaa0e8337"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/shared-receipt-schema.json",
+      "bytes": 26310,
+      "sha256": "30f2213f0d17472b9385d4885aab4580cf6d877f278458ea51e2fd452f35f7ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U2-F-readiness/fixture-actual-state.json",
+      "bytes": 6582,
+      "sha256": "8b3118c4b4aa2e8f5fc024649ccc875368325eb0b26d9470c3279b565b16db03"
+    }
+  ],
+  "authority_status": {
+    "SEED_RELEASE": false,
+    "SUBMIT_RELEASE": false,
+    "actual_seed": null,
+    "actual_task_ids": []
+  },
+  "operations_this_readiness": {
+    "product_writes": 0,
+    "tests": 0,
+    "proof_views_created": 0,
+    "new_WT": 0,
+    "Cloud": 0,
+    "Pi": 0,
+    "seed_push": 0,
+    "external_checkout_writes": 0
+  }
+}

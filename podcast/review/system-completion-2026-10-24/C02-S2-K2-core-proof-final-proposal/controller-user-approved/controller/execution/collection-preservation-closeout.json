@@ -1,0 +1,30 @@
+{
+  "at_utc": "2026-10-24T19:27:09.651948+00:00",
+  "owner": "Core",
+  "task_id": "task_e_6add010f113c8323b17e0593934608b1",
+  "protected_before": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "protected_after": {
+    "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "Root_index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+    "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+    "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+    "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  },
+  "all_3HEAD_2index_preserved": true,
+  "sealed_metadata_changes": [],
+  "all_sealed_metadata_preserved": true,
+  "native_full_requests": 0,
+  "source_accepted": false,
+  "controller_product_tests": 0,
+  "controller_source_or_test_edits": 0,
+  "physical_apply": false,
+  "new_Cloud_tasks": 0,
+  "Pi_calls": 0,
+  "refs_index_writes": 0
+}

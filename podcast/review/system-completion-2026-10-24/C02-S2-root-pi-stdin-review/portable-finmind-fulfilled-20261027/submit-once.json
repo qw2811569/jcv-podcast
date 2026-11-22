@@ -1,0 +1,23 @@
+{
+  "owner": "portable-finmind-fulfilled-20261027",
+  "controller_PID": 2670245,
+  "at_utc": "2026-10-27T13:30:45.369922+00:00",
+  "release": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/portable-finmind-fulfilled-20261027/root-release.json",
+    "bytes": 1257,
+    "sha256": "864aa77cd69b3b58e91c7033ecb369325edf9ff46d91fcb4a95f393dce1967e7",
+    "dev": 2049,
+    "inode": 12677341,
+    "mtime_ns": 1793107844176654553
+  },
+  "stdin": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-root-pi-stdin-review/portable-finmind-fulfilled-20261027/actualstdin.txt",
+    "bytes": 22686,
+    "sha256": "8bdfbddb7a0a789f1fcbce80e7c0494b3466d851cab9d8d1205c8cd53abaed97",
+    "dev": 2049,
+    "inode": 12677340,
+    "mtime_ns": 1793107843973316376
+  },
+  "session_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "automatic_retry": false
+}

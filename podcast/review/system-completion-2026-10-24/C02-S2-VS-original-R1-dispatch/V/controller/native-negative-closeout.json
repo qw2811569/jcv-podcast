@@ -1,0 +1,125 @@
+{
+  "schema": "V-original-R1-negative-native-closeout/v1",
+  "at": "2026-10-24T15:26:17.480508+00:00",
+  "decision": "READY_NO_DIFF_AVAILABLE_PRESERVE_AND_HANDOFF",
+  "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+  "original_targeted_fix_number": 1,
+  "native_submission_count": 1,
+  "automatic_retry": false,
+  "no_resubmit": true,
+  "native_full_collection_count": 1,
+  "no_second_full": true,
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+  "branch": "p3/calendar-vs-r1-20261024",
+  "submit": {
+    "schema": "V-original-R1-native-submit-result/v1",
+    "started_at": "2026-10-24T15:21:43.981462+00:00",
+    "finished_at": "2026-10-24T15:21:50.787041+00:00",
+    "elapsed_ns": "6805585507",
+    "exit": 0,
+    "status": "SUBMITTED_REAL_ID",
+    "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+    "observed_ids": [
+      "task_e_6adccd0ce710832394289fd55a7f0f11"
+    ],
+    "stdout_bytes": 72,
+    "stdout_sha256": "f060427b30e53966ade79239bd8d8cad99ec4eca39e95ddc95743852277ac6eb",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual_full_argv_file": "submit.argv.json",
+    "prompt_bytes": 91295,
+    "prompt_sha256": "907e4ddb6a1f144357176754d9c3be6b6adb796d633722548641168fb7175422",
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+    "tree": "d586fca55c054db61c0e23c8b819dc100d4788e4",
+    "branch": "p3/calendar-vs-r1-20261024",
+    "attempts": 1,
+    "automatic_retry": false,
+    "no_resubmit": true
+  },
+  "status_native": {
+    "metadata": "status-20261024T152405Z.json",
+    "stdout": "[READY] Prepare V R1 for root review\njcv-p3-review  •  2m ago\nno diff\n"
+  },
+  "unique_full": {
+    "schema": "V-original-R1-native-full-readback/v1",
+    "started_at": "2026-10-24T15:24:43.880315+00:00",
+    "finished_at": "2026-10-24T15:24:45.226633+00:00",
+    "elapsed_ns": "1346014609",
+    "task_id": "task_e_6adccd0ce710832394289fd55a7f0f11",
+    "argv": [
+      "/home/chenkuichen/.local/bin/codex",
+      "cloud",
+      "diff",
+      "task_e_6adccd0ce710832394289fd55a7f0f11",
+      "--attempt",
+      "1"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "exit": 1,
+    "stdout_path": "native-full.diff",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_path": "native-full.stderr",
+    "stderr_bytes": 100,
+    "stderr_sha256": "111349e90d46c3ee6a46510fdc51fdbc328b5d863a461c2778c86422f99152ce",
+    "native_diff_sections": 0,
+    "unique_full_collection": 1,
+    "product_apply": false,
+    "controller_tests": 0,
+    "automatic_retry": false
+  },
+  "full_stderr_verbatim": "Error: No diff available for task task_e_6adccd0ce710832394289fd55a7f0f11; it may still be running.\n",
+  "facts": {
+    "native_diff_bytes_available": 0,
+    "native_source_or_proof_delivery_verifiable": false,
+    "author_runtime_tests_result": "UNAVAILABLE_NOT_INFERRED",
+    "cause_of_no_diff": "UNPROVEN_BY_PERMITTED_NATIVE_READBACK",
+    "READY_is_not_source_or_proof_acceptance": true,
+    "generic_stderr_may_still_be_running_is_not_native_RUNNING_status": true
+  },
+  "preservation": {
+    "schema": "V-R1-post-full-negative-preservation/v1",
+    "at": "2026-10-24T15:26:17.480508+00:00",
+    "source610_baseline": {
+      "path": "source610-preflight.json",
+      "bytes": 256573,
+      "sha256": "6867dac03eea28d78f33077a678a42a7441d1da616eec7398b95a085ecfab068"
+    },
+    "source610_counts": {
+      "files": 610,
+      "byte_sha_exact": 610,
+      "inode_exact": 610
+    },
+    "observed_changes": [],
+    "heads_index": {
+      "Root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "main_HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "K2_HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "K2_index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+      "K2_index_entries_sha256": "7d22cab4731d7ae72fef3e455fbf8eaffffcd81ec9c108acd44f0d52028cba7d"
+    },
+    "heads_index_equal_preflight": true,
+    "source_byte_SHA_and_inode_all_preserved": true,
+    "product_apply": false,
+    "controller_tests": 0
+  },
+  "acceptance": {
+    "V_source_accepted": false,
+    "K2_accepted": false,
+    "full_gates_held": true,
+    "budgets_not_reset": true,
+    "further_disposition_owner": "Root"
+  },
+  "controller_actions": {
+    "source_edits": 0,
+    "test_edits": 0,
+    "tests": 0,
+    "product_apply": 0,
+    "index_edits": 0,
+    "refs_edits": 0,
+    "additional_Cloud_tasks": 0,
+    "Pi_Claude_other_model_calls": 0
+  }
+}

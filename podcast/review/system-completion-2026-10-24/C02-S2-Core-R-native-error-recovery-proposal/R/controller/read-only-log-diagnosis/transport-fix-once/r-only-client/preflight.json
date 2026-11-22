@@ -1,0 +1,22 @@
+{
+  "status": "R_PREVIOUS_DETAIL_NOT_OPENED_ONE_REMAINING_ROOT_NAMED_VIEW",
+  "exact_task_id": "task_e_6add10c4d46483238ac6be17033d390f",
+  "exact_title": "Recover original R scope errors",
+  "unique_title": true,
+  "parent_client": {
+    "native_PID": 2184403,
+    "exit": 0,
+    "owners_detail_opened": [
+      "S-B"
+    ],
+    "rawTTY_bytes": 16913297,
+    "rawTTY_sha256": "38a949ec6bf6ecd48a1ea1cb6b6eb10ae411c726dba2ea56951b69828fa11af3"
+  },
+  "this_R_detail_max": 1,
+  "B_not_opened_again": true,
+  "same_cursor_response_function_byte_exact": true,
+  "controller_path": "podcast/review/system-completion-2026-10-24/C02-S2-Core-R-native-error-recovery-proposal/R/controller/read-only-log-diagnosis/transport-fix-once/r-only-client/public-tui-readonly-r.py",
+  "bytes": 8707,
+  "sha256": "1f5b78371350fdf282b320aa534fc53d2b50fb7b7634de1d4c147453588580c7",
+  "new_source_test_model_or_Cloud_submit": false
+}

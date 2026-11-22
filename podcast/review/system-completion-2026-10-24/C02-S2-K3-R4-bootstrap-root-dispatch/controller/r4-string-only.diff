@@ -1,0 +1,106 @@
+diff --git a/podcast/tools/lib/run-child.test.mjs b/podcast/tools/lib/run-child.test.mjs
+index 80a4a41945448f3be37bec7bb96dbdbd54d4275a..52e10de7f03903a7ae1a9f800c38d211041b8696 100644
+--- a/podcast/tools/lib/run-child.test.mjs
++++ b/podcast/tools/lib/run-child.test.mjs
+@@ -15,7 +15,7 @@ import { runChild, processGroupAlive } from './run-child.mjs'
+ // ESRCH rather than treating a zombie as gone.
+ if (process.platform === 'linux' && process.env.RUN_CHILD_TEST_SUBREAPER !== '1') {
+   const coordinator = String.raw`
+-import ctypes, os, subprocess, sys, time
++import ctypes, json, os, signal, subprocess, sys, time
+ libc = ctypes.CDLL(None, use_errno=True)
+ if libc.prctl(36, 1, 0, 0, 0) != 0:
+     raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
+@@ -24,28 +24,73 @@ env['RUN_CHILD_TEST_SUBREAPER'] = '1'
+ # node:test marks its worker environment and otherwise suppresses a nested
+ # direct invocation.  The coordinator is the new test-process parent.
+ env.pop('NODE_TEST_CONTEXT', None)
+-child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env)
+-def reap_adopted():
++child = None
++status = None
++timed_out = False
++cause = None
++reaped = []
++term_sent = []
++kill_sent = []
++drained = False
++def owned_children():
+     try:
+-        children = open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()
++        return [int(value) for value in open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()]
+     except FileNotFoundError:
+-        children = []
+-    for value in children:
+-        pid = int(value)
+-        if pid == child.pid: continue
+-        try: os.waitpid(pid, os.WNOHANG)
++        return []
++def reap_owned():
++    for pid in owned_children():
++        if child is not None and pid == child.pid and child.returncode is None: continue
++        try:
++            done, wait_status = os.waitpid(pid, os.WNOHANG)
++            if done: reaped.append({'pid': done, 'status': wait_status})
+         except ChildProcessError: pass
+-while child.poll() is None:
+-    reap_adopted()
+-    time.sleep(0.005)
+-status = child.wait()
+-deadline = time.monotonic() + 3
+-while time.monotonic() < deadline:
+-    reap_adopted()
+-    try:
+-        if not open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().strip(): break
+-    except FileNotFoundError: break
+-    time.sleep(0.005)
++def signal_owned(sig, recorded):
++    for pid in owned_children():
++        try: pgid = os.getpgid(pid)
++        except ProcessLookupError: continue
++        if pgid == os.getpgrp(): continue
++        try:
++            os.killpg(pgid, sig)
++            if pgid not in recorded: recorded.append(pgid)
++        except ProcessLookupError: pass
++def drain_until(deadline):
++    while time.monotonic() < deadline:
++        if child is not None: child.poll()
++        reap_owned()
++        if not owned_children(): return True
++        time.sleep(0.005)
++    reap_owned()
++    return not owned_children()
++try:
++    child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env, start_new_session=True)
++    worker_deadline = time.monotonic() + 45
++    while time.monotonic() < worker_deadline:
++        status = child.poll()
++        reap_owned()
++        if status is not None: break
++        time.sleep(0.005)
++    if status is None:
++        timed_out = True
++        cause = 'worker deadline exceeded (45000ms)'
++except BaseException as error:
++    cause = repr(error)
++finally:
++    if owned_children():
++        signal_owned(signal.SIGTERM, term_sent)
++        drained = drain_until(time.monotonic() + 3)
++    else: drained = True
++    if not drained:
++        signal_owned(signal.SIGKILL, kill_sent)
++        drained = drain_until(time.monotonic() + 5)
++    if child is not None:
++        observed = child.poll()
++        if observed is not None: status = observed
++    if not drained and cause is None: cause = 'owned descendants not drained after TERM/KILL deadlines'
++facts = {'worker_exit': status, 'timeout': timed_out, 'owned_reap': reaped,
++         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause}
++print('RUN_CHILD_COORDINATOR ' + json.dumps(facts, sort_keys=True), flush=True)
++if cause is not None or not drained or status is None:
++    sys.exit(124 if timed_out else 125)
+ sys.exit(status)
+ `
+   const coordinated = spawnSync('python3', ['-c', coordinator, process.execPath, new URL(import.meta.url).pathname],

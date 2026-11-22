@@ -1,0 +1,12 @@
+{
+  "schema": "c02-s2-source-command/v1",
+  "start": "2026-10-24T04:49:08.082882Z",
+  "end": "2026-10-24T04:49:08.084453Z",
+  "argv": "node --test --test-concurrency=1 --test-name-pattern='^C02-S2-' podcast/tools/lib/calendar-source-binding.test.mjs podcast/tools/calendar-source-binding.integration.test.mjs podcast/tools/calendar-source-binding-fence.integration.test.mjs podcast/tools/lib/run-child.test.mjs",
+  "exit": 0,
+  "stdout": "raw/new-tests.stdout",
+  "stderr": "raw/new-tests.stderr",
+  "runtime": {
+    "node": "v22.22.2"
+  }
+}

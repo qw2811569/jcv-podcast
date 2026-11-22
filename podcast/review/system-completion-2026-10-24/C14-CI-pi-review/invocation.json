@@ -1,0 +1,83 @@
+{
+  "at": "2026-10-24T01:57:08.449316+00:00",
+  "threadId": "f689ba75-f693-47c3-b2ff-f1aa9e46657c",
+  "threadRole": "original whole-plan thread; not falsely represented as existing C14 engineering review",
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "head": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "pins": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39471,
+      "sha256": "8d8afd78aef9a377771ceb6df989e462338a88b4f14318f4a0534a4543d7dcc9",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14717,
+      "sha256": "31cd1e62554240fc2d8770fee5f426ec2da6d40856af2b68373b64cf3cc0dbdd",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20839,
+      "sha256": "4a19f2dd40fea1a795ba6314ec2fbf2b2b06898529cf3c0221d6c0c85e8244b9",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 17892,
+      "sha256": "5cbeb515dbf610dfdc20bad37fa9bb82841cb8aee80b18940a6879d6b8ca3033",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20337,
+      "sha256": "d9116e3b06dc9ad9b8eead0e5934c57d810f27f60321b349cdf819127988737c",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29211,
+      "sha256": "d58db77432453442e758398d989ee54af9ce6db72f243bb1d5dcb6515a04202a",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "exact": true
+    }
+  ],
+  "promptSha256": "8b14a01b226e16e8c5d8559475c9faf0b07941a5abd09cdff18c4a2eb415f2df",
+  "status": "SOURCE_REVIEW_DISPATCH_PREPARED"
+}

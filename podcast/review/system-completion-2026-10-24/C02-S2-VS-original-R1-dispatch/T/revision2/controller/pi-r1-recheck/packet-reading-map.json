@@ -1,0 +1,143 @@
+{
+  "schema": "T-original-R1-complete-supplied-text-packet/v1",
+  "at_utc": "2026-10-24T19:40:13.731720+00:00",
+  "status": "PREPARED_NOT_SENT_FULL_OVERSIZE_AUTHORIZED",
+  "packet": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-VS-original-R1-dispatch/T/revision2/controller/pi-r1-recheck/supplied-text-full-r1-recheck.txt",
+    "UTF8_bytes": 424669,
+    "Unicode_codepoints": 399369,
+    "UTF16_units": 399369,
+    "sha256": "651229d011b95be3fb4075b5dc6daefa045361173e2aeb0cb5a86000f44b4283"
+  },
+  "transport": "Root selects existing Pi stdin/same-session/builtin Read; controller sends nothing",
+  "Root_removed_122k_preparation_target": true,
+  "unique_raw_payloads": 29,
+  "raw_evidence_files": 48,
+  "complete_stdout_stderr_commands": 4,
+  "full_FAIL_blocks": 37,
+  "all_footer_commands": 4,
+  "source_before_executed_after_raw_manifests": 12,
+  "exact_alias_only_no_unique_loss": true,
+  "changed_prod": 3,
+  "changed_tests": 2,
+  "unchanged_test_scope": 1,
+  "all3prod3tests_considered": true,
+  "current_original_workorder_initialPi_common_full": true,
+  "sections": [
+    {
+      "number": 1,
+      "name": "REVIEW ROLE AND FACT BOUNDARY",
+      "offset": 52,
+      "bytes": 1803,
+      "sha256": "eb9c402c55d94a13cd69b27ac767d338cb615fff322e932224a19a523564e924"
+    },
+    {
+      "number": 2,
+      "name": "CURRENT ORIGINAL R1 WORK ORDER FULL",
+      "offset": 1963,
+      "bytes": 13780,
+      "sha256": "fd9610fa7e944abfe15101d465bcb418ea1158fe87ee5d84eabcd1ca227d71cd"
+    },
+    {
+      "number": 3,
+      "name": "ORIGINAL T SCOPE/DONE WORK ORDER FULL",
+      "offset": 15859,
+      "bytes": 6073,
+      "sha256": "d8c2815f1b5ca0dc57c23e92ee94505fc4f72b1eb799c06455729d8086d76a05"
+    },
+    {
+      "number": 4,
+      "name": "ORIGINAL INITIAL PI REPORT FULL",
+      "offset": 22044,
+      "bytes": 2407,
+      "sha256": "66d4096921e3baa291742d1b3b32822728e90631b7158fc9e64b9f2e7bc97d9b"
+    },
+    {
+      "number": 5,
+      "name": "ROOT COMMON UNSPENT ORIGINAL R1 RULING FULL",
+      "offset": 24569,
+      "bytes": 5127,
+      "sha256": "f5d178e3079522171854124d76c4886262c662d0516cfac4095e960ce033cee5"
+    },
+    {
+      "number": 6,
+      "name": "ACTUAL R1 CURRENT EXECUTION PREAMBLE FULL",
+      "offset": 29824,
+      "bytes": 1470,
+      "sha256": "0836ef729a59b4bfc583adef269ea5144421c7290f6276b0d36ea14f11c601ad"
+    },
+    {
+      "number": 7,
+      "name": "ACTUAL R1 ROOT SOURCE TRANSPORT RECEIPT FULL",
+      "offset": 31423,
+      "bytes": 2643,
+      "sha256": "78a9399aa770e744a385ab869abba90d3e121e9b9d7a7767881b841eecb5dff5"
+    },
+    {
+      "number": 8,
+      "name": "ORIGINAL COMMON CLOSED4/7/LEAF CONTRACT FULL",
+      "offset": 34198,
+      "bytes": 6625,
+      "sha256": "ff2c3896c847d677ca87b7f28a93587db63706bd3dbc138ebe7f37fa6c45117a"
+    },
+    {
+      "number": 9,
+      "name": "ADOPTED COMPANION WIRE CONTRACT FULL",
+      "offset": 40947,
+      "bytes": 3869,
+      "sha256": "31d241c4c3ca9cabc997bd5ca2b501cf650dece24385ebac7919f801fbf6fec6"
+    },
+    {
+      "number": 10,
+      "name": "ALL FIVE SOURCE/TEST U3 HUNKS FULL",
+      "offset": 44931,
+      "bytes": 22066,
+      "sha256": "013d39e9d61c23a0b16019e6dbfb01f603c06974ef1c4e49983f22f632942fa3"
+    },
+    {
+      "number": 11,
+      "name": "SIX FILE VERSION AND HUNK RECONSTRUCTION FULL",
+      "offset": 67122,
+      "bytes": 5888,
+      "sha256": "8401ce991d840bd6841b6c259ba4b9e7d5fde609daadcc25b09dde5e0873d7c8"
+    },
+    {
+      "number": 12,
+      "name": "NECESSARY NATIVE AND FROZEN SOURCE CONTEXT FULL",
+      "offset": 73148,
+      "bytes": 112259,
+      "sha256": "ac43fc2db92ecfc93de72c135993cbd10ba8bd74fc8c61dbfb0badd783241e5b"
+    },
+    {
+      "number": 13,
+      "name": "SOURCE CONTEXT PINS FULL",
+      "offset": 185524,
+      "bytes": 5857,
+      "sha256": "460c37af82d97ce58a07f673eba09d0810f8589e9d0573ffd2d88a504da14c61"
+    },
+    {
+      "number": 14,
+      "name": "REAL FOUR-RUN VERSION/ARGV/TIMING/TAP LEDGER FULL",
+      "offset": 191500,
+      "bytes": 12605,
+      "sha256": "1162362a1802af0f85f8680b471d069c0708258bdb383a71e2694b3da400daa5"
+    },
+    {
+      "number": 15,
+      "name": "ALL 48 NATIVE AUTHOR EVIDENCE FULL UNIQUE PAYLOADS WITH EXACT ALIASES",
+      "offset": 204269,
+      "bytes": 219849,
+      "sha256": "2466d56b2931ecc711cfa772e124db83fab4382c2158d49e51f72e0d4c278ead"
+    },
+    {
+      "number": 16,
+      "name": "REVIEW END BOUNDARY",
+      "offset": 424252,
+      "bytes": 376,
+      "sha256": "8c37c2c935139a8009235c8a388da4c75f49858b019018be4567908bf1a2119a"
+    }
+  ],
+  "normal_effects_twoOS": "PENDING per exact report/raw scope; no substitute from 53PASS",
+  "R1_used": true,
+  "Pi_calls_new_Cloud_tests_source_edits_apply": 0
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "c02-s2-k2-r1-normal-source-evidence/v1",
+  "status": "SOURCE_ONLY_COMPLETE_NOT_ACCEPTED",
+  "files": [
+    {
+      "path": "API-CONTRACT.md",
+      "bytes": 1738,
+      "sha256": "ec0eadbc9ebd6a9bd01cff21b8d2272e59080259a67bba30867ad2b3d1eb46cb"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 940,
+      "sha256": "ade1b9a2a9aa7595ed75297ca32f09056b4d12a7bb070bb447caa354ced154d1"
+    },
+    {
+      "path": "api-contract.json",
+      "bytes": 1014,
+      "sha256": "c33983e094e603b7ebe9ab33bee3715ab331d840b3c186664f060300045e21ef"
+    },
+    {
+      "path": "case-results.json",
+      "bytes": 488,
+      "sha256": "97bef3a678abcaefac15b1e785f6cf8b95e5ee0100ea2bf99d09be246a08636c"
+    },
+    {
+      "path": "focused5-runtime.json",
+      "bytes": 641,
+      "sha256": "2f1af4516148893eea5defcebb689c4ca3a88bd406883e85173ab0dbda60a5ee"
+    },
+    {
+      "path": "focused5.raw",
+      "bytes": 6299,
+      "sha256": "372cf186d9daf03c8cf7368581a3c72fc70a27e6e8283b42d07b506b34d7939a"
+    },
+    {
+      "path": "negative-cli-runtime.json",
+      "bytes": 440,
+      "sha256": "0395a9d1f5168e619d537ec7880efddca8ab2ee65bfd64eebad488b0b1fcbe0e"
+    },
+    {
+      "path": "negative-cli.raw",
+      "bytes": 81,
+      "sha256": "c3a178271331fbc4b2b8db1ed7b46ef4b6d7d811a5a9d295683aed9dc2ccc0a5"
+    },
+    {
+      "path": "normal-cli-and-readback-pins.json",
+      "bytes": 568,
+      "sha256": "a332964b40e0bd8c786f5e6355018264c6257ba54ad6a17cbf3f28e37ae61a89"
+    }
+  ],
+  "claims": {
+    "source_accepted": false,
+    "native_or_formal": false,
+    "full_K": false,
+    "full_S2": false
+  }
+}

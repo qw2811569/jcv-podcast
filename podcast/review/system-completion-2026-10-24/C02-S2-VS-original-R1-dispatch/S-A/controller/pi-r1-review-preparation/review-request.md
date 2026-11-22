@@ -1,0 +1,1 @@
+原Pi A R1唯一複驗，請現在依supplied text獨立裁定source與proof，0tools/施工/測試/另開模型。原R1已用保firstRED停，不授補修/重跑或reset。僅原6prod/4tests；不能把64個舊PASS推三phase normal或雙OS。三FAIL按raw與實碼判，不預設都是fixture錯；所有缺件不能補造。其餘原92/43rows90groups/fullK2/C14/CI/native/formal仍held。

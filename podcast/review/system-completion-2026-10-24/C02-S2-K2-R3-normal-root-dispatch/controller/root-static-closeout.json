@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-24T08:00:30.632367+00:00",
+  "schema": "root-k2-r3-static-closeout/v1",
+  "manifest_files_checked": 18,
+  "native_paths_checked": 7,
+  "combined_source_pins_checked": 6,
+  "native_diff_sha256": "9021d4a183be6a737354c6df4feb2dfa8ebf7e2462079dcbb482bcf1daaad799",
+  "verdict": "REJECT_INCOMPLETE_STATIC_NOT_DYNAMIC_RED",
+  "adopted": false,
+  "controller_tests": 0,
+  "source_findings": [
+    "SC01_new_payload_authority_ref_missing_bytes",
+    "SC02_new_layer_public_source_errors_not_all_typed"
+  ],
+  "finite_evidence_missing": true,
+  "normal_union_fixture_not_a_defect": true,
+  "next_step": "helper-only bounded Cloud correction then finite test proof under readonly helper; all existing negatives retained",
+  "controller_metadata_correction": "First verifier resolved native author evidence under root canonical source path which is absent; corrected to declared controller/native-author-originals, no product/test/source/ref mutation"
+}

@@ -1,0 +1,60 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     bytes: 1336,
++     path: 'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
++     sha256: 'dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1'
++   },
++   {
+      bytes: 1404,
+      path: 'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
+      sha256: 'd5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1'
+    },
+-   {
+-     bytes: 1336,
+-     path: 'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
+-     sha256: 'dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1'
+-   }
+  ]
+
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/focused-harness.mjs:42:12
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      path: 'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
+      bytes: 1336,
+      sha256: 'dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1'
+    },
+    {
+      path: 'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
+      bytes: 1404,
+      sha256: 'd5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1'
+    }
+  ],
+  expected: [
+    {
+      path: 'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
+      bytes: 1404,
+      sha256: 'd5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1'
+    },
+    {
+      path: 'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
+      bytes: 1336,
+      sha256: 'dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1'
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2
