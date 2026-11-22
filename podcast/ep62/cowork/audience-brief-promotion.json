@@ -1,0 +1,53 @@
+{
+  "schema_version": "audience-brief-promotion/v1",
+  "episode": "ep62",
+  "air_date": "2026-10-09",
+  "slot_type": "fri",
+  "promoted_at": "2026-10-09T09:32:34.136Z",
+  "trigger": "writing-prepare",
+  "staged": {
+    "path": "ep62/cowork/staged/audience-brief.json",
+    "sha256": "820650306c6b2f1f320d5c902a9a7d32e7b79638a8f108828b79a0e92a646a5e",
+    "bytes": 10800
+  },
+  "canonical": {
+    "path": "ep62/audience-brief.json",
+    "sha256": "820650306c6b2f1f320d5c902a9a7d32e7b79638a8f108828b79a0e92a646a5e",
+    "bytes": 10800
+  },
+  "producer": {
+    "lane": "run-podcast-author-job",
+    "phase": "research",
+    "attempt": 1,
+    "window": "16:30",
+    "model_call": 1,
+    "log": "data/author-jobs/ep62/attempt-1-1630-research.log",
+    "recorded_at": "2026-10-09T09:32:15.955Z"
+  },
+  "author_transaction": {
+    "path": "ep62/cowork/author-transaction.json",
+    "sha256": "2cdf303bdb5c1b6a7cf11725af821a66dc3d4d5e8a62aafd6cfc05354cf16ddf",
+    "attempt": 1,
+    "window": "16:30"
+  },
+  "writer_guard": {
+    "owner_path": "ep62/cowork/.session-lock/owner",
+    "owner_token_sha256": "8a4c890c5fd5aec718e325d05cf9fd5cc38d10623cd86d93dadd22c2515a2cbc"
+  },
+  "gates": {
+    "registry_status": "in_production",
+    "recording_markers": "absent",
+    "delivery_job_dir": "absent",
+    "audience_schema": "PASS",
+    "carousel_scopes": [
+      "下週族群風向",
+      "每週台股大小事",
+      "上週大小事開獎"
+    ],
+    "research_brief_check": {
+      "before": "PASS",
+      "after": "PASS"
+    }
+  },
+  "note": "主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。"
+}

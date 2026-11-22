@@ -1,0 +1,244 @@
+{
+  "episode": "EP62",
+  "issued_at": "2026-10-11T05:14:10.670Z",
+  "card_source": "ep62/下週族群風向/EP62-下週族群風向.html",
+  "card_html_sha256": "0e94f814409177df2b4a260d8d4c1780325a112bef6bc2f35a942b6951be259f",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。",
+  "benchmark": "profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile",
+  "window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16",
+    "source": "卡④觀察週（文字日期）"
+  },
+  "reveal_episode": null,
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "assets": [
+    {
+      "file": "EP62-下週族群風向-01-封面.png",
+      "sha256": "9f46734e8a770bfcfa4b478fa3568c1babe5447aba6983a4c2a496e854944006",
+      "bytes": 77633
+    },
+    {
+      "file": "EP62-下週族群風向-02-上週開獎.png",
+      "sha256": "45c25d4e0958a4fa5944c66c79bb4fbe7b6a36c88701337a5e00ce639f191edf",
+      "bytes": 161170
+    },
+    {
+      "file": "EP62-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "1acc4073ef3db3e68372e0562381ba1d44fe949d694cef817d5bb14b7c42cd36",
+      "bytes": 110639
+    },
+    {
+      "file": "EP62-下週族群風向-04-排行.png",
+      "sha256": "191929fd035380f4449219d7b2c63441c6526e9cb82d3944da54712e063f73b1",
+      "bytes": 103206
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP62-6672",
+      "code": "6672",
+      "name": "騰輝電子-KY",
+      "card_role": "quadrants",
+      "quadrant": 2,
+      "slot": "已發動 · 追高別上",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "新訊號",
+      "source_status_code": "new_signal",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": 0.034574,
+        "foreign_lots": 443.936,
+        "trust_lots": 199,
+        "recent2_foreign": 374.025,
+        "recent2_trust": 199,
+        "price_state": "expressed",
+        "raw_return_pct": 26.42369,
+        "excess_pct_points": 24.695609,
+        "avg_daily_volume_lots": 5755.731,
+        "industry": "電子零組件",
+        "q2_entry_class": "new",
+        "q2_entry_rule_id": "q2_new_raw_weekly_return_gt_20",
+        "q2_entry_gate_pass": true
+      }
+    },
+    {
+      "call_id": "EP62-4979",
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.274107,
+        "foreign_lots": -1192.6,
+        "trust_lots": -1948,
+        "recent2_foreign": -579.964,
+        "recent2_trust": -1052,
+        "price_state": "building",
+        "raw_return_pct": -3.418803,
+        "excess_pct_points": -3.367273,
+        "avg_daily_volume_lots": 7106.711,
+        "industry": "通信網路",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP62-6488",
+      "code": "6488",
+      "name": "環球晶",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.116315,
+        "foreign_lots": -1730.94,
+        "trust_lots": -1972.344,
+        "recent2_foreign": -1656.946,
+        "recent2_trust": -2326.544,
+        "price_state": "building",
+        "raw_return_pct": -5.042017,
+        "excess_pct_points": -4.990486,
+        "avg_daily_volume_lots": 16956.893,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP62-4763",
+      "code": "4763",
+      "name": "材料*-KY",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.248694,
+        "foreign_lots": 1846.879,
+        "trust_lots": -1243,
+        "recent2_foreign": 1887.278,
+        "recent2_trust": -638,
+        "price_state": "latent",
+        "raw_return_pct": -1.060445,
+        "excess_pct_points": -2.788526,
+        "avg_daily_volume_lots": 4998.117,
+        "industry": "化學",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP62-4915",
+      "code": "4915",
+      "name": "致伸",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -1.183658,
+        "foreign_lots": 1609.835,
+        "trust_lots": -2462.185,
+        "recent2_foreign": 1442.035,
+        "recent2_trust": -1999.185,
+        "price_state": "latent",
+        "raw_return_pct": -1.708075,
+        "excess_pct_points": -3.436155,
+        "avg_daily_volume_lots": 2080.15,
+        "industry": "電子零組件",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "6672",
+      "name": "騰輝電子-KY",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "② 已發動",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "6488",
+      "name": "環球晶",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "4763",
+      "name": null,
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "4915",
+      "name": "致伸",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    }
+  ]
+}

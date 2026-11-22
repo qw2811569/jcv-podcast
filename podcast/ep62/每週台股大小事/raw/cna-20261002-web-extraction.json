@@ -1,0 +1,12 @@
+{
+  "url": "https://www.cna.com.tw/news/afe/202610020135.aspx",
+  "retrieved_at": "2026-10-09T12:03:54.546Z",
+  "retrieval_method": "web.run open; parsed page, not original HTML",
+  "published_at": "2026-10-02",
+  "title": "台股震盪收漲122點　48475點再創收盤新高",
+  "verified_facts": {
+    "index_close": 48475.74,
+    "date": "2026-10-02"
+  },
+  "location": "page lines 283-297; independent news cross-check; direct requests returned 403"
+}
