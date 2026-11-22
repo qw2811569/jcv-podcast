@@ -1,0 +1,7 @@
+{
+  "schema": "c02-s2-k-required-ref-census/v1",
+  "status": "INCOMPLETE",
+  "implemented_reader": "view.required_refs[] exact path/bytes/sha256 on every fresh read",
+  "required_but_not_exhaustively_proven": ["annual", "twse_raw", "twse_text", "tpex_raw", "tpex_text", "retrieval_receipt", "extraction_receipt", "import_receipt", "adoption_receipt", "registry", "policy_base", "policy_amendment", "authority", "previous_generation", "previous_binding"],
+  "warning": "No per-port/per-identity two-OS matrix was completed; this is not a completeness receipt."
+}

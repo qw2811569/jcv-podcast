@@ -1,0 +1,13 @@
+{
+  "schema": "c02-s2-k-api-contract/v1",
+  "status": "INCOMPLETE_NOT_ACCEPTED",
+  "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+  "contracts": { "view": "closure-bundle/v3", "binding": "calendar-source-binding/v1", "pin": "calendar-source-episode-pin/v1" },
+  "pin_path": "<episode>/calendar-source-pin.json",
+  "lock": "<physical-root>/data/calendar-source-bundles.lock",
+  "descriptor": ["profile", "binding_ref.path", "binding_ref.bytes", "binding_ref.sha256", "view_generation", "range", "view"],
+  "exports": ["CALENDAR_SOURCE_PROFILE", "CALENDAR_BINDING_CONTRACT", "EPISODE_PIN_CONTRACT", "CalendarSourceCriticalError", "readCalendarSourceBinding", "isVerifiedCalendarSourceBinding", "refreshCalendarSourceBinding", "withFreshCalendarSourceLeaf", "episodePinPath", "readEpisodeCalendarPin", "writeImmutableJson"],
+  "cli": ["node", "podcast/tools/prepare-research-mainline-calendar.mjs", "--write|--check", "--forward-profile", "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1", "--root", "ROOT", "--episode", "EPISODE", "--selection-date", "YYYY-MM-DD", "--manifest", "RELATIVE", "--expected-sha256", "SHA256"],
+  "forward_success_exit": 78,
+  "forward_success_stop": "FORWARD_ADAPTER_REQUIRED"
+}

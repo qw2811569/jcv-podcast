@@ -9,6 +9,8 @@ import { inspectResearchMainlineJob, JOB_STATE_CONTRACT } from './lib/research-m
 import { parseResearchMainlineTradingCalendar, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT, validateResearchMainlineIndex } from './lib/research-mainline-strategy.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 import { appendClosureBundle } from './lib/closure-witness.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, withFreshCalendarSourceLeaf,
+  writeImmutableJson, episodePinPath, EPISODE_PIN_CONTRACT, CALENDAR_BINDING_CONTRACT } from './lib/calendar-source-binding.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SOURCE = RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT.source
@@ -276,9 +278,68 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   }
 }
 
+// Explicit v3 forwarding path.  The import manifest is data, not authority: all
+// refs are re-read by the binding reader immediately before each protected port.
+export function prepareForwardCalendarSource({ root, episode, selectionDate, manifestPath, expectedManifestSha256, write = false }) {
+  root = fs.realpathSync(root)
+  const manifestFile = safeFile(root, manifestPath)
+  const manifestBytes = fs.readFileSync(manifestFile)
+  if (sha(manifestBytes) !== expectedManifestSha256) throw Error('FORWARD_MANIFEST_SHA_MISMATCH')
+  const input = JSON.parse(manifestBytes)
+  if (input.profile !== CALENDAR_SOURCE_PROFILE || input.episode !== episode || input.selection_date !== selectionDate
+    || input.view?.profile !== CALENDAR_SOURCE_PROFILE || !Array.isArray(input.view.required_refs)) throw Error('FORWARD_MANIFEST_INVALID')
+  const view = structuredClone(input.view)
+  delete view.generation
+  const canonical = value => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
+    : value && typeof value === 'object' ? `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}` : JSON.stringify(value)
+  const generation = sha(Buffer.from(`${canonical(view)}\n`))
+  const viewPath = `data/calendar-source-bundles/${generation}.json`
+  if (!write) return { status: fs.existsSync(safeFile(root, viewPath)) ? 'READY' : 'MISSING', view_generation: generation, path: viewPath }
+  const lock = safeFile(root, 'data/calendar-source-bundles.lock')
+  for (const ref of view.required_refs) { const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`) }
+  fs.mkdirSync(path.dirname(lock), { recursive: true })
+  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
+  let viewRef
+  try {
+    // Validate every source inside the physical bank lock before F01.
+    for (const ref of view.required_refs) {
+      const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`)
+    }
+    viewRef = writeImmutableJson({ root, relative: viewPath, value: view })
+  } finally { fs.rmdirSync(lock) }
+  const binding = { schema_version: CALENDAR_BINDING_CONTRACT, profile: CALENDAR_SOURCE_PROFILE, view_ref: viewRef,
+    range: input.range, bound_at: input.bound_at }
+  let bindingRef
+  try { fs.mkdirSync(lock) } catch (error) { if (error.code === 'EEXIST') throw Error('CALENDAR_SOURCE_BUSY'); throw error }
+  try {
+    for (const ref of view.required_refs) { const bytes = fs.readFileSync(safeFile(root, ref.path)); if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error(`CALENDAR_REF_DRIFT: ${ref.path}`) }
+    if (sha(fs.readFileSync(safeFile(root, viewRef.path))) !== viewRef.sha256) throw Error('CALENDAR_VIEW_DRIFT')
+    bindingRef = writeImmutableJson({ root, relative: input.binding_path, value: binding })
+  } finally { fs.rmdirSync(lock) }
+  const handle = readCalendarSourceBinding({ root, bindingPath: bindingRef.path, expectedBindingSha256: bindingRef.sha256,
+    demandRange: input.demand_range, cutoff: input.cutoff })
+  const pin = { schema_version: EPISODE_PIN_CONTRACT, episode, profile: CALENDAR_SOURCE_PROFILE, binding_ref: bindingRef }
+  withFreshCalendarSourceLeaf(handle, () => writeImmutableJson({ root, relative: episodePinPath(episode), value: pin }))
+  return { status: 'WRITTEN', view_ref: viewRef, binding_ref: bindingRef, pin_path: episodePinPath(episode) }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2)
+    const forwardIndex = args.indexOf('--forward-profile')
+    if (forwardIndex !== -1) {
+      const flags = new Set(['--forward-profile', '--root', '--episode', '--selection-date', '--manifest', '--expected-sha256'])
+      const values = {}; let write = false
+      for (let index = 0; index < args.length; index += 1) {
+        if (args[index] === '--write') { write = true; continue }
+        if (args[index] === '--check') continue
+        if (!flags.has(args[index]) || index + 1 >= args.length) throw Error('FORWARD_CLI_INVALID')
+        values[args[index]] = args[++index]
+      }
+      if (values['--forward-profile'] !== CALENDAR_SOURCE_PROFILE || !values['--root'] || !values['--episode'] || !values['--selection-date'] || !values['--manifest'] || !values['--expected-sha256'] || write === args.includes('--check')) throw Error('FORWARD_CLI_INVALID')
+      const result = prepareForwardCalendarSource({ root: values['--root'], episode: values['--episode'], selectionDate: values['--selection-date'], manifestPath: values['--manifest'], expectedManifestSha256: values['--expected-sha256'], write })
+      console.log(JSON.stringify(result)); process.exit(0)
+    }
     const closureIndex = args.indexOf('--closure-manifest')
     if (closureIndex !== -1) {
       const allowed = new Set(['--closure-manifest', '--expected-sha256', '--bundle-root'])

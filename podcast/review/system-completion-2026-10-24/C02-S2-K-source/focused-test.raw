@@ -1,0 +1,198 @@
+TAP version 13
+# Subtest: same physical source bank lock is BUSY and retry performs a full fresh read
+ok 1 - same physical source bank lock is BUSY and retry performs a full fresh read
+  ---
+  duration_ms: 16.280682
+  type: 'test'
+  ...
+# Subtest: normal producer creates G then B then fixed episode pin and reruns idempotently
+ok 2 - normal producer creates G then B then fixed episode pin and reruns idempotently
+  ---
+  duration_ms: 19.579877
+  type: 'test'
+  ...
+# Subtest: foreign ref drift stops the next producer effect
+ok 3 - foreign ref drift stops the next producer effect
+  ---
+  duration_ms: 2.169481
+  type: 'test'
+  ...
+# Subtest: binding verifies exact descriptor, private brand, refresh, pin and synchronous leaf
+ok 4 - binding verifies exact descriptor, private brand, refresh, pin and synchronous leaf
+  ---
+  duration_ms: 23.033501
+  type: 'test'
+  ...
+# Subtest: optional means only an absent pin; malformed and wrong triples remain critical
+ok 5 - optional means only an absent pin; malformed and wrong triples remain critical
+  ---
+  duration_ms: 3.881243
+  type: 'test'
+  ...
+# Subtest: official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+ok 6 - official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+  ---
+  duration_ms: 44.605187
+  type: 'test'
+  ...
+# Subtest: verified closure snapshot cannot acquire different claims after readback
+ok 7 - verified closure snapshot cannot acquire different claims after readback
+  ---
+  duration_ms: 25.546492
+  type: 'test'
+  ...
+# Subtest: wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+ok 8 - wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+  ---
+  duration_ms: 29.146772
+  type: 'test'
+  ...
+# Subtest: two independent CLI processes cannot replace a generation
+ok 9 - two independent CLI processes cannot replace a generation
+  ---
+  duration_ms: 374.828408
+  type: 'test'
+  ...
+# Subtest: annual hex alone and independently hashed contradictory text are rejected without output
+ok 10 - annual hex alone and independently hashed contradictory text are rejected without output
+  ---
+  duration_ms: 16.948104
+  type: 'test'
+  ...
+# Subtest: read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+ok 11 - read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+  ---
+  duration_ms: 21.302054
+  type: 'test'
+  ...
+# Subtest: input and output ancestor symlinks fail before mkdir, lock, temp, or append
+ok 12 - input and output ancestor symlinks fail before mkdir, lock, temp, or append
+  ---
+  duration_ms: 13.88434
+  type: 'test'
+  ...
+# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+ok 13 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+  ---
+  duration_ms: 24.980948
+  type: 'test'
+  ...
+# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
+ok 14 - C02-S1-stale brand rejects every source drift and missing source through both APIs
+  ---
+  duration_ms: 66.056232
+  type: 'test'
+  ...
+# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+ok 15 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+  ---
+  duration_ms: 23.968169
+  type: 'test'
+  ...
+# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+ok 16 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+  ---
+  duration_ms: 11.78336
+  type: 'test'
+  ...
+# Subtest: C02-S1-replaced source symlink and malformed generation fail closed
+ok 17 - C02-S1-replaced source symlink and malformed generation fail closed
+  ---
+  duration_ms: 59.85028
+  type: 'test'
+  ...
+# Subtest: guard encloses actual spawn and synchronous PID bookkeeping
+ok 18 - guard encloses actual spawn and synchronous PID bookkeeping
+  ---
+  duration_ms: 142.485303
+  type: 'test'
+  ...
+# Subtest: guard rejection and async guard spawn no child and write no bookkeeping
+ok 19 - guard rejection and async guard spawn no child and write no bookkeeping
+  ---
+  duration_ms: 1.180652
+  type: 'test'
+  ...
+# Subtest: 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+ok 20 - 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+  ---
+  duration_ms: 67.831157
+  type: 'test'
+  ...
+# Subtest: 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+ok 21 - 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+  ---
+  duration_ms: 66.408602
+  type: 'test'
+  ...
+# Subtest: 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+    # Subtest: ep60/cowork/brief.research.json
+    ok 1 - ep60/cowork/brief.research.json
+      ---
+      duration_ms: 13.112983
+      type: 'test'
+      ...
+    # Subtest: ep60/research-mainline-shadow-issuance.json
+    ok 2 - ep60/research-mainline-shadow-issuance.json
+      ---
+      duration_ms: 13.169322
+      type: 'test'
+      ...
+    1..2
+ok 22 - 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+  ---
+  duration_ms: 27.432844
+  type: 'test'
+  ...
+# Subtest: fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+    # Subtest: pin
+    ok 1 - pin
+      ---
+      duration_ms: 13.086512
+      type: 'test'
+      ...
+    # Subtest: registry
+    ok 2 - registry
+      ---
+      duration_ms: 13.401364
+      type: 'test'
+      ...
+    1..2
+ok 23 - fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+  ---
+  duration_ms: 27.415565
+  type: 'test'
+  ...
+# Subtest: 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+ok 24 - 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+  ---
+  duration_ms: 47.560378
+  type: 'test'
+  ...
+# Subtest: symlink calendar path 與不完整 control 皆拒絕
+ok 25 - symlink calendar path 與不完整 control 皆拒絕
+  ---
+  duration_ms: 11.193662
+  type: 'test'
+  ...
+# Subtest: 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+ok 26 - 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+  ---
+  duration_ms: 18.867062
+  type: 'test'
+  ...
+# Subtest: state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+ok 27 - state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+  ---
+  duration_ms: 60.700592
+  type: 'test'
+  ...
+1..27
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2689.938139

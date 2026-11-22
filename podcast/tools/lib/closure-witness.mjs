@@ -11,6 +11,11 @@ const hex = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
 // provenance needed to re-read it lives only in this module, keyed by object
 // identity, so clones and caller-authored lookalikes cannot acquire a brand.
 const verifiedBundles = new WeakMap()
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
+  if (isObject(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
+  return JSON.stringify(value)
+}
 
 function physicalRoot(root) {
   const lexical = path.resolve(root)
@@ -103,7 +108,7 @@ export function validateClosureManifest({ root, manifestPath, expectedSha256 }) 
   let manifest
   try { manifest = JSON.parse(source.bytes) } catch { throw Error('MANIFEST_JSON_INVALID') }
   const bundle = validateBundleObject(root, manifest)
-  const canonical = Buffer.from(JSON.stringify(bundle))
+  const canonical = Buffer.from(canonicalJson(bundle))
   return { generation: sha256(canonical), manifest_sha256: expectedSha256, bundle }
 }
 function preflightOutput(root, bundleRoot, generation = null) {
@@ -125,14 +130,14 @@ export function appendClosureBundle({ root, manifestPath, expectedSha256, bundle
     const target = contained(root, targetRelative, { allowMissing: true })
     if (fs.existsSync(target)) {
       const current = regularFile(root, targetRelative).bytes
-      if (sha256(current) !== validated.generation) throw Error('GENERATION_CONTENT_CORRUPT')
+      if (sha256(Buffer.from(canonicalJson(JSON.parse(current)))) !== validated.generation) throw Error('GENERATION_CONTENT_CORRUPT')
       validateBundleObject(root, JSON.parse(current))
       return { status: 'READY', ...validated, path: targetRelative, source_state: 'identical_noop' }
     }
     const previous = validated.bundle.previous_generation
     if (previous !== null) {
       const previousBytes = regularFile(root, path.join(bundleRoot, `${previous}.json`)).bytes
-      if (sha256(previousBytes) !== previous) throw Error('PREVIOUS_GENERATION_MISMATCH')
+      if (sha256(Buffer.from(canonicalJson(JSON.parse(previousBytes)))) !== previous) throw Error('PREVIOUS_GENERATION_MISMATCH')
       let previousBundle
       try { previousBundle = JSON.parse(previousBytes) } catch { throw Error('PREVIOUS_GENERATION_INVALID') }
       validateBundleObject(root, previousBundle)
@@ -141,12 +146,12 @@ export function appendClosureBundle({ root, manifestPath, expectedSha256, bundle
     const fresh = validateClosureManifest({ root, manifestPath, expectedSha256 })
     if (fresh.generation !== validated.generation) throw Error('GENERATION_CHANGED_BEFORE_APPEND')
     preflightOutput(root, bundleRoot, fresh.generation)
-    const bytes = Buffer.from(JSON.stringify(fresh.bundle))
+    const bytes = Buffer.from(canonicalJson(fresh.bundle))
     const temporaryRelative = path.join(bundleRoot, `.${fresh.generation}.${randomUUID()}.tmp`)
     const temporary = contained(root, temporaryRelative, { allowMissing: true })
     fs.writeFileSync(temporary, bytes, { flag: 'wx', mode: 0o600 })
     try { fs.linkSync(temporary, contained(root, targetRelative, { allowMissing: true })) } catch (error) {
-      if (error.code !== 'EEXIST' || sha256(regularFile(root, targetRelative).bytes) !== fresh.generation) throw error
+      if (error.code !== 'EEXIST' || sha256(Buffer.from(canonicalJson(JSON.parse(regularFile(root, targetRelative).bytes)))) !== fresh.generation) throw error
     } finally { fs.unlinkSync(temporary) }
     return { status: 'WRITTEN', ...fresh, path: targetRelative, source_state: 'append_only' }
   } finally { fs.rmdirSync(lock) }
@@ -163,11 +168,17 @@ export function readClosureBundle({ root, bundlePath, expectedGeneration }) {
   root = physicalRoot(root)
   if (!hex(expectedGeneration)) throw Error('EXPECTED_GENERATION_INVALID')
   const source = regularFile(root, bundlePath)
-  if (sha256(source.bytes) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+  // Generation is over canonical content, not incidental JSON key insertion
+  // order, but corrupt bytes still report generation drift before parsing.
+  if (sha256(source.bytes) !== expectedGeneration) {
+    try {
+      if (sha256(Buffer.from(canonicalJson(JSON.parse(source.bytes)))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+    } catch { throw Error('BUNDLE_GENERATION_MISMATCH') }
+  }
   let parsed
   try { parsed = JSON.parse(source.bytes) } catch { throw Error('BUNDLE_JSON_INVALID') }
   const bundle = validateBundleObject(root, parsed)
-  if (sha256(Buffer.from(JSON.stringify(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
+  if (sha256(Buffer.from(canonicalJson(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
   const result = freezeVerifiedSnapshot({ ...bundle, generation: expectedGeneration })
   verifiedBundles.set(result, Object.freeze({ physicalRoot: root, bundlePath, expectedGeneration }))
   return result
