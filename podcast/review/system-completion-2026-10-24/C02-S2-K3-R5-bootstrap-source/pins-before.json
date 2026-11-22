@@ -1,0 +1,33 @@
+{
+  "helper": {
+    "path": "podcast/tools/lib/run-child.mjs",
+    "bytes": 7368,
+    "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+  },
+  "prefix": {
+    "path": "podcast/tools/lib/run-child.test.mjs[0:811]",
+    "bytes": 811,
+    "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081"
+  },
+  "suffix": {
+    "path": "podcast/tools/lib/run-child.test.mjs[4251:EOF]",
+    "bytes": 19755,
+    "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9"
+  },
+  "testbody": {
+    "path": "podcast/tools/lib/run-child.test.mjs[4506:EOF]",
+    "bytes": 19500,
+    "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078"
+  },
+  "python": {
+    "path": "podcast/tools/lib/run-child.test.mjs[811:4251]",
+    "bytes": 3440,
+    "sha256": "e4c72e1271fa587beff6dbd691c270794beaed2e169d2f8d94a218f1d5572287"
+  },
+  "whole_test": {
+    "path": "podcast/tools/lib/run-child.test.mjs",
+    "bytes": 24006,
+    "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a"
+  },
+  "python_end_offset": 4251
+}
