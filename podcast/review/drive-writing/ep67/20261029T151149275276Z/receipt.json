@@ -1,0 +1,71 @@
+{
+  "schema": "drive-candidate-receive/v1",
+  "at": "2026-10-29T15:11:49.275276+00:00",
+  "episode": "ep67",
+  "platform_source": "DRYRUN_TRANSPORT_ONLY",
+  "files": [
+    {
+      "name": "broadcast-script.md",
+      "driveId": "19w3L-wwhV_wdnF8TLNbnhJHn_AwoFNnN",
+      "drive_name": "codex15-session-packet.json",
+      "mime": "application/json",
+      "parent_ids": [
+        "1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF"
+      ],
+      "bytes": 121,
+      "sha256": "182e58c28bc2728d671ec009ff7ba013ee77226b3ef2f948b933c9a8018e7b68",
+      "modifiedTime": "2026-10-29T15:10:49.209Z"
+    },
+    {
+      "name": "title-and-description.md",
+      "driveId": "1hxcM8DjAKe6Z-E9dZCccIEuJEt7N8T9-",
+      "drive_name": "codex15-weekly-scorecard.csv",
+      "mime": "text/csv",
+      "parent_ids": [
+        "1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF"
+      ],
+      "bytes": 3260,
+      "sha256": "f259d88b1a2ac07e438b2e2fd023db0560910b8d96e8406c5b710df0393ee00b",
+      "modifiedTime": "2026-10-29T15:10:58.320Z"
+    },
+    {
+      "name": "candidate-review.md",
+      "driveId": "1HkMuosOpy_RokNBhJvVwN8Bm0yLm6sUv",
+      "drive_name": "codex15-start-here.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF"
+      ],
+      "bytes": 2058,
+      "sha256": "cc54a0cc37cc1ca406baf17175b80083461785a0795a8d64ae46616fe1f7be8a",
+      "modifiedTime": "2026-10-29T15:11:01.273Z"
+    }
+  ],
+  "warnings": [
+    "broadcast-script.md: Drive filename mismatch",
+    "broadcast-script.md: no source marker; review manually",
+    "title-and-description.md: Drive filename mismatch",
+    "candidate-review.md: Drive filename mismatch"
+  ],
+  "complete": false,
+  "canonicalWrites": 0,
+  "registryWrites": 0,
+  "notionWrites": 0,
+  "revision_listing": {
+    "folder_id": "1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF",
+    "files": [
+      {
+        "id": "1HkMuosOpy_RokNBhJvVwN8Bm0yLm6sUv",
+        "name": "codex15-start-here.md"
+      },
+      {
+        "id": "1hxcM8DjAKe6Z-E9dZCccIEuJEt7N8T9-",
+        "name": "codex15-weekly-scorecard.csv"
+      },
+      {
+        "id": "19w3L-wwhV_wdnF8TLNbnhJHn_AwoFNnN",
+        "name": "codex15-session-packet.json"
+      }
+    ]
+  }
+}

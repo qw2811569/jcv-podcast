@@ -1,0 +1,65 @@
+{
+  "schema_version": "ep68-next-week-editorial-order/v1",
+  "episode": "EP68",
+  "source": "podcast/review/drive-writing/ep68/20261030T121257644517Z/broadcast-script.md §下禮拜的排序",
+  "source_sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+  "window": {
+    "start": "2026-11-02",
+    "end": "2026-11-06"
+  },
+  "reveal_episode": "EP70",
+  "publication_state": "UNPUBLISHED_REVIEW_CANDIDATE",
+  "calls": [
+    {
+      "rank": 1,
+      "group": "現金",
+      "codes": [],
+      "stance": "優先保留"
+    },
+    {
+      "rank": 2,
+      "group": "台光電",
+      "codes": [
+        "2383"
+      ],
+      "related_codes": [
+        "6274",
+        "6213"
+      ],
+      "stance": "CCL 研究最前；台燿在後；聯茂待毛利率"
+    },
+    {
+      "rank": 3,
+      "group": "組裝",
+      "codes": [
+        "3231",
+        "2317"
+      ],
+      "stance": "緯創、鴻海"
+    },
+    {
+      "rank": 4,
+      "group": "電源",
+      "codes": [
+        "2301",
+        "2308"
+      ],
+      "stance": "研究名單；光寶先看"
+    },
+    {
+      "rank": 5,
+      "group": "載板",
+      "codes": [
+        "3037",
+        "8046",
+        "3189"
+      ],
+      "stance": "最後"
+    }
+  ],
+  "reorder_conditions": [
+    "聯茂 Q3 毛利率低於 Q2 22%",
+    "台光電 10 月營收低於 9 月",
+    "台達電 Q4 毛利率回到 Q2 35% 以上"
+  ]
+}

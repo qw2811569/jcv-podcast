@@ -1,0 +1,28 @@
+{
+  "at_utc": "2026-10-26T20:18:12.780785+00:00",
+  "units": {
+    "desktop-k-contract-tests": {
+      "task_id": "task_e_6adfb518f4248323aa75f8b906f5c797",
+      "seed": "5495c9937ca92ff7233db1e17e08840a57872baf",
+      "branch": "review/p3-k-contract-tests-20261027",
+      "prompt_sha256": "053dcfc5b7685c60911b8656a697d1e3e32cc02b7e5b333965eecd82fbbce47e",
+      "protected_same": true
+    },
+    "desktop-raw-contract-tests": {
+      "task_id": "task_e_6adfb53f2d04832390d8593ebf3ed065",
+      "seed": "8866c52059e464c01d6de83dfe4fcd5fae28c7be",
+      "branch": "review/p3-raw-contract-tests-20261027",
+      "prompt_sha256": "7a711b9188f10e50883fc23ed97fa7da97b7f499d24a6e09bcbbc7bfd2e5e10a",
+      "protected_same": true
+    }
+  },
+  "capacity": {
+    "/": {
+      "available_bytes": 36651294720
+    },
+    "/mnt/data": {
+      "available_bytes": 23603519488
+    }
+  },
+  "scope": "Independent tests only; product source not adopted; old caps unchanged"
+}

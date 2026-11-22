@@ -1,0 +1,69 @@
+{
+  "schema": "drive-candidate-receive/v1",
+  "at": "2026-10-30T12:12:57.644517+00:00",
+  "episode": "ep68",
+  "platform_source": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+  "files": [
+    {
+      "name": "broadcast-script.md",
+      "driveId": "1YoUR-qyFTn7DgFIcHbuGgsQX25A8gECx",
+      "drive_name": "broadcast-script.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1sGauENBKq0EeYBkL0R5B5_IGE8H1eu9A"
+      ],
+      "bytes": 27188,
+      "sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+      "modifiedTime": "2026-10-30T11:27:14.273Z"
+    },
+    {
+      "name": "title-and-description.md",
+      "driveId": "1oBpd5h3FGEHbfNvHjuKFcINxxEA3SrVJ",
+      "drive_name": "title-and-description.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1sGauENBKq0EeYBkL0R5B5_IGE8H1eu9A"
+      ],
+      "bytes": 2827,
+      "sha256": "9018401f87eb7ad5b50414430f0b98046bb01dc07e209458f5fdf00e08a09861",
+      "modifiedTime": "2026-10-30T11:24:54.093Z"
+    },
+    {
+      "name": "candidate-review.md",
+      "driveId": "1PKQ-UYYmcgZw78XrAyI9mrYwsqVgxkJL",
+      "drive_name": "candidate-review.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1sGauENBKq0EeYBkL0R5B5_IGE8H1eu9A"
+      ],
+      "bytes": 8639,
+      "sha256": "f9c2f98b071ed0cd9f4091535d2f8c860ac78ed716a26b1e9188c69a9134cfb4",
+      "modifiedTime": "2026-10-30T11:25:38.964Z"
+    }
+  ],
+  "warnings": [
+    "title-and-description.md: no source marker; review manually",
+    "candidate-review.md: no source marker; review manually"
+  ],
+  "complete": true,
+  "canonicalWrites": 0,
+  "registryWrites": 0,
+  "notionWrites": 0,
+  "revision_listing": {
+    "folder_id": "1sGauENBKq0EeYBkL0R5B5_IGE8H1eu9A",
+    "files": [
+      {
+        "id": "1YoUR-qyFTn7DgFIcHbuGgsQX25A8gECx",
+        "name": "broadcast-script.md"
+      },
+      {
+        "id": "1PKQ-UYYmcgZw78XrAyI9mrYwsqVgxkJL",
+        "name": "candidate-review.md"
+      },
+      {
+        "id": "1oBpd5h3FGEHbfNvHjuKFcINxxEA3SrVJ",
+        "name": "title-and-description.md"
+      }
+    ]
+  }
+}

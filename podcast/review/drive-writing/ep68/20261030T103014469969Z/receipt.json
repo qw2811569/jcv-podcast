@@ -1,0 +1,51 @@
+{
+  "schema": "drive-candidate-receive/v1",
+  "at": "2026-10-30T10:30:14.469969+00:00",
+  "episode": "ep68",
+  "platform_source": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+  "files": [
+    {
+      "name": "broadcast-script.md",
+      "driveId": "1aKbQpdcMC_TQhBVuaVejU7_eKmK4umM9",
+      "drive_name": "broadcast-script.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1_R2nuQ605_ZNWah8Jfp6OAJ-q2oEqoO6"
+      ],
+      "bytes": 15739,
+      "sha256": "1c3909af7ef0749a0c21cb95f68a71fa1536b7907a976dd90205f56887c3eccd",
+      "modifiedTime": "2026-10-30T10:26:16.743Z"
+    },
+    {
+      "name": "title-and-description.md",
+      "driveId": "1Yyqi_fZ65gQKCOWyQxSHy8sxoZ-N4PL8",
+      "drive_name": "title-and-description.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1_R2nuQ605_ZNWah8Jfp6OAJ-q2oEqoO6"
+      ],
+      "bytes": 2039,
+      "sha256": "b4d0280e7467bdbca4142e088ad3407a1e277173af039546ccee1052d3b7bafc",
+      "modifiedTime": "2026-10-30T10:26:28.369Z"
+    },
+    {
+      "name": "candidate-review.md",
+      "driveId": "1iqixhjQf7leUfMB1DJaoPTXZZ96bxm_7",
+      "drive_name": "candidate-review.md",
+      "mime": "text/markdown",
+      "parent_ids": [
+        "1_R2nuQ605_ZNWah8Jfp6OAJ-q2oEqoO6"
+      ],
+      "bytes": 11199,
+      "sha256": "5747f13548643a5a82a23f387d4f90690500467ff18ed7ea924c5a45a37f46e7",
+      "modifiedTime": "2026-10-30T10:27:03.646Z"
+    }
+  ],
+  "warnings": [
+    "r<N> folder ID absent; listing corroboration unavailable"
+  ],
+  "complete": true,
+  "canonicalWrites": 0,
+  "registryWrites": 0,
+  "notionWrites": 0
+}

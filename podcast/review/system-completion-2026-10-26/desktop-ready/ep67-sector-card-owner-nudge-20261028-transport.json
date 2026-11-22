@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-28T14:55:08.196Z",
+  "base": "https://34-80-207-76.sslip.io/agent-bridge",
+  "name": "codex-p3-env-ep67-sector-card-owner-nudge-20261028-137a0a45",
+  "sessionId": "proc_codex-p3-env-ep67-sector-card-owner-nudge-20261028-137a0a45_1793199307865",
+  "sourceSha256": "49b35ed5c651a229c81a5999cba8d9f7e4641fe305916e5e04a6c2c4cccd3bbc",
+  "closedObserved": true,
+  "exitCode": 0,
+  "outputBytes": 5013,
+  "tokenPrinted": false,
+  "pinPrinted": false,
+  "cookiePrinted": false,
+  "dashboardLoginStatus": 200,
+  "method": "existing authenticated production Bridge operator terminal; no model dispatch, no credential copying"
+}

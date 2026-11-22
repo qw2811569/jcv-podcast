@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "width": 1280,
+      "imageCount": 14,
+      "loaded": 14,
+      "horizontalOverflow": false,
+      "scrollWidth": 1280,
+      "viewport": 1280
+    },
+    {
+      "width": 390,
+      "imageCount": 14,
+      "loaded": 14,
+      "horizontalOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390
+    }
+  ]
+}

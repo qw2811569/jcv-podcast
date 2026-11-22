@@ -1,0 +1,6 @@
+{
+  "scope": "NATIVE_READONLY_EXISTING_VALIDATOR; original scan via stdin; no files written",
+  "rc": 2,
+  "stdout": "{\"status\":\"STOPPED\",\"source_sha256\":\"2d489c99d8e02b1dc074e6fe3af6f85f8f83c401dab10143bc3db28f069e8dcc\",\"error\":\"selection validation: scan week must cover Monday-Friday ep68\"}\n",
+  "stderr": ""
+}

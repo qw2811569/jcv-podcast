@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-31(Sat) 09:59:21 +0800",
+  "units": {
+    "jcv-podcast-author.timer": {
+      "rc": 0,
+      "properties": "NextElapseUSecRealtime=Wed 2026-11-04 08:30:00 UTC\nLastTriggerUSec=Sat 2026-10-31 01:50:29 UTC\nActiveState=active\nSubState=waiting\nUnitFileState=enabled\n"
+    },
+    "jcv-podcast-cards.timer": {
+      "rc": 0,
+      "properties": "NextElapseUSecRealtime=\nLastTriggerUSec=Sat 2026-10-31 01:54:32 UTC\nActiveState=active\nSubState=running\nUnitFileState=enabled\n"
+    },
+    "jcv-podcast-release.timer": {
+      "rc": 0,
+      "properties": "NextElapseUSecRealtime=\nLastTriggerUSec=Sat 2026-10-31 01:54:57 UTC\nActiveState=active\nSubState=waiting\nUnitFileState=enabled\n"
+    },
+    "jcv-podcast@author.service": {
+      "rc": 0,
+      "properties": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:50:29 UTC\nExecMainExitTimestamp=Sat 2026-10-31 01:50:29 UTC\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=static\n"
+    },
+    "jcv-podcast@cards.service": {
+      "rc": 0,
+      "properties": "MainPID=2677574\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:54:32 UTC\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nActiveState=activating\nSubState=start\nUnitFileState=static\n"
+    },
+    "jcv-podcast@release.service": {
+      "rc": 0,
+      "properties": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:54:57 UTC\nExecMainExitTimestamp=Sat 2026-10-31 01:54:57 UTC\nExecMainStatus=0\nActiveState=inactive\nSubState=dead\nUnitFileState=static\n"
+    }
+  }
+}

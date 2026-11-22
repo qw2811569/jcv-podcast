@@ -1,0 +1,12 @@
+{
+  "schema": "root-native-capability-request/v1",
+  "requested_at_utc": "2026-10-26T18:48:44.656430+00:00",
+  "nonce": "fc9a6405e9b0",
+  "reply_doc_title": "podcast-desktop-capability-fc9a6405e9b0",
+  "exchange_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+  "raw_file_id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+  "raw_file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+  "purpose": "one native Desktop original-conversation capability witness; no new conversation, draft, schedule change or credential setup",
+  "expected_raw_pins_withheld_from_prompt": true,
+  "not_production_or_source_acceptance": true
+}

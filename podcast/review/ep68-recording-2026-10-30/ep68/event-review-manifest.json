@@ -1,0 +1,125 @@
+{
+  "episode": "EP68",
+  "status": "REVIEW_CANDIDATE",
+  "r3_sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+  "series": [
+    {
+      "name": "每週台股大小事",
+      "cards": 6,
+      "source_ids": [
+        "MI_INDEX",
+        "S28"
+      ]
+    },
+    {
+      "name": "大小事後來呢",
+      "cards": 4,
+      "source_ids": [
+        "S28",
+        "S12"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-01.png",
+      "bytes": 103136,
+      "sha256": "b0123819bc3d1833dc9749e78b4dd81821a922ff5c1857e1278c7725633e655a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-01-240.png",
+      "bytes": 17756,
+      "sha256": "f7d6cf86c81dcf8b1965c42b7eab5fdb1cc74915059863b8c394cc621b4081fb"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-02.png",
+      "bytes": 54428,
+      "sha256": "c2d48e29b6dea92fc7cffe1d187925498e6b53c4b70b66112c4de9bcd2db91b1"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-02-240.png",
+      "bytes": 7785,
+      "sha256": "3f8ed0475b0837da2f9e9e2ec0233a2158bc048dd8cff955fcf42adce37ba844"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-03.png",
+      "bytes": 52801,
+      "sha256": "fd016837ef61d6c5f00bb9eff21a5d60237d7f9295b8b86f2a52c1329a539d5d"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-03-240.png",
+      "bytes": 7665,
+      "sha256": "e118d6ea15f94cfae7ea29be3d0a74dfde8d092857ba48402bcec76a0d56ffc3"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-04.png",
+      "bytes": 51459,
+      "sha256": "37b7f7677c6acda9cd779dcf011d901229b4ed82145e9c51e2f934aec762165a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-04-240.png",
+      "bytes": 7496,
+      "sha256": "cc36a2f80284fd273eb0e1415056204c79e9a87610800906a7cfd63ed831b9da"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-05.png",
+      "bytes": 52021,
+      "sha256": "af965f26d04c82680f05c29d93a5f6b12091436439fa2f2c4cf863e22b86036a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-05-240.png",
+      "bytes": 7609,
+      "sha256": "bc3efa8b38388590b0794cdc0866dbf1f257900807a72ce88ab573cade119d87"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-06.png",
+      "bytes": 52416,
+      "sha256": "23d8caa42e5d374f96d21bb1ead6199f81d8bce34f2009df4a450a473f619e7a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-06-240.png",
+      "bytes": 7814,
+      "sha256": "a7cbbeaeba80c2cdd69fdab431f7266096fef81e06910a58c1ecae6bb8d8f245"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-01.png",
+      "bytes": 79179,
+      "sha256": "4ed39903f00b1f7dd49b7ac942e882bc89e534a56df1d4704b4299009a597f50"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-01-240.png",
+      "bytes": 11868,
+      "sha256": "2e13f625500cc38d1ffb878d4726e50a17b4c61ee789e7685654f6e77f2a3976"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-02.png",
+      "bytes": 46715,
+      "sha256": "d5bc97797b9b5e8cd7871c63c461256101062b8f6ab4f83597d66c41ab0e77c8"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-02-240.png",
+      "bytes": 6880,
+      "sha256": "9b73094a3f43fb63db77ef1484b758c1345102d2a2152d01283ddcb3170a2c23"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-03.png",
+      "bytes": 46201,
+      "sha256": "56c34e6ccf719e87304ee2fec3db4570410b5fe9309e87f7094c57eed0c38f1e"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-03-240.png",
+      "bytes": 6748,
+      "sha256": "005baa6ab67c3217a20bf6e4bc0e7049b2ecdf6171c951c715b7612df2dfe7d0"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-04.png",
+      "bytes": 47217,
+      "sha256": "bb6a8a51bf4dc92cb7139b20a51ec649fc6cca4f39f806613bfd56cc011983a8"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-04-240.png",
+      "bytes": 6771,
+      "sha256": "5a36aa9f67bc57adf30b9e4cd4555bd7464e5f32ae1e7e7e59a6270a5e8a81b5"
+    }
+  ]
+}

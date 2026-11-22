@@ -1,0 +1,39 @@
+{
+  "status": "SHA256_MATCH_4_OF_4",
+  "folder": "https://drive.google.com/drive/folders/15PPF7K2OgiXB-It5v6Zpj3Zx62qJZxQ9",
+  "revision": "v4",
+  "files": [
+    {
+      "label": "ZIP",
+      "id": "1JN01XOjbbtjNgx_ovS1k9BtyM2a9E0yU",
+      "url": "https://drive.google.com/file/d/1JN01XOjbbtjNgx_ovS1k9BtyM2a9E0yU/view?usp=drivesdk",
+      "bytes": 2409351,
+      "sha256": "7a656ff0cd9191f89948adf3c9ce8fb767613920a0657da49a90605017a57058",
+      "match": true
+    },
+    {
+      "label": "HTML",
+      "id": "1-YdLEYXzemFuo-rLlH5XnBbUfd6vALcD",
+      "url": "https://drive.google.com/file/d/1-YdLEYXzemFuo-rLlH5XnBbUfd6vALcD/view?usp=drivesdk",
+      "bytes": 1390035,
+      "sha256": "c9da9996372def0c31b0fbb899973197c83563663da431f9ff205ea7284b144d",
+      "match": true
+    },
+    {
+      "label": "PNG",
+      "id": "14iiDR2nYrrVuGvYSZixvoVssjtR81mzM",
+      "url": "https://drive.google.com/file/d/14iiDR2nYrrVuGvYSZixvoVssjtR81mzM/view?usp=drivesdk",
+      "bytes": 473220,
+      "sha256": "9036130339c6cf2c1560d54b8226c28a07b339e0a302c8f9b689b15cb11b0084",
+      "match": true
+    },
+    {
+      "label": "check",
+      "id": "1ky_XreAeI7jOf_mvs5Y3kxR4miGgZXm6",
+      "url": "https://drive.google.com/file/d/1ky_XreAeI7jOf_mvs5Y3kxR4miGgZXm6/view?usp=drivesdk",
+      "bytes": 7610,
+      "sha256": "c2301411256c3fcaa613f11cca18d8eb1ed05a6012ccb06998abb9395beb3982",
+      "match": true
+    }
+  ]
+}

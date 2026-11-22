@@ -1,0 +1,11 @@
+# H2 current Root disposition
+
+Canonical head: `review/p3-desktop-final-20261027`; base: current default `migration/podcast-standalone-20261007`. Preserve local R2 original head. The original stack plan in ci-native-trial-plan.md is historical and superseded by this disposition plus triad/h2-default-integration-plan-review/report.md.
+
+Original Pi ADOPT_WITH_MODIFICATIONS: first combine D+84 with source/closure review, then accepted exact K/P/Raw/B/mailbox/selectors/manifest/docs/Skill; one final tree T, actual required4 plus native H2. H1 already1/1 complete; H2 NOT_RUN. No native push matching branch, but all repo triggers still need fresh readback; head/base/PR merge M/checkout/tree are distinct fields. Do not reopen/dispatch/rerun to fill missing runs. Old13 ancestor PR promises are carried;7 nonancestor PRs do not get closed automatically.
+
+Mechanical merge e90fc6 remains UNACCEPTED, only one test import conflict. Actual bounded Cloud `task_e_6adfbeda6c548323a3e6cade80c97825`, seed7f5c6568508aebe3e32d616a0835111ee9ec6dec, input65d1b9d211c493d636b470ab85f3d5af86b3df62, parent86f5b44da6cd9a961e262dac063ee0018fa73f32 (parents84+D). Owner only ep62-reselection.test header; remaining25 auto merged paths and seven pins/M1 still require independent semantic/closure review, not auto acceptance. H1 native exact4 separately selected later.
+
+Ready/promotion remains blocked on accepted source, sameT CI/cleanup and original staging/native install/release/restore. Normal FF is not exact D CAS; promotion mechanism must explicitly prove expected base and head atomically or report no such guarantee. No promotion has been performed. Default push required4 is a separate readback after any eventual promotion; no episode publication is authorized by this document.
+
+Candidate promotion design for later review only: prove D ancestor of H2 with exact objects, then a single explicit refspec with `--force-with-lease=refs/heads/<default>:<D>`; actual transition would be fast forward, explicit expected ref supplies CAS. No force reset/history rewrite, no implicit tracking-ref lease, no bypass of branch rules. Official Git manual source: https://git-scm.com/docs/git-push#Documentation/git-push.txt---force-with-leaseltrefnamegtltexpectgt . Not yet a command approval/execution and must be re-reviewed with concrete H2/D/tree/policy.
