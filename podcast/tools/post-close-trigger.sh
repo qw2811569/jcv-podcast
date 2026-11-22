@@ -59,6 +59,11 @@ COMMAND_LOG_START=1
 RUN_RECEIPT="$RUNS_DIR/$RUN_ID.json"
 LATEST_RECEIPT="$LOG_DIR/latest.json"
 NODE_BIN="${1:-/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node}"
+CALENDAR_CONTEXT_ARGS=("${@:2}")
+BOUND_WITNESS_WRITER=0
+if [ "${#CALENDAR_CONTEXT_ARGS[@]}" -gt 0 ]; then
+  BOUND_WITNESS_WRITER=1
+fi
 # Linux 暫時運行：沒給參數時改用 PODCAST_NODE_BIN 或 PATH 上的絕對 node；找不到就留原值，
 # 交給下面 NODE_RUNTIME_MISSING 寫終端回執（不在這裡提早離開，回執才會有）。
 # PATH 在 Linux 補上 Node 目錄與 ~/.local/bin（codex／npx），主機原本 PATH 保留在後面。
@@ -82,7 +87,7 @@ log_stamp() {
   date '+%Y-%m-%d(%a) %H:%M:%S %Z'
 }
 
-write_witness() {
+write_witness_legacy() {
   PODCAST_WITNESS_STATUS="$1" \
   PODCAST_WITNESS_PHASE="$2" \
   PODCAST_WITNESS_EXIT="$3" \
@@ -120,6 +125,34 @@ witness = {
     "strategy_evaluation_exit_code": int(os.environ["PODCAST_WITNESS_EVALUATION_EXIT"]),
     "message": os.environ["PODCAST_WITNESS_MESSAGE"],
     "log_path": os.environ["PODCAST_WITNESS_LOG"],
+}
+
+# Bound execution keeps JSON construction outside the K leaf.  The Node callee reads the
+# complete raw payload before validation and owns every fixed publication/sidecar pair.
+write_witness() {
+  if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
+    write_witness_legacy "$@"
+    return $?
+  fi
+  local status="$1" phase="$2" exit_code="$3" message="$4" alert="$5" payload
+  payload="$(PODCAST_WITNESS_STATUS="$status" PODCAST_WITNESS_PHASE="$phase" PODCAST_WITNESS_EXIT="$exit_code" PODCAST_WITNESS_MESSAGE="$message" \
+    PODCAST_WITNESS_RUN_ID="$RUN_ID" PODCAST_WITNESS_STARTED_AT="$STARTED_AT" PODCAST_WITNESS_NODE_BIN="$NODE_BIN" \
+    PODCAST_WITNESS_NODE_VERSION="$NODE_VERSION" PODCAST_WITNESS_RECORDING_EXIT="$RECORDING_RC" PODCAST_WITNESS_RELEASE_EXIT="$RELEASE_RC" \
+    PODCAST_WITNESS_EVALUATION_EXIT="$EVALUATION_RC" PODCAST_WITNESS_LOG="$LOG" /usr/bin/python3 - <<'PY'
+import json, os
+from datetime import datetime, timezone
+print(json.dumps({
+ "schema_version":"post-close-operational-witness/v1","run_id":os.environ["PODCAST_WITNESS_RUN_ID"],
+ "started_at":os.environ["PODCAST_WITNESS_STARTED_AT"],"updated_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+ "status":os.environ["PODCAST_WITNESS_STATUS"],"phase":os.environ["PODCAST_WITNESS_PHASE"],"exit_code":int(os.environ["PODCAST_WITNESS_EXIT"]),
+ "episode":"auto","node_path":os.environ["PODCAST_WITNESS_NODE_BIN"],"node_version":os.environ["PODCAST_WITNESS_NODE_VERSION"],
+ "recording_lane_exit_code":int(os.environ["PODCAST_WITNESS_RECORDING_EXIT"]),"release_lane_exit_code":int(os.environ["PODCAST_WITNESS_RELEASE_EXIT"]),
+ "strategy_evaluation_exit_code":int(os.environ["PODCAST_WITNESS_EVALUATION_EXIT"]),"message":os.environ["PODCAST_WITNESS_MESSAGE"],"log_path":os.environ["PODCAST_WITNESS_LOG"]
+},ensure_ascii=False,indent=2))
+PY
+)" || return $?
+  printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
+    --write-witness post-close --alert "$alert" "${CALENDAR_CONTEXT_ARGS[@]}"
 }
 
 def atomic_write(target, payload):
@@ -225,7 +258,9 @@ RETRY_ACTION_PY
       fi
       ;;
   esac
-  write_witness "$status" "$phase" "$exit_code" "$message" 1 || true
+  write_witness "$status" "$phase" "$exit_code" "$message" 1
+  local writer_rc=$?
+  if [ "$BOUND_WITNESS_WRITER" -eq 1 ] && [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
   emit_alert "$message"
   exit "$exit_code"
 }
@@ -233,14 +268,16 @@ RETRY_ACTION_PY
 defer_run() {
   local phase="$1"
   local message="$2"
-  write_witness "DEFERRED" "$phase" 0 "$message" 0 || true
+  write_witness "DEFERRED" "$phase" 0 "$message" 0
+  local writer_rc=$?
+  if [ "$BOUND_WITNESS_WRITER" -eq 1 ] && [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
   echo "$(log_stamp) DEFERRED $message" >> "$LOG"
   exit 0
 }
 
 # T-1 lane 專用收據。**刻意不寫 `.tmp/post-close/latest.json`**：那份 witness 代表
 # 「播出日盤後原料就緒」，T-1 還沒到那一天，寫進去就是拿前一天的東西冒充當天。
-write_preclose_receipt() {
+write_preclose_receipt_legacy() {
   /usr/bin/python3 - \
     "$LOG_DIR/preclose-latest.json" "$ACTIVE_EPISODE" "$1" "$2" "$RUN_ID" "$TODAY" "$3" <<'PRECLOSE_RECEIPT_PY'
 import json
@@ -264,6 +301,27 @@ receipt = {
     "collect_exit_code": None if skipped else collect_rc, "check_exit_code": check_rc,
     "artifact_path": f"{sys.argv[2]}/editorial-intake.preclose.json",
     "post_close_witness_written": False,
+}
+
+write_preclose_receipt() {
+  if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
+    write_preclose_receipt_legacy "$@"
+    return $?
+  fi
+  local collect_rc="$1" check_rc="$2" disposition="$3" payload
+  payload="$(/usr/bin/python3 - "$ACTIVE_EPISODE" "$collect_rc" "$check_rc" "$RUN_ID" "$TODAY" "$disposition" <<'PY'
+import json, sys
+from datetime import datetime, timezone
+episode, collect, check, run_id, today, disposition=sys.argv[1:]
+skipped=disposition=="skipped-existing"
+print(json.dumps({"schema_version":"post-close-preclose-lane/v1","episode":episode,"run_id":run_id,"ran_on":today,
+ "checked_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),"status":"PRECLOSE_READY" if (skipped or int(collect)==0) and int(check)==0 else "BLOCKED",
+ "collect_disposition":disposition,"collect_exit_code":None if skipped else int(collect),"check_exit_code":int(check),
+ "artifact_path":f"{episode}/editorial-intake.preclose.json","post_close_witness_written":False},ensure_ascii=False,indent=2))
+PY
+)" || return $?
+  printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
+    --write-witness preclose --alert 0 "${CALENDAR_CONTEXT_ARGS[@]}"
 }
 temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
 temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")

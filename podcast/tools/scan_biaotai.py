@@ -5910,6 +5910,14 @@ def parse_args() -> argparse.Namespace:
         help="官方 JSON cache 目錄",
     )
     parser.add_argument(
+        "--owned-stage",
+        type=Path,
+        help=(
+            "calendar-bound runner 專用 private stage；提供時所有 scanner writes "
+            "（scan、history、policy ledger、official cache）均限制在此目錄"
+        ),
+    )
+    parser.add_argument(
         "--company-profile-replay",
         type=Path,
         help=(
@@ -5936,6 +5944,25 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if args.owned_stage is not None:
+        stage = args.owned_stage.resolve()
+        stage.mkdir(parents=True, exist_ok=True)
+        if stage.is_symlink() or not stage.is_dir():
+            raise DataAbort("--owned-stage 必須是實體目錄")
+        args.output_dir = stage / "output"
+        args.history = stage / "biaotai-history.json"
+        args.policy_ledger = stage / "biaotai-policy-ledger.jsonl"
+        args.cache_dir = stage / "cache"
+        # Inputs remain the caller-pinned canonical view.  Seed mutable state
+        # into the private stage once; the scanner never writes the originals.
+        source_history = Path(__file__).resolve().with_name("biaotai-history.json")
+        source_ledger = Path(__file__).resolve().with_name("biaotai-policy-ledger.jsonl")
+        if not args.history.exists() and source_history.exists():
+            args.history.parent.mkdir(parents=True, exist_ok=True)
+            args.history.write_bytes(source_history.read_bytes())
+        if not args.policy_ledger.exists() and source_ledger.exists():
+            args.policy_ledger.parent.mkdir(parents=True, exist_ok=True)
+            args.policy_ledger.write_bytes(source_ledger.read_bytes())
     if args.episode <= 0:
         raise DataAbort("episode 必須是正整數")
     if (args.company_profile_replay is None) != (

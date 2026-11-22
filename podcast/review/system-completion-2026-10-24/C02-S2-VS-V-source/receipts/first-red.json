@@ -1,0 +1,20 @@
+{
+  "status": "FIRST_RED",
+  "cause": {
+    "name": "Error",
+    "message": "PODCAST_WORKSPACE_ROOT_UNSET",
+    "source": "podcast/tools/lib/workspace-roots.mjs:23:21"
+  },
+  "partial": {
+    "tests": 22,
+    "pass": 21,
+    "fail": 1,
+    "strategy_suite_tests_passed": 21
+  },
+  "missing": [
+    "run-research-mainline-job.test.mjs cases did not load",
+    "normal ep68 v4 payload/B/G/companion/checker/journal/index receipts",
+    "F31/F32/F33 same-caller and two-process drift receipts"
+  ],
+  "action": "Stopped without source/expected/fixture/helper changes or rerun, per first-RED rule."
+}

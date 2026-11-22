@@ -36,6 +36,7 @@ import {
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { readCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
 
 const USAGE = `Usage:
   node podcast/tools/check-research-mainline-strategy.mjs <episode>
@@ -239,7 +240,13 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
         label: `${entry.episode} issuance.policy_ref`,
       })
       const calendar = loadResearchMainlineCalendarForIssuance({ podcastDir, issuance: loaded.value })
-      issuance = validateResearchMainlineIssuance(loaded.value, { policy: issuancePolicy, calendar })
+      let calendarSource = null
+      if (loaded.value.calendar_source) {
+        const handle = readCalendarSourceBinding({ podcastDir, bindingRef: loaded.value.calendar_source.binding_ref,
+          episode: entry.episode })
+        calendarSource = { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation }
+      }
+      issuance = validateResearchMainlineIssuance(loaded.value, { policy: issuancePolicy, calendar, calendarSource })
       if (effective.authority && Date.parse(issuance.issued_at) <= Date.parse(effective.authority.recorded_at)) {
         fail(`${entry.episode} issuance 早於 ${effective.ref.version} 授權登錄時間；amendment 只能向後生效`)
       }

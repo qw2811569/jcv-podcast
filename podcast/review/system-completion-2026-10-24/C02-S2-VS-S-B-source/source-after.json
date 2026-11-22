@@ -1,0 +1,63 @@
+{
+  "schema": "s-b-source-after/v1",
+  "files": [
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "bytes": 54081,
+      "sha256": "1acb29937564f4eccd61fd8ab1954b70b819f6820fc6103dcbf66c25ddd12850"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 320104,
+      "sha256": "efb94f8e6e40737143cc93b1e103880b82c0ab53d94b14baf2160efa4f099f46"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 13911,
+      "sha256": "05548f98ac235dec5add43feb1d5db697192965100cb8d317b225a9d7c118799"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "bytes": 9996,
+      "sha256": "4b50e181b43cfdee913915ff235a12b5de99259914ce52e7b2017b742a31aa37"
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "bytes": 84462,
+      "sha256": "4c4c3764910e356934d4709123a79b6311e0690a78d6fc54c3ce66e373b0b3c1"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "bytes": 7995,
+      "sha256": "cc848f5861d6bb1c4a6b9b53a44b62c2d626c71daf406a585cdc9c445edc6d97"
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "bytes": 8882,
+      "sha256": "2119db62195f72b04a65001748e851e87e06e2996b5f45c5a1827c0eb4843680"
+    }
+  ],
+  "executed_equals_delivery": true,
+  "readonly_inputs": [
+    {
+      "path": "podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637"
+    }
+  ]
+}

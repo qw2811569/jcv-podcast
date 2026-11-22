@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
 import { freezeRaw } from './lib/market-fetch.mjs'
+import { readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 import {
   assertLateStartWindow,
   buildLateStartIntake,
@@ -25,6 +27,7 @@ const THIS_FILE = fileURLToPath(import.meta.url)
 const PODCAST_DIR = path.resolve(path.dirname(THIS_FILE), '..')
 const MOPS_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
 const MOPS_REFERER = 'https://mopsov.twse.com.tw/mops/web/t100sb02_1'
+let ACTIVE_CALENDAR_HANDLE = null
 
 function usage() {
   return [
@@ -39,7 +42,7 @@ function usage() {
 
 function parseArgs(argv) {
   const options = { podcastDir: PODCAST_DIR }
-  const valueFlags = new Set(['--episode', '--phase', '--week', '--baseline', '--podcast-dir'])
+  const valueFlags = new Set(['--episode', '--phase', '--week', '--baseline', '--podcast-dir', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     if (!valueFlags.has(flag) || !argv[index + 1]) throw new Error(usage())
@@ -49,8 +52,14 @@ function parseArgs(argv) {
     if (flag === '--week') options.week = value
     if (flag === '--baseline') options.baseline = value
     if (flag === '--podcast-dir') options.podcastDir = path.resolve(value)
+    if (flag === '--podcast-root') options.sourceRoot = path.resolve(value)
+    if (flag === '--calendar-source-episode') options.sourceEpisode = value
+    if (flag === '--selection-date') options.sourceDate = value
+    if (flag === '--calendar-source-json') options.sourceJson = value
   }
   if (!options.episodeArg || !['preclose', 'postclose', 'late-start'].includes(options.phase)) throw new Error(usage())
+  const context = [options.sourceRoot, options.sourceEpisode, options.sourceDate, options.sourceJson]
+  if (context.some(Boolean) && !context.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(options.week ?? ''))) throw new Error(`--week 不合法\n${usage()}`)
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(options.baseline ?? ''))) throw new Error(`--baseline 不合法\n${usage()}`)
   return options
@@ -359,6 +368,14 @@ export function recoverPreparedCommit({ episodeDir, phase, output, finalSources 
   return 'recovered'
 }
 
+function writeCalendarCompanion(output) {
+  if (!ACTIVE_CALENDAR_HANDLE) return
+  const raw = fs.readFileSync(output)
+  const artifact = { path: relativePosix(ACTIVE_CALENDAR_ROOT, output), bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') }
+  const companion = { contract: 'calendar-source-companion/v1', artifact_ref: artifact, binding_ref: ACTIVE_CALENDAR_HANDLE.binding_ref, episode: ACTIVE_CALENDAR_HANDLE.data.B.episode, date: ACTIVE_CALENDAR_HANDLE.data.B.selection_date, purpose: ACTIVE_CALENDAR_HANDLE.data.B.purpose, generations: { view_generation: ACTIVE_CALENDAR_HANDLE.view_generation } }
+  fs.writeFileSync(`${output}.calendar-source.json`, `${JSON.stringify(companion, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+}
+
 export function commitPreparedSnapshot({ output, finalSources, stageDir, payload }) {
   const prepared = prepareSnapshotCommit({ output, stageDir, payload })
   try {
@@ -368,6 +385,7 @@ export function commitPreparedSnapshot({ output, finalSources, stageDir, payload
     throw error
   }
   publishPreparedCommit({ prepared, output })
+  writeCalendarCompanion(output)
   return output
 }
 
@@ -376,7 +394,7 @@ async function collectPreclose({ podcastDir, contract, week, baseline }) {
   const output = path.join(episodeDir, 'editorial-intake.preclose.json')
   const finalSources = path.join(episodeDir, 'editorial-intake-sources', 'preclose')
   fs.mkdirSync(episodeDir, { recursive: true })
-  const existing = recoverPreparedCommit({ episodeDir, phase: 'preclose', output, finalSources })
+  const existing = guardedCalendarEffect(() => recoverPreparedCommit({ episodeDir, phase: 'preclose', output, finalSources }))
   if (existing === 'complete') {
     console.log(`ALREADY_EXISTS ${relativePosix(podcastDir, output)}`)
     return output
@@ -452,7 +470,7 @@ async function collectPreclose({ podcastDir, contract, week, baseline }) {
     }),
     priorContext: priorContextReceipts({ podcastDir, contract }),
   })
-  commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload })
+  guardedCalendarEffect(() => commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload }))
   console.log(`PRE_CLOSE_INTAKE_READY ${relativePosix(podcastDir, output)} candidates=${payload.coverage.candidate_union_count}`)
   return output
 }
@@ -463,7 +481,7 @@ async function collectPostclose({ podcastDir, contract, week, baseline }) {
   const output = path.join(episodeDir, 'editorial-intake.postclose-delta.json')
   if (!fs.existsSync(preclosePath)) throw new Error('缺 editorial-intake.preclose.json；不得用盤後資料冒充盤前候選底')
   const finalSources = path.join(episodeDir, 'editorial-intake-sources', 'postclose')
-  const existing = recoverPreparedCommit({ episodeDir, phase: 'postclose', output, finalSources })
+  const existing = guardedCalendarEffect(() => recoverPreparedCommit({ episodeDir, phase: 'postclose', output, finalSources }))
   if (existing === 'complete') {
     console.log(`ALREADY_EXISTS ${relativePosix(podcastDir, output)}`)
     return output
@@ -532,7 +550,7 @@ async function collectPostclose({ podcastDir, contract, week, baseline }) {
     currentConferenceEvents: currentEvents,
     currentConferenceReceipts: rewriteReceiptPaths(stageMopsReceipts, stage, finalSources, podcastDir),
   })
-  commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload })
+  guardedCalendarEffect(() => commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload }))
   console.log(`POST_CLOSE_DELTA_READY ${relativePosix(podcastDir, output)} rechecks=${payload.required_rechecks.length}`)
   return output
 }
@@ -558,7 +576,7 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
   assertLateStartWindow({ airDate, capturedAt: taipeiTimestamp() })
 
   fs.mkdirSync(episodeDir, { recursive: true })
-  const existing = recoverPreparedCommit({ episodeDir, phase: 'late-start', output, finalSources })
+  const existing = guardedCalendarEffect(() => recoverPreparedCommit({ episodeDir, phase: 'late-start', output, finalSources }))
   if (existing === 'complete') {
     console.log(`ALREADY_EXISTS ${relativePosix(podcastDir, output)}`)
     return output
@@ -646,7 +664,7 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
     }),
     priorContext: priorContextReceipts({ podcastDir, contract }),
   })
-  commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload })
+  guardedCalendarEffect(() => commitPreparedSnapshot({ output, finalSources, stageDir: stage, payload }))
   console.log(
     `LATE_START_INTAKE_READY ${relativePosix(podcastDir, output)}`
     + ` candidates=${payload.coverage.candidate_union_count}`
@@ -655,8 +673,26 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
   return output
 }
 
+function guardedCalendarEffect(effect) {
+  return ACTIVE_CALENDAR_HANDLE
+    ? consumeCalendarSourceBindingLeaf({ podcastDir: ACTIVE_CALENDAR_ROOT, handle: ACTIVE_CALENDAR_HANDLE, effect })
+    : effect()
+}
+let ACTIVE_CALENDAR_ROOT = null
+
 export async function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv)
+  if (options.sourceJson) {
+    if (fs.realpathSync(options.sourceRoot) !== fs.realpathSync(options.podcastDir)) throw new Error('CALENDAR_SOURCE_ROOT_MISMATCH')
+    let descriptor
+    try { descriptor = JSON.parse(options.sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+    if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation') throw new Error('CALENDAR_SOURCE_JSON_INVALID')
+    const resolved = loadEpisodeContract({ podcastDir: options.podcastDir, episodeArg: options.episodeArg })
+    if (resolved.episodeArg !== options.sourceEpisode) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+    ACTIVE_CALENDAR_ROOT = fs.realpathSync(options.podcastDir)
+    ACTIVE_CALENDAR_HANDLE = readCalendarSourceBinding({ podcastDir: ACTIVE_CALENDAR_ROOT, bindingRef: descriptor.binding_ref, episode: options.sourceEpisode })
+    if (ACTIVE_CALENDAR_HANDLE.profile !== descriptor.profile || ACTIVE_CALENDAR_HANDLE.view_generation !== descriptor.view_generation || ACTIVE_CALENDAR_HANDLE.data.B.selection_date !== options.sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+  }
   dateLabel(options.week)
   dateLabel(options.baseline)
   const contract = loadEpisodeContract({

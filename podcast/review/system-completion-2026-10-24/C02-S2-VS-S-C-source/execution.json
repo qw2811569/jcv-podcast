@@ -1,0 +1,40 @@
+{
+  "schema": "s-c-focused-execution/v1",
+  "runner_pid": 5953,
+  "test_process_pid": 6029,
+  "argv": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs"
+  ],
+  "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+  "version": "v22.22.2",
+  "cwd": "/workspace/jcv-podcast",
+  "utc_start": "2026-10-24T12:58:08Z",
+  "utc_end": "2026-10-24T12:58:24Z",
+  "start_ns": "1792846688666927326",
+  "end_ns": "1792846704550284116",
+  "elapsed_ns": "15883356790",
+  "exit_code": 1,
+  "timeout": null,
+  "cleanup_action": "Popen communicate completed; node:test owns fixture cleanup",
+  "stdout_bytes": 136390,
+  "stderr_bytes": 0,
+  "footer": [
+    "    Test.run (node:internal/test_runner/test:1101:12)",
+    "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "  ...",
+    "1..117",
+    "# tests 117",
+    "# suites 0",
+    "# pass 17",
+    "# fail 100",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 15682.179459"
+  ]
+}
