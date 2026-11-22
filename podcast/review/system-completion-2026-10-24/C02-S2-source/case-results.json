@@ -1,0 +1,13 @@
+{
+  "schema": "c02-s2-source-case-results/v1",
+  "runtime": "node v22.22.0",
+  "summary": {"tests": 6, "pass": 6, "fail": 0},
+  "cases": [
+    {"name":"C02-S2-unbranded binding reaches no protected effect","status":"PASS","next_effect":0},
+    {"name":"C02-S2-forward source rejects G-null before reading any financial input","status":"PASS","next_effect":0},
+    {"name":"C02-S2-canonical calendar objects hash independent of insertion order","status":"PASS"},
+    {"name":"C02-S2-microsecond availability is not rounded down to milliseconds","status":"PASS"},
+    {"name":"C02-S2-runChild invokes startGuard at actual spawn","status":"PASS","next_effect":1},
+    {"name":"C02-S2-runChild refuses a guard that does not initiate","status":"PASS","next_effect":0}
+  ]
+}
