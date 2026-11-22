@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { runResearchMainlineJob, inspectResearchMainlineJob, commitIssuance,
   parseDecisionSignatures } from './lib/research-mainline-job.mjs'
 import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
-import { main } from './run-research-mainline-job.mjs'
+import { main, parseArgs } from './run-research-mainline-job.mjs'
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
 
 // Fixtures copy real bytes (real files, not symlinks: Node would realpath back
@@ -23,6 +23,19 @@ test('選股 writer 不載入圖卡 producer；圖卡改壞不得讓研究主線
   const source = fs.readFileSync(path.join(import.meta.dirname, 'run-research-mainline-job.mjs'), 'utf8')
   assert.match(source, /from '\.\/lib\/run-child\.mjs'/u)
   assert.doesNotMatch(source, /from '\.\/run-podcast-card-job\.mjs'/u)
+})
+
+test('v4 calendar source CLI transport is closed and all-or-nothing', () => {
+  const descriptor = { profile: 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1',
+    binding_ref: { path: 'data/calendar-source-bindings/ep68/binding.json', bytes: 1, sha256: 'a'.repeat(64) },
+    view_generation: 'b'.repeat(64) }
+  const parsed = parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
+    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
+    '--calendar-source-json', JSON.stringify(descriptor)])
+  assert.deepEqual(parsed.calendarSource, descriptor)
+  assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', JSON.stringify(descriptor)]),
+    /requires all four flags/u)
+  assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', '{']), /must be JSON/u)
 })
 
 function tree(t) {

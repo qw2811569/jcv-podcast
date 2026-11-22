@@ -1,0 +1,51 @@
+{
+  "schema": "v-source-effects-census/v1",
+  "status": "FIRST_RED_STOPPED",
+  "ports": [
+    {
+      "id": "F31",
+      "effects": [
+        "stage-state writes",
+        "attempt reservation",
+        "post-await adoption"
+      ],
+      "guard": "fresh private K2 handle before protected start/adoption",
+      "normal": "covered by focused existing public-job cases; v4 full normal depends on unaccepted K2 fixture",
+      "negative": "focused cases decide actual result"
+    },
+    {
+      "id": "F32",
+      "effects": [
+        "runChild actual spawn and synchronous onSpawn bookkeeping"
+      ],
+      "guard": "consumeCalendarSourceBindingLeaf startGuard forwarded by launcher",
+      "normal": "actual OS behavior remains in readonly K3 tests/input",
+      "negative": "K3 typed cleanup/source errors rethrown"
+    },
+    {
+      "id": "F33",
+      "effects": [
+        "journal PREPARED",
+        "issuance wx",
+        "index atomic",
+        "WRITTEN",
+        "checker/readback",
+        "COMMITTED"
+      ],
+      "guard": "settlement outer then K2 source leaf",
+      "normal": "full checker reads v4 own binding",
+      "negative": "typed source failure rethrown before business rollback"
+    }
+  ],
+  "actual_run": {
+    "exit_code": 1,
+    "tests": 22,
+    "pass": 21,
+    "fail": 1,
+    "first_red": "PODCAST_WORKSPACE_ROOT_UNSET during run-research-mainline-job.test.mjs module initialization",
+    "actual_product_effects": 0,
+    "next_mutation_count_after_red": 0,
+    "normal_ep68_executed": false,
+    "os_drift_cases_executed": false
+  }
+}

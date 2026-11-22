@@ -1,0 +1,12 @@
+{
+  "schema": "s-c-effects-census/v1",
+  "source_frozen_before_run": true,
+  "effects": [
+    {"mode":"post-close","targets":[".tmp/post-close/runs/<run_id>.json",".tmp/post-close/latest.json",".tmp/post-close/alerts/<run_id>.json when alert=1"],"guard":"K2 private handle + final consume leaf","next_mutation_on_source_error":0},
+    {"mode":"preclose","targets":[".tmp/post-close/preclose-latest.json"],"guard":"closed11 + K2 private handle + final consume leaf","post_close_witness_written":false},
+    {"mode":"legacy-unbound","targets":"original targets","guard":"only when no context args were supplied","delta":"preserved"},
+    {"mode":"raw-first-consumed","targets":[],"guard":"classification remains before baseline/collector/writer","delta":"preserved"}
+  ],
+  "integration_pending":["A/B bound child ports","V normal financial subject","all production phase/catch/resume actual receipts"],
+  "claims":"Cases not executed are not marked PASS. The focused test raw output is authoritative."
+}

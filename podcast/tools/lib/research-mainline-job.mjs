@@ -15,6 +15,7 @@ import {
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V2,
   RESEARCH_MAINLINE_POLICY_CONTRACT_V3,
   RESEARCH_MAINLINE_STRATEGY_ID,
@@ -31,6 +32,7 @@ import {
   loadResearchMainlinePolicyLineage,
 } from './research-mainline-lineage.mjs'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
+import { CalendarSourceBindingError, consumeCalendarSourceBindingLeaf, refreshCalendarSourceBinding } from './calendar-source-binding.mjs'
 
 export const JOB_STATE_CONTRACT = 'research-mainline-job-state-v0'
 // Runner-local draft contract. It re-uses the issuance `calls` schema verbatim;
@@ -522,7 +524,7 @@ export function buildIssuance(ctx, inputs, { issuedAt, placeholders = false, mut
   ]
   if (v2 && sourceRefs.at(-1).sha256 !== calendar.sha256) throw new Error('calendar bytes changed after gate')
   return {
-    contract_version: v3 ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
+    contract_version: ctx.calendarSourceHandle ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 : v3 ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
       : v2 ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2 : RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
     strategy_id: RESEARCH_MAINLINE_STRATEGY_ID,
     episode,
@@ -539,6 +541,11 @@ export function buildIssuance(ctx, inputs, { issuedAt, placeholders = false, mut
       : { entry_date: window.entry_date, entry_timing: 'MONDAY_OPEN', friday_close_entry_allowed: false },
     calls: inputs.proposal.calls,
     source_refs: sourceRefs,
+    ...(ctx.calendarSourceHandle ? { calendar_source: {
+      profile: ctx.calendarSourceHandle.profile,
+      binding_ref: ctx.calendarSourceHandle.binding_ref,
+      view_generation: ctx.calendarSourceHandle.view_generation,
+    } } : {}),
   }
 }
 
@@ -609,7 +616,7 @@ function stageBrief({ stage, ctx, paths, proposalSha, workspaceRoot, revisionPri
 
 export async function runResearchMainlineJob({
   podcastDir, episode, now = () => new Date(), modelRunner, workspaceRoot, write = true,
-  checker = checkResearchMainlineStrategyState, owner = `${process.pid}`,
+  checker = checkResearchMainlineStrategyState, owner = `${process.pid}`, calendarSourceHandle = null,
 }) {
   if (!episode) throw new Error('writer mode requires explicit --episode ep<N>')
   if (typeof modelRunner !== 'function') throw new Error('modelRunner required')
@@ -622,6 +629,12 @@ export async function runResearchMainlineJob({
       next_action: `指定 ${episode} 與 registry active=${ctx.registry.active_episode ?? 'none'} 不同；不寫非當集決策` }
   }
   ctx.sequence = gate.sequence
+  ctx.calendarSourceHandle = calendarSourceHandle
+  if (calendarSourceHandle) {
+    const fresh = refreshCalendarSourceBinding({ podcastDir: ctx.root, handle: calendarSourceHandle })
+    if (fresh.data.registry_identity.episode !== episode || fresh.data.B.selection_date !== ctx.row.air_date || fresh.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source binding does not match mainline target')
+    ctx.calendarSourceHandle = fresh
+  }
   const { root, paths } = ctx
 
   fs.mkdirSync(contained(root, paths.dir), { recursive: true })
@@ -756,8 +769,11 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     try {
       run = await modelRunner({ stage, party: STAGES[stage].party, briefPath, cwd: workspaceRoot,
         logPath: path.join(briefDir, `${stage}-${attemptNo}.log`),
+        startGuard: ctx.calendarSourceHandle ? start => consumeCalendarSourceBindingLeaf({ podcastDir: root,
+          handle: ctx.calendarSourceHandle, effect: fresh => { ctx.calendarSourceHandle = fresh; return start() } }) : null,
         onSpawn: ({ pgid }) => { attempt.pgid = pgid; writeState(root, paths, state) } })
     } catch (error) {
+      if (error instanceof CalendarSourceBindingError || error?.name === 'ChildStartCleanupIncompleteError') throw error
       run = { code: 'RUNNER_ERROR', error: error.message }
     }
     attempt.finished_at = clock().toISOString()
@@ -902,7 +918,8 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   let issuance, issuanceRaw, updatedIndexRaw
   try {
     issuance = buildIssuance(ctx, inputs, { issuedAt: local.iso, mutualRel })
-    validateResearchMainlineIssuance(issuance, { policy: ctx.effective.policy, calendar: ctx.calendar })
+    validateResearchMainlineIssuance(issuance, { policy: ctx.effective.policy, calendar: ctx.calendar,
+      calendarSource: issuance.calendar_source ?? null })
     validateResearchMainlineCandidateUniverse(inputs.universe, { issuance })
     issuanceRaw = jsonBytes(issuance)
     const updated = structuredClone(ctx.index)
@@ -912,6 +929,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     validateResearchMainlineIndex(updated)
     updatedIndexRaw = jsonBytes(updated)
   } catch (error) {
+    if (error instanceof CalendarSourceBindingError) throw error
     return stop('ISSUANCE_INVALID', { next_action: `既有 validator 拒絕：${error.message}` })
   }
 
@@ -949,7 +967,7 @@ export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clo
   }
   let wroteIssuance = false
   let wroteIndex = false
-  try {
+  const commitEffect = () => {
     if (!fs.readFileSync(indexPath).equals(ctx.indexRaw) || fs.existsSync(issuancePath)) {
       return { status: 'SOURCE_DRIFT', next_action: 'index 或 issuance 在準備期間被改；不寫' }
     }
@@ -972,6 +990,12 @@ export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clo
     atomicWrite(journalPath, jsonBytes(journal))
     return { status: 'ISSUED', issuance_ref: { path: paths.issuance, sha256: sha(issuanceRaw) },
       index_sha256: sha(updatedIndexRaw), next_action: '已凍結；等開獎集 settle-research-mainline 結算' }
+  }
+  try {
+    return ctx.calendarSourceHandle
+      ? consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: ctx.calendarSourceHandle,
+        effect: fresh => { ctx.calendarSourceHandle = fresh; return commitEffect() } })
+      : commitEffect()
   } catch (error) {
     // Undo only bytes we wrote ourselves; anything else stays for a human.
     const notes = []

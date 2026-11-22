@@ -10,6 +10,7 @@ export const RESEARCH_MAINLINE_POLICY_CONTRACT_V3 = 'research-mainline-shadow-po
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT = 'research-mainline-shadow-issuance-v1'
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2 = 'research-mainline-shadow-issuance-v2'
 export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3 = 'research-mainline-shadow-issuance-v3'
+export const RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 = 'research-mainline-shadow-issuance-v4'
 export const RESEARCH_MAINLINE_AMENDMENT_AUTHORITY_CONTRACT = 'research-mainline-policy-amendment-authority-v1'
 export const RESEARCH_MAINLINE_UNIVERSE_CONTRACT = 'research-mainline-candidate-universe-v1'
 export const RESEARCH_MAINLINE_INDEX_CONTRACT = 'research-mainline-shadow-index-v1'
@@ -1002,7 +1003,8 @@ function validateCashCall(call, label) {
   return call
 }
 
-export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null } = {}) {
+export function validateResearchMainlineIssuance(issuance, { policy = null, calendar = null, calendarSource = null } = {}) {
+  const v4 = issuance?.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4
   exactKeys(issuance, [
     'contract_version',
     'strategy_id',
@@ -1017,12 +1019,17 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
     'execution',
     'calls',
     'source_refs',
+    ...(v4 ? ['calendar_source'] : []),
   ], 'issuance')
-  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3].includes(issuance.contract_version)) {
-    fail('issuance.contract_version 必須是已知的 v1/v2/v3')
+  if (![RESEARCH_MAINLINE_ISSUANCE_CONTRACT, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance.contract_version)) {
+    fail('issuance.contract_version 必須是已知的 v1/v2/v3/v4')
   }
   const firstTradingDay = issuance.contract_version !== RESEARCH_MAINLINE_ISSUANCE_CONTRACT
-  const lastTradingDayExit = issuance.contract_version === RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
+  const lastTradingDayExit = [RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3, RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4].includes(issuance.contract_version)
+  if (v4) {
+    exactKeys(issuance.calendar_source, ['profile', 'binding_ref', 'view_generation'], 'issuance.calendar_source')
+    if (!calendarSource || !isDeepStrictEqual(issuance.calendar_source, calendarSource)) fail('v4 issuance.calendar_source 必須 exact 等於 fresh private handle descriptor')
+  }
   if (issuance.strategy_id !== RESEARCH_MAINLINE_STRATEGY_ID) {
     fail(`issuance.strategy_id 必須是 ${RESEARCH_MAINLINE_STRATEGY_ID}`)
   }

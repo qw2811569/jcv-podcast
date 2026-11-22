@@ -1,0 +1,15 @@
+{
+  "status": "FIRST_RED_STOP",
+  "exit_code": 1,
+  "tests": 77,
+  "pass": 76,
+  "fail": 1,
+  "first_failure": {
+    "test": "建立後既有check-definition及init-adjudication真CLI可消費；拒overwrite、check保留日期",
+    "source": "podcast/tools/prepare-reveal-inputs.test.mjs:49",
+    "code": "ERR_MODULE_NOT_FOUND",
+    "missing_dependency": "/tmp/prepare-reveal-<fixture>/tools/lib/friday-copy-amendment.mjs",
+    "caller": "tools/check-definition-lock.mjs"
+  },
+  "action": "Stopped without source, expected, fixture, helper, or rerun changes, as required."
+}

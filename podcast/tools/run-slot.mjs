@@ -34,6 +34,8 @@ import {
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { runSlot } from './lib/slot-runner.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding,
+  consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 
 export function findLedgerTail(markdown) {
   const lines = String(markdown).split(/\r?\n/)
@@ -1177,6 +1179,47 @@ export function runSlotShell(options) {
   return result
 }
 
+function readGuardedSlotContext(options, episodeArg) {
+  const fields = [options?.podcastRoot, options?.calendarSourceEpisode,
+    options?.selectionDate, options?.calendarSourceJson]
+  if (fields.every(value => value == null)) return null
+  if (fields.some(value => value == null)) throw new Error('calendar source flags 必須整組提供')
+  const root = fs.realpathSync(options.podcastDir ?? path.join(import.meta.dirname, '..'))
+  if (fs.realpathSync(options.podcastRoot) !== root) throw new Error('--podcast-root 與 --podcast-dir physical root 不一致')
+  if (options.calendarSourceEpisode !== episodeArg) throw new Error('--calendar-source-episode 與 resolved episode 不一致')
+  const descriptor = JSON.parse(options.calendarSourceJson)
+  if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)
+    || JSON.stringify(Object.keys(descriptor).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation'])
+    || descriptor.profile !== CALENDAR_SOURCE_PROFILE || !/^[a-f0-9]{64}$/u.test(descriptor.view_generation ?? '')) {
+    throw new Error('--calendar-source-json 不是 closed K2 descriptor')
+  }
+  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref,
+    episode: episodeArg, requiredRange: { from: options.selectionDate, through: options.selectionDate } })
+  if (handle.data.B.selection_date !== options.selectionDate) throw new Error('--selection-date 與 binding 不一致')
+  return { root, descriptor, handle }
+}
+
+// Async entry is intentionally distinct so legacy callers never receive a
+// Promise.  Planning/dry-run contains no protected starts.  A mutating bound
+// run must use per-command runChild ports; failing closed here prevents the old
+// spawnSync branch from becoming an accidental unguarded fallback.
+export async function runSlotShellGuarded(options) {
+  const root = path.resolve(options?.podcastDir ?? path.join(import.meta.dirname, '..'))
+  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: options?.episodeArg })
+  const episodeArg = `ep${contract.episode}`
+  const context = readGuardedSlotContext(options, episodeArg)
+  if (!context) throw new Error('guarded run-slot 缺 calendar source context')
+  if (options?.dryRun || options?.plan || options?.status) {
+    consumeCalendarSourceBindingLeaf({ podcastDir: context.root, handle: context.handle,
+      requiredRange: context.handle.data.B.required_calendar_range, effect: () => {} })
+    return runSlotShell(options)
+  }
+  const error = new Error('BOUND_CHILD_PORT_REQUIRED: computed mutating child 尚未接 guarded runChild；禁止 fallback spawnSync')
+  error.code = 'BOUND_CHILD_PORT_REQUIRED'
+  error.critical = true
+  throw error
+}
+
 const USAGE = [
   '用法：node tools/run-slot.mjs --episode ep<N>|auto [--plan|--dry-run|--status]',
   '      [--lane recording|release|all]（預設 all）',
@@ -1200,6 +1243,10 @@ function cliOptions(argv) {
     '--podcast-dir': 'podcastDir',
     '--biaotai-selection-policy': 'biaotaiSelectionPolicy',
     '--lane': 'lane',
+    '--podcast-root': 'podcastRoot',
+    '--calendar-source-episode': 'calendarSourceEpisode',
+    '--selection-date': 'selectionDate',
+    '--calendar-source-json': 'calendarSourceJson',
   }
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index]
@@ -1277,6 +1324,18 @@ export function main(argv = process.argv.slice(2)) {
   }
 }
 
+export async function mainGuarded(argv = process.argv.slice(2)) {
+  try {
+    const options = cliOptions(argv)
+    const result = await runSlotShellGuarded(options)
+    process.stdout.write(`RUN-SLOT ${result.episodeArg} slot=${result.slotType} lane=${result.lane} status=${result.status}\n`)
+    return result.status === 'BLOCKED' ? 1 : result.status === 'REVIEW_REQUIRED' ? 3 : 0
+  } catch (error) {
+    process.stderr.write(`RUN-SLOT ERROR: ${error.message}\n${USAGE}\n`)
+    return 2
+  }
+}
+
 export function formatFailureCause(failure) {
   if (failure?.exitCode !== null && failure?.exitCode !== undefined) {
     return `exit ${failure.exitCode}`
@@ -1287,5 +1346,6 @@ export function formatFailureCause(failure) {
 
 const thisFile = fileURLToPath(import.meta.url)
 if (process.argv[1] && path.resolve(process.argv[1]) === thisFile) {
-  process.exitCode = main()
+  const guarded = process.argv.includes('--calendar-source-json')
+  process.exitCode = guarded ? await mainGuarded() : main()
 }

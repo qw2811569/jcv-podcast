@@ -24,6 +24,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
+import { readCalendarSourceBinding, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const packIdx = process.argv.indexOf('--pack')
@@ -45,7 +46,30 @@ if (!fs.existsSync(packPath)) {
   console.error('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
   process.exit(2)
 }
-const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
+const packRaw = fs.readFileSync(packPath)
+const pack = JSON.parse(packRaw)
+const sourceValue = flag => { const i = process.argv.indexOf(flag); return i < 0 ? null : process.argv[i + 1] }
+const sourceJson = sourceValue('--calendar-source-json')
+const sourceEpisode = sourceValue('--calendar-source-episode')
+const sourceDate = sourceValue('--selection-date')
+const sourceRoot = sourceValue('--podcast-root')
+const sourceFlags = [sourceJson, sourceEpisode, sourceDate, sourceRoot]
+if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+let calendarHandle = null
+if (sourceJson) {
+  let descriptor
+  try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+  if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation' || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${pack.episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
+  const companionPath = `${packPath}.calendar-source.json`
+  if (!fs.existsSync(companionPath)) throw new Error('CALENDAR_SOURCE_COMPANION_MISSING')
+  const companion = JSON.parse(fs.readFileSync(companionPath, 'utf8'))
+  const ref = { path: path.relative(podcastDir, packPath).split(path.sep).join('/'), bytes: packRaw.length, sha256: crypto.createHash('sha256').update(packRaw).digest('hex') }
+  if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate
+    || JSON.stringify(companion.artifact_ref) !== JSON.stringify(ref) || JSON.stringify(companion.binding_ref) !== JSON.stringify(calendarHandle.binding_ref)
+    || companion.episode !== sourceEpisode || companion.date !== sourceDate || companion.purpose !== calendarHandle.data.B.purpose || companion.generations?.view_generation !== calendarHandle.view_generation) throw new Error('CALENDAR_SOURCE_COMPANION_MISMATCH')
+  refreshCalendarSourceBinding({ podcastDir: sourceRoot, handle: calendarHandle })
+}
 
 const errors = []
 // ---- 0. 先驗簽字的 schema，再跑語義 gate ----------------------------------

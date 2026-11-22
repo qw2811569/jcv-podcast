@@ -10,6 +10,8 @@ import { isDeepStrictEqual } from 'node:util'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding,
+  refreshCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -34,7 +36,18 @@ function read(root, rel) {
 function same(a, b, label) {
   if (!isDeepStrictEqual(a, b)) fail(`${label} 不一致`)
 }
-export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date() }) {
+function bindingDescriptor(raw, label) {
+  const value = typeof raw === 'string' ? JSON.parse(raw) : raw
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation'])
+    || value.profile !== CALENDAR_SOURCE_PROFILE || !/^[a-f0-9]{64}$/u.test(value.view_generation ?? '')) {
+    fail(`${label} 必須是 closed calendar source descriptor`)
+  }
+  return value
+}
+
+export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(),
+  calendarSource = null, sourceCalendarSource = null, sourceEpisode = null }) {
   episode(episodeArg); date(priceStart, 'price-start')
   const current = loadEpisodeContract({ podcastDir, episodeArg })
   const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
@@ -52,6 +65,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
     sourceArg = matches[0]
   }
   episode(sourceArg)
+  if (sourceEpisode !== null && sourceEpisode !== sourceArg) fail('--source-episode 必須等於解析後 source')
   if (Number(sourceArg.slice(2)) >= Number(episodeArg.slice(2))) fail('source 必須早於本集')
   const prior = loadEpisodeContract({ podcastDir, episodeArg: sourceArg })
   if (current.slotType !== 'fri' || prior.slotType !== 'fri') fail('本集與source均須為 Friday slot')
@@ -122,15 +136,36 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   }
   if (check) fail('CHECK_MISSING: definition-lock.json 不存在')
   if (!write) return { status: 'PREVIEW', lock }
-  // Re-read source pins immediately before publishing; no silent overwrite on concurrent init.
-  for (const source of [snapshot, contracts]) same(read(podcastDir, source.path).sha256, source.sha256, `${source.path} write前SHA`)
-  const temp = `${target}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
-  try {
-    fs.writeFileSync(temp, `${JSON.stringify(lock, null, 2)}\n`, { flag: 'wx' })
-    fs.linkSync(temp, target)
-  } finally {
-    if (fs.existsSync(temp)) fs.unlinkSync(temp)
+  const publish = () => {
+    // Re-read source pins immediately before publishing; no silent overwrite on concurrent init.
+    for (const source of [snapshot, contracts]) same(read(podcastDir, source.path).sha256, source.sha256, `${source.path} write前SHA`)
+    const temp = `${target}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
+    try {
+      fs.writeFileSync(temp, `${JSON.stringify(lock, null, 2)}\n`, { flag: 'wx' })
+      fs.linkSync(temp, target)
+    } finally {
+      if (fs.existsSync(temp)) fs.unlinkSync(temp)
+    }
   }
+  if (calendarSource !== null || sourceCalendarSource !== null) {
+    if (calendarSource === null || sourceCalendarSource === null) fail('target/source calendar source 必須成對提供')
+    const targetDescriptor = bindingDescriptor(calendarSource, 'calendar-source-json')
+    const sourceDescriptor = bindingDescriptor(sourceCalendarSource, 'source-calendar-source-json')
+    const targetHandle = readCalendarSourceBinding({ podcastDir, bindingRef: targetDescriptor.binding_ref,
+      episode: episodeArg, requiredRange: { from: priceStart, through: window.end } })
+    const sourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: sourceDescriptor.binding_ref,
+      episode: sourceArg, requiredRange: { from: priceStart, through: window.end } })
+    if (targetHandle.data.B.source_profile !== sourceHandle.data.B.source_profile
+      || JSON.stringify(targetHandle.data.B.required_calendar_range) !== JSON.stringify(sourceHandle.data.B.required_calendar_range)) {
+      fail('source/target calendar binding 必須同 bank/range')
+    }
+    consumeCalendarSourceBindingLeaf({ podcastDir, handle: targetHandle,
+      requiredRange: targetHandle.data.B.required_calendar_range, effect: () => {
+        refreshCalendarSourceBinding({ podcastDir, handle: sourceHandle,
+          requiredRange: sourceHandle.data.B.required_calendar_range })
+        publish()
+      } })
+  } else publish()
   return { status: 'CREATED', lock }
 }
 
@@ -139,11 +174,18 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i]
     if (key === '--write' || key === '--check') { args[key.slice(2)] = true; continue }
-    const mapping = { '--episode': 'episodeArg', '--source': 'sourceArg', '--price-start': 'priceStart' }
+    const mapping = { '--episode': 'episodeArg', '--source': 'sourceArg', '--price-start': 'priceStart',
+      '--podcast-root': 'podcastDir', '--calendar-source-episode': 'calendarSourceEpisode',
+      '--selection-date': 'selectionDate', '--calendar-source-json': 'calendarSource',
+      '--source-episode': 'sourceEpisode', '--source-calendar-source-json': 'sourceCalendarSource' }
     if (!mapping[key] || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`無效參數 ${key}`)
     args[mapping[key]] = argv[++i]
   }
   if (args.write && args.check) fail('--write 與 --check 不可同時使用')
+  const bindingCount = ['podcastDir', 'calendarSourceEpisode', 'selectionDate', 'calendarSource',
+    'sourceEpisode', 'sourceCalendarSource'].filter(key => args[key] != null).length
+  if (bindingCount !== 0 && bindingCount !== 6) fail('calendar source flags 必須完整提供')
+  if (bindingCount && args.calendarSourceEpisode !== args.episodeArg) fail('--calendar-source-episode 必須等於 --episode')
   return args
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

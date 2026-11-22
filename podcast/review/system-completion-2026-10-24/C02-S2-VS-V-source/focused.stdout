@@ -1,0 +1,155 @@
+TAP version 13
+# Subtest: policy is a closed independent research-first contract
+ok 1 - policy is a closed independent research-first contract
+  ---
+  duration_ms: 8.886159
+  type: 'test'
+  ...
+# Subtest: issuance allows at most two stocks or one CASH and chips never nominate
+ok 2 - issuance allows at most two stocks or one CASH and chips never nominate
+  ---
+  duration_ms: 57.940238
+  type: 'test'
+  ...
+# Subtest: candidate universe makes broad discovery auditable without claiming full-market exhaustiveness
+ok 3 - candidate universe makes broad discovery auditable without claiming full-market exhaustiveness
+  ---
+  duration_ms: 2.416799
+  type: 'test'
+  ...
+# Subtest: fundamentals are exact prior-year comparables and catalysts are dated inside the execution week
+ok 4 - fundamentals are exact prior-year comparables and catalysts are dated inside the execution week
+  ---
+  duration_ms: 3.417131
+  type: 'test'
+  ...
+# Subtest: EP50 pilot freezes on the exact Sunday and enters on the exact Monday
+ok 5 - EP50 pilot freezes on the exact Sunday and enters on the exact Monday
+  ---
+  duration_ms: 1.637107
+  type: 'test'
+  ...
+# Subtest: price lanes are exact, momentum cannot enter issuance, and entry is Monday open only
+ok 6 - price lanes are exact, momentum cannot enter issuance, and entry is Monday open only
+  ---
+  duration_ms: 6.474462
+  type: 'test'
+  ...
+# Subtest: verdict boundaries exactly preserve 10 as tie and 20 as large hit
+ok 7 - verdict boundaries exactly preserve 10 as tie and 20 as large hit
+  ---
+  duration_ms: 0.345975
+  type: 'test'
+  ...
+# Subtest: settlement keeps CLOSED_CASH and MISSED_ISSUANCE as distinct states
+ok 8 - settlement keeps CLOSED_CASH and MISSED_ISSUANCE as distinct states
+  ---
+  duration_ms: 2.036341
+  type: 'test'
+  ...
+# Subtest: settlement derives the same-week Friday return from prices and explicit adjustments
+ok 9 - settlement derives the same-week Friday return from prices and explicit adjustments
+  ---
+  duration_ms: 7.09805
+  type: 'test'
+  ...
+# Subtest: four-week review requires distinct canonical evidence and a machine-verifiable 10/10 signoff
+ok 10 - four-week review requires distinct canonical evidence and a machine-verifiable 10/10 signoff
+  ---
+  duration_ms: 4.335836
+  type: 'test'
+  ...
+# Subtest: the fifth freeze fails until sequences 1-4 have an indexed valid review
+ok 11 - the fifth freeze fails until sequences 1-4 have an indexed valid review
+  ---
+  duration_ms: 14.371689
+  type: 'test'
+  ...
+# Subtest: fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week
+ok 12 - fixed four-week blocks include MISSED_ISSUANCE instead of skipping the failed week
+  ---
+  duration_ms: 5.599469
+  type: 'test'
+  ...
+# Subtest: 第五週又漏發也不能繞過前四週 review；如實記漏發後可補交真 review
+ok 13 - 第五週又漏發也不能繞過前四週 review；如實記漏發後可補交真 review
+  ---
+  duration_ms: 8.111783
+  type: 'test'
+  ...
+# Subtest: a REVISE decision can only take effect after the reviewed cohort
+ok 14 - a REVISE decision can only take effect after the reviewed cohort
+  ---
+  duration_ms: 8.3226
+  type: 'test'
+  ...
+# Subtest: recording reveal validates source CASH while current Friday issuance remains release-blocked
+ok 15 - recording reveal validates source CASH while current Friday issuance remains release-blocked
+  ---
+  duration_ms: 24.032407
+  type: 'test'
+  ...
+# Subtest: recording reveal rejects stale source hash, wrong source population and mismatched CASH settlement window
+ok 16 - recording reveal rejects stale source hash, wrong source population and mismatched CASH settlement window
+  ---
+  duration_ms: 22.687081
+  type: 'test'
+  ...
+# Subtest: recording reveal requires indexed settlement; legacy does not invent new initialization prerequisites
+ok 17 - recording reveal requires indexed settlement; legacy does not invent new initialization prerequisites
+  ---
+  duration_ms: 11.032011
+  type: 'test'
+  ...
+# Subtest: CLI leaves EP50 pilot optional but fails closed on a missing EP52 Friday issuance
+ok 18 - CLI leaves EP50 pilot optional but fails closed on a missing EP52 Friday issuance
+  ---
+  duration_ms: 3.498335
+  type: 'test'
+  ...
+# Subtest: CLI accepts terminal MISSED_ISSUANCE and VOID rows without issuance while preserving the WEEKLY sequence
+ok 19 - CLI accepts terminal MISSED_ISSUANCE and VOID rows without issuance while preserving the WEEKLY sequence
+  ---
+  duration_ms: 13.266624
+  type: 'test'
+  ...
+# Subtest: no-issuance terminal cannot unlock EP58 before deadline or masquerade as VOID_SOURCE
+ok 20 - no-issuance terminal cannot unlock EP58 before deadline or masquerade as VOID_SOURCE
+  ---
+  duration_ms: 0.416359
+  type: 'test'
+  ...
+# Subtest: CLI verifies the canonical policy/index/episode issuance and every source ref byte
+ok 21 - CLI verifies the canonical policy/index/episode issuance and every source ref byte
+  ---
+  duration_ms: 12.476121
+  type: 'test'
+  ...
+# file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23
+#   if (!value) throw Error('PODCAST_WORKSPACE_ROOT_UNSET')
+#                     ^
+# Error: PODCAST_WORKSPACE_ROOT_UNSET
+#     at resolveWorkspaceRoot (file:///workspace/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)
+#     at file:///workspace/jcv-podcast/podcast/tools/run-research-mainline-job.mjs:18:24
+# Node.js v22.22.2
+# Subtest: podcast/tools/run-research-mainline-job.test.mjs
+not ok 2 - podcast/tools/run-research-mainline-job.test.mjs
+  ---
+  duration_ms: 265.447322
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/run-research-mainline-job.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 21
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 803.174305

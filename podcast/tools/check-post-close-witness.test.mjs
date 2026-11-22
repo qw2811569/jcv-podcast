@@ -4,6 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { prepareCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+import { makeCalendarSourceBindingFixture } from './testlib/calendar-source-binding-fixture.mjs'
 
 const CHECKER = path.join(import.meta.dirname, 'check-post-close-witness.mjs')
 
@@ -126,4 +128,66 @@ test('negative：CLI episode 必須等於 registry active_episode', (t) => {
   const child = check(makeFixture(t), 'ep52')
   assert.equal(child.status, 1)
   assert.match(child.stderr, /POST_CLOSE_WITNESS_BLOCKED 只允許 active_episode：requested=ep52 active=ep51/u)
+})
+
+function boundFixture(t) {
+  const fixture = makeCalendarSourceBindingFixture(path.resolve(import.meta.dirname, '../..'))
+  t.after(fixture.cleanup)
+  const made = prepareCalendarSourceBinding({
+    podcastDir: fixture.root,
+    requestPath: fixture.requestPath,
+    expectedSha256: fixture.expectedSha256,
+    write: true,
+    clock: () => new Date('2026-10-24T06:30:00Z'),
+  })
+  return { fixture, descriptor: made.descriptor }
+}
+
+function writerPayload(overrides = {}) {
+  return Buffer.from(`${JSON.stringify(allowedWitness({
+    run_id: '20261024T063000Z-1234',
+    started_at: '2026-10-30T07:30:00Z',
+    updated_at: '2026-10-30T07:30:01Z',
+    status: 'RUNNING', phase: 'preflight', exit_code: 0,
+    recording_lane_exit_code: -1, release_lane_exit_code: -1,
+    strategy_evaluation_exit_code: -1,
+    ...overrides,
+  }), null, 2)}\n`)
+}
+
+function writeBound(root, descriptor, payload, alert = 0) {
+  return spawnSync(process.execPath, [CHECKER,
+    '--write-witness', 'post-close', '--alert', String(alert),
+    '--podcast-root', root, '--calendar-source-episode', 'ep68',
+    '--selection-date', '2026-10-30', '--calendar-source-json', JSON.stringify(descriptor),
+  ], { input: payload, encoding: 'utf8' })
+}
+
+test('bound writer publishes raw bytes to each fixed target with an own calendar companion', (t) => {
+  const { fixture, descriptor } = boundFixture(t)
+  const payload = writerPayload()
+  const child = writeBound(fixture.root, descriptor, payload)
+  assert.equal(child.status, 0, child.stderr)
+  for (const relative of [
+    '.tmp/post-close/runs/20261024T063000Z-1234.json',
+    '.tmp/post-close/latest.json',
+  ]) {
+    assert.deepEqual(fs.readFileSync(path.join(fixture.root, relative)), payload)
+    const companion = JSON.parse(fs.readFileSync(path.join(fixture.root, `${relative}.calendar-source.json`)))
+    assert.equal(companion.artifact_ref.path, relative)
+    assert.equal(companion.artifact_ref.bytes, payload.length)
+    assert.equal(companion.binding_ref.sha256, descriptor.binding_ref.sha256)
+    assert.equal(companion.episode, 'ep68')
+    assert.equal(companion.date, '2026-10-30')
+  }
+})
+
+test('bound writer source drift is critical and causes zero next-target mutation', (t) => {
+  const { fixture, descriptor } = boundFixture(t)
+  fs.appendFileSync(path.join(fixture.root, fixture.request.inputs.twse_text.path), 'drift')
+  const child = writeBound(fixture.root, descriptor, writerPayload())
+  assert.equal(child.status, 2)
+  assert.match(child.stderr, /code=REF_DRIFT critical=true/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
+  assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/runs/20261024T063000Z-1234.json')), false)
 })
