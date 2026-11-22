@@ -32,11 +32,14 @@ reaped = []
 term_sent = []
 kill_sent = []
 drained = False
+children_error = None
 def owned_children():
+    global children_error
     try:
         return [int(value) for value in open(f'/proc/{os.getpid()}/task/{os.getpid()}/children').read().split()]
-    except FileNotFoundError:
-        return []
+    except FileNotFoundError as error:
+        children_error = repr(error)
+        return [child.pid] if child is not None and child.poll() is None else []
 def reap_owned():
     for pid in owned_children():
         if child is not None and pid == child.pid and child.returncode is None: continue
@@ -62,6 +65,9 @@ def drain_until(deadline):
     reap_owned()
     return not owned_children()
 try:
+    owned_children()
+    if children_error is not None:
+        raise RuntimeError('OWN_CHILDREN_UNAVAILABLE: ' + children_error)
     child = subprocess.Popen([sys.argv[1], '--test', sys.argv[2]], env=env, start_new_session=True)
     worker_deadline = time.monotonic() + 45
     while time.monotonic() < worker_deadline:
@@ -86,8 +92,12 @@ finally:
         observed = child.poll()
         if observed is not None: status = observed
     if not drained and cause is None: cause = 'owned descendants not drained after TERM/KILL deadlines'
+    if children_error is not None:
+        drained = False
+        if cause is None: cause = 'OWN_CHILDREN_UNAVAILABLE: ' + children_error
 facts = {'worker_exit': status, 'timeout': timed_out, 'owned_reap': reaped,
-         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause}
+         'term_pgid': term_sent, 'kill_pgid': kill_sent, 'drained': drained, 'cause': cause,
+         'children_error': children_error}
 print('RUN_CHILD_COORDINATOR ' + json.dumps(facts, sort_keys=True), flush=True)
 if cause is not None or not drained or status is None:
     sys.exit(124 if timed_out else 125)
