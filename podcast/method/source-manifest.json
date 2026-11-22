@@ -1,8 +1,8 @@
 {
   "schema_version": "desktop-writer-sources/2",
-  "version": "0.9.2",
+  "version": "0.10.1",
   "sha256": {
-    "SKILL.md": "370ce2c93ff45976736f68583b9583b49ca348e3b491570b8484df51cdf43e98"
+    "SKILL.md": "abaf71c5fdcf3924af60f907d0d7072a7a705c06e2e1a87909e2b887dad93a2f"
   },
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",

@@ -53,13 +53,17 @@ class SkillSourcesTest(unittest.TestCase):
         meta['sha256'] = hashlib.sha256(body).hexdigest()
         p.write_bytes((prefix + json.dumps(meta) + ' -->\n').encode() + body)
 
-    def test_shell_only_routes_and_fails_closed_without_remote_rules(self):
+    def test_shell_routes_and_stops_without_required_remote_rules(self):
         shell = (self.root / SKILL / 'SKILL.md').read_text()
-        self.assertLess(len(shell), 1600)
+        routing, owner_heading, owner_rules = shell.partition('\n## 本人追加（')
+        self.assertTrue(owner_heading)
+        self.assertIn('### 十二、文字規則誰先誰後', owner_rules)
+        self.assertLess(len(routing), 2000)
         for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
-            self.assertIn(name, shell)
-        for required in ['規則未接線', '停止', 'source_commit', 'sha256', '每次開工重新讀 Drive', '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW']:
-            self.assertIn(required, shell)
+            self.assertIn(name, routing)
+        for required in ['規則未接線', '停止', 'source_commit', 'sha256', '每次開工重新讀 Drive',
+                         '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW', 'app-writing-rules 未讀到']:
+            self.assertIn(required, routing)
         for body in ['## 編輯方法', '## Notion 節目頁', '#F4EEE1', 'T86', '140px', '三方分工', 'R075']:
             self.assertNotIn(body, shell)
 
@@ -355,8 +359,10 @@ class SkillSourcesTest(unittest.TestCase):
         p = self.root / SKILL / 'SKILL.md'
         version = json.loads((self.root / METHOD / 'source-manifest.json').read_text())['version']
         text = p.read_text()
-        self.assertIn(f'版本 {version}。', text)
-        p.write_text(text.replace(f'版本 {version}。', f'版本 {version}.1。'))
+        text, changed = re.subn(rf'^版本 {re.escape(version)}(?=[。（])',
+                                f'版本 {version}.1', text, count=1, flags=re.MULTILINE)
+        self.assertEqual(changed, 1)
+        p.write_text(text)
         self.edit_manifest(lambda m: m['sha256'].__setitem__('SKILL.md', hashlib.sha256(p.read_bytes()).hexdigest()))
         self.assertNotEqual(self.check().returncode, 0)
 

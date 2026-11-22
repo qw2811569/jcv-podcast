@@ -1,6 +1,7 @@
 # Claude app 動態規則
 
-三份 `.md` 是 app 規則的唯一正本；Skill ZIP 只含固定路由，不帶正文或此目錄。
+這裡的三份 `.md` 供 app 讀取資料、圖卡與交件規則。現行 Skill 為 0.10.1，ZIP 只收錄 `SKILL.md`。
+Skill 裡的文字規則由寫稿端維護，開發機的下一版從 0.10.2 起跳。
 放料從這裡把原 bytes 放入既有 `method_candidates`，只更新既有唯一同名 ID。
 
 ## 首次建立與收據
