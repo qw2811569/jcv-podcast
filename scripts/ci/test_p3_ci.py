@@ -42,6 +42,14 @@ class Admission(unittest.TestCase):
    self.assertIsNone(lane.admit(wake,[1],1))
    self.assertTrue((pathlib.Path(root)/'p3-hold.json').exists())
    self.assertFalse((pathlib.Path(root)/'wake-stop.json').exists())
+ def test_runner_hard_deadline_covers_workflow_and_cleanup(self):
+  import re
+  workflow=(BASE.parent.parent/'.github/workflows/podcast-ci.yml').read_text()
+  workflow_minutes=int(re.search(r'^    timeout-minutes: (\d+)$',workflow,re.M).group(1))
+  unit=(BASE/'jcv-p3-ci-runner.service').read_text()
+  runtime_minutes=int(re.search(r'^RuntimeMaxSec=(\d+)min$',unit,re.M).group(1))
+  self.assertGreaterEqual(runtime_minutes,workflow_minutes+5,'runner must allow the full GitHub deadline and cleanup')
+  self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
  def test_peer_mounts_and_shared_resource_ceiling(self):
   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
   self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)

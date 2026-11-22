@@ -149,3 +149,34 @@ test('issued carousel full pipeline preserves original pair and rejects signed e
   }
  }
 })
+
+// R4: companion expenditure is independent; legacy carousel history cannot select V2.
+test('R4 companion history never counts as carousel paid history',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'carousel-companion-history-'))
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ const dir=path.join(root,'data/friday-card-scopes/ep66/weekly_taiwan_watch')
+ fs.mkdirSync(dir,{recursive:true})
+ fs.writeFileSync(path.join(dir,'latest.json'),JSON.stringify({attempts:1,model_usage_history:[{label:'claude-card-production'}]}))
+ assert.deepEqual(core.fridayCarouselPaidHistory(root,'ep66'),[])
+})
+for(const mode of ['fresh','mode','legacy','legacy-mode','missing-mode','v2-other-history','v2-orphan-review','v2-attempt-no-receipt'])test(`R4 future carousel admission ${mode}`,async t=>{
+ const f=await prepareFutureFridayCardFixture(t,{q1:'issued'}),dir=`data/research-card-jobs/${f.episode}`,calls=[]
+ ;(await import(pathToFileURL(path.join(f.root,'tools/lib/research-card-lane.mjs')).href)).bindResearchCardOwner(f.root,f.episode)
+ f.write(`data/friday-card-scopes/${f.episode}/weekly_taiwan_watch/latest.json`,{attempts:1,model_usage_history:[{label:'claude-card-production'}]})
+ if(mode.includes('legacy'))f.write(`${dir}/latest.json`,{attempts:1,review_protocol:'legacy-v1',model_usage_history:[{label:'claude-card-production',attempt:1}]})
+ if(mode==='missing-mode')f.write(`${dir}/latest.json`,{attempts:1,review_protocol:'friday-single-draft/v2',model_usage_history:[{label:'claude-card-production',attempt:1}]})
+ if(mode.startsWith('v2-')){
+  f.write(`${dir}/latest.json`,{attempts:mode==='v2-attempt-no-receipt'?1:0,review_protocol:'friday-single-draft/v2',model_usage_history:[]})
+  if(mode==='v2-other-history')f.write(`data/card-jobs/${f.episode}/latest.json`,{attempts:1,model_usage_history:[{label:'claude-card-production'}]})
+  if(mode==='v2-orphan-review')f.write(`${dir}/claude-review-1.md`,'SYNTHETIC orphan original')
+ }
+ if(['mode','legacy-mode'].includes(mode)||mode.startsWith('v2-'))f.write(`${dir}/equivalence-mode.json`,{schema_version:'friday-equivalence-mode/v1',episode:f.episode,evidence_mode:'deterministic-equivalence-v1',selected_at:f.now.toISOString()})
+ const local=await import(pathToFileURL(path.join(f.root,'tools/run-podcast-card-job.mjs')).href)
+ const result=await local.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:f.episode,role:'friday_carousel',now:f.now,clock:()=>f.now,producerBusy:()=>false,diskSpace:()=>({ok:true}),runner:async(file,args,o)=>{
+  const tool=path.basename(args[0]??'');if(tool.startsWith('launch-'))calls.push(tool)
+  fs.appendFileSync(o.log,'SYNTHETIC admission launcher failed; no external model\n');return {code:tool.startsWith('launch-')?127:0,group_gone:true}
+ }})
+ t.diagnostic(JSON.stringify({mode,status:result.status,reason:result.reason,protocol:result.review_protocol,calls}))
+ if(['fresh','mode'].includes(mode)){assert.equal(result.review_protocol,'friday-single-draft/v2');assert.deepEqual(calls,['launch-claude.sh'])}
+ else {assert.equal(result.status,'INPUT_BLOCKED');assert.equal(calls.length,0)}
+})
