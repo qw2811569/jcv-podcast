@@ -130,7 +130,7 @@ def verify(root, release_export=False):
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('invalid Skill version')
     text = read_inside(skill, 'SKILL.md').decode('utf-8')
-    if f'版本 {version}。' not in text:
+    if not re.search(rf'^版本 {re.escape(version)}(?:（[^）\n]+）)?。', text, re.MULTILINE):
         raise ValueError('Skill version differs from source-manifest')
     for name in RULE_FILES:
         metadata, _ = split_rule(read_inside(root / METHOD, name))
