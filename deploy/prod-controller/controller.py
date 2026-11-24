@@ -9,7 +9,7 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
-ATTEMPT = 'jp58-d561f472-v6'
+ATTEMPT = 'jp58-d561f472-v7'
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
@@ -553,29 +553,60 @@ class Controller:
         try:self.resume_timers(restored=restored,unchanged=unchanged)
         except Exception:
             if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
-            self.phase('ROLLBACK_FAILED' if restored else 'STOPPED')
+            # JP-77: a failed resume-unchanged must not turn the terminal ROLLBACK_FAILED back into a state rollback accepts.
+            self.phase('ROLLBACK_FAILED' if restored or self.s.get('resume_unchanged_from')=='ROLLBACK_FAILED' else 'STOPPED')
             raise
+    def pending_files(self):
+        """JP-77: temp files atomic() may have left: every directory it writes in, and every other directory we back up.
+        Any *.pending counts, whoever made it. A directory we cannot list raises, so the caller refuses."""
+        dirs={P(x).parent for x in [*self.s['entries'],*self.s['planned']]}|{self.b.backup,self.b.backup/'files'};left=[]
+        for d in sorted(dirs):
+            with contextlib.suppress(FileNotFoundError):left+=[str(d/x) for x in os.listdir(d) if x.endswith('.pending')]
+        return sorted(left)
+    def all_base(self):
+        """JP-77: install_started does not mean the tree differs now (2026-11-24 ended with every file BASE, all timers held).
+        Proof per planned path: an old file is its BASE backup (bytes, mode, owner), a new file is absent, no temp file is left."""
+        planned=self.s.get('planned') or {};new=set(self.s.get('new_files') or [])
+        need(new=={str(self.b.root/rel) for rel in NEW_FILES} and new<set(planned),'UNCHANGED_PLAN_UNKNOWN')
+        for name in sorted(planned):
+            row=self.s['entries'].get(name,{});now=record(name)
+            if name in new:need(row.get('kind')=='absent' and now['kind']=='absent','UNCHANGED_NEW_FILE_PRESENT '+name)
+            else:need(row.get('kind')=='file' and now==self.entry(row) and digest(self.b.backup/'files'/row['blob'])==row['sha256'],'UNCHANGED_FILE_NOT_BASE '+name)
+        left=self.pending_files();need(not left,'UNCHANGED_PENDING_LEFT '+' '.join(left))
+        return {'old_files_equal_base':len(planned)-len(new),'new_files_absent':len(new),'pending_files':0}
     def unchanged(self):
-        need(self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True,'UNCHANGED_INSTALL_FAILURE_REQUIRED')
         need(not self.s.get('resume_unchanged_started'),'UNCHANGED_RESUME_ONCE_ONLY')
-        need(self.s.get('install_started') is False and not self.s.get('planned'),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
+        started=self.s.get('install_started') is True;proof=None
+        # JP-77: a started install qualifies only if that very run failed while writing (marked in main), never a completed one.
+        need((self.s['status'] in ('INSTALLING','ROLLBACK_FAILED') and self.s.get('install_failed_after_start') is True) if started else
+             (self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True),'UNCHANGED_INSTALL_FAILURE_REQUIRED')
+        need(started or (self.s.get('install_started') is False and not self.s.get('planned')),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
         need(any(x.get('action')=='install' for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
-        self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY');self.cas();self.baseline()
-        need(self.protected()==self.s['before']['protected'],'UNCHANGED_PROTECTED_DRIFT')
+        self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY')
+        if started:proof=self.all_base()
+        self.cas();self.baseline()
+        now=self.protected();need(now==self.s['before']['protected'] and (not started or now==self.s['protected']),'UNCHANGED_PROTECTED_DRIFT')
         timers=[n for n,v in self.s['before']['units'].items() if n.endswith('.timer') and v.get('ActiveState')=='active']
         need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
+        return proof
     def status(self):
         result=self.public();result['install_started']=self.s['install_started']
         try:
-            with self.advisory():self.unchanged()
-            result['resume_unchanged']={'allowed':True,'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
+            with self.advisory():proof=self.unchanged()
+            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):
         with self.advisory():
-            self.unchanged();self.s['resume_unchanged_started']=True;self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
+            proof=self.unchanged()
+            if self.s.get('restore_wrote'):
+                # JP-77: rollback put files back or failed at its barrier, so that barrier still holds: no timer start before every entrypoint verifies.
+                expected=self.structural(restored=True);self.s['rollback_checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+                proof=self.unchanged()
+            if proof:self.s['unchanged_proof']=proof
+            self.s['resume_unchanged_from']=self.s['status'];self.s['resume_unchanged_started']=True;self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
         # Release producer locks before timers can fire; no source write or retry.
-        self.safe_resume(unchanged=True);return self.public()
+        self.safe_resume(unchanged=True);return {**self.public(),**({'proof':proof} if proof else {})}
     def resume(self):
         need(self.s['status']=='VERIFIED','VERIFY_BEFORE_RESUME')
         with self.advisory():
@@ -597,6 +628,9 @@ class Controller:
         if not p.exists() and not p.is_symlink():return False
         need(not p.is_symlink() and p.is_file() and digest(p)==self.s['planned'][name]['bytes_sha256'],'NEW_FILE_CHANGED_KEPT '+name)
         return True
+    def restore_wrote(self):
+        """JP-77: saved before rollback changes a path, or when it reaches its barrier: a later resume-unchanged must pass that barrier too."""
+        if not self.s.get('restore_wrote'):self.s['restore_wrote']=True;self.save()
     def restore(self):
         need(self.s['status']=='ROLLBACK_READY','PHASE_RESTORE')
         with self.advisory():
@@ -611,12 +645,14 @@ class Controller:
                 if name in self.s.get('new_files',[]):
                     need(row['kind']=='absent','RESTORE_SCOPE_INVALID')
                     if self.created_unchanged(name):
-                        os.unlink(name);fd=os.open(P(name).parent,os.O_DIRECTORY)
+                        self.restore_wrote();os.unlink(name);fd=os.open(P(name).parent,os.O_DIRECTORY)
                         try:os.fsync(fd)
                         finally:os.close(fd)
                     continue
                 need(row['kind']=='file','RESTORE_SCOPE_INVALID')
+                if record(name)!=self.entry(row):self.restore_wrote()
                 atomic(name,(self.b.backup/'files'/row['blob']).read_bytes(),row['mode'])
+            self.restore_wrote()
             self.b.ctl('daemon-reload');self.cas();expected=self.structural(restored=True)
             # Critical barrier: no timer start before all restored entrypoints verify.
             self.s['rollback_checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
@@ -626,13 +662,13 @@ class Controller:
 
 def main(argv=None, *, backend=None):
     p=argparse.ArgumentParser();p.add_argument('action',choices=['preflight','backup','quiesce','observe','install','verify','resume','resume-unchanged','rollback','restore','status']);p.add_argument('--arg',type=P);a=p.parse_args(argv)
-    b=backend if backend is not None else Native();c=None
+    b=backend if backend is not None else Native();c=began=None
     try:
         b.guard()
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:
-            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);c=Controller(b)
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);c=Controller(b);began=c.s['status'] if c.s else None
             # Explicit rollback owns a separate continuation path; an earlier
             # install/verify/resume error remains evidence, not a retry permit.
             recovery_action=bool(c.s and (
@@ -649,6 +685,8 @@ def main(argv=None, *, backend=None):
         if c and c.s:
             if a.action=='install' and c.s['status']=='DRAINED' and c.s.get('install_attempted') and c.s.get('install_started') is False:
                 c.s['install_failed_before_write']=True
+            # JP-77: only the process that itself went DRAINED -> INSTALLING and then failed; a refused second install never counts.
+            if a.action=='install' and began=='DRAINED' and c.s['status']=='INSTALLING':c.s['install_failed_after_start']=True
             c.s.setdefault('error_history',[]).append({
                 'action':a.action,'reason':str(e),
                 'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})

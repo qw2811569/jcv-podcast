@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Real file/lock/Node/receiver checks under fake HOME; systemd/metadata are fixture only."""
+"""Real file/lock/Node/receiver checks under fake HOME; systemd/metadata are fixture only.
+In the repo: python3 deploy/prod-controller/test_controller.py (builds a throwaway sealed package from Git, no root, no network).
+In a package: python3 -m unittest -v test_controller"""
 import sys
 sys.dont_write_bytecode=True
 import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, time, unittest
@@ -11,11 +13,14 @@ c.need(bool(__import__('re').fullmatch(r'[a-zA-Z0-9-]+',RUN_ID)),'RUN_ID_INVALID
 ROOT=c.HERE.parent/'fixtures'/RUN_ID
 RECEIPTS=c.HERE.parent/'receipts'/RUN_ID
 OLD=c.HERE/'baseline-runtime.tar.gz'
+MADE=[]  # JP-77: fixture homes of the running test, removed after it (about 140 MB each)
+
+def setUpModule():c.need((c.HERE/'seal.json').is_file(),'NO_SEALED_PACKAGE_HERE run: python3 deploy/prod-controller/test_controller.py')
 
 class Fixture(c.Native):
     def __init__(self,name):
         self.home=ROOT/name/'home';self.root=self.home/'app/jcv-podcast';self.conf=self.home/'.config/jcv-podcast';self.units=self.home/'.config/systemd/user'
-        c.need(not self.home.exists(),'FRESH_FIXTURE_REQUIRED')
+        c.need(not self.home.exists(),'FRESH_FIXTURE_REQUIRED');MADE.append(self.home.parent)
         self.root.mkdir(parents=True);self.conf.mkdir(parents=True);self.units.mkdir(parents=True)
         with tarfile.open(OLD) as t:t.extractall(self.root,filter='data')
         c.checked_manifest(self.root,c.BASE_MANIFEST)
@@ -140,7 +145,55 @@ def card_job_links(b):
     tool=base/'r064-copy/baseline-gates/tools/podcast-recording-preflight.mjs';tool.parent.mkdir(parents=True,exist_ok=True);tool.write_text('// synthetic old copy\n')
     return links
 
+def starts(b):return [e['systemctl'][1:] for e in b.events if e.get('systemctl',[''])[0]=='start']
+def verified(b):return [e['verified'] for e in b.events if 'verified' in e]
+def cli_drained(name):
+    b=Fixture(name);pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+    cli(b,'backup','--arg',receipt);cli(b,'quiesce');assert cli(b,'observe')['status']=='DRAINED'
+    return b
+def census(b,obj):
+    """What each planned path is right now."""
+    now={'base':0,'target':0,'new_present':0,'new_absent':0}
+    for name,row in obj.s['planned'].items():
+        is_new=name in obj.s['new_files'];here=c.record(name)
+        if is_new:now['new_absent' if here=={'kind':'absent'} else 'new_present']+=1
+        else:now['base' if here==obj.entry(obj.s['entries'][name]) else 'target' if here==row['record'] else 'other']+=1
+    return now
+ALL_BASE={'base':23,'target':0,'new_present':0,'new_absent':5}
+PROOF={'old_files_equal_base':23,'new_files_absent':5,'pending_files':0}
+@contextlib.contextmanager
+def writes_refused(b,when=lambda p:True):
+    """Real atomic(), but creating the temp file for a program, pin or release path is refused, as on 2026-11-24."""
+    real=P.open
+    def denied(p,mode='r',*a,**k):
+        if mode=='xb' and p.name.endswith('.pending') and not p.is_relative_to(b.backup) and when(p):raise PermissionError(13,'Permission denied',str(p))
+        return real(p,mode,*a,**k)
+    with patch.object(P,'open',denied):yield
+def first_write_fails(name):
+    """JP-77: install_started true, the very first temp file refused: nothing in the tree ever changed."""
+    b=cli_drained(name);before=b.protected_tree()
+    with writes_refused(b):result=cli(b,'install',expected=2)
+    obj=controller(b);assert 'Permission denied' in result['reason'] and result['reason'].endswith(".pending'"),result
+    assert (obj.s['status'],obj.s['install_started'],census(b,obj))==('INSTALLING',True,ALL_BASE),(obj.s['status'],census(b,obj))
+    assert b.protected_tree()==before
+    return b,obj
+def rollback_fails_too(b):
+    with writes_refused(b):assert 'Permission denied' in cli(b,'rollback',expected=2)['reason']
+    obj=controller(b);assert (obj.s['status'],census(b,obj))==('ROLLBACK_FAILED',ALL_BASE),(obj.s['status'],census(b,obj))
+    return obj
+
 class Scenarios(unittest.TestCase):
+    def tearDown(self):
+        while MADE:
+            d=MADE.pop()
+            if not os.environ.get('JP8_KEEP_FIXTURES'):shutil.rmtree(d,ignore_errors=True)
+    def refused(self,b,reason,status,started=0):
+        """status and resume-unchanged both refuse for this reason; nothing started, phase kept, all timers still held."""
+        told=cli(b,'status');self.assertEqual((told['status'],told['resume_unchanged']['allowed']),(status,False));self.assertIn(reason,told['resume_unchanged']['reason'])
+        tree=b.protected_tree();self.assertIn(reason,cli(b,'resume-unchanged',expected=2)['reason']);self.assertEqual(b.protected_tree(),tree)
+        obj=controller(b);self.assertEqual(obj.s['status'],status);obj.stopped();self.assertEqual(len(starts(b)),started);self.assertNotIn('UNCHANGED',obj.s['status'])
+    def allowed(self,b,verify_first=False):
+        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told.get('proof'),told['verify_first']),(True,PROOF,verify_first),told);self.assertTrue(told['command'].endswith(' resume-unchanged'))
     def test_01_normal_install(self):
         b,obj=installed('normal');self.assertEqual(obj.s['status'],'INSTALLED');obj.stopped();obj.verify();obj=controller(b);obj.resume();self.assertEqual(obj.s['status'],'DEPLOYED_VERIFIED')
         starts=[i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start'];receiver=[i for i,e in enumerate(b.events) if e.get('verified')=='receiver'];self.assertLess(receiver[-1],starts[0]);save_receipt('normal',b,obj,{'verify_before_resume':True,'unchanged_runtime_entries':len(obj.package())-len([x for x in obj.s['planned'] if P(x).is_relative_to(b.root)])})
@@ -573,4 +626,169 @@ class Scenarios(unittest.TestCase):
         self.blocked_before_anything(b,rc,result,before);self.assertEqual((result['reason'],[x['path'] for x in result['blocked_paths']]),('PID_UNKNOWN',[str(d)]))
         self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
 
-if __name__=='__main__':unittest.main(verbosity=2)
+    # JP-77: install started and failed, but every file is (or is again) BASE: resume-unchanged may start the original timers, once.
+    def test_42_first_pending_refused_all_base_resumes_once(self):
+        b,obj=first_write_fails('started-unchanged');inactive=[n for n,v in obj.s['before']['units'].items() if n.endswith('.timer') and v['ActiveState']!='active'];self.assertEqual(inactive,[])
+        before=b.protected_tree();self.allowed(b);self.assertEqual(starts(b),[])
+        result=cli(b,'resume-unchanged');self.assertEqual((result['status'],result['proof']),('RESUMED_UNCHANGED',PROOF))
+        obj=controller(b);self.assertEqual((obj.s['unchanged_proof'],obj.s['resume_unchanged_from']),(PROOF,'INSTALLING'));self.assertEqual(b.protected_tree(),before)
+        self.assertEqual(starts(b),[obj.s['active_timers']]);self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in obj.s['active_timers']));self.assertEqual(verified(b),[])
+        # once per attempt, also when the timers are held again, and no other way forward for this attempt
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');b.ctl('stop',*obj.s['active_timers'])
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');self.assertEqual(len(starts(b)),1)
+        for action in ('install','verify','resume'):self.assertEqual(cli(b,action,expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY')
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
+        save_receipt('started-all-base-resumed',b,controller(b),{'cli_trace':b.cli_trace,'proof':PROOF})
+
+    def test_43_replay_20261124_half_installed_refused_then_rollback_failed_all_base_resumes(self):
+        # The real order: 3 new files and 6 old ones were written before drive-session/ refused; rollback put those 9 back and died in the same place.
+        b=cli_drained('replay-20261124');before=b.protected_tree();d=b.root/'podcast/tools/lib/drive-session';d.chmod(0o555)
+        try:
+            self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'install',expected=2)['reason'])
+            obj=controller(b);half=census(b,obj);self.assertEqual(half,{'base':17,'target':6,'new_present':3,'new_absent':2})
+            self.refused(b,'UNCHANGED_','INSTALLING')
+            self.assertIn('/podcast/tools/lib/drive-session/card-materials.mjs.'+c.ATTEMPT,cli(b,'rollback',expected=2)['reason'])
+            obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertEqual(b.protected_tree(),before)
+            self.allowed(b,verify_first=True);self.assertEqual((starts(b),verified(b)),([],[]))
+            # rollback changed files here, so its own barrier comes first: refused while an entrypoint does not verify, and that does not use up the one try
+            b.fail_receiver=True;self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],starts(b)),('ROLLBACK_FAILED',[]))
+            b.fail_receiver=False;result=cli(b,'resume-unchanged');self.assertEqual((result['status'],result['proof']),('RESUMED_UNCHANGED',PROOF))
+        finally:d.chmod(0o755)
+        obj=controller(b);self.assertEqual(starts(b),[obj.s['active_timers']]);self.assertEqual(b.protected_tree(),before)
+        last=max(i for i,e in enumerate(b.events) if e.get('verified')=='receiver');first=min(i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start');self.assertLess(last,first)
+        self.assertEqual([x['action'] for x in obj.s['error_history']][:1],['install']);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY')
+        save_receipt('replay-20261124',b,controller(b),{'cli_trace':b.cli_trace,'after_install':half,'after_rollback':ALL_BASE,'proof':PROOF})
+
+    def test_44_one_planned_path_not_base_is_refused(self):
+        b,obj=first_write_fails('started-drift');package=obj.package();old=str(b.root/'podcast/tools/lib/drive-session/card-materials.mjs');new=str(b.root/c.NEW_FILES[3]);raw=P(old).read_bytes();mode=P(old).stat().st_mode&0o7777
+        blob=b.backup/'files'/obj.s['entries'][old]['blob'];kept=blob.read_bytes();rel='podcast/tools/lib/drive-session/card-materials.mjs'
+        def put(path,data,m=None):P(path).write_bytes(data);P(path).chmod(m if m is not None else 0o644)
+        def link():P(new).symlink_to(b.root/'README.md')
+        for case,change,undo,reason in [
+            ('one file already TARGET',lambda:put(old,package[rel][0],mode),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('one byte off',lambda:put(old,raw+b' ',mode),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('mode only',lambda:P(old).chmod(0o600),lambda:P(old).chmod(mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('old file gone',lambda:P(old).unlink(),lambda:put(old,raw,mode),'UNCHANGED_FILE_NOT_BASE '+old),
+            ('new file present with package bytes',lambda:put(new,package[c.NEW_FILES[3]][0]),lambda:P(new).unlink(),'UNCHANGED_NEW_FILE_PRESENT '+new),
+            ('new file is a link',link,lambda:P(new).unlink(),'UNCHANGED_NEW_FILE_PRESENT '+new),
+            ('backup blob damaged',lambda:blob.write_bytes(kept+b' '),lambda:blob.write_bytes(kept),'UNCHANGED_FILE_NOT_BASE '+old)]:
+            with self.subTest(case):
+                change();self.refused(b,reason,'INSTALLING');undo()
+        # not planned, but backed up: the wider inventory check still applies
+        config=b.root/'.podcast-local.json';same=config.read_bytes();config.write_bytes(same+b' ');self.refused(b,'EXTERNAL_DRIFT '+str(config),'INSTALLING');config.write_bytes(same)
+        self.allowed(b);self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')  # a refusal changed nothing: the normal way out still works
+        save_receipt('started-drift-refused',b,controller(b),{'cli_trace':b.cli_trace})
+
+    def test_45_any_pending_file_left_is_refused(self):
+        b,obj=first_write_fails('started-pending');hexes='.'+c.ATTEMPT+'.0123456789abcdef.pending'
+        for left in [b.root/('podcast/tools/lib/drive-session/card-materials.mjs'+hexes),b.root/('deploy/postrecord-drive.example.json'+hexes),b.root/('package.json'+hexes),
+                     b.conf/('release.json'+hexes),b.backup/('state.json'+hexes),b.root/'podcast/tools/someone-else.pending']:
+            with self.subTest(str(left.relative_to(b.home))):
+                left.write_text('half');self.refused(b,'UNCHANGED_PENDING_LEFT '+str(left),'INSTALLING');self.assertEqual(left.read_text(),'half');left.unlink()
+        d=b.root/'podcast/tools/lib/drive-session';d.chmod(0o300)  # cannot be listed: not proven, so refused
+        try:self.refused(b,'Permission denied','INSTALLING')
+        finally:d.chmod(0o755)
+        self.allowed(b)
+
+    def test_46_rollback_failed_without_any_write_resumes_without_barrier(self):
+        b,obj=first_write_fails('rollback-failed-unchanged');before=b.protected_tree();obj=rollback_fails_too(b);self.assertNotIn('restore_wrote',obj.s)
+        left=b.root/('package.json.'+c.ATTEMPT+'.0123456789abcdef.pending');left.write_text('half');self.refused(b,'UNCHANGED_PENDING_LEFT','ROLLBACK_FAILED');left.unlink()
+        old=b.root/'package.json';raw=old.read_bytes();old.write_bytes(obj.package()['package.json'][0]);self.refused(b,'UNCHANGED_FILE_NOT_BASE '+str(old),'ROLLBACK_FAILED');old.write_bytes(raw)
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP');self.allowed(b)
+        self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED');obj=controller(b)
+        self.assertEqual((starts(b),verified(b),b.protected_tree()),([obj.s['active_timers']],[],before));self.assertEqual(obj.s['resume_unchanged_from'],'ROLLBACK_FAILED')
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY');self.assertEqual(len(starts(b)),1)
+        save_receipt('rollback-failed-all-base-resumed',b,controller(b),{'cli_trace':b.cli_trace,'proof':PROOF})
+
+    def test_47_restored_but_not_verified_still_needs_the_rollback_barrier(self):
+        b,obj=first_write_fails('rollback-barrier');b.fail_receiver=True  # writable again: rollback restores all, then its barrier fails
+        self.assertEqual(cli(b,'rollback',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),starts(b)),('ROLLBACK_FAILED',ALL_BASE,[]))
+        self.allowed(b,verify_first=True);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE')
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],starts(b)),('ROLLBACK_FAILED',[]));self.assertFalse(obj.s.get('resume_unchanged_started'))
+        b.fail_receiver=False
+        with patch.object(c.Controller,'closure',side_effect=RuntimeError('FORMAL_CLOSURE_FAILED')):self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'FORMAL_CLOSURE_FAILED')
+        self.assertEqual(starts(b),[]);self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
+
+    def test_48_restore_killed_midway_keeps_the_barrier(self):
+        # rollback process killed after it changed files: phase RESTORING on disk, no Python cleanup. The next command turns it into ROLLBACK_FAILED.
+        b=cli_drained('restore-killed');card='card-materials.mjs.'
+        with writes_refused(b,lambda p:p.name.startswith(card)):cli(b,'install',expected=2)
+        class Killed(BaseException):pass
+        real=c.atomic
+        def killed(path,raw,mode=0o600):
+            if P(path).name=='card-materials.mjs':raise Killed
+            return real(path,raw,mode)
+        with patch.object(c,'atomic',killed),self.assertRaises(Killed):raw_cli(b,'rollback')
+        self.assertEqual(controller(b).s['status'],'RESTORING');self.assertIn('UNCHANGED_INSTALL_FAILURE_REQUIRED',cli(b,'resume-unchanged',expected=2)['reason'])
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),obj.s['restore_wrote']),('ROLLBACK_FAILED',ALL_BASE,True));self.allowed(b,verify_first=True)
+        b.fail_receiver=True;self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');self.assertEqual(starts(b),[])
+
+    def test_49_completed_or_unrecorded_install_never_qualifies(self):
+        # install finished, verify failed, someone tried install again (leaves an install error in history), rollback restored all but could not verify
+        b=cli_installed('completed-install');b.fail_receiver=True;cli(b,'verify',expected=2);self.assertEqual(cli(b,'install',expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY');self.assertEqual(cli(b,'rollback',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE')
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertIn('install',[x['action'] for x in obj.s['error_history']])
+        b.fail_receiver=False;self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_FAILED')
+        # install killed before it could record an error: a second, refused install must not create the permit
+        b=cli_drained('killed-install')
+        class Killed(BaseException):pass
+        with patch.object(c,'atomic',side_effect=lambda p,r,m=0o600,real=c.atomic:real(p,r,m) if P(p).is_relative_to(b.backup) else (_ for _ in ()).throw(Killed())),self.assertRaises(Killed):raw_cli(b,'install')
+        obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),obj.s.get('error')),('INSTALLING',ALL_BASE,None));self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','INSTALLING')
+        cli(b,'install',expected=2);self.assertNotIn('install_failed_after_start',controller(b).s);self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','INSTALLING')
+
+    def test_50_protected_or_timer_drift_is_refused(self):
+        b,obj=first_write_fails('started-other-drift');note=b.root/'podcast/ep72/original.md';raw=note.read_bytes();timer='jcv-podcast-release.timer'
+        note.write_bytes(raw+b'x');self.refused(b,'UNCHANGED_PROTECTED_DRIFT','INSTALLING');note.write_bytes(raw)
+        extra=b.root/'podcast/data/extra.json';extra.write_text('{}');self.refused(b,'UNCHANGED_PROTECTED_DRIFT','INSTALLING');extra.unlink()
+        b.rows[timer]['ActiveState']='active';told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told['reason']),(False,'TIMER_NOT_STOPPED'))  # someone already started one by hand
+        self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'TIMER_NOT_STOPPED');b.rows[timer]['ActiveState']='inactive'
+        b.rows[timer]['UnitFileState']='disabled';self.refused(b,'UNIT_CONTRACT_CHANGED','INSTALLING');b.rows[timer]['UnitFileState']='enabled'
+        b.rows['jcv-podcast-added.timer']={**b.rows[timer],'Id':'jcv-podcast-added.timer'};self.refused(b,'UNIT_CONTRACT_CHANGED','INSTALLING');del b.rows['jcv-podcast-added.timer']
+        obj=controller(b);active=obj.s['active_timers'];obj.s['active_timers']=active[:-1];obj.save();self.refused(b,'UNCHANGED_TIMER_SET_DRIFT','INSTALLING')
+        obj=controller(b);obj.s['active_timers']=active;obj.save();b.live=[12345];self.refused(b,'UNCHANGED_BUSY','INSTALLING');b.live=[]
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);self.refused(b,'Resource temporarily unavailable','INSTALLING')
+        self.allowed(b)
+
+    def test_51_failed_resume_from_rollback_failed_stays_terminal(self):
+        b,obj=first_write_fails('rollback-failed-resume-failure');rollback_fails_too(b)
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'resume-unchanged',expected=2)['reason']);b.on_timer_start=None
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],len(starts(b))),('ROLLBACK_FAILED',1))
+        self.refused(b,'UNCHANGED_RESUME_ONCE_ONLY','ROLLBACK_FAILED',started=1);self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
+
+    def test_52_any_single_thing_rollback_put_back_needs_the_barrier(self):
+        with self.subTest('only one new file had been created'):
+            b=cli_drained('put-back-new')
+            with writes_refused(b,lambda p:not p.name.startswith('postrecord-drive.example.json.')):cli(b,'install',expected=2)
+            self.assertEqual(census(b,controller(b)),{'base':23,'target':0,'new_present':1,'new_absent':4});self.refused(b,'UNCHANGED_NEW_FILE_PRESENT','INSTALLING')
+            self.assertTrue(rollback_fails_too(b).s['restore_wrote']);self.allowed(b,verify_first=True)
+        with self.subTest('only old files differ: someone removed the new ones first'):
+            b=cli_drained('put-back-old')
+            with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
+            obj=controller(b)
+            for name in obj.s['new_files']:P(name).unlink(missing_ok=True)
+            self.assertEqual(census(b,obj),{'base':17,'target':6,'new_present':0,'new_absent':5});self.refused(b,'UNCHANGED_FILE_NOT_BASE','INSTALLING')
+            with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'rollback',expected=2)
+            obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertTrue(obj.s['restore_wrote']);self.allowed(b,verify_first=True)
+
+def run_from_repo():
+    """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
+    import build_package, concurrent.futures, tempfile
+    names=unittest.defaultTestLoader.getTestCaseNames(Scenarios);jobs=min(4,os.cpu_count() or 1);began=time.time()
+    with tempfile.TemporaryDirectory(prefix='prod-controller-',ignore_cleanup_errors=True) as tmp:
+        package=P(tmp).resolve()/'controller';print('package from Git, seal.json',build_package.build(package),flush=True)
+        env={**os.environ,'JP8_FIXTURE_RUN':'repo'}
+        def one(name):
+            t=time.time();r=subprocess.run([sys.executable,'-m','unittest','-v','test_controller.Scenarios.'+name],cwd=package,env=env,capture_output=True,text=True,timeout=900)
+            return name,r.returncode==0 and 'Ran 1 test' in r.stderr,'OK (skipped=1)' in r.stderr,time.time()-t,r.stdout+r.stderr
+        failed=skipped=0
+        with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+            for name,ok,skip,seconds,text in pool.map(one,names):
+                failed+=not ok;skipped+=skip;print(f'{name} ... {"skipped" if skip else "ok" if ok else "FAIL"} ({seconds:.1f}s)',flush=True)
+                if not ok:print(text,flush=True)
+    print(f'Ran {len(names)} tests in {time.time()-began:.1f}s with {jobs} processes: {len(names)-failed-skipped} passed, {skipped} skipped, {failed} failed',flush=True)
+    return 1 if failed or not names else 0
+
+if __name__=='__main__':
+    if (c.HERE/'seal.json').is_file():unittest.main(verbosity=2)
+    else:sys.exit(run_from_repo())
