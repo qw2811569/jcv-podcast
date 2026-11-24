@@ -72,7 +72,7 @@ python3 deploy/prod-controller/test_controller.py
 
 ## 測試結果
 
-- **全部 54 項過（原 41＋新 13），0 略過**：從 repo 跑 333.3 秒（開發機，同時還在跑改壞版），4 個程序。這一次用 Git 重建的封包 `seal.json` 和 v7 封包的 SHA256 相同，所以測的就是 v7 那一包（`evidence/unittest-from-repo.txt`）。
+- **全部 54 項過（原 41＋新 13），0 略過**：從 repo 跑約 4–6 分鐘（開發機，4 個程序，確切秒數在收據裡）。這一次用 Git 重建的封包 `seal.json` 和 v7 封包的 SHA256 相同，所以測的就是 v7 那一包（`evidence/unittest-from-repo.txt`）。
 - 新 13 項（測試 42–54）對應任務單五條：
 
 | 任務單要求 | 測試 |
@@ -86,7 +86,7 @@ python3 deploy/prod-controller/test_controller.py
 
 - **新測試真的抓得到**：同一批測試拿 v6 控制器跑，13 項紅 12 項（49 在 v6 也過，因為 v6 一律拒絕）。另外把 v7 故意改壞 19 種，每一種至少一項變紅（`evidence/new-tests-red-and-mutants.txt`、`mutants.diff`）。
 - 重播：同一支腳本，v6 停在 `ROLLBACK_FAILED`、timer 0 支、`UNCHANGED_INSTALL_FAILURE_REQUIRED`；v7 `RESUMED_UNCHANGED`、timer 6 支（`evidence/replay-1124-v6.json`、`replay-1124-v7.json`）。
-- 秘密掃描：repo 既有的 `redact-secrets-stream.sh` 加私鑰、`github_pat_`、Telegram、Slack、網址夾帶帳密、`sk-` 規則（先用 5 個假值確認真的會抓），掃本票改動與整個 v7 封包（含兩個 tar 內每個檔），971 個檔（文字 961、二進位 10 沒掃） 命中 6 筆，是 3 行程式在兩個 tar 裡各一次（環境變數名、樣板字串、錯誤訊息），都不是密鑰。v6 用過的 gitleaks 這次沒跑：本機沒有安裝，下載被權限規則擋下。
+- 秘密掃描：repo 既有的 `redact-secrets-stream.sh` 加私鑰、`github_pat_`、Telegram、Slack、網址夾帶帳密、`sk-` 規則（先用 5 個假值確認真的會抓），掃本票改動與整個 v7 封包（含兩個 tar 內每個檔），九百多個檔（確切數字在 `evidence/secret-scan.txt`，其中 10 個二進位沒掃）命中 6 筆，是 3 行程式在兩個 tar 裡各一次（環境變數名、樣板字串、錯誤訊息），都不是密鑰。v6 用過的 gitleaks 這次沒跑：本機沒有安裝，下載被權限規則擋下。
 
 ## 尚未證明／已知缺口
 
