@@ -193,7 +193,7 @@ class Scenarios(unittest.TestCase):
         tree=b.protected_tree();self.assertIn(reason,cli(b,'resume-unchanged',expected=2)['reason']);self.assertEqual(b.protected_tree(),tree)
         obj=controller(b);self.assertEqual(obj.s['status'],status);obj.stopped();self.assertEqual(len(starts(b)),started);self.assertNotIn('UNCHANGED',obj.s['status'])
     def allowed(self,b,verify_first=False):
-        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told.get('proof'),told['verify_first']),(True,PROOF,verify_first),told);self.assertTrue(told['command'].endswith(' resume-unchanged'))
+        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told.get('proof'),told.get('verify_first')),(True,PROOF,verify_first),told);self.assertTrue(told['command'].endswith(' resume-unchanged'))
     def test_01_normal_install(self):
         b,obj=installed('normal');self.assertEqual(obj.s['status'],'INSTALLED');obj.stopped();obj.verify();obj=controller(b);obj.resume();self.assertEqual(obj.s['status'],'DEPLOYED_VERIFIED')
         starts=[i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start'];receiver=[i for i,e in enumerate(b.events) if e.get('verified')=='receiver'];self.assertLess(receiver[-1],starts[0]);save_receipt('normal',b,obj,{'verify_before_resume':True,'unchanged_runtime_entries':len(obj.package())-len([x for x in obj.s['planned'] if P(x).is_relative_to(b.root)])})
