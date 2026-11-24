@@ -30,7 +30,7 @@
 | 23:17:56 | install（只跑一次）rc=2：`[Errno 13] Permission denied: '…/podcast/tools/lib/drive-session/card-materials.mjs.jp58-d561f472-v5.263b473f8e5c493b.pending'` |
 | 23:18:56 | status：`INSTALLING`、`install_started` true，不能走 resume-unchanged |
 | 23:19:10 | rollback（一次）rc=2，同一個 Permission denied；23:20 status `ROLLBACK_FAILED` |
-| 23:2x | 唯讀盤點：28 個要換的檔，23 個既有檔全等於 BASE 備份、5 個新檔都不存在、`.pending` 殘檔 0 個。程式樹沒被改到，只有 6 支 timer 停著 |
+| 23:2x | 唯讀盤點：28 個要換的檔，23 個既有檔全等於 BASE 備份、5 個新檔都不存在、`.pending` 殘檔 0 個。**結束時**程式樹等於舊版，只有 6 支 timer 停著（中途有 9 個檔換過又放回，見 `prod-controller-in-repo.md`） |
 | 11/25 00:04 | 本人把 `drive-session/` 改成 `chenkuichen:chenkuichen 755`（不加 -R），並准第二次 rollback |
 | 11/25 00:14:15 | 第二次 rollback rc=2 `PHASE_ROLLBACK_STOP`：控制器依設計不讓 `ROLLBACK_FAILED` 再回退（不清 state 就不能再用那次的控制器），timer 仍全停；之後看收據後續 |
 
