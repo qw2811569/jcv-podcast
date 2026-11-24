@@ -60,14 +60,14 @@ Notion 頁尾現況（唯讀 fetch）：
 
 建議窗口：**週六 11/21 07:00 起**，依序一集一集跑。避開週五整天（錄音日）與週六 00:05–01:35（mainline-deadline）。程式也會自己擋週三、週五 13:00–22:00。轉稿用 large-v3，限 4 核；開發機 11/07 用同模型轉 EP70（22 分 48 秒音檔）花 61 分鐘，正式機每集預估 1～2 小時，三集最多半天。
 
-以下 `$SHA` 是本 PR 合併進 `release/p3-drive-flow-v3` 後的 commit。
+以下 `$SHA` 固定是 `d561f472fe049b7b918fdd888c7bd19e2088a7dc`（本 PR #157 合併進 `release/p3-drive-flow-v3` 的 commit，和路線 B 的 TARGET 同一版）；3.3～3.5 的 `REPLACE_WITH_40_CHAR_SHA` 也換成這一個。
 
 ### 3.1 開發機：做 sidecar 封包（只讀 Git，不碰正式機）
 
 ```bash
 cd /home/chenkuichen/app/jcv-podcast
 git fetch origin release/p3-drive-flow-v3
-SHA=$(git rev-parse origin/release/p3-drive-flow-v3)
+SHA=d561f472fe049b7b918fdd888c7bd19e2088a7dc
 mkdir -p ~/.cache/jp58-sidecar && cd ~/.cache/jp58-sidecar
 git -C /home/chenkuichen/app/jcv-podcast show "$SHA":deploy/vm-runtime-manifest.json > manifest-$SHA.json
 python3 -c 'import json,sys;print("\n".join(["deploy/vm-runtime-manifest.json"]+[f["path"] for f in json.load(open(sys.argv[1]))["files"]]))' manifest-$SHA.json > paths-$SHA.txt
@@ -76,7 +76,9 @@ python3 -c 'import json,sys;want=json.loads(sys.argv[2]);got={f["path"]:f["sha25
 sha256sum runtime-$SHA.tar.gz manifest-$SHA.json | tee runtime-$SHA.sha256
 ```
 
-要看到 `CONTAINS_JP58`：release 用 squash merge，本票的 commit 不會是 `$SHA` 的祖先，所以改比 manifest 裡這五支程式的指紋。印出 `MISSING_JP58` 就停：代表 `$SHA` 沒有本票版本，或之後有人又改了這幾支，要先問清楚再做。封包只含 manifest 列的程式（本票 head 實測 471 個檔、約 20 MB）。`-o` 要用絕對路徑，否則檔案會寫進 repo 根目錄。
+`$SHA` 寫死、不取 release 現 head，因為這一版之後 JP-68（`79cb3b4f`）又改了 `podcast/tools/sync-transcript-to-notion.mjs` 2 行，而且標明不部署；取 head 會印 `MISSING_JP58`。
+
+要看到 `CONTAINS_JP58`：release 用 squash merge，本票的 commit 不會是 `$SHA` 的祖先，所以改比 manifest 裡這五支程式的指紋。印出 `MISSING_JP58` 就停：代表 `$SHA` 被改成別版了，要先問清楚再做。封包只含 manifest 列的程式（本票 head 實測 471 個檔、約 20 MB）。`-o` 要用絕對路徑，否則檔案會寫進 repo 根目錄。
 
 ### 3.2 傳到正式機
 
@@ -196,7 +198,8 @@ python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("status")
 
 2. **部署工具重新封包**（交部署工具原 owner 開票，不是本人）：沿用開發機 `/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261113-v4/` 的 v4 控制器，`BASE` 維持 `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`／manifest `ae2d1ed6…`，`TARGET` 改成 `$SHA`，`runtime.tar.gz` 由 `$SHA` 的 manifest 檔案集合產生，重算 seal、重跑控制器測試，attempt 用新名字（例如 `jp58-<SHA前8碼>-v4`）。`$SHA` 已包含 11/13 原本要部署的 `2ce3ba0c…`，所以這一包取代它，不另部署 `2ce3ba0c`。
    - **11/20 已完成（JP-59）**：封包 `/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v4/`，attempt `jp58-d561f472-v4`；4.1 照封包內 `RUNBOOK.md` 做。目標多 5 個新檔，控制器因此小改成可建立這 5 檔（細節與變更清單見 `jp59-deploy-package-d561f472.md`）。
-   - **11/21 07:00 v4 在 preflight 被擋（正式機未變更），已由 JP-70 修正並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v5/`，attempt `jp58-d561f472-v5`，目標仍 `d561f472`；4.1 改照該封包 `RUNBOOK.md` 做。EP70 兩檔 chown 11/21 已做，不再做。原因與修法見 `jp70-deploy-package-d561f472-v5.md`。
+   - **11/21 07:00 v4 在 preflight 被擋（正式機未變更），已由 JP-70 修正並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v5/`，attempt `jp58-d561f472-v5`，目標仍 `d561f472`。EP70 兩檔 chown 11/21 已做，不再做。原因與修法見 `jp70-deploy-package-d561f472-v5.md`。
+   - **11/24 23:17 v5 在 install 失敗、rollback 也失敗（`podcast/tools/lib/drive-session/` 是 root 的，控制器不能在裡面建暫存檔；程式樹沒變，6 支 timer 停著），已由 JP-75 補檢查並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v6/`，attempt `jp58-d561f472-v6`，目標仍 `d561f472`；4.1 改照該封包 `RUNBOOK.md` 做，v5 不再用。目錄 chown 與恢復 timer 另案處理，做完才可以開始。見 `jp58-deploy-package-v6.md`。
 
 ### 4.1 部署 `$SHA`（窗口：週六 07:00–09:30，或週四 23:10–23:50；JP-56 逐條核過的兩個窗口）
 
