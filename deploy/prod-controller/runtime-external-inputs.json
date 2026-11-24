@@ -1,0 +1,57 @@
+{
+  "schema": "podcast-runtime-external-inputs/v1",
+  "reason": "Existing mutable content, state, generated projections and historical research are owned by runtime producers; never overwrite them during source installation.",
+  "paths": [
+    "podcast/每週對帳單.html",
+    "podcast/episode-registry.json",
+    "podcast/holdings-disclosure-ledger.json",
+    "podcast/publication-channels.json",
+    "podcast/data/shared-research/latest.json",
+    "podcast/data/shared-research/publication-authorization.json",
+    "podcast/data/shared-research/publish-receipt.json",
+    "podcast/data/cowork/tracking-universe.snapshot.json",
+    "podcast/data/forecast-roster.json",
+    "podcast/data/industry-map-series-state.json",
+    "podcast/data/industry-map-curriculum.json",
+    "podcast/data/q4-2026-opportunities.json",
+    "podcast/data/strategy-evaluation/a3-a2-issuance-cache.json",
+    "podcast/data/strategy-evaluation/a3-a2-issuance-index.json",
+    "podcast/data/strategy-evaluation/a3-a2-source-corrections.json",
+    "podcast/data/strategy-evaluation/pre-spike-chip-study-2026-08-30.json",
+    "podcast/data/strategy-evaluation/q1-live-strategy-freeze.json",
+    "podcast/data/strategy-evaluation/research-mainline-shadow-index.json",
+    "podcast/data/strategy-evaluation/research-mainline-shadow-v1.md",
+    "podcast/data/strategy-evaluation/research-mainline-raw-manifest.json",
+    "podcast/data/challenger-models/wistron-forward-model-20260917.json",
+    "podcast/tools/biaotai-history.json",
+    "podcast/產業地圖/assets/industry-data.generated.js",
+    "podcast/產業地圖/sources/source-packet.generated.md",
+    "podcast/產業地圖/data/overview.json",
+    "podcast/產業地圖/data/valuation.json",
+    "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md",
+    ".podcast-local.json"
+  ],
+  "generated_code_exceptions": {
+    "podcast/產業地圖/assets/industry-data.generated.js": {
+      "producer": "podcast/產業地圖/build-data.mjs",
+      "reason": "Generated browser data projection; build-data.mjs:43 writes this file from runtime-owned JSON inputs."
+    }
+  },
+  "non_source_references": {
+    "podcast/data/scanner-sources/scan_biaotai-pre-r065.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Preserved scanner provenance label, not an invoked path.",
+    "podcast/tools/scan_biaotai.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Legacy provenance label, not an invoked path.",
+    "podcast/tools/build-cowork-brief.mjs -> 沿用tools/check-friday-events.mjs": "Chinese prompt prefix; actual tools/check-friday-events.mjs is also traced.",
+    "podcast/tools/check-card-source-alignment.mjs -> shot.mjs": "Episode-local renderer basename selected from runtime receipts.",
+    "podcast/tools/check-card-source-alignment.mjs -> tools/lib/card-render.mjs": "Historical renderer fingerprint candidate; filtered by existence, not invoked.",
+    "podcast/tools/check-card-source-alignment.mjs -> tools/render-card.mjs": "Historical renderer fingerprint candidate; filtered by existence, not invoked.",
+    "podcast/tools/check-node-runtime-callsites.mjs -> .test.mjs": "Filename suffix for source scanning.",
+    "podcast/tools/check-predicate-parity.mjs -> d.js": "Property in diagnostic interpolation, not a file.",
+    "podcast/tools/check-predicate-parity.mjs -> d.py": "Property in diagnostic interpolation, not a file.",
+    "podcast/tools/check-tools-undef.sh -> .test.mjs": "Filename suffix for source scanning.",
+    "podcast/tools/check-tools-undef.sh -> REPO_ROOT/.tmp/undef-check/eslint.config.mjs": "Generated temporary lint configuration.",
+    "podcast/tools/replay-author-prepare.mjs -> continue.mjs": "Generated offline replay script.",
+    "podcast/tools/run-podcast-card-job.mjs -> EP58/下週族群風向/shot.mjs": "Historical example in author prompt; episode renderer supplied by content.",
+    "podcast/tools/read-drive-formal-inputs.mjs -> .reader.py": "Generated formal-reader transport envelope."
+  },
+  "controller_note": "Host-local config is independently bound to before SHA, consumer pins and byte/mode CAS; never installed from runtime archive."
+}
