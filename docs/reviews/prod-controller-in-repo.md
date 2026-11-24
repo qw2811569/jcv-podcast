@@ -33,7 +33,7 @@
 python3 deploy/prod-controller/build_package.py <全新的絕對路徑>/controller
 ```
 
-重建出來的 `runtime.tar.gz` 和 v6 **逐 byte 相同**；`baseline-runtime.tar.gz`（只有測試用）解壓後逐 byte 相同，gzip 檔頭少了原本夾帶的檔名，所以壓縮檔的 SHA256 不同。兩個 tar 的每個檔都從 Git 物件取、對 manifest 的 SHA256 核過，不符就停；四個原始碼檔要等於 commit（有未提交修改就拒絕建包，並印出 commit）。`RUNBOOK.md`（操作卡）與 `PACKAGE-SHA256SUMS` 仍只在封包裡，沒有進 repo。換到 zlib 不同的機器，壓縮後的位元組與 seal SHA256 可能不同，要比就比解壓後內容。
+重建出來的 `runtime.tar.gz` 和 v6 **逐 byte 相同**；`baseline-runtime.tar.gz`（只有測試用）解壓後逐 byte 相同，gzip 檔頭少了原本夾帶的檔名，所以壓縮檔的 SHA256 不同。兩個 tar 的每個檔都從 Git 物件取、對 manifest 的 SHA256 核過，不符就停；四個原始碼檔要和 HEAD 的 Git 物件逐 byte 相同才建包，並印出 commit；常數（檔數、5 個新檔）也要等於兩份 manifest 的差。`RUNBOOK.md`（操作卡）與 `PACKAGE-SHA256SUMS` 仍只在封包裡，沒有進 repo。換到 zlib 不同的機器，壓縮後的位元組與 seal SHA256 可能不同，要比就比解壓後內容。
 
 ## CI 怎麼跑
 
@@ -43,7 +43,7 @@ python3 deploy/prod-controller/build_package.py <全新的絕對路徑>/controll
 python3 deploy/prod-controller/test_controller.py
 ```
 
-在 repo 裡直接跑時沒有 tar 和 seal，所以它先用 `build_package.py` 在暫存區重建封包，再把每一項測試放在各自的程序裡跑（最多 4 個同時），跑完刪掉暫存。不用 root、不碰網路（抽 test_01 整條 install→resume 用 `strace` 核，沒有任何 AF_INET 連線；封包重建只讀本機 Git 物件）。純文件的 PR 照舊不跑。這一行也登記進 `podcast/tools/ci-workflow-shape.test.mjs` 的必跑清單，之後有人拿掉會紅。
+在 repo 裡直接跑時沒有 tar 和 seal，所以它先用 `build_package.py` 在暫存區重建封包，再把每一項測試放在各自的程序裡跑（最多 4 個同時），跑完刪掉暫存。不用 root、不碰網路（抽 test_01 整條 install→resume 用 `strace` 核，沒有任何 AF_INET 連線，原件 `evidence/strace-test01.txt`；封包重建只讀本機 Git 物件）。純文件的 PR 照舊不跑。這一行也登記進 `podcast/tools/ci-workflow-shape.test.mjs` 的必跑清單，之後有人拿掉會紅。
 
 ## v6 → v7 改了什麼
 
@@ -54,20 +54,20 @@ python3 deploy/prod-controller/test_controller.py
    - rollback 已經開過 timer（讀回不符又停掉）就不准；一個 attempt 的 `resume-unchanged` 只准一次。
 2. **`ROLLBACK_FAILED` 走同一套證明。** rollback 如果真的放回過檔案、或已經走到驗回那一關，會先存下 `restore_wrote`；之後 `resume-unchanged` 要先通過同一關（依賴閉包、五 lane、receiver）才開 timer，沒過就維持原狀、不算用掉那一次。任務單沒寫這一條，是為了不繞過 rollback 原本「沒驗回就不開 timer」的規則。
 3. **不會重開終態**：從 `ROLLBACK_FAILED` 恢復時開 timer 失敗，留在 `ROLLBACK_FAILED`，不會變成 `STOPPED` 而又能 rollback。
-4. **被拒不改狀態**：`ROLLBACK_DRAINING`／`ROLLBACK_READY`／`RESTORING` 時誤下 `resume-unchanged` 只會被拒，`observe`／`restore` 還能接著走。v6 會變成終態 `ROLLBACK_FAILED`，半新半舊時就沒有自動出路。
+4. **被拒不改狀態**：`ROLLBACK_DRAINING`／`ROLLBACK_READY`／`RESTORING` 時誤下 `resume-unchanged` 只會被拒；前兩個狀態 `observe`／`restore` 還能接著走（`RESTORING` 是 rollback 程序被殺，本來就不能接著走，只能先變 `ROLLBACK_FAILED`）。v6 會變成終態 `ROLLBACK_FAILED`，半新半舊時就沒有自動出路。
 5. `status` 准許時多印 `proof`（23／5／0）與 `verify_first`；`resume-unchanged` 成功時把 `proof` 存進 state。
 6. attempt 改名。preflight、backup、quiesce、observe、install、verify、resume 這幾個函式一行沒改。
 
-任何一項不成立就維持現狀：狀態不變、檔案不動、timer 不開，`INSTALLING` 仍可走 rollback。
+任何一項不成立就維持現狀：狀態不變、檔案不動、timer 不開。`INSTALLING` 的控制器仍准 rollback，但要不要跑照操作卡 §9.1 的表：鎖被拿著、備份清單漂移這幾種先跑 rollback 會變成終態。
 
 ## v7 封包
 
-- 路徑：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v7/`（不進 Git；v5、v6 封包開工前後逐檔 SHA256 相同）
+- 路徑：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v7/`（不進 Git；v5、v6 封包開工前後逐檔 SHA256 相同，前後清單在 `evidence/v5-all-files-*.sha256`、`v6-all-files-*.sha256`）
 - TARGET `d561f472fe049b7b918fdd888c7bd19e2088a7dc`、BASE `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`，和 v6 相同
 - `controller/seal.json` SHA256：`0a3b59dde367c15f9f149a0303785c19557e8d596b1b9a24eea39bf39e49a4da`
 - `controller/controller.py` SHA256：`027d9f8d20e36b3742da9bf5c980428f6f2deb1e6407f20c3916a54a04d74088`
-- `PACKAGE-SHA256SUMS` SHA256：`2f4bbe48e52779921ccd908d7bad5f960d49c168562247b696688837ccd3b193`（8 行全 `OK`、`SEALED_PACKAGE_OK`）
-- 操作卡 `RUNBOOK.md` 新增 §9.1「install 失敗但檔案全是舊版」；§5、§9 的分岔跟著改
+- `PACKAGE-SHA256SUMS` SHA256：`2e688512457d6d2dd7e774d5c0271a12ca13189af47c7e3ba88ef8893a015f8c`（8 行全 `OK`、`SEALED_PACKAGE_OK`）
+- 操作卡 `RUNBOOK.md` 新增 §9.1「install 失敗但檔案全是舊版」，被拒時怎麼走只看那一張表；§5、§9 改成指過去
 - 差異全文：`evidence/controller-v6-to-v7.diff`（SHA256 `21c089438f59e0d99a429083464ab32de6b64ab633b56fbae30300adfbcdc3dd`）、`evidence/test-v6-to-v7.diff`、`evidence/RUNBOOK-v6-to-v7.diff`
 
 ## 測試結果
@@ -109,5 +109,10 @@ python3 deploy/prod-controller/test_controller.py
 - major 2：回退等待中誤下 `resume-unchanged`，會把還能走的回退變成終態。已改成只拒絕、不改狀態（測試 54）。
 - minor 已修：正式建包要等於 commit、結論措辭、CI 措辭、操作單 4.1 的下一步、舊文件補「結束時」。
 - minor 沒改：人工放回舊檔不先驗回、CI 依賴主機系統檔，理由寫在上一節。
+
+第 2 輪（Claude，唯讀，審 `0e473e7f`，材料複製進工作樹讀得到，測試仍沒跑）：0 blocker、1 major、5 minor；M1、M2 的修正判定正確，沒找到會誤准開 timer 的狀態。
+
+- major：操作單 4.1、操作卡 §5、§9.1 對「被拒之後怎麼走」互相矛盾，照其中一處先跑 rollback 會走進死路。已改成只留 §9.1 一張表，逐項分三種狀態；控制器沒改。
+- minor 已修：rollback 非零時印的不是狀態、`RESTORING` 說過頭、「只差一件事」、strace 與 v5 前後清單補證據、`build_package.py` 兩處收緊。
 
 之後的輪次以 Herdr 任務 JP-77 的紀錄為準。

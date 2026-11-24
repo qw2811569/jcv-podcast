@@ -204,7 +204,7 @@ python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("status")
 
 ### 4.1 部署 `$SHA`（窗口：週六 07:00–09:30，或週四 23:10–23:50；JP-56 逐條核過的兩個窗口）
 
-照 v7 封包 `RUNBOOK.md` 的六步，每步看回傳再走下一步，只試一次：`preflight` → `backup` → `quiesce`／`observe`（要 `DRAINED`）→ `install` → `verify`（要 `VERIFIED`）→ `resume`（要 `DEPLOYED_VERIFIED`）。教訓照舊：manifest 閉包由控制器 verify 檢查；殘鎖先唯讀查 liveness，不刪鎖；quiesce 只停 timer、不 kill 正在跑的 tick。失敗先看控制器 `status`：准 `resume-unchanged` 就照 `RUNBOOK.md` §9.1，否則走控制器自己的 rollback；rollback 回 `ROLLBACK_FAILED` 就再看一次 `status`，准就照 §9.1，還是不准就保留現場交 owner。不重跑 install。
+照 v7 封包 `RUNBOOK.md` 的六步，每步看回傳再走下一步，只試一次：`preflight` → `backup` → `quiesce`／`observe`（要 `DRAINED`）→ `install` → `verify`（要 `VERIFIED`）→ `resume`（要 `DEPLOYED_VERIFIED`）。教訓照舊：manifest 閉包由控制器 verify 檢查；殘鎖先唯讀查 liveness，不刪鎖；quiesce 只停 timer、不 kill 正在跑的 tick。install 失敗先看控制器 `status`，下一步只照 `RUNBOOK.md` §9.1（不准恢復時要等、要 rollback 還是交 owner，那張表逐項寫）；verify、resume 失敗照 §6、§7。不重跑 install。
 
 部署後正式樹的逐字稿程式還是不會跑（沒有 `postrecord` 設定），所以這一步不會寫任何 Notion。
 

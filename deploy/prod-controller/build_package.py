@@ -44,13 +44,18 @@ def archive(commit, manifest_sha):
             c.need(modes[path] in ('100644', '100755'), 'GIT_MODE '+path)
             info = tarfile.TarInfo(path); info.size = len(data); info.mode = 0o755 if modes[path] == '100755' else 0o644
             tar.addfile(info, io.BytesIO(data))
-    return out.getvalue()
+    return out.getvalue(), set(files)
 
 
 def build(out):
     out = P(out); out.mkdir(parents=True)  # a package directory is never reused
     for name in SOURCES: shutil.copyfile(c.HERE/name, out/name)
-    for name, source in ARCHIVES.items(): (out/name).write_bytes(archive(*source))
+    paths = {}
+    for name, source in ARCHIVES.items():
+        data, paths[name] = archive(*source); (out/name).write_bytes(data)
+        c.need(len(paths[name]) == c.MANIFEST_COUNTS[source[1]], 'MANIFEST_COUNTS '+name)
+    target, base = paths['runtime.tar.gz'], paths['baseline-runtime.tar.gz']
+    c.need(base <= target and target-base == set(c.NEW_FILES) and len(target)+1 == c.ARCHIVE_ENTRIES, 'NEW_FILES_OR_ARCHIVE_ENTRIES')
     seal = {'schema': 'preflight-narrow-controller/v4', 'attempt': c.ATTEMPT, 'target': c.TARGET, 'manifest_sha256': c.TARGET_MANIFEST,
             'before': {'release': c.BASE, 'manifest_sha256': c.BASE_MANIFEST, 'config_sha256': c.BASE_CONFIG},
             'runtime_entries': c.MANIFEST_COUNTS[c.TARGET_MANIFEST], 'new_files': list(c.NEW_FILES), 'archive_entries': c.ARCHIVE_ENTRIES,
@@ -62,6 +67,7 @@ def build(out):
 
 if __name__ == '__main__':
     c.need(len(sys.argv) == 2, 'USAGE: build_package.py <new output directory>')
-    dirty = git('status', '--porcelain', '--', '.').decode().strip()
-    c.need(not dirty, 'UNCOMMITTED_SOURCES '+dirty)  # a real package comes from a commit; the test run may use edits
+    prefix = git('rev-parse', '--show-prefix').decode().strip()  # a real package comes from a commit; the test run may use edits
+    committed = blobs('HEAD', [prefix+name for name in SOURCES])
+    for name in SOURCES: c.need(committed[prefix+name] == (c.HERE/name).read_bytes(), 'UNCOMMITTED_SOURCE '+name)
     print('commit', git('rev-parse', 'HEAD').decode().strip()); print('seal.json', build(sys.argv[1]))
