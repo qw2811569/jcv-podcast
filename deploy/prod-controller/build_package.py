@@ -62,4 +62,6 @@ def build(out):
 
 if __name__ == '__main__':
     c.need(len(sys.argv) == 2, 'USAGE: build_package.py <new output directory>')
-    print('seal.json', build(sys.argv[1]))
+    dirty = git('status', '--porcelain', '--', '.').decode().strip()
+    c.need(not dirty, 'UNCOMMITTED_SOURCES '+dirty)  # a real package comes from a commit; the test run may use edits
+    print('commit', git('rev-parse', 'HEAD').decode().strip()); print('seal.json', build(sys.argv[1]))

@@ -719,7 +719,7 @@ class Scenarios(unittest.TestCase):
             if P(path).name=='card-materials.mjs':raise Killed
             return real(path,raw,mode)
         with patch.object(c,'atomic',killed),self.assertRaises(Killed):raw_cli(b,'rollback')
-        self.assertEqual(controller(b).s['status'],'RESTORING');self.assertIn('UNCHANGED_INSTALL_FAILURE_REQUIRED',cli(b,'resume-unchanged',expected=2)['reason'])
+        self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','RESTORING');self.assertEqual(cli(b,'rollback',expected=2)['reason'],'PHASE_ROLLBACK_STOP')
         obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj),obj.s['restore_wrote']),('ROLLBACK_FAILED',ALL_BASE,True));self.allowed(b,verify_first=True)
         b.fail_receiver=True;self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'SYNTHETIC_RECEIVER_FAILURE');self.assertEqual(starts(b),[])
 
@@ -770,6 +770,23 @@ class Scenarios(unittest.TestCase):
             self.assertEqual(census(b,obj),{'base':17,'target':6,'new_present':0,'new_absent':5});self.refused(b,'UNCHANGED_FILE_NOT_BASE','INSTALLING')
             with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'rollback',expected=2)
             obj=controller(b);self.assertEqual((obj.s['status'],census(b,obj)),('ROLLBACK_FAILED',ALL_BASE));self.assertTrue(obj.s['restore_wrote']);self.allowed(b,verify_first=True)
+
+    def test_53_timers_already_started_by_rollback_are_not_started_again(self):
+        b,obj=first_write_fails('rollback-timer-failure')
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'rollback',expected=2)['reason']);b.on_timer_start=None
+        obj=controller(b);obj.stopped();self.assertEqual((obj.s['status'],census(b,obj),len(starts(b))),('ROLLBACK_FAILED',ALL_BASE,1))
+        self.refused(b,'UNCHANGED_TIMER_START_ALREADY_TRIED','ROLLBACK_FAILED',started=1)
+
+    def test_54_refused_resume_never_ends_a_rollback_in_progress(self):
+        b=cli_drained('rollback-in-progress');before=b.protected_tree()
+        with writes_refused(b,lambda p:p.name.startswith('card-materials.mjs.')):cli(b,'install',expected=2)
+        self.assertEqual(census(b,controller(b)),{'base':17,'target':6,'new_present':3,'new_absent':2})
+        b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_DRAINING')
+        b.live=[];self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY');self.refused(b,'UNCHANGED_INSTALL_FAILURE_REQUIRED','ROLLBACK_READY')
+        self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK');self.assertEqual(b.protected_tree(),before);self.assertEqual(len(starts(b)),1)
+        # every other refused action still ends it, as in v6
+        b=cli_installed('rollback-in-progress-other');b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');cli(b,'verify',expected=2);self.assertEqual(controller(b).s['status'],'ROLLBACK_FAILED')
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""

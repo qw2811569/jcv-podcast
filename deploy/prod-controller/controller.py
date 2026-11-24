@@ -582,6 +582,8 @@ class Controller:
              (self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True),'UNCHANGED_INSTALL_FAILURE_REQUIRED')
         need(started or (self.s.get('install_started') is False and not self.s.get('planned')),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
         need(any(x.get('action')=='install' for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
+        # JP-77: rollback already started these timers once and stopped them again: that stays held for the owner.
+        need(not started or not self.s.get('resume_started_at'),'UNCHANGED_TIMER_START_ALREADY_TRIED')
         self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY')
         if started:proof=self.all_base()
         self.cas();self.baseline()
@@ -691,7 +693,8 @@ def main(argv=None, *, backend=None):
                 'action':a.action,'reason':str(e),
                 'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
             c.s['error']=str(e)
-            if c.s['status'] in ('RESTORING','ROLLBACK_READY','ROLLBACK_DRAINING'):c.phase('ROLLBACK_FAILED')
+            # JP-77: a refused resume-unchanged never ends a rollback that can still continue (observe/restore).
+            if c.s['status'] in ('RESTORING','ROLLBACK_READY','ROLLBACK_DRAINING') and a.action!='resume-unchanged':c.phase('ROLLBACK_FAILED')
             else:c.save()
         if a.action=='preflight':
             result=e.report if isinstance(e,PreflightBlocked) else {'status':'PREFLIGHT_BLOCKED','reason':str(e),'blocked_paths':[readable(e.filename)] if isinstance(e,OSError) and e.filename else []}
