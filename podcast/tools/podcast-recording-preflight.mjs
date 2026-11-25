@@ -158,6 +158,7 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
       notes.push(`還沒收到完整候選稿；${airDate} ${CANDIDATE_DUE}（台北）前屬正常，不代表備妥。`)
       return app
     }
+    if (statePath === null) throw Error('PREFLIGHT_CANDIDATE_NOT_RECEIVED')
     const roots = [path.resolve(statePath, '../../..')]
     const raw = original(statePath, roots), state = JSON.parse(raw)
     if (state.status !== 'DELIVERED' || state.episode !== target.episodeArg || !Number.isSafeInteger(state.revision)
@@ -185,7 +186,7 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
     for (const [name, canonical] of expected) {
       const bytes = original(path.join(state.candidate_path, name), roots), row = state.sources?.[name]
       if (sha256(bytes) !== row?.sha256 || bytes.length !== row.bytes) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
-      // 收件端對空白或非 UTF-8 只記警告、仍算完整；這裡不能讓它變成 READY。
+      // 收件端對空白稿只記警告、仍算完整；這裡不能讓它變成 READY。非 UTF-8 一併擋。
       if (!new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim()) throw Error('PREFLIGHT_CANDIDATE_EMPTY')
       if (canonical === null) continue
       const file = path.join(podcastDir, target.episodeArg, canonical)
@@ -209,8 +210,11 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
       notes.push(`另有較新但不完整的輪次 ${app.newer_incomplete.map(n => `r${n}`).join('、')}，未採用；目前以 r${state.revision} 為準。`)
     }
     if (!state.complete) codeIssues.push(`${tag} Claude app 候選 r${state.revision} 只收到部分稿件，三稿未齊；由 Code 核收件，不視為本人未提供交易。`)
-  } catch {
-    codeIssues.push(`${tag} Claude app 候選 UNKNOWN：缺有效本機候選原件／收據；由 Code 核收件，不視為本人未提供交易。`)
+  } catch (error) {
+    // 原因要進訊息：缺稿變成空白稿是新狀況，文字相同會被通知去重；也讓收到的人知道該查哪裡。
+    const reason = /^PREFLIGHT_[A-Z_]+$/u.test(error.message) ? error.message
+      : error.code === 'ENOENT' ? 'PREFLIGHT_ORIGINAL_MISSING' : 'PREFLIGHT_ORIGINAL_UNREADABLE'
+    codeIssues.push(`${tag} Claude app 候選 UNKNOWN（${reason}）：缺有效本機候選原件／收據；由 Code 核收件，不視為本人未提供交易。`)
   }
   return app
 }

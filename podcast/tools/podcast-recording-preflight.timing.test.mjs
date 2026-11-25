@@ -179,6 +179,22 @@ for (const name of names) {
   }
 }
 
+test('18:52 缺稿、之後收到空白稿：21:20 是新狀況，要再通知並寫出原因', async t => {
+  const f = fixture(t)
+  assert.match((await f.run(afterDue)).result.code_issues.join('\n'), /PREFLIGHT_CANDIDATE_NOT_RECEIVED/u)
+  const dir = f.candidate(), state = JSON.parse(fs.readFileSync(path.join(dir, 'delivery-state.json')))
+  fs.writeFileSync(path.join(dir, names[0]), '')
+  state.sources[names[0]] = { sha256: sha(''), bytes: 0 }
+  fs.writeFileSync(path.join(dir, 'delivery-state.json'), JSON.stringify(state))
+  const blank = await f.run(taipei('2026-11-25T21:20:00'))
+  assert.match(blank.result.code_issues.join('\n'), /PREFLIGHT_CANDIDATE_EMPTY/u)
+  assert.equal(f.sent.length, 2)
+  fs.unlinkSync(path.join(dir, names[0]))
+  assert.match((await f.run(taipei('2026-11-25T21:20:00'))).result.code_issues.join('\n'), /PREFLIGHT_ORIGINAL_MISSING/u)
+  fs.writeFileSync(path.join(dir, 'delivery-state.json'), '{')
+  assert.match((await f.run(taipei('2026-11-25T21:20:00'))).result.code_issues.join('\n'), /PREFLIGHT_ORIGINAL_UNREADABLE/u)
+})
+
 test('較新但不完整的輪次（部分、未完成、還沒有收件紀錄）：READY 舊完整輪並明列輪次', async t => {
   const f = fixture(t); f.candidate(3); f.candidate(4, { complete: false }); f.candidate(10, { status: 'PENDING' })
   fs.rmSync(path.join(f.candidate(5), 'delivery-state.json'))

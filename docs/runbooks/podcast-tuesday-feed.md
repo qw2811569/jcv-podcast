@@ -44,7 +44,7 @@ python3 -c 'import json; [print(r["time_taipei"], r["date"], r["episode"], r["re
 
 - 逐字稿（`jcv-podcast-postrecord`）只處理 RSS 已上架的集數；週三那集週三 13:00–22:00 錄、之後才上架，逐字稿程式最早週三 22:00 才碰得到那一頁。本排程最晚一輪週三 11:30（寫入程式內部上限 15 分鐘，入口 12:00 後拒絕啟動），所以 JP-58「先檢查再寫入」兩步之間不會被插進對帳單段（`APPEND_UNKNOWN_TAIL`）。萬一某集提早在週三中午前上架，寫入程式看到逐字稿就不插隊，逐字稿那輪若剛好撞到兩步之間只會停該輪、下一輪重查。
 - postclose（週二 18:30／20:30）產的是集目錄裡的圖卡與資料，用另一把鎖、寫另一個地方；U1 寫正式樹外，互不覆蓋。
-- 錄前檢查（週二 20:00、週三 09:30／12:30）不寫 Notion（`recordingNotionWriter=claude-app`）。
+- 錄前檢查（週二 20:00、週三 09:30／12:30；JP-78 部署後改為週三、週五 18:52／21:20）不寫 Notion（`recordingNotionWriter=claude-app`）。
 
 ## 停用與回退
 
