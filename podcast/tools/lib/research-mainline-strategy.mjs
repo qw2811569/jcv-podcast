@@ -250,10 +250,10 @@ export function researchMainlineCalendarYears(selectionDate) {
 const TRADING_CALENDARS = new WeakMap()
 const ROC_WEEKDAY = '日一二三四五六'
 
-// 兩種官方原件逐列內容相同、欄位長相不同，先化成同一種列再判斷交易或休市。
+// 兩種官方原件逐列內容相同、欄位長相不同，先化成同一種列再判斷交易或休市；source 由格式決定，不由呼叫端宣告。
 function holidayScheduleRows(value) {
   if (Array.isArray(value) && value.length) {
-    return value.map((row, index) => {
+    const rows = value.map((row, index) => {
       const label = `trading_calendar[${index}]`
       exactKeys(row, ['Name', 'Date', 'Weekday', 'Description'], label)
       const match = String(row.Date).match(/^(\d{3})(\d{2})(\d{2})$/u)
@@ -264,6 +264,11 @@ function holidayScheduleRows(value) {
       }
       return { label, date, name: row.Name, description: row.Description }
     })
+    return { source: RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source, rows }
+  }
+  // TWSE 沒有表可給時回 HTTP 200 的 {"stat":"…"}；這是「官方沒給」，不是「給了看不懂」。
+  if (isObject(value) && typeof value.stat === 'string' && value.stat !== 'ok') {
+    fail(`官網年度休市表沒有資料：${value.stat}`, 'CALENDAR_YEAR_NOT_PUBLISHED')
   }
   if (!isObject(value) || !Object.hasOwn(value, 'queryYear')) {
     fail('trading calendar 必須是非空 TWSE holidaySchedule array 或官網年度休市表')
@@ -276,13 +281,14 @@ function holidayScheduleRows(value) {
     fail('官網年度休市表的 stat／queryYear／date／title／fields／total 不一致')
   }
   if (!value.data.length) fail(`官網年度休市表 ${year} 年尚無資料`, 'CALENDAR_YEAR_NOT_PUBLISHED')
-  return value.data.map((row, index) => {
+  const rows = value.data.map((row, index) => {
     const label = `trading_calendar[${index}]`
     if (!Array.isArray(row) || row.length !== 3) fail(`${label} 必須是 [日期, 名稱, 說明]`)
     const date = validateResearchMainlineDate(row[0], `${label}.日期`)
     if (Number(date.slice(0, 4)) !== year) fail(`${label} ${date} 不在 queryYear ${year}`)
     return { label, date, name: row[1], description: row[2] }
   })
+  return { source: twseHolidayScheduleYearUrl(year), rows }
 }
 
 // 窗口跨年：兩個年度的官方原件原文都在檔內，各自驗 SHA 與年度才合併；合併不改任何一列。
@@ -293,13 +299,11 @@ function holidayScheduleOriginals(value) {
     const label = `trading_calendar_years.originals[${index}]`
     exactKeys(item, ['year', 'source', 'sha256', 'raw'], label)
     if (!Number.isInteger(item.year) || (index && item.year !== value.originals[0].year + 1)) fail(`${label}.year 必須是相鄰年度、由前到後`)
-    if (![RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source, twseHolidayScheduleYearUrl(item.year)].includes(item.source)) {
-      fail(`${label}.source 不是 TWSE 官方休市表`)
-    }
     const raw = Buffer.from(nonEmptyString(item.raw, `${label}.raw`), 'utf8')
     if (researchMainlineSha256Bytes(raw) !== item.sha256) fail(`${label} ${item.year} 年官方原件 SHA 不符`)
     const original = parseResearchMainlineTradingCalendar(raw)
     if (original.year !== item.year) fail(`${label} 宣告 ${item.year} 年，原件是 ${original.years.join('、')} 年`)
+    if (original.sources[0] !== item.source) fail(`${label}.source 與原件格式對應的官方來源 ${original.sources[0]} 不符`)
     return original
   })
 }
@@ -317,15 +321,19 @@ export function parseResearchMainlineTradingCalendar(raw) {
   const trading = new Set()
   const years = new Set()
   const names = new Map()
+  const sources = []
   if (isObject(value) && value.schema === TWSE_HOLIDAY_SCHEDULE_YEARS_SCHEMA) {
     for (const original of holidayScheduleOriginals(value)) {
       years.add(original.year)
+      sources.push(original.sources[0])
       for (const date of original.closed_dates) closed.add(date)
       for (const date of original.trading_exception_dates) trading.add(date)
       for (const [date, name] of TRADING_CALENDARS.get(original)) names.set(date, name)
     }
   } else {
-    for (const row of holidayScheduleRows(value)) {
+    const { source, rows } = holidayScheduleRows(value)
+    sources.push(source)
+    for (const row of rows) {
       const name = nonEmptyString(row.name, `${row.label}.Name`)
       if (typeof row.description !== 'string') fail(`${row.label}.Description 必須是字串`)
       let target
@@ -345,6 +353,7 @@ export function parseResearchMainlineTradingCalendar(raw) {
     sha256: researchMainlineSha256Bytes(bytes),
     year: years.size === 1 ? [...years][0] : null,
     years: Object.freeze([...years]),
+    sources: Object.freeze(sources),
     closed_dates: Object.freeze([...closed].sort()),
     trading_exception_dates: Object.freeze([...trading].sort()),
   })

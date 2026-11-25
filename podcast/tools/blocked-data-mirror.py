@@ -281,7 +281,8 @@ def trading_calendar(root, transport, now, day, calendar_file):
     if calendar:return {**calendar,'calendar_source':CALENDAR}
     year=day[:4];url=CALENDAR_BY_YEAR.format(year=year)
     raw,meta=transport.fetch(url)
-    if raw is not None and not meta.get('error'):
+    # An HTML answer is the site refusing, same as the producer's content-type check.
+    if raw is not None and not meta.get('error') and 'html' not in str(meta.get('content_type') or '').lower():
         calendar=read(immutable(root/'inputs'/f'holidaySchedule-{year}-by-year-{now.date().isoformat()}.json',raw))
         if calendar:return {**calendar,'calendar_source':url}
     try:return {**helper('archived-calendar','-',day),'calendar_source':'archived-original:'+year}

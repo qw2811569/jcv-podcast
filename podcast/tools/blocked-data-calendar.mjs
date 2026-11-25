@@ -13,13 +13,14 @@ const OTHER_YEAR_EXIT = 3
 const OTHER_YEAR = new Set(['CALENDAR_YEAR_NOT_COVERED', 'CALENDAR_YEAR_NOT_PUBLISHED'])
 if (mode === 'calendar-profile') {
   const calendar = parseResearchMainlineTradingCalendar(fs.readFileSync(file))
+  if (calendar.years.length !== 1) throw Error(`calendar-profile 只收單一年度，這份是 ${calendar.years.join('、')}`)
   const dates = []
   for (let d = new Date(`${calendar.year}-01-01T00:00:00Z`); d.getUTCFullYear() === calendar.year; d.setUTCDate(d.getUTCDate() + 1)) {
     const iso = d.toISOString().slice(0, 10)
     if (confirmedDualMarketClosure(iso) || !isResearchMainlineTradingDay(calendar, iso)) dates.push(iso)
   }
   console.log(JSON.stringify({ year: calendar.year, non_trading_dates: dates, canonical_sha256: calendar.sha256,
-    source_endpoint: 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule',
+    source_endpoint: calendar.sources[0],
     canonical_modules: ['podcast/tools/lib/research-mainline-strategy.mjs', 'podcast/tools/lib/market-closure.mjs'] }, null, 2))
 } else if (mode === 'calendar' || mode === 'archived-calendar') {
   try {

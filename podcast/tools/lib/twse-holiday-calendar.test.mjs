@@ -6,6 +6,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { appReleaseCalendarReceipt, prepareResearchMainlineCalendar } from '../prepare-research-mainline-calendar.mjs'
+import { validateForecastWindow } from '../prepare-friday-release.mjs'
 import { validateObservationWindow } from '../q3-confirmation-shadow.mjs'
 import { ARCHIVED_TWSE_HOLIDAY_SCHEDULES, combineHolidaySchedules, readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { isResearchMainlineTradingDay, parseResearchMainlineTradingCalendar, researchMainlineCalendarName,
@@ -74,6 +75,7 @@ test('官方兩種格式逐日同義：2026 封存 OpenAPI＝官網年度版，2
     assert.deepEqual(right.years, [year])
     assert.deepEqual(left.closed_dates, right.closed_dates)
     assert.deepEqual(left.trading_exception_dates, right.trading_exception_dates)
+    assert.deepEqual([left.sources, right.sources], [[OPENAPI], [twseHolidayScheduleYearUrl(year)]], '來源由格式決定')
     for (const date of left.closed_dates) assert.equal(researchMainlineCalendarName(left, date), researchMainlineCalendarName(right, date))
   }
 })
@@ -108,6 +110,7 @@ test('官方只回 2027 版或年度端點故障：用封存、SHA 釘住的 202
   const cases = {
     '年度端點也只回 2027': { byYear: { 2026: year2027 } },
     '年度端點說該年無資料': { byYear: { 2026: Buffer.from(JSON.stringify({ ...JSON.parse(year2028Empty), date: '20260101', title: '115 年市場開休市日期', queryYear: 2026 })) } },
+    '年度端點 200 但 stat 說沒有資料': { byYear: { 2026: Buffer.from('{"stat":"很抱歉，沒有符合條件的資料!"}') } },
     '年度端點 HTTP 403': {},
     '年度端點回 HTML': { byYear: { 2026: () => new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } }) } },
     '年度端點連不上': { byYear: { 2026: () => { throw Error('ECONNRESET') } } },
@@ -118,6 +121,7 @@ test('官方只回 2027 版或年度端點故障：用封存、SHA 釘住的 202
     assert.equal(result.status, 'WRITTEN')
     assert.equal(result.sha256, '7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117')
     assert.deepEqual(result.sources.map(row => [row.year, row.source_state, row.source]), [[2026, 'archived_original', OPENAPI]])
+    assert.equal(result.source_state, 'archived_original', '退用封存版不得對外標成官方抓取')
     const calendar = parseResearchMainlineTradingCalendar(fs.readFileSync(f.file))
     assert.equal(isResearchMainlineTradingDay(calendar, '2026-11-27'), true)
     assert.equal(isResearchMainlineTradingDay(calendar, '2026-12-25'), false)
@@ -244,8 +248,10 @@ test('跨年檔任何一份被動過都擋', () => {
   reject(v => { v.originals.reverse() }, /相鄰年度/u)
   reject(v => { v.originals[1] = v.originals[0] }, /相鄰年度/u)
   reject(v => { v.originals[1].year = 2028 }, /相鄰年度/u)
-  reject(v => { v.originals[0].source = 'https://example.com/holiday' }, /不是 TWSE 官方休市表/u)
-  reject(v => { v.originals[0].source = twseHolidayScheduleYearUrl(2025) }, /不是 TWSE 官方休市表/u)
+  for (const source of ['https://example.com/holiday', twseHolidayScheduleYearUrl(2025), OPENAPI]) {
+    reject(v => { v.originals[0].source = source }, /與原件格式對應的官方來源/u)
+  }
+  reject(v => { v.originals[1].source = twseHolidayScheduleYearUrl(2027) }, /與原件格式對應的官方來源/u)
   reject(v => { v.note = '手動補' }, /trading_calendar_years/u)
   // 原文與 SHA 一起換成另一年：年度仍對不上。
   reject(v => { v.originals[0].raw = openapi2027.toString(); v.originals[0].sha256 = sha(openapi2027) }, /宣告 2026 年，原件是 2027 年/u)
@@ -260,7 +266,8 @@ test('官網年度版的信封與列自相矛盾就擋', () => {
     change(value)
     assert.throws(() => parseResearchMainlineTradingCalendar(JSON.stringify(value)), pattern)
   }
-  reject(v => { v.stat = 'no data' }, /不一致/u)
+  reject(v => { v.stat = 'no data' }, /沒有資料：no data/u)
+  reject(v => { delete v.stat }, /不一致/u)
   reject(v => { v.queryYear = 2027 }, /不一致/u)
   reject(v => { v.date = '20270101' }, /不一致/u)
   reject(v => { v.title = '116 年市場開休市日期' }, /不一致/u)
@@ -273,4 +280,20 @@ test('官網年度版的信封與列自相矛盾就擋', () => {
   assert.throws(() => parseResearchMainlineTradingCalendar(year2028Empty), error => error.code === 'CALENDAR_YEAR_NOT_PUBLISHED')
   assert.throws(() => parseResearchMainlineTradingCalendar('{}'), /非空 TWSE holidaySchedule array/u)
   assert.throws(() => parseResearchMainlineTradingCalendar('[]'), /非空 TWSE holidaySchedule array/u)
+})
+
+test('週五正式預測窗用跨年檔重算：12/28–12/31，少寫或多寫 2027-01-01 都擋', () => {
+  const selectionDate = '2026-12-25', calendarBytes = crossYear()
+  const policy = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../data/strategy-evaluation/research-mainline-shadow-policy-v3.json')))
+  const sessions = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']
+  const window = { start: sessions[0], end: sessions.at(-1) }
+  const card = { dates: { prediction_start: window.start, prediction_end: window.end, prediction_sessions: sessions,
+    prediction_calendar_note: '2027-01-01 休市，觀察窗四個交易日' },
+  generated_from: { [`research-mainline-trading-calendar-${selectionDate}.json`]: sha(calendarBytes) } }
+  const input = { selectionDate, policy, calendarBytes, card, contracts: { window }, calls: [{ call_id: 'EP90-2330', window }],
+    html: '<div class="cover-week">下週＝<span class="range">2026-12-28(Mon)–2026-12-31(Thu)</span></div>' }
+  assert.deepEqual(validateForecastWindow(input), { ...window, sessions, skipped_closed_dates: ['2027-01-01'] })
+  assert.throws(() => validateForecastWindow({ ...input, card: { ...card, dates: { ...card.dates, prediction_end: '2027-01-01' } } }), /不是官方日曆重算/u)
+  assert.throws(() => validateForecastWindow({ ...input, card: { ...card, dates: { ...card.dates, prediction_calendar_note: '四個交易日' } } }), /未交代 2027-01-01 休市/u)
+  assert.throws(() => validateForecastWindow({ ...input, calendarBytes: openapi2026 }), /不得外推 2027-01-01/u)
 })

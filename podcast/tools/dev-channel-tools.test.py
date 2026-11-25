@@ -188,6 +188,7 @@ class Fixtures(unittest.TestCase):
                 elif '/T86?' in url:raw=b'{"stat":"OK","date":"20261124","fields":["code"],"data":[["2330"]]}'
                 else:raw=b'<html>no conferences</html>'
                 return raw,{'fetched_at':'2026-11-24T18:10:00+08:00','http_status':403 if error else 200,
+                            'content_type':'text/html' if raw.startswith(b'<') else 'application/json;charset=UTF-8',
                             'source_endpoint':url,'sha256':mirror.digest(raw),'bytes':len(raw),'error':error}
         return Transport()
     def test_calendar_rollover_collect_uses_same_year_official_original(self):
@@ -195,6 +196,8 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(url,'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date=20260101')
         for by_year,source,sha in (('year-2026.json',url,'7fefe785ea7155a5004a2eb74486ad865ea5c4b5f02ee0cffbbdacb1ca2ea390'),
                 ('year-2027.json','archived-original:2026','7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'),
+                ('{"stat":"很抱歉，沒有符合條件的資料!"}'.encode(),'archived-original:2026','7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'),
+                (b'<html>busy</html>','archived-original:2026','7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117'),
                 (None,'archived-original:2026','7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117')):
             with self.subTest(by_year=by_year),tempfile.TemporaryDirectory() as d:
                 root=Path(d);p=root/'tracking.md';p.write_text('| # | 代碼 | 名稱 |\n|1|2330|台積電|')
@@ -447,6 +450,18 @@ class Fixtures(unittest.TestCase):
         exported=mirror.helper('calendar-profile',raw,'')
         self.assertEqual(exported,json.loads(m.DEFAULT_CALENDAR.read_bytes()))
         self.assertEqual(exported['canonical_sha256'],mirror.digest(raw.read_bytes()))
+        base=ROOT/'podcast/tools/fixtures/twse-holiday-schedule'
+        by_year=mirror.helper('calendar-profile',base/'year-2026.json','')
+        self.assertEqual(by_year['source_endpoint'],mirror.CALENDAR_BY_YEAR.format(year=2026))
+        self.assertEqual(by_year['non_trading_dates'],exported['non_trading_dates'])
+        with tempfile.TemporaryDirectory() as d:
+            both=Path(d)/'years.json'
+            rows=[(2026,mirror.CALENDAR_BY_YEAR.format(year=2026),'year-2026.json'),(2027,mirror.CALENDAR,'openapi-2027.json')]
+            both.write_text(json.dumps({'schema':'twse-holiday-schedule-years/v1','originals':[{'year':y,'source':u,
+                'sha256':mirror.digest((base/n).read_bytes()),'raw':(base/n).read_text()} for y,u,n in rows]},ensure_ascii=False))
+            self.assertTrue(mirror.helper('calendar',both,'2026-12-31')['is_trading_day'])
+            self.assertFalse(mirror.helper('calendar',both,'2027-01-01')['is_trading_day'])
+            with self.assertRaises(subprocess.CalledProcessError):mirror.helper('calendar-profile',both,'')
     def test_v100_bytes_preserved(self):
         self.assertEqual(mirror.digest((ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py').read_bytes()),
                          '737c607c7d1fad06f157ff5a466744b79e72628751b0a9d3f4d0350a6439b37e')

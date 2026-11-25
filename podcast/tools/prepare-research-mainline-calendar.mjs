@@ -137,7 +137,7 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
     fs.linkSync(temp, file) // create-only: a concurrent writer cannot be overwritten
     const actual = fs.readFileSync(file)
     if (!actual.equals(bytes)) throw Error('calendar readback bytes differ')
-    return { ...base, status: 'WRITTEN', ...proof, source_state: 'official_fetch' }
+    return { ...base, status: 'WRITTEN', ...proof, source_state: proof.sources.map(row => row.source_state).join('+') }
   } catch (error) {
     if (error.code === 'EEXIST') {
       try {
