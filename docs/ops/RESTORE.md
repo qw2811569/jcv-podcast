@@ -15,6 +15,7 @@
 | 開發機 gitignore 掉的本機資料：`podcast/data/raw`（原始來源 PDF／JSON）、`podcast/data/*-jobs`、`podcast/data/vm-runtime`、`podcast/data/recording-preflight`、`podcast/data/production-notify`、`podcast/data/notion-sync-state.json`、`podcast/.cache/official` | Release `p3-backup-runtime-20261015`，附 `*.filelist` 與 `SHA256SUMS`。不含音檔 |
 | 舊 self-media 的 39 個分支歷史（開發機本機 `refs/migration/source-history/*`；其中 21 個分支的最新 commit 不在 `jcv-self-media` 的 GitHub 上） | Release `p3-backup-history-20261015`：git bundle（一個檔裝全部歷史）＋ref 清單＋`SHA256SUMS` |
 | EP60–EP63 上架音檔 | Release `p3-backup-audio-ep61-ep63`，是本人說「不用備份」之前上傳的；之後不再新增。復原不需要它 |
+| 2026-11-25 移除的 7 個舊 worktree 裡不在 git 的檔（r4 的 23 個未提交檔、vm-wakeup 的 392 個驗收原件等）與各自的 HEAD／index／reflog | Release `data-archive-20261122` 的 `jp84-worktrees-20261125.*`；開發機 `/mnt/data/archive/jcv-podcast-worktrees-20261125/`。還原見包內 `README.md`，收據見 `docs/reviews/jp74-items-8-9-10-receipt.md` |
 | 舊 self-media repo 本身 | `qw2811569/jcv-self-media` |
 | 排程的 systemd user 範本：開發機當日臨時排程／正式機 | `deploy/systemd-user/`／`deploy/systemd-user-formal/` |
 | 正式機 `.podcast-local.json` 範本 | `deploy/podcast-local.production.example.json` |

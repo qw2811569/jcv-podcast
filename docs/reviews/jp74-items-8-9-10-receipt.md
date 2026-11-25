@@ -1,6 +1,6 @@
 # JP-74 第 8、9、10 項收據：7 個舊 worktree 封存並移除（JP-84）
 
-時間：2026-11-25（三）12:10–12:45（Asia/Taipei），開發機 jcv-code-dev。
+時間：2026-11-25（三）（Asia/Taipei），開發機 jcv-code-dev。盤點 12:10 起，封存 12:24，上傳 12:31，移除 12:35–12:38，複審後補正 12:50 起。
 授權：本人 11/25「准整週授權 1、2、3」（app t1h0 轉），第 2 項含 JP-74 清單第 8、9、10 項。清單：[jp74-p3-uncommitted-inventory.md](jp74-p3-uncommitted-inventory.md)。
 
 ## 結論
@@ -11,11 +11,12 @@
 
 ## 封存
 
-- 本機：`/mnt/data/archive/jcv-podcast-worktrees-20261125/`（資料夾權限 700，共 9.2 MB）。內有 13 包 tar.gz、逐檔清單、`SHA256SUMS`（50 筆，移除後再驗全過）、`pack-receipt.json`、`secret-scan.json`、用過的程式、還原說明 `README.md`。
+- 本機：`/mnt/data/archive/jcv-podcast-worktrees-20261125/`（資料夾權限 700，共 13 MB）。內有 13 包 tar.gz、逐檔清單、`SHA256SUMS`（83 筆，移除後再驗全過）、`pack-receipt.json`、`secret-scan.json`、檢查與移除的原始輸出 `command-log.txt`、用過的程式、被移走的原件 `moved-originals/`、還原說明 `README.md`。
 - GitHub：Release [`data-archive-20261122`](https://github.com/qw2811569/jcv-podcast/releases/tag/data-archive-20261122) 新增 3 個檔，上傳後下載回來驗 sha256 相符。
   - `jp84-worktrees-20261125.tar.gz`（7,600,944 bytes）`703b3cb4968085bcceb6a122d00e704329adbb6869957b0ddec6d698619689c6`
   - `jp84-worktrees-20261125.files.tsv.gz` `202bc69328238627de4e189b0b45f86685bfc70d52f0aaa91f1c5013fc32995c`
-  - `jp84-worktrees-20261125.SHA256SUMS`
+  - `jp84-worktrees-20261125.SHA256SUMS` `e5ca23901a844fb352d571dabd5c76dd56a75dea0c2a4f30fa8d5bc9fac9003e`
+  - 這包是移除前打的：13 包封存都在裡面，但沒有 `command-log.txt`、`fsck-*.txt`、`moved-originals/` 和事後補進 `tools/` 的程式，那些只在本機。
 
 | 封存檔 | 檔 | 捷徑 | bytes | sha256 | 驗回 |
 |---|---|---|---|---|---|
@@ -39,7 +40,11 @@
 
 ## 逐個結果
 
-每個移除前都跑同一道檢查：HEAD／分支沒變、全部檔案內容跟封存一致、`lsof +D` 0 筆、`/proc` 的 cwd／fd／maps／指令列／掛載 0 筆、systemd 設定與已載入 unit 0 筆。
+每個移除前都跑同一道檢查（`tools/gate.sh`）：HEAD／分支沒變、全部檔案內容跟封存一致、`lsof +D` 0 筆、**讀得到的程序**在 `/proc` 的 cwd／fd／maps／指令列／掛載 0 筆、systemd 設定與已載入 unit 0 筆。
+
+- **第一輪 7 個全部 FAIL（12:31–12:34），是檢查程式掃到自己。** 7 次都只有 1 筆：啟動檢查的那條 `bash`，它的指令列帶著要查的路徑。12:34 改 `procscan.py`，用 PID 排除自己與祖先程序（祖先的 cwd 另外查），`gate.sh` 同步改；之後 7 個都 PASS。兩版程式與 14 次輸出都在封存資料夾。
+- `gate.sh` 的 `lsof` 那行沒有檢查 `lsof` 自己有沒有出錯，出錯也會算 0 筆。補證：12:15 左右 7 個都單獨跑過 `lsof +D`，沒有輸出（帶 `-w`，只壓警告）；12:55 對使用中的本票目錄跑同一個指令，抓得到 18 筆。
+- symlink、其他設定檔在 12:15–12:23 查過一次，沒有在每個移除前重查。symlink 只找到 1 筆：r5 的 `node_modules` 指到 r4，兩個都在這次清單裡。設定檔沒有任何現用設定指到這 7 個。
 
 | worktree | HEAD／分支 | 移除前大小（`du`，bytes） | 跟報告核對 | 檢查 | `git worktree remove` |
 |---|---|---|---|---|---|
@@ -52,9 +57,13 @@
 | `/mnt/data/worktrees/p3-vm-wakeup-20261111` | `70a9c655`／`feat/p3-vm-wakeup-20261111` | 801,603,584 | 乾淨；無未 push、落後遠端 1；#122 已併；`.tmp` 392 檔 | 12:38:01 PASS | 成功 |
 
 - r5 的捷徑原本指到 `/mnt/data/worktrees/p3-friday-r4-final/node_modules`，r4 的指到 `/home/chenkuichen/app/jcv-podcast.worktrees/friday-alert-staging-20261018/node_modules`，兩個都早就失效。
-- r4：24 項先移到 `/mnt/data/archive/jcv-podcast-worktrees-20261125/moved-originals/p3-friday-r4-final/`（移後逐項再驗），再用 `git restore` 把 12 個已追蹤檔放回 HEAD 版本，工作目錄乾淨後才移除。**`git restore` 這一步票上沒有明寫**（票上只寫未追蹤檔可移走）；已追蹤的修改不這樣處理，就只能 `--force`。原件沒有被覆寫，移走的那份還在。
+- r5 的捷徑移到 `/mnt/data/archive/jcv-podcast-worktrees-20261125/moved-originals/p3-friday-r5-integrated/`。
+- r4：24 項先移到同一處的 `moved-originals/p3-friday-r4-final/`（移後逐項再驗），再用 `git restore` 把 12 個已追蹤檔放回 HEAD 版本，工作目錄乾淨後才移除。**`git restore` 這一步票上沒有明寫**（票上只寫未追蹤檔可移走）；已追蹤的修改不這樣處理，就只能 `--force`。原件沒有被覆寫，移走的那份還在。
 - vm-wakeup 另有報告沒列的 `node_modules`（820 檔）與 12 個 Python 快取，都是被忽略的檔，一併封存。`node_modules` 跟同一份 `package-lock.json` 乾淨 `npm ci` 出來的逐檔相同。r5 另有 3 個報告沒列的 Python 快取，也封存了。
-- 交付看板 11/11 那段寫「來源 worktree 仍供 timer 使用，保留不退休」已過時：現在 `jcv-podcast-vm-wakeup.service` 的 `WorkingDirectory` 和 `ExecStart` 都是 `~/.local/share/jcv-podcast/vm-wakeup/releases/b169a7d2…`。看板本票沒改。
+- **交付看板 11/11 那段（release 第 602 行）現在指到不存在的路徑，本票沒改看板**，對照如下：
+  - 「來源worktree仍供timer使用，保留不退休」已過時：`jcv-podcast-vm-wakeup.service` 的 `WorkingDirectory` 和 `ExecStart` 現在都是 `~/.local/share/jcv-podcast/vm-wakeup/releases/b169a7d2…`。
+  - 「原件 …/.tmp/vm-wakeup/r2/completion.json；原Pi thread／Drive核回／timer與回退均在同目錄」：都在 `p3-vm-wakeup-20261111-tmp.tar.gz`，包內路徑不變，從 `.tmp/vm-wakeup/` 起；安裝前的 unit 狀態在 `.tmp/vm-wakeup/unit-backup/before.json`。
+  - `docs/runbooks/dev-channel-vm-wakeup.md` 的「失敗退回原 unit／來源」若要退到這個舊來源，先用 `feat/p3-vm-wakeup-20261111`（`70a9c655`）重建工作目錄。
 
 ## 前後容量
 
@@ -63,10 +72,10 @@
 | `/`（含 `/home`） | 用 108G、剩 134G（45%） | 用 107G、剩 136G（44%） |
 | `/mnt/data` | 用 59G、剩 138G（30%） | 用 55G、剩 142G（28%） |
 
-- `/mnt/data` 可用量多 3,825,479,680 bytes；這裡 6 個 worktree 的 `du` 合計 3,834,658,816 bytes，扣掉新增的封存約 9 MB，對得上。
+- `/mnt/data` 可用量多 3,825,479,680 bytes；這裡 6 個 worktree 的 `du` 合計 3,834,658,816 bytes，扣掉當時新增的封存約 9 MB，對得上（封存後來補到 13 MB）。
 - `/` 可用量多 1,982,910,464 bytes，但只有 682,303,488 bytes 是 `jcv-podcast-formal`；其餘是同時段 JP-81、82、83 的 worktree 被 Herdr 收走等變動，不算本票的。
 
-`git worktree list`：移除前 18 列，移除後 9 列。少的 10 列＝本票 7 個＋JP-81／82／83 各 1；多的 1 列是 JP-85 的 `~/.cache/jp85-base`。留著的：主工作目錄、vm-wakeup release `b169a7d2`、JP-80、JP-84（本票）、JP-85、`research-gate-pinned-61be6aef`（鎖定，沒動）、`p3-roles-adopted-20261113`、`p3-writing-rules-20261117`。
+`git worktree list`：移除前 18 列，移除後 9 列。少的 10 列＝本票 7 個＋JP-81／82／83 各 1；多的 1 列是 JP-85 的 `~/.cache/jp85-base`。留著的 9 列：主工作目錄、`~/.cache/jp85-base`、vm-wakeup release `b169a7d2`、JP-80、JP-84（本票）、JP-85（`task-85-2027-2026`）、`research-gate-pinned-61be6aef`（鎖定，沒動）、`p3-roles-adopted-20261113`、`p3-writing-rules-20261117`。前後的原始輸出在 `command-log.txt`。
 
 ## 沒有弄丟東西的核對
 
@@ -79,10 +88,15 @@
 
 用 repo 既有的 `redact-secrets-stream.sh` 加私鑰、`github_pat_`、Telegram、Slack、網址帳密、OAuth JSON 等規則，先用正例確認會抓。r4 的 23 檔 0 命中。vm-wakeup 的 `.tmp` 有 13 筆，都是誤判：8 筆只是檔名含 token／secret 字樣（內容規則 0 命中）；5 筆內容命中逐筆看過遮罩後的上下文，是 JSON schema 的標題、`process.env.VERCEL_TOKEN` 這段程式碼、`{…}` 佔位字。`node_modules` 有 7 筆，沒有逐筆看，因為整個資料夾跟乾淨 `npm ci` 逐檔相同，等於公開套件。沒有因為秘密而不上傳的檔。
 
+`docs/ops/RESTORE.md` 第 7 節要求上傳前拿憑證的實際值比對，**我上傳前漏做**，12:55 才補一部分：用 `herdr-secret` 按名字取 `FINMIND_TOKEN`（值不顯示），比對從 GitHub 下載回來那包的全部 1,357 個檔（含巢狀封存），0 筆命中。其他憑證見「沒做、沒證明」。
+
 ## 沒做、沒證明
 
-- **沒用 root 查其他使用者的程序。** 容量退休流程說可用 `sudo -n` 唯讀查，這次被權限分類器擋下，沒有繞過。12:15 左右讀不到的同使用者程序只有 4 個：`systemd --user`、`(sd-pam)`、`gpg-agent`、`sshd`；其他是系統服務和閒置的 CI runner。
+- **讀不到的程序沒有查到，而且沒照流程的停止規則停。** 流程寫「其他讀不到的程序照樣停」，並說可用 `sudo -n` 唯讀查；這次 `sudo -n` 試一次被權限分類器擋下，沒有繞過。移除當下讀不到 218–237 個程序。沒停的理由：票上指定的檢查是 `lsof +D` 或 `fuser`；12:15 與 12:55 兩次列出的同使用者讀不到程序是同樣 4 個（`systemd --user`、`(sd-pam)`、`gpg-agent`、`sshd`），其餘是核心執行緒（12:15 為 214 個）、系統服務和閒置的 CI runner。移除當下（12:35–12:38）沒有另列名單。移除後再掃，讀得到的程序沒有抓著已刪路徑的。
+- **秘密實際值比對只做了 `FINMIND_TOKEN` 一個，而且是上傳後才做。** Notion、Telegram 等憑證與 env 檔我依規定不能打開，所以沒比；它們只過了樣式規則（Notion `ntn_`／`secret_`、Telegram token、GitHub、Google、JWT 等）。要補齊需由能合法讀憑證的一方拿 `jp84-worktrees-20261125.tar.gz` 再比一次；有命中就刪掉那 3 個資產並回報本人。
 - 沒查 Mac 或其他主機有沒有引用這些路徑。歷史紀錄（vm-wakeup 11/11–11/18 的舊 job、Codex 記憶、舊看板）仍有這些路徑的文字，沒有改。
-- 設定搜尋範圍（不含對話紀錄、其他 worktree、Herdr artifact）：`~/.config`、`~/.local/{bin,share,state}`、`~/.claude`、`~/.codex`、P3 主工作目錄與各 release、`jcv-ops`、P1 `.tmp/tools`；symlink 掃 `/home/chenkuichen`、`/mnt/data`、`/opt`、`/srv`、`/usr/local`、`/etc`。P1、P4 其他目錄的設定內容沒有逐檔搜尋。
+- 設定搜尋範圍（不含對話紀錄、其他 worktree、Herdr artifact）：`~/.config`、`~/.local/{bin,share,state}`、`~/.claude`、`~/.codex`、P3 主工作目錄與各 release、`jcv-ops`、P1 `.tmp/tools`；symlink 掃 `/home/chenkuichen`、`/mnt/data`、`/opt`、`/srv`、`/usr/local`、`/etc`，其中 `/mnt/data/gh-runner/*` 與 `/etc` 的 6 個受保護子目錄、`/mnt/data/pd62-ov` 的 2 個子目錄、`/mnt/data/lost+found` 沒有權限讀。P1、P4 其他目錄的設定內容沒有逐檔搜尋。
 - 各 worktree 的移除沒有逐一演練還原，只演練了 r4；其他的內容就是分支 commit。
 - 容量退休流程連到的 `podcast/review/system-completion-2026-10-26/storage-cleanup/` 已不在 release，所以沒用到舊的 `retire-round.py`。
+- 後續小票（本票不做）：改看板第 602 行的路徑；在預設分支的 `docs/data-archive/2026-11-22.md` 補這 3 個資產（release 沒有這份檔）。`docs/ops/RESTORE.md` 第 1 節已在本 PR 補一列。
+- 複審：Claude 唯讀一輪，審 `55bc636e`，0 blocker、4 major、5 minor，逐項查證後都採納並改在後續 commit；後續 commit 有沒有再審，以 Herdr 的複審紀錄為準。
