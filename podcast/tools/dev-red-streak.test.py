@@ -88,8 +88,18 @@ class CommandTests(unittest.TestCase):
                    '--coordination-file', str(self.coordination), *extra]
         for unit in units:
             command += ['--unit', unit]
-        return subprocess.run(command, capture_output=True, text=True,
-                              env={'HOME': '/home/a', 'PATH': f'{self.root}:/usr/bin:/bin'})
+        return subprocess.run(command, capture_output=True, text=True, env=self.env())
+
+    def env(self):
+        # setup-python finds its own libpython only through LD_LIBRARY_PATH; without it the
+        # child loads the system's libpython under another build's standard library.
+        kept = {key: os.environ[key] for key in ('LD_LIBRARY_PATH',) if key in os.environ}
+        return {**kept, 'HOME': '/home/a', 'PATH': f'{self.root}:/usr/bin:/bin'}
+
+    def test_child_runs_the_same_python_build(self):
+        code = 'import sys; print(sys.version)'
+        child = subprocess.run([sys.executable, '-I', '-c', code], capture_output=True, text=True, env=self.env())
+        self.assertEqual((child.returncode, child.stdout.strip()), (0, sys.version.strip()), child.stderr)
 
     def lines(self):
         return self.coordination.read_text().splitlines()[1:]

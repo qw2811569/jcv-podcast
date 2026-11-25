@@ -26,7 +26,7 @@
 | 檔案 | 內容 |
 | --- | --- |
 | `podcast/tools/dev-red-streak.py`（新） | 檢查程式，只用 Python 標準庫、單檔 |
-| `podcast/tools/dev-red-streak.test.py`（新） | 31 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
+| `podcast/tools/dev-red-streak.test.py`（新） | 32 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
 | `deploy/systemd-user/jcv-podcast-dev-red-streak.service`、`.timer`（新） | 每小時 25 分跑一次 |
 | `podcast/tools/previous-friday-inventory.json` | 兩個新檔登記成「不讀節目登記檔」，不登記 CI 會紅 |
 
@@ -106,18 +106,20 @@ systemctl --user list-timers jcv-podcast-dev-red-streak.timer
 開工先看現況，這條最準：
 
 ```bash
-python3 <PIN>/podcast/tools/dev-red-streak.py --dry-run --state-file /tmp/none.json
+python3 ~/.local/share/jcv-podcast/dev-red-streak/releases/*/podcast/tools/dev-red-streak.py --dry-run --state-file /tmp/none.json
 ```
 
-`written` 是空的＝三支都沒有連紅 3 輪；有幾行就是幾支在紅（用不存在的狀態檔，是為了讓已經喊過的也列出來）。
+`written` 和 `errors` **都是空的**，才算三支都沒有連紅 3 輪；`written` 有幾行就是幾支在紅；`errors` 有東西是讀不到 journal，等於沒查到，不是沒事。用不存在的狀態檔，是為了讓已經喊過的也列出來。`releases/` 底下若有兩版以上，把 `*` 換成 `.service` 裡寫的那個 commit。
 
 再看協調檔裡喊過什麼：
 
 ```bash
-grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 10
+grep -E 'dev-red-streak (⚠|已恢復) jcv-podcast-blocked-data-mirror' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 1
+grep -E 'dev-red-streak (⚠|已恢復) jcv-podcast-weekly-market' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 1
+grep -E 'dev-red-streak (⚠|已恢復) jcv-podcast-drive-feed' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 1
 ```
 
-三支的行混在一起，**要每一支各看自己的最後一行**：最後一行是 `⚠` 就是還在紅，是「已恢復」就是好了。不能只看整份的最後一行，例如 11/20 最後一行是放料「已恢復」，當時鏡像已經紅了一週。
+**每一支各看自己的最後一行**：是 `⚠` 就是還在紅，是「已恢復」就是好了。不能只看整份的最後一行，例如 11/20 最後一行是放料「已恢復」，當時鏡像已經紅了一週。
 
 回頭查歷史：`--replay-since 2026-11-13`。
 
@@ -129,7 +131,7 @@ grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | 
 
 ## 6. 驗證
 
-- `python3 podcast/tools/dev-red-streak.test.py`：31 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、沒做事的輪次不算恢復、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、一支出錯不拖累其他支、取消不算一輪、過長被切開的行接回去、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
+- `python3 podcast/tools/dev-red-streak.test.py`：32 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、沒做事的輪次不算恢復、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、一支出錯不拖累其他支、取消不算一輪、過長被切開的行接回去、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
 - 真 systemd 演練（開發機，用完即刪的暫時 unit 和暫存協調檔，沙箱設定照 `.service`）：綠 → 紅 2 輪不寫 → 第 3 輪寫 1 行 → 第 4 輪不重寫 → 「沒做事就 exit 0」連 20 輪不算恢復 → 拿掉協調檔後轉綠，檢查 exit 0 → 放回協調檔，補寫 1 行「已恢復」→ 再查不重寫。
 - 這個演練抓到一個單元測試看不出來的洞：程式結束太快時，journal 那行沒有輪次編號，只剩 unit 名，所以改成用「unit＋該輪起訖時間」認行，測試也照真的樣子改。
 - 三支服務真實的 289 輪紅燈（鏡像 269、週榜 12、放料 8），每一輪都抓得到真正的錯誤行，沒有一輪退回 `code=exited`。
@@ -141,5 +143,8 @@ grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | 
 - 還沒裝，沒有自然跑過一次 25 分的排程。
 - exit 0 但內容有缺（例如鏡像只抓到一半）不算紅，這支看不出來。
 - timer 被關掉、根本沒有跑，也看不出來：沒跑就沒有新的一輪。
+- 週一遇休市，週榜會整天紅（`NO_TRADING_DAYS`、exit 2），會喊一次；週二接著真的壞，因為是同一段，不會再喊。2026 年剩下的日子沒有週一休市。
+- 以後三支新增第五種「沒做事就 exit 0」的狀態，要回來加進 `IDLE`；測試只擋得到現有四種被改名。
+- 放料只印 `BUSY`、沒有原因時，錯誤行會是 `code=exited, status=3`。
 - 5 毫秒內就結束的程式（演練用 shell 試出來的），journal 可能連 unit 名都沒有：錯誤行會退回 `code=exited`，「沒做事」也認不出來。三支都是 Python 程式，同樣「印一行就結束」試 40 次沒有遺失。
 - macOS。
