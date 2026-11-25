@@ -127,7 +127,7 @@ grep -E 'dev-red-streak (⚠|已恢復) jcv-podcast-drive-feed' /home/chenkuiche
 
 - 要多看一支：在 `.service` 的 `ExecStart` 後面加 `--unit 名稱.service`。一旦寫了 `--unit`，內建的三支就不算，要一起列。
 - 開發機哪天關掉，三支服務和這支檢查會一起停，**關機不會有人喊**。
-- 真的要把三支搬到 Mac mini（還沒決定），只有 `load_runs()` 和 `round_error()` 兩個函式碰 journal，換成讀 launchd 的紀錄即可，判斷和寫入不用動。macOS 沒有實測。
+- 真的要把三支搬到 Mac mini（還沒決定），只有 `load_runs()`、`mark_idle()`、`round_error()` 三個函式碰 journal，換成讀 launchd 的紀錄即可，判斷和寫入不用動。macOS 沒有實測。
 
 ## 6. 驗證
 
