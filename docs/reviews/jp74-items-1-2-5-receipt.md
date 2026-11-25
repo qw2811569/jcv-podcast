@@ -69,7 +69,9 @@ JP-74 報告的內容描述，逐項重驗都成立：
 - PR：`gh pr reopen 117`、`gh pr reopen 70`。
 - 檔案：從備份資料夾依原路徑複製回去，或從 GitHub 的 `refs/backup/jcv-code-dev-20261122/snap/jcv-podcast` 取。備份資料夾在 `.tmp`（git 忽略），日後清 `.tmp` 會一起消失，GitHub 那份不受影響。
 
-## 過程中的兩個失誤與一個發現
+## 過程中的三個失誤與一個發現
+
+- **提交這份收據時，`git commit` 自動觸發了背景 gc**（12:16，本票 worktree 的 `gc.log`）。JP-74 提醒第 13 項定案前不要跑 gc，我提交時沒關掉自動整理。查過：JP-74 點名的 7 個只在本機的 commit（`b7cc5046`、`1dd889b9`、`123e822b`、`ea566bfd`、`16e69c20`、`e31e6f50`、`a5529f26`）都還在，`git fsck --connectivity-only` 沒有錯誤；其餘 22 個 JP-74 沒列 SHA，沒辦法逐一核。同一天其他票的 worktree 在 11:50、11:55、12:09 也各觸發過一次。這次清掉了哪些沒人指到、又超過兩週的物件，git 沒有留紀錄，無法列出。之後的提交都改用 `git -c gc.auto=0 -c maintenance.auto=false`。
 
 - 比對第一次跑出 STOP，是我的檢查寫錯 commit（用了只在預設分支的 `fc15f652`）；查 release 歷史後改用 `e6f2a2ee`，重跑 PASS 才動手。STOP 當下沒有丟任何東西。
 - 丟完後第一次跑 `sha256sum -c` 失敗，是在錯的資料夾執行；換到備份資料夾後 3 個都 `OK`。
