@@ -13,10 +13,14 @@
 
 ## 合併前條件（全部成立才按）
 
-1. **v8 部署驗收過**。目標 `800456ec`，操作與驗收見 `docs/reviews/p3-next-deploy-target-v8.md`。沒過就不合，PR 留草稿。
+1. **v8 部署驗收過**。目標 `800456ec`，說明見 `docs/reviews/p3-next-deploy-target-v8.md`，實際操作卡是開發機 `.tmp/deploy-p3-800456ec-v8/RUNBOOK.md`（不進 Git）。沒過就不合，PR 留草稿。判準照操作卡訂，下面兩項都有收據才算過：
+   - 操作卡第 7 節：`DEPLOYED_VERIFIED`，正式機的 release_sha 是 `800456ec`，resume 之後 release 自然跑一次 `Result=success`。
+   - 操作卡第 7.1 節：錄音預檢的排程已換成週三、週五 18:52 與 21:20。只有 `DEPLOYED_VERIFIED`、沒換排程，不算過。
+
+   第一個錄音日 21:20 的自然結果（7.1 節最後一段）不列為這次合併的條件；本人要等也可以。
 2. **JP-81、JP-82 都已進 release**。JP-81 收 `.gitignore` 和交付看板（JP-74 第 3、4 項），JP-74 規定第 6 項排在它後面；不等的話，合併後第 7 項會卡在看板。
 3. **整合分支補齊到當時的 release 最新版**（見「補齊」）。現在的 #177 只到 `e87d9e54`，不含本文件和 JP-81。
-4. **補齊後的同一個 commit，CI 的 `fast` 和 `app-python313` 都綠**。草稿 PR 只會自動跑 `fast`；`app-python313` 要另外手動觸發，只按 Ready for review 不會跑到它。
+4. **補齊後的同一個 commit，CI 的 `fast` 和 `app-python313` 都綠**。草稿 PR 只會自動跑 `fast`；`app-python313` 要另外手動觸發，只按 Ready for review 不會跑到它（那時只跑很短的 `merge-syntax`）。**按之前由 Assistant 核對**：`gh run list --commit <補齊後的 SHA>` 找到 `workflow_dispatch` 那一輪，再用 `gh run view <編號> --json headSha,jobs` 看兩項都是 success。
 
 注意範圍：v8 只裝到 `800456ec`。release 在它之後的 commit 會一起進預設分支，現在只有 `e87d9e54`（JP-79，只改 3 份文件）。
 
@@ -24,12 +28,19 @@
 
 條件都成立後，打開 [#177](https://github.com/qw2811569/jcv-podcast/pull/177)：
 
-1. 按 **Ready for review**（草稿不能合併），等檢查變綠。
+1. 按 **Ready for review**（草稿不能合併），等 `merge-syntax` 變綠。真正的測試是上面條件 4 那一輪，不是這個。
 2. 按合併按鈕旁的箭頭，選 **Create a merge commit**，再確認。
 
 **不要按 Squash，也不要按 Rebase。** Squash 會把整批 commit 壓成一個，兩邊失去共同歷史，以後又會冒出假衝突。模擬過：同樣是之後在 release 改一行，用 merge commit 合是 0 衝突，用 Squash 合是 1 衝突。
 
-按完請 Assistant 核對：`git log -1 --format=%P origin/migration/podcast-standalone-20261007` 要有兩個編號。只有一個就是按成 Squash 了，不要 force push 補救，先停下來回報。
+按完請 Assistant 核對，兩條都要跑，先更新本機記錄再看：
+
+```bash
+git -c gc.auto=0 fetch origin migration/podcast-standalone-20261007
+git log -1 --format=%P origin/migration/podcast-standalone-20261007
+```
+
+要印出兩個編號：第一個是合併前的預設分支（現在是 `93b58b24…`），第二個是補齊後的整合分支 head。已經 fetch 過還是只有一個，或第二個不對，代表不是用 merge commit 合的（可能按成 Squash 或 Rebase）：不要 force push 補救，先停下來回報。
 
 這次合併只會多跑一次 CI：workflow 沒有排程、沒有部署步驟。開發機的 P3 排程跑釘版資料夾（依據 JP-74 第二、四節），正式機另案部署，都不會跟著變。
 
@@ -37,23 +48,28 @@
 
 為什麼要補：release 還會進 JP-81、JP-82，整合分支不會自己跟上。**不能走一般的 Herdr 票合併**，因為 Herdr 把每張票 squash 進 release，合併歷史會不見；JP-48（#150）就是這樣，分支裡明明有 merge commit `d766fa0d`，進 release 變成單一 parent 的 `875085f5`。
 
-在一個新的 worktree 裡逐條跑，任何一條不符就停：
+在一個新的 worktree 裡，把下面存成檔案（例如 `catch-up.sh`）用 `bash catch-up.sh` 跑。任何一條不符就停，不會跑到 push：
 
 ```bash
-git -c gc.auto=0 fetch origin migration/podcast-standalone-20261007 release/p3-drive-flow-v3 integration/release-to-default-20261125
-git switch --detach origin/integration/release-to-default-20261125
-git -c gc.auto=0 merge --no-ff -m "merge: 補齊到 release 最新版" origin/release/p3-drive-flow-v3
-# 預設分支必須還是祖先；失敗代表預設分支有新 commit，要先看內容
-git merge-base --is-ancestor origin/migration/podcast-standalone-20261007 HEAD
-# 只能有一行：A docs/data-archive/2026-11-22.md
-git diff --name-status origin/release/p3-drive-flow-v3 HEAD
-# 必須是空的
-git diff --name-only --no-renames --diff-filter=D origin/migration/podcast-standalone-20261007 HEAD
-git push origin HEAD:refs/heads/integration/release-to-default-20261125
-gh workflow run podcast-ci.yml --ref integration/release-to-default-20261125
+set -euo pipefail
+B=migration/podcast-standalone-20261007
+R=release/p3-drive-flow-v3
+I=integration/release-to-default-20261125
+stop() { echo "STOP：$1"; exit 1; }
+git -c gc.auto=0 fetch origin "$B" "$R" "$I"
+git switch --detach "origin/$I"
+git -c gc.auto=0 merge --no-ff -m "merge: 補齊到 release 最新版" "origin/$R" || stop "補齊有衝突"
+git merge-base --is-ancestor "origin/$B" HEAD || stop "預設分支有新 commit，先看內容"
+extra=$(git diff --name-status --no-renames "origin/$R" HEAD)
+[ "$extra" = "$(printf 'A\tdocs/data-archive/2026-11-22.md')" ] || stop "和 release 的差別不是只有封存索引：$extra"
+gone=$(git diff --name-only --no-renames --diff-filter=D "origin/$B" HEAD)
+[ -z "$gone" ] || stop "會刪掉預設分支的檔：$gone"
+echo "CHECKS_OK $(git rev-parse HEAD)"
+git push origin "HEAD:refs/heads/$I"
+gh workflow run podcast-ci.yml --ref "$I"
 ```
 
-這段在暫存 worktree 演練過（用本票分支代替未來的 release，沒有 push，演練後已移除）：0 衝突，檢查都符合。
+這段演練過（抽出文件裡的原文，本票分支代替未來的 release，拿掉 fetch、push、觸發 CI 三行，跑完移除暫存 worktree）：正常會到 `CHECKS_OK`；預設分支多一個 commit、release 少一個檔、補齊有衝突，三種都會 `STOP`，不會跑到 push。
 
 push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自動跑，最後一行補跑 `app-python313`。
 
@@ -67,6 +83,7 @@ push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自
 | 同上，改成 `-X ours`（衝突以 release 為準，release 放前面） | exit 0；結果樹 `7ad386c3`，和 release 只差 `docs/data-archive/2026-11-22.md`（＋25 行） |
 | 預設分支 ← 整合分支 `4110c65b` | exit 0，0 衝突，結果樹也是 `7ad386c3`；改 55 檔、新增 44 檔、刪 0 |
 | 補齊：整合分支 ← 模擬的 release 新 commit | exit 0，0 衝突 |
+| 補齊：整合分支 ← JP-81 施工中的分支 `bad470ec`（`.gitignore`、看板、容量退休文件） | exit 0，0 衝突 |
 | 合完之後再同步（merge commit） | exit 0，0 衝突 |
 | 合完之後再同步（如果按成 Squash） | exit 1，1 衝突 |
 
@@ -116,7 +133,7 @@ GitHub 判定 #177：`MERGEABLE`、`CLEAN`、草稿。
 
 ## 合併後：主工作目錄（JP-74 第 7 項）
 
-第 7 項要本人另外勾，本票沒做。照 `docs/reviews/jp74-p3-uncommitted-inventory.md` 第 24 行，順序是：
+第 7 項要本人另外勾，本票沒做。照 `docs/reviews/jp74-p3-uncommitted-inventory.md` 第 24 行與第 74–79 行，順序是：
 
 1. 確認 #177 已由本人合併，而且**看板、codex56 報告、`owner-directive.md` 都已在預設分支**。只在 release 不算，不然更新後看板段落會從主工作目錄消失。
 2. 第 5 項的 3 筆可丟檔最晚在這裡處理（另外勾）。
@@ -139,8 +156,12 @@ GitHub 判定 #177：`MERGEABLE`、`CLEAN`、草稿。
 
 ## 本票自己的失誤
 
-- **開工第一個 `git fetch` 沒關自動整理，觸發了一次背景 gc（清沒人指到的舊物件）**，JP-74 說過第 13 項決定前先別跑。可能刪掉沒有 ref、又超過兩週的鬆散物件，刪了哪些沒有紀錄。事後查：JP-74 有列編號的 7 個舊 commit 都在，`git fsck --connectivity-only` 沒有缺件；另外 22 個沒列編號，無法逐一核對。之後的指令都加了 `-c gc.auto=0`。
+- **開工第一個 `git fetch` 沒關自動整理，觸發了一次背景 gc（清沒人指到的舊物件）**，JP-74 說過第 13 項決定前先別跑。可能刪掉沒有 ref、又超過兩週的鬆散物件，刪了哪些沒有紀錄。事後查：JP-74 有列編號的 7 個舊 commit 都在，`git fsck --connectivity-only` 沒有缺件；另外 22 個沒列編號，無法逐一核對。之後會觸發整理的指令（fetch、commit、merge）都加了 `-c gc.auto=0`。
 - 模擬和演練用的幾個 commit 沒有任何 ref 指到，只留在本機物件庫，不影響分支。
+
+## 審查
+
+第 1 輪（Claude，唯讀，審 `f5083e5a`）：0 blocker、1 major、4 minor，全部已改。major 是按完合併後的核對沒先 fetch，會誤報按成 Squash；minor 是補齊檢查擋不住 push、v8「驗收過」沒判準、沒寫怎麼核同一個 commit 的 CI、JP-74 出處行號不全。審查者獨立重算了整合 commit 的樹與 parent、真衝突 0、節點與 PR 號，都相符；`merge-tree` 本身在它的權限裡跑不了。啟動器不收任務單的 `--tools` 與 `dontAsk`，改用它接受的 `--permission-mode plan`。
 
 ## 沒做、沒證明
 
