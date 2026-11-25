@@ -53,7 +53,8 @@ function fixture(t) {
     const before = fs.readFileSync(statePath)
     const result = inspectRecordingPreflight({ podcastDir, now: new Date('2026-11-11T11:30:00Z'), freeBytes: 50 * 1024 ** 3 })
     assert.deepEqual(fs.readFileSync(statePath), before, 'preflight must not change the receipt')
-    assert.equal(result.status, 'CODE_ACTION_REQUIRED', 'candidate receipt never grants recording readiness')
+    assert.equal(result.status, result.app.candidate === 'CANDIDATE_ONLY' ? 'READY' : 'CODE_ACTION_REQUIRED',
+      '只有完整收件的最新候選才 READY；READY 仍不是錄前 gate')
     assert.equal(result.app.owner_dependency, 'CONFIRMED')
     assert.equal(result.app.canonical_gate, 'NOT_RUN')
     assert.deepEqual(result.owner_asks, [])
