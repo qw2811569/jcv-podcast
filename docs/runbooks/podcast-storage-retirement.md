@@ -33,14 +33,19 @@
 
 - **`podcast/review/drive-writing/` 要另外備份。** 它是 `podcast/tools/receive-drive-drafts.py` 沒指定 `--output-root` 時的輸出位置（相對於那支程式所在的工作樹），以後在開發機新收的稿不會再進快照。收完一輪就把該輪的 `<集>/<UTC 時間>/` 打包，照 `docs/ops/RESTORE.md` 第 7 節先比對秘密，再放 GitHub Release、附 `SHA256SUMS`，並更新該檔第 1 節；下載驗回才算備份完成。
 - **手動再跑 `jcv-backup-refs.sh` 一定要換新的 `BACKUP_NS`。** 預設值是 `refs/backup/jcv-code-dev-20261122`，而且每條 ref 都用 `+`（強制推送）：規則生效後沿用預設值加 `--push`，只要主工作目錄還有別的未提交檔，GitHub 上的 `snap/jcv-podcast` 就會被換成一份沒有這批檔的快照。`stash/0` 同理，stash 變了就會被換掉。
-- **同時要設 `BACKUP_REPOS`。** 不設的話，這支腳本會把 P1、P4、自媒體、jcv-ops 等 repo 的未提交檔一起推上去；那些不歸 P3 管。只備份 P3 的寫法：
+- **同時要設 `BACKUP_REPOS`。** 不設的話，這支腳本會把 P1、P4、自媒體、jcv-ops 等 repo 的未提交檔一起推上去；那些不歸 P3 管。只備份 P3 的寫法如下，分兩段貼，而且**兩段要在同一個 shell 跑**。`${…:?}` 是防呆：變數空的就直接報錯停住。這支腳本把空字串當成沒設，會走回預設名字和全部 repo，所以不要拿掉。
 
   ```bash
   P3=/home/chenkuichen/app/jcv-podcast
   NS=refs/backup/jcv-code-dev-$(date +%Y%m%d-%H%M)
-  git -C "$P3" ls-remote --exit-code origin "$NS/*"; echo "exit=$?"   # 要是 exit=2（名字沒用過）。0＝已用過，其他＝沒查到，都先停
-  BACKUP_REPOS=$P3 BACKUP_NS=$NS ~/.local/bin/jcv-backup-refs.sh          # 不推，但會在本機留下快照物件
-  BACKUP_REPOS=$P3 BACKUP_NS=$NS ~/.local/bin/jcv-backup-refs.sh --push
+  git -C "${P3:?}" ls-remote --exit-code origin "${NS:?}/*"; echo "exit=$?"
+  BACKUP_REPOS="${P3:?}" BACKUP_NS="${NS:?}" ~/.local/bin/jcv-backup-refs.sh   # 不推，但會在本機留下快照物件
+  ```
+
+  印出 `exit=2`（名字沒用過），而且看過 `PLAN`、`SKIP` 的內容，才貼第二段。`exit=0` 是名字用過了，其他數字是沒查到，都先停。
+
+  ```bash
+  BACKUP_REPOS="${P3:?}" BACKUP_NS="${NS:?}" ~/.local/bin/jcv-backup-refs.sh --push
   ```
 
 - git 把被忽略的檔當成可丟（已在暫存 repo 實測）：`git worktree remove` 不用 force 就會連它一起刪，切到有追蹤同一路徑的版本時會直接蓋掉，兩者都不警告。退休工作樹前照上面第 3、4 點核完 ignored。
