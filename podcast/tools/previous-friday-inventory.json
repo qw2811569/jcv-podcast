@@ -357,6 +357,8 @@
     "tools/dev-channel-poller.py",
     "tools/dev-channel-poller.test.py",
     "tools/dev-channel-weekly.test.py",
+    "tools/dev-red-streak.py",
+    "tools/dev-red-streak.test.py",
     "tools/diagnose-emergency-candidate.mjs",
     "tools/discover-drive-deliveries.py",
     "tools/discover-drive-deliveries.test.py",

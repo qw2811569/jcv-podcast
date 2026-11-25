@@ -172,6 +172,8 @@ class CommandTests(unittest.TestCase):
     def test_corrupt_state_is_kept_and_does_not_silence_the_check(self):
         self.state.parent.mkdir(); self.state.write_text('{')
         self.add('done', 'failed', 'failed', 'failed')
+        self.assertEqual(self.run_check('--dry-run').returncode, 0)
+        self.assertEqual(self.state.read_text(), '{')
         self.assertEqual(self.run_check().returncode, 0)
         self.assertEqual(len(self.lines()), 1)
         self.assertEqual(self.state.with_suffix('.corrupt').read_text(), '{')

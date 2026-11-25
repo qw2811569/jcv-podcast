@@ -169,7 +169,7 @@ def append(path, line):
         os.close(fd)
 
 
-def load_state(path):
+def load_state(path, keep_corrupt=True):
     try:
         state = json.loads(path.read_text())
     except FileNotFoundError:
@@ -177,7 +177,8 @@ def load_state(path):
     except ValueError:
         state = None
     if not isinstance(state, dict) or not isinstance(state.get('incidents'), dict):
-        path.replace(path.with_suffix('.corrupt'))  # Keep the original; worst case one repeated line.
+        if keep_corrupt:
+            path.replace(path.with_suffix('.corrupt'))  # Keep the original; worst case one repeated line.
         return {'incidents': {}}
     return state
 
@@ -200,7 +201,7 @@ def step(incidents, unit, action):
 
 
 def check(units, state_file, coordination, now, dry_run=False):
-    state = load_state(state_file)
+    state = load_state(state_file, keep_corrupt=not dry_run)
     report = {'status': 'CHECKED', 'written': [], 'coordination_errors': [], 'errors': []}
     if not dry_run:
         state['checked_at'] = stamp(now)
