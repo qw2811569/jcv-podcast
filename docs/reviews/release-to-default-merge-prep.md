@@ -14,13 +14,26 @@
 ## 合併前條件（全部成立才按）
 
 1. **v8 部署驗收過**。目標 `800456ec`，說明見 `docs/reviews/p3-next-deploy-target-v8.md`，實際操作卡是開發機 `.tmp/deploy-p3-800456ec-v8/RUNBOOK.md`（不進 Git）。沒過就不合，PR 留草稿。判準照操作卡訂，下面兩項都有收據才算過：
-   - 操作卡第 7 節：`DEPLOYED_VERIFIED`，正式機的 release_sha 是 `800456ec`，resume 之後 release 自然跑一次 `Result=success`。
-   - 操作卡第 7.1 節：錄音預檢的排程已換成週三、週五 18:52 與 21:20。只有 `DEPLOYED_VERIFIED`、沒換排程，不算過。
+   - 操作卡第 7 節「要看到」的全部：`DEPLOYED_VERIFIED`；正式機的 release_sha 是 `800456ec`；原本 active 的 6 支排程都有 NEXT；`jcv-podcast-postrecord.timer` 仍 inactive；沒有 `transcript-drive`、`tuesday-scorecard` 這兩支；`jcv-podcast@release.service`（排程，不是 Git 的 release 分支）在 resume 之後自然跑一次，`Result=success`、`ExecMainStatus=0`。
+   - 操作卡第 7.1 節「要看到」的全部：錄音預檢已換成週三、週五 18:52 與 21:20，active 仍剛好 6 支。只有 `DEPLOYED_VERIFIED`、沒換排程，不算過。
 
    第一個錄音日 21:20 的自然結果（7.1 節最後一段）不列為這次合併的條件；本人要等也可以。
 2. **JP-81、JP-82 都已進 release**。JP-81 收 `.gitignore` 和交付看板（JP-74 第 3、4 項），JP-74 規定第 6 項排在它後面；不等的話，合併後第 7 項會卡在看板。
 3. **整合分支補齊到當時的 release 最新版**（見「補齊」）。現在的 #177 只到 `e87d9e54`，不含本文件和 JP-81。
-4. **補齊後的同一個 commit，CI 的 `fast` 和 `app-python313` 都綠**。草稿 PR 只會自動跑 `fast`；`app-python313` 要另外手動觸發，只按 Ready for review 不會跑到它（那時只跑很短的 `merge-syntax`）。**按之前由 Assistant 核對**：`gh run list --commit <補齊後的 SHA>` 找到 `workflow_dispatch` 那一輪，再用 `gh run view <編號> --json headSha,jobs` 看兩項都是 success。
+4. **補齊後的同一個 commit，CI 的 `fast` 和 `app-python313` 都綠**。草稿 PR 只會自動跑 `fast`；`app-python313` 要另外手動觸發，只按 Ready for review 不會跑到它（那時只跑很短的 `merge-syntax`）。
+
+**按之前由 Assistant 再核一次**（補齊當天和按的當天可能不同天）。先更新本機記錄，再看兩邊都已包含在整合分支裡：
+
+```bash
+git -c gc.auto=0 fetch origin migration/podcast-standalone-20261007 release/p3-drive-flow-v3 integration/release-to-default-20261125
+git merge-base --is-ancestor origin/migration/podcast-standalone-20261007 origin/integration/release-to-default-20261125 && echo DEFAULT_OK
+git merge-base --is-ancestor origin/release/p3-drive-flow-v3 origin/integration/release-to-default-20261125 && echo RELEASE_OK
+git rev-parse origin/integration/release-to-default-20261125
+gh pr view 177 --json headRefOid --jq .headRefOid
+gh run list --workflow podcast-ci.yml --branch integration/release-to-default-20261125 --event workflow_dispatch --limit 1 --json databaseId,headSha,conclusion
+```
+
+要看到 `DEFAULT_OK`、`RELEASE_OK`，而且後面三條的 SHA 相同、`conclusion` 是 `success`；再用 `gh run view <databaseId> --json jobs` 確認 `fast` 和 `app-python313` 都是 success，不是 skipped。少一個就先重新補齊，不要按。
 
 注意範圍：v8 只裝到 `800456ec`。release 在它之後的 commit 會一起進預設分支，現在只有 `e87d9e54`（JP-79，只改 3 份文件）。
 
@@ -33,14 +46,15 @@
 
 **不要按 Squash，也不要按 Rebase。** Squash 會把整批 commit 壓成一個，兩邊失去共同歷史，以後又會冒出假衝突。模擬過：同樣是之後在 release 改一行，用 merge commit 合是 0 衝突，用 Squash 合是 1 衝突。
 
-按完請 Assistant 核對，兩條都要跑，先更新本機記錄再看：
+按完請 Assistant 核對 #177 自己的合併 commit（不看分支最新一筆，因為之後可能有別的 PR 進來）：
 
 ```bash
 git -c gc.auto=0 fetch origin migration/podcast-standalone-20261007
-git log -1 --format=%P origin/migration/podcast-standalone-20261007
+gh pr view 177 --json mergeCommit,headRefOid --jq '.mergeCommit.oid, .headRefOid'
+git log -1 --format=%P <上一條第一行的 SHA>
 ```
 
-要印出兩個編號：第一個是合併前的預設分支（現在是 `93b58b24…`），第二個是補齊後的整合分支 head。已經 fetch 過還是只有一個，或第二個不對，代表不是用 merge commit 合的（可能按成 Squash 或 Rebase）：不要 force push 補救，先停下來回報。
+最後一條要印出兩個編號，第二個等於上一條第二行的 headRefOid。只有一個，或第二個不對，代表不是用 merge commit 合的（可能按成 Squash 或 Rebase）：不要 force push 補救，先停下來回報。用舊 PR 對過這個判法：#85 是 merge commit，兩個編號、第二個等於它的 head；#143 是 Squash，只有一個。
 
 這次合併只會多跑一次 CI：workflow 沒有排程、沒有部署步驟。開發機的 P3 排程跑釘版資料夾（依據 JP-74 第二、四節），正式機另案部署，都不會跟著變。
 
@@ -69,7 +83,15 @@ git push origin "HEAD:refs/heads/$I"
 gh workflow run podcast-ci.yml --ref "$I"
 ```
 
-這段演練過（抽出文件裡的原文，本票分支代替未來的 release，拿掉 fetch、push、觸發 CI 三行，跑完移除暫存 worktree）：正常會到 `CHECKS_OK`；預設分支多一個 commit、release 少一個檔、補齊有衝突，三種都會 `STOP`，不會跑到 push。
+這段演練過（抽出文件裡的原文，本票分支代替未來的 release，拿掉 fetch、push、觸發 CI 三行，跑完移除暫存 worktree）：正常會到 `CHECKS_OK`；預設分支多一個 commit、release 少一個檔、補齊有衝突，三種都會 `STOP`，不會跑到 push。照下面的做法加一行、改清單後，預設分支多一個 commit 的情況也能到 `CHECKS_OK`。
+
+停在「預設分支有新 commit」時：先看內容。確定要保留，就在腳本的 merge 那行下面加一行，再把允許清單改成當時逐檔核過的預設分支獨有檔，重跑整支腳本（不要在 worktree 手動併，腳本一開頭會切回去）：
+
+```bash
+git -c gc.auto=0 merge --no-ff -m "merge: 併入預設分支新 commit" "origin/$B" || stop "併預設分支有衝突"
+```
+
+停在「會刪掉預設分支的檔」時，逐檔確認是 release 的票刻意刪的才放行。停在衝突就回報，不要自己選邊。
 
 push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自動跑，最後一行補跑 `app-python313`。
 
@@ -152,7 +174,7 @@ GitHub 判定 #177：`MERGEABLE`、`CLEAN`、草稿。
 ## 如果要反悔
 
 - 合併前：關掉 #177 就好，release 和預設分支都沒動過。
-- 合併後：開一張票用 `git revert -m 1 <合併 commit>` 撤回。撤回後要再合，得先把那個 revert 也撤回，所以先問清楚再做。
+- 合併後：**先停下來問本人，不要自己撤。** 撤回只能從最新的預設分支開分支做，PR 的 base 也是預設分支，由本人合。**不能走一般 Herdr 票，也不要在 release 上跑 `git revert`**：Herdr 票會合進 release，等於撤錯分支。模擬過，同一個撤回在 release 上不會有衝突、直接套上去，拿掉 99 個檔的新內容（約 1 萬行），沒有東西會擋。
 
 ## 本票自己的失誤
 
@@ -160,6 +182,8 @@ GitHub 判定 #177：`MERGEABLE`、`CLEAN`、草稿。
 - 模擬和演練用的幾個 commit 沒有任何 ref 指到，只留在本機物件庫，不影響分支。
 
 ## 審查
+
+第 2 輪（Claude，唯讀，審 `67437633`）：0 blocker、1 major、3 minor，全部已改。major 是撤回那段沒寫要在預設分支做，照一般 Herdr 票會撤到 release（第 1 輪就在，第 2 輪才抓到，已用模擬證實）；minor 是 v8 判準少兩項、合併後核對看錯對象、按之前沒再核一次。第 1 輪五條確認都修好。
 
 第 1 輪（Claude，唯讀，審 `f5083e5a`）：0 blocker、1 major、4 minor，全部已改。major 是按完合併後的核對沒先 fetch，會誤報按成 Squash；minor 是補齊檢查擋不住 push、v8「驗收過」沒判準、沒寫怎麼核同一個 commit 的 CI、JP-74 出處行號不全。審查者獨立重算了整合 commit 的樹與 parent、真衝突 0、節點與 PR 號，都相符；`merge-tree` 本身在它的權限裡跑不了。啟動器不收任務單的 `--tools` 與 `dontAsk`，改用它接受的 `--permission-mode plan`。
 
