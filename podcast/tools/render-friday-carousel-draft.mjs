@@ -29,7 +29,7 @@ import { GENERIC_QA_FN, evaluateGeneric } from './lib/card-qa-base.mjs'
 import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs'
 import { loadLatestFridayResearchConclusion } from './lib/friday-selection-authority.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './lib/friday-release-markers.mjs'
-import { parseResearchMainlineTradingCalendar, researchMainlineWeekMonday } from './lib/research-mainline-strategy.mjs'
+import { parseResearchMainlineTradingCalendar, researchMainlineCalendarName, researchMainlineWeekMonday } from './lib/research-mainline-strategy.mjs'
 import { DRAFT_PROJECTION_SCHEMA } from './prepare-friday-release.mjs'
 
 export const RENDER_OPTIONS_SCHEMA = 'friday-carousel-render-options-v1'
@@ -175,14 +175,15 @@ function verifyOptions({ EP, card, options, lock, calendarBytes, calendarRel }) 
 
   // 名稱查表，不重算預測窗：週內哪幾天不在 sessions 由 card-data 決定，這裡只問官方原檔「那天休市嗎、叫什麼」。
   const calendar = parseResearchMainlineTradingCalendar(calendarBytes)
-  const rows = JSON.parse(calendarBytes.toString('utf8'))
-  const namesOn = (iso) => rows.filter((row) => `${Number(String(row.Date).slice(0, 3)) + 1911}-${String(row.Date).slice(3, 5)}-${String(row.Date).slice(5, 7)}` === iso)
-    .flatMap((row) => [String(row.Name).trim(), ...String(row.Name).split('/').map((part) => part.trim())]).filter(Boolean)
+  const namesOn = (iso) => {
+    const name = researchMainlineCalendarName(calendar, iso)
+    return name === null ? [] : [name.trim(), ...name.split('/').map((part) => part.trim())].filter(Boolean)
+  }
   const sessions = card.dates?.prediction_sessions
   insist(Array.isArray(sessions) && sessions.length && typeof card.dates?.prediction_start === 'string', 'card-data 缺 prediction_sessions／prediction_start')
   const monday = researchMainlineWeekMonday(card.dates.prediction_start)
   const week = [0, 1, 2, 3, 4].map((offset) => addDays(monday, offset))
-  for (const day of week) insist(Number(day.slice(0, 4)) === calendar.year, `預測週 ${day} 超出官方日曆 ${calendarRel} 的年度 ${calendar.year}`)
+  for (const day of week) insist(calendar.years.includes(Number(day.slice(0, 4))), `預測週 ${day} 超出官方日曆 ${calendarRel} 的年度 ${calendar.years.join('、')}`)
   for (const day of sessions) insist(!calendar.closed_dates.includes(day), `${day} 在 prediction_sessions，但官方日曆 ${calendarRel} 標為休市`)
   const skipped = week.filter((day) => !sessions.includes(day))
   const named = Object.keys(options.closedDayNames).sort()

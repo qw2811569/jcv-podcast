@@ -39,6 +39,13 @@ export const RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT = Object.freeze({
   closed_friday: 'USE_LAST_TRADING_DAY_CLOSE',
   no_entry_before_friday: 'ALLOW_FRIDAY_OPEN_TO_CLOSE',
 })
+// OpenAPI 一次只給一個年度，每年 11 月就換成隔年。官網「歷年開休市日期」是同一份表，
+// 網址帶年度（https://www.twse.com.tw/zh/trading/holiday.html 的年度選單就是送這個參數）。
+export function twseHolidayScheduleYearUrl(year) {
+  if (!Number.isInteger(year) || year < 1912 || year > 9999) fail(`TWSE 休市表年度不合法：${year}`)
+  return `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date=${year}0101`
+}
+export const TWSE_HOLIDAY_SCHEDULE_YEARS_SCHEMA = 'twse-holiday-schedule-years/v1'
 
 export const CLOSED_SETTLEMENT_STATUSES = Object.freeze([
   'CLOSED_POSITIONS',
@@ -233,55 +240,115 @@ export function researchMainlineWeekFriday(value) {
   return addCalendarDays(researchMainlineWeekMonday(value), 4)
 }
 
-// 只有本 parser 產生的日曆能當交易日證據；手捏 { isTradingDay: () => true } 不算。
-const TRADING_CALENDARS = new WeakSet()
+// 選股日當天加次週 Mon–Fri 會用到的年度；跨年時是兩個，兩年的官方原件都要有。
+export function researchMainlineCalendarYears(selectionDate) {
+  const monday = nextMondayAfter(selectionDate)
+  return [...new Set([selectionDate, monday, addCalendarDays(monday, 4)].map((date) => Number(date.slice(0, 4))))]
+}
+
+// 只有本 parser 產生的日曆能當交易日證據；手捏 { isTradingDay: () => true } 不算。值是官方列示的「日期→名稱」。
+const TRADING_CALENDARS = new WeakMap()
 const ROC_WEEKDAY = '日一二三四五六'
+
+// 兩種官方原件逐列內容相同、欄位長相不同，先化成同一種列再判斷交易或休市。
+function holidayScheduleRows(value) {
+  if (Array.isArray(value) && value.length) {
+    return value.map((row, index) => {
+      const label = `trading_calendar[${index}]`
+      exactKeys(row, ['Name', 'Date', 'Weekday', 'Description'], label)
+      const match = String(row.Date).match(/^(\d{3})(\d{2})(\d{2})$/u)
+      if (!match) fail(`${label}.Date 必須是民國 YYYMMDD`)
+      const date = validateResearchMainlineDate(`${Number(match[1]) + 1911}-${match[2]}-${match[3]}`, `${label}.Date`)
+      if (ROC_WEEKDAY[new Date(`${date}T00:00:00Z`).getUTCDay()] !== row.Weekday) {
+        fail(`${label} ${date} 的 Weekday=${row.Weekday} 與日期不符`)
+      }
+      return { label, date, name: row.Name, description: row.Description }
+    })
+  }
+  if (!isObject(value) || !Object.hasOwn(value, 'queryYear')) {
+    fail('trading calendar 必須是非空 TWSE holidaySchedule array 或官網年度休市表')
+  }
+  const year = value.queryYear
+  if (value.stat !== 'ok' || !Number.isInteger(year) || value.date !== `${year}0101`
+    || !String(value.title).startsWith(`${year - 1911} 年`)
+    || !isDeepStrictEqual(value.fields, ['日期', '名稱', '說明'])
+    || !Array.isArray(value.data) || value.total !== value.data.length) {
+    fail('官網年度休市表的 stat／queryYear／date／title／fields／total 不一致')
+  }
+  if (!value.data.length) fail(`官網年度休市表 ${year} 年尚無資料`, 'CALENDAR_YEAR_NOT_PUBLISHED')
+  return value.data.map((row, index) => {
+    const label = `trading_calendar[${index}]`
+    if (!Array.isArray(row) || row.length !== 3) fail(`${label} 必須是 [日期, 名稱, 說明]`)
+    const date = validateResearchMainlineDate(row[0], `${label}.日期`)
+    if (Number(date.slice(0, 4)) !== year) fail(`${label} ${date} 不在 queryYear ${year}`)
+    return { label, date, name: row[1], description: row[2] }
+  })
+}
+
+// 窗口跨年：兩個年度的官方原件原文都在檔內，各自驗 SHA 與年度才合併；合併不改任何一列。
+function holidayScheduleOriginals(value) {
+  exactKeys(value, ['schema', 'originals'], 'trading_calendar_years')
+  if (!Array.isArray(value.originals) || value.originals.length !== 2) fail('跨年 trading calendar 必須恰好有兩個年度的官方原件')
+  return value.originals.map((item, index) => {
+    const label = `trading_calendar_years.originals[${index}]`
+    exactKeys(item, ['year', 'source', 'sha256', 'raw'], label)
+    if (!Number.isInteger(item.year) || (index && item.year !== value.originals[0].year + 1)) fail(`${label}.year 必須是相鄰年度、由前到後`)
+    if (![RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source, twseHolidayScheduleYearUrl(item.year)].includes(item.source)) {
+      fail(`${label}.source 不是 TWSE 官方休市表`)
+    }
+    const raw = Buffer.from(nonEmptyString(item.raw, `${label}.raw`), 'utf8')
+    if (researchMainlineSha256Bytes(raw) !== item.sha256) fail(`${label} ${item.year} 年官方原件 SHA 不符`)
+    const original = parseResearchMainlineTradingCalendar(raw)
+    if (original.year !== item.year) fail(`${label} 宣告 ${item.year} 年，原件是 ${original.years.join('、')} 年`)
+    return original
+  })
+}
 
 export function parseResearchMainlineTradingCalendar(raw) {
   const bytes = typeof raw === 'string' ? Buffer.from(raw, 'utf8') : raw
   if (!(bytes instanceof Uint8Array)) fail('trading calendar 必須是原始 bytes')
-  let rows
+  let value
   try {
-    rows = JSON.parse(Buffer.from(bytes).toString('utf8'))
+    value = JSON.parse(Buffer.from(bytes).toString('utf8'))
   } catch (error) {
     fail(`trading calendar 不是合法 JSON：${error.message}`)
   }
-  if (!Array.isArray(rows) || !rows.length) fail('trading calendar 必須是非空 TWSE holidaySchedule array')
   const closed = new Set()
   const trading = new Set()
   const years = new Set()
-  for (const [index, row] of rows.entries()) {
-    const label = `trading_calendar[${index}]`
-    exactKeys(row, ['Name', 'Date', 'Weekday', 'Description'], label)
-    const name = nonEmptyString(row.Name, `${label}.Name`)
-    if (typeof row.Description !== 'string') fail(`${label}.Description 必須是字串`)
-    const match = String(row.Date).match(/^(\d{3})(\d{2})(\d{2})$/u)
-    if (!match) fail(`${label}.Date 必須是民國 YYYMMDD`)
-    const iso = validateResearchMainlineDate(
-      `${Number(match[1]) + 1911}-${match[2]}-${match[3]}`,
-      `${label}.Date`,
-    )
-    if (ROC_WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()] !== row.Weekday) {
-      fail(`${label} ${iso} 的 Weekday=${row.Weekday} 與日期不符`)
+  const names = new Map()
+  if (isObject(value) && value.schema === TWSE_HOLIDAY_SCHEDULE_YEARS_SCHEMA) {
+    for (const original of holidayScheduleOriginals(value)) {
+      years.add(original.year)
+      for (const date of original.closed_dates) closed.add(date)
+      for (const date of original.trading_exception_dates) trading.add(date)
+      for (const [date, name] of TRADING_CALENDARS.get(original)) names.set(date, name)
     }
-    let target
-    if (/(?:開始|最後)交易/u.test(name)) target = trading
-    else if (/放假|休市|無交易|補假/u.test(`${name} ${row.Description}`)) target = closed
-    else fail(`${label} ${iso}「${name}」無法判定交易或休市；不得猜`)
-    if ((target === trading ? closed : trading).has(iso)) fail(`trading calendar ${iso} 同時被標成交易與休市`)
-    if (target.has(iso)) fail(`trading calendar ${iso} 重複列示；須核官方公告版本`)
-    target.add(iso)
-    years.add(Number(iso.slice(0, 4)))
+  } else {
+    for (const row of holidayScheduleRows(value)) {
+      const name = nonEmptyString(row.name, `${row.label}.Name`)
+      if (typeof row.description !== 'string') fail(`${row.label}.Description 必須是字串`)
+      let target
+      if (/(?:開始|最後)交易/u.test(name)) target = trading
+      else if (/放假|休市|無交易|補假/u.test(`${name} ${row.description}`)) target = closed
+      else fail(`${row.label} ${row.date}「${name}」無法判定交易或休市；不得猜`)
+      if ((target === trading ? closed : trading).has(row.date)) fail(`trading calendar ${row.date} 同時被標成交易與休市`)
+      if (target.has(row.date)) fail(`trading calendar ${row.date} 重複列示；須核官方公告版本`)
+      target.add(row.date)
+      years.add(Number(row.date.slice(0, 4)))
+      names.set(row.date, name)
+    }
+    if (years.size !== 1) fail('trading calendar 必須是單一年度的 TWSE 休市表')
   }
-  if (years.size !== 1) fail('trading calendar 必須是單一年度的 TWSE 休市表')
   const calendar = Object.freeze({
     market: 'TWSE',
     sha256: researchMainlineSha256Bytes(bytes),
-    year: [...years][0],
+    year: years.size === 1 ? [...years][0] : null,
+    years: Object.freeze([...years]),
     closed_dates: Object.freeze([...closed].sort()),
     trading_exception_dates: Object.freeze([...trading].sort()),
   })
-  TRADING_CALENDARS.add(calendar)
+  TRADING_CALENDARS.set(calendar, names)
   return calendar
 }
 
@@ -292,11 +359,16 @@ function assertTradingCalendar(calendar, label) {
   return calendar
 }
 
+// 官方表在那一天的名稱；沒有列示就是 null。
+export function researchMainlineCalendarName(calendar, date) {
+  return TRADING_CALENDARS.get(assertTradingCalendar(calendar, 'calendar')).get(date) ?? null
+}
+
 export function isResearchMainlineTradingDay(calendar, value) {
   assertTradingCalendar(calendar, 'calendar')
   const date = validateResearchMainlineDate(value)
-  if (Number(date.slice(0, 4)) !== calendar.year) {
-    fail(`trading calendar 只涵蓋 ${calendar.year}，不得外推 ${date}`)
+  if (!calendar.years.includes(Number(date.slice(0, 4)))) {
+    fail(`trading calendar 只涵蓋 ${calendar.years.join('、')}，不得外推 ${date}`, 'CALENDAR_YEAR_NOT_COVERED')
   }
   if (calendar.closed_dates.includes(date)) return false
   const day = new Date(`${date}T00:00:00Z`).getUTCDay()

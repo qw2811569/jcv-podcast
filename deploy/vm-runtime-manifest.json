@@ -1255,7 +1255,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "04695dbecf6c8cdfdf28e38a8532d832c6c1e8f37487498912c95236f7c77f38"
+      "sha256": "1e08b2dae40c1c9b68e3b78e4a9d7a388ba73865462e8a697cdb2d25b2898db5"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1380,6 +1380,14 @@
     {
       "path": "podcast/tools/lib/transcript-tiers.mjs",
       "sha256": "6a501e2fa6d0ee31fc66225f31d0fd95434a1adfa26d88cb465502a3b116675c"
+    },
+    {
+      "path": "podcast/tools/lib/twse-holiday-calendar.mjs",
+      "sha256": "85fd4b969272003afcd3e1e0a8b08706e851da458d236ed447256c14fb4582fa"
+    },
+    {
+      "path": "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json",
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
     },
     {
       "path": "podcast/tools/lib/voice-05-contract.mjs",
@@ -1507,7 +1515,7 @@
     },
     {
       "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
-      "sha256": "436bc54c4467b80415c7af847834ef44968a6ad2cab747258071c7649f1da161"
+      "sha256": "f8471a53aeea1b8f6cb85324244854d6e7242291fbe73153c3d0465df71a988c"
     },
     {
       "path": "podcast/tools/prepare-reveal-inputs.mjs",
@@ -1567,7 +1575,7 @@
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
-      "sha256": "24bffc59706caf4e53d4f92ab414eb13dd59c6aeed85b45fa2127c0ac2840cf3"
+      "sha256": "57e70a77456d50e20a60ab01009061aa02a5518ec445566b99d0f95d4513a3ed"
     },
     {
       "path": "podcast/tools/render-shorts.mjs",
