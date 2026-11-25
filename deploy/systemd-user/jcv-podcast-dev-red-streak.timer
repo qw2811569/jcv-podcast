@@ -1,0 +1,11 @@
+[Unit]
+Description=Podcast development red-streak check hourly at :25 Taipei
+
+[Timer]
+Unit=jcv-podcast-dev-red-streak.service
+OnCalendar=*-*-* *:25:00 Asia/Taipei
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

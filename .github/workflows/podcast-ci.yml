@@ -76,6 +76,7 @@ jobs:
           python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
+          python3 podcast/tools/dev-red-streak.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
       - name: Install Chromium OS dependencies on disposable hosted runner

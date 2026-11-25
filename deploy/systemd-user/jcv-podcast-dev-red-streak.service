@@ -1,0 +1,20 @@
+[Unit]
+Description=Podcast development red-streak alert to coordination file (no phone, no model)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@SOURCE_ROOT@
+ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/usr/bin:/bin /usr/bin/python3 -I @SOURCE_ROOT@/podcast/tools/dev-red-streak.py --state-file %h/.local/state/jcv-podcast/dev-red-streak/state.json --coordination-file /home/chenkuichen/app/test/.tmp/session-coordination.md
+UMask=0077
+TimeoutStartSec=180s
+MemoryMax=512M
+TasksMax=32
+Nice=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+# "-": a missing coordination file must not stop the check from starting.
+ReadWritePaths=%h/.local/state/jcv-podcast/dev-red-streak -/home/chenkuichen/app/test/.tmp/session-coordination.md
+StandardOutput=journal
+StandardError=journal
