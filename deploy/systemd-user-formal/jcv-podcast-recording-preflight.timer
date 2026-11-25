@@ -5,10 +5,10 @@ Description=Podcast production VM recording-preflight schedule
 Unit=jcv-podcast@recording-preflight.service
 AccuracySec=1s
 Persistent=false
-OnCalendar=Wed *-*-* 18:38:00 Asia/Taipei
-OnCalendar=Wed *-*-* 21:05:00 Asia/Taipei
-OnCalendar=Fri *-*-* 18:38:00 Asia/Taipei
-OnCalendar=Fri *-*-* 21:05:00 Asia/Taipei
+OnCalendar=Wed *-*-* 18:52:00 Asia/Taipei
+OnCalendar=Wed *-*-* 21:20:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:52:00 Asia/Taipei
+OnCalendar=Fri *-*-* 21:20:00 Asia/Taipei
 
 [Install]
 WantedBy=timers.target

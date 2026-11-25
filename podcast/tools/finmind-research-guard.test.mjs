@@ -306,8 +306,8 @@ test('real urllib and fetch 3xx never follow redirects or retry', async () => {
 })
 test('recording weekdays agree with kept preflight timer and Python after deadline retirement', () => {
   const timer = fs.readFileSync(path.join(root, 'deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer'), 'utf8')
-  // JP-78：預檢只在錄音日收稿之後跑兩次（18:38、21:05），全部列都是 recording calendar。
-  const rows = [...timer.matchAll(/^OnCalendar=(\w+) \*-\*-\* (?:18:38:00|21:05:00) Asia\/Taipei$/gm)]
+  // JP-78：預檢只在錄音日收稿之後跑兩次（18:52、21:20），全部列都是 recording calendar。
+  const rows = [...timer.matchAll(/^OnCalendar=(\w+) \*-\*-\* (?:18:52:00|21:20:00) Asia\/Taipei$/gm)]
   assert.equal(rows.length, 4, '每個錄音日必須保留兩次同日前檢')
   const days = [...new Set(rows.map(row => row[1]))].sort()
   assert.deepEqual([...RECORDING_WEEKDAYS].sort(), days)

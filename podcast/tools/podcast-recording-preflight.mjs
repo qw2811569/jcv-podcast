@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 錄音日預檢：錄音日收稿之後（18:38、21:05）跑，把還沒備妥的卡點一次列完，需要本人回答的事直接推手機。
+// 錄音日預檢：錄音日收稿之後（18:52、21:20）跑，把還沒備妥的卡點一次列完，需要本人回答的事直接推手機。
 //
 // 時點（JP-78）：claude-app 流程的候選稿當晚才從 Drive 收進來，太早跑必定看不到稿。到期前沒有候選稿
 // 回 NOT_DUE（exit 0、不通知），到期後仍缺才失敗；候選壞件、磁碟不足、明示待答不分時點都照報。
@@ -66,6 +66,8 @@ function previousFriday(podcastDir, airDate, target) {
 }
 
 const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
+// 只有確定不存在才算沒有；不可進入、路徑中段是檔案、捷徑繞圈都不算。
+const absent = file => { try { return !fs.lstatSync(file, { throwIfNoEntry: false }) } catch { return false } }
 // Host-local receipt paths only; automatic lookup stays in the receiver's fixed data root.
 function original(file, roots) {
   if (typeof file !== 'string' || !path.isAbsolute(file)) throw Error('PREFLIGHT_ABSOLUTE_PATH_REQUIRED')
@@ -125,6 +127,8 @@ function holdingsQuestion(podcastDir, target, airDate) {
 
 function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks, codeIssues, notes) {
   const app = { candidate: 'UNKNOWN', canonical: 'UNVERIFIED', owner_dependency: 'UNKNOWN', canonical_gate: 'NOT_RUN' }
+  // 帶集號與播出日：停播日會推算出同一個集號，不帶日期會讓下一次真缺稿被通知去重壓掉。
+  const tag = `${target.episodeArg}（${airDate}）`
   // Missing canonical files cannot tell us whether the app conversation already confirmed a fact.
   const ownerOverride = inputOverride(config.ownerDependencyPath, target.episodeArg, 'ownerDependencyPath', notes)
   const ownerPath = ownerOverride ?? path.join(podcastDir, target.episodeArg, 'owner-dependency.json')
@@ -142,9 +146,9 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
   } catch {
     // 這張收據沒有正式產生者：本人獨知的事由 Claude app 在對話直接問（method/app-writing-rules.md）。
     // 沒有收據只留資訊、不轉問本人；收據在卻驗不過，或 config 明指卻讀不到，仍交 Code。
-    if (!ownerOverride && !fs.lstatSync(ownerPath, { throwIfNoEntry: false })) {
+    if (!ownerOverride && absent(ownerPath)) {
       notes.push('沒有本人依賴收據：現行流程由 Claude app 在對話直接問本人，程式無從核對，維持 UNKNOWN、不擋也不轉問。')
-    } else codeIssues.push('Claude app 本人依賴 UNKNOWN：缺同集、同播出日且綁原件 SHA 的確認收據；由 Code／Claude 核既有對話，不因缺 holdings-source.md 重問本人。')
+    } else codeIssues.push(`${tag} Claude app 本人依賴 UNKNOWN：缺同集、同播出日且綁原件 SHA 的確認收據；由 Code／Claude 核既有對話，不因缺 holdings-source.md 重問本人。`)
   }
   try {
     const statePath = inputOverride(config.candidateStatePath, target.episodeArg, 'candidateStatePath', notes)
@@ -164,15 +168,15 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
       || path.basename(path.dirname(state.candidate_path)) !== target.episodeArg) throw Error('PREFLIGHT_CANDIDATE_INVALID')
     const parent = path.dirname(state.candidate_path)
     let newerRevision = null
+    const newerIncomplete = []
     for (const name of fs.readdirSync(parent)) {
       const newer = /^r(0|[1-9]\d*)$/u.exec(name)
       if (newer && Number(newer[1]) > state.revision) {
         const file = path.join(parent, name, 'delivery-state.json')
-        if (fs.existsSync(file)) {
-          const next = JSON.parse(original(file, roots))
-          // Match drive-receive: a newer partial round does not supersede a complete one.
-          if (next.status === 'DELIVERED' && next.complete !== false) newerRevision = Math.max(newerRevision ?? 0, Number(newer[1]))
-        }
+        const next = fs.existsSync(file) ? JSON.parse(original(file, roots)) : null
+        // Match drive-receive: a newer partial round does not supersede a complete one.
+        if (next?.status === 'DELIVERED' && next.complete !== false) newerRevision = Math.max(newerRevision ?? 0, Number(newer[1]))
+        else newerIncomplete.push(Number(newer[1]))
       }
     }
     let same = true
@@ -181,6 +185,8 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
     for (const [name, canonical] of expected) {
       const bytes = original(path.join(state.candidate_path, name), roots), row = state.sources?.[name]
       if (sha256(bytes) !== row?.sha256 || bytes.length !== row.bytes) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+      // 收件端對空白或非 UTF-8 只記警告、仍算完整；這裡不能讓它變成 READY。
+      if (!new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim()) throw Error('PREFLIGHT_CANDIDATE_EMPTY')
       if (canonical === null) continue
       const file = path.join(podcastDir, target.episodeArg, canonical)
       if (!fs.existsSync(file) || !original(file, [podcastDir]).equals(bytes)) same = false
@@ -190,7 +196,7 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
       app.candidate = 'STALE_CANDIDATE'
       app.revision = state.revision
       app.newer_revision = newerRevision
-      codeIssues.push(`Claude app 候選 r${state.revision} 已收件，但已有較新 DELIVERED r${newerRevision}：舊輪不可代替目前候選；由 Code 核對同版交接，不代表可錄。`)
+      codeIssues.push(`${tag} Claude app 候選 r${state.revision} 已收件，但已有較新 DELIVERED r${newerRevision}：舊輪不可代替目前候選；由 Code 核對同版交接，不代表可錄。`)
       return app
     }
     app.candidate = state.complete === true ? 'CANDIDATE_ONLY' : 'PARTIAL_CANDIDATE'
@@ -198,9 +204,13 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
     app.canonical = same ? 'PRESENT_UNVERIFIED' : 'NOT_ADOPTED'
     // app 流程不由程式採用 canonical（R074），所以 NOT_ADOPTED 是常態，只留資訊；同版交接／錄前 gate 另驗。
     notes.push(`Claude app ${app.candidate} r${state.revision}；canonical ${app.canonical}，未執行錄前 gate，不代表可錄。`)
-    if (!state.complete) codeIssues.push(`Claude app 候選 r${state.revision} 只收到部分稿件，三稿未齊；由 Code 核收件，不視為本人未提供交易。`)
+    if (newerIncomplete.length) {
+      app.newer_incomplete = newerIncomplete.sort((a, b) => a - b)
+      notes.push(`另有較新但不完整的輪次 ${app.newer_incomplete.map(n => `r${n}`).join('、')}，未採用；目前以 r${state.revision} 為準。`)
+    }
+    if (!state.complete) codeIssues.push(`${tag} Claude app 候選 r${state.revision} 只收到部分稿件，三稿未齊；由 Code 核收件，不視為本人未提供交易。`)
   } catch {
-    codeIssues.push('Claude app 候選 UNKNOWN：缺有效本機候選原件／收據；由 Code 核收件，不視為本人未提供交易。')
+    codeIssues.push(`${tag} Claude app 候選 UNKNOWN：缺有效本機候選原件／收據；由 Code 核收件，不視為本人未提供交易。`)
   }
   return app
 }
@@ -216,6 +226,9 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   try { writer = recordingNotionWriter(podcastDir); config = readLocalConfiguration(podcastDir) }
   catch { writer = 'legacy'; config = {} }
   const candidateDueAt = `${airDate}T${CANDIDATE_DUE}:00+08:00`
+  if (writer === 'claude-app' && !readJson(path.join(podcastDir, 'episode-registry.json'))?.episodes) {
+    codeIssues.push(`episode-registry.json 讀不到或格式不對：無法判定 ${airDate} 是哪一集`)
+  }
   const app = writer === 'claude-app' ? appInputs(podcastDir, target, airDate, now >= new Date(candidateDueAt), config.recordingPreflight ?? {}, ownerAsks, codeIssues, notes) : null
 
   // 1. 本人要回答的：這段期間有沒有新交易（build-cowork-brief 的 holdings_source 必備輸入）。

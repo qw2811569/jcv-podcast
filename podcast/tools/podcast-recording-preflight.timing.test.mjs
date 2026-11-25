@@ -12,7 +12,7 @@ const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const taipei = text => new Date(`${text}+08:00`)
 const big = 50 * 1024 ** 3
 const beforeDue = ['2026-11-24T20:00:00', '2026-11-25T09:30:00', '2026-11-25T12:30:00', '2026-11-25T13:34:59', '2026-11-25T18:29:59'].map(taipei)
-const afterDue = taipei('2026-11-25T18:38:00')
+const afterDue = taipei('2026-11-25T18:52:00')
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
 
 // 合成 EP75；沒有 owner-dependency.json，與正式流程一樣沒有人產生它。
@@ -91,7 +91,7 @@ for (const [name, seed] of [['完全沒收到', () => {}], ['只有兩稿的部�
     assert.equal(f.sent.length, 1)
     assert.match(f.sent[0].body, /Drive outbox/u)
     assert.doesNotMatch(f.sent[0].body, /15:00 前/u)
-    const again = await f.run(taipei('2026-11-25T21:05:00'))
+    const again = await f.run(taipei('2026-11-25T21:20:00'))
     assert.equal(again.code, 1)
     assert.match(again.lines.at(-1), /deduped/u)
     assert.equal(f.sent.length, 1)
@@ -99,12 +99,12 @@ for (const [name, seed] of [['完全沒收到', () => {}], ['只有兩稿的部�
   })
 }
 
-test('18:30 整點起就算到期；18:38 缺稿、之後補到，21:05 轉 READY', async t => {
+test('18:30 整點起就算到期；18:52 缺稿、之後補到，21:20 轉 READY', async t => {
   const f = fixture(t)
   assert.equal((await f.run(taipei('2026-11-25T18:30:00'))).result.status, 'CODE_ACTION_REQUIRED')
   assert.equal((await f.run(afterDue)).code, 1)
   f.candidate()
-  const late = await f.run(taipei('2026-11-25T21:05:00'))
+  const late = await f.run(taipei('2026-11-25T21:20:00'))
   assert.equal(late.result.status, 'READY')
   assert.equal(late.code, 0)
 })
@@ -151,6 +151,62 @@ test('收據若真的存在或被 config 明指，驗不過仍要 Code 處理，
   assert.deepEqual(result.owner_asks, [])
 })
 
+test('停播日推算出同一集號：下一個播出日真缺稿仍要再通知，不被去重壓掉', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.podcastDir, 'episode-registry.json'), JSON.stringify({ episodes: { ep74: { episode: 74, air_date: '2026-11-20', slot_type: 'fri' } } }))
+  const wed = await f.run(afterDue)
+  const fri = await f.run(taipei('2026-11-27T18:52:00'))
+  assert.deepEqual([wed.result.episode, fri.result.episode], ['ep75', 'ep75'])
+  assert.equal(f.sent.length, 2)
+  assert.match(f.sent[1].body, /2026-11-27/u)
+})
+
+for (const name of names) {
+  for (const [kind, raw] of [['空白', Buffer.from(' \n\ufeff\n')], ['零位元組', Buffer.alloc(0)], ['非 UTF-8', Buffer.from([0xff, 0xfe, 0x41])]]) {
+    test(`${name} ${kind}：收件端仍標完整，預檢不得 READY`, async t => {
+      const f = fixture(t), dir = f.candidate()
+      const state = JSON.parse(fs.readFileSync(path.join(dir, 'delivery-state.json')))
+      fs.writeFileSync(path.join(dir, name), raw)
+      state.sources[name] = { sha256: sha(raw), bytes: raw.length }
+      fs.writeFileSync(path.join(dir, 'delivery-state.json'), JSON.stringify(state))
+      for (const now of [beforeDue[1], afterDue]) {
+        const { code, result } = await f.run(now)
+        assert.equal(result.status, 'CODE_ACTION_REQUIRED')
+        assert.equal(result.app.candidate, 'UNKNOWN')
+        assert.equal(code, 1)
+      }
+    })
+  }
+}
+
+test('較新但不完整的輪次（部分、未完成、還沒有收件紀錄）：READY 舊完整輪並明列輪次', async t => {
+  const f = fixture(t); f.candidate(3); f.candidate(4, { complete: false }); f.candidate(10, { status: 'PENDING' })
+  fs.rmSync(path.join(f.candidate(5), 'delivery-state.json'))
+  const { result } = await f.run(afterDue)
+  assert.equal(result.status, 'READY')
+  assert.equal(result.app.revision, 3)
+  assert.deepEqual(result.app.newer_incomplete, [4, 5, 10])
+  assert.match(result.notes.join('\n'), /較新但不完整的輪次 r4、r5、r10/u)
+})
+
+test('收據路徑不是「確定不存在」（集目錄其實是檔案）：交 Code，不拋錯', async t => {
+  const f = fixture(t); f.candidate()
+  fs.writeFileSync(path.join(f.podcastDir, 'ep75'), 'not a directory')
+  const { code, result } = await f.run(afterDue)
+  assert.equal(result.status, 'CODE_ACTION_REQUIRED')
+  assert.match(result.code_issues.join('\n'), /本人依賴 UNKNOWN/u)
+  assert.equal(code, 1)
+})
+
+test('registry 壞掉：到期前也要報，不當成「還沒到時間」', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.podcastDir, 'episode-registry.json'), '{')
+  const { code, result } = await f.run(beforeDue[1])
+  assert.equal(result.status, 'CODE_ACTION_REQUIRED')
+  assert.match(result.code_issues.join('\n'), /episode-registry\.json 讀不到/u)
+  assert.equal(code, 1)
+})
+
 test('config 明指候選路徑卻讀不到：不算「還沒到時間」', t => {
   const f = fixture(t)
   fs.writeFileSync(path.join(f.root, '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app',
@@ -170,7 +226,7 @@ test('正式 timer 每一列都落在錄音日、收稿到期之後；到期時�
   const read = file => fs.readFileSync(new URL(file, repo), 'utf8')
   const timer = read('deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer')
   const rows = [...timer.matchAll(/^OnCalendar=(.+)$/gmu)].map(row => row[1])
-  assert.deepEqual(rows, ['Wed', 'Fri'].flatMap(day => ['18:38:00', '21:05:00'].map(time => `${day} *-*-* ${time} Asia/Taipei`)))
+  assert.deepEqual(rows, ['Wed', 'Fri'].flatMap(day => ['18:52:00', '21:20:00'].map(time => `${day} *-*-* ${time} Asia/Taipei`)))
   const days = { Wed: '2026-11-25', Fri: '2026-11-27' }
   for (const row of rows) {
     const [day, , time] = row.split(' ')
@@ -179,7 +235,11 @@ test('正式 timer 每一列都落在錄音日、收稿到期之後；到期時�
     assert.ok(now >= taipei(`${days[day]}T${CANDIDATE_DUE}:00`), row)
   }
   assert.match(read('podcast/tools/lib/lane-health-watch.mjs'), new RegExp(`id:'recording',hour:'${CANDIDATE_DUE}'`, 'u'))
-  // 第二次在收稿窗關閉（end 不含）之後，才是當天的最後結果。
-  const { window } = JSON.parse(read('deploy/drive-candidate-runtime.production.json'))
-  assert.ok('21:05' > window.end && CANDIDATE_DUE > window.start && CANDIDATE_DUE < window.end)
+  // 收稿一輪最多 20 分鐘：到期那輪（18:30）與最後一輪（20:55）都跑完，預檢才開始。
+  const { window, interval_minutes } = JSON.parse(read('deploy/drive-candidate-runtime.production.json'))
+  assert.ok(CANDIDATE_DUE > window.start && CANDIDATE_DUE < window.end)
+  const limit = Number(/^TimeoutStartSec=(\d+)min$/mu.exec(read('deploy/systemd-user-formal/jcv-podcast-drive-receive.service'))[1])
+  const minutes = text => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5))
+  assert.ok(minutes('18:52') > minutes(CANDIDATE_DUE) + limit)
+  assert.ok(minutes('21:20') > minutes(window.end) - interval_minutes + limit)
 })

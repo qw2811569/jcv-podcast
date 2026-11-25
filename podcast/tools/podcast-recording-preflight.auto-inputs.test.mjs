@@ -7,7 +7,7 @@ import test from 'node:test'
 import { inspectRecordingPreflight } from './podcast-recording-preflight.mjs'
 
 const acrossMidnight = new Date('2026-11-11T16:34:55Z') // 台北 11/12（四）00:34，目標集是 11/13（五）
-const afterDue = new Date('2026-11-13T10:38:00Z') // 台北 11/13（五）18:38，正式排程第一次
+const afterDue = new Date('2026-11-13T10:52:00Z') // 台北 11/13（五）18:52，正式排程第一次
 
 // EP71 r5 shape from the archived r4-precheck.json; content and private IDs removed.
 const template = JSON.parse(fs.readFileSync(new URL('./fixtures/recording-preflight/ep71-r5-delivery-state.json', import.meta.url)))
@@ -71,6 +71,8 @@ function candidateOnly(result, revision) {
   assert.equal(result.app.candidate, 'CANDIDATE_ONLY')
   assert.equal(result.app.revision, revision)
   assert.equal(result.app.canonical_gate, 'NOT_RUN')
+  assert.equal(result.status, 'READY')
+  assert.deepEqual(result.code_issues, [])
   assert.match(result.notes.join('\n'), /不代表可錄/u, 'finding a candidate never grants recording readiness')
 }
 
