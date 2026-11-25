@@ -6,13 +6,13 @@
 
 ## 1. 會看到哪一行
 
-用 11/03 以後的真 journal 重播（`--replay-since 2026-11-03`，2026-11-25 13:05 跑）：
+用 11/03 以後的真 journal 重播（`--replay-since 2026-11-03`，2026-11-25 跑）：
 
 ```
-- 2026-11-13(Fri) 09:25:00 +0800 dev-red-streak ⚠ jcv-podcast-blocked-data-mirror 連續失敗 3 輪，從 2026-11-13(Fri) 08:10:01 起；錯誤：subprocess.CalledProcessError: Command '['node', '…/blocked-data-calendar.mjs', 'calendar', '…/holidaySchedule-2026-11-13.json', '2026-11-13']' returned non-zero exit status 1.
-- 2026-11-23(Mon) 19:25:00 +0800 dev-red-streak ⚠ jcv-podcast-weekly-market 連續失敗 3 輪，從 2026-11-23(Mon) 18:20:14 起；錯誤：ValueError: UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: …/weekly-20261123T182000254706+0800
 - 2026-11-11(Wed) 16:25:00 +0800 dev-red-streak ⚠ jcv-podcast-drive-feed 連續失敗 3 輪，至少從 2026-11-04(Wed) 16:30:06 起；錯誤：STOPPED prepare: READINESS_ERROR_STOP_SEE_LOG
+- 2026-11-13(Fri) 09:25:00 +0800 dev-red-streak ⚠ jcv-podcast-blocked-data-mirror 連續失敗 3 輪，從 2026-11-13(Fri) 08:10:01 起；錯誤：subprocess.CalledProcessError: Command '['node', '…/blocked-data-calendar.mjs', 'calendar', '…/holidaySchedule-2026-11-13.json', '2026-11-13']' returned non-zero exit status 1.
 - 2026-11-20(Fri) 17:25:00 +0800 dev-red-streak 已恢復 jcv-podcast-drive-feed：2026-11-20(Fri) 16:30:22 成功；這段至少從 2026-11-04(Wed) 16:30:06 起，共失敗 7 輪
+- 2026-11-23(Mon) 19:25:00 +0800 dev-red-streak ⚠ jcv-podcast-weekly-market 連續失敗 3 輪，從 2026-11-23(Mon) 18:20:14 起；錯誤：ValueError: UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: …/weekly-20261123T182000254706+0800
 ```
 
 - 開頭跟 `gcp-spend ⚠` 同一種格式，所以 `grep '⚠'` 一次就看得到全部。
@@ -26,7 +26,7 @@
 | 檔案 | 內容 |
 | --- | --- |
 | `podcast/tools/dev-red-streak.py`（新） | 檢查程式，只用 Python 標準庫、單檔 |
-| `podcast/tools/dev-red-streak.test.py`（新） | 25 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
+| `podcast/tools/dev-red-streak.test.py`（新） | 29 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
 | `deploy/systemd-user/jcv-podcast-dev-red-streak.service`、`.timer`（新） | 每小時 25 分跑一次 |
 | `podcast/tools/previous-friday-inventory.json` | 兩個新檔登記成「不讀節目登記檔」，不登記 CI 會紅 |
 
@@ -34,7 +34,7 @@
 
 ### 怎麼判斷
 
-1. 讀 systemd 自己記的啟動結果（journal 裡每輪一筆 `JOB_RESULT`）：`done` 算綠，`canceled`（人工取消）那類不算一輪，其他都算紅。三支都是 `Type=oneshot`，一輪一筆。
+1. 讀 systemd 自己記的啟動結果（journal 裡每輪一筆 `JOB_RESULT`）：`done` 算綠；`canceled`（人工取消）那類，和「沒做事就 exit 0」的輪次（`OUTSIDE_COLLECTION_WINDOW`、`BUSY_SHARED_MIRROR_LOCK`、`NO_SLOT`、`MARKET_CLOSED`）不算一輪；其他都算紅。不排除後者的話，白天手動跑一次週榜、程式發現時間不對就結束，會被寫成「已恢復」。三支都是 `Type=oneshot`，一輪一筆。
 2. 從最後一輪往回數，遇到綠就停。滿 3 輪、這段還沒喊過，就寫一行。
 3. 喊過的那段之後出現綠，寫「已恢復」，下一段重新算。
 4. 錯誤那一行：依序取收據 JSON 的 `reason`／`error`、Python 例外那行、最後一行輸出、systemd 的 exit code；逾時或被砍就寫 `systemd Result=timeout` 這種。長路徑縮成 `…/檔名`，網址參數、token、帳密遮掉，最多 200 字。
@@ -43,7 +43,7 @@
 
 | 既有 | 怎麼用 |
 | --- | --- |
-| `lib/lane-health-watch.mjs`（正式機 lane 監看） | 沿用規則：往回數到綠為止、一段只喊一次、恢復另記、先存狀態再寫、檔案鎖防重入。**沒有直接 import**，因為一 import 會帶進 112 個檔，包含手機通知和收稿；要抽共用就得改正式清單的指紋，會跟著下次部署上正式機，超出「只做開發機」 |
+| `lib/lane-health-watch.mjs`（正式機 lane 監看） | 沿用規則：往回數到綠為止、一段只喊一次、恢復另記、先確認狀態寫得進去才喊、檔案鎖防重入。**沒有直接 import**，因為一 import 會帶進 112 個檔，包含手機通知和收稿；要抽共用就得改正式清單的指紋，會跟著下次部署上正式機，超出「只做開發機」 |
 | `lib/production-notify.mjs` | 不用，它是手機通知 |
 | `dev-channel-poller.py` 的 `poll_health`、`append_note` | 沿用「第 3 次才喊」和「上鎖、單次附加」的寫法 |
 | `drive-cycle.py` 的 `alert_friday_stop` | 不動。它喊「週五這次放料停了」，這支喊「連續 3 輪都沒成」，會同時存在 |
@@ -62,7 +62,7 @@ SHA=填完整的40碼
 REPO=/home/chenkuichen/app/jcv-podcast
 PIN=$HOME/.local/share/jcv-podcast/dev-red-streak/releases/$SHA
 git -C "$REPO" fetch origin release/p3-drive-flow-v3
-mkdir -p "$PIN" "$HOME/.local/state/jcv-podcast/dev-red-streak"
+mkdir -p "$PIN"
 git -C "$REPO" archive "$SHA" podcast/tools/dev-red-streak.py deploy/systemd-user/jcv-podcast-dev-red-streak.service deploy/systemd-user/jcv-podcast-dev-red-streak.timer | tar -x -C "$PIN"
 sed "s#@SOURCE_ROOT@#$PIN#g" "$PIN/deploy/systemd-user/jcv-podcast-dev-red-streak.service" > ~/.config/systemd/user/jcv-podcast-dev-red-streak.service
 cp "$PIN/deploy/systemd-user/jcv-podcast-dev-red-streak.timer" ~/.config/systemd/user/
@@ -87,7 +87,7 @@ systemctl --user list-timers jcv-podcast-dev-red-streak.timer
 
 停用：`systemctl --user disable --now jcv-podcast-dev-red-streak.timer`。狀態檔留著不刪，不然重開會把現在這段再喊一次。
 
-安裝時 `~/.local/state/jcv-podcast/dev-red-streak` 一定要先建（上面有）：沒有這個目錄，檢查自己起不來，三支服務不受影響。
+狀態目錄 `~/.local/state/jcv-podcast/dev-red-streak` 由 unit 的 `StateDirectory=` 自己建，被刪掉也會補。
 
 ## 4. 壞了會怎樣
 
@@ -103,19 +103,23 @@ systemctl --user list-timers jcv-podcast-dev-red-streak.timer
 
 **這支跟著三支服務待在開發機，Mac mini 不用裝，也裝不起來**（macOS 沒有 systemd 和 journalctl）。Mac mini 是「看的那一端」。下面的指令都在開發機上跑，本票沒有設 Mac mini 到開發機的連線。
 
-開工先看有沒有人喊：
-
-```bash
-grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 10
-```
-
-最後一行是 `⚠` 就是還在紅，是「已恢復」就是好了。要看當下：
+開工先看現況，這條最準：
 
 ```bash
 python3 <PIN>/podcast/tools/dev-red-streak.py --dry-run --state-file /tmp/none.json
 ```
 
-`written` 是空的＝三支都沒有連紅 3 輪（用不存在的狀態檔，是為了讓已經喊過的也列出來）。回頭查歷史：`--replay-since 2026-11-13`。
+`written` 是空的＝三支都沒有連紅 3 輪；有幾行就是幾支在紅（用不存在的狀態檔，是為了讓已經喊過的也列出來）。
+
+再看協調檔裡喊過什麼：
+
+```bash
+grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | tail -n 10
+```
+
+三支的行混在一起，**要每一支各看自己的最後一行**：最後一行是 `⚠` 就是還在紅，是「已恢復」就是好了。不能只看整份的最後一行，例如 11/20 最後一行是放料「已恢復」，當時鏡像已經紅了一週。
+
+回頭查歷史：`--replay-since 2026-11-13`。
 
 看到 `⚠` 之後：`journalctl --user -u <那支> -n 40` 看全文，再照 `deploy/blocked-data-mirror.md`、`deploy/weekly-market-materials.md`、`deploy/drive-feed-install.md` 處理。遇到 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED` 不刪 intent、不重送，先唯讀核 Drive。
 
@@ -125,7 +129,7 @@ python3 <PIN>/podcast/tools/dev-red-streak.py --dry-run --state-file /tmp/none.j
 
 ## 6. 驗證
 
-- `python3 podcast/tools/dev-red-streak.test.py`：25 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、取消不算一輪、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
+- `python3 podcast/tools/dev-red-streak.test.py`：29 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、沒做事的輪次不算恢復、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、一支出錯不拖累其他支、取消不算一輪、過長被切開的行接回去、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
 - 真 systemd 演練（開發機，用完即刪的暫時 unit 和暫存協調檔，沙箱設定照 `.service`）：綠 → 紅 2 輪不寫 → 第 3 輪寫 1 行 → 第 4 輪不重寫 → 拿掉協調檔後轉綠，檢查 exit 0 → 放回協調檔，補寫 1 行「已恢復」→ 再查不重寫。
 - 範本填好路徑後 `systemd-analyze --user verify` 沒有訊息。
 - `deploy/check-runtime-closure.py`：PASS，正式清單沒有動。

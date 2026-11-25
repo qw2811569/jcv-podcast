@@ -5,8 +5,8 @@ Reads systemd's own start results from the user journal. It never touches the
 watched services, never sends a phone notification and never starts a model.
 
 Same rules as lib/lane-health-watch.mjs: count failures backwards until a success,
-shout once per incident, record recovery, persist state before writing. It is not
-imported because that module pulls in 112 production files (phone notification,
+shout once per incident, record recovery, prove the state is writable before shouting.
+It is not imported because that module pulls in 112 production files (phone notification,
 Drive intake); see docs/reviews/dev-red-streak-alert.md.
 """
 import argparse
@@ -29,6 +29,8 @@ TAIPEI = dt.timezone(dt.timedelta(hours=8))
 STARTED = '39f53479d3a045ac8e11786248231fbf'
 FAILED = 'be02cf6855d2428ba40df7e9d022f03d'
 NOT_A_ROUND = {'canceled', 'skipped', 'collected', 'once'}  # Nothing ran to completion.
+# Exit 0 without doing the work: neither a success that ends a streak nor a failure.
+IDLE = ('OUTSIDE_COLLECTION_WINDOW', 'BUSY_SHARED_MIRROR_LOCK', 'NO_SLOT', 'MARKET_CLOSED')
 MAX_ROWS = 3000
 MAX_ERROR = 200
 
@@ -42,14 +44,29 @@ def journal(*matches):
     return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
 
 
+def idle_invocations(unit):
+    found = set()
+    for row in journal('-r', '-n', str(MAX_ROWS), '--output-fields=MESSAGE,_SYSTEMD_INVOCATION_ID',
+                       '--grep=' + '|'.join(IDLE), '_SYSTEMD_USER_UNIT=' + unit):
+        try:
+            value = json.loads(message(row))
+        except ValueError:
+            continue
+        if isinstance(value, dict) and value.get('status') in IDLE:
+            found.add(row.get('_SYSTEMD_INVOCATION_ID'))
+    return found
+
+
 def load_runs(unit):
     """Finished rounds, oldest first."""
     rows = journal('-r', '-n', str(MAX_ROWS), '--output-fields=JOB_TYPE,JOB_RESULT,USER_INVOCATION_ID',
                    'USER_UNIT=' + unit, 'MESSAGE_ID=' + STARTED, 'MESSAGE_ID=' + FAILED)
+    idle = idle_invocations(unit)
     runs = [{'at': int(row['__REALTIME_TIMESTAMP']) / 1e6, 'ok': row['JOB_RESULT'] == 'done',
              'invocation': row.get('USER_INVOCATION_ID')}
             for row in rows if row.get('JOB_TYPE') == 'start' and row.get('JOB_RESULT')
-            and row['JOB_RESULT'] not in NOT_A_ROUND]
+            and row['JOB_RESULT'] not in NOT_A_ROUND
+            and not (row['JOB_RESULT'] == 'done' and row.get('USER_INVOCATION_ID') in idle)]
     return sorted(runs, key=lambda run: run['at'])
 
 
@@ -78,8 +95,9 @@ def clean(text):
     text = ' '.join(''.join(ch if ch.isprintable() else ' ' for ch in text[:4000]).split())
     text = re.sub(r'(https?://)[^/\s@]+@', r'\1***@', text)
     text = re.sub(r'(https?://[^\s?"\']+)\?[^\s"\']+', r'\1?***', text)
+    text = re.sub(r'(?i)\b(authorization|cookie)(["\']?\s*[=:]).*', r'\1\2 ***', text)  # Several values: drop the rest.
     text = re.sub(r'(?i)\b(bearer|basic)\s+[^\s"\',]+', r'\1 ***', text)
-    text = re.sub(r'(?i)((?:api[_-]?key|token|secret|password|passwd|authorization|cookie|signature)'
+    text = re.sub(r'(?i)((?:api[_-]?key|token|secret|password|passwd|signature)'
                   r'["\']?\s*[=:]\s*["\']?)[^\s"\',&]+', r'\1***', text)
     text = re.sub(r'\b(?:sk-|gh[pousr]_|github_pat_|ya29\.|xox[a-z]-|ntn_|secret_|AIza|eyJ)[A-Za-z0-9_.-]{10,}', '***', text)
     text = re.sub(r'\b(?:bot)?\d{6,}:[A-Za-z0-9_-]{20,}', '***', text)
@@ -101,7 +119,14 @@ def error_line(rows):
     result = next((row['UNIT_RESULT'] for row in reversed(rows) if row.get('UNIT_RESULT')), None)
     if result and result != 'exit-code':  # timeout, oom-kill, signal: the program's last words explain nothing.
         return 'systemd Result=' + result
-    output = [message(row).rstrip() for row in rows if row.get('_SYSTEMD_USER_UNIT') != 'init.scope']
+    output, torn = [], False  # journald splits a line over 48K; a fragment is not a line.
+    for row in (row for row in rows if row.get('_SYSTEMD_USER_UNIT') != 'init.scope'):
+        if torn:
+            output[-1] += message(row)
+        else:
+            output.append(message(row))
+        torn = row.get('_LINE_BREAK') == 'line-max'
+    output = [text.rstrip() for text in output]
     for text in reversed(output):
         if text.startswith('{'):
             try:
@@ -128,10 +153,10 @@ def error_line(rows):
 
 def round_error(invocation):
     """Never lets a missing detail hide the alert itself."""
-    if not re.fullmatch('[0-9a-f]{32}', invocation or ''):
-        return '（journal 沒有這一輪的編號）'
     try:
-        rows = journal('-n', '400', '--output-fields=MESSAGE,UNIT_RESULT,_SYSTEMD_USER_UNIT',
+        if not re.fullmatch('[0-9a-f]{32}', invocation or ''):
+            return '（journal 沒有這一輪的編號）'
+        rows = journal('-n', '400', '--output-fields=MESSAGE,UNIT_RESULT,_LINE_BREAK,_SYSTEMD_USER_UNIT',
                        '_SYSTEMD_INVOCATION_ID=' + invocation, '+', 'USER_INVOCATION_ID=' + invocation)
         return clean(error_line(rows))
     except Exception:
@@ -202,6 +227,26 @@ def step(incidents, unit, action):
         del incidents[unit]
 
 
+def check_unit(unit, state, state_file, coordination, now, dry_run, report):
+    runs = load_runs(unit)
+    while True:  # At most recovered, then a new alert.
+        action = next_action(runs, state['incidents'].get(unit))
+        if action is None:
+            return
+        line = render(unit, action, now)
+        if not dry_run:
+            try:
+                append(coordination, line)
+            except OSError as error:
+                # Not announced yet: state is left alone, so the next hour tries again.
+                report['coordination_errors'].append({'unit': unit, 'error': type(error).__name__})
+                return
+        report['written'].append(line)
+        step(state['incidents'], unit, action)
+        if not dry_run:
+            save_state(state_file, state)
+
+
 def check(units, state_file, coordination, now, dry_run=False):
     state = load_state(state_file, keep_corrupt=not dry_run)
     report = {'status': 'CHECKED', 'written': [], 'coordination_errors': [], 'errors': []}
@@ -210,26 +255,9 @@ def check(units, state_file, coordination, now, dry_run=False):
         save_state(state_file, state)  # An unwritable state must stop here, or every hour repeats the line.
     for unit in units:
         try:
-            runs = load_runs(unit)
+            check_unit(unit, state, state_file, coordination, now, dry_run, report)
         except Exception as error:  # One unit must never hide the others.
             report['errors'].append({'unit': unit, 'error': type(error).__name__})
-            continue
-        while True:  # At most recovered, then a new alert.
-            action = next_action(runs, state['incidents'].get(unit))
-            if action is None:
-                break
-            line = render(unit, action, now)
-            if not dry_run:
-                try:
-                    append(coordination, line)
-                except OSError as error:
-                    # Not announced yet: state is left alone, so the next hour tries again.
-                    report['coordination_errors'].append({'unit': unit, 'error': type(error).__name__})
-                    break
-            report['written'].append(line)
-            step(state['incidents'], unit, action)
-            if not dry_run:
-                save_state(state_file, state)
     return report
 
 
@@ -245,10 +273,10 @@ def replay(units, since, now):
                 action = next_action(visible, incidents.get(unit))
                 if action is None:
                     break
-                lines.append(render(unit, action, tick.timestamp()))
+                lines.append((tick, render(unit, action, tick.timestamp())))
                 step(incidents, unit, action)
             tick += dt.timedelta(hours=1)
-    return lines
+    return [line for _, line in sorted(lines, key=lambda item: item[0])]
 
 
 def main(argv=None):

@@ -14,7 +14,10 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=true
+# Creates ~/.local/state/jcv-podcast/dev-red-streak when it is gone.
+StateDirectory=jcv-podcast/dev-red-streak
+StateDirectoryMode=0700
 # "-": a missing coordination file must not stop the check from starting.
-ReadWritePaths=%h/.local/state/jcv-podcast/dev-red-streak -/home/chenkuichen/app/test/.tmp/session-coordination.md
+ReadWritePaths=-/home/chenkuichen/app/test/.tmp/session-coordination.md
 StandardOutput=journal
 StandardError=journal

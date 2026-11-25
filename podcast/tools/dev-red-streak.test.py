@@ -25,9 +25,15 @@ data=json.loads((pathlib.Path(__file__).parent/'rounds.json').read_text())
 args=sys.argv[1:]
 assert args[:6]==['--user','--no-pager','--quiet','-o','json','--all'],args
 unit=next((a[10:] for a in args if a.startswith('USER_UNIT=')),None)
+unit=unit or next((a[19:] for a in args if a.startswith('_SYSTEMD_USER_UNIT=')),None)
 if unit in data['broken']:sys.stderr.write('Failed to open journal');sys.exit(1)
 if unit:
     rows=[r for r in data['rounds'] if r['unit']==unit]
+    grep=next((a[7:] for a in args if a.startswith('--grep=')),None)
+    if grep:
+        found=[(r,row) for r in rows for row in r['log'] if any(word in str(row['MESSAGE']) for word in grep.split('|'))]
+        for r,row in found:print(json.dumps({'MESSAGE':row['MESSAGE'],'_SYSTEMD_INVOCATION_ID':r['id']}))
+        sys.exit(0 if found else 1)
     if not rows:sys.exit(1)
     for r in reversed(rows):
         print(json.dumps({'__REALTIME_TIMESTAMP':str(int(r['at']*1e6)),'JOB_TYPE':'start','JOB_RESULT':r['result'],'USER_INVOCATION_ID':r['id']}))
@@ -118,6 +124,33 @@ class CommandTests(unittest.TestCase):
     def test_success_between_failures_resets_the_count(self):
         self.add('failed', 'failed', 'done', 'failed', 'failed'); self.run_check()
         self.assertEqual(self.lines(), [])
+
+    def test_exit_zero_without_work_is_neither_recovery_nor_failure(self):
+        for status in m.IDLE:
+            with self.subTest(status):
+                self.rounds.clear(); self.state.unlink(missing_ok=True); self.coordination.write_text('# 協調檔\n')
+                idle = [out(json.dumps({'status': status, 'date_label': 'x'}))]
+                self.add('done', 'failed', 'failed'); self.add('done', log=idle); self.add('failed'); self.run_check()
+                self.assertEqual(len(self.lines()), 1)
+                self.assertIn('連續失敗 3 輪', self.lines()[0])
+                self.add('done', log=idle); self.run_check()
+                self.assertEqual(len(self.lines()), 1)
+                self.add('done', log=[out(json.dumps({'status': 'DONE', 'note': status}))]); self.run_check()
+                self.assertIn('已恢復', self.lines()[1])
+
+    def test_idle_statuses_still_exist_in_their_producers(self):
+        source = ''.join((REPO/'podcast/tools'/name).read_text() for name in ('weekly-market-materials.py', 'drive-cycle.py'))
+        for status in m.IDLE:
+            self.assertIn("'" + status + "'", source)
+
+    def test_damaged_incident_of_one_unit_does_not_stop_the_others(self):
+        self.state.parent.mkdir(); self.state.write_text(json.dumps({'incidents': {'other.service': {'exact': True}}}))
+        self.add('done', 'failed', 'failed', 'failed', unit='other.service')
+        self.add('done', 'failed', 'failed', 'failed')
+        result = self.run_check(units=('other.service', UNIT))
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)['errors'], [{'unit': 'other.service', 'error': 'KeyError'}])
+        self.assertEqual(len(self.lines()), 1)
 
     def test_cancelled_start_is_not_a_round(self):
         self.add('done', 'failed', 'canceled', 'failed'); self.run_check()
@@ -233,6 +266,11 @@ class ErrorLineTests(unittest.TestCase):
         self.assertEqual(self.line(sysd('u: Main process exited, code=exited, status=3/NOTIMPLEMENTED'),
                                    sysd('x', UNIT_RESULT='exit-code')), 'code=exited, status=3/NOTIMPLEMENTED')
 
+    def test_line_split_by_journald_is_read_as_one(self):
+        text = json.dumps({'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'error_original': 'model words ' * 9})
+        self.assertEqual(self.line({**out(text[:60]), '_LINE_BREAK': 'line-max'}, {**out(text[60:90]), '_LINE_BREAK': 'line-max'}, out(text[90:])),
+                         'STOPPED: MODEL_OR_DRIVE_RESULT_UNKNOWN')
+
     def test_bytes_null_and_empty_rounds_do_not_raise(self):
         self.assertEqual(self.line({'MESSAGE': list('KeyError: é\x1b[0m'.encode()), '_SYSTEMD_USER_UNIT': UNIT}), 'KeyError: é [0m')
         self.assertEqual(self.line({'MESSAGE': None, '_SYSTEMD_USER_UNIT': UNIT}), 'systemd Result=unknown')
@@ -240,10 +278,12 @@ class ErrorLineTests(unittest.TestCase):
         self.assertEqual(self.line(out('TypeError [ERR_X]: no'), out('    at main (a.mjs:1)'), out('Node.js v24')), 'TypeError [ERR_X]: no')
         self.assertEqual(m.error_line([]), 'systemd Result=unknown')
         self.assertIn('journal', m.round_error(None))
+        self.assertIn('journal', m.round_error(['a', 'b']))
 
     def test_credentials_and_long_text_never_reach_the_file(self):
         fake = 'Zz9' * 12  # Assembled so the secret scan has nothing to find here.
         for text in ('ValueError: token=' + fake, 'ValueError: "api_key": "' + fake + '"', 'ValueError: Authorization: Bearer ' + fake,
+                     'ValueError: Authorization: Token ' + fake, 'ValueError: Cookie: a=1; session=' + fake,
                      'ValueError: https://x.test/a?key=' + fake, 'ValueError: https://u:' + fake + '@x.test/', 'ValueError: gh' + 'p_' + fake,
                      'ValueError: https://api.telegram.org/bot' + '12345678:' + fake + '/send'):
             self.assertNotIn(fake, self.line(out(text)), text)
@@ -256,7 +296,9 @@ class UnitFileTests(unittest.TestCase):
     def test_check_is_its_own_unit_and_tolerates_a_missing_coordination_file(self):
         service = (self.units/'jcv-podcast-dev-red-streak.service').read_text()
         timer = (self.units/'jcv-podcast-dev-red-streak.timer').read_text()
-        self.assertIn(' -/home/chenkuichen/app/test/.tmp/session-coordination.md\n', service)
+        self.assertIn('ReadWritePaths=-/home/chenkuichen/app/test/.tmp/session-coordination.md\n', service)
+        self.assertIn('StateDirectory=jcv-podcast/dev-red-streak\n', service)
+        self.assertIn('--state-file %h/.local/state/jcv-podcast/dev-red-streak/state.json ', service)
         self.assertIn(f'OnCalendar=*-*-* *:{m.CHECK_MINUTE}:00 Asia/Taipei', timer)
         for unit in m.UNITS:
             watched = (self.units/unit).read_text()
