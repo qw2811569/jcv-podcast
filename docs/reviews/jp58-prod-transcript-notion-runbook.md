@@ -60,6 +60,8 @@ Notion 頁尾現況（唯讀 fetch）：
 
 建議窗口：**週六 11/21 07:00 起**，依序一集一集跑。避開週五整天（錄音日）與週六 00:05–01:35（mainline-deadline）。程式也會自己擋週三、週五 13:00–22:00。轉稿用 large-v3，限 4 核；開發機 11/07 用同模型轉 EP70（22 分 48 秒音檔）花 61 分鐘，正式機每集預估 1～2 小時，三集最多半天。
 
+> **JP-79（2026-11-25）：下次部署若用 v8 封包（目標 `800456ec`），本節 sidecar 改用 `800456eca556c34b4653babd2e560f02dd3db376`，3.1 核對值要換一支。** 換哪些值見 v8 封包 `RUNBOOK.md` 第 10 節與 [`p3-next-deploy-target-v8.md`](p3-next-deploy-target-v8.md)；本人還沒選 v8 之前，下文照舊。
+
 以下 `$SHA` 固定是 `d561f472fe049b7b918fdd888c7bd19e2088a7dc`（本 PR #157 合併進 `release/p3-drive-flow-v3` 的 commit，和路線 B 的 TARGET 同一版）；3.3～3.5 的 `REPLACE_WITH_40_CHAR_SHA` 也換成這一個。
 
 ### 3.1 開發機：做 sidecar 封包（只讀 Git，不碰正式機）
@@ -201,6 +203,8 @@ python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("status")
    - **11/21 07:00 v4 在 preflight 被擋（正式機未變更），已由 JP-70 修正並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v5/`，attempt `jp58-d561f472-v5`，目標仍 `d561f472`。EP70 兩檔 chown 11/21 已做，不再做。原因與修法見 `jp70-deploy-package-d561f472-v5.md`。
    - **11/24 23:17 v5 在 install 失敗、rollback 也失敗（`podcast/tools/lib/drive-session/` 是 root 的，控制器不能在裡面建暫存檔；結束時程式樹等於舊版，6 支 timer 停著），已由 JP-75 補檢查並重新封包**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v6/`，attempt `jp58-d561f472-v6`，目標仍 `d561f472`；v5 不再用。目錄 chown（收據記 11/25 00:04 本人已改）與 v5 收尾、恢復 timer 都是另案，做完才可以開始。見 `jp58-deploy-package-v6.md`。
    - **11/25 控制器搬進 repo `deploy/prod-controller/`（JP-77），並補「install 失敗但檔案全是舊版」的恢復路徑**：封包 `/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v7/`，attempt `jp58-d561f472-v7`，目標仍 `d561f472`；4.1 改照該封包 `RUNBOOK.md` 做，v6 沒有部署過、不再用。見 `prod-controller-in-repo.md`。
+   - **11/25 JP-79 另備 v8 封包，目標改成 release 最新版 `800456ec`（帶 JP-78 錄音預檢修正；U3 只放檔、不裝排程）**：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-p3-800456ec-v8/`，attempt `p3-800456ec-v8`。選用 v8 就不要再上 v7，4.1 改照 v8 的 `RUNBOOK.md`。v8 選不選、哪天上，由本人決定，見 [`p3-next-deploy-target-v8.md`](p3-next-deploy-target-v8.md)。
+   - **4.4「程式回退用控制器 `rollback`」在 resume 成功之後不能用**（會變成 `ROLLBACK_FAILED`、timer 全停；JP-79 已在開發機模擬），v7、v8 都一樣；見上列報告第 6 節。
 
 ### 4.1 部署 `$SHA`（窗口：週六 07:00–09:30，或週四 23:10–23:50；JP-56 逐條核過的兩個窗口）
 
