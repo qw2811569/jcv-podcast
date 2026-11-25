@@ -47,3 +47,22 @@ podcast/data/raw/
 
 # Codex-1c: untracked data archived; tracked files remain tracked.
 /podcast/data/
+
+# JP-74 清單第 3 項（2026-11-25）：執行產物只忽略、不刪；忽略後的備份方式見 docs/runbooks/podcast-storage-retirement.md
+# 10/26–10/30 桌面版施工的一次性收據、讀回、腳本與稽核草稿（含 tonight-ep67-20261028/）。要寫成 /*，寫成資料夾的話下面的 ! 會失效
+/podcast/review/system-completion-2026-10-26/desktop-ready/*
+# 同資料夾要進版控的兩份文件（AGENTS.md／CLAUDE.md 指到的 work-plan 與它引用的本人原話）
+!/podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md
+!/podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md
+# 同資料夾待本人決定丟不丟的檔（JP-74 清單第 5 項），先不藏起來；丟掉後這行可刪
+!/podcast/review/system-completion-2026-10-26/desktop-ready/bridge-exec.mjs
+# EP68 圖卡成品與審稿包（同類的 ep66-recording-2026-10-23 已在上面）
+/podcast/review/ep68-recording-2026-10-30/
+# 收稿程式 receive-drive-drafts.py 的預設輸出：三稿副本、收據、Notion 狀態
+/podcast/review/drive-writing/
+# Codex-56 名單補登的收據與測試 log
+/podcast/review/ledger-retry-2026-10-31/
+# 本機工單設定（workflow.json），jcv-ops 的 sync-work-order-rules.mjs 會讀寫
+/.jcv/
+# 根目錄的 Codex CLI 除錯 log
+/error.log
