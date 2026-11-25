@@ -53,6 +53,8 @@ git push origin HEAD:refs/heads/integration/release-to-default-20261125
 gh workflow run podcast-ci.yml --ref integration/release-to-default-20261125
 ```
 
+這段在暫存 worktree 演練過（用本票分支代替未來的 release，沒有 push，演練後已移除）：0 衝突，檢查都符合。
+
 push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自動跑，最後一行補跑 `app-python313`。
 
 ## merge-tree 結果
@@ -67,6 +69,15 @@ push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自
 | 補齊：整合分支 ← 模擬的 release 新 commit | exit 0，0 衝突 |
 | 合完之後再同步（merge commit） | exit 0，0 衝突 |
 | 合完之後再同步（如果按成 Squash） | exit 1，1 衝突 |
+
+### CI（整合分支 `4110c65b`）
+
+| 觸發 | `fast` | `app-python313` |
+|---|---|---|
+| 開草稿 PR 自動跑（[45543246747](https://github.com/qw2811569/jcv-podcast/actions/runs/45543246747)） | success（完整版） | skipped（草稿不跑） |
+| 手動觸發（[45543275710](https://github.com/qw2811569/jcv-podcast/actions/runs/45543275710)） | success（完整版） | success |
+
+GitHub 判定 #177：`MERGEABLE`、`CLEAN`、草稿。
 
 ### 為什麼都是假衝突
 
@@ -129,12 +140,12 @@ push 是一般 push，不用 force。補齊後 #177 會自動更新，`fast` 自
 ## 本票自己的失誤
 
 - **開工第一個 `git fetch` 沒關自動整理，觸發了一次背景 gc（清沒人指到的舊物件）**，JP-74 說過第 13 項決定前先別跑。可能刪掉沒有 ref、又超過兩週的鬆散物件，刪了哪些沒有紀錄。事後查：JP-74 有列編號的 7 個舊 commit 都在，`git fsck --connectivity-only` 沒有缺件；另外 22 個沒列編號，無法逐一核對。之後的指令都加了 `-c gc.auto=0`。
-- 模擬用的 6 個 commit 沒有任何 ref 指到，只留在本機物件庫，不影響分支。
+- 模擬和演練用的幾個 commit 沒有任何 ref 指到，只留在本機物件庫，不影響分支。
 
 ## 沒做、沒證明
 
 - 沒有合併、沒有按 Ready for review、沒有 push 預設分支或 release、沒有 force push、沒碰正式機。
 - v8 部署還沒做，驗收結果不知道。
-- CI 綠只證明整合分支 `4110c65b`；補齊後 head 會變，要重看。
+- CI 綠只證明 `4110c65b`；補齊後 head 會變，要重看。
 - 主工作目錄的更新步驟沒有演練，只做了唯讀比對。
 - GitHub 上的分支保護設定讀不到（方案不支援，HTTP 403），所以按錯 Squash 不會被系統擋。
