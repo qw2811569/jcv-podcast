@@ -22,14 +22,25 @@
 
 ## 執行產物改成忽略後的備份（JP-81，2026-11-25）
 
-- JP-74 清單第 3 項的 158 筆執行產物（260 個檔）已寫進根目錄 `.gitignore`，檔案留在原地、沒有刪。主工作目錄要更新到含這些規則的版本（JP-74 清單第 6、7 項）才生效；生效後它們不會出現在 `git status`，`~/.local/bin/jcv-backup-refs.sh` 的快照也收不到（它用 `git add -A`，會跳過被忽略的檔）。現有 260 個檔的備份在 GitHub `refs/backup/jcv-code-dev-20261122/`：257 個在 `snap/jcv-podcast`，3 個在 `stash/0`。
-- **`podcast/review/drive-writing/` 要另外備份。** 它是 `podcast/tools/receive-drive-drafts.py` 沒指定 `--output-root` 時的輸出位置（相對於那支程式所在的工作樹），以後在開發機新收的稿不會再進快照。收完一輪就把該輪的 `<集>/<UTC 時間>/` 打包，照 `docs/ops/RESTORE.md` 第 7 節先比對秘密，再放 GitHub Release、附 `SHA256SUMS`，下載驗回才算備份完成。
-- **手動再跑 `jcv-backup-refs.sh` 一定要換新的 `BACKUP_NS`。** 預設值是 `refs/backup/jcv-code-dev-20261122`，而且每條 ref 都用 `+`（強制推送）：規則生效後沿用預設值加 `--push`，只要主工作目錄還有別的未提交檔，GitHub 上的 `snap/jcv-podcast` 就會被換成一份沒有這批檔的快照。`stash/0` 同理，stash 變了就會被換掉。換名時先確認新名字在每個要備份的 repo 都還沒用過（下面第一行要沒有輸出），再推：
+- JP-74 清單第 3 項的 158 筆執行產物（260 個檔）已寫進根目錄 `.gitignore`，檔案留在原地、沒有刪。主工作目錄要更新到含這些規則的版本（JP-74 清單第 6、7 項）才生效；生效後它們不會出現在 `git status`，`~/.local/bin/jcv-backup-refs.sh` 的快照也收不到（它用 `git add -A`，會跳過被忽略的檔）。
+- 現有 260 個檔的備份在 GitHub `refs/backup/jcv-code-dev-20261122/`：257 個在 `snap/jcv-podcast`，另外 3 個在 `stash/0` 的第三個 parent（`stash/0^3`，stash 放未追蹤檔的地方）。這種 ref 一般 clone 抓不到，要指名抓；在另一個空 repo 抓，不要動共用 repo：
 
   ```bash
-  git -C /home/chenkuichen/app/jcv-podcast ls-remote origin 'refs/backup/jcv-code-dev-YYYYMMDD/*'
-  BACKUP_NS=refs/backup/jcv-code-dev-YYYYMMDD ~/.local/bin/jcv-backup-refs.sh          # 只列計畫，不推
-  BACKUP_NS=refs/backup/jcv-code-dev-YYYYMMDD ~/.local/bin/jcv-backup-refs.sh --push
+  git init /tmp/p3-restore
+  git -C /tmp/p3-restore fetch https://github.com/qw2811569/jcv-podcast.git '+refs/backup/jcv-code-dev-20261122/*:refs/restore/*'
+  git -C /tmp/p3-restore show 'refs/restore/snap/jcv-podcast:<檔案路徑>'   # 那 3 個檔改用 refs/restore/stash/0^3:<檔案路徑>
+  ```
+
+- **`podcast/review/drive-writing/` 要另外備份。** 它是 `podcast/tools/receive-drive-drafts.py` 沒指定 `--output-root` 時的輸出位置（相對於那支程式所在的工作樹），以後在開發機新收的稿不會再進快照。收完一輪就把該輪的 `<集>/<UTC 時間>/` 打包，照 `docs/ops/RESTORE.md` 第 7 節先比對秘密，再放 GitHub Release、附 `SHA256SUMS`，並更新該檔第 1 節；下載驗回才算備份完成。
+- **手動再跑 `jcv-backup-refs.sh` 一定要換新的 `BACKUP_NS`。** 預設值是 `refs/backup/jcv-code-dev-20261122`，而且每條 ref 都用 `+`（強制推送）：規則生效後沿用預設值加 `--push`，只要主工作目錄還有別的未提交檔，GitHub 上的 `snap/jcv-podcast` 就會被換成一份沒有這批檔的快照。`stash/0` 同理，stash 變了就會被換掉。
+- **同時要設 `BACKUP_REPOS`。** 不設的話，這支腳本會把 P1、P4、自媒體、jcv-ops 等 repo 的未提交檔一起推上去；那些不歸 P3 管。只備份 P3 的寫法：
+
+  ```bash
+  P3=/home/chenkuichen/app/jcv-podcast
+  NS=refs/backup/jcv-code-dev-$(date +%Y%m%d-%H%M)
+  git -C "$P3" ls-remote --exit-code origin "$NS/*"; echo "exit=$?"   # 要是 exit=2（名字沒用過）。0＝已用過，其他＝沒查到，都先停
+  BACKUP_REPOS=$P3 BACKUP_NS=$NS ~/.local/bin/jcv-backup-refs.sh          # 不推，但會在本機留下快照物件
+  BACKUP_REPOS=$P3 BACKUP_NS=$NS ~/.local/bin/jcv-backup-refs.sh --push
   ```
 
 - git 把被忽略的檔當成可丟（已在暫存 repo 實測）：`git worktree remove` 不用 force 就會連它一起刪，切到有追蹤同一路徑的版本時會直接蓋掉，兩者都不警告。退休工作樹前照上面第 3、4 點核完 ignored。

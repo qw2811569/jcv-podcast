@@ -58,7 +58,7 @@ podcast/data/raw/
 !/podcast/review/system-completion-2026-10-26/desktop-ready/bridge-exec.mjs
 # EP68 圖卡成品與審稿包（同類的 ep66-recording-2026-10-23 已在上面）
 /podcast/review/ep68-recording-2026-10-30/
-# 收稿程式 receive-drive-drafts.py 的預設輸出：三稿副本、收據、Notion 狀態
+# 收稿程式 receive-drive-drafts.py 的預設輸出：三稿副本、收據、警告；另有 EP67 寫 Notion 頁時留下的 notion-* 檔
 /podcast/review/drive-writing/
 # Codex-56 名單補登的收據與測試 log
 /podcast/review/ledger-retry-2026-10-31/
