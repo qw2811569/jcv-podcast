@@ -26,7 +26,7 @@
 | 檔案 | 內容 |
 | --- | --- |
 | `podcast/tools/dev-red-streak.py`（新） | 檢查程式，只用 Python 標準庫、單檔 |
-| `podcast/tools/dev-red-streak.test.py`（新） | 29 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
+| `podcast/tools/dev-red-streak.test.py`（新） | 31 項測試，已加進 `podcast-ci.yml` 的離線測試那一步 |
 | `deploy/systemd-user/jcv-podcast-dev-red-streak.service`、`.timer`（新） | 每小時 25 分跑一次 |
 | `podcast/tools/previous-friday-inventory.json` | 兩個新檔登記成「不讀節目登記檔」，不登記 CI 會紅 |
 
@@ -129,8 +129,10 @@ grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | 
 
 ## 6. 驗證
 
-- `python3 podcast/tools/dev-red-streak.test.py`：29 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、沒做事的輪次不算恢復、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、一支出錯不拖累其他支、取消不算一輪、過長被切開的行接回去、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
-- 真 systemd 演練（開發機，用完即刪的暫時 unit 和暫存協調檔，沙箱設定照 `.service`）：綠 → 紅 2 輪不寫 → 第 3 輪寫 1 行 → 第 4 輪不重寫 → 拿掉協調檔後轉綠，檢查 exit 0 → 放回協調檔，補寫 1 行「已恢復」→ 再查不重寫。
+- `python3 podcast/tools/dev-red-streak.test.py`：31 項過。涵蓋連紅 2 輪不寫、3 輪寫一次、第 4 輪與同一輪重查不重寫、恢復寫一行、再紅再寫、沒做事的輪次不算恢復、協調檔不存在／是目錄／唯讀、狀態檔壞掉或寫不進、journal 讀不到、一支出錯不拖累其他支、取消不算一輪、過長被切開的行接回去、遮秘密。測試跑的是真的命令列，只有 `journalctl` 是假的。
+- 真 systemd 演練（開發機，用完即刪的暫時 unit 和暫存協調檔，沙箱設定照 `.service`）：綠 → 紅 2 輪不寫 → 第 3 輪寫 1 行 → 第 4 輪不重寫 → 「沒做事就 exit 0」連 20 輪不算恢復 → 拿掉協調檔後轉綠，檢查 exit 0 → 放回協調檔，補寫 1 行「已恢復」→ 再查不重寫。
+- 這個演練抓到一個單元測試看不出來的洞：程式結束太快時，journal 那行沒有輪次編號，只剩 unit 名，所以改成用「unit＋該輪起訖時間」認行，測試也照真的樣子改。
+- 三支服務真實的 289 輪紅燈（鏡像 269、週榜 12、放料 8），每一輪都抓得到真正的錯誤行，沒有一輪退回 `code=exited`。
 - 範本填好路徑後 `systemd-analyze --user verify` 沒有訊息。
 - `deploy/check-runtime-closure.py`：PASS，正式清單沒有動。
 
@@ -139,4 +141,5 @@ grep 'dev-red-streak' /home/chenkuichen/app/test/.tmp/session-coordination.md | 
 - 還沒裝，沒有自然跑過一次 25 分的排程。
 - exit 0 但內容有缺（例如鏡像只抓到一半）不算紅，這支看不出來。
 - timer 被關掉、根本沒有跑，也看不出來：沒跑就沒有新的一輪。
+- 5 毫秒內就結束的程式（演練用 shell 試出來的），journal 可能連 unit 名都沒有：錯誤行會退回 `code=exited`，「沒做事」也認不出來。三支都是 Python 程式，同樣「印一行就結束」試 40 次沒有遺失。
 - macOS。
