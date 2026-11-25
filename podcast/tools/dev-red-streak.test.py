@@ -236,6 +236,8 @@ class ErrorLineTests(unittest.TestCase):
     def test_bytes_null_and_empty_rounds_do_not_raise(self):
         self.assertEqual(self.line({'MESSAGE': list('KeyError: é\x1b[0m'.encode()), '_SYSTEMD_USER_UNIT': UNIT}), 'KeyError: é [0m')
         self.assertEqual(self.line({'MESSAGE': None, '_SYSTEMD_USER_UNIT': UNIT}), 'systemd Result=unknown')
+        self.assertEqual(self.line({'MESSAGE': ['KeyError: a', 'b'], '_SYSTEMD_USER_UNIT': UNIT}), 'KeyError: a b')
+        self.assertEqual(self.line(out('TypeError [ERR_X]: no'), out('    at main (a.mjs:1)'), out('Node.js v24')), 'TypeError [ERR_X]: no')
         self.assertEqual(m.error_line([]), 'systemd Result=unknown')
         self.assertIn('journal', m.round_error(None))
 

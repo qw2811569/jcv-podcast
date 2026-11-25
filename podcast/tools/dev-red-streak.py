@@ -75,7 +75,7 @@ def next_action(runs, incident):
 
 def clean(text):
     """One printable line, without credentials or long paths."""
-    text = ' '.join(''.join(ch if ch.isprintable() else ' ' for ch in text).split())
+    text = ' '.join(''.join(ch if ch.isprintable() else ' ' for ch in text[:4000]).split())
     text = re.sub(r'(https?://)[^/\s@]+@', r'\1***@', text)
     text = re.sub(r'(https?://[^\s?"\']+)\?[^\s"\']+', r'\1?***', text)
     text = re.sub(r'(?i)\b(bearer|basic)\s+[^\s"\',]+', r'\1 ***', text)
@@ -88,9 +88,11 @@ def clean(text):
 
 
 def message(row):
-    value = row.get('MESSAGE')  # Non-UTF-8 arrives as a byte list, an oversized field as null.
-    if isinstance(value, list):
+    value = row.get('MESSAGE')  # Non-UTF-8 arrives as a byte list, a repeated field as a list of strings.
+    if isinstance(value, list) and all(isinstance(item, int) for item in value):
         return bytes(value).decode('utf-8', 'replace')
+    if isinstance(value, list):
+        return ' '.join(item for item in value if isinstance(item, str))
     return value if isinstance(value, str) else ''
 
 
@@ -112,7 +114,7 @@ def error_line(rows):
                 if reason:
                     head = ' '.join(item[key] for key in ('status', 'stage') if isinstance(item.get(key), str))
                     return (head + ': ' if head else '') + reason
-        if re.match(r'[\w.]*(?:Error|Exception|Expired|Interrupt)(?::|$)', text):
+        if re.match(r'[\w.]*(?:Error|Exception|Expired|Interrupt)(?: \[\w+\])?(?::|$)', text):
             return text
     for text in reversed(output):
         if text.strip() and not text[0].isspace() and not text.startswith('{') and not text.endswith(': OK'):
@@ -132,7 +134,7 @@ def round_error(invocation):
         rows = journal('-n', '400', '--output-fields=MESSAGE,UNIT_RESULT,_SYSTEMD_USER_UNIT',
                        '_SYSTEMD_INVOCATION_ID=' + invocation, '+', 'USER_INVOCATION_ID=' + invocation)
         return clean(error_line(rows))
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except Exception:
         return '（讀不到這一輪的 journal）'
 
 
@@ -209,7 +211,7 @@ def check(units, state_file, coordination, now, dry_run=False):
     for unit in units:
         try:
             runs = load_runs(unit)
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        except Exception as error:  # One unit must never hide the others.
             report['errors'].append({'unit': unit, 'error': type(error).__name__})
             continue
         while True:  # At most recovered, then a new alert.
