@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // Fetch only the TWSE holidaySchedule raw bytes for the current Friday cohort.
+// OpenAPI rolls to next year every November, so the bytes are collected per year
+// the selection date and its next week need (lib/twse-holiday-calendar.mjs).
 // This is source preparation, not a STOCK/CASH decision or a calendar ruling.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { APP_ROUTE, ROUTE_EFFECTIVE_DATE, readFridayReleaseRoute, regularBytes } from './lib/friday-release-route.mjs'
 import { recordingNotionWriter } from './lib/workspace-roots.mjs'
 import { jobPaths, inspectResearchMainlineJob } from './lib/research-mainline-job.mjs'
-import { parseResearchMainlineTradingCalendar, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT } from './lib/research-mainline-strategy.mjs'
+import { parseResearchMainlineTradingCalendar, researchMainlineCalendarYears, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT } from './lib/research-mainline-strategy.mjs'
+import { ARCHIVED_TWSE_HOLIDAY_SCHEDULES, collectHolidaySchedules } from './lib/twse-holiday-calendar.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -42,8 +46,9 @@ function safeFile(root, relative) {
 function inspectBytes(bytes, selectionDate) {
   if (!bytes.length || bytes.length > 256_000) throw Error(`TWSE calendar bytes out of bounds: ${bytes.length}`)
   const calendar = parseResearchMainlineTradingCalendar(bytes)
-  if (calendar.year !== Number(selectionDate.slice(0, 4))) throw Error(`TWSE calendar year ${calendar.year} != selection year ${selectionDate.slice(0, 4)}`)
-  return { sha256: sha(bytes), bytes: bytes.length, year: calendar.year }
+  const years = researchMainlineCalendarYears(selectionDate)
+  if (!isDeepStrictEqual(calendar.years, years)) throw Error(`TWSE calendar year ${calendar.years.join('、')} != selection year ${years.join('、')}`)
+  return { sha256: sha(bytes), bytes: bytes.length, years }
 }
 
 function registryStillTargets(root, episode, selectionDate) {
@@ -55,7 +60,7 @@ function registryStillTargets(root, episode, selectionDate) {
 }
 
 export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episode = null, now = new Date(), write = false,
-  request = globalThis.fetch } = {}) {
+  request = globalThis.fetch, archive = ARCHIVED_TWSE_HOLIDAY_SCHEDULES } = {}) {
   const local = taipei(now)
   // Fetch source bytes after Thursday close if the exact Friday episode exists.
   // Selection, model calls and issuance remain Friday-only in the writer.
@@ -88,7 +93,8 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   }
   if (!write) return { ...base, status: 'MISSING' }
   if (typeof request !== 'function') return { ...base, status: 'SOURCE_UNAVAILABLE', error: 'fetch unavailable' }
-  // At most one request per fixed source slot, including after process restart.
+  // At most one round per fixed source slot, including after process restart:
+  // OpenAPI once, plus the official per-year endpoint once for each year OpenAPI no longer serves.
   // Reserve before I/O; a crash spends this slot instead of hammering TWSE.
   if (fridaySourceWindow && local.minute >= 20 * 60)
     return { ...base, status: 'NOT_DUE', reason: 'CALENDAR_RETRY_WINDOW_CLOSED' }
@@ -108,13 +114,17 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
     if (error.code === 'EEXIST') return { ...base, status: 'NOT_DUE', reason: 'CALENDAR_RETRY_SLOT_USED', slot }
     throw error
   }
-  let bytes, proof
-  try {
-    const response = await request(SOURCE, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+  const fetchOriginal = async url => {
+    const response = await request(url, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
     if (!response.ok) throw Error(`TWSE HTTP ${response.status}`)
     if (!/\bapplication\/json\b/iu.test(response.headers?.get('content-type') ?? '')) throw Error('TWSE content-type is not application/json')
-    bytes = Buffer.from(await response.arrayBuffer())
-    proof = inspectBytes(bytes, ctx.row.air_date)
+    return Buffer.from(await response.arrayBuffer())
+  }
+  let bytes, proof
+  try {
+    const collected = await collectHolidaySchedules({ years: researchMainlineCalendarYears(ctx.row.air_date), fetchOriginal, archive })
+    bytes = collected.bytes
+    proof = { ...inspectBytes(bytes, ctx.row.air_date), sources: collected.sources }
   } catch (error) { return { ...base, status: 'SOURCE_UNAVAILABLE', error: error.message } }
   if (!registryStillTargets(root, gate.episode, ctx.row.air_date)) {
     return { ...base, status: 'SOURCE_RACE_BLOCKED', error: 'registry active episode or Friday date changed during fetch' }
@@ -127,7 +137,7 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
     fs.linkSync(temp, file) // create-only: a concurrent writer cannot be overwritten
     const actual = fs.readFileSync(file)
     if (!actual.equals(bytes)) throw Error('calendar readback bytes differ')
-    return { ...base, status: 'WRITTEN', ...proof, source_state: 'official_fetch' }
+    return { ...base, status: 'WRITTEN', ...proof, source_state: proof.sources.map(row => row.source_state).join('+') }
   } catch (error) {
     if (error.code === 'EEXIST') {
       try {

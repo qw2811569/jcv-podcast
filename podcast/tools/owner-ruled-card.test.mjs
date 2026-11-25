@@ -6,8 +6,11 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { assertUniquePublicationShortcode } from './lib/instagram-publication.mjs'
+import { RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT, twseHolidayScheduleYearUrl } from './lib/research-mainline-strategy.mjs'
+import { combineHolidaySchedules } from './lib/twse-holiday-calendar.mjs'
 
 const tools = import.meta.dirname
+const OPENAPI_CALENDAR = RESEARCH_MAINLINE_V3_CALENDAR_CONTRACT.source
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 function fixture(t, episode = 'ep66') {
@@ -706,7 +709,12 @@ else: print(json.dumps({'status':200,'final_url':u,'html':(root/'page.html').rea
 `, { mode: 0o755 })
   f.json('receipt.json', receipt)
   const receiptArgs = ['--content-receipt', path.join(f.root, 'receipt.json')]
-  return { ...f, url, receipt, ref, receiptArgs, publish: (args = ['--url', url, ...receiptArgs]) => run('mark-published', args), runPublication: run }
+  const calendarFile = (name, bytes) => { fs.writeFileSync(path.join(f.root, name), bytes); return ref(name) }
+  const officialYearCalendar = () => calendarFile('calendar-year.json', fs.readFileSync(path.join(tools, 'fixtures/twse-holiday-schedule/year-2026.json')))
+  const crossYearCalendar = () => calendarFile('calendar-years.json', combineHolidaySchedules([
+    { year: 2026, source: twseHolidayScheduleYearUrl(2026), bytes: fs.readFileSync(path.join(tools, 'fixtures/twse-holiday-schedule/year-2026.json')) },
+    { year: 2027, source: OPENAPI_CALENDAR, bytes: fs.readFileSync(path.join(tools, 'fixtures/twse-holiday-schedule/openapi-2027.json')) }]))
+  return { ...f, url, receipt, ref, receiptArgs, officialYearCalendar, crossYearCalendar, publish: (args = ['--url', url, ...receiptArgs]) => run('mark-published', args), runPublication: run }
 }
 
 test('owner publication 核對內容才直接蓋 url_verified；舊貼文可晚補，correction 鎖鏈保留版本', t => {
@@ -737,6 +745,20 @@ test('owner publication 核對內容才直接蓋 url_verified；舊貼文可晚�
   assert.deepEqual(fs.readFileSync(f.snapshot), saved, 'readback 不改已封 proof/history')
 })
 
+test('owner publication 收官網年度日曆與兩年合一檔，來源須如實填', async t => {
+  for (const [name, calendar] of [
+    ['官網年度版', f => ({ ...f.officialYearCalendar(), source: twseHolidayScheduleYearUrl(2026) })],
+    ['兩年合一檔', f => ({ ...f.crossYearCalendar(), source: [twseHolidayScheduleYearUrl(2026), OPENAPI_CALENDAR] })],
+  ]) await t.test(name, st => {
+    const f = publicationFixture(st)
+    f.receipt.trading_calendar = calendar(f)
+    f.json('receipt.json', f.receipt)
+    const stamped = f.publish()
+    assert.equal(stamped.status, 0, stamped.stderr)
+    assert.equal(read(f.snapshot).published_versions[0].first_observation_session, '2026-10-27')
+  })
+})
+
 test('owner publication 輸入或原件不符各自 BLOCK，stderr 明指 owner 路線且不寫入', async t => {
   const cases = [
     ['缺 URL', f => [...f.receiptArgs]],
@@ -758,6 +780,11 @@ test('owner publication 輸入或原件不符各自 BLOCK，stderr 明指 owner 
     ['公開頁og:url屬別帳號', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('/jiucaivoice/p/', '/someone/p/')); f.receipt.public_page = f.ref('page.html') }],
     ['公開頁JSON owner不同但og:url正確', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('"username":"jiucaivoice"', '"username":"someone"')); f.receipt.public_page = f.ref('page.html') }],
     ['未來時間', null, f => { f.receipt.posted_at = '2099-01-01T00:00:00Z' }],
+    ['交易日曆缺 source', null, f => { delete f.receipt.trading_calendar.source }],
+    ['OpenAPI 日曆謊填官網年度網址', null, f => { f.receipt.trading_calendar.source = twseHolidayScheduleYearUrl(2026) }],
+    ['官網年度日曆謊填 OpenAPI', null, f => { f.receipt.trading_calendar = { ...f.officialYearCalendar(), source: OPENAPI_CALENDAR } }],
+    ['官網年度日曆謊填別年網址', null, f => { f.receipt.trading_calendar = { ...f.officialYearCalendar(), source: twseHolidayScheduleYearUrl(2027) } }],
+    ['兩年合一檔只填一個來源', null, f => { f.receipt.trading_calendar = { ...f.crossYearCalendar(), source: OPENAPI_CALENDAR } }],
     ['只有marker', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), 'EP66 韭菜之聲'); f.receipt.public_page = f.ref('page.html') }],
     ['假owner source無history列', null, f => { const h = read(path.join(f.root, 'tools/biaotai-history.json')); h.owner_ruled_cards = []; f.json('tools/biaotai-history.json', h) }],
   ]

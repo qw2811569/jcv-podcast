@@ -238,8 +238,9 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDire
   requireThat(typeof receipt.posted_at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/u.test(receipt.posted_at)
     && Number.isFinite(Date.parse(receipt.posted_at)) && Date.parse(receipt.posted_at) <= Date.now(), '收據貼文時間非法或在未來')
   assertPublicationNotBeforeData(snapshot, receipt.posted_at)
-  requireThat(receipt.trading_calendar?.source === 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule', '收據缺官方交易日曆 source')
+  // 單一年度填字串，跨年檔填兩個來源的陣列；一律要等於檔案內容自己說明的官方來源。
   const calendar = parseResearchMainlineTradingCalendar(fs.readFileSync(checkFile(receipt.trading_calendar)))
+  requireThat(isDeepStrictEqual([receipt.trading_calendar.source].flat(), calendar.sources), '收據缺官方交易日曆 source，或與日曆原件的官方來源不符')
   let first = snapshot.window.start
   while (!isResearchMainlineTradingDay(calendar, first)) {
     const day = new Date(`${first}T00:00:00Z`)
