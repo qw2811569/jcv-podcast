@@ -27,21 +27,29 @@ assert args[:6]==['--user','--no-pager','--quiet','-o','json','--all'],args
 unit=next((a[10:] for a in args if a.startswith('USER_UNIT=')),None)
 unit=unit or next((a[19:] for a in args if a.startswith('_SYSTEMD_USER_UNIT=')),None)
 if unit in data['broken']:sys.stderr.write('Failed to open journal');sys.exit(1)
-if unit:
-    rows=[r for r in data['rounds'] if r['unit']==unit]
-    grep=next((a[7:] for a in args if a.startswith('--grep=')),None)
-    if grep:
-        found=[(r,row) for r in rows for row in r['log'] if any(word in str(row['MESSAGE']) for word in grep.split('|'))]
-        for r,row in found:print(json.dumps({'MESSAGE':row['MESSAGE'],'_SYSTEMD_INVOCATION_ID':r['id']}))
-        sys.exit(0 if found else 1)
+rows=[r for r in data['rounds'] if r['unit']==unit]
+def show(r,row):
+    # A process that ends at once loses its invocation ID in the real journal.
+    row={'__REALTIME_TIMESTAMP':str(int((r['at']-.002)*1e6)),'_SYSTEMD_INVOCATION_ID':r['id'],**row}
+    if r['fast'] or row.get('_SYSTEMD_USER_UNIT')=='init.scope':row.pop('_SYSTEMD_INVOCATION_ID')
+    print(json.dumps(row))
+grep=next((a[7:] for a in args if a.startswith('--grep=')),None)
+since=next((float(a[9:]) for a in args if a.startswith('--since=@')),None)
+if grep:
+    found=[(r,row) for r in rows for row in r['log'] if any(word in str(row['MESSAGE']) for word in grep.split('|'))]
+    for r,row in found:show(r,row)
+    sys.exit(0 if found else 1)
+elif since:
+    until=next(float(a[9:]) for a in args if a.startswith('--until=@'))
+    for r in rows:
+        if since<=r['at']<=until:
+            for row in r['log']:show(r,row)
+else:
     if not rows:sys.exit(1)
     for r in reversed(rows):
-        print(json.dumps({'__REALTIME_TIMESTAMP':str(int(r['at']*1e6)),'JOB_TYPE':'start','JOB_RESULT':r['result'],'USER_INVOCATION_ID':r['id']}))
-else:
-    wanted=next(a for a in args if a.startswith('_SYSTEMD_INVOCATION_ID=')).split('=')[1]
-    for r in data['rounds']:
-        if r['id']==wanted:
-            for row in r['log']:print(json.dumps(row))
+        base={'JOB_TYPE':'start','USER_INVOCATION_ID':r['id']}
+        print(json.dumps({**base,'__REALTIME_TIMESTAMP':str(int(r['at']*1e6)),'JOB_RESULT':r['result']}))
+        print(json.dumps({**base,'__REALTIME_TIMESTAMP':str(int((r['at']-.005)*1e6))}))
 '''
 
 
@@ -68,11 +76,11 @@ class CommandTests(unittest.TestCase):
         self.state = self.root/'state'/'state.json'
         self.rounds = []; self.broken = []
 
-    def add(self, *results, unit=UNIT, log=TRACEBACK):
+    def add(self, *results, unit=UNIT, log=TRACEBACK, fast=False):
         for result in results:
             number = len(self.rounds)
             self.rounds.append({'unit': unit, 'at': BASE + number * 1800, 'result': result,
-                                'id': f'{number:032x}', 'log': log})
+                                'id': f'{number:032x}', 'log': log, 'fast': fast})
 
     def run_check(self, *extra, units=(UNIT,)):
         (self.root/'rounds.json').write_text(json.dumps({'rounds': self.rounds, 'broken': self.broken}))
@@ -126,17 +134,32 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(self.lines(), [])
 
     def test_exit_zero_without_work_is_neither_recovery_nor_failure(self):
-        for status in m.IDLE:
-            with self.subTest(status):
+        for status, fast in [(status, fast) for status in m.IDLE for fast in (False, True)]:
+            with self.subTest(status, fast=fast):
                 self.rounds.clear(); self.state.unlink(missing_ok=True); self.coordination.write_text('# 協調檔\n')
                 idle = [out(json.dumps({'status': status, 'date_label': 'x'}))]
-                self.add('done', 'failed', 'failed'); self.add('done', log=idle); self.add('failed'); self.run_check()
+                self.add('done', 'failed', 'failed'); self.add('done', log=idle, fast=fast); self.add('failed'); self.run_check()
                 self.assertEqual(len(self.lines()), 1)
                 self.assertIn('連續失敗 3 輪', self.lines()[0])
-                self.add('done', log=idle); self.run_check()
+                self.add('done', log=idle, fast=fast); self.run_check()
                 self.assertEqual(len(self.lines()), 1)
                 self.add('done', log=[out(json.dumps({'status': 'DONE', 'note': status}))]); self.run_check()
                 self.assertIn('已恢復', self.lines()[1])
+
+    def test_error_line_of_a_round_that_ended_at_once(self):
+        self.add('done', 'failed', 'failed', 'failed', fast=True); self.run_check()
+        self.assertIn('錯誤：ValueError: UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED', self.lines()[0])
+
+    def test_row_without_invocation_belongs_to_the_round_it_was_printed_in(self):
+        runs = [{'start': 10.0, 'at': 10.3, 'invocation': 'a'}, {'start': 10.4, 'at': 10.5, 'invocation': 'b'}]
+        row = lambda at, **fields: {'__REALTIME_TIMESTAMP': str(int(at * 1e6)), **fields}
+        self.assertEqual(m.owner(row(10.45), runs)['invocation'], 'b')
+        self.assertEqual(m.owner(row(10.51), runs)['invocation'], 'b')
+        self.assertEqual(m.owner(row(10.2), runs)['invocation'], 'a')
+        self.assertEqual(m.owner(row(10.2, _SYSTEMD_INVOCATION_ID='b'), runs)['invocation'], 'b')
+        self.assertIsNone(m.owner(row(10.2, _SYSTEMD_INVOCATION_ID='c'), runs))
+        self.assertIsNone(m.owner(row(99), runs))
+        self.assertIsNone(m.owner(row(10.2), []))
 
     def test_idle_statuses_still_exist_in_their_producers(self):
         source = ''.join((REPO/'podcast/tools'/name).read_text() for name in ('weekly-market-materials.py', 'drive-cycle.py'))
@@ -277,8 +300,7 @@ class ErrorLineTests(unittest.TestCase):
         self.assertEqual(self.line({'MESSAGE': ['KeyError: a', 'b'], '_SYSTEMD_USER_UNIT': UNIT}), 'KeyError: a b')
         self.assertEqual(self.line(out('TypeError [ERR_X]: no'), out('    at main (a.mjs:1)'), out('Node.js v24')), 'TypeError [ERR_X]: no')
         self.assertEqual(m.error_line([]), 'systemd Result=unknown')
-        self.assertIn('journal', m.round_error(None))
-        self.assertIn('journal', m.round_error(['a', 'b']))
+        self.assertIn('journal', m.round_error(UNIT, {'start': 0, 'at': 1, 'invocation': None}))
 
     def test_credentials_and_long_text_never_reach_the_file(self):
         fake = 'Zz9' * 12  # Assembled so the secret scan has nothing to find here.

@@ -25,7 +25,8 @@ UNITS = ('jcv-podcast-blocked-data-mirror.service', 'jcv-podcast-weekly-market.s
 THRESHOLD = 3
 CHECK_MINUTE = 25  # Same minute as the timer, just after the half-hourly services; --replay-since steps on it.
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
-# systemd job results, stable IDs from `journalctl --catalog`: start finished / start failed.
+# systemd job messages, stable IDs from `journalctl --catalog`: starting / start finished / start failed.
+STARTING = '7d4958e842da4a758f6c1cdc7b36dcc5'
 STARTED = '39f53479d3a045ac8e11786248231fbf'
 FAILED = 'be02cf6855d2428ba40df7e9d022f03d'
 NOT_A_ROUND = {'canceled', 'skipped', 'collected', 'once'}  # Nothing ran to completion.
@@ -44,8 +45,22 @@ def journal(*matches):
     return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
 
 
-def idle_invocations(unit):
-    found = set()
+def seconds(row):
+    return int(row['__REALTIME_TIMESTAMP']) / 1e6
+
+
+def owner(row, runs):
+    """The round that printed this row. journald drops the invocation ID when a process
+    ends at once; the unit name stays, and oneshot rounds never overlap, so time decides."""
+    invocation, at = row.get('_SYSTEMD_INVOCATION_ID'), seconds(row)
+    if invocation:
+        return next((run for run in runs if run['invocation'] == invocation), None)
+    distance, run = min(((max(run['start'] - at, at - run['at'], 0), run) for run in runs),
+                        key=lambda item: item[0], default=(None, None))
+    return run if run and distance <= 2 else None
+
+
+def mark_idle(unit, runs):
     for row in journal('-r', '-n', str(MAX_ROWS), '--output-fields=MESSAGE,_SYSTEMD_INVOCATION_ID',
                        '--grep=' + '|'.join(IDLE), '_SYSTEMD_USER_UNIT=' + unit):
         try:
@@ -53,21 +68,23 @@ def idle_invocations(unit):
         except ValueError:
             continue
         if isinstance(value, dict) and value.get('status') in IDLE:
-            found.add(row.get('_SYSTEMD_INVOCATION_ID'))
-    return found
+            run = owner(row, runs)
+            if run and run['ok']:
+                run['idle'] = True
 
 
 def load_runs(unit):
-    """Finished rounds, oldest first."""
+    """Finished rounds that tell success from failure, oldest first."""
     rows = journal('-r', '-n', str(MAX_ROWS), '--output-fields=JOB_TYPE,JOB_RESULT,USER_INVOCATION_ID',
-                   'USER_UNIT=' + unit, 'MESSAGE_ID=' + STARTED, 'MESSAGE_ID=' + FAILED)
-    idle = idle_invocations(unit)
-    runs = [{'at': int(row['__REALTIME_TIMESTAMP']) / 1e6, 'ok': row['JOB_RESULT'] == 'done',
-             'invocation': row.get('USER_INVOCATION_ID')}
-            for row in rows if row.get('JOB_TYPE') == 'start' and row.get('JOB_RESULT')
-            and row['JOB_RESULT'] not in NOT_A_ROUND
-            and not (row['JOB_RESULT'] == 'done' and row.get('USER_INVOCATION_ID') in idle)]
-    return sorted(runs, key=lambda run: run['at'])
+                   'USER_UNIT=' + unit, 'MESSAGE_ID=' + STARTING, 'MESSAGE_ID=' + STARTED, 'MESSAGE_ID=' + FAILED)
+    rows = [row for row in rows if row.get('JOB_TYPE') == 'start']
+    starts = {row.get('USER_INVOCATION_ID'): seconds(row) for row in rows if not row.get('JOB_RESULT')}
+    runs = [{'at': seconds(row), 'start': starts.get(row.get('USER_INVOCATION_ID'), seconds(row)),
+             'ok': row['JOB_RESULT'] == 'done', 'invocation': row.get('USER_INVOCATION_ID')}
+            for row in rows if row.get('JOB_RESULT') and row['JOB_RESULT'] not in NOT_A_ROUND]
+    runs.sort(key=lambda run: run['at'])
+    mark_idle(unit, runs)
+    return [run for run in runs if not run.get('idle')]
 
 
 def next_action(runs, incident):
@@ -87,7 +104,7 @@ def next_action(runs, incident):
     if len(streak) < THRESHOLD:
         return None
     return {'kind': 'alert', 'since': streak[-1]['at'], 'failures': len(streak),
-            'exact': len(streak) < len(runs), 'invocation': streak[0]['invocation']}
+            'exact': len(streak) < len(runs), 'run': streak[0]}
 
 
 def clean(text):
@@ -151,20 +168,20 @@ def error_line(rows):
     return 'systemd Result=' + (result or 'unknown')
 
 
-def round_error(invocation):
+def round_error(unit, run):
     """Never lets a missing detail hide the alert itself."""
     try:
-        if not re.fullmatch('[0-9a-f]{32}', invocation or ''):
-            return '（journal 沒有這一輪的編號）'
-        rows = journal('-n', '400', '--output-fields=MESSAGE,UNIT_RESULT,_LINE_BREAK,_SYSTEMD_USER_UNIT',
-                       '_SYSTEMD_INVOCATION_ID=' + invocation, '+', 'USER_INVOCATION_ID=' + invocation)
-        return clean(error_line(rows))
+        rows = journal('-n', '400', f"--since=@{run['start'] - 1:.6f}", f"--until=@{run['at'] + 1:.6f}",
+                       '--output-fields=MESSAGE,UNIT_RESULT,_LINE_BREAK,_SYSTEMD_USER_UNIT,_SYSTEMD_INVOCATION_ID',
+                       '_SYSTEMD_USER_UNIT=' + unit, '+', 'USER_INVOCATION_ID=' + run['invocation'])
+        return clean(error_line([row for row in rows if row.get('_SYSTEMD_USER_UNIT') == 'init.scope'
+                                 or owner(row, [run])]))
     except Exception:
         return '（讀不到這一輪的 journal）'
 
 
-def stamp(seconds):
-    return dt.datetime.fromtimestamp(seconds, TAIPEI).strftime('%Y-%m-%d(%a) %H:%M:%S')
+def stamp(at):
+    return dt.datetime.fromtimestamp(at, TAIPEI).strftime('%Y-%m-%d(%a) %H:%M:%S')
 
 
 def render(unit, action, now):
@@ -172,7 +189,7 @@ def render(unit, action, now):
     since = ('從 ' if action['exact'] else '至少從 ') + stamp(action['since']) + ' 起'
     head = f'- {stamp(now)} +0800 dev-red-streak '
     if action['kind'] == 'alert':
-        return head + f"⚠ {name} 連續失敗 {action['failures']} 輪，{since}；錯誤：{round_error(action['invocation'])}"
+        return head + f"⚠ {name} 連續失敗 {action['failures']} 輪，{since}；錯誤：{round_error(unit, action['run'])}"
     return head + f"已恢復 {name}：{stamp(action['at'])} 成功；這段{since}，共失敗 {action['failures']} 輪"
 
 
