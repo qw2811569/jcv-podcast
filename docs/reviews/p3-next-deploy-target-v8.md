@@ -156,6 +156,10 @@ node --test podcast/tools/sync-transcript-to-notion.test.mjs      # 129 項過
 
 最後兩條在 `800456ec` 上跑。
 
+秘密掃描（`evidence/secret-scan.txt`）：本票改的 3 個文件加整個 v8 封包（含兩個 tar 內每個檔）共 975 檔，10 個二進位沒掃；先用 5 個假值確認掃得到（5／5）。命中 6 筆，是 3 行程式在兩個 tar 裡各一次（環境變數名、樣板字串、錯誤訊息），都不是密鑰，和 v7 相同。
+
+文末的 patch 直接從本檔取出、套在 `800456ec` 重建一次，封包全部檔案逐 byte 相同（`REPORT_PATCH_REBUILDS_IDENTICAL`）。
+
 ## 附：v8 的控制器常數 patch（套在 `800456ec`）
 
 ```diff
