@@ -51,7 +51,7 @@
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer",
-      "sha256": "bf51ce2aa1d0ed17b5c24b8e2d9657346b0e73660f91cea846f7dab0436670a8"
+      "sha256": "f66a127e112bf58860a63e57b70afa7a9dc232aab453491bb3d818b9051eefd7"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-release.timer",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "ea4b0915e5a6416a9aea2a8ab326c16b161136d3a4f4bb0ce39a749a988942e6"
+      "sha256": "203d78a64ac55fed92d74f2f4bafbb226ad666351b282179e40ce9049daeafce"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -1459,7 +1459,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da"
+      "sha256": "15d558053f825b5ca51907c15a7d502a40d404f5b4bbef8fdc850161e2840b73"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",

@@ -6,6 +6,9 @@ import path from 'node:path'
 import test from 'node:test'
 import { inspectRecordingPreflight } from './podcast-recording-preflight.mjs'
 
+const acrossMidnight = new Date('2026-11-11T16:34:55Z') // 台北 11/12（四）00:34，目標集是 11/13（五）
+const afterDue = new Date('2026-11-13T10:52:00Z') // 台北 11/13（五）18:52，正式排程第一次
+
 // EP71 r5 shape from the archived r4-precheck.json; content and private IDs removed.
 const template = JSON.parse(fs.readFileSync(new URL('./fixtures/recording-preflight/ep71-r5-delivery-state.json', import.meta.url)))
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -59,7 +62,7 @@ function fixture(t) {
     save()
     return { file, source, receipt, save }
   }
-  const inspect = () => inspectRecordingPreflight({ podcastDir, now: new Date('2026-11-11T16:34:55Z'), freeBytes: 50 * 1024 ** 3 })
+  const inspect = (now = afterDue) => inspectRecordingPreflight({ podcastDir, now, freeBytes: 50 * 1024 ** 3 })
   return { root, podcastDir, config, saveConfig, candidate, owner, inspect }
 }
 
@@ -68,7 +71,9 @@ function candidateOnly(result, revision) {
   assert.equal(result.app.candidate, 'CANDIDATE_ONLY')
   assert.equal(result.app.revision, revision)
   assert.equal(result.app.canonical_gate, 'NOT_RUN')
-  assert.notEqual(result.status, 'READY', 'finding a candidate never grants recording readiness')
+  assert.equal(result.status, 'READY')
+  assert.deepEqual(result.code_issues, [])
+  assert.match(result.notes.join('\n'), /不代表可錄/u, 'finding a candidate never grants recording readiness')
 }
 
 test('EP72 auto selects r3 over r1 numerically, with no per-episode config', t => {
@@ -85,10 +90,10 @@ test('EP71 config is ignored across midnight; EP72 candidate and owner evidence 
   f.candidate(1); const latest = f.candidate(3), owner = f.owner()
   Object.assign(f.config.recordingPreflight, { candidateStatePath: old.file, ownerDependencyPath: oldOwner.file }); f.saveConfig()
   const before = [old.file, oldOwner.file, latest.file, owner.file, path.join(f.root, '.podcast-local.json')].map(file => [file, fs.readFileSync(file)])
-  const result = f.inspect()
+  const result = f.inspect(acrossMidnight)
   candidateOnly(result, 3)
   t.diagnostic(JSON.stringify({ scenario: 'EP71 config -> EP72', status: result.status, app: result.app, notes: result.notes }))
-  assert.equal(result.status, 'CODE_ACTION_REQUIRED')
+  assert.equal(result.status, 'READY', '候選已完整收件就 READY，不看時點')
   assert.equal(result.app.owner_dependency, 'CONFIRMED')
   assert.equal(result.app.owner_evidence.path, owner.file)
   assert.deepEqual(result.owner_asks, [])
@@ -157,15 +162,16 @@ for (const kind of ['missing', 'partial', 'pending', 'SHA', 'bytes', 'cross-epis
   })
 }
 
-test('missing target owner receipt stays UNKNOWN, asks the existing holdings question and creates nothing', t => {
+test('missing target owner receipt stays UNKNOWN as information only: no owner question, no block, creates nothing', t => {
   const f = fixture(t); f.candidate(3)
   f.config.recordingPreflight.ownerDependencyPath = f.owner('ep71').file; f.saveConfig()
   const result = f.inspect()
   candidateOnly(result, 3)
   t.diagnostic(JSON.stringify({ scenario: 'owner receipt missing', owner_dependency: result.app.owner_dependency, status: result.status, owner_asks: result.owner_asks }))
   assert.equal(result.app.owner_dependency, 'UNKNOWN')
-  assert.equal(result.status, 'OWNER_INPUT_REQUIRED')
-  assert.deepEqual(result.owner_asks, ['ep72（2026-11-13）持倉確認：2026-11-11 上一集之後到現在有沒有新的買賣？有的話給代號、買或賣、日期；沒有就回「沒有新交易」。'])
+  assert.equal(result.status, 'READY')
+  assert.deepEqual(result.owner_asks, [])
+  assert.match(result.notes.join('\n'), /沒有本人依賴收據/u)
   assert.equal(fs.existsSync(path.join(f.podcastDir, 'ep72')), false)
 })
 

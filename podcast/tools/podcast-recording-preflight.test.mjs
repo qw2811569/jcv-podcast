@@ -88,17 +88,16 @@ function appMode(dir) {
   fs.renameSync(dir, path.join(root, 'podcast'));
   return root;
 }
-test('app missing owner receipt stays UNKNOWN and asks the existing holdings question', t => {
+test('app missing owner receipt stays UNKNOWN as information; before the due time nothing blocks or asks', t => {
   const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
   const dir = path.join(root,'podcast');
   fs.unlinkSync(path.join(dir,'ep58/event-forward-register.json'));
   const result = inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
-  assert.equal(result.status,'OWNER_INPUT_REQUIRED');
-  assert.equal(result.owner_asks.length,1);
-  assert.match(result.owner_asks[0],/ep60（2026-10-02）持倉確認/u);
+  assert.equal(result.status,'NOT_DUE');
+  assert.deepEqual(result.owner_asks,[]);
   assert.equal(result.app.owner_dependency,'UNKNOWN');
-  assert.ok(result.code_issues.some(x=>x.includes('UNKNOWN')));
-  assert.ok(!result.code_issues.some(x=>x.includes('下午事件開獎會卡住')));
+  assert.ok(result.notes.some(x=>x.includes('沒有本人依賴收據')));
+  assert.deepEqual(result.code_issues,[]);
 });
 test('app confirmed and missing owner dependencies require source binding and keep correct notification owner', t => {
   const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
@@ -119,7 +118,7 @@ test('app confirmed and missing owner dependencies require source binding and ke
   value.episode='ep59'; fs.writeFileSync(evidence,JSON.stringify(value));
   const wrong=inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
   assert.equal(wrong.app.owner_dependency,'UNKNOWN');
-  assert.equal(wrong.owner_asks.length,1);
+  assert.deepEqual(wrong.owner_asks,[]);
   assert.match(wrong.notes.join('\n'),/ownerDependencyPath.*config 指別集已忽略/u);
 });
 
@@ -143,7 +142,7 @@ test('real candidate delivery remains candidate-only; drift, newer revision and 
   const inspect=()=>inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
   const result=inspect();
   assert.equal(result.app.candidate,'CANDIDATE_ONLY');assert.equal(result.app.canonical,'NOT_ADOPTED');
-  assert.equal(result.app.canonical_gate,'NOT_RUN');assert.deepEqual(result.owner_asks,[]);assert.equal(result.status,'CODE_ACTION_REQUIRED');
+  assert.equal(result.app.canonical_gate,'NOT_RUN');assert.deepEqual(result.owner_asks,[]);assert.equal(result.status,'READY');assert.match(result.notes.join('\n'),/不代表可錄/u);
   const stateBytes=fs.readFileSync(statePath);
   fs.writeFileSync(path.join(candidateRoot,'ep60/r1/broadcast-script.md'),'changed');
   assert.equal(inspect().app.candidate,'UNKNOWN');assert.ok(fs.readFileSync(statePath).equals(stateBytes),'inspection never changes receipts');

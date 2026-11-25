@@ -1,5 +1,7 @@
 # JP-6：錄前預檢自動定位當集原件
 
+> 2026-11-25 JP-78 已改：缺本人收據不再問本人、完整候選可回 READY（仍不代表可錄）。現行行為見 [recording-preflight-timing.md](recording-preflight-timing.md)；本文保留為當時紀錄。
+
 EP71 正式預檢的 config 固定指向 ep71/r1，第四輪人工改成 r5 後又跨日選到
 EP72，候選與本人依賴一起變成 UNKNOWN。本次只改預檢選路，沒有部署或修改業務資料。
 依據為開發機封存的 `.tmp/ep71-1111/prod-fix-result.md` 第三、四輪、
