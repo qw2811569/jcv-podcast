@@ -46,10 +46,10 @@
 「檔案在、排程不裝」是三個既有設計合起來的結果，不用改控制器：
 
 1. **控制器只放檔到程式樹，不裝排程。** 它的第一段說明就是不安裝 unit（`deploy/prod-controller/controller.py:4`）；install 只寫正式清單裡的檔、兩個指紋檔和 `release.json`。systemd 讀的是 `~/.config/systemd/user/`，不是程式樹。
-2. **控制器反過來會檢查「沒有被裝」。** 新檔清單裡的 unit 名稱，在 `~/.config/systemd/user`、`timers.target.wants`、`default.target.wants` 三處都要不存在，前置檢查到驗收一直核（`controller.py` 的 `unit_files()`、`cas()`）。v8 有四個新 unit（U3 兩個、逐字稿 Drive 兩個），共 12 條路徑；有人先裝了就會停。
+2. **控制器會檢查備份之後沒有人去裝。** 新檔清單裡的 unit 名稱，在 `~/.config/systemd/user`、`timers.target.wants`、`default.target.wants` 三處都要不存在，備份之後到驗收、回退一直核（`controller.py` 的 `unit_files()`、`cas()`）。v8 有四個新 unit（U3 兩個、逐字稿 Drive 兩個），共 12 條路徑。**但它只擋「備份之後才裝的」**：前置檢查以前就裝好的會被當成原狀，一路 `VERIFIED`，本來就 active 的還會在 resume 被開回來（開發機實跑三種情況，`evidence/preinstalled-unit.txt`）。所以 RUNBOOK 第 2 節多一條檢查 `NEW_UNITS 12 []`，備份前就會停；U3 操作單註明沒有部署過，正式機上應該沒有，但沒有看過。
 3. **沒有別的程式會叫到 U3。** 逐行掃 477 個正式檔，提到 `tuesday-scorecard`、`feed-status`、`prepare-tuesday` 的只有 U3 自己那 7 檔；五條 lane 的入口（`run-temporary-vm-lane.mjs`）沒有它。
 
-對其他 lane 的影響：每條 lane 開跑前會核整份清單的指紋，多 7 檔只是多核 7 次。模擬跑完五條 lane 與收稿入口都驗過。
+對其他 lane 的影響：每條 lane 開跑前會核整份清單的指紋，多 12 檔（比 v7 多 7 檔）只是多核幾次。模擬跑完五條 lane 與收稿入口都驗過。
 
 實證（開發機模擬目錄；systemd、主機身分是假的，檔案、鎖、Node 檢查、收稿檢查是真跑）：install → verify → resume 全過，模擬的 `~/.config/systemd/user` 裡沒有任何 `tuesday-scorecard`、`transcript-drive`；恢復的 timer 剛好是原本 6 支。原件：封包 `evidence/full-run-sim.json`。
 
@@ -57,7 +57,7 @@
 
 | 項目 | 內容 | 出處 |
 | --- | --- | --- |
-| 新增排程 | 週二 17:30、18:15；週三 08:00、11:30（台北），錯過不補跑 | `deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer:6-11` |
+| 新增排程 | 週二 17:30、18:15；週三 08:00、11:30（台北），錯過不補跑 | `deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer:6-12` |
 | 資源 | 最長 55 分鐘、CPU 100%、記憶體軟上限 3G；時窗外啟動直接回 `OUTSIDE_WINDOW` | 同名 `.service`；`podcast/tools/run-tuesday-scorecard-tick.py:5-8` |
 | 寫本機 | `~/.local/state/jcv-podcast/` 下 `tuesday-scorecard`（批次＋鎖檔）、`tuesday-scorecard-feed`（嘗試紀錄）、`tuesday-scorecard-notion-runs`（每輪結果） | `.service` 的 `ExecStart` |
 | 寫 Notion | 在「主題與內容」資料庫找本集頁，零頁才建一頁只有標題 `EP.NN｜…`；在頁底寫自己那段，內容變了會刪自己的舊塊再寫；失敗寫一行錯誤原文 | `podcast/tools/sync-tuesday-scorecard-notion.mjs:2-16` |
@@ -75,7 +75,7 @@
 
 | 檔 | SHA256 |
 | --- | --- |
-| `PACKAGE-SHA256SUMS` | `50944ae380e3cfceb7349915b94859be9714c872cc13a81f0d15409ce830518f` |
+| `PACKAGE-SHA256SUMS` | `c3e91a7d0139318bbaa55e6b8e1c1e42d339cb0e69bf2059d27f6e73c27c72b4` |
 | `controller/seal.json` | `abe6643091f7c37be775e83652578cda97946f6fbb783ad42fe8f7afe72f4f1d` |
 | `controller/controller.py` | `d291e0456debc96190462419388d9ade9f9eb8c46c1123a2f17260a9b0f4b43f` |
 | `controller/test_controller.py` | `8010d5e3c42874291bc1d2eb35d82fcc25a960787af362bb3eab100e3da1b2a2` |
@@ -84,7 +84,7 @@
 
 `sha256sum -c PACKAGE-SHA256SUMS` 8 行全 `OK`，再加 `SEALED_PACKAGE_OK`、`TARGET_COMMIT_PRESENT`（`evidence/package-check.txt`）。v5、v6、v7 三個封包開工前後 143 檔逐檔 SHA256 相同。
 
-和 v7 的差別只有目標版本的常數（下一節的 patch）；`RUNBOOK.md` 另外併入 v7 報告列的第 1–6 點（第 7、8 點是工具與措辭，不影響操作），新增第 7.1 節（換錄音預檢排程）與第 10 節（sidecar），並改掉 v7 第 9 節「resume 之後還能 rollback」的說法（見第 6 節第 2 點）。
+和 v7 的差別只有目標版本的常數（下一節的 patch）；`RUNBOOK.md` 另外併入 v7 封包 `REPORT.md`（`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-jp58-d561f472-v7/REPORT.md`，不在 Git）列的第 1–6 點（第 7、8 點是工具與措辭，不影響操作），新增第 2 節第五、六段（U3 排程沒被先裝、現裝的錄音預檢排程是預期那份）、第 7.1 節（換錄音預檢排程）與第 10 節（sidecar），並改掉 v7 第 9 節「resume 之後還能 rollback」的說法（見第 6 節第 2 點）。
 
 **控制器常數沒有 commit 進 repo。** 任務單限定這次只 commit 報告與交叉引用，而 `build_package.py` 要求原始碼等於某個 commit，所以在暫存的本機 clone 做了一個**不 push** 的 commit（`1fa9adf9`）再用 `build_package.py` 產包。repo 現在的控制器仍是 v7 的目標。要從 Git 重建 v8：在 `800456ec` 上套 `evidence/controller-constants-v8.patch`（同一份 patch 的內容附在文末），commit，再跑 `python3 deploy/prod-controller/build_package.py <新目錄>/controller`；實際重建一次，全部檔案逐 byte 相同。選 A 之後建議另開小票把常數併進 repo，讓 CI 也跑 v8 這組數字。
 
@@ -113,6 +113,7 @@ WRITE_DIRS 10 FILES 39   FOREIGN_OWNER []   symlinks 8   read_paths 514   new fi
 沒有建備份目錄、沒有停或開任何 timer
 NEGATIVE  先放一個 podcast/tools/lib/feed-status.py → exit 2  PREFLIGHT_BLOCKED  NEW_FILE_ALREADY_EXISTS
 backup BACKED_UP → quiesce DRAINING → observe DRAINED → install INSTALLED → verify VERIFIED → resume DEPLOYED_VERIFIED
+先裝好 U3 排程（不 enable／已 active）→ 前置檢查仍 READY，一路 DEPLOYED_VERIFIED；RUNBOOK 第 2 節第五段印出兩個檔、抓到
 resume 之後再 rollback：換過排程檔 → EXTERNAL_DRIFT；只有 lane 寫過資料 → RESTORE_PROTECTED_DRIFT；兩種都是 ROLLBACK_FAILED、timer 0 支
 ```
 
@@ -122,7 +123,8 @@ resume 之後再 rollback：換過排程檔 → EXTERNAL_DRIFT；只有 lane 寫
 
 1. **建議週六，不要週四夜。** v8 比 v7 多換 `cowork-workflow.md`。盤後排程會把它的指紋綁進當集 brief（`podcast/tools/lib/bound-method-roles.mjs:4`、`podcast/tools/run-cowork-handoff.mjs:260`）。週四 18:30 那輪可能已替週五那集綁好，週四 23:10 換掉後，週五的核對可能報「SHA 漂移」（`podcast/tools/check-cowork-brief.mjs:113`）。這是讀程式推的，沒有實跑；週六 07:00 沒有這個問題（週五那集已錄，下一輪盤後最早週二 18:30）。
 2. **resume 成功之後不能用控制器 rollback。** v7 操作卡第 9 節寫成可以（先放回設定再 rollback），JP-78 讀程式發現不行，這次在開發機模擬證實。而且 `build_package.py` 只接受「新版檔案包含舊版全部檔案」，做不出退回 `2f7dde62` 的反向封包。所以 resume 之後要修程式，只能往前出新版；只有排程時間可以單獨退。v8 RUNBOOK 已照這個寫。
-3. **選了 v8 就不要再上 v7。** 兩包的 BASE 一樣，先上 v7 的話 v8 的前置檢查會停。
+3. **不要用 `cp deploy/systemd-user-formal/*` 裝排程。** `docs/ops/RESTORE.md:137` 的重建步驟會連 U3、`transcript-drive` 一起複製進 systemd 目錄（不會 enable，但控制器之後會把它當原狀）。v8 之後要重建排程，只複製要用的那幾支。
+4. **選了 v8 就不要再上 v7。** 兩包的 BASE 一樣，先上 v7 的話 v8 的前置檢查會停。
 
 ## 7. 要部署才會生效的清單
 
@@ -141,11 +143,13 @@ resume 之後再 rollback：換過排程檔 → EXTERNAL_DRIFT；只有 lane 寫
 - 沒連正式機：現況（`2f7dde62`、6 支 timer、`drive-session` 755、設定指紋 `5db19995…`）都來自 11/24–11/25 收據，部署當下要重核。
 - 12 個新檔在正式機是否真的不存在沒有看過；正式機的 Git HEAD（`05e80e06`）與 `2f7dde62` 的 Git 樹裡都沒有這 12 檔，前置檢查會再擋一次。
 - 正式機 `podcast/` 目錄可不可寫沒有看過（v8 第一次要在這一層換檔），前置檢查會真的試寫一個暫存檔再刪掉；不行就停，那時還沒停任何 timer。
-- 第 7.1 節換排程檔沒有在真的 systemd 上跑過，只核過四個時點的日曆格式，以及模擬目錄裡兩版檔案的 SHA256（舊 `bf51ce2a…`、新 `f66a127e…`）。
+- 第 7.1 節換排程檔沒有在真的 systemd 上跑過，只核過四個時點的日曆格式，以及 repo 兩版檔案的 SHA256（舊 `bf51ce2a…`、新 `f66a127e…`）。正式機現裝那份等於 `bf51ce2a…`，依據是 2026-11-02 的快照（`docs/runbooks/evidence/g1-alerts-20261102/production-timers.json:28`），之後沒有重讀；模擬目錄裡那支現裝檔是假內容。RUNBOOK 第 2 節會在備份前先核。
 - 模擬的 systemd、主機身分、設定檔是假的，`DEPLOYED_VERIFIED` 不代表正式機會過。
 - 週四夜換 `cowork-workflow.md` 會不會真的卡週五那集，沒有實跑。
 
-## 9. 驗證指令
+## 9. 獨立審查與驗證指令
+
+第 1 輪（Claude，唯讀，審 `fdccb095`）：0 blocker、3 major、7 minor，全部已改。major：報告誤寫「有人先裝了就會停」（重現後改寫，RUNBOOK 加備份前檢查）；RUNBOOK 7.1 的前置核對移到備份前；JP-58 操作單 4.4 與第 6 節本文改掉「resume 之後 rollback」。審查者自己從 Git 重算 17 個 commit、常數與 sidecar 五支指紋，都相符。啟動器不收任務單那串 `--tools=`，改用啟動器核准的 `--permission-mode plan`（限制更嚴）。
 
 ```bash
 cd /home/chenkuichen/app/jcv-podcast/.tmp/deploy-p3-800456ec-v8 && sha256sum -c PACKAGE-SHA256SUMS
@@ -156,11 +160,13 @@ node --test podcast/tools/sync-transcript-to-notion.test.mjs      # 129 項過
 
 最後兩條在 `800456ec` 上跑。
 
-秘密掃描（`evidence/secret-scan.txt`）：本票改的 3 個文件加整個 v8 封包（含兩個 tar 內每個檔）共 975 檔，10 個二進位沒掃；先用 5 個假值確認掃得到（5／5）。命中 6 筆，是 3 行程式在兩個 tar 裡各一次（環境變數名、樣板字串、錯誤訊息），都不是密鑰，和 v7 相同。
+秘密掃描（`evidence/secret-scan.txt`）：本票改的 3 個文件加整個 v8 封包（含兩個 tar 內每個檔）共 977 檔，10 個二進位沒掃；先用 5 個假值確認掃得到（5／5）。命中 6 筆，是 3 行程式在兩個 tar 裡各一次（環境變數名、樣板字串、錯誤訊息），都不是密鑰，和 v7 相同。
 
 文末的 patch 直接從本檔取出、套在 `800456ec` 重建一次，封包全部檔案逐 byte 相同（`REPORT_PATCH_REBUILDS_IDENTICAL`）。
 
 ## 附：v8 的控制器常數 patch（套在 `800456ec`）
+
+（下面 diff 的空白上下文行開頭有一個空格，`git diff --check` 會報，不能清掉，否則套不上。）
 
 ```diff
 diff --git a/deploy/prod-controller/controller.py b/deploy/prod-controller/controller.py

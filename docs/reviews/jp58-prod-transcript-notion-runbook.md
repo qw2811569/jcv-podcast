@@ -208,7 +208,7 @@ python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("status")
 
 ### 4.1 部署 `$SHA`（窗口：週六 07:00–09:30，或週四 23:10–23:50；JP-56 逐條核過的兩個窗口）
 
-照 v7 封包 `RUNBOOK.md` 的六步，每步看回傳再走下一步，只試一次：`preflight` → `backup` → `quiesce`／`observe`（要 `DRAINED`）→ `install` → `verify`（要 `VERIFIED`）→ `resume`（要 `DEPLOYED_VERIFIED`）。教訓照舊：manifest 閉包由控制器 verify 檢查；殘鎖先唯讀查 liveness，不刪鎖；quiesce 只停 timer、不 kill 正在跑的 tick。install 失敗先看控制器 `status`，下一步只照 `RUNBOOK.md` §9.1（不准恢復時要等、要 rollback 還是交 owner，那張表逐項寫）；verify、resume 失敗照 §6、§7。不重跑 install。
+**選用 v8（JP-79）時，改照 v8 封包的 `RUNBOOK.md`，含第 2 節第五、六段與第 7.1 節換錄音預檢排程，做完才接 4.2。** 以下是 v7：照 v7 封包 `RUNBOOK.md` 的六步，每步看回傳再走下一步，只試一次：`preflight` → `backup` → `quiesce`／`observe`（要 `DRAINED`）→ `install` → `verify`（要 `VERIFIED`）→ `resume`（要 `DEPLOYED_VERIFIED`）。教訓照舊：manifest 閉包由控制器 verify 檢查；殘鎖先唯讀查 liveness，不刪鎖；quiesce 只停 timer、不 kill 正在跑的 tick。install 失敗先看控制器 `status`，下一步只照 `RUNBOOK.md` §9.1（不准恢復時要等、要 rollback 還是交 owner，那張表逐項寫）；verify、resume 失敗照 §6、§7。不重跑 install。
 
 部署後正式樹的逐字稿程式還是不會跑（沒有 `postrecord` 設定），所以這一步不會寫任何 Notion。
 
@@ -294,7 +294,7 @@ systemctl --user list-timers jcv-podcast-postrecord.timer --all --no-pager
 
 - 關 timer：`systemctl --user disable --now jcv-podcast-postrecord.timer`。正在跑的那一輪讓它自然結束，不 kill；被中斷的工作會停在 `INTERRUPTED`，不會自己續跑。
 - 設定回退（4.2 失敗或要撤回）：停原本 active 的 timer、等服務閒下來，把 `$W/backup/` 的三個檔用 `cp -p` 放回原位，`systemctl --user daemon-reload`，再啟動 `$W/active-timers.txt` 裡的 timer，最後用 `sha256sum` 核三檔等於備份。
-- 程式回退：用該次部署控制器的 `rollback`，不手動換檔。
+- 程式回退：**resume 成功（`DEPLOYED_VERIFIED`）之後不跑控制器 `rollback`**——會停在 `RESTORE_PROTECTED_DRIFT`（業務資料已被排程寫過）或 `EXTERNAL_DRIFT`（設定或排程檔已換），變成終態 `ROLLBACK_FAILED`、timer 全停（JP-79 在開發機模擬過，v7、v8 都一樣）。resume 之前的回退照該次封包 `RUNBOOK.md` 第 9 節。resume 之後要修程式，只能往前出新版本；不手動換檔。
 - 已寫進 Notion 的逐字稿或錯誤行不由程式刪；要處理交寫稿端手動。
 
 ## 5. 驗收
@@ -314,7 +314,7 @@ systemctl --user list-timers jcv-podcast-postrecord.timer --all --no-pager
 - EP72、EP73 頁尾的實況（本票只用搜尋確認原頁存在，§3.4 dry-run 才實查）。
 - sidecar 執行時 Telegram 通知可能送不出去（sidecar 沒有正式樹的通知設定）；結果以 sidecar 工作紀錄為準。
 - 部署工具重新封包、正式部署、設定換指紋、timer 啟用與第一次自然上架觸發，全部尚未執行。
-- v4 部署控制器的 rollback 會不會連設定檔一起還原沒有驗證（控制器只裝程式、不裝設定）；如果 4.2 換過設定之後才要回退程式，要先照 4.4 把設定放回，再用控制器回退。
+- v4 部署控制器的 rollback 會不會連設定檔一起還原沒有驗證（控制器只裝程式、不裝設定）；4.2 一定在 resume 之後，所以換過設定之後**不再用控制器回退**，見 4.4（JP-79 更正）。
 - 本 PR 新增的測試（`podcast/tests/test_postrecord_transcript.py`、`podcast/tools/sync-transcript-to-notion.test.mjs` 的 JP-58 段）不在 GitHub CI 的固定清單內，只在開發機實跑；CI 會跑 manifest 閉包與 `postrecord-drive.test.py`。
 
 ## 7. 本票驗證紀錄
