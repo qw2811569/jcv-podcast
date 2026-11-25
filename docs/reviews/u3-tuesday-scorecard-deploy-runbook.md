@@ -17,6 +17,8 @@
 
 ## 1. 部署前提（缺一就不部署）
 
+> **JP-79（2026-11-25）：若下次部署用 v8 封包（目標 `800456ec`，選項 A），U3 的 7 個檔會先放進正式機，但不裝排程。** 那之後要開 U3：第 1 節前提 1、3、4（11/23 窗口已過）與第 2–4 節（重新封包、跑控制器）不再需要，先核 `release.json` 的 `release_sha` 是 `800456eca556c34b4653babd2e560f02dd3db376`，再從第 5 節開始；本人核准、第 6.2、6.3 節的 Notion 檢查照舊。第 8 節的日期改成當次的下一個週二，收據目錄 `u3-acceptance-20261124` 也換成那一天；第 5 節的 `UNITS_ABSENT` 檢查照跑。第 9 節最後一段「連程式一起回到 `d561f472`」不適用。見 [`p3-next-deploy-target-v8.md`](p3-next-deploy-target-v8.md)。
+
 1. **路線 B（`d561f472`，11/21 07:00 窗口）已驗收**：控制器回 `DEPLOYED_VERIFIED`，且正式機 `~/.config/jcv-podcast/release.json` 的 `release_sha` 是 `d561f472fe049b7b918fdd888c7bd19e2088a7dc`、manifest 是 `07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d`。本包的 BASE 就是它；路線 B 沒過，這包的「新增檔清單」會對不上，控制器 preflight 會擋（`NEW_FILE_SET_MISMATCH`）。
 2. **JP-66（本票）與 JP-68 都已合併進 `release/p3-drive-flow-v3`**（JP-69 核對：兩者都在，release head `79cb3b4fb85c348f4a23a1c7c1c93751a89b1950`，PR #164 CI success）。本人 11/21 04:3x 改裁示：週二 17:30 正式機程式先建週三節目頁（只標題 `EP.NN｜`，「主題與內容」資料庫）再寫對帳單段，這段程式由 JP-68 做，也會改 `deploy/vm-runtime-manifest.json`。只部署本票、不帶 JP-68，週二頁照舊不存在，四輪大多只會記「週三節目頁尚未建立」。兩票誰後合誰 rebase、重算指紋，不覆蓋對方條目。
 3. **重新封包**（第 3 節）以**部署當下的 release head** 為 TARGET 做完（目前 `79cb3b4f`；若之後又有合併，TARGET 跟著換），封包 SHA 與本單抄寫一致。部署前在開發機跑 `git fetch origin release/p3-drive-flow-v3` 與 `git rev-parse origin/release/p3-drive-flow-v3`，結果要等於封包的 TARGET；不等就先用第 2 節的指令重產清單、重新封包，不拿舊封包上。
