@@ -36,6 +36,19 @@
 - 本人反覆要求清理施工副本（2026-10-26續令）：讀碼／覆核優先讀既有Git物件與具名檔案，不為每個審查複製歷史集數或完整工作樹。已結束副本由主控核原件、現用依賴與程序後主動退休，保留未提交差異及可驗還原資料；清理須回報實際容量，不只新增備份。細節沿 [容量退休流程](docs/runbooks/podcast-storage-retirement.md)，Claude入口同依本條。
 - 本人2026-10-26續令：Herdr可多單施工；Herdr review（codex）＋讀者內容定稿留 Claude、持續討論並自行裁定下一步，Claude沿唯一既有對話且節省token。CI在已核資源內平行，GitHub交付與開發容量同步驗收；以24小時內完成、2026-10-28（三）Claude桌面版能真實製作為目標。僅新增關鍵本人依賴或改變明示硬限制才詢問；原話、三方回覆與本輪進度見[桌面交付續作](podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md)，原票額度與負件不重置。
 
+程式施工、審查與合併自 2026-11-27 起改依 `/Volumes/JCV-Projects/tools/PI-WORKFLOW.md`。
+
+## 派工流程（2026-11-27 起優先）
+
+下方 Herdr 區塊與 `/Volumes/JCV-Projects/tools/PI-WORKFLOW.md` 牴觸時，以 PI-WORKFLOW.md 為準：
+
+- 派工入口：助理用 Pi＋Claude 派工，執行者用 Pi＋Codex 施工、測試並開 PR。
+- 審查分級與跨模型簽字：程式 PR 改由 `codex exec -s read-only` 唯讀審查，最後一行回報 `VERDICT`；不沿用舊分級與跨模型簽字流程。
+- 交件：執行者最後一行回報 `DONE <PR 網址>`，不用 `herdr-task ready`。
+- 不自行合併：執行者不合併。審查 0 blocker、0 major 時，由助理執行 `gh pr update-branch <N>` 更新至 PR 的目標分支，等 CI 全綠後執行 `gh pr merge <N> --squash --match-head-commit <sha>`，鎖定通過 CI 的 head SHA；不用 main-safety 或 `npm run pr:merge`。
+
+需要使用者或 MacBook 處理的事（含正式機操作），寫成檔案放進 `/Volumes/JCV-Projects/tools/prod-requests/`，不用 `hc send`。
+
 <!-- jcv-work-order:begin v1 -->
 ## 共用 Herdr 任務規則
 

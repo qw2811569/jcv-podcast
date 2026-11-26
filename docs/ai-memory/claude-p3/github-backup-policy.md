@@ -20,4 +20,5 @@ metadata:
 - 2026-10-15 已做：Release `p3-backup-audio-ep61-ep63`（EP60–63 mp3）、`p3-backup-runtime-20261015`（data/raw＋jobs 等）、`p3-backup-history-20261015`（舊 self-media 39 分支 bundle）；手冊在 `docs/ops/RESTORE.md`（PR #5），新增 repo 外依賴就同 PR 更新它。runtime Release 定期重打。音檔 Release `p3-backup-audio-ep61-ep63` 是指示前上傳的，刪不刪待本人決定（刪除不可逆，要本人親口說）。
 - 上傳前用 env 秘密實際值＋Notion token 逐檔比對（只印命中數）。用 `git cat-file --batch` 掃歷史時 stdin 要給檔案，不要先寫完再讀，否則 pipe 塞滿互等。
 - 合併 PR 前要有複審（auto mode 會擋「Merge Without Review」）；docs PR 也先派 Codex 審。
+  自 2026-11-27 起，PR 審查與合併改依 `/Volumes/JCV-Projects/tools/PI-WORKFLOW.md`：Codex 唯讀審查，執行者不合併，由助理依第 4 點更新分支、等 CI 全綠後以通過 CI 的 head SHA 進行 squash merge。
 - 相關：[[recording-day-runtime-gotchas]]。
