@@ -23,6 +23,82 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
+    def test_timeout_kills_detached_orphan_after_intermediate_parent_exits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pidfile = Path(tmp)/'orphan.pid'
+            unrelated = subprocess.Popen(['/bin/sleep', '15'])
+            try:
+                code = '''import pathlib, runpy, subprocess, sys, time
+m=runpy.run_path(sys.argv[1]); pidfile=sys.argv[2]
+grandchild="import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+middle="import subprocess,sys; subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]], start_new_session=True)"
+def work():
+    subprocess.run([sys.executable,'-c',middle,grandchild,pidfile], check=True)
+    time.sleep(30)
+# Force the initial scan to miss the intermediary. Before cleanup, wait for
+# the grandchild PID witness and prove its actual parent is init/launchd.
+def orphan_only(*args, **kwargs):
+    if kwargs.get('marked'):
+        return discover(*args, **kwargs)
+    file=pathlib.Path(pidfile)
+    if file.exists():
+        pid=file.read_text()
+        parent=subprocess.check_output(['/bin/ps','-o','ppid=','-p',pid],text=True).strip()
+        if parent == '1': print('ORPHAN_WITNESSED', flush=True)
+    return {}
+discover=m['supervise'].__globals__['discover']
+m['supervise'].__globals__['discover']=orphan_only
+sys.exit(m['supervise'](work,time.monotonic()+1.8))'''
+                result = subprocess.run([sys.executable, '-c', code, str(ROOT/'deploy/drive-feed-launchd-wrapper.py'),
+                                         str(pidfile)], capture_output=True, text=True, timeout=8)
+                self.assertEqual(result.returncode, 124, result.stderr)
+                self.assertIn('ORPHAN_WITNESSED', result.stdout)
+                pid = pidfile.read_text()
+                for _ in range(20):
+                    state = subprocess.run(['/bin/ps', '-o', 'state=', '-p', pid], capture_output=True, text=True).stdout.strip()
+                    if not state or state.startswith('Z'): break
+                    time.sleep(.05)
+                else: self.fail('orphan was not terminated')
+                self.assertIsNone(unrelated.poll())
+            finally:
+                unrelated.terminate(); unrelated.wait()
+
+    def test_cutover_allows_first_run_but_rejects_lost_or_lock_only_state(self):
+        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'cutover.json').write_text('{"schema":"drive-feed-cutover/v1"}')
+            (root/'runs').mkdir()
+            wrapper['verify_cutover'](root)
+            (root/'runs/2026-11-27-fri-1').mkdir()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state').mkdir()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state/drive-writer.lock').touch()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state/2026-11-27-fri-1.json').write_text('{"status":"DONE"}')
+            wrapper['verify_cutover'](root)
+
+    def test_channel_target_uses_only_explicit_file_and_never_replaces_existing(self):
+        installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            source = home/'opaque-channel.json'; source.write_text('not read')
+            get = installer['mac_channel_target']
+            target = get(home, None)
+            self.assertEqual(get(home, source), target)
+            with self.assertRaisesRegex(ValueError, 'ABSOLUTE_REGULAR_CONFIG'):
+                get(home, Path('relative'))
+            target.parent.mkdir(parents=True)
+            target.symlink_to(source)
+            self.assertEqual(get(home, source).readlink(), source)
+            target.unlink(); target.write_text('already configured')
+            with self.assertRaisesRegex(ValueError, 'ALREADY_CONFIGURED'):
+                get(home, source)
+
     def test_timeout_includes_work_before_feed_and_kills_detached_grandchild(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'pid'
@@ -71,7 +147,9 @@ sys.exit(m['supervise'](work, started+1))'''
             args = [sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
                     '--release-sha', sha, '--releases-root', str(base/'releases'), '--unit-output', str(base/'agents'),
                     '--workspace-root', str(base/'workspace'), '--env-file', str(base/'config-path'), '--dry-run']
-            result = subprocess.run(args, text=True, capture_output=True, check=True)
+            result = subprocess.run(args, text=True, capture_output=True, check=True,
+                                    env={**os.environ, 'HOME': str(base/'home')})
+            self.assertIn('MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED', result.stderr)
             self.assertEqual(list(base.iterdir()), [])
             agent = plistlib.loads(result.stdout.encode())
             pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)

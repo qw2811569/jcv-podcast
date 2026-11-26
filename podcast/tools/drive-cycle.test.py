@@ -492,7 +492,9 @@ class CycleTest(unittest.TestCase):
             root = Path(tmp); state = root/'state'
             identity = {'date':'2026-11-18', 'slot':'wed', 'episode':'ep73'}
             stopped = m.execute_once(state, 'first', identity, lambda: {'status':'STOPPED',
-                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json https://fixture:fake-password@bridge.invalid Bearer fake-token',
+                'reason': ('SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json https://fixture:fake-password@bridge.invalid Bearer fake-token\n'
+                           'AGENT_BRIDGE_REMOTE_PIN=fake-pin\n"AGENT_BRIDGE_DASHBOARD_PIN": "fake-dashboard"\n'
+                           'Set-Cookie: sid=fake-cookie; csrf=fake-csrf\nCookie: sid=fake-session\nAuthorization: Basic fake-basic'),
                 'gaps':['ep73/cowork/brief.research.json']}, self.fail)
             self.assertEqual(stopped['status'], 'STOPPED')
             ready = self.method_fixture(root, [])
@@ -503,21 +505,34 @@ class CycleTest(unittest.TestCase):
                 self.assertEqual(row['operation'], 'update_or_create_unique')
                 self.assertFalse(row['publish_last'])
                 value = json.loads(Path(row['local_path']).read_text())
-                self.assertNotIn('fake-password', json.dumps(value))
-                self.assertNotIn('fake-token', json.dumps(value))
+                self.assertNotIn('fake-', json.dumps(value))
                 self.assertTrue(value['attempts'][-1]['unknown_write'])
                 self.assertEqual(value['attempts'][-1]['phase'], 'upload')
                 return {'status':'DONE','episode':'ep73'}
             result = m.execute_once(state, 'second', identity, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
             ledger = json.loads((state/'inbox/feed-status.json').read_text())
-            self.assertNotIn('fake-password', json.dumps(ledger))
-            self.assertNotIn('fake-token', json.dumps(ledger))
+            self.assertNotIn('fake-', json.dumps(ledger))
             self.assertTrue(any(a['result']=='STOPPED' and 'SOURCE_REQUIRED_MISSING' in a['error'] for a in ledger['attempts']))
             self.assertEqual(ledger['attempts'][-1]['result'], 'DONE')
             before = (state/'first.json').read_bytes()
             m.execute_once(state, 'first', identity, self.fail, self.fail)
             self.assertEqual((state/'first.json').read_bytes(), before)
+
+    def test_freezing_legacy_history_redacts_without_modifying_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            history = m.feed_status.FeedStatus(root/'state', date='2026-11-27', slot='fri')
+            history.record('collect', 'ERROR')
+            legacy = json.loads(history.path.read_bytes())
+            legacy['attempts'][0]['error'] = 'Set-Cookie: sid=fixture-legacy-secret'
+            history.path.write_text(json.dumps(legacy))
+            ready = self.method_fixture(root, [])
+            m.attach_feed_status(ready, history)
+            self.assertIn('fixture-legacy-secret', history.path.read_text())
+            snapshot = Path(ready['manifest']).with_name('feed-status-upload.json').read_text()
+            self.assertNotIn('fixture-legacy-secret', snapshot)
+            self.assertIn('Set-Cookie: [REDACTED]', snapshot)
 
     def test_duplicate_new_rule_still_blocks_upload(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -82,7 +82,11 @@ Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project�
 
 Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
 
-LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時區觸發，wrapper 以 Taipei 時間再核一次：**只接受該分鐘**，醒太晚的補跑記 `SKIP_MISSED_LAUNCHD_SLOT`，不啟動 feed。週五 18:40 仍保留原有合法首批補投判斷。22500 秒從 wrapper 啟動起算（含驗檔）；到期終止 feed 群組及由父子關係追蹤到的另開 session 子孫。比對 plist 釘住的 `SHA256SUMS` 後再逐檔驗證；umask 077、僅傳 6 個環境變數。標準輸出／錯誤及週五本機協調紀錄在 `~/.local/state/jcv-podcast/drive-feed/logs/`。
+若 `runs/` 已有紀錄，但 `state/` 遺失或沒有任何具名時段收據，wrapper 會報 `MAC_FEED_STATE_MISSING_AFTER_RUN`，不自動重傳；先讀回 Drive 核對、恢復正確 state，再由主控處理。不曾有 run 的初次切換正常放行。
+
+若要送出週五 STOP 的 Telegram 告警，安裝時加 `--telegram-channel-config /絕對路徑/telegram-channel.json`，指向本人已配置的 channel JSON（不是 env 憑證檔）。安裝器只建立新連結，不讀設定內容、不覆蓋既有設定；乾跑只檢查路徑，不建立連結。沒指定、且本機沒有 channel 設定檔時，安裝輸出會警告 `MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED`，週五 STOP 只留本機紀錄。
+
+LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時區觸發，wrapper 以 Taipei 時間再核一次：**只接受該分鐘**，醒太晚的補跑記 `SKIP_MISSED_LAUNCHD_SLOT`，不啟動 feed。週五 18:40 仍保留原有合法首批補投判斷。22500 秒從 wrapper 啟動起算（含驗檔）；到期終止 feed 群組、已知子孫及帶本次一次性標記的孤兒程序（不記錄 `ps` 原始輸出）。比對 plist 釘住的 `SHA256SUMS` 後再逐檔驗證；umask 077、原 6 個環境設定外只加本機程序清理標記。標準輸出／錯誤及週五本機協調紀錄在 `~/.local/state/jcv-podcast/drive-feed/logs/`。
 
 P1 workspace 與 bridge env 檔可以分開指定；不改 P1。Mac 的唯讀 Apps 從排程 PATH 找 `codex`，只啟用內建 Apps。正式機路徑和 bridge 的身分檢查不改。
 

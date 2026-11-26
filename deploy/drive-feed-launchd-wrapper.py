@@ -4,15 +4,19 @@ STARTED = time.monotonic()
 
 import datetime as dt
 import hashlib
+import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
+import uuid
 
 SCHEDULE = ((2, 15, 35), (4, 15, 35), (4, 18, 40))  # Python weekdays
 MAX_SECONDS = 22500
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
+RUN_MARKER = 'JCV_DRIVE_FEED_RUN_ID'
 
 
 def on_schedule(now):
@@ -36,22 +40,35 @@ def verify_release(root, expected):
             raise ValueError('RELEASE_FILE_MISMATCH: ' + rel)
 
 
+def verify_cutover(state):
+    marker, ledger, runs = (state/name for name in ('cutover.json', 'state', 'runs'))
+    if any(p.is_symlink() for p in (state, *state.parents, marker, ledger, runs)) or not marker.is_file():
+        raise ValueError('MAC_CUTOVER_MARKER_REQUIRED')
+    record = json.loads(marker.read_bytes())
+    if not isinstance(record, dict) or record.get('schema') != 'drive-feed-cutover/v1':
+        raise ValueError('MAC_CUTOVER_MARKER_INVALID')
+    # A run directory is evidence an uploader could have started. Locks or the
+    # inbox alone are not enough to prove the slot's intent was preserved.
+    if runs.exists() and any(runs.iterdir()) and not (ledger.is_dir() and any(
+            row.is_file() and not row.is_symlink() and re.fullmatch(
+                r'\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12])?)\.json', row.name) for row in ledger.iterdir())):
+        raise ValueError('MAC_FEED_STATE_MISSING_AFTER_RUN: verify prior Drive writes before restarting')
+
+
 def run_feed(root, expected, state):
     now = lambda: dt.datetime.now(dt.timezone.utc)
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
     verify_release(root, expected)
-    marker = state/'cutover.json'
-    if marker.is_symlink() or not marker.is_file():
-        raise ValueError('MAC_CUTOVER_MARKER_REQUIRED')
+    verify_cutover(state)
     if not on_schedule(now()):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return 0
     os.chdir(root)
     os.execve(sys.executable, [sys.executable, '-I', str(root/'podcast/tools/drive-cycle.py'),
                               '--state-root', str(state/'state'), '--run-root', str(state/'runs')],
-              {key: os.environ[key] for key in ENV_KEYS})
+              {key: os.environ[key] for key in (*ENV_KEYS, RUN_MARKER)})
 
 
 def signal_pid(pid, sig):
@@ -61,7 +78,17 @@ def signal_pid(pid, sig):
         pass
 
 
-def discover(root, tracked, deadline=None):
+def marked_pids(run_id):
+    flags = ['-Eww'] if sys.platform == 'darwin' else ['eww']
+    # Same real user only; do not log the process environment or forward it on
+    # failure. Match the complete random assignment, not just its prefix.
+    raw = subprocess.check_output(['/bin/ps', *flags, '-U', str(os.getuid()), '-o', 'pid=,command='],
+                                  timeout=2, stderr=subprocess.DEVNULL)
+    needle = f'{RUN_MARKER}={run_id}'.encode()
+    return {int(line.split(maxsplit=1)[0]) for line in raw.splitlines() if needle in line.split()[1:]}
+
+
+def discover(root, tracked, deadline=None, *, marked=()):
     timeout = 2 if deadline is None else min(2, max(.001, deadline - time.monotonic()))
     raw = subprocess.check_output(['/bin/ps', '-axww', '-o', 'pid=,ppid=,lstart='], text=True, timeout=timeout)
     rows = {}
@@ -70,6 +97,7 @@ def discover(root, tracked, deadline=None):
         rows[int(pid)] = (int(parent), started)
     # Retain detached descendants that were observed earlier, even if reparented.
     live = {pid: stamp for pid, stamp in tracked.items() if pid in rows and rows[pid][1] == stamp}
+    live.update({pid: rows[pid][1] for pid in marked if pid in rows})
     if root in rows and root not in tracked:
         live[root] = rows[root][1]
     while True:
@@ -82,6 +110,7 @@ def discover(root, tracked, deadline=None):
 
 
 def supervise(work, deadline):
+    run_id = uuid.uuid4().hex
     def stopped(*_):
         raise SystemExit(124)
     signal.signal(signal.SIGTERM, stopped)
@@ -92,6 +121,7 @@ def supervise(work, deadline):
             signal.signal(signal.SIGTERM, signal.SIG_DFL)
             signal.signal(signal.SIGINT, signal.SIG_DFL)
             os.setsid()
+            os.environ[RUN_MARKER] = run_id
             code = work()
         except BaseException as error:
             print('STOPPED: ' + str(error), file=sys.stderr, flush=True)
@@ -116,26 +146,29 @@ def supervise(work, deadline):
         print('DRIVE_FEED_PROCESS_SCAN_TIMEOUT', file=sys.stderr)
         return 124
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         if not reaped:
             signal_pid(child, signal.SIGSTOP)
+        frozen = set()
         try:
-            frozen = set()
             while True:
                 # Freeze known parents before the next scan, closing the spawn race.
-                live = discover(child, tracked)
+                live = discover(child if not reaped else None, tracked, marked=marked_pids(run_id))
                 new = set(live) - frozen
                 if not new:
                     break
                 for pid in new:
                     signal_pid(pid, signal.SIGSTOP)
                 frozen.update(new)
-            for pid in live:
-                signal_pid(pid, signal.SIGKILL)
         finally:
             try:
                 os.killpg(child, signal.SIGKILL)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):
+                # Darwin may return EPERM for a group with no live members.
                 pass
+            for pid in frozen:
+                signal_pid(pid, signal.SIGKILL)
             if not reaped:
                 signal_pid(child, signal.SIGKILL)
                 os.waitpid(child, 0)

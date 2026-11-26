@@ -875,7 +875,7 @@
     },
     {
       "path": "podcast/tools/lib/feed-status.py",
-      "sha256": "5533006acae81ebe7ff318c287ecbea42d8de8b0b024724ad4e69c9cc3fc0921"
+      "sha256": "8780fe869baab3546ce472aecbac60c7bb4770db63ccfe4fa9d5339b689ce55a"
     },
     {
       "path": "podcast/tools/lib/finalization-gap.mjs",

@@ -59,7 +59,8 @@ try {
   if (!exitMatch) throw Error(`no external exit witness: ${sessionId}`)
   const exitCode = Number(exitMatch[1])
   output = output.slice(0, exitMatch.index).trim() + '\n'
-  if (exitCode !== 0) output = redactBridgeDiagnostic(output)
+  if (exitCode !== 0) output = redactBridgeDiagnostic(output, [token, values.AGENT_BRIDGE_REMOTE_PIN,
+    values.AGENT_BRIDGE_DASHBOARD_PIN, cookie, cookie.slice(cookie.indexOf('=') + 1)])
   fs.writeFileSync(outputPath, output, { mode: 0o600 })
   const receipt = { at: new Date().toISOString(), base, name, sessionId, sourceSha256: crypto.createHash('sha256').update(source).digest('hex'), closedObserved: true, exitCode, outputBytes: Buffer.byteLength(output), tokenPrinted: false, pinPrinted: false, cookiePrinted: false, dashboardLoginStatus: login.status, method: 'existing authenticated production Bridge operator terminal; no model dispatch, no credential copying' }
   fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n')

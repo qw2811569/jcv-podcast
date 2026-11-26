@@ -8,8 +8,10 @@ PHASES = {'environment', 'collect', 'prepare', 'method_preflight', 'upload'}
 
 def redact(text):
     text = re.sub(r'\b((?:https?|wss?)://)[^\s/]+@', r'\1[REDACTED]@', text, flags=re.I)
+    text = re.sub(r'''\b((?:set-cookie|cookie|(?:proxy-)?authorization)["']?[ \t]*[:=][ \t]*)(?:"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|[^\r\n]*)''',
+                  r'\1[REDACTED]', text, flags=re.I)
     text = re.sub(r'\bBearer\s+[\w.~+/=-]+', 'Bearer [REDACTED]', text, flags=re.I)
-    text = re.sub(r'''\b((?:[\w-]*token|[\w-]*password|api[_-]?key|client[_-]?secret|pin)["']?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s&,;'"}]+)''',
+    text = re.sub(r'''\b((?:[\w-]*token|[\w-]*password|api[_-]?key|client[_-]?secret|(?:AGENT_BRIDGE_(?:REMOTE|DASHBOARD)_)?pin)["']?[ \t]*[:=][ \t]*)(?:"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|[^\s&,;'"}]+)''',
                   r'\1[REDACTED]', text, flags=re.I)
     return re.sub(r'\b(?:sk-[\w-]{8,}|gh[pousr]_[\w-]{8,}|github_pat_[\w-]{8,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)\b', '[REDACTED]', text)
 

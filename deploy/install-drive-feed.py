@@ -27,8 +27,9 @@ FILES = (
 )
 MAC_WRAPPER = 'deploy/drive-feed-launchd-wrapper.py'
 CUTOVER_SOURCE = 'jcv-code-dev 已停機；舊 state 備份在 /Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed，不搬'
+TELEGRAM_CHANNEL = 'data/production-notify/telegram-channel.json'
 
-def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, dry_run=False):
+def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, telegram_channel=None, dry_run=False):
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
     for p in (releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
@@ -75,6 +76,9 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     result = {'status':'DRY_RUN' if dry_run else 'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
               'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
     if mac:
+        channel = mac_channel_target(mac['home'], telegram_channel)
+        if telegram_channel is None and not channel.is_file():
+            result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP will only be logged locally'
         name = 'jcv-podcast-drive-feed.plist'
         candidates = {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(), **mac)}
     else:
@@ -100,10 +104,26 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     unit_output.mkdir(parents=True,exist_ok=True)
     if mac:
         prepare_mac_state(mac['home'], release_sha)
+        if telegram_channel is not None and not channel.is_symlink():
+            channel.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            channel.symlink_to(telegram_channel)
     for name, raw in candidates.items():
         target=unit_output/name
         with target.open('x') as output:output.write(raw)
     return result
+
+
+def mac_channel_target(home, source):
+    target = home / '.local/state/jcv-podcast/drive-feed' / TELEGRAM_CHANNEL
+    if source is not None:
+        if (not source.is_absolute() or any(p.is_symlink() for p in (source, *source.parents))
+                or not source.is_file() or source.resolve() == target):
+            raise ValueError('MAC_TELEGRAM_CHANNEL_REQUIRES_ABSOLUTE_REGULAR_CONFIG')
+        if any(p.is_symlink() for p in target.parents):
+            raise ValueError('UNSAFE_MAC_TELEGRAM_CHANNEL_TARGET')
+        if (target.exists() or target.is_symlink()) and not (target.is_symlink() and target.readlink() == source):
+            raise ValueError('MAC_TELEGRAM_CHANNEL_ALREADY_CONFIGURED')
+    return target
 
 
 def prepare_mac_state(home, release_sha):
@@ -157,6 +177,7 @@ def main():
     parser.add_argument('--dry-run',action='store_true',help='Print candidates only, without creating files or activating anything')
     parser.add_argument('--workspace-root',type=Path)
     parser.add_argument('--env-file',type=Path)
+    parser.add_argument('--telegram-channel-config', type=Path, help='macOS: link an existing Telegram channel JSON; never read its contents here')
     parser.add_argument('--python',type=Path,default=Path('/opt/homebrew/bin/python3'))
     parser.add_argument('--runtime-path',default=f'{Path.home()}/.nvm/versions/node/v24.13.1/bin:{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')
     args=parser.parse_args()
@@ -166,13 +187,14 @@ def main():
             parser.error('macOS requires --workspace-root and --env-file')
         mac = dict(home=Path.home(), python=args.python, runtime_path=args.runtime_path,
                    workspace=args.workspace_root, env_file=args.env_file)
-    elif args.unit_output is None:
-        parser.error('systemd requires --unit-output')
+    elif args.unit_output is None or args.telegram_channel_config is not None:
+        parser.error('systemd requires --unit-output and does not accept --telegram-channel-config')
     try:
         if mac and not args.dry_run:
             os.umask(0o077)
         result = materialize(args.repository,args.release_sha,args.releases_root,
-                             args.unit_output or Path.home()/'Library/LaunchAgents', mac=mac, dry_run=args.dry_run)
+                             args.unit_output or Path.home()/'Library/LaunchAgents', mac=mac,
+                             telegram_channel=args.telegram_channel_config, dry_run=args.dry_run)
         if args.dry_run:
             for raw in result.pop('candidates').values():
                 print(raw, end='')
