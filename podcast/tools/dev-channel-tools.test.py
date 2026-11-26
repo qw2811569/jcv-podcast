@@ -643,6 +643,31 @@ class Fixtures(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
             self.assertEqual(launch.call_count,1)
 
+    def test_usage_limit_only_allows_retry_if_codex_never_started_an_item(self):
+        for started in (False, True):
+            with self.subTest(started=started), tempfile.TemporaryDirectory() as d:
+                root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
+                batch=root/'batches/quota';batch.mkdir(parents=True)
+                def run(*a,**kwargs):
+                    log = kwargs['stdout']
+                    if started: log.write('{"type":"item.started"}\n')
+                    log.write('{"type":"turn.failed","error":{"message":"You\\u2019ve hit your usage limit"}}\n')
+                    self.assertIn('MODEL_HANDOFF_IDENTITY_FD', kwargs['env'])
+                    return subprocess.CompletedProcess(a,1)
+                with patch('subprocess.run',side_effect=run) as launch:
+                    if started:
+                        with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN'):mirror.upload(root,batch)
+                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.check_prior_batches(root)
+                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
+                    else:
+                        self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
+                        mirror.check_prior_batches(root)
+                        self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
+                        self.assertEqual(len(list(batch.glob('upload-attempt-*'))),2)
+                        (batch/'manifest.json').write_text('{}')
+                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.check_prior_batches(root)
+                    self.assertEqual(launch.call_count,1 if started else 2)
+
     def test_runtime_uploader_brief_allows_only_final_failure_sidecars(self):
         brief=(ROOT/'deploy/briefs/podcast-blocked-data-upload.md').read_text()
         self.assertIn('status=final_failure',brief)

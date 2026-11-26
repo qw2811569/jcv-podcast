@@ -1,11 +1,12 @@
 """Real git-object installation and the actual rendered systemd start gates."""
 import sys
 sys.dont_write_bytecode = True
-import hashlib, json, os, shlex, shutil, subprocess, tempfile, unittest
+import datetime, hashlib, json, os, plistlib, runpy, shlex, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/feed-status.py',
+    'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive-session/bridge-local-config.mjs', 'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
@@ -22,6 +23,43 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
+    def test_mac_dry_run_and_release_hash_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            installer = ROOT/'deploy/install-drive-feed.py'
+            sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+            args = [sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
+                    '--release-sha', sha, '--releases-root', str(base/'releases'), '--unit-output', str(base/'agents'),
+                    '--workspace-root', str(base/'workspace'), '--env-file', str(base/'config-path'), '--dry-run']
+            result = subprocess.run(args, text=True, capture_output=True, check=True)
+            self.assertEqual(list(base.iterdir()), [])
+            agent = plistlib.loads(result.stdout.encode())
+            self.assertEqual(agent['StartCalendarInterval'], [{'Weekday': 3, 'Hour': 15, 'Minute': 35},
+                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
+            self.assertNotIn('RunAtLoad', agent)
+            self.assertEqual(agent['Umask'], 0o077)
+            self.assertEqual(set(agent['EnvironmentVariables']),
+                {'HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS'})
+            self.assertEqual(agent['EnvironmentVariables']['TZ'], 'Asia/Taipei')
+            wrapper = {'__name__': 'wrapper'}
+            exec(agent['ProgramArguments'][3], wrapper)
+            self.assertEqual(wrapper['MAX_SECONDS'], 22500)
+            taipei = datetime.timezone(datetime.timedelta(hours=8))
+            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 18, 40)]:
+                self.assertTrue(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute, tzinfo=taipei)))
+                self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute+1, tzinfo=taipei)))
+            target = base/'entry'; target.write_bytes(b'original')
+            digest = lambda raw: hashlib.sha256(raw).hexdigest()
+            sums = base/'SHA256SUMS'; sums.write_text(digest(b'original') + '  entry\n')
+            pin = digest(sums.read_bytes())
+            wrapper['verify_release'](base, pin)
+            target.write_bytes(b'drift')
+            with self.assertRaisesRegex(ValueError, 'RELEASE_FILE_MISMATCH'):
+                wrapper['verify_release'](base, pin)
+            sums.write_text(digest(b'drift') + '  entry\n')
+            with self.assertRaisesRegex(ValueError, 'RELEASE_SUMS_MISMATCH'):
+                wrapper['verify_release'](base, pin)
+
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); repo=base/'checkout'; repo.mkdir()
@@ -36,7 +74,7 @@ class InstallTest(unittest.TestCase):
             # Dirty checkout must not contaminate the installed release.
             (repo/'podcast/tools/drive-cycle.py').write_text('uncommitted drift')
             command=[sys.executable,str(ROOT/'deploy/install-drive-feed.py'),'--repository',str(repo),
-                '--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
+                '--platform','systemd','--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
             r=subprocess.run(command,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
             pinned=base/'releases'/sha

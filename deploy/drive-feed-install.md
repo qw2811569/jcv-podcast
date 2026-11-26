@@ -61,3 +61,27 @@ method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核
 
 
 2026-11-06 候選變更：週五研究原件15:20檢查，缺件照首批START-HERE交現有原件；週三保持等研究至16:30的原等待窗。兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
+# mac-mini（launchd）
+
+Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project；Mac 不看 hostname，從 `/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice` 讀 `IOPlatformUUID`。由本人在 Mac 的執行帳號下建立 `~/.config/jcv-podcast/dev-hosts.json`，限制為 **本人擁有的普通檔、0600、不可用符號連結**。範例 UUID 須換成實機值（不提交到 Git）：
+
+```json
+{"mac_io_platform_uuids":["01234567-89ab-4cde-8123-456789abcdef"]}
+```
+
+`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。離線 `--verify-only` 不碰 host gate，也不能代證正式原件已可讀。
+
+```sh
+/opt/homebrew/bin/python3 deploy/install-drive-feed.py --platform macos --dry-run \
+  --repository "$PWD" --release-sha FULL_REVIEWED_SHA \
+  --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard \
+  --env-file "$HOME/app/test/.env.local"
+```
+
+`--dry-run` 只輸出 plist，不落檔、不啟動。審查後由本人去掉 `--dry-run`，將該 commit 複製到 `~/.local/share/jcv-podcast/drive-feed/releases/<sha>/`，並產生 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist`（不覆蓋、也不呼叫 `launchctl`）。先核實 Mac 時區是 Asia/Taipei、allowlist 已建立、Bridge 與 Codex Drive 唯讀驗證通過，並確認既有 state／未核 upload intent 的接續，不能當新空白狀態重跑；再由本人啟用。Linux 安裝方式不變（Mac 上如要產 systemd 候選可顯式傳 `--platform systemd`）。
+
+LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時區觸發，wrapper 以 Taipei 時間再核一次：**只接受該分鐘**，醒太晚的補跑記 `SKIP_MISSED_LAUNCHD_SLOT`，不啟動 feed。週五 18:40 仍保留 feed 既有的合法首批補投判斷（例：已證明首批沒上傳），不是重跑錯過的 launchd 事件。啟動前先比對 plist 釘住的 `SHA256SUMS` 雜湊，再逐檔檢查；umask 077、僅傳 6 個環境變數，22500 秒到期殺 feed 程序群組。標準輸出／錯誤及週五本機協調紀錄在 `~/.local/state/jcv-podcast/drive-feed/logs/`。
+
+P1 workspace 與 bridge env 檔可以分開指定；不改 P1。Mac 的唯讀 Apps 從排程 PATH 找 `codex`，只啟用內建 Apps。正式機路徑和 bridge 的身分檢查不改。
+
+JP-87：只有 Codex 結構化事件證明所有嘗試都未進入 item、且至少一次因用量上限被拒，feed 才記 `RETRYABLE`。不重置同 slot 的模型上限；週五下一時段可照原有補投規則重新準備。鏡像保留 intent 和待上傳資料，已驗明的額度拒絕不阻擋下一批；只要已開始或無法證明，就仍要讀回核對，不能盲重傳。

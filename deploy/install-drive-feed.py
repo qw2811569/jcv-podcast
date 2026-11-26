@@ -2,12 +2,13 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, hashlib, json, os, posixpath, re, subprocess, tempfile
+import argparse, hashlib, json, os, plistlib, posixpath, re, runpy, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
     'podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/feed-status.py',
+    'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive-session/bridge-local-config.mjs',
     'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
@@ -25,7 +26,7 @@ FILES = (
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
 )
 
-def materialize(repository, release_sha, releases_root, unit_output):
+def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, dry_run=False):
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
     for p in (releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
@@ -67,8 +68,19 @@ def materialize(repository, release_sha, releases_root, unit_output):
     sums=''.join(digest(raw)+'  '+rel+'\n' for rel,raw in sorted(blobs.items())).encode()
     blobs['SHA256SUMS']=sums
     destination=releases_root/release_sha
+    result = {'status':'DRY_RUN' if dry_run else 'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
+              'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
+    if mac:
+        name = 'jcv-podcast-drive-feed.plist'
+        candidates = {name: launch_agent(destination, digest(sums), **mac)}
+    else:
+        candidates = {name: blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination))
+                      .replace('@SOURCE_SUMS_SHA256@',digest(sums))
+                      for name in ('jcv-podcast-drive-feed.service','jcv-podcast-drive-feed.timer')}
+    if dry_run:
+        return {**result, 'candidates': candidates}
     releases_root.mkdir(parents=True,exist_ok=True)
-    if destination.exists():
+    if destination.exists() or destination.is_symlink():
         if destination.is_symlink() or any((destination/rel).is_symlink() or not (destination/rel).is_file()
             or (destination/rel).read_bytes()!=raw for rel,raw in blobs.items()):
             raise ValueError('EXISTING_PIN_DRIFT_STOP')
@@ -82,22 +94,69 @@ def materialize(repository, release_sha, releases_root, unit_output):
         os.rename(stage,destination)
     # Never overwrite either an old unit candidate or an installed unit.
     unit_output.mkdir(parents=True,exist_ok=True)
-    for suffix in ('service','timer'):
-        name='jcv-podcast-drive-feed.'+suffix
-        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination)).replace('@SOURCE_SUMS_SHA256@',digest(sums))
+    if mac:
+        state = mac['home'] / '.local/state/jcv-podcast/drive-feed'
+        if any(p.is_symlink() for p in (state/'logs', *(state/'logs').parents, state/'logs/stdout.log', state/'logs/stderr.log')):
+            raise ValueError('UNSAFE_LOG_PATH')
+        (state/'logs').mkdir(parents=True, exist_ok=True, mode=0o700)
+    for name, raw in candidates.items():
         target=unit_output/name
         with target.open('x') as output:output.write(raw)
-    return {'status':'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
-            'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
+    return result
+
+
+def launch_agent(destination, sums_sha, *, home, python, runtime_path, workspace, env_file):
+    if any(not p.is_absolute() for p in (home, python, workspace, env_file)) \
+            or any(not Path(part).is_absolute() for part in runtime_path.split(':')):
+        raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
+    wrapper = Path(__file__).with_name('drive-feed-launchd-wrapper.py')
+    schedule = runpy.run_path(str(wrapper))['SCHEDULE']
+    state = home / '.local/state/jcv-podcast/drive-feed'
+    return plistlib.dumps({
+        'Label': 'jcv-podcast-drive-feed',
+        'ProgramArguments': [str(python), '-I', '-c', wrapper.read_text(), str(destination), sums_sha, str(state)],
+        'StartCalendarInterval': [{'Weekday': (day + 1) % 7, 'Hour': hour, 'Minute': minute}
+                                  for day, hour, minute in schedule],
+        'EnvironmentVariables': {'HOME': str(home), 'TZ': 'Asia/Taipei', 'PATH': runtime_path,
+                                 'PODCAST_WORKSPACE_ROOT': str(workspace), 'PODCAST_ENV_FILE': str(env_file),
+                                 'NODE_OPTIONS': '--max-old-space-size=3072'},
+        'Umask': 0o077,
+        'StandardOutPath': str(state/'logs/stdout.log'),
+        'StandardErrorPath': str(state/'logs/stderr.log'),
+    }).decode()
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository',type=Path,required=True)
     parser.add_argument('--release-sha',required=True)
     parser.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/drive-feed/releases')
-    parser.add_argument('--unit-output',type=Path,required=True)
+    parser.add_argument('--unit-output',type=Path)
+    parser.add_argument('--platform',choices=('systemd','macos'),default='macos' if sys.platform=='darwin' else 'systemd')
+    parser.add_argument('--dry-run',action='store_true',help='Print candidates only, without creating files or activating anything')
+    parser.add_argument('--workspace-root',type=Path)
+    parser.add_argument('--env-file',type=Path)
+    parser.add_argument('--python',type=Path,default=Path('/opt/homebrew/bin/python3'))
+    parser.add_argument('--runtime-path',default=f'{Path.home()}/.nvm/versions/node/v24.13.1/bin:{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')
     args=parser.parse_args()
-    try:print(json.dumps(materialize(args.repository,args.release_sha,args.releases_root,args.unit_output)))
+    mac = None
+    if args.platform == 'macos':
+        if not args.workspace_root or not args.env_file:
+            parser.error('macOS requires --workspace-root and --env-file')
+        mac = dict(home=Path.home(), python=args.python, runtime_path=args.runtime_path,
+                   workspace=args.workspace_root, env_file=args.env_file)
+    elif args.unit_output is None:
+        parser.error('systemd requires --unit-output')
+    try:
+        if mac and not args.dry_run:
+            os.umask(0o077)
+        result = materialize(args.repository,args.release_sha,args.releases_root,
+                             args.unit_output or Path.home()/'Library/LaunchAgents', mac=mac, dry_run=args.dry_run)
+        if args.dry_run:
+            for raw in result.pop('candidates').values():
+                print(raw, end='')
+            print(json.dumps(result), file=sys.stderr)
+        else:
+            print(json.dumps(result))
     except (ValueError,OSError,subprocess.CalledProcessError) as error:
         print('STOPPED: '+str(error),file=sys.stderr);return 2
     return 0
