@@ -54,7 +54,7 @@ class DevelopmentHost(unittest.TestCase):
     def test_usage_limit_only_retries_without_any_item_or_unknown_attempt(self):
         failure = '{"type":"turn.failed","error":{"message":"You’ve hit your usage limit"}}\n'
         for prefix, expected in [('', 'RETRYABLE'), ('{"type":"item.started"}\n', 'STOPPED'), ('unstructured\n', 'STOPPED')]:
-            with self.subTest(prefix=prefix):
+            with self.subTest(prefix=prefix), patch.object(m, 'preflight_upload', side_effect=lambda ready: ready):
                 def attempt(model, ready):
                     reason = m.refusal.pre_execution_refusal(prefix + failure)
                     return ({'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0}
