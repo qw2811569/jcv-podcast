@@ -33,6 +33,7 @@
 - 不自行合併：執行者不合併。審查 0 blocker、0 major 時，由助理執行 `gh pr update-branch <N>` 更新至 PR 的目標分支，等 CI 全綠後執行 `gh pr merge <N> --squash --match-head-commit <sha>`，鎖定通過 CI 的 head SHA；不用 main-safety 或 `npm run pr:merge`。
 
 需要使用者或 MacBook 處理的事（含正式機操作），寫成檔案放進 `/Volumes/JCV-Projects/tools/prod-requests/`，不用 `hc send`。
+PI-WORKFLOW 第 4、5 點原訂以 `hc send` 交接的權限受阻代合與正式機操作，本 repo 一律改寫檔到 `/Volumes/JCV-Projects/tools/prod-requests/`。
 
 <!-- jcv-work-order:begin v1 -->
 ## 共用 Herdr 任務規則
