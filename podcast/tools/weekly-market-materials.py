@@ -140,7 +140,8 @@ def main():
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with mirror.shared_lock(root,args.supervised_lock_fd) as acquired:
         if not acquired:
-            print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}));return 0
+            print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}))
+            return 1 if mirror.platform.system() == 'Darwin' else 0
         # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
         if args.upload:
             resumed=mirror.resume_scheduled_upload(root)

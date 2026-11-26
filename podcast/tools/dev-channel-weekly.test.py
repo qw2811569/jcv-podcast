@@ -259,9 +259,10 @@ class WeeklyFixtures(unittest.TestCase):
             root=Path(tmp)
             with (root/'mirror.lock').open('a') as lock:
                 w.mirror.fcntl.flock(lock,w.mirror.fcntl.LOCK_EX|w.mirror.fcntl.LOCK_NB)
-                with patch('sys.argv',['weekly-market-materials.py','--root',str(root),'--date','2026-10-30']), patch.object(w.mirror,'require_development_host'), patch('sys.stdout',new_callable=io.StringIO) as output:
-                    self.assertEqual(w.main(),0)
-                    self.assertEqual(json.loads(output.getvalue())['status'],'BUSY_SHARED_MIRROR_LOCK')
+                for system, code in [('Linux',0),('Darwin',1)]:
+                    with patch('sys.argv',['weekly-market-materials.py','--root',str(root),'--date','2026-10-30']), patch.object(w.mirror,'require_development_host'), patch.object(w.mirror.platform,'system',return_value=system), patch('sys.stdout',new_callable=io.StringIO) as output:
+                        self.assertEqual(w.main(),code)
+                        self.assertEqual(json.loads(output.getvalue())['status'],'BUSY_SHARED_MIRROR_LOCK')
     def test_waf_is_terminal_and_honest_ua(self):
         class Response(io.BytesIO):status=200;headers={'Content-Type':'text/html'}
         calls=[]
@@ -360,17 +361,20 @@ class MacMigration(unittest.TestCase):
     def test_drive_feed_priority_skips_without_entering_supervisor(self):
         wrapper=self.wrapper()
         def clock(day, hour, minute):return w.dt.datetime(2026,11,day,hour,minute,tzinfo=w.market.TAIPEI)
+        wrapper['MAX_SECONDS']=5700
         with tempfile.TemporaryDirectory() as d:
             lock=Path(d)/'drive-writer.lock'
             for day in (4,6): # Wednesday and Friday (Taipei)
-                for hour,minute,value in ((15,29,False),(15,30,True),(18,40,True),(19,30,True),(19,31,False)):
-                    self.assertEqual(wrapper['drive_feed_priority'](clock(day,hour,minute),lock),value)
-            self.assertFalse(wrapper['drive_feed_priority'](clock(5,18,40),lock))
+                for hour,minute,value in ((13,40,False),(13,54,False),(13,55,True),(14,10,True),(18,20,True),(19,30,True),(19,40,False),(19,50,False)):
+                    self.assertEqual(wrapper['drive_feed_priority'](clock(day,hour,minute)),value)
+            self.assertFalse(wrapper['drive_feed_priority'](clock(5,14,10)))
             lock.write_text('untouched')
-            with lock.open('rb') as fd:
-                w.mirror.fcntl.flock(fd,w.mirror.fcntl.LOCK_EX|w.mirror.fcntl.LOCK_NB)
-                self.assertTrue(wrapper['drive_feed_priority'](clock(5,21,10),lock))
-            self.assertFalse(wrapper['drive_feed_priority'](clock(5,21,10),lock))
+            def exclusive_probe(*args,**kwargs):
+                with lock.open('rb') as fd:
+                    w.mirror.fcntl.flock(fd,w.mirror.fcntl.LOCK_EX|w.mirror.fcntl.LOCK_NB)
+                return clock(5,21,10)
+            with patch.dict(wrapper,{'on_schedule':exclusive_probe}), patch.object(wrapper['os'],'open',side_effect=AssertionError('must not open drive-feed lock')):
+                self.assertTrue(wrapper['scheduled'](clock(5,21,10)))
             self.assertEqual(lock.read_text(),'untouched')
             class Clock(w.dt.datetime):
                 @classmethod
@@ -379,6 +383,19 @@ class MacMigration(unittest.TestCase):
                  patch.dict(wrapper,{'supervise_locked':lambda *_:self.fail('must not begin job')}), patch('sys.stdout',new_callable=io.StringIO) as out:
                 self.assertEqual(wrapper['launch'](None,None,[]),0)
                 self.assertEqual(out.getvalue().strip(),'SKIPPED_DRIVE_FEED_WINDOW')
+
+    def test_mirror_cli_and_supervisor_busy_are_nonzero(self):
+        wrapper=self.wrapper()
+        with tempfile.TemporaryDirectory() as d, w.mirror.shared_lock(Path(d)) as acquired:
+            self.assertTrue(acquired)
+            for system in ('Linux','Darwin'):
+                with patch('sys.argv',['mirror','--root',d]), patch.object(w.mirror,'require_development_host'), \
+                     patch.object(w.mirror.platform,'system',return_value=system),patch('sys.stdout',new_callable=io.StringIO) as out:
+                    self.assertEqual(w.mirror.main(),1)
+                    self.assertIn('BUSY_SHARED_MIRROR_LOCK',out.getvalue())
+            with patch('sys.stdout',new_callable=io.StringIO) as out:
+                self.assertEqual(wrapper['supervise_locked'](Path(d)/'mirror.lock',lambda _:self.fail('busy'),0),1)
+                self.assertIn('BUSY_SHARED_MIRROR_LOCK',out.getvalue())
 
     def test_supervisor_holds_lock_until_detached_uploader_stops(self):
         wrapper=self.wrapper()
@@ -394,12 +411,37 @@ class MacMigration(unittest.TestCase):
                 with w.mirror.shared_lock(root) as acquired:self.assertFalse(acquired)
                 return run(*args,**kwargs)
             run=subprocess.run
-            with patch('subprocess.run',side_effect=checked_wait):
+            marker_scan=wrapper['base']['marked_pids']; scans=[]
+            def fail_then_confirm(run_id):
+                with w.mirror.shared_lock(root) as acquired:self.assertFalse(acquired)
+                scans.append(run_id)
+                if len(scans)<=2:raise subprocess.TimeoutExpired('marker scan',2)
+                return marker_scan(run_id)
+            with patch('subprocess.run',side_effect=checked_wait), patch.dict(wrapper['base'],{'marked_pids':fail_then_confirm}):
                 self.assertEqual(wrapper['supervise_locked'](root/'mirror.lock',work,wrapper['time'].monotonic()+1),124)
+            self.assertGreaterEqual(len(scans),3)
             pid=witness.read_text()
             process=run(['/bin/ps','-o','stat=','-p',pid],capture_output=True,text=True)
             self.assertTrue(not process.stdout.strip() or process.stdout.strip().startswith('Z'))
             with w.mirror.shared_lock(root) as acquired:self.assertTrue(acquired)
+
+    def test_cleanup_exhaustion_reports_and_parks_with_lock(self):
+        wrapper=self.wrapper()
+        class Parked(Exception):pass
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            def supervise(*args):wrapper['base']['marked_pids']('marker')
+            def fail(_):raise subprocess.TimeoutExpired('marker scan',2)
+            def parked():
+                with w.mirror.shared_lock(root) as acquired:self.assertFalse(acquired)
+                with patch('sys.stdout',new_callable=io.StringIO):
+                    self.assertEqual(wrapper['supervise_locked'](root/'mirror.lock',None,0),1)
+                raise Parked  # fixture only; production never returns from park
+            with patch.dict(wrapper,{'supervise':supervise}), patch.dict(wrapper['base'],{'marked_pids':fail}), \
+                 patch.object(wrapper['time'],'sleep'), patch.object(wrapper['signal'],'pause',side_effect=parked), \
+                 patch('sys.stderr',new_callable=io.StringIO) as out:
+                with self.assertRaises(Parked):wrapper['supervise_locked'](root/'mirror.lock',None,0)
+                self.assertEqual(out.getvalue().strip(),'CLEANUP_UNCONFIRMED')
 
     def test_cutover_preserves_unknown_and_rejects_partial_copy(self):
         mac=load('mac',ROOT/'deploy/mirror_weekly_macos.py')

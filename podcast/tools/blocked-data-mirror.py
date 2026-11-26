@@ -1013,7 +1013,7 @@ def main():
     now=dt.datetime.now(TAIPEI)
     with shared_lock(root,args.supervised_lock_fd) as acquired:
         if not acquired:
-            print('BUSY_SHARED_MIRROR_LOCK');return
+            print('BUSY_SHARED_MIRROR_LOCK');return 1
         if args.seed_readback:
             print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
         if args.content_root is None:parser.error('--content-root is required for collection/upload')
@@ -1053,4 +1053,4 @@ def main():
         print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':raise SystemExit(main())

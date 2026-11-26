@@ -5,22 +5,13 @@ import fcntl
 import stat
 
 
-def drive_feed_priority(now, lock):
+def drive_feed_priority(now):
     local = now.astimezone(dt.timezone(dt.timedelta(hours=8)))
-    if local.weekday() in (2, 4) and 15*60+30 <= local.hour*60+local.minute <= 19*60+30:
-        return True
-    try:
-        fd = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except FileNotFoundError:
+    if local.weekday() not in (2, 4):
         return False
-    with os.fdopen(fd, 'rb') as handle:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ValueError('UNSAFE_DRIVE_FEED_LOCK')
-        try:
-            fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-    return False
+    start = local.replace(hour=15, minute=30, second=0, microsecond=0)
+    end = local.replace(hour=19, minute=30, second=0, microsecond=0) + dt.timedelta(minutes=1)
+    return local < end and local + dt.timedelta(seconds=MAX_SECONDS) >= start
 
 
 def verify_release_tree(root, expected):
@@ -34,19 +25,19 @@ def verify_release_tree(root, expected):
             raise ValueError('UNLISTED_RELEASE_ENTRY: '+str(rel))
 
 
-def scheduled(now, feed_lock):
+def scheduled(now):
     if not on_schedule(now):
         print('SKIP_MISSED_LAUNCHD_SLOT')
         return False
-    if drive_feed_priority(now, feed_lock):
+    if drive_feed_priority(now):
         print('SKIPPED_DRIVE_FEED_WINDOW')
         return False
     return True
 
 
-def start(root, expected, args, fd, feed_lock):
+def start(root, expected, args, fd):
     now = lambda: dt.datetime.now(dt.timezone.utc)
-    if not scheduled(now(), feed_lock):
+    if not scheduled(now()):
         return 0
     verify_release_tree(root, expected)
     spec = importlib.util.spec_from_file_location('mirror_cutover', root/'podcast/tools/lib/mirror_cutover.py')
@@ -54,7 +45,7 @@ def start(root, expected, args, fd, feed_lock):
     sys.dont_write_bytecode = True
     spec.loader.exec_module(cutover)
     cutover.verify_marker(Path(args[2]))  # entry, --root, shared state
-    if not scheduled(now(), feed_lock):
+    if not scheduled(now()):
         return 0
     os.chdir(root)
     env = {key: os.environ[key] for key in ENV_KEYS}
@@ -64,6 +55,32 @@ def start(root, expected, args, fd, feed_lock):
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     os.set_inheritable(fd, True)
     os.execve(sys.executable, [sys.executable, '-I', '-B', str(root/args[0]), *args[1:], '--supervised-lock-fd', str(fd)], env)
+
+
+def confirm_cleanup(tracked, run_id, scan_marker, attempts=10):
+    for _ in range(attempts):
+        try:
+            marked = scan_marker(run_id)
+            scan = subprocess.run(['/bin/ps', '-axww', '-o', 'pid=,stat=,lstart='],
+                                  capture_output=True, text=True, check=True, timeout=2)
+            live = set()
+            for row in scan.stdout.splitlines():
+                pid, state, stamp = row.split(maxsplit=2)
+                pid = int(pid)
+                if not state.startswith('Z') and (pid in marked or tracked.get(pid) == stamp):
+                    live.add(pid)
+            if not live:
+                return
+            # A previous failed marker scan may have missed a detached child.
+            for pid in live:
+                signal_pid(pid, signal.SIGKILL)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        time.sleep(.1)
+    print('CLEANUP_UNCONFIRMED', file=sys.stderr, flush=True)
+    # Don't return to the lock context. An operator must verify cleanup first.
+    while True:
+        signal.pause()
 
 
 def supervise_locked(lock_path, work, deadline):
@@ -76,40 +93,43 @@ def supervise_locked(lock_path, work, deadline):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             print('BUSY_SHARED_MIRROR_LOCK')
-            return 0
+            return 1
         # JP-90 signals descendants and reaps the direct child. Wait for the
         # same identified descendants to stop running before releasing the lock.
         tracked = {}
+        run_id = None
         discover_original = base['discover']
+        scan_marker = base['marked_pids']
         def remember(*args, **kwargs):
             live = discover_original(*args, **kwargs)
             tracked.update(live)
             return live
+        def remember_marker(ident):
+            nonlocal run_id
+            run_id = ident
+            return scan_marker(ident)
         base['discover'] = remember
+        base['marked_pids'] = remember_marker
         try:
             return supervise(lambda: work(fd), deadline)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            if run_id is None:
+                raise
+            return 124
         finally:
             base['discover'] = discover_original
-            while tracked:
-                scan = subprocess.run(['/bin/ps', '-axww', '-o', 'pid=,stat=,lstart='],
-                                      capture_output=True, text=True, check=True)
-                for row in scan.stdout.splitlines():
-                    pid, state, stamp = row.split(maxsplit=2)
-                    if tracked.get(int(pid)) == stamp and not state.startswith('Z'):
-                        break
-                else:
-                    break
-                time.sleep(.01)
+            base['marked_pids'] = scan_marker
+            if run_id is not None:
+                confirm_cleanup(tracked, run_id, scan_marker)
 
 
 def launch(root, expected, args):
-    feed_lock = Path(os.environ['HOME'])/'.local/state/jcv-podcast/drive-feed/state/drive-writer.lock'
-    if not scheduled(dt.datetime.now(dt.timezone.utc), feed_lock):
+    if not scheduled(dt.datetime.now(dt.timezone.utc)):
         return 0
     state = Path(args[2])
     if any(path.is_symlink() for path in (state, *state.parents)):
         raise ValueError('UNSAFE_MIRROR_STATE')
-    return supervise_locked(state/'mirror.lock', lambda fd: start(root, expected, args, fd, feed_lock), STARTED + MAX_SECONDS)
+    return supervise_locked(state/'mirror.lock', lambda fd: start(root, expected, args, fd), STARTED + MAX_SECONDS)
 
 
 if __name__ == '__main__':
