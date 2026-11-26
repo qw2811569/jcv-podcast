@@ -147,17 +147,4 @@ umask 077
 
 報告以備份中的 11/23 18:20 批次 manifest 為準，保留全部原件與 sidecar；唯讀列出 `data-cache` 並依層比對目錄、檔名（含 SHA 版本名）、大小、MIME、可得的 SHA 和原始 bytes。只有符合既有 `validate_upload` 的完整讀回才列為可交主控審查的依據；名稱及大小相同、列舉不全、缺檔、SHA 不明都不能解除。工具只印報告，永不產上傳收據、改 state 或寫 Drive。傳輸有原始檔大小上限，大檔可能需另行獨立唯讀取證。
 
-主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。**先不要載入排程**：舊 intent 未處理前，`--upload` 會停。
-
-### 11/23 18:20 批次：由主控另行手動處理
-
-只限 `weekly-20261123T182000254706+0800` 的 Mac cutover 複本。將本人批准紀錄另存為 JSON，必須包含 `batch`（上述批次）、`manifest_sha256`（cutover 標記所綁 SHA）、`approved_at`（含時區的真實批准時間）、`source`（原話出處）、`quote`（本人原話）。批准檔是主控核對過的紀錄，不是工具自行取得的授權。用新版已驗證的 release，在排程啟用之前執行：
-
-```sh
-state="$HOME/.local/state/jcv-podcast/blocked-data-mirror"
-/opt/homebrew/bin/python3 -I -B /path/to/verified-release/podcast/tools/report-mirror-drive-readback.py \
-  --root "$state" --resolve-unknown-batch "$state/batches/weekly-20261123T182000254706+0800" \
-  --owner-approval /path/to/owner-approval.json
-```
-
-指令持共用鎖，當場以唯讀 adapter 重查整批，不接受舊報告，也不執行上傳。全部驗證成功時寫 `DONE` 精確收據。若完整列舉證明部分或全部不存在，則以一次原子寫入標記 `RESOLVED_NOT_ON_DRIVE_OWNER_APPROVED`，保留原 intent bytes、manifest、原件、已驗證子集收據、報告 SHA 與批准紀錄；下次正常排程才會把缺件放入新批次，從第 1 次算起。若任一項列舉不完整、同名有歧義或無法驗原始 bytes，整批不提交。重複下指令不會重新排入已處理的檔案。這是指定批次的本人批准例外，不適用其他結果未知的批次。
+主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。**先不要載入排程**：舊 intent 仍在，`--upload` 會停。若主控日後取得全批逐項 Drive 原始 bytes 與 metadata，依既有 `--upload-batch` 的精確收據認領規則處理 Mac 複本；只有經主控明確核對與批准才處理，不能刪 intent、把未找到視為從未寫入，或重傳碰碰運氣。

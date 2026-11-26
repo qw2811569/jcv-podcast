@@ -25,8 +25,6 @@ spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-to
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 spec = importlib.util.spec_from_file_location('codex_refusal', Path(__file__).parent/'lib/codex_refusal.py')
 refusal = importlib.util.module_from_spec(spec); spec.loader.exec_module(refusal)
-spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
-cutover = importlib.util.module_from_spec(spec); spec.loader.exec_module(cutover)
 TAIPEI = market.TAIPEI
 # MI_INDEX and T86 keep their independent collection windows and final cutoffs.
 COLLECTION_WINDOWS = {'weekly': ((18, 20), (20, 50)), 'T86': ((18, 10), (20, 40))}
@@ -65,6 +63,8 @@ def require_development_host():
 
 def require_upload_cutover(root):
     if platform.system() == 'Darwin':
+        spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
+        cutover = importlib.util.module_from_spec(spec); spec.loader.exec_module(cutover)
         cutover.verify_marker(root)
 
 
@@ -202,10 +202,6 @@ def pending_uploads(root):
         receipt=load_state(receipt_path)
         if manifest.get('files') and validate_upload(receipt,manifest['files'],state.setdefault('gaps',[])):
             for row in manifest['files']:state['done'][row['relative_path']]=row
-    intent=root/'batches'/cutover.BATCH/'upload-intent.json'
-    if load_state(intent).get('status') == cutover.RESOLVED:
-        for row in resolved_originals(root,intent):
-            state['done'][row['relative_path']]=row
     for file in sorted((root/'data-cache').rglob('*')):
         if not file.is_file() or file.name.endswith('.tmp'):continue
         if file.is_symlink() or not file.resolve().is_relative_to((root/'data-cache').resolve()):
@@ -856,52 +852,6 @@ def require_readback(value, files, batch):
     if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
 
 
-def partition_readback(report, files):
-    expected = {row['relative_path']: row for row in files}
-    observed = report['files']
-    if not files or len(expected) != len(files) or len(observed) != len(files) or {row['relative_path'] for row in observed} != set(expected):
-        raise ValueError('READBACK_MANIFEST_COVERAGE_INVALID')
-    found, absent = [], []
-    for row in observed:
-        status = row['status']
-        if status == 'RAW_VERIFIED' and [candidate['status'] for candidate in row.get('candidates', [])] == ['RAW_VERIFIED']:
-            found.append(expected[row['relative_path']])
-        elif status in {'FILE_ABSENT','PARENT_ABSENT'}:
-            absent.append(row['relative_path'])
-        else:
-            raise ValueError(f"READBACK_INCOMPLETE: {row['relative_path']} ({status})")
-    receipt = {'status':'DONE','files':report['verified_rows_not_a_receipt']}
-    if not validate_upload(receipt,found):
-        raise ValueError('READBACK_RECEIPT_NOT_EXACT')
-    return found, sorted(absent), receipt
-
-
-def require_owner_approval(approval, manifest_sha):
-    if not isinstance(approval,dict) or set(approval) != {'batch','manifest_sha256','approved_at','source','quote'} or (
-            approval.get('batch'),approval.get('manifest_sha256')) != (cutover.BATCH,manifest_sha) or any(
-            not isinstance(approval[key],str) or not approval[key].strip() for key in ('approved_at','source','quote')):
-        raise ValueError('OWNER_APPROVAL_REQUIRED_FOR_EXACT_BATCH')
-    if dt.datetime.fromisoformat(approval['approved_at']).utcoffset() is None:
-        raise ValueError('OWNER_APPROVAL_TIMESTAMP_REQUIRES_TIMEZONE')
-
-
-def resolved_originals(root, intent):
-    if intent != root/'batches'/cutover.BATCH/'upload-intent.json':
-        raise ValueError('UNSUPPORTED_RESOLVED_BATCH')
-    evidence = cutover.verify_marker(root)['legacy_evidence']
-    value = load_state(intent)
-    require_owner_approval(value['owner_approval'],evidence['manifest_sha256'])
-    report = value['readback_report']
-    if digest(json.dumps(report,sort_keys=True,ensure_ascii=False).encode()) != value.get('readback_report_sha256') or (
-            report.get('legacy_evidence'),report.get('folder_id')) != (evidence,CACHE_ID):
-        raise ValueError('RESOLVED_READBACK_BINDING_INVALID')
-    manifest = load_state(intent.with_name('manifest.json'))
-    found, absent, receipt = partition_readback(report,manifest['files'])
-    if manifest.get('allowed_root') != CACHE_ID or not absent or absent != value.get('owner_approved_reupload') or receipt != value.get('verified_subset_receipt'):
-        raise ValueError('RESOLVED_REUPLOAD_LIST_INVALID')
-    return found
-
-
 def retryable_intent(intent):
     if intent.is_symlink() or not intent.is_file():
         return False
@@ -919,9 +869,6 @@ def check_prior_batches(root):
         receipt=intent.with_name('upload-receipt.json')
         if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
             retry.append(intent.parent)
-            continue
-        if not receipt.exists() and not receipt.is_symlink() and load_state(intent).get('status') == cutover.RESOLVED:
-            resolved_originals(root,intent)
             continue
         files=load_state(intent.with_name('manifest.json')).get('files',[])
         value=load_state(receipt)

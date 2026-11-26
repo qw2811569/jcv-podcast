@@ -283,7 +283,7 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],17)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],16)
             self.assertTrue((root/'pins'/sha/'podcast/tools/lib/codex_refusal.py').is_file())
             unit=root/'units/jcv-podcast-weekly-market.service'
             self.assertIn(str((root/'pins'/sha).resolve()),unit.read_text())
@@ -474,7 +474,7 @@ class MacMigration(unittest.TestCase):
         raw=b'raw';sha=hashlib.sha256(raw).hexdigest()
         source={'relative_path':'twse/test.json','bytes':len(raw),'sha256':sha,'mime':'application/json'}
         class Drive:
-            def listing(self,ident):return {'completeness':'declared_complete','files':[{'id':'twse','name':'twse'}] if ident==r.mirror.CACHE_ID else [{'id':'one','name':'test.json'}]}
+            def listing(self,ident):return {'files':[{'id':'twse','name':'twse'}] if ident==r.mirror.CACHE_ID else [{'id':'one','name':'test.json'}]}
             def metadata(self,ident):
                 if ident=='twse':return {'id':ident,'title':ident,'parent_ids':[r.mirror.CACHE_ID],'mime_type':r.FOLDER}
                 return {'id':ident,'name':'test.json','parent_ids':['twse'],'mime_type':'application/json','size':'3'}
@@ -485,80 +485,6 @@ class MacMigration(unittest.TestCase):
             self.assertEqual(r.compare(drive,[source])['readback_basis'],'KEEP_UNKNOWN')
         with patch.object(drive,'raw',return_value=b'bad'):
             self.assertEqual(r.compare(drive,[source])['verified_files'],0)
-
-    def test_owner_resolution_partitions_fresh_readback_without_duplicate_requeue(self):
-        r=load('report',ROOT/'podcast/tools/report-mirror-drive-readback.py')
-        for scenario in ('all','none','mixed','incomplete','partial-list','no-approval'):
-            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as d:
-                root=Path(d);batch=root/'batches'/r.cutover.BATCH
-                originals={'a.json':b'{"a":1}','b.json':b'{"b":2}'}
-                files=[]
-                for name,raw in originals.items():
-                    p=root/'data-cache'/name;p.parent.mkdir(exist_ok=True);p.write_bytes(raw)
-                    files.append({'relative_path':name,'bytes':len(raw),'sha256':r.mirror.digest(raw),'mime':'application/json'})
-                manifest=batch/'manifest.json';intent=batch/'upload-intent.json';receipt=batch/'upload-receipt.json'
-                r.mirror.save(manifest,{'files':files,'allowed_root':r.mirror.CACHE_ID})
-                r.mirror.save(intent,{'manifest_sha256':r.cutover.sha(manifest)})
-                raw_intent=intent.read_bytes();raw_manifest=manifest.read_bytes()
-                evidence=r.cutover.evidence(root);r.mirror.save(root/'cutover.json',{'schema':r.cutover.SCHEMA,'legacy_evidence':evidence})
-                approval={'batch':r.cutover.BATCH,'manifest_sha256':evidence['manifest_sha256'],
-                          'approved_at':'2026-11-27T04:00:00+08:00','source':'fixture owner','quote':'fixture authorization'}
-                names={'all':list(originals),'none':[]}.get(scenario,['a.json'])
-                class Drive:
-                    def listing(self,ident):
-                        self_id=r.mirror.CACHE_ID
-                        if ident!=self_id:raise AssertionError('wrong folder')
-                        return {'completeness':None if scenario=='partial-list' else 'declared_complete',
-                                'files':[{'id':name,'name':name} for name in names]}
-                    def metadata(self,ident):
-                        return {'id':ident,'name':ident,'parent_ids':[r.mirror.CACHE_ID],
-                                'mime_type':'application/json','size':len(originals[ident])}
-                    def raw(self,meta):
-                        if scenario=='incomplete':raise ValueError('RAW_BYTES_MISSING_OR_LIMIT')
-                        return originals[meta['id']]
-                calls=[]
-                def fresh(rows):calls.append(rows);return r.compare(Drive(),rows)
-                if scenario in ('incomplete','partial-list','no-approval'):
-                    with self.assertRaisesRegex(ValueError,{'incomplete':'READBACK_INCOMPLETE','partial-list':'LIST_INCOMPLETE',
-                                                          'no-approval':'OWNER_APPROVAL_REQUIRED'}[scenario]):
-                        r.resolve_unknown(root,batch,None if scenario=='no-approval' else approval,fresh)
-                    self.assertEqual(intent.read_bytes(),raw_intent);self.assertFalse(receipt.exists())
-                    self.assertFalse((root/'state').exists())
-                    self.assertEqual(len(calls),0 if scenario=='no-approval' else 1)
-                    continue
-                absent=set(originals)-set(names)
-                result=r.resolve_unknown(root,batch,approval,fresh)
-                self.assertEqual(set(result['owner_approved_reupload']),absent)
-                self.assertEqual(result['verified_files'],len(names))
-                self.assertEqual(r.cutover.verify_marker(root)['legacy_evidence'],evidence)
-                self.assertEqual(manifest.read_bytes(),raw_manifest)
-                if absent:
-                    record=r.mirror.load_state(intent)
-                    self.assertEqual(record['status'],r.cutover.RESOLVED)
-                    self.assertEqual(record['original_intent_json'].encode(),raw_intent)
-                    self.assertFalse(receipt.exists())
-                else:
-                    self.assertEqual(intent.read_bytes(),raw_intent)
-                    self.assertTrue(r.mirror.validate_upload(r.mirror.load_state(receipt),files))
-                self.assertIsNone(r.mirror.check_prior_batches(root))
-                self.assertEqual(set(r.mirror.pending_uploads(root)['pending']),absent)
-                if absent:
-                    next_batch=root/'batches/new';next_batch.mkdir()
-                    def fake_uploader(*args,**kwargs):
-                        new_manifest=r.mirror.load_state(next_batch/'manifest.json')
-                        self.assertEqual({row['relative_path'] for row in new_manifest['files']},absent)
-                        r.mirror.save(next_batch/'upload-receipt.json',{'status':'DONE','files':[
-                            {**row,'readback_sha256':row['sha256'],'mime_type':row['mime'],'file_id':row['relative_path'],
-                             'parent_id':r.mirror.CACHE_ID} for row in new_manifest['files']]})
-                        return subprocess.CompletedProcess(args,0)
-                    with patch('subprocess.run',side_effect=fake_uploader):
-                        status=r.mirror.upload(root,next_batch,{'launcher':Path(__file__),'coordination':root/'coordination'})
-                    self.assertEqual(status['status'],'DONE')
-                    self.assertEqual(r.mirror.load_state(next_batch/'upload-intent.json')['attempt_count'],1)
-                self.assertEqual(r.resolve_unknown(root,batch,approval,fresh),{'status':'ALREADY_RESOLVED'})
-                self.assertEqual(len(calls),1)
-                self.assertEqual(r.mirror.pending_uploads(root)['pending'],{})
-                self.assertEqual({name:(root/'data-cache'/name).read_bytes() for name in originals},originals)
 
 
 if __name__=='__main__':unittest.main()
