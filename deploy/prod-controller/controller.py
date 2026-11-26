@@ -9,12 +9,12 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
-ATTEMPT = 'p3-d5ab45ea-v9'
+ATTEMPT = 'p3-120da3cd-v9'
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
-TARGET = 'd5ab45ea8280430b82a1ec21a46dd3c47f4efa84'
-TARGET_MANIFEST = 'd213fca796c535ad63165bbb61fbde321b4ca5c100a9a17606015a327c1718fe'
+TARGET = '120da3cd7ae0771099fe41a37d108ab40c14403a'
+TARGET_MANIFEST = '9914ccf31bfeb255fbc5e2d9f24411b2db1e68f0c0e15a255f2adfbd0adc3665'
 # Exact entry counts per sealed manifest (BASE 465, TARGET 479); archive = TARGET files + manifest.
 MANIFEST_COUNTS = {BASE_MANIFEST:465, TARGET_MANIFEST:479}
 ARCHIVE_ENTRIES = 480

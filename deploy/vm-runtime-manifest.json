@@ -635,7 +635,7 @@
     },
     {
       "path": "podcast/tools/episode-types.json",
-      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+      "sha256": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81"
     },
     {
       "path": "podcast/tools/error-review-config.json",
