@@ -492,7 +492,7 @@ class CycleTest(unittest.TestCase):
             root = Path(tmp); state = root/'state'
             identity = {'date':'2026-11-18', 'slot':'wed', 'episode':'ep73'}
             stopped = m.execute_once(state, 'first', identity, lambda: {'status':'STOPPED',
-                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json',
+                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json https://fixture:fake-password@bridge.invalid Bearer fake-token',
                 'gaps':['ep73/cowork/brief.research.json']}, self.fail)
             self.assertEqual(stopped['status'], 'STOPPED')
             ready = self.method_fixture(root, [])
@@ -503,12 +503,16 @@ class CycleTest(unittest.TestCase):
                 self.assertEqual(row['operation'], 'update_or_create_unique')
                 self.assertFalse(row['publish_last'])
                 value = json.loads(Path(row['local_path']).read_text())
+                self.assertNotIn('fake-password', json.dumps(value))
+                self.assertNotIn('fake-token', json.dumps(value))
                 self.assertTrue(value['attempts'][-1]['unknown_write'])
                 self.assertEqual(value['attempts'][-1]['phase'], 'upload')
                 return {'status':'DONE','episode':'ep73'}
             result = m.execute_once(state, 'second', identity, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
             ledger = json.loads((state/'inbox/feed-status.json').read_text())
+            self.assertNotIn('fake-password', json.dumps(ledger))
+            self.assertNotIn('fake-token', json.dumps(ledger))
             self.assertTrue(any(a['result']=='STOPPED' and 'SOURCE_REQUIRED_MISSING' in a['error'] for a in ledger['attempts']))
             self.assertEqual(ledger['attempts'][-1]['result'], 'DONE')
             before = (state/'first.json').read_bytes()

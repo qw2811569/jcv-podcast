@@ -48,8 +48,11 @@ class AdapterTests(unittest.TestCase):
             constructor = type(client)
             try:
                 args = observed[-1]
-                for name in ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi'):
-                    self.assertIn('mcp_servers.'+name+'.enabled=false', args)
+                if sys.platform == 'darwin':
+                    self.assertEqual(args, ['codex', 'app-server', '--stdio', '-c', 'mcp_servers={}'])
+                else:
+                    for name in ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi'):
+                        self.assertIn('mcp_servers.'+name+'.enabled=false', args)
                 self.assertNotIn('mcp_servers.codex_apps.enabled=false', args)
             finally:
                 client.close();client.process.stdout.close();client.process.stderr.close()
