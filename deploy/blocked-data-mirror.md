@@ -136,7 +136,7 @@ for job in blocked-data-mirror weekly-market; do
 done
 ```
 
-鏡像週一至五 08:10–23:40 每半小時；週榜週一至五 18:20–20:50 每半小時。主機時區須為 Asia/Taipei（launchd 依主機時區排程）；JP-90 wrapper 驗 `SHA256SUMS`，只允許在 Taipei 排定分鐘內開始，醒來錯過的時段不補跑。若醒來正好是另一個排定分鐘，最多執行當前排程。每次總時限 5700 秒，包含驗檔。兩支各自寫共用 state 下的 `logs/`，只傳明列的 runtime 環境與 wrapper 的程序追蹤識別。準備器不執行 `launchctl`。
+鏡像週一至五 08:10–23:40 每半小時；週榜週一至五 18:20–20:50 每半小時。主機時區須為 Asia/Taipei（launchd 依主機時區排程）；wrapper 驗 `SHA256SUMS` 並拒絕未列檔案和目錄，只允許在台北排定分鐘內開始，醒來錯過的時段不補跑。若醒來正好是另一個排定分鐘，最多執行當前排程。週三、週五 15:30–19:30（含兩端），或 drive-feed 正持有 writer lock，該輪記 `SKIPPED_DRIVE_FEED_WINDOW`，不收集、不上傳也不算重試；不會中斷已啟動工作。每次總時限 5700 秒，包含驗檔；監督程序持有共用鎖到逾時清理與等待完畢。兩支各自寫共用 state 下的 `logs/`，只傳明列的 runtime 環境與 wrapper 的程序追蹤識別。準備器不執行 `launchctl`。
 
 ## 舊 state 與唯讀核對
 

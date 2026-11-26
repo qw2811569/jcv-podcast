@@ -2,7 +2,6 @@
 """Development-only MI_INDEX mirror and reproducible weekly estimated flow tables."""
 import argparse
 import datetime as dt
-import fcntl
 import importlib.util
 import json
 from pathlib import Path
@@ -128,6 +127,7 @@ def main():
     p.add_argument('--supersede-final',action='store_true',help='With --date, explicitly retry past final failures and append immutable supersession markers')
     p.add_argument('--calendar-file',type=Path,default=market.DEFAULT_CALENDAR)
     p.add_argument('--upload',action='store_true',help='Use existing approved mirror uploader')
+    p.add_argument('--supervised-lock-fd',type=int,help=argparse.SUPPRESS)
     args=p.parse_args()
     if args.supersede_final and not args.date:p.error('--supersede-final requires --date')
     try:mirror.require_development_host()
@@ -138,9 +138,8 @@ def main():
         print(json.dumps({'status':'OUTSIDE_COLLECTION_WINDOW','date_label':market.label(day)}));return 0
     if args.upload:mirror.require_upload_cutover(args.root.absolute())
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
-    with (root/'mirror.lock').open('a') as lock:
-        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except BlockingIOError:
+    with mirror.shared_lock(root,args.supervised_lock_fd) as acquired:
+        if not acquired:
             print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}));return 0
         # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
         if args.upload:

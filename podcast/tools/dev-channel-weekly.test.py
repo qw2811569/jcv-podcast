@@ -258,7 +258,7 @@ class WeeklyFixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             with (root/'mirror.lock').open('a') as lock:
-                w.fcntl.flock(lock,w.fcntl.LOCK_EX|w.fcntl.LOCK_NB)
+                w.mirror.fcntl.flock(lock,w.mirror.fcntl.LOCK_EX|w.mirror.fcntl.LOCK_NB)
                 with patch('sys.argv',['weekly-market-materials.py','--root',str(root),'--date','2026-10-30']), patch.object(w.mirror,'require_development_host'), patch('sys.stdout',new_callable=io.StringIO) as output:
                     self.assertEqual(w.main(),0)
                     self.assertEqual(json.loads(output.getvalue())['status'],'BUSY_SHARED_MIRROR_LOCK')
@@ -331,19 +331,75 @@ class MacMigration(unittest.TestCase):
                 plist=plistlib.loads(mac.agent(job,dest,hashlib.sha256(sums).hexdigest(),blobs,dest,Path('/usr/bin/python3'),
                                               '/usr/bin',dest,dest/'unused',dest/'runs',dest/'content').encode())
                 self.assertEqual(plist['StartCalendarInterval'],[{'Weekday':d,'Hour':h,'Minute':m} for d in range(1,6) for h in hours for m in minutes])
-                self.assertEqual(set(plist['EnvironmentVariables']),set(mac.ENV_KEYS))
+                self.assertEqual(set(plist['EnvironmentVariables']),set(mac.ENV_KEYS)|{'PYTHONDONTWRITEBYTECODE'})
+                self.assertEqual(plist['EnvironmentVariables']['PYTHONDONTWRITEBYTECODE'],'1')
                 self.assertEqual(plist['Umask'],0o077);self.assertNotIn('RunAtLoad',plist)
-                program=plist['ProgramArguments'];self.assertEqual(program[1:3],['-I','-c'])
+                program=plist['ProgramArguments'];self.assertEqual(program[1:4],['-I','-B','-c'])
                 self.assertEqual(json.loads(program[-1])[1:4],['--root',str(dest/'.local/state/jcv-podcast/blocked-data-mirror'),'--upload'])
-                wrapper={'__name__':'fixture'};exec(program[3],wrapper)
+                wrapper={'__name__':'fixture'};exec(program[4],wrapper)
                 self.assertEqual(wrapper['MAX_SECONDS'],5700)
                 for h,m,expected in [(hours[0],minutes[0],True),(hours[0],minutes[0]+1,False)]:
                     clock=w.dt.datetime(2026,11,2,h,m,tzinfo=w.market.TAIPEI)
                     self.assertEqual(wrapper['on_schedule'](clock),expected)
                     self.assertFalse(wrapper['on_schedule'](clock+w.dt.timedelta(days=5)))
-                wrapper['verify_release'](dest,program[-2]);(dest/'payload').write_bytes(b'drift')
-                with self.assertRaisesRegex(ValueError,'RELEASE_FILE_MISMATCH'):wrapper['verify_release'](dest,program[-2])
+                wrapper['verify_release_tree'](dest,program[-2]);(dest/'payload').write_bytes(b'drift')
+                with self.assertRaisesRegex(ValueError,'RELEASE_FILE_MISMATCH'):wrapper['verify_release_tree'](dest,program[-2])
                 (dest/'payload').write_bytes(payload)
+                (dest/'__pycache__').mkdir()
+                with self.assertRaisesRegex(ValueError,'UNLISTED_RELEASE_ENTRY'):wrapper['verify_release_tree'](dest,program[-2])
+                with self.assertRaisesRegex(ValueError,'UNLISTED_RELEASE_ENTRY'):mac.check_existing_release(dest,{'payload':payload,'SHA256SUMS':sums})
+                (dest/'__pycache__').rmdir()
+
+    def wrapper(self):
+        base={'__name__':'fixture'}
+        exec((ROOT/'deploy/drive-feed-launchd-wrapper.py').read_text(),base)
+        wrapper={**base,'base':base}
+        exec((ROOT/'deploy/mirror-weekly-launchd-entry.py').read_text(),wrapper)
+        return wrapper
+
+    def test_drive_feed_priority_skips_without_entering_supervisor(self):
+        wrapper=self.wrapper()
+        def clock(day, hour, minute):return w.dt.datetime(2026,11,day,hour,minute,tzinfo=w.market.TAIPEI)
+        with tempfile.TemporaryDirectory() as d:
+            lock=Path(d)/'drive-writer.lock'
+            for day in (4,6): # Wednesday and Friday (Taipei)
+                for hour,minute,value in ((15,29,False),(15,30,True),(18,40,True),(19,30,True),(19,31,False)):
+                    self.assertEqual(wrapper['drive_feed_priority'](clock(day,hour,minute),lock),value)
+            self.assertFalse(wrapper['drive_feed_priority'](clock(5,18,40),lock))
+            lock.write_text('untouched')
+            with lock.open('rb') as fd:
+                w.mirror.fcntl.flock(fd,w.mirror.fcntl.LOCK_EX|w.mirror.fcntl.LOCK_NB)
+                self.assertTrue(wrapper['drive_feed_priority'](clock(5,21,10),lock))
+            self.assertFalse(wrapper['drive_feed_priority'](clock(5,21,10),lock))
+            self.assertEqual(lock.read_text(),'untouched')
+            class Clock(w.dt.datetime):
+                @classmethod
+                def now(cls, tz=None):return clock(6,18,40)
+            with patch.object(w.dt,'datetime',Clock), patch.dict(wrapper,{'on_schedule':lambda _:True}), \
+                 patch.dict(wrapper,{'supervise_locked':lambda *_:self.fail('must not begin job')}), patch('sys.stdout',new_callable=io.StringIO) as out:
+                self.assertEqual(wrapper['launch'](None,None,[]),0)
+                self.assertEqual(out.getvalue().strip(),'SKIPPED_DRIVE_FEED_WINDOW')
+
+    def test_supervisor_holds_lock_until_detached_uploader_stops(self):
+        wrapper=self.wrapper()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); witness=root/'pid'
+            def work(fd):
+                with w.mirror.shared_lock(root,fd) as acquired:
+                    if not acquired:return 77
+                    p=subprocess.Popen(['/bin/sleep','15'],start_new_session=True)
+                    witness.write_text(str(p.pid))
+                    p.wait()
+            def checked_wait(*args,**kwargs):
+                with w.mirror.shared_lock(root) as acquired:self.assertFalse(acquired)
+                return run(*args,**kwargs)
+            run=subprocess.run
+            with patch('subprocess.run',side_effect=checked_wait):
+                self.assertEqual(wrapper['supervise_locked'](root/'mirror.lock',work,wrapper['time'].monotonic()+1),124)
+            pid=witness.read_text()
+            process=run(['/bin/ps','-o','stat=','-p',pid],capture_output=True,text=True)
+            self.assertTrue(not process.stdout.strip() or process.stdout.strip().startswith('Z'))
+            with w.mirror.shared_lock(root) as acquired:self.assertTrue(acquired)
 
     def test_cutover_preserves_unknown_and_rejects_partial_copy(self):
         mac=load('mac',ROOT/'deploy/mirror_weekly_macos.py')
@@ -359,6 +415,11 @@ class MacMigration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'COPY_MISMATCH'):mac.prepare_state(new,old,'a'*40,c)
             self.assertFalse((new/'cutover.json').exists())
             shutil.copyfile(old/'state/ledger.json',new/'state/ledger.json')
+            extra=new/'batches/foreign/upload-receipt.json'
+            w.mirror.save(extra,{'status':'DONE'})
+            with self.assertRaisesRegex(ValueError,'extra=.*batches/foreign/upload-receipt.json'):
+                mac.prepare_state(new,old,'a'*40,c)
+            self.assertFalse((new/'cutover.json').exists());extra.unlink()
             mac.prepare_state(new,old,'a'*40,c);saved=c.verify_marker(new)
             mac.prepare_state(new,old,'b'*40,c);self.assertEqual(c.verify_marker(new),saved)
             self.assertEqual(c.evidence(new),c.evidence(old));self.assertFalse((old/'cutover.json').exists())

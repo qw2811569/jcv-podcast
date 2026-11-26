@@ -48,13 +48,32 @@ def agent(job, root, sums, blobs, home, python, path, workspace, env_file, feed_
         args += ['--feed-runs-root', str(feed_runs), '--content-root', str(content)]
     label = 'jcv-podcast-'+job
     return plistlib.dumps({'Label': label,
-        'ProgramArguments': [str(python), '-I', '-c', wrapper, str(root), sums, json.dumps(args)],
+        'ProgramArguments': [str(python), '-I', '-B', '-c', wrapper, str(root), sums, json.dumps(args)],
         'StartCalendarInterval': [{'Weekday': d+1, 'Hour': h, 'Minute': m} for d,h,m in slots],
         'EnvironmentVariables': dict(zip(ENV_KEYS, (str(home), 'Asia/Taipei', path, str(workspace),
-                                                   str(env_file), '--max-old-space-size=3072'))),
+                                                   str(env_file), '--max-old-space-size=3072')), PYTHONDONTWRITEBYTECODE='1'),
         'Umask': 0o077,
         'StandardOutPath': str(state/'logs'/(job+'.stdout.log')),
         'StandardErrorPath': str(state/'logs'/(job+'.stderr.log'))}).decode()
+
+
+def tree_files(root):
+    result = set()
+    for path in root.rglob('*'):
+        safe(path)
+        if path.is_file():result.add(path.relative_to(root))
+        elif not path.is_dir():raise ValueError('UNSAFE_TREE_ENTRY: '+str(path))
+    return result
+
+
+def check_existing_release(dest, blobs):
+    names = {Path(rel) for rel in blobs}
+    dirs = {parent for rel in names for parent in rel.parents}
+    extra = sorted(str(path.relative_to(dest)) for path in dest.rglob('*')
+                   if path.relative_to(dest) not in names | dirs)
+    if extra:raise ValueError('UNLISTED_RELEASE_ENTRY: '+', '.join(extra))
+    if tree_files(dest) != names or any((dest/rel).read_bytes() != raw for rel,raw in blobs.items()):
+        raise ValueError('EXISTING_PIN_DRIFT')
 
 
 def prepare_state(state, source, release_sha, cutover):
@@ -78,10 +97,14 @@ def prepare_state(state, source, release_sha, cutover):
         for tree in ('state', 'batches', 'data-cache'):
             if not safe(source/tree).is_dir() or not safe(state/tree).is_dir():
                 raise ValueError('MAC_CUTOVER_COPY_REQUIRED: '+tree)
-            for old in (source/tree).rglob('*'):
-                safe(old)
-                if old.is_file() and cutover.sha(old) != cutover.sha(state/old.relative_to(source)):
-                    raise ValueError('MAC_CUTOVER_COPY_MISMATCH: '+str(old.relative_to(source)))
+        old_files = {Path(tree)/rel for tree in ('state','batches','data-cache') for rel in tree_files(source/tree)}
+        new_files = {Path(tree)/rel for tree in ('state','batches','data-cache') for rel in tree_files(state/tree)}
+        if old_files != new_files:
+            raise ValueError('MAC_CUTOVER_COPY_MISMATCH: extra='+str(sorted(map(str,new_files-old_files)))+
+                             '; missing='+str(sorted(map(str,old_files-new_files))))
+        for rel in sorted(old_files):
+            if cutover.sha(source/rel) != cutover.sha(state/rel):
+                raise ValueError('MAC_CUTOVER_COPY_MISMATCH: '+str(rel))
         with os.fdopen(os.open(marker, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600), 'w') as out:
             json.dump({'schema': cutover.SCHEMA, 'source': str(source), 'old_state_copied': True,
                        'time_utc': dt.datetime.now(dt.timezone.utc).isoformat(), 'release_sha': release_sha,
@@ -145,11 +168,10 @@ def prepare(job, files, a, home=None):
     from types import ModuleType
     cutover = ModuleType('mirror_cutover')
     exec(compile(blobs[CUTOVER], CUTOVER, 'exec'), cutover.__dict__)
-    prepare_state(state, safe(cutover.LEGACY_ROOT), sha, cutover)
     if dest.exists():
-        if any(safe(dest/rel).read_bytes() != raw for rel,raw in blobs.items()):
-            raise ValueError('EXISTING_PIN_DRIFT')
-    else:
+        check_existing_release(dest, blobs)
+    prepare_state(state, safe(cutover.LEGACY_ROOT), sha, cutover)
+    if not dest.exists():
         releases.mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix='.stage-',dir=releases))
         for rel, raw in blobs.items():

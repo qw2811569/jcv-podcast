@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 import argparse
 import base64
+from contextlib import contextmanager
 import datetime as dt
 import fcntl
 import hashlib
@@ -15,6 +16,7 @@ from pathlib import Path
 import platform
 import re
 import socket
+import stat
 import subprocess
 import tempfile
 
@@ -64,6 +66,21 @@ def require_upload_cutover(root):
         spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
         cutover = importlib.util.module_from_spec(spec); spec.loader.exec_module(cutover)
         cutover.verify_marker(root)
+
+
+@contextmanager
+def shared_lock(root, inherited=None):
+    path = root/'mirror.lock'
+    fd = inherited if inherited is not None else os.open(path, os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK, 0o600)
+    with os.fdopen(fd, 'rb') as lock:
+        if not stat.S_ISREG(os.fstat(fd).st_mode) or not os.path.samestat(os.fstat(fd), path.lstat()):
+            raise ValueError('UNSAFE_MIRROR_LOCK')
+        os.set_inheritable(fd, False)
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True  # close, never unlock the supervisor's shared file description
 
 
 def workspace_paths(content_root):
@@ -985,6 +1002,7 @@ def main():
     parser.add_argument('--content-root',type=Path,help='Read-only current episode inputs and host-local workspace config; required for collection/upload')
     parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
     parser.add_argument('--upload',action='store_true')
+    parser.add_argument('--supervised-lock-fd',type=int,help=argparse.SUPPRESS)
     parser.add_argument('--upload-batch',type=Path,help='Readback/reuse an existing prepared batch; never refetch')
     args=parser.parse_args()
     try:require_development_host()
@@ -993,8 +1011,9 @@ def main():
         require_upload_cutover(args.root.absolute())
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     now=dt.datetime.now(TAIPEI)
-    with (root/'mirror.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    with shared_lock(root,args.supervised_lock_fd) as acquired:
+        if not acquired:
+            print('BUSY_SHARED_MIRROR_LOCK');return
         if args.seed_readback:
             print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
         if args.content_root is None:parser.error('--content-root is required for collection/upload')
