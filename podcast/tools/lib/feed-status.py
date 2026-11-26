@@ -6,6 +6,24 @@ TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 PHASES = {'environment', 'collect', 'prepare', 'method_preflight', 'upload'}
 
 
+def redact(text):
+    text = re.sub(r'\b((?:https?|wss?)://)[^\s/]+@', r'\1[REDACTED]@', text, flags=re.I)
+    text = re.sub(r'''\b((?:set-cookie|cookie|(?:proxy-)?authorization)["']?[ \t]*[:=][ \t]*)(?:"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|[^\r\n]*)''',
+                  r'\1[REDACTED]', text, flags=re.I)
+    text = re.sub(r'\bBearer\s+[\w.~+/=-]+', 'Bearer [REDACTED]', text, flags=re.I)
+    text = re.sub(r'''\b((?:[\w-]*token|[\w-]*password|api[_-]?key|client[_-]?secret|(?:AGENT_BRIDGE_(?:REMOTE|DASHBOARD)_)?pin)["']?[ \t]*[:=][ \t]*)(?:"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|[^\s&,;'"}]+)''',
+                  r'\1[REDACTED]', text, flags=re.I)
+    return re.sub(r'\b(?:sk-[\w-]{8,}|gh[pousr]_[\w-]{8,}|github_pat_[\w-]{8,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)\b', '[REDACTED]', text)
+
+
+def redact_history(history):
+    for row in history['attempts']:
+        for key in ('result', 'error'):
+            row[key] = redact(row[key])
+        row['missing'] = list(dict.fromkeys(redact(gap) for gap in row['missing']))
+    return history
+
+
 class FeedStatus:
     def __init__(self, root, *, date, slot, episode=None):
         self.path = Path(root) / 'inbox/feed-status.json'
@@ -25,6 +43,7 @@ class FeedStatus:
                      'error':error, 'missing':list(dict.fromkeys(missing)), 'unknown_write':unknown_write}
             history['attempts'].append(entry)
             self.validate(history)
+            redact_history(history)
             with tempfile.NamedTemporaryFile(dir=self.path.parent, prefix='.feed-status-', delete=False) as output:
                 output.write((json.dumps(history, ensure_ascii=False, indent=2)+'\n').encode())
                 output.flush(); os.fsync(output.fileno())

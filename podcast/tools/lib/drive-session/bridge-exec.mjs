@@ -2,14 +2,16 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import dns from 'node:dns/promises'
 import { fileURLToPath } from 'node:url'
-import { loadBridgeDependencies } from './bridge-local-config.mjs'
+import { loadBridgeDependencies, redactBridgeDiagnostic } from './bridge-local-config.mjs'
+try {
 const directory = new URL('.', import.meta.url)
 const read = name => fs.readFileSync(new URL(name, directory), 'utf8')
 const { WebSocket, values } = loadBridgeDependencies(fileURLToPath(new URL('../../../', import.meta.url)))
 let base = values.AGENT_BRIDGE_REMOTE_URL.replace(/\/$/, '')
 const prefix = values.AGENT_BRIDGE_REMOTE_PREFIX || '/agent-bridge'
 if (!base.endsWith(prefix)) base += prefix
-const parsed = new URL(base)
+let parsed
+try { parsed = new URL(base) } catch { throw Error('invalid production URL') }
 if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.protocol !== 'https:') throw Error('invalid production URL')
 const ips = await dns.lookup(parsed.hostname, { all: true })
 if (!ips.some(x => x.address === '34.80.207.76')) throw Error('target IP mismatch')
@@ -44,7 +46,7 @@ try {
     body: JSON.stringify({ name, command: '/usr/bin/sudo', args: ['-n', '/usr/bin/python3', '-c', shellQuote(wrapper)], confirm: 'I-ACK-TERMINAL' }),
   })
   const result = await response.json()
-  if (!response.ok || !result.ok) throw Error(`terminal request failed ${response.status}: ${JSON.stringify(result)}`)
+  if (!response.ok || !result.ok) throw Error(`terminal request failed ${response.status}`)
   sessionId = result.sessionId
   for (const msg of pending) event(msg)
   const deadline = Date.now() + 180000
@@ -57,8 +59,18 @@ try {
   if (!exitMatch) throw Error(`no external exit witness: ${sessionId}`)
   const exitCode = Number(exitMatch[1])
   output = output.slice(0, exitMatch.index).trim() + '\n'
+  if (exitCode !== 0) output = redactBridgeDiagnostic(output, [token, values.AGENT_BRIDGE_REMOTE_PIN,
+    values.AGENT_BRIDGE_DASHBOARD_PIN, cookie, cookie.slice(cookie.indexOf('=') + 1)])
   fs.writeFileSync(outputPath, output, { mode: 0o600 })
   const receipt = { at: new Date().toISOString(), base, name, sessionId, sourceSha256: crypto.createHash('sha256').update(source).digest('hex'), closedObserved: true, exitCode, outputBytes: Buffer.byteLength(output), tokenPrinted: false, pinPrinted: false, cookiePrinted: false, dashboardLoginStatus: login.status, method: 'existing authenticated production Bridge operator terminal; no model dispatch, no credential copying' }
   fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n')
   console.log(JSON.stringify(receipt))
 } finally { ws.close() }
+} catch (error) {
+  // Do not emit native URL/HTTP/config/WS error objects or remote response bodies.
+  const message = String(error?.message ?? '')
+  const safe = /^(?:(?:dashboard login|terminal request) failed [1-5]\d\d|Unexpected server response: [1-5]\d\d|invalid production URL|target IP mismatch|no locally configured production dashboard login|BRIDGE_OUTPUT_BYTES_LIMIT)$/u
+  const code = [error?.code, error?.cause?.code].find(value => /^(?:ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNREFUSED|ECONNRESET|CERT_HAS_EXPIRED)$/u.test(value))
+  console.error(safe.test(message) ? message : `BRIDGE_OPERATOR_FAILED${code ? ': ' + code : ''}`)
+  process.exitCode = 1
+}

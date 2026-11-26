@@ -346,7 +346,8 @@ class MarginUpload(unittest.TestCase):
 
     def launcher(self, batch, mode='done'):
         def run(command,**kwargs):
-            self.assertEqual(command[:3],['bash',str(Path(__file__)),'--local'])
+            self.assertEqual(command[:2],['/bin/bash','-c'])
+            self.assertEqual(command[-2:],[str(Path(__file__)),str(batch/'brief.md')])
             manifest=mirror.load_state(batch/'manifest.json')
             self.assertEqual(manifest['allowed_root'],mirror.CACHE_ID)
             rows=[]
@@ -443,7 +444,7 @@ class MarginUpload(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             def launch_batch(command,**kwargs):
-                return self.launcher(Path(command[3]).parent)(command,**kwargs)
+                return self.launcher(Path(command[-1]).parent)(command,**kwargs)
             with patch.object(mirror.subprocess,'run',side_effect=launch_batch) as launch:
                 for minute in [10,40]:
                     collection,_=self.collect(root,valid=False,now=clock('2026-11-13',18,minute))
@@ -521,7 +522,7 @@ class MarginUpload(unittest.TestCase):
                 result,_=self.collect(root)
                 return result
             def launch(command,**kwargs):
-                return self.launcher(Path(command[3]).parent,'exit')(command,**kwargs)
+                return self.launcher(Path(command[-1]).parent,'exit')(command,**kwargs)
             args=['mirror','--root',str(root),'--content-root',str(root/'content'),
                   '--feed-runs-root',str(root/'feed'),'--upload']
             with patch.object(mirror.sys,'argv',args),patch.object(mirror.socket,'gethostname',return_value='jcv-code-dev'),\

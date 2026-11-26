@@ -61,3 +61,33 @@ method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核
 
 
 2026-11-06 候選變更：週五研究原件15:20檢查，缺件照首批START-HERE交現有原件；週三保持等研究至16:30的原等待窗。兩批key分別為YYYY-MM-DD-fri-1／fri-2，第二批須首批DONE原件再驗，不覆蓋首批，不換集。讀回恢復沿原--recover-key，必須匹配feed_number與packet身分。舊同日單階段狀態不自動遷移或清鎖。此段說明候選source，沒有安裝或切換證據。
+# mac-mini（launchd）
+
+Host gate 在 `drive-cycle.py`：Linux 仍核對 GCE 開發機 name 與 project；Mac 不看 hostname，從 `/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice` 讀 `IOPlatformUUID`。由本人在 Mac 的執行帳號下建立 `~/.config/jcv-podcast/dev-hosts.json`，限制為 **本人擁有的普通檔、0600、不可用符號連結、不得帶 ACL**。範例 UUID 須換成實機值（不提交到 Git）：
+
+```json
+{"mac_io_platform_uuids":["01234567-89ab-4cde-8123-456789abcdef"]}
+```
+
+`DEVELOPMENT_HOST_REQUIRED` 為缺檔或 UUID 讀不到／未列名；`DEV_HOST_ALLOWLIST_UNSAFE` 為檔種、權限、owner 或安全開啟失敗；`DEV_HOST_ALLOWLIST_INVALID` 為 JSON 或 UUID 格式不符。離線 `--verify-only` 不碰 host gate，也不能代證正式原件已可讀。
+
+```sh
+/opt/homebrew/bin/python3 deploy/install-drive-feed.py --platform macos --dry-run \
+  --repository "$PWD" --release-sha FULL_REVIEWED_SHA \
+  --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard \
+  --env-file "$HOME/app/test/.env.local"
+```
+
+`--dry-run` 只輸出 plist，不落檔、不啟動。審查後由本人去掉 `--dry-run`，將該 commit 複製到 `~/.local/share/jcv-podcast/drive-feed/releases/<sha>/`，並產生 `~/Library/LaunchAgents/jcv-podcast-drive-feed.plist`（不覆蓋、也不呼叫 `launchctl`）。先核實 Mac 時區是 Asia/Taipei、allowlist 已建立、Bridge 與 Codex Drive 唯讀驗證通過，並確認既有 state／未核 upload intent 的接續，不能當新空白狀態重跑；再由本人啟用。Linux 安裝方式不變（Mac 上如要產 systemd 候選可顯式傳 `--platform systemd`）。
+
+Mac 安裝／乾跑都要求乾淨的來源工作樹；plist 裡的 wrapper 和檔案清單取自指定 SHA，不執行當前工作樹的 wrapper。第一次實際準備會建立 `state/`、`runs/`、`logs/` 與 `cutover.json`，記錄時間、來源及未複製舊 state。JP-90 的 EP76 週五時段在舊機從未跑過（11/25 16:26 已停機），故這次用新 state，不搬 `/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed` 舊 JSON。若已存在沒有切換標記的 state，不覆蓋、先人工核對。
+
+若 `runs/` 已有紀錄，但 `state/` 遺失或沒有任何具名時段收據，wrapper 會報 `MAC_FEED_STATE_MISSING_AFTER_RUN`，不自動重傳；先讀回 Drive 核對、恢復正確 state，再由主控處理。不曾有 run 的初次切換正常放行。
+
+若要送出週五 STOP 的 Telegram 告警，安裝時加 `--telegram-channel-config /絕對路徑/telegram-channel.json`，指向本人已配置的 channel JSON（不是 env 憑證檔）。安裝器只建立新連結，不讀設定內容、不覆蓋既有設定；乾跑只檢查路徑，不建立連結。沒指定、且本機沒有 channel 設定檔時，安裝輸出會警告 `MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED`，週五 STOP 只留本機紀錄。
+
+LaunchAgent 每週三 15:35、週五 15:35／18:40 啟動。launchd 用主機時區觸發，wrapper 以 Taipei 時間再核一次：**只接受該分鐘**，醒太晚的補跑記 `SKIP_MISSED_LAUNCHD_SLOT`，不啟動 feed。週五 18:40 仍保留原有合法首批補投判斷。22500 秒從 wrapper 啟動起算（含驗檔）；到期終止 feed 群組、已知子孫及帶本次一次性標記的孤兒程序（不記錄 `ps` 原始輸出）。比對 plist 釘住的 `SHA256SUMS` 後再逐檔驗證；umask 077、原 6 個環境設定外只加本機程序清理標記。標準輸出／錯誤及週五本機協調紀錄在 `~/.local/state/jcv-podcast/drive-feed/logs/`。
+
+P1 workspace 與 bridge env 檔可以分開指定；不改 P1。Mac 的唯讀 Apps 從排程 PATH 找 `codex`，只啟用內建 Apps。正式機路徑和 bridge 的身分檢查不改。
+
+JP-87：只有 Codex 結構化事件證明所有嘗試都未進入 item、且至少一次因用量上限被拒，feed 才記 `RETRYABLE`。Codex 0.172.0 預建的空結果檔不是已開始的證據。不重置同 slot 的模型上限；週五下一時段可照原有補投規則重新準備。鏡像保留 intent 和待上傳資料；同一批次最多啟動三次，額度拒絕達上限、已開始或無法證明時，要人工核對，不能盲重傳。Bridge 診斷與上傳的嘗試歷史會先遮蔽憑證樣式字串。

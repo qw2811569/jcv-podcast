@@ -20,6 +20,8 @@ import tempfile
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
+spec = importlib.util.spec_from_file_location('codex_refusal', Path(__file__).parent/'lib/codex_refusal.py')
+refusal = importlib.util.module_from_spec(spec); spec.loader.exec_module(refusal)
 TAIPEI = market.TAIPEI
 # MI_INDEX and T86 keep their independent collection windows and final cutoffs.
 COLLECTION_WINDOWS = {'weekly': ((18, 20), (20, 50)), 'T86': ((18, 10), (20, 40))}
@@ -37,6 +39,7 @@ def in_collection_window(source, now):
 
 
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
+MAX_BATCH_UPLOAD_ATTEMPTS = 3
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 # OpenAPI rolls to next year every November; the website serves the same table per year.
 CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
@@ -810,9 +813,22 @@ def require_readback(value, files, batch):
     if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
 
 
+def retryable_intent(intent):
+    if intent.is_symlink() or not intent.is_file():
+        return False
+    value = load_state(intent)
+    manifest = intent.with_name('manifest.json')
+    return (value.get('status') == 'RETRYABLE' and value.get('reason') == 'USAGE_LIMIT_BEFORE_UPLOAD'
+            and type(value.get('attempt_count')) is int and 1 <= value['attempt_count'] < MAX_BATCH_UPLOAD_ATTEMPTS
+            and not manifest.is_symlink() and manifest.is_file()
+            and value.get('manifest_sha256') == digest(manifest.read_bytes()))
+
+
 def check_prior_batches(root):
     for intent in (root/'batches').glob('*/upload-intent.json'):
         receipt=intent.with_name('upload-receipt.json')
+        if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
+            continue
         files=load_state(intent.with_name('manifest.json')).get('files',[])
         value=load_state(receipt)
         if receipt.exists() and legacy_mime(value,files):
@@ -829,7 +845,11 @@ def upload(root, batch, paths=None):
         value=json.loads(receipt.read_bytes())
         if value.get('status')!='DONE':raise ValueError('PREVIOUS_UPLOAD_NOT_DONE_READBACK_REQUIRED')
     intent=batch/'upload-intent.json'
-    if intent.exists() and not receipt.exists():raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
+    retry = False
+    if (intent.exists() or intent.is_symlink()) and not receipt.exists():
+        retry = not receipt.is_symlink() and retryable_intent(intent)
+        if not retry:raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
+        check_prior_batches(root)
     if receipt.exists():
         files=load_state(batch/'manifest.json').get('files',[])
         if not validate_upload(value,files):
@@ -839,7 +859,10 @@ def upload(root, batch, paths=None):
             require_readback(value,files,batch)
         acknowledge_upload(root,files,value)
         return value
-    files=list(pending_uploads(root)['pending'].values())
+    pending = pending_uploads(root)['pending']
+    files = load_state(batch/'manifest.json')['files'] if retry else list(pending.values())
+    if retry and any(pending.get(row['relative_path']) != row for row in files):
+        raise ValueError('RETRY_BATCH_NO_LONGER_EXACTLY_PENDING')
     for row in files:
         p=Path(row['local_path']).resolve()
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
@@ -851,10 +874,28 @@ def upload(root, batch, paths=None):
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
     (batch/'brief.md').write_text(brief)
-    save(intent,{'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes())})
-    env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO))
-    with (batch/'launcher.log').open('w') as log:
-        result=subprocess.run(['bash',str(paths['launcher']),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
+    attempt = Path(tempfile.mkdtemp(prefix='upload-attempt-', dir=batch))
+    count = load_state(intent)['attempt_count'] + 1 if retry else 1
+    record = {'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes()),
+              'attempt': attempt.name, 'attempt_count': count}
+    save(intent,record)
+    env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO),
+        MODEL_HANDOFF_IDENTITY_FD='3', MODEL_HANDOFF_EXPECTED_MODEL='gpt-6-sol',
+        MODEL_HANDOFF_IDENTITY_ADAPTER=str(paths['launcher'].parent/'lib/provider-identity-from-output.mjs'),
+        CODEX_LAST_MESSAGE=str(attempt/'last-message.md'))
+    with (attempt/'launcher.jsonl').open('w') as output, (attempt/'launcher.stderr.log').open('w') as errors:
+        result=subprocess.run(['/bin/bash','-c','exec 3>"$1"; exec /bin/bash "$2" --local "$3"',
+            'mirror-launcher',str(attempt/'identity.json'),str(paths['launcher']),str(batch/'brief.md')],
+            env=env,stdout=output,stderr=errors,timeout=5400)
+    if result.returncode > 0 and not receipt.exists() and refusal.failed_before_upload(
+            result.returncode, receipt, attempt/'last-message.md',
+            (attempt/'launcher.jsonl').read_bytes()) == 'USAGE_LIMIT':
+        if count >= MAX_BATCH_UPLOAD_ATTEMPTS:
+            save(intent, {**record, 'status': 'UNKNOWN_REVIEW_REQUIRED', 'reason': 'BATCH_UPLOAD_ATTEMPT_LIMIT'})
+            raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY: BATCH_UPLOAD_ATTEMPT_LIMIT')
+        value = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD'}
+        save(intent, {**record, **value})
+        return value
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
     require_readback(value,files,batch)
@@ -876,6 +917,9 @@ def upload_with_report(root, batch, report, paths):
     try:
         value=upload(root,batch,paths)
         report['upload']=value
+        if value.get('status') == 'RETRYABLE':
+            if margin_files:report['margin_upload'].update(value)
+            return value
         if margin_files:
             margin_receipt={**value,'files':[row for row in value.get('files',[]) if margin_path(row.get('relative_path',''))]}
             if not validate_upload(margin_receipt,margin_files):

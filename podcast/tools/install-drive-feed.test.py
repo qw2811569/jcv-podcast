@@ -1,11 +1,12 @@
 """Real git-object installation and the actual rendered systemd start gates."""
 import sys
 sys.dont_write_bytecode = True
-import hashlib, json, os, shlex, shutil, subprocess, tempfile, unittest
+import datetime, hashlib, json, os, plistlib, runpy, shlex, shutil, subprocess, tempfile, time, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/feed-status.py',
+    'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive-session/bridge-local-config.mjs', 'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
@@ -22,6 +23,163 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
+    def test_timeout_kills_detached_orphan_after_intermediate_parent_exits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pidfile = Path(tmp)/'orphan.pid'
+            unrelated = subprocess.Popen(['/bin/sleep', '15'])
+            try:
+                code = '''import pathlib, runpy, subprocess, sys, time
+m=runpy.run_path(sys.argv[1]); pidfile=sys.argv[2]
+grandchild="import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+middle="import subprocess,sys; subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]], start_new_session=True)"
+def work():
+    subprocess.run([sys.executable,'-c',middle,grandchild,pidfile], check=True)
+    time.sleep(30)
+# Force the initial scan to miss the intermediary. Before cleanup, wait for
+# the grandchild PID witness and prove its actual parent is init/launchd.
+def orphan_only(*args, **kwargs):
+    if kwargs.get('marked'):
+        return discover(*args, **kwargs)
+    file=pathlib.Path(pidfile)
+    if file.exists():
+        pid=file.read_text()
+        parent=subprocess.check_output(['/bin/ps','-o','ppid=','-p',pid],text=True).strip()
+        if parent == '1': print('ORPHAN_WITNESSED', flush=True)
+    return {}
+discover=m['supervise'].__globals__['discover']
+m['supervise'].__globals__['discover']=orphan_only
+sys.exit(m['supervise'](work,time.monotonic()+1.8))'''
+                result = subprocess.run([sys.executable, '-c', code, str(ROOT/'deploy/drive-feed-launchd-wrapper.py'),
+                                         str(pidfile)], capture_output=True, text=True, timeout=8)
+                self.assertEqual(result.returncode, 124, result.stderr)
+                self.assertIn('ORPHAN_WITNESSED', result.stdout)
+                pid = pidfile.read_text()
+                for _ in range(20):
+                    state = subprocess.run(['/bin/ps', '-o', 'state=', '-p', pid], capture_output=True, text=True).stdout.strip()
+                    if not state or state.startswith('Z'): break
+                    time.sleep(.05)
+                else: self.fail('orphan was not terminated')
+                self.assertIsNone(unrelated.poll())
+            finally:
+                unrelated.terminate(); unrelated.wait()
+
+    def test_cutover_allows_first_run_but_rejects_lost_or_lock_only_state(self):
+        wrapper = runpy.run_path(str(ROOT/'deploy/drive-feed-launchd-wrapper.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'cutover.json').write_text('{"schema":"drive-feed-cutover/v1"}')
+            (root/'runs').mkdir()
+            wrapper['verify_cutover'](root)
+            (root/'runs/2026-11-27-fri-1').mkdir()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state').mkdir()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state/drive-writer.lock').touch()
+            with self.assertRaisesRegex(ValueError, 'MAC_FEED_STATE_MISSING_AFTER_RUN'):
+                wrapper['verify_cutover'](root)
+            (root/'state/2026-11-27-fri-1.json').write_text('{"status":"DONE"}')
+            wrapper['verify_cutover'](root)
+
+    def test_channel_target_uses_only_explicit_file_and_never_replaces_existing(self):
+        installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            source = home/'opaque-channel.json'; source.write_text('not read')
+            get = installer['mac_channel_target']
+            target = get(home, None)
+            self.assertEqual(get(home, source), target)
+            with self.assertRaisesRegex(ValueError, 'ABSOLUTE_REGULAR_CONFIG'):
+                get(home, Path('relative'))
+            target.parent.mkdir(parents=True)
+            target.symlink_to(source)
+            self.assertEqual(get(home, source).readlink(), source)
+            target.unlink(); target.write_text('already configured')
+            with self.assertRaisesRegex(ValueError, 'ALREADY_CONFIGURED'):
+                get(home, source)
+
+    def test_timeout_includes_work_before_feed_and_kills_detached_grandchild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'pid'
+            code = '''import os, runpy, subprocess, sys, time
+m=runpy.run_path(sys.argv[1]); started=time.monotonic()
+def work():
+    # This is earlier than exec of feed (same budget as hash verification).
+    cmd="import os, pathlib, sys, time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+    subprocess.Popen([sys.executable, '-c', cmd, sys.argv[2]], start_new_session=True)
+    time.sleep(30)
+sys.exit(m['supervise'](work, started+1))'''
+            result = subprocess.run([sys.executable, '-c', code, str(ROOT/'deploy/drive-feed-launchd-wrapper.py'),
+                                     str(path)], timeout=6, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 124, result.stderr)
+            self.assertIn('DRIVE_FEED_TIMEOUT', result.stderr)
+            pid = path.read_text()
+            for _ in range(20):
+                state = subprocess.run(['/bin/ps', '-o', 'state=', '-p', pid], capture_output=True, text=True).stdout.strip()
+                if not state or state.startswith('Z'): break
+                time.sleep(.05)
+            else:
+                self.fail('detached grandchild was not terminated')
+
+    def test_cutover_records_source_without_resetting_state(self):
+        installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp); path = home/'.local/state/jcv-podcast/drive-feed'
+            (path/'state').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'EXISTING_MAC_STATE_REQUIRES_CUTOVER_REVIEW'):
+                installer['prepare_mac_state'](home, 'a'*40)
+            (path/'state').rmdir()
+            installer['prepare_mac_state'](home, 'a'*40)
+            marker = path/'cutover.json'; original = marker.read_bytes()
+            self.assertFalse(json.loads(original)['old_state_copied'])
+            self.assertIn('jcv-code-dev 已停機', json.loads(original)['source'])
+            (path/'state/intent').write_text('preserve')
+            installer['prepare_mac_state'](home, 'b'*40)
+            self.assertEqual(marker.read_bytes(), original)
+            self.assertEqual((path/'state/intent').read_text(), 'preserve')
+
+    def test_mac_dry_run_and_release_hash_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            installer = ROOT/'deploy/install-drive-feed.py'
+            sha = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
+            args = [sys.executable, str(installer), '--platform', 'macos', '--repository', str(ROOT),
+                    '--release-sha', sha, '--releases-root', str(base/'releases'), '--unit-output', str(base/'agents'),
+                    '--workspace-root', str(base/'workspace'), '--env-file', str(base/'config-path'), '--dry-run']
+            result = subprocess.run(args, text=True, capture_output=True, check=True,
+                                    env={**os.environ, 'HOME': str(base/'home')})
+            self.assertIn('MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED', result.stderr)
+            self.assertEqual(list(base.iterdir()), [])
+            agent = plistlib.loads(result.stdout.encode())
+            pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)
+            self.assertEqual(agent['ProgramArguments'][3], pinned)
+            self.assertEqual(agent['StartCalendarInterval'], [{'Weekday': 3, 'Hour': 15, 'Minute': 35},
+                {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
+            self.assertNotIn('RunAtLoad', agent)
+            self.assertEqual(agent['Umask'], 0o077)
+            self.assertEqual(set(agent['EnvironmentVariables']),
+                {'HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS'})
+            self.assertEqual(agent['EnvironmentVariables']['TZ'], 'Asia/Taipei')
+            wrapper = {'__name__': 'wrapper'}
+            exec(agent['ProgramArguments'][3], wrapper)
+            self.assertEqual(wrapper['MAX_SECONDS'], 22500)
+            taipei = datetime.timezone(datetime.timedelta(hours=8))
+            for day, hour, minute in [(25, 15, 35), (27, 15, 35), (27, 18, 40)]:
+                self.assertTrue(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute, tzinfo=taipei)))
+                self.assertFalse(wrapper['on_schedule'](datetime.datetime(2026, 11, day, hour, minute+1, tzinfo=taipei)))
+            target = base/'entry'; target.write_bytes(b'original')
+            digest = lambda raw: hashlib.sha256(raw).hexdigest()
+            sums = base/'SHA256SUMS'; sums.write_text(digest(b'original') + '  entry\n')
+            pin = digest(sums.read_bytes())
+            wrapper['verify_release'](base, pin)
+            target.write_bytes(b'drift')
+            with self.assertRaisesRegex(ValueError, 'RELEASE_FILE_MISMATCH'):
+                wrapper['verify_release'](base, pin)
+            sums.write_text(digest(b'drift') + '  entry\n')
+            with self.assertRaisesRegex(ValueError, 'RELEASE_SUMS_MISMATCH'):
+                wrapper['verify_release'](base, pin)
+
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); repo=base/'checkout'; repo.mkdir()
@@ -36,7 +194,11 @@ class InstallTest(unittest.TestCase):
             # Dirty checkout must not contaminate the installed release.
             (repo/'podcast/tools/drive-cycle.py').write_text('uncommitted drift')
             command=[sys.executable,str(ROOT/'deploy/install-drive-feed.py'),'--repository',str(repo),
-                '--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
+                '--platform','systemd','--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
+            mac_cmd = ['macos' if x == 'systemd' else x for x in command] + [
+                '--dry-run', '--workspace-root', str(base/'workspace'), '--env-file', str(base/'config-path')]
+            dirty = subprocess.run(mac_cmd, capture_output=True, text=True)
+            self.assertIn('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE', dirty.stderr)
             r=subprocess.run(command,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
             pinned=base/'releases'/sha

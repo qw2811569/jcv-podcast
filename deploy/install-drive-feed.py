@@ -2,12 +2,13 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, hashlib, json, os, posixpath, re, subprocess, tempfile
+import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, re, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
     'podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/feed-status.py',
+    'podcast/tools/lib/codex_refusal.py',
     'podcast/tools/lib/drive-session/bridge-local-config.mjs',
     'podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
@@ -24,8 +25,11 @@ FILES = (
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
 )
+MAC_WRAPPER = 'deploy/drive-feed-launchd-wrapper.py'
+CUTOVER_SOURCE = 'jcv-code-dev 已停機；舊 state 備份在 /Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed，不搬'
+TELEGRAM_CHANNEL = 'data/production-notify/telegram-channel.json'
 
-def materialize(repository, release_sha, releases_root, unit_output):
+def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, telegram_channel=None, dry_run=False):
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
     for p in (releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
@@ -34,8 +38,10 @@ def materialize(repository, release_sha, releases_root, unit_output):
         return subprocess.check_output(['git','--no-replace-objects','-C',str(repository),*args],stderr=subprocess.DEVNULL,
             env={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'})
     if git('rev-parse',release_sha+'^{commit}').decode().strip()!=release_sha: raise ValueError('RELEASE_COMMIT_REQUIRED')
+    if mac and git('status', '--porcelain=v1', '--untracked-files=all'):
+        raise ValueError('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE')
     blobs={}
-    for rel in FILES:
+    for rel in (*FILES, *((MAC_WRAPPER,) if mac else ())):
         mode=git('ls-tree',release_sha,'--',rel).decode().split(' ',1)[0]
         if mode not in ('100644','100755'):raise ValueError('RELEASE_FILE_MISSING_OR_UNSAFE: '+rel)
         blobs[rel]=git('show',release_sha+':'+rel)
@@ -67,8 +73,22 @@ def materialize(repository, release_sha, releases_root, unit_output):
     sums=''.join(digest(raw)+'  '+rel+'\n' for rel,raw in sorted(blobs.items())).encode()
     blobs['SHA256SUMS']=sums
     destination=releases_root/release_sha
+    result = {'status':'DRY_RUN' if dry_run else 'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
+              'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
+    if mac:
+        channel = mac_channel_target(mac['home'], telegram_channel)
+        if telegram_channel is None and not channel.is_file():
+            result['warning'] = 'MAC_TELEGRAM_CHANNEL_NOT_CONFIGURED: Friday STOP will only be logged locally'
+        name = 'jcv-podcast-drive-feed.plist'
+        candidates = {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(), **mac)}
+    else:
+        candidates = {name: blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination))
+                      .replace('@SOURCE_SUMS_SHA256@',digest(sums))
+                      for name in ('jcv-podcast-drive-feed.service','jcv-podcast-drive-feed.timer')}
+    if dry_run:
+        return {**result, 'candidates': candidates}
     releases_root.mkdir(parents=True,exist_ok=True)
-    if destination.exists():
+    if destination.exists() or destination.is_symlink():
         if destination.is_symlink() or any((destination/rel).is_symlink() or not (destination/rel).is_file()
             or (destination/rel).read_bytes()!=raw for rel,raw in blobs.items()):
             raise ValueError('EXISTING_PIN_DRIFT_STOP')
@@ -82,22 +102,105 @@ def materialize(repository, release_sha, releases_root, unit_output):
         os.rename(stage,destination)
     # Never overwrite either an old unit candidate or an installed unit.
     unit_output.mkdir(parents=True,exist_ok=True)
-    for suffix in ('service','timer'):
-        name='jcv-podcast-drive-feed.'+suffix
-        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination)).replace('@SOURCE_SUMS_SHA256@',digest(sums))
+    if mac:
+        prepare_mac_state(mac['home'], release_sha)
+        if telegram_channel is not None and not channel.is_symlink():
+            channel.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            channel.symlink_to(telegram_channel)
+    for name, raw in candidates.items():
         target=unit_output/name
         with target.open('x') as output:output.write(raw)
-    return {'status':'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
-            'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
+    return result
+
+
+def mac_channel_target(home, source):
+    target = home / '.local/state/jcv-podcast/drive-feed' / TELEGRAM_CHANNEL
+    if source is not None:
+        if (not source.is_absolute() or any(p.is_symlink() for p in (source, *source.parents))
+                or not source.is_file() or source.resolve() == target):
+            raise ValueError('MAC_TELEGRAM_CHANNEL_REQUIRES_ABSOLUTE_REGULAR_CONFIG')
+        if any(p.is_symlink() for p in target.parents):
+            raise ValueError('UNSAFE_MAC_TELEGRAM_CHANNEL_TARGET')
+        if (target.exists() or target.is_symlink()) and not (target.is_symlink() and target.readlink() == source):
+            raise ValueError('MAC_TELEGRAM_CHANNEL_ALREADY_CONFIGURED')
+    return target
+
+
+def prepare_mac_state(home, release_sha):
+    state = home / '.local/state/jcv-podcast/drive-feed'
+    marker = state/'cutover.json'
+    if any(p.is_symlink() for p in (*state.parents, state, marker, state/'state', state/'runs',
+                                    state/'logs', state/'logs/stdout.log', state/'logs/stderr.log')):
+        raise ValueError('UNSAFE_MAC_STATE_PATH')
+    if not marker.exists() and any(p.exists() for p in (state/'state', state/'runs')):
+        raise ValueError('EXISTING_MAC_STATE_REQUIRES_CUTOVER_REVIEW')
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if not marker.exists():
+        with marker.open('x') as output:
+            json.dump({'schema': 'drive-feed-cutover/v1', 'time_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                       'release_sha': release_sha, 'source': CUTOVER_SOURCE, 'old_state_copied': False}, output, ensure_ascii=False)
+    elif json.loads(marker.read_bytes()).get('schema') != 'drive-feed-cutover/v1':
+        raise ValueError('MAC_CUTOVER_MARKER_INVALID')
+    for name in ('state', 'runs', 'logs'):
+        (state/name).mkdir(exist_ok=True, mode=0o700)
+
+
+def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, workspace, env_file):
+    if any(not p.is_absolute() for p in (home, python, workspace, env_file)) \
+            or any(not Path(part).is_absolute() for part in runtime_path.split(':')):
+        raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
+    schedule, = (ast.literal_eval(node.value) for node in ast.parse(wrapper).body if isinstance(node, ast.Assign)
+                 and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'SCHEDULE')
+    if schedule != ((2, 15, 35), (4, 15, 35), (4, 18, 40)):
+        raise ValueError('INVALID_MAC_SCHEDULE')
+    state = home / '.local/state/jcv-podcast/drive-feed'
+    return plistlib.dumps({
+        'Label': 'jcv-podcast-drive-feed',
+        'ProgramArguments': [str(python), '-I', '-c', wrapper, str(destination), sums_sha, str(state)],
+        'StartCalendarInterval': [{'Weekday': (day + 1) % 7, 'Hour': hour, 'Minute': minute}
+                                  for day, hour, minute in schedule],
+        'EnvironmentVariables': {'HOME': str(home), 'TZ': 'Asia/Taipei', 'PATH': runtime_path,
+                                 'PODCAST_WORKSPACE_ROOT': str(workspace), 'PODCAST_ENV_FILE': str(env_file),
+                                 'NODE_OPTIONS': '--max-old-space-size=3072'},
+        'Umask': 0o077,
+        'StandardOutPath': str(state/'logs/stdout.log'),
+        'StandardErrorPath': str(state/'logs/stderr.log'),
+    }).decode()
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository',type=Path,required=True)
     parser.add_argument('--release-sha',required=True)
     parser.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/drive-feed/releases')
-    parser.add_argument('--unit-output',type=Path,required=True)
+    parser.add_argument('--unit-output',type=Path)
+    parser.add_argument('--platform',choices=('systemd','macos'),default='macos' if sys.platform=='darwin' else 'systemd')
+    parser.add_argument('--dry-run',action='store_true',help='Print candidates only, without creating files or activating anything')
+    parser.add_argument('--workspace-root',type=Path)
+    parser.add_argument('--env-file',type=Path)
+    parser.add_argument('--telegram-channel-config', type=Path, help='macOS: link an existing Telegram channel JSON; never read its contents here')
+    parser.add_argument('--python',type=Path,default=Path('/opt/homebrew/bin/python3'))
+    parser.add_argument('--runtime-path',default=f'{Path.home()}/.nvm/versions/node/v24.13.1/bin:{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')
     args=parser.parse_args()
-    try:print(json.dumps(materialize(args.repository,args.release_sha,args.releases_root,args.unit_output)))
+    mac = None
+    if args.platform == 'macos':
+        if not args.workspace_root or not args.env_file:
+            parser.error('macOS requires --workspace-root and --env-file')
+        mac = dict(home=Path.home(), python=args.python, runtime_path=args.runtime_path,
+                   workspace=args.workspace_root, env_file=args.env_file)
+    elif args.unit_output is None or args.telegram_channel_config is not None:
+        parser.error('systemd requires --unit-output and does not accept --telegram-channel-config')
+    try:
+        if mac and not args.dry_run:
+            os.umask(0o077)
+        result = materialize(args.repository,args.release_sha,args.releases_root,
+                             args.unit_output or Path.home()/'Library/LaunchAgents', mac=mac,
+                             telegram_channel=args.telegram_channel_config, dry_run=args.dry_run)
+        if args.dry_run:
+            for raw in result.pop('candidates').values():
+                print(raw, end='')
+            print(json.dumps(result), file=sys.stderr)
+        else:
+            print(json.dumps(result))
     except (ValueError,OSError,subprocess.CalledProcessError) as error:
         print('STOPPED: '+str(error),file=sys.stderr);return 2
     return 0

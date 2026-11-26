@@ -12,6 +12,77 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
+class DevelopmentHost(unittest.TestCase):
+    def test_mac_requires_owned_private_allowlist_with_matching_uuid(self):
+        def output(command, **kwargs):
+            if command[0] == '/bin/ls': return '-rw------- 1 user staff 99 dev-hosts.json\n'
+            return '  "IOPlatformUUID" = "35416675-1234-4567-89AB-123456789ABC"'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m.Path, 'home', return_value=Path(tmp)), \
+                patch.object(m.platform, 'system', return_value='Darwin'), \
+                patch.object(m.subprocess, 'check_output', side_effect=output):
+            config = Path(tmp)/'.config/jcv-podcast/dev-hosts.json'
+            config.parent.mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'allowlist missing'):
+                m.require_development_host()
+            config.write_text('{"mac_io_platform_uuids": []}')
+            config.chmod(0o600)
+            with self.assertRaisesRegex(ValueError, 'not listed'):
+                m.require_development_host()
+            config.write_text('{"mac_io_platform_uuids": ["35416675-1234-4567-89ab-123456789abc"]}')
+            m.require_development_host()
+            with patch.object(m.subprocess, 'check_output', return_value='-rw-------+ 1 user staff file\n 0: user:extra allow write\n'):
+                with self.assertRaisesRegex(ValueError, 'ACL'):
+                    m.require_development_host()
+            config.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, 'DEV_HOST_ALLOWLIST_UNSAFE'):
+                m.require_development_host()
+            config.rename(config.with_suffix('.real'))
+            config.symlink_to(config.with_suffix('.real'))
+            with self.assertRaisesRegex(ValueError, 'DEV_HOST_ALLOWLIST_UNSAFE'):
+                m.require_development_host()
+
+    def test_linux_still_requires_both_metadata_values(self):
+        with patch.object(m.platform, 'system', return_value='Linux'), patch.object(m.urllib.request, 'urlopen') as open_:
+            read = open_.return_value.__enter__.return_value.read
+            read.side_effect = [b'jcv-code-dev', b'serious-courage-498515-g0']
+            m.require_development_host()
+            read.side_effect = [b'jcv-code-dev', b'other-project']
+            with self.assertRaisesRegex(ValueError, 'DEVELOPMENT_HOST_REQUIRED'):
+                m.require_development_host()
+
+    def test_macos_apps_transport_uses_path_and_no_auxiliary_servers(self):
+        import runpy
+        module = runpy.run_path(str(Path(__file__).parent/'lib/drive-session/readonly-apps-client.py'))
+        with patch.object(sys, 'platform', 'darwin'), patch('subprocess.Popen') as start, patch('selectors.DefaultSelector'):
+            module['AppServer'](apps_only=True)
+        self.assertEqual(start.call_args.args[0], ['codex', 'app-server', '--stdio', '-c', 'mcp_servers={}'])
+
+    def test_usage_limit_only_retries_without_any_item_or_unknown_attempt(self):
+        failure = '{"type":"turn.failed","error":{"message":"You’ve hit your usage limit"}}\n'
+        for prefix, expected in [('', 'RETRYABLE'), ('{"type":"item.started"}\n', 'STOPPED'), ('unstructured\n', 'STOPPED')]:
+            with self.subTest(prefix=prefix), patch.object(m, 'preflight_upload', side_effect=lambda ready: ready), tempfile.TemporaryDirectory() as d:
+                last = Path(d)/'last-message.md'; last.touch()
+                receipt = Path(d)/'upload-receipt.json'
+                def attempt(model, ready):
+                    reason = m.refusal.failed_before_upload(1, receipt, last, prefix + failure)
+                    return ({'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0}
+                            if reason else {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN'})
+                saved = m.run_preparation({'date': '2026-11-27', 'slot': 'fri', 'feed_number': 1},
+                    lambda: {'status': 'READY', 'episode': 'ep76'},
+                    lambda ready: m.attempt_models(ready, attempt), lambda value: value)
+                self.assertEqual(saved['status'], expected)
+                last.write_text('actual result')
+                self.assertIsNone(m.refusal.failed_before_upload(1, receipt, last, failure))
+                self.assertEqual(len(saved['upload']['model_attempts']), 3 if expected == 'RETRYABLE' else 1)
+                with tempfile.TemporaryDirectory() as tmp:
+                    (Path(tmp)/'2026-11-27-fri-1.json').write_text(json.dumps(saved))
+                    if expected == 'RETRYABLE':
+                        self.assertEqual(m.first_feed(tmp, '2026-11-27'), (None, None))
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'FIRST_FEED_UPLOAD_UNKNOWN'):
+                            m.first_feed(tmp, '2026-11-27')
+
+
 class RootMetadataEvents(unittest.TestCase):
     def setUp(self):
         helper_spec = importlib.util.spec_from_file_location('root_metadata_fixture',
@@ -421,7 +492,9 @@ class CycleTest(unittest.TestCase):
             root = Path(tmp); state = root/'state'
             identity = {'date':'2026-11-18', 'slot':'wed', 'episode':'ep73'}
             stopped = m.execute_once(state, 'first', identity, lambda: {'status':'STOPPED',
-                'reason':'SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json',
+                'reason': ('SOURCE_REQUIRED_MISSING: ep73/cowork/brief.research.json https://fixture:fake-password@bridge.invalid Bearer fake-token\n'
+                           'AGENT_BRIDGE_REMOTE_PIN=fake-pin\n"AGENT_BRIDGE_DASHBOARD_PIN": "fake-dashboard"\n'
+                           'Set-Cookie: sid=fake-cookie; csrf=fake-csrf\nCookie: sid=fake-session\nAuthorization: Basic fake-basic'),
                 'gaps':['ep73/cowork/brief.research.json']}, self.fail)
             self.assertEqual(stopped['status'], 'STOPPED')
             ready = self.method_fixture(root, [])
@@ -432,17 +505,34 @@ class CycleTest(unittest.TestCase):
                 self.assertEqual(row['operation'], 'update_or_create_unique')
                 self.assertFalse(row['publish_last'])
                 value = json.loads(Path(row['local_path']).read_text())
+                self.assertNotIn('fake-', json.dumps(value))
                 self.assertTrue(value['attempts'][-1]['unknown_write'])
                 self.assertEqual(value['attempts'][-1]['phase'], 'upload')
                 return {'status':'DONE','episode':'ep73'}
             result = m.execute_once(state, 'second', identity, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
             ledger = json.loads((state/'inbox/feed-status.json').read_text())
+            self.assertNotIn('fake-', json.dumps(ledger))
             self.assertTrue(any(a['result']=='STOPPED' and 'SOURCE_REQUIRED_MISSING' in a['error'] for a in ledger['attempts']))
             self.assertEqual(ledger['attempts'][-1]['result'], 'DONE')
             before = (state/'first.json').read_bytes()
             m.execute_once(state, 'first', identity, self.fail, self.fail)
             self.assertEqual((state/'first.json').read_bytes(), before)
+
+    def test_freezing_legacy_history_redacts_without_modifying_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            history = m.feed_status.FeedStatus(root/'state', date='2026-11-27', slot='fri')
+            history.record('collect', 'ERROR')
+            legacy = json.loads(history.path.read_bytes())
+            legacy['attempts'][0]['error'] = 'Set-Cookie: sid=fixture-legacy-secret'
+            history.path.write_text(json.dumps(legacy))
+            ready = self.method_fixture(root, [])
+            m.attach_feed_status(ready, history)
+            self.assertIn('fixture-legacy-secret', history.path.read_text())
+            snapshot = Path(ready['manifest']).with_name('feed-status-upload.json').read_text()
+            self.assertNotIn('fixture-legacy-secret', snapshot)
+            self.assertIn('Set-Cookie: [REDACTED]', snapshot)
 
     def test_duplicate_new_rule_still_blocks_upload(self):
         with tempfile.TemporaryDirectory() as tmp:

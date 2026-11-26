@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
+import { redactBridgeDiagnostic } from './lib/drive-session/bridge-local-config.mjs'
 
 export const CHUNK_BYTES = 2 * 1024 * 1024
 export const BATCH_BYTES = 12 * 1024 * 1024
@@ -78,11 +79,11 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     if (result.status !== 0) {
       // A failed Bridge process did not prove a closed remote result. Preserve
       // bounded diagnostics separately from any partial original; never retry it.
-      const body = Buffer.from(`process error:\n${String(result.error?.stack ?? result.error?.message ?? result.error ?? '')}\nstderr:\n${String(result.stderr ?? '')}\nstdout:\n${String(result.stdout ?? '')}`)
+      const body = Buffer.from(redactBridgeDiagnostic(`process error:\n${String(result.error?.stack ?? result.error?.message ?? result.error ?? '')}\nstderr:\n${String(result.stderr ?? '')}\nstdout:\n${String(result.stdout ?? '')}`))
       const status = Number.isInteger(result.status) ? result.status : null
-      const signal = typeof result.signal === 'string' ? result.signal.slice(0, 64) : null
-      const errorCode = typeof result.error?.code === 'string' ? result.error.code.slice(0, 64) : null
-      const header = truncated => Buffer.from(`Bridge process status=${status} signal=${signal} error_code=${errorCode}; truncated=${truncated}; original_bytes=${body.length}\n`)
+      const signal = /^SIG[A-Z]{2,12}$/u.test(result.signal) ? result.signal : null
+      const errorCode = /^(?:E[A-Z]{3,20}|ERR_CHILD_PROCESS_STDIO_MAXBUFFER)$/u.test(result.error?.code) ? result.error.code : null
+      const header = truncated => Buffer.from(`Bridge process status=${status} signal=${signal} error_code=${errorCode}; truncated=${truncated}; redacted_bytes=${body.length}\n`)
       const truncated = header(false).length + body.length > MAX_BRIDGE_DIAGNOSTIC
       const prefix = header(truncated)
       const diagnostic = output + '-bridge-error.txt'

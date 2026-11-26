@@ -7,8 +7,13 @@ import argparse, datetime, hashlib, json, os, selectors, subprocess, time
 
 class AppServer:
     def __init__(self, apps_only=False):
-        self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
-        if apps_only:
+        binary = 'codex' if sys.platform == 'darwin' else str(Path.home()/'.local/bin/codex')
+        self.argv = [binary, 'app-server', '--stdio']
+        if apps_only and sys.platform == 'darwin':
+            # A partial disabled entry for an absent server is invalid on this CLI.
+            # Disable user MCP servers for this child; Codex built-in Apps stay enabled.
+            self.argv += ['-c', 'mcp_servers={}']
+        elif apps_only:
             # This Drive client needs built-in Apps only. Auxiliary MCP startup
             # otherwise exhausts the poll service's 128-task cap on this host.
             # Overrides affect this child, not config.toml, units, or launchers.
@@ -59,6 +64,11 @@ class AppServer:
                             answer = {'error': {'code': -32601, 'message': 'Read-only client declines authorization requests'}}
                         self.process.stdin.write((json.dumps({'id': row['id'], **answer}) + '\n').encode())
                         self.process.stdin.flush()
+            if not self.selector.get_map():
+                try: code = self.process.wait(timeout=1)
+                except subprocess.TimeoutExpired: break
+                if ident not in self.pending:
+                    raise RuntimeError('APP_SERVER_EXIT_' + str(code))
         raise RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')
     def open(self):
         self.rpc('initialize', {'clientInfo': {'name': 'jcv_p3_drive_schema_inventory', 'title': 'JCV read-only connector schema inventory', 'version': '1'}, 'capabilities': {'experimentalApi': True, 'explicitGatewayOauth': True, 'requestAttestation': False}})

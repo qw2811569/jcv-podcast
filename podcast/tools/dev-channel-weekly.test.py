@@ -279,7 +279,8 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],15)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],16)
+            self.assertTrue((root/'pins'/sha/'podcast/tools/lib/codex_refusal.py').is_file())
             unit=root/'units/jcv-podcast-weekly-market.service'
             self.assertIn(str((root/'pins'/sha).resolve()),unit.read_text())
             target=root/'pins'/sha/prepare.FILES[0];target.chmod(0o644);target.write_text('drift')

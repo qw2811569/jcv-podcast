@@ -12,11 +12,14 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
+import stat
 import subprocess
 import re
 import time
 import tempfile
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +29,8 @@ roots_spec = importlib.util.spec_from_file_location('workspace_roots', Path(__fi
 roots = importlib.util.module_from_spec(roots_spec); roots_spec.loader.exec_module(roots)
 status_spec = importlib.util.spec_from_file_location('feed_status', Path(__file__).parent/'lib/feed-status.py')
 feed_status = importlib.util.module_from_spec(status_spec); status_spec.loader.exec_module(feed_status)
+refusal_spec = importlib.util.spec_from_file_location('codex_refusal', Path(__file__).parent/'lib/codex_refusal.py')
+refusal = importlib.util.module_from_spec(refusal_spec); refusal_spec.loader.exec_module(refusal)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -192,6 +197,8 @@ def first_feed(state_root, date):
         raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
         return None, None
+    if first.get('status') == 'RETRYABLE' and retryable_usage_limit(first.get('upload', {})):
+        return None, None
     if first.get('status') != 'DONE':
         raise ValueError('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK')
     ready = first['preparation']
@@ -223,6 +230,17 @@ def no_slot_receipt(now):
             'date': date, 'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
 
 
+def proved_no_upload(result):
+    return (result.get('status') == 'CAPACITY' and result.get('pre_execution') is True
+            and type(result.get('external_mutations')) is int and result['external_mutations'] == 0)
+
+
+def retryable_usage_limit(result):
+    attempts = result.get('model_attempts', [])
+    return (result.get('status') == 'RETRYABLE' and bool(attempts) and all(proved_no_upload(a) for a in attempts)
+            and any(a.get('reason') == 'USAGE_LIMIT' for a in attempts))
+
+
 def attempt_models(ready, attempt, max_attempts=3, tracker=None):
     """Retry only a proved pre-execution capacity refusal; keep one packet identity."""
     history = []
@@ -234,26 +252,17 @@ def attempt_models(ready, attempt, max_attempts=3, tracker=None):
         history.append({'model': model, **result})
         if result.get('status') == 'DONE' and result.get('episode') == ready.get('episode'):
             return {**result, 'model_attempts': history}
-        if result.get('status') != 'CAPACITY' or result.get('pre_execution') is not True \
-                or result.get('external_mutations') != 0:
+        if not proved_no_upload(result):
             break
+    retry = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'model_attempts': history, 'external_mutations': 0}
+    if retryable_usage_limit(retry):
+        return retry
     return {'status': 'STOPPED', 'reason': 'model failed or external mutation not proven absent',
             'model_attempts': history}
 
 
 def pre_execution_capacity(raw):
-    """A CLI turn failure before any item began proves the agent made no tool call."""
-    try:
-        events = [json.loads(line) for line in raw.splitlines() if line.strip()]
-    except json.JSONDecodeError:
-        return False
-    if not events or any(not isinstance(event, dict) or event.get('type') not in {'thread.started', 'turn.started', 'turn.failed', 'error'} for event in events):
-        return False
-    if any('at capacity' not in str(event.get('message', '')).lower()
-           for event in events if event.get('type') == 'error'):
-        return False
-    failed = [event for event in events if event.get('type') == 'turn.failed']
-    return len(failed) == 1 and 'at capacity' in str(failed[0].get('error', {}).get('message', '')).lower()
+    return refusal.pre_execution_refusal(raw) is not None
 
 
 def validate_destinations(manifest):
@@ -832,8 +841,10 @@ def attach_feed_status(ready, history):
     manifest = json.loads(raw)
     frozen = source.parent/'feed-status-upload.json'
     frozen.parent.mkdir(parents=True, exist_ok=True)
+    status_snapshot = json.loads(history.path.read_bytes())
+    feed_status.FeedStatus.validate(status_snapshot)
     with frozen.open('xb') as output:
-        output.write(history.path.read_bytes())
+        output.write((json.dumps(feed_status.redact_history(status_snapshot), ensure_ascii=False, indent=2)+'\n').encode())
     raw = frozen.read_bytes()
     row = {'source':'generated feed status', 'local_path':str(frozen.resolve()), 'folder_id':INBOX_FOLDER,
            'file_name':'feed-status.json', 'mime_type':'application/json', 'bytes':len(raw),
@@ -867,6 +878,9 @@ def run_preparation(identity, prepare, upload, save, history=None):
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             return upload(ready)
         delivered = history.run(stage, deliver, missing=ready.get('gaps', []), unknown_write=True) if history else deliver()
+        if retryable_usage_limit(delivered):
+            return save({'status': 'RETRYABLE', **identity, 'stage': stage, 'reason': delivered['reason'],
+                         'preparation': ready, 'upload': delivered})
         if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
             return save({'status': 'STOPPED', **identity, 'stage': stage,
                          'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
@@ -887,7 +901,7 @@ def execute_once(state_root, key, identity, prepare, upload):
             return {'status': 'BUSY', **identity}
         if state_file.exists():
             previous = json.loads(state_file.read_text())
-            return {'status': 'ALREADY_DONE' if previous.get('status') == 'DONE' else 'ALREADY_STOPPED',
+            return {'status': {'DONE': 'ALREADY_DONE', 'RETRYABLE': 'RETRYABLE'}.get(previous.get('status'), 'ALREADY_STOPPED'),
                     **identity, 'previous': previous}
 
         history = feed_status.FeedStatus(root, date=identity.get('date') or datetime.datetime.now(TAIPEI).date().isoformat(),
@@ -1287,6 +1301,43 @@ def verify_only(date, registry_path, source_root, expected_episode=None):
 
 
 def require_development_host():
+    if platform.system() == 'Darwin':
+        config = Path.home() / '.config/jcv-podcast/dev-hosts.json'
+        try:
+            with os.fdopen(os.open(config, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
+                info = os.fstat(source.fileno())
+                if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
+                    raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: requires an owned regular file, mode 0600')
+                listing = subprocess.check_output(['/bin/ls', '-ledb', str(config)], text=True, timeout=5, stderr=subprocess.DEVNULL)
+                if len(listing.splitlines()) != 1 or not listing.split() or '+' in listing.split()[0] or config.lstat() != info:
+                    raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: ACL or file changed')
+                raw = source.read(65537)
+            values = json.loads(raw) if len(raw) <= 65536 else None
+            if not isinstance(values, dict) or set(values) != {'mac_io_platform_uuids'} \
+                    or not isinstance(values['mac_io_platform_uuids'], list):
+                raise ValueError('DEV_HOST_ALLOWLIST_INVALID')
+            try:
+                allowed = {uuid.UUID(value) for value in values['mac_io_platform_uuids']
+                           if isinstance(value, str)}
+                if any(not isinstance(value, str) for value in values['mac_io_platform_uuids']):
+                    raise ValueError()
+            except ValueError:
+                raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
+        except FileNotFoundError:
+            raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac allowlist missing') from None
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: cannot open regular config without following links') from None
+        except (json.JSONDecodeError, UnicodeError):
+            raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
+        try:
+            raw = subprocess.check_output(['/usr/sbin/ioreg', '-rd1', '-c', 'IOPlatformExpertDevice'],
+                                          text=True, timeout=5, stderr=subprocess.DEVNULL)
+            matches = re.findall(r'^\s*"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]+)"\s*$', raw, re.M)
+            if len(matches) != 1 or uuid.UUID(matches[0]) not in allowed:
+                raise ValueError()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac IOPlatformUUID absent, unreadable or not listed') from None
+        return
     expected = {'instance/name': 'jcv-code-dev', 'project/project-id': 'serious-courage-498515-g0'}
     for key, value in expected.items():
         request = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
@@ -1296,10 +1347,16 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
-def alert_friday_stop(result, *, coordination=Path('/home/chenkuichen/app/test/.tmp/session-coordination.md'),
-                      notification_root=Path('/home/chenkuichen/app/jcv-podcast/podcast'), runner=subprocess.run):
+def alert_friday_stop(result, *, coordination=None, notification_root=None, runner=subprocess.run):
     if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
         return None
+    if platform.system() == 'Darwin':
+        local = Path.home() / '.local/state/jcv-podcast/drive-feed'
+        coordination = coordination or local / 'logs/session-coordination.md'
+        notification_root = notification_root or local
+    else:
+        coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
+        notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
     stopped = result.get('previous', result)
     reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
     episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
@@ -1435,7 +1492,7 @@ def main(argv=None):
         if previous_manifest:
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
-        (run / 'preparation.log').write_text(result.stdout + result.stderr)
+        (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
         pointer = json.loads(lines[-1]) if lines else {}
         if result.returncode != 0 or pointer.get('status') not in {'READY', 'READY_PARTIAL'}:
@@ -1512,9 +1569,9 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
                     except (KeyError, ValueError, OSError, TypeError) as error:
                         return {'status': 'STOPPED', 'reason': str(error), 'receipt': str(receipt)}
                 return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'error_original':output, 'receipt': str(receipt)}
-            if result.returncode != 0 and not (attempt_dir / 'last-message.md').exists() \
-                    and pre_execution_capacity(result.stdout):
-                return {'status': 'CAPACITY', 'pre_execution': True, 'external_mutations': 0,
+            reason = refusal.failed_before_upload(result.returncode, receipt, attempt_dir/'last-message.md', result.stdout)
+            if reason:
+                return {'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0,
                         'model': model, 'error_original':output, 'log': str(attempt_dir / 'launcher.log')}
             return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'error_original':output, 'model': model,
                     'log': str(attempt_dir / 'launcher.log')}
