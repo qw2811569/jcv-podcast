@@ -12,7 +12,7 @@
 
 ## 正式機證據到哪裡
 
-按 `AGENTS.md`，共用環境頁 `AI_CONTEXT.md` 與驗證腳本 `shared-context.py` 讀不到就停 VM 操作。Mac 上指定路徑和 `$HOME/.config/jcv-development/` 都缺這兩個檔，開工檢查沒有 `PASS`。**本次沒有連正式機，零正式讀取、零正式寫入。** 下表是離線讀回以前的 Bridge 證據，不是新快照。
+11/27 續查已把工作樹 rebase 到含 #189 的 release `b3ae4701`。該版 `AGENTS.md` 已補上 Mac 唯讀例外，但本次工作階段載入的規則仍要求共用環境檢查通過。此外，既有 [`bridge-exec.mjs`](../../podcast/tools/lib/drive-session/bridge-exec.mjs#L42-L45) 會在遠端用 `/usr/bin/sudo -n` 啟動 Python，與本票「不 sudo」衝突，即使 reader 本身只讀也沒有執行。**本次沒有連正式機，正式讀取 0、正式寫入 0，沒有新的 `READ_ONLY` 收據。** 下表仍是歷史快照，三集現況尚未確認。
 
 | 歷史證據 | 原件位置與 SHA-256 |
 | --- | --- |
@@ -37,4 +37,4 @@
 
 [R075／R076](../../podcast/decisions/owner-rulings.jsonl#L73-L74) 的判法是看「下週族群表態」卡④排行的個股，不等 IG，網址留空。稿子若也明講同一份個股名單，就和卡④對代號及歸類；〈下禮拜的排序〉講的是編輯取向，族群順序不同不算衝突。這三集都還無法做完逐檔核對。[EP66／68 第一輪](2026-10-31-codex52-ledger-entry.md)、[重查](2026-10-31-codex56-ledger-retry.md)也說明：有名單仍可能缺原卡、有效定案／掃描／契約，或被既有程式擋下；EP68 的候選檔不能當凍結原件。
 
-下一步由正式機操作人員在共用環境檢查 `PASS` 後，避開週三、週五 15:00–19:30（11/27 只限 15:00 前或 19:30 後），用既有 Bridge 唯讀查三集的卡④、錄音稿／綁定、名單／凍結原件，以及總帳的計分來源、各集 canonical 和 history（含本人裁示附錄）。拿到原件先核 SHA、逐檔核對並確認現行正式入口接受該集，才另票沿 `freeze-published-calls` → `verify-published-calls` → `calls-stats` 辦理。[既有入帳命令和前置條件](2026-10-31-codex58-owner-ruled-ledger-mode.md#新-cli-與正常流程)是 EP66／68 的先例，不能直接代入這三集。這次沒有可入帳集數，不提供可直接執行的補登命令，不補造日期、數字或事前凍結；也沒執行任何入帳工具。
+下一步由操作人員提供符合規則且不使用 `sudo` 的正式唯讀收據，避開週三、週五 15:00–19:30。要查三集的卡④、錄音稿／綁定、名單／凍結原件，以及總帳的計分來源、各集 canonical 和 history（含本人裁示附錄），並記錄 `READ_ONLY`、`writes 0`。拿到原件先核 SHA、逐檔核對並確認現行正式入口接受該集，才另票沿 `freeze-published-calls` → `verify-published-calls` → `calls-stats` 辦理。[既有入帳命令和前置條件](2026-10-31-codex58-owner-ruled-ledger-mode.md#新-cli-與正常流程)是 EP66／68 的先例，不能直接代入這三集。這次沒有可入帳集數，不提供可直接執行的補登命令，不補造日期、數字或事前凍結；也沒執行任何入帳工具。
