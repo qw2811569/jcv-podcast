@@ -425,6 +425,31 @@ class MacMigration(unittest.TestCase):
             self.assertTrue(not process.stdout.strip() or process.stdout.strip().startswith('Z'))
             with w.mirror.shared_lock(root) as acquired:self.assertTrue(acquired)
 
+    def test_cleanup_keeps_lock_when_marked_child_changes_between_scans(self):
+        wrapper=self.wrapper()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a,b=101,102
+            markers=iter((subprocess.TimeoutExpired('marker scan',2),{a},{b},{b},{b},set(),set(),set(),set()))
+            statuses=iter((f'{b} S start-b\n',f'{b} S start-b\n','',''))
+            killed=[]
+            def assert_held():
+                with w.mirror.shared_lock(root) as acquired:self.assertFalse(acquired)
+            def marker(_):
+                assert_held()
+                value=next(markers)
+                if isinstance(value,Exception):raise value
+                return value
+            def status(*args,**kwargs):
+                assert_held()
+                return subprocess.CompletedProcess(args,0,next(statuses))
+            def supervise(*args):wrapper['base']['marked_pids']('marker')
+            with patch.dict(wrapper,{'supervise':supervise,'signal_pid':lambda pid,_:killed.append(pid)}), \
+                 patch.dict(wrapper['base'],{'marked_pids':marker}), patch('subprocess.run',side_effect=status):
+                self.assertEqual(wrapper['supervise_locked'](root/'mirror.lock',None,0),124)
+            self.assertEqual(killed,[b]);self.assertEqual(list(markers),[]);self.assertEqual(list(statuses),[])
+            with w.mirror.shared_lock(root) as acquired:self.assertTrue(acquired)
+
     def test_cleanup_exhaustion_reports_and_parks_with_lock(self):
         wrapper=self.wrapper()
         class Parked(Exception):pass

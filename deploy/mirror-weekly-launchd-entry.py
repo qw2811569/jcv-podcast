@@ -58,24 +58,32 @@ def start(root, expected, args, fd):
 
 
 def confirm_cleanup(tracked, run_id, scan_marker, attempts=10):
+    clean = 0
     for _ in range(attempts):
         try:
-            marked = scan_marker(run_id)
+            before = scan_marker(run_id)
             scan = subprocess.run(['/bin/ps', '-axww', '-o', 'pid=,stat=,lstart='],
                                   capture_output=True, text=True, check=True, timeout=2)
-            live = set()
+            live = {}
             for row in scan.stdout.splitlines():
                 pid, state, stamp = row.split(maxsplit=2)
                 pid = int(pid)
-                if not state.startswith('Z') and (pid in marked or tracked.get(pid) == stamp):
-                    live.add(pid)
-            if not live:
-                return
-            # A previous failed marker scan may have missed a detached child.
-            for pid in live:
-                signal_pid(pid, signal.SIGKILL)
+                if not state.startswith('Z'):
+                    live[pid] = stamp
+            after = scan_marker(run_id)
+            known_live = {pid for pid, stamp in live.items() if tracked.get(pid) == stamp}
+            # A can disappear and leave B between samples. Neither disagreement
+            # nor any marker (even for an untracked PID) is a clean round.
+            if before or after or known_live:
+                clean = 0
+                for pid in known_live | (before & after & live.keys()):
+                    signal_pid(pid, signal.SIGKILL)
+            else:
+                clean += 1
+                if clean == 2:
+                    return
         except (OSError, ValueError, subprocess.SubprocessError):
-            pass
+            clean = 0
         time.sleep(.1)
     print('CLEANUP_UNCONFIRMED', file=sys.stderr, flush=True)
     # Don't return to the lock context. An operator must verify cleanup first.

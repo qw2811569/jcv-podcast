@@ -147,4 +147,4 @@ umask 077
 
 報告以備份中的 11/23 18:20 批次 manifest 為準，保留全部原件與 sidecar；唯讀列出 `data-cache` 並依層比對目錄、檔名（含 SHA 版本名）、大小、MIME、可得的 SHA 和原始 bytes。只有符合既有 `validate_upload` 的完整讀回才列為可交主控審查的依據；名稱及大小相同、列舉不全、缺檔、SHA 不明都不能解除。工具只印報告，永不產上傳收據、改 state 或寫 Drive。傳輸有原始檔大小上限，大檔可能需另行獨立唯讀取證。
 
-主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。**先不要載入排程**：舊 intent 仍在，`--upload` 會停。若主控日後取得全批逐項 Drive 原始 bytes 與 metadata，依既有 `--upload-batch` 的精確收據認領規則處理 Mac 複本；只有經主控明確核對與批准才處理，不能刪 intent、把未找到視為從未寫入，或重傳碰碰運氣。
+主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。主控驗收後可啟用排程；11/23 批次未處理前，兩支的 `--upload` 都會停在 `UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED`，不重傳。批次處理工具另由 JP-96 交付；本版只提供唯讀報告，不解除 intent。
