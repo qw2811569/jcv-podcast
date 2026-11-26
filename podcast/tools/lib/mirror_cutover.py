@@ -6,6 +6,7 @@ from pathlib import Path
 SCHEMA = 'blocked-data-mirror-cutover/v1'
 LEGACY_ROOT = Path('/Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/blocked-data-mirror')
 BATCH = 'weekly-20261123T182000254706+0800'
+RESOLVED = 'RESOLVED_NOT_ON_DRIVE_OWNER_APPROVED'
 
 
 def sha(path):
@@ -14,11 +15,17 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def evidence(root):
+def evidence(root, *, allow_resolution=False):
     batch = root/'batches'/BATCH
     manifest, intent = batch/'manifest.json', batch/'upload-intent.json'
     manifest_sha, intent_sha = sha(manifest), sha(intent)
-    if json.loads(intent.read_bytes()).get('manifest_sha256') != manifest_sha:
+    recorded = json.loads(intent.read_bytes())
+    if allow_resolution and recorded.get('status') == RESOLVED:
+        original = recorded['original_intent_json'].encode()
+        intent_sha = hashlib.sha256(original).hexdigest()
+        if json.loads(original).get('manifest_sha256') != manifest_sha:
+            raise ValueError('CUTOVER_ORIGINAL_INTENT_MANIFEST_MISMATCH')
+    if recorded.get('manifest_sha256') != manifest_sha:
         raise ValueError('CUTOVER_INTENT_MANIFEST_MISMATCH')
     files = json.loads(manifest.read_bytes())['files']
     if not files:
@@ -37,6 +44,6 @@ def verify_marker(root):
     marker_path = root/'cutover.json'
     sha(marker_path)
     marker = json.loads(marker_path.read_bytes())
-    if marker.get('schema') != SCHEMA or marker.get('legacy_evidence') != evidence(root):
+    if marker.get('schema') != SCHEMA or marker.get('legacy_evidence') != evidence(root, allow_resolution=True):
         raise ValueError('MAC_CUTOVER_MARKER_INVALID')
     return marker

@@ -14,7 +14,7 @@ import tempfile
 JP90_WRAPPER = 'deploy/drive-feed-launchd-wrapper.py'
 ENTRY = 'deploy/mirror-weekly-launchd-entry.py'
 CUTOVER = 'podcast/tools/lib/mirror_cutover.py'
-MAC_FILES = (JP90_WRAPPER, ENTRY, CUTOVER, 'podcast/tools/drive-cycle.py',
+MAC_FILES = (JP90_WRAPPER, ENTRY, CUTOVER, 'podcast/tools/drive-cycle.py', 'podcast/tools/report-mirror-drive-readback.py',
              'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/feed-status.py',
              'podcast/tools/lib/drive-session/readonly-apps-client.py', 'podcast/tools/lib/workspace_roots.py')
 ENV_KEYS = ('HOME', 'TZ', 'PATH', 'PODCAST_WORKSPACE_ROOT', 'PODCAST_ENV_FILE', 'NODE_OPTIONS')
