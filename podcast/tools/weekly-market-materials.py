@@ -6,7 +6,6 @@ import fcntl
 import importlib.util
 import json
 from pathlib import Path
-import socket
 
 REPO=Path(__file__).resolve().parents[2]
 def load(name,path):
@@ -131,18 +130,23 @@ def main():
     p.add_argument('--upload',action='store_true',help='Use existing approved mirror uploader')
     args=p.parse_args()
     if args.supersede_final and not args.date:p.error('--supersede-final requires --date')
-    if socket.gethostname().split('.')[0]!='jcv-code-dev':p.error('DEVELOPMENT_HOST_REQUIRED')
+    try:mirror.require_development_host()
+    except ValueError as error:p.error(str(error))
     now=dt.datetime.now(market.TAIPEI);day=args.date or now.date().isoformat()
     if dt.date.fromisoformat(day)>now.date():p.error('FUTURE_DATE_FORBIDDEN')
     if not args.date and (now.weekday()>4 or not mirror.in_collection_window('weekly',now)):
         print(json.dumps({'status':'OUTSIDE_COLLECTION_WINDOW','date_label':market.label(day)}));return 0
+    if args.upload:mirror.require_upload_cutover(args.root.absolute())
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with (root/'mirror.lock').open('a') as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
             print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}));return 0
         # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
-        if args.upload:mirror.check_prior_batches(root)
+        if args.upload:
+            resumed=mirror.resume_scheduled_upload(root)
+            if resumed is not None:
+                print(json.dumps(resumed,ensure_ascii=False));return 0
         batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
         result=collect(root,day,market.Transport(),args.calendar_file,now,supersede_final=args.supersede_final)
         mirror.save(batch/'collection.json',result)

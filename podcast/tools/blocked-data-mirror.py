@@ -12,6 +12,7 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import re
 import socket
 import subprocess
@@ -46,6 +47,25 @@ CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedu
 CALENDAR_OTHER_YEAR_EXIT = 3
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
+
+
+def require_development_host():
+    if platform.system() == 'Darwin':
+        # Use JP-90's actual gate, not a second allowlist implementation.
+        spec = importlib.util.spec_from_file_location('feed_host_gate', Path(__file__).with_name('drive-cycle.py'))
+        feed = importlib.util.module_from_spec(spec); spec.loader.exec_module(feed)
+        feed.require_development_host()
+    elif socket.gethostname().split('.')[0] != 'jcv-code-dev':
+        raise ValueError('DEVELOPMENT_HOST_REQUIRED')
+
+
+def require_upload_cutover(root):
+    if platform.system() == 'Darwin':
+        spec = importlib.util.spec_from_file_location('mirror_cutover', Path(__file__).parent/'lib/mirror_cutover.py')
+        cutover = importlib.util.module_from_spec(spec); spec.loader.exec_module(cutover)
+        cutover.verify_marker(root)
+
+
 def workspace_paths(content_root):
     """Use the canonical JS resolver, including env precedence and fail-closed config."""
     resolver = REPO/'podcast/tools/lib/workspace-roots.mjs'
@@ -54,8 +74,10 @@ def workspace_paths(content_root):
     result = subprocess.run(['node','--input-type=module','-e',script,str(content_root)],
                             capture_output=True,text=True,timeout=30,check=True)
     workspace = Path(json.loads(result.stdout))
+    coordination = (Path.home()/'.local/state/jcv-podcast/blocked-data-mirror/logs/session-coordination.md'
+                    if platform.system() == 'Darwin' else workspace/'.tmp/session-coordination.md')
     return {'launcher':workspace/'scripts/launch-codex.sh',
-            'coordination':workspace/'.tmp/session-coordination.md',
+            'coordination':coordination,
             'tracking':workspace/'docs/podcast/tracking-universe.md'}
 
 
@@ -825,9 +847,11 @@ def retryable_intent(intent):
 
 
 def check_prior_batches(root):
-    for intent in (root/'batches').glob('*/upload-intent.json'):
+    retry = []
+    for intent in sorted((root/'batches').glob('*/upload-intent.json')):
         receipt=intent.with_name('upload-receipt.json')
         if not receipt.exists() and not receipt.is_symlink() and retryable_intent(intent):
+            retry.append(intent.parent)
             continue
         files=load_state(intent.with_name('manifest.json')).get('files',[])
         value=load_state(receipt)
@@ -836,6 +860,10 @@ def check_prior_batches(root):
             continue
         if receipt.exists() and value.get('status')=='DONE':require_readback(value,files,intent.parent)
         else:raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+    if len(retry) > 1:
+        # Old versions may already have forked retries. Don't guess the remaining budget.
+        raise ValueError('MULTIPLE_RETRYABLE_BATCHES_REVIEW_REQUIRED')
+    return retry[0] if retry else None
 
 
 def upload(root, batch, paths=None):
@@ -849,7 +877,6 @@ def upload(root, batch, paths=None):
     if (intent.exists() or intent.is_symlink()) and not receipt.exists():
         retry = not receipt.is_symlink() and retryable_intent(intent)
         if not retry:raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
-        check_prior_batches(root)
     if receipt.exists():
         files=load_state(batch/'manifest.json').get('files',[])
         if not validate_upload(value,files):
@@ -859,6 +886,9 @@ def upload(root, batch, paths=None):
             require_readback(value,files,batch)
         acknowledge_upload(root,files,value)
         return value
+    prior = check_prior_batches(root)
+    if prior is not None and prior.resolve() != batch.resolve():
+        raise ValueError('RETRY_EXISTING_BATCH_REQUIRED: '+str(prior))
     pending = pending_uploads(root)['pending']
     files = load_state(batch/'manifest.json')['files'] if retry else list(pending.values())
     if retry and any(pending.get(row['relative_path']) != row for row in files):
@@ -934,6 +964,15 @@ def upload_with_report(root, batch, report, paths):
         save(batch/'report.json',report)
 
 
+def resume_scheduled_upload(root, paths=None):
+    """Check every prior intent before collection. Resume only the pinned batch."""
+    batch = check_prior_batches(root)
+    if batch is None:
+        return None
+    report = load_state(batch/'report.json') or load_state(batch/'collection.json')
+    return {'batch': str(batch), 'upload': upload_with_report(root, batch, report, paths)}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
@@ -948,7 +987,10 @@ def main():
     parser.add_argument('--upload',action='store_true')
     parser.add_argument('--upload-batch',type=Path,help='Readback/reuse an existing prepared batch; never refetch')
     args=parser.parse_args()
-    if not socket.gethostname().split('.')[0]=='jcv-code-dev':parser.error('DEVELOPMENT_HOST_REQUIRED')
+    try:require_development_host()
+    except ValueError as error:parser.error(str(error))
+    if args.upload or args.upload_batch:
+        require_upload_cutover(args.root.absolute())
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     now=dt.datetime.now(TAIPEI)
     with (root/'mirror.lock').open('a') as lock:
@@ -962,9 +1004,14 @@ def main():
         paths=workspace_paths(args.content_root)
         if args.upload_batch:
             batch=args.upload_batch.resolve()
+            if batch.parent != root/'batches' or not batch.is_dir():
+                parser.error('--upload-batch must name an existing batch under --root')
             report=load_state(batch/'report.json') or load_state(batch/'collection.json')
             print(json.dumps(upload_with_report(root,batch,report,paths),ensure_ascii=False));return
-        if args.upload:check_prior_batches(root)
+        if args.upload:
+            resumed = resume_scheduled_upload(root, paths)
+            if resumed is not None:
+                print(json.dumps(resumed, ensure_ascii=False));return
         if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
         episode_gap=None;episode_source=None;episode_audit={}
         try:

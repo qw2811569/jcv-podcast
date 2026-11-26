@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 FILES = ('podcast/tools/weekly-market-materials.py',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py',
@@ -59,12 +60,23 @@ def prepare(repository, commit, releases, unit_output, workspace_root):
 
 
 def main():
+    sys.dont_write_bytecode = True
+    import mirror_weekly_macos as mac
     p=argparse.ArgumentParser(description=__doc__)
+    mac.add_args(p)
     p.add_argument('--workspace-root',type=Path,required=True,help='Explicit workspace resolved by existing workspace config; never infer from pin')
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
-    p.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/weekly-market/releases')
-    p.add_argument('--unit-output',type=Path,required=True)
-    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.workspace_root)))
+    p.add_argument('--releases-root',type=Path)
+    p.add_argument('--unit-output',type=Path)
+    a=p.parse_args()
+    if a.platform=='macos':
+        result=mac.prepare('weekly-market',FILES,a)
+        if a.dry_run:print(result['plist'],end='');return
+    else:
+        if a.dry_run or not a.unit_output:p.error('systemd requires --unit-output; no --dry-run')
+        result=prepare(a.repository,a.commit,a.releases_root or Path.home()/'.local/share/jcv-podcast/weekly-market/releases',
+                       a.unit_output,a.workspace_root)
+    print(json.dumps(result))
 
 
 if __name__=='__main__':main()

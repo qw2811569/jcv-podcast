@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Offline positive/negative fixtures for G6; never reaches external services."""
 import importlib.util
+import hashlib
 import io
 import json
+import plistlib
+import shutil
 from pathlib import Path
 import tempfile
 import subprocess
@@ -207,7 +210,7 @@ class WeeklyFixtures(unittest.TestCase):
             with self.subTest(recover=recover),tempfile.TemporaryDirectory() as tmp:
                 args=['weekly-market-materials.py','--root',tmp,'--date','2026-11-02']
                 if recover:args.append('--supersede-final')
-                with patch('sys.argv',args),patch.object(w.socket,'gethostname',return_value='jcv-code-dev'),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
+                with patch('sys.argv',args),patch.object(w.mirror,'require_development_host'),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
                     self.assertEqual(w.main(),0)
                     self.assertEqual(collect.call_args.kwargs['supersede_final'],recover)
     def test_weekly_cutoff_pending_before_terminal_at_and_after(self):
@@ -228,7 +231,7 @@ class WeeklyFixtures(unittest.TestCase):
                 class Clock(m.dt.datetime):
                     @classmethod
                     def now(cls,tz=None):return now
-                with patch('sys.argv',['weekly-market-materials.py','--root',tmp]),patch.object(w.socket,'gethostname',return_value='jcv-code-dev'),patch.object(w.dt,'datetime',Clock),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
+                with patch('sys.argv',['weekly-market-materials.py','--root',tmp]),patch.object(w.mirror,'require_development_host'),patch.object(w.dt,'datetime',Clock),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
                     self.assertEqual(w.main(),0);self.assertEqual(collect.called,expected)
     def test_shared_endpoint_spec_matches_both_consumers(self):
         specs={name:url for name,url,form in m.source_specs('2026-11-02')}
@@ -236,7 +239,7 @@ class WeeklyFixtures(unittest.TestCase):
         self.assertEqual(specs['T86'],m.BASE+'fund/T86?date=20261102&selectType=ALLBUT0999&response=json')
     def test_upload_uses_shared_prior_gate_once_before_collect(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with patch('sys.argv',['weekly-market-materials.py','--root',tmp,'--date','2026-10-30','--upload']), patch.object(w.socket,'gethostname',return_value='jcv-code-dev'), patch.object(w.mirror,'check_prior_batches',side_effect=ValueError('SHARED_GATE_BLOCKED')) as gate, patch.object(w,'collect') as collect:
+            with patch('sys.argv',['weekly-market-materials.py','--root',tmp,'--date','2026-10-30','--upload']), patch.object(w.mirror,'require_development_host'), patch.object(w.mirror,'require_upload_cutover'), patch.object(w.mirror,'check_prior_batches',side_effect=ValueError('SHARED_GATE_BLOCKED')) as gate, patch.object(w,'collect') as collect:
                 with self.assertRaisesRegex(ValueError,'SHARED_GATE_BLOCKED'):w.main()
                 gate.assert_called_once_with(Path(tmp).resolve());collect.assert_not_called()
     def test_empty_universe_cannot_be_success(self):
@@ -256,7 +259,7 @@ class WeeklyFixtures(unittest.TestCase):
             root=Path(tmp)
             with (root/'mirror.lock').open('a') as lock:
                 w.fcntl.flock(lock,w.fcntl.LOCK_EX|w.fcntl.LOCK_NB)
-                with patch('sys.argv',['weekly-market-materials.py','--root',str(root),'--date','2026-10-30']), patch.object(w.socket,'gethostname',return_value='jcv-code-dev'), patch('sys.stdout',new_callable=io.StringIO) as output:
+                with patch('sys.argv',['weekly-market-materials.py','--root',str(root),'--date','2026-10-30']), patch.object(w.mirror,'require_development_host'), patch('sys.stdout',new_callable=io.StringIO) as output:
                     self.assertEqual(w.main(),0)
                     self.assertEqual(json.loads(output.getvalue())['status'],'BUSY_SHARED_MIRROR_LOCK')
     def test_waf_is_terminal_and_honest_ua(self):
@@ -293,6 +296,92 @@ class WeeklyFixtures(unittest.TestCase):
             def fetch(self,*a,**k):raise AssertionError('HOLIDAY_REQUEST')
         result=m.collect('2026-10-25','2026-10-25',[],Deny(),sources={'MI_INDEX','T86'})
         self.assertEqual(result['days'][0]['error'],'NON_TRADING_DAY')
+
+
+class MacMigration(unittest.TestCase):
+    def test_host_uses_jp90_check_and_preserves_linux_gate(self):
+        uid = '6ded3181-eeea-4c25-b228-759662646489'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(w.mirror.platform,'system',return_value='Darwin'), \
+             patch.object(Path,'home',return_value=Path(tmp)):
+            config=Path(tmp)/'.config/jcv-podcast/dev-hosts.json';config.parent.mkdir(parents=True)
+            def host(*args,**kwargs):
+                if args[0][0]=='/bin/ls':return '-rw------- 1 fixture\n'
+                return f'"IOPlatformUUID" = "{uid}"\n'
+            with patch('subprocess.check_output',side_effect=host), patch.object(w.mirror.socket,'gethostname',return_value='jcv-code-dev'):
+                with self.assertRaisesRegex(ValueError,'allowlist missing'):w.mirror.require_development_host()
+                config.write_text(json.dumps({'mac_io_platform_uuids':[]}));config.chmod(0o600)
+                with self.assertRaisesRegex(ValueError,'not listed'):w.mirror.require_development_host()
+                config.write_text(json.dumps({'mac_io_platform_uuids':[uid]}));config.chmod(0o644)
+                with self.assertRaisesRegex(ValueError,'0600'):w.mirror.require_development_host()
+                config.chmod(0o600);w.mirror.require_development_host()
+            with patch('subprocess.check_output',return_value='-rw-------+ 1 fixture\n'):
+                with self.assertRaisesRegex(ValueError,'ACL'):w.mirror.require_development_host()
+        with patch.object(w.mirror.platform,'system',return_value='Linux'):
+            with patch.object(w.mirror.socket,'gethostname',return_value='jcv-code-dev.internal'):w.mirror.require_development_host()
+            with patch.object(w.mirror.socket,'gethostname',return_value='production'):
+                with self.assertRaisesRegex(ValueError,'DEVELOPMENT_HOST_REQUIRED'):w.mirror.require_development_host()
+
+    def test_plists_exact_minutes_and_verified_wrapper(self):
+        mac=load('mac',ROOT/'deploy/mirror_weekly_macos.py')
+        with tempfile.TemporaryDirectory() as d:
+            dest=Path(d);payload=b'test pinned payload';(dest/'payload').write_bytes(payload)
+            sums=(hashlib.sha256(payload).hexdigest()+'  payload\n').encode();(dest/'SHA256SUMS').write_bytes(sums)
+            blobs={p:(ROOT/p).read_bytes() for p in (mac.JP90_WRAPPER,mac.ENTRY)}
+            for job,hours,minutes in [('blocked-data-mirror',range(8,24),(10,40)),('weekly-market',range(18,21),(20,50))]:
+                plist=plistlib.loads(mac.agent(job,dest,hashlib.sha256(sums).hexdigest(),blobs,dest,Path('/usr/bin/python3'),
+                                              '/usr/bin',dest,dest/'unused',dest/'runs',dest/'content').encode())
+                self.assertEqual(plist['StartCalendarInterval'],[{'Weekday':d,'Hour':h,'Minute':m} for d in range(1,6) for h in hours for m in minutes])
+                self.assertEqual(set(plist['EnvironmentVariables']),set(mac.ENV_KEYS))
+                self.assertEqual(plist['Umask'],0o077);self.assertNotIn('RunAtLoad',plist)
+                program=plist['ProgramArguments'];self.assertEqual(program[1:3],['-I','-c'])
+                self.assertEqual(json.loads(program[-1])[1:4],['--root',str(dest/'.local/state/jcv-podcast/blocked-data-mirror'),'--upload'])
+                wrapper={'__name__':'fixture'};exec(program[3],wrapper)
+                self.assertEqual(wrapper['MAX_SECONDS'],5700)
+                for h,m,expected in [(hours[0],minutes[0],True),(hours[0],minutes[0]+1,False)]:
+                    clock=w.dt.datetime(2026,11,2,h,m,tzinfo=w.market.TAIPEI)
+                    self.assertEqual(wrapper['on_schedule'](clock),expected)
+                    self.assertFalse(wrapper['on_schedule'](clock+w.dt.timedelta(days=5)))
+                wrapper['verify_release'](dest,program[-2]);(dest/'payload').write_bytes(b'drift')
+                with self.assertRaisesRegex(ValueError,'RELEASE_FILE_MISMATCH'):wrapper['verify_release'](dest,program[-2])
+                (dest/'payload').write_bytes(payload)
+
+    def test_cutover_preserves_unknown_and_rejects_partial_copy(self):
+        mac=load('mac',ROOT/'deploy/mirror_weekly_macos.py')
+        c=load('cutover',ROOT/'podcast/tools/lib/mirror_cutover.py')
+        with tempfile.TemporaryDirectory() as d:
+            temp=Path(d);old=temp/'old';new=temp/'new';batch=old/'batches'/c.BATCH
+            bytes_=b'original';sha=hashlib.sha256(bytes_).hexdigest()
+            w.mirror.save(batch/'manifest.json',{'files':[{'relative_path':'a.json','bytes':len(bytes_),'sha256':sha}]})
+            w.mirror.save(batch/'upload-intent.json',{'manifest_sha256':c.sha(batch/'manifest.json')})
+            w.mirror.save(old/'state/ledger.json',{'keep':'original ledger'})
+            (old/'data-cache').mkdir();(old/'data-cache/a.json').write_bytes(bytes_)
+            shutil.copytree(old,new);(new/'state/ledger.json').write_text('changed')
+            with self.assertRaisesRegex(ValueError,'COPY_MISMATCH'):mac.prepare_state(new,old,'a'*40,c)
+            self.assertFalse((new/'cutover.json').exists())
+            shutil.copyfile(old/'state/ledger.json',new/'state/ledger.json')
+            mac.prepare_state(new,old,'a'*40,c);saved=c.verify_marker(new)
+            mac.prepare_state(new,old,'b'*40,c);self.assertEqual(c.verify_marker(new),saved)
+            self.assertEqual(c.evidence(new),c.evidence(old));self.assertFalse((old/'cutover.json').exists())
+            with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):w.mirror.check_prior_batches(new)
+            (new/'data-cache/a.json').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'ORIGINAL_MISMATCH'):c.verify_marker(new)
+
+    def test_readonly_report_requires_raw_bytes_and_exact_scope(self):
+        r=load('report',ROOT/'podcast/tools/report-mirror-drive-readback.py')
+        raw=b'raw';sha=hashlib.sha256(raw).hexdigest()
+        source={'relative_path':'twse/test.json','bytes':len(raw),'sha256':sha,'mime':'application/json'}
+        class Drive:
+            def listing(self,ident):return {'files':[{'id':'twse','name':'twse'}] if ident==r.mirror.CACHE_ID else [{'id':'one','name':'test.json'}]}
+            def metadata(self,ident):
+                if ident=='twse':return {'id':ident,'title':ident,'parent_ids':[r.mirror.CACHE_ID],'mime_type':r.FOLDER}
+                return {'id':ident,'name':'test.json','parent_ids':['twse'],'mime_type':'application/json','size':'3'}
+            def raw(self,_):return raw
+        drive=Drive()
+        self.assertEqual(r.compare(drive,[source])['verified_files'],1)
+        with patch.object(drive,'raw',side_effect=ValueError('RAW_BYTES_MISSING_OR_LIMIT')):
+            self.assertEqual(r.compare(drive,[source])['readback_basis'],'KEEP_UNKNOWN')
+        with patch.object(drive,'raw',return_value=b'bad'):
+            self.assertEqual(r.compare(drive,[source])['verified_files'],0)
 
 
 if __name__=='__main__':unittest.main()

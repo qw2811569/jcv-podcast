@@ -662,10 +662,22 @@ class Fixtures(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
                     else:
                         self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
-                        mirror.check_prior_batches(root)
-                        self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
-                        self.assertEqual(len(list(batch.glob('upload-attempt-*'))),2)
-                        with self.assertRaisesRegex(ValueError,'BATCH_UPLOAD_ATTEMPT_LIMIT'):mirror.upload(root,batch)
+                        self.assertEqual(mirror.check_prior_batches(root),batch)
+                        fresh=root/'batches/fresh';fresh.mkdir()
+                        with self.assertRaisesRegex(ValueError,'RETRY_EXISTING_BATCH_REQUIRED'):
+                            mirror.upload(root,fresh)
+                        (cache/'later.pdf').write_bytes(b'%PDF-later')
+                        with patch('sys.argv',['mirror','--root',str(root),'--content-root',str(root),'--upload']), \
+                             patch.object(mirror,'require_development_host'), patch.object(mirror,'require_upload_cutover'), \
+                             patch.object(mirror,'collect') as collect, patch('builtins.print'):
+                            mirror.main()
+                            self.assertEqual(mirror.load_state(batch/'upload-intent.json')['attempt_count'],2)
+                            self.assertEqual(len(mirror.load_state(batch/'manifest.json')['files']),1)
+                            with self.assertRaisesRegex(ValueError,'BATCH_UPLOAD_ATTEMPT_LIMIT'):mirror.main()
+                            with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.main()
+                            collect.assert_not_called()
+                        self.assertEqual(len(list(batch.glob('upload-attempt-*'))),3)
+                        self.assertFalse((fresh/'upload-intent.json').exists())
                         self.assertEqual(mirror.load_state(batch/'upload-intent.json')['attempt_count'],3)
                         with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.check_prior_batches(root)
                         with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
@@ -848,10 +860,14 @@ class Fixtures(unittest.TestCase):
             host=Path(d);content=host/'podcast';content.mkdir()
             with self.assertRaises(subprocess.CalledProcessError):self.resolve_workspace(content)
             (host/'.podcast-local.json').write_text(json.dumps({'workspaceRoot':str(host/'configured')}))
-            paths=self.resolve_workspace(content)
+            with patch.object(mirror.platform,'system',return_value='Linux'):
+                paths=self.resolve_workspace(content)
             self.assertEqual(paths['launcher'],host/'configured/scripts/launch-codex.sh')
             self.assertEqual(paths['coordination'],host/'configured/.tmp/session-coordination.md')
             self.assertEqual(paths['tracking'],host/'configured/docs/podcast/tracking-universe.md')
+            with patch.object(mirror.platform,'system',return_value='Darwin'), patch.object(Path,'home',return_value=host):
+                self.assertEqual(self.resolve_workspace(content)['coordination'],
+                                 host/'.local/state/jcv-podcast/blocked-data-mirror/logs/session-coordination.md')
             with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT=str(host/'override')):
                 self.assertEqual(self.resolve_workspace(content)['launcher'],host/'override/scripts/launch-codex.sh')
             with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT='relative'):

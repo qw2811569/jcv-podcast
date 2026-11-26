@@ -120,3 +120,31 @@ prepare只產pin（檔案以 `FILES` 為準）與unit候選，不啟動。核ser
 MI_MARGN／TPEx融資18:10起有界退避至23:40；最後一分鐘容許正常timer秒數誤差，日期／有限非負餘額驗證不放寬。TWSE只驗唯一信用交易統計表，明細表重複欄名不做dict折疊；官方原bytes留存。重試中的pending失敗只記本機state/failures/與state，不寫data-cache、不產attempt meta；沒有其他新檔就不啟動launcher。到期final_failure才沿既有final_failure()寫一份data-cache/<市場>/<原檔名>.meta.json，每日每市場最多一份，只含缺件與前次錯誤（bytes／sha256=null），不傳失敗raw、不交WAKE；已交付就不重傳。上一交易日漏跑結案仍保留原有.deadline.meta.json。成功後停止重抓。同日第二批snapshot未產生時，mirror可保留同slot首批，直到下一自然slot；不借用其他集或舊slot。
 
 通過日期／餘額驗證的融資原bytes與sidecar併入mirror batch，沿現有upload()的launcher＋Drive Apps raw工具送至data-cache/twse/、data-cache/tpex/，逐檔讀回核SHA／bytes／parent／MIME。report.margin_upload具名列DONE／FAILED／NO_NEW_FILES；失敗仍保存report與intent，不以其他原來源的DONE代融資送達、不盲目重送。已驗成功的同份檔案不重傳，沒有新檔不啟動launcher。候選timer只改分支到23:40，未安裝；待既有驗收與部署授權。
+# mac-mini 接線（JP-91）
+
+Linux 原 systemd 介面不變。Mac 兩支均用 JP-90 的 `~/.config/jcv-podcast/dev-hosts.json`：本人擁有的 0600 普通檔、不接受連結或 ACL，`mac_io_platform_uuids` 要列本機 IOPlatformUUID。Linux 仍限定 `jcv-code-dev`。Mac 的工作區經 `--workspace-root` 指定，只讀 P1；feed runs、episode snapshot cache、協調 log 與共用 state 預設由 HOME 推導，不寫 P1 的 `.tmp`。
+
+同一個 `mirror.lock` 涵蓋整個收集／上傳，兩支都用 Python `fcntl.flock`，不依賴外部 `flock`。任一支遇可重試的舊批次，當輪僅續跑該批，不新收集；同批跨輪最多啟動三次。多個舊 `RETRYABLE`、原件改變或結果未知都停查，不重置次數。
+
+從乾淨工作樹，以完整 commit SHA 乾跑（不建立安裝檔、不啟動工作）：
+
+```sh
+for job in blocked-data-mirror weekly-market; do
+  /opt/homebrew/bin/python3 -B "deploy/prepare-$job.py" --platform macos --dry-run \
+    --repository "$PWD" --commit "$(git rev-parse HEAD)" \
+    --workspace-root /Volumes/JCV-Projects/app/portfolio-dashboard
+done
+```
+
+鏡像週一至五 08:10–23:40 每半小時；週榜週一至五 18:20–20:50 每半小時。主機時區須為 Asia/Taipei（launchd 依主機時區排程）；JP-90 wrapper 驗 `SHA256SUMS`，只允許在 Taipei 排定分鐘內開始，醒來錯過的時段不補跑。若醒來正好是另一個排定分鐘，最多執行當前排程。每次總時限 5700 秒，包含驗檔。兩支各自寫共用 state 下的 `logs/`，只傳明列的 runtime 環境與 wrapper 的程序追蹤識別。準備器不執行 `launchctl`。
+
+## 舊 state 與唯讀核對
+
+```sh
+umask 077
+/opt/homebrew/bin/python3 -B podcast/tools/report-mirror-drive-readback.py > /path/to/review/mirror-readback.json
+```
+
+報告以備份中的 11/23 18:20 批次 manifest 為準，保留全部原件與 sidecar；唯讀列出 `data-cache` 並依層比對目錄、檔名（含 SHA 版本名）、大小、MIME、可得的 SHA 和原始 bytes。只有符合既有 `validate_upload` 的完整讀回才列為可交主控審查的依據；名稱及大小相同、列舉不全、缺檔、SHA 不明都不能解除。工具只印報告，永不產上傳收據、改 state 或寫 Drive。傳輸有原始檔大小上限，大檔可能需另行獨立唯讀取證。
+
+主控先確認共用環境資料、舊機停寫，且沒有另一組 writer。保留備份，將其 `state/`、`batches/`、`data-cache/` 原樣複製到 `~/.local/state/jcv-podcast/blocked-data-mirror/`，不得覆蓋已有不同的 state。準備器首安驗證整份複本及未知批次的 manifest、intent 與每項 SHA，才寫共用 `cutover.json`，原備份不動。兩支都要先看同一份 marker。**先不要載入排程**：舊 intent 仍在，`--upload` 會停。若主控日後取得全批逐項 Drive 原始 bytes 與 metadata，依既有 `--upload-batch` 的精確收據認領規則處理 Mac 複本；只有經主控明確核對與批准才處理，不能刪 intent、把未找到視為從未寫入，或重傳碰碰運氣。
