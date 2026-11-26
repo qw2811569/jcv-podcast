@@ -835,7 +835,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
-      "sha256": "633d687c99b7b63460d26b50bf72e466e7ca5fc8b92e9b0690e74a17bb74bcbe"
+      "sha256": "3eee01b323cbe368c8fa1b85161ff9904c539bc95a1a45778b66023f8ff653e7"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
