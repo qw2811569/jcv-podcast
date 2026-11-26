@@ -9,19 +9,32 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
-ATTEMPT = 'jp58-d561f472-v7'
+ATTEMPT = 'p3-d5ab45ea-v9'
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
-TARGET = 'd561f472fe049b7b918fdd888c7bd19e2088a7dc'
-TARGET_MANIFEST = '07a28ae3ec3b27efe7ff141d637ff2181171ce2b84aac8711790e7788e033c0d'
-# Exact entry counts per sealed manifest (BASE 465, TARGET 470); archive = TARGET files + manifest.
-MANIFEST_COUNTS = {BASE_MANIFEST:465, TARGET_MANIFEST:470}
-ARCHIVE_ENTRIES = 471
-# JP-59: the only paths this package may create. Exactly TARGET manifest minus BASE manifest; sealed.
-NEW_FILES = ('deploy/postrecord-drive.example.json','deploy/systemd-user-formal/jcv-podcast-transcript-drive.service',
-             'deploy/systemd-user-formal/jcv-podcast-transcript-drive.timer','podcast/tools/lib/transcript-drive-adapter.py',
-             'podcast/tools/run-postrecord-drive.py')
+TARGET = 'd5ab45ea8280430b82a1ec21a46dd3c47f4efa84'
+TARGET_MANIFEST = 'd213fca796c535ad63165bbb61fbde321b4ca5c100a9a17606015a327c1718fe'
+# Exact entry counts per sealed manifest (BASE 465, TARGET 479); archive = TARGET files + manifest.
+MANIFEST_COUNTS = {BASE_MANIFEST:465, TARGET_MANIFEST:479}
+ARCHIVE_ENTRIES = 480
+# Exactly TARGET manifest minus BASE manifest; sealed.
+NEW_FILES = (
+    'deploy/postrecord-drive.example.json',
+    'deploy/systemd-user-formal/jcv-podcast-transcript-drive.service',
+    'deploy/systemd-user-formal/jcv-podcast-transcript-drive.timer',
+    'deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service',
+    'deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer',
+    'podcast/tools/lib/feed-status.py',
+    'podcast/tools/lib/transcript-drive-adapter.py',
+    'podcast/tools/lib/twse-holiday-calendar.mjs',
+    'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
+    'podcast/tools/prepare-tuesday-scorecard.mjs',
+    'podcast/tools/run-postrecord-drive.py',
+    'podcast/tools/run-tuesday-scorecard-notion.py',
+    'podcast/tools/run-tuesday-scorecard-tick.py',
+    'podcast/tools/sync-tuesday-scorecard-notion.mjs',
+)
 IDENTITY = {'instance/name':'jcv-dev','instance/id':'6713727124463636319','project/project-id':'jcv-dev-joyce-20260605'}
 LANES = ['recording-preflight','postclose','release','biaotai-preview','mainline-deadline']
 PINS = ['PODCAST_VM_MANIFEST_SHA256','PODCAST_VM_CONFIG_SHA256']
