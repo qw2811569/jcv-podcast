@@ -16,7 +16,7 @@ class WaitTest(unittest.TestCase):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);calls=[]
                 result=('{status:null,signal:"SIGTERM",error:Object.assign(new Error('+json.dumps(message)+'),{code:"ETIMEDOUT"})}'
-                        if kind=='timeout' else '{status:1,stderr:'+json.dumps(message)+'}')
+                        if kind=='timeout' else '{status:1,stderr:'+json.dumps(message + ' https://demo:fixture-pass@bridge.invalid Bearer fixture-token')+'}')
                 code=f'''import {{collectFormal}} from {json.dumps(reader)};
 try {{collectFormal({{bridgeExec:'offline',target:process.argv[1],request:{{slot:'wed',air_date:'2026-11-18'}},run:()=>({result})}})}}
 catch(error) {{console.error(error.message);process.exitCode=1}}'''
@@ -32,6 +32,8 @@ catch(error) {{console.error(error.message);process.exitCode=1}}'''
                     execute()
                 rows=json.loads((root/'state/inbox/feed-status.json').read_text())['attempts']
                 self.assertIn(message,rows[-1]['error'])
+                self.assertNotIn('fixture-pass', rows[-1]['error'])
+                self.assertNotIn('fixture-token', rows[-1]['error'])
                 self.assertFalse(rows[-1]['unknown_write'])
                 self.assertEqual(len(calls),1)
                 with self.assertRaisesRegex(SystemExit,'READINESS_SLOT_ALREADY_STOPPED'): execute()

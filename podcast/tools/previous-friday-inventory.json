@@ -401,6 +401,7 @@
     "tools/lib/card-font-paths.mjs",
     "tools/lib/card-output-applicability.mjs",
     "tools/lib/card-qa-base.mjs",
+    "tools/lib/codex_refusal.py",
     "tools/lib/card-role-projection.mjs",
     "tools/lib/correction-display-decisions.mjs",
     "tools/lib/cowork-editorial-review.mjs",

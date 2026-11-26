@@ -3,6 +3,15 @@ import json
 import re
 
 
+def failed_before_upload(returncode, receipt, last_message, raw):
+    # Codex 0.172.0 pre-creates the -o file, before it even opens the turn.
+    if returncode <= 0 or receipt.exists() or receipt.is_symlink() or last_message.is_symlink():
+        return None
+    if last_message.exists() and (not last_message.is_file() or last_message.stat().st_size):
+        return None
+    return pre_execution_refusal(raw)
+
+
 def pre_execution_refusal(raw):
     def reason(message):
         if not isinstance(message, str):

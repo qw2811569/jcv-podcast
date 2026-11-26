@@ -68,6 +68,17 @@ test('JP54 Bridge diagnostic size is bounded and cannot create an upstream retry
     assert.equal(failure.transient_source_drift, null)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
+test('JP90 Bridge error artifacts redact URL credentials and tokens before writing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-redact-'))
+  try {
+    const target = path.join(dir, 'snapshot.json')
+    const stderr = 'https://fake-user:fake-password@bridge.invalid/?access_token=fake-query Authorization: Bearer fake-bearer sk-fake_fixture_secret'
+    assert.throws(() => collectFormal({bridgeExec:'offline', target, request:{}, run:() => ({ status: 1, stderr })}), /BRIDGE_TRANSPORT_FAILED/u)
+    const diagnostic = fs.readFileSync(path.join(dir, 'snapshot-plan-bridge-error.txt'), 'utf8')
+    assert.match(diagnostic, /REDACTED/u)
+    assert.doesNotMatch(diagnostic, /fake-user|fake-password|fake-query|fake-bearer|fake_fixture_secret/u)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
 for (const relative of ['./lib/drive-session/formal-reader.test.py', './drive-native-adapter.test.py']) {
   test(`Python feed regressions: ${relative}`, () => {
     const result = spawnSync('python3', [fileURLToPath(new URL(relative, import.meta.url))], {

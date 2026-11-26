@@ -2,7 +2,7 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, hashlib, json, os, plistlib, posixpath, re, runpy, subprocess, tempfile
+import argparse, ast, datetime, hashlib, json, os, plistlib, posixpath, re, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
@@ -25,6 +25,8 @@ FILES = (
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
 )
+MAC_WRAPPER = 'deploy/drive-feed-launchd-wrapper.py'
+CUTOVER_SOURCE = 'jcv-code-dev 已停機；舊 state 備份在 /Volumes/JCV-Projects/jcv-code-dev/local/state/jcv-podcast/drive-feed，不搬'
 
 def materialize(repository, release_sha, releases_root, unit_output, *, mac=None, dry_run=False):
     if not re.fullmatch('[0-9a-f]{40}', release_sha): raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
@@ -35,8 +37,10 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
         return subprocess.check_output(['git','--no-replace-objects','-C',str(repository),*args],stderr=subprocess.DEVNULL,
             env={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'})
     if git('rev-parse',release_sha+'^{commit}').decode().strip()!=release_sha: raise ValueError('RELEASE_COMMIT_REQUIRED')
+    if mac and git('status', '--porcelain=v1', '--untracked-files=all'):
+        raise ValueError('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE')
     blobs={}
-    for rel in FILES:
+    for rel in (*FILES, *((MAC_WRAPPER,) if mac else ())):
         mode=git('ls-tree',release_sha,'--',rel).decode().split(' ',1)[0]
         if mode not in ('100644','100755'):raise ValueError('RELEASE_FILE_MISSING_OR_UNSAFE: '+rel)
         blobs[rel]=git('show',release_sha+':'+rel)
@@ -72,7 +76,7 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
               'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
     if mac:
         name = 'jcv-podcast-drive-feed.plist'
-        candidates = {name: launch_agent(destination, digest(sums), **mac)}
+        candidates = {name: launch_agent(destination, digest(sums), blobs[MAC_WRAPPER].decode(), **mac)}
     else:
         candidates = {name: blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination))
                       .replace('@SOURCE_SUMS_SHA256@',digest(sums))
@@ -95,26 +99,44 @@ def materialize(repository, release_sha, releases_root, unit_output, *, mac=None
     # Never overwrite either an old unit candidate or an installed unit.
     unit_output.mkdir(parents=True,exist_ok=True)
     if mac:
-        state = mac['home'] / '.local/state/jcv-podcast/drive-feed'
-        if any(p.is_symlink() for p in (state/'logs', *(state/'logs').parents, state/'logs/stdout.log', state/'logs/stderr.log')):
-            raise ValueError('UNSAFE_LOG_PATH')
-        (state/'logs').mkdir(parents=True, exist_ok=True, mode=0o700)
+        prepare_mac_state(mac['home'], release_sha)
     for name, raw in candidates.items():
         target=unit_output/name
         with target.open('x') as output:output.write(raw)
     return result
 
 
-def launch_agent(destination, sums_sha, *, home, python, runtime_path, workspace, env_file):
+def prepare_mac_state(home, release_sha):
+    state = home / '.local/state/jcv-podcast/drive-feed'
+    marker = state/'cutover.json'
+    if any(p.is_symlink() for p in (*state.parents, state, marker, state/'state', state/'runs',
+                                    state/'logs', state/'logs/stdout.log', state/'logs/stderr.log')):
+        raise ValueError('UNSAFE_MAC_STATE_PATH')
+    if not marker.exists() and any(p.exists() for p in (state/'state', state/'runs')):
+        raise ValueError('EXISTING_MAC_STATE_REQUIRES_CUTOVER_REVIEW')
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if not marker.exists():
+        with marker.open('x') as output:
+            json.dump({'schema': 'drive-feed-cutover/v1', 'time_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                       'release_sha': release_sha, 'source': CUTOVER_SOURCE, 'old_state_copied': False}, output, ensure_ascii=False)
+    elif json.loads(marker.read_bytes()).get('schema') != 'drive-feed-cutover/v1':
+        raise ValueError('MAC_CUTOVER_MARKER_INVALID')
+    for name in ('state', 'runs', 'logs'):
+        (state/name).mkdir(exist_ok=True, mode=0o700)
+
+
+def launch_agent(destination, sums_sha, wrapper, *, home, python, runtime_path, workspace, env_file):
     if any(not p.is_absolute() for p in (home, python, workspace, env_file)) \
             or any(not Path(part).is_absolute() for part in runtime_path.split(':')):
         raise ValueError('ABSOLUTE_MAC_RUNTIME_PATHS_REQUIRED')
-    wrapper = Path(__file__).with_name('drive-feed-launchd-wrapper.py')
-    schedule = runpy.run_path(str(wrapper))['SCHEDULE']
+    schedule, = (ast.literal_eval(node.value) for node in ast.parse(wrapper).body if isinstance(node, ast.Assign)
+                 and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == 'SCHEDULE')
+    if schedule != ((2, 15, 35), (4, 15, 35), (4, 18, 40)):
+        raise ValueError('INVALID_MAC_SCHEDULE')
     state = home / '.local/state/jcv-podcast/drive-feed'
     return plistlib.dumps({
         'Label': 'jcv-podcast-drive-feed',
-        'ProgramArguments': [str(python), '-I', '-c', wrapper.read_text(), str(destination), sums_sha, str(state)],
+        'ProgramArguments': [str(python), '-I', '-c', wrapper, str(destination), sums_sha, str(state)],
         'StartCalendarInterval': [{'Weekday': (day + 1) % 7, 'Hour': hour, 'Minute': minute}
                                   for day, hour, minute in schedule],
         'EnvironmentVariables': {'HOME': str(home), 'TZ': 'Asia/Taipei', 'PATH': runtime_path,

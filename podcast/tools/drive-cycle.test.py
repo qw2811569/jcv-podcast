@@ -14,9 +14,12 @@ spec.loader.exec_module(m)
 
 class DevelopmentHost(unittest.TestCase):
     def test_mac_requires_owned_private_allowlist_with_matching_uuid(self):
+        def output(command, **kwargs):
+            if command[0] == '/bin/ls': return '-rw------- 1 user staff 99 dev-hosts.json\n'
+            return '  "IOPlatformUUID" = "35416675-1234-4567-89AB-123456789ABC"'
         with tempfile.TemporaryDirectory() as tmp, patch.object(m.Path, 'home', return_value=Path(tmp)), \
                 patch.object(m.platform, 'system', return_value='Darwin'), \
-                patch.object(m.subprocess, 'check_output', return_value='  "IOPlatformUUID" = "35416675-1234-4567-89AB-123456789ABC"'):
+                patch.object(m.subprocess, 'check_output', side_effect=output):
             config = Path(tmp)/'.config/jcv-podcast/dev-hosts.json'
             config.parent.mkdir(parents=True)
             with self.assertRaisesRegex(ValueError, 'allowlist missing'):
@@ -27,6 +30,9 @@ class DevelopmentHost(unittest.TestCase):
                 m.require_development_host()
             config.write_text('{"mac_io_platform_uuids": ["35416675-1234-4567-89ab-123456789abc"]}')
             m.require_development_host()
+            with patch.object(m.subprocess, 'check_output', return_value='-rw-------+ 1 user staff file\n 0: user:extra allow write\n'):
+                with self.assertRaisesRegex(ValueError, 'ACL'):
+                    m.require_development_host()
             config.chmod(0o644)
             with self.assertRaisesRegex(ValueError, 'DEV_HOST_ALLOWLIST_UNSAFE'):
                 m.require_development_host()
@@ -54,15 +60,19 @@ class DevelopmentHost(unittest.TestCase):
     def test_usage_limit_only_retries_without_any_item_or_unknown_attempt(self):
         failure = '{"type":"turn.failed","error":{"message":"You’ve hit your usage limit"}}\n'
         for prefix, expected in [('', 'RETRYABLE'), ('{"type":"item.started"}\n', 'STOPPED'), ('unstructured\n', 'STOPPED')]:
-            with self.subTest(prefix=prefix), patch.object(m, 'preflight_upload', side_effect=lambda ready: ready):
+            with self.subTest(prefix=prefix), patch.object(m, 'preflight_upload', side_effect=lambda ready: ready), tempfile.TemporaryDirectory() as d:
+                last = Path(d)/'last-message.md'; last.touch()
+                receipt = Path(d)/'upload-receipt.json'
                 def attempt(model, ready):
-                    reason = m.refusal.pre_execution_refusal(prefix + failure)
+                    reason = m.refusal.failed_before_upload(1, receipt, last, prefix + failure)
                     return ({'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0}
                             if reason else {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN'})
                 saved = m.run_preparation({'date': '2026-11-27', 'slot': 'fri', 'feed_number': 1},
                     lambda: {'status': 'READY', 'episode': 'ep76'},
                     lambda ready: m.attempt_models(ready, attempt), lambda value: value)
                 self.assertEqual(saved['status'], expected)
+                last.write_text('actual result')
+                self.assertIsNone(m.refusal.failed_before_upload(1, receipt, last, failure))
                 self.assertEqual(len(saved['upload']['model_attempts']), 3 if expected == 'RETRYABLE' else 1)
                 with tempfile.TemporaryDirectory() as tmp:
                     (Path(tmp)/'2026-11-27-fri-1.json').write_text(json.dumps(saved))

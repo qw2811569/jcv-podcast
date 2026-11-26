@@ -254,7 +254,7 @@ def attempt_models(ready, attempt, max_attempts=3, tracker=None):
             return {**result, 'model_attempts': history}
         if not proved_no_upload(result):
             break
-    retry = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'model_attempts': history}
+    retry = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD', 'model_attempts': history, 'external_mutations': 0}
     if retryable_usage_limit(retry):
         return retry
     return {'status': 'STOPPED', 'reason': 'model failed or external mutation not proven absent',
@@ -841,8 +841,10 @@ def attach_feed_status(ready, history):
     manifest = json.loads(raw)
     frozen = source.parent/'feed-status-upload.json'
     frozen.parent.mkdir(parents=True, exist_ok=True)
+    status_snapshot = json.loads(history.path.read_bytes())
+    feed_status.FeedStatus.validate(status_snapshot)
     with frozen.open('xb') as output:
-        output.write(history.path.read_bytes())
+        output.write((json.dumps(feed_status.redact_history(status_snapshot), ensure_ascii=False, indent=2)+'\n').encode())
     raw = frozen.read_bytes()
     row = {'source':'generated feed status', 'local_path':str(frozen.resolve()), 'folder_id':INBOX_FOLDER,
            'file_name':'feed-status.json', 'mime_type':'application/json', 'bytes':len(raw),
@@ -1306,6 +1308,9 @@ def require_development_host():
                 info = os.fstat(source.fileno())
                 if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
                     raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: requires an owned regular file, mode 0600')
+                listing = subprocess.check_output(['/bin/ls', '-ledb', str(config)], text=True, timeout=5, stderr=subprocess.DEVNULL)
+                if len(listing.splitlines()) != 1 or not listing.split() or '+' in listing.split()[0] or config.lstat() != info:
+                    raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: ACL or file changed')
                 raw = source.read(65537)
             values = json.loads(raw) if len(raw) <= 65536 else None
             if not isinstance(values, dict) or set(values) != {'mac_io_platform_uuids'} \
@@ -1320,7 +1325,7 @@ def require_development_host():
                 raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
         except FileNotFoundError:
             raise ValueError('DEVELOPMENT_HOST_REQUIRED: Mac allowlist missing') from None
-        except OSError:
+        except (OSError, subprocess.SubprocessError):
             raise ValueError('DEV_HOST_ALLOWLIST_UNSAFE: cannot open regular config without following links') from None
         except (json.JSONDecodeError, UnicodeError):
             raise ValueError('DEV_HOST_ALLOWLIST_INVALID') from None
@@ -1487,7 +1492,7 @@ def main(argv=None):
         if previous_manifest:
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
-        (run / 'preparation.log').write_text(result.stdout + result.stderr)
+        (run / 'preparation.log').write_text(feed_status.redact(result.stdout + result.stderr))
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
         pointer = json.loads(lines[-1]) if lines else {}
         if result.returncode != 0 or pointer.get('status') not in {'READY', 'READY_PARTIAL'}:
@@ -1564,8 +1569,8 @@ operation=update_or_create_unique、publish_last=false 的該列：完整列舉�
                     except (KeyError, ValueError, OSError, TypeError) as error:
                         return {'status': 'STOPPED', 'reason': str(error), 'receipt': str(receipt)}
                 return {'status': 'STOPPED', 'reason': 'RECEIPT_NOT_SAME_PACKET_DONE', 'error_original':output, 'receipt': str(receipt)}
-            reason = refusal.pre_execution_refusal(result.stdout)
-            if result.returncode > 0 and not receipt.is_symlink() and not (attempt_dir / 'last-message.md').exists() and reason:
+            reason = refusal.failed_before_upload(result.returncode, receipt, attempt_dir/'last-message.md', result.stdout)
+            if reason:
                 return {'status': 'CAPACITY', 'reason': reason, 'pre_execution': True, 'external_mutations': 0,
                         'model': model, 'error_original':output, 'log': str(attempt_dir / 'launcher.log')}
             return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'error_original':output, 'model': model,

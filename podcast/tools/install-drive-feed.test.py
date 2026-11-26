@@ -1,7 +1,7 @@
 """Real git-object installation and the actual rendered systemd start gates."""
 import sys
 sys.dont_write_bytecode = True
-import datetime, hashlib, json, os, plistlib, runpy, shlex, shutil, subprocess, tempfile, unittest
+import datetime, hashlib, json, os, plistlib, runpy, shlex, shutil, subprocess, tempfile, time, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-roots.mjs',
@@ -23,6 +23,46 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
+    def test_timeout_includes_work_before_feed_and_kills_detached_grandchild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'pid'
+            code = '''import os, runpy, subprocess, sys, time
+m=runpy.run_path(sys.argv[1]); started=time.monotonic()
+def work():
+    # This is earlier than exec of feed (same budget as hash verification).
+    cmd="import os, pathlib, sys, time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+    subprocess.Popen([sys.executable, '-c', cmd, sys.argv[2]], start_new_session=True)
+    time.sleep(30)
+sys.exit(m['supervise'](work, started+1))'''
+            result = subprocess.run([sys.executable, '-c', code, str(ROOT/'deploy/drive-feed-launchd-wrapper.py'),
+                                     str(path)], timeout=6, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 124, result.stderr)
+            self.assertIn('DRIVE_FEED_TIMEOUT', result.stderr)
+            pid = path.read_text()
+            for _ in range(20):
+                state = subprocess.run(['/bin/ps', '-o', 'state=', '-p', pid], capture_output=True, text=True).stdout.strip()
+                if not state or state.startswith('Z'): break
+                time.sleep(.05)
+            else:
+                self.fail('detached grandchild was not terminated')
+
+    def test_cutover_records_source_without_resetting_state(self):
+        installer = runpy.run_path(str(ROOT/'deploy/install-drive-feed.py'))
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp); path = home/'.local/state/jcv-podcast/drive-feed'
+            (path/'state').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'EXISTING_MAC_STATE_REQUIRES_CUTOVER_REVIEW'):
+                installer['prepare_mac_state'](home, 'a'*40)
+            (path/'state').rmdir()
+            installer['prepare_mac_state'](home, 'a'*40)
+            marker = path/'cutover.json'; original = marker.read_bytes()
+            self.assertFalse(json.loads(original)['old_state_copied'])
+            self.assertIn('jcv-code-dev 已停機', json.loads(original)['source'])
+            (path/'state/intent').write_text('preserve')
+            installer['prepare_mac_state'](home, 'b'*40)
+            self.assertEqual(marker.read_bytes(), original)
+            self.assertEqual((path/'state/intent').read_text(), 'preserve')
+
     def test_mac_dry_run_and_release_hash_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -34,6 +74,8 @@ class InstallTest(unittest.TestCase):
             result = subprocess.run(args, text=True, capture_output=True, check=True)
             self.assertEqual(list(base.iterdir()), [])
             agent = plistlib.loads(result.stdout.encode())
+            pinned = subprocess.check_output(['git', 'show', sha+':deploy/drive-feed-launchd-wrapper.py'], text=True, cwd=ROOT)
+            self.assertEqual(agent['ProgramArguments'][3], pinned)
             self.assertEqual(agent['StartCalendarInterval'], [{'Weekday': 3, 'Hour': 15, 'Minute': 35},
                 {'Weekday': 5, 'Hour': 15, 'Minute': 35}, {'Weekday': 5, 'Hour': 18, 'Minute': 40}])
             self.assertNotIn('RunAtLoad', agent)
@@ -75,6 +117,10 @@ class InstallTest(unittest.TestCase):
             (repo/'podcast/tools/drive-cycle.py').write_text('uncommitted drift')
             command=[sys.executable,str(ROOT/'deploy/install-drive-feed.py'),'--repository',str(repo),
                 '--platform','systemd','--release-sha',sha,'--releases-root',str(base/'releases'),'--unit-output',str(base/'units')]
+            mac_cmd = ['macos' if x == 'systemd' else x for x in command] + [
+                '--dry-run', '--workspace-root', str(base/'workspace'), '--env-file', str(base/'config-path')]
+            dirty = subprocess.run(mac_cmd, capture_output=True, text=True)
+            self.assertIn('MAC_INSTALL_REQUIRES_CLEAN_WORKTREE', dirty.stderr)
             r=subprocess.run(command,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
             pinned=base/'releases'/sha

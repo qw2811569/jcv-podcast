@@ -650,6 +650,7 @@ class Fixtures(unittest.TestCase):
                 batch=root/'batches/quota';batch.mkdir(parents=True)
                 def run(*a,**kwargs):
                     log = kwargs['stdout']
+                    Path(kwargs['env']['CODEX_LAST_MESSAGE']).touch()
                     if started: log.write('{"type":"item.started"}\n')
                     log.write('{"type":"turn.failed","error":{"message":"You\\u2019ve hit your usage limit"}}\n')
                     self.assertIn('MODEL_HANDOFF_IDENTITY_FD', kwargs['env'])
@@ -664,9 +665,11 @@ class Fixtures(unittest.TestCase):
                         mirror.check_prior_batches(root)
                         self.assertEqual(mirror.upload(root,batch)['status'],'RETRYABLE')
                         self.assertEqual(len(list(batch.glob('upload-attempt-*'))),2)
-                        (batch/'manifest.json').write_text('{}')
+                        with self.assertRaisesRegex(ValueError,'BATCH_UPLOAD_ATTEMPT_LIMIT'):mirror.upload(root,batch)
+                        self.assertEqual(mirror.load_state(batch/'upload-intent.json')['attempt_count'],3)
                         with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):mirror.check_prior_batches(root)
-                    self.assertEqual(launch.call_count,1 if started else 2)
+                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
+                    self.assertEqual(launch.call_count,1 if started else 3)
 
     def test_runtime_uploader_brief_allows_only_final_failure_sidecars(self):
         brief=(ROOT/'deploy/briefs/podcast-blocked-data-upload.md').read_text()

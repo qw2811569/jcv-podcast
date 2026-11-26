@@ -39,6 +39,7 @@ def in_collection_window(source, now):
 
 
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
+MAX_BATCH_UPLOAD_ATTEMPTS = 3
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 # OpenAPI rolls to next year every November; the website serves the same table per year.
 CALENDAR_BY_YEAR = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date={year}0101'
@@ -818,6 +819,7 @@ def retryable_intent(intent):
     value = load_state(intent)
     manifest = intent.with_name('manifest.json')
     return (value.get('status') == 'RETRYABLE' and value.get('reason') == 'USAGE_LIMIT_BEFORE_UPLOAD'
+            and type(value.get('attempt_count')) is int and 1 <= value['attempt_count'] < MAX_BATCH_UPLOAD_ATTEMPTS
             and not manifest.is_symlink() and manifest.is_file()
             and value.get('manifest_sha256') == digest(manifest.read_bytes()))
 
@@ -873,8 +875,9 @@ def upload(root, batch, paths=None):
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
     (batch/'brief.md').write_text(brief)
     attempt = Path(tempfile.mkdtemp(prefix='upload-attempt-', dir=batch))
+    count = load_state(intent)['attempt_count'] + 1 if retry else 1
     record = {'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes()),
-              'attempt': attempt.name}
+              'attempt': attempt.name, 'attempt_count': count}
     save(intent,record)
     env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO),
         MODEL_HANDOFF_IDENTITY_FD='3', MODEL_HANDOFF_EXPECTED_MODEL='gpt-6-sol',
@@ -884,9 +887,12 @@ def upload(root, batch, paths=None):
         result=subprocess.run(['/bin/bash','-c','exec 3>"$1"; exec /bin/bash "$2" --local "$3"',
             'mirror-launcher',str(attempt/'identity.json'),str(paths['launcher']),str(batch/'brief.md')],
             env=env,stdout=output,stderr=errors,timeout=5400)
-    if (result.returncode > 0 and not receipt.exists() and not receipt.is_symlink()
-            and not (attempt/'last-message.md').exists()
-            and refusal.pre_execution_refusal((attempt/'launcher.jsonl').read_bytes()) == 'USAGE_LIMIT'):
+    if result.returncode > 0 and not receipt.exists() and refusal.failed_before_upload(
+            result.returncode, receipt, attempt/'last-message.md',
+            (attempt/'launcher.jsonl').read_bytes()) == 'USAGE_LIMIT':
+        if count >= MAX_BATCH_UPLOAD_ATTEMPTS:
+            save(intent, {**record, 'status': 'UNKNOWN_REVIEW_REQUIRED', 'reason': 'BATCH_UPLOAD_ATTEMPT_LIMIT'})
+            raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY: BATCH_UPLOAD_ATTEMPT_LIMIT')
         value = {'status': 'RETRYABLE', 'reason': 'USAGE_LIMIT_BEFORE_UPLOAD'}
         save(intent, {**record, **value})
         return value

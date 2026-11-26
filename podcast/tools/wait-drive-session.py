@@ -13,7 +13,7 @@ TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 
 def collector_error(snapshot, wrapper_output):
     """Keep remote diagnostics without giving an error receipt retry authority."""
-    text = wrapper_output.decode(errors='replace')
+    text = feed_status.redact(wrapper_output.decode(errors='replace'))
     witness = snapshot.with_name(snapshot.stem + '-error.json')
     if not witness.exists(): return text
     try:
@@ -29,9 +29,9 @@ def collector_error(snapshot, wrapper_output):
         with original.open('rb') as source:
             raw = source.read(18 * 1024 * 1024 + 1)
         if len(raw) > 18 * 1024 * 1024: raise ValueError('COLLECTOR_ERROR_OUTPUT_CAPACITY')
-        return text + '\n' + raw.decode(errors='replace')
+        return text + '\n' + feed_status.redact(raw.decode(errors='replace'))
     except (OSError, ValueError, TypeError, AttributeError) as error:
-        return text + '\nCOLLECTOR_ORIGINAL_ERROR_UNAVAILABLE: ' + str(error)
+        return text + '\nCOLLECTOR_ORIGINAL_ERROR_UNAVAILABLE: ' + feed_status.redact(str(error))
 
 
 def slot_window(air_date, slot, feed_number=1):
@@ -165,7 +165,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             except BaseException as error:
                 history.record(phase, 'ERROR', error=str(error), attempt_id=intent['attempt_id'])
                 raise
-            (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)
+            (run / f'{number:02d}-{index}.log').write_text(feed_status.redact((result.stdout + result.stderr).decode(errors='replace')))
             details = {}
             if index == 0 and result.returncode == 0:
                 details = json.loads(snapshot.read_text())
