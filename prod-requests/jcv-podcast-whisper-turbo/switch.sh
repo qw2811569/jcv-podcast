@@ -5,10 +5,17 @@ export TZ=Asia/Taipei
 umask 077
 Q=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 JP99=$HOME/.local/share/jcv-podcast-after-v9
+# Safe to `source` repeatedly in one `set -euo pipefail` Bash: no readonly names.
+# Every entry rechecks this package and the pinned JP-99 helpers before sourcing.
+(cd "$Q" && sha256sum --status -c PACKAGE-SHA256SUMS)
 (cd "$JP99" && sha256sum --status -c "$Q/JP99-SHA256SUMS")
-# Verify these before sourcing anything, and do not run JP-99 apply/restore.
+# Do not run JP-99 apply/restore. after-v9.sh resets NEW to the JP-99 4.2 config.
 source "$JP99/after-v9.sh"
-readonly JP99_CONFIG=$NEW
+# A later load in the same shell must see the same JP-99 baseline; else mixed.
+test -z "${JP102_BASELINE:-}" || test "$JP102_BASELINE" = "$NEW"
+JP102_BASELINE=$NEW
+JP99_CONFIG=$NEW
+TURBO_NEW=  # Set only by check_turbo after this load; never JP-99's NEW.
 DAY=2026-11-28
 WORK=$Q/work
 W=$WORK/backup
@@ -156,6 +163,46 @@ check_turbo() {
     safe_file "$f" && cmp -s "$W/${staged[idx]}" "$f" || return 1
     idx=$((idx + 1))
   done
+  test "$NEW" != "$JP99_CONFIG" && TURBO_NEW=$NEW
+}
+postrecord_held() {
+  # Timer disabled and stopped, no NEXT; at most the first run's own start job.
+  local next jobs
+  test "$(ctl show "$J.timer" -p UnitFileState --value)" = disabled &&
+    test "$(ctl show "$J.timer" -p ActiveState --value)" = inactive || return 1
+  next=$(ctl show "$J.timer" -p NextElapseUSecRealtime --value) || return 1
+  [[ -z $next || $next == n/a ]] || return 1
+  jobs=$(ctl list-jobs --no-legend --plain) || return 1
+  awk -v s="$J.service" -v t="$J.timer" \
+    '$2 == t { bad = 1 } $2 == s { n++ } END { exit bad || n > 1 }' <<< "$jobs"
+}
+first_run_hold() {
+  # Stop the timer as soon as the first run is seen (new InvocationID or any
+  # active state), or at the deadline. The service itself is never stopped.
+  local deadline=$1 base=$2 inv state seen=none i
+  while :; do
+    inv=$(ctl show "$J.service" -p InvocationID --value) || inv=
+    state=$(ctl show "$J.service" -p ActiveState --value) || state=
+    if [[ -n $inv && $inv != "$base" ]]; then seen=$inv; break; fi
+    case $state in activating|active|deactivating|reloading) seen=${inv:-active}; break ;; esac
+    (( $(date +%s) < deadline )) || break
+    sleep 1
+  done
+  for i in 1 2 3; do
+    ctl disable --now "$J.timer" || :
+    if postrecord_held; then
+      echo "JP102_FIRST_RUN_HELD invocation=$seen at=$(date +%T)"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "JP102_FIRST_RUN_HOLD_FAILED invocation=$seen" >&2
+  return 1
+}
+first_run_watching() {
+  local pid
+  pid=$(cat "$WORK/first-run.pid") && [[ $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" &&
+    grep -Fxq "JP102_FIRST_RUN_WATCHING pid=$pid" "$WORK/first-run.log"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
@@ -164,9 +211,37 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
     verify)
       echo 'READ_ONLY writes 0'
       check_turbo
-      verify_pins "$NEW"
-      echo "JP102_TURBO_PINS_OK $NEW"
+      verify_pins "$TURBO_NEW"
+      echo "JP102_TURBO_PINS_OK $TURBO_NEW"
       exit 0
+      ;;
+    first-run-arm)
+      # 07:44-07:46, before `enable --now`: arm a detached guard that survives
+      # terminal loss and disables the timer once the first run starts.
+      morning 074400 074600
+      check_turbo
+      idle
+      postrecord_off
+      test ! -e "$WORK/first-run.log"
+      base=$(ctl show "$J.service" -p InvocationID --value)
+      deadline=$(date -d "$DAY 07:55:30" +%s)
+      (set -o noclobber; : > "$WORK/first-run.log")
+      setsid -f /bin/bash "$Q/switch.sh" first-run-watch "$base" "$deadline" \
+        >> "$WORK/first-run.log" 2>&1 < /dev/null
+      for _ in 1 2 3 4 5; do first_run_watching && break; sleep 1; done
+      first_run_watching
+      echo "JP102_FIRST_RUN_GUARD_ARMED base=${base:-none} log=$WORK/first-run.log"
+      exit 0
+      ;;
+    first-run-watch)
+      test "$#" = 3
+      trap '' HUP
+      exec 8>>"$WORK/first-run.lock"
+      flock -n 8
+      echo "$$" > "$WORK/first-run.pid"
+      echo "JP102_FIRST_RUN_WATCHING pid=$$"
+      first_run_hold "$3" "$2"
+      exit
       ;;
     apply|restore|restore-later) ;;
     *) exit 2 ;;

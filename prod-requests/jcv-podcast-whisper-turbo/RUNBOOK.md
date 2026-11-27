@@ -17,6 +17,8 @@ source ./switch.sh
 read_timers
 ```
 
+`switch.sh` 可在同一個 `set -euo pipefail` Bash 重複 `source`（§1、§4 讀回、§4 開表前共三次）；每次都先核本封包 `PACKAGE-SHA256SUMS` 與 JP-99 三支 helper 的 SHA，任一不符或與本 shell 先前載入的 JP-99 基線不同（舊版／混版）就讓該 shell 失敗退出，換新終端從 §1 重來，不改檔湊過。JP-99 4.2 基線存 `JP99_CONFIG`，Turbo 指紋只存 `TURBO_NEW`，每次 `source` 都清空，須再跑 `check_turbo` 才有值。
+
 預期封包各檔 `OK`，`V9_DEPLOYED_VERIFIED`、`JP102_JP99_4_2_OK c0b3087b…`、`READ_ONLY writes 0`。六支原 timer active、已裝 postrecord timer disabled/inactive 且 service inactive、錄前 timer SHA 仍為 JP-99 的 `f66a127e…`。除每五分鐘的 release 外，其他 timer 的 NEXT 都得在 07:26:30 之後；盤點與換檔前都要閒置。磁碟至少 HF cache 所在檔案系統 5 GiB、`/tmp` 256 MiB；要有 `ffmpeg`，venv 須為 faster-whisper 1.2.1、CTranslate2 4.4 至 5.0 之前且支援 CPU int8。記錄版本與空間；任一條不符就停，不裝套件、不重開排程。先備妥操作者，再進場，07:14:45 未開始下載則停。
 
 ## 2. 下載與離線試轉
@@ -61,13 +63,14 @@ export TZ=Asia/Taipei
 Q="$HOME/.local/share/jcv-podcast-whisper-turbo"
 bash "$Q/switch.sh" verify                 # JP102_TURBO_PINS_OK <new sha>
 source "$Q/switch.sh"
-check_turbo                               # 取得 JP-102 NEW，勿用 JP-99 的 NEW
+check_turbo                               # 設 TURBO_NEW；NEW 此時才等於它
+test "$TURBO_NEW" != "$JP99_CONFIG"
 ctl show jcv-podcast@release.service -p Result -p ExecMainStartTimestamp -p ExecMainExitTimestamp
 cd "$R/podcast"
 dry() {
   timeout -k 2s 175s env TZ=Asia/Taipei PYTHONDONTWRITEBYTECODE=1 \
     PATH="$HOME/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/bin:/usr/bin:/bin" \
-    PODCAST_VM_CONFIG_SHA256="$NEW" PODCAST_VM_MANIFEST_SHA256="$M" \
+    PODCAST_VM_CONFIG_SHA256="${TURBO_NEW:?}" PODCAST_VM_MANIFEST_SHA256="$M" \
     /usr/bin/python3 -B "$JP99/dry-postrecord.py" "$R/podcast" "$1"
 }
 dry ep73
@@ -78,14 +81,36 @@ dry ep76
 
 逐集核 JP-99 §3 的預期頁面與 plan；預期 `notion_writes=0`，若 EP76 尚未上架則 `JP99_EP76_WAITING_RSS`。不得改跑原 CLI 的 `--dry-run`：失敗路徑可能送通知。四次須全部在 07:42 前得出結果；07:30 前須開始第一輪。沒看到成功 release、dry-run 有疑點或未在時限內完成，就保留 timer disabled，回報 owner；07:26 後不跑晨間 restore。
 
-07:44 進 JP-99 §3，執行其 enable 區塊，但**把開頭的 `source …/after-v9.sh`、`gate`、`idle`、`check_pins "$NEW" "$AFTER"` 換成下列四行**。後面的 service/timer SHA 比對、07:44–07:46 命令窗口、`enable --now`、讀回 07:50 NEXT 全部照舊；不要手動 start service。
+### 4.3 首輪只放一輪（07:44–07:56）
+
+**首集抽查通過前只准首輪。** timer 每 10 分鐘一輪；停 timer 擋不住已起跑的 service，所以首輪一起跑就停表，讓它自然跑完，08:00 起不得有第二輪。
+
+1. **07:44 起、enable 前先武裝停表守衛。** 同一 shell（已 `source` 並 `check_turbo`）執行：
+
+```bash
+bash "$Q/switch.sh" first-run-arm
+```
+
+它核 Turbo 三檔與 pin、postrecord 仍 disabled/inactive、閒置，記下 service 目前的 `InvocationID`，再以 `setsid` 脫離終端啟動守衛（log `$Q/work/first-run.log`）。預期 `JP102_FIRST_RUN_GUARD_ARMED base=… log=…`。守衛每秒讀 service：看到新的 `InvocationID` 或任何 activating/active 狀態，立刻 `disable --now jcv-podcast-postrecord.timer`；07:55:30 前都沒看到也照停。只停 timer，**不 stop／kill service**。停後核 timer `disabled`／`inactive`、無 NEXT、只容許首輪本身一個 start job、無 timer job，印 `JP102_FIRST_RUN_HELD invocation=…`；不符印 `JP102_FIRST_RUN_HOLD_FAILED`。終端斷線不影響守衛。log 已存在（本日已武裝過）或武裝失敗就不開表。
+
+2. **07:46 前 enable。** 進 JP-99 §3 的 enable 區塊，但**把開頭的 `source …/after-v9.sh`、`gate`、`idle`、`check_pins "$NEW" "$AFTER"` 換成下列五行**。後面的 service/timer SHA 比對、07:44–07:46 命令窗口、`enable --now`、讀回 07:50 NEXT 全部照舊；不要手動 start service。
 
 ```bash
 source "$HOME/.local/share/jcv-podcast-whisper-turbo/switch.sh"
 check_turbo
+first_run_watching                        # 守衛仍在跑，否則不開
 idle
 test "$(date +%F)" = 2026-11-28
 ```
+
+3. **07:50 後看守衛。** `tail -n 5 "$Q/work/first-run.log"`。首輪起跑後數秒內應有 `JP102_FIRST_RUN_HELD invocation=<新ID>`；首輪未起則 07:55:30 後有 `invocation=none`。**07:56:00 前**再唯讀核一次：
+
+```bash
+systemctl --user show jcv-podcast-postrecord.timer -p UnitFileState -p ActiveState -p NextElapseUSecRealtime
+systemctl --user list-jobs --no-legend --plain | grep jcv-podcast-postrecord || true
+```
+
+須 `disabled`／`inactive`、NEXT 空或 `n/a`，至多一個首輪 service start job。log 沒有 `HELD`、守衛已不在或讀回不明，07:56 前手動執行 `systemctl --user disable --now jcv-podcast-postrecord.timer` 並重核；仍不明就停查、保留證據交 owner，後續輪次一律 HOLD。不論哪種情形，**抽查通過前不重開 timer、不手動 start、不補跑**。
 
 如果 JP-102 沒開始換檔或在窗內已明確回退，**不能**用 JP-102 讀回，也不自動改走 large-v3 開 4.3。由當班 owner 確認 JP-99 仍完整，另決定是否照原 JP-99 卡執行。終態不明時一律不開。
 
@@ -97,16 +122,25 @@ test "$(date +%F)" = 2026-11-28
 2. 同音檔選開頭／中段／後段各約 60–90 秒的說話段：從 01:00、正中、結尾前 02:00 起找完整句，避開純音樂。先記三段起訖與理由，再對照，不按模型表現換段。參考優先用經人工按相同上架音檔聽校的稿；若無，用 MacBook mlx 或舊 large-v3 同音源同段輸出，記模型與 SHA，這時結果是**相對差異**，不是實際錯字率。沒有參考則保留「待驗」，先從音檔人工聽出三段，不拿口播草稿湊數。另聽核每段股名、數字、買賣／否定、是否漏整句或亂重複，特別是兩份機器稿不一致的地方。
 3. 把同樣的音訊邊界對齊，分別另存純 UTF-8 字句（去 SRT 編號、時間、講者標籤等；不得修正辨識用字），播放邊界聽清楚再裁。以下在本機或隔離目錄算，不改原稿，不寫 Notion。
 
+六份樣本固定放 `$HOME/.local/share/jcv-podcast-whisper-turbo/work/cer/`：`ref-1.txt`、`turbo-1.txt`、`ref-2.txt`、`turbo-2.txt`、`ref-3.txt`、`turbo-3.txt`（1／2／3 為開頭／中段／後段）。指令用封包絕對路徑，與目前工作目錄無關（§4 停在 `$R/podcast` 也可直接跑）：
+
 ```bash
-"$HOME/app/jcv-podcast/.venv/bin/python3" -B ./cer.py \
-  ref-1.txt turbo-1.txt ref-2.txt turbo-2.txt ref-3.txt turbo-3.txt
+Q="$HOME/.local/share/jcv-podcast-whisper-turbo"; CER="$Q/work/cer"
+mkdir -p -m 700 "$CER"   # 放入上述六份純文字後再跑
+"$HOME/app/jcv-podcast/.venv/bin/python3" -B "$Q/cer.py" \
+  "$CER/ref-1.txt" "$CER/turbo-1.txt" "$CER/ref-2.txt" \
+  "$CER/turbo-2.txt" "$CER/ref-3.txt" "$CER/turbo-3.txt"
 ```
 
 以 NFKC、OpenCC s2twp、忽略大小寫／標點／空白，保留中文字、英文字母及數字。用 Levenshtein `(替換＋刪除＋插入)/參考字數`；三段至少 600 字，整體 CER **≤12%**、單段 **≤20%** 且沒有足以改變原意的股名、數量或買賣方向錯誤才通過。用機器稿當參考若超門檻，保守先停後續輪次；逐項聽原音區分哪邊錯，若未取得足量人工參考，不當作通過。保留三段結果、人工核對與頁尾讀回 SHA，不附全文。
 
+### 通過後才恢復排程
+
+首輪 service 須已自然退出（`ActiveState=inactive`、無 job、無 tick lock），且上列抽查全過（含足量人工聽核；只有機器參考稿不算過），才由 owner 另約無排程衝突的核定空窗重開 timer：同樣 `source` 本封包、`check_turbo`、`idle`，照 JP-99 §3 的 unit SHA 比對後 `enable --now`，讀回 NEXT 落在核定空窗後。首輪無 `NOTION_READBACK_VERIFIED` 成功件、只有錯誤行、`BLOCKED`／`INTERRUPTED` 或抽查未過，均維持停表，不自動補跑、不清狀態。
+
 ### 不合格怎麼處理
 
-依 JP-99 §3 停 postrecord timer（只阻止未起跑的輪次），等 service、job、tick lock 自然退出。回報 owner；要退 large-v3 由 Home Assistant 另約無排程衝突的安全窗口，重新核 NEXT，用原封包與備份：
+timer 已由首輪守衛停住；先核仍為 `disabled`／`inactive`，若不是就依 JP-99 §3 停 postrecord timer（只阻止未起跑的輪次），等 service、job、tick lock 自然退出。回報 owner；要退 large-v3 由 Home Assistant 另約無排程衝突的安全窗口，重新核 NEXT，用原封包與備份：
 
 ```bash
 bash "$HOME/.local/share/jcv-podcast-whisper-turbo/switch.sh" restore-later \
