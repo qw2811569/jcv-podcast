@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import {
   commitPreparedSnapshot,
+  marketPackCheckReceiptFields,
   marketPackReceiptValidation,
   prepareSnapshotCommit,
   publishPreparedCommit,
@@ -29,6 +30,30 @@ test('postclose／late-start 的分層 as-of receipt 必須讀 pack payload，�
     marketPackReceiptValidation(full, { passLabel: 'PASS_FULL_SESSION', airDate: '2026-08-28' }),
     'REVIEW_REQUIRED_FROZEN_AS_OF',
   )
+})
+
+test('JP-104：TWSE 估算口徑警示投影到 receipt 標籤與欄位；沒警示時完全不加欄位', () => {
+  const full = { extensions: { recording_freshness: { price_as_of: '2026-08-28', is_fallback: false } } }
+  const layered = { extensions: { recording_freshness: { price_as_of: '2026-08-28', is_fallback: true } } }
+  const warning = {
+    code: 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE', date: '2026-11-23', market: 'twse', actor_leg: 'dealer_proprietary.sell',
+    bfi_ntd: 1, t86_vwap_ntd: 2, diff_ntd: 1, tolerance_ntd: 0, adopted_source: 'TWSE BFI82U', adopted_ntd: 1,
+    evidence: { price_bracket: {} },
+  }
+  const warned = { flow_estimate_warnings: [warning] }
+  const clean = { flow_estimate_warnings: [] }
+  assert.equal(marketPackReceiptValidation(full, { passLabel: 'PASS', checkAudit: clean }), 'PASS')
+  assert.equal(marketPackReceiptValidation(full, { passLabel: 'PASS', checkAudit: warned }), 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(
+    marketPackReceiptValidation(layered, { passLabel: 'PASS', checkAudit: warned }),
+    'REVIEW_REQUIRED_LAYERED_AS_OF_WITH_TWSE_FLOW_ESTIMATE_WARNING',
+  )
+  assert.deepEqual(marketPackCheckReceiptFields(clean, null), {})
+  const fields = marketPackCheckReceiptFields(warned, { path: 'ep76/x/audit.json', sha256: 'a'.repeat(64) })
+  assert.equal(fields.twse_flow_dual_source_consistent, false)
+  assert.equal(fields.flow_estimate_warnings[0].adopted_ntd, 1)
+  assert.equal('evidence' in fields.flow_estimate_warnings[0], false)
+  assert.deepEqual(fields.check_audit, { path: 'ep76/x/audit.json', sha256: 'a'.repeat(64) })
 })
 
 test('late-start session 候選來自同週日曆範圍，明示排除 air date 而非天真減一天', () => {

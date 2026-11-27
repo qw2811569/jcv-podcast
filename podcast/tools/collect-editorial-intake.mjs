@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
 import { freezeRaw } from './lib/market-fetch.mjs'
+import { TWSE_FLOW_ESTIMATE_WARNING_SUFFIX } from './lib/twse-flow-estimate-basis.mjs'
 import {
   assertLateStartWindow,
   buildLateStartIntake,
@@ -98,7 +99,7 @@ function runNode(podcastDir, args, { allow = [0] } = {}) {
 
 // check-market-pack 對分層 as-of 仍回 exit 0，所以 receipt 不能用 exit code
 // 猜 provenance。這個標籤必須從已通過 checker 的 pack payload 本身投影。
-export function marketPackReceiptValidation(pack, { passLabel, airDate = null }) {
+function baseMarketPackReceiptValidation(pack, { passLabel, airDate }) {
   const layered = pack?.extensions?.recording_freshness?.is_fallback === true
   const airDateExcluded = airDate !== null
     && pack?.extensions?.recording_freshness?.price_as_of < airDate
@@ -106,6 +107,60 @@ export function marketPackReceiptValidation(pack, { passLabel, airDate = null })
   if (airDateExcluded) return 'REVIEW_REQUIRED_FROZEN_AS_OF'
   if (layered) return 'REVIEW_REQUIRED_LAYERED_AS_OF'
   return passLabel
+}
+
+// JP-104：checker 已確認的 TWSE 估算口徑警示也要投影到 receipt 標籤，
+// 不能只靠 exit 0 讓下游以為 TWSE 法人金額兩源都在容忍內。
+export function marketPackReceiptValidation(pack, { passLabel, airDate = null, checkAudit = null }) {
+  const base = baseMarketPackReceiptValidation(pack, { passLabel, airDate })
+  return checkAudit?.flow_estimate_warnings?.length ? `${base}${TWSE_FLOW_ESTIMATE_WARNING_SUFFIX}` : base
+}
+
+// 跑 recording checker 並讀回它的機讀判定。audit 必須是這一份 pack 的、而且是放行狀態；
+// 沒有警示時刪掉 audit，正常路徑的 sources 目錄與 receipt 跟以前完全一樣。
+function checkRecordingMarketPack(podcastDir, packDraft, auditPath) {
+  runNode(podcastDir, [
+    'tools/check-market-pack.mjs',
+    '--pack', packDraft,
+    '--profile', 'recording',
+    '--audit-out', auditPath,
+  ])
+  const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'))
+  if (audit?.schema_version !== 'market-pack-check-audit/v1' || audit.passed !== true) {
+    throw new Error(`check-market-pack audit 不是放行狀態：${String(audit?.status)}`)
+  }
+  if (audit.pack?.sha256 !== sha256File(packDraft)) {
+    throw new Error('check-market-pack audit 的 pack SHA 與本輪 pack 不符')
+  }
+  if (!Array.isArray(audit.flow_estimate_warnings)) {
+    throw new Error('check-market-pack audit 缺 flow_estimate_warnings')
+  }
+  if (!audit.flow_estimate_warnings.length) {
+    fs.unlinkSync(auditPath)
+    return { audit, auditPath: null }
+  }
+  return { audit, auditPath }
+}
+
+// receipt 內只放稿件／下游判斷需要的欄位；完整證據（raw SHA、價格區間、重算值）在 check_audit 原件。
+export function marketPackCheckReceiptFields(checkAudit, checkAuditReceipt) {
+  if (!checkAudit?.flow_estimate_warnings?.length) return {}
+  return {
+    twse_flow_dual_source_consistent: false,
+    flow_estimate_warnings: checkAudit.flow_estimate_warnings.map((warning) => ({
+      code: warning.code,
+      date: warning.date,
+      market: warning.market,
+      actor_leg: warning.actor_leg,
+      bfi_ntd: warning.bfi_ntd,
+      t86_vwap_ntd: warning.t86_vwap_ntd,
+      diff_ntd: warning.diff_ntd,
+      tolerance_ntd: warning.tolerance_ntd,
+      adopted_source: warning.adopted_source,
+      adopted_ntd: warning.adopted_ntd,
+    })),
+    check_audit: checkAuditReceipt,
+  }
 }
 
 function monthKeys(startDate, endDate) {
@@ -483,11 +538,7 @@ async function collectPostclose({ podcastDir, contract, week, baseline }) {
     '--out', stage,
   ])
   const packDraft = path.join(stage, 'recording-market-pack.draft.json')
-  runNode(podcastDir, [
-    'tools/check-market-pack.mjs',
-    '--pack', packDraft,
-    '--profile', 'recording',
-  ])
+  const packCheck = checkRecordingMarketPack(podcastDir, packDraft, path.join(stage, 'market-pack.postclose.check-audit.json'))
   const pack = JSON.parse(fs.readFileSync(packDraft, 'utf8'))
   const packSnapshot = path.join(stage, 'market-pack.postclose.json')
   fs.renameSync(packDraft, packSnapshot)
@@ -525,7 +576,19 @@ async function collectPostclose({ podcastDir, contract, week, baseline }) {
     builtAt: taipeiTimestamp(),
     currentMarketPack: pack,
     currentMarketPackReceipt: stagedReceipt(podcastDir, packSnapshot, finalPack, {
-      validation: marketPackReceiptValidation(pack, { passLabel: 'PASS', airDate: contract.registry.air_date }),
+      validation: marketPackReceiptValidation(pack, {
+        passLabel: 'PASS',
+        airDate: contract.registry.air_date,
+        checkAudit: packCheck.audit,
+      }),
+      ...marketPackCheckReceiptFields(
+        packCheck.audit,
+        packCheck.auditPath && stagedReceipt(
+          podcastDir,
+          packCheck.auditPath,
+          path.join(finalSources, path.basename(packCheck.auditPath)),
+        ),
+      ),
     }),
     currentSectorBoard: JSON.parse(fs.readFileSync(boardSnapshot, 'utf8')),
     currentSectorBoardReceipt: stagedReceipt(podcastDir, boardSnapshot, finalBoard, { validation: 'PASS_FULL_MARKET' }),
@@ -583,11 +646,7 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
   ])
   const packDraft = path.join(stage, 'recording-market-pack.draft.json')
   if (!fs.existsSync(packDraft)) throw new Error('late-start collector 沒有寫 market pack')
-  runNode(podcastDir, [
-    'tools/check-market-pack.mjs',
-    '--pack', packDraft,
-    '--profile', 'recording',
-  ])
+  const packCheck = checkRecordingMarketPack(podcastDir, packDraft, path.join(stage, 'market-pack.late-start.check-audit.json'))
   const pack = JSON.parse(fs.readFileSync(packDraft, 'utf8'))
   const packSnapshot = path.join(stage, 'market-pack.late-start.json')
   fs.renameSync(packDraft, packSnapshot)
@@ -634,7 +693,15 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
     marketPackReceipt: stagedReceipt(podcastDir, packSnapshot, finalPack, {
       // 這個標籤來自 pack payload，不是 exit code。check-market-pack 的分層 as-of
       // 只印在 stdout 而仍然 exit 0，用 exit code 推導永遠推不出 REVIEW_REQUIRED。
-      validation: marketPackReceiptValidation(pack, { passLabel: 'PASS_FULL_SESSION', airDate }),
+      validation: marketPackReceiptValidation(pack, { passLabel: 'PASS_FULL_SESSION', airDate, checkAudit: packCheck.audit }),
+      ...marketPackCheckReceiptFields(
+        packCheck.audit,
+        packCheck.auditPath && stagedReceipt(
+          podcastDir,
+          packCheck.auditPath,
+          path.join(finalSources, path.basename(packCheck.auditPath)),
+        ),
+      ),
     }),
     sectorBoard: JSON.parse(fs.readFileSync(boardSnapshot, 'utf8')),
     sectorBoardReceipt: stagedReceipt(podcastDir, boardSnapshot, finalBoard, { validation: 'PASS_FULL_MARKET' }),

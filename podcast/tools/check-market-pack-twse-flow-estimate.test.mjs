@@ -1,0 +1,216 @@
+// JP-104：TWSE 法人金額 BFI82U／T86 VWAP 估算差異的同口徑正負測試。
+// 2026-11-23 自營商自行買賣賣出：BFI 139.49 億 vs T86 VWAP 140.97 億，差 1.48 億 > 容忍 1.41 億。
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import test from 'node:test'
+
+import { buildPack, DATE, loadParts, setBfiLeg } from './testlib/jp104-twse-flow-fixture.mjs'
+
+const CHECKER = path.join(import.meta.dirname, 'check-market-pack.mjs')
+const OLD_STOP = /dealer_proprietary\.sell：BFI 139\.49 億 vs T86 VWAP 140\.97 億，差 1\.48 億 > 該 actor×leg 容忍 1\.41 億/
+
+function runChecker(t, pack, args = []) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp104-pack-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = path.join(root, 'pack.json')
+  const audit = path.join(root, 'audit.json')
+  fs.writeFileSync(file, `${JSON.stringify(pack, null, 2)}\n`)
+  const child = spawnSync(process.execPath, [CHECKER, '--pack', file, '--audit-out', audit, ...args], {
+    cwd: path.resolve(import.meta.dirname, '..'),
+    encoding: 'utf8',
+  })
+  return {
+    ...child,
+    output: `${child.stdout}\n${child.stderr}`,
+    audit: fs.existsSync(audit) ? JSON.parse(fs.readFileSync(audit, 'utf8')) : null,
+  }
+}
+
+test('11/23 舊口徑重現：沒有凍結 T86／MI_INDEX 輸入可驗時，維持原 DATA_CONFLICT STOP', (t) => {
+  const result = runChecker(t, buildPack(t, loadParts(), { witnessMode: 'legacy' }))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, OLD_STOP)
+  assert.match(result.output, /DATA_CONFLICT: 兩源對不上，預設阻擋/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('11/23 新版：確認為估算口徑差異 → 採 BFI、留可機讀警示、exit 0', (t) => {
+  const result = runChecker(t, buildPack(t, loadParts()))
+  assert.equal(result.status, 0, result.output)
+  assert.doesNotMatch(result.output, /DATA_CONFLICT/)
+  assert.match(result.output, /TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE 2026-11-23 twse dealer_proprietary\.sell/)
+  assert.match(result.output, /PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING warnings=1/)
+  const { audit } = result
+  assert.equal(audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(audit.passed, true)
+  assert.equal(audit.twse_flow_dual_source_consistent, false)
+  assert.equal(audit.flow_estimate_warnings.length, 1)
+  const [warning] = audit.flow_estimate_warnings
+  assert.deepEqual({
+    code: warning.code,
+    date: warning.date,
+    market: warning.market,
+    actor_leg: warning.actor_leg,
+    bfi_ntd: warning.bfi_ntd,
+    t86_vwap_ntd: warning.t86_vwap_ntd,
+    diff_ntd: warning.diff_ntd,
+    tolerance_ntd: warning.tolerance_ntd,
+    calibrated_floor_ntd: warning.calibrated_floor_ntd,
+    adopted_source: warning.adopted_source,
+    adopted_ntd: warning.adopted_ntd,
+  }, {
+    code: 'TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE',
+    date: DATE,
+    market: 'twse',
+    actor_leg: 'dealer_proprietary.sell',
+    bfi_ntd: 13_948_846_743,
+    t86_vwap_ntd: 14_096_973_319,
+    diff_ntd: 148_126_576,
+    tolerance_ntd: 140_969_733,
+    calibrated_floor_ntd: 125_101_508,
+    adopted_source: 'TWSE BFI82U',
+    adopted_ntd: 13_948_846_743,
+  })
+  assert.equal(warning.evidence.bfi_raw_identity, 'PASS')
+  assert.equal(warning.evidence.recomputed_estimate_ntd, 14_096_973_319)
+  assert.equal(warning.evidence.unmatched_shares, 0)
+  assert.deepEqual(
+    [warning.evidence.price_bracket.lower_ntd, warning.evidence.price_bracket.upper_ntd],
+    [13_438_356_228, 14_713_242_461],
+  )
+  assert.match(warning.sources.flow_primary.raw_sha256, /^[a-f0-9]{64}$/)
+  assert.equal(warning.sources.flow_cross.method, 'detail_shares_x_daily_security_vwap')
+  assert.ok(warning.reason.includes('不是完全雙源一致'))
+})
+
+test('11/23 recording profile（postclose 用的 profile）同樣只降級該欄', (t) => {
+  const result = runChecker(t, buildPack(t, loadParts(), { mode: 'recording' }), ['--profile', 'recording'])
+  assert.equal(result.status, 0, result.output)
+  assert.equal(result.audit.status, 'PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING')
+  assert.equal(result.audit.profile, 'recording')
+})
+
+test('正常一致：BFI 落在容忍內 → 一般 PASS，沒有警示、TWSE 雙源一致', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 14_096_973_319)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 0, result.output)
+  assert.doesNotMatch(result.output, /TWSE_FLOW_ESTIMATE_BASIS_DIVERGENCE/)
+  assert.equal(result.audit.status, 'PASS_LIMITED_CROSSCHECK')
+  assert.equal(result.audit.twse_flow_dual_source_consistent, true)
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('官方資料錯：BFI 金額落在 T86 股數×當日高低價區間外 → 維持 DATA_CONFLICT', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'dealer_proprietary', 'sell', 13_000_000_000)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /dealer_proprietary\.sell：BFI 130\.00 億 vs T86 VWAP 140\.97 億/)
+  assert.match(result.output, /不在 T86 股數×當日最低～最高價區間/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+  assert.deepEqual(result.audit.flow_estimate_warnings, [])
+})
+
+test('官方資料錯：BFI 原件不是 stat=OK → 不降級', (t) => {
+  const parts = loadParts()
+  parts.bfi.stat = '很抱歉，沒有符合條件的資料!'
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /BFI82U stat=很抱歉/)
+  assert.match(result.output, OLD_STOP)
+})
+
+test('日期錯：T86 原件日期不是該列日期 → 不降級', (t) => {
+  const parts = loadParts()
+  parts.t86.date = '20261124'
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /T86 payload date 2026-11-24 ≠ 2026-11-23/)
+  assert.match(result.output, OLD_STOP)
+})
+
+test('涵蓋不完整：T86 有找不到逐檔行情的股數 → 不降級', (t) => {
+  const parts = loadParts()
+  const extra = parts.t86.fields.map(() => '0')
+  extra[0] = '9999'
+  extra[1] = '不存在'
+  extra[parts.t86.fields.indexOf('自營商賣出股數(自行買賣)')] = '1,000'
+  parts.t86.data.push(extra)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /dealer_proprietary\.sell 有 1000 股找不到逐檔行情/)
+})
+
+test('官方資料缺：flow_cross 的凍結 T86 原件不見 → 契約錯誤，不得當 0 或降級', (t) => {
+  const parts = loadParts()
+  // 讓這份 T86 的 content hash 獨一無二；data/raw 若剛好有真 collector 凍過的同一份，刪 fixture 也刪不掉。
+  parts.t86.jp104_missing_case = true
+  const pack = buildPack(t, parts)
+  const flowCross = pack.source_evidence.find((item) => item.role === 'flow_cross' && item.market === 'twse')
+  const witnessFile = path.resolve(import.meta.dirname, '../.tmp-fixtures/raw', `${flowCross.raw_sha256}.json`)
+  const witness = JSON.parse(fs.readFileSync(witnessFile, 'utf8'))
+  const t86File = path.resolve(import.meta.dirname, '../.tmp-fixtures/raw', `${witness.input_raw_sha256.institutional_detail}.json`)
+  const backup = fs.readFileSync(t86File)
+  fs.rmSync(t86File)
+  t.after(() => fs.writeFileSync(t86File, backup))
+  const result = runChecker(t, pack)
+  assert.equal(result.status, 1, result.output)
+  assert.match(result.output, /institutional_detail：找不到凍結 raw/)
+  assert.equal(result.audit.status, 'FAIL')
+})
+
+test('廣泛異常：同列兩個 actor×leg 超限 → 不降級', (t) => {
+  const parts = loadParts()
+  setBfiLeg(parts, 'investment_trust', 'buy', 26_000_000_000)
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, OLD_STOP)
+  assert.match(result.output, /investment_trust\.buy：BFI 260\.00 億/)
+  assert.match(result.output, /2 個 actor×leg 同日超限/)
+})
+
+test('硬衝突：指數雙源不符時，即使法人差異可降級也不放行', (t) => {
+  const parts = loadParts()
+  parts.twseRow.index_close += 1
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /DATA_CONFLICT（硬）/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT_HARD')
+})
+
+test('其他衝突：同列另有 published 全 0 的可裁決衝突時仍擋', (t) => {
+  const parts = loadParts()
+  const result = runChecker(t, (() => {
+    const pack = buildPack(t, parts)
+    const tpex = pack.rows.find((row) => row.market === 'tpex')
+    tpex.institutional_flows.investment_trust = { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'published' }
+    return pack
+  })())
+  assert.notEqual(result.status, 0, result.output)
+  assert.equal(result.audit.passed, false)
+})
+
+test('TPEx 不受影響：TPEx 列超限照舊阻擋，不套 TWSE 降級', (t) => {
+  const parts = loadParts()
+  const pack = buildPack(t, parts, {
+    tpexWitnessMethod: 'fixture_vwap',
+    tpexVwapLegs: { 'foreign_ex_dealer.buy': 10_000_000_000 },
+  })
+  const result = runChecker(t, pack)
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /2026-11-23 tpex foreign_ex_dealer\.buy/)
+  assert.equal(result.audit.status, 'DATA_CONFLICT')
+})
+
+test('witness 被換口徑：重算 T86×VWAP 與 witness 不同 → 不降級', (t) => {
+  const parts = loadParts()
+  parts.witness.vwap_legs['dealer_proprietary.sell'] += 50_000_000
+  const result = runChecker(t, buildPack(t, parts))
+  assert.equal(result.status, 2, result.output)
+  assert.match(result.output, /與 flow_cross witness .* 不同口徑/)
+})

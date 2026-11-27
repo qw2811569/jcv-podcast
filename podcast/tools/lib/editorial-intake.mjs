@@ -516,6 +516,14 @@ export function buildPostcloseDelta({
   if (changedReturns.length) {
     requiredRechecks.push('價格排序有 delta：只更新市場表現，不得用收盤漲跌倒推原先因果。')
   }
+  // JP-104：TWSE 法人金額已確認為 BFI／T86 估算口徑差異時，金額採 BFI，但寫稿端要看得到警示。
+  for (const warning of currentMarketPackReceipt.flow_estimate_warnings ?? []) {
+    requiredRechecks.push(
+      `${warning.code}：${warning.date} ${warning.market} ${warning.actor_leg} 採 TWSE BFI82U ${warning.adopted_ntd} 元；`
+      + `T86 股數×VWAP 估算 ${warning.t86_vwap_ntd} 元僅交叉參考，差 ${warning.diff_ntd} 元超過容忍 ${warning.tolerance_ntd} 元；`
+      + '稿與卡不得稱法人數字雙源一致。',
+    )
+  }
   const conferenceSnapshot = postcloseConferenceSnapshot({
     preclose,
     precloseReceipt,

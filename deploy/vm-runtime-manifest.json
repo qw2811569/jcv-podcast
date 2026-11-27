@@ -383,7 +383,7 @@
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
-      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+      "sha256": "ab8c047a9a6367a5683b3a5e045d36f002f3884a59d0ca8a5af4fb423a8fd3e5"
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
-      "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76"
+      "sha256": "be0ab1b0bcf182665a0ad2f1e71a988a5ae50b6aeaa516b7a4517235ae328e57"
     },
     {
       "path": "podcast/tools/check-metaphor-writeback.mjs",
@@ -555,7 +555,7 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+      "sha256": "33e4edb2687be8f60ae8ea4a4aa0c674a65eb1a13a707ee66a71423a7b88b27d"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -839,7 +839,7 @@
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
-      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+      "sha256": "eb14b41d6cb94b2133e09167962f4e434871a935f6560d838c5f562deee1e64a"
     },
     {
       "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
@@ -1380,6 +1380,10 @@
     {
       "path": "podcast/tools/lib/transcript-tiers.mjs",
       "sha256": "6a501e2fa6d0ee31fc66225f31d0fd95434a1adfa26d88cb465502a3b116675c"
+    },
+    {
+      "path": "podcast/tools/lib/twse-flow-estimate-basis.mjs",
+      "sha256": "c49c6ab2877c1e3ab66ec5660b107ae8ba5c4b6bfc3b71e675e47fd96ea87cb2"
     },
     {
       "path": "podcast/tools/lib/twse-holiday-calendar.mjs",

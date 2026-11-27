@@ -1,0 +1,1349 @@
+{
+ "schema_version": "twse-flow-estimate-basis-study/v1",
+ "generated_by": "podcast/tools/study-twse-flow-estimate-basis.mjs",
+ "window": {
+  "from": "2026-08-28",
+  "to": "2026-11-26",
+  "requested_days": 60,
+  "sample_days": 60
+ },
+ "endpoints": [
+  "TWSE BFI82U",
+  "TWSE T86 ALLBUT0999",
+  "TWSE MI_INDEX type=ALL"
+ ],
+ "calibration": {
+  "calibrated_at": "2026-07-26 14:39:24",
+  "window": {
+   "from": "2026-04-29",
+   "to": "2026-07-24"
+  },
+  "sample_days": 60
+ },
+ "summary": {
+  "leg_observations": 600,
+  "nonzero_leg_observations": 480,
+  "bfi_outside_bracket": 96,
+  "days_current_data_conflict": 1,
+  "days_single_leg_exceed": 1,
+  "days_multi_leg_exceed": 0,
+  "days_jp104_warning": 1,
+  "days_jp104_still_blocked": 0,
+  "by_actor_leg": {
+   "foreign_ex_dealer.buy": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 0.376
+   },
+   "foreign_ex_dealer.sell": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 0.3499
+   },
+   "foreign_dealer.buy": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 0
+   },
+   "foreign_dealer.sell": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 0
+   },
+   "investment_trust.buy": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 1.43
+   },
+   "investment_trust.sell": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 1.2468
+   },
+   "dealer_proprietary.buy": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 0.7254
+   },
+   "dealer_proprietary.sell": {
+    "n": 60,
+    "exceeded": 1,
+    "outside_bracket": 0,
+    "max_abs_relative_pct": 1.0619
+   },
+   "dealer_hedge.buy": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 49,
+    "max_abs_relative_pct": 11.0117
+   },
+   "dealer_hedge.sell": {
+    "n": 60,
+    "exceeded": 0,
+    "outside_bracket": 47,
+    "max_abs_relative_pct": 8.3692
+   }
+  }
+ },
+ "skipped": [
+  {
+   "date": "2026-10-26",
+   "why": "BFI stat=很抱歉，沒有符合條件的資料!"
+  },
+  {
+   "date": "2026-10-23",
+   "why": "BFI stat=很抱歉，沒有符合條件的資料!"
+  },
+  {
+   "date": "2026-10-09",
+   "why": "BFI stat=很抱歉，沒有符合條件的資料!"
+  },
+  {
+   "date": "2026-09-28",
+   "why": "BFI stat=很抱歉，沒有符合條件的資料!"
+  },
+  {
+   "date": "2026-09-25",
+   "why": "BFI stat=很抱歉，沒有符合條件的資料!"
+  }
+ ],
+ "command": "node podcast/tools/study-twse-flow-estimate-basis.mjs --end 2026-11-26 --days 60 --cache-dir <repo 外快取> --out <json>",
+ "note": "精簡版：每日只列超限欄、落在價格區間外的欄，以及 dealer_proprietary.sell 明細；完整逐欄輸出可用同指令重跑。skipped 為 BFI 無資料的休市日。",
+ "days": [
+  {
+   "date": "2026-11-26",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5782476440,
+    "t86_vwap_ntd": 5784002101,
+    "diff_ntd": 1525661,
+    "relative_diff_pct": 0.0264,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5599649687,
+     5937315855
+    ]
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 18165685022,
+    "t86_vwap_ntd": 18175721974,
+    "diff_ntd": 10036952,
+    "relative_diff_pct": 0.0553,
+    "tolerance_ntd": 181757220,
+    "price_bracket": [
+     17390705925,
+     19009274866
+    ]
+   }
+  },
+  {
+   "date": "2026-11-24",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 2509518130,
+    "t86_vwap_ntd": 2499418785,
+    "diff_ntd": -10099345,
+    "relative_diff_pct": -0.4024,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     2440336189,
+     2549034690
+    ]
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "exceeded": [
+    "dealer_proprietary.sell"
+   ],
+   "outcome_current": "DATA_CONFLICT",
+   "outcome_jp104": "PASS_WITH_TWSE_FLOW_ESTIMATE_WARNING",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13948846743,
+    "t86_vwap_ntd": 14096973319,
+    "diff_ntd": 148126576,
+    "relative_diff_pct": 1.0619,
+    "tolerance_ntd": 140969733,
+    "price_bracket": [
+     13438356228,
+     14713242461
+    ]
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13346755851,
+    "t86_vwap_ntd": 13372387607,
+    "diff_ntd": 25631756,
+    "relative_diff_pct": 0.192,
+    "tolerance_ntd": 133723876,
+    "price_bracket": [
+     13102412939,
+     13830837086
+    ]
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 7978625664,
+    "t86_vwap_ntd": 7957398675,
+    "diff_ntd": -21226989,
+    "relative_diff_pct": -0.266,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     7743640122,
+     8438525922
+    ]
+   }
+  },
+  {
+   "date": "2026-11-18",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8779836830,
+    "t86_vwap_ntd": 8783113818,
+    "diff_ntd": 3276988,
+    "relative_diff_pct": 0.0373,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8386851984,
+     9196281863
+    ]
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10126413733,
+    "t86_vwap_ntd": 10159790118,
+    "diff_ntd": 33376385,
+    "relative_diff_pct": 0.3296,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9884131035,
+     10506448383
+    ]
+   }
+  },
+  {
+   "date": "2026-11-16",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8378155285,
+    "t86_vwap_ntd": 8369034433,
+    "diff_ntd": -9120852,
+    "relative_diff_pct": -0.1089,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8137392754,
+     8802241799
+    ]
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5867507194,
+    "t86_vwap_ntd": 5891643836,
+    "diff_ntd": 24136642,
+    "relative_diff_pct": 0.4114,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5685529218,
+     6068006191
+    ]
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13370626923,
+    "t86_vwap_ntd": 13335881103,
+    "diff_ntd": -34745820,
+    "relative_diff_pct": -0.2599,
+    "tolerance_ntd": 133706269,
+    "price_bracket": [
+     12683800835,
+     13826856977
+    ]
+   }
+  },
+  {
+   "date": "2026-11-11",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8525452180,
+    "t86_vwap_ntd": 8546663280,
+    "diff_ntd": 21211100,
+    "relative_diff_pct": 0.2488,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8276764831,
+     8783980005
+    ]
+   }
+  },
+  {
+   "date": "2026-11-10",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13770196935,
+    "t86_vwap_ntd": 13767756129,
+    "diff_ntd": -2440806,
+    "relative_diff_pct": -0.0177,
+    "tolerance_ntd": 137701969,
+    "price_bracket": [
+     13321799903,
+     14051207371
+    ]
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 14776662961,
+    "t86_vwap_ntd": 14781673449,
+    "diff_ntd": 5010488,
+    "relative_diff_pct": 0.0339,
+    "tolerance_ntd": 147816734,
+    "price_bracket": [
+     14207987974,
+     15193497964
+    ]
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 19984171909,
+    "t86_vwap_ntd": 20074178934,
+    "diff_ntd": 90007025,
+    "relative_diff_pct": 0.4504,
+    "tolerance_ntd": 200741789,
+    "price_bracket": [
+     19323382285,
+     20955545032
+    ]
+   }
+  },
+  {
+   "date": "2026-11-05",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13777024572,
+    "t86_vwap_ntd": 13725027048,
+    "diff_ntd": -51997524,
+    "relative_diff_pct": -0.3774,
+    "tolerance_ntd": 137770246,
+    "price_bracket": [
+     13432439647,
+     14228951690
+    ]
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 15695195478,
+    "t86_vwap_ntd": 15697835919,
+    "diff_ntd": 2640441,
+    "relative_diff_pct": 0.0168,
+    "tolerance_ntd": 156978359,
+    "price_bracket": [
+     15009071822,
+     16395297566
+    ]
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 16221368737,
+    "t86_vwap_ntd": 16167018206,
+    "diff_ntd": -54350531,
+    "relative_diff_pct": -0.3351,
+    "tolerance_ntd": 162213687,
+    "price_bracket": [
+     15704264102,
+     16767789384
+    ]
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 9780569355,
+    "t86_vwap_ntd": 9795312387,
+    "diff_ntd": 14743032,
+    "relative_diff_pct": 0.1507,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9486704673,
+     10027903339
+    ]
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 12871788307,
+    "t86_vwap_ntd": 12879298922,
+    "diff_ntd": 7510615,
+    "relative_diff_pct": 0.0583,
+    "tolerance_ntd": 128792989,
+    "price_bracket": [
+     12614611687,
+     13191286784
+    ]
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8891915950,
+    "t86_vwap_ntd": 8863548354,
+    "diff_ntd": -28367596,
+    "relative_diff_pct": -0.319,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8662947571,
+     9191148401
+    ]
+   }
+  },
+  {
+   "date": "2026-10-28",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 6993400085,
+    "t86_vwap_ntd": 7003121442,
+    "diff_ntd": 9721357,
+    "relative_diff_pct": 0.139,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     6841447644,
+     7154630725
+    ]
+   }
+  },
+  {
+   "date": "2026-10-27",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8239495006,
+    "t86_vwap_ntd": 8261360107,
+    "diff_ntd": 21865101,
+    "relative_diff_pct": 0.2654,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8017446479,
+     8582069126
+    ]
+   }
+  },
+  {
+   "date": "2026-10-22",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10945959717,
+    "t86_vwap_ntd": 10932249436,
+    "diff_ntd": -13710281,
+    "relative_diff_pct": -0.1253,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     10563808620,
+     11359928692
+    ]
+   }
+  },
+  {
+   "date": "2026-10-21",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 15014776691,
+    "t86_vwap_ntd": 15067234305,
+    "diff_ntd": 52457614,
+    "relative_diff_pct": 0.3494,
+    "tolerance_ntd": 150672343,
+    "price_bracket": [
+     14745855389,
+     15440579916
+    ]
+   }
+  },
+  {
+   "date": "2026-10-20",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 13397949503,
+    "t86_vwap_ntd": 13397786643,
+    "diff_ntd": -162860,
+    "relative_diff_pct": -0.0012,
+    "tolerance_ntd": 133979495,
+    "price_bracket": [
+     13074929157,
+     13717669068
+    ]
+   }
+  },
+  {
+   "date": "2026-10-19",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 15416680321,
+    "t86_vwap_ntd": 15430479958,
+    "diff_ntd": 13799637,
+    "relative_diff_pct": 0.0895,
+    "tolerance_ntd": 154304800,
+    "price_bracket": [
+     15077488414,
+     15784222055
+    ]
+   }
+  },
+  {
+   "date": "2026-10-16",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 18560032105,
+    "t86_vwap_ntd": 18549707303,
+    "diff_ntd": -10324802,
+    "relative_diff_pct": -0.0556,
+    "tolerance_ntd": 185600321,
+    "price_bracket": [
+     18141873904,
+     18993872710
+    ]
+   }
+  },
+  {
+   "date": "2026-10-15",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 21677431966,
+    "t86_vwap_ntd": 21685226622,
+    "diff_ntd": 7794656,
+    "relative_diff_pct": 0.036,
+    "tolerance_ntd": 216852266,
+    "price_bracket": [
+     21199462668,
+     22274873481
+    ]
+   }
+  },
+  {
+   "date": "2026-10-14",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10208305412,
+    "t86_vwap_ntd": 10225177396,
+    "diff_ntd": 16871984,
+    "relative_diff_pct": 0.1653,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9961624875,
+     10466984103
+    ]
+   }
+  },
+  {
+   "date": "2026-10-13",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 20170053714,
+    "t86_vwap_ntd": 20158003294,
+    "diff_ntd": -12050420,
+    "relative_diff_pct": -0.0597,
+    "tolerance_ntd": 201700537,
+    "price_bracket": [
+     19654974173,
+     20757071909
+    ]
+   }
+  },
+  {
+   "date": "2026-10-12",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8227215631,
+    "t86_vwap_ntd": 8260884622,
+    "diff_ntd": 33668991,
+    "relative_diff_pct": 0.4092,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8031499992,
+     8459340635
+    ]
+   }
+  },
+  {
+   "date": "2026-10-08",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 9104089748,
+    "t86_vwap_ntd": 9117406202,
+    "diff_ntd": 13316454,
+    "relative_diff_pct": 0.1463,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8903237300,
+     9322278442
+    ]
+   }
+  },
+  {
+   "date": "2026-10-07",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10165473556,
+    "t86_vwap_ntd": 10181559031,
+    "diff_ntd": 16085475,
+    "relative_diff_pct": 0.1582,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9955438131,
+     10421847118
+    ]
+   }
+  },
+  {
+   "date": "2026-10-06",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8543703603,
+    "t86_vwap_ntd": 8548617235,
+    "diff_ntd": 4913632,
+    "relative_diff_pct": 0.0575,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8357663315,
+     8783498655
+    ]
+   }
+  },
+  {
+   "date": "2026-10-05",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 11059850275,
+    "t86_vwap_ntd": 11104298789,
+    "diff_ntd": 44448514,
+    "relative_diff_pct": 0.4019,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     10751982050,
+     11448977586
+    ]
+   }
+  },
+  {
+   "date": "2026-10-02",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5522289191,
+    "t86_vwap_ntd": 5530297142,
+    "diff_ntd": 8007951,
+    "relative_diff_pct": 0.145,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5382992286,
+     5662239473
+    ]
+   }
+  },
+  {
+   "date": "2026-10-01",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 6920019147,
+    "t86_vwap_ntd": 6933692748,
+    "diff_ntd": 13673601,
+    "relative_diff_pct": 0.1976,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     6775612774,
+     7095421662
+    ]
+   }
+  },
+  {
+   "date": "2026-09-30",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 6191730730,
+    "t86_vwap_ntd": 6202091057,
+    "diff_ntd": 10360327,
+    "relative_diff_pct": 0.1673,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     6078742595,
+     6335834746
+    ]
+   }
+  },
+  {
+   "date": "2026-09-29",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 7993779743,
+    "t86_vwap_ntd": 7993298681,
+    "diff_ntd": -481062,
+    "relative_diff_pct": -0.006,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     7826139408,
+     8197381384
+    ]
+   }
+  },
+  {
+   "date": "2026-09-24",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5646973463,
+    "t86_vwap_ntd": 5642186318,
+    "diff_ntd": -4787145,
+    "relative_diff_pct": -0.0848,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5512443306,
+     5774105490
+    ]
+   }
+  },
+  {
+   "date": "2026-09-23",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 6695464499,
+    "t86_vwap_ntd": 6696484914,
+    "diff_ntd": 1020415,
+    "relative_diff_pct": 0.0152,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     6536576279,
+     6863552684
+    ]
+   }
+  },
+  {
+   "date": "2026-09-22",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8098761830,
+    "t86_vwap_ntd": 8095623466,
+    "diff_ntd": -3138364,
+    "relative_diff_pct": -0.0388,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     7895372508,
+     8334220428
+    ]
+   }
+  },
+  {
+   "date": "2026-09-21",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 6668566920,
+    "t86_vwap_ntd": 6662600565,
+    "diff_ntd": -5966355,
+    "relative_diff_pct": -0.0895,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     6499788298,
+     6875411791
+    ]
+   }
+  },
+  {
+   "date": "2026-09-18",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 7464254131,
+    "t86_vwap_ntd": 7473499767,
+    "diff_ntd": 9245636,
+    "relative_diff_pct": 0.1239,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     7321565563,
+     7625314202
+    ]
+   }
+  },
+  {
+   "date": "2026-09-17",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5818106977,
+    "t86_vwap_ntd": 5824209190,
+    "diff_ntd": 6102213,
+    "relative_diff_pct": 0.1049,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5676273378,
+     6004513689
+    ]
+   }
+  },
+  {
+   "date": "2026-09-16",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 11619915312,
+    "t86_vwap_ntd": 11642005932,
+    "diff_ntd": 22090620,
+    "relative_diff_pct": 0.1901,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     11421822070,
+     11864888354
+    ]
+   }
+  },
+  {
+   "date": "2026-09-15",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 5635234788,
+    "t86_vwap_ntd": 5630016470,
+    "diff_ntd": -5218318,
+    "relative_diff_pct": -0.0926,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     5521446179,
+     5762651672
+    ]
+   }
+  },
+  {
+   "date": "2026-09-14",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 9857183925,
+    "t86_vwap_ntd": 9885692793,
+    "diff_ntd": 28508868,
+    "relative_diff_pct": 0.2892,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9653685430,
+     10139783975
+    ]
+   }
+  },
+  {
+   "date": "2026-09-11",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 11453921502,
+    "t86_vwap_ntd": 11454502987,
+    "diff_ntd": 581485,
+    "relative_diff_pct": 0.0051,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     11247626846,
+     11669446280
+    ]
+   }
+  },
+  {
+   "date": "2026-09-10",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10787585248,
+    "t86_vwap_ntd": 10798535399,
+    "diff_ntd": 10950151,
+    "relative_diff_pct": 0.1015,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     10625128609,
+     11051158452
+    ]
+   }
+  },
+  {
+   "date": "2026-09-09",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 9789724808,
+    "t86_vwap_ntd": 9820289257,
+    "diff_ntd": 30564449,
+    "relative_diff_pct": 0.3122,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9584186518,
+     10036094679
+    ]
+   }
+  },
+  {
+   "date": "2026-09-08",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 12571102648,
+    "t86_vwap_ntd": 12583847377,
+    "diff_ntd": 12744729,
+    "relative_diff_pct": 0.1014,
+    "tolerance_ntd": 125838474,
+    "price_bracket": [
+     12307847038,
+     12930189708
+    ]
+   }
+  },
+  {
+   "date": "2026-09-07",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 9691784786,
+    "t86_vwap_ntd": 9681372084,
+    "diff_ntd": -10412702,
+    "relative_diff_pct": -0.1074,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9403629383,
+     9961854645
+    ]
+   }
+  },
+  {
+   "date": "2026-09-04",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 8700559652,
+    "t86_vwap_ntd": 8711592021,
+    "diff_ntd": 11032369,
+    "relative_diff_pct": 0.1268,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     8478124031,
+     8986715759
+    ]
+   }
+  },
+  {
+   "date": "2026-09-03",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 15995350171,
+    "t86_vwap_ntd": 15985048437,
+    "diff_ntd": -10301734,
+    "relative_diff_pct": -0.0644,
+    "tolerance_ntd": 159953502,
+    "price_bracket": [
+     15404969341,
+     16764816532
+    ]
+   }
+  },
+  {
+   "date": "2026-09-02",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 10166570124,
+    "t86_vwap_ntd": 10169669543,
+    "diff_ntd": 3099419,
+    "relative_diff_pct": 0.0305,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     9919999188,
+     10487527944
+    ]
+   }
+  },
+  {
+   "date": "2026-09-01",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 12674831696,
+    "t86_vwap_ntd": 12697129408,
+    "diff_ntd": 22297712,
+    "relative_diff_pct": 0.1759,
+    "tolerance_ntd": 126971294,
+    "price_bracket": [
+     12349060658,
+     13100625325
+    ]
+   }
+  },
+  {
+   "date": "2026-08-31",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 12590911731,
+    "t86_vwap_ntd": 12631256962,
+    "diff_ntd": 40345231,
+    "relative_diff_pct": 0.3204,
+    "tolerance_ntd": 126312570,
+    "price_bracket": [
+     12191050976,
+     13067232282
+    ]
+   }
+  },
+  {
+   "date": "2026-08-28",
+   "exceeded": [],
+   "outcome_current": "PASS",
+   "outcome_jp104": "PASS",
+   "outside_bracket": [
+    "dealer_hedge.buy",
+    "dealer_hedge.sell"
+   ],
+   "dealer_proprietary_sell": {
+    "bfi_ntd": 11305726131,
+    "t86_vwap_ntd": 11342017176,
+    "diff_ntd": 36291045,
+    "relative_diff_pct": 0.321,
+    "tolerance_ntd": 125101508,
+    "price_bracket": [
+     10972448069,
+     11692082968
+    ]
+   }
+  }
+ ]
+}
