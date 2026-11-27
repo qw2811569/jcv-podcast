@@ -20,7 +20,7 @@ BEFORE=bf51ce2aa1d0ed17b5c24b8e2d9657346b0e73660f91cea846f7dab0436670a8
 AFTER=f66a127e112bf58860a63e57b70afa7a9dc232aab453491bb3d818b9051eefd7
 timers=(jcv-podcast-{biaotai-preview,drive-receive,mainline-deadline,postclose,recording-preflight,release}.timer)
 files=("$C" "$E" "$D" "$F")
-old_date=2026-11-27
+old_date=2026-11-28 # Saturday request window 06:44-06:56 Asia/Taipei
 ctl() { timeout --foreground -k 1s 3s systemctl --user "$@"; }
 hash() { sha256sum -- "$1" | cut -d' ' -f1; }
 pin() { test "$(grep -Fxc -- "$1PODCAST_VM_CONFIG_SHA256=$3" "$2")" = 1; }
@@ -122,9 +122,41 @@ restore_gate() {
     safe_file "$f" && { cmp -s "$W/${f##*/}" "$f" || cmp -s "$new" "$f"; } || return 1
   done
 }
+untouched() {
+  local f
+  for f in "${files[@]}"; do cmp -s "$W/${f##*/}" "$f" || return 1; done
+}
+no_timer_jobs() {
+  # A stop/start job still queued on any of the six timers must finish before we act on them.
+  local i x
+  for i in {1..3}; do
+    x=$(ctl list-jobs --no-legend --plain) || return 1
+    grep -Fq -f <(expected) <<< "$x" || return 0
+    sleep 1
+  done
+  return 1
+}
+verify_restored() {
+  local next
+  active_is_expected && timers_loaded || return 1
+  next=$(calendar_next) && test "$next" = "$(cat "$W/calendar-next.old")" || return 1
+  next=$(ctl show jcv-podcast-release.timer -p NextElapseUSecMonotonic --value) || return 1
+  [[ -n $next && $next != 0 && $next != 0us && $next != n/a && $next != infinity ]] || return 1
+  read_timers
+}
 restore() {
-  local f next observed
+  local f observed
   restore_gate || return 1
+  if untouched; then
+    # None of the four files was replaced: no second stop, no drain, no publish, no reload.
+    # A release that started before the stop keeps running and exits on its own.
+    check_pins "$OLD" "$BEFORE" && no_timer_jobs && ctl start "${timers[@]}" || return 1
+    echo JP99_RESTORE_PATH=resume_untouched >&2
+    # Explicit status: a bare return inside the EXIT trap would reuse the pre-trap failure code.
+    verify_restored || return 1
+    return 0
+  fi
+  echo JP99_RESTORE_PATH=revert_files >&2
   ctl stop "${timers[@]}" && drain || return 1
   observed=$(active) && test -z "$observed" || return 1
   for f in "${files[@]}"; do
@@ -134,15 +166,12 @@ restore() {
     cmp -s "$W/${f##*/}" "$f" || return 1
   done
   check_pins "$OLD" "$BEFORE" && ctl daemon-reload && ctl start "${timers[@]}" || return 1
-  active_is_expected && timers_loaded || return 1
-  next=$(calendar_next) && test "$next" = "$(cat "$W/calendar-next.old")" || return 1
-  next=$(ctl show jcv-podcast-release.timer -p NextElapseUSecMonotonic --value) || return 1
-  [[ -n $next && $next != 0 && $next != 0us && $next != n/a && $next != infinity ]] || return 1
-  read_timers
+  verify_restored
 }
 rollback_budget() {
   local now deadline remaining
-  now=$(date +%s) && deadline=$(date -d "$old_date 22:26:00" +%s) || return 1
+  test "$(date +%F)" = "$old_date" || return 1
+  now=$(date +%s) && deadline=$(date -d "$old_date 06:56:00" +%s) || return 1
   remaining=$(( deadline - now - 3 )) # reserve 2s for KILL and 1s for clock truncation
   (( remaining >= 1 )) || return 1
   if (( remaining > 100 )); then remaining=100; fi
@@ -154,12 +183,36 @@ bounded_restore() {
 rollback() {
   local budget rc=1
   if budget=$(rollback_budget); then bounded_restore "$budget" && rc=0 || rc=$?; fi
-  if (( rc == 0 )) && time_before 222600; then
+  if (( rc == 0 )) && time_before 065600; then
     echo "JP99_ROLLED_BACK W=$W"
   else
     echo "JP99_ROLLBACK_FAILED rc=$rc W=$W" >&2
     return 1
   fi
+}
+entry_expected() {
+  local z; z=$(date +%Z)
+  printf '%s\n' \
+    "jcv-podcast-biaotai-preview.timer=Fri 2026-12-04 16:10:00 $z" \
+    "jcv-podcast-drive-receive.timer=Wed 2026-12-02 13:35:00 $z" \
+    "jcv-podcast-mainline-deadline.timer=Sat 2026-12-05 00:05:00 $z" \
+    "jcv-podcast-postclose.timer=Tue 2026-12-01 18:30:00 $z" \
+    "jcv-podcast-recording-preflight.timer=Tue 2026-12-01 20:00:00 $z"
+}
+entry_next() { local n; n=$(calendar_next) && test "$n" = "$(entry_expected)"; }
+release_headroom() {
+  # Seconds until release's next monotonic tick must exceed $1, so it cannot start between idle and stop.
+  local v
+  v=$(ctl show jcv-podcast-release.timer -p NextElapseUSecMonotonic --value) || return 1
+  /usr/bin/python3 -B - "$v" "$1" <<'PY'
+import re, sys, time
+text, need = sys.argv[1].strip(), float(sys.argv[2])
+unit = {'us': 1e-6, 'ms': 1e-3, 's': 1, 'min': 60, 'h': 3600, 'd': 86400, 'w': 604800}
+parts = re.findall(r'(\d+(?:\.\d+)?)(us|ms|min|s|h|d|w)', text)
+assert parts and ''.join(a + b for a, b in parts) == text.replace(' ', ''), 'BAD_TIMESPAN'
+left = sum(float(a) * unit[b] for a, b in parts) - time.monotonic()
+assert left > need, 'RELEASE_TICK_TOO_CLOSE'
+PY
 }
 verify_effective() {
   timeout -k 2s 55s /usr/bin/python3 -B "$P/verify-effective.py" "$R" "$NEW" "$M"
@@ -173,7 +226,7 @@ change() {
   local observed
   observed=$(active)
   test -z "$observed"
-  time_before 222000
+  time_before 065000
   cmp -s "$W/.podcast-local.json" "$C"
   cmp -s "$W/${E##*/}" "$E"
   cmp -s "$W/${D##*/}" "$D"
@@ -184,9 +237,9 @@ change() {
   publish "$S" "$F" "$W/$T"
   check_pins "$NEW" "$AFTER"
   ctl daemon-reload
-  time_before 222025
+  time_before 065025
   verify_effective
-  time_before 222125
+  time_before 065125
   ctl start "${timers[@]}"
   active_is_expected
   timers_loaded
@@ -194,7 +247,7 @@ change() {
   local next
   next=$(ctl show "$T" -p NextElapseUSecRealtime --value)
   test "$(date -d "$next" +%F/%H:%M)" = 2026-12-02/18:52
-  time_before 222200
+  time_before 065200
   trap - EXIT HUP INT TERM
   printf 'JP99_APPLIED OLD=%s NEW=%s W=%s\n' "$OLD" "$NEW" "$W"
 }
@@ -206,25 +259,27 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
     apply)
       gate
       idle
-      test "$(date +%H%M%S)" -ge 221400
-      time_before 221800
+      test "$(date +%H%M%S)" -ge 064400
+      time_before 064800
+      entry_next
+      release_headroom 60
       for f in "${files[@]}"; do safe_file "$f"; done
       check_pins "$OLD" "$BEFORE"
       mkdir -m 700 -- "$W"
       cp -p -- "${files[@]}" "$W/"
       calendar_next > "$W/calendar-next.old"
-      grep -Eq "^${T//./\\.}=Tue 2026-12-01 20:00:00 " "$W/calendar-next.old"
+      test "$(cat "$W/calendar-next.old")" = "$(entry_expected)"
       test "$(/usr/bin/python3 -B "$P/config.py" formal "$C" "$W/config.new")" = "$NEW"
       patch_pin "$E" "$W/pins.new" '' "$OLD" "$NEW"
       patch_pin "$D" "$W/dropin.new" Environment= "$OLD" "$NEW"
       (cd "$W" && sha256sum -- .podcast-local.json "${E##*/}" "${D##*/}" "$T" \
         calendar-next.old config.new pins.new dropin.new > backup.sha256)
-      time_before 221800
+      time_before 064800
       idle
       change
       ;;
     restore)
-      if ! { test "$(date +%H%M%S)" -ge 221400 && time_before 222400; }; then
+      if ! { test "$(date +%H%M%S)" -ge 064400 && time_before 065400; }; then
         echo "JP99_ROLLBACK_FAILED OUTSIDE_MANUAL_WINDOW W=$W" >&2
         exit 1
       fi

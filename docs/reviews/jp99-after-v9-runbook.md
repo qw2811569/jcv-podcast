@@ -2,7 +2,25 @@
 
 [正式機操作卡](jp99/RUNBOOK.md)。JP-99 只在 `Mac-mini.local` 施工。共用頁及驗證工具不在這台，依 AGENTS.md 的 mac-mini 例外經 SSH 讀正式機，紀錄為 `READ_ONLY writes 0`。沒有改正式機、Notion、mac-mini 的 drive-feed 或 `~/.local/state`。
 
-## 今晚做什麼
+## 週六修正版（11/28，取代下方 11/27 時段）
+
+- 4.2 與錄前換檔改在 **11/28（六）06:44–06:56**：06:48:00 前停表、06:50:00 前開始換檔、06:50:25 前開始驗載入 pin、06:51:25 前恢復六支、06:52:00 前取得 `JP99_APPLIED`；06:54:00 前可開始手動回退，06:56:00 硬截止（非 11/28 一律拒絕）。進場逐字核五支日曆 NEXT（收稿 12/2 13:35、`biaotai-preview` 12/4 16:10、`mainline-deadline` 12/5 00:05、`postclose` 12/1 18:30、錄前 12/1 20:00；Linux `systemd-analyze calendar --base-time` 以 06:50 核過，換後錄前 12/2 18:52），並要求 `release` 下一個 monotonic tick 超過 60 秒。
+- 4.3 交 JP-102：07:14–07:26 專留 JP-102，07:26–07:42 Turbo dry-run EP73–76，07:44:00–07:46:00 前啟用、NEXT 07:50，首輪起跑後即停用、08:00 前驗回。
+- 封包放候選區 `/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-after-v9-sat-candidate/`，不覆蓋原 `jcv-podcast-after-v9/`；未經同 head R3 驗收勿部署。
+
+### 第 2 輪審查修正
+
+- **Major（停表後 `release` 起跑、drain 逾時）**：`restore` 核過 v9 身分、備份、postrecord 停用與四檔安全性後，若四檔**全都逐 byte 等於備份**，只確認六支 timer 無未完成 job，就直接 `start` 原六支並完整驗收（六支 active、`NeedDaemonReload=no`、五個舊日曆 NEXT、`release` monotonic NEXT）；不再 stop、不 drain、不換檔、不 reload，已起跑的 `release` 自然退出。任一檔已換才走原停表、排空、換回、reload。修正中另找到：EXIT trap 內的裸 `return` 會沿用觸發 trap 的失敗碼，已改為明確回傳；`rollback_budget` 也加上日期門，非 11/28 不給預算。
+- **Minor（EP76 未來日期）**：RSS 有 EP76 時，先依 TARGET `evidence_for` 與 `check_dates` 核 registry `air_date`、`pubDate`、guid／enclosure；只有確實缺該集、或日期合理但未到才回 `JP99_EP76_WAITING_RSS`。重複、畸形、registry 缺項、早於播出日、晚於現在一天以上都停。
+- **Linux 驗證**（`linux-test`，systemd stub，不連正式機）：主回歸在最後一次 `idle` 後注入 `release` 起跑使 drain 逾時，斷言四檔原 bytes、stop 1 次（無第二次）、publish 0 次、start 1 次且驗收通過；另測手動恢復、未完成 job、漏 timer、錯 NEXT、需 reload、部分換檔走回換、部分換檔加 drain 逾時、未知 bytes、備份壞、進場 NEXT 與 headroom。假時鐘測七個秒級門檻前一秒過、整點拒絕、週五拒絕與回退預算收緊（100→57→1→拒絕）。helper 測試 6 項通過（含 EP76 兩天後、早於播出日、重複、缺 guid／enclosure、registry 漂移）。
+- 封包五檔 SHA256（與本 commit 檔案逐 byte 相同）：
+  - `RUNBOOK.md` `a9605c8d8611461a78c85303d032fdb7cffe446adeb2eb34041b143db5d532a6`
+  - `after-v9.sh` `d56ddbc6e7395fb937c70eb53baf9bd4872e858b6597c48e77d3b88e9f62143a`
+  - `config.py` `8407f293ec18e7520c48dfa9faf803cacddf0ffe4c465dc5499e4583d2d628da`
+  - `dry-postrecord.py` `75a8352b203d5a466ac3acb237fd31dca7aac44d191ef54fd150de4a3e78106c`
+  - `verify-effective.py` `fbc5a8a124563bd0c55f476fe607a10df03480479f48c25c92fb63f727abb5b4`
+
+## 原 11/27 版：今晚做什麼
 
 - v9 `DEPLOYED_VERIFIED` 後，11/27 22:14–22:26 換錄前排程和 4.2 設定。錄前 timer 從 `bf51ce2a…` 換成 `f66a127e…`，週三、週五各 18:52、21:20，下一次 12/2 18:52。按 [v8 表格與 §7](p3-next-deploy-target-v8.md) 的界線，只換已裝 timer，不改 service。這台找不到 v8 封包的 RUNBOOK 原件，以 repo 結論、TARGET 檔和 Linux 日曆檢查重核做法。
 - v9 的正式 runtime TARGET `120da3cd7ae0771099fe41a37d108ab40c14403a`，不是 PR #191 head。`d561f472` 到 TARGET 的 JP-58 五檔只有 `sync-transcript-to-notion.mjs` 不同（新增兩個 `export`，頁尾追加判斷未變，SHA `4e025177b632874e4430e434bc0bebf08fa30471c4fbbc9febc481841918fb24`）。runtime 封包逐一核對 manifest 479 檔，涵蓋逐字稿依賴。現裝 postrecord service／timer 的 SHA 已與 TARGET 相符，正式機 11/27 查到 disabled/inactive、不需重裝；現場再核。
