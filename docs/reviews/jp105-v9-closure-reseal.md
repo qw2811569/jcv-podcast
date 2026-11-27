@@ -1,0 +1,74 @@
+# JP-105｜v9 closure 修正、失敗 attempt 保留與重封
+
+狀態：**候選包，NO-GO**。實機唯讀證據（`prod-requests/jcv-podcast-jp105-v9-readonly.md`）尚未回覆，正式窗口未指定。JP-99、turbo、4.3、JP-101 維持 HOLD。
+
+## 1. 失敗原因（離線重現）
+
+11/28 06:49 `install` 成功，`verify` 與 `rollback` 都回 `FORMAL_CLOSURE_FAILED`。控制器的 closure 以正式機真實根目錄為準，掃描程式裡寫死的檔名字串：字串對到的檔案若存在，又不在 manifest 或 `runtime-external-inputs.json` 的 `paths` 內，就算 `unshipped`。九個執行期收據在正式機存在，在 Linux 模擬的假目錄裡不存在，所以舊模擬沒抓到。
+
+`deploy/prod-controller/jp105_replay_old.py` 用舊封包原件（`closure.py`、policy、兩份 archive）重播，檔案內容為合成：
+
+| 情境 | BASE（rollback 看到的樹） | TARGET（verify 看到的樹） |
+|---|---|---|
+| 九檔都不在 | `unshipped` 0 | `unshipped` 0 |
+| 單檔在場 | 只多該檔，九次都一樣 | 同左 |
+| 九檔都在 | 正好九項，`missing`／`unresolved_code` 空，**與 rollback 回執一致** | 正好九項（合成結果） |
+
+verify 的實機明細已被 rollback 覆蓋，沒有獨立證據。上表 TARGET 欄只說明「這九檔在場時 TARGET 也會因同樣九項失敗」，不能推定 verify 當時沒有更多項。TARGET 比 BASE 多出 110 個「若存在就會被算進去」的候選路徑（`jp105_latent_scan.py` 輸出、封包 `evidence/latent-old-policy.json` 的 `TARGET_only`），來源是 TARGET 新增或改過的程式（formal-reader、postrecord、U3 對帳單、JP-78 錄前預檢、休市表等），多半是相對檔名在各候選目錄的組合。正式機有沒有這些檔沒有證據；改由新 preflight 的 closure 門在停表前判定（見第 3 節）。
+
+## 2. 九個路徑
+
+全部未進 Git、被 `.gitignore` 排除，BASE `2f7dde62` 與 TARGET `120da3cd` 的 manifest 都沒有。寫入端都是原子 rename 或 `writeFileSync`，產生普通檔。closure 的邊來自下表的字面字串，其中兩項是告警文字。
+
+| 路徑（`podcast/` 下） | 寫入端 | 形成邊的字面引用 | 格式 |
+|---|---|---|---|
+| `.cache/official/tpex_master.json` | `lib/market-fetch.mjs` 官方快取（有可用資料才寫） | `ep64-card-rescue.mjs:32` 允許清單 | 櫃買主檔 JSON |
+| `.tmp/post-close/cowork-handoff-latest.json` | `post-close-trigger.sh` → `lib/write-cowork-handoff-receipt.py`；`lib/cowork-handoff-receipt.mjs` reconcile | 同兩支常數及 `lib/lane-health-watch.mjs:154` | `post-close-cowork-handoff/v1` |
+| `.tmp/post-close/latest.json` | `post-close-trigger.sh` `LATEST_RECEIPT` | `check-post-close-witness.mjs:7`、`run-temporary-vm-lane.mjs:122` 等 | `post-close-operational-witness/v1` |
+| `.tmp/weekly-scorecard/last-attempt.json` | `run-weekly-scorecard.mjs --prepare` 成功與例外兩支 | `post-close-trigger.sh:155` 告警文字 | 最近一次嘗試 |
+| `data/author-jobs/ep64/latest.json` | `run-podcast-author-job.mjs`（集數動態） | `lib/ep64-card-rescue-authority.mjs:60` | `podcast-author/v1` |
+| `data/card-jobs/ep64/latest.json` | `run-podcast-card-job.mjs`（集數動態） | `ep64-card-rescue.mjs:254` | card job 狀態 |
+| `data/industry-map/latest.json` | `prepare-industry-map.mjs`（`plan.updateLatest` 才寫） | 同檔 `:244/:283` | 指向 immutable packet 的指標 |
+| `data/notion-sync-state.json` | `sync-transcript-to-notion.mjs` `SYNC_STATE` | 同檔 `:1510` | page-ID keyed |
+| `data/vm-runtime/postclose/latest.json` | `run-temporary-vm-lane.mjs`（lane 動態） | 同檔 `:134` 告警文字 | `podcast-vm-lane/v1` |
+
+字面引用的起點：`cf4cec03`（2026-10-07，獨立 repo 匯入）、`7b7236f6`（10-13，industry-map）、`7f3208e3`（10-16，EP64 三項）。正式機上各檔的實際首次出現時間、mode、owner 未知，等唯讀回覆。
+
+## 3. 修正內容（`deploy/prod-controller/`）
+
+1. **policy 只加九個精確路徑**。另加 `runtime_state` 段記寫入端、引用與格式。不加目錄規則：EP64 兩項只限 `ep64/latest.json`；集數與 lane 動態路徑不是字面字串，本來就不會進 closure。`test_58` 證明相鄰集數（ep65、ep640）、多一層目錄、同目錄其他檔名、別的 lane 仍算 `unshipped`。
+2. **九檔的型態門**。只接受「不存在」或「普通檔、link count 1、根目錄以下各層父目錄都是實體目錄」。symlink、目錄、硬連結、父層 symlink 都擋（`test_57`）。preflight 與每次 closure 都檢查；只做 `lstat`，不讀內容。
+3. **closure 提前到 preflight 判定**。preflight 原本已對 BASE（現場）與 TARGET（封包覆蓋）跑 closure，只檢查可讀性；現在 `missing`／`unresolved_code`／`unshipped` 任一非空就 `PREFLIGHT_BLOCKED`，結果寫進收據 `closure_gate`。這次的失敗會在停表前擋下；正式機若另有未知執行期檔，也在停表前擋下（`test_56`、模擬 d1）。
+4. **closure 觀察按動作保留**。`closure_observations` 逐筆記 `verify`／`restore`／`resume-unchanged`，rollback 不再覆蓋 verify 的明細。舊欄位 `closure_observation` 保留。
+5. **舊 attempt 留作歷史，新 attempt `p3-120da3cd-v9r2`**。seal 升 `v5`，封入 `prior_attempts`：
+   * 每個命令先持有所有其他 attempt 的 `*.command.lock`（唯讀開啟，不建立、不寫入），再讀自己的 state。舊命令執行中，新命令拒絕（`PEER_ATTEMPT_LOCK_HELD`）；新命令執行中，舊命令拿不到鎖（`test_59` 從持鎖區內實測）。兩個新 attempt 互搶也是雙方拒絕。
+   * 任何其他 `controller.py` 程序存在就拒絕（`CONTROLLER_PROCESS_PRESENT`）。舊控制器失敗時是放鎖後才寫 state，這條補上那段空窗。
+   * 舊 attempt 必須存在、`status=ROLLBACK_FAILED`、seal `88d2ddac…`；整個目錄（state、journal、inventory、restore archive、blob）的 metadata 與 SHA 記進 preflight，backup 時比對，之後每次 CAS 再比，有變就 `PEER_ATTEMPT_DRIFT`。舊鎖本身記 inode／size。
+   * `deploy-backups` 裡的其他 attempt 必須已在 `DEPLOYED_VERIFIED`／`ROLLED_BACK`／`RESUMED_UNCHANGED`；不明項目或非終態都拒絕。
+   * 換 ID 不會繞過 drift：BASE 全 465 檔、設定、pins、單元、protected 資料、release tick 的比對都照舊。
+6. **不改的部分**：TARGET `120da3cd`、BASE `2f7dde62`、manifest、`NEW_FILES`、兩份 archive（與舊包逐 byte 相同）、`PREFLIGHT_DRIFT` 門、回退流程、`DEPLOYED_VERIFIED` 後無一鍵回退。
+
+### 舊控制器路徑為何不能用
+
+| 舊命令 | 現況 | 結果 |
+|---|---|---|
+| `rollback` | `ROLLBACK_FAILED` 不在允許清單 | `PHASE_ROLLBACK_STOP`，**而且會把錯誤寫回舊 state** |
+| `restore` | 需 `ROLLBACK_READY` | 拒絕 |
+| `resume-unchanged` | 需 install 寫入中失敗的標記，且 timer 從未被 rollback 啟動 | 拒絕（install 已完成；timer 已由本人授權另行啟動） |
+| `status` | 會取舊命令鎖與 producer advisory 鎖 | 不寫 state，但不是零寫入採證入口 |
+
+所以舊 attempt 不再執行任何命令；新包用自己的 attempt，沿上面第 5 點證明互斥。模擬 d4 實測：新 attempt 備份後若有人跑舊 `rollback`，舊 state 被寫入 error，新 attempt 下一步 `quiesce` 以 `PEER_ATTEMPT_DRIFT` 停在停表前。
+
+## 4. 驗證
+
+* 控制器測試：Linux 60 項全過（原 54 項＋JP-105 新 6 項，`test_55`–`test_60`），macOS 52 過、2 項為已知平台假紅（`/usr/lib/python3`、`root:wheel`）。
+* Linux 離線演練 `simulate_jp105.py`：從 Git `914b51c9` 重建舊包，7 個 artifact 與交付的舊包 SHA 完全相同（seal `88d2ddac…`）。
+  * 舊包重現：install 成功、verify 與 rollback 各自 `FORMAL_CLOSURE_FAILED`，兩份觀察都正好九項；state `ROLLBACK_FAILED`、檔案回 BASE、六支 timer 停；再模擬本人授權的六支 `start`。
+  * 新包正向：同一個 HOME 上 preflight→resume `DEPLOYED_VERIFIED`，closure gate 全空，九檔型態都 `file`，舊 attempt 目錄與鎖完全不變，六支 timer 與五個固定 NEXT 和開始前相同，postrecord 維持 disabled/inactive。
+  * 強制 verify 失敗：不 resume；`rollback` → `ROLLED_BACK`，BASE 465 檔核過、14 個新檔不在、六支 timer 恢復。restore 的驗證失敗時維持 `ROLLBACK_FAILED`，timer 停著。
+  * 拒絕：未知執行期檔、symlink 收據、舊鎖被持有、命令之間舊控制器寫入、preflight 與 backup 間 release tick、備份後外部漂移、resume 時固定 NEXT 改變，全部在對應門擋下。
+* 範圍：systemd、hostname、metadata、主機設定與九檔內容是合成的；九檔 mode／owner、`deploy-backups` 內容、舊 attempt 實際大小都還沒有實機資料。
+
+## 5. 缺的實機證據
+
+見封包 `EVIDENCE-GAPS.md`。最關鍵三項：九檔 `lstat`、`deploy-backups` 清單（新 preflight 遇到不明項目會擋）、可引用的完整 BASE 驗證收據。補齊前 NO-GO。
