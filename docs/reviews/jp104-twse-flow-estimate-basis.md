@@ -94,6 +94,7 @@ CI：fast job 新增 step `JP-104 TWSE flow estimate warning and postclose intak
   - 兩支新測試、`testlib/jp104-twse-flow-fixture.mjs`、`fixtures/jp104-twse-20261123/`（約 130 KB，含 `SOURCE.md`）
   - `collect-editorial-intake.test.mjs`
   - `.github/workflows/podcast-ci.yml`、`ci-workflow-shape.test.mjs`
+  - `previous-friday-inventory.json`：3 個新模組列入 `no_registry_fields`（不讀 registry、不找上一個週五）
   - 本文件與樣本 JSON
 
 ## 8. 已知限制與後續
