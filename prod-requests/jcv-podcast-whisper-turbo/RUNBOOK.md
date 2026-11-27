@@ -45,7 +45,7 @@ bash switch.sh apply
 
 備份 `.podcast-local.json`、`drive-receive-pins.env`、`runtime-pin.conf` 的原始 bytes、檔案權限及五支 calendar timer 的 NEXT。備份放封包內 `work/backup`，只印 SHA，不印檔案內容。一次停六支；最多等三輪自然退出。有未退出工作、入列 job、tick lock 或未預期 timer 都不換。只改 `postrecord.model`、`postrecord.model_files`（五檔）與兩個設定 pin；原 manifest SHA、錄前 unit、選集和 writer 不動。原子換檔、`daemon-reload` 後，先用 systemd 已載入的指紋跑五支 lane + receiver 的 `--verify-only`；另驗 disabled postrecord service 用的實際 EnvironmentFile pin。不啟動 service 做驗證。成功才恢復六支 timer；calendar NEXT 要等於備份。
 
-預期六行 `JP99_VERIFY_ONLY_OK`、`JP99_EFFECTIVE_PINS_VERIFIED 6`、`JP102_POSTRECORD_EFFECTIVE_PIN_OK`、`JP102_APPLIED OLD=… NEW=… BACKUP=…`。記 OLD、NEW、換檔時間、NEXT 與備份目錄；**postrecord 仍 disabled/inactive**。換檔階段上限 95 秒，成功標記最晚 07:23:45。過程失敗自動有界回原 large-v3；只接受三檔各自原版或這次新版，不要求六支全已恢復。若操作者在成功標記後、07:24:15 前發現異常，可手動回退一次：
+預期六行 `JP99_VERIFY_ONLY_OK`、`JP99_EFFECTIVE_PINS_VERIFIED 6`、`JP102_POSTRECORD_EFFECTIVE_PIN_OK`、`JP102_APPLIED OLD=… NEW=… BACKUP=…`。記 OLD、NEW、換檔時間、NEXT 與備份目錄；**postrecord 仍 disabled/inactive**。換檔階段上限 95 秒，成功標記最晚 07:23:45。過程失敗自動有界回原 large-v3；只接受三檔各自原版或這次新版，未知內容即停，不要求六支全已恢復。沿用 JP-99（`359ba31e`）的 `restore`：三檔仍逐 byte 等於備份（例如停表後 release 剛起跑、drain 逾時）時印 `JP99_RESTORE_PATH=resume_untouched`，只確認六支 timer 無未完 job 後直接恢復六支，不再停表、不等 drain、不換檔、不 reload；任一檔已換則印 `JP99_RESTORE_PATH=revert_files`，停六支、等自然退出、換回、`daemon-reload` 後恢復。若操作者在成功標記後、07:24:15 前發現異常，可手動回退一次：
 
 ```bash
 bash switch.sh restore

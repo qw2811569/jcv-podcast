@@ -22,6 +22,7 @@ ctl() {
     stop) echo inactive > "$HOME/timers" ;;
     start) echo active > "$HOME/timers" ;;
     daemon-reload) : ;;
+    list-jobs) : ;;
     show)
       case ${*: -2:1} in
         NeedDaemonReload) printf 'no\n%.0s' {1..6} ;;
@@ -91,7 +92,7 @@ for victim in after-v9.sh verify-effective.py dry-postrecord.py; do
   if (source "$pkg/switch.sh") 2>/dev/null; then echo "changed $victim accepted" >&2; exit 1; fi
   mv -- "$HOME/keep" "$JP99/$victim"
 done
-git -C "$root" show d91397f2:docs/reviews/jp99/after-v9.sh > "$HOME/old-after-v9.sh"
+git -C "$root" show 768c0064:docs/reviews/jp99/after-v9.sh > "$HOME/old-after-v9.sh"
 cp -p -- "$JP99/after-v9.sh" "$HOME/keep"
 cp -- "$HOME/old-after-v9.sh" "$JP99/after-v9.sh"
 if (source "$pkg/switch.sh") 2>/dev/null; then echo 'old JP-99 after-v9.sh accepted' >&2; exit 1; fi
@@ -119,6 +120,20 @@ test -z "$(active)"
 restore_jp99_config
 active_is_expected
 echo JP102_FIXTURE_FAILED_VERIFY_CAN_RESTORE_OK
+
+# Failure after the stop but before any publish: all three files still equal
+# the backup, so JP-99 restore resumes the six timers without a second stop.
+cp -p -- "$C" "$HOME/c.before"
+set +e
+(set -e; drain() { return 1; }; change_turbo) 2>/dev/null
+rc=$?
+set -e
+test "$rc" = 1 && test -z "$(active)"
+cmp -s "$C" "$HOME/c.before" && check_pins "$OLD" "$AFTER"
+restore_jp99_config 2> "$HOME/restore.err"
+grep -Fxq JP99_RESTORE_PATH=resume_untouched "$HOME/restore.err"
+check_pins "$OLD" "$AFTER" && active_is_expected
+echo JP102_FIXTURE_UNTOUCHED_RESUMES_WITHOUT_SECOND_STOP
 
 printf '\n' >> "$D"
 if restore_jp99_config; then echo 'unexpected drift accepted' >&2; exit 1; fi

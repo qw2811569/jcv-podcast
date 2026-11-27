@@ -36,3 +36,25 @@
 - 全 worktree 的 codebase-memory 快速索引超出記憶體預算，改用 `podcast/tools` 的 `jp102-tools` 快速索引，查 `verify_runtime`、`recognize_audio`，公司用詞提示與 closure 落在索引外者直接核對 v9 Git 原件。
 - mac-mini 公開 EP75 enclosure HEAD 200，下載 26,892,739 bytes，SHA256 `2ccb4cc761badcc9b4b4c71436e389c4e20fa1d4c1c14fea5a7fcf1ae4ee04e6`，成功裁成 120.000 秒。只驗音源與裁切，未實跑 Turbo、未寫正式機或 Notion。
 - 本機三項 helper 測試通過：只改模型設定、驗檔拒絕錯雜湊／大小／連結／檔案集合、CER 計數。Linux 測試機模擬換檔、缺 timer 的回退、驗證失敗後回退和拒絕未知 drift；現有 `pinned_runtime`、`dry_run` 兩個逐字稿測試通過。模擬不代替正式 systemd 與真模型載入。
+
+## 第 1 輪審查修正（11/28 週六版）
+
+依[週六計畫](/Volumes/JCV-Projects/tools/briefs/plans/jcv-podcast-JP-102-plan.md)修 R1 的 1 blocker、1 major、1 minor，並接上 JP-99 週六版 `359ba31e`。
+
+- **Blocker：同 shell 重複載入。** `switch.sh` 拿掉 `readonly`，可在同一個 `set -euo pipefail` Bash `source` 多次。每次入口先核本封包 `PACKAGE-SHA256SUMS` 與 `JP99-SHA256SUMS`，才載入 JP-99 helper。JP-99 4.2 基線存 `JP99_CONFIG`／`JP102_BASELINE`，Turbo 指紋只存 `TURBO_NEW`；每次載入清空 `TURBO_NEW`，要重跑 `check_turbo` 才有值。同 shell 前後兩次 JP-99 基線不同視為混版，拒絕。
+- **Major：首集 CER 出來前不得有第二輪。** 新增 `switch.sh first-run-arm`，07:44–07:46 在 enable 前執行。它以 `setsid` 脫離終端，啟動守衛 `first-run-watch`，用 `flock` 防止重複。守衛每秒讀 postrecord service：一看到新的 `InvocationID` 或 active 類狀態，就 `disable --now` timer；07:55:30 前都沒起跑也照停。守衛只停 timer，不 stop service。停完核對 `disabled`／`inactive`、無 NEXT、無 timer job，postrecord 的 start job 最多一個，才印 `JP102_FIRST_RUN_HELD`。enable 前改用的五行要求 `first_run_watching`，守衛不在就不開表。操作卡 §4 補上 07:56 前的人工讀回與手動停表；§5 補上恢復門：首輪自然退出、抽查全過（含人工聽核），才由 owner 另約空窗重開。
+- **Minor：CER 路徑。** 改用 `$Q/cer.py` 絕對路徑，六份樣本固定放在 `$Q/work/cer/{ref,turbo}-{1,2,3}.txt`，可在任何工作目錄執行。
+- **JP-99 新版接線。** `JP99-SHA256SUMS` 釘住 `359ba31e` 三支 helper：`after-v9.sh` `d56ddbc6…`、`verify-effective.py` `fbc5a8a1…`（未變）、`dry-postrecord.py` `75a8352b…`。內容與候選包 `/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-after-v9-sat-candidate/` 逐檔相同。4.2 生效 pin 仍是 `c0b3087b…`，錄前 timer 仍是 `f66a127e…`。JP-102 回退沿用新版 `restore`：三檔都未換時走 `resume_untouched`，不再停第二次表。**若 #192 再改 head，三行 SHA 與封包要重封。**
+
+### 本輪驗證（mac-mini，離線）
+
+- `simulate.sh` 共 12 項通過：
+  - 同 shell 載入三次；
+  - 拒絕舊版 `768c0064` 的 after-v9、任一 helper 被改、混版基線、封包被改；
+  - 換檔＋回退、驗證失敗回退、未換檔走 `resume_untouched`、拒絕未知 drift；
+  - 在 `$R/podcast` 用絕對路徑跑 CER；
+  - 首輪守衛：快速退出、長跑、未起跑、第二個 start job／timer job 拒絕、啟動終端收到 SIGHUP 後守衛仍完成停表。
+- 變異檢查：把 `readonly JP99_CONFIG` 放回去，第二次載入就報 `readonly variable` 而失敗。
+- `test_helpers.py` 3 項通過，所有 `.sh` 都過 `bash -n`，`git diff --check` 乾淨。
+- **限制：** mac-mini 沒有 Linux 測試機（Lima 尚未建立，也不連外網下載映像）。模擬是在 macOS bash 3.2 上跑，`sha256sum`／`stat -c`／`date -d`／`timeout`／`setsid` 等 GNU 指令由測試用 Python 墊片代替；墊片放在 repo 外的 `~/.cache/jp102s/bin`，不進封包。正式 Linux bash 5、真 systemd、`setsid -f` 與 logind 的行為，仍待當班驗收。若 logind 設了 `KillUserProcesses=yes`，斷線時守衛仍可能被收掉，所以 §4 保留 07:56 前人工讀回與手動停表。
+- `READ_ONLY writes 0`：未連正式機或 Notion，未讀憑證，也未下載模型。
