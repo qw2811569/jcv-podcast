@@ -1,5 +1,6 @@
 // Sidecar transport guard for the pinned v9 client. No credential discovery here.
 import { realpathSync } from 'node:fs'
+import { request as httpsRequest } from 'node:https'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const direct = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
@@ -21,10 +22,32 @@ globalThis.fetch = async (input, init = {}) => {
     throw Error('JP101_MUTATION_NOT_ALLOWED')
   }
   attempted = true
-  const response = await fetch(input, { ...init, redirect: 'error' })
-  // v9 retries 429s without taking a fresh prefix snapshot. A PATCH is never replayed here.
-  if (response.status === 429) throw Error('JP101_APPEND_RATE_LIMITED_NO_REPLAY')
-  return response
+  return new Promise((resolve, reject) => {
+    // Core HTTPS sends one request. Fetch can retry 421 internally, even with redirects disabled.
+    const req = httpsRequest(url, { method: 'PATCH', agent: false, headers: {
+      ...init.headers, 'content-length': Buffer.byteLength(init.body),
+    } }, (res) => {
+      res.on('error', reject)
+      if (res.statusCode === 429) {
+        res.destroy()
+        reject(Error('JP101_APPEND_RATE_LIMITED_NO_REPLAY'))
+        return
+      }
+      // v9 only consumes text() and ok/status except on 429 (intercepted above).
+      resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, text: async () => {
+        const chunks = []
+        let total = 0
+        for await (const chunk of res) {
+          total += chunk.length
+          if (total > 4 * 1024 * 1024) throw Error('JP101_APPEND_RESPONSE_TOO_LARGE')
+          chunks.push(chunk)
+        }
+        return Buffer.concat(chunks).toString('utf8')
+      } })
+    })
+    req.on('error', reject)
+    req.end(init.body)
+  })
 }
 
 if (direct) {

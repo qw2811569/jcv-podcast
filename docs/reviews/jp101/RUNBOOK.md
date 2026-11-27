@@ -4,9 +4,9 @@
 
 ## 1. MacBook 準備輸入
 
-原件留在 `/Volumes/JCV-Projects/tools/prod-requests/out/transcripts-backfill/`。每集出齊、寫檔結束才轉換。檔名須同一集：`epNN.txt`（UTF-8 逐字稿）、`epNN.json`（mlx 的 `segments[]`，每段有秒數 `start`、`end` 和 `text`）。TXT 可換行，去掉空白後必須與 JSON 分段全文相同；若 TXT 每段有 `[MM:SS]`，時間碼也要逐段吻合。舊 `transcribe-mlx.py` 的 JSON 只有段數、沒有時間軸，不能當作本卡的 JSON。JSON 若有 `episode`，須為集數整數或 `epNN`；原生 mlx 沒這欄時，檔名是宣告的集號，不能用來證明音檔真的屬於該集。
+原件留在 `/Volumes/JCV-Projects/tools/prod-requests/out/transcripts-backfill/`。每集出齊、寫檔結束才轉換。MacBook 這批用 `epNN.txt`、`epNN.segments.json`（分段陣列）及 `epNN.meta.json`（集號、官方標題、段數、音檔及轉稿資訊）；三檔須同一集。原生 mlx 格式則用 `epNN.txt` 加 `epNN.json`（含 `segments[]`），可有 `epNN.provenance.json`。不混用兩套檔名。分段都要有秒數 `start`、`end` 及 `text`。UTF-8 TXT 去掉空白後必須與分段全文相同；若 TXT 每段有 `[MM:SS]`，時間碼也要逐段吻合。原生 mlx 沒 `episode` 時，檔名只宣告集號，不能證明音檔屬於該集。舊 `transcribe-mlx.py` 的 JSON 只有段數、沒有時間軸，不能用。
 
-- 建議由產出端一起交 `epNN.provenance.json`，或在 mlx JSON 同層帶下列欄位。旁檔若有，必填 `episode` 且須與主檔吻合：`engine`（`mlx-whisper`）、`model`（實際 large-v3 model ID）、`initial_prompt`（原樣）、`source_audio_url`（公開 HTTPS，無帳密、查詢字串或 fragment）、`source_audio_sha256`（實際送進 mlx 的音檔 bytes，64 位小寫十六進位）。拿不到的欄位填 `unknown` 或留白不提供；別猜 prompt 或用逐字稿的 SHA 代替音檔 SHA。轉換器不抓音檔。
+- MacBook 的 `audio_url`／`audio_sha256` 會寫進 `source_audio_url`／`source_audio_sha256`。若走原生格式，建議附 `epNN.provenance.json`，或在 mlx JSON 同層帶 `engine`（`mlx-whisper`）、`model`（實際模型 ID）、`initial_prompt`（原樣）、`source_audio_url`、`source_audio_sha256`。旁檔必填 `episode` 且須吻合。音檔 URL 只接受公開 HTTPS，查詢字串只放行 Firstory CDN 的 `?v=13位數字` 版本碼；不收帳密或 fragment。音檔 SHA 是實際送進 mlx 的音檔 bytes 的 64 位小寫十六進位。拿不到就填 `unknown` 或不提供；別猜 prompt 或用逐字稿的 SHA 代替音檔 SHA。轉換器不抓音檔。
 - 實寫前由 Home Assistant 核對 Firstory 同一 RSS item 的集號、音檔來源與轉稿紀錄，有本機原音檔就重算 SHA。若某欄是 `unknown`，保留該字樣並記錄用什麼證據核對集號和音檔，例如比對轉稿工作紀錄、片頭與片尾。無法確認對應時停該集。若產出檔名不同，只能用**確認過集號**的副本在另一目錄標準化檔名，不改原件、不能僅靠文字相似猜集號。
 - 轉換拒絕空文、文字不符、集號衝突、非法或重疊時間與簡體比例偏高。繁體檢查均勻抽最多 4,000 個漢字，簡體指標字超過 2% 拒收；這是篩檢，無法取代聽校。至少 30 個漢字、10 段。原始秒數要求 `0 <= start < end <= 6000`，下一段 `start >= 上一段 end`。只略過按時間順序出現的純空白零長佔位段，原段號寫進來源收據；有文字的零長段不接受。顯示碼 `[MM:SS]` 取開始秒數的整秒；同秒內可以顯示同碼，`timeline.json` 保留輸入精度。
 
@@ -20,10 +20,12 @@ EP=ep34
 umask 077
 python3 -I -B "$P/import-external-transcript.py" --episode "$EP" --input-dir "$RAW" --staged-root "$P/staged"
 (cd "$P/staged/$EP" && shasum -a 256 -c SHA256SUMS && shasum -a 256 SHA256SUMS)
-shasum -a 256 "$RAW/$EP.json" "$RAW/$EP.txt"
+shasum -a 256 "$RAW/$EP.segments.json" "$RAW/$EP.txt"  # 原生格式才改用 $EP.json
 ```
 
 預期幾秒內印 `STAGED ep34`、段數與簡體抽樣比例、四筆 `OK`、清單 SHA 和兩筆原件 SHA。轉稿紀錄查到這兩份原件確屬該集，記下 SHA 及查核依據，再交正式端綁定；不能只以檔名認集。清單 SHA 以傳輸端紀錄為準，正式機不能以剛傳上去的清單重算後自證。任一步非零就停，不傳。既有 staged 目錄不覆寫；候選被拒或須修正時，保留原件與舊收據，另在本機候選根產生，重新審查後才可交接，不能借此重置寫入額度。
+
+11/27 這批 8 集均因簡體指標超過 2% 拒收，沒有任何可傳的 staged 檔。請 Home Assistant 另交繁體稿副本和同版分段 JSON，保留來源 SHA、模型、prompt 與另版處理紀錄。不得覆寫原件或調低門檻來放行。新稿補齊後先重跑本節，不直接進正式步驟。
 
 ### 現有 writer 的輸入
 
@@ -126,7 +128,7 @@ systemctl --user list-jobs --no-pager
 bash "$P/run-one.sh" apply "$EP" "$MANIFEST_SHA" "$CHECK_SHA"
 ```
 
-helper 重新核 host、v9 與 writer、staged SHA、人工收據、dry-run 收據及空頁尾。查得所有 podcast timer 的 NEXT 距當下至少 3 分鐘，才會印出 `JP101_TIMER_GAP_OK`。接著記一次性 `APPLY_ATTEMPT`，交給 v9 writer 以快照 SHA 再查頁面、只追加，不刪除、不覆蓋。傳輸護欄只准對綁定頁面送一次 PATCH；包括 HTTP 429 在內的失敗都不重送。writer 上限 60 秒；`JP101_APPLY_RETURNED` 只是程式回來了，還要獨立讀回。若正好看到稿件已出現，`JP101_SKIP_EXISTING` 停在實寫之前。若 **已建立 `APPLY_ATTEMPT` 後**任何異常（含逾時、斷線、讀回失敗），不得再 apply、不得重新做快照或移除標記。
+helper 重新核 host、v9 與 writer、staged SHA、人工收據、dry-run 收據及空頁尾。查得所有 podcast timer 的 NEXT 距當下至少 3 分鐘，才會印出 `JP101_TIMER_GAP_OK`。接著記一次性 `APPLY_ATTEMPT`，交給 v9 writer 以快照 SHA 再查頁面、只追加，不刪除、不覆蓋。傳輸護欄只准對綁定頁面送一次 PATCH；HTTP 421、429 或其他錯誤都不重送。writer 上限 60 秒；`JP101_APPLY_RETURNED` 只是程式回來了，還要獨立讀回。若正好看到稿件已出現，`JP101_SKIP_EXISTING` 停在實寫之前。若 **已建立 `APPLY_ATTEMPT` 後**任何異常（含逾時、斷線、讀回失敗），不得再 apply、不得重新做快照或移除標記。
 
 ```bash
 bash "$P/run-one.sh" verify "$EP" "$MANIFEST_SHA"

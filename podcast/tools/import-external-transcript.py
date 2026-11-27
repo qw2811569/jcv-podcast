@@ -66,7 +66,7 @@ def read_input(path):
     return data
 
 
-def json_object(raw, label):
+def parse_json(raw, label):
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -83,6 +83,11 @@ def json_object(raw, label):
                          parse_constant=reject_constant, object_pairs_hook=unique)
     except (ValueError, RecursionError) as exc:
         raise ValueError(f'{label}: invalid JSON (UTF-8, unique keys, finite numbers required)') from exc
+    return obj
+
+
+def json_object(raw, label):
+    obj = parse_json(raw, label)
     if not isinstance(obj, dict):
         raise ValueError(f'{label}: expected a JSON object')
     return obj
@@ -149,14 +154,55 @@ def metadata(result, supplied):
     if url != UNKNOWN:
         try:
             parsed = urlsplit(url)
+            cdn_version = (parsed.netloc == 'm.cdn.firstory.me' and
+                           re.fullmatch(r'v=[0-9]{13}', parsed.query))
             valid = bool(parsed.hostname) and parsed.scheme == 'https' and not (
-                parsed.username is not None or parsed.password is not None or '?' in url or '#' in url or '\\' in url
+                parsed.username is not None or parsed.password is not None or ('?' in url and not cdn_version)
+                or '#' in url or '\\' in url
                 or re.search(r'[^\x21-\x7e]', url))
         except ValueError:
             valid = False
         if not valid:
-            raise ValueError('source audio URL must be public HTTPS without credentials, query or fragment')
+            raise ValueError('source audio URL must be public HTTPS without credentials or fragment (only Firstory CDN version query allowed)')
     return values
+
+
+def intake(input_dir, episode):
+    json_name, text_name, meta_name, array_name, producer_name = (
+        episode + suffix for suffix in ('.json', '.txt', '.provenance.json', '.segments.json', '.meta.json'))
+    native = any(os.path.lexists(input_dir / n) for n in (json_name, meta_name))
+    producer = any(os.path.lexists(input_dir / n) for n in (array_name, producer_name))
+    if native and producer:
+        raise ValueError('ambiguous intake: both native MLX and MacBook handoff filenames')
+    inputs = {text_name: read_input(input_dir / text_name)}
+    supplied, engine_details = {}, None
+    if producer:
+        for name in (array_name, producer_name):
+            inputs[name] = read_input(input_dir / name)
+        segments = parse_json(inputs[array_name], array_name)
+        m = json_object(inputs[producer_name], producer_name)
+        validate_episode(m, episode, producer_name, required=True)
+        if (not isinstance(segments, list) or type(m.get('segments')) is not int or m['segments'] != len(segments)
+                or m.get('machine_transcript_unreviewed') is not True or not isinstance(m.get('title'), str)
+                or not m['title'].startswith(f'EP.{episode[2:]}｜')):
+            raise ValueError(f'{producer_name}: episode title, segment count or review status mismatch')
+        engine_details = m.get('engine', UNKNOWN)
+        if (engine_details != UNKNOWN and (not isinstance(engine_details, str) or
+                not re.fullmatch(r'mlx-whisper(?: [0-9][0-9A-Za-z.+-]*(?: \([^\r\n()]{1,150}\))?)?',
+                                 engine_details))):
+            raise ValueError(f'{producer_name}: unsupported engine')
+        result = {'episode': m['episode'], 'segments': segments}
+        supplied = {'engine': 'mlx-whisper', 'model': m.get('model'), 'initial_prompt': m.get('initial_prompt'),
+                    'source_audio_url': m.get('audio_url'), 'source_audio_sha256': m.get('audio_sha256')}
+        return inputs, array_name, text_name, result, supplied, engine_details
+    inputs[json_name] = read_input(input_dir / json_name)
+    result = json_object(inputs[json_name], json_name)
+    validate_episode(result, episode, json_name)
+    if os.path.lexists(input_dir / meta_name):
+        inputs[meta_name] = read_input(input_dir / meta_name)
+        supplied = json_object(inputs[meta_name], meta_name)
+        validate_episode(supplied, episode, meta_name, required=True)
+    return inputs, json_name, text_name, result, supplied, engine_details
 
 
 def convert(input_dir, episode, output_root):
@@ -166,15 +212,7 @@ def convert(input_dir, episode, output_root):
     destination = output_root / episode
     if os.path.lexists(destination):
         raise ValueError(f'staging already exists: {episode}')
-    json_name, text_name, meta_name = (episode + suffix for suffix in ('.json', '.txt', '.provenance.json'))
-    inputs = {name: read_input(input_dir / name) for name in (json_name, text_name)}
-    result = json_object(inputs[json_name], json_name)
-    validate_episode(result, episode, json_name)
-    supplied = {}
-    if os.path.lexists(input_dir / meta_name):
-        inputs[meta_name] = read_input(input_dir / meta_name)
-        supplied = json_object(inputs[meta_name], meta_name)
-        validate_episode(supplied, episode, meta_name, required=True)
+    inputs, json_name, text_name, result, supplied, engine_details = intake(input_dir, episode)
     if result.get('language', 'zh') not in ('zh', 'zh-TW', 'zh-Hant'):
         raise ValueError('mlx language is not Chinese (zh/zh-TW/zh-Hant)')
     segments = result.get('segments')
@@ -232,6 +270,9 @@ def convert(input_dir, episode, output_root):
         'review_status': 'asr_draft',
         'audio_identity_verified': False,
         **metadata(result, supplied),
+        'engine_details': engine_details or UNKNOWN,
+        'input_timing_filename': json_name,
+        'input_text_filename': text_name,
         'inputs_sha256': {name: sha256(raw) for name, raw in inputs.items()},
         'segments': len(timeline),
         'skipped_empty_zero_duration_segment_numbers': skipped,

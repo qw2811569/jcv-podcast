@@ -137,6 +137,28 @@ class ExternalTranscriptTest(unittest.TestCase):
         self.assertEqual(proof['segments'], 12)
         self.assertEqual(proof['skipped_empty_zero_duration_segment_numbers'], [2])
 
+    def test_macbook_segments_array_and_metadata(self):
+        segments = self.result['segments']
+        (self.raw / 'ep34.segments.json').write_text(json.dumps(segments))
+        (self.raw / 'ep34.txt').write_text(''.join(s['text'] for s in segments), encoding='utf-8')
+        meta = self.raw / 'ep34.meta.json'
+        data = {'episode': 34, 'title': 'EP.34｜測試', 'engine': 'mlx-whisper 0.4.3 (direct call, MacBook)',
+                'model': 'mlx-community/whisper-large-v3-mlx', 'initial_prompt': '以繁體中文轉錄。',
+                'audio_url': 'https://m.cdn.firstory.me/audio/ep34.mp3?v=1234567891234',
+                'audio_sha256': 'b' * 64, 'segments': 12, 'machine_transcript_unreviewed': True}
+        meta.write_text(json.dumps({**data, 'title': 'EP.35｜其他集'}))
+        self.assertIn('episode title', self.convert().stderr)
+        meta.write_text(json.dumps(data))
+        out = self.convert()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        proof = json.loads((self.ep / 'provenance.json').read_bytes())
+        self.assertEqual(proof['engine'], 'mlx-whisper')
+        self.assertEqual(proof['engine_details'], data['engine'])
+        self.assertEqual(proof['source_audio_url'], data['audio_url'])
+        self.assertEqual(proof['source_audio_sha256'], data['audio_sha256'])
+        self.assertEqual(proof['input_timing_filename'], 'ep34.segments.json')
+        self.assertEqual(set(proof['inputs_sha256']), {'ep34.segments.json', 'ep34.meta.json', 'ep34.txt'})
+
     def test_missing_file_symlink_and_staging_inside_input_rejected(self):
         self.assertEqual(self.convert().returncode, 2)
         self.inputs(self.result)
@@ -209,7 +231,7 @@ globalThis.fetch = async (input, init = {}) => {
         self.assertIn('APPEND_DIFFERENT_TRANSCRIPT', result.stderr)
 
     @unittest.skipUnless(sys.platform == 'linux', 'native timeout, flock, sha256sum and systemctl CLI fixture')
-    def test_linux_sidecar_checks_review_binding_and_makes_only_one_patch_on_429(self):
+    def test_linux_sidecar_checks_review_binding_and_makes_only_one_patch_on_421_or_429(self):
         self.inputs(self.result)
         converted = self.convert()
         self.assertEqual(converted.returncode, 0, converted.stderr)
@@ -249,6 +271,10 @@ globalThis.fetch = async (input, init = {}) => {
         preload = self.root / 'notion-fixture.mjs'
         preload.write_text(f'const pageId={json.dumps(PAGE)};\nconst patches={json.dumps(str(patches))};\n' + r"""
 import fs from 'node:fs'
+import https from 'node:https'
+import { EventEmitter } from 'node:events'
+import { syncBuiltinESMExports } from 'node:module'
+import { Readable } from 'node:stream'
 const db = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
 const text = content => [{type:'text',text:{content},plain_text:content}]
 const page = {id:pageId,parent:{type:'database_id',database_id:db},properties:{Name:{type:'title',title:text('EP.34｜測試')}}}
@@ -264,12 +290,22 @@ globalThis.fetch = async (input, init) => {
   else if (key === 'GET /v1/pages/' + pageId) payload = page
   else if (key === 'GET /v1/blocks/' + pageId + '/children') payload = {results:[fold],has_more:false}
   else if (key === 'GET /v1/blocks/' + fold.id + '/children') payload = {results:[child],has_more:false}
-  else if (key === 'PATCH /v1/blocks/' + pageId + '/children') {
-    fs.appendFileSync(patches, '1\n')
-    return new Response('{}', {status:429,headers:{'retry-after':'1'}})
-  } else throw Error('unknown fixture route ' + key)
+  else throw Error('unknown fixture route ' + key)
   return new Response(JSON.stringify(payload))
 }
+https.request = (url, options, respond) => {
+  if (url.href !== 'https://api.notion.com/v1/blocks/' + pageId + '/children' ||
+      options.method !== 'PATCH' || options.agent !== false) throw Error('unexpected HTTPS request')
+  const req = new EventEmitter()
+  req.end = () => {
+    fs.appendFileSync(patches, '1\n')
+    const body = Readable.from([Buffer.from('{}')])
+    body.statusCode = Number(process.env.FIXTURE_PATCH_STATUS)
+    process.nextTick(() => respond(body))
+  }
+  return req
+}
+syncBuiltinESMExports()
 """)
         node = home / '.local/share/node-v24.13.1-linux-x64/bin/node'
         node.parent.mkdir(parents=True)
@@ -296,8 +332,9 @@ esac
         clock.chmod(0o700)
         manifest = hashlib.sha256((self.ep / 'SHA256SUMS').read_bytes()).hexdigest()
 
-        def run(mode, *args, gap='4'):
-            env = dict(os.environ, HOME=str(home), PATH=f'{bin_dir}:{os.environ["PATH"]}', FIXTURE_GAP=gap)
+        def run(mode, *args, gap='4', patch_status='429'):
+            env = dict(os.environ, HOME=str(home), PATH=f'{bin_dir}:{os.environ["PATH"]}',
+                       FIXTURE_GAP=gap, FIXTURE_PATCH_STATUS=patch_status)
             return subprocess.run(['bash', str(runner), mode, 'ep34', *args], env=env,
                                   text=True, capture_output=True, timeout=20)
 
@@ -323,12 +360,18 @@ esac
         self.assertIn('TIMER_GAP_TOO_SHORT_OR_UNKNOWN', denied.stderr)
         self.assertFalse((receipts / 'APPLY_ATTEMPT').exists())
         self.assertFalse(patches.exists())
-        limited = run('apply', manifest, check_sha)
-        self.assertIn('APPLY_UNCONFIRMED_DO_NOT_RETRY', limited.stderr)
-        self.assertTrue((receipts / 'APPLY_ATTEMPT').exists())
-        self.assertIn('JP101_APPEND_RATE_LIMITED_NO_REPLAY', (receipts / 'apply/writer.log').read_text())
-        self.assertIn('APPLY_ALREADY_ATTEMPTED', run('apply', manifest, check_sha).stderr)
-        self.assertEqual(patches.read_text(), '1\n')
+        for i, (status, cause) in enumerate((('429', 'JP101_APPEND_RATE_LIMITED_NO_REPLAY'),
+                                             ('421', 'HTTP 421')), 1):
+            with self.subTest(status=status):
+                limited = run('apply', manifest, check_sha, patch_status=status)
+                self.assertIn('APPLY_UNCONFIRMED_DO_NOT_RETRY', limited.stderr)
+                self.assertTrue((receipts / 'APPLY_ATTEMPT').exists())
+                self.assertIn(cause, (receipts / 'apply/writer.log').read_text())
+                self.assertIn('APPLY_ALREADY_ATTEMPTED', run('apply', manifest, check_sha).stderr)
+                self.assertEqual(patches.read_text(), '1\n' * i)
+                # Reset the isolated fake receipts to exercise the other status, never on production.
+                (receipts / 'APPLY_ATTEMPT').unlink()
+                shutil.rmtree(receipts / 'apply')
 
 
 if __name__ == '__main__':

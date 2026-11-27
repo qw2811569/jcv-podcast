@@ -144,8 +144,12 @@ review_receipt() {
 import json, re, sys
 from pathlib import Path
 mode, out, episode, page, manifest, plan, prefix, trees, provenance, *args = sys.argv[1:]
-known = json.loads(Path(provenance).read_bytes())['inputs_sha256']
-raw = {n: known.get(n) for n in (episode + '.json', episode + '.txt')}
+p = json.loads(Path(provenance).read_bytes())
+known = p['inputs_sha256']
+raw_json_name, raw_txt_name = p.get('input_timing_filename'), p.get('input_text_filename')
+if raw_json_name not in (episode + '.json', episode + '.segments.json') or raw_txt_name != episode + '.txt':
+    sys.exit('JP101_STOP RAW_FILENAME_BINDING_MISMATCH')
+raw = {n: known.get(n) for n in (raw_json_name, raw_txt_name)}
 if any(not isinstance(h, str) or not re.fullmatch(r'[0-9a-f]{64}', h) for h in raw.values()):
     sys.exit('JP101_STOP RAW_BINDING_MISSING')
 expected = dict(episode=episode, page_id=page, manifest_sha256=manifest, check_sha256=plan,
@@ -153,7 +157,7 @@ expected = dict(episode=episode, page_id=page, manifest_sha256=manifest, check_s
                 no_existing_transcript_confirmed=True)
 if mode == 'review':
     trees_sha, raw_json, raw_txt, evidence = args
-    if (trees_sha, raw_json, raw_txt) != (trees, raw[episode + '.json'], raw[episode + '.txt']):
+    if (trees_sha, raw_json, raw_txt) != (trees, raw[raw_json_name], raw[raw_txt_name]):
         sys.exit('JP101_STOP REVIEW_BINDING_MISMATCH')
     if not evidence.strip() or len(evidence) > 160 or any(ord(c) < 32 for c in evidence):
         sys.exit('JP101_STOP SOURCE_EVIDENCE_REFERENCE_REQUIRED')
