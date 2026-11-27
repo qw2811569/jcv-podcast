@@ -57,3 +57,9 @@
 - mac-mini `$PWD` 是 JP-99 worktree 時，`python3 -B docs/reviews/jp99/package.py build "$PWD" /Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-transcript/runtime-120da3cd.tar.gz` 從本機 Git 以固定 TARGET 產生側包，目的檔必須不存在。核過 manifest+479 檔；archive SHA `adad53f154b5105ddd63e6ad801822287ee33717a793643c289d0df70b834d2a`，sidecar 設定推算 SHA `95c83841e71401d52e2e025f5d10eae21cf9a6303c1fe91d51db566c8efd3b76`。只留本機備查，不傳、不安裝、不實寫。
 - 全 worktree 快速索引超出 4 GiB 預算，改以 `podcast/tools` 快速索引 `jp99-tools` 查 `main → verify_runtime/dry_run/run_tick → run_job`，以及 `loadNotionHeaders` 的讀頁尾／追加呼叫方；跨 Python／Node 入口和選集限制直接核 TARGET 原始碼。
 - Linux 模擬驗證新設定／雙 pin／錄前單元、手動回退、強制 `daemon-reload` 失敗觸發 EXIT trap，四檔逐 byte 復原、六支 timer 回復（systemd stub）。`systemd-analyze calendar` 核排程；隔離的 `dry_run` 與 `pinned_runtime` 各通過一項。試跑全逐字稿 63 項碰到真實週五錄音禁跑窗，4 fail／4 error；本次不改 worker，也不把該輪列為通過。正式 SSH 只讀，未實際跑 4.2／4.3、未從正式 sidecar 連 Notion。
+
+### 第 1 輪審查修正
+
+- 4.3 仍照 JP-58 核准範圍追加頁尾。卡內標明：啟用即放行首輪寫入，停用只擋下一輪。EP76 先核 RSS；所有 dry-run 都直接呼叫固定 TARGET 的唯讀函式，避開原 CLI 的 `notify_event`，包括錯誤時。
+- 4.2 換檔後，復開 timer 前，取五支 lane 載入的 pin 以及 receiver 所用的實際 EnvironmentFile，分別跑 `--verify-only`。回退不要求六支都在跑；以舊 NEXT、`NeedDaemonReload=no` 及六支恢復判定，整趟有硬上限與當晚截止時間。
+- Linux 隔離驗證：原六支未全開仍可回退；NEXT 錯、需 reload、逾時均不得印成功；故障注入後復原四檔。EP76 尚未上架不查 Notion，已上架使用同份 RSS；dry-run 失敗不呼叫告警，六組 pin 驗證通過且拒絕覆寫與舊 pin。逐字稿 63 項在第 1 版固定非錄音窗後全過；本輪沒有改動正式 worker。正式機及 Notion 均未操作。

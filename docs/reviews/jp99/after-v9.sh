@@ -3,7 +3,7 @@
 set -euo pipefail
 export TZ=Asia/Taipei
 umask 077
-P=$(cd -- "$(dirname -- "$0")" && pwd -P)
+P=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 R=$HOME/app/jcv-podcast
 U=$HOME/.config/systemd/user
 E=$HOME/.config/jcv-podcast/drive-receive-pins.env
@@ -21,7 +21,7 @@ AFTER=f66a127e112bf58860a63e57b70afa7a9dc232aab453491bb3d818b9051eefd7
 timers=(jcv-podcast-{biaotai-preview,drive-receive,mainline-deadline,postclose,recording-preflight,release}.timer)
 files=("$C" "$E" "$D" "$F")
 old_date=2026-11-27
-ctl() { timeout 10s systemctl --user "$@"; }
+ctl() { timeout --foreground -k 1s 3s systemctl --user "$@"; }
 hash() { sha256sum -- "$1" | cut -d' ' -f1; }
 pin() { test "$(grep -Fxc -- "$1PODCAST_VM_CONFIG_SHA256=$3" "$2")" = 1; }
 time_before() { test "$(date +%F)" = "$old_date" && test "$(date +%H%M%S)" -lt "$1"; }
@@ -34,15 +34,15 @@ idle() {
 }
 drain() {
   local i
-  for i in {1..15}; do idle && return 0; sleep 2; done
+  for i in {1..3}; do idle && return 0; sleep 1; done
   return 1
 }
 active() { ctl list-units --type=timer --state=active --plain --no-legend 'jcv-podcast*' | awk '{print $1}' | LC_ALL=C sort; }
 expected() { printf '%s\n' "${timers[@]}"; }
 active_is_expected() { local a; a=$(active) && test "$a" = "$(expected)"; }
-gate() {
-  test "$(id -un)" = chenkuichen && test "$HOME" = /home/chenkuichen && test "$(hostname -s)" = jcv-dev
-  /usr/bin/python3 -B - "$HOME" "$M" <<'PY'
+identity() {
+  test "$(id -un)" = chenkuichen && test "$HOME" = /home/chenkuichen && test "$(hostname -s)" = jcv-dev || return 1
+  /usr/bin/python3 -B - "$HOME" "$M" <<'PY' || return 1
 import json, sys
 from pathlib import Path
 h = Path(sys.argv[1]); m = sys.argv[2]
@@ -51,16 +51,22 @@ r = json.loads((h/'.config/jcv-podcast/release.json').read_bytes())
 t = '120da3cd7ae0771099fe41a37d108ab40c14403a'
 assert (s['attempt'], s['target'], s['status']) == ('p3-120da3cd-v9', t, 'DEPLOYED_VERIFIED') and not s.get('error')
 assert (r['release_sha'], r['manifest_sha256'], r['attempt']) == (t, m, s['attempt'])
-print('V9_DEPLOYED_VERIFIED')
 PY
-  test "$(hash "$R/deploy/vm-runtime-manifest.json")" = "$M"
-  test "$(hash "$S")" = "$AFTER"
-  test "$(ctl show "$T" -p FragmentPath --value)" = "$F"
-  test -z "$(ctl show "$T" -p DropInPaths --value)"
-  test "$(ctl show "$T" -p UnitFileState --value)" = enabled
-  test "$(ctl show jcv-podcast-postrecord.timer -p ActiveState --value)" = inactive
-  test "$(ctl show jcv-podcast-postrecord.timer -p UnitFileState --value)" = disabled
-  active_is_expected
+  test "$(hash "$R/deploy/vm-runtime-manifest.json")" = "$M" && test "$(hash "$S")" = "$AFTER"
+}
+postrecord_off() {
+  test "$(ctl show jcv-podcast-postrecord.timer -p ActiveState --value)" = inactive &&
+    test "$(ctl show jcv-podcast-postrecord.timer -p UnitFileState --value)" = disabled &&
+    test "$(ctl show jcv-podcast-postrecord.service -p ActiveState --value)" = inactive
+}
+gate() {
+  local dropins
+  identity && postrecord_off && active_is_expected || return 1
+  dropins=$(ctl show "$T" -p DropInPaths --value) || return 1
+  test -z "$dropins" && test "$(ctl show "$T" -p FragmentPath --value)" = "$F" &&
+    test "$(ctl show "$T" -p UnitFileState --value)" = enabled &&
+    test "$(ctl show "$T" -p NeedDaemonReload --value)" = no || return 1
+  echo V9_DEPLOYED_VERIFIED
 }
 patch_pin() {
   /usr/bin/python3 -B - "$@" <<'PY'
@@ -89,31 +95,84 @@ read_timers() {
   ctl list-timers --all --no-pager 'jcv-podcast*'
   ctl show "$T" -p NextElapseUSecRealtime -p TimersCalendar -p NeedDaemonReload
 }
-restore() {
-  local f
-  (cd "$W" && sha256sum --status -c backup.sha256) || return 1
-  ctl stop "${timers[@]}" && drain || return 1
-  for f in "${files[@]}"; do publish "$W/${f##*/}" "$f" "$W/${f##*/}" || return 1; done
-  for f in "${files[@]}"; do cmp -s "$W/${f##*/}" "$f" || return 1; done
-  check_pins "$OLD" "$BEFORE" && ctl daemon-reload && ctl start "${timers[@]}" && active_is_expected && read_timers || return 1
-  echo "JP99_ROLLED_BACK W=$W"
+calendar_next() {
+  local t next
+  for t in "${timers[@]}"; do
+    [[ $t != jcv-podcast-release.timer ]] || continue
+    next=$(ctl show "$t" -p NextElapseUSecRealtime --value) || return 1
+    [[ -n $next && $next != n/a ]] || return 1
+    printf '%s=%s\n' "$t" "$next"
+  done
 }
-undo() {
-  local f unchanged=1
-  for f in "${files[@]}"; do cmp -s "$W/${f##*/}" "$f" || unchanged=0; done
-  if (( unchanged )); then
-    ctl start "${timers[@]}" && active_is_expected && read_timers || return 1
-    echo "JP99_ROLLED_BACK W=$W (no files changed)"
+timers_loaded() {
+  local output
+  output=$(ctl show "${timers[@]}" -p NeedDaemonReload --value | sed '/^$/d') &&
+    test "$output" = $'no\nno\nno\nno\nno\nno'
+}
+restore_gate() {
+  local i f new observed t
+  local staged=("$W/config.new" "$W/pins.new" "$W/dropin.new" "$S")
+  identity && postrecord_off && (cd "$W" && sha256sum --status -c backup.sha256) || return 1
+  observed=$(active) || return 1
+  while IFS= read -r t; do
+    [[ -z $t ]] || grep -Fxq -- "$t" < <(expected) || return 1
+  done <<< "$observed"
+  for i in "${!files[@]}"; do
+    f=${files[i]}; new=${staged[i]}
+    safe_file "$f" && { cmp -s "$W/${f##*/}" "$f" || cmp -s "$new" "$f"; } || return 1
+  done
+}
+restore() {
+  local f next observed
+  restore_gate || return 1
+  ctl stop "${timers[@]}" && drain || return 1
+  observed=$(active) && test -z "$observed" || return 1
+  for f in "${files[@]}"; do
+    if ! cmp -s "$W/${f##*/}" "$f"; then
+      publish "$W/${f##*/}" "$f" "$W/${f##*/}" || return 1
+    fi
+    cmp -s "$W/${f##*/}" "$f" || return 1
+  done
+  check_pins "$OLD" "$BEFORE" && ctl daemon-reload && ctl start "${timers[@]}" || return 1
+  active_is_expected && timers_loaded || return 1
+  next=$(calendar_next) && test "$next" = "$(cat "$W/calendar-next.old")" || return 1
+  next=$(ctl show jcv-podcast-release.timer -p NextElapseUSecMonotonic --value) || return 1
+  [[ -n $next && $next != 0 && $next != 0us && $next != n/a && $next != infinity ]] || return 1
+  read_timers
+}
+rollback_budget() {
+  local now deadline remaining
+  now=$(date +%s) && deadline=$(date -d "$old_date 22:26:00" +%s) || return 1
+  remaining=$(( deadline - now - 3 )) # reserve 2s for KILL and 1s for clock truncation
+  (( remaining >= 1 )) || return 1
+  if (( remaining > 100 )); then remaining=100; fi
+  echo "$remaining"
+}
+bounded_restore() {
+  timeout -k 2s "${1}s" /bin/bash -c 'source "$1"; restore' _ "$P/after-v9.sh"
+}
+rollback() {
+  local budget rc=1
+  if budget=$(rollback_budget); then bounded_restore "$budget" && rc=0 || rc=$?; fi
+  if (( rc == 0 )) && time_before 222600; then
+    echo "JP99_ROLLED_BACK W=$W"
   else
-    restore
+    echo "JP99_ROLLBACK_FAILED rc=$rc W=$W" >&2
+    return 1
   fi
+}
+verify_effective() {
+  timeout -k 2s 55s /usr/bin/python3 -B "$P/verify-effective.py" "$R" "$NEW" "$M"
 }
 change() {
   # EXIT also catches failed assertions; inherit failure via set -e. Never print pin file contents.
-  trap 'rc=$?; trap - EXIT; trap "" HUP INT TERM; if ! undo; then echo "JP99_ROLLBACK_FAILED W=$W" >&2; fi; exit "$rc"' EXIT
+  trap 'rc=$?; trap - EXIT; trap "" HUP INT TERM; rollback || :; exit "$rc"' EXIT
   trap 'exit 130' HUP INT TERM
   ctl stop "${timers[@]}"
   drain
+  local observed
+  observed=$(active)
+  test -z "$observed"
   time_before 222000
   cmp -s "$W/.podcast-local.json" "$C"
   cmp -s "$W/${E##*/}" "$E"
@@ -125,9 +184,12 @@ change() {
   publish "$S" "$F" "$W/$T"
   check_pins "$NEW" "$AFTER"
   ctl daemon-reload
-  time_before 222100
+  time_before 222025
+  verify_effective
+  time_before 222125
   ctl start "${timers[@]}"
   active_is_expected
+  timers_loaded
   read_timers
   local next
   next=$(ctl show "$T" -p NextElapseUSecRealtime --value)
@@ -137,31 +199,36 @@ change() {
   printf 'JP99_APPLIED OLD=%s NEW=%s W=%s\n' "$OLD" "$NEW" "$W"
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
-  gate
+  identity
   exec 9>>"$P/operation.lock"
   flock -n 9
-  idle
   case ${1:-} in
     apply)
+      gate
+      idle
       test "$(date +%H%M%S)" -ge 221400
       time_before 221800
       for f in "${files[@]}"; do safe_file "$f"; done
       check_pins "$OLD" "$BEFORE"
       mkdir -m 700 -- "$W"
       cp -p -- "${files[@]}" "$W/"
-      (cd "$W" && sha256sum -- .podcast-local.json "${E##*/}" "${D##*/}" "$T" > backup.sha256)
+      calendar_next > "$W/calendar-next.old"
+      grep -Eq "^${T//./\\.}=Tue 2026-12-01 20:00:00 " "$W/calendar-next.old"
       test "$(/usr/bin/python3 -B "$P/config.py" formal "$C" "$W/config.new")" = "$NEW"
       patch_pin "$E" "$W/pins.new" '' "$OLD" "$NEW"
       patch_pin "$D" "$W/dropin.new" Environment= "$OLD" "$NEW"
+      (cd "$W" && sha256sum -- .podcast-local.json "${E##*/}" "${D##*/}" "$T" \
+        calendar-next.old config.new pins.new dropin.new > backup.sha256)
       time_before 221800
       idle
       change
       ;;
     restore)
-      # Only for an intact JP99_APPLIED state, in an approved idle window.
-      check_pins "$NEW" "$AFTER"
-      cmp -s "$W/config.new" "$C" && cmp -s "$W/pins.new" "$E" && cmp -s "$W/dropin.new" "$D" || exit 1
-      restore
+      if ! { test "$(date +%H%M%S)" -ge 221400 && time_before 222400; }; then
+        echo "JP99_ROLLBACK_FAILED OUTSIDE_MANUAL_WINDOW W=$W" >&2
+        exit 1
+      fi
+      rollback
       ;;
     *) exit 2 ;;
   esac
