@@ -1,14 +1,14 @@
 # JP-101 舊八集逐字稿補寫操作卡
 
-給 MacBook Home Assistant。只有本票同一 PR head 的 `fast` 通過、獨立審查 0 blocker／0 major、本人授權仍有效，且正式 **v9 `DEPLOYED_VERIFIED`** 才可進正式步驟。JP-101 不安裝程式、不更動 timer 或正式設定、不用 sudo。只用 v9 已安裝的 append-only client；回執與輸入放隔離目錄。JP-102 模型切換不在本卡。
+給 MacBook Home Assistant。只有本票同一 PR head 的 `fast` 通過、獨立審查 0 blocker／0 major、本人授權仍有效，且正式 **v9 `DEPLOYED_VERIFIED`** 才可進正式步驟。JP-101 不安裝服務、不更動 timer 或正式設定、不用 sudo。沿用 v9 已安裝的 append-only client，透過隔離包的傳輸護欄限制每集最多送出一次 PATCH；回執與輸入也放隔離目錄。JP-102 模型切換不在本卡。
 
 ## 1. MacBook 準備輸入
 
-原件留在 `/Volumes/JCV-Projects/tools/prod-requests/out/transcripts-backfill/`。每集出齊、寫檔結束才轉換。檔名須同一集：`epNN.txt`（無時間碼的 UTF-8 逐字稿）、`epNN.json`（mlx 的 `segments[]`，每段有秒數 `start`、`end` 和 `text`）。TXT 可換行，去掉空白後必須與 JSON 分段全文相同。JSON 若有 `episode`，須為集數整數或 `epNN`；原生 mlx 沒這欄時，檔名是宣告的集號，不能用來證明音檔真的屬於該集。
+原件留在 `/Volumes/JCV-Projects/tools/prod-requests/out/transcripts-backfill/`。每集出齊、寫檔結束才轉換。檔名須同一集：`epNN.txt`（UTF-8 逐字稿）、`epNN.json`（mlx 的 `segments[]`，每段有秒數 `start`、`end` 和 `text`）。TXT 可換行，去掉空白後必須與 JSON 分段全文相同；若 TXT 每段有 `[MM:SS]`，時間碼也要逐段吻合。舊 `transcribe-mlx.py` 的 JSON 只有段數、沒有時間軸，不能當作本卡的 JSON。JSON 若有 `episode`，須為集數整數或 `epNN`；原生 mlx 沒這欄時，檔名是宣告的集號，不能用來證明音檔真的屬於該集。
 
 - 建議由產出端一起交 `epNN.provenance.json`，或在 mlx JSON 同層帶下列欄位。旁檔若有，必填 `episode` 且須與主檔吻合：`engine`（`mlx-whisper`）、`model`（實際 large-v3 model ID）、`initial_prompt`（原樣）、`source_audio_url`（公開 HTTPS，無帳密、查詢字串或 fragment）、`source_audio_sha256`（實際送進 mlx 的音檔 bytes，64 位小寫十六進位）。拿不到的欄位填 `unknown` 或留白不提供；別猜 prompt 或用逐字稿的 SHA 代替音檔 SHA。轉換器不抓音檔。
 - 實寫前由 Home Assistant 核對 Firstory 同一 RSS item 的集號、音檔來源與轉稿紀錄，有本機原音檔就重算 SHA。若某欄是 `unknown`，保留該字樣並記錄用什麼證據核對集號和音檔，例如比對轉稿工作紀錄、片頭與片尾。無法確認對應時停該集。若產出檔名不同，只能用**確認過集號**的副本在另一目錄標準化檔名，不改原件、不能僅靠文字相似猜集號。
-- 轉換拒絕空文、文字不符、集號衝突、非法或重疊時間與簡體比例偏高。繁體檢查均勻抽最多 4,000 個漢字，簡體指標字超過 2% 拒收；這是篩檢，無法取代聽校。至少 30 個漢字、10 段。原始秒數要求 `0 <= start < end <= 6000`，下一段 `start >= 上一段 end`。顯示碼 `[MM:SS]` 取開始秒數的整秒；同秒內可以顯示同碼，`timeline.json` 保留輸入精度。
+- 轉換拒絕空文、文字不符、集號衝突、非法或重疊時間與簡體比例偏高。繁體檢查均勻抽最多 4,000 個漢字，簡體指標字超過 2% 拒收；這是篩檢，無法取代聽校。至少 30 個漢字、10 段。原始秒數要求 `0 <= start < end <= 6000`，下一段 `start >= 上一段 end`。只略過按時間順序出現的純空白零長佔位段，原段號寫進來源收據；有文字的零長段不接受。顯示碼 `[MM:SS]` 取開始秒數的整秒；同秒內可以顯示同碼，`timeline.json` 保留輸入精度。
 
 在 mac-mini 或 MacBook 共用目錄操作。以下用 EP34 當例子；每集一條，換成具名集號。工具請用同一審查通過的 PR head。
 
@@ -20,9 +20,10 @@ EP=ep34
 umask 077
 python3 -I -B "$P/import-external-transcript.py" --episode "$EP" --input-dir "$RAW" --staged-root "$P/staged"
 (cd "$P/staged/$EP" && shasum -a 256 -c SHA256SUMS && shasum -a 256 SHA256SUMS)
+shasum -a 256 "$RAW/$EP.json" "$RAW/$EP.txt"
 ```
 
-預期幾秒內印 `STAGED ep34`、段數與簡體抽樣比例，四筆 `OK`，最後一行為這集的清單 SHA。把最後的 **64 位清單 SHA** 留在傳輸端紀錄，正式機不能以剛傳上去的清單重算後自證。任一步非零就停，不傳。既有 staged 目錄不覆寫；候選被拒或須修正時，保留原件與舊收據，另在本機候選根產生，重新審查後才可交接，不能借此重置寫入額度。
+預期幾秒內印 `STAGED ep34`、段數與簡體抽樣比例、四筆 `OK`、清單 SHA 和兩筆原件 SHA。轉稿紀錄查到這兩份原件確屬該集，記下 SHA 及查核依據，再交正式端綁定；不能只以檔名認集。清單 SHA 以傳輸端紀錄為準，正式機不能以剛傳上去的清單重算後自證。任一步非零就停，不傳。既有 staged 目錄不覆寫；候選被拒或須修正時，保留原件與舊收據，另在本機候選根產生，重新審查後才可交接，不能借此重置寫入額度。
 
 ### 現有 writer 的輸入
 
@@ -54,7 +55,7 @@ JP-58 路線 A 原本在 sidecar 下載、轉稿、投影再追加。JP-99 的 v
 
 **時段（台北）**：11/27（五）21:44–21:56 是 v9 部署，22:14–22:26 是 4.2，兩段不操作。建議 22:44 後準備，`apply` 可啟動在 22:45–23:39；週六 00:05–01:35 避開 mainline-deadline，備用 11/28（六）07:00–07:39，須在 07:44 的 4.3 之前收尾。每集重看 NEXT、活動工作與鎖；release 每 5 分鐘喚醒，等它跑完、再確認距下一支 timer **至少 3 分鐘**才開始 apply。其他正式工作排入、postrecord 已啟用、4.2 未收尾或同頁有人編輯時都停，不停 timer 騰時間。錯過窗口另約，不改機器時間或繞過 gate。
 
-僅 Home Assistant 用已核實的共用環境與正式傳輸通道。先從 **PR 同一 head** 核對本機 `run-one.sh` 和 `RUNBOOK.md` SHA，兩者及接下來會做的 `staged/epNN/` 只傳到正式帳號的新目錄 `$HOME/.local/share/jcv-podcast-transcript-backfill/`。首次建立用下一段；已有本票目錄時不能整份覆蓋，先確認原卡及腳本 SHA，只能加一個尚不存在的集目錄。以現行正式環境資料填入 gcloud 的目的端，別從歷史文件猜主機。
+僅 Home Assistant 用已核實的共用環境與正式傳輸通道。先從 **PR 同一 head** 核對本機 `RUNBOOK.md`、`run-one.sh`、`notion-guard.mjs` 的 SHA。這三檔及接下來會做的 `staged/epNN/` 只傳到正式帳號的新目錄 `$HOME/.local/share/jcv-podcast-transcript-backfill/`。首次建立用下一段；已有本票目錄時不能整份覆蓋，先確認原卡及腳本 SHA，只能加一個尚不存在的集目錄。以現行正式環境資料填入 gcloud 的目的端，別從歷史文件猜主機。
 
 ```bash
 # 正式機，由 Home Assistant 跑一次，先確認是核准的正式帳號。
@@ -73,14 +74,14 @@ set -euo pipefail
 P=/Volumes/JCV-Projects/tools/prod-requests/jcv-podcast-transcript-backfill
 REMOTE=/home/chenkuichen/.local/share/jcv-podcast-transcript-backfill
 opts=(--project="$FORMAL_PROJECT" --zone="$FORMAL_ZONE" --account="$FORMAL_ACCOUNT")
-# 只在新目錄傳這兩檔；分集補傳時不重傳。
-gcloud compute scp "${opts[@]}" "$P/RUNBOOK.md" "$P/run-one.sh" "$FORMAL_SSH:$REMOTE/"
+# 只在新目錄傳這三檔；分集補傳時不重傳。
+gcloud compute scp "${opts[@]}" "$P/RUNBOOK.md" "$P/run-one.sh" "$P/notion-guard.mjs" "$FORMAL_SSH:$REMOTE/"
 # 先在正式端確認 $REMOTE/staged/ep34 不存在也不是 symlink；
 # 其他集依序各跑一行，勿用 glob 或整批覆蓋。
 gcloud compute scp "${opts[@]}" --recurse "$P/staged/ep34" "$FORMAL_SSH:$REMOTE/staged/"
 ```
 
-預期成功返回。正式端執行 `sha256sum "$P/RUNBOOK.md" "$P/run-one.sh"` 對傳輸端記錄；稍後 helper 會先核每集清單 SHA 及四個具名檔案。傳輸超過 2 分鐘、沒有終態或比對不符，停、保留未完成的副本，不執行缺件包。正式機不接收原音檔、原始 mlx 產出或任何憑證。
+預期成功返回。正式端執行 `sha256sum "$P/RUNBOOK.md" "$P/run-one.sh" "$P/notion-guard.mjs"` 對傳輸端記錄；稍後 helper 會先核每集清單 SHA 及四個具名檔案。傳輸超過 2 分鐘、沒有終態或比對不符，停、保留未完成的副本，不執行缺件包。正式機不接收原音檔、原始 mlx 產出或任何憑證。
 
 ## 3. 一集一條，check 後才 apply
 
@@ -103,17 +104,29 @@ bash "$P/run-one.sh" tail "$EP"
 bash "$P/run-one.sh" check "$EP" "$MANIFEST_SHA"
 ```
 
-預期 `JP101_STAGED_SHA_OK`、`READ_ONLY writes 0`，再讀一次頁尾和跑 writer dry-run，各上限 40 秒。只接受正確 UUID、`live_state=append`、`archive_blocks=0`、`append_blocks` 為 1–100、`preserved_blocks` 等於實際頁上原有區塊數、`canonical_sha256` 等於當集 SHA 清單上 `transcript.notion.md` 的值。確認快照含完整原頁，記 `JP101_CHECK_SUMMARY_SHA`。若 `JP101_SKIP_EXISTING`、`live_state=existing`／`synced` 則跳過；若有漂移、不明頁尾、SHA 或寫手收據不符，停。check 在隔離目錄寫本機收據，不發通知、不改 Notion。
+預期 `JP101_STAGED_SHA_OK`、`READ_ONLY writes 0`，再讀一次頁尾和跑 writer dry-run，各上限 40 秒。只接受正確 UUID、`live_state=append`、`archive_blocks=0`、`append_blocks` 為 1–100、`preserved_blocks` 等於實際頁上原有區塊數、`canonical_sha256` 等於當集 SHA 清單上 `transcript.notion.md` 的值。記 `JP101_CHECK_SUMMARY_SHA` 與 `JP101_PREFIX_TREES_SHA`。若 `JP101_SKIP_EXISTING`、`live_state=existing`／`synced` 則跳過；若有漂移、不明頁尾、SHA 或寫手收據不符，停。check 在隔離目錄寫本機收據，不發通知、不改 Notion。
+
+**以這次 dry-run 的快照再讀一次全文**：在正式端看 `receipts/epNN/check/notion-append-before-prefix-trees.json` 的全文及巢狀 `children`。檢查折疊、無標題或自訂標題的區塊是否已有逐字稿。看見既有稿就跳過，不做 review；不確定就停。確認來源集號、原件 SHA 及這份快照都對得上，才填以下收據。 `SOURCE_EVIDENCE` 只填可追查的轉稿／核對紀錄編號，不填憑證或逐字稿內容。
+
+```bash
+CHECK_SHA=把JP101_CHECK_SUMMARY_SHA填在此處
+TREES_SHA=把JP101_PREFIX_TREES_SHA填在此處
+RAW_JSON_SHA=把傳輸端原始JSON的SHA填在此處
+RAW_TXT_SHA=把傳輸端原始TXT的SHA填在此處
+SOURCE_EVIDENCE=填來源與集號核對紀錄編號
+bash "$P/run-one.sh" review "$EP" "$MANIFEST_SHA" "$CHECK_SHA" "$TREES_SHA" "$RAW_JSON_SHA" "$RAW_TXT_SHA" "$SOURCE_EVIDENCE"
+```
+
+預期 `JP101_REVIEW_BOUND`。此步把人工已檢查的全文、同集來源與兩份原件 SHA 綁到同份 staged 清單及前綴快照。缺 `OPERATOR_REVIEW.json` 或任一 SHA 不符，不能 apply。
 
 ```bash
 # 確認當下無其他寫入者。NEXT 距現在至少 3 分鐘，無正式工作入列。
 systemctl --user list-timers --all --no-pager 'jcv-podcast*'
 systemctl --user list-jobs --no-pager
-CHECK_SHA=把JP101_CHECK_SUMMARY_SHA填在此處
 bash "$P/run-one.sh" apply "$EP" "$MANIFEST_SHA" "$CHECK_SHA"
 ```
 
-helper 重新核 host、v9 與 writer、staged SHA、dry-run 收據及空頁尾。接著記一次性 `APPLY_ATTEMPT`，交給 v9 writer 以快照 SHA 再查頁面、只追加，不刪除、不覆蓋。writer 上限 60 秒；`JP101_APPLY_RETURNED` 只是程式回來了，還要獨立讀回。若正好看到稿件已出現，`JP101_SKIP_EXISTING` 停在實寫之前。若 **已建立 `APPLY_ATTEMPT` 後**任何異常（含逾時、斷線、讀回失敗），不得再 apply、不得重新做快照或移除標記。
+helper 重新核 host、v9 與 writer、staged SHA、人工收據、dry-run 收據及空頁尾。查得所有 podcast timer 的 NEXT 距當下至少 3 分鐘，才會印出 `JP101_TIMER_GAP_OK`。接著記一次性 `APPLY_ATTEMPT`，交給 v9 writer 以快照 SHA 再查頁面、只追加，不刪除、不覆蓋。傳輸護欄只准對綁定頁面送一次 PATCH；包括 HTTP 429 在內的失敗都不重送。writer 上限 60 秒；`JP101_APPLY_RETURNED` 只是程式回來了，還要獨立讀回。若正好看到稿件已出現，`JP101_SKIP_EXISTING` 停在實寫之前。若 **已建立 `APPLY_ATTEMPT` 後**任何異常（含逾時、斷線、讀回失敗），不得再 apply、不得重新做快照或移除標記。
 
 ```bash
 bash "$P/run-one.sh" verify "$EP" "$MANIFEST_SHA"

@@ -22,8 +22,8 @@ case "$ep" in
   *) die EPISODE_NOT_ALLOWED ;;
 esac
 case "$mode:$#" in
-  tail:2|check:3|apply:4|verify:3) ;;
-  *) die 'usage: run-one.sh tail epNN | check/verify epNN MANIFEST_SHA | apply epNN MANIFEST_SHA CHECK_SUMMARY_SHA' ;;
+  tail:2|check:3|review:8|apply:4|verify:3) ;;
+  *) die 'usage: run-one.sh tail epNN | check/verify epNN MANIFEST_SHA | review epNN MANIFEST_SHA CHECK_SUMMARY_SHA TREES_SHA RAW_JSON_SHA RAW_TXT_SHA SOURCE_EVIDENCE | apply epNN MANIFEST_SHA CHECK_SUMMARY_SHA' ;;
 esac
 title="EP.${ep#ep}｜"
 [[ $(id -un) == chenkuichen && $HOME == /home/chenkuichen && $(hostname -s) == jcv-dev ]] || die WRONG_HOST
@@ -34,6 +34,7 @@ W=$P/receipts/$ep
 cd -- "$R"
 node="$HOME/.local/share/node-v24.13.1-linux-x64/bin/node"
 writer="$R/podcast/tools/sync-transcript-to-notion.mjs"
+guard="$P/notion-guard.mjs"
 # Only the pinned, unchanged Notion client opens its existing auth configuration.
 config="$HOME/.codex/config.toml"
 
@@ -69,25 +70,7 @@ idle() {
 }
 
 live_tail() {
-  # No mutation methods: the database's POST /query is a read-only lookup.
-  timeout -k 2s 40s "$node" --input-type=module - "$writer" "$ep" "$page" "$title" "$config" <<'JS'
-import { pathToFileURL } from 'node:url'
-const [writer, episode, pageId, titlePrefix, config] = process.argv.slice(2)
-const { resolvePostrecordPage, inspectTranscriptTail } = await import(pathToFileURL(writer))
-try {
-  const match = await resolvePostrecordPage({ episode, config })
-  if (match.page_id !== pageId || match.title_prefix !== titlePrefix) throw Error('PAGE_BINDING_MISMATCH')
-  const tail = await inspectTranscriptTail({ pageId, titlePrefix, config })
-  if (tail.page_title !== match.page_title) throw Error('PAGE_TITLE_CHANGED')
-  console.log(JSON.stringify({ page_id: pageId, state: tail.state, total_blocks: tail.total_blocks,
-    error_lines: tail.error_lines, notion_writes: 0 }))
-  if (tail.state === 'unknown') process.exitCode = 2
-} catch (error) {
-  console.error(/^(?:POSTRECORD_\w+|PAGE_BINDING_MISMATCH|PAGE_TITLE_CHANGED)$/u.test(error.message) ?
-    error.message : 'JP101_STOP NOTION_TAIL_LOOKUP')
-  process.exitCode = 2
-}
-JS
+  timeout -k 2s 40s "$node" "$guard" "$writer" "$ep" "$page" "$title" "$config"
 }
 
 verify_staged() {
@@ -135,30 +118,93 @@ mkdir -p -- "$W"
 prefix="$W/notion-append-prefix.json"
 plan="$W/check/notion-append-only-check-summary.json"
 attempt="$W/APPLY_ATTEMPT"
+trees="$W/check/notion-append-before-prefix-trees.json"
+review="$W/OPERATOR_REVIEW.json"
 base=(--append-only --page-id "$page" --expect-title-prefix "$title"
   --transcript "$S/transcript.notion.md" --source-transcript "$S/source-narration.txt"
   --prefix-snapshot "$prefix" --config "$config")
 run_writer() {
   local seconds=$1 out=$2; shift 2
   # Provider stderr goes to a private receipt, never into general logs.
-  timeout -k 2s "$seconds" "$node" "$writer" "${base[@]}" --out-dir "$out" "$@" >"$out/writer.log" 2>&1
+  timeout -k 2s "$seconds" "$node" --import "$guard" "$writer" "${base[@]}" --out-dir "$out" "$@" >"$out/writer.log" 2>&1
 }
 require_empty_tail() {
   local tail tail_state
   tail=$(live_tail) || die TAIL_UNCONFIRMED
   printf '%s\n' "$tail"
-  tail_state=$(json -c 'import json,sys; print(json.load(sys.stdin)["state"])' <<< "$tail")
+  tail_state=$(json -c 'import json,sys; d=json.load(sys.stdin); print("error_lines" if d["error_lines"] and d["state"] == "none" else d["state"])' <<< "$tail")
   case "$tail_state" in
     none) ;;
     existing|unproofread) echo "JP101_SKIP_EXISTING $ep"; exit 0 ;;
     *) die TAIL_UNCONFIRMED ;;
   esac
 }
+review_receipt() {
+  json - "$mode" "$review" "$ep" "$page" "$manifest_sha" "$approved_plan" "$(hash "$prefix")" "$(hash "$trees")" "$S/provenance.json" "$@" <<'PY'
+import json, re, sys
+from pathlib import Path
+mode, out, episode, page, manifest, plan, prefix, trees, provenance, *args = sys.argv[1:]
+known = json.loads(Path(provenance).read_bytes())['inputs_sha256']
+raw = {n: known.get(n) for n in (episode + '.json', episode + '.txt')}
+if any(not isinstance(h, str) or not re.fullmatch(r'[0-9a-f]{64}', h) for h in raw.values()):
+    sys.exit('JP101_STOP RAW_BINDING_MISSING')
+expected = dict(episode=episode, page_id=page, manifest_sha256=manifest, check_sha256=plan,
+                prefix_snapshot_sha256=prefix, reviewed_prefix_trees_sha256=trees, raw_sha256=raw,
+                no_existing_transcript_confirmed=True)
+if mode == 'review':
+    trees_sha, raw_json, raw_txt, evidence = args
+    if (trees_sha, raw_json, raw_txt) != (trees, raw[episode + '.json'], raw[episode + '.txt']):
+        sys.exit('JP101_STOP REVIEW_BINDING_MISMATCH')
+    if not evidence.strip() or len(evidence) > 160 or any(ord(c) < 32 for c in evidence):
+        sys.exit('JP101_STOP SOURCE_EVIDENCE_REFERENCE_REQUIRED')
+    with Path(out).open('x', encoding='utf-8') as fp:
+        json.dump({**expected, 'source_evidence_ref': evidence}, fp, ensure_ascii=False)
+        fp.write('\n')
+else:
+    if not Path(out).is_file() or Path(out).is_symlink():
+        sys.exit('JP101_STOP OPERATOR_REVIEW_MISSING')
+    evidence = json.loads(Path(out).read_bytes())
+    ref = evidence.pop('source_evidence_ref', '')
+    if evidence != expected or not isinstance(ref, str) or not ref.strip():
+        sys.exit('JP101_STOP REVIEW_BINDING_MISMATCH')
+print('JP101_REVIEW_BOUND', episode)
+PY
+}
 write_window() {
   case "$(date '+%F %H%M')" in
     '2026-11-27 22'[45][0-9]|'2026-11-27 23'[0-3][0-9]|'2026-11-28 07'[0-3][0-9]) ;;
     *) die NOT_IN_WRITE_WINDOW ;;
   esac
+}
+timer_gap() {
+  local schedule
+  # NEXT includes both OnCalendar and monotonic timers. Fail closed on an unknown format.
+  schedule=$(ctl list-timers --no-pager --no-legend --full 'jcv-podcast*') || die TIMER_QUERY_FAILED
+  json -c '
+from datetime import datetime, timedelta
+import re, sys
+from zoneinfo import ZoneInfo
+now = datetime.now(ZoneInfo("Asia/Taipei"))
+timers = set()
+for row in sys.stdin:
+    if not row.strip():
+        continue
+    fields = row.split()
+    match = re.search(r"\b(jcv-podcast[\w@.-]*\.timer)\s+\S+\s*$", row)
+    if len(fields) < 4 or not match:
+        sys.exit("JP101_STOP TIMER_NEXT_UNPARSEABLE")
+    unit = match[1]
+    try:
+        due = datetime.fromisoformat(" ".join(fields[1:3])).replace(tzinfo=now.tzinfo)
+    except ValueError:
+        sys.exit("JP101_STOP TIMER_NEXT_UNPARSEABLE " + unit)
+    if fields[3] != "CST" or due - now < timedelta(minutes=3):
+        sys.exit("JP101_STOP TIMER_GAP_TOO_SHORT_OR_UNKNOWN " + unit)
+    timers.add(unit)
+if "jcv-podcast-release.timer" not in timers:
+    sys.exit("JP101_STOP RELEASE_NEXT_MISSING")
+print("JP101_TIMER_GAP_OK")
+' <<< "$schedule"
 }
 print_summary() {
   local summary=$1 expected_state=$2
@@ -191,14 +237,23 @@ case "$mode" in
     run_writer 40s "$W/check" || die DRY_RUN_FAILED
     print_summary "$plan" any
     echo "JP101_CHECK_SUMMARY_SHA $(hash "$plan")"
+    echo "JP101_PREFIX_TREES_SHA $(hash "$trees")"
+    ;;
+  review)
+    [[ ! -e $attempt && ! -L $attempt ]] || die APPLY_ALREADY_ATTEMPTED
+    [[ $approved_plan =~ ^[0-9a-f]{64}$ && $(hash "$plan") == "$approved_plan" ]] || die CHECK_SUMMARY_SHA_MISMATCH
+    print_summary "$plan" append
+    review_receipt "$5" "$6" "$7" "$8"
     ;;
   apply)
     [[ $approved_plan =~ ^[0-9a-f]{64}$ && $(hash "$plan") == "$approved_plan" ]] || die CHECK_SUMMARY_SHA_MISMATCH
     print_summary "$plan" append
+    review_receipt
     [[ ! -e $attempt && ! -L $attempt ]] || die APPLY_ALREADY_ATTEMPTED
     write_window
     require_empty_tail
     write_window
+    timer_gap
     idle
     # Exclusive and persistent. A lost response/timeout may mean Notion already received the write.
     (set -C; printf '%s %s %s\n' "$(date -Is)" "$approved_plan" "$manifest_sha" >"$attempt") || die APPLY_ALREADY_ATTEMPTED

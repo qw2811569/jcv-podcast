@@ -276,6 +276,7 @@
     "tools/friday-flow.test.py": "離線測試合成的 packet／snapshot／恢復 key、UTC 邊界與原件日期；不在產品執行路徑選前週五。"
   },
   "no_registry_fields": [
+    "tools/import-external-transcript.py",
     "tools/amend-friday-copy.mjs",
     "tools/analyze-pre-spike-chips.py",
     "tools/apply-ep62-copy-cleanup.mjs",

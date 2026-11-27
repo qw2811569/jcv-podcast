@@ -4,7 +4,10 @@ import copy
 from decimal import Decimal
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -116,6 +119,24 @@ class ExternalTranscriptTest(unittest.TestCase):
         self.assertIn('conflicting provenance: model', self.convert().stderr)
         self.assertFalse(self.ep.exists())
 
+    def test_timecoded_txt_is_cross_checked(self):
+        lines = [f'[00:{int(segment["start"]):02}] {segment["text"].strip()}'
+                 for segment in self.result['segments']]
+        self.inputs(self.result, '\n'.join([lines[0].replace('00:00', '00:01'), *lines[1:]]))
+        self.assertIn('including any TXT timecodes', self.convert().stderr)
+        self.inputs(self.result, '\n'.join(lines) + '\n')
+        output = self.convert()
+        self.assertEqual(output.returncode, 0, output.stderr)
+
+    def test_mlx_empty_zero_duration_marker_is_audited(self):
+        self.result['segments'].insert(1, {'start': 0.9, 'end': 0.9, 'text': ''})
+        self.inputs(self.result)
+        output = self.convert()
+        self.assertEqual(output.returncode, 0, output.stderr)
+        proof = json.loads((self.ep / 'provenance.json').read_bytes())
+        self.assertEqual(proof['segments'], 12)
+        self.assertEqual(proof['skipped_empty_zero_duration_segment_numbers'], [2])
+
     def test_missing_file_symlink_and_staging_inside_input_rejected(self):
         self.assertEqual(self.convert().returncode, 2)
         self.inputs(self.result)
@@ -186,6 +207,128 @@ globalThis.fetch = async (input, init = {}) => {
         result, _ = run('unproofread-conflict')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('APPEND_DIFFERENT_TRANSCRIPT', result.stderr)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'native timeout, flock, sha256sum and systemctl CLI fixture')
+    def test_linux_sidecar_checks_review_binding_and_makes_only_one_patch_on_429(self):
+        self.inputs(self.result)
+        converted = self.convert()
+        self.assertEqual(converted.returncode, 0, converted.stderr)
+        home = self.root / 'home'
+        package = home / '.local/share/jcv-podcast-transcript-backfill'
+        package.mkdir(parents=True)
+        (package / 'staged').symlink_to(self.staged, target_is_directory=True)
+        source = TOOLS.parents[1] / 'docs/reviews/jp101'
+        shutil.copyfile(source / 'notion-guard.mjs', package / 'notion-guard.mjs')
+        repo = home / 'app/jcv-podcast'
+        (repo / 'podcast').mkdir(parents=True)
+        (repo / 'podcast/tools').symlink_to(TOOLS, target_is_directory=True)
+        (repo / 'deploy').mkdir()
+        fake_manifest = b'fixture manifest only\n'
+        (repo / 'deploy/vm-runtime-manifest.json').write_bytes(fake_manifest)
+        # Substitute only host identity and deployment manifest bytes in the test copy.
+        script = (source / 'run-one.sh').read_text()
+        script = re.sub(r'^.*\|\| die WRONG_HOST$', ': # fixture host', script, flags=re.M)
+        script, count = re.subn(r'^[0-9a-f]{64}(  deploy/vm-runtime-manifest.json)$',
+                                hashlib.sha256(fake_manifest).hexdigest() + r'\1', script, flags=re.M)
+        self.assertEqual(count, 1)
+        runner = package / 'run-one.fixture.sh'
+        runner.write_text(script)
+        attempt = 'p3-120da3cd-v9'
+        target = '120da3cd7ae0771099fe41a37d108ab40c14403a'
+        pin = '9914ccf31bfeb255fbc5e2d9f24411b2db1e68f0c0e15a255f2adfbd0adc3665'
+        state = home / '.local/state/jcv-podcast/deploy-backups' / attempt / 'state.json'
+        release = home / '.config/jcv-podcast/release.json'
+        for path, data in ((state, {'attempt': attempt, 'target': target, 'status': 'DEPLOYED_VERIFIED'}),
+                           (release, {'attempt': attempt, 'release_sha': target, 'manifest_sha256': pin})):
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(data))
+        config = home / '.codex/config.toml'
+        config.parent.mkdir()
+        config.write_text('[mcp_servers.notion.env]\nOPENAPI_MCP_HEADERS = \'{"Authorization":"Bearer SYNTHETIC_TEST_ONLY"}\'\n')
+        patches = self.root / 'patch-count'
+        preload = self.root / 'notion-fixture.mjs'
+        preload.write_text(f'const pageId={json.dumps(PAGE)};\nconst patches={json.dumps(str(patches))};\n' + r"""
+import fs from 'node:fs'
+const db = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
+const text = content => [{type:'text',text:{content},plain_text:content}]
+const page = {id:pageId,parent:{type:'database_id',database_id:db},properties:{Name:{type:'title',title:text('EP.34｜測試')}}}
+const fold = {id:'toggle-fixture',type:'toggle',has_children:true,toggle:{rich_text:text('可展開正文')}}
+const child = {id:'child-fixture',type:'paragraph',has_children:false,paragraph:{rich_text:text('人工核對這一段')}}
+globalThis.fetch = async (input, init) => {
+  const url = new URL(input)
+  if (url.origin !== 'https://api.notion.com' || init.redirect !== 'error') throw Error('unexpected fixture route')
+  const key = init.method + ' ' + url.pathname
+  let payload
+  if (key === 'GET /v1/databases/' + db) payload = {properties:{Name:{type:'title'}}}
+  else if (key === 'POST /v1/databases/' + db + '/query') payload = {results:[page],has_more:false}
+  else if (key === 'GET /v1/pages/' + pageId) payload = page
+  else if (key === 'GET /v1/blocks/' + pageId + '/children') payload = {results:[fold],has_more:false}
+  else if (key === 'GET /v1/blocks/' + fold.id + '/children') payload = {results:[child],has_more:false}
+  else if (key === 'PATCH /v1/blocks/' + pageId + '/children') {
+    fs.appendFileSync(patches, '1\n')
+    return new Response('{}', {status:429,headers:{'retry-after':'1'}})
+  } else throw Error('unknown fixture route ' + key)
+  return new Response(JSON.stringify(payload))
+}
+""")
+        node = home / '.local/share/node-v24.13.1-linux-x64/bin/node'
+        node.parent.mkdir(parents=True)
+        node.write_text('#!/bin/sh\nexec ' + shlex.quote(shutil.which('node')) + ' --import ' +
+                        shlex.quote(str(preload)) + ' "$@"\n')
+        node.chmod(0o700)
+        bin_dir = self.root / 'bin'
+        bin_dir.mkdir()
+        stub = bin_dir / 'systemctl'
+        stub.write_text(r"""#!/bin/bash
+case "$2" in
+  list-units|list-jobs) ;;
+  show) echo inactive ;;
+  list-timers)
+    next=$(/usr/bin/date -d "+${FIXTURE_GAP:-4} minutes" '+%a %F %T %Z')
+    printf '%s 4min - - jcv-podcast-release.timer jcv-podcast@release.service\n' "$next"
+    ;;
+  *) exit 8 ;;
+esac
+""")
+        stub.chmod(0o700)
+        clock = bin_dir / 'date'
+        clock.write_text('#!/bin/sh\nprintf "%s\\n" "2026-11-27 2248"\n')
+        clock.chmod(0o700)
+        manifest = hashlib.sha256((self.ep / 'SHA256SUMS').read_bytes()).hexdigest()
+
+        def run(mode, *args, gap='4'):
+            env = dict(os.environ, HOME=str(home), PATH=f'{bin_dir}:{os.environ["PATH"]}', FIXTURE_GAP=gap)
+            return subprocess.run(['bash', str(runner), mode, 'ep34', *args], env=env,
+                                  text=True, capture_output=True, timeout=20)
+
+        tail = run('tail')
+        self.assertEqual(tail.returncode, 0, tail)
+        self.assertIn('"notion_writes":0', tail.stdout)
+        checked = run('check', manifest)
+        self.assertEqual(checked.returncode, 0, checked)
+        check_sha = re.search(r'JP101_CHECK_SUMMARY_SHA (\w+)', checked.stdout)[1]
+        trees_sha = re.search(r'JP101_PREFIX_TREES_SHA (\w+)', checked.stdout)[1]
+        receipts = package / 'receipts/ep34'
+        nested = (receipts / 'check/notion-append-before-prefix-trees.json').read_text()
+        self.assertIn('child-fixture', nested)
+        denied = run('apply', manifest, check_sha)
+        self.assertIn('OPERATOR_REVIEW_MISSING', denied.stderr)
+        raw_json, raw_txt = [hashlib.sha256((self.raw / f'ep34.{ext}').read_bytes()).hexdigest()
+                             for ext in ('json', 'txt')]
+        denied = run('review', manifest, check_sha, trees_sha, raw_txt, raw_json, 'source-receipt')
+        self.assertIn('REVIEW_BINDING_MISMATCH', denied.stderr)
+        approved = run('review', manifest, check_sha, trees_sha, raw_json, raw_txt, 'source-receipt')
+        self.assertEqual(approved.returncode, 0, approved)
+        denied = run('apply', manifest, check_sha, gap='1')
+        self.assertIn('TIMER_GAP_TOO_SHORT_OR_UNKNOWN', denied.stderr)
+        self.assertFalse((receipts / 'APPLY_ATTEMPT').exists())
+        self.assertFalse(patches.exists())
+        limited = run('apply', manifest, check_sha)
+        self.assertIn('APPLY_UNCONFIRMED_DO_NOT_RETRY', limited.stderr)
+        self.assertTrue((receipts / 'APPLY_ATTEMPT').exists())
+        self.assertIn('JP101_APPEND_RATE_LIMITED_NO_REPLAY', (receipts / 'apply/writer.log').read_text())
+        self.assertIn('APPLY_ALREADY_ATTEMPTED', run('apply', manifest, check_sha).stderr)
+        self.assertEqual(patches.read_text(), '1\n')
 
 
 if __name__ == '__main__':

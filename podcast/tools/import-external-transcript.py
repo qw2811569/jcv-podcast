@@ -150,7 +150,7 @@ def metadata(result, supplied):
         try:
             parsed = urlsplit(url)
             valid = bool(parsed.hostname) and parsed.scheme == 'https' and not (
-                parsed.username or parsed.password or '?' in url or '#' in url or '\\' in url
+                parsed.username is not None or parsed.password is not None or '?' in url or '#' in url or '\\' in url
                 or re.search(r'[^\x21-\x7e]', url))
         except ValueError:
             valid = False
@@ -180,20 +180,28 @@ def convert(input_dir, episode, output_root):
     segments = result.get('segments')
     if not isinstance(segments, list) or len(segments) < 10:
         raise ValueError('at least 10 segments required by the writer timecode sample')
-    lines, timeline = [], []
+    lines, timeline, skipped = [], [], []
     previous_end = Decimal(0)
     for i, segment in enumerate(segments, 1):
         label = f'segment {i}'
         if not isinstance(segment, dict):
             raise ValueError(f'{label}: expected a JSON object')
         start, end = (timing(segment.get(key), f'{label}.{key}') for key in ('start', 'end'))
-        if start < previous_end or end <= start:
+        if start < previous_end or end < start:
             raise ValueError(f'{label}: timestamps overlap, reverse or have zero duration')
         previous_end = end
+        raw_text = segment.get('text')
+        if start == end:
+            if isinstance(raw_text, str) and not raw_text.strip():
+                skipped.append(i)
+                continue
+            raise ValueError(f'{label}: timestamps overlap, reverse or have zero duration')
         minute, second = divmod(int(start), 60)
-        text = payload(segment.get('text'), label)
+        text = payload(raw_text, label)
         lines.append(f'[{minute:02}:{second:02}] {text}')
         timeline.append({'start_seconds': str(start), 'end_seconds': str(end), 'text': text})
+    if len(timeline) < 10:
+        raise ValueError('at least 10 narration segments required after skipping empty zero-duration markers')
 
     # MLX TXT writers can wrap lines or emit one segment per line. Ignore whitespace only.
     def compact(text):
@@ -205,7 +213,11 @@ def convert(input_dir, episode, output_root):
     except UnicodeDecodeError as exc:
         raise ValueError('transcript TXT must be UTF-8') from exc
     if compact(plain) != compact(joined):
-        raise ValueError('transcript TXT and JSON segment text differ')
+        timed_lines = plain.strip().splitlines()
+        if len(timed_lines) != len(lines) or any(
+                not re.match(r'^\[\d{2}:[0-5]\d\] ', given) or compact(given) != compact(wanted)
+                for given, wanted in zip(timed_lines, lines)):
+            raise ValueError('transcript TXT and JSON segment text differ (including any TXT timecodes)')
     if 'text' in result and (not isinstance(result['text'], str) or compact(result['text']) != compact(joined)):
         raise ValueError('JSON top-level text and segment text differ')
     traditional = sample_traditional(joined)
@@ -222,6 +234,7 @@ def convert(input_dir, episode, output_root):
         **metadata(result, supplied),
         'inputs_sha256': {name: sha256(raw) for name, raw in inputs.items()},
         'segments': len(timeline),
+        'skipped_empty_zero_duration_segment_numbers': skipped,
         'traditional_sample': traditional,
     }
 
