@@ -56,7 +56,7 @@ def build(out):
         c.need(len(paths[name]) == c.MANIFEST_COUNTS[source[1]], 'MANIFEST_COUNTS '+name)
     target, base = paths['runtime.tar.gz'], paths['baseline-runtime.tar.gz']
     c.need(base <= target and target-base == set(c.NEW_FILES) and len(target)+1 == c.ARCHIVE_ENTRIES, 'NEW_FILES_OR_ARCHIVE_ENTRIES')
-    seal = {'schema': 'preflight-narrow-controller/v4', 'attempt': c.ATTEMPT, 'target': c.TARGET, 'manifest_sha256': c.TARGET_MANIFEST,
+    seal = {'schema': 'preflight-narrow-controller/v5', 'attempt': c.ATTEMPT, 'prior_attempts': c.PRIOR_ATTEMPTS, 'target': c.TARGET, 'manifest_sha256': c.TARGET_MANIFEST,
             'before': {'release': c.BASE, 'manifest_sha256': c.BASE_MANIFEST, 'config_sha256': c.BASE_CONFIG},
             'runtime_entries': c.MANIFEST_COUNTS[c.TARGET_MANIFEST], 'new_files': list(c.NEW_FILES), 'archive_entries': c.ARCHIVE_ENTRIES,
             'artifacts': {name: hashlib.sha256((out/name).read_bytes()).hexdigest() for name in

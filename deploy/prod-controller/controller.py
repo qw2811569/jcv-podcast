@@ -2,6 +2,7 @@
 """Sealed narrow deployment; no operation at import. Native entry refuses other hosts.
 Based on sat-2f7dde62-r7's atomic files, inventory, observation and phase model.
 No units/config/data installation, no service stop, no automatic retry or lock removal.
+JP-105: a new attempt beside the kept p3-120da3cd-v9 (ROLLBACK_FAILED) history, closure decided at preflight.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -9,7 +10,14 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
-ATTEMPT = 'p3-120da3cd-v9'
+ATTEMPT = 'p3-120da3cd-v9r2'
+# JP-105: earlier attempts stay as history in deploy-backups. Never written, moved, unlocked or resumed here;
+# each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
+# command and its whole tree must not change while this attempt runs.
+PRIOR_ATTEMPTS = {'p3-120da3cd-v9':{'status':'ROLLBACK_FAILED','seal_sha256':'88d2ddaca5438c8eb2050e0112f9d0d023191fd604e93b9aec2ce51d086db09e'}}
+# Any other attempt found there must have ended in one of these; anything else needs the owner.
+PEER_TERMINAL = ('DEPLOYED_VERIFIED','ROLLED_BACK','RESUMED_UNCHANGED')
+POLICY = 'runtime-external-inputs.json'
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
@@ -160,6 +168,77 @@ def checked_manifest(root, expected):
     return m
 
 
+def runtime_state_rows(root):
+    """JP-105: exact runtime receipts the sealed policy names as host data. Accepted only absent, or a regular
+    single-link file whose existing parents below the root are real directories. lstat only: never followed or read."""
+    policy=load(HERE/POLICY);state=policy.get('runtime_state',{}).get('paths',{})
+    need(set(state)<=set(policy.get('paths',[])),'POLICY_RUNTIME_STATE_NOT_MANAGED')
+    rows=[]
+    for rel in sorted(state):
+        need(not P(rel).is_absolute() and all(x not in ('','.','..') for x in rel.split('/')),'POLICY_RUNTIME_STATE_PATH')
+        p=P(root)/rel;row={'path':str(p),'kind':None}
+        try:
+            parent=P(root)
+            for part in P(rel).parent.parts:
+                parent=parent/part
+                if not os.path.lexists(parent):break
+                need(stat.S_ISDIR(parent.lstat().st_mode),'RUNTIME_STATE_PARENT_NOT_DIR '+str(parent))
+            if not os.path.lexists(p):row['kind']='absent'
+            else:
+                st=p.lstat();row.update(mode=oct(stat.S_IMODE(st.st_mode)),uid=st.st_uid,gid=st.st_gid,nlink=st.st_nlink)
+                row['kind']='file' if stat.S_ISREG(st.st_mode) else 'symlink' if stat.S_ISLNK(st.st_mode) else 'dir' if stat.S_ISDIR(st.st_mode) else 'other'
+                need(row['kind']=='file','RUNTIME_STATE_NOT_REGULAR '+row['kind'])
+                need(st.st_nlink==1,'RUNTIME_STATE_MULTI_LINK')
+            row['ok']=True
+        except (OSError,RuntimeError) as e:row.update(ok=False,error=str(e))
+        rows.append(row)
+    return rows
+
+def tree_fingerprint(top):
+    """JP-105: metadata and bytes of a kept attempt; symlinks recorded, never followed."""
+    top=P(top);out={}
+    for parent,dirs,files in os.walk(top,followlinks=False):
+        for name in sorted(dirs+files):
+            p=P(parent)/name;st=p.lstat();rel=str(p.relative_to(top))
+            row={'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid}
+            if stat.S_ISLNK(st.st_mode):row.update(kind='link',target=os.readlink(p))
+            elif stat.S_ISDIR(st.st_mode):row['kind']='dir'
+            elif stat.S_ISREG(st.st_mode):row.update(kind='file',size=st.st_size,nlink=st.st_nlink,sha256=digest(p))
+            else:row['kind']='other'
+            out[rel]=row
+    return out
+
+@contextlib.contextmanager
+def peer_locks(b):
+    """JP-105: a different attempt ID never means a different lock domain. Hold every other attempt's existing
+    command lock for this whole command (opened read-only: no create, no byte written) and refuse while any
+    other controller.py process exists, so no older controller can run or write its state meanwhile."""
+    d=b.backup.parent;fds=[]
+    try:
+        names=sorted(x for x in os.listdir(d) if x.endswith('.command.lock') and x!=ATTEMPT+'.command.lock')
+        for prior in PRIOR_ATTEMPTS:need(prior+'.command.lock' in names,'PRIOR_LOCK_MISSING '+prior)
+        for name in names:
+            p=d/name;st=p.lstat();need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
+            fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW);fds.append(fd)
+            try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:raise RuntimeError('PEER_ATTEMPT_LOCK_HELD '+name)
+            need(os.fstat(fd).st_ino==st.st_ino==p.lstat().st_ino,'PEER_LOCK_CHANGED '+name)
+        live=b.controllers();need(not live,'CONTROLLER_PROCESS_PRESENT '+' '.join(map(str,live)))
+        yield names
+    finally:
+        for fd in fds:os.close(fd)
+
+def controller_processes():
+    """JP-105: every other python process running a controller.py (any package, any attempt)."""
+    found=[]
+    for p in P('/proc').iterdir():
+        if not p.name.isdecimal() or int(p.name)==os.getpid():continue
+        try:args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
+        except (FileNotFoundError,ProcessLookupError):continue
+        except PermissionError:raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
+        if args and P(args[0]).name.startswith('python') and any(P(v).name=='controller.py' for v in args[1:]):found.append(int(p.name))
+    return sorted(found)
+
 def holder_processes():
     rows={};anchors=set()
     pattern=r'(?:run-temporary-vm-lane\.mjs|podcast-recording-preflight\.mjs|podcast-biaotai-preview\.mjs|run-podcast-[\w-]+\.mjs|run-research-mainline[\w-]*\.mjs|(?:run-(?:postrecord-transcript|drive-receive-tick)|receive-drive-drafts|discover-drive-deliveries|voice-lexicon-candidates)\.py|(?:sync-(?:transcript-to-notion|staged-recording-notion)|postrecord-boundary|deploy-staged|build-transcript[\w-]*)\.mjs|transcribe\.py|post-close-trigger\.sh|podcast-[\w-]+-trigger\.sh)'
@@ -241,6 +320,7 @@ class Native:
         need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
         return {'status':'LIVE' if alive else 'DEAD_OR_REUSED','pid':int(raw),'inode':st.st_ino}
     def holders(self): return holder_processes()
+    def controllers(self): return controller_processes()
     def verify(self,expected):
         receipts={}
         for lane in LANES:
@@ -254,7 +334,7 @@ class Native:
 class Controller:
     def __init__(self,b):
         self.b=b;self.seal=load(HERE/'seal.json');self.s=None;self.write_rows=[]
-        need(self.seal['attempt']==ATTEMPT and self.seal['target']==TARGET and self.seal.get('new_files')==list(NEW_FILES),'SEAL_IDENTITY')
+        need(self.seal['attempt']==ATTEMPT and self.seal['target']==TARGET and self.seal.get('new_files')==list(NEW_FILES) and self.seal.get('prior_attempts')==PRIOR_ATTEMPTS,'SEAL_IDENTITY')
         for rel,h in self.seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
         self.statefile=b.backup/'state.json'
         if self.statefile.exists():
@@ -294,6 +374,28 @@ class Controller:
                     paths|={P(parent)/name for name in dirs if (P(parent)/name).is_symlink()}
         return paths
     def protected(self):return {str(p):record(p) for p in sorted(self.protected_paths())}
+    def peer_attempts(self):
+        """JP-105: everything else in deploy-backups. Sealed prior attempts: exact terminal state, seal and whole tree;
+        other attempts: terminal state; any other entry stops. Read only; compared again at every CAS."""
+        d=self.b.backup.parent;out={}
+        for name in sorted(os.listdir(d)):
+            if name in (ATTEMPT,ATTEMPT+'.command.lock') or name.startswith('.'+ATTEMPT+'.'):continue
+            p=d/name;st=p.lstat()
+            if name.endswith('.command.lock'):
+                need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
+                out[name]={'kind':'lock','ino':st.st_ino,'size':st.st_size,'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid};continue
+            need(stat.S_ISDIR(st.st_mode),'UNKNOWN_DEPLOY_BACKUP_ENTRY '+name)
+            statefile=p/'state.json';need(statefile.is_file() and not statefile.is_symlink(),'PEER_STATE_MISSING '+name)
+            s=load(statefile)
+            if name in PRIOR_ATTEMPTS:
+                want=PRIOR_ATTEMPTS[name]
+                need(s.get('attempt')==name and s.get('status')==want['status'] and s.get('seal_sha256')==want['seal_sha256'],'PRIOR_ATTEMPT_STATE '+name)
+                out[name]={'kind':'prior','status':s['status'],'tree':tree_fingerprint(p)}
+            else:
+                need(s.get('attempt')==name and s.get('status') in PEER_TERMINAL,'PEER_ATTEMPT_NOT_TERMINAL '+name)
+                out[name]={'kind':'peer','status':s['status'],'state_sha256':digest(statefile)}
+        for prior in PRIOR_ATTEMPTS:need(out.get(prior,{}).get('kind')=='prior','PRIOR_ATTEMPT_MISSING '+prior)
+        return out
     def baseline(self):
         prerequisites=self.b.guard();m=checked_manifest(self.b.root,BASE_MANIFEST)
         need(digest(self.b.root/'.podcast-local.json')==BASE_CONFIG,'BEFORE_CONFIG_DRIFT')
@@ -360,7 +462,7 @@ class Controller:
         return safe(path).open('r+')
     def read_inventory(self):
         """Union of before/target closure, protected data, snapshot and recovery reads."""
-        rows={};dirs=[]
+        rows={};dirs=[];gate={};state=[];extra=[]
         def probe(p,follow=True):
             p=P(p);key=str(p)
             if key not in rows:rows[key]=readable(p) if follow or not p.is_symlink() else link_row(p)
@@ -372,9 +474,10 @@ class Controller:
         def require_read(p):
             if not probe(p):raise PreflightBlocked(report())
         def report():
-            blocked=[rows[k] for k in sorted(rows) if not rows[k]['readable']]+[x for x in dirs if not x['writable']]
+            blocked=[rows[k] for k in sorted(rows) if not rows[k]['readable']]+[x for x in dirs if not x['writable']]+extra
             return {'status':'PREFLIGHT_BLOCKED' if blocked else 'PREFLIGHT_READY',
-                    'read_paths':[rows[k] for k in sorted(rows)],'write_dirs':dirs,'blocked_paths':blocked}
+                    'read_paths':[rows[k] for k in sorted(rows)],'write_dirs':dirs,'blocked_paths':blocked,
+                    'closure_gate':gate,'runtime_state':state}
         fixed={HERE/'seal.json',*(HERE/x for x in self.seal['artifacts']),self.b.node,P('/usr/bin/python3'),self.b.root/'deploy/vm-runtime-manifest.json',self.b.root/'.podcast-local.json',self.b.conf/'release.json',*self.pin_paths()}
         for p in sorted(fixed):probe(p)
         if report()['blocked_paths']:raise PreflightBlocked(report())
@@ -407,17 +510,22 @@ class Controller:
                 row.update(readable=False,required_open_ok=False,error=str(e))
         if report()['blocked_paths']:raise PreflightBlocked(report())
         spec=importlib.util.spec_from_file_location('preflight_closure',HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
-        for overrides,seeds in [(None,{r['path'] for r in before['files']}),(package,set(package))]:
-            result=mod.dependency_closure(self.b.root,seeds,policy_path=HERE/'runtime-external-inputs.json',source_overrides=overrides,on_read=require_read)
+        for label,overrides,seeds in [('BASE',None,{r['path'] for r in before['files']}),('TARGET',package,set(package))]:
+            result=mod.dependency_closure(self.b.root,seeds,policy_path=HERE/POLICY,source_overrides=overrides,on_read=require_read)
             for rel in result['files']+result['external']:
                 p=self.b.root/rel
                 if not P(rel).is_absolute() and p.is_file():probe(p)
+            # JP-105: the same verdict verify/restore will reach on this live root, decided before anything stops.
+            gate[label]={'missing':result['missing'],'unresolved_code':result['unresolved_code'],'unshipped':sorted(set(result['files'])-seeds)}
+            extra.extend({'path':label+' '+k,'error':'CLOSURE_'+k.upper(),'items':v,'readable':False} for k,v in gate[label].items() if v)
+        state.extend(runtime_state_rows(self.b.root))
+        extra.extend({'path':x['path'],'error':x['error'],'readable':False} for x in state if not x['ok'])
         if report()['blocked_paths']:raise PreflightBlocked(report())
         return report()
     def preflight(self):
         need(self.s is None,'ATTEMPT_EXISTS_READ_STATUS')
         reads=self.read_inventory();pre=self.baseline()
-        pre['read_inventory']=reads;pre['protected']=self.protected()
+        pre['read_inventory']=reads;pre['protected']=self.protected();pre['peer_attempts']=self.peer_attempts()
         paths=sorted(self.backup_paths(pre))
         pre['generated_read_paths']=[str(self.statefile),str(self.b.backup/'inventory.json'),str(self.b.backup/'restore.tar.gz')]
         pre['generated_read_paths'] += [str(self.b.backup/'files'/str(i)) for i,p in enumerate(paths) if record(p)['kind']=='file']
@@ -456,6 +564,7 @@ class Controller:
             if installed and name in self.s['planned']:allowed.append(self.s['planned'][name]['record'])
             need(record(name) in allowed,'EXTERNAL_DRIFT '+name)
             if 'blob' in row:need(digest(self.b.backup/'files'/row['blob'])==row['sha256'],'BACKUP_BLOB_DRIFT')
+        need(self.peer_attempts()==self.s['before']['peer_attempts'],'PEER_ATTEMPT_DRIFT')
         need(self.head()==self.s['before']['head'],'GIT_HEAD_CHANGED')
         now=self.b.snapshot();need(self.unit_contract(now)==self.unit_contract(self.s['before']['units']),'UNIT_CONTRACT_CHANGED')
         need(self.unit_files()=={P(x) for x in self.s['before']['unit_files'] if P(x).is_relative_to(self.b.units)},'UNIT_PATH_SET_CHANGED')
@@ -533,20 +642,25 @@ class Controller:
         if not restored:
             for name,row in self.s['planned'].items():need(record(name)==row['record'],'INSTALL_INCOMPLETE')
         return expected
-    def closure(self):
+    def closure(self,action):
         spec=importlib.util.spec_from_file_location('sealed_closure',HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
         m=load(self.b.root/'deploy/vm-runtime-manifest.json');paths={r['path'] for r in m['files']}
         # Always inspect the real root. A previously sealed graph cannot hide present external data.
-        result=mod.dependency_closure(self.b.root,paths,policy_path=HERE/'runtime-external-inputs.json')
+        result=mod.dependency_closure(self.b.root,paths,policy_path=HERE/POLICY)
         result['unshipped']=sorted(set(result['files'])-paths)
-        self.s['closure_observation']={k:result[k] for k in ('missing','unresolved_code','unshipped')};self.save()
+        bad=[x for x in runtime_state_rows(self.b.root) if not x['ok']]
+        self.s['closure_observation']={k:result[k] for k in ('missing','unresolved_code','unshipped')}
+        # JP-105: one entry per action; a later rollback never overwrites what verify saw.
+        self.s.setdefault('closure_observations',[]).append({'action':action,'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),**self.s['closure_observation'],'runtime_state_blocked':bad})
+        self.save()
         need(not any(result[k] for k in ('missing','unresolved_code','unshipped')),'FORMAL_CLOSURE_FAILED')
+        need(not bad,'RUNTIME_STATE_TYPE')
         return {'status':'PASS','files':len(paths),'external_count':len(result['external'])}
     def verify(self):
         need(self.s['status']=='INSTALLED','PHASE_VERIFY')
         with self.advisory():
             self.stopped();need(self.observation()['idle'],'VERIFY_BUSY');expected=self.structural()
-            self.s['checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+            self.s['checks']={'closure':self.closure('verify'),'verify_only':self.b.verify(expected)}
             self.structural();self.stopped();self.phase('VERIFIED')
         return self.public()
     def resume_timers(self,restored=False,unchanged=False):
@@ -616,7 +730,7 @@ class Controller:
             proof=self.unchanged()
             if self.s.get('restore_wrote'):
                 # JP-77: rollback put files back or failed at its barrier, so that barrier still holds: no timer start before every entrypoint verifies.
-                expected=self.structural(restored=True);self.s['rollback_checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+                expected=self.structural(restored=True);self.s['rollback_checks']={'closure':self.closure('resume-unchanged'),'verify_only':self.b.verify(expected)}
                 proof=self.unchanged()
             if proof:self.s['unchanged_proof']=proof
             self.s['resume_unchanged_from']=self.s['status'];self.s['resume_unchanged_started']=True;self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
@@ -670,7 +784,7 @@ class Controller:
             self.restore_wrote()
             self.b.ctl('daemon-reload');self.cas();expected=self.structural(restored=True)
             # Critical barrier: no timer start before all restored entrypoints verify.
-            self.s['rollback_checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+            self.s['rollback_checks']={'closure':self.closure('restore'),'verify_only':self.b.verify(expected)}
             self.structural(restored=True);self.stopped();self.s['restore_verified_at']=time.time();self.save()
         self.safe_resume(restored=True);return self.public()
 
@@ -683,17 +797,20 @@ def main(argv=None, *, backend=None):
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:
-            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);c=Controller(b);began=c.s['status'] if c.s else None
-            # Explicit rollback owns a separate continuation path; an earlier
-            # install/verify/resume error remains evidence, not a retry permit.
-            recovery_action=bool(c.s and (
-                (a.action=='observe' and c.s['status']=='ROLLBACK_DRAINING') or
-                (a.action=='restore' and c.s['status']=='ROLLBACK_READY')))
-            need(not c.s or not c.s.get('error') or a.action in ('status','rollback','resume-unchanged') or recovery_action,'ERROR_REQUIRES_REVIEW_NO_RETRY')
-            if a.action=='status':need(c.s is not None,'NO_ATTEMPT');result=c.status()
-            elif a.action=='backup':need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED');result=c.backup(load(a.arg))
-            elif a.action=='resume-unchanged':need(c.s is not None,'NO_ATTEMPT');result=c.resume_unchanged()
-            else:result=getattr(c,a.action)()
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            # JP-105: other attempts' locks are held before this attempt's state is even read.
+            with peer_locks(b):
+                c=Controller(b);began=c.s['status'] if c.s else None
+                # Explicit rollback owns a separate continuation path; an earlier
+                # install/verify/resume error remains evidence, not a retry permit.
+                recovery_action=bool(c.s and (
+                    (a.action=='observe' and c.s['status']=='ROLLBACK_DRAINING') or
+                    (a.action=='restore' and c.s['status']=='ROLLBACK_READY')))
+                need(not c.s or not c.s.get('error') or a.action in ('status','rollback','resume-unchanged') or recovery_action,'ERROR_REQUIRES_REVIEW_NO_RETRY')
+                if a.action=='status':need(c.s is not None,'NO_ATTEMPT');result=c.status()
+                elif a.action=='backup':need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED');result=c.backup(load(a.arg))
+                elif a.action=='resume-unchanged':need(c.s is not None,'NO_ATTEMPT');result=c.resume_unchanged()
+                else:result=getattr(c,a.action)()
         print(json.dumps(result,ensure_ascii=False,indent=2))
     except Exception as e:
         # Never auto-retry/restore/start timers following an unknown or interrupted state.

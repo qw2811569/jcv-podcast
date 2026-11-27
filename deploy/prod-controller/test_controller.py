@@ -17,8 +17,18 @@ MADE=[]  # JP-77: fixture homes of the running test, removed after it (about 140
 
 def setUpModule():c.need((c.HERE/'seal.json').is_file(),'NO_SEALED_PACKAGE_HERE run: python3 deploy/prod-controller/test_controller.py')
 
+def make_prior(b):
+    """JP-105 synthetic stand-in for the kept 2026-11-28 attempt: shape only (state/inventory/archive/blob, 0-byte command lock).
+    Real bytes stay on the host; the Linux simulation rebuilds it by actually running the old sealed controller."""
+    for name,want in c.PRIOR_ATTEMPTS.items():
+        d=b.backup.parent/name;(d/'files').mkdir(parents=True,mode=0o700)
+        (d/'files'/'0').write_bytes(b'synthetic base blob\n');(d/'inventory.json').write_bytes(c.raw_json({'synthetic':True}))
+        with tarfile.open(d/'restore.tar.gz','w:gz') as t:t.add(d/'inventory.json',arcname='inventory.json')
+        (d/'state.json').write_bytes(c.raw_json({'attempt':name,'status':want['status'],'seal_sha256':want['seal_sha256'],'error':'FORMAL_CLOSURE_FAILED','restore_wrote':True,'synthetic':True}))
+        (b.backup.parent/(name+'.command.lock')).touch(mode=0o644)
+
 class Fixture(c.Native):
-    def __init__(self,name):
+    def __init__(self,name,prior=True):
         self.home=ROOT/name/'home';self.root=self.home/'app/jcv-podcast';self.conf=self.home/'.config/jcv-podcast';self.units=self.home/'.config/systemd/user'
         c.need(not self.home.exists(),'FRESH_FIXTURE_REQUIRED');MADE.append(self.home.parent)
         self.root.mkdir(parents=True);self.conf.mkdir(parents=True);self.units.mkdir(parents=True)
@@ -48,7 +58,8 @@ class Fixture(c.Native):
             self.rows[service]={'Id':service,'LoadState':'loaded','ActiveState':'inactive','SubState':'dead','UnitFileState':'static','FragmentPath':str(self.units/fragment),'DropInPaths':str(pin) if lane!='drive-receive' else '', 'MainPID':'0','ControlPID':'0','Triggers':'','NextElapseUSecRealtime':'','TimersCalendar':'','TimersMonotonic':''}
         for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
             p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.touch(mode=0o600)
-        self.events=[];self.live=[];self.lock_status='ABSENT';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[]
+        self.events=[];self.live=[];self.lock_status='ABSENT';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[];self.controllers_live=[]
+        if prior:make_prior(self)
     def guard(self):
         c.need(self.home.is_relative_to(ROOT) and self.home!=P('/home/chenkuichen'),'FIXTURE_SCOPE');return {'fixture':True}
     def run(self,args,env=None):
@@ -78,6 +89,7 @@ class Fixture(c.Native):
     def snapshot(self):return c.Native.snapshot(self)
     def lock(self):return {'status':self.lock_status}
     def holders(self):return self.live[:]
+    def controllers(self):return self.controllers_live[:]
     def verify(self,expected):
         results={}
         for lane in c.LANES:
@@ -122,8 +134,10 @@ def cli(b,action,*args,expected=0):
     b.cli_trace.append({'action':action,'exit':rc,'status':result.get('status'),'reason':result.get('reason')})
     assert rc==expected,(action,rc,result)
     return result
-def cli_installed(name):
-    b=Fixture(name);pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+def cli_installed(name,setup=None):
+    b=Fixture(name)
+    if setup:setup(b)
+    pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
     assert cli(b,'backup','--arg',receipt)['status']=='BACKED_UP'
     assert cli(b,'quiesce')['status']=='DRAINING'
     assert cli(b,'observe')['status']=='DRAINED'
@@ -530,7 +544,7 @@ class Scenarios(unittest.TestCase):
         save_receipt('dir-writable',b,obj,{'cli_trace':b.cli_trace,'checked_dirs':[x['path'] for x in rows],'checked_files':len(checked),'install_writes_equal_checked':True,'rollback_writes_equal_checked':True})
 
     def test_36_unwritable_rollback_dirs_block_preflight(self):
-        b=Fixture('dir-rollback');b.backup.parent.mkdir(parents=True);before=b.protected_tree()
+        b=Fixture('dir-rollback');b.backup.parent.mkdir(parents=True,exist_ok=True);before=b.protected_tree()
         (b.backup.parent/(c.ATTEMPT+'.command.lock')).touch()
         # what rollback needs: put back pins and release.json, remove a new file, save state.json
         for d in (b.units/'jcv-podcast@.service.d',b.conf,b.root/'podcast/tools/lib/drive-session',b.root/'deploy/systemd-user-formal',b.backup.parent):
@@ -542,6 +556,10 @@ class Scenarios(unittest.TestCase):
                 finally:d.chmod(mode)
         # refused even earlier, before the command lock exists: still PREFLIGHT_BLOCKED with the directory named
         (b.backup.parent/(c.ATTEMPT+'.command.lock')).unlink()
+        # JP-105: that shape has no deploy-backups at all, so the kept prior attempt waits outside meanwhile
+        aside=b.home/'prior-aside';aside.mkdir()
+        for name in c.PRIOR_ATTEMPTS:
+            for x in (name,name+'.command.lock'):(b.backup.parent/x).rename(aside/x)
         for d in (b.backup.parent,b.backup.parent.parent):
             with self.subTest(early=str(d.relative_to(b.home))):
                 if d!=b.backup.parent:b.backup.parent.rmdir()
@@ -561,6 +579,8 @@ class Scenarios(unittest.TestCase):
                 row=next(x for x in result['blocked_paths'] if x.get('required')=='dir_write');self.assertEqual((row['path'],row['mode'],row['fix']),(str(d),oct(mode),['chmod u+rwx '+str(d)]))
         with patch.object(c,'writable_dir',side_effect=OSError(5,'diagnosis failed')),patch.object(P,'mkdir',side_effect=PermissionError(13,'Permission denied',str(b.backup.parent))):rc,result=raw_cli(b,'preflight')
         self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'));self.assertIn('Permission denied',result['reason'])
+        b.backup.parent.mkdir(parents=True,exist_ok=True)
+        for x in aside.iterdir():x.rename(b.backup.parent/x.name)
         self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
 
     def test_37_real_create_decides_and_failed_probe_leaves_nothing(self):
@@ -605,7 +625,7 @@ class Scenarios(unittest.TestCase):
         self.assertFalse(any(e.get('systemctl',[''])[0] in ('start','stop') for e in b.events));self.no_temp(b)
 
     def test_40_unwritable_dir_whose_package_files_do_not_change_does_not_block(self):
-        b=Fixture('dir-untouched');b.backup.parent.mkdir(parents=True);obj=controller(b);package=obj.package();new=obj.new_paths(package)
+        b=Fixture('dir-untouched');b.backup.parent.mkdir(parents=True,exist_ok=True);obj=controller(b);package=obj.package();new=obj.new_paths(package)
         written={x['path'] for x in obj.write_dirs(package,new)};idle=sorted({str((b.root/rel).parent) for rel in package}-written)
         self.assertGreater(len(idle),5);modes={d:P(d).stat().st_mode&0o7777 for d in idle}
         for d in idle:P(d).chmod(0o555)
@@ -789,6 +809,128 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK');self.assertEqual(b.protected_tree(),before);self.assertEqual(len(starts(b)),1)
         # every other refused action still ends it, as in v6
         b=cli_installed('rollback-in-progress-other');b.live=[12345];self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING');cli(b,'verify',expected=2);self.assertEqual(controller(b).s['status'],'ROLLBACK_FAILED')
+
+    # JP-105: the nine runtime receipts the 2026-11-28 rollback closure reported, the kept prior attempt and its lock.
+    def nine(self,b):
+        rels=list(c.load(c.HERE/c.POLICY)['runtime_state']['paths']);self.assertEqual(len(rels),9)
+        for rel in rels:p=b.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('{"synthetic":true}\n')
+        return rels
+    def no_attempt(self,b,before_prior):
+        self.assertFalse(b.backup.exists());self.assertEqual(starts(b),[]);self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+        self.assertEqual(c.tree_fingerprint(b.backup.parent/'p3-120da3cd-v9'),before_prior)
+    def prior_tree(self,b):return c.tree_fingerprint(b.backup.parent/'p3-120da3cd-v9')
+    def test_55_nine_runtime_receipts_deploy_and_roll_back_with_prior_kept(self):
+        empty={'missing':[],'unresolved_code':[],'unshipped':[]}
+        b=Fixture('jp105-nine');self.nine(b);prior=self.prior_tree(b);lock=(b.backup.parent/'p3-120da3cd-v9.command.lock').stat()
+        pre=cli(b,'preflight');inv=pre['read_inventory']
+        self.assertEqual((pre['status'],inv['closure_gate']),('PREFLIGHT_READY',{'BASE':empty,'TARGET':empty}))
+        self.assertEqual([x['kind'] for x in inv['runtime_state']],['file']*9)
+        self.assertEqual(set(pre['peer_attempts']),{'p3-120da3cd-v9','p3-120da3cd-v9.command.lock'})
+        receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+        for action,want in [('backup','BACKED_UP'),('quiesce','DRAINING'),('observe','DRAINED'),('install','INSTALLED'),('verify','VERIFIED'),('resume','DEPLOYED_VERIFIED')]:
+            self.assertEqual(cli(b,action,*(['--arg',receipt] if action=='backup' else []))['status'],want)
+        obj=controller(b);self.assertEqual([(x['action'],x['unshipped'],x['runtime_state_blocked']) for x in obj.s['closure_observations']],[('verify',[],[])])
+        self.assertEqual(self.prior_tree(b),prior);now=(b.backup.parent/'p3-120da3cd-v9.command.lock').stat();self.assertEqual((now.st_ino,now.st_size,now.st_mtime_ns),(lock.st_ino,lock.st_size,lock.st_mtime_ns))
+        b=cli_installed('jp105-nine-rollback',self.nine);prior=self.prior_tree(b)
+        self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK');obj=controller(b)
+        self.assertEqual([(x['action'],x['unshipped']) for x in obj.s['closure_observations']],[('restore',[])]);c.checked_manifest(b.root,c.BASE_MANIFEST)
+        self.assertTrue(all(not (b.root/rel).exists() for rel in c.NEW_FILES));self.assertEqual(self.prior_tree(b),prior)
+        save_receipt('jp105-nine-rollback',b,obj,{'cli_trace':b.cli_trace})
+    def test_56_unknown_runtime_file_blocks_at_preflight_before_anything(self):
+        b=Fixture('jp105-unknown');self.nine(b);prior=self.prior_tree(b);rel='podcast/.tmp/shorts-analysis/trio-review.md'
+        (b.root/rel).parent.mkdir(parents=True);(b.root/rel).write_text('synthetic unknown runtime file\n')
+        rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'))
+        self.assertEqual({(x['path'],tuple(x['items'])) for x in result['blocked_paths'] if x.get('error')=='CLOSURE_UNSHIPPED'},{('BASE unshipped',(rel,)),('TARGET unshipped',(rel,))})
+        self.no_attempt(b,prior)
+    def test_57_runtime_receipt_type_and_parent_shape(self):
+        rel='podcast/.tmp/post-close/latest.json';parent_rel='podcast/.tmp/weekly-scorecard/last-attempt.json'
+        b=Fixture('jp105-shape');self.nine(b);prior=self.prior_tree(b);other=b.home/'elsewhere';other.mkdir();src=other/'last-attempt.json';src.write_text('{}\n')
+        def fresh(r):
+            p=b.root/r
+            if p.parent.is_symlink():p.parent.unlink()
+            if p.is_dir() and not p.is_symlink():p.rmdir()
+            p.parent.mkdir(parents=True,exist_ok=True)
+            if os.path.lexists(p):p.unlink()
+            p.write_text('{}\n');return p
+        shapes=[('symlink',rel,'RUNTIME_STATE_NOT_REGULAR symlink',lambda p:(p.unlink(),p.symlink_to(src))),
+                ('dir',rel,'RUNTIME_STATE_NOT_REGULAR dir',lambda p:(p.unlink(),p.mkdir())),
+                ('hardlink',rel,'RUNTIME_STATE_MULTI_LINK',lambda p:(p.unlink(),os.link(src,p))),
+                ('parent-symlink',parent_rel,'RUNTIME_STATE_PARENT_NOT_DIR',lambda p:(shutil.rmtree(p.parent),p.parent.symlink_to(other)))]
+        for name,r,error,change in shapes:
+            with self.subTest(shape=name):
+                p=fresh(r);change(p)
+                rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['status']),(2,'PREFLIGHT_BLOCKED'))
+                self.assertEqual([x['error'].split(' /')[0] for x in result['blocked_paths']],[error],result['blocked_paths'])
+                self.assertEqual(result['blocked_paths'][0]['path'],str(b.root/r));self.no_attempt(b,prior)
+                fresh(r)
+        self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
+        # swapped after install: verify refuses, the observation is kept per action and rollback still restores BASE
+        b=cli_installed('jp105-shape-verify',self.nine);p=b.root/rel;p.unlink();p.symlink_to(b.root/'package.json')
+        self.assertEqual(cli(b,'verify',expected=2)['reason'],'RUNTIME_STATE_TYPE');obj=controller(b)
+        self.assertEqual([(x['action'],[y['error'] for y in x['runtime_state_blocked']]) for x in obj.s['closure_observations']],[('verify',['RUNTIME_STATE_NOT_REGULAR symlink'])])
+        p.unlink();p.write_text('{}\n');self.assertEqual(cli(b,'rollback')['status'],'ROLLED_BACK')
+        self.assertEqual([x['action'] for x in controller(b).s['closure_observations']],['verify','restore'])
+    def test_58_policy_is_exact_paths_not_a_directory_rule(self):
+        spec=importlib.util.spec_from_file_location('jp105_closure',c.HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+        root=ROOT/'jp105-boundary';MADE.append(root);exact=['data/author-jobs/ep64/latest.json','data/card-jobs/ep64/latest.json','data/vm-runtime/postclose/latest.json','.tmp/post-close/latest.json']
+        near=['data/author-jobs/ep65/latest.json','data/author-jobs/ep640/latest.json','data/author-jobs/ep64/extra/latest.json','data/author-jobs/ep64/state.json',
+              'data/card-jobs/ep63/latest.json','data/vm-runtime/release/latest.json','data/vm-runtime/postclose/history.json','.tmp/post-close/preclose-latest.json','data/industry-map/2026-11-27.json']
+        code=''.join("read('"+x+"')\n" for x in exact+near)
+        for rel in exact+near:p=root/'podcast'/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('{}\n')
+        src=root/'podcast/tools/probe.mjs';src.parent.mkdir(parents=True,exist_ok=True);src.write_text(code)
+        r=mod.dependency_closure(root,['podcast/tools/probe.mjs'],policy_path=c.HERE/c.POLICY)
+        self.assertEqual(sorted(set(r['files'])-{'podcast/tools/probe.mjs'}),sorted('podcast/'+x for x in near))
+        self.assertTrue({'podcast/'+x for x in exact}<=set(r['external']))
+        policy=c.load(c.HERE/c.POLICY);self.assertTrue(all('*' not in x and not x.endswith('/') for x in policy['paths']))
+    def test_59_prior_attempt_and_peer_locks(self):
+        b=Fixture('jp105-peers');self.nine(b);prior=self.prior_tree(b);d=b.backup.parent;lockfile=d/'p3-120da3cd-v9.command.lock'
+        # an old command holding its lock: the new attempt refuses before reading anything, writes nothing
+        with lockfile.open('a') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            for action in ('preflight','status'):
+                rc,result=raw_cli(b,action);self.assertEqual(rc,2);self.assertEqual(result['reason'],'PEER_ATTEMPT_LOCK_HELD p3-120da3cd-v9.command.lock')
+        self.no_attempt(b,prior)
+        b.controllers_live=[4242];rc,result=raw_cli(b,'preflight');self.assertEqual(result['reason'],'CONTROLLER_PROCESS_PRESENT 4242');b.controllers_live=[]
+        # while a new command runs, an old command cannot take its own lock (checked from inside the held section)
+        seen=[]
+        def probe_old():
+            with lockfile.open('a') as f:
+                try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);seen.append('ACQUIRED')
+                except BlockingIOError:seen.append('REFUSED')
+            return []
+        b.controllers=probe_old;self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY');self.assertEqual(seen,['REFUSED']);del b.controllers
+        # a second new attempt racing with its own lock held, unknown entries, prior state or lock gone
+        other=d/'p3-120da3cd-v9r9.command.lock';other.touch()
+        with other.open('a') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'PEER_ATTEMPT_LOCK_HELD p3-120da3cd-v9r9.command.lock')
+        self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY');other.unlink()
+        cases=[('unknown file',lambda:(d/'notes.txt').write_text('x'),lambda:(d/'notes.txt').unlink(),'UNKNOWN_DEPLOY_BACKUP_ENTRY notes.txt'),
+               ('peer not terminal',lambda:((d/'sat-x').mkdir(),(d/'sat-x/state.json').write_bytes(c.raw_json({'attempt':'sat-x','status':'ROLLBACK_FAILED'}))),lambda:shutil.rmtree(d/'sat-x'),'PEER_ATTEMPT_NOT_TERMINAL sat-x'),
+               ('prior lock missing',lambda:lockfile.rename(b.home/'lock-aside'),lambda:(b.home/'lock-aside').rename(lockfile),'PRIOR_LOCK_MISSING p3-120da3cd-v9'),
+               ('prior status',lambda:self.edit_prior(b,status='ROLLED_BACK'),lambda:self.edit_prior(b,status='ROLLBACK_FAILED'),'PRIOR_ATTEMPT_STATE p3-120da3cd-v9'),
+               ('prior gone',lambda:(d/'p3-120da3cd-v9').rename(b.home/'prior-aside'),lambda:(b.home/'prior-aside').rename(d/'p3-120da3cd-v9'),'PRIOR_ATTEMPT_MISSING p3-120da3cd-v9')]
+        for name,make,undo,reason in cases:
+            with self.subTest(case=name):
+                make()
+                try:rc,result=raw_cli(b,'preflight');self.assertEqual((rc,result['reason']),(2,reason))
+                finally:undo()
+        prior=self.prior_tree(b)
+        (d/'sat-done').mkdir();(d/'sat-done/state.json').write_bytes(c.raw_json({'attempt':'sat-done','status':'RESUMED_UNCHANGED'}))
+        pre=cli(b,'preflight');self.assertEqual(pre['peer_attempts']['sat-done'],{'kind':'peer','status':'RESUMED_UNCHANGED','state_sha256':c.digest(d/'sat-done/state.json')})
+        receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+        # prior bytes changed between preflight and backup: drift, nothing made
+        blob=d/'p3-120da3cd-v9/files/0';raw=blob.read_bytes();blob.write_bytes(raw+b'x')
+        self.assertEqual(cli(b,'backup','--arg',receipt,expected=2)['reason'],'PREFLIGHT_DRIFT');self.assertFalse(b.backup.exists());blob.write_bytes(raw)
+        self.assertEqual(cli(b,'backup','--arg',receipt)['status'],'BACKED_UP')
+        # changed after backup: the next CAS refuses before any timer stops
+        blob.write_bytes(raw+b'x');self.assertEqual(cli(b,'quiesce',expected=2)['reason'],'PEER_ATTEMPT_DRIFT');self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+        blob.write_bytes(raw);self.assertEqual(self.prior_tree(b),prior)
+    def edit_prior(self,b,**kw):
+        p=b.backup.parent/'p3-120da3cd-v9/state.json';v=c.load(p);v.update(kw);p.write_bytes(c.raw_json(v))
+    def test_60_release_tick_between_preflight_and_backup_is_drift(self):
+        b=Fixture('jp105-tick');self.nine(b);prior=self.prior_tree(b);pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre))
+        b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='Sat 2026-11-28 06:51:07 CST'
+        self.assertEqual(cli(b,'backup','--arg',receipt,expected=2)['reason'],'PREFLIGHT_DRIFT');self.no_attempt(b,prior)
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
