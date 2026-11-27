@@ -4,15 +4,15 @@
 
 | 項目 | 建議 |
 | --- | --- |
-| 錄前 timer、逐字稿 4.2 | 11/27（五）22:14–22:26，同一次停六支 timer，前提是 v9 已 `DEPLOYED_VERIFIED`。 |
-| 逐字稿 4.3 | 不建議今晚開。11/28（六）07:44–07:56，先完成早上的 dry-run 與現場檢查，再啟用。 |
+| 錄前 timer、逐字稿 4.2 | **11/28（六）06:44–06:56**（週六修正版，取代原 11/27 22:14–22:26），同一次停六支 timer，前提是 v9 已 `DEPLOYED_VERIFIED`、同一新 head `fast` 綠且 R3 0 blocker／0 major。 |
+| 逐字稿 4.3 | 11/28（六）07:44–07:46 前啟用，交 JP-102（Turbo）依其操作卡執行；07:14–07:26 專留 JP-102 換模型。 |
 | 路線 A | **不做。** EP70 校對版及 EP71、72 未校對稿已在頁尾，與正式機收據吻合。沒有傳 sidecar、實寫或回退動作。 |
 | U3 週二對帳單 | **本次不做。** 只放 repo 檔，12/1 後再決定何時啟用；不裝、不開。 |
 | `transcript-drive` | **本次不做。** 本人 11/19 已取消；不裝、不開。 |
 
-## 1. 星期五 22:14 進場
+## 1. 星期六 06:44 進場
 
-把操作卡目錄原樣放到正式帳號的新目錄 `$HOME/.local/share/jcv-podcast-after-v9/`，不蓋舊包。傳輸及寫入只由 Home Assistant 做。先核對 v9 回執和上一份 `jcv-podcast-v9` 的驗收結果，確認不再有其他人操作同一組 unit，不開手動 lane。若 v9 未完整驗收或時窗錯過，當晚停止，不自動順延。
+把操作卡目錄原樣放到正式帳號的新目錄 `$HOME/.local/share/jcv-podcast-after-v9/`，不蓋舊包。傳輸及寫入只由 Home Assistant 做。先核對 v9 回執和上一份 `jcv-podcast-v9` 的驗收結果，確認不再有其他人操作同一組 unit，不開手動 lane。若 v9 未完整驗收或時窗錯過，當次停止，不自動順延，時窗不重疊。
 
 ```bash
 set -euo pipefail
@@ -27,17 +27,17 @@ idle
 read_timers
 ```
 
-預期 5 筆 `OK`、`V9_DEPLOYED_VERIFIED`、六支原 timer active，postrecord disabled/inactive。`release` 每 5 分鐘跑一次，其他五支若有任何 NEXT 落在 22:14–22:26，或任一 podcast service 正在跑、已入列或正式 tick lock 存在，都不要動。核對 mainline-deadline NEXT 是 11/28 00:05。`gate` 讀 v9 的 state、release 收據、指紋與 timer，全部通過才印成功。不跑 `ctl status`，因為封包的控制器連 `status` 都會開 command lock，例外時還可能寫 state。
+預期 5 筆 `OK`、`V9_DEPLOYED_VERIFIED`、六支原 timer active，postrecord disabled/inactive。`release` 每 5 分鐘跑一次，任一 podcast service 正在跑、已入列或正式 tick lock 存在，都不要動。`apply` 進場會逐字核五支日曆 timer 的 NEXT，須完全等於：收稿 12/2 13:35、`biaotai-preview` 12/4 16:10、`mainline-deadline` 12/5 00:05（代表 01:35 最後一輪已過）、`postclose` 12/1 18:30、錄前 12/1 20:00；另核 `release` 下一個 monotonic tick 距現在超過 60 秒，不足就等下一輪過後再下 `apply`（仍須 06:48 前）。`gate` 讀 v9 的 state、release 收據、指紋與 timer，全部通過才印成功。不跑 `ctl status`，因為封包的控制器連 `status` 都會開 command lock，例外時還可能寫 state。
 
-## 2. 星期五 22:18 前，換錄前排程與 4.2 設定
+## 2. 星期六 06:48 前，換錄前排程與 4.2 設定
 
 ```bash
 bash "$HOME/.local/share/jcv-podcast-after-v9/after-v9.sh" apply
 ```
 
-腳本核對舊 C/E/D 指紋及舊 timer `bf51ce2a…`，備份四檔與五支 calendar timer 的舊 NEXT，再一次停六支 timer，等工作自然退出。22:18 前才停，22:20 前才換。檔案在原目錄原子換名，依次換設定、兩個設定 pin、錄前 unit，再 `daemon-reload`。22:20:25 前開始 `--verify-only`；需見五支 lane 及 receiver 共六行 `JP99_VERIFY_ONLY_OK`，最後 `JP99_EFFECTIVE_PINS_VERIFIED 6`。驗證從 systemd 載入的 `Environment` 取 lane pin，receiver 從 systemd 指定的唯一 `EnvironmentFile` 取 pin，拒絕檔案覆寫／解除設定等異常；不啟動 service，不執行收稿或發通知，不印環境內容。22:21:25 前通過才重新啟動六支 timer，22:22 前完成讀回。正式 release manifest pin 不變，`first_auto_episode=73`、`backfill=[]`；不開 postrecord。
+腳本核對舊 C/E/D 指紋及舊 timer `bf51ce2a…`，備份四檔與五支 calendar timer 的舊 NEXT，再一次停六支 timer，等工作自然退出。06:48:00 前才停，06:50:00 前才換。檔案在原目錄原子換名，依次換設定、兩個設定 pin、錄前 unit，再 `daemon-reload`。06:50:25 前開始 `--verify-only`；需見五支 lane 及 receiver 共六行 `JP99_VERIFY_ONLY_OK`，最後 `JP99_EFFECTIVE_PINS_VERIFIED 6`。驗證從 systemd 載入的 `Environment` 取 lane pin，receiver 從 systemd 指定的唯一 `EnvironmentFile` 取 pin，拒絕檔案覆寫／解除設定等異常；不啟動 service，不執行收稿或發通知，不印環境內容。06:51:25 前通過才重新啟動六支 timer，06:52:00 前完成讀回。正式 release manifest pin 不變，`first_auto_episode=73`、`backfill=[]`；不開 postrecord。
 
-預期 `JP99_APPLIED`，設定 SHA 從 `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5` 改為 `c0b3087bcab3c852c30a06f01f70e60f4affff74d27fa52929d7c51b2f2c26da`，錄前 timer 變為 `f66a127e112bf58860a63e57b70afa7a9dc232aab453491bb3d818b9051eefd7`。讀回 `NeedDaemonReload=no`、錄前 NEXT 12/2（三）18:52，`TimersCalendar` 為週三、週五各 18:52、21:20；不補跑今晚兩次。`release` 應有 NEXT，其餘照進場時的 calendar。再跑下面唯讀檢查：
+預期 `JP99_APPLIED`，設定 SHA 從 `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5` 改為 `c0b3087bcab3c852c30a06f01f70e60f4affff74d27fa52929d7c51b2f2c26da`，錄前 timer 變為 `f66a127e112bf58860a63e57b70afa7a9dc232aab453491bb3d818b9051eefd7`。讀回 `NeedDaemonReload=no`、錄前 NEXT 12/2（三）18:52，`TimersCalendar` 為週三、週五各 18:52、21:20；不補跑。`release` 應有 NEXT，其餘照進場時的 calendar。再跑下面唯讀檢查：
 
 ```bash
 set -euo pipefail
@@ -48,7 +48,7 @@ date -Is
 ctl show jcv-podcast@release.service -p Result -p ExecMainStartTimestamp -p ExecMainExitTimestamp
 ```
 
-在換好後最多 7 分鐘內讀到一輪**換檔後才開始**的 `release`，要 `Result=success`，不是上一輪收據。可在 22:26 後唯讀確認，不要為此手動啟動。若只差自然 tick，先等，不能先開 4.3。下面的 EP73 dry-run 可從 22:22 起做；22:23 前沒開始就留到週六。每次最長 180 秒。
+在換好後最多 7 分鐘內讀到一輪**換檔後才開始**的 `release`，要 `Result=success`，不是上一輪收據。讀回可跨過 06:56，唯讀確認，不要為此手動啟動。舊收據或單獨的 `JP99_APPLIED` 都不足以放行 JP-102。若只差自然 tick，先等，不能先開 4.3。下面的 EP73 dry-run 改由 07:26–07:42 的 JP-102 Turbo 段以 Turbo 生效 pin 執行（首集 07:30 前開始）；本段不在 06:44–06:56 內跑。每次最長 180 秒。
 
 ```bash
 set -euo pipefail
@@ -67,7 +67,12 @@ dry ep73
 
 EP73 預期 `mode=dry-run`、`notion_writes=0`、`plan=download-asr-append`、`tail_state=none`、`page_id=41b41c31-5276-81cd-92db-fd71088b8d2d`。已有逐字稿則核對頁尾與收據再決定。`held`、不明標題、錄音禁跑窗、RSS／憑證／來源不符或逾時均停，不跑 4.3。這裡用側包 helper 直接呼叫 v9 的唯讀函式，僅在暫存目錄留下短期檔案，不建正式工作或通知狀態、不發 Telegram、不寫 Notion。**不要改跑原 CLI 的 `--dry-run`**：v9 的 CLI 在設定、RSS 或讀 Notion 等例外時會呼叫 `notify_event`，可能建立正式通知狀態、送 Telegram；helper 刻意不經那一層，失敗只顯示 `JP99_DRY_RUN_FAILED` 與錯誤類別。
 
-**回退：** 換檔中失敗，EXIT trap 用獨立的回退檢查，不要求原六支都 active。核 v9 身分與備份，postrecord 必須 disabled／inactive，四檔只接受各自的原版或本次新版。停原六支、等工作自然退出，復原已換的檔，`daemon-reload` 後恢復六支。整趟回退最多 100 秒，另留最多 2 秒結束超時指令，最晚 22:26 截止；等工作退出最多 3 輪、約 27 秒。排程命令若已送到 systemd，逾時不保證撤回該 job。若要手動回退，限當晚 22:14 起、22:24 前，指令如下：
+**回退：** 換檔中失敗，EXIT trap 用獨立的回退檢查，不要求原六支都 active。核 v9 身分與備份，postrecord 必須 disabled／inactive，四檔只接受各自的原版或本次新版，未知內容即停。
+
+- **四檔全都逐 byte 等於備份**（例如停表後 `release` 剛起跑、drain 逾時）：確認六支 timer 沒有未完成的 job（最多等 3 秒），直接 `start` 原六支並驗收；**不再 stop、不等 service drain、不換檔、不 reload**，已起跑的 `release` 自然退出。stderr 會印 `JP99_RESTORE_PATH=resume_untouched`。
+- **任一檔已換成新版**：印 `JP99_RESTORE_PATH=revert_files`，停六支、等工作自然退出、換回已換的檔、`daemon-reload` 後恢復六支。
+
+整趟回退最多 100 秒，另留最多 2 秒結束超時指令，並按剩餘時間收緊，**06:56:00 硬截止**（非 11/28 當日一律拒絕）；等工作退出最多 3 輪、約 27 秒。排程命令若已送到 systemd，逾時不保證撤回該 job。若要手動回退，限 11/28 06:44 起、06:54 前，指令如下：
 
 ```bash
 bash "$HOME/.local/share/jcv-podcast-after-v9/after-v9.sh" restore
@@ -77,11 +82,13 @@ bash "$HOME/.local/share/jcv-podcast-after-v9/after-v9.sh" restore
 
 ## 3. 星期六早上，4.3 開 postrecord
 
+> **週六修正版：** 本節 4.3 由 JP-102 在 Turbo 自然 `release`、EP73–76 dry-run 與首輪停表演練全過後執行：07:44:00–07:46:00 前啟用、讀回 NEXT 07:50；確認首輪 service 起跑後立即 `disable --now` timer，08:00 下一個 tick 前驗回 `disabled/inactive` 且無下一輪 job；首個 Turbo 成功收據、頁尾讀回與抽查都過才放行後續輪次。以下為原 large-v3 版指令與說明，模型 pin 以 JP-102 操作卡為準。
+
 **`enable --now` 後，首輪起就會在條件符合時把未校對逐字稿或錯誤行追加到 Notion 頁尾。** 這是 JP-58 於 11/19 核准的用途。停 timer 只能擋下一輪，已經起跑的那輪擋不住，也不能撤回已追加的內容。
 
-今晚若 22:44–22:56 啟用，首輪最快 22:50。EP73、74、75 排在可能剛上架的 EP76 前面，今晚不能承諾做完 EP76；任何轉稿跨過 00:05 都可能和 mainline-deadline 共用資源。22:14–22:26 已留給換檔，不能把首次寫入夾在同一時段。週六早上仍有相同的待補順序，但能更早備齊讀回並避開 00:05，當班也有時間看首輪結果。不要手動以 EP76 插隊。
+（原評估）週五晚若 22:44–22:56 啟用，首輪最快 22:50。EP73、74、75 排在可能剛上架的 EP76 前面，今晚不能承諾做完 EP76；任何轉稿跨過 00:05 都可能和 mainline-deadline 共用資源。22:14–22:26 已留給換檔，不能把首次寫入夾在同一時段。週六早上仍有相同的待補順序，但能更早備齊讀回並避開 00:05，當班也有時間看首輪結果。不要手動以 EP76 插隊。
 
-週六 07:14–07:26 重新跑第 2 節含 `gate`、`check_pins` 及 `dry` 定義的區塊，再逐條跑 `dry ep74`、`dry ep75`、`dry ep76`。預期頁面為 EP73 `41b41c31-5276-81cd-92db-fd71088b8d2d`、EP74／75 與當晨的節目頁相符，`notion_writes=0`，`download-asr-append` 或已存在且可核實的 `keep-existing`／`already-done`。對 EP76，helper **先唯讀取 Firstory RSS**；沒有該集或未到 `pubDate` 就回 `JP99_EP76_WAITING_RSS`，不呼叫 dry-run，也不查 Notion。通過完整上架證明才以同一份 RSS 跑 dry-run，照其他集核頁面與 plan。RSS 失敗、重複或無法判定時停止，不當成未上架。若有 >76 的已上架候選，或任何異常，先停、回報。程式依集數由小到大挑 RSS 已證明的集，一次最多做一集；EP76 等 RSS，不必另案手動補。
+週六 07:26–07:42（JP-102 Turbo 段）重新跑第 2 節含 `gate`、`check_pins` 及 `dry` 定義的區塊，再逐條跑 `dry ep74`、`dry ep75`、`dry ep76`。預期頁面為 EP73 `41b41c31-5276-81cd-92db-fd71088b8d2d`、EP74／75 與當晨的節目頁相符，`notion_writes=0`，`download-asr-append` 或已存在且可核實的 `keep-existing`／`already-done`。對 EP76，helper **先唯讀取 Firstory RSS**；RSS 確實沒有該集，或有該集且先依 TARGET 核過 registry `air_date`、`pubDate` 與 guid／enclosure 欄位、日期合理但尚未到，才回 `JP99_EP76_WAITING_RSS`，不呼叫 dry-run，也不查 Notion。重複、欄位畸形、registry 缺項、早於播出日或晚於現在一天以上一律停（`JP99_DRY_RUN_FAILED`），不當成等待。通過完整上架證明才以同一份 RSS 跑 dry-run，照其他集核頁面與 plan。RSS 失敗、重複或無法判定時停止，不當成未上架。若有 >76 的已上架候選，或任何異常，先停、回報。程式依集數由小到大挑 RSS 已證明的集，一次最多做一集；EP76 等 RSS，不必另案手動補。
 
 07:44 起做下列一段，**07:46 前**才能下 enable 指令，保留到 07:50 首輪前的回退時間。開前確認週六 mainline-deadline 已結束、當班無長任務，正式排程表允許啟動及隨後的轉稿。不 `start` service。
 
@@ -141,6 +148,10 @@ systemctl --user show jcv-podcast-postrecord.timer -p UnitFileState -p ActiveSta
 ```
 
 須看到 `disabled`／`inactive`。不要 stop 正在跑的 service，等其自然退出。**Notion 第一次追加（含錯誤行）之後沒有程式回退。** 頁面若需修改交原寫稿端，不由操作卡刪除。若再要撤 4.2，須等逐字稿與原六支服務閒下來，另約安全窗。
+
+## 3a. 交接 JP-102（07:14–07:26 專留）
+
+交付：JP-99 新 head、本封包 `PACKAGE-SHA256SUMS` 的 SHA256、其中 `after-v9.sh`／`verify-effective.py`／`dry-postrecord.py` 三行 SHA、4.2 生效 pin（`c0b3087b…`）、六支 timer 讀回，以及換檔後才開始、已退出且 `Result=success` 的自然 `release` 收據。#194 須在 `source` 前逐字比對這組 helper SHA，拒絕舊版或混版；JP-102 沿用 `restore` 回復自己的三檔備份時，四檔都等於備份即走 `resume_untouched`，不再二次停表。任一條件未過，JP-102 與 4.3 一起停，不順延、不重疊。
 
 ## 4. 路線 A 和舊集
 

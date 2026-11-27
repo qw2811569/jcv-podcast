@@ -41,15 +41,46 @@ class DryRunTest(unittest.TestCase):
         self.worker.dry_run.assert_not_called()
         self.worker.notify_event.assert_not_called()
 
+    def item(self, delta, guid='g', enclosure=True, title='EP.76｜x'):
+        when = (datetime.now(timezone.utc) + delta).strftime('%a, %d %b %Y %H:%M:%S +0000')
+        enc = '<enclosure url="https://example.invalid/a.mp3"/>' if enclosure else ''
+        return ET.fromstring(f'<item><title>{title}</title><guid>{guid}</guid><pubDate>{when}</pubDate>{enc}</item>')
+
+    def entry(self, air_date):
+        return patch.object(dry, 'registry_entry', Mock(return_value={'episode': 76, 'air_date': air_date}))
+
     def test_future_and_due_ep76_use_one_snapshot(self):
-        item = ET.fromstring('<item><title>EP.76｜x</title></item>')
-        self.rss.rss_items = Mock(return_value=[item])
-        self.rss.evidence_for = Mock(return_value=(datetime.now(timezone.utc) + timedelta(hours=1), {}))
-        self.assertEqual(dry.plan(self.root, 'ep76', self.worker)['status'], 'JP99_EP76_WAITING_RSS')
-        self.rss.evidence_for.return_value = (datetime.now(timezone.utc) - timedelta(hours=1), {})
-        self.assertEqual(dry.plan(self.root, 'ep76', self.worker)['notion_writes'], 0)
+        today = datetime.now(self.rss.TAIPEI).date().isoformat()
+        with self.entry(today):
+            self.rss.rss_items = Mock(return_value=[self.item(timedelta(hours=1))])
+            self.assertEqual(dry.plan(self.root, 'ep76', self.worker)['status'], 'JP99_EP76_WAITING_RSS')
+            self.rss.prove.assert_not_called()
+            self.rss.rss_items.return_value = [self.item(-timedelta(hours=1))]
+            self.assertEqual(dry.plan(self.root, 'ep76', self.worker)['notion_writes'], 0)
         self.rss.prove.assert_called_once_with(self.root, self.snapshot, 'ep76')
         self.worker.dry_run.assert_called_once_with(self.root, 'ep76', {}, self.snapshot)
+        self.worker.notify_event.assert_not_called()
+
+    def test_bad_ep76_item_stops_instead_of_waiting(self):
+        today = datetime.now(self.rss.TAIPEI).date()
+        cases = {
+            'two_days_ahead': ([self.item(timedelta(days=2))], today.isoformat()),
+            'before_air_date': ([self.item(-timedelta(hours=1))], (today + timedelta(days=3)).isoformat()),
+            'duplicate': ([self.item(timedelta(hours=1)), self.item(timedelta(hours=1), guid='h')], today.isoformat()),
+            'missing_guid': ([self.item(timedelta(hours=1), guid='')], today.isoformat()),
+            'missing_enclosure': ([self.item(timedelta(hours=1), enclosure=False)], today.isoformat()),
+        }
+        for name, (items, air_date) in cases.items():
+            with self.subTest(name), self.entry(air_date):
+                self.rss.rss_items = Mock(return_value=items)
+                with self.assertRaises(ValueError):
+                    dry.plan(self.root, 'ep76', self.worker)
+        with self.subTest('registry_drift'), patch.object(dry, 'registry_entry', Mock(return_value={'episode': 75})):
+            self.rss.rss_items = Mock(return_value=[self.item(timedelta(hours=1))])
+            with self.assertRaises(ValueError):
+                dry.plan(self.root, 'ep76', self.worker)
+        self.rss.prove.assert_not_called()
+        self.worker.dry_run.assert_not_called()
         self.worker.notify_event.assert_not_called()
 
     def test_provider_failure_does_not_alert(self):
