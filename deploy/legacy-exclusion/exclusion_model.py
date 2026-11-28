@@ -419,6 +419,20 @@ class Box:
         finally:
             os.close(base_fd)
 
+    def identity_of(self, path):
+        st = self.lstat(path)
+        return (st.st_dev, st.st_ino)
+
+    def unlink(self, path, expect):
+        """Remove one regular file only if it is still the inode `expect` (the one this operation wrote)."""
+        pfd, name = self._parent(path)
+        try:
+            st = os.stat(name, dir_fd=pfd, follow_symlinks=False)
+            need(stat.S_ISREG(st.st_mode) and (st.st_dev, st.st_ino) == expect, 'UNLINK_NOT_OWNED ' + str(path))
+            os.unlink(name, dir_fd=pfd)
+        finally:
+            os.close(pfd)
+
     def rmtree(self, path):
         """Remove a tree this operation created, bottom-up through directory descriptors (os.fwalk, no link followed;
         links are unlinked, never traversed)."""
@@ -438,10 +452,14 @@ class Box:
         finally:
             os.close(pfd)
 
-    def copytree(self, src, dst, errors):
-        """Copy through this Box only (descriptor-relative reads, O_EXCL writes), keeping modes and link targets."""
+    def copytree(self, src, dst, errors, created=None):
+        """Copy through this Box only (descriptor-relative reads, O_EXCL writes), keeping modes and link targets.
+        `created` receives (path, (dev, ino)) of the top directory once THIS call has created it (mkdir succeeded)."""
         s, d = self.at(src), self.at(dst)
-        self.mkdir(d)
+        self.mkdir(d)  # fails if anything already exists there: never copies into a tree it did not create
+        if created is not None:
+            st = self.lstat(d)
+            created.append((d, (st.st_dev, st.st_ino)))
         modes = [(d, stat.S_IMODE(self.lstat(s).st_mode))]
         for cur, dirnames, filenames, dfd in self.walk(s, errors=errors):
             out = d / cur.relative_to(s)
@@ -704,12 +722,19 @@ class GlobalDeployLock:
         except (ValueError, KeyError, TypeError):
             raise Refused(code)
 
-    def _record(self, status, **extra):
+    def _record(self, status, findings=None, _evidence=None):
+        """History FIRST, then the current state: if the history append fails, the current record keeps its previous
+        (non-terminal) status, so no DONE is ever visible without its history line. Completion evidence (`_evidence`)
+        can only be passed by Fence.finish_retirement(); ordinary callers have no way to set those fields."""
         self.check()
         line = {'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None),
-                'fenced': self.allow_legacy, 'registry_sha256': self.registry_digest, **extra}
-        self.box.write_new(self.backups / OPERATION, json.dumps(line).encode())
+                'registry_sha256': self.registry_digest}
+        if findings is not None:
+            line['findings'] = findings
+        if _evidence is not None:
+            line['fence_evidence'] = _evidence
         self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode())
+        self.box.write_new(self.backups / OPERATION, json.dumps(line).encode())
 
     def control_write(self, name, raw):
         """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
@@ -724,15 +749,15 @@ class GlobalDeployLock:
         self._record('STARTED')
         self.phase = 'ACTIVE'
 
-    def finish(self, status='DONE', **extra):
+    def finish(self, status='DONE'):
         need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
-        self._record(status, **extra)
+        self._record(status)
         self.phase = 'CLOSED'
 
     def fail_closed(self, findings):
         """Non-terminal final record: every later holder refuses until the owner reviews."""
         need(self.phase == 'ACTIVE', 'PHASE ' + self.phase)
-        self._record('ROLLBACK_FAILED', findings=findings)
+        self._record('ROLLBACK_FAILED', findings=list(findings))
         self.phase = 'CLOSED'
         return 'ROLLBACK_FAILED', findings
 
@@ -845,6 +870,21 @@ class Fence:
         for p, (fd, ino) in self.fds.items():
             _still_held(self.lock.box, p, fd, ino)
 
+    def evidence(self):
+        """Completion evidence produced by THIS fence from what it really holds right now: after check() proves every
+        lock (global + each known legacy lock) is held by its own descriptor, record their names and inodes."""
+        self.check()
+        held = sorted([[LOCK_NAME, self.lock.ino]] + [[p.name, ino] for p, (fd, ino) in self.fds.items()])
+        return {'by': 'Fence', 'locks': held, 'root_identity': list(self.lock.box.identity)}
+
+    def finish_retirement(self, entry, receipt_name, receipt_sha256):
+        """The only way to write a retirement completion: DONE + fence evidence, under this held fence."""
+        lock = self.lock
+        need(lock.phase == 'ACTIVE', 'FINISH_INVALID')
+        ev = dict(self.evidence(), kind='retire', entry=entry, receipt=receipt_name, receipt_sha256=receipt_sha256)
+        lock._record('DONE', _evidence=ev)
+        lock.phase = 'CLOSED'
+
     def active(self):
         self.check()
         self.lock.active()
@@ -860,14 +900,19 @@ class Fence:
 
 
 def retire_under_fence(fence, record, container, restore_dir, fault=None):
-    """Move one entry into the retirement container inside a held fence, verify, roll back under the same fence when
-    verification fails or raises. ROLLED_BACK only when the restored tree equals the pre-move manifest (paths, types,
-    modes, owners, SHAs); otherwise ROLLBACK_FAILED (non-terminal). `fault`: fixture-only test hooks."""
+    """Move one entry into the retirement container inside a held fence, verify, write the receipt and the fence's
+    completion. ANY failure after the move - verification, receipt write, completion write - goes to the same rollback
+    under the same fence. The rollback removes only products THIS operation created and still identifies: the
+    'restored' tree whose (dev, ino) was recorded when this operation's mkdir succeeded, and the receipt inode this
+    operation wrote. Anything else is reported, never deleted. ROLLED_BACK only when the original equals the pre-move
+    manifest and the restore directory and receipt are back to their pre-operation state; otherwise ROLLBACK_FAILED
+    (non-terminal). `fault`: fixture-only test hooks."""
     fault = fault or {}
     box = fence.lock.box  # the root the fence verified; verification below uses the same Box, not the archive path
     src = box.at(record['original'])
     dst = box.at(container) / src.name
     name = plain_name(src.name, 'PATH_NAME')
+    receipt = fence.lock.backups / (RECEIPT % name)
     row = fence.registry['entries'].get(name)
     need(isinstance(row, dict) and row['class'] == 'LEGACY_PENDING_RETIREMENT' and src.parent == fence.lock.backups,
          'RETIRE_NOT_LEGACY ' + name)
@@ -875,41 +920,65 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     errors = []
     need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
     need(restore_dir is None or (box.is_dir(restore_dir) and not box.listdir(restore_dir)), 'RESTORE_DIR_NOT_EMPTY')
+    need(not box.lexists(receipt), 'RECEIPT_ALREADY_PRESENT ' + name)
+    restore_id = box.identity_of(restore_dir) if restore_dir is not None else None
+    created, written = [], []  # products of THIS operation: [(path, identity)]
     fence.lock.begin()
     fence.active()
     box.rename(src, dst)
+    findings = []
+    stage = 'VERIFY_ERROR'
     try:
+        if fault.get('before_verify'):
+            fault['before_verify'](box.at(restore_dir) if restore_dir else None)
         fence.active()
-        ok, findings = (fault.get('verify') or verify_retirement)(box, record, dst, restore_dir=restore_dir)
+        ok, findings = (fault.get('verify') or verify_retirement)(box, record, dst, restore_dir=restore_dir,
+                                                                  created=created)
+        if ok:
+            stage = 'COMPLETION_ERROR'
+            fence.active()
+            # Success evidence for the switch: same root, same registry, this entry, this record, this operation.
+            raw = json.dumps({
+                'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
+                'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
+                'archive': str(dst), 'restored': str(box.at(restore_dir) / 'restored') if restore_dir else None,
+                'operation_id': fence.lock.operation_id}, sort_keys=True).encode()
+            if fault.get('receipt'):
+                fault['receipt']()
+            fence.lock.control_write(RECEIPT % name, raw)
+            written.append((receipt, box.identity_of(receipt)))
+            if fault.get('completion'):
+                fault['completion']()
+            fence.finish_retirement(name, RECEIPT % name, hashlib.sha256(raw).hexdigest())
+            return 'RETIRED', findings
     except Exception as e:
-        ok, findings = False, ['VERIFY_ERROR ' + err(e)]
-    if ok:
-        fence.active()
-        # Success evidence for the switch: same root, same registry, this entry, this attested record, this operation.
-        raw = json.dumps({
-            'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
-            'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
-            'archive': str(dst), 'restored': str(box.at(restore_dir) / 'restored') if restore_dir else None,
-            'operation_id': fence.lock.operation_id}, sort_keys=True).encode()
-        fence.lock.control_write(RECEIPT % name, raw)
-        # The completion line of THIS operation names the receipt and its SHA (history keeps it after later ops).
-        fence.lock.finish('DONE', kind='retire', entry=name, receipt=RECEIPT % name,
-                          receipt_sha256=hashlib.sha256(raw).hexdigest())
-        return 'RETIRED', findings
+        ok, findings = False, findings + [stage + ' ' + err(e)]
+    return _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, created, written, findings, fault)
+
+
+def _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, created, written, findings, fault):
     try:
         fence.active()
+        back = []
+        for path, ident in written:  # the receipt this operation wrote (same inode), nothing else
+            box.unlink(path, ident)
         box.rename(dst, src)
-        # Products of THIS operation's restore check are part of the rollback: restore_dir was required empty, so the
-        # whole 'restored' tree was created here and is removed; nothing pre-existing is touched.
-        if restore_dir is not None and box.lexists(box.at(restore_dir) / 'restored'):
-            box.rmtree(box.at(restore_dir) / 'restored')
+        if restore_dir is not None:
+            r = box.at(restore_dir)
+            if box.identity_of(r) != restore_id:
+                back.append('RESTORE_DIR_REPLACED ' + str(r))
+            for path, ident in created:  # only the tree this operation's mkdir created, still the same inode
+                if box.lexists(path) and box.identity_of(path) == ident:
+                    box.rmtree(path)
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
         errors = []
-        back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
+        back += diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
         if restore_dir is not None and box.listdir(restore_dir):
-            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # rollback did not return to the empty state
+            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # something not created by us stays: reported
+        if box.lexists(fence.lock.backups / (RECEIPT % src.name)):
+            back.append('RECEIPT_LEFT ' + src.name)
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
@@ -944,11 +1013,23 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     except ValueError:
         raise Refused(code + ' no completion')
     mine = [x for x in lines if isinstance(x, dict) and x.get('operation_id') == rec.get('operation_id')]
-    done = [x for x in mine if x.get('status') == 'DONE' and x.get('kind') == 'retire' and x.get('entry') == name
-            and x.get('fenced') is True and x.get('registry_sha256') == registry_digest
-            and x.get('receipt') == RECEIPT % name and x.get('receipt_sha256') == hashlib.sha256(raw).hexdigest()]
+    sha = hashlib.sha256(raw).hexdigest()
+    def fenced_done(x):
+        ev = x.get('fence_evidence')
+        return (x.get('status') == 'DONE' and x.get('registry_sha256') == registry_digest and isinstance(ev, dict)
+                and ev.get('by') == 'Fence' and ev.get('kind') == 'retire' and ev.get('entry') == name
+                and ev.get('receipt') == RECEIPT % name and ev.get('receipt_sha256') == sha
+                and ev.get('root_identity') == list(box.identity))
+    done = [x for x in mine if fenced_done(x)]
     need(rec.get('operation_id') and len(done) == 1 and mine and mine[0].get('status') == 'STARTED'
          and mine[-1] is done[0], code + ' no completion')
+    # The fence evidence must show the locks that fence really held: the global lock and every known legacy lock of
+    # this registry, by name and by the inode still in place now (locks are never replaced).
+    reg = load_current_registry(box)[0]
+    want = {LOCK_NAME} | {r['lock'] for r in reg['entries'].values()
+                          if r['class'] == 'LEGACY_PENDING_RETIREMENT' and r.get('lock')}
+    held = {n: ino for n, ino in done[0]['fence_evidence'].get('locks', [])}
+    need(set(held) == want and all(box.identity_of(backups / n)[1] == held[n] for n in want), code + ' fence evidence')
     # The receipt is not taken on trust: the retirement is re-verified NOW, on the same root, exactly as at retirement
     # (archive identical to the pre-move manifest, container protected, original absent, attested copy inventory with
     # no unchecked file, restored tree identical). Any finding refuses the switch.
@@ -1092,7 +1173,7 @@ def diff(want, got):
     return out
 
 
-def verify_retirement(box, record, archive, restore_dir=None, restored=None):
+def verify_retirement(box, record, archive, restore_dir=None, restored=None, created=None):
     """`box` is the already verified fixture root (the fence's Box in retire_under_fence); nothing here opens a new
     root from the archive path. record = {'original', 'manifest' (taken BEFORE the move), 'controller_paths',
     'controllers', 'container_uid', 'copy_roots', 'copy_files'}; the owner attests the whole record
@@ -1154,7 +1235,7 @@ def verify_retirement(box, record, archive, restore_dir=None, restored=None):
             need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
             errors = []
             try:
-                box.copytree(archive, r / 'restored', errors)
+                box.copytree(archive, r / 'restored', errors, created)
                 box.chmod(r / 'restored', record['manifest']['.']['mode'])
                 findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored', errors))]
             except (OSError, Refused) as e:

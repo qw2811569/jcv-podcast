@@ -921,9 +921,9 @@ class R2Ownership(Fixture):
         finally:
             for k, v in orig.items():
                 setattr(Box, k, v)
-        self.assertEqual(calls, [('write_new', m.OPERATION), ('append', m.HISTORY), ('append', 'events.jsonl'),
+        self.assertEqual(calls, [('append', m.HISTORY), ('write_new', m.OPERATION), ('append', 'events.jsonl'),
                                  ('mkdir', 'A'), ('write_new', 'state.json'), ('create', 'r'), ('write_new', 'state.json'),
-                                 ('append', 'events.jsonl'), ('write_new', m.OPERATION), ('append', m.HISTORY)])
+                                 ('append', 'events.jsonl'), ('append', m.HISTORY), ('write_new', m.OPERATION)])
         self.assertEqual(self.op_status(), 'DONE')
         with self.glock('B') as held:
             held.begin()
@@ -1033,6 +1033,69 @@ class R2RetireRollback(FenceBase):
         self.assertEqual(out[0], 'ROLLED_BACK')
         self.assertIn('RESTORE_SKIPPED_CONTAINER_UNPROTECTED', out[1])
         self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])
+
+    def test_71_receipt_or_completion_failure_rolls_back_this_operation(self):
+        """Review r9 major: a failure while writing the receipt or the fence completion goes through the same rollback;
+        the restore copy and the receipt THIS operation wrote are removed, nothing else."""
+        for hook in ('receipt', 'completion'):
+            with self.subTest(hook):
+                src, record = self.make_entry()
+
+                def boom():
+                    raise OSError('fixture fault: ' + hook)
+                with self.fence() as fence:
+                    out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                                    fault={hook: boom})
+                self.assertEqual(out, ('ROLLED_BACK', ['COMPLETION_ERROR OSError']))
+                self.assertTrue(src.is_dir())
+                self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])
+                self.assertFalse((self.backups / (m.RECEIPT % 'old-v3')).exists())
+                hist = [json.loads(x) for x in (self.backups / m.HISTORY).read_text().splitlines()]
+                self.assertEqual(hist[-1]['status'], 'ROLLED_BACK')
+                self.assertFalse(any('fence_evidence' in x for x in hist))  # no completion was ever recorded
+                shutil.rmtree(src)
+
+    def test_72_foreign_restore_tree_is_reported_not_deleted(self):
+        """Review r9 major: a 'restored' tree that this operation did not create (its mkdir failed) is never removed."""
+        src, record = self.make_entry()
+
+        def foreign(restore):  # appears after the emptiness check, before verification (fixture fault)
+            (restore / 'restored').mkdir()
+            (restore / 'restored' / 'owner-file').write_text('not ours')
+        with self.fence() as fence:
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                                         fault={'before_verify': foreign})
+        self.assertEqual(status, 'ROLLBACK_FAILED')
+        self.assertIn('VERIFY_ERROR RESTORE_DIR_NOT_EMPTY', findings)  # refused before any copy of ours
+        self.assertIn('ROLLBACK_RESTORE_LEFT ' + str(self.restore), findings)
+        self.assertEqual((self.restore / 'restored' / 'owner-file').read_text(), 'not ours')
+        self.assertTrue(src.is_dir())
+        created = []  # copytree reports a tree only when ITS mkdir created it
+        with self.assertRaises(FileExistsError):
+            self.m.Box(self.tmp).copytree(src, self.restore / 'restored', [], created)
+        self.assertEqual(created, [])
+
+    def test_73_history_failure_leaves_no_visible_done(self):
+        """Review r9 major: history is appended before the current state; if it fails, no DONE becomes visible."""
+        with self.glock('A') as held:
+            held.begin()
+            orig = self.m.Box.append
+
+            def failing(box, path, raw):
+                if P(path).name == m.HISTORY:
+                    raise OSError('fixture fault: history')
+                return orig(box, path, raw)
+            self.m.Box.append = failing
+            try:
+                with self.assertRaises(OSError):
+                    held.finish('DONE')
+            finally:
+                self.m.Box.append = orig
+        self.assertEqual(self.op_status(), 'STARTED')
+        self.assertNotIn('"DONE"', (self.backups / m.HISTORY).read_text())
+        self.assertEqual(self.run_job('A')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
+        with self.assertRaises(TypeError):
+            held.finish('DONE', kind='retire')  # an ordinary holder cannot set completion fields
 
     def test_42_rollback_mismatch_is_not_terminal(self):
         def tamper(path):
@@ -1156,10 +1219,10 @@ class R2SwitchAndRollback(FenceBase):
         receipt, history = self.backups / (m.RECEIPT % 'old-v3'), self.backups / m.HISTORY
         r_raw, h_raw = receipt.read_bytes(), history.read_bytes()
         lines = [json.loads(x) for x in h_raw.decode().splitlines()]
-        done = [x for x in lines if x.get('kind') == 'retire']
+        done = [x for x in lines if x.get('fence_evidence', {}).get('kind') == 'retire']
         self.assertEqual(len(done), 1)
-        self.assertEqual((done[0]['status'], done[0]['fenced'], done[0]['receipt_sha256']),
-                         ('DONE', True, self.m.hashlib.sha256(r_raw).hexdigest()))
+        self.assertEqual((done[0]['status'], done[0]['fence_evidence']['by'], done[0]['fence_evidence']['receipt_sha256']),
+                         ('DONE', 'Fence', self.m.hashlib.sha256(r_raw).hexdigest()))
         self.assertEqual(json.loads(r_raw)['operation_id'], done[0]['operation_id'])
 
         def refusal():
@@ -1182,6 +1245,41 @@ class R2SwitchAndRollback(FenceBase):
                 self.assertEqual(refusal(), 'SWITCH_RETIREMENT_UNPROVEN old-v3 no completion')
                 receipt.write_bytes(r_raw)
                 history.write_bytes(h_raw)
+        with self.fence() as fence:
+            self.assertEqual(self.m.switch_under_fence(fence, 'A', new_raw, nxt), ('SWITCHED', []))
+
+    def test_74_completion_must_carry_the_fence_own_evidence(self):
+        """Review r9 major: the DONE line must carry evidence produced by the Fence that held the locks (names and
+        inodes of the global and every known legacy lock, same root); plain DONE fields do not count."""
+        new_raw = self.old_raw + b'\n# v2\n'
+        nxt = self.next_registry(new_raw)
+        history = self.backups / m.HISTORY
+        h_raw = history.read_bytes()
+        lines = [json.loads(x) for x in h_raw.decode().splitlines()]
+        idx = next(i for i, x in enumerate(lines) if 'fence_evidence' in x)
+        ev = lines[idx]['fence_evidence']
+        self.assertEqual(ev['by'], 'Fence')
+        self.assertEqual(sorted(n for n, _ in ev['locks']), sorted([m.LOCK_NAME, 'old-v3.command.lock']))
+
+        def with_line(line):
+            out = list(lines)
+            out[idx] = line
+            history.write_text(''.join(json.dumps(x, sort_keys=True) + '\n' for x in out))
+            with self.fence() as fence:
+                with self.assertRaises(self.m.Refused) as cm:
+                    self.m.switch_under_fence(fence, 'A', new_raw, nxt)
+            history.write_bytes(h_raw)
+            return cm.exception.args[0]
+        plain = {k: v for k, v in lines[idx].items() if k != 'fence_evidence'}
+        self.assertEqual(with_line({**plain, 'kind': 'retire', 'receipt': ev['receipt'],
+                                    'receipt_sha256': ev['receipt_sha256'], 'fenced': True}),
+                         'SWITCH_RETIREMENT_UNPROVEN old-v3 no completion')
+        bad_inode = {**ev, 'locks': [[n, i + 1] for n, i in ev['locks']]}
+        self.assertEqual(with_line({**lines[idx], 'fence_evidence': bad_inode}),
+                         'SWITCH_RETIREMENT_UNPROVEN old-v3 fence evidence')
+        missing_lock = {**ev, 'locks': [[n, i] for n, i in ev['locks'] if n == m.LOCK_NAME]}
+        self.assertEqual(with_line({**lines[idx], 'fence_evidence': missing_lock}),
+                         'SWITCH_RETIREMENT_UNPROVEN old-v3 fence evidence')
         with self.fence() as fence:
             self.assertEqual(self.m.switch_under_fence(fence, 'A', new_raw, nxt), ('SWITCHED', []))
 
@@ -1552,7 +1650,7 @@ class R6RootIdentity(Fixture):
         lock = self.m.GlobalDeployLock(self.backups, 'A', box=box)
         self.assertIs(lock.box, box)
         seen = []
-        def capture(b, record, archive, restore_dir=None):
+        def capture(b, record, archive, restore_dir=None, **kw):
             seen.append(b)
             return False, ['FIXTURE']
         if FDINFO:

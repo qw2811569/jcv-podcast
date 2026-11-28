@@ -182,10 +182,17 @@ fixture 邊界分兩層：
    - 副本位置清單寫在退役紀錄裡，由 owner 對整份紀錄做回執：信任錨點下的 `retirement-<紀錄 digest>.json`，內含 `copy_inventory_complete: true`。模型只掃這份經回執的清單，不接受呼叫者另給的清單；`verify_retirement` 已沒有這個參數。清單被刪短，digest 就對不上，報 `RETIREMENT_NOT_ATTESTED`。回執沒宣告完整，報 `RETIREMENT_ATTESTATION_INCOMPLETE`（`test_48`）。
    - 清單裡每個位置都必須是真正的目錄，且實際掃過，其中沒有任何與已知控制器同 SHA 的一般檔。不看執行位元，因為 `python3 controller.py` 不需要執行位元也能跑。
    - 還原檢查先做，而且只能在退役容器裡、封存旁邊進行（受同樣的保護）；容器沒有受保護時不做還原複製（`RESTORE_SKIPPED_CONTAINER_UNPROTECTED`）。在其他位置，例如已掃描的副本位置，一律拒絕，也不會在那裡產生複本（`RESTORE_OUTSIDE_CONTAINER`）。副本掃描在還原之後才跑；若某個副本位置涵蓋了容器，還原出的複本也會被掃到（`test_67`）。
-   - 退役失敗時，還原檢查產生的複本也屬於回退範圍：
-     - 還原目錄在操作開始前必須是空的，否則在寫任何東西前拒絕（`RESTORE_DIR_NOT_EMPTY`），所以 `restored` 整棵樹都是這次操作產生的。
-     - 回退時以描述元由下而上移除這棵樹，不碰任何既有原件。
-     - 要同時確認兩件事，才寫 `ROLLED_BACK`：原件已依 manifest 回到原狀，而且還原目錄已回到空的狀態。還原目錄仍有東西時，報 `ROLLBACK_RESTORE_LEFT`，並寫入非終態（`test_69`）。
+   - 退役失敗時，還原檢查產生的複本也屬於回退範圍。只清本次操作建立、而且仍能辨認的產物：
+     - 還原目錄在操作開始前必須是空的，收據也必須不存在，否則在寫任何東西前拒絕（`RESTORE_DIR_NOT_EMPTY`、`RECEIPT_ALREADY_PRESENT`）。
+     - `copytree` 只有在自己的 `mkdir` 成功時，才回報建立的目錄與其 `(dev, ino)`。收據寫入後也記下它的 inode。
+     - 驗證失敗、寫收據失敗、寫完成紀錄失敗，都走同一個回退（分別報 `VERIFY_ERROR`、`COMPLETION_ERROR`）。
+     - 回退只移除 inode 仍相符的這兩樣產物：以描述元由下而上移除還原樹，並刪除收據。其他東西一律只回報、不刪除（`ROLLBACK_RESTORE_LEFT`、`RECEIPT_LEFT`、`RESTORE_DIR_REPLACED`）。
+     - 要同時確認以下幾件事，才寫 `ROLLED_BACK`；否則寫入非終態：
+       - 原件已依 manifest 回到原狀
+       - 還原目錄回到空的狀態
+       - 收據不存在
+
+     驗收：`test_69`、`test_71`（收據或完成紀錄寫入失敗）、`test_72`（不是本次建立的 `restored` 樹：只回報、不刪除）。
    - 結論只來自明確證據，不再用簽章推測格式：
      - SHA 等於已知控制器，代表副本還在（`KNOWN_COPY_REMAINS`）。
      - 其他檔案，只有在 owner 回執過的退役紀錄 `copy_files` 列出、且 SHA 相同時，才算已檢查。
@@ -241,8 +248,8 @@ fixture 邊界分兩層：
 | 持鎖中斷後，未收尾就不放行 | `test_07`、`08`、`24`、`25` PASS | 讀回各保留入口的 state 終態 |
 | 不提前釋放 | `test_04` PASS | — |
 | 鎖被換掉後停下 | `test_09` PASS | 讀回鎖檔 inode，與佈建紀錄比對 |
-| 退役的保全與還原（還原只在容器內、在掃描之前）；副本清單綁定經回執的紀錄；只有 owner 列出且 SHA 相符的檔案算已檢查，其餘維持未驗 | `test_12`～`14`、`26`、`40`、`48`、`55`、`56`、`60`、`67`、`69` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
-| 封存、切換、回退都在 fence 內進行；切換要求退役收據，並在當下重驗封存現況；同一份 fixture 走完退役、切換與下一筆接手；回退沒證回原狀就不寫終態 | `test_27`～`31`、`41`～`43`、`49`、`50`、`61`、`62`、`68`～`70` PASS | 每批的 fence 由具權限的 owner 持有 |
+| 退役的保全與還原（還原只在容器內、在掃描之前；失敗回退只清本次產物）；副本清單綁定經回執的紀錄；只有 owner 列出且 SHA 相符的檔案算已檢查，其餘維持未驗 | `test_12`～`14`、`26`、`40`、`48`、`55`、`56`、`60`、`67`、`69`、`71`、`72` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
+| 封存、切換、回退都在 fence 內進行；切換要求退役收據，並在當下重驗封存現況；同一份 fixture 走完退役、切換與下一筆接手；回退沒證回原狀就不寫終態 | `test_27`～`31`、`41`～`43`、`49`、`50`、`61`、`62`、`68`～`70`、`73`、`74` PASS | 每批的 fence 由具權限的 owner 持有 |
 | 舊入口不受新版約束（缺口重現） | `test_01`、`02` PASS | — |
 | 證據分類 | `test_15`～`18` PASS。以 09:14 回執為輸入，判 NO-GO，共 20 項加集合未封閉 | 補件回來後重跑 classifier |
 
@@ -282,10 +289,12 @@ fixture 邊界分兩層：
     - 收據內的退役紀錄 digest 相符，且仍有 owner 回執
     - 收據裡要有封存位置與還原出的目錄
     - 收據本身不直接採信。切換時在同一個根上重跑一次退役驗證，條件與退役時相同：封存與搬動前的 manifest 相同、容器受保護、原路徑不存在、經回執的副本清單內沒有未核檔案、還原出的目錄與 manifest 相同。有任何 finding 就拒絕，報 `SWITCH_RETIREMENT_UNPROVEN … now: <finding>`（`test_68`：封存內容被改、容器權限被放寬，都會擋下切換；恢復原狀後才能切換）
-    - 收據必須對得上該次退役的完成紀錄。每筆操作紀錄除了寫入目前狀態檔，也會附加到只增不改的歷史檔 `.jcv-deploy-history.jsonl`（控制檔，工作與輔助寫入都碰不到）。切換時，依收據的 `operation_id` 在歷史中找該次操作，條件如下（缺任何一項報 `… no completion`，`test_70`）：
+    - 收據必須對得上該次退役的完成紀錄。每筆操作紀錄都**先**附加到只增不改的歷史檔 `.jcv-deploy-history.jsonl`（控制檔，工作與輔助寫入都碰不到），**再**寫入目前狀態檔。附加失敗時，目前狀態維持原本的非終態，不會出現沒有歷史行的 `DONE`（`test_73`）。
+    - 退役的完成紀錄只能由 `Fence.finish_retirement()` 寫入。fence 先以 `check()` 證明全域鎖與每把已知舊鎖都由自己的描述元持有，再把這些鎖的名稱與 inode、根身分寫成 `fence_evidence`。一般持鎖者的 `finish()` 不接受任何額外欄位，無法寫出完成證據（`test_73`）。
+    - 切換時，依收據的 `operation_id` 在歷史中找該次操作，條件如下（`test_70`、`test_74`）：
       - 第一行是 `STARTED`
-      - 最後一行是 `DONE`，`kind=retire`、入口相符、`fenced=true`、登錄 digest 相同
-      - 這一行指名這份收據，且 SHA 與目前收據的 bytes 完全相同
+      - 最後一行是帶 `fence_evidence` 的 `DONE`：`by=Fence`、`kind=retire`、入口相符、同一個根、同一份登錄 digest，且指名這份收據、SHA 與目前收據的 bytes 完全相同（否則報 `… no completion`）
+      - `fence_evidence` 列出的鎖，正好是全域鎖加上目前登錄每把已知舊鎖，inode 也與現場相同（否則報 `… fence evidence`）
   - 下一份登錄要整份比對：只允許這個入口的 SHA 改變，其他欄位不能多也不能少，否則報 `SWITCH_SCOPE` 或 `REGISTRY_INVALID`。
   - 寫紀錄後，以原 mode 寫入新位元組，並把下一份登錄寫到固定位置。接著呼叫下一筆工作啟動時會用的同一組函式，全部通過才寫 `DONE`：
     - `load_current_registry()` 必須讀回整份已回執的下一份登錄
@@ -337,7 +346,7 @@ fixture 邊界分兩層：
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：70 項。Linux 全數 PASS。macOS 24 項 PASS，46 項略過，因為會取全域鎖的測試需要 fdinfo。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：74 項。Linux 全數 PASS。macOS 24 項 PASS，50 項略過，因為會取全域鎖的測試需要 fdinfo。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
@@ -383,7 +392,11 @@ fixture 邊界分兩層：
   - 找根與開根同一趟描述元走訪，標記在保留下來的那個描述元裡檢查：§3.2 開頭，`test_65`、`59`
   - 退役失敗時一併移除還原複本，確認還原目錄回到空的才寫 `ROLLED_BACK`：§3.3 第 4 項，`test_69`
   - 收據必須對得上歷史中該 `operation_id` 的 fence 內完成紀錄：§6，`test_70`
-- 信任邊界不變：owner 回執仍是唯一的外部證據來源。本輪新增的歷史檔是模型自己的控制檔，與操作紀錄同一個信任等級，沒有新增外部依賴。
+- 第 9 輪（`5ca5cec1`，0 blocker、2 major）的對應：
+  - 回退只清本次建立、inode 相符的還原樹與收據；寫收據或完成紀錄失敗也走同一個回退：§3.3 第 4 項，`test_69`、`71`、`72`
+  - 完成證據只由實際持鎖的 Fence 產生；歷史先寫，失敗時不會留下可放行的 `DONE`：§6，`test_70`、`73`、`74`
+  - 根身分與正常接手（`test_61`、`65`）保留，沒有修改。
+- 信任邊界不變：owner 回執仍是唯一的外部證據來源。歷史檔是模型自己的控制檔，與操作紀錄同一個信任等級，沒有新增外部依賴。
 - 殘餘限制：
   - fixture 只能用自己的 uid 模擬受信任 uid。正式機上，錨點必須由 root 持有，回執由 owner 簽出，這點本票驗不到。
   - 非 Linux 平台無法證明是哪個 description 持鎖，因此一律拒絕；模型在那些平台上只能做不需要鎖的部分。
