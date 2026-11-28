@@ -29,8 +29,67 @@
     "podcast/產業地圖/data/overview.json",
     "podcast/產業地圖/data/valuation.json",
     "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md",
+    "podcast/.cache/official/tpex_master.json",
+    "podcast/.tmp/post-close/cowork-handoff-latest.json",
+    "podcast/.tmp/post-close/latest.json",
+    "podcast/.tmp/weekly-scorecard/last-attempt.json",
+    "podcast/data/author-jobs/ep64/latest.json",
+    "podcast/data/card-jobs/ep64/latest.json",
+    "podcast/data/industry-map/latest.json",
+    "podcast/data/notion-sync-state.json",
+    "podcast/data/vm-runtime/postclose/latest.json",
     ".podcast-local.json"
   ],
+  "runtime_state": {
+    "reason": "JP-105: runtime receipts/state the 2026-11-28 rollback closure reported as unshipped on the real host (exact paths only; gitignored, never in Git or a manifest). The controller accepts each only when absent or a regular single-link file whose parents below the root are real directories, never a symlink.",
+    "paths": {
+      "podcast/.cache/official/tpex_master.json": {
+        "producer": "podcast/tools/lib/market-fetch.mjs fetchOfficial cache (key tpex_master; written only after a usable official response)",
+        "literal_reference": "podcast/tools/ep64-card-rescue.mjs:32 (EP64 rescue allow-list)",
+        "format": "official TPEx master JSON cache"
+      },
+      "podcast/.tmp/post-close/cowork-handoff-latest.json": {
+        "producer": "podcast/tools/post-close-trigger.sh -> lib/write-cowork-handoff-receipt.py; reconciled by lib/cowork-handoff-receipt.mjs",
+        "literal_reference": "lib/cowork-handoff-receipt.mjs:28, lib/lane-health-watch.mjs:154, lib/write-cowork-handoff-receipt.py:2",
+        "format": "post-close-cowork-handoff/v1 receipt"
+      },
+      "podcast/.tmp/post-close/latest.json": {
+        "producer": "podcast/tools/post-close-trigger.sh LATEST_RECEIPT (operational witness)",
+        "literal_reference": "check-post-close-witness.mjs:7, run-temporary-vm-lane.mjs:122, lib/cowork-handoff-receipt.mjs:29, lib/lane-health-watch.mjs:38/155",
+        "format": "post-close-operational-witness/v1"
+      },
+      "podcast/.tmp/weekly-scorecard/last-attempt.json": {
+        "producer": "podcast/tools/run-weekly-scorecard.mjs --prepare (success and exception branches)",
+        "literal_reference": "post-close-trigger.sh:155 (alert text)",
+        "format": "last weekly-scorecard attempt JSON"
+      },
+      "podcast/data/author-jobs/ep64/latest.json": {
+        "producer": "podcast/tools/run-podcast-author-job.mjs (per-episode podcast-author/v1 state)",
+        "literal_reference": "lib/ep64-card-rescue-authority.mjs:60 (EP64 SHA binding)",
+        "format": "podcast-author/v1 state"
+      },
+      "podcast/data/card-jobs/ep64/latest.json": {
+        "producer": "podcast/tools/run-podcast-card-job.mjs (per-episode state under .worker-lock)",
+        "literal_reference": "ep64-card-rescue.mjs:254 (fixed EP64 read)",
+        "format": "card job state JSON"
+      },
+      "podcast/data/industry-map/latest.json": {
+        "producer": "podcast/tools/prepare-industry-map.mjs (only when plan.updateLatest)",
+        "literal_reference": "prepare-industry-map.mjs:244/283",
+        "format": "pointer to immutable industry-map packet"
+      },
+      "podcast/data/notion-sync-state.json": {
+        "producer": "podcast/tools/sync-transcript-to-notion.mjs SYNC_STATE",
+        "literal_reference": "sync-transcript-to-notion.mjs:1510",
+        "format": "page-ID keyed sync state JSON"
+      },
+      "podcast/data/vm-runtime/postclose/latest.json": {
+        "producer": "podcast/tools/run-temporary-vm-lane.mjs (per-lane podcast-vm-lane/v1 receipt)",
+        "literal_reference": "run-temporary-vm-lane.mjs:134 (alert text)",
+        "format": "podcast-vm-lane/v1 receipt"
+      }
+    }
+  },
   "generated_code_exceptions": {
     "podcast/產業地圖/assets/industry-data.generated.js": {
       "producer": "podcast/產業地圖/build-data.mjs",
