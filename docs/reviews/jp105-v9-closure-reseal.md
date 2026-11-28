@@ -91,3 +91,26 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 ### 時間
 
 正式機只有舊回執：preflight 91–101 秒、backup 58–72 秒（成功那輪 preflight 起算到 backup 完成 163 秒）。新版 session 的 backup 會重跑 preflight，並多算舊 attempt 目錄（約 60 MB tar＋34 MB state＋files）的 SHA。release 每 300 秒一跳，跳了就在停表前被擋，所以時間不足會安全失敗，但會浪費窗口。新版正式耗時沒有實測，不定窗口。Linux fixture：preflight 1.94 秒、session 7.91 秒（backup 4.77、install 0.58、verify 1.38、resume 0.99），不能拿來校準正式機。
+
+## 7. 08:15 實機補件後的判定：BLOCKED（NO-GO）
+
+`done-jcv-podcast-jp105-v9-readonly-followup.md`（READ_ONLY writes 0，皆為當時快照）：BASE 465／465 相符；九檔 link count 都是 1；舊 attempt 的 seal、inventory、restore archive 與 state 記錄相符（目錄 135,582,745 bytes、492 檔）；舊鎖是 0 byte 一般檔；當時沒有 controller 程序。
+
+`deploy-backups` 除了 `p3-120da3cd-v9` 還有：
+
+| 項目 | 狀態 | 為何不能安全處理 |
+|---|---|---|
+| `preflight-narrow-20261112-2ce3ba0c-v3`（含 `.command.lock`） | **`DRAINED`，非終態** | 這個 attempt 的控制器照它的狀態機還可以 `install`。session 期間能持有它的鎖擋住它，session 以外擋不住；把它封成「歷史」等於忽略一個還能寫的入口 |
+| `jp58-d561f472-v5`（含 v4、v5 兩把 `.command.lock`） | `ROLLBACK_FAILED` | 它的控制器版本在 ROLLBACK_FAILED 下還接受哪些命令未核；v4 有鎖無目錄 |
+| `sat-2f7dde62-r7`、`sat-2f7dde62-r7-recover`、`sat-2f7dde62-r7.controller-lock` | state 不存在或讀不到 | 鎖的命名不同（`.controller-lock`），不是同一套互斥機制 |
+| 11 個 `codex43`–`codex76`、`prod-data-recovery-20261104-edcfbbea` | state 不存在或 root 才讀得到 | 未知入口 |
+
+另有 `deploy-staging/sat-2f7dde62-r7` 一份 manifest 副本，代表 `~/.local/share` 以外還有控制器相關的 staging 位置，未列入目前的包掃描。
+
+新控制器面對這個現場會在 preflight 一次列出全部 20 項並拒絕（`PEER_ENTRIES_REFUSED`），不建立 attempt、不停表；`test_65` 與模擬 d9 用同樣的名稱與型態驗過。這是正確的失敗方式，但也表示**在現場不變的情況下，這包不能上線**。要往下走，得先由 owner 處理（本票不做，也不碰舊狀態）：
+
+1. `preflight-narrow-…-v3` 的 `DRAINED` 怎麼結束（例如由它自己的受審流程收尾），或證明它的控制器已無法執行。
+2. `jp58-d561f472-v5`、`sat-2f7dde62-r7*`、codex／recovery 各目錄的狀態與控制器版本，逐一判定是否可以封成歷史、各用哪把鎖。
+3. 主機上所有控制器包位置（含 `deploy-staging`）的清單。
+
+上述有結論後，才能把確認過的項目封進 `PRIOR_ATTEMPTS`（每項都要有 seal 與終態）並重封；新版正式耗時也仍未實測。
