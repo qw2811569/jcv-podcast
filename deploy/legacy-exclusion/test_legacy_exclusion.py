@@ -1103,7 +1103,8 @@ class R2RetireRollback(FenceBase):
         def tamper(path):
             (path / 'state.json').write_text('{"status":"CHANGED"}')
         src, record, out = self.retire_with({'verify': lambda *a, **kw: (False, ['FIXTURE_FAIL']), 'after_rollback': tamper})
-        self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_MISMATCH state.json sha256']))
+        self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_MISMATCH state.json sha256',
+                                                   'ROLLBACK_ORIGINAL_CHANGED state.json']))
         self.assertEqual(self.op_status(), 'ROLLBACK_FAILED')
         self.assertEqual(self.run_job('A', entry=self.a_entry)[1]['reason'],
                          'PRIOR_OPERATION_INCOMPLETE operation ROLLBACK_FAILED')
@@ -2029,8 +2030,12 @@ class R12NoOverwriteAndCommit(FenceBase):
         (self.tmp / 'retired-box' / 'old-v3' / 'earlier').write_text('earlier archive')
         with self.fence() as fence:
             status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
-        self.assertEqual(status, 'ROLLED_BACK')  # nothing moved, everything as before
+        # Nothing moved: persistent MOVE_REFUSED (with its reason in the record), never ROLLED_BACK.
+        self.assertEqual(status, 'MOVE_REFUSED')
         self.assertEqual(findings, ['MOVE_REFUSED RENAME_TARGET_EXISTS ' + str(self.tmp / 'retired-box' / 'old-v3')])
+        last = self.m.read_history(self.m.Box(self.tmp), self.backups)[-1]
+        self.assertEqual((last['status'], last['findings']), ('MOVE_REFUSED', findings))
+        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), last)
         self.assertEqual((self.tmp / 'retired-box' / 'old-v3' / 'earlier').read_text(), 'earlier archive')
         self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(self.tmp), src)), [])
 
@@ -2078,6 +2083,55 @@ class R12NoOverwriteAndCommit(FenceBase):
             with self.assertRaises(TypeError):
                 fence.finish_retirement('old-v3', '.retired-old-v3.json', 'f' * 64, locks=[])
             fence.lock.fail_closed(['fixture'])
+
+    def test_84_rollback_scope_is_identity_and_content_recursively(self):
+        """Review r13: after the move back, the ORIGINAL tree must be the same inodes with the same content (an equal
+        copy is not the original), and the whole backups tree (except the listed control records) and restore
+        directory must be unchanged in identity and content, nested entries included."""
+        self.assertEqual(self.run_job('A')[0], 0)  # gives backups a nested entry: A/state.json
+        src, record = self.make_entry()
+        cases = {
+            'original child replaced by an equal copy (other inode)': (
+                lambda dst: (shutil.copy2(dst / 'state.json', dst / 'state.copy'),
+                             os.replace(dst / 'state.copy', dst / 'state.json')),
+                'ROLLBACK_ORIGINAL_CHANGED state.json'),
+            'nested backups entry rewritten in place': (
+                lambda dst: (self.backups / 'A' / 'state.json').write_text('{"status":"DONE","x":1}'),
+                'ROLLBACK_LEFT A/state.json'),
+        }
+        for label, (change, expect) in cases.items():
+            with self.subTest(label):
+                def fault():
+                    change(self.tmp / 'retired-box' / 'old-v3')
+                    raise OSError(5, 'fixture fault: completion')
+                saved = (self.backups / 'A' / 'state.json').read_bytes()
+                with self.fence() as fence:
+                    status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box',
+                                                                 self.restore, fault={'completion': fault})
+                self.assertEqual(status, 'ROLLBACK_FAILED', label)
+                self.assertIn(expect, findings, label)
+                if 'equal copy' in label:  # content-equal copy: the manifest alone would not have caught it
+                    self.assertFalse(any(f.startswith('ROLLBACK_MISMATCH') for f in findings), label)
+                # kept, not undone: the owner reviews; reset the fixture for the next case
+                self.owner_review()
+                shutil.rmtree(src)
+                src, record = self.make_entry()
+                (self.backups / 'A' / 'state.json').write_bytes(saved)
+        self.assertEqual(sorted(self.m.ROLLBACK_CONTROL_EXCEPTIONS), sorted([m.OPERATION, m.HISTORY]))
+
+    def test_85_move_refused_is_terminal_and_next_job_proceeds(self):
+        src, record = self.make_entry()
+        (self.tmp / 'retired-box' / 'old-v3').mkdir()
+        with self.fence() as fence:
+            self.assertEqual(self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)[0],
+                             'MOVE_REFUSED')
+        shutil.rmtree(src)  # the legacy entry is taken away by the owner; the normal job then starts
+        self.assertEqual(self.run_job('A'), (0, {'status': 'DONE', 'job': 'A'}))
+        with self.glock('A') as held:
+            held.begin()
+            with self.assertRaises(self.m.Refused):
+                held.finish('MOVE_REFUSED')  # only the retirement path can record it
+            held.finish('DONE')
 
 class StaticIOBoundary(unittest.TestCase):
     """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""

@@ -193,12 +193,16 @@ fixture 邊界分兩層：
      - 所有搬移（搬入容器、搬回原位）一律用 `renameat2(RENAME_NOREPLACE)`，不會覆寫目的地：
        - 目的地已有東西，報 `RENAME_TARGET_EXISTS`，兩邊都原樣保留，結果是 `ROLLBACK_FAILED`（`test_80`）。
        - 平台無法拒絕覆寫時，報 `RENAME_NOREPLACE_UNSUPPORTED`，不搬。
-       - 搬入容器時，目標已存在：什麼都沒搬，所有東西都與操作前相同，記 `ROLLED_BACK` 並附 `MOVE_REFUSED`（`test_81`）。
+       - 搬入容器時目標已存在：什麼都沒搬。先證明原件、還原目錄、backups 都與操作前相同，再把 `MOVE_REFUSED` 連同原因寫進歷史與目前紀錄。這是終態，但不是 `ROLLED_BACK`，一般 `finish()` 也不能寫它（`test_81`、`test_85`）。
        - 搬回後再依搬動前的 manifest 驗證，但防覆寫靠的是搬移操作本身，不是事後核對。
      - 要同時確認以下幾件事，才寫 `ROLLED_BACK`；任何一項不成立，就保留現場、回報、寫入非終態 `ROLLBACK_FAILED`：
        - 原件與 manifest 相同
-       - 還原目錄（遞迴）每個名稱的型態、`(dev, ino)`、mode、大小與 SHA，都和操作前的快照相同（`ROLLBACK_RESTORE_LEFT`）
-       - backups（一層，略過操作紀錄與歷史）每個名稱的身分與內容都和操作前相同；名稱新增、消失，或同名但身分或內容不同，都報 `ROLLBACK_LEFT`（`test_82`：同名原地改寫、同名但換成另一個 inode，都會被抓到）
+       - 比對範圍（`ROLLBACK_CONTROL_EXCEPTIONS` 與快照函式明列）：每個名稱都比型態、`(dev, ino)`、mode、大小與 SHA（link 則比目標）
+         - **原件整棵樹**，遞迴：必須是同一批 inode、內容也相同；內容相同的複本不算原件（`ROLLBACK_ORIGINAL_CHANGED`）。
+         - **還原目錄**，遞迴（`ROLLBACK_RESTORE_LEFT`）。
+         - **backups 整棵樹**，遞迴：其他入口目錄裡的巢狀檔案也比；只略過下列控制紀錄例外，以及另外比對的原件（`ROLLBACK_LEFT`）。
+       - 控制紀錄例外只有兩個：操作紀錄 `.jcv-deploy-operation.json` 和歷史 `.jcv-deploy-history.jsonl`。它們在操作中本來就會變，改由之後每個持鎖者套用的「目前紀錄＝歷史最後一行」規則檢查。
+       - 驗收：`test_82`（同名原地改寫、同名換成另一個 inode）、`test_84`（原件子檔換成內容相同的複本、巢狀 backups 檔案原地改寫）。
      - 收據要在 `DONE` 之後才發布。若發布失敗，操作已經是 `DONE`、但沒有收據，報 `RECEIPT_PUBLISH_FAILED`；之後每次切換都會被拒，直到 owner 處理。
 
      驗收：
@@ -373,7 +377,7 @@ fixture 邊界分兩層：
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：83 項。Linux 全數 PASS。macOS 14 項 PASS，69 項略過，因為持鎖證明（fdinfo）與無名還原證明（`O_TMPFILE`）只在 Linux 上有。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：85 項。Linux 全數 PASS。macOS 14 項 PASS，71 項略過，因為持鎖證明（fdinfo）與無名還原證明（`O_TMPFILE`）只在 Linux 上有。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
@@ -423,6 +427,10 @@ fixture 邊界分兩層：
   - 回退只清本次建立、inode 相符的還原樹與收據；寫收據或完成紀錄失敗也走同一個回退：§3.3 第 4 項，`test_69`、`71`、`72`
   - 完成證據只由實際持鎖的 Fence 產生；歷史先寫，失敗時不會留下可放行的 `DONE`：§6，`test_70`、`73`、`74`
   - 根身分與正常接手（`test_61`、`65`）保留，沒有修改。
+- 第 13 輪（`e1817489`，0 blocker、1 major）的對應：
+  - 搬入被拒時，先證明沒有任何變更，再持久記錄 `MOVE_REFUSED`，不報 `ROLLED_BACK`：§3.3 第 4 項，`test_81`、`85`
+  - 已搬入的回退，比對原件整棵樹、還原目錄與 backups 整棵樹的身分與內容，控制紀錄例外明列；證據不足就保留現場、回報失敗：§3.3 第 4 項，`test_84`、`82`
+  - 持鎖證據（第 12 輪已過）與正常接手保留不動。
 - 第 12 輪（`fb100c87`，0 blocker、2 major）的對應：
   - 回退與搬移一律不覆寫目的地（`renameat2` `RENAME_NOREPLACE`），衝突或平台不支援時兩邊都保留、維持失敗；回退驗收逐一核對同名產物的身分與內容：§3.3 第 4 項，`test_80`～`82`
   - 專用完成提交改用明確欄位，收據資料（`completion`）與 Fence 自行驗出的持鎖證據（`fence_evidence`）分開，呼叫端無法覆寫：§6，`test_83`、`74`、`70`

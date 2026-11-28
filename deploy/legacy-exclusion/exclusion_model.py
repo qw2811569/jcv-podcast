@@ -54,7 +54,8 @@ HISTORY = '.jcv-deploy-history.jsonl'
 # Host-level operation record: the first write of every lock holder, the last write before release.
 OPERATION = '.jcv-deploy-operation.json'
 # States after which nothing is still in flight. DRAINED / ROLLBACK_FAILED / INSTALLING / STARTED are not.
-TERMINAL = frozenset({'DEPLOYED_VERIFIED', 'ROLLED_BACK', 'RESUMED_UNCHANGED', 'DONE'})
+TERMINAL = frozenset({'DEPLOYED_VERIFIED', 'ROLLED_BACK', 'RESUMED_UNCHANGED', 'DONE',
+                      'MOVE_REFUSED'})  # MOVE_REFUSED: the retirement move was refused, proven nothing changed
 NAME_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*\Z')
 CLASSES = ('RETAINED_GLOBAL_LOCK', 'RETIRED', 'KEPT_ARTIFACT', 'LEGACY_PENDING_RETIREMENT')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
@@ -495,7 +496,7 @@ class Box:
                         errors.append(OSError(e.errno, e.strerror, str(d / sub)))
                         dirnames.remove(sub)
                 dirnames.sort()
-                yield d, list(dirnames), sorted(filenames), dfd
+                yield d, dirnames, sorted(filenames), dfd  # dirnames is fwalk's own list: callers may prune it
         finally:
             os.close(base_fd)
 
@@ -863,8 +864,14 @@ class GlobalDeployLock:
         self.phase = 'ACTIVE'
 
     def finish(self, status='DONE'):
-        need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
+        need(self.phase == 'ACTIVE' and status in TERMINAL and status != 'MOVE_REFUSED', 'FINISH_INVALID')
         self._record(status)
+        self.phase = 'CLOSED'
+
+    def _record_outcome(self, status, findings):
+        """Terminal outcome with its findings kept in the record (MOVE_REFUSED carries why nothing moved)."""
+        need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
+        self._record(status, findings=list(findings))
         self.phase = 'CLOSED'
 
     def fail_closed(self, findings):
@@ -1029,7 +1036,7 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     errors = []
     need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
     need(not box.lexists(receipt), 'RECEIPT_ALREADY_PRESENT ' + name)
-    before = _rollback_baseline(box, fence, restore_dir)
+    before = _rollback_baseline(box, fence, restore_dir, src)
     fence.lock.begin()
     fence.active()
     try:
@@ -1082,6 +1089,7 @@ def snapshot(box, top, recursive, skip=()):
     for d, dirnames, filenames, dfd in box.walk(top, errors=errors):
         if not recursive and d != top:
             continue
+        dirnames[:] = [n for n in dirnames if (d / n).relative_to(top).as_posix() not in skip]  # skipped subtrees
         for name in dirnames + filenames:
             rel = (d / name).relative_to(top).as_posix()
             if rel in skip:
@@ -1103,34 +1111,63 @@ def snapshot(box, top, recursive, skip=()):
     return out
 
 
-def _rollback_baseline(box, fence, restore_dir):
+# What a retirement rollback compares, by identity AND content (type, (dev, ino), mode, size, SHA / link target):
+#   original  - the whole original entry tree, recursively (the same inodes must come back, not equal copies);
+#   restore   - the whole restore directory, recursively;
+#   backups   - the whole backups directory, recursively, EXCEPT the explicit control-record exceptions below and the
+#               original entry (compared on its own above).
+# Control-record exceptions: OPERATION and HISTORY change by design during the operation; they are checked instead by
+# the history/current-record consistency rule every later holder applies. Anything else that differs is kept and
+# reported, and the rollback is not a success.
+ROLLBACK_CONTROL_EXCEPTIONS = (OPERATION, HISTORY)
+
+
+def _rollback_baseline(box, fence, restore_dir, src):
     """State the rollback must find again, by identity and content (not only names)."""
-    return {'restore': snapshot(box, restore_dir, True) if restore_dir is not None else None,
-            'backups': snapshot(box, fence.lock.backups, False, skip=(OPERATION, HISTORY))}
+    return {'original': snapshot(box, src, True),
+            'restore': snapshot(box, restore_dir, True) if restore_dir is not None else None,
+            'backups': snapshot(box, fence.lock.backups, True, skip=ROLLBACK_CONTROL_EXCEPTIONS + (src.name,))}
+
+
+def _rollback_compare(box, fence, restore_dir, src, before):
+    back = []
+    now = snapshot(box, src, True) if box.lexists(src) else {}
+    changed = sorted(n for n in set(now) | set(before['original']) if now.get(n) != before['original'].get(n))
+    if changed:
+        back.append('ORIGINAL_CHANGED ' + ' '.join(changed))
+    if restore_dir is not None and snapshot(box, restore_dir, True) != before['restore']:
+        back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))
+    now = snapshot(box, fence.lock.backups, True, skip=ROLLBACK_CONTROL_EXCEPTIONS + (src.name,))
+    changed = sorted(n for n in set(now) | set(before['backups']) if now.get(n) != before['backups'].get(n))
+    if changed:
+        back.append('LEFT ' + ' '.join(changed))
+    return back
 
 
 def _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault, moved=True):
+    """moved=False: the move into the container was refused (nothing moved) -> persistent MOVE_REFUSED, only after
+    proving the original, restore directory and backups unchanged; never ROLLED_BACK.
+    moved=True: move the original back (never overwriting) and require the original tree, the restore directory and
+    the backups (ROLLBACK scope above) to be identical in identity and content, plus the pre-move manifest. Anything
+    not proven is kept and reported: ROLLBACK_FAILED (non-terminal)."""
     try:
         fence.active()
         if moved:
-            # The only change undone, and it never overwrites: if anything now occupies the original path, the rename
-            # is refused, both sides stay as they are and the result is ROLLBACK_FAILED.
+            # Never overwrites: if anything now occupies the original path, the rename is refused, both sides stay.
             box.rename(dst, src)
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
         errors = []
         back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
-        if restore_dir is not None and snapshot(box, restore_dir, True) != before['restore']:
-            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # changed: kept and reported, never deleted
-        now = snapshot(box, fence.lock.backups, False, skip=(OPERATION, HISTORY))
-        changed = sorted(n for n in set(now) | set(before['backups']) if now.get(n) != before['backups'].get(n))
-        if changed:
-            back.append('LEFT ' + ' '.join(changed))  # new, gone or different (identity or content): kept, reported
+        back += _rollback_compare(box, fence, restore_dir, src, before)
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
         return fence.lock.fail_closed(findings + ['ROLLBACK_' + x for x in back])
+    if not moved:
+        fence.lock._record_outcome('MOVE_REFUSED', findings)
+        return 'MOVE_REFUSED', findings
     fence.lock.finish('ROLLED_BACK')
     return 'ROLLED_BACK', findings
 
