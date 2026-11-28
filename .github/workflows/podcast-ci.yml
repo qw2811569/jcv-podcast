@@ -107,7 +107,12 @@ jobs:
         run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
       - name: JP-108 interruption-safe start gate (synthetic fixture only)
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
-        run: python3 deploy/start-gate/test_start_gate.py
+        run: |
+          status=0
+          JP108_EVIDENCE="$RUNNER_TEMP/jp108-evidence.jsonl" python3 deploy/start-gate/test_start_gate.py || status=$?
+          echo "JP108_EVIDENCE head=$(git rev-parse HEAD) lines=$(wc -l < "$RUNNER_TEMP/jp108-evidence.jsonl")"
+          cat "$RUNNER_TEMP/jp108-evidence.jsonl"
+          exit $status
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py

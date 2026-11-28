@@ -26,6 +26,8 @@ def mark(ev):
         f.write(json.dumps({'ev': ev, 'pid': os.getpid(), 'args': sys.argv[1:], 'admission': os.environ.get('JP108_ADMISSION')}) + '\n')
 def wait_release():
     while not os.path.exists(os.path.join(ctl, 'release-' + ident)):
+        if not os.path.isdir(ctl):
+            os._exit(3)  # fixture removed: never outlive the test
         time.sleep(0.05)
 mark('start')
 if os.path.exists(os.path.join(ctl, 'grandchild-' + ident)):
@@ -38,6 +40,9 @@ if os.path.exists(os.path.join(ctl, 'grandchild-' + ident)):
             os._exit(0)
         os._exit(0)
     os.waitpid(mid, 0)
+if os.path.exists(os.path.join(ctl, 'closefds-' + ident)):
+    os.closerange(3, 1024)  # a work process that drops every inherited descriptor (incl. the run lock)
+    mark('fds-closed')
 if os.path.exists(os.path.join(ctl, 'hold-' + ident)):
     wait_release()
 mark('done')
@@ -122,11 +127,36 @@ class Fixture(unittest.TestCase):
         self.originals = self.snapshot()
 
     def tearDown(self):
+        # no work stand-in may outlive its test: release every hold, then end whatever is still running
+        for b in BATCHES.values():
+            for i in b:
+                if os.path.isdir(os.path.join(self.root, 'ctl')):
+                    wr(os.path.join(self.root, 'ctl', 'release-' + i), '')
+        pids = {x['pid'] for b in BATCHES.values() for i in b for x in self.biz(i)}
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and any(os.path.exists('/proc/%d' % q) for q in pids):
+            time.sleep(0.05)
+        for q in pids:
+            try:
+                os.kill(q, signal.SIGKILL)
+            except OSError:
+                pass
         for p in self.bg:
             if p.poll() is None:
                 p.kill()
                 p.wait()
         self.stop_sup()
+        gp = os.path.join(self.root, 'gate', 'grants.jsonl')
+        grants = lines(rd(gp)) if os.path.exists(gp) else []
+        rdir = os.path.join(self.root, 'gate', 'receipts')
+        mapping = []
+        for gr in grants:
+            rp = os.path.join(rdir, gr['admission'] + '.done')
+            rec = lines(rd(rp)) if os.path.exists(rp) else []
+            mapping.append({'admission': gr['admission'], 'boot': gr['boot'], 'entry': gr['entry'], 'batch': gr['batch'],
+                            'confirmation': gr['confirmation'], 'receipt': rec[0] if rec else None})
+        evidence(test=self.id(), step='admissions-vs-receipts', grants=len(grants), mapping=mapping,
+                 temp_receipts=sorted(x for x in os.listdir(rdir) if x.endswith('.tmp')) if os.path.isdir(rdir) else [])
         for dp, dn, fn in os.walk(self.root):
             for d in dn:
                 try:
@@ -198,7 +228,9 @@ class Fixture(unittest.TestCase):
         out = lines(p.stdout)[-1] if lines(p.stdout) else {}
         new = self.biz(ident)[before:]
         evidence(test=self.id(), step=step, role='caller', entry=ident, exit=p.returncode, status=out.get('status'),
-                 code=(out.get('gate') or {}).get('code') or out.get('code'), business_writes=len(new))
+                 code=(out.get('gate') or {}).get('code') or out.get('code'), phase=(out.get('gate') or {}).get('phase'),
+                 admission=out.get('admission'), boot=out.get('boot'), chain={'shim_pid': out.get('pid'), 'work_pid': out.get('work_pid')},
+                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'], business_writes=len(new))
         return p.returncode, out, new
 
     def assert_denied(self, ident, step, code=None):
@@ -231,9 +263,14 @@ class Fixture(unittest.TestCase):
         release = next((x for x in rows if x.get('status') in ('LOCK_RELEASED', 'LOCK_IDENTITY_CHANGED_LEFT_IN_PLACE', 'LOCK_BUSY')), None)
         gate = result.get('gate') or {}
         evidence(test=self.id(), step=step or action, role='owner-op', operation_id=op, batch=batch, faults=faults,
+                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'],
                  exit=p.returncode, status=result.get('status'), code=result.get('code') or gate.get('code'),
+                 chain=dict(result.get('chain') or {}, holder_reported=(held or {}).get('pid')),
                  lock_held=held, lock_end=release, lock_after=self.lock_state(), gate_status=gate.get('status'),
-                 sync=(gate.get('detail') or {}).get('failures'), visible_bytes=(gate.get('detail') or {}).get('visible_bytes'))
+                 confirmation=gate.get('confirmation'), gate_lock=gate.get('lock'),
+                 sync_done=gate.get('sync') if gate.get('status') == 'CONFIRMED' else (gate.get('sync') or {}).get('done'),
+                 sync_failures=(gate.get('sync') or {}).get('failures') if gate.get('status') != 'CONFIRMED' else [],
+                 visible_bytes=(gate.get('detail') or {}).get('visible_bytes'))
         return p.returncode, result, release
 
     def open_batch(self, batch, op=None):
@@ -595,7 +632,8 @@ class Interruption(Fixture):
         out = self.confirm_clean('op-b1', 1)
         self.assertEqual(out['code'], 'OPEN_RUN_RECOVER_FIRST')
         self.approve('op-b1-x', 'apply', 1)
-        self.assertEqual(self.op('apply', 'op-b1-x', 1)[1]['code'], 'OPEN_RUN_RECOVER_FIRST')
+        self.assertIn(self.op('apply', 'op-b1-x', 1)[1]['code'], ('OPEN_RUN_RECOVER_FIRST', 'BATCH_HELD_BY_ANOTHER_OPERATION'))
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-x')))
         self.assertEqual(self.op('unfence', 'op-b1', 1)[1]['code'], 'OPEN_RUN_RECOVER_FIRST')
         self.deny_all('before-recover')
         rc, out, _ = self.op('recover', 'op-b1', 1)
@@ -629,7 +667,11 @@ class Interruption(Fixture):
         self.deny_all('supervisor-down')
         self.start_sup()
         self.deny_all('restarted-supervisor')
-        self.assertEqual(self.confirm_clean('op-b1', 1)['status'], 'CONFIRMED')
+        # the durable CONFIRM_PENDING has no confirmation: the sync outcome is unknown to the new supervisor
+        self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'SUSPECT_CLOSURE_RECOVER_FIRST')
+        self.assertEqual(self.op('recover', 'op-b1', 1)[1]['status'], 'RECOVERED_GATE_STAYS_DENIED')
+        self.deny_all('recovered')
+        self.assertEqual(self.op('unfence', 'op-b1', 1)[1]['status'], 'UNFENCED_CONFIRMED')
         self.assert_runs('b1-a', 'after-restart-takeover')
 
     def test_24_supervisor_restart_forgets_every_admission_right(self):
@@ -771,16 +813,26 @@ class IOFaults(Fixture):
         self.supervisor_fault({'syncfs': 'EIO'}, 'SYNC_FAILED', True)
 
     def test_33_confirmation_short_write(self):
-        self.supervisor_fault({'write:confirmation': 'SHORT'}, 'CONFIRMATION_NOT_DURABLE', False)
+        self.supervisor_fault({'write:confirmation': 'SHORT'}, 'CONFIRMATION_NOT_DURABLE', True)
 
     def test_34_confirmation_enospc(self):
-        self.supervisor_fault({'write:confirmation': 'ENOSPC'}, 'CONFIRMATION_NOT_DURABLE', False)
+        self.supervisor_fault({'write:confirmation': 'ENOSPC'}, 'CONFIRMATION_NOT_DURABLE', True)
 
     def test_35_confirmation_sync_eio(self):
         self.supervisor_fault({'fsync:confirmation': 'EIO'}, 'CONFIRMATION_NOT_DURABLE', False)
 
     def test_36_full_readback_eio(self):
         self.supervisor_fault({'read:readback': 'EIO'}, 'READBACK_FAILED', False)
+
+    def test_37_pending_record_enospc_refuses_before_any_sync(self):
+        self.supervisor_fault({'write:pending': 'ENOSPC'}, 'CONFIRM_PENDING_NOT_DURABLE', False)
+
+    def test_38_sync_failure_and_suspect_record_failure_survive_restart(self):
+        """B6: syncfs fails and the suspect record cannot be written either: after a restart the durable
+        CONFIRM_PENDING without a confirmation still refuses the closure until recover."""
+        self.supervisor_fault({'syncfs': 'EIO', 'write:suspect': 'ENOSPC'}, 'SYNC_FAILED', True)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'gate', 'suspect.jsonl')) and
+                         lines(rd(os.path.join(self.root, 'gate', 'suspect.jsonl'))))
 
     def op_fault(self, faults):
         rc, out, rel = self.op('unfence', 'op-b1', 1, faults=faults, step='unfence-with-journal-fault')
@@ -791,7 +843,8 @@ class IOFaults(Fixture):
         for i in BATCHES[1]:
             self.assert_denied(i, 'before-recovery')
         self.approve('op-b1-x', 'apply', 1)
-        self.assertIn(self.op('apply', 'op-b1-x', 1, step='apply-before-recovery')[1].get('code'), ('OPEN_RUN_RECOVER_FIRST', 'SUSPECT_CLOSURE_RECOVER_FIRST'))
+        self.assertIn(self.op('apply', 'op-b1-x', 1, step='apply-before-recovery')[1].get('code'),
+                      ('OPEN_RUN_RECOVER_FIRST', 'SUSPECT_CLOSURE_RECOVER_FIRST', 'BATCH_HELD_BY_ANOTHER_OPERATION'))
         self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-x')))
         self.assertIn(self.op('unfence', 'op-b1', 1, step='unfence-before-recovery')[1].get('code'), ('OPEN_RUN_RECOVER_FIRST', 'SUSPECT_CLOSURE_RECOVER_FIRST'))
         self.assertIn(self.confirm_clean('op-b1', 1)['code'], ('OPEN_RUN_RECOVER_FIRST', 'SUSPECT_CLOSURE_RECOVER_FIRST'))
@@ -817,6 +870,207 @@ class IOFaults(Fixture):
         self.op_fault({'fsync:journal-commit': 'EIO', 'write:journal-unconfirmed': 'ENOSPC'})
         rows = lines(rd(os.path.join(self.root, 'gate', 'suspect.jsonl')))
         self.assertEqual(rows[0]['reason'], 'CLOSE_UNCONFIRMED')
+
+
+# ======================================================================================== round 2 defenses (review r1)
+
+def children_of(pid):
+    try:
+        return [int(x) for x in rd('/proc/%d/task/%d/children' % (pid, pid)).split()]
+    except OSError:
+        return []
+
+
+@linux_only
+class Round2(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.start_sup()
+        self.open_batch(1)
+
+    def bg_run(self, ident, faults=None):
+        env = dict(os.environ)
+        env.pop('JP108_FIXTURE_FAULTS', None)
+        if faults:
+            env['JP108_FIXTURE_FAULTS'] = json.dumps(faults)
+        log = os.path.join(self.root, 'logs', 'run-%d.log' % time.monotonic_ns())
+        f = open(log, 'w')
+        p = subprocess.Popen([PY, '-B', GATE, 'run', '--root', self.root, '--entry', ident, '--', '--tick'], stdout=f, env=env)
+        f.close()
+        self.bg.append(p)
+        return p, log
+
+    def grants(self):
+        gp = os.path.join(self.root, 'gate', 'grants.jsonl')
+        return lines(rd(gp)) if os.path.exists(gp) else []
+
+    def test_60_failed_reconfirmation_withdraws_open_admissions(self):
+        """B1: an authorized re-confirmation that fails (drifted original -> readback) withdraws the batch; so does
+        any refused confirm request.  Admission returns only with a new successful confirmation."""
+        self.assert_runs('b1-a', 'open')
+        pres = os.path.join(self.root, self.reg['preserved'][0]['path'])
+        orig = rd(pres, True)
+        wr(pres, b'drifted\n')
+        out = self.confirm_clean('op-b1', 1)
+        self.assertEqual(out['code'], 'READBACK_FAILED')
+        self.assert_denied('b1-a', 'after-failed-reconfirm', 'BATCH_NOT_CONFIRMED')
+        wr(pres, orig)
+        self.assertEqual(self.confirm_clean('op-b1', 1)['status'], 'CONFIRMED')
+        self.assert_runs('b1-b', 'reconfirmed')
+        raw = g.ask(self.root, {'cmd': 'confirm', 'batch': 1, 'operation_id': 'op-b1'})
+        evidence(test=self.id(), step='refused-confirm-from-non-holder', status=raw['status'], code=raw.get('code'))
+        self.assertEqual(raw['code'], 'LOCK_NOT_HELD')
+        self.assert_denied('b1-a', 'after-refused-confirm', 'BATCH_NOT_CONFIRMED')
+
+    def receipt_fault(self, faults):
+        rc, out, new = None, None, None
+        p, log = self.bg_run('b1-a', faults)
+        p.wait(timeout=30)
+        evidence(test=self.id(), step='shim-receipt-fault', faults=faults, exit=p.returncode, business=len(self.biz('b1-a')))
+        self.assertNotEqual(p.returncode, 0)
+        self.assertEqual([x['ev'] for x in self.biz('b1-a')], ['start', 'done'], 'the work ran; only its receipt failed')
+        adm = self.grants()[-1]['admission']
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'gate', 'receipts', adm + '.done')))
+        return adm
+
+    def assert_unfinished_holds(self, adm, step):
+        self.approve('op-b1-r2', 'apply', 1)
+        rc, out, _ = self.op('apply', 'op-b1-r2', 1, step=step + '-apply')
+        self.assertEqual((out.get('code'), out['detail']['inflight']), ('UNFINISHED_ADMISSIONS', [adm]), out)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-r2')), 'no write before the receipts')
+        self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'UNFINISHED_ADMISSIONS')
+        self.assert_denied('b1-a', step + '-denied')
+
+    def test_61_short_receipt_never_counts(self):
+        """B2: a torn receipt (short write) stays a temp file without the .done name."""
+        adm = self.receipt_fault({'write:receipt': 'SHORT'})
+        self.assertTrue(os.path.exists(os.path.join(self.root, 'gate', 'receipts', '.%s.tmp' % adm)))
+        self.assert_unfinished_holds(adm, 'short-receipt')
+
+    def test_62_unsynced_receipt_never_counts(self):
+        adm = self.receipt_fault({'fsync:receipt': 'EIO'})
+        self.assert_unfinished_holds(adm, 'unsynced-receipt')
+
+    def test_63_empty_done_leftover_is_not_a_receipt(self):
+        """B2: the .done name with no complete matching content (e.g. an empty leftover) proves nothing."""
+        adm = self.receipt_fault({'write:receipt': 'ENOSPC'})
+        wr(os.path.join(self.root, 'gate', 'receipts', adm + '.done'), b'')
+        self.assert_unfinished_holds(adm, 'empty-done')
+
+    def test_64_flock_free_but_chain_alive_blocks_first_write(self):
+        """B3: the shim dies, its work drops the inherited run lock and keeps running: the exclusive flock succeeds,
+        yet the started admission has no receipt, so apply refuses before its first write."""
+        for f in ('hold-b1-a', 'closefds-b1-a'):
+            wr(os.path.join(self.root, 'ctl', f), '')
+        p, log = self.bg_run('b1-a')
+        while not [x for x in self.biz('b1-a') if x['ev'] == 'fds-closed']:
+            time.sleep(0.05)
+        p.send_signal(signal.SIGKILL)
+        p.wait()
+        work_alive = [x['pid'] for x in self.biz('b1-a') if x['ev'] == 'start']
+        self.assertTrue(os.path.exists('/proc/%d' % work_alive[0]))
+        adm = self.grants()[-1]['admission']
+        self.approve('op-b1-r2', 'apply', 1)
+        rc, out, _ = self.op('apply', 'op-b1-r2', 1, drain=2.0, step='apply-chain-alive')
+        self.assertEqual((out.get('code'), out['detail']['inflight']), ('UNFINISHED_ADMISSIONS', [adm]), out)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-r2')))
+        self.assertEqual(self.modes(1), {'b1-a': '0o755', 'b1-b': '0o755'})
+        wr(os.path.join(self.root, 'ctl', 'release-b1-a'), '')
+
+    def test_65_single_supervisor(self):
+        """B4: a second supervisor refuses while the first lives, and leaves its socket alone."""
+        sock = os.lstat(os.path.join(self.root, 'gate', 's.sock')).st_ino
+        p = subprocess.run([PY, '-B', GATE, 'serve', '--root', self.root], capture_output=True, text=True, timeout=30)
+        evidence(test=self.id(), step='second-supervisor', exit=p.returncode, out=lines(p.stdout))
+        self.assertEqual(lines(p.stdout)[-1]['code'], 'SUPERVISOR_ALREADY_RUNNING')
+        self.assertEqual(os.lstat(os.path.join(self.root, 'gate', 's.sock')).st_ino, sock)
+        self.assert_runs('b1-a', 'first-still-serves')
+
+    def test_66_admission_from_previous_supervisor_never_starts(self):
+        """B4: GRANTED by one supervisor process, which then dies before the start: the start is refused by the new
+        one, nothing runs and no start is recorded."""
+        p, log = self.bg_run('b1-a', {'slow:run-between-admit-and-start': 'SLOW'})
+        time.sleep(1.0)
+        self.start_sup()  # kills the granting supervisor, starts a new one
+        p.wait(timeout=30)
+        out = lines(rd(log))[-1]
+        evidence(test=self.id(), step='start-after-supervisor-restart', exit=p.returncode, out=out)
+        self.assertEqual((p.returncode, out['gate']['code'], out['gate']['phase']), (g.EXIT['DENIED'], 'ADMISSION_UNKNOWN_TO_THIS_SUPERVISOR', 'start'))
+        self.assertEqual(self.biz('b1-a'), [])
+        self.assertEqual(self.grants(), [])
+
+    def test_67_admission_withdrawn_by_close_before_start(self):
+        p, log = self.bg_run('b1-a', {'slow:run-between-admit-and-start': 'SLOW'})
+        time.sleep(1.0)
+        g.ask(self.root, {'cmd': 'close', 'batch': 1})
+        p.wait(timeout=30)
+        out = lines(rd(log))[-1]
+        evidence(test=self.id(), step='start-after-close', exit=p.returncode, out=out)
+        self.assertEqual(out['gate']['code'], 'ADMISSION_UNKNOWN_TO_THIS_SUPERVISOR')
+        self.assertEqual(self.biz('b1-a'), [])
+
+    def test_68_lock_must_still_be_held_when_opening(self):
+        """B5: the requesting op is killed while the supervisor finishes; its holder proves the chain ended and
+        releases the lock; the supervisor's final check refuses to open."""
+        self.start_sup(faults={'slow:confirm-before-open': 'SLOW'})
+        h = subprocess.Popen([PY, '-B', GATE, 'hold', '--root', self.root, '--', PY, '-B', GATE, 'op', '--root', self.root,
+                              '--action', 'confirm', '--operation-id', 'op-b1', '--batch', '1'], stdout=subprocess.PIPE, text=True)
+        self.bg.append(h)
+        kids = []
+        for _ in range(100):
+            kids = children_of(h.pid)
+            if kids:
+                break
+            time.sleep(0.05)
+        time.sleep(1.0)  # the supervisor is inside its SLOW point, after the durable confirmation record
+        os.kill(kids[0], signal.SIGKILL)
+        out = lines(h.communicate(timeout=30)[0])
+        self.assertEqual(out[-1]['status'], 'LOCK_RELEASED')
+        time.sleep(3)
+        log = lines(rd(self.sup_log))
+        handled = [x for x in log if x.get('cmd') == 'confirm'][-1]
+        evidence(test=self.id(), step='open-after-lock-release', supervisor=handled, lock_after=self.lock_state())
+        self.assertEqual(handled['status'], 'CONFIRM_REFUSED')
+        self.assertIn(handled['code'], ('REQUESTER_GONE', 'LOCK_NOT_HELD'))
+        self.assert_denied('b1-a', 'not-opened', 'BATCH_NOT_CONFIRMED')
+        self.start_sup()
+        self.assertEqual(self.confirm_clean('op-b1', 1)['status'], 'CONFIRMED')
+        self.assert_runs('b1-a', 'reconfirmed')
+
+    def test_69_recover_refuses_entries_now_held_by_a_newer_operation(self):
+        """M1: op-b1 released batch 1 (UNFENCED); op-b1-r2 took it over.  op-b1's recover must not act on it."""
+        self.approve('op-b1-r2', 'apply', 1)
+        self.assertEqual(self.op('apply', 'op-b1-r2', 1)[1]['status'], 'APPLIED')
+        jp = os.path.join(self.root, 'state', 'op-b1', 'journal.jsonl')
+        before = rd(jp, True)
+        rc, out, _ = self.op('recover', 'op-b1', 1, step='recover-older-operation')
+        self.assertEqual(out['code'], 'BATCH_HELD_BY_ANOTHER_OPERATION', out)
+        self.assertEqual(rd(jp, True), before, 'refused before any write')
+        self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'BATCH_HELD_BY_ANOTHER_OPERATION')
+        self.assert_denied('b1-a', 'held-by-newer')
+
+
+@linux_only
+class Round2Takeover(Fixture):
+    def test_70_apply_killed_before_any_mode_change_recover_takes_whole_batch(self):
+        """M1: killed after the first intent, before any chmod: recover puts every entry of the batch (also the one
+        never reached) under this operation; unfence then covers the whole batch and the gate confirms all of it."""
+        self.start_sup()
+        for a in ('apply', 'recover', 'unfence'):
+            self.approve('op-b3', a, 3)
+        rc, out, rel = self.op('apply', 'op-b3', 3, faults={'crash:apply-chmod-0': 'CRASH'}, step='apply-killed-first-intent')
+        self.assertEqual(rel['status'], 'LOCK_RELEASED')
+        self.assertEqual(self.modes(3), {'b3-a': '0o755', 'b3-b': '0o755'})
+        for i in BATCHES[3]:
+            self.assert_denied(i, 'interrupted-before-chmod', 'BATCH_NOT_CONFIRMED')
+        self.assertEqual(self.op('unfence', 'op-b3', 3)[1]['code'], 'OPEN_RUN_RECOVER_FIRST')
+        self.assertEqual(self.op('recover', 'op-b3', 3)[1]['status'], 'RECOVERED_GATE_STAYS_DENIED')
+        self.assertEqual(set(self.modes(3).values()), {'0o0'})
+        rc, out, _ = self.op('unfence', 'op-b3', 3)
+        self.assertEqual(out['status'], 'UNFENCED_CONFIRMED', out)
+        for i in BATCHES[3]:
+            self.assert_runs(i, 'whole-batch-confirmed')
+        self.assert_originals('end')
 
 
 # ======================================================================================== coverage
