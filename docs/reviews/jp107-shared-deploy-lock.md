@@ -213,6 +213,15 @@
    - syncfs 改走模組層 `_syncfs`，演練改從這裡注入故障。
 4. **同一 fixture 的正常路徑。** `APPLIED` → `recover`（`RECOVER_START` 開啟，確認後的 `RECOVERED`＋`COMMIT` 結案）→ 下一筆 `apply` 成功。
 
+### #199 第 12 輪（只修 `recover`）
+
+1. **`RECOVER_START` 先落盤，才開始補封。** 這一行要寫入且同步、過程沒有任何錯誤，才會動第一個位元；做不到就不動任何東西，直接拒絕（`RECOVER_START_NOT_RECORDED`）。若這行看得到但同步失敗，操作照樣算開啟。另外，任何一筆操作還沒確認（回復或解封做到一半），其他操作的 `unfence` 也會一併拒絕（`OPEN_OPERATION_PRESENT`）；`apply` 原本就會拒絕。
+2. **描述元查核失敗時安全收手，不誤報。** 可讀 handle 的開啟或 `fstat` 只要有一步失敗，就放棄這次精確 fsync。封鎖仍經由已核對身分的 O_PATH 描述元補回，同步則記為失敗，結果回 `RECOVER_SYNC_FAILED`，不會回報「已同步」。若連 O_PATH 描述元本身都核對不過，就不動這個目錄，記為 `REFENCE_FAILED`。
+3. **同一 fixture 的正常流程逐步讀回。** `verify` 新增 `operations` 欄位，回報每筆操作的生命週期。演練在同一 fixture 依序讀回：`apply` 回 `APPLIED`（drain `PROVEN`）→ `recover` 確認，生命週期為 `FENCED_CLOSED` → 下一筆 `apply` 回 `APPLIED`，且 `verify` 回 `VERIFIED`。
+   - 這兩次 `apply` 是在全新的 PID namespace 裡執行（`sudo unshare --pid --mount-proc` 之後立刻用 `setpriv` 降回本帳號），讓 drain 掃描看到的每個程序都能檢查。
+   - 在一般主機上以非 root 執行時，root 的程序無法檢查，drain 無法證明，所以仍會回 `FENCED_DRAIN_INCOMPLETE`。這屬於 root 管制的缺口，已列入。
+   - 本流程不把 `FENCED_DRAIN_INCOMPLETE` 當成通過。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。

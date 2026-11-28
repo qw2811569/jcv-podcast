@@ -48,6 +48,7 @@ Commands (plan section 2):
 """
 import argparse
 import contextlib
+import errno
 import hashlib
 import json
 import os
@@ -698,13 +699,18 @@ def refence(j, ids, intents):
                     # The bits are about to change on this very inode: a readable handle of the same inode, opened
                     # before the change, lets the change itself be fsync'ed exactly (JP-107 r10).  If no readable
                     # handle can be had, the fence is still put back first (bits first) and the sync counts as failed.
+                    # Any failure while getting or checking the readable handle only drops the exact fsync (the
+                    # sync then counts as failed); the fence itself is still put back through the verified O_PATH fd.
+                    rfd = None
                     try:
                         rfd = os.open(f'/proc/self/fd/{fd}', os.O_RDONLY | os.O_DIRECTORY)
+                        rst = os.fstat(rfd)
+                        if (rst.st_dev, rst.st_ino) != (st.st_dev, st.st_ino):
+                            raise OSError(errno.ESTALE, 'readable handle is another inode')
                     except OSError as error:
-                        rfd, sync_error = None, error.errno
-                    if rfd is not None and (os.fstat(rfd).st_dev, os.fstat(rfd).st_ino) != (st.st_dev, st.st_ino):
-                        os.close(rfd)
-                        rfd, sync_error = None, 'READABLE_FD_IDENTITY'
+                        if rfd is not None:
+                            os.close(rfd)
+                        rfd, sync_error = None, error.errno or 'READABLE_FD_CHECK'
                     try:
                         chmod_fd(fd, 0)
                         changed = True
@@ -862,10 +868,14 @@ def cmd_recover(reg, args):
         return {'status': 'RECOVER_REFUSED', 'code': 'HELD_BY_ANOTHER_OPERATION', 'detail': {'ids': claimed}, 'fences': 'UNCHANGED'}
     live_identity(snapshot, intents, set(targets), lifted_ok=set(targets) | ambiguous)
     journal_problems = []
+    # JP-107 r12: the recovery's start must be on record (written AND synced, no error) before any bit changes, so
+    # that from the first change on, replay sees the operation OPEN and nothing relies on it until RECOVERED.  If it
+    # cannot be recorded, nothing is changed and the run refuses (a visible-but-unsynced line still opens it).
     try:
         j.append(event='RECOVER_START', lock=held, targets=targets, ambiguous=sorted(ambiguous))
-    except Exception as error:  # noqa: BLE001 - the bits come first; closing below needs a working journal anyway
-        journal_problems.append({'line': 'RECOVER_START', 'error': repr(error)})
+    except Exception as error:  # noqa: BLE001
+        return {'status': 'RECOVER_REFUSED', 'code': 'RECOVER_START_NOT_RECORDED', 'detail': {'error': repr(error)},
+                'fences': 'UNCHANGED'}
     back = refence(j, targets, intents)
     journal_problems += [{'line': 'REFENCED', 'id': x['id']} for x in back if x.get('journal') == 'NOT_WRITTEN']
     uncontrolled = controlled_now(reg, rows)
@@ -949,6 +959,11 @@ def cmd_unfence(reg, args):
         return {'status': 'UNFENCE_REFUSED', 'code': code, 'detail': detail, 'fences': 'KEPT'}
     if unfence_open(rows):
         return refuse('OPEN_RUN_RECOVER_FIRST')
+    # JP-107 r12: an unconfirmed operation anywhere in the state dir (an unfinished recovery or unfence) holds back
+    # every unfence, not only its own.
+    _held, opened = scan_ops(args.state_dir, reg['_digest'])
+    if opened:
+        return refuse('OPEN_OPERATION_PRESENT', operations=opened)
     unconfirmed = reconfirm_recovered(reg, args.state_dir)
     if unconfirmed:
         return refuse('RECOVERED_NOT_RECONFIRMED', operations=unconfirmed)
@@ -1093,6 +1108,12 @@ def main(argv=None):
             fenced, interrupted = scan_ops(args.state_dir, reg['_digest'])
             out = verify_all(reg, set(filter(None, args.fenced.split(','))) | fenced)
             out['open_operations'] = interrupted
+            # each operation's current lifecycle (op_state), read only
+            out['operations'] = {}
+            if args.state_dir and os.path.isdir(args.state_dir):
+                for op in sorted(os.listdir(args.state_dir)):
+                    if os.path.isfile(os.path.join(args.state_dir, op, 'journal.jsonl')):
+                        out['operations'][op] = op_state(Journal(args.state_dir, op, create=False).rows())['lifecycle']
             out['ok'] = out['ok'] and not interrupted
             out['status'] = 'VERIFIED' if out['ok'] else 'VERIFY_FAILED'
         else:
