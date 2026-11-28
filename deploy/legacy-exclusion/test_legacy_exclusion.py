@@ -127,6 +127,13 @@ class Fixture(unittest.TestCase):
     def files_written_by(self, name):
         return (self.backups / name).exists()
 
+    def owner_review(self, status='ROLLED_BACK'):
+        """The owner records the outcome of an interrupted operation: a history line and the same current record."""
+        line = {'owner': 'owner-review', 'status': status, 'operation_id': None, 'registry_sha256': None}
+        with open(self.backups / m.HISTORY, 'a') as f:
+            f.write(json.dumps(line, sort_keys=True) + '\n')
+        (self.backups / m.OPERATION).write_text(json.dumps(line, sort_keys=True))
+
     def op_status(self):
         return json.loads((self.backups / m.OPERATION).read_text())['status']
 
@@ -245,7 +252,7 @@ class GlobalLock(Fixture):
         code, out = self.run_job('B')
         self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE operation STARTED'))
         self.assertFalse(self.files_written_by('B'))
-        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')  # owner review
+        self.owner_review()
         self.assertEqual(self.run_job('B')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE A INSTALLING')
         (self.backups / 'A' / 'state.json').write_text('{"status":"ROLLED_BACK"}')
         self.assertEqual(self.run_job('B')[0], 0)
@@ -1019,7 +1026,7 @@ class R2RetireRollback(FenceBase):
         self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_RESTORE_LEFT ' + str(self.restore)]))
         self.assertTrue((self.restore / 'stray').exists())  # reported, not deleted
         (self.restore / 'stray').unlink()
-        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')  # owner review of the failed operation
+        self.owner_review()  # owner review of the failed operation
         (self.restore / 'pre-existing').write_text('owner file')
         with self.fence() as fence:
             with self.assertRaises(self.m.Refused) as cm:
@@ -1081,10 +1088,10 @@ class R2RetireRollback(FenceBase):
             held.begin()
             orig = self.m.Box.append
 
-            def failing(box, path, raw):
+            def failing(box, path, raw, **kw):
                 if P(path).name == m.HISTORY:
                     raise OSError('fixture fault: history')
-                return orig(box, path, raw)
+                return orig(box, path, raw, **kw)
             self.m.Box.append = failing
             try:
                 with self.assertRaises(OSError):
@@ -1216,6 +1223,7 @@ class R2SwitchAndRollback(FenceBase):
         lines of that fenced retirement, naming this receipt with this exact SHA."""
         new_raw = self.old_raw + b'\n# v2\n'
         nxt = self.next_registry(new_raw)
+        self.assertEqual(self.run_job('B')[0], 0)  # a later operation: the retirement lines are history, not current
         receipt, history = self.backups / (m.RECEIPT % 'old-v3'), self.backups / m.HISTORY
         r_raw, h_raw = receipt.read_bytes(), history.read_bytes()
         lines = [json.loads(x) for x in h_raw.decode().splitlines()]
@@ -1253,6 +1261,7 @@ class R2SwitchAndRollback(FenceBase):
         inodes of the global and every known legacy lock, same root); plain DONE fields do not count."""
         new_raw = self.old_raw + b'\n# v2\n'
         nxt = self.next_registry(new_raw)
+        self.assertEqual(self.run_job('B')[0], 0)  # a later operation: the retirement lines are history, not current
         history = self.backups / m.HISTORY
         h_raw = history.read_bytes()
         lines = [json.loads(x) for x in h_raw.decode().splitlines()]
@@ -1733,6 +1742,237 @@ class R7RestoreOrder(RetirementBase):
         with self.assertRaises(self.m.Refused):
             self.verify(record, dst, restore_dir=self.restore, restored=self.restore / 'restored')
 
+
+def _fd_name(fd):
+    try:
+        return os.readlink('/proc/self/fd/%d' % fd)
+    except OSError:
+        return ''
+
+
+class _Faults:
+    """Fixture storage faults on the real OS primitives, each firing once for one named target (Linux /proc names)."""
+    def __init__(self):
+        self.real = {k: getattr(os, k) for k in ('write', 'fsync', 'replace', 'unlink')}
+        self.rules = []
+        self.fired = []
+        self.seen = set()
+
+    def add(self, op, match, action):
+        self.rules.append([op, match, action, False])
+
+    def _hit(self, op, key):
+        for r in self.rules:
+            if r[0] == op and not r[3] and r[1](key):
+                r[3] = True
+                self.fired.append(op)
+                return r[2]
+        return None
+
+    def __enter__(self):
+        real = self.real
+
+        def write(fd, data):
+            act = self._hit('write', _fd_name(fd))
+            if act == 'zero':
+                return 0
+            if act == 'half-raise':
+                real['write'](fd, bytes(data)[:max(1, len(data) // 2)])
+                raise OSError(5, 'fixture fault: write')
+            return real['write'](fd, data)
+
+        def fsync(fd):
+            if self._hit('fsync', _fd_name(fd)):
+                raise OSError(5, 'fixture fault: fsync')
+            return real['fsync'](fd)
+
+        def replace(src, dst, **kw):
+            self.seen.add(str(src))
+            if self._hit('replace', str(src)):
+                raise OSError(5, 'fixture fault: replace')
+            return real['replace'](src, dst, **kw)
+
+        def unlink(path, **kw):
+            if self._hit('unlink', str(path)):
+                raise OSError(5, 'fixture fault: unlink')
+            return real['unlink'](path, **kw)
+        for k, v in (('write', write), ('fsync', fsync), ('replace', replace), ('unlink', unlink)):
+            setattr(os, k, v)
+        return self
+
+    def __exit__(self, *exc):
+        for k, v in self.real.items():
+            setattr(os, k, v)
+
+
+@needs_fdinfo
+class R10StorageFaults(FenceBase):
+    """Review r10: storage faults during the receipt / completion writes and the history append. The rollback removes
+    only this operation's identified products; no DONE is published without its complete history line."""
+    def setUp(self):
+        super().setUp()
+        self.fence_registry()
+
+    def assert_clean_rollback(self, src, out, label):
+        self.assertEqual(out[0], 'ROLLED_BACK', (label, out))
+        self.assertTrue(src.is_dir(), label)
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [], label)
+        self.assertEqual(sorted(x.name for x in self.backups.iterdir() if 'retired' in x.name or x.name.endswith('.tmp')),
+                         [], label)
+        hist = self.m.read_history(self.m.Box(self.tmp), self.backups)  # complete lines only
+        self.assertEqual(hist[-1]['status'], 'ROLLED_BACK', label)
+        self.assertFalse(any('fence_evidence' in x for x in hist), label)
+        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), hist[-1], label)
+
+    def run_retire(self, setup):
+        src, record = self.make_entry()
+        with self.fence() as fence, _Faults() as faults:
+            setup(faults)
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertTrue(faults.fired, 'fault did not fire')
+        return src, out
+
+    def test_75_receipt_write_faults(self):
+        rt = '.' + m.RECEIPT % 'old-v3' + '.tmp'  # Box temp name: '.' + target name + '.tmp'
+        cases = {
+            'short write (zero bytes)': lambda f: f.add('write', lambda n: n.endswith(rt), 'zero'),
+            'partial write then error': lambda f: f.add('write', lambda n: n.endswith(rt), 'half-raise'),
+            'fsync of the temp file': lambda f: f.add('fsync', lambda n: n.endswith(rt), True),
+            'replace (publish)': lambda f: f.add('replace', lambda n: n == rt, True),
+            'directory fsync after publish': lambda f: f.add(
+                'fsync', lambda n: n.endswith('/deploy-backups') and rt in f.seen, True),
+            'temp cleanup also fails': lambda f: (
+                f.add('write', lambda n: n.endswith(rt), 'half-raise'),
+                f.add('unlink', lambda n: n == rt, True)),
+        }
+        for label, setup in cases.items():
+            with self.subTest(label):
+                src, out = self.run_retire(setup)
+                self.assertIn('COMPLETION_ERROR', ' '.join(out[1]), label)
+                self.assert_clean_rollback(src, out, label)
+                shutil.rmtree(src)
+
+    def test_76_completion_and_history_faults(self):
+        hist, op_tmp = m.HISTORY, '.' + m.OPERATION + '.tmp'
+        cases = {
+            'history short write': lambda f: f.add('write', lambda n: n.endswith(hist), 'zero'),
+            'history partial write then error': lambda f: f.add('write', lambda n: n.endswith(hist), 'half-raise'),
+            'history fsync': lambda f: f.add('fsync', lambda n: n.endswith(hist), True),
+            'current record publish fails after history': lambda f: f.add('replace', lambda n: n == op_tmp, True),
+            'current record temp left behind after history': lambda f: (
+                f.add('write', lambda n: n.endswith(op_tmp), 'half-raise'),
+                f.add('unlink', lambda n: n == op_tmp, True)),
+        }
+        for label, setup in cases.items():
+            with self.subTest(label):
+                src, record = self.make_entry()
+                with self.fence() as fence:
+                    # faults only for the completion: armed right before the fence writes it
+                    real_finish = fence.finish_retirement
+
+                    def armed(*a, **kw):
+                        with _Faults() as f:
+                            setup(f)
+                            try:
+                                return real_finish(*a, **kw)
+                            finally:
+                                self.assertTrue(f.fired, label)
+                    fence.finish_retirement = armed
+                    out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+                if 'after history' in label:
+                    # the DONE line exists in history but was never published; the operation ends ROLLED_BACK
+                    hist_lines = self.m.read_history(self.m.Box(self.tmp), self.backups)
+                    self.assertEqual([x['status'] for x in hist_lines[-2:]], ['DONE', 'ROLLED_BACK'])
+                    self.assertEqual(out[0], 'ROLLED_BACK')
+                    self.assertTrue(src.is_dir())
+                    self.assertFalse((self.backups / (m.RECEIPT % 'old-v3')).exists())
+                    self.assertEqual(sorted(x.name for x in self.backups.iterdir() if x.name.endswith('.tmp')), [])
+                    self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), hist_lines[-1])
+                else:
+                    self.assert_clean_rollback(src, out, label)
+                shutil.rmtree(src)
+                self.assertEqual(self.run_job('A')[0], 0, label)  # consistent state: the next job starts normally
+                shutil.rmtree(self.backups / 'A')
+
+    def test_77_no_done_without_complete_history(self):
+        with self.glock('A') as held:
+            held.begin()
+            with _Faults() as f:
+                f.add('write', lambda n: n.endswith(m.HISTORY), 'zero')
+                with self.assertRaises(OSError):
+                    held.finish('DONE')
+        self.assertEqual(self.op_status(), 'STARTED')
+        self.assertTrue((self.backups / m.HISTORY).read_bytes().endswith(b'\n'))  # cut back to complete lines
+        self.assertEqual(self.run_job('A')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
+        # A short write that the OS reports (fewer bytes) is continued, not published half.
+        self.owner_review()
+        with self.glock('A') as held:
+            held.begin()
+            real = os.write
+            with mock_write_chunks(real):
+                held.finish('DONE')
+        self.assertEqual(self.m.read_history(self.m.Box(self.tmp), self.backups)[-1]['status'], 'DONE')
+        # A DONE current record without its history line, or a history ending mid-line, blocks the next job.
+        saved_h, saved_o = (self.backups / m.HISTORY).read_bytes(), (self.backups / m.OPERATION).read_bytes()
+        (self.backups / m.OPERATION).write_text(json.dumps({**json.loads(saved_o), 'operation_id': 'x'}))
+        self.assertEqual(self.run_job('A')[1]['reason'], 'OPERATION_HISTORY_MISMATCH')
+        (self.backups / m.OPERATION).write_bytes(saved_o)
+        (self.backups / m.HISTORY).write_bytes(saved_h + b'{"status": "DO')
+        self.assertEqual(self.run_job('A')[1]['reason'], 'OPERATION_HISTORY_CORRUPT')
+        (self.backups / m.HISTORY).write_bytes(saved_h)
+        self.assertEqual(self.run_job('A')[0], 0)
+
+    def test_78_completion_only_from_the_holding_fence(self):
+        src, record = self.make_entry()
+        with self.fence() as fence:
+            fence.lock.begin()
+            for bad in (object(), self.m.Fence(self.backups, 'retire-op')):
+                with self.assertRaises(self.m.Refused) as cm:
+                    fence.lock._commit_fence_completion(bad, 'retire')
+                self.assertEqual(cm.exception.args[0], 'FENCE_COMPLETION_INVALID')
+            # The evidence is computed from the fence's live check: a lost legacy lock means no evidence at all.
+            fd = next(iter(fence.fds.values()))[0]
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            with self.assertRaises(self.m.Refused) as cm:
+                fence.evidence()
+            self.assertTrue(cm.exception.args[0].startswith('LOCK_NOT_HELD'))
+            fence.lock.fail_closed(['fixture'])
+        self.assertNotIn('fence_evidence', (self.backups / m.HISTORY).read_text())
+
+    def test_79_rmtree_bound_to_the_created_inode(self):
+        src, record = self.make_entry()
+
+        def swap_then_fail():
+            ours = self.restore / 'restored'
+            os.rename(ours, self.restore / 'moved-away')  # fixture fault: the tree at the name is no longer ours
+            ours.mkdir()
+            (ours / 'owner-file').write_text('not ours')
+            raise OSError(5, 'fixture fault: completion')
+        with self.fence() as fence:
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                                         fault={'completion': swap_then_fail})
+        self.assertEqual(status, 'ROLLBACK_FAILED')
+        self.assertIn('ROLLBACK_RESTORE_LEFT ' + str(self.restore), findings)
+        self.assertEqual((self.restore / 'restored' / 'owner-file').read_text(), 'not ours')
+        box = self.m.Box(self.tmp)
+        with self.assertRaises(self.m.Refused) as cm:
+            box.rmtree(self.restore / 'restored', (0, 0))
+        self.assertTrue(cm.exception.args[0].startswith('RMTREE_NOT_OWNED'))
+        self.assertTrue((self.restore / 'restored' / 'owner-file').exists())
+
+
+class mock_write_chunks:
+    """os.write that accepts at most 3 bytes per call (a legitimate short write)."""
+    def __init__(self, real):
+        self.real = real
+
+    def __enter__(self):
+        real = self.real
+        os.write = lambda fd, data: real(fd, bytes(data)[:3])
+        return self
+
+    def __exit__(self, *exc):
+        os.write = self.real
 
 class StaticIOBoundary(unittest.TestCase):
     """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""

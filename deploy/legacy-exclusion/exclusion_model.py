@@ -309,8 +309,22 @@ class Box:
         finally:
             os.close(fd)
 
-    def write_new(self, path, raw, mode=0o600):
-        """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW in the same directory descriptor."""
+    @staticmethod
+    def _write_all(fd, raw):
+        """Write every byte or raise: a short write is continued, a zero-length write is an error."""
+        view = memoryview(raw)
+        while view:
+            n = os.write(fd, view)
+            if n <= 0:
+                raise OSError(5, 'short write')
+            view = view[n:]
+
+    def write_new(self, path, raw, mode=0o600, on_identity=None):
+        """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW in the same directory descriptor:
+        complete write, fsync, replace, fsync of the directory. `on_identity` receives the (dev, ino) of the temp file
+        right after it is created - the same inode that becomes the published file - so a caller can later remove
+        exactly its own product. On any failure the temp file is removed here if it is still that inode; if even that
+        fails the caller still knows the identity. Returns the published identity."""
         pfd, name = self._parent(path)
         try:
             tmp = '.' + name + '.tmp'
@@ -318,26 +332,66 @@ class Box:
                 fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=pfd)
             except FileExistsError:
                 raise Refused('TMP_EXISTS ' + tmp)
+            st = os.fstat(fd)
+            ident = (st.st_dev, st.st_ino)
+            if on_identity is not None:
+                on_identity(ident)
+            published = False
             try:
-                os.fchmod(fd, mode)
-                os.write(fd, raw)
-                os.fsync(fd)
-            finally:
-                os.close(fd)
-            os.replace(tmp, name, src_dir_fd=pfd, dst_dir_fd=pfd)
+                try:
+                    os.fchmod(fd, mode)
+                    self._write_all(fd, raw)
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+                os.replace(tmp, name, src_dir_fd=pfd, dst_dir_fd=pfd)
+                published = True
+                os.fsync(pfd)
+            except BaseException:
+                if not published:
+                    try:
+                        cur = os.stat(tmp, dir_fd=pfd, follow_symlinks=False)
+                        if (cur.st_dev, cur.st_ino) == ident:
+                            os.unlink(tmp, dir_fd=pfd)
+                    except OSError:
+                        pass  # left for the caller, which knows `ident`
+                raise
+            return ident
         finally:
             os.close(pfd)
 
-    def append(self, path, raw):
-        self._write(path, raw, os.O_APPEND)
+    def append(self, path, raw, durable=False):
+        """Append the whole record (no short write). durable=True (control history, single writer under the lock):
+        fsync, then read back the tail - the file must end with exactly these bytes, otherwise raise, so nothing that
+        depends on this record is published after a failed or short append."""
+        fd = self._open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND, 'HARNESS_PATH ' + P(path).name)
+        try:
+            if not durable:
+                self._write_all(fd, raw)
+                return
+            before = os.fstat(fd).st_size
+            try:
+                self._write_all(fd, raw)
+                os.fsync(fd)
+                end = os.lseek(fd, 0, os.SEEK_END)
+                need(end == before + len(raw) and os.pread(fd, len(raw), before) == raw,
+                     'APPEND_NOT_DURABLE ' + P(path).name)
+            except BaseException:
+                # Only this record's own bytes are cut back (single writer under the lock): the history stays a
+                # sequence of complete lines and the failure is raised before anything depending on it is published.
+                try:
+                    os.ftruncate(fd, before)
+                    os.fsync(fd)
+                except OSError:
+                    pass  # history then ends without a newline: read_history() refuses it (fail closed)
+                raise
+        finally:
+            os.close(fd)
 
     def create(self, path, raw):
-        self._write(path, raw, os.O_EXCL)
-
-    def _write(self, path, raw, extra):
-        fd = self._open(path, os.O_WRONLY | os.O_CREAT | extra, 'HARNESS_PATH ' + P(path).name)
+        fd = self._open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 'HARNESS_PATH ' + P(path).name)
         try:
-            os.write(fd, raw)
+            self._write_all(fd, raw)
         finally:
             os.close(fd)
 
@@ -433,21 +487,29 @@ class Box:
         finally:
             os.close(pfd)
 
-    def rmtree(self, path):
-        """Remove a tree this operation created, bottom-up through directory descriptors (os.fwalk, no link followed;
-        links are unlinked, never traversed)."""
+    def rmtree(self, path, expect):
+        """Remove a tree this operation created: the directory is opened (O_DIRECTORY|O_NOFOLLOW) from its parent
+        descriptor and must BE the inode `expect`; everything below is removed through that very descriptor (os.fwalk
+        on '.', no link followed, links unlinked); finally the name is removed only if it still names `expect`."""
         t = self.at(path)
-        need(stat.S_ISDIR(self.lstat(t).st_mode), 'RMTREE_NOT_A_DIRECTORY ' + str(t))
         pfd, name = self._parent(t)
         try:
-            for _, dirnames, filenames, dfd in os.fwalk(name, topdown=False, follow_symlinks=False, dir_fd=pfd):
-                for n in filenames:
-                    os.unlink(n, dir_fd=dfd)
-                for n in dirnames:
-                    if stat.S_ISLNK(os.stat(n, dir_fd=dfd, follow_symlinks=False).st_mode):
+            dfd0 = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=pfd)
+            try:
+                st = os.fstat(dfd0)
+                need((st.st_dev, st.st_ino) == expect, 'RMTREE_NOT_OWNED ' + str(t))
+                for _, dirnames, filenames, dfd in os.fwalk('.', topdown=False, follow_symlinks=False, dir_fd=dfd0):
+                    for n in filenames:
                         os.unlink(n, dir_fd=dfd)
-                    else:
-                        os.rmdir(n, dir_fd=dfd)
+                    for n in dirnames:
+                        if stat.S_ISLNK(os.stat(n, dir_fd=dfd, follow_symlinks=False).st_mode):
+                            os.unlink(n, dir_fd=dfd)
+                        else:
+                            os.rmdir(n, dir_fd=dfd)
+            finally:
+                os.close(dfd0)
+            cur = os.stat(name, dir_fd=pfd, follow_symlinks=False)
+            need((cur.st_dev, cur.st_ino) == expect, 'RMTREE_NOT_OWNED ' + str(t))
             os.rmdir(name, dir_fd=pfd)
         finally:
             os.close(pfd)
@@ -666,6 +728,7 @@ class GlobalDeployLock:
         self.allow_legacy = allow_legacy
         self.fd = self.ino = None
         self.phase = 'IDLE'
+        self._op_tmps = []  # inodes of operation-record temp files this holder created
 
     def __enter__(self):
         need(os.path.abspath(self.entry) == running_entry(), 'CALLER_NOT_RUNNING_ENTRY')
@@ -700,6 +763,10 @@ class GlobalDeployLock:
         if self.box.lexists(b / OPERATION) and not own_operation:
             status = self.read_status(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')
             need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE operation ' + str(status))
+            # A terminal current record is only accepted with the complete history line it was published from.
+            need(read_history(self.box, b) and read_history(self.box, b)[-1] ==
+                 json.loads(self.box.read(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')),
+                 'OPERATION_HISTORY_MISMATCH')
         for name, row in sorted(ents.items()):
             p = b / name
             cls = row['class']
@@ -722,26 +789,44 @@ class GlobalDeployLock:
         except (ValueError, KeyError, TypeError):
             raise Refused(code)
 
-    def _record(self, status, findings=None, _evidence=None):
-        """History FIRST, then the current state: if the history append fails, the current record keeps its previous
-        (non-terminal) status, so no DONE is ever visible without its history line. Completion evidence (`_evidence`)
-        can only be passed by Fence.finish_retirement(); ordinary callers have no way to set those fields."""
+    def _record(self, status, findings=None, evidence=None):
+        """History FIRST (complete, fsynced, read back), then the current state: if the history append fails or is
+        short, the current record keeps its previous non-terminal status, so no DONE is ever published without its
+        complete history line. `evidence` is only ever built by _commit_fence_completion() below."""
         self.check()
         line = {'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None),
                 'registry_sha256': self.registry_digest}
         if findings is not None:
             line['findings'] = findings
-        if _evidence is not None:
-            line['fence_evidence'] = _evidence
-        self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode())
-        self.box.write_new(self.backups / OPERATION, json.dumps(line).encode())
+        if evidence is not None:
+            line['fence_evidence'] = evidence
+        self.clear_own_tmp()
+        self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode(), durable=True)
+        self.box.write_new(self.backups / OPERATION, json.dumps(line, sort_keys=True).encode(),
+                           on_identity=self._op_tmps.append)
 
-    def control_write(self, name, raw):
+    def clear_own_tmp(self):
+        """Remove a temp file of the operation record left by an earlier failed write of THIS holder (same inode)."""
+        tmp = self.backups / ('.' + OPERATION + '.tmp')
+        if self.box.lexists(tmp):
+            ident = self.box.identity_of(tmp)
+            need(ident in self._op_tmps, 'TMP_EXISTS ' + tmp.name)
+            self.box.unlink(tmp, ident)
+
+    def _commit_fence_completion(self, fence, kind, **facts):
+        """Completion evidence can only come from the Fence that holds THIS lock: the fence object is required, it
+        must wrap this very lock, and the evidence is computed here from its live check() - never passed in."""
+        need(isinstance(fence, Fence) and fence.lock is self and self.phase == 'ACTIVE', 'FENCE_COMPLETION_INVALID')
+        ev = dict(fence.evidence(), kind=kind, **facts)
+        self._record('DONE', evidence=ev)
+        self.phase = 'CLOSED'
+
+    def control_write(self, name, raw, on_identity=None):
         """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
         the lock holder, at reserved dot-names that no work write can reach."""
         self.active()
         need(name.startswith('.retired-'), 'CONTROL_NAME ' + name)
-        self.box.write_new(self.backups / name, raw)
+        return self.box.write_new(self.backups / name, raw, on_identity=on_identity)
 
     def begin(self):
         need(self.phase == 'IDLE', 'PHASE ' + self.phase)
@@ -878,12 +963,9 @@ class Fence:
         return {'by': 'Fence', 'locks': held, 'root_identity': list(self.lock.box.identity)}
 
     def finish_retirement(self, entry, receipt_name, receipt_sha256):
-        """The only way to write a retirement completion: DONE + fence evidence, under this held fence."""
-        lock = self.lock
-        need(lock.phase == 'ACTIVE', 'FINISH_INVALID')
-        ev = dict(self.evidence(), kind='retire', entry=entry, receipt=receipt_name, receipt_sha256=receipt_sha256)
-        lock._record('DONE', _evidence=ev)
-        lock.phase = 'CLOSED'
+        """The only way to write a retirement completion: DONE + evidence computed from this held fence."""
+        self.lock._commit_fence_completion(self, 'retire', entry=entry, receipt=receipt_name,
+                                           receipt_sha256=receipt_sha256)
 
     def active(self):
         self.check()
@@ -945,8 +1027,9 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
                 'operation_id': fence.lock.operation_id}, sort_keys=True).encode()
             if fault.get('receipt'):
                 fault['receipt']()
-            fence.lock.control_write(RECEIPT % name, raw)
-            written.append((receipt, box.identity_of(receipt)))
+            # The receipt's inode is recorded the moment its temp file exists, so a failure at any later point
+            # (write, fsync, replace, directory fsync) still lets the rollback remove exactly this product.
+            fence.lock.control_write(RECEIPT % name, raw, on_identity=lambda ident: written.append(ident))
             if fault.get('completion'):
                 fault['completion']()
             fence.finish_retirement(name, RECEIPT % name, hashlib.sha256(raw).hexdigest())
@@ -960,16 +1043,20 @@ def _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, crea
     try:
         fence.active()
         back = []
-        for path, ident in written:  # the receipt this operation wrote (same inode), nothing else
-            box.unlink(path, ident)
+        receipt = fence.lock.backups / (RECEIPT % src.name)
+        tmp = receipt.with_name('.' + receipt.name + '.tmp')
+        for ident in written:  # the receipt this operation wrote - published or still a temp file - same inode only
+            for path in (receipt, tmp):
+                if box.lexists(path) and box.identity_of(path) == ident:
+                    box.unlink(path, ident)
         box.rename(dst, src)
         if restore_dir is not None:
             r = box.at(restore_dir)
             if box.identity_of(r) != restore_id:
                 back.append('RESTORE_DIR_REPLACED ' + str(r))
-            for path, ident in created:  # only the tree this operation's mkdir created, still the same inode
+            for path, ident in created:  # only the tree this operation's mkdir created, deleted through that inode
                 if box.lexists(path) and box.identity_of(path) == ident:
-                    box.rmtree(path)
+                    box.rmtree(path, ident)
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
@@ -977,14 +1064,30 @@ def _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, crea
         back += diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
         if restore_dir is not None and box.listdir(restore_dir):
             back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # something not created by us stays: reported
-        if box.lexists(fence.lock.backups / (RECEIPT % src.name)):
-            back.append('RECEIPT_LEFT ' + src.name)
+        for path in (receipt, tmp):
+            if box.lexists(path):
+                back.append('RECEIPT_LEFT ' + path.name)
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
         return fence.lock.fail_closed(findings + ['ROLLBACK_' + x for x in back])
     fence.lock.finish('ROLLED_BACK')
     return 'ROLLED_BACK', findings
+
+
+def read_history(box, backups):
+    """All history lines; the file must be complete (ends with a newline, every line JSON), else refused."""
+    try:
+        raw = box.read(backups / HISTORY, 'OPERATION_HISTORY_MISSING')
+    except Refused:
+        if not box.lexists(backups / HISTORY):
+            return []
+        raise
+    need(raw == b'' or raw.endswith(b'\n'), 'OPERATION_HISTORY_CORRUPT')
+    try:
+        return [json.loads(x) for x in raw.decode('utf-8').splitlines()]
+    except (ValueError, UnicodeDecodeError):
+        raise Refused('OPERATION_HISTORY_CORRUPT')
 
 
 def check_retirement_receipt(box, backups, name, registry_digest):
@@ -1009,8 +1112,8 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     # Completion of THAT retirement: the append-only history must hold, for the receipt's operation_id, a STARTED and
     # then a DONE line written under a fence for this registry, naming this receipt with this exact SHA.
     try:
-        lines = [json.loads(x) for x in box.read(backups / HISTORY, code + ' no completion').splitlines() if x.strip()]
-    except ValueError:
+        lines = read_history(box, backups)
+    except Refused:
         raise Refused(code + ' no completion')
     mine = [x for x in lines if isinstance(x, dict) and x.get('operation_id') == rec.get('operation_id')]
     sha = hashlib.sha256(raw).hexdigest()
