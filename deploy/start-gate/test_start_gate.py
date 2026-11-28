@@ -338,15 +338,23 @@ class Units(unittest.TestCase):
         self.assertIn('PLATFORM_UNSUPPORTED', p.stdout)
 
     def test_u6_faults_can_only_fail(self):
-        src = rd(GATE)
-        self.assertNotIn('return True  # fault', src)
-        os.environ['JP108_FIXTURE_FAULTS'] = json.dumps({'fsync:x': 'EIO'})
-        try:
-            io = g.IO()
-        finally:
-            del os.environ['JP108_FIXTURE_FAULTS']
-        with self.assertRaises(OSError):
-            io.fsync(0, 'fsync:x')
+        """Every injected fault kind makes the call raise (SHORT leaves a torn tail, which no reader counts as a line)."""
+        with tempfile.TemporaryDirectory() as d:
+            for kind in ('EIO', 'ENOSPC', 'SHORT'):
+                os.environ['JP108_FIXTURE_FAULTS'] = json.dumps({'write:x': kind, 'fsync:x': kind, 'read:x': kind})
+                try:
+                    io = g.IO()
+                finally:
+                    del os.environ['JP108_FIXTURE_FAULTS']
+                p = os.path.join(d, kind)
+                with self.assertRaises(OSError):
+                    g.append_line(io, p, {'k': kind}, 'x')
+                self.assertEqual(g.read_lines(g.IO(), p), [])
+                if kind != 'SHORT':
+                    with self.assertRaises(OSError):
+                        io.fsync(0, 'fsync:x')
+                    with self.assertRaises(OSError):
+                        io.read_file(p, 'read:x')
 
 
 # ======================================================================================== default deny, lock, authorization
