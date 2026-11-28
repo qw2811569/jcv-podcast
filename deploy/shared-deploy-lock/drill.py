@@ -795,7 +795,7 @@ def main(argv=None):
     stats = {k: {'ms': [s.get(k) for s in samples], 'max': max(s.get(k, 0) for s in samples)} for k in keys}
     full_rollback = [s.get('unfence_b3_b2_b1', 0) for s in samples]
     final = [s.get('final_readback', 0) for s in samples]
-    spread = max((max(v['ms']) - min(v['ms'])) for k, v in stats.items() if None not in v['ms'] and k != 'controller_real_wrapper_preflight_session') if samples else 0
+    spread = max((max(v['ms']) - min(v['ms'])) for k, v in stats.items() if None not in v['ms'] and k != 'controller_separate_fixture_session_not_handover_evidence') if samples else 0
     emit({'summary': {'samples': len(samples), 'phases': stats, 'failures': failures,
                       'isolated_rollback_reserve_ms': {'slowest_full_rollback': max(full_rollback or [0]), 'final_readback': max(final or [0]),
                                                        'observed_spread_excluding_controller_session': spread,
