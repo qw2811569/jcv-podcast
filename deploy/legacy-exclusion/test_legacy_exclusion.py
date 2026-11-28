@@ -2132,6 +2132,43 @@ class R12NoOverwriteAndCommit(FenceBase):
             with self.assertRaises(self.m.Refused):
                 held.finish('MOVE_REFUSED')  # only the retirement path can record it
             held.finish('DONE')
+    def test_86_move_refused_only_for_the_host_retirement_record(self):
+        """Review r14: MOVE_REFUSED is a terminal state ONLY for the host operation record written by the retirement
+        path (with its MOVE_REFUSED findings and the matching history line). An entry's state.json and the evidence
+        classifier keep the four original terminal states."""
+        self.assertEqual(sorted(self.m.TERMINAL), ['DEPLOYED_VERIFIED', 'DONE', 'RESUMED_UNCHANGED', 'ROLLED_BACK'])
+        # retained entry state.json: not finished
+        (self.backups / 'A').mkdir()
+        (self.backups / 'A' / 'state.json').write_text('{"status":"MOVE_REFUSED"}')
+        self.assertEqual(self.run_job('retire-op')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE A MOVE_REFUSED')
+        shutil.rmtree(self.backups / 'A')
+        # classifier: not terminal
+        self.assertIn('NON_TERMINAL_STATE MOVE_REFUSED', m.classify_entry(
+            {'decision': 'retain', 'readable': True, 'global_lock_verified': True, 'operator_authority': 'known',
+             'status': 'MOVE_REFUSED'}))
+        # host record without the retirement's findings (even with a matching history line): not terminal
+        self.owner_review('MOVE_REFUSED')
+        self.assertEqual(self.run_job('A')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE operation MOVE_REFUSED')
+        # host record with findings but no matching history line: refused by the history rule
+        self.owner_review('ROLLED_BACK')
+        rec = json.loads((self.backups / m.OPERATION).read_text())
+        (self.backups / m.OPERATION).write_text(json.dumps(
+            {**rec, 'status': 'MOVE_REFUSED', 'findings': ['MOVE_REFUSED RENAME_TARGET_EXISTS x']}, sort_keys=True))
+        self.assertEqual(self.run_job('A')[1]['reason'], 'OPERATION_HISTORY_MISMATCH')
+        self.owner_review('ROLLED_BACK')
+        # the real retirement path: accepted, and the next job proceeds
+        src, record = self.make_entry()
+        (self.tmp / 'retired-box' / 'old-v3').mkdir()
+        with self.fence() as fence:
+            self.assertEqual(self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)[0],
+                             'MOVE_REFUSED')
+        shutil.rmtree(src)
+        self.assertEqual(self.run_job('A'), (0, {'status': 'DONE', 'job': 'A'}))
+        with self.glock('A') as held:  # the generic outcome writer also refuses anything but retirement findings
+            held.begin()
+            with self.assertRaises(self.m.Refused):
+                held._record_outcome('MOVE_REFUSED', ['anything'])
+            held.finish('DONE')
 
 class StaticIOBoundary(unittest.TestCase):
     """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""

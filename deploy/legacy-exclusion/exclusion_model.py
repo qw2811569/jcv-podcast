@@ -54,8 +54,11 @@ HISTORY = '.jcv-deploy-history.jsonl'
 # Host-level operation record: the first write of every lock holder, the last write before release.
 OPERATION = '.jcv-deploy-operation.json'
 # States after which nothing is still in flight. DRAINED / ROLLBACK_FAILED / INSTALLING / STARTED are not.
-TERMINAL = frozenset({'DEPLOYED_VERIFIED', 'ROLLED_BACK', 'RESUMED_UNCHANGED', 'DONE',
-                      'MOVE_REFUSED'})  # MOVE_REFUSED: the retirement move was refused, proven nothing changed
+TERMINAL = frozenset({'DEPLOYED_VERIFIED', 'ROLLED_BACK', 'RESUMED_UNCHANGED', 'DONE'})
+# Host operation record ONLY (never an entry's state.json, never classify_entry): a retirement whose move into the
+# container was refused and proven to have changed nothing. Accepted only together with the history check and only
+# when the record carries its MOVE_REFUSED findings (see host_operation_terminal()).
+MOVE_REFUSED = 'MOVE_REFUSED'
 NAME_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*\Z')
 CLASSES = ('RETAINED_GLOBAL_LOCK', 'RETIRED', 'KEPT_ARTIFACT', 'LEGACY_PENDING_RETIREMENT')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
@@ -781,8 +784,8 @@ class GlobalDeployLock:
         unknown = sorted(n for n in self.box.listdir(b) if n not in known)
         need(not unknown, 'UNKNOWN_ENTRY ' + ' '.join(unknown))
         if self.box.lexists(b / OPERATION) and not own_operation:
-            status = self.read_status(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')
-            need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE operation ' + str(status))
+            current = self.read_record(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')
+            need(host_operation_terminal(current), 'PRIOR_OPERATION_INCOMPLETE operation ' + str(current.get('status')))
             # A terminal current record is only accepted with the complete history line it was published from.
             need(read_history(self.box, b) and read_history(self.box, b)[-1] ==
                  json.loads(self.box.read(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')),
@@ -801,6 +804,15 @@ class GlobalDeployLock:
                 need(self.box.lexists(p / 'state.json'), 'STATE_MISSING ' + name)
                 status = self.read_status(p / 'state.json', 'STATE_UNREADABLE ' + name)
                 need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE ' + name + ' ' + str(status))
+
+    def read_record(self, path, code):
+        self.box.within(self.backups, path)
+        try:
+            rec = json.loads(self.box.read(path, code))
+        except ValueError:
+            raise Refused(code)
+        need(isinstance(rec, dict), code)
+        return rec
 
     def read_status(self, path, code):
         self.box.within(self.backups, path)
@@ -864,13 +876,14 @@ class GlobalDeployLock:
         self.phase = 'ACTIVE'
 
     def finish(self, status='DONE'):
-        need(self.phase == 'ACTIVE' and status in TERMINAL and status != 'MOVE_REFUSED', 'FINISH_INVALID')
+        need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
         self._record(status)
         self.phase = 'CLOSED'
 
     def _record_outcome(self, status, findings):
         """Terminal outcome with its findings kept in the record (MOVE_REFUSED carries why nothing moved)."""
-        need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
+        need(self.phase == 'ACTIVE' and status == MOVE_REFUSED and findings
+             and all(isinstance(f, str) and f.startswith(MOVE_REFUSED + ' ') for f in findings), 'FINISH_INVALID')
         self._record(status, findings=list(findings))
         self.phase = 'CLOSED'
 
@@ -1170,6 +1183,17 @@ def _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings
         return 'MOVE_REFUSED', findings
     fence.lock.finish('ROLLED_BACK')
     return 'ROLLED_BACK', findings
+
+
+def host_operation_terminal(record):
+    """Terminal test for the HOST operation record (which every holder also checks against the last history line):
+    the four ordinary terminal states, or MOVE_REFUSED carrying only its MOVE_REFUSED findings."""
+    status = record.get('status')
+    if status in TERMINAL:
+        return True
+    findings = record.get('findings')
+    return (status == MOVE_REFUSED and isinstance(findings, list) and findings
+            and all(isinstance(f, str) and f.startswith(MOVE_REFUSED + ' ') for f in findings))
 
 
 def read_history(box, backups):
