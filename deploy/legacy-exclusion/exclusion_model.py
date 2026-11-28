@@ -8,13 +8,16 @@ offline against isolated fixtures:
   * verify_retirement  - preservation, copy inventory and restore evidence for one retired entry; missing evidence
                          is a finding, never a pass.
   * classify           - turns an evidence inventory into GO / NO-GO with the exact missing items.
-Every path the model reads or writes (backups, registry, logs, ready files, archives, copy roots, restore dirs, legacy
-locks, manifests) goes through fixture_only(): it refuses unless the path or one of its parents carries FIXTURE_MARKER,
-so this module cannot be pointed at a production tree. Nothing here reads credentials.
+Every path the model reads or writes (backups, registry, attestation, controller, logs, ready files, archives, copy
+roots, restore dirs, legacy locks, manifests) goes through fixture_only(): it refuses unless the path or one of its
+parents carries FIXTURE_MARKER, so this module cannot be pointed at a production tree. Paths derived from the registry
+or the backups directory (entry dirs, state.json, operation record, temp files, legacy locks) must also be plain names
+that resolve inside that backups directory (inside()); temp files are created O_EXCL|O_NOFOLLOW. Nothing here reads
+credentials.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, fcntl, hashlib, json, os, pathlib, shutil, stat, time
+import argparse, fcntl, hashlib, json, os, pathlib, re, shutil, stat, time
 
 P = pathlib.Path
 FIXTURE_MARKER = '.jp106-fixture'
@@ -43,6 +46,69 @@ def fixture_only(path):
     raise Refused('NOT_A_FIXTURE ' + str(p))
 
 
+NAME_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*\Z')
+CLASSES = ('RETAINED_GLOBAL_LOCK', 'RETIRED', 'KEPT_ARTIFACT', 'LEGACY_PENDING_RETIREMENT')
+HEX64 = re.compile(r'[0-9a-f]{64}\Z')
+
+
+def plain_name(name, code):
+    need(isinstance(name, str) and NAME_RE.match(name) is not None, code + ' ' + repr(name))
+    return name
+
+
+def inside(base, path):
+    """A derived path must resolve (following every symlink) to base or below it, base itself being a fixture."""
+    base = fixture_only(base)
+    p = P(path).resolve()
+    need(p == base or base in p.parents, 'PATH_ESCAPES ' + str(path))
+    return p
+
+
+def regular_inside(base, path, code):
+    """Read target derived from base: a regular non-symlink file whose parent resolves inside base."""
+    p = inside(base, P(path).parent) / P(path).name
+    st = os.lstat(p)
+    need(stat.S_ISREG(st.st_mode), code)
+    return p
+
+
+def write_new(path, raw):
+    """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW (never through a pre-existing file or link)."""
+    tmp = path.with_name('.' + path.name + '.tmp')
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        raise Refused('TMP_EXISTS ' + tmp.name)
+    try:
+        os.write(fd, raw)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+
+
+def registry_digest(entries):
+    return hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+
+
+def validate_registry(reg):
+    """Shape, names and the owner attestation bound to exactly these entries (registry_sha256)."""
+    need(isinstance(reg, dict) and isinstance(reg.get('entries'), dict), 'REGISTRY_INVALID')
+    for name, row in reg['entries'].items():
+        plain_name(name, 'REGISTRY_INVALID name')
+        need(isinstance(row, dict) and row.get('class') in CLASSES, 'REGISTRY_INVALID class ' + name)
+        if row['class'] == 'LEGACY_PENDING_RETIREMENT' and row.get('lock') is not None:
+            plain_name(row['lock'], 'REGISTRY_INVALID lock')
+    need(isinstance(reg.get('attestation'), str) and reg['attestation'], 'ENTRY_SET_NOT_CLOSED')
+    att_path = P(reg['attestation'])
+    try:
+        att = json.loads(regular_inside(att_path.parent, att_path, 'ATTESTATION_UNREADABLE').read_bytes())
+    except (OSError, ValueError):
+        raise Refused('ATTESTATION_UNREADABLE')
+    need(isinstance(att, dict) and att.get('entry_set_closed') is True, 'ENTRY_SET_NOT_CLOSED')
+    need(att.get('registry_sha256') == registry_digest(reg['entries']), 'ATTESTATION_MISMATCH')
+
+
 def sha256(path):
     return hashlib.sha256(fixture_only(path).read_bytes()).hexdigest()
 
@@ -57,9 +123,9 @@ def load_registry(path):
     return reg
 
 
-def read_status(path, code):
+def read_status(base, path, code):
     try:
-        status = json.loads(path.read_bytes())['status']
+        status = json.loads(regular_inside(base, path, code).read_bytes())['status']
     except (OSError, ValueError, KeyError, TypeError):
         raise Refused(code)
     return status
@@ -109,11 +175,18 @@ def _still_held(path, fd, ino):
         need(os.fstat(probe).st_ino == ino, 'LOCK_REPLACED ' + path.name)
         try:
             fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            free = True
         except BlockingIOError:
-            return  # held, and our fd is the only one of this process on it
-        raise Refused('LOCK_NOT_HELD free ' + path.name)
+            free = False
     finally:
         os.close(probe)
+    need(not free, 'LOCK_NOT_HELD free ' + path.name)
+    # Someone holds it. Re-asserting LOCK_EX on our own description succeeds only if that someone is us: an exclusive
+    # flock held through another description (another process, or a stale fd of ours) makes it fail.
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Refused('LOCK_NOT_HELD other ' + path.name)
 
 
 class GlobalDeployLock:
@@ -127,21 +200,29 @@ class GlobalDeployLock:
     - begin() writes the operation record before any work write; finish() writes its terminal status as the last write.
     """
 
-    def __init__(self, backups, registry, owner, allow_legacy=False):
+    def __init__(self, backups, registry, owner, controller=None, allow_legacy=False):
         self.backups = fixture_only(backups)
         self.path = self.backups / LOCK_NAME
         self.registry = registry
         self.owner = owner
+        self.controller = controller  # the caller's own executable; its SHA must match the registered identity
         self.allow_legacy = allow_legacy  # only a Fence, which also holds every legacy lock, may run beside them
         self.fd = None
         self.ino = None
         self.begun = False
 
     def __enter__(self):
-        need(isinstance(self.registry, dict) and isinstance(self.registry.get('entries'), dict), 'REGISTRY_INVALID')
-        need(bool(self.registry.get('entry_set_closed_source')), 'ENTRY_SET_NOT_CLOSED')
+        validate_registry(self.registry)
         row = self.registry['entries'].get(self.owner)
         need(isinstance(row, dict) and row.get('class') == 'RETAINED_GLOBAL_LOCK', 'CALLER_NOT_RETAINED ' + str(self.owner))
+        want = row.get('controller_sha256')
+        need(isinstance(want, str) and HEX64.match(want) is not None, 'CALLER_IDENTITY_MISSING ' + self.owner)
+        need(self.controller is not None, 'CALLER_IDENTITY_MISSING ' + self.owner)
+        try:
+            got = sha256(self.controller)
+        except OSError:
+            raise Refused('CALLER_IDENTITY_UNREADABLE ' + self.owner)
+        need(got == want, 'CALLER_IDENTITY_MISMATCH ' + self.owner)
         self.fd = _take(self.path, 'LOCK_BUSY')
         self.ino = os.fstat(self.fd).st_ino
         try:
@@ -163,12 +244,11 @@ class GlobalDeployLock:
         need(not unknown, 'UNKNOWN_ENTRY ' + ' '.join(unknown))
         op = self.backups / OPERATION
         if os.path.lexists(op):
-            need(op.is_file() and not op.is_symlink(), 'OPERATION_RECORD_TYPE')
-            status = read_status(op, 'OPERATION_RECORD_UNREADABLE')
+            status = read_status(self.backups, op, 'OPERATION_RECORD_UNREADABLE')
             need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE operation ' + str(status))
         for name, row in sorted(self.registry['entries'].items()):
-            p = self.backups / name
-            cls = row.get('class') if isinstance(row, dict) else None
+            p = self.backups / plain_name(name, 'REGISTRY_INVALID name')
+            cls = row.get('class')
             if cls == 'RETIRED':
                 need(not os.path.lexists(p), 'RETIRED_ENTRY_PRESENT ' + name)
                 continue
@@ -182,10 +262,10 @@ class GlobalDeployLock:
             need(cls == 'RETAINED_GLOBAL_LOCK', 'UNCLASSIFIED_ENTRY ' + name)
             if not os.path.lexists(p):
                 continue  # never started: no directory was ever created
-            need(p.is_dir() and not p.is_symlink(), 'ENTRY_TYPE ' + name)
-            state = p / 'state.json'
+            need(stat.S_ISDIR(os.lstat(p).st_mode), 'ENTRY_TYPE ' + name)
+            state = inside(self.backups, p) / 'state.json'
             need(os.path.lexists(state), 'STATE_MISSING ' + name)
-            status = read_status(state, 'STATE_UNREADABLE ' + name)
+            status = read_status(self.backups, state, 'STATE_UNREADABLE ' + name)
             need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE ' + name + ' ' + str(status))
 
     def begin(self):
@@ -208,25 +288,49 @@ class GlobalDeployLock:
 
 
 def guarded_write(lock, path, raw, record=False):
-    """Every write: lock really held, operation already recorded (except the record itself), path inside a fixture."""
+    """Every write: lock really held by us, operation already recorded (except the record itself), target and its temp
+    file resolve inside the backups directory, temp created O_EXCL|O_NOFOLLOW."""
     lock.check()
-    p = fixture_only(path)
+    p = inside(lock.backups, P(path).parent) / P(path).name
+    need(p.name == OPERATION or NAME_RE.match(p.name) is not None, 'PATH_NAME ' + p.name)
     need(record or lock.begun or p == lock.backups / OPERATION, 'OPERATION_NOT_RECORDED')
-    tmp = p.with_name('.' + p.name + '.tmp')
-    tmp.write_bytes(raw)
-    os.replace(tmp, p)
+    write_new(p, raw)
 
 
 def guarded_mkdir(lock, path):
     lock.check()
     need(lock.begun, 'OPERATION_NOT_RECORDED')
-    fixture_only(path).mkdir(exist_ok=True)
+    p = inside(lock.backups, P(path).parent) / plain_name(P(path).name, 'PATH_NAME')
+    p.mkdir(exist_ok=True)
+    inside(lock.backups, p)
+
+
+def guarded_aux(lock, path, raw, append=False):
+    """Harness writes (event log, ready file) of a lock holder: same lock and operation-record guard, fixture-bounded,
+    never through a symlink."""
+    lock.check()
+    need(lock.begun, 'OPERATION_NOT_RECORDED')
+    harness_write(path, raw, append)
+
+
+def harness_write(path, raw, append=False):
+    """Fixture-bounded harness write that never follows a final symlink (append for logs, O_EXCL otherwise)."""
+    p = fixture_only(P(path).parent) / P(path).name
+    flags = os.O_WRONLY | os.O_NOFOLLOW | os.O_CREAT | (os.O_APPEND if append else os.O_EXCL)
+    try:
+        fd = os.open(p, flags, 0o600)
+    except OSError as e:
+        raise Refused('HARNESS_PATH ' + type(e).__name__ + ' ' + p.name)
+    try:
+        os.write(fd, raw)
+    finally:
+        os.close(fd)
 
 
 def legacy_attempt_lock(backups, attempt):
     """The current command.lock family (v3/v5/v9 and #196): one lock per attempt name, created on open('a').
     Kept here only to show that two different attempts never exclude each other."""
-    f = (fixture_only(backups) / (attempt + '.command.lock')).open('a')
+    f = (fixture_only(backups) / (plain_name(attempt, 'PATH_NAME') + '.command.lock')).open('a')
     try:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
@@ -245,15 +349,15 @@ class Fence:
     evidence that new starts are blocked (start_control) and that none of its work is in flight (in_flight_exited);
     without both the fence refuses before anything moves."""
 
-    def __init__(self, backups, registry, owner, evidence):
-        self.lock = GlobalDeployLock(backups, registry, owner, allow_legacy=True)
+    def __init__(self, backups, registry, owner, controller, evidence):
+        self.lock = GlobalDeployLock(backups, registry, owner, controller, allow_legacy=True)
         self.registry = registry
         self.evidence = evidence
         self.fds = {}
 
     def __enter__(self):
-        legacy = {n: r for n, r in sorted(self.registry.get('entries', {}).items())
-                  if isinstance(r, dict) and r.get('class') == 'LEGACY_PENDING_RETIREMENT'}
+        validate_registry(self.registry)
+        legacy = {n: r for n, r in sorted(self.registry['entries'].items()) if r['class'] == 'LEGACY_PENDING_RETIREMENT'}
         for name, row in legacy.items():
             if not row.get('lock'):
                 ev = self.evidence.get(name, {})
@@ -263,8 +367,9 @@ class Fence:
         try:
             for name, row in legacy.items():
                 if row.get('lock'):
-                    p = self.lock.backups / row['lock']
-                    fd = _take(p, 'LEGACY_LOCK_BUSY ' + row['lock'])
+                    p = self.lock.backups / plain_name(row['lock'], 'REGISTRY_INVALID lock')
+                    need(inside(self.lock.backups, p).parent == self.lock.backups, 'PATH_ESCAPES ' + row['lock'])
+                    fd = _take(p, 'LEGACY_LOCK_BUSY ' + row['lock'])  # lstat: a symlink is refused, never followed
                     self.fds[p] = (fd, os.fstat(fd).st_ino)
             self.check()
         except BaseException:
@@ -287,27 +392,92 @@ class Fence:
         self.close()
 
 
-def retire_under_fence(fence, record, container, copy_roots, restore_dir):
+def _fail_closed(fence, findings):
+    """Rollback could not prove the original state: leave a NON-terminal record so every later holder refuses."""
+    fence.check()
+    guarded_write(fence.lock, fence.lock.backups / OPERATION,
+                  json.dumps({'owner': fence.lock.owner, 'status': 'ROLLBACK_FAILED', 'findings': findings}).encode(),
+                  record=True)
+    return 'ROLLBACK_FAILED', findings
+
+
+def retire_under_fence(fence, record, container, copy_roots, restore_dir, fault=None):
     """Move one entry into the retirement container inside a held fence, verify, and roll back (rename back) under the
-    same fence when verification fails. Returns (status, findings); status RETIRED or ROLLED_BACK."""
-    src = fixture_only(record['original'])
+    same fence when verification fails or raises. ROLLED_BACK (terminal) is written only when the restored tree equals
+    the pre-move manifest; otherwise ROLLBACK_FAILED (non-terminal) blocks every later holder.
+    `fault` is a fixture-only hook dict for tests ('verify', 'after_rollback')."""
+    fault = fault or {}
+    src = fixture_only(P(record['original']).parent) / P(record['original']).name
     dst = fixture_only(container) / src.name
     fence.check()
     need(diff(record['manifest'], manifest(src)) == [], 'PRE_MOVE_MANIFEST_DRIFT')
     fence.lock.begin()
     fence.check()
     os.rename(src, dst)
-    fence.check()
-    ok, findings = verify_retirement(record, dst, copy_roots=copy_roots, restore_dir=restore_dir)
+    try:
+        fence.check()
+        ok, findings = (fault.get('verify') or verify_retirement)(record, dst, copy_roots=copy_roots,
+                                                                  restore_dir=restore_dir)
+    except Exception as e:
+        ok, findings = False, ['VERIFY_ERROR ' + (e.args[0] if isinstance(e, Refused) else type(e).__name__)]
     if ok:
+        fence.check()
         fence.lock.finish('DONE')
         return 'RETIRED', findings
-    fence.check()
-    os.rename(dst, src)
-    fence.check()
-    back = diff(record['manifest'], manifest(src))
+    try:
+        fence.check()
+        os.rename(dst, src)
+        if fault.get('after_rollback'):
+            fault['after_rollback'](src)
+        fence.check()
+        back = diff(record['manifest'], manifest(src))
+    except Exception as e:
+        return _fail_closed(fence, findings + ['ROLLBACK_ERROR ' + (e.args[0] if isinstance(e, Refused) else type(e).__name__)])
+    if back:
+        return _fail_closed(fence, findings + ['ROLLBACK_' + x for x in back])
     fence.lock.finish('ROLLED_BACK')
-    return 'ROLLED_BACK', findings + ['ROLLBACK_' + x for x in back]
+    return 'ROLLED_BACK', findings
+
+
+def switch_under_fence(fence, target, new_raw, old_sha, fault=None):
+    """Switch-over of one retained entry's executable (design step 4) inside a held fence: check the current bytes,
+    record the operation, replace, verify; on any failure restore the old bytes under the same fence and write
+    ROLLED_BACK only when the old SHA is back, else ROLLBACK_FAILED (non-terminal)."""
+    fault = fault or {}
+    t = fixture_only(P(target).parent) / P(target).name
+    fence.check()
+    need(stat.S_ISREG(os.lstat(t).st_mode), 'SWITCH_TARGET_TYPE')
+    old_raw = t.read_bytes()
+    need(hashlib.sha256(old_raw).hexdigest() == old_sha, 'PRE_SWITCH_DRIFT')
+    fence.lock.begin()
+    findings = []
+    try:
+        fence.check()
+        write_new(t, new_raw)
+        fence.check()
+        ok = (fault.get('verify') or (lambda: sha256(t) == hashlib.sha256(new_raw).hexdigest()))()
+        if not ok:
+            findings.append('SWITCH_VERIFY_FAILED')
+    except Exception as e:
+        ok = False
+        findings.append('SWITCH_ERROR ' + (e.args[0] if isinstance(e, Refused) else type(e).__name__))
+    if ok:
+        fence.check()
+        fence.lock.finish('DONE')
+        return 'SWITCHED', findings
+    try:
+        fence.check()
+        write_new(t, old_raw)
+        if fault.get('after_rollback'):
+            fault['after_rollback'](t)
+        fence.check()
+        restored = sha256(t) == old_sha
+    except Exception as e:
+        return _fail_closed(fence, findings + ['ROLLBACK_ERROR ' + (e.args[0] if isinstance(e, Refused) else type(e).__name__)])
+    if not restored:
+        return _fail_closed(fence, findings + ['ROLLBACK_SHA_MISMATCH'])
+    fence.lock.finish('ROLLED_BACK')
+    return 'ROLLED_BACK', findings
 
 
 # ---------------------------------------------------------------- retirement evidence
@@ -366,13 +536,22 @@ def verify_retirement(record, archive, copy_roots=None, restore_dir=None):
     if stat.S_IMODE(box.st_mode) & 0o077 or box.st_uid != record['container_uid']:
         findings.append('CONTAINER_ACCESSIBLE mode=%o uid=%d' % (stat.S_IMODE(box.st_mode), box.st_uid))
     findings += ['ARCHIVE_' + x for x in diff(record['manifest'], manifest(archive))]
+    # Controller identity comes from the pre-move manifest itself (controller_paths), and must equal the declared SHAs.
     wanted = set(record.get('controllers') or ())
-    if not wanted:
+    paths = record.get('controller_paths') or ()
+    from_manifest = {record['manifest'].get(x, {}).get('sha256') for x in paths}
+    if not wanted or not paths:
         findings.append('CONTROLLER_IDENTITY_MISSING')
+    elif None in from_manifest or from_manifest != wanted:
+        findings.append('CONTROLLER_IDENTITY_MISMATCH')
     if not copy_roots:
         findings.append('COPY_INVENTORY_MISSING')
+    scanned = 0
     for top in copy_roots or ():
         top = fixture_only(top)
+        if top == archive or archive in top.parents:
+            findings.append('COPY_ROOT_IS_ARCHIVE ' + str(top))  # scanning the archive itself proves nothing
+            continue
         if not top.is_dir():
             findings.append('COPY_ROOT_UNREADABLE ' + str(top))
             continue
@@ -390,6 +569,9 @@ def verify_retirement(record, archive, copy_roots=None, restore_dir=None):
                 except OSError:
                     findings.append('COPY_SCAN_UNREADABLE ' + str(p))
         findings += ['COPY_SCAN_UNREADABLE ' + str(getattr(e, 'filename', e)) for e in errors]
+        scanned += 1
+    if copy_roots and not scanned:
+        findings.append('COPY_INVENTORY_NOT_SCANNED')
     if restore_dir is None:
         findings.append('RESTORE_NOT_VERIFIED')
     else:
@@ -464,42 +646,48 @@ def classify(inventory):
 
 def job(a):
     # Every path is checked before the first read or write of any of them.
-    log = fixture_only(a.log)
+    log = fixture_only(P(a.log).parent) / P(a.log).name
     registry_path = fixture_only(a.registry)
     backups = fixture_only(a.backups)
-    ready = fixture_only(a.ready) if a.ready else None
-    def mark(event):
-        with open(log, 'a') as f:
-            f.write(json.dumps({'job': a.name, 'event': event, 't': time.monotonic_ns()}) + '\n')
+    controller = fixture_only(a.controller) if a.controller else None
+    ready = fixture_only(P(a.ready).parent) / P(a.ready).name if a.ready else None
+    name = plain_name(a.name, 'PATH_NAME')
+    event = lambda e: (json.dumps({'job': name, 'event': e, 't': time.monotonic_ns()}) + '\n').encode()
     if a.mode == 'legacy':
-        holder = legacy_attempt_lock(backups, a.name)
-        lock = None
-    else:
-        lock = holder = GlobalDeployLock(backups, load_registry(registry_path), a.name).__enter__()
+        # Model of the legacy defect: its own per-attempt lock only, unguarded writes (still fixture/backups bounded).
+        holder = legacy_attempt_lock(backups, name)
+        try:
+            entry = inside(backups, backups / name)
+            entry.mkdir(exist_ok=True)
+            harness_write(log, event('first_write'), append=True)
+            write_new(entry / 'state.json', b'{"status":"INSTALLING"}')
+            if ready:
+                harness_write(ready, b'held')
+            time.sleep(a.hold)
+            write_new(entry / 'state.json', b'{"status":"DONE"}')
+            harness_write(log, event('last_write'), append=True)
+        finally:
+            holder.close()
+        return
+    lock = GlobalDeployLock(backups, load_registry(registry_path), name, controller).__enter__()
     try:
-        state = backups / a.name / 'state.json'
-        if lock:
-            lock.begin()  # first write: the host operation record
-            if a.crash == 'started':
-                os.kill(os.getpid(), 9)
-            guarded_mkdir(lock, state.parent)
-            write = lambda p, raw: guarded_write(lock, p, raw)
-        else:
-            state.parent.mkdir(exist_ok=True)
-            write = lambda p, raw: p.write_bytes(raw)
-        mark('first_write')
-        write(state, b'{"status":"INSTALLING"}')
+        lock.begin()  # first write: the host operation record
+        if a.crash == 'started':
+            os.kill(os.getpid(), 9)
+        guarded_aux(lock, log, event('first_write'), append=True)
+        guarded_mkdir(lock, backups / name)
+        state = backups / name / 'state.json'
+        guarded_write(lock, state, b'{"status":"INSTALLING"}')
         if ready:
-            ready.write_text('held')
+            guarded_aux(lock, ready, b'held')
         time.sleep(a.hold)
         if a.crash == 'installing':
             os.kill(os.getpid(), 9)
-        write(state, b'{"status":"DONE"}')
-        if lock:
-            lock.finish('DONE')
-        mark('last_write')
+        guarded_write(lock, state, b'{"status":"DONE"}')
+        guarded_aux(lock, log, event('last_write'), append=True)
+        lock.finish('DONE')  # last write: terminal operation record, then release
     finally:
-        holder.close()
+        lock.close()
 
 
 def main(argv=None):
@@ -507,6 +695,7 @@ def main(argv=None):
     p.add_argument('action', choices=['job'])
     for k in ('backups', 'registry', 'name', 'log'):
         p.add_argument('--' + k, required=True)
+    p.add_argument('--controller')
     p.add_argument('--mode', choices=['global', 'legacy'], default='global')
     p.add_argument('--hold', type=float, default=0.0)
     p.add_argument('--ready')

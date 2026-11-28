@@ -70,21 +70,39 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 規則：
 - deploy-backups 裡沒登錄的名稱，一律拒絕（`UNKNOWN_ENTRY`，`test_06`）。
 - 呼叫者本身也要是登錄內的 `RETAINED_GLOBAL_LOCK`。沒登錄、或屬其他類別的呼叫者，在取鎖前就拒絕（`CALLER_NOT_RETAINED`，`test_20`）。
-- 登錄要有 owner 的唯讀回執，宣告「已涵蓋全部入口」，才算封閉。登錄檔若沒有這份宣告，在取鎖前拒絕（`ENTRY_SET_NOT_CLOSED`，`test_20`）；classifier 同樣判定（`test_15`）。
+- 登錄要有 owner 的唯讀回執，宣告「已涵蓋全部入口」，才算封閉。回執只認本份登錄：回執記下登錄內容的 SHA256（`registry_sha256`，以排序後的 JSON 計算）。登錄在回執之後被改過，報 `ATTESTATION_MISMATCH`。以下情況都在取鎖前拒絕（`test_20`、`test_37`）；classifier 同樣判定（`test_15`）：
+  - 沒有回執，或回執讀不到（`ENTRY_SET_NOT_CLOSED`、`ATTESTATION_UNREADABLE`）
+  - 回執沒宣告封閉（`ENTRY_SET_NOT_CLOSED`）
+- 保留入口在登錄裡要記下自己的 `controller_sha256`。呼叫者取鎖時，要拿自己的執行檔來比 SHA。以下情況都在取鎖前拒絕（`test_37`）：
+  - 沒登錄 SHA，或沒提供執行檔（`CALLER_IDENTITY_MISSING`）
+  - SHA 不符（`CALLER_IDENTITY_MISMATCH`）
+- 登錄名稱與舊鎖名稱只接受單層的一般名稱，不能含 `/`、不能以 `.` 開頭（`REGISTRY_INVALID`，`test_35`）。
 
 ### 3.2 全域部署鎖契約
 
-參考實作：`deploy/legacy-exclusion/exclusion_model.py` 的 `GlobalDeployLock`。模型讀寫的每一條路徑，都要在開始任何讀寫前通過 fixture 邊界，路徑上沒有 `.jp106-fixture` 就拒絕。涵蓋 backups、登錄檔、log、ready 檔、封存、副本根目錄、還原目錄、舊鎖與 manifest（`test_11`、`test_19`）。
+參考實作：`deploy/legacy-exclusion/exclusion_model.py` 的 `GlobalDeployLock`。
+
+fixture 邊界分兩層：
+- **直接傳入的路徑**：backups、登錄檔、回執、控制器、log、ready 檔、封存、副本根目錄、還原目錄、manifest，都要在開始任何讀寫前通過 fixture 邊界，路徑上沒有 `.jp106-fixture` 就拒絕（`test_11`、`test_19`、`test_36`）。
+- **衍生的路徑**：由登錄或 backups 推出的路徑，包括入口目錄、`state.json`、操作紀錄、暫存檔、舊鎖。這些必須是 backups 內的單層名稱，而且解析後仍落在 backups 內，否則報 `PATH_ESCAPES`。讀取目標必須是一般檔：symlink 不跟隨，直接拒絕（`test_32`、`test_33`、`test_35`）。
+- 暫存檔一律以 `O_CREAT|O_EXCL|O_NOFOLLOW` 建立。已有同名檔或 link 時拒絕（`TMP_EXISTS`，`test_34`）。log 與 ready 檔用 `O_NOFOLLOW` 寫入，最後一層是 link 就拒絕（`HARNESS_PATH`，`test_44`）。
 
 1. **固定路徑，事先佈建。** 鎖檔是一般檔，nlink 1，由佈建一次建立。各入口只用 `O_RDONLY|O_NOFOLLOW` 開啟，不建立、不寫、不 chmod、不 unlink。鎖不存在、是目錄、是 symlink、有 hardlink 或讀不到，都在寫入前拒絕，而且不會順手建立鎖檔（`test_05`）。
 2. **`flock(LOCK_EX|LOCK_NB)`。** 鎖忙就拒絕（`LOCK_BUSY`），不排隊後自行繼續（`test_03`）。
-3. **取鎖後與每次寫入前，核實仍持有鎖。** 檢查三件事：
+3. **取鎖後與每次寫入前，核實鎖由自己的 fd 持有。** 依序檢查四件事：
    - 自己的 fd 仍開著，且指向同一個 inode
    - 路徑仍指向那個 inode（一般檔、nlink 1）
-   - 另開一個 open file description 對同一路徑取 `LOCK_NB` 必須失敗
+   - 另開一個 open file description 取 `LOCK_NB` 必須失敗，表示有人持有
+   - 在自己的 description 上再取一次 `LOCK_EX|LOCK_NB` 必須成功。若持有者是別的 description，這一步會失敗，表示鎖不是自己的
 
-   只核 inode 不夠：鎖已遺失（`LOCK_NOT_HELD free`）或 fd 已關（`LOCK_NOT_HELD closed`）時，都在寫入前停下（`test_22`）。鎖檔被換掉（例如誤清後重建）就報 `LOCK_REPLACED`（`test_09`）。
-4. **先記錄操作，才開始工作。** 持鎖者的第一筆寫入，是主機層的操作紀錄 `.jcv-deploy-operation.json`（`STARTED`）。最後一筆寫入是它的終態。紀錄寫入前，任何建目錄或寫檔都拒絕（`OPERATION_NOT_RECORDED`，`test_23`）。
+   以下情況都在寫入前停下：
+   - 鎖已遺失（`LOCK_NOT_HELD free`，`test_22`）
+   - fd 已關（`LOCK_NOT_HELD closed`，`test_22`）
+   - 鎖被別人拿走（`LOCK_NOT_HELD other`，`test_38`）
+   - 鎖檔被換掉，例如誤清後重建（`LOCK_REPLACED`，`test_09`）
+
+   殘餘限制：flock 沒有查詢持有者的介面。若在第三步與第四步之間，別人剛好釋放鎖，第四步會把鎖重新拿回。這種「曾經遺失又拿回」的情況，只靠檢查偵測不到。所以契約另外規定：持鎖者在 close 前絕不 `LOCK_UN`，fd 也不交給別人。
+4. **先記錄操作，才開始工作。** 持鎖者的第一筆寫入，是主機層的操作紀錄 `.jcv-deploy-operation.json`（`STARTED`）。最後一筆寫入是它的終態，寫完才釋放鎖。fixture 的 log 與 ready 檔也走同一套守衛：仍持有鎖，而且已寫過紀錄。紀錄寫入前，任何建目錄或寫檔都拒絕（`OPERATION_NOT_RECORDED`，`test_23`、`test_39`）。`test_39` 逐一記下寫入順序：第一筆是 `STARTED`，最後一筆是 `DONE`，中間的 log、建目錄、state、ready 與最後一筆 log，都在這兩筆之間。
 5. **讀任何 state 前，先核前提**：
    - 登錄涵蓋 deploy-backups 的全部名稱
    - `RETIRED` 的項目已不在原位
@@ -111,6 +129,7 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
    - 原路徑已不存在
    - 封存內容與搬動前的 manifest 逐項相同
    - owner 提供的副本位置清單（例如 `deploy-staging/`）中，沒有任何與已知控制器同 SHA 的一般檔。不看執行位元，因為 `python3 controller.py` 不需要執行位元也能跑
+   - 控制器身分從搬動前的 manifest 取得：用 `controller_paths` 指到 manifest 裡的檔案，其 SHA 必須與宣告的控制器 SHA 完全相同（否則 `CONTROLLER_IDENTITY_MISMATCH`，`test_40`）
    - 還原到空的 fixture 目錄後，manifest 相同
 
    結果見 `test_12`～`test_14`。以下任一情況都不算通過，維持未驗：
@@ -118,8 +137,9 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
    - 沒做還原（`RESTORE_NOT_VERIFIED`）
    - 沒有控制器 SHA（`CONTROLLER_IDENTITY_MISSING`）
    - 副本位置讀不到（`COPY_ROOT_UNREADABLE`、`COPY_SCAN_UNREADABLE`）
+   - 副本位置就是封存本身或在封存之內（`COPY_ROOT_IS_ARCHIVE`）；清單裡沒有任何實際掃到的位置（`COPY_INVENTORY_NOT_SCANNED`）
 
-   見 `test_13`、`test_26`。
+   見 `test_13`、`test_26`、`test_40`。
 5. 操作授權由 owner 撤除，並有回執。現行服務若依賴原件（例如 SAT staging），不得退役（`CURRENT_SERVICE_DEPENDS`，`test_17`）。
 
 ### 3.4 與 #196 的關係（不改 #196）
@@ -145,16 +165,16 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 
 | 項目 | 離線（本票，fixture） | 實機（另案，需核准） |
 |---|---|---|
-| 模型 I/O 都受 fixture 邊界限制 | `test_11`、`19` PASS | — |
-| 只接受登錄內、且入口集合已封閉的保留呼叫者 | `test_20`、`21` PASS | 登錄由 owner 回執封閉 |
-| 寫入前核實仍持有鎖；操作紀錄先於工作寫入 | `test_22`、`23` PASS | — |
+| 模型 I/O 都受 fixture 邊界限制；衍生路徑不得逃出 backups、不跟隨 link | `test_11`、`19`、`32`～`36`、`44` PASS | — |
+| 只接受登錄內、且入口集合已封閉的保留呼叫者；回執綁定本份登錄，呼叫者 SHA 相符 | `test_20`、`21`、`37` PASS | 登錄由 owner 回執封閉 |
+| 寫入前核實鎖由自己持有；操作紀錄是第一筆與最後一筆寫入 | `test_22`、`23`、`38`、`39` PASS | — |
 | 兩個正常工作不重疊 | `test_03` PASS | 只在核准的窗口內，用無寫入的探針核鎖忙。不在正式機跑雙寫 |
 | 鎖忙、鎖不可用、未知入口都在寫入前拒絕 | `test_03`、`05`、`06` PASS | preflight 唯讀列出登錄差異 |
 | 持鎖中斷後，未收尾就不放行 | `test_07`、`08`、`24`、`25` PASS | 讀回各保留入口的 state 終態 |
 | 不提前釋放 | `test_04` PASS | — |
 | 鎖被換掉後停下 | `test_09` PASS | 讀回鎖檔 inode，與佈建紀錄比對 |
-| 退役的保全與還原；缺證時維持未驗 | `test_12`～`14`、`26` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
-| 封存、切換、回退都在 fence 內進行 | `test_27`～`31` PASS | 每批的 fence 由具權限的 owner 持有 |
+| 退役的保全與還原；缺證或只掃封存時維持未驗 | `test_12`～`14`、`26`、`40` PASS | 每批讀回原路徑、容器、manifest 與還原對照 |
+| 封存、切換、回退都在 fence 內進行；回退沒證回原狀就不寫終態 | `test_27`～`31`、`41`～`43` PASS | 每批的 fence 由具權限的 owner 持有 |
 | 舊入口不受新版約束（缺口重現） | `test_01`、`02` PASS | — |
 | 證據分類 | `test_15`～`18` PASS。以 09:14 回執為輸入，判 NO-GO，共 20 項加集合未封閉 | 補件回來後重跑 classifier |
 
@@ -164,7 +184,7 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 
 **fence（封存、切換、回退共用的前提）**
 
-參考實作：`Fence`、`retire_under_fence`。從封存開始、經切換，到任何回退結束，全程都在同一個 fence 內，中間不釋放：
+參考實作：`Fence`、`retire_under_fence`、`switch_under_fence`。從封存開始、經切換，到任何回退結束，全程都在同一個 fence 內，中間不釋放：
 
 - 持有全域鎖。
 - 持有每個仍在原位、鎖契約已知的舊入口鎖：甲系的 `<attempt>.command.lock`，以及乙系的 `.controller-lock`。鎖檔只用唯讀方式開啟，不建立、不寫入。乙系鎖屬 root，fence 由具權限的 owner 持有，不在使用者權限的控制器裡持有。
@@ -174,7 +194,11 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
   - 新啟動已受控，例如操作授權暫停
   - 在途工作已退出（`in_flight_exited`）
 - 每次搬動前、搬動後與回退前後，都核實 fence 仍持有全部鎖。
-- 進入 fence 後，先核搬動前的 manifest 沒有漂移，再寫操作紀錄。核對失敗時，在同一個 fence 內 rename 回原位，並讀回 manifest（`ROLLED_BACK`，`test_29`）。中途中斷時，未收尾的操作紀錄會擋下之後所有持鎖者，包括下一個 fence（`test_31`）。
+- 進入 fence 後，先核搬動前的 manifest 沒有漂移，再寫操作紀錄。核對失敗時，在同一個 fence 內 rename 回原位，並讀回 manifest（`ROLLED_BACK`，`test_29`）。
+  - 核對過程拋錯，也一樣回退（`VERIFY_ERROR`，`test_41`）。
+  - 回退後若與搬動前的 manifest 不符，或回退本身失敗，不寫 `ROLLED_BACK`，改寫非終態的 `ROLLBACK_FAILED`。之後所有持鎖者，包括下一個 fence，都會被擋下，等 owner 裁定（`test_42`）。
+  - 中途中斷時，未收尾的操作紀錄同樣擋下之後所有持鎖者（`test_31`）。
+- 切換（步驟 4）同樣在 fence 內進行。流程是：先核目前的 SHA（不符就報 `PRE_SWITCH_DRIFT`，不寫紀錄）、寫紀錄、替換、核對。核對失敗或拋錯時，在同一個 fence 內寫回舊位元組。SHA 確認回到舊值，才寫 `ROLLED_BACK`；否則寫 `ROLLBACK_FAILED`。切換期間，舊入口與保留入口都起不來（`test_43`）。
 
 **步驟**
 
@@ -211,11 +235,18 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：31 項 PASS（macOS，Python 3.14，連跑 3 次）。Linux 結果見 PR。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：44 項 PASS（macOS，Python 3.14，連跑 3 次）。Linux 結果見 PR。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
   - 持鎖與操作紀錄：§3.2 第 3～5 項，`test_22`～`25`、`07`
   - 退役缺證維持未驗：§3.3 第 4 項，`test_13`、`14`、`26`
   - fence：§6，`test_27`～`31`
+- 第 2 輪退修（`82c14435`，1 blocker、4 major）的對應：
+  - 衍生路徑邊界：§3.2 開頭，`test_32`～`36`、`44`
+  - 回執綁定登錄、呼叫者 SHA：§3.1，`test_37`
+  - 由自己的 fd 持鎖、寫入順序：§3.2 第 3、4 項，`test_38`、`39`
+  - 副本掃描與控制器身分：§3.3 第 4 項，`test_40`
+  - 切換與回退：§6 fence，`test_41`～`43`
+- 10:44 的唯讀補件（`prod-requests/done-jcv-podcast-jp106-legacy-entry-readonly.md`）本輪沒有併入 §1 表格，因為不在窄修範圍。12:44 補件尚未收到。入口全集仍未驗。
 - 沒驗的：任何正式機行為、SAT 與 codex 原碼（不在 Git）、#196 最新 head 的行為（只讀 `4eedd5ee`）、root 權限下的容器實效（fixture 用同一 uid 模擬 `container_uid`）。
