@@ -201,6 +201,18 @@
 - **其他同步或寫入失敗**：`RECOVERED` fsync、syncfs、`REFENCED` 寫入失敗，延續上輪的驗收。
 - **掛載點邊界**：受封目錄是 tmpfs 掛載根時（sudo，限隔離 VM），`recover` 回 `RECOVER_SYNC_FAILED`／`SYNC_SCOPE_NOT_PROVEN`，封鎖保持在原位。
 
+### #199 第 11 輪（只動 `recover`）
+
+1. **重播的起點改成最近一次確認過的整批狀態。** `op_state` 以最後一筆已提交的結案作為基準：`RECOVERED`／`UNFENCE_FAILED` 代表全部已封的 id 都還持有，`UNFENCED` 代表全部釋放。只重播基準之後的紀錄行；被確認結案取代的舊 `RESTORED` 不會再生效。
+   - 演練情境：補封時，某個 id 的 `REFENCED` 沒寫進去，但 `RECOVERED` 成功結案；之後下一次 `UNFENCE_START` 讓操作重新開啟，該 id 仍判為「受封」。
+2. **`RECOVER_START` 加入開啟事件。** 回復一開始，操作就轉為開啟；在已提交的 `RECOVERED` 出現之前，`apply` 與 `unfence` 都會拒絕。
+   - 演練情境：從 `APPLIED` 開始回復，寫完 `RECOVER_START` 就中斷。此時 `apply` 回 `OPEN_OPERATION_PRESENT`，`unfence` 回 `OPEN_RUN_RECOVER_FIRST`；由新程序確認回復完成後，下一筆 `apply` 才會成功。
+   - `RECOVER_START` 寫不進去時，權限位元仍照樣先補回。之後重播仍是 `APPLIED`，也就是「全部受封」，與現場狀態一致。
+3. **同步改由描述元本身決定。** 先以 `O_PATH` 開啟受封 inode，核對它就是紀錄中的那一個 inode；被 syncfs 的上層目錄描述元，也要回報相同的 `st_dev`，否則判 `SYNC_SCOPE_NOT_PROVEN`。journal 目錄同樣用描述元做 syncfs。
+   - 補封前若無法取得可讀描述元，仍先補封，同步則記為失敗，不再在 chmod 之前中止。
+   - syncfs 改走模組層 `_syncfs`，演練改從這裡注入故障。
+4. **同一 fixture 的正常路徑。** `APPLIED` → `recover`（`RECOVER_START` 開啟，確認後的 `RECOVERED`＋`COMMIT` 結案）→ 下一筆 `apply` 成功。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。

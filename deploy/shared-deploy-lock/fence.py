@@ -364,7 +364,9 @@ def signals_deferred():
         signal.pthread_sigmask(signal.SIG_SETMASK, previous)
 
 
-OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_UNCONTAINED')
+# RECOVER_START opens too (JP-107 r11): from the moment a recovery starts, nothing may rely on the operation's
+# earlier state until that recovery is confirmed (a committed RECOVERED).
+OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_START', 'RECOVER_UNCONTAINED')
 # A refusal changes nothing, so it neither opens nor closes; RECOVERED is only written when every fence is back
 # and the full readback passed.
 CLOSE_EVENTS = ('UNFENCED', 'UNFENCE_FAILED', 'RECOVERED')
@@ -426,29 +428,49 @@ def last_closure(rows):
 
 
 def op_state(rows):
-    """JP-107 r10: the one current state of an operation, used by every command and by replay alike.
+    """JP-107 r10/r11: the one current state of an operation, used by every command and by replay alike.
+
+    Baseline: the most recent confirmed whole-batch state -- the last committed closure (RECOVERED / UNFENCE_FAILED:
+    every FENCED id held; UNFENCED: nothing held) -- or the start of the journal if there is none.  Only the lines
+    AFTER the baseline are replayed per id, so a line that a confirmed closure superseded (an old RESTORED, say) can
+    never come back into effect.
+
     lifecycle, from the last lifecycle line in order (closing lines only when committed):
       APPLIED        -- no unfence/recover lifecycle yet: every FENCED id is held (expected 0000);
-      OPEN           -- an unfence started / a recovery is uncontained: per-id from the lines (FENCED/REFENCED on,
-                        RESTORED off, LIFT_INTENT unknown);
-      FENCED_CLOSED  -- committed RECOVERED or UNFENCE_FAILED: every FENCED id is held again, whatever RESTORED lines
-                        came before (the closure asserts all fences back);
-      RELEASED       -- committed UNFENCED (and nothing after): the operation holds nothing.
-    `held` are the ids whose expected bits are 0000 now; `unknown` ids may be either (OPEN only)."""
+      OPEN           -- an unfence or a recovery started and is not confirmed: per id from the baseline plus the later
+                        lines (FENCED/REFENCED on, RESTORED off, LIFT_INTENT unknown);
+      FENCED_CLOSED  -- committed RECOVERED or UNFENCE_FAILED: every FENCED id held;
+      RELEASED       -- committed UNFENCED: the operation holds nothing.
+    `held` are the ids expected 0000 now; `unknown` may be either (OPEN only)."""
     fenced = {r['id'] for r in rows if r['event'] == 'FENCED'}
-    state, ambiguous, maybe = replay(rows)
+    ambiguous = replay(rows)[1]
     closing = {r['_hash'] for r in committed(rows)}
-    life, closure = 'APPLIED', None
-    for r in rows:
+    life, closure, base_at, base_held = 'APPLIED', None, None, None
+    for n, r in enumerate(rows):
         if r['event'] in OPEN_EVENTS:
             life, closure = 'OPEN', None
         elif r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
             life, closure = ('RELEASED' if r['event'] == 'UNFENCED' else 'FENCED_CLOSED'), r['event']
+            base_at, base_held = n, (set() if r['event'] == 'UNFENCED' else set(fenced))
     if life == 'RELEASED':
         held, unknown = set(), set()
     elif life == 'OPEN':
-        held = {i for i in fenced if state.get(i) and i not in maybe}
-        unknown = set(maybe)
+        if base_at is None:
+            state, _amb, maybe = replay(rows)
+            held, unknown = {i for i in fenced if state.get(i)} - set(maybe), set(maybe)
+        else:
+            held, unknown = set(base_held), set()
+            for r in rows[base_at + 1:]:
+                e = r['event']
+                if e in ('FENCED', 'REFENCED'):
+                    held.add(r['id'])
+                    unknown.discard(r['id'])
+                elif e == 'LIFT_INTENT':
+                    unknown.add(r['id'])
+                elif e == 'RESTORED':
+                    held.discard(r['id'])
+                    unknown.discard(r['id'])
+            held -= unknown
     else:
         held, unknown = set(fenced), set()
     return {'lifecycle': life, 'closure': closure, 'fenced': fenced, 'held': held - ambiguous, 'unknown': unknown,
@@ -674,20 +696,28 @@ def refence(j, ids, intents):
                 need((st.st_dev, st.st_ino) == (r['dev'], r['ino']), 'IDENTITY_CHANGED')
                 if octal(st.st_mode) != '0000':
                     # The bits are about to change on this very inode: a readable handle of the same inode, opened
-                    # before the change, lets the change itself be fsync'ed exactly (JP-107 r10).
-                    rfd = os.open(f'/proc/self/fd/{fd}', os.O_RDONLY | os.O_DIRECTORY)
+                    # before the change, lets the change itself be fsync'ed exactly (JP-107 r10).  If no readable
+                    # handle can be had, the fence is still put back first (bits first) and the sync counts as failed.
                     try:
-                        need((os.fstat(rfd).st_dev, os.fstat(rfd).st_ino) == (st.st_dev, st.st_ino), 'IDENTITY_CHANGED')
+                        rfd = os.open(f'/proc/self/fd/{fd}', os.O_RDONLY | os.O_DIRECTORY)
+                    except OSError as error:
+                        rfd, sync_error = None, error.errno
+                    if rfd is not None and (os.fstat(rfd).st_dev, os.fstat(rfd).st_ino) != (st.st_dev, st.st_ino):
+                        os.close(rfd)
+                        rfd, sync_error = None, 'READABLE_FD_IDENTITY'
+                    try:
                         chmod_fd(fd, 0)
                         changed = True
-                        try:
-                            os.fsync(rfd)
-                            synced = True
-                        except OSError as error:
-                            synced = False
-                            sync_error = error.errno
+                        synced = False
+                        if rfd is not None:
+                            try:
+                                os.fsync(rfd)
+                                synced = True
+                            except OSError as error:
+                                sync_error = error.errno
                     finally:
-                        os.close(rfd)
+                        if rfd is not None:
+                            os.close(rfd)
                 need(octal(os.fstat(fd).st_mode) == '0000', 'REFENCE_READBACK')
             finally:
                 os.close(fd)
@@ -720,29 +750,11 @@ def live_identity(snapshot, intents, owned_ids, lifted_ok=()):
         need(got == want or (x['id'] not in intent_ids and got == x['mode']), 'LIVE_MODE_UNEXPECTED', id=x['id'], want=want, got=got)
 
 
-def syncfs_paths(paths):
-    """Flush the filesystems holding paths (journal dir and the parents of the fenced dirs): syncfs(2) persists the
-    journal lines, directory entries and the inode mode changes, and reports writeback errors (Linux >= 5.8).
-    Returns the failures; any failure means the recovery is not confirmed."""
+def _syncfs(fd):
+    """syncfs(2) on an opened descriptor; returns 0 or the errno.  (Linux >= 5.8 reports writeback errors.)"""
     import ctypes
     libc = ctypes.CDLL(None, use_errno=True)
-    done, failures = set(), []
-    for p in paths:
-        try:
-            st = os.stat(p)
-            if st.st_dev in done:
-                continue
-            fd = os.open(p, os.O_RDONLY | os.O_DIRECTORY)
-            try:
-                if libc.syncfs(fd) != 0:
-                    failures.append({'path': p, 'errno': ctypes.get_errno()})
-                else:
-                    done.add(st.st_dev)
-            finally:
-                os.close(fd)
-        except OSError as error:
-            failures.append({'path': p, 'errno': error.errno})
-    return failures
+    return 0 if libc.syncfs(fd) == 0 else (ctypes.get_errno() or -1)
 
 
 def sync_bound(j, rows, back=()):
@@ -756,19 +768,56 @@ def sync_bound(j, rows, back=()):
     failures = [{'id': x['id'], 'reason': 'INODE_FSYNC_FAILED', 'errno': x.get('fsync_errno')}
                 for x in back if x.get('changed') and x.get('inode_fsync') is not True]
     intents = {r['id']: r for r in rows if r['event'] == 'FENCE_INTENT'}
-    paths = [j.dir]
+    synced = set()  # st_dev of filesystems whose syncfs, on an opened descriptor, returned 0 in this call
+
+    def syncfs_fd(fd):
+        dev = os.fstat(fd).st_dev
+        if dev in synced:
+            return None
+        err = _syncfs(fd)
+        if err:
+            return err
+        synced.add(dev)
+        return None
+
+    # the journal's filesystem, through an opened descriptor of the journal directory
+    try:
+        jfd = os.open(j.dir, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            err = syncfs_fd(jfd)
+            if err:
+                failures.append({'id': None, 'reason': 'JOURNAL_SYNCFS_FAILED', 'errno': err})
+        finally:
+            os.close(jfd)
+    except OSError as error:
+        failures.append({'id': None, 'reason': 'JOURNAL_SYNCFS_FAILED', 'errno': error.errno})
+    # Every fenced inode: the descriptors themselves decide.  The target is opened (O_PATH, no follow) and must be
+    # the recorded inode; the descriptor that is synced (its parent, opened O_RDONLY) must report the SAME st_dev as
+    # the target descriptor, else the sync does not cover it (SYNC_SCOPE_NOT_PROVEN).  No path-level stat decides.
     for ident in sorted(op_state(rows)['fenced']):
         r = intents[ident]
         try:
-            dev = os.lstat(r['dir']).st_dev
-            parent = os.path.dirname(r['dir'])
-            if os.stat(parent).st_dev != dev:
-                failures.append({'id': ident, 'reason': 'SYNC_SCOPE_NOT_PROVEN', 'detail': 'fenced dir is on another filesystem than its parent'})
-                continue
-            paths.append(parent)
+            tfd = os.open(r['dir'], os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                tst = os.fstat(tfd)
+                if (tst.st_dev, tst.st_ino) != (r['dev'], r['ino']):
+                    failures.append({'id': ident, 'reason': 'SYNC_TARGET_IDENTITY'})
+                    continue
+                pfd = os.open(os.path.dirname(r['dir']), os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    if os.fstat(pfd).st_dev != tst.st_dev:
+                        failures.append({'id': ident, 'reason': 'SYNC_SCOPE_NOT_PROVEN',
+                                         'detail': 'the synced descriptor is on another filesystem than the fenced inode'})
+                        continue
+                    err = syncfs_fd(pfd)
+                    if err:
+                        failures.append({'id': ident, 'reason': 'SYNCFS_FAILED', 'errno': err})
+                finally:
+                    os.close(pfd)
+            finally:
+                os.close(tfd)
         except OSError as error:
             failures.append({'id': ident, 'reason': 'SYNC_UNREADABLE', 'errno': error.errno})
-    failures += syncfs_paths(sorted(set(paths)))
     return failures
 
 

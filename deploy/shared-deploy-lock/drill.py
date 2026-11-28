@@ -174,9 +174,18 @@ def fsync(fd):
     return real_fsync(fd)
 os.fsync = fsync
 if kind == 'recover-syncfs-fail':
-    fence.syncfs_paths = lambda paths: [{'path': paths[0], 'errno': 5, 'injected': True}]
+    fence._syncfs = lambda fd: 5  # syncfs(2) reports EIO (the filesystem was not synced)
 def append(self, **row):
     calls['event'] = row.get('event')
+    # abrupt ends right after a given line is durably written (as SIGKILL would)
+    stop_after = {'recover-interrupt-after-start': 'RECOVER_START', 'interrupt-after-restored': 'RESTORED',
+                  'interrupt-at-unfence-start': 'UNFENCE_START'}.get(kind)
+    if stop_after and row.get('event') == stop_after:
+        real_append(self, **row)
+        os._exit(9)
+    # only the REFENCED line of codex46 cannot be written; the closure afterwards succeeds
+    if kind == 'recover-refenced-one-write-fail' and row.get('event') == 'REFENCED' and row.get('id') == 'codex46-2931452a':
+        raise OSError(28, 'No space left on device (injected)')
     if kind == 'recover-refenced-write-fail' and row.get('event') in ('REFENCED', 'RECOVERED', 'RECOVER_START'):
         raise OSError(28, 'No space left on device (injected)')
     # the journal cannot persist the outcome line of the first lift
@@ -211,7 +220,8 @@ def append(self, **row):
     return real_append(self, **row)
 with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
     recover_kinds = ('recover-readback', 'recover-commit-fail', 'recover-commit-visible', 'recover-fsync-fail-commit',
-                     'recover-fsync-fail-closure', 'recover-syncfs-fail', 'recover-refenced-write-fail', 'recover-inode-fsync-fail')
+                     'recover-fsync-fail-closure', 'recover-syncfs-fail', 'recover-refenced-write-fail', 'recover-inode-fsync-fail',
+                     'recover-interrupt-after-start', 'recover-refenced-one-write-fail')
     out = fence.cmd_recover(reg, args) if kind in recover_kinds else fence.cmd_unfence(reg, args)
 print(json.dumps(out, default=str))
 '''
@@ -384,9 +394,11 @@ class Fixture:
         ops += [['apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5'],
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
         faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff', 'op-rrf', 'op-rb2', 'op-und', 'op-rcf', 'op-cvu', 'op-rcv', 'op-iac', 'op-tor',
-                  'op-fsc', 'op-fsl', 'op-sfs', 'op-rwf', 'op-drf', 'op-ifs')
+                  'op-fsc', 'op-fsl', 'op-sfs', 'op-rwf', 'op-drf', 'op-ifs', 'op-nr', 'op-ri', 'op-bl')
         ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
         ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open']]  # must be refused while an operation is open
+        ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', o] for o in ('op-nx', 'op-nx2')]
+        ops += [[c_, '--state-dir', S, '--operation-id', o] for c_ in ('recover', 'unfence') for o in ('op-nx', 'op-nx2')]
         for cmd in ('recover', 'unfence'):
             ops += [[cmd, '--state-dir', S, '--operation-id', o] for o in ('op-b1', 'op-b2', 'op-b3', 'op-fail', 'op-pre') + faults]
         reg = {
@@ -419,7 +431,9 @@ class Fixture:
                                   ['interrupt', 'op-fsl', S], ['recover-fsync-fail-closure', 'op-fsl', S],
                                   ['interrupt', 'op-sfs', S], ['recover-syncfs-fail', 'op-sfs', S],
                                   ['interrupt', 'op-rwf', S], ['recover-refenced-write-fail', 'op-rwf', S],
-                                  ['interrupt', 'op-drf', S], ['interrupt', 'op-ifs', S], ['recover-inode-fsync-fail', 'op-ifs', S]]},
+                                  ['interrupt', 'op-drf', S], ['interrupt', 'op-ifs', S], ['recover-inode-fsync-fail', 'op-ifs', S],
+                                  ['recover-interrupt-after-start', 'op-ri', S], ['interrupt-after-restored', 'op-bl', S],
+                                  ['recover-refenced-one-write-fail', 'op-bl', S], ['interrupt-at-unfence-start', 'op-bl', S]]},
                 # the sealed v9 controller (via the sealed test driver: synthetic systemd, real lock/anchor/process checks)
                 {'id': CONTROLLER_ENTRY, 'argv': [PY, '-B', str(self.driver)], 'cwd': str(self.package),
                  'files': [spec(self.driver)], 'dependencies': deps, 'allowed_args': [[str(self.state_file), 'preflight']]},
@@ -955,6 +969,53 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             ok, detail = new_process_recovers('op-drf')
             chk(pre and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and v['open_operations'] == ['op-drf'] and v['status'] == 'VERIFY_FAILED'
                 and again['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT' and ok, 'recovered_closure_needs_live_state', result=detail)
+        with phase('from_applied_recover_confirmed_then_next_operation'):
+            # Normal path on the same fixture: APPLIED -> recover (RECOVER_START opens, confirmed RECOVERED closes)
+            # -> the next operation proceeds.
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-nr')
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-nr')
+            ev = journal_events(fx, 'op-nr')
+            nx = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-nx')
+            v = verify_cli('--state-dir', S)
+            chk(applied(r) and rc['rc'] == 0 and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and 'RECOVER_START' in ev
+                and ev[-2:] == ['RECOVERED', 'COMMIT'] and applied(nx) and v['status'] == 'VERIFIED' and both_fenced(),
+                'applied_recover_confirmed_next_apply_proceeds', events=ev)
+            u1 = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-nx')
+            u2 = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-nr')
+            chk(u1['rc'] == 0 and u2['rc'] == 0, 'applied_recover_then_unfence_both')
+        with phase('from_applied_recover_interrupted_blocks_until_confirmed'):
+            # APPLIED -> recover killed right after RECOVER_START: the operation is open; nothing relies on it
+            # (apply and unfence refuse) until a new process confirms the recovery; then the next operation proceeds.
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-ri')
+            f = fx.wrapper('drill-fence-fault', 'recover-interrupt-after-start', 'op-ri', S)
+            v = verify_cli('--state-dir', S)
+            a = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open')
+            u = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-ri')
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-ri')
+            nx = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-nx2')
+            chk(applied(r) and f['rc'] == 9 and v['open_operations'] == ['op-ri'] and a['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT'
+                and u['stdout'][0].get('code') == 'OPEN_RUN_RECOVER_FIRST' and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT'
+                and applied(nx) and both_fenced(), 'recover_start_suspends_release_until_confirmed', recover=rc['stdout'])
+            fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-nx2')
+            fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-ri')
+        with phase('superseded_history_not_revived_after_confirmed_recovery'):
+            # A RESTORED line from before a confirmed recovery (whose own REFENCED line for that id was lost) must not
+            # come back when a later unfence opens the operation: the baseline is the confirmed closure.
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-bl')
+            f1 = fx.wrapper('drill-fence-fault', 'interrupt-after-restored', 'op-bl', S)
+            f2 = fx.wrapper('drill-fence-fault', 'recover-refenced-one-write-fail', 'op-bl', S)
+            out2 = f2['stdout'][0] if f2['stdout'] else {}
+            f3 = fx.wrapper('drill-fence-fault', 'interrupt-at-unfence-start', 'op-bl', S)
+            v = verify_cli('--state-dir', S)
+            rows46 = [e for e in v['entries'] if e['id'] == 'codex46-2931452a']
+            ev = journal_events(fx, 'op-bl')
+            chk(applied(r) and f1['rc'] == 9 and out2.get('status') == 'RECOVERED_FENCES_KEPT'
+                and ev.count('REFENCED') == 1 and 'RESTORED' in ev and f3['rc'] == 9 and v['open_operations'] == ['op-bl']
+                and rows46 and rows46[0].get('dir') == 'FENCED_NONROOT' and 'error' not in rows46[0] and both_fenced(),
+                'confirmed_closure_is_the_replay_baseline', codex46=rows46, events=ev)
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-bl')
+            un = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-bl')
+            chk(rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and un['rc'] == 0, 'baseline_case_then_recover_and_unfence')
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))
