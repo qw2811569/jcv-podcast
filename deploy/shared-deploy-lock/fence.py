@@ -21,9 +21,18 @@ Limits stated by design, not hidden (an entry is never reported "retired"):
   NOT_FENCED_RECOVERY_DEPENDENCY, i.e. not retired.
 
 `apply` and `rollback` write, so they refuse unless the common production lock
-is held by the registered deploy-staged.mjs ancestor (lockcheck).  `verify` is
-read only.  Every command first checks the registry against a SHA-256 given
-separately (trust anchor) and the registered identity of every file.
+is held by the sealed deploy-staged.mjs ancestor (lockcheck).  `verify` is
+read only.  Every command first requires the root-written trust anchor for the
+registry's SHA-256 (lockcheck.verify_anchor; the caller supplies no digest) and
+the registered identity of every file.
+
+Order (plan section 2): `apply` first fences every fenceable entry of the batch
+(new starts refused), then waits for in-flight work to end; a drain timeout
+keeps all fences.  `rollback` first proves the whole journal is this registry's
+batch and matches the pre-switch snapshot, then checks the registered world,
+then lifts fences; any failure while lifting, and a failed final readback,
+puts back every fence it lifted in that run (start control stays on) and ends
+ROLLBACK_FAILED.
 """
 import argparse
 import hashlib
@@ -37,7 +46,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lockcheck  # noqa: E402
 
-SCHEMA = 'jp107-shared-deploy-lock-registry/v1'
+SCHEMA = 'jp107-shared-deploy-lock-registry/v2'
 
 
 class Refused(Exception):
@@ -56,13 +65,28 @@ def octal(mode):
     return format(stat.S_IMODE(mode), '04o')
 
 
-def load_registry(path, digest):
-    need(isinstance(digest, str) and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest), 'REGISTRY_DIGEST_INVALID')
-    data = Path(path).read_bytes()
-    got = hashlib.sha256(data).hexdigest()
-    need(got == digest, 'REGISTRY_DIGEST_MISMATCH', expected=digest, got=got)
+def load_registry(path):
+    """Registry bytes and digest from one no-follow read; approved only by the
+    root-written anchor for exactly that digest."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        data = b''
+        while True:
+            chunk = os.read(fd, 1 << 20)
+            if not chunk:
+                break
+            data += chunk
+    finally:
+        os.close(fd)
+    digest = hashlib.sha256(data).hexdigest()
+    try:
+        anchor = lockcheck.verify_anchor(registry_sha256=digest)
+    except lockcheck.AnchorRefused as a:
+        raise Refused(a.code, **a.detail)
     reg = json.loads(data)
     need(reg.get('schema') == SCHEMA, 'REGISTRY_SCHEMA')
+    reg['_digest'] = digest
+    reg['_anchor'] = anchor
     return reg
 
 
@@ -165,8 +189,15 @@ class Journal:
             os.mkdir(self.dir, 0o700)  # exclusive: an operation id is used once
         self.path = os.path.join(self.dir, 'journal.jsonl')
 
+    def last_hash(self):
+        if not os.path.exists(self.path):
+            return ''
+        with open(self.path, 'rb') as f:
+            lines = [line for line in f.read().split(b'\n') if line]
+        return hashlib.sha256(lines[-1]).hexdigest() if lines else ''
+
     def append(self, **row):
-        row = {'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'mono_ns': time.monotonic_ns(), **row}
+        row = {'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'mono_ns': time.monotonic_ns(), 'prev': self.last_hash(), **row}
         fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
             data = (json.dumps(row, ensure_ascii=False) + '\n').encode()
@@ -182,27 +213,50 @@ class Journal:
         return row
 
     def rows(self):
-        with open(self.path, encoding='utf-8') as f:
-            return [json.loads(line) for line in f if line.strip()]
+        """Rows of an intact chain only (each row names the SHA-256 of the
+        previous line); a broken or reordered journal refuses."""
+        st = os.lstat(self.path)
+        need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and stat.S_IMODE(st.st_mode) == 0o600, 'JOURNAL_IDENTITY')
+        with open(self.path, 'rb') as f:
+            lines = [line for line in f.read().split(b'\n') if line]
+        rows, prev = [], ''
+        for line in lines:
+            row = json.loads(line)
+            need(row.get('prev') == prev, 'JOURNAL_CHAIN_BROKEN')
+            prev = hashlib.sha256(line).hexdigest()
+            rows.append(row)
+        return rows
 
 
-def active_fences(state_dir, exclude=None):
-    """Entry ids fenced by other operations in the same state dir and not
-    rolled back: those directories are expected to stay 0000."""
+def active_fences(state_dir, registry_digest, exclude=None):
+    """Entry ids fenced by other operations of the same registry in the same
+    state dir and not rolled back: those directories are expected to stay 0000.
+    A journal of another registry, or one whose chain is broken, refuses."""
     ids = set()
     if not state_dir or not os.path.isdir(state_dir):
         return ids
     for op in sorted(os.listdir(state_dir)):
-        if op == exclude:
+        if op == exclude or not os.path.isfile(os.path.join(state_dir, op, 'journal.jsonl')):
             continue
-        path = os.path.join(state_dir, op, 'journal.jsonl')
-        if not os.path.isfile(path):
-            continue
-        with open(path, encoding='utf-8') as f:
-            rows = [json.loads(line) for line in f if line.strip()]
+        rows = Journal(state_dir, op, create=False).rows()
+        need(rows and rows[0].get('event') == 'APPLY_START' and rows[0].get('registry_sha256') == registry_digest,
+             'FOREIGN_JOURNAL_IN_STATE_DIR', operation=op)
         if any(r['event'] == 'ROLLED_BACK' for r in rows):
             continue
-        ids |= {r['id'] for r in rows if r['event'] == 'FENCED'}
+        # Replay: FENCED/REFENCED put a fence on, RESTORED lifts it.  An intent
+        # with no outcome line (interrupted) counts when the dir is 0000 now.
+        state = {}
+        for r in rows:
+            if r['event'] == 'FENCE_INTENT':
+                try:
+                    state.setdefault(r['id'], octal(os.lstat(r['dir']).st_mode) == '0000')
+                except OSError:
+                    state.setdefault(r['id'], False)
+            elif r['event'] in ('FENCED', 'REFENCED'):
+                state[r['id']] = True
+            elif r['event'] == 'RESTORED':
+                state[r['id']] = False
+        ids |= {k for k, v in state.items() if v}
     return ids
 
 
@@ -218,8 +272,12 @@ def chmod_fd(fd, mode):
     os.chmod(f'/proc/self/fd/{fd}', mode)
 
 
+def wrapper_path(reg):
+    return os.path.join(reg['package_dir'], 'shared-deploy-lock', 'deploy-staged.mjs')
+
+
 def require_lock(reg):
-    held = lockcheck.held_by_ancestor(reg['runtime_root'], reg['wrapper']['path'])
+    held = lockcheck.held_by_ancestor(reg['runtime_root'], wrapper_path(reg))
     need(held['status'] == 'HELD_BY_ANCESTOR', 'LOCK_NOT_HELD', lock=held)
     return held
 
@@ -242,65 +300,131 @@ def entry_dir_spec(entry, mode=None):
     return {'path': entry['dir'], 'type': 'dir', 'mode': mode or entry['dir_mode'], 'uid': entry['dir_uid']}
 
 
+def fenceable(entry):
+    return not entry.get('dependency_of') and not entry.get('requires_root')
+
+
 def cmd_apply(reg, args):
     held = require_lock(reg)
     entries = batch_entries(reg, args.batch)
-    j = Journal(args.state_dir, args.operation_id, create=True)
-    j.append(event='APPLY_START', batch=args.batch, lock=held)
     # Preflight every entry of the batch before the first write.
+    snapshot = []
     for e in entries:
+        st = os.lstat(e['dir'])
         check_path(entry_dir_spec(e))
         entry_files_unchanged(e)
-    j.append(event='PREFLIGHT_OK', entries=[e['id'] for e in entries])
+        snapshot.append({'id': e['id'], 'dir': e['dir'], 'dev': st.st_dev, 'ino': st.st_ino, 'mode': octal(st.st_mode)})
+    j = Journal(args.state_dir, args.operation_id, create=True)
+    j.append(event='APPLY_START', registry_sha256=reg['_digest'], batch=args.batch, snapshot=snapshot, lock=held)
     results = []
-    for e in entries:
+    # 1) refuse new starts: fence every fenceable entry first, no waiting.
+    for e, snap in zip(entries, snapshot):
         if e.get('dependency_of'):
             results.append({'id': e['id'], 'status': 'NOT_FENCED_RECOVERY_DEPENDENCY', 'dependency_of': e['dependency_of']})
             continue
         if e.get('requires_root'):
             results.append({'id': e['id'], 'status': 'NOT_FENCED_REQUIRES_ROOT'})
             continue
-        deadline = time.monotonic() + args.drain_timeout_s
-        while True:
-            hits, partial = inflight(e['dir'])
-            if not hits:
-                break
-            if time.monotonic() >= deadline:
-                j.append(event='DRAIN_TIMEOUT', id=e['id'], inflight=hits, partial=partial)
-                raise Refused('DRAIN_TIMEOUT', id=e['id'], inflight=hits, fenced=[r['id'] for r in results if r['status'] == 'FENCED_NONROOT'])
-            time.sleep(0.1)
-        st = os.lstat(e['dir'])
-        j.append(event='FENCE_INTENT', id=e['id'], dir=e['dir'], dev=st.st_dev, ino=st.st_ino, before_mode=octal(st.st_mode))
+        j.append(event='FENCE_INTENT', id=e['id'], dir=e['dir'], dev=snap['dev'], ino=snap['ino'], before_mode=snap['mode'])
         fd = open_dir(e['dir'])
         try:
             fst = os.fstat(fd)
-            need((fst.st_dev, fst.st_ino) == (st.st_dev, st.st_ino), 'ENTRY_CHANGED_DURING_FENCE', id=e['id'])
+            need((fst.st_dev, fst.st_ino) == (snap['dev'], snap['ino']), 'ENTRY_CHANGED_DURING_FENCE', id=e['id'])
             chmod_fd(fd, 0)
             need(octal(os.fstat(fd).st_mode) == '0000', 'FENCE_READBACK', id=e['id'])
         finally:
             os.close(fd)
-        hits, partial = inflight(e['dir'])
-        j.append(event='FENCED', id=e['id'], inflight_after=hits, partial=partial)
-        need(not hits, 'INFLIGHT_AFTER_FENCE', id=e['id'], inflight=hits)
+        j.append(event='FENCED', id=e['id'])
         # Non-root starts are refused; root/sudo starts are NOT controlled by
         # directory bits, so this is never reported as retired.
-        results.append({'id': e['id'], 'status': 'FENCED_NONROOT', 'root_start_control': 'NOT_PROVIDED',
-                        'probe': probe_refused(e), 'inflight_partial_visibility': partial})
+        results.append({'id': e['id'], 'status': 'FENCED_NONROOT', 'root_start_control': 'NOT_PROVIDED', 'probe': probe_refused(e)})
+    # 2) then let in-flight work end.  A timeout keeps every fence.  Work that
+    # still needs a new path lookup inside a fenced directory gets EACCES.
+    fenced = [e for e in entries if fenceable(e)]
+    deadline = time.monotonic() + args.drain_timeout_s
+    while True:
+        busy = {}
+        partial = 0
+        for e in fenced:
+            hits, part = inflight(e['dir'])
+            partial += part
+            if hits:
+                busy[e['id']] = hits
+        if not busy:
+            break
+        if time.monotonic() >= deadline:
+            j.append(event='DRAIN_TIMEOUT', inflight=busy, partial=partial)
+            raise Refused('DRAIN_TIMEOUT', inflight=busy, fenced=[e['id'] for e in fenced])
+        time.sleep(0.1)
+    j.append(event='DRAINED', partial=partial)
     j.append(event='APPLY_DONE', results=results)
-    return {'status': 'APPLIED', 'batch': args.batch, 'operation_id': args.operation_id, 'results': results}
+    return {'status': 'APPLIED', 'batch': args.batch, 'operation_id': args.operation_id, 'results': results,
+            'inflight_partial_visibility': partial}
+
+
+def bound_intents(reg, rows):
+    """The whole rollback scope, proven before the first change: same registry
+    digest, a registered batch, the pre-switch snapshot equal to the registry,
+    and every intent one of that batch's fenceable entries at its snapshot
+    identity and registered mode."""
+    start = rows[0]
+    need(start.get('event') == 'APPLY_START', 'NOT_AN_APPLY_OPERATION')
+    need(start.get('registry_sha256') == reg['_digest'], 'JOURNAL_REGISTRY_MISMATCH')
+    entries = {e['id']: e for e in batch_entries(reg, start.get('batch'))}
+    snap = {x['id']: x for x in start.get('snapshot', [])}
+    need(set(snap) == set(entries), 'JOURNAL_SNAPSHOT_SCOPE')
+    for ident, x in snap.items():
+        e = entries[ident]
+        need(x['dir'] == e['dir'] and x['mode'] == e['dir_mode'], 'JOURNAL_SNAPSHOT_MISMATCH', id=ident)
+    intents = [r for r in rows if r['event'] == 'FENCE_INTENT']
+    seen = set()
+    for r in intents:
+        e = entries.get(r['id'])
+        need(e is not None and fenceable(e) and r['id'] not in seen, 'JOURNAL_INTENT_NOT_APPROVED', id=r['id'])
+        x = snap[r['id']]
+        need((r['dir'], r['dev'], r['ino'], r['before_mode']) == (x['dir'], x['dev'], x['ino'], x['mode']), 'JOURNAL_INTENT_MISMATCH', id=r['id'])
+        seen.add(r['id'])
+    return intents
+
+
+def refence(j, restored, intents):
+    """Put back the fence on every directory this run lifted."""
+    by_id = {r['id']: r for r in intents}
+    out = []
+    for ident in restored:
+        r = by_id[ident]
+        try:
+            fd = open_dir(r['dir'])
+            try:
+                st = os.fstat(fd)
+                need((st.st_dev, st.st_ino) == (r['dev'], r['ino']), 'IDENTITY_CHANGED')
+                chmod_fd(fd, 0)
+                need(octal(os.fstat(fd).st_mode) == '0000', 'REFENCE_READBACK')
+            finally:
+                os.close(fd)
+            j.append(event='REFENCED', id=ident, after_restore=True)
+            out.append({'id': ident, 'status': 'REFENCED'})
+        except (OSError, Refused) as error:
+            j.append(event='REFENCE_FAILED', id=ident, error=str(error))
+            out.append({'id': ident, 'status': 'REFENCE_FAILED', 'error': str(error)})
+    return out
 
 
 def cmd_rollback(reg, args):
     held = require_lock(reg)
     j = Journal(args.state_dir, args.operation_id, create=False)
     rows = j.rows()
-    need(rows and rows[0]['event'] == 'APPLY_START', 'NOT_AN_APPLY_OPERATION')
-    need(not any(r['event'] in ('ROLLED_BACK',) for r in rows), 'ALREADY_ROLLED_BACK')
+    need(rows, 'NOT_AN_APPLY_OPERATION')
+    need(not any(r['event'] == 'ROLLED_BACK' for r in rows), 'ALREADY_ROLLED_BACK')
+    try:
+        intents = bound_intents(reg, rows)
+    except Refused as r:
+        j.append(event='ROLLBACK_FAILED', reason='JOURNAL_NOT_BOUND', code=r.code)
+        return {'status': 'ROLLBACK_FAILED', 'reason': 'JOURNAL_NOT_BOUND', 'code': r.code, 'detail': r.detail}
     j.append(event='ROLLBACK_START', lock=held)
-    intents = [r for r in rows if r['event'] == 'FENCE_INTENT']
-    # Pre-check before lifting anything: if the registered world is not as
-    # expected (files, preserved originals, timers, retained dependencies,
-    # other fences), keep every fence and report failure.
+    # Pre-check before lifting anything: the registered world (files,
+    # preserved originals, timers, retained dependencies, other fences) must be
+    # as expected, or every fence stays.
     mine = set()
     for r in intents:
         try:
@@ -308,43 +432,39 @@ def cmd_rollback(reg, args):
                 mine.add(r['id'])
         except OSError:
             pass
-    others = active_fences(args.state_dir, exclude=args.operation_id)
+    others = active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id)
     pre = verify_all(reg, others | mine)
     if not pre['ok']:
         j.append(event='ROLLBACK_FAILED', reason='PRECHECK', kept_fenced=sorted(mine))
         return {'status': 'ROLLBACK_FAILED', 'reason': 'PRECHECK_FAILED_FENCES_KEPT', 'kept_fenced': sorted(mine), 'precheck': pre}
-    restored, failed = [], []
+    restored, failure = [], None
     for r in reversed(intents):
+        if r['id'] not in mine:
+            continue  # never fenced (intent written, change not made): nothing to lift
         try:
             fd = open_dir(r['dir'])
-        except OSError as error:
-            failed.append({'id': r['id'], 'reason': 'OPEN_FAILED', 'error': error.strerror})
-            continue
-        try:
-            st = os.fstat(fd)
-            if (st.st_dev, st.st_ino) != (r['dev'], r['ino']):
-                failed.append({'id': r['id'], 'reason': 'IDENTITY_CHANGED'})
-                continue
-            mode = octal(st.st_mode)
-            if mode == r['before_mode']:
-                restored.append({'id': r['id'], 'note': 'NOT_CHANGED'})
-                continue
-            if mode != '0000':
-                # Someone else changed the bits after the fence: keep, report.
-                failed.append({'id': r['id'], 'reason': 'MODE_NOT_FENCE', 'got': mode})
-                continue
-            chmod_fd(fd, int(r['before_mode'], 8))
-            if octal(os.fstat(fd).st_mode) != r['before_mode']:
-                failed.append({'id': r['id'], 'reason': 'RESTORE_READBACK'})
-                continue
-            restored.append({'id': r['id']})
-        finally:
-            os.close(fd)
-    # Independent readback of everything the registry lists, not only this op.
-    readback = verify_all(reg, others)
-    ok = not failed and readback['ok']
-    j.append(event='ROLLED_BACK' if ok else 'ROLLBACK_FAILED', restored=restored, failed=failed, readback_ok=readback['ok'])
-    return {'status': 'ROLLED_BACK' if ok else 'ROLLBACK_FAILED', 'restored': restored, 'failed': failed, 'readback': readback}
+            try:
+                st = os.fstat(fd)
+                need((st.st_dev, st.st_ino) == (r['dev'], r['ino']), 'IDENTITY_CHANGED', id=r['id'])
+                need(octal(st.st_mode) == '0000', 'MODE_NOT_FENCE', id=r['id'])
+                chmod_fd(fd, int(r['before_mode'], 8))
+                need(octal(os.fstat(fd).st_mode) == r['before_mode'], 'RESTORE_READBACK', id=r['id'])
+            finally:
+                os.close(fd)
+        except (OSError, Refused) as error:
+            failure = {'id': r['id'], 'error': getattr(error, 'code', None) or str(error)}
+            break
+        j.append(event='RESTORED', id=r['id'])
+        restored.append(r['id'])
+    readback = verify_all(reg, others | (mine - set(restored))) if failure is None else None
+    if failure is not None or not readback['ok']:
+        # Start control must stay effective: put back what this run lifted.
+        back = refence(j, restored, intents)
+        j.append(event='ROLLBACK_FAILED', reason='RESTORE_FAILED' if failure else 'READBACK', failure=failure, refenced=back)
+        return {'status': 'ROLLBACK_FAILED', 'reason': 'RESTORE_FAILED_REFENCED' if failure else 'READBACK_FAILED_REFENCED',
+                'failure': failure, 'refenced': back, 'readback': readback}
+    j.append(event='ROLLED_BACK', restored=restored)
+    return {'status': 'ROLLED_BACK', 'restored': restored, 'readback': readback}
 
 
 def verify_all(reg, fenced_ids=()):
@@ -393,7 +513,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('command', choices=['apply', 'rollback', 'verify'])
     ap.add_argument('--registry', default=os.environ.get('JCV_SHARED_DEPLOY_REGISTRY'))
-    ap.add_argument('--registry-sha256', default=os.environ.get('JCV_SHARED_DEPLOY_REGISTRY_SHA256'))
     ap.add_argument('--batch', type=int)
     ap.add_argument('--state-dir')
     ap.add_argument('--operation-id')
@@ -402,10 +521,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     t0 = time.monotonic_ns()
     try:
-        need(args.registry and args.registry_sha256, 'USAGE')
-        reg = load_registry(args.registry, args.registry_sha256)
+        need(args.registry, 'USAGE')
+        reg = load_registry(args.registry)
         if args.command == 'verify':
-            out = verify_all(reg, set(filter(None, args.fenced.split(','))) | active_fences(args.state_dir))
+            out = verify_all(reg, set(filter(None, args.fenced.split(','))) | active_fences(args.state_dir, reg['_digest']))
             out['status'] = 'VERIFIED' if out['ok'] else 'VERIFY_FAILED'
         else:
             need(args.state_dir and args.operation_id, 'USAGE')

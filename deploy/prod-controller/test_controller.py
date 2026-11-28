@@ -91,6 +91,7 @@ class Fixture(c.Native):
     def snapshot(self):return c.Native.snapshot(self)
     def lock(self):return {'status':self.lock_status}
     def shared_lock(self):return {'status':self.shared_status},frozenset()
+    def authorize(self):return {'fixture':True}  # real anchor path: test_76 (root-written anchor, real wrapper)
     def holders(self):return self.live[:]
     def controllers(self):return self.controllers_live[:]
     def jobs(self):return self.jobs_live[:]
@@ -122,6 +123,52 @@ class Fixture(c.Native):
         self.events.append({'at':time.time(),'verified':'receiver'});return results
     def protected_tree(self):return {str(p):c.record(p) for p in (self.root/'podcast').rglob('*') if p.is_file() or p.is_symlink()}
 
+
+
+ANCHOR_DIR='/etc/jcv-podcast/jp107-anchor.d'
+def sudo_ok():
+    return shutil.which('sudo') is not None and subprocess.run(['sudo','-n','true'],capture_output=True).returncode==0
+def write_anchor(registry_bytes,seal_sha):
+    """JP-107 test trust anchor: root-written file named by the registry digest (needs passwordless sudo)."""
+    name=hashlib.sha256(registry_bytes).hexdigest()
+    body=json.dumps({'schema':'jp107-trust-anchor/v1','registry_sha256':name,'controller_seal_sha256':seal_sha}).encode()
+    subprocess.run(['sudo','-n','install','-d','-o','root','-g','root','-m','0755','/etc/jcv-podcast',ANCHOR_DIR],check=True)
+    subprocess.run(['sudo','-n','sh','-c','umask 022; cat > "$1.tmp" && chown root:root "$1.tmp" && chmod 0644 "$1.tmp" && mv "$1.tmp" "$1"','_',ANCHOR_DIR+'/'+name+'.json'],input=body,check=True)
+    return ANCHOR_DIR+'/'+name+'.json'
+def remove_anchor(path):subprocess.run(['sudo','-n','rm','-f',path],check=False)
+
+class RealLockFixture(Fixture):
+    """JP-107: same synthetic host, but the common lock, holder/controller process checks and the trust anchor are
+    the real Native ones; each command runs in its own process under its own real deploy-staged.mjs wrapper."""
+    session_only=True
+    lock=c.Native.lock;shared_lock=c.Native.shared_lock;holders=c.Native.holders;controllers=c.Native.controllers;authorize=c.Native.authorize
+    fail_once=False
+    def verify(self,expected):
+        if self.fail_once:self.fail_once=False;raise RuntimeError('SYNTHETIC_VERIFY_FAILURE_ONCE')  # first verify only; rollback's verify passes
+        return Fixture.verify(self,expected)
+def tree(d):
+    """Read-only identity of everything under d (type, mode, inode, links, size, mtime, content hash)."""
+    out={}
+    for p in sorted(P(d).rglob('*')):
+        st=p.lstat();out[str(p)]=(stat_kind(st),st.st_mode,st.st_ino,st.st_nlink,st.st_size,st.st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() and not p.is_symlink() else None)
+    return out
+def stat_kind(st):
+    import stat as S
+    return 'dir' if S.S_ISDIR(st.st_mode) else 'file' if S.S_ISREG(st.st_mode) else 'link' if S.S_ISLNK(st.st_mode) else 'other'
+
+DRIVER=r"""import contextlib,io,json,os,pickle,sys
+sys.dont_write_bytecode=True
+sys.path.insert(0,os.getcwd())
+import controller as c,test_controller as t
+state=sys.argv[1]
+with open(state,'rb') as f:b=pickle.load(f)
+c.BASE_CONFIG=c.digest(b.root/'.podcast-local.json')
+out=io.StringIO()
+with contextlib.redirect_stdout(out):rc=c.main(sys.argv[2:],backend=b)
+with open(state+'.tmp','wb') as f:pickle.dump(b,f)
+os.replace(state+'.tmp',state)
+print(json.dumps({'rc':rc,'result':json.loads(out.getvalue())}))
+"""
 
 def controller(b):return c.Controller(b)
 def prepared(name):
@@ -1243,6 +1290,64 @@ class Scenarios(unittest.TestCase):
             while proc.pid not in c.holder_processes() and time.time()<deadline:time.sleep(0.05)
             self.assertIn(proc.pid,c.holder_processes());self.assertNotIn(proc.pid,c.holder_processes(frozenset({proc.pid})))
         finally:proc.kill();proc.wait()
+    def real_wrapper_run(self,b,actions,label):
+        """Each action in a fresh process under its own wrapper (new lock pid/inode every time)."""
+        import pickle
+        node=shutil.which('node');self.assertTrue(node)
+        state=b.home/'fixture.pickle';driver=b.home/'driver.py';driver.write_text(DRIVER);driver.chmod(0o600)
+        spec=lambda p:{'path':str(p),'type':'file','sha256':c.digest(p),'mode':format(p.stat().st_mode&0o7777,'04o'),'uid':p.stat().st_uid}
+        reg={'schema':'jp107-shared-deploy-lock-registry/v2','synthetic':True,'runtime_root':os.path.realpath(b.root),'lock_owner_uid':os.getuid(),
+             'production_lock_module_sha256':c.digest(b.root/'podcast/tools/lib/production-lock.mjs'),'package_dir':os.path.realpath(c.HERE),
+             'python':os.path.realpath(sys.executable),
+             'retained':[{'id':c.CONTROLLER_ENTRY,'argv':[os.path.realpath(sys.executable),'-B',str(driver)],'cwd':os.path.realpath(c.HERE),
+                          'files':[spec(driver)],'dependencies':[],'allowed_args':[[str(state),*a] for a in actions]}],
+             'retire_batches':[],'preserved':[],'timers':[]}
+        data=json.dumps(reg,sort_keys=True).encode();registry=b.home/'registry.json';registry.write_bytes(data)
+        anchor=write_anchor(data,c.digest(c.HERE/'seal.json'))
+        with open(state,'wb') as f:pickle.dump(b,f)
+        env={**os.environ,'JP8_FIXTURE_RUN':RUN_ID};runs=[]
+        try:
+            for a in actions:
+                r=subprocess.run([node,str(c.SHARED/'deploy-staged.mjs'),'--registry',str(registry),'--entry',c.CONTROLLER_ENTRY,'--',str(state),*a],
+                                 cwd=c.HERE,env=env,capture_output=True,text=True,timeout=600)
+                status=[json.loads(x) for x in r.stderr.splitlines() if x.startswith('{"tool":"jp107-deploy-staged"')]
+                out=[json.loads(x) for x in r.stdout.splitlines() if x.startswith('{"rc"')]
+                runs.append({'action':a[0],'wrapper_rc':r.returncode,'status':status,'out':out,'stderr_tail':r.stderr[-600:]})
+                if a[0]=='preflight' and out:(b.home/'pre.json').write_bytes(c.raw_json(out[0]['result']))
+            print(json.dumps({'jp107_real_wrapper':label,'runs':[{k:v for k,v in x.items() if k!='stderr_tail'} for x in runs]},default=str),flush=True)
+        finally:remove_anchor(anchor)
+        with open(state,'rb') as f:return runs,pickle.load(f)
+    def test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery(self):
+        if not (sudo_ok() and shutil.which('node') and os.path.isdir('/proc/self/fd')):self.skipTest('needs Linux /proc, node and passwordless sudo for the root-written trust anchor (not verified here)')
+        for label,fail in (('normal',False),('verify_failure_rolls_back',True)):
+            with self.subTest(case=label):
+                b=RealLockFixture('jp107-real-'+label);b.fail_once=fail
+                gates=self.gates(b);receipt=str(b.home/'pre.json')
+                runs,b=self.real_wrapper_run(b,[['preflight'],['session','--arg',receipt,*gates]],label)
+                pre,ses=runs
+                self.assertEqual((pre['wrapper_rc'],pre['out'][0]['result']['status']),(0,'PREFLIGHT_READY'),pre['stderr_tail'])
+                held=[x['pid'] for r in runs for x in r['status'] if x['status']=='LOCK_HELD'];self.assertEqual(len(set(held)),2,'two wrappers, two lock holders')
+                self.assertTrue(all(r['status'][-1]['status']=='LOCK_RELEASED' and any(x['status']=='CHAIN_DRAINED' for x in r['status']) for r in runs))
+                want=('DEPLOYED_VERIFIED',0) if not fail else ('ROLLED_BACK',2)
+                self.assertEqual((ses['out'][0]['result']['status'],ses['out'][0]['rc']),want,ses['stderr_tail'])
+                self.assertFalse((b.root/c.COMMON_LOCK_REL).exists())
+                self.assertTrue(all(v.get('ActiveState')=='active' for n,v in b.rows.items() if n.endswith('.timer')),'six timers active again')
+                # status after the fact: no wrapper needed, nothing written
+                before=tree(b.backup.parent)
+                told=cli(b,'status');self.assertEqual(told['status'],want[0])
+                self.assertEqual(before,tree(b.backup.parent))
+    def test_77_jp107_status_is_read_only_and_points_at_the_locked_entry(self):
+        b=Fixture('jp107-status-ro');parent=b.backup.parent
+        before=sorted(str(p) for p in parent.rglob('*')) if parent.exists() else None
+        rc,result=raw_cli(b,'status');self.assertEqual((rc,result['reason']),(2,'NO_ATTEMPT'))
+        self.assertEqual(before,sorted(str(p) for p in parent.rglob('*')) if parent.exists() else None)
+        self.assertFalse((parent/(c.ATTEMPT+'.command.lock')).exists())
+        b,obj=prepared('jp107-status-hint');obj.quiesce()
+        (b.backup.parent/(c.ATTEMPT+'.command.lock')).touch(mode=0o600)  # what any earlier locked command leaves
+        before=tree(b.backup.parent)
+        told=cli(b,'status');cmd=told['resume_unchanged'].get('command','')
+        self.assertEqual(before,tree(b.backup.parent))
+        if cmd:self.assertIn('deploy-staged.mjs',cmd);self.assertIn('--entry '+c.CONTROLLER_ENTRY,cmd)
     def receipt(self,b):
         pre=cli(b,'preflight');p=b.home/('pre-'+str(time.time_ns())+'.json');p.write_bytes(c.raw_json(pre));return p
 

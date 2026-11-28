@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """JP-107 shared deploy lock: isolated regressions (synthetic fixture only).
 
-    python3 deploy/shared-deploy-lock/test_shared_deploy_lock.py
+    python3 -B deploy/shared-deploy-lock/test_shared_deploy_lock.py
 
-Linux only (needs /proc and prctl); elsewhere every test is skipped, never
-passed.  Needs node and the repo's npm dependencies (the drill imports the
-real tick module for busyLockReport).  Writes only under a temp directory.
+Linux only (needs /proc and prctl).  Tests that start the real wrapper need a
+root-written trust anchor and therefore passwordless sudo (isolated VM / CI
+runner); without it they are skipped, i.e. not verified.  The tools run from a
+sealed controller package built from Git into a temp directory.  Needs node and
+the repo's npm dependencies (the drill imports the real tick module).
 """
 import json
 import os
@@ -18,39 +20,114 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(REPO / 'deploy/prod-controller'))
 import drill  # noqa: E402
+import fence  # noqa: E402
 import lockcheck  # noqa: E402
 
 LINUX = sys.platform.startswith('linux') and os.path.isdir('/proc/self/fd')
+SUDO = LINUX and drill.sudo_ok()
+PACKAGE = None
+TMP = None
 
 
-def short_tmp():
-    base = os.environ.get('JP107_TMP') or tempfile.gettempdir()
-    return tempfile.mkdtemp(prefix='jp107-', dir=base)
+def setUpModule():
+    global PACKAGE, TMP
+    if not LINUX:
+        return
+    import build_package
+    TMP = tempfile.mkdtemp(prefix='jp107p-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
+    PACKAGE = Path(TMP) / 'controller'
+    build_package.build(PACKAGE)
+
+
+def tearDownModule():
+    if TMP:
+        subprocess.run(['rm', '-rf', TMP])
 
 
 @unittest.skipUnless(LINUX, 'Linux /proc and prctl required; not run means not verified')
-class SharedDeployLock(unittest.TestCase):
+class Pure(unittest.TestCase):
+    def test_lockcheck_states(self):
+        d = Path(tempfile.mkdtemp(dir=TMP))
+        (d / 'podcast/data').mkdir(parents=True)
+        lock = d / lockcheck.LOCK_REL
+        wrapper = str(PACKAGE / 'shared-deploy-lock/deploy-staged.mjs')
+        self.assertEqual(lockcheck.held_by_ancestor(str(d), wrapper)['status'], 'ABSENT')
+        other = subprocess.Popen([drill.PY, '-c', 'import time;time.sleep(30)'])
+        try:
+            lock.write_text(f'{other.pid}\n')
+            self.assertEqual(lockcheck.held_by_ancestor(str(d), wrapper)['status'], 'HELD_BY_OTHER')
+            lock.write_text('garbage\n')
+            self.assertEqual(lockcheck.held_by_ancestor(str(d), wrapper)['reason'], 'LOCK_CONTENT')
+            lock.write_text(f'{os.getpid()}\n')
+            out = subprocess.run([drill.PY, '-B', str(HERE / 'lockcheck.py'), str(d), wrapper], capture_output=True, text=True)
+            self.assertEqual(json.loads(out.stdout)['reason'], 'HOLDER_NOT_REGISTERED_WRAPPER')
+        finally:
+            other.kill()
+            other.wait()
+
+    def test_reaper_waits_for_session_leaver_and_reports_only_on_its_private_fd(self):
+        code = 'import os,time\nif os.fork()==0:\n    os.setsid();time.sleep(1.2);os._exit(0)\nimport sys;sys.exit(3)\n'
+        r, w = os.pipe()
+        t = time.monotonic()
+        p = subprocess.Popen(['/bin/bash', '-c', 'exec 3>&"$JP107_FD"; exec "$@"', '_', drill.PY, '-B', str(HERE / 'reaper.py'), drill.PY, '-c', code],
+                             pass_fds=(w,), env={**os.environ, 'JP107_FD': str(w)},
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        os.close(w)
+        out, err = p.communicate(timeout=30)
+        report = os.read(r, 100)
+        os.close(r)
+        self.assertEqual(p.returncode, 3, err)
+        self.assertGreaterEqual(time.monotonic() - t, 1.1)
+        self.assertEqual(report, b'REAPED_ALL 3\n')
+
+    def test_rollback_scope_is_bound_to_registry_batch_and_snapshot(self):
+        reg = {'_digest': 'a' * 64, 'retire_batches': [{'batch': 1, 'entries': [
+            {'id': 'x', 'dir': '/d/x', 'dir_mode': '0700'}, {'id': 'y', 'dir': '/d/y', 'dir_mode': '0700', 'requires_root': True}]}]}
+        snap = [{'id': 'x', 'dir': '/d/x', 'dev': 1, 'ino': 2, 'mode': '0700'}, {'id': 'y', 'dir': '/d/y', 'dev': 1, 'ino': 3, 'mode': '0700'}]
+        start = {'event': 'APPLY_START', 'registry_sha256': 'a' * 64, 'batch': 1, 'snapshot': snap}
+        good = {'event': 'FENCE_INTENT', 'id': 'x', 'dir': '/d/x', 'dev': 1, 'ino': 2, 'before_mode': '0700'}
+        self.assertEqual(len(fence.bound_intents(reg, [start, good])), 1)
+        cases = {
+            'JOURNAL_REGISTRY_MISMATCH': [dict(start, registry_sha256='b' * 64), good],
+            'JOURNAL_SNAPSHOT_SCOPE': [dict(start, snapshot=snap[:1]), good],
+            'JOURNAL_SNAPSHOT_MISMATCH': [dict(start, snapshot=[dict(snap[0], mode='0755'), snap[1]]), good],
+            'JOURNAL_INTENT_NOT_APPROVED': [start, dict(good, id='y', dir='/d/y', ino=3)],
+            'JOURNAL_INTENT_MISMATCH': [start, dict(good, ino=9)],
+        }
+        for code, rows in cases.items():
+            with self.assertRaises(fence.Refused) as ctx:
+                fence.bound_intents(reg, rows)
+            self.assertEqual(ctx.exception.code, code)
+
+
+@unittest.skipUnless(SUDO, 'needs Linux and passwordless sudo for the root-written trust anchor; not run means not verified')
+class WithWrapper(unittest.TestCase):
     def setUp(self):
-        self.tmp = short_tmp()
-        self.fx = drill.Fixture(os.path.join(self.tmp, 'fx'))
+        self.tmp = tempfile.mkdtemp(prefix='jp107-', dir=TMP)
+        self.fx = drill.Fixture(os.path.join(self.tmp, 'fx'), PACKAGE, REPO)
         self.fx.build()
 
     def tearDown(self):
         self.fx.cleanup()
         subprocess.run(['rm', '-rf', self.tmp])
 
-    def add_entry(self, ident, source, allowed=None):
-        script = drill.write(self.fx.pkg / f'{ident}.py', source, 0o600)
+    def add_entry(self, ident, source):
+        script = drill.write(Path(self.tmp) / f'{ident}.py', source, 0o600)
         reg = self.fx.reg
-        reg['retained'].append({'id': ident, 'argv': [drill.PY, str(script)], 'cwd': str(self.fx.pkg),
-                                'files': [drill.spec(script)], 'dependencies': [], 'allowed_args': allowed or [[]]})
+        reg['retained'].append({'id': ident, 'argv': [drill.PY, str(script)], 'cwd': self.tmp,
+                                'files': [drill.spec(script)], 'dependencies': [], 'allowed_args': [[]]})
         self.fx.rewrite(reg)
+
+    def run_entry(self, ident, wait=True):
+        return self.fx.wrapper(ident, wait=wait)
 
     def test_full_drill_sample(self):
         rows = []
-        phases, failures = drill.run_sample(Path(self.tmp) / 'sample', 0, rows.append)
+        phases, failures = drill.run_sample(Path(self.tmp) / 'sample', 0, rows.append, PACKAGE, REPO, controller_session=False)
         self.assertEqual(failures, [], [r for r in rows if r.get('ok') is False])
         self.assertIn('base_recovery_takes_over', phases)
 
@@ -59,8 +136,7 @@ class SharedDeployLock(unittest.TestCase):
                        f'p=pathlib.Path({str(self.fx.markers)!r})\n'
                        'def h(s,f):\n    (p/"term").write_text("1");sys.exit(0)\n'
                        'signal.signal(signal.SIGTERM,h)\n(p/"up").write_text("1")\ntime.sleep(30)\n')
-        proc = subprocess.Popen([drill.NODE, str(self.fx.pkg / 'deploy-staged.mjs'), '--registry', str(self.fx.w / 'registry.json'),
-                                 '--registry-sha256', self.fx.digest, '--entry', 'sleeper'], stderr=subprocess.PIPE, text=True, env=self.fx.env())
+        proc = self.run_entry('sleeper', wait=False)
         self.assertTrue(self.fx.wait_marker('up'))
         self.assertTrue(self.fx.lock.exists())
         proc.send_signal(signal.SIGTERM)
@@ -70,51 +146,59 @@ class SharedDeployLock(unittest.TestCase):
         self.assertFalse(self.fx.lock.exists())
         self.assertIn('SIGNAL_FORWARDED', err)
 
+    def test_reaper_killed_chain_unproven_lock_kept(self):
+        # A descendant that left the session and closed its output outlives a killed reaper:
+        # the wrapper cannot prove the chain ended, so it keeps the lock (exit 72).
+        self.add_entry('detacher', 'import os,pathlib,time\n'
+                       f'p=pathlib.Path({str(self.fx.markers)!r})\n'
+                       'if os.fork()==0:\n    os.setsid()\n    for fd in (0,1,2):os.close(fd)\n'
+                       '    (p/"gc").write_text(str(os.getpid()));time.sleep(20);os._exit(0)\n'
+                       '(p/"up").write_text("1")\ntime.sleep(20)\n')
+        proc = self.run_entry('detacher', wait=False)
+        self.assertTrue(self.fx.wait_marker('gc') and self.fx.wait_marker('up'))
+        holder = int(self.fx.lock.read_text())
+        reaper = next(int(n) for n in os.listdir('/proc') if n.isdecimal() and
+                      _ppid(int(n)) == holder and b'reaper.py' in Path(f'/proc/{n}/cmdline').read_bytes())
+        os.kill(reaper, signal.SIGKILL)
+        gc = int((self.fx.markers / 'gc').read_text())
+        try:
+            out, err = proc.communicate(timeout=60)
+            r = self.fx.parse(proc.returncode, out, err)
+            self.assertEqual(r['rc'], 72, r)
+            self.assertEqual(r['status'][-1]['status'], 'CHAIN_DRAIN_UNPROVEN_LOCK_LEFT')
+            self.assertFalse(any(x['status'] in ('CHAIN_DRAINED', 'LOCK_RELEASED') for x in r['status']))
+            self.assertEqual(self.fx.lock.read_text(), f'{holder}\n')
+        finally:
+            for pid in (gc,):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            for n in os.listdir('/proc'):  # the orphaned sleeper of the entry
+                if n.isdecimal() and b'detacher.py' in _cmdline(int(n)):
+                    os.kill(int(n), signal.SIGKILL)
+            self.fx.lock.unlink()
+
     def test_lock_replaced_by_someone_else_is_left_in_place(self):
         lock = str(self.fx.lock)
         self.add_entry('replacer', f'import os\nos.unlink({lock!r})\nfd=os.open({lock!r},os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)\nos.write(fd,b"1\\n")\n')
-        r = self.fx.wrapper('replacer')
+        r = self.run_entry('replacer')
         self.assertEqual(r['rc'], 70, r)
         self.assertEqual(r['status'][-1]['status'], 'LOCK_IDENTITY_CHANGED_LEFT_IN_PLACE')
         self.assertEqual(self.fx.lock.read_text(), '1\n')
 
-    def test_unregistered_wrapper_copy_and_lock_module_drift_refused_before_lock(self):
-        copy = self.fx.w / 'copy.mjs'
+    def test_wrapper_outside_package_and_lock_module_drift_refused_before_lock(self):
+        copy = Path(self.tmp) / 'deploy-staged.mjs'
         copy.write_bytes((self.fx.pkg / 'deploy-staged.mjs').read_bytes())
-        p = subprocess.run([drill.NODE, str(copy), '--registry', str(self.fx.w / 'registry.json'), '--registry-sha256', self.fx.digest,
-                            '--entry', 'sat-2f7dde62-r7-recover'], capture_output=True, text=True, env=self.fx.env())
+        p = subprocess.run([drill.NODE, str(copy), '--registry', str(self.fx.w / 'registry.json'), '--entry', 'sat-2f7dde62-r7-recover'],
+                           capture_output=True, text=True, env=self.fx.env())
         self.assertEqual(p.returncode, 65)
-        self.assertIn('WRAPPER_NOT_REGISTERED', p.stderr)
+        self.assertIn('WRAPPER_NOT_FROM_PACKAGE', p.stderr)
         mod = self.fx.root / 'podcast/tools/lib/production-lock.mjs'
         mod.write_text(mod.read_text() + '\n// drift\n')
         r = self.fx.wrapper('sat-2f7dde62-r7-recover')
         self.assertEqual((r['rc'], r['status'][0]['code']), (65, 'LOCK_MODULE_MISMATCH'))
         self.assertFalse(self.fx.lock.exists())
-
-    def test_lockcheck_states(self):
-        root, wrapper = str(self.fx.root), str(self.fx.pkg / 'deploy-staged.mjs')
-        self.assertEqual(lockcheck.held_by_ancestor(root, wrapper)['status'], 'ABSENT')
-        other = subprocess.Popen([drill.PY, '-c', 'import time;time.sleep(30)'])
-        try:
-            self.fx.lock.write_text(f'{other.pid}\n')
-            self.assertEqual(lockcheck.held_by_ancestor(root, wrapper)['status'], 'HELD_BY_OTHER')
-            self.fx.lock.write_text('garbage\n')
-            self.assertEqual(lockcheck.held_by_ancestor(root, wrapper)['reason'], 'LOCK_CONTENT')
-            # Our own pid is an ancestor of a child, but we are not the registered wrapper.
-            self.fx.lock.write_text(f'{os.getpid()}\n')
-            out = subprocess.run([drill.PY, str(HERE / 'lockcheck.py'), root, wrapper], capture_output=True, text=True)
-            self.assertEqual(json.loads(out.stdout)['reason'], 'HOLDER_NOT_REGISTERED_WRAPPER')
-        finally:
-            other.kill()
-            other.wait()
-            self.fx.lock.unlink()
-
-    def test_reaper_waits_for_descendant_that_left_the_session(self):
-        code = 'import os,time\nif os.fork()==0:\n    os.setsid();time.sleep(1.2);os._exit(0)\n'
-        t = time.monotonic()
-        p = subprocess.run([drill.PY, str(HERE / 'reaper.py'), drill.PY, '-c', code], capture_output=True, text=True, timeout=30)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertGreaterEqual(time.monotonic() - t, 1.1)
 
     def test_rollback_precheck_keeps_every_fence_when_a_fenced_dir_was_altered(self):
         s = str(self.fx.fstate)
@@ -123,13 +207,27 @@ class SharedDeployLock(unittest.TestCase):
         os.chmod(v3, 0o500)
         try:
             r = self.fx.fence('rollback', '--state-dir', s, '--operation-id', 'op-b2')
-            self.assertEqual(r['stdout'][0]['status'], 'ROLLBACK_FAILED')
             self.assertEqual(r['stdout'][0]['reason'], 'PRECHECK_FAILED_FENCES_KEPT')
             self.assertEqual(os.stat(self.fx.entries['jp58-v5'][0]).st_mode & 0o7777, 0)
         finally:
             os.chmod(v3, 0)
         r = self.fx.fence('rollback', '--state-dir', s, '--operation-id', 'op-b2')
         self.assertEqual(r['stdout'][0]['status'], 'ROLLED_BACK', r)
+
+
+def _ppid(pid):
+    try:
+        t = Path(f'/proc/{pid}/stat').read_text()
+        return int(t[t.rindex(')') + 2:].split()[1])
+    except (OSError, ValueError):
+        return -1
+
+
+def _cmdline(pid):
+    try:
+        return Path(f'/proc/{pid}/cmdline').read_bytes()
+    except OSError:
+        return b''
 
 
 if __name__ == '__main__':

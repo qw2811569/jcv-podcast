@@ -9,25 +9,36 @@
 // The file name is the deploy-tool slot that production-lock.mjs already
 // recognises (isHolderCommand: node + deploy-staged.mjs).  That keeps the BASE
 // lock module byte-identical (a3b86f1a...) while running lanes report a normal
-// TICK_ALREADY_RUNNING (exit 0) instead of a dead-holder alert.  Liveness by
-// name is a diagnostic of that module; it never authorises anything here.
+// TICK_ALREADY_RUNNING (exit 0).  Liveness by name is a diagnostic of that
+// module; it never authorises anything here.
 //
-// Authorisation comes only from a registry whose SHA-256 is supplied
-// separately (trust anchor).  The caller names an entry id; argv, cwd, files,
-// dependencies, the runtime root and the lock owner all come from the registry.
-// Busy lock or any mismatch is refused before the child starts, i.e. before any
-// business write.  The lock is held until the whole child chain has ended
-// (reaper.py as child subreaper, then the process group and every inherited
-// stdout/stderr), and is only unlinked when the
-// path still names the inode this process created with its own PID inside.
+// Authorisation (all before the lock is taken, so before any business write):
+//   1. a root-written trust anchor ANCHOR_DIR/<sha256 of the registry>.json
+//      (root-owned path, not group/other writable) names this registry and one
+//      sealed controller package (seal.json digest) -- the caller supplies no
+//      digest at all;
+//   2. the package's seal.json has that digest, and this file and reaper.py are
+//      the sealed artifacts (this process runs from the package itself);
+//   3. the runtime root's lock module, the lock owner, the entry's argv, cwd,
+//      files, dependencies and exact allowed operation arguments come from the
+//      anchored registry.
+// The lock is held until reaper.py (child subreaper) reports on its private
+// fd 3 that every descendant ended, and the process group is empty.  Without
+// that report (e.g. the reaper was killed) the chain is unproven: the lock is
+// left in place (a visible dead-holder lock, never cleared here) and the exit
+// code is 72.  It is only unlinked when the path still names the inode this
+// process created with its own PID inside.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 
-export const EXIT = Object.freeze({ USAGE: 64, REFUSED: 65, LOCK_IDENTITY: 70, BUSY: 75 })
+export const EXIT = Object.freeze({ USAGE: 64, REFUSED: 65, LOCK_IDENTITY: 70, CHAIN_UNPROVEN: 72, BUSY: 75 })
+export const ANCHOR_DIR = '/etc/jcv-podcast/jp107-anchor.d'
 const MODULE = 'podcast/tools/lib/production-lock.mjs'
+const SELF_ARTIFACT = 'shared-deploy-lock/deploy-staged.mjs'
+const REAPER_ARTIFACT = 'shared-deploy-lock/reaper.py'
 
 export class Refusal extends Error {
   constructor(code, detail = {}) { super(code); this.code = code; this.detail = detail }
@@ -35,40 +46,87 @@ export class Refusal extends Error {
 const need = (ok, code, detail) => { if (!ok) throw new Refusal(code, detail) }
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const HEX64 = /^[0-9a-f]{64}$/u
+const octal = mode => (mode & 0o7777).toString(8).padStart(4, '0')
 
 export function parseArgs(argv) {
   const out = { passthrough: [] }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--') { out.passthrough = argv.slice(i + 1); break }
-    if (!['--registry', '--registry-sha256', '--entry'].includes(a)) throw new Refusal('USAGE', { arg: a })
+    if (!['--registry', '--entry'].includes(a)) throw new Refusal('USAGE', { arg: a })
     const v = argv[++i]
     if (v === undefined) throw new Refusal('USAGE', { arg: a })
     out[a.slice(2)] = v
   }
-  for (const k of ['registry', 'registry-sha256', 'entry']) need(typeof out[k] === 'string' && out[k], 'USAGE', { missing: k })
+  for (const k of ['registry', 'entry']) need(typeof out[k] === 'string' && out[k], 'USAGE', { missing: k })
   return out
 }
 
-// Registry bytes are hashed and parsed from the same read.
-export function loadRegistry(file, expected) {
-  need(HEX64.test(String(expected)), 'REGISTRY_DIGEST_INVALID')
-  const bytes = fs.readFileSync(file)
-  const got = sha256(bytes)
-  need(got === expected, 'REGISTRY_DIGEST_MISMATCH', { expected, got })
-  const reg = JSON.parse(bytes.toString('utf8'))
-  need(reg?.schema === 'jp107-shared-deploy-lock-registry/v1', 'REGISTRY_SCHEMA')
-  need(path.isAbsolute(String(reg.runtime_root ?? '')), 'REGISTRY_ROOT')
-  need(Number.isSafeInteger(reg.lock_owner_uid), 'REGISTRY_OWNER')
-  need(HEX64.test(String(reg.production_lock_module_sha256)), 'REGISTRY_LOCK_MODULE')
-  need(path.isAbsolute(String(reg.wrapper?.path ?? '')) && HEX64.test(String(reg.wrapper?.sha256)), 'REGISTRY_WRAPPER')
-  need(path.isAbsolute(String(reg.wrapper?.reaper?.path ?? '')) && HEX64.test(String(reg.wrapper?.reaper?.sha256)), 'REGISTRY_REAPER')
-  need(path.isAbsolute(String(reg.wrapper?.python ?? '')), 'REGISTRY_PYTHON')
-  need(Array.isArray(reg.retained), 'REGISTRY_RETAINED')
-  return { reg, digest: got }
+// Read one file without following links; the bytes returned are the lstat'ed inode.
+function readNoFollow(file) {
+  const st = fs.lstatSync(file)
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW)
+  try {
+    const fst = fs.fstatSync(fd)
+    need(fst.ino === st.ino && fst.dev === st.dev, 'CHANGED_DURING_READ', { file })
+    return { st, bytes: fs.readFileSync(fd) }
+  } finally { fs.closeSync(fd) }
 }
 
-const octal = mode => (mode & 0o7777).toString(8).padStart(4, '0')
+const rootOwned = (st, dir) => (dir ? st.isDirectory() : st.isFile()) && st.uid === 0 && (st.mode & 0o022) === 0
+
+// The anchor for exactly this registry digest, written by root.
+export function verifyAnchor(registryDigest) {
+  let p = '/'
+  for (const part of ANCHOR_DIR.split('/').filter(Boolean)) {
+    p = path.join(p, part)
+    let st
+    try { st = fs.lstatSync(p) } catch { throw new Refusal('ANCHOR_MISSING', { path: p }) }
+    need(rootOwned(st, true), 'ANCHOR_DIR_NOT_ROOT_OWNED', { path: p })
+  }
+  const file = path.join(ANCHOR_DIR, `${registryDigest}.json`)
+  let read
+  try { read = readNoFollow(file) } catch (error) {
+    if (error instanceof Refusal) throw error
+    throw new Refusal('REGISTRY_NOT_ANCHORED', { registry_sha256: registryDigest })
+  }
+  need(rootOwned(read.st, false) && read.st.nlink === 1, 'ANCHOR_FILE_NOT_ROOT_OWNED', { file })
+  const anchor = JSON.parse(read.bytes.toString('utf8'))
+  need(anchor?.schema === 'jp107-trust-anchor/v1' && anchor.registry_sha256 === registryDigest
+    && HEX64.test(String(anchor.controller_seal_sha256)), 'ANCHOR_CONTENT', { file })
+  return anchor
+}
+
+export function loadRegistry(file) {
+  const bytes = readNoFollow(file).bytes
+  const digest = sha256(bytes)
+  const anchor = verifyAnchor(digest)
+  const reg = JSON.parse(bytes.toString('utf8'))
+  need(reg?.schema === 'jp107-shared-deploy-lock-registry/v2', 'REGISTRY_SCHEMA')
+  need(path.isAbsolute(String(reg.runtime_root ?? '')), 'REGISTRY_ROOT')
+  need(path.isAbsolute(String(reg.package_dir ?? '')), 'REGISTRY_PACKAGE')
+  need(path.isAbsolute(String(reg.python ?? '')), 'REGISTRY_PYTHON')
+  need(Number.isSafeInteger(reg.lock_owner_uid), 'REGISTRY_OWNER')
+  need(HEX64.test(String(reg.production_lock_module_sha256)), 'REGISTRY_LOCK_MODULE')
+  need(Array.isArray(reg.retained), 'REGISTRY_RETAINED')
+  return { reg, digest, anchor }
+}
+
+// The sealed package named by the anchor: seal.json digest, then this file and
+// reaper.py against the seal's artifacts.
+export function verifyPackage(reg, anchor, self) {
+  need(fs.realpathSync(reg.package_dir) === reg.package_dir, 'PACKAGE_NOT_PHYSICAL', { dir: reg.package_dir })
+  const seal = readNoFollow(path.join(reg.package_dir, 'seal.json')).bytes
+  need(sha256(seal) === anchor.controller_seal_sha256, 'PACKAGE_SEAL_NOT_ANCHORED')
+  const artifacts = JSON.parse(seal.toString('utf8')).artifacts ?? {}
+  const wrapper = path.join(reg.package_dir, SELF_ARTIFACT)
+  need(fs.realpathSync(self) === wrapper, 'WRAPPER_NOT_FROM_PACKAGE', { self })
+  for (const rel of [SELF_ARTIFACT, REAPER_ARTIFACT]) {
+    need(HEX64.test(String(artifacts[rel])), 'PACKAGE_ARTIFACT_MISSING', { rel })
+    need(sha256(readNoFollow(path.join(reg.package_dir, rel)).bytes) === artifacts[rel], 'PACKAGE_DRIFT', { rel })
+  }
+  return { wrapper, reaper: path.join(reg.package_dir, REAPER_ARTIFACT), reaperSha: artifacts[REAPER_ARTIFACT] }
+}
 
 // No-follow identity check of one registered path.  Any difference refuses.
 export function checkPath(spec) {
@@ -82,14 +140,8 @@ export function checkPath(spec) {
   if (spec.uid !== undefined) need(st.uid === spec.uid, 'DEPENDENCY_OWNER_MISMATCH', { path: spec.path, want: spec.uid, got: st.uid })
   if (spec.nlink !== undefined) need(st.nlink === spec.nlink, 'DEPENDENCY_NLINK_MISMATCH', { path: spec.path, want: spec.nlink, got: st.nlink })
   if (want === 'file' && spec.sha256 !== undefined) {
-    // O_NOFOLLOW + same-inode check: the hashed bytes are the lstat'ed file.
-    const fd = fs.openSync(spec.path, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW)
-    try {
-      const fst = fs.fstatSync(fd)
-      need(fst.ino === st.ino && fst.dev === st.dev, 'DEPENDENCY_CHANGED_DURING_CHECK', { path: spec.path })
-      const got = sha256(fs.readFileSync(fd))
-      need(got === spec.sha256, 'DEPENDENCY_SHA_MISMATCH', { path: spec.path, want: spec.sha256, got })
-    } finally { fs.closeSync(fd) }
+    const got = sha256(readNoFollow(spec.path).bytes)
+    need(got === spec.sha256, 'DEPENDENCY_SHA_MISMATCH', { path: spec.path, want: spec.sha256, got })
   }
   return { path: spec.path, type, mode: octal(st.mode), uid: st.uid, ino: st.ino }
 }
@@ -98,24 +150,17 @@ export function checkEntry(reg, entry) {
   return [...(entry.files ?? []), ...(entry.dependencies ?? [])].map(checkPath)
 }
 
-// Load the runtime root's own lock module from the verified bytes (no second
-// read between hashing and import).  Its only imports are node: builtins.
+// The runtime root's own lock module, imported from the verified bytes.
 export async function loadLockModule(reg) {
-  const file = path.join(reg.runtime_root, MODULE)
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW)
-  let bytes
-  try { bytes = fs.readFileSync(fd) } finally { fs.closeSync(fd) }
+  const { bytes } = readNoFollow(path.join(reg.runtime_root, MODULE))
   const got = sha256(bytes)
   need(got === reg.production_lock_module_sha256, 'LOCK_MODULE_MISMATCH', { want: reg.production_lock_module_sha256, got })
   return import(`data:text/javascript;base64,${bytes.toString('base64')}`)
 }
 
-export function preflight(reg, entryId, { self = process.argv[1], uid = process.getuid?.() } = {}) {
+export function preflight(reg, entryId, { uid = process.getuid?.() } = {}) {
   need(fs.realpathSync(reg.runtime_root) === reg.runtime_root, 'ROOT_NOT_PHYSICAL', { root: reg.runtime_root })
   need(uid === reg.lock_owner_uid, 'LOCK_OWNER_MISMATCH', { want: reg.lock_owner_uid, got: uid })
-  need(fs.realpathSync(self) === reg.wrapper.path, 'WRAPPER_NOT_REGISTERED', { self })
-  checkPath({ path: reg.wrapper.path, type: 'file', sha256: reg.wrapper.sha256 })
-  checkPath({ path: reg.wrapper.reaper.path, type: 'file', sha256: reg.wrapper.reaper.sha256 })
   const entry = reg.retained.find(e => e?.id === entryId)
   need(entry, 'ENTRY_NOT_RETAINED', { entry: entryId })
   need(Array.isArray(entry.argv) && entry.argv.length && entry.argv.every(a => typeof a === 'string'), 'ENTRY_ARGV')
@@ -123,8 +168,8 @@ export function preflight(reg, entryId, { self = process.argv[1], uid = process.
   return { entry, checked: checkEntry(reg, entry) }
 }
 
-// Operation arguments are not caller-chosen either: only exact vectors listed
-// for the entry (default: none) are accepted.
+// Operation arguments are not caller-chosen: only exact vectors listed for the
+// entry (default: none) are accepted.
 export function checkArgs(entry, passthrough) {
   const allowed = entry.allowed_args ?? [[]]
   need(Array.isArray(allowed) && allowed.some(v => Array.isArray(v) && v.length === passthrough.length
@@ -144,7 +189,6 @@ export function acquire(lockPath) {
     fs.writeFileSync(fd, `${process.pid}\n`)
     fs.fsyncSync(fd)
   } catch (error) {
-    // Nothing else can own a path we created exclusively an instant ago.
     try { fs.closeSync(fd) } catch {}
     try { fs.unlinkSync(lockPath) } catch {}
     throw error
@@ -161,7 +205,6 @@ export function ownsLock(lockPath, held, pid = process.pid) {
   } catch { return false }
 }
 
-// Release only our own inode; otherwise leave everything for the owner.
 export function release(lockPath, held) {
   const own = ownsLock(lockPath, held)
   if (own) fs.unlinkSync(lockPath)
@@ -170,33 +213,30 @@ export function release(lockPath, held) {
 }
 
 export function groupMembers(pgid) {
-  if (fs.existsSync('/proc/self/stat')) {
-    const members = []
-    for (const name of fs.readdirSync('/proc')) {
-      if (!/^\d+$/u.test(name)) continue
-      try {
-        const text = fs.readFileSync(`/proc/${name}/stat`, 'utf8')
-        const fields = text.slice(text.lastIndexOf(')') + 2).split(' ')
-        // fields[0]=state, [2]=pgrp; zombies are already gone for our purposes.
-        if (Number(fields[2]) === pgid && fields[0] !== 'Z') members.push(Number(name))
-      } catch {}
-    }
-    return members
+  if (!fs.existsSync('/proc/self/stat')) return null
+  const members = []
+  for (const name of fs.readdirSync('/proc')) {
+    if (!/^\d+$/u.test(name)) continue
+    try {
+      const text = fs.readFileSync(`/proc/${name}/stat`, 'utf8')
+      const fields = text.slice(text.lastIndexOf(')') + 2).split(' ')
+      if (Number(fields[2]) === pgid && fields[0] !== 'Z') members.push(Number(name))
+    } catch {}
   }
-  const r = spawnSync('/bin/ps', ['-A', '-o', 'pid=,pgid=,stat='], { encoding: 'utf8' })
-  if (r.status !== 0) return null
-  return r.stdout.split('\n').map(l => l.trim().split(/\s+/u)).filter(f => Number(f[1]) === pgid && !String(f[2]).startsWith('Z')).map(f => Number(f[0]))
+  return members
 }
 
 const status = line => process.stderr.write(`${JSON.stringify({ tool: 'jp107-deploy-staged', at: new Date().toISOString(), ...line })}\n`)
+const SIGNO = { SIGHUP: 1, SIGINT: 2, SIGKILL: 9, SIGTERM: 15 }
 
 export async function main(argv = process.argv.slice(2)) {
   const t0 = process.hrtime.bigint()
   const ms = () => Number(process.hrtime.bigint() - t0) / 1e6
-  let args, reg, digest, entry, lockMod
+  let args, reg, digest, anchor, pkg, entry, lockMod
   try {
     args = parseArgs(argv)
-    ;({ reg, digest } = loadRegistry(args.registry, args['registry-sha256']))
+    ;({ reg, digest, anchor } = loadRegistry(args.registry))
+    pkg = verifyPackage(reg, anchor, process.argv[1])
     ;({ entry } = preflight(reg, args.entry))
     checkArgs(entry, args.passthrough)
     lockMod = await loadLockModule(reg)
@@ -206,16 +246,12 @@ export async function main(argv = process.argv.slice(2)) {
     return code === 'USAGE' ? EXIT.USAGE : EXIT.REFUSED
   }
   const lockPath = lockMod.productionLockPath(path.join(reg.runtime_root, 'podcast'))
-  // The lock directory must already exist as the physical runtime directory;
-  // this tool never creates it.
   let lockDirOk = false
   try { lockDirOk = fs.realpathSync(path.dirname(lockPath)) === path.dirname(lockPath) && fs.lstatSync(path.dirname(lockPath)).isDirectory() } catch {}
   if (!lockDirOk) {
     status({ status: 'REFUSED_BEFORE_LOCK', code: 'LOCK_DIR_NOT_PHYSICAL', detail: { dir: path.dirname(lockPath) }, elapsed_ms: ms() })
     return EXIT.REFUSED
   }
-  // A signal between acquiring and spawning must not kill us with the lock
-  // left behind: remember it and skip the child.
   let early = null
   const earlyHandlers = Object.fromEntries(['SIGINT', 'SIGTERM', 'SIGHUP'].map(s => [s, () => { early = s }]))
   for (const [s, h] of Object.entries(earlyHandlers)) process.on(s, h)
@@ -228,63 +264,71 @@ export async function main(argv = process.argv.slice(2)) {
     for (const [s, h] of Object.entries(earlyHandlers)) process.off(s, h)
     return EXIT.BUSY
   }
-  status({ status: 'LOCK_HELD', entry: entry.id, lock: lockPath, pid: process.pid, inode: held.ino, registry_sha256: digest, elapsed_ms: ms() })
-  let code = EXIT.REFUSED
+  status({ status: 'LOCK_HELD', entry: entry.id, lock: lockPath, pid: process.pid, inode: held.ino, registry_sha256: digest,
+    controller_seal_sha256: anchor.controller_seal_sha256, elapsed_ms: ms() })
+  let keepLock = false
   try {
-    // Re-check after the lock: a dependency changed in between is refused
-    // before the child starts.
-    try { checkEntry(reg, entry) } catch (error) {
+    try { checkEntry(reg, entry); checkPath({ path: pkg.reaper, type: 'file', sha256: pkg.reaperSha }) } catch (error) {
       status({ status: 'REFUSED_UNDER_LOCK', code: error.code ?? 'CHECK_ERROR', detail: error.detail ?? { error: error.message }, elapsed_ms: ms() })
       return EXIT.REFUSED
     }
-    if (early) { status({ status: 'SIGNALLED_BEFORE_SPAWN', signal: early, elapsed_ms: ms() }); return 128 + (({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 })[early]) }
-    // reaper.py (child subreaper) exits only after every descendant ended,
-    // including ones that left the process group (GNU timeout does).
-    checkPath({ path: reg.wrapper.reaper.path, type: 'file', sha256: reg.wrapper.reaper.sha256 })
-    const child = spawn(reg.wrapper.python, ['-B', reg.wrapper.reaper.path, ...entry.argv, ...args.passthrough], {
-      cwd: entry.cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
-      // Set by this process (caller values are overwritten).  They only tell
-      // the child where the already verified registry is; the child re-checks
-      // its digest and proves the lock from OS facts (lockcheck.py).
-      // PYTHONDONTWRITEBYTECODE: Python in the chain must not leave
-      // __pycache__ in retained/package directories (drill finding).
+    if (early) { status({ status: 'SIGNALLED_BEFORE_SPAWN', signal: early, elapsed_ms: ms() }); return 128 + SIGNO[early] }
+    // fd 3 is a private report channel of the reaper (it is made
+    // non-inheritable there, so no descendant can write the report).
+    const child = spawn(reg.python, ['-B', pkg.reaper, ...entry.argv, ...args.passthrough], {
+      cwd: entry.cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
+      // Set here (caller values overwritten); they only locate the registry.
+      // Children re-check the anchor and prove the lock from OS facts.
+      // PYTHONDONTWRITEBYTECODE: no __pycache__ in retained/package dirs.
       env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', JCV_SHARED_DEPLOY_LOCK: lockPath,
-        JCV_SHARED_DEPLOY_REGISTRY: path.resolve(args.registry), JCV_SHARED_DEPLOY_REGISTRY_SHA256: digest } })
+        JCV_SHARED_DEPLOY_REGISTRY: path.resolve(args.registry) } })
     const pgid = child.pid
+    let report = ''
+    child.stdio[3]?.on('data', chunk => { report += chunk })
     child.stdout.pipe(process.stdout)
     child.stderr.pipe(process.stderr)
     const forward = signal => () => {
       status({ status: 'SIGNAL_FORWARDED', signal, pgid })
-      // Only to the reaper: it passes the signal on to every descendant once
-      // (also those outside the process group).
       try { process.kill(pgid, signal) } catch {}
     }
     const handlers = Object.fromEntries(['SIGINT', 'SIGTERM', 'SIGHUP'].map(s => [s, forward(s)]))
     for (const [s, h] of Object.entries(handlers)) process.on(s, h)
     for (const [s, h] of Object.entries(earlyHandlers)) process.off(s, h)
-    // 'close' = child exited AND every holder of its stdout/stderr closed them.
     const [exitCode, signal] = await new Promise((resolve, reject) => {
       child.once('error', reject)
       child.once('close', (c, s) => resolve([c, s]))
     }).catch(error => { status({ status: 'SPAWN_FAILED', error: error.message }); return [null, null] })
     status({ status: 'CHILD_CLOSED', exit_code: exitCode, signal, elapsed_ms: ms() })
+    // Proof of the whole chain: the reaper's own report, exactly once, with
+    // the exit status it is about to return.
+    const m = /^REAPED_ALL (-?\d+)\n$/u.exec(report)
+    const proven = Boolean(m) && signal === null && Number(m[1]) === exitCode
     let last = 0
     for (;;) {
       if (!pgid) break
       const members = groupMembers(pgid)
       if (members && members.length === 0) break
+      if (members === null) { keepLock = true; break }
       if (ms() - last > 30_000) { last = ms(); status({ status: 'CHAIN_STILL_RUNNING', pgid, members, elapsed_ms: ms() }) }
       await delay(100)
     }
     for (const [s, h] of Object.entries(handlers)) process.off(s, h)
-    code = exitCode ?? (signal ? 128 + (({ SIGHUP: 1, SIGINT: 2, SIGKILL: 9, SIGTERM: 15 })[signal] ?? 0) : EXIT.REFUSED)
-    status({ status: 'CHAIN_DRAINED', exit_code: code, elapsed_ms: ms() })
-    return code
+    if (!proven || keepLock) {
+      keepLock = true
+      status({ status: 'CHAIN_DRAIN_UNPROVEN_LOCK_LEFT', exit_code: exitCode, signal, report_seen: Boolean(m), lock: lockPath, elapsed_ms: ms() })
+      return EXIT.CHAIN_UNPROVEN
+    }
+    status({ status: 'CHAIN_DRAINED', exit_code: exitCode, elapsed_ms: ms() })
+    return exitCode
   } finally {
     for (const [s, h] of Object.entries(earlyHandlers)) process.off(s, h)
-    const own = release(lockPath, held)
-    status({ status: own ? 'LOCK_RELEASED' : 'LOCK_IDENTITY_CHANGED_LEFT_IN_PLACE', lock: lockPath, elapsed_ms: ms() })
-    if (!own) process.exitCode = EXIT.LOCK_IDENTITY
+    if (keepLock) {
+      try { fs.closeSync(held.fd) } catch {}
+    } else {
+      const own = release(lockPath, held)
+      status({ status: own ? 'LOCK_RELEASED' : 'LOCK_IDENTITY_CHANGED_LEFT_IN_PLACE', lock: lockPath, elapsed_ms: ms() })
+      if (!own) process.exitCode = EXIT.LOCK_IDENTITY
+    }
   }
 }
 

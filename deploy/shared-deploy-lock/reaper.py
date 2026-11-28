@@ -11,6 +11,12 @@ only when waitpid() reports no child left at all.  Signals it receives are
 passed on to every live descendant.  Without Linux prctl it refuses (fail
 closed) and starts nothing.
 
+When every descendant has been reaped it writes exactly one line
+`REAPED_ALL <exit status>` to fd 3 (its private report channel from
+deploy-staged.mjs; made non-inheritable first, so no descendant holds it) and
+returns.  If it dies before that, no report exists and the wrapper keeps the
+lock.
+
 Exit status: the direct child's status (128+N if it died by signal N);
 71 if the subreaper could not be set (nothing started) or no child status was seen.
 """
@@ -50,6 +56,11 @@ def main(argv):
     except (OSError, AttributeError) as error:
         print(f'{{"tool":"jp107-reaper","status":"SUBREAPER_UNAVAILABLE","error":"{error}"}}', file=sys.stderr)
         return 71
+    try:
+        os.set_inheritable(3, False)
+        report = 3
+    except OSError:
+        report = None
     me = os.getpid()
 
     def forward(signum, _frame):
@@ -81,7 +92,11 @@ def main(argv):
             result = os.waitstatus_to_exitcode(status)
     if result is None:
         return 71
-    return 128 - result if result < 0 else result
+    code = 128 - result if result < 0 else result
+    if report is not None:
+        os.write(report, f'REAPED_ALL {code}\n'.encode())
+        os.close(report)
+    return code
 
 
 if __name__ == '__main__':

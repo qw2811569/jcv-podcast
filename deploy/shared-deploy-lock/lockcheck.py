@@ -22,6 +22,80 @@ import sys
 from pathlib import Path
 
 LOCK_REL = 'podcast/data/.production-tick.lock'
+# Independent trust anchor: written by root (an authorised role other than the
+# operating account), never by the lock owner.  One file per approved registry,
+# named <registry sha256>.json, binding that registry to one sealed controller
+# package (seal.json digest).  Same constant in deploy-staged.mjs.
+ANCHOR_DIR = '/etc/jcv-podcast/jp107-anchor.d'
+ANCHOR_SCHEMA = 'jp107-trust-anchor/v1'
+HEX = set('0123456789abcdef')
+
+
+class AnchorRefused(Exception):
+    def __init__(self, code, **detail):
+        super().__init__(code)
+        self.code = code
+        self.detail = detail
+
+
+def _root_owned(st, kind):
+    import stat as S
+    ok_kind = S.S_ISDIR(st.st_mode) if kind == 'dir' else S.S_ISREG(st.st_mode)
+    return ok_kind and st.st_uid == 0 and not (st.st_mode & 0o022)
+
+
+def _anchor_dir_ok():
+    path = '/'
+    for part in ANCHOR_DIR.strip('/').split('/'):
+        path = os.path.join(path, part)
+        try:
+            st = os.lstat(path)
+        except FileNotFoundError:
+            raise AnchorRefused('ANCHOR_MISSING', path=path)
+        if not _root_owned(st, 'dir'):
+            raise AnchorRefused('ANCHOR_DIR_NOT_ROOT_OWNED', path=path)
+
+
+def _read_anchor(path):
+    import json
+    st = os.lstat(path)
+    if not _root_owned(st, 'file') or st.st_nlink != 1:
+        raise AnchorRefused('ANCHOR_FILE_NOT_ROOT_OWNED', path=path)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        fst = os.fstat(fd)
+        if (fst.st_dev, fst.st_ino) != (st.st_dev, st.st_ino):
+            raise AnchorRefused('ANCHOR_CHANGED', path=path)
+        data = json.loads(os.read(fd, 1 << 16))
+    finally:
+        os.close(fd)
+    name = os.path.basename(path)[:-len('.json')]
+    if (data.get('schema') != ANCHOR_SCHEMA or data.get('registry_sha256') != name
+            or not set(str(data.get('controller_seal_sha256', ''))) <= HEX or len(str(data.get('controller_seal_sha256', ''))) != 64):
+        raise AnchorRefused('ANCHOR_CONTENT', path=path)
+    return data
+
+
+def verify_anchor(registry_sha256=None, seal_sha256=None):
+    """Return the root-written anchor approving this registry and/or this sealed
+    controller package; raise AnchorRefused otherwise.  Read only."""
+    _anchor_dir_ok()
+    if registry_sha256 is not None:
+        if len(registry_sha256) != 64 or not set(registry_sha256) <= HEX:
+            raise AnchorRefused('REGISTRY_DIGEST_INVALID')
+        try:
+            data = _read_anchor(os.path.join(ANCHOR_DIR, registry_sha256 + '.json'))
+        except FileNotFoundError:
+            raise AnchorRefused('REGISTRY_NOT_ANCHORED', registry_sha256=registry_sha256)
+        if seal_sha256 is not None and data['controller_seal_sha256'] != seal_sha256:
+            raise AnchorRefused('ANCHOR_SEAL_MISMATCH')
+        return data
+    for name in sorted(os.listdir(ANCHOR_DIR)):
+        if name.endswith('.json'):
+            data = _read_anchor(os.path.join(ANCHOR_DIR, name))
+            if data['controller_seal_sha256'] == seal_sha256:
+                return data
+    raise AnchorRefused('SEAL_NOT_ANCHORED', seal_sha256=seal_sha256)
 
 
 def _ppid(pid):

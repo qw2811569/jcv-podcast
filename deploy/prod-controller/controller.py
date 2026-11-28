@@ -13,6 +13,9 @@ HERE = P(__file__).resolve().parent
 # JP-107: the shared deploy lock tools are sealed inside the package (shared-deploy-lock/); in the repo they live beside it.
 SHARED = HERE/'shared-deploy-lock' if (HERE/'shared-deploy-lock').is_dir() else HERE.parent/'shared-deploy-lock'
 SHARED_FILES = ('deploy-staged.mjs', 'reaper.py', 'lockcheck.py', 'fence.py')
+# JP-107: the retained-entry id of this controller in the owner-anchored registry (recovery hints point at it).
+CONTROLLER_ENTRY = 'jcv-podcast-v9r2-controller'
+COMMON_LOCK_REL = 'podcast/data/.production-tick.lock'
 ATTEMPT = 'p3-120da3cd-v9r2'
 # JP-105: earlier attempts stay as history in deploy-backups. Never written, moved, unlocked or resumed here;
 # each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
@@ -274,11 +277,33 @@ def peer_locks(b):
     try:holder.acquire();yield holder
     finally:holder.close()
 
+def sealed_lockcheck():
+    """JP-107: lockcheck.py executed only from bytes equal to this package's sealed artifact (seal.json in HERE);
+    never imported from an unverified path, and refused outside a sealed package."""
+    seal=load(HERE/'seal.json');rel='shared-deploy-lock/lockcheck.py'
+    need(SHARED==HERE/'shared-deploy-lock' and rel in seal.get('artifacts',{}),'SEALED_LOCKCHECK_REQUIRED')
+    fd=os.open(HERE/rel,os.O_RDONLY|os.O_NOFOLLOW)
+    try:data=b''.join(iter(lambda:os.read(fd,1<<16),b''))
+    finally:os.close(fd)
+    need(sha(data)==seal['artifacts'][rel],'PACKAGE_DRIFT '+rel)
+    mod=type(sys)('jp107_lockcheck');exec(compile(data,str(HERE/rel),'exec'),mod.__dict__);return mod
+
+def authorize(env=os.environ):
+    """JP-107: before any write, the whole sealed package is intact and a root-written trust anchor approves exactly
+    the registry the wrapper ran (located by the wrapper-set path, digest computed here) together with this package's
+    seal.json.  Returns the anchor."""
+    seal=load(HERE/'seal.json')
+    for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
+    mod=sealed_lockcheck();registry=env.get('JCV_SHARED_DEPLOY_REGISTRY')
+    need(registry and P(registry).is_absolute(),'REGISTRY_LOCATION_REQUIRED')
+    try:return mod.verify_anchor(registry_sha256=digest(safe(P(registry))),seal_sha256=digest(HERE/'seal.json'))
+    except mod.AnchorRefused as e:raise RuntimeError('TRUST_ANCHOR_REFUSED '+e.code)
+
 def shared_lock(root):
     """JP-107: (proof, chain).  proof is lockcheck.held_by_ancestor for the sealed deploy-staged.mjs; chain is the
     set of our ancestors from the parent up to and including that holder (wrapper and reaper), empty otherwise.
     Only this verified chain is ever excluded from the process checks below."""
-    spec=importlib.util.spec_from_file_location('jp107_lockcheck',SHARED/'lockcheck.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+    mod=sealed_lockcheck()
     proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'))
     if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
     up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
@@ -367,6 +392,7 @@ class Native:
         need(value==str(self.conf/'drive-receive-pins.env')+' (ignore_errors=no)','RECEIVER_ENV_FILE_CHANGED')
         return {'status':'PASS','lanes':LANES,'receiver_environment_file':'checked'}
     def shared_lock(self): return shared_lock(self.root)
+    def authorize(self): return authorize()
     def lock(self):
         p=self.root/'podcast/data/.production-tick.lock'
         if not p.exists() and not p.is_symlink():return {'status':'ABSENT'}
@@ -448,7 +474,9 @@ class Controller:
         for base in [root/'data',*root.glob('ep[0-9]*')]:
             if base.is_dir():
                 for parent,dirs,files in os.walk(base,onerror=denied,followlinks=False):
-                    paths|={P(parent)/name for name in files}
+                    # JP-107: the common lock is short-lived (a new holder pid/inode per wrapper run); its identity is
+                    # proven per command (SELF_HELD), never compared, backed up or restored as protected data.
+                    paths|={P(parent)/name for name in files if P(parent)/name!=self.b.root/COMMON_LOCK_REL}
                     paths|={P(parent)/name for name in dirs if (P(parent)/name).is_symlink()}
         return paths
     def protected(self):return {str(p):record(p) for p in sorted(self.protected_paths())}
@@ -583,8 +611,7 @@ class Controller:
         for props in self.b.snapshot().values():
             paths|={P(x) for x in [props.get('FragmentPath',''),*props.get('DropInPaths','').split()] if x}
         paths|=set(self.advisory_paths())
-        lock=self.b.root/'podcast/data/.production-tick.lock'
-        if lock.exists() or lock.is_symlink():paths.add(lock)
+        # JP-107: the common lock is not part of the read inventory (see protected_paths); SELF_HELD is checked instead.
         for p in sorted(paths):
             # Explicit absent unit/enable paths and links are snapshot metadata,
             # not byte reads. All existing regular targets are really opened.
@@ -863,7 +890,7 @@ class Controller:
         if self.s['status']=='DRAINING' and self.s.get('stop_intent') and not self.s.get('stop_sent'):result['stop_unconfirmed']=True
         try:
             with self.advisory():proof=self.unchanged()
-            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
+            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['node',str(SHARED/'deploy-staged.mjs'),'--registry',os.environ.get('JCV_SHARED_DEPLOY_REGISTRY','<owner-anchored registry>'),'--entry',CONTROLLER_ENTRY,'--','resume-unchanged'])}
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):
@@ -1003,10 +1030,24 @@ def main(argv=None, *, backend=None):
     b=backend if backend is not None else Native();c=began=None;result=None
     try:
         b.guard()
-        # JP-107: every command except the read-only status runs only while the common production lock is held
-        # by the sealed deploy-staged.mjs ancestor; refused before any directory, lock file or state is written.
-        if a.action!='status':
-            proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR','SHARED_DEPLOY_LOCK_NOT_HELD '+proof['status'])
+        if a.action=='status':
+            # JP-107: status is read only: no directory, no command lock file, no state or error record is created.
+            # It reads only an existing attempt under the existing command lock (opened read-only) and peer locks.
+            lockfile=b.backup.parent/(ATTEMPT+'.command.lock')
+            need(b.backup.parent.is_dir(),'NO_ATTEMPT')
+            with peer_locks(b) as peers:
+                need(lockfile.is_file() and not lockfile.is_symlink(),'NO_ATTEMPT')
+                fd=os.open(lockfile,os.O_RDONLY|os.O_NOFOLLOW)
+                try:
+                    fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    c=Controller(b);c.peers=peers;need(c.s is not None,'NO_ATTEMPT');result=c.status()
+                finally:os.close(fd)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        # JP-107: every other command runs only with the sealed package intact, a root-written trust anchor for the
+        # registry and this seal, and the common production lock held by the sealed deploy-staged.mjs ancestor;
+        # refused before any directory, lock file or state is written.
+        b.authorize()
+        proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR','SHARED_DEPLOY_LOCK_NOT_HELD '+proof['status'])
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:

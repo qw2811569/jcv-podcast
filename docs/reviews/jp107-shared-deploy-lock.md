@@ -8,7 +8,7 @@
 
 | 檔案 | 作用 | 信任邊界 |
 |---|---|---|
-| `deploy-staged.mjs` | 保留入口的持鎖程序。沿用 `production-lock.mjs` 契約：`podcast/data/.production-tick.lock` 用 `wx` 獨占建立、mode `0600`、內容 `<pid>\n`。持鎖期間啟動一條入口程序鏈，整條結束才放鎖。 | 呼叫者只能指定 entry id。argv、cwd、檔案、相依、runtime 根、持鎖帳號都從 registry 讀；registry 的 SHA-256 另由信任錨點提供。操作參數只接受 registry 列出的確切組合。鎖忙、相依不符、帳號不符、wrapper 或 lock module 位元組不符時，在啟動子程序之前就拒絕，所以不會有業務寫入。lock module 只從驗過雜湊的同一份 bytes 載入。 |
+| `deploy-staged.mjs` | 保留入口的持鎖程序。沿用 `production-lock.mjs` 契約：`podcast/data/.production-tick.lock` 用 `wx` 獨占建立、mode `0600`、內容 `<pid>\n`。持鎖期間啟動一條入口程序鏈，整條結束才放鎖。 | 呼叫者只能指定 entry id。argv、cwd、檔案、相依、runtime 根、持鎖帳號都從 registry 讀；registry 必須有 root 寫入的信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`（同時綁定控制器 seal），呼叫者不提供 digest。wrapper 必須從錨點指定的封包執行。操作參數只接受 registry 列出的確切組合。鎖忙、相依不符、帳號不符、wrapper 或 lock module 位元組不符時，在啟動子程序之前就拒絕，所以不會有業務寫入。lock module 只從驗過雜湊的同一份 bytes 載入。 |
 | `reaper.py` | 由 wrapper 啟動，設成 Linux child subreaper，等所有子孫程序都結束才退出。收到的訊號轉給所有子孫。 | 沒有 prctl 時直接拒絕，不啟動任何程序（fail closed）。 |
 | `lockcheck.py` | 入口第一筆寫入前，用 OS 事實證明鎖確實由祖先 wrapper 持有：鎖內 PID 是祖先、它的 `/proc` cmdline 是 `node <已登錄的 wrapper>`、它開著同一個鎖 inode，而且檢查前後鎖沒有變。 | 環境變數、參數或自報路徑都不算證據。沒有 `/proc` 時一律回 `UNPROVEN`。 |
 | `fence.py` | 舊入口的啟動管制。它本身也是保留入口，經 wrapper 持鎖執行。`apply` 把退役入口頂層目錄的權限位設成 `0000`，`rollback` 只還原同一次操作記錄的目錄。`verify` 唯讀。 | 檔案原地不動：不搬、不刪、不改內容和檔案 mode，不清鎖，也不改 state、journal 或 timer。改權限前先把原值寫進 journal；rollback 動任何東西前，先整體核對 registry。 |
@@ -57,14 +57,27 @@
 - **鏈中的 Python 會在保留目錄寫 `__pycache__`。** wrapper 現在對子程序設 `PYTHONDONTWRITEBYTECODE=1`。正式 r7-recover 是否也會這樣寫入未驗。
 - **`0000` 目錄連 owner 都無法 `O_RDONLY` 開啟。** fence 改用 `O_PATH` 加 `/proc/self/fd`，綁定同一個 inode。
 
+### #199 第 1 輪退修（第 2 輪 head）
+
+- **短命鎖不算保全原件（B1）。** 共同鎖不納入保全快照、備份或還原，也不放進讀取清單。每個命令各自證明 `SELF_HELD`。`test_76` 用兩個真 wrapper 依序跑 `preflight`、`session`（兩次持有者 PID 不同），結果是 `DEPLOYED_VERIFIED`；驗證失敗時回 `ROLLED_BACK`，六支 timer 恢復。
+- **程序鏈收尾要有證明（B2）。** reaper 只在收完所有子孫後，從私有的 fd 3 回報 `REAPED_ALL <碼>`。這個 fd 設成不可繼承，子孫拿不到。wrapper 沒收到回報（例如 reaper 被強制終止）時不報 `CHAIN_DRAINED`、不放鎖，exit 72。
+- **回退失敗時封鎖要留著（B3）。** 回退途中解封失敗，或解封後最終讀回失敗，本次解開的目錄全部重新設為 `0000`，回 `ROLLBACK_FAILED`。
+- **授權改成獨立錨點（B4）。** 信任錨點由 root 寫入，綁定 registry 與封包 seal，呼叫端不再提供 digest。wrapper 必須從錨點指定的封包執行，並核對自己和 reaper 的 seal artifact。控制器在第一筆寫入前先核全部 seal artifacts 和錨點；lockcheck 只從已驗 bytes 執行。
+- **管制順序修正（M1）。** 先封整批，再排空在途。等待期間舊入口已無法啟動；逾時時封鎖全部保留。代價是：在途程序如果還需要在已封鎖目錄裡查新路徑，會收到 EACCES。
+- **回退範圍要綁定（M2）。** journal 每行記下前一行的 SHA-256 形成鏈。`APPLY_START` 記 registry digest、批次與切換前快照。回退在動第一個目錄前，先驗整份 journal、批次、快照與核准項目。
+- **`status` 真唯讀（M3）。** 不建目錄、不建 command lock，也不寫 state 或錯誤紀錄。恢復提示指向 wrapper 加控制器 entry。
+- **從已驗封包演練（M4）。** 演練工具一律取自 seal 已驗的封包。`INSTALL-MANIFEST.json` 列出來源 Git mode、archive mode、預期安裝 mode／owner。原始證據列在 `EVIDENCE-SHA256SUMS`，再由 `FINAL-SHA256SUMS` 綁定。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
-1. 由 owner 從正式盤點產出 registry（入口全集、保留入口的 argv／檔案／相依、退役批次、`requires_root`／`dependency_of`、六個 timer 單元檔）。registry 的 SHA-256 由操作帳號以外的角色保管和交付。
-2. `fence.py verify`（唯讀）＋候選封包核對：先驗 `PACKAGE-SHA256SUMS`，再驗包內每個檔案。
-3. 依批次執行 `node deploy-staged.mjs --registry R --registry-sha256 H --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`，每批之後跑 `verify`。
-4. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。
-5. 回退：`... --entry jp107-fence -- rollback --state-dir S --operation-id op-bN`，順序是第三批、第二批、第一批。預檢不符時回 `ROLLBACK_FAILED`，所有封鎖保留，不寫成功。最後用 `verify` 獨立讀回。
-6. 停止條件：鎖忙、相依不符、排空逾時、在途、讀回不符，任一出現就停在原狀態，管制不解除。
+1. 由 owner 從正式盤點產出 registry v2（入口全集、保留入口的 argv／檔案／相依／確切操作參數、退役批次、`requires_root`／`dependency_of`、六個 timer 單元檔、`package_dir`、`python`、BASE 鎖模組 SHA）。
+2. 由 root（操作帳號以外的角色）寫信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`，內容綁定 registry digest 與控制器封包的 `seal.json` digest。目錄和檔案都要 root 擁有、不可群組或其他人寫入。操作者不輸入任何 digest。
+3. 安裝封包前，先驗 `PACKAGE-SHA256SUMS`，再依 `INSTALL-MANIFEST.json` 驗逐檔 SHA、預期 mode（檔案 `0444`、目錄 `0555`）和 owner `root:root`。
+4. `fence.py verify`（唯讀）。
+5. 依批次執行 `node <package>/shared-deploy-lock/deploy-staged.mjs --registry R --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封鎖整批，再等在途程序收尾。逾時則封鎖全部保留，回報 `DRAIN_TIMEOUT`。每批之後跑 `verify`。
+6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。控制器的 entry 是 `jcv-podcast-v9r2-controller`，`status` 提示的 `resume-unchanged` 也指向這個受鎖保護的入口。
+7. 回退：`... --entry jp107-fence -- rollback --state-dir S --operation-id op-bN`，順序是第三批、第二批、第一批。動手前先證明整份 journal 是同一個 registry、同一批次，且與切換前快照一致。解封途中失敗或最終讀回失敗時，本次解開的封鎖全部放回，回 `ROLLBACK_FAILED`。
+8. 停止條件：沒有錨點、封包不符、鎖忙、相依不符、排空逾時、在途、讀回不符、程序鏈收尾無法證明（wrapper exit 72，鎖保留）。任一出現就停在原狀態，管制不解除。
 
 ## 6. 預算建議的算法
 
