@@ -787,7 +787,9 @@ class IOFaults(Fixture):
         rc, out, rel = self.op('unfence', 'op-b1', 1, step='unfence-with-supervisor-fault')
         self.assertEqual(out['gate']['status'], 'CONFIRM_REFUSED', out)
         self.assertEqual(out['gate']['code'], code, out)
-        evidence(test=self.id(), step='visible', confirmation_bytes=os.path.getsize(conf) if os.path.exists(conf) else 0)
+        evidence(test=self.id(), step='visible', supervisor_faults=faults, code=out['gate']['code'],
+                 confirmation_bytes=os.path.getsize(conf) if os.path.exists(conf) else 0,
+                 pending=lines(rd(os.path.join(self.root, 'gate', 'pending.jsonl'))) if os.path.exists(os.path.join(self.root, 'gate', 'pending.jsonl')) else [])
         for i in BATCHES[1]:
             self.assert_denied(i, 'after-fault')
         self.start_sup()  # fault gone, new supervisor
