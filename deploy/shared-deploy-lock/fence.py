@@ -689,9 +689,11 @@ def refence(j, ids, intents):
     out = []
     for ident in ids:
         r = by_id[ident]
+        # JP-107 r13: what happened to this inode in this run (bits changed, exact fsync outcome) is kept outside
+        # the try, so a later failure (a readback fstat, say) never drops it from the result.
+        changed, synced, sync_error = False, None, None
         try:
             fd = open_dir(r['dir'])
-            changed, synced = False, None
             try:
                 st = os.fstat(fd)
                 need((st.st_dev, st.st_ino) == (r['dev'], r['ino']), 'IDENTITY_CHANGED')
@@ -730,7 +732,9 @@ def refence(j, ids, intents):
             out.append({'id': ident, 'status': 'REFENCED', 'changed': changed, 'inode_fsync': synced,
                         **({'fsync_errno': sync_error} if synced is False else {})})
         except (OSError, Refused) as error:
-            out.append({'id': ident, 'status': 'REFENCE_FAILED', 'error': getattr(error, 'code', None) or str(error)})
+            out.append({'id': ident, 'status': 'REFENCE_FAILED', 'error': getattr(error, 'code', None) or str(error),
+                        'changed': changed, 'inode_fsync': synced,
+                        **({'fsync_errno': sync_error} if changed and synced is not True else {})})
         try:
             j.append(event='REFENCED' if out[-1]['status'] == 'REFENCED' else 'REFENCE_FAILED', id=ident, error=out[-1].get('error'))
         except Exception:  # noqa: BLE001 - journal is evidence, the bits come first
@@ -773,6 +777,10 @@ def sync_bound(j, rows, back=()):
     Returns the failures (empty = synced)."""
     failures = [{'id': x['id'], 'reason': 'INODE_FSYNC_FAILED', 'errno': x.get('fsync_errno')}
                 for x in back if x.get('changed') and x.get('inode_fsync') is not True]
+    # JP-107 r13: a put-back that did not end confirmed leaves this run's sync of that inode unproven, whatever the
+    # rest shows (its bits may have changed without the exact fsync being confirmed).
+    failures += [{'id': x['id'], 'reason': 'REFENCE_NOT_CONFIRMED', 'error': x.get('error')}
+                 for x in back if x.get('status') != 'REFENCED' and not (x.get('changed') and x.get('inode_fsync') is not True)]
     intents = {r['id']: r for r in rows if r['event'] == 'FENCE_INTENT'}
     synced = set()  # st_dev of filesystems whose syncfs, on an opened descriptor, returned 0 in this call
 
@@ -885,7 +893,9 @@ def cmd_recover(reg, args):
         readback = verify_all(reg, others | set(targets) | {a for a in ambiguous if octal(os.lstat(next(r['dir'] for r in intents if r['id'] == a)).st_mode) == '0000'})
     except Exception as error:  # noqa: BLE001
         readback = {'ok': False, 'error': repr(error)}
-    confirmed = not uncontrolled and not sync_failures and readback['ok']
+    # JP-107 r13: every put-back of this run must itself have ended REFENCED (bits read back 0000 on the verified fd)
+    refence_failed = [x['id'] for x in back if x.get('status') != 'REFENCED']
+    confirmed = not uncontrolled and not sync_failures and not refence_failed and readback['ok']
     journal = None
     if confirmed:
         with signals_deferred():
@@ -895,7 +905,7 @@ def cmd_recover(reg, args):
     else:
         try:
             j.append(event='RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'], uncontrolled=uncontrolled,
-                     sync_failures=sync_failures)
+                     sync_failures=sync_failures, refence_failed=refence_failed)
         except Exception as error:  # noqa: BLE001 - stays open either way
             journal_problems.append({'line': 'RECOVER_UNCONTAINED', 'error': repr(error)})
     if confirmed:
@@ -904,6 +914,8 @@ def cmd_recover(reg, args):
         status = 'RECOVER_UNCONTAINED'
     elif sync_failures:
         status = 'RECOVER_SYNC_FAILED'
+    elif refence_failed:
+        status = 'RECOVER_REFENCE_FAILED'
     elif not readback['ok']:
         status = 'RECOVER_READBACK_FAILED'
     else:

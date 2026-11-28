@@ -222,6 +222,18 @@
    - 在一般主機上以非 root 執行時，root 的程序無法檢查，drain 無法證明，所以仍會回 `FENCED_DRAIN_INCOMPLETE`。這屬於 root 管制的缺口，已列入。
    - 本流程不把 `FENCED_DRAIN_INCOMPLETE` 當成通過。
 
+### #199 第 13 輪（只修 `recover`）
+
+1. **讀回失敗不再抹掉本次變更與同步失敗的紀錄。** `refence` 對每個 inode 都記錄三件事：權限位元是否改過、精確 fsync 是否成功、fsync 失敗的 errno。這三項放在 try 區塊外，所以即使之後讀回失敗（例如 O_PATH 的 `fstat` 出錯），`REFENCE_FAILED` 的結果也會帶著 `changed`、`inode_fsync` 和 `fsync_errno`。
+2. **`sync_bound` 照這些紀錄判斷同步。** 位元改過但沒有確認 fsync 的，回 `INODE_FSYNC_FAILED`；其他沒有以 `REFENCED` 結束的，回 `REFENCE_NOT_CONFIRMED`。
+3. **結案判定新增一條：** 本次每一筆補封都必須以 `REFENCED` 結束。只要有同步失敗或補封未確認，就不會回 `RECOVERED_FENCES_KEPT`，而是依序回 `RECOVER_SYNC_FAILED` 或 `RECOVER_REFENCE_FAILED`；操作維持開啟，交給新程序重新確認。
+4. **演練情境 `recover-fsync-then-readback-fail`：** 同一次回復中、同一筆補封，先讓精確 fsync 發生良性 EIO，接著讓補封後讀回的 `fstat` 也發生 EIO。預期結果：
+   - 回 `RECOVER_SYNC_FAILED`；
+   - 該筆結果為 `REFENCE_FAILED`，`changed` 為 true，`inode_fsync` 為 false，`fsync_errno` 為 5；
+   - `sync_failures` 含 `INODE_FSYNC_FAILED`；
+   - 不結案；
+   - 新程序正常接手並確認，之後 `unfence` 成功。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。

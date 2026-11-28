@@ -167,9 +167,10 @@ def fsync(fd):
     if kind == 'recover-fsync-fail-closure' and calls.get('event') == 'RECOVERED':
         raise OSError(5, 'fsync failed (injected, not synced)')
     # the fsync of a fenced directory inode whose bits were just changed fails (journal fds untouched)
-    if kind == 'recover-inode-fsync-fail':
+    if kind in ('recover-inode-fsync-fail', 'recover-fsync-then-readback-fail'):
         target = os.readlink(f'/proc/self/fd/{fd}')
         if os.path.isdir(target) and '/fence-state/' not in target + '/':
+            calls['inode_fsync_failed'] = target
             raise OSError(5, 'fsync failed (injected, not synced)')
     return real_fsync(fd)
 os.fsync = fsync
@@ -185,6 +186,15 @@ def fstat(fd):
             target, flags = '', os.O_PATH
         if not flags & os.O_PATH and ('/deploy-backups/' in target or '/deploy-staging/' in target):
             raise OSError(5, 'Input/output error (injected fstat)')
+    # same put-back: after its exact fsync failed, the readback fstat of that directory's O_PATH fd fails too
+    if kind == 'recover-fsync-then-readback-fail' and calls.get('inode_fsync_failed'):
+        try:
+            target = os.readlink(f'/proc/self/fd/{fd}')
+        except OSError:
+            target = ''
+        if target == calls['inode_fsync_failed']:
+            calls['inode_fsync_failed'] = None  # once
+            raise OSError(5, 'Input/output error (injected readback fstat)')
     return real_fstat(fd)
 os.fstat = fstat
 if kind == 'recover-syncfs-fail':
@@ -235,7 +245,8 @@ def append(self, **row):
 with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
     recover_kinds = ('recover-readback', 'recover-commit-fail', 'recover-commit-visible', 'recover-fsync-fail-commit',
                      'recover-fsync-fail-closure', 'recover-syncfs-fail', 'recover-refenced-write-fail', 'recover-inode-fsync-fail',
-                     'recover-interrupt-after-start', 'recover-refenced-one-write-fail', 'recover-rfd-fstat-fail')
+                     'recover-interrupt-after-start', 'recover-refenced-one-write-fail', 'recover-rfd-fstat-fail',
+                     'recover-fsync-then-readback-fail')
     out = fence.cmd_recover(reg, args) if kind in recover_kinds else fence.cmd_unfence(reg, args)
 print(json.dumps(out, default=str))
 '''
@@ -408,7 +419,7 @@ class Fixture:
         ops += [['apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5'],
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
         faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff', 'op-rrf', 'op-rb2', 'op-und', 'op-rcf', 'op-cvu', 'op-rcv', 'op-iac', 'op-tor',
-                  'op-fsc', 'op-fsl', 'op-sfs', 'op-rwf', 'op-drf', 'op-ifs', 'op-nr', 'op-ri', 'op-bl', 'op-rff2', 'op-na')
+                  'op-fsc', 'op-fsl', 'op-sfs', 'op-rwf', 'op-drf', 'op-ifs', 'op-nr', 'op-ri', 'op-bl', 'op-rff2', 'op-na', 'op-frf')
         ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
         ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open']]  # must be refused while an operation is open
         ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', o] for o in ('op-nx', 'op-nx2', 'op-nb')]
@@ -449,7 +460,8 @@ class Fixture:
                                   ['interrupt', 'op-drf', S], ['interrupt', 'op-ifs', S], ['recover-inode-fsync-fail', 'op-ifs', S],
                                   ['recover-interrupt-after-start', 'op-ri', S], ['interrupt-after-restored', 'op-bl', S],
                                   ['recover-refenced-one-write-fail', 'op-bl', S], ['interrupt-at-unfence-start', 'op-bl', S],
-                                  ['interrupt', 'op-rff2', S], ['recover-rfd-fstat-fail', 'op-rff2', S]]},
+                                  ['interrupt', 'op-rff2', S], ['recover-rfd-fstat-fail', 'op-rff2', S],
+                                  ['interrupt', 'op-frf', S], ['recover-fsync-then-readback-fail', 'op-frf', S]]},
                 # the sealed v9 controller (via the sealed test driver: synthetic systemd, real lock/anchor/process checks)
                 {'id': CONTROLLER_ENTRY, 'argv': [PY, '-B', str(self.driver)], 'cwd': str(self.package),
                  'files': [spec(self.driver)], 'dependencies': deps, 'allowed_args': [[str(self.state_file), 'preflight']]},
@@ -975,7 +987,8 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                                ('recover-fsync-fail-closure', 'op-fsl', 'RECOVER_NOT_CONFIRMED'),
                                ('recover-syncfs-fail', 'op-sfs', 'RECOVER_SYNC_FAILED'),
                                ('recover-refenced-write-fail', 'op-rwf', 'RECOVER_REFUSED'),
-                               ('recover-rfd-fstat-fail', 'op-rff2', 'RECOVER_SYNC_FAILED')):
+                               ('recover-rfd-fstat-fail', 'op-rff2', 'RECOVER_SYNC_FAILED'),
+                               ('recover-fsync-then-readback-fail', 'op-frf', 'RECOVER_SYNC_FAILED')):
             with phase(f'recover_{kind}_then_new_process'):
                 pre = interrupted(op)
                 f = fx.wrapper('drill-fence-fault', kind, op, S)
@@ -987,8 +1000,15 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 # RECOVER_START could not be recorded: nothing may change (the lifted entry stays as it was)
                 fences_ok = (fx.startable('codex46-2931452a') and out.get('code') == 'RECOVER_START_NOT_RECORDED'
                              if kind == 'recover-refenced-write-fail' else both_fenced())
+                if kind == 'recover-fsync-then-readback-fail':
+                    # the one put-back keeps both pieces of evidence: its bits changed, and its exact fsync failed
+                    rb = [x for x in out.get('refenced') or [] if x.get('id') == 'codex46-2931452a']
+                    sf = [x for x in out.get('sync_failures') or [] if x.get('id') == 'codex46-2931452a']
+                    fences_ok = fences_ok and bool(rb) and rb[0].get('status') == 'REFENCE_FAILED' and rb[0].get('changed') is True \
+                        and rb[0].get('inode_fsync') is False and rb[0].get('fsync_errno') == 5 \
+                        and [x.get('reason') for x in sf] == ['INODE_FSYNC_FAILED'] and out.get('journal') is None
                 chk(pre and f['rc'] == 0 and out.get('status') == want and not out.get('uncontrolled') and fences_ok and still_open,
-                    f'{kind}_not_confirmed_fences_in_place', result={k: out.get(k) for k in ('status', 'journal', 'sync_failures', 'journal_problems')},
+                    f'{kind}_not_confirmed_fences_in_place', refenced=out.get('refenced'), result={k: out.get(k) for k in ('status', 'journal', 'sync_failures', 'journal_problems')},
                     open=v['open_operations'], events=journal_events(fx, op))
                 if kind == 'recover-fsync-fail-commit':
                     # The unconfirmed closure is visible, so replay shows it closed while the fences hold.  A later
