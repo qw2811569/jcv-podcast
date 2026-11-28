@@ -165,6 +165,15 @@ def root_owned_chain(path):
     return True
 
 
+def _sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _attestation(holder, lock_id):
     """The attestation on our fd (JCV_SHARED_DEPLOY_ATTEST_FD, default 4), accepted only when it is an unlinked
     regular file of ours that the holder itself keeps open (same dev/ino among /proc/<holder>/fd)."""
@@ -248,16 +257,29 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_OPERATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
         if started > lock_mtime + 1:
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_STARTED_AFTER_LOCK', 'holder_pid': holder, 'lock': lock}
-        # The script inode has not changed since before the holder started (ctime <= start; started is read
-        # from btime in whole seconds + ticks, so up to 1 s early: same tolerance as production-lock's lstart).
-        # Proving which bytes a same-account process actually executes needs a trust boundary this ticket may
-        # not add (root-owned install): reported (install_root_owned), listed as a blocker, not required.
+        # What the holder executes (JP-107 r6, within the owner-approved premise, no new privileged entry):
+        # * the interpreter image actually running: /proc/<holder>/exe is the executing inode itself (even if the
+        #   path was replaced), hashed and compared with the anchored registry's node_sha256;
+        # * nothing but the wrapper is loaded at start: argv is exactly `node <wrapper> ...` (checked above) and
+        #   the holder's environment has no NODE_OPTIONS (no --require/--import/--loader preload);
+        # * the wrapper bytes node read at start: root-owned chain from / (approved premise: no non-root swap of
+        #   the file or any directory above it) and the inode unchanged since before the holder started
+        #   (ctime <= start, 1 s tolerance for btime's whole seconds), so the bytes on disk now are those read.
         try:
+            exe_sha = _sha256_file(f'/proc/{holder}/exe')
+            env = Path(f'/proc/{holder}/environ').read_bytes().split(b'\0')
             unchanged = os.lstat(wrapper_path).st_ctime <= started + 1
             install_root_owned = root_owned_chain(wrapper_path)
+            wrapper_now = _sha256_file(wrapper_path)
         except OSError:
-            unchanged, install_root_owned = False, False
-        if not unchanged:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_EXECUTION_UNREADABLE', 'holder_pid': holder, 'lock': lock}
+        if exe_sha != expect.get('node_sha256'):
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_NODE_IMAGE_NOT_ANCHORED', 'holder_pid': holder, 'lock': lock}
+        if any(v.startswith(b'NODE_OPTIONS=') for v in env):
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_NODE_PRELOAD_POSSIBLE', 'holder_pid': holder, 'lock': lock}
+        if not install_root_owned:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_WRAPPER_NOT_ROOT_OWNED_INSTALL', 'holder_pid': holder, 'lock': lock}
+        if not unchanged or wrapper_now != expect.get('wrapper_sha256'):
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_WRAPPER_CHANGED_SINCE_START', 'holder_pid': holder, 'lock': lock}
         # The holder instance's own attestation (inherited fd, unlinked file it keeps open): it authorised exactly
         # this registry digest, entry and arguments, holding exactly this lock inode.
@@ -267,7 +289,8 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
         if (att.get('holder_pid') != holder or (att.get('lock_dev'), att.get('lock_ino')) != first[:2]
                 or att.get('registry_sha256') != expect.get('registry_sha256') or att.get('registry_realpath') != expect['registry']
                 or att.get('entry') not in expect['entries'] or att.get('args') != list(expect['args'])
-                or att.get('args_allowed_by_registry') is not True):
+                or att.get('args_allowed_by_registry') is not True
+                or att.get('wrapper_sha256_at_start') != expect.get('wrapper_sha256')):
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_ATTESTATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
         # This operation is one the anchored registry allows for the entry.
         if list(expect['args']) not in [list(v) for v in expect.get('allowed_args', [])]:

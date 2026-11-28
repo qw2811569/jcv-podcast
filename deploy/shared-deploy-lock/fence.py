@@ -382,7 +382,8 @@ def require_lock(reg, registry_path):
     mine = [e for e in reg.get('retained', []) if e.get('argv') and os.path.realpath(e['argv'][-1]) == me]
     expect = {'node': os.path.realpath(reg.get('node') or ''), 'registry': os.path.realpath(registry_path), 'entries': {e['id'] for e in mine},
               'args': sys.argv[1:], 'allowed_args': [v for e in mine for v in e.get('allowed_args', [[]])],
-              'registry_sha256': reg['_digest']}
+              'registry_sha256': reg['_digest'], 'node_sha256': reg.get('node_sha256'),
+              'wrapper_sha256': json.loads(Path(reg['package_dir'], 'seal.json').read_bytes())['artifacts'].get('shared-deploy-lock/deploy-staged.mjs')}
     held = lockcheck.held_by_ancestor(reg['runtime_root'], wrapper_path(reg), expect)
     need(held['status'] == 'HELD_BY_ANCESTOR', 'LOCK_NOT_HELD', lock=held)
     return held
@@ -665,14 +666,24 @@ def cmd_unfence(reg, args):
         return {'status': 'UNFENCED', 'restored': lifting, 'readback': readback}
     back = refence(j, lifting, intents)
     complete = all(x['status'] == 'REFENCED' for x in back)
-    reason = failure['stage'] + '_FAILED' + ('_REFENCED' if complete else '_REFENCE_INCOMPLETE')
+    # Closing needs the whole registered world back as it was before this unfence: every lifted fence put back
+    # AND a fresh full readback (all of this operation's fences expected 0000 again) passing.
+    after = None
+    if complete:
+        try:
+            after = verify_all(reg, others | owned_ids)
+        except Exception as error:  # noqa: BLE001
+            after = {'ok': False, 'error': repr(error)}
+    closed = complete and after is not None and after['ok']
+    reason = failure['stage'] + '_FAILED' + ('_REFENCED' if complete else '_REFENCE_INCOMPLETE') + ('' if closed or not complete else '_READBACK_AFTER_REFENCE_FAILED')
     try:
-        # Incomplete put-back keeps the operation open: apply refuses, verify fails, recover retries.
-        j.append(event='UNFENCE_FAILED' if complete else 'UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back)
+        # Not closed: the operation stays open; apply refuses, verify fails, recover retries.
+        j.append(event='UNFENCE_FAILED' if closed else 'UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back,
+                 readback_after_refence_ok=None if after is None else after['ok'])
     except Exception:  # noqa: BLE001
         reason += '_JOURNAL_NOT_WRITTEN'
-    return {'status': 'UNFENCE_FAILED' if complete else 'UNFENCE_UNCONTAINED', 'reason': reason, 'failure': failure,
-            'refenced': back, 'readback': readback}
+    return {'status': 'UNFENCE_FAILED' if closed else 'UNFENCE_UNCONTAINED', 'reason': reason, 'failure': failure,
+            'refenced': back, 'readback': readback, 'readback_after_refence': after}
 
 
 def verify_all(reg, fenced_ids=()):

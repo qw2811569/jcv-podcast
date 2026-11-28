@@ -108,6 +108,7 @@ export function loadRegistry(file) {
   need(path.isAbsolute(String(reg.package_dir ?? '')), 'REGISTRY_PACKAGE')
   need(path.isAbsolute(String(reg.python ?? '')), 'REGISTRY_PYTHON')
   need(path.isAbsolute(String(reg.node ?? '')), 'REGISTRY_NODE')
+  need(HEX64.test(String(reg.node_sha256)), 'REGISTRY_NODE_SHA256')
   need(Number.isSafeInteger(reg.lock_owner_uid), 'REGISTRY_OWNER')
   need(HEX64.test(String(reg.production_lock_module_sha256)), 'REGISTRY_LOCK_MODULE')
   need(Array.isArray(reg.retained), 'REGISTRY_RETAINED')
@@ -136,8 +137,11 @@ export function verifyPackage(reg, anchor, self) {
   const artifacts = JSON.parse(seal.toString('utf8')).artifacts ?? {}
   const wrapper = path.join(reg.package_dir, SELF_ARTIFACT)
   need(fs.realpathSync(self) === wrapper, 'WRAPPER_NOT_FROM_PACKAGE', { self })
-  // JP-107 r5: a root-owned install would be a new formal premise (owner decision, listed as a blocker); it is
-  // reported (install_root_owned), not required.
+  // JP-107 r6: owner-approved install premise (11/28 23:5x): from / to each file root-owned, not group/other
+  // writable -- seal, wrapper and reaper -- enforced before the lock.
+  for (const rel of ['seal.json', SELF_ARTIFACT, REAPER_ARTIFACT]) {
+    need(rootOwnedChain(path.join(reg.package_dir, rel)), 'PACKAGE_NOT_ROOT_OWNED_INSTALL', { rel })
+  }
   for (const rel of [SELF_ARTIFACT, REAPER_ARTIFACT]) {
     need(HEX64.test(String(artifacts[rel])), 'PACKAGE_ARTIFACT_MISSING', { rel })
     need(sha256(readNoFollow(path.join(reg.package_dir, rel)).bytes) === artifacts[rel], 'PACKAGE_DRIFT', { rel })
@@ -181,6 +185,9 @@ export function preflight(reg, entryId, { uid = process.getuid?.() } = {}) {
   need(fs.realpathSync(reg.runtime_root) === reg.runtime_root, 'ROOT_NOT_PHYSICAL', { root: reg.runtime_root })
   // The interpreter running this wrapper is the anchored one (children check the same /proc exe).
   need(fs.realpathSync(process.execPath) === reg.node, 'NODE_NOT_REGISTERED', { exe: process.execPath })
+  // the running interpreter image (not the path) is the anchored one, and nothing was preloaded into it
+  need(sha256(fs.readFileSync('/proc/self/exe')) === reg.node_sha256, 'NODE_IMAGE_NOT_ANCHORED')
+  need(process.execArgv.length === 0 && !process.env.NODE_OPTIONS, 'NODE_PRELOAD_NOT_ALLOWED', { execArgv: process.execArgv })
   need(uid === reg.lock_owner_uid, 'LOCK_OWNER_MISMATCH', { want: reg.lock_owner_uid, got: uid })
   const entry = reg.retained.find(e => e?.id === entryId)
   need(entry, 'ENTRY_NOT_RETAINED', { entry: entryId })

@@ -45,9 +45,14 @@ def setUpModule():
     TMP = tempfile.mkdtemp(prefix='jp107p-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
     PACKAGE = Path(TMP) / 'controller'
     build_package.build(PACKAGE)
+    if SUDO:  # owner-approved premise: the wrapper/controller only run from a root-owned install
+        BASE = drill.install_root_owned(PACKAGE)
+        PACKAGE = BASE / 'controller'
 
 
 def tearDownModule():
+    if BASE:
+        drill.uninstall(BASE)
     if TMP:
         subprocess.run(['rm', '-rf', TMP])
 
@@ -188,6 +193,29 @@ class WithWrapper(unittest.TestCase):
                 if n.isdecimal() and b'detacher.py' in _cmdline(int(n)):
                     os.kill(int(n), signal.SIGKILL)
             self.fx.lock.unlink()
+
+    def test_unapproved_install_preload_or_unanchored_node_image_refused_before_lock(self):
+        # the same sealed package outside a root-owned chain (temp copy): the approved premise refuses it
+        reg = dict(self.fx.reg)
+        reg['package_dir'] = os.path.realpath(TMP + '/controller')
+        self.fx.rewrite(reg)
+        p = subprocess.run([drill.NODE, os.path.join(reg['package_dir'], 'shared-deploy-lock/deploy-staged.mjs'), '--registry',
+                            str(self.fx.w / 'registry.json'), '--entry', 'sat-2f7dde62-r7-recover'], capture_output=True, text=True, env=self.fx.env())
+        self.assertEqual(p.returncode, 65)
+        self.assertIn('PACKAGE_NOT_ROOT_OWNED_INSTALL', p.stderr)
+        reg['package_dir'] = str(PACKAGE)
+        self.fx.rewrite(reg)
+        # a node preload option, then an interpreter image other than the anchored one
+        p = subprocess.run([drill.NODE, str(self.fx.pkg / 'deploy-staged.mjs'), '--registry', str(self.fx.w / 'registry.json'),
+                            '--entry', 'sat-2f7dde62-r7-recover'], capture_output=True, text=True,
+                           env={**self.fx.env(), 'NODE_OPTIONS': '--max-old-space-size=256'})
+        self.assertEqual(p.returncode, 65)
+        self.assertIn('NODE_PRELOAD_NOT_ALLOWED', p.stderr)
+        reg['node_sha256'] = '0' * 64
+        self.fx.rewrite(reg)
+        r = self.fx.wrapper('sat-2f7dde62-r7-recover')
+        self.assertEqual((r['rc'], r['status'][0]['code']), (65, 'NODE_IMAGE_NOT_ANCHORED'))
+        self.assertFalse(self.fx.lock.exists())
 
     def test_lock_replaced_by_someone_else_is_left_in_place(self):
         lock = str(self.fx.lock)

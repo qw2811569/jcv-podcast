@@ -1300,7 +1300,7 @@ class Scenarios(unittest.TestCase):
         spec=lambda p:{'path':str(p),'type':'file','sha256':c.digest(p),'mode':format(p.stat().st_mode&0o7777,'04o'),'uid':p.stat().st_uid}
         reg={'schema':'jp107-shared-deploy-lock-registry/v2','synthetic':True,'runtime_root':os.path.realpath(b.root),'lock_owner_uid':os.getuid(),
              'production_lock_module_sha256':c.digest(b.root/'podcast/tools/lib/production-lock.mjs'),'package_dir':os.path.realpath(c.HERE),
-             'python':os.path.realpath(sys.executable),'node':os.path.realpath(node),
+             'python':os.path.realpath(sys.executable),'node':os.path.realpath(node),'node_sha256':c.digest(P(os.path.realpath(node))),
              'retained':[{'id':c.CONTROLLER_ENTRY,'argv':[os.path.realpath(sys.executable),'-B',str(driver)],'cwd':os.path.realpath(c.HERE),
                           'files':[spec(driver)],'dependencies':[],'allowed_args':[[str(state),*v] for v in vectors]}],
              'retire_batches':[],'preserved':[],'timers':[]}
@@ -1327,9 +1327,29 @@ class Scenarios(unittest.TestCase):
         other's wrapper as a busy holder.  They take turns."""
         with open(os.path.join(tempfile.gettempdir(),'jp107-real-wrapper-tests.lock'),'a') as f:
             fcntl.flock(f,fcntl.LOCK_EX);yield
+    def in_root_owned_install(self,name):
+        """The wrapper/controller only accept the owner-approved root-owned install (11/28 23:5x).  A package built
+        in a temp dir is installed that way via sudo and this very test re-run from there (same RUN_ID)."""
+        if c.root_owned_chain(c.HERE/'seal.json'):return False
+        base=P('/opt/jcv-podcast-jp107-test')/(RUN_ID+'-'+str(time.time_ns()))
+        sh=lambda *a:subprocess.run(['sudo','-n',*a],check=True)
+        try:
+            sh('install','-d','-o','root','-g','root','-m','0755','/opt/jcv-podcast-jp107-test',str(base))
+            sh('cp','-R',str(c.HERE),str(base/'controller'));sh('chown','-R','root:root',str(base/'controller'))
+            sh('find',str(base/'controller'),'-type','d','-exec','chmod','0555','{}','+');sh('find',str(base/'controller'),'-type','f','-exec','chmod','0444','{}','+')
+            sh('install','-d','-o',str(os.getuid()),'-g',str(os.getgid()),'-m','0700',str(base/'fixtures'),str(base/'receipts'))
+            with self.real_wrapper_serial():
+                r=subprocess.run([sys.executable,'-B','-m','unittest','-v','test_controller.Scenarios.'+name],cwd=base/'controller',
+                                 env={**os.environ,'JP8_FIXTURE_RUN':RUN_ID,'PYTHONDONTWRITEBYTECODE':'1','JP107_SERIAL_HELD':'1'},capture_output=True,text=True,timeout=1500)
+            print(r.stdout,flush=True)
+            self.assertTrue(r.returncode==0 and 'OK' in r.stderr and 'skipped' not in r.stderr,r.stderr[-3000:])
+        finally:
+            subprocess.run(['sudo','-n','rm','-rf',str(base)],check=False)
+        return True
     def test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery(self):
         if not (sudo_ok() and shutil.which('node') and os.path.isdir('/proc/self/fd')):self.skipTest('needs Linux /proc, node and passwordless sudo for the root-written trust anchor (not verified here)')
-        with self.real_wrapper_serial():self.real_76()
+        if self.in_root_owned_install('test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery'):return
+        with (contextlib.nullcontext() if os.environ.get('JP107_SERIAL_HELD') else self.real_wrapper_serial()):self.real_76()
     def real_76(self):
         for label,fail in (('normal',False),('verify_failure_rolls_back',True)):
             with self.subTest(case=label):
@@ -1352,7 +1372,8 @@ class Scenarios(unittest.TestCase):
         # Install refused before any write (advisory lock busy) inside a real-wrapper session; the read-only status
         # (no wrapper) given the anchored registry prints a command; that exact argv, run as is, resumes unchanged.
         if not (sudo_ok() and shutil.which('node') and os.path.isdir('/proc/self/fd')):self.skipTest('needs Linux /proc, node and passwordless sudo for the root-written trust anchor (not verified here)')
-        with self.real_wrapper_serial():self.real_78()
+        if self.in_root_owned_install('test_78_jp107_status_hint_is_the_exact_command_the_real_wrapper_accepts'):return
+        with (contextlib.nullcontext() if os.environ.get('JP107_SERIAL_HELD') else self.real_wrapper_serial()):self.real_78()
     def real_78(self):
         # install's first temp file is refused (as test_69), inside the session run by the real wrapper
         b=RealLockFixture('jp107-real-hint');self.nine(b);b.refuse_install_writes=True;gates=self.gates(b);receipt=str(b.home/'pre.json')
@@ -1376,6 +1397,13 @@ class Scenarios(unittest.TestCase):
         self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
         elsewhere=cli(b,'status','--arg',reg2)['resume_unchanged']
         self.assertEqual(elsewhere['allowed'],False);self.assertIn('REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE',elsewhere['reason'])
+        # A path alias of this very package (symlink): the wrapper requires the registry value itself to be the
+        # physical path (PACKAGE_NOT_PHYSICAL), so the hint applies the same rule and is not allowed.
+        alias=b.home/'alias-controller';alias.symlink_to(os.path.realpath(c.HERE))
+        other['package_dir']=str(alias);data=json.dumps(other,sort_keys=True).encode();reg3=b.home/'registry-alias.json';reg3.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        aliased=cli(b,'status','--arg',reg3)['resume_unchanged']
+        self.assertEqual(aliased['allowed'],False);self.assertIn('REGISTRY_PACKAGE_DIR_NOT_PHYSICAL',aliased['reason'])
         self.assertEqual(told['argv'][1],str(P(os.path.realpath(c.HERE))/'shared-deploy-lock/deploy-staged.mjs'))
         r=run(argv=told['argv'])
         self.assertEqual((r['wrapper_rc'],r['out'][0]['result']['status']),(0,'RESUMED_UNCHANGED'),r['stderr_tail'])

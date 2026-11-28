@@ -107,11 +107,23 @@
   - **仍無法證明**：同一帳號下另一個程序實際執行的是哪份程式碼，要靠更強的信任邊界（例如 root 擁有的安裝）。這會新增正式前提，依指示列為阻點。第 4 輪加上的 root 擁有強制檢查已撤回，只回報 `install_root_owned`，不當作門檻。
 - **唯讀提示要對上 registry 的封包位置。** registry 的 `package_dir` 不是本封包時，回 `allowed: false`（`REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE`）。提示裡的 wrapper 路徑取自 registry 的 `package_dir`。`test_78` 另外錨定一份 seal 相同、但指向另一個副本的 registry，驗證提示不放行。
 
+### #199 第 5 輪退修（第 6 輪 head）
+
+- **補封後要再全量讀回通過，才能結案。** `unfence` 失敗後補封；只有補封全部成功、而且之後重新做一次全量讀回也通過，才寫 `UNFENCE_FAILED`（結案）。補封不完整，或補封後的讀回沒過，就寫 `UNFENCE_UNCONTAINED`，操作維持開啟，直到 `recover` 成功。演練新增「補封後讀回仍失敗」的情境，驗證會維持開啟。
+- **落實已核准的 root 安裝前提，並證明持鎖者執行的內容。**（owner 11/28 23:5x 核准）
+  - **安裝前提**：從 `/` 到封包每個檔案，都必須由 root 擁有，群組與其他帳號不可寫。wrapper、控制器 `authorize`、lockcheck 都把這項列為強制條件；不符就拒絕。
+  - **執行證據**：全部取自持鎖者本身，沒有新增特權入口。
+    - **直譯器映像**：雜湊 `/proc/<holder>/exe`，這是正在執行的 inode 本身，就算路徑被換掉也一樣；結果要等於錨點 registry 的 `node_sha256`。wrapper 啟動時也會自驗 `/proc/self/exe`。
+    - **沒有預載**：持鎖者的命令列只能是 `node <wrapper> …`，環境中不能有 `NODE_OPTIONS`；wrapper 自身的 `execArgv` 也必須是空的。
+    - **wrapper bytes**：檔案位於 root 擁有的路徑，而且 inode 在持鎖者啟動之前就沒再變動過（ctime ≤ 啟動時間）。因此磁碟上的 bytes，就是 node 啟動時讀進去的那份，而且等於 seal。attestation 裡的 `wrapper_sha256_at_start` 也必須等於 seal。
+  - **仍未涵蓋**：控制器與 fence 用的 Python 直譯器，本身不在這套證明之內（它們自行驗證自己）；也沒有核心層級的程式碼量測。正式安裝位置 `/usr/local/lib/jcv-podcast/shared-deploy-lock/releases/<package-sha256>/` 及其寫入授權尚未核准，隔離演練用的是 `/opt`。
+- **唯讀提示和 wrapper 用同一套實體路徑規則。** registry 的 `package_dir` 原值必須本身就是實體路徑，而且就是本封包，否則回 `allowed: false`（`REGISTRY_PACKAGE_DIR_NOT_PHYSICAL`／`..._IS_NOT_THIS_PACKAGE`）。`test_78` 另外錨定一份經由符號連結別名指向本封包的 registry，結果不放行。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。
 2. root 寫信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`，綁定 registry 和控制器 `seal.json`。
-3. 照 `INSTALL-MANIFEST.json` 安裝封包。root 擁有的安裝路徑**不是**本票的前提（第 5 輪已撤回強制檢查）。要不要用它來證明執行內容，屬於信任邊界的變更，**由 owner 決定**。
+3. root 依已核准的前提安裝封包：從 `/` 起每一層都由 root 擁有，檔案 `0444`、目錄 `0555`。正式位置（提案為 `/usr/local/lib/jcv-podcast/shared-deploy-lock/releases/<package-sha256>/`）與寫入授權**尚待核准**。registry 須含 `node_sha256`，也就是正式 node 映像的 SHA-256。
 4. `fence.py verify`（唯讀）。
 5. 每一批跑一次 `... --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封，再等在途程序收尾。結果是 `APPLIED`，或 `FENCED_DRAIN_INCOMPLETE`（exit 4，不算成功，封鎖保留）。
 6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。

@@ -337,7 +337,9 @@ def authorize(env=os.environ):
     real,registry_sha,_=anchored_registry(env)
     seal=load(HERE/'seal.json')
     for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
-    # JP-107 r5: a root-owned install would be a new formal premise (owner decision): reported, not required.
+    # JP-107 r6: the owner-approved install premise (11/28 23:5x): every component from / to each sealed file is
+    # root-owned and not group/other writable.  Enforced before any write.
+    for rel in ['seal.json',*seal['artifacts']]:need(root_owned_chain(HERE/rel),'PACKAGE_NOT_ROOT_OWNED_INSTALL '+rel)
     return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json'),
             'install_root_owned':all(root_owned_chain(HERE/rel) for rel in ['seal.json',*seal['artifacts']])}
 
@@ -355,7 +357,10 @@ def shared_lock(root):
     mod=sealed_lockcheck()
     entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
     if entry is None:return {'status':'UNPROVEN','reason':'CONTROLLER_ENTRY_NOT_IN_REGISTRY'},frozenset()
-    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],'allowed_args':entry.get('allowed_args',[[]]),'registry_sha256':registry_sha}
+    need(re.fullmatch('[0-9a-f]{64}',str(reg.get('node_sha256',''))) is not None,'REGISTRY_NODE_SHA256_REQUIRED')
+    seal=load(HERE/'seal.json')
+    expect={'node':os.path.realpath(reg['node']),'node_sha256':reg['node_sha256'],'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],
+            'allowed_args':entry.get('allowed_args',[[]]),'registry_sha256':registry_sha,'wrapper_sha256':seal['artifacts']['shared-deploy-lock/deploy-staged.mjs']}
     proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'),expect)
     if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
     up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
@@ -950,8 +955,12 @@ class Controller:
         vec=next((v for v in (entry or {}).get('allowed_args',[]) if v and v[-1]=='resume-unchanged'),None)
         if not (entry and vec and isinstance(reg.get('node'),str)):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
         # The wrapper only runs from the registry's package_dir: the hint is runnable only when that is this package.
-        if not isinstance(reg.get('package_dir'),str) or os.path.realpath(reg['package_dir'])!=os.path.realpath(HERE):
-            return None,'REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE '+str(reg.get('package_dir'))
+        # Same rule as the wrapper: the registry's own value must already be the physical path, and be this package.
+        pdir=reg.get('package_dir')
+        if not isinstance(pdir,str) or not P(pdir).is_absolute() or os.path.realpath(pdir)!=pdir:
+            return None,'REGISTRY_PACKAGE_DIR_NOT_PHYSICAL '+str(pdir)
+        if pdir!=os.path.realpath(HERE):
+            return None,'REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE '+pdir
         return [reg['node'],str(P(reg['package_dir'])/'shared-deploy-lock/deploy-staged.mjs'),'--registry',real,'--entry',CONTROLLER_ENTRY,'--',*vec],None
     def status(self,registry=None):
         self.recovery=True;self.readonly=True
