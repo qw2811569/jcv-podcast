@@ -10,6 +10,12 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
+# JP-107: the shared deploy lock tools are sealed inside the package (shared-deploy-lock/); in the repo they live beside it.
+SHARED = HERE/'shared-deploy-lock' if (HERE/'shared-deploy-lock').is_dir() else HERE.parent/'shared-deploy-lock'
+SHARED_FILES = ('deploy-staged.mjs', 'reaper.py', 'lockcheck.py', 'fence.py')
+# JP-107: the retained-entry id of this controller in the owner-anchored registry (recovery hints point at it).
+CONTROLLER_ENTRY = 'jcv-podcast-v9r2-controller'
+COMMON_LOCK_REL = 'podcast/data/.production-tick.lock'
 ATTEMPT = 'p3-120da3cd-v9r2'
 # JP-105: earlier attempts stay as history in deploy-backups. Never written, moved, unlocked or resumed here;
 # each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
@@ -271,18 +277,116 @@ def peer_locks(b):
     try:holder.acquire();yield holder
     finally:holder.close()
 
-def controller_processes():
-    """JP-105: every other python process running a controller.py (any package, any attempt)."""
+def sealed_lockcheck():
+    """JP-107: lockcheck.py executed only from bytes equal to this package's sealed artifact (seal.json in HERE);
+    never imported from an unverified path, and refused outside a sealed package."""
+    seal=load(HERE/'seal.json');rel='shared-deploy-lock/lockcheck.py'
+    need(SHARED==HERE/'shared-deploy-lock' and rel in seal.get('artifacts',{}),'SEALED_LOCKCHECK_REQUIRED')
+    fd=os.open(HERE/rel,os.O_RDONLY|os.O_NOFOLLOW)
+    try:data=b''.join(iter(lambda:os.read(fd,1<<16),b''))
+    finally:os.close(fd)
+    need(sha(data)==seal['artifacts'][rel],'PACKAGE_DRIFT '+rel)
+    mod=type(sys)('jp107_lockcheck');exec(compile(data,str(HERE/rel),'exec'),mod.__dict__);return mod
+
+ANCHOR_DIR='/etc/jcv-podcast/jp107-anchor.d'
+
+def anchor_approves(registry_sha,seal_sha):
+    """JP-107 r3: the root-written trust anchor, checked by this file's own code before any other package file runs:
+    every path component and the anchor file root-owned and not group/other writable, regular single link, read
+    without following links; it must name exactly this registry digest and this seal.json digest."""
+    path=P('/')
+    for part in P(ANCHOR_DIR).parts[1:]:
+        path=path/part;st=os.lstat(path)
+        need(stat.S_ISDIR(st.st_mode) and st.st_uid==0 and not st.st_mode&0o022,'ANCHOR_DIR_NOT_ROOT_OWNED '+str(path))
+    need(re.fullmatch('[0-9a-f]{64}',registry_sha) is not None,'REGISTRY_DIGEST_INVALID')
+    f=P(ANCHOR_DIR)/(registry_sha+'.json')
+    try:st=os.lstat(f)
+    except FileNotFoundError:raise RuntimeError('REGISTRY_NOT_ANCHORED')
+    need(stat.S_ISREG(st.st_mode) and st.st_uid==0 and not st.st_mode&0o022 and st.st_nlink==1,'ANCHOR_FILE_NOT_ROOT_OWNED')
+    fd=os.open(f,os.O_RDONLY|os.O_NOFOLLOW)
+    try:
+        need((os.fstat(fd).st_dev,os.fstat(fd).st_ino)==(st.st_dev,st.st_ino),'ANCHOR_CHANGED');data=json.loads(os.read(fd,1<<16))
+    finally:os.close(fd)
+    need(data.get('schema')=='jp107-trust-anchor/v1' and data.get('registry_sha256')==registry_sha,'ANCHOR_CONTENT')
+    need(data.get('controller_seal_sha256')==seal_sha,'ANCHOR_SEAL_MISMATCH')
+    return data
+
+def js_safe_integer(v):
+    """Number.isSafeInteger() of the value JSON.parse would give the wrapper: bool is not a number; an integral
+    float (1000.0) is; only |v| <= 2**53-1 is safe (JSON.parse turns larger integers into unsafe floats)."""
+    if isinstance(v,bool) or not isinstance(v,(int,float)):return False
+    if isinstance(v,float) and not v.is_integer():return False
+    return abs(v)<=2**53-1
+
+def root_owned_chain(path):
+    cur=P('/')
+    parts=P(os.path.realpath(path)).parts[1:]
+    for i,part in enumerate(parts):
+        cur=cur/part;st=os.lstat(cur);last=i==len(parts)-1
+        ok=(stat.S_ISREG(st.st_mode) and st.st_nlink==1) if last else stat.S_ISDIR(st.st_mode)
+        if not ok or st.st_uid!=0 or st.st_mode&0o022:return False
+    return True
+
+def anchored_registry(env=os.environ):
+    """(realpath, digest, parsed) of the registry the wrapper ran, approved by the anchor for this package's seal."""
+    registry=env.get('JCV_SHARED_DEPLOY_REGISTRY')
+    need(bool(registry) and P(registry).is_absolute(),'REGISTRY_LOCATION_REQUIRED')
+    real=os.path.realpath(registry);fd=os.open(real,os.O_RDONLY|os.O_NOFOLLOW)
+    try:data=b''.join(iter(lambda:os.read(fd,1<<16),b''))
+    finally:os.close(fd)
+    anchor_approves(sha(data),digest(HERE/'seal.json'))
+    return real,sha(data),json.loads(data)
+
+def authorize(env=os.environ):
+    """JP-107: before any write and before any other package file runs: (1) the root-written anchor approves the
+    registry the wrapper ran together with this package's seal.json (checked by controller.py itself), (2) every
+    sealed artifact matches, (3) only then lockcheck.py may run (from its verified bytes)."""
+    real,registry_sha,_=anchored_registry(env)
+    seal=load(HERE/'seal.json')
+    for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
+    # JP-107 r6: the owner-approved install premise (11/28 23:5x): every component from / to each sealed file is
+    # root-owned and not group/other writable.  Enforced before any write.
+    for rel in ['seal.json',*seal['artifacts']]:need(root_owned_chain(HERE/rel),'PACKAGE_NOT_ROOT_OWNED_INSTALL '+rel)
+    return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json'),
+            'install_root_owned':all(root_owned_chain(HERE/rel) for rel in ['seal.json',*seal['artifacts']])}
+
+def shared_lock(root):
+    """JP-107: (proof, chain).  proof is lockcheck.held_by_ancestor for the sealed deploy-staged.mjs; chain is the
+    set of our ancestors from the parent up to and including that holder (wrapper and reaper), empty otherwise.
+    Only this verified chain is ever excluded from the process checks below."""
+    # The holder must be the sealed wrapper running exactly this operation: anchored node, the anchored registry,
+    # this controller's entry and this process's own arguments (JP-107 r3).  Without an anchored registry nothing
+    # can be bound, so a present lock is never accepted as ours.
+    # lockcheck.py itself only runs after the anchor approved this package's seal.
+    try:real,registry_sha,reg=anchored_registry()
+    except (RuntimeError,OSError,ValueError) as e:return {'status':'UNPROVEN','reason':'NOT_ANCHORED '+str(e)},frozenset()
+    need(isinstance(reg.get('node'),str) and P(reg['node']).is_absolute(),'REGISTRY_NODE_REQUIRED')
+    mod=sealed_lockcheck()
+    entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
+    if entry is None:return {'status':'UNPROVEN','reason':'CONTROLLER_ENTRY_NOT_IN_REGISTRY'},frozenset()
+    need(re.fullmatch('[0-9a-f]{64}',str(reg.get('node_sha256',''))) is not None,'REGISTRY_NODE_SHA256_REQUIRED')
+    seal=load(HERE/'seal.json')
+    expect={'node':os.path.realpath(reg['node']),'node_sha256':reg['node_sha256'],'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],
+            'allowed_args':entry.get('allowed_args',[[]]),'registry_sha256':registry_sha,'wrapper_sha256':seal['artifacts']['shared-deploy-lock/deploy-staged.mjs']}
+    proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'),expect)
+    if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
+    up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
+
+def controller_processes(exclude=frozenset()):
+    """JP-105: every other python process running a controller.py (any package, any attempt).
+    JP-107: except our own verified lock-holder chain (the reaper's argv names this controller.py)."""
     found=[]
     for p in P('/proc').iterdir():
-        if not p.name.isdecimal() or int(p.name)==os.getpid():continue
+        if not p.name.isdecimal() or int(p.name)==os.getpid() or int(p.name) in exclude:continue
         try:args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
         except (FileNotFoundError,ProcessLookupError):continue
         except PermissionError:raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
         if args and P(args[0]).name.startswith('python') and any(P(v).name=='controller.py' for v in args[1:]):found.append(int(p.name))
     return sorted(found)
 
-def holder_processes():
+def holder_processes(exclude=frozenset()):
+    # JP-107: our own verified lock-holder chain (deploy-staged.mjs matches the pattern) is not a holder;
+    # its other descendants are only counted when they match on their own.
     rows={};anchors=set()
     pattern=r'(?:run-temporary-vm-lane\.mjs|podcast-recording-preflight\.mjs|podcast-biaotai-preview\.mjs|run-podcast-[\w-]+\.mjs|run-research-mainline[\w-]*\.mjs|(?:run-(?:postrecord-transcript|drive-receive-tick)|receive-drive-drafts|discover-drive-deliveries|voice-lexicon-candidates)\.py|(?:sync-(?:transcript-to-notion|staged-recording-notion)|postrecord-boundary|deploy-staged|build-transcript[\w-]*)\.mjs|transcribe\.py|post-close-trigger\.sh|podcast-[\w-]+-trigger\.sh)'
     for p in P('/proc').iterdir():
@@ -290,11 +394,11 @@ def holder_processes():
         try:
             args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
             text=(p/'stat').read_text();parent=int(text[text.rindex(')')+2:].split()[1]);rows[int(p.name)]=parent
-            if args and P(args[0]).name in ('node','python','python3','python3.12','bash','sh') and any(not re.search(r'\s',v) and re.fullmatch(pattern,P(v).name) for v in args[1:]):anchors.add(int(p.name))
+            if int(p.name) not in exclude and args and P(args[0]).name in ('node','python','python3','python3.12','bash','sh') and any(not re.search(r'\s',v) and re.fullmatch(pattern,P(v).name) for v in args[1:]):anchors.add(int(p.name))
         except (FileNotFoundError,ProcessLookupError): continue
         except PermissionError: raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
     while True:
-        children={pid for pid,parent in rows.items() if parent in anchors}
+        children={pid for pid,parent in rows.items() if parent in anchors and pid not in exclude}
         if children<=anchors: return sorted(anchors)
         anchors|=children
 
@@ -351,6 +455,8 @@ class Native:
         value=self.ctl('show','jcv-podcast-drive-receive.service','--property=EnvironmentFiles','--value').strip()
         need(value==str(self.conf/'drive-receive-pins.env')+' (ignore_errors=no)','RECEIVER_ENV_FILE_CHANGED')
         return {'status':'PASS','lanes':LANES,'receiver_environment_file':'checked'}
+    def shared_lock(self): return shared_lock(self.root)
+    def authorize(self): return authorize()
     def lock(self):
         p=self.root/'podcast/data/.production-tick.lock'
         if not p.exists() and not p.is_symlink():return {'status':'ABSENT'}
@@ -358,12 +464,17 @@ class Native:
         if raw.startswith('{'):
             v=json.loads(raw);need(set(v)=={'pid'} and type(v['pid']) is int,'LOCK_PID_INVALID');raw=str(v['pid'])
         need(re.fullmatch('[1-9][0-9]*',raw),'LOCK_PID_INVALID')
+        # JP-107: held for this command by our sealed deploy-staged.mjs ancestor (same pid and inode, proven from /proc).
+        proof,_=self.shared_lock()
+        if proof['status']=='HELD_BY_ANCESTOR' and proof['holder_pid']==int(raw) and proof['inode']==st.st_ino:
+            need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
+            return {'status':'SELF_HELD','pid':int(raw),'inode':st.st_ino}
         code="import {lockHolderAlive} from "+json.dumps(str(self.root/'podcast/tools/lib/production-lock.mjs'))+";console.log(JSON.stringify({alive:lockHolderAlive("+json.dumps(raw)+",{lockMtimeMs:"+str(st.st_mtime_ns/1e6)+"})}))"
         alive=json.loads(self.run([self.node,'--input-type=module','-e',code]))['alive']
         need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
         return {'status':'LIVE' if alive else 'DEAD_OR_REUSED','pid':int(raw),'inode':st.st_ino}
-    def holders(self): return holder_processes()
-    def controllers(self): return controller_processes()
+    def holders(self): return holder_processes(self.shared_lock()[1])
+    def controllers(self): return controller_processes(self.shared_lock()[1])
     def package_roots(self): return [self.home/'.local/share']
     def jobs(self):return [x for x in self.ctl('list-jobs','--no-legend','--plain','--no-pager').splitlines() if 'jcv-podcast' in x]
     def now(self):
@@ -427,7 +538,9 @@ class Controller:
         for base in [root/'data',*root.glob('ep[0-9]*')]:
             if base.is_dir():
                 for parent,dirs,files in os.walk(base,onerror=denied,followlinks=False):
-                    paths|={P(parent)/name for name in files}
+                    # JP-107: the common lock is short-lived (a new holder pid/inode per wrapper run); its identity is
+                    # proven per command (SELF_HELD), never compared, backed up or restored as protected data.
+                    paths|={P(parent)/name for name in files if P(parent)/name!=self.b.root/COMMON_LOCK_REL}
                     paths|={P(parent)/name for name in dirs if (P(parent)/name).is_symlink()}
         return paths
     def protected(self):return {str(p):record(p) for p in sorted(self.protected_paths())}
@@ -465,7 +578,9 @@ class Controller:
         for p in self.pin_paths():need(pins(safe(p).read_text())==expected,'BEFORE_PINS_DRIFT')
         cfg=load(self.b.root/'.podcast-local.json');need(cfg.get('recordingNotionWriter')=='claude-app','WRITER_CONFIG')
         snap=self.b.snapshot()
-        need(self.b.lock()['status'] in ('ABSENT','LIVE'),'DEAD_LOCK_REQUIRES_OWNER_RECOVERY')
+        # JP-107: every command runs under the shared deploy lock, so the only valid baseline is our own hold.
+        # (the read-only status judges with no lock held: ABSENT; the locked command re-checks SELF_HELD)
+        need(self.b.lock()['status'] in (('ABSENT','SELF_HELD') if getattr(self,'readonly',False) else ('SELF_HELD',)),'SHARED_DEPLOY_LOCK_NOT_SELF_HELD')
         self.b.effective(expected)
         # Capture all effective unit files too; never overwrite these on install.
         paths=self.unit_files()
@@ -561,8 +676,7 @@ class Controller:
         for props in self.b.snapshot().values():
             paths|={P(x) for x in [props.get('FragmentPath',''),*props.get('DropInPaths','').split()] if x}
         paths|=set(self.advisory_paths())
-        lock=self.b.root/'podcast/data/.production-tick.lock'
-        if lock.exists() or lock.is_symlink():paths.add(lock)
+        # JP-107: the common lock is not part of the read inventory (see protected_paths); SELF_HELD is checked instead.
         for p in sorted(paths):
             # Explicit absent unit/enable paths and links are snapshot metadata,
             # not byte reads. All existing regular targets are really opened.
@@ -670,8 +784,12 @@ class Controller:
         for n,v in snap.items():
             if n.endswith('.service') and not v.get('template'):
                 if v.get('ActiveState') in ('active','activating','deactivating','reloading') or any(int(v.get(k,'0')) for k in ('MainPID','ControlPID')):busy.append(n)
-        lock=self.b.lock();need(lock['status'] in ('ABSENT','LIVE'),'UNKNOWN_OR_DEAD_LOCK_STOP')
-        holders=self.b.holders();return {'idle':not busy and not holders and lock['status']=='ABSENT','services':busy,'holders':holders,'lock':lock}
+        # JP-107: ABSENT now means our lock disappeared -> stop; idle only while we hold it ourselves.
+        # JP-107 r3: the read-only status (no wrapper, writes nothing) judges idleness with the lock ABSENT; the
+        # resume-unchanged it points to re-checks everything under the wrapper's SELF_HELD before any write.
+        idle_lock=('ABSENT','SELF_HELD') if getattr(self,'readonly',False) else ('SELF_HELD',)
+        lock=self.b.lock();need(lock['status'] in idle_lock+('LIVE',),'UNKNOWN_OR_DEAD_LOCK_STOP')
+        holders=self.b.holders();return {'idle':not busy and not holders and lock['status'] in idle_lock,'services':busy,'holders':holders,'lock':lock}
     @contextlib.contextmanager
     def advisory(self):
         files=[]
@@ -834,13 +952,45 @@ class Controller:
         timers=[n for n,v in self.s['before']['units'].items() if n.endswith('.timer') and v.get('ActiveState')=='active']
         need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
         return proof
-    def status(self):
-        self.recovery=True
+    def resume_command(self,registry):
+        """JP-107 r4: a runnable resume-unchanged command, only from an anchored registry whose controller entry
+        allows a vector ending in resume-unchanged (the exact vector the wrapper will accept); else None + reason."""
+        if registry is None:return None,'NO_REGISTRY_GIVEN (status --arg <owner-anchored registry>)'
+        try:real,_,reg=anchored_registry({'JCV_SHARED_DEPLOY_REGISTRY':str(registry)})
+        except (RuntimeError,OSError,ValueError) as e:return None,'REGISTRY_NOT_ANCHORED '+str(e)
+        entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
+        vec=next((v for v in (entry or {}).get('allowed_args',[]) if v and v[-1]=='resume-unchanged'),None)
+        if not (entry and vec):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
+        # Every field the wrapper requires when it loads the registry (deploy-staged.mjs loadRegistry): a missing
+        # one means the wrapper refuses before the lock, so the hint is not runnable.
+        hexok=lambda v:re.fullmatch('[0-9a-f]{64}',str(v or '')) is not None
+        absok=lambda v:isinstance(v,str) and P(v).is_absolute()
+        required={'schema':reg.get('schema')=='jp107-shared-deploy-lock-registry/v2','runtime_root':absok(reg.get('runtime_root')),
+                  'package_dir':absok(reg.get('package_dir')),'python':absok(reg.get('python')),'node':absok(reg.get('node')),
+                  'node_sha256':hexok(reg.get('node_sha256')),'lock_owner_uid':js_safe_integer(reg.get('lock_owner_uid')),
+                  'production_lock_module_sha256':hexok(reg.get('production_lock_module_sha256')),'retained':isinstance(reg.get('retained'),list)}
+        missing=sorted(k for k,ok in required.items() if not ok)
+        if missing:return None,'REGISTRY_INCOMPLETE_FOR_WRAPPER '+','.join(missing)
+        # The wrapper only runs from the registry's package_dir: the hint is runnable only when that is this package.
+        # Same rule as the wrapper: the registry's own value must already be the physical path, and be this package.
+        pdir=reg.get('package_dir')
+        if not isinstance(pdir,str) or not P(pdir).is_absolute() or os.path.realpath(pdir)!=pdir:
+            return None,'REGISTRY_PACKAGE_DIR_NOT_PHYSICAL '+str(pdir)
+        if pdir!=os.path.realpath(HERE):
+            return None,'REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE '+pdir
+        return [reg['node'],str(P(reg['package_dir'])/'shared-deploy-lock/deploy-staged.mjs'),'--registry',real,'--entry',CONTROLLER_ENTRY,'--',*vec],None
+    def status(self,registry=None):
+        self.recovery=True;self.readonly=True
         result=self.public();result['install_started']=self.s['install_started']
         if self.s['status']=='DRAINING' and self.s.get('stop_intent') and not self.s.get('stop_sent'):result['stop_unconfirmed']=True
         try:
             with self.advisory():proof=self.unchanged()
-            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
+            cmd,why=self.resume_command(registry)
+            extra={'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}
+            # Conditions met is not enough: allowed only with a runnable, anchored, lock-protected command.
+            result['resume_unchanged']=({'allowed':True,**extra,'command':shlex.join(cmd),'argv':cmd,
+                'judged':'read-only, without the shared lock; resume-unchanged re-checks under the wrapper before any write'}
+                if cmd else {'allowed':False,'conditions_met':True,**extra,'reason':why})
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):
@@ -980,6 +1130,24 @@ def main(argv=None, *, backend=None):
     b=backend if backend is not None else Native();c=began=None;result=None
     try:
         b.guard()
+        if a.action=='status':
+            # JP-107: status is read only: no directory, no command lock file, no state or error record is created.
+            # It reads only an existing attempt under the existing command lock (opened read-only) and peer locks.
+            lockfile=b.backup.parent/(ATTEMPT+'.command.lock')
+            need(b.backup.parent.is_dir(),'NO_ATTEMPT')
+            with peer_locks(b) as peers:
+                need(lockfile.is_file() and not lockfile.is_symlink(),'NO_ATTEMPT')
+                fd=os.open(lockfile,os.O_RDONLY|os.O_NOFOLLOW)
+                try:
+                    fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    c=Controller(b);c.peers=peers;need(c.s is not None,'NO_ATTEMPT');result=c.status(a.arg)
+                finally:os.close(fd)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        # JP-107: every other command runs only with the sealed package intact, a root-written trust anchor for the
+        # registry and this seal, and the common production lock held by the sealed deploy-staged.mjs ancestor;
+        # refused before any directory, lock file or state is written.
+        b.authorize()
+        proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR',' '.join(['SHARED_DEPLOY_LOCK_NOT_HELD',proof['status'],*([proof['reason']] if proof.get('reason') else [])]))
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:

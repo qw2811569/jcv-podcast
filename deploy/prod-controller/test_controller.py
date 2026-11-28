@@ -4,7 +4,7 @@ In the repo: python3 deploy/prod-controller/test_controller.py (builds a throwaw
 In a package: python3 -m unittest -v test_controller"""
 import sys
 sys.dont_write_bytecode=True
-import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, time, unittest
+import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, tempfile, time, unittest
 from unittest.mock import patch
 import controller as c
 P=pathlib.Path
@@ -59,7 +59,7 @@ class Fixture(c.Native):
             self.rows[service]={'Id':service,'LoadState':'loaded','ActiveState':'inactive','SubState':'dead','UnitFileState':'static','FragmentPath':str(self.units/fragment),'DropInPaths':str(pin) if lane!='drive-receive' else '', 'MainPID':'0','ControlPID':'0','Triggers':'','NextElapseUSecRealtime':'','TimersCalendar':'','TimersMonotonic':''}
         for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
             p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.touch(mode=0o600)
-        self.events=[];self.live=[];self.lock_status='ABSENT';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[];self.controllers_live=[]
+        self.events=[];self.live=[];self.lock_status='SELF_HELD';self.shared_status='HELD_BY_ANCESTOR';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[];self.controllers_live=[]
         self.jobs_live=[];self.clock0=time.time()
         if prior:make_prior(self)
     def guard(self):
@@ -90,6 +90,8 @@ class Fixture(c.Native):
         raise RuntimeError('UNEXPECTED_FIXTURE_SYSTEMCTL')
     def snapshot(self):return c.Native.snapshot(self)
     def lock(self):return {'status':self.lock_status}
+    def shared_lock(self):return {'status':self.shared_status},frozenset()
+    def authorize(self):return {'fixture':True}  # real anchor path: test_76 (root-written anchor, real wrapper)
     def holders(self):return self.live[:]
     def controllers(self):return self.controllers_live[:]
     def jobs(self):return self.jobs_live[:]
@@ -121,6 +123,53 @@ class Fixture(c.Native):
         self.events.append({'at':time.time(),'verified':'receiver'});return results
     def protected_tree(self):return {str(p):c.record(p) for p in (self.root/'podcast').rglob('*') if p.is_file() or p.is_symlink()}
 
+
+
+ANCHOR_DIR='/etc/jcv-podcast/jp107-anchor.d'
+def sudo_ok():
+    return shutil.which('sudo') is not None and subprocess.run(['sudo','-n','true'],capture_output=True).returncode==0
+def write_anchor(registry_bytes,seal_sha):
+    """JP-107 test trust anchor: root-written file named by the registry digest (needs passwordless sudo)."""
+    name=hashlib.sha256(registry_bytes).hexdigest()
+    body=json.dumps({'schema':'jp107-trust-anchor/v1','registry_sha256':name,'controller_seal_sha256':seal_sha}).encode()
+    subprocess.run(['sudo','-n','install','-d','-o','root','-g','root','-m','0755','/etc/jcv-podcast',ANCHOR_DIR],check=True)
+    subprocess.run(['sudo','-n','sh','-c','umask 022; cat > "$1.tmp" && chown root:root "$1.tmp" && chmod 0644 "$1.tmp" && mv "$1.tmp" "$1"','_',ANCHOR_DIR+'/'+name+'.json'],input=body,check=True)
+    return ANCHOR_DIR+'/'+name+'.json'
+def remove_anchor(path):subprocess.run(['sudo','-n','rm','-f',path],check=False)
+
+class RealLockFixture(Fixture):
+    """JP-107: same synthetic host, but the common lock, holder/controller process checks and the trust anchor are
+    the real Native ones; each command runs in its own process under its own real deploy-staged.mjs wrapper."""
+    session_only=True
+    lock=c.Native.lock;shared_lock=c.Native.shared_lock;holders=c.Native.holders;controllers=c.Native.controllers;authorize=c.Native.authorize
+    fail_once=False
+    def verify(self,expected):
+        if self.fail_once:self.fail_once=False;raise RuntimeError('SYNTHETIC_VERIFY_FAILURE_ONCE')  # first verify only; rollback's verify passes
+        return Fixture.verify(self,expected)
+def tree(d):
+    """Read-only identity of everything under d (type, mode, inode, links, size, mtime, content hash)."""
+    out={}
+    for p in sorted(P(d).rglob('*')):
+        st=p.lstat();out[str(p)]=(stat_kind(st),st.st_mode,st.st_ino,st.st_nlink,st.st_size,st.st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() and not p.is_symlink() else None)
+    return out
+def stat_kind(st):
+    import stat as S
+    return 'dir' if S.S_ISDIR(st.st_mode) else 'file' if S.S_ISREG(st.st_mode) else 'link' if S.S_ISLNK(st.st_mode) else 'other'
+
+DRIVER=r"""import contextlib,io,json,os,pickle,sys
+sys.dont_write_bytecode=True
+sys.path.insert(0,os.getcwd())
+import controller as c,test_controller as t
+state=sys.argv[1]
+with open(state,'rb') as f:b=pickle.load(f)
+c.BASE_CONFIG=c.digest(b.root/'.podcast-local.json')
+out=io.StringIO()
+refuse=getattr(b,'refuse_install_writes',False) and sys.argv[2]=='session'
+with (t.writes_refused(b) if refuse else contextlib.nullcontext()),contextlib.redirect_stdout(out):rc=c.main(sys.argv[2:],backend=b)
+with open(state+'.tmp','wb') as f:pickle.dump(b,f)
+os.replace(state+'.tmp',state)
+print(json.dumps({'rc':rc,'result':json.loads(out.getvalue())}))
+"""
 
 def controller(b):return c.Controller(b)
 def prepared(name):
@@ -216,13 +265,13 @@ class Scenarios(unittest.TestCase):
         tree=b.protected_tree();self.assertIn(reason,cli(b,'resume-unchanged',expected=2)['reason']);self.assertEqual(b.protected_tree(),tree)
         obj=controller(b);self.assertEqual(obj.s['status'],status);obj.stopped();self.assertEqual(len(starts(b)),started);self.assertNotIn('UNCHANGED',obj.s['status'])
     def allowed(self,b,verify_first=False):
-        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told['allowed'],told.get('proof'),told.get('verify_first')),(True,PROOF,verify_first),told);self.assertTrue(told['command'].endswith(' resume-unchanged'))
+        told=cli(b,'status')['resume_unchanged'];self.assertEqual((told.get('conditions_met'),told.get('proof'),told.get('verify_first')),(True,PROOF,verify_first),told);self.assertIn('NO_REGISTRY_GIVEN',told['reason'])  # JP-107 r4: runnable only with an anchored registry
     def test_01_normal_install(self):
         b,obj=installed('normal');self.assertEqual(obj.s['status'],'INSTALLED');obj.stopped();obj.verify();obj=controller(b);obj.resume();self.assertEqual(obj.s['status'],'DEPLOYED_VERIFIED')
         starts=[i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start'];receiver=[i for i,e in enumerate(b.events) if e.get('verified')=='receiver'];self.assertLess(receiver[-1],starts[0]);save_receipt('normal',b,obj,{'verify_before_resume':True,'unchanged_runtime_entries':len(obj.package())-len([x for x in obj.s['planned'] if P(x).is_relative_to(b.root)])})
     def test_02_drain_wait(self):
         b,obj=prepared('drain');b.rows['jcv-podcast@postclose.service'].update(ActiveState='active',MainPID='12345');b.live=[12345];b.lock_status='LIVE';obj.quiesce();obj.observe();self.assertEqual(obj.s['status'],'DRAINING');self.assertFalse(obj.s['install_started']);self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
-        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='SELF_HELD';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
         fd=(b.root/'podcast/data/drive-receive.lock').open('r+');fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         with self.assertRaises(BlockingIOError):obj.install()
         fd.close();self.assertFalse(obj.s['install_started']);obj.install();obj.verify();obj.resume();save_receipt('drain',b,obj,{'waited_without_kill':True,'real_flock_contention_blocked_install':True})
@@ -278,7 +327,7 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(b.rows['jcv-podcast@postclose.service']['ActiveState'],'active')
         self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING')
         self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_DRAINING')
-        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT'
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='SELF_HELD'
         self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY')
         self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK')
         obj=controller(b);self.assertEqual(obj.s['error_history'][0]['action'],'resume')
@@ -320,13 +369,13 @@ class Scenarios(unittest.TestCase):
             fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
             cli(b,'install',expected=2)
         obj=controller(b);self.assertIs(obj.s['install_started'],False)
-        status=cli(b,'status');self.assertTrue(status['resume_unchanged']['allowed']);self.assertTrue(status['resume_unchanged']['command'].endswith(' resume-unchanged'))
+        status=cli(b,'status');self.assertTrue(status['resume_unchanged']['conditions_met']);self.assertIn('NO_REGISTRY_GIVEN',status['resume_unchanged']['reason'])
         self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
         obj=controller(b);self.assertEqual(before,b.protected_tree());self.assertEqual(obj.s['error_history'][0]['action'],'install')
         starts=[e['systemctl'][1:] for e in b.events if e.get('systemctl',[''])[0]=='start']
         self.assertEqual(starts,[obj.s['active_timers']]);self.assertNotIn(inactive,starts[0]);self.assertEqual(b.rows[inactive]['ActiveState'],'inactive')
         self.assertEqual(cli(b,'install',expected=2)['reason'],'ERROR_REQUIRES_REVIEW_NO_RETRY')
-        save_receipt('resume-unchanged',b,obj,{'cli_trace':b.cli_trace,'before_unchanged':True,'original_active_only':True,'status_command':status['resume_unchanged']['command']})
+        save_receipt('resume-unchanged',b,obj,{'cli_trace':b.cli_trace,'before_unchanged':True,'original_active_only':True,'status_command':status['resume_unchanged'].get('command') or status['resume_unchanged']['reason']})
 
     def test_17_started_install_refuses_resume_unchanged(self):
         b=cli_installed('unchanged-started');obj=controller(b);self.assertIs(obj.s['install_started'],True)
@@ -1216,6 +1265,186 @@ class Scenarios(unittest.TestCase):
             return real_verify(expected)
         b.verify=flaky;r=self.session(b,expected=2)
         self.assertEqual((r['status'],r['steps'][-1]['step']),('ROLLED_BACK','rollback'));self.assertTrue(controller(b).s['stop_sent'])
+    def test_74_jp107_every_writing_command_needs_the_shared_deploy_lock_from_its_sealed_wrapper(self):
+        # Without the proven ancestor hold nothing is created: no command lock, no state, no backup dir content.
+        b=Fixture('jp107-no-shared-lock');b.shared_status='UNPROVEN'
+        before=sorted(str(x) for x in b.backup.parent.rglob('*')) if b.backup.parent.exists() else []
+        for action in ('preflight','session','rollback','restore','observe'):
+            rc,result=raw_cli(b,action);self.assertEqual(rc,2);self.assertEqual(result['reason'],'SHARED_DEPLOY_LOCK_NOT_HELD UNPROVEN',action)
+        after=sorted(str(x) for x in b.backup.parent.rglob('*')) if b.backup.parent.exists() else []
+        self.assertEqual(before,after);self.assertFalse((b.backup.parent/(c.ATTEMPT+'.command.lock')).exists())
+        # Under the hold, an ABSENT lock means it vanished: observation stops, a baseline is never taken.
+        b,obj=prepared('jp107-lock-vanished');obj.quiesce();b.lock_status='ABSENT'
+        with self.assertRaisesRegex(RuntimeError,'UNKNOWN_OR_DEAD_LOCK_STOP'):controller(b).observe()
+        b.lock_status='SELF_HELD';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
+    def test_75_jp107_sealed_shared_lock_tools_and_narrow_process_exclusion(self):
+        seal=c.load(c.HERE/'seal.json')
+        for name in c.SHARED_FILES:self.assertEqual(seal['artifacts']['shared-deploy-lock/'+name],c.digest(c.HERE/'shared-deploy-lock'/name))
+        self.assertEqual(c.SHARED,c.HERE/'shared-deploy-lock')
+        # Only the exact excluded pids leave the process checks; a look-alike holder elsewhere still counts.
+        d=P(tempfile.mkdtemp());script=d/'deploy-staged.mjs';script.write_text('setTimeout(()=>{},20000)\n')
+        node=shutil.which('node')
+        if not node:self.skipTest('node required')
+        proc=subprocess.Popen([node,str(script)])
+        try:
+            deadline=time.time()+5
+            while proc.pid not in c.holder_processes() and time.time()<deadline:time.sleep(0.05)
+            self.assertIn(proc.pid,c.holder_processes());self.assertNotIn(proc.pid,c.holder_processes(frozenset({proc.pid})))
+        finally:proc.kill();proc.wait()
+    def real_wrapper_setup(self,b,vectors):
+        """Registry (exact allowed vectors) + root-written anchor for this root-owned package; returns a runner that
+        executes one action in a fresh process under its own real wrapper (new lock pid/inode every time)."""
+        import pickle
+        node=shutil.which('node');self.assertTrue(node)
+        state=b.home/'fixture.pickle';driver=b.home/'driver.py';driver.write_text(DRIVER);driver.chmod(0o600)
+        spec=lambda p:{'path':str(p),'type':'file','sha256':c.digest(p),'mode':format(p.stat().st_mode&0o7777,'04o'),'uid':p.stat().st_uid}
+        reg={'schema':'jp107-shared-deploy-lock-registry/v2','synthetic':True,'runtime_root':os.path.realpath(b.root),'lock_owner_uid':os.getuid(),
+             'production_lock_module_sha256':c.digest(b.root/'podcast/tools/lib/production-lock.mjs'),'package_dir':os.path.realpath(c.HERE),
+             'python':os.path.realpath(sys.executable),'node':os.path.realpath(node),'node_sha256':c.digest(P(os.path.realpath(node))),
+             'retained':[{'id':c.CONTROLLER_ENTRY,'argv':[os.path.realpath(sys.executable),'-B',str(driver)],'cwd':os.path.realpath(c.HERE),
+                          'files':[spec(driver)],'dependencies':[],'allowed_args':[[str(state),*v] for v in vectors]}],
+             'retire_batches':[],'preserved':[],'timers':[]}
+        data=json.dumps(reg,sort_keys=True).encode();registry=b.home/'registry.json';registry.write_bytes(data)
+        anchor=write_anchor(data,c.digest(c.HERE/'seal.json'));self.addCleanup(remove_anchor,anchor)
+        with open(state,'wb') as f:pickle.dump(b,f)
+        env={**os.environ,'JP8_FIXTURE_RUN':RUN_ID}
+        def parse(r,action):
+            status=[json.loads(x) for x in r.stderr.splitlines() if x.startswith('{"tool":"jp107-deploy-staged"')]
+            out=[json.loads(x) for x in r.stdout.splitlines() if x.startswith('{"rc"')]
+            return {'action':action,'wrapper_rc':r.returncode,'status':status,'out':out,'stderr_tail':r.stderr[-600:]}
+        def run(*a,argv=None):
+            cmd=argv or [node,str(c.SHARED/'deploy-staged.mjs'),'--registry',str(registry),'--entry',c.CONTROLLER_ENTRY,'--',str(state),*a]
+            r=parse(subprocess.run(cmd,cwd=c.HERE,env=env,capture_output=True,text=True,timeout=600),(a or cmd[-1:])[0])
+            if r['action']=='preflight' and r['out']:(b.home/'pre.json').write_bytes(c.raw_json(r['out'][0]['result']))
+            print(json.dumps({'jp107_real_wrapper_run':{k:v for k,v in r.items() if k!='stderr_tail'},'argv':cmd},default=str),flush=True)
+            return r
+        def load():
+            with open(state,'rb') as f:return pickle.load(f)
+        return run,load,registry
+    @contextlib.contextmanager
+    def real_wrapper_serial(self):
+        """Real /proc holder checks see the whole machine: two real-wrapper tests in parallel workers would see each
+        other's wrapper as a busy holder.  They take turns."""
+        with open(os.path.join(tempfile.gettempdir(),'jp107-real-wrapper-tests.lock'),'a') as f:
+            fcntl.flock(f,fcntl.LOCK_EX);yield
+    def in_root_owned_install(self,name):
+        """The wrapper/controller only accept the owner-approved root-owned install (11/28 23:5x).  A package built
+        in a temp dir is installed that way via sudo and this very test re-run from there (same RUN_ID)."""
+        if c.root_owned_chain(c.HERE/'seal.json'):return False
+        base=P('/opt/jcv-podcast-jp107-test')/(RUN_ID+'-'+str(time.time_ns()))
+        sh=lambda *a:subprocess.run(['sudo','-n',*a],check=True)
+        try:
+            sh('install','-d','-o','root','-g','root','-m','0755','/opt/jcv-podcast-jp107-test',str(base))
+            sh('cp','-R',str(c.HERE),str(base/'controller'));sh('chown','-R','root:root',str(base/'controller'))
+            sh('find',str(base/'controller'),'-type','d','-exec','chmod','0555','{}','+');sh('find',str(base/'controller'),'-type','f','-exec','chmod','0444','{}','+')
+            sh('install','-d','-o',str(os.getuid()),'-g',str(os.getgid()),'-m','0700',str(base/'fixtures'),str(base/'receipts'))
+            with self.real_wrapper_serial():
+                r=subprocess.run([sys.executable,'-B','-m','unittest','-v','test_controller.Scenarios.'+name],cwd=base/'controller',
+                                 env={**os.environ,'JP8_FIXTURE_RUN':RUN_ID,'PYTHONDONTWRITEBYTECODE':'1','JP107_SERIAL_HELD':'1'},capture_output=True,text=True,timeout=1500)
+            print(r.stdout,flush=True)
+            self.assertTrue(r.returncode==0 and 'OK' in r.stderr and 'skipped' not in r.stderr,r.stderr[-3000:])
+        finally:
+            subprocess.run(['sudo','-n','rm','-rf',str(base)],check=False)
+        return True
+    def test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery(self):
+        if not (sudo_ok() and shutil.which('node') and os.path.isdir('/proc/self/fd')):self.skipTest('needs Linux /proc, node and passwordless sudo for the root-written trust anchor (not verified here)')
+        if self.in_root_owned_install('test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery'):return
+        with (contextlib.nullcontext() if os.environ.get('JP107_SERIAL_HELD') else self.real_wrapper_serial()):self.real_76()
+    def real_76(self):
+        for label,fail in (('normal',False),('verify_failure_rolls_back',True)):
+            with self.subTest(case=label):
+                b=RealLockFixture('jp107-real-'+label);b.fail_once=fail
+                gates=self.gates(b);receipt=str(b.home/'pre.json')
+                run,load,_=self.real_wrapper_setup(b,[['preflight'],['session','--arg',receipt,*gates]])
+                runs=[run('preflight'),run('session','--arg',receipt,*gates)];b=load()
+                pre,ses=runs
+                self.assertEqual((pre['wrapper_rc'],pre['out'][0]['result']['status']),(0,'PREFLIGHT_READY'),pre['stderr_tail'])
+                held=[x['pid'] for r in runs for x in r['status'] if x['status']=='LOCK_HELD'];self.assertEqual(len(set(held)),2,'two wrappers, two lock holders')
+                self.assertTrue(all(r['status'][-1]['status']=='LOCK_RELEASED' and any(x['status']=='CHAIN_DRAINED' for x in r['status']) for r in runs))
+                want=('DEPLOYED_VERIFIED',0) if not fail else ('ROLLED_BACK',2)
+                self.assertEqual((ses['out'][0]['result']['status'],ses['out'][0]['rc']),want,ses['stderr_tail'])
+                self.assertFalse((b.root/c.COMMON_LOCK_REL).exists())
+                self.assertTrue(all(v.get('ActiveState')=='active' for n,v in b.rows.items() if n.endswith('.timer')),'six timers active again')
+                before=tree(b.backup.parent)
+                told=cli(b,'status');self.assertEqual(told['status'],want[0])
+                self.assertEqual(before,tree(b.backup.parent))
+    def test_78_jp107_status_hint_is_the_exact_command_the_real_wrapper_accepts(self):
+        # Install refused before any write (advisory lock busy) inside a real-wrapper session; the read-only status
+        # (no wrapper) given the anchored registry prints a command; that exact argv, run as is, resumes unchanged.
+        if not (sudo_ok() and shutil.which('node') and os.path.isdir('/proc/self/fd')):self.skipTest('needs Linux /proc, node and passwordless sudo for the root-written trust anchor (not verified here)')
+        if self.in_root_owned_install('test_78_jp107_status_hint_is_the_exact_command_the_real_wrapper_accepts'):return
+        with (contextlib.nullcontext() if os.environ.get('JP107_SERIAL_HELD') else self.real_wrapper_serial()):self.real_78()
+    def real_78(self):
+        # install's first temp file is refused (as test_69), inside the session run by the real wrapper
+        b=RealLockFixture('jp107-real-hint');self.nine(b);b.refuse_install_writes=True;gates=self.gates(b);receipt=str(b.home/'pre.json')
+        run,load,registry=self.real_wrapper_setup(b,[['preflight'],['session','--arg',receipt,*gates],['resume-unchanged']])
+        self.assertEqual(run('preflight')['out'][0]['result']['status'],'PREFLIGHT_READY')
+        ses=run('session','--arg',receipt,*gates)
+        self.assertEqual((ses['out'][0]['rc'],ses['out'][0]['result']['status']),(2,'ROLLBACK_FAILED'),ses['stderr_tail']);b=load()
+        b.refuse_install_writes=False
+        import pickle
+        with open(b.home/'fixture.pickle','wb') as f:pickle.dump(b,f)
+        before=tree(b.backup.parent)
+        told=cli(b,'status','--arg',registry)['resume_unchanged']
+        self.assertEqual(before,tree(b.backup.parent),'status wrote nothing')
+        self.assertTrue(told['allowed'],told);no=cli(b,'status')['resume_unchanged']
+        self.assertEqual((no['allowed'],no.get('conditions_met')),(False,True),'without an anchored registry: no runnable command, not allowed')
+        # An anchored registry (same seal) naming another copy of the package: the wrapper would refuse
+        # (WRAPPER_NOT_FROM_PACKAGE), so the hint is not runnable and not allowed.
+        copy=b.home/'other-copy'/'controller';shutil.copytree(c.HERE,copy)
+        other=json.loads(registry.read_bytes());other['package_dir']=os.path.realpath(copy)
+        data=json.dumps(other,sort_keys=True).encode();reg2=b.home/'registry-other.json';reg2.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        elsewhere=cli(b,'status','--arg',reg2)['resume_unchanged']
+        self.assertEqual(elsewhere['allowed'],False);self.assertIn('REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE',elsewhere['reason'])
+        # A path alias of this very package (symlink): the wrapper requires the registry value itself to be the
+        # physical path (PACKAGE_NOT_PHYSICAL), so the hint applies the same rule and is not allowed.
+        alias=b.home/'alias-controller';alias.symlink_to(os.path.realpath(c.HERE))
+        other['package_dir']=str(alias);data=json.dumps(other,sort_keys=True).encode();reg3=b.home/'registry-alias.json';reg3.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        aliased=cli(b,'status','--arg',reg3)['resume_unchanged']
+        self.assertEqual(aliased['allowed'],False);self.assertIn('REGISTRY_PACKAGE_DIR_NOT_PHYSICAL',aliased['reason'])
+        # An anchored registry without node_sha256 (required by the wrapper's registry load): not runnable, not allowed.
+        bare=json.loads(registry.read_bytes());del bare['node_sha256']
+        data=json.dumps(bare,sort_keys=True).encode();reg4=b.home/'registry-no-node-sha.json';reg4.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        incomplete=cli(b,'status','--arg',reg4)['resume_unchanged']
+        self.assertEqual(incomplete['allowed'],False);self.assertIn('REGISTRY_INCOMPLETE_FOR_WRAPPER node_sha256',incomplete['reason'])
+        r0=run(argv=[told['argv'][0],told['argv'][1],'--registry',str(reg4),'--entry',c.CONTROLLER_ENTRY,'--',*told['argv'][7:]])
+        self.assertEqual((r0['wrapper_rc'],r0['status'][0].get('code')),(65,'REGISTRY_NODE_SHA256'),'the wrapper indeed refuses it')
+        # lock_owner_uid beyond JavaScript's safe integers (Number.isSafeInteger false in the wrapper): same verdict.
+        huge=json.loads(registry.read_bytes());huge['lock_owner_uid']=2**53+1
+        data=json.dumps(huge,sort_keys=True).encode();reg5=b.home/'registry-huge-uid.json';reg5.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        big=cli(b,'status','--arg',reg5)['resume_unchanged']
+        self.assertEqual(big['allowed'],False);self.assertIn('REGISTRY_INCOMPLETE_FOR_WRAPPER lock_owner_uid',big['reason'])
+        r5=run(argv=[told['argv'][0],told['argv'][1],'--registry',str(reg5),'--entry',c.CONTROLLER_ENTRY,'--',*told['argv'][7:]])
+        self.assertEqual((r5['wrapper_rc'],r5['status'][0].get('code')),(65,'REGISTRY_OWNER'),'the wrapper indeed refuses it')
+        for v,ok in ((1000,True),(1000.0,True),(True,False),(1000.5,False),(2**53-1,True),(2**53,False),('1000',False)):
+            self.assertEqual(c.js_safe_integer(v),ok,v)
+        self.assertEqual(told['argv'][1],str(P(os.path.realpath(c.HERE))/'shared-deploy-lock/deploy-staged.mjs'))
+        r=run(argv=told['argv'])
+        self.assertEqual((r['wrapper_rc'],r['out'][0]['result']['status']),(0,'RESUMED_UNCHANGED'),r['stderr_tail'])
+        self.assertEqual(r['status'][-1]['status'],'LOCK_RELEASED')
+    def test_77_jp107_status_is_read_only_and_points_at_the_locked_entry(self):
+        b=Fixture('jp107-status-ro');parent=b.backup.parent
+        before=sorted(str(p) for p in parent.rglob('*')) if parent.exists() else None
+        rc,result=raw_cli(b,'status');self.assertEqual((rc,result['reason']),(2,'NO_ATTEMPT'))
+        self.assertEqual(before,sorted(str(p) for p in parent.rglob('*')) if parent.exists() else None)
+        self.assertFalse((parent/(c.ATTEMPT+'.command.lock')).exists())
+        # A state where resume-unchanged is allowed (install failed before any write), judged by the read-only
+        # status without the shared lock (ABSENT): the hint is present and points at the wrapper-protected entry.
+        b=Fixture('jp107-status-hint');inactive='jcv-podcast-biaotai-preview.timer';b.rows[inactive].update(ActiveState='inactive',NextElapseUSecRealtime='n/a')
+        pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre));cli(b,'backup','--arg',receipt);cli(b,'quiesce');cli(b,'observe')
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);cli(b,'install',expected=2)
+        b.lock_status='ABSENT';before=tree(b.backup.parent)
+        told=cli(b,'status')['resume_unchanged']
+        self.assertEqual(before,tree(b.backup.parent))
+        self.assertEqual((told['allowed'],told.get('conditions_met')),(False,True),told)
+        self.assertIn('NO_REGISTRY_GIVEN',told['reason'])  # a runnable command needs an anchored registry: test_78
+        b.lock_status='LIVE';told=cli(b,'status')['resume_unchanged'];self.assertFalse(told['allowed'] or told.get('conditions_met'),'someone else holds the lock: busy')
+        b.lock_status='SELF_HELD';self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
     def receipt(self,b):
         pre=cli(b,'preflight');p=b.home/('pre-'+str(time.time_ns())+'.json');p.write_bytes(c.raw_json(pre));return p
 
