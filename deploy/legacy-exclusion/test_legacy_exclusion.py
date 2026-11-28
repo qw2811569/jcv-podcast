@@ -35,7 +35,9 @@ class Fixture(unittest.TestCase):
         (self.tmp / m.FIXTURE_MARKER).write_text('fixture\n')
         self.backups = self.tmp / 'deploy-backups'
         self.backups.mkdir()
-        self.log = self.tmp / 'events.jsonl'
+        self.aux = self.tmp / m.AUX_DIR  # job auxiliary output lives here, apart from control files
+        self.aux.mkdir()
+        self.log = self.aux / 'events.jsonl'
         self.log.touch()
         self.trust = self.tmp / m.TRUST_DIR
         self.trust.mkdir()
@@ -132,7 +134,7 @@ class Fixture(unittest.TestCase):
 class LegacyPerAttemptLocks(Fixture):
     def test_01_different_attempt_locks_do_not_serialize(self):
         """Defect being designed away: command.lock is named per attempt, so two attempts write at the same time."""
-        ready = self.tmp / 'a.ready'
+        ready = self.aux / 'a.ready'
         a = self.spawn('A', '--mode', 'legacy', '--hold', '0.6', '--ready', str(ready))
         self.wait_ready(ready, a)
         code, out = self.run_job('B', '--mode', 'legacy')
@@ -145,7 +147,7 @@ class LegacyPerAttemptLocks(Fixture):
     def test_02_new_version_alone_cannot_bind_legacy_entry(self):
         """A new entry holding the global lock does not stop a legacy entry that never looks at it."""
         self.provision_lock()
-        ready = self.tmp / 'a.ready'
+        ready = self.aux / 'a.ready'
         a = self.spawn('A', '--hold', '0.6', '--ready', str(ready))
         self.wait_ready(ready, a)
         code, out = self.run_job('B', '--mode', 'legacy')
@@ -164,7 +166,7 @@ class LegacyPerAttemptLocks(Fixture):
 class GlobalLock(Fixture):
     def test_03_two_normal_jobs_never_overlap(self):
         self.provision_lock()
-        ready = self.tmp / 'a.ready'
+        ready = self.aux / 'a.ready'
         a = self.spawn('A', '--hold', '0.5', '--ready', str(ready))
         self.wait_ready(ready, a)
         code, out = self.run_job('B')
@@ -180,7 +182,7 @@ class GlobalLock(Fixture):
     def test_04_lock_held_until_last_write(self):
         """Busy is reported during the whole span from first to last write (no early release)."""
         self.provision_lock()
-        ready = self.tmp / 'a.ready'
+        ready = self.aux / 'a.ready'
         a = self.spawn('A', '--hold', '0.8', '--ready', str(ready))
         self.wait_ready(ready, a)
         refusals = 0
@@ -236,7 +238,7 @@ class GlobalLock(Fixture):
 
     def test_07_interrupted_holder_blocks_next_until_reviewed(self):
         self.provision_lock()
-        ready = self.tmp / 'a.ready'
+        ready = self.aux / 'a.ready'
         a = self.spawn('A', '--hold', '0.2', '--ready', str(ready), '--crash', 'installing')
         a.communicate(timeout=30)
         self.assertEqual(a.returncode, -9)
@@ -331,10 +333,14 @@ class RetirementBase(Fixture):
         record = {'original': str(src), 'manifest': self.m.manifest(box, src), 'container_uid': os.getuid(),
                   'controller_paths': ['controller/controller.py'],
                   'controllers': [box.sha256(src / 'controller' / 'controller.py')],
-                  'copy_roots': [str(x) for x in (copy_roots if copy_roots is not None else [self.staging])]}
+                  'copy_roots': [str(x) for x in (copy_roots if copy_roots is not None else [self.staging])],
+                  'copy_files': {}}
         if attest:
             self.attest_record(record)
         return src, record
+
+    def verify(self, record, archive, **kw):
+        return self.m.verify_retirement(self.m.Box(self.tmp), record, archive, **kw)
 
     def attest_record(self, record, complete=True):
         d = m.digest(record)
@@ -353,7 +359,7 @@ class Retirement(RetirementBase):
     def test_12_preserved_and_restorable(self):
         src, record = self.make_entry()
         dst = self.retire(src)
-        ok, findings = self.m.verify_retirement(record, dst, restore_dir=self.restore)
+        ok, findings = self.verify(record, dst, restore_dir=self.restore)
         self.assertTrue(ok, findings)
 
     def test_13_sha_mode_or_missing_file_is_reported(self):
@@ -362,7 +368,7 @@ class Retirement(RetirementBase):
         (dst / 'state.json').write_text('{"status":"ROLLED_BACK"}')
         os.chmod(dst / 'restore.tar.gz', 0o666)
         (dst / 'seal-link').unlink()
-        ok, findings = self.m.verify_retirement(record, dst)
+        ok, findings = self.verify(record, dst)
         self.assertFalse(ok)
         for f in ('ARCHIVE_MISMATCH state.json sha256', 'ARCHIVE_MISMATCH restore.tar.gz mode', 'ARCHIVE_MISSING seal-link',
                   'COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED', 'RETIREMENT_NOT_ATTESTED'):
@@ -377,7 +383,7 @@ class Retirement(RetirementBase):
         archive = self.tmp / 'retired' / 'old-v3'
         shutil.copytree(src, archive, symlinks=True)
         os.chmod(archive.parent, 0o755)
-        ok, findings = self.m.verify_retirement(record, archive)
+        ok, findings = self.verify(record, archive)
         self.assertFalse(ok)
         self.assertIn('ORIGINAL_STILL_PRESENT ' + str(src), findings)
         self.assertIn('KNOWN_COPY_REMAINS ' + str(staged / 'controller.py'), findings)
@@ -478,7 +484,7 @@ class R1Boundary(Fixture):
             for fn in (lambda: self.m.Box(outside), lambda: self.m.legacy_attempt_lock(outside, 'x'),
                        lambda: self.m.Box(self.tmp).read(outside / 'registry.json'),
                        lambda: self.m.manifest(self.m.Box(self.tmp), outside),
-                       lambda: self.m.verify_retirement({'original': str(outside / 'o'), 'manifest': {}}, outside)):
+                       lambda: self.m.verify_retirement(self.m.Box(outside), {'original': str(outside / 'o')}, outside)):
                 with self.assertRaises(self.m.Refused) as cm:
                     fn()
                 self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
@@ -539,12 +545,12 @@ class R1HeldAndRecorded(Fixture):
         with self.glock('A') as held:
             for fn in (lambda: self.m.guarded_mkdir(held, self.backups / 'A'),
                        lambda: self.m.guarded_write(held, self.backups / 'A.x', b'x'),
-                       lambda: self.m.guarded_aux(held, self.tmp / 'r', b'x')):
+                       lambda: self.m.guarded_aux(held, self.aux / 'r', b'x')):
                 with self.assertRaises(self.m.Refused) as cm:
                     fn()
                 self.assertEqual(cm.exception.args[0], 'OPERATION_NOT_ACTIVE IDLE')
         self.assertEqual(sorted(x.name for x in self.backups.iterdir()), [m.LOCK_NAME])
-        self.assertFalse((self.tmp / 'r').exists())
+        self.assertFalse((self.aux / 'r').exists())
 
     def test_24_crash_after_record_before_entry_state_blocks_next(self):
         self.provision_lock()
@@ -567,12 +573,12 @@ class R1RetirementEvidence(RetirementBase):
     def test_26_missing_evidence_is_never_a_pass(self):
         src, record = self.make_entry(copy_roots=[], attest=False)
         dst = self.retire(src)
-        ok, findings = self.m.verify_retirement(record, dst)
+        ok, findings = self.verify(record, dst)
         self.assertFalse(ok)
         self.assertEqual(sorted(findings), ['COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED', 'RETIREMENT_NOT_ATTESTED'])
         bad = {**record, 'controllers': [], 'copy_roots': [str(self.tmp / 'nope')]}
         self.attest_record(bad)
-        ok, findings = self.m.verify_retirement(bad, dst, restore_dir=self.restore)
+        ok, findings = self.verify(bad, dst, restore_dir=self.restore)
         self.assertEqual(findings, ['CONTROLLER_IDENTITY_MISSING', 'COPY_ROOT_UNREADABLE ' + str(self.tmp / 'nope')])
 
 
@@ -596,7 +602,7 @@ class R1Fence(FenceBase):
     def test_27_running_legacy_holder_makes_fence_refuse_before_move(self):
         src, record = self.make_entry()
         self.fence_registry()
-        ready = self.tmp / 'legacy.ready'
+        ready = self.aux / 'legacy.ready'
         leg = self.spawn('old-v3', '--mode', 'legacy', '--hold', '0.6', '--ready', str(ready))
         self.wait_ready(ready, leg)
         with self.assertRaises(self.m.Refused) as cm:
@@ -797,7 +803,7 @@ class R2DerivedPaths(OutsideBase):
 
     def test_44_harness_log_or_ready_link_refused(self):
         self.provision_lock()
-        link = self.tmp / 'log-link'
+        link = self.aux / 'log-link'
         link.symlink_to(self.victim)
         for mode in ('global', 'legacy'):
             with self.subTest(mode):
@@ -905,7 +911,7 @@ class R2Ownership(Fixture):
             for k in orig:
                 setattr(Box, k, rec(k))
             self.m.job(argparse.Namespace(backups=str(self.backups), name='A',
-                                          log=str(self.log), ready=str(self.tmp / 'r'), mode='global', hold=0.0,
+                                          log=str(self.log), ready=str(self.aux / 'r'), mode='global', hold=0.0,
                                           crash=None))
         finally:
             for k, v in orig.items():
@@ -919,12 +925,12 @@ class R2Ownership(Fixture):
             held.finish('DONE')
             for fn in (lambda: self.m.guarded_write(held, self.backups / 'B.x', b'x'),
                        lambda: self.m.guarded_mkdir(held, self.backups / 'B'),
-                       lambda: self.m.guarded_aux(held, self.tmp / 'r2', b'x'),
+                       lambda: self.m.guarded_aux(held, self.aux / 'r2', b'x'),
                        lambda: held.begin(), lambda: held.fail_closed([])):
                 with self.assertRaises(self.m.Refused) as cm:
                     fn()
                 self.assertIn(cm.exception.args[0], ('OPERATION_NOT_ACTIVE CLOSED', 'PHASE CLOSED'))
-        self.assertFalse((self.tmp / 'r2').exists())
+        self.assertFalse((self.aux / 'r2').exists())
         self.assertFalse(self.files_written_by('B'))
         self.assertEqual(self.op_status(), 'DONE')
 
@@ -936,12 +942,12 @@ class R2RetirementScan(RetirementBase):
         for roots in ([dst], [dst / 'controller']):
             rec = {**record, 'copy_roots': [str(x) for x in roots]}
             self.attest_record(rec)
-            ok, findings = self.m.verify_retirement(rec, dst)
+            ok, findings = self.verify(rec, dst)
             self.assertFalse(ok)
             self.assertIn('COPY_ROOT_IS_ARCHIVE ' + str(roots[0]), findings)
         rec = {**record, 'controllers': ['f' * 64]}
         self.attest_record(rec)
-        self.assertEqual(self.m.verify_retirement(rec, dst, restore_dir=self.restore),
+        self.assertEqual(self.verify(rec, dst, restore_dir=self.restore),
                          (False, ['CONTROLLER_IDENTITY_MISMATCH']))
 
     def test_48_copy_inventory_bound_to_attested_record(self):
@@ -952,34 +958,26 @@ class R2RetirementScan(RetirementBase):
         shutil.copy2(src / 'controller' / 'controller.py', staging2 / 'left.py')
         dst = self.retire(src)
         partial = {**record, 'copy_roots': [str(self.staging)]}  # the location holding the copy left out
-        ok, findings = self.m.verify_retirement(partial, dst, restore_dir=self.restore)
+        ok, findings = self.verify(partial, dst, restore_dir=self.restore)
         self.assertEqual((ok, findings), (False, ['RETIREMENT_NOT_ATTESTED']))
-        ok, findings = self.m.verify_retirement(record, dst)
+        ok, findings = self.verify(record, dst)
         self.assertIn('KNOWN_COPY_REMAINS ' + str(staging2 / 'left.py'), findings)
         incomplete = {**record, 'note': 'x'}
         self.attest_record(incomplete, complete=False)
-        self.assertIn('RETIREMENT_ATTESTATION_INCOMPLETE', self.m.verify_retirement(incomplete, dst)[1])
+        self.assertIn('RETIREMENT_ATTESTATION_INCOMPLETE', self.verify(incomplete, dst)[1])
         with self.assertRaises(TypeError):
-            self.m.verify_retirement(record, dst, copy_roots=[self.staging])  # no caller-supplied inventory
+            self.verify(record, dst, copy_roots=[self.staging])  # no caller-supplied inventory
+        with self.assertRaises(self.m.Refused) as cm:
+            self.m.verify_retirement(str(self.tmp), record, dst)  # a path is not a verified root
+        self.assertEqual(cm.exception.args[0], 'VERIFY_NEEDS_VERIFIED_ROOT')
 
 
 @needs_fdinfo
-class R2SwitchAndRollback(FenceBase):
+class R2RetireRollback(FenceBase):
     def setUp(self):
         super().setUp()
-        self.a_entry = self.install_entry(self.tmp / 'pkg' / 'A' / 'entry.py')
-        self.fence_registry(extra={'A': {'class': 'RETAINED_GLOBAL_LOCK', 'entry_path': str(self.a_entry)},
-                                   'B': 'RETAINED_GLOBAL_LOCK'})
-        self.old_raw = self.a_entry.read_bytes()
-
-    def next_registry(self, raw, attest=True, tweak=None):
-        nxt = json.loads(json.dumps(self.registry))
-        nxt['entries']['A']['controller_sha256'] = self.m.hashlib.sha256(raw).hexdigest()
-        if tweak:
-            tweak(nxt)
-        if attest:
-            self.attest_registry(nxt['entries'])
-        return nxt
+        self.fence_registry()
+        self.a_entry = self.entry
 
     def retire_with(self, fault):
         src, record = self.make_entry()
@@ -1006,6 +1004,30 @@ class R2SwitchAndRollback(FenceBase):
         with self.assertRaises(self.m.Refused):
             with self.fence():
                 pass
+
+
+@needs_fdinfo
+class R2SwitchAndRollback(FenceBase):
+    def setUp(self):
+        super().setUp()
+        self.a_entry = self.install_entry(self.tmp / 'pkg' / 'A' / 'entry.py')
+        self.fence_registry(extra={'A': {'class': 'RETAINED_GLOBAL_LOCK', 'entry_path': str(self.a_entry)},
+                                   'B': 'RETAINED_GLOBAL_LOCK'})
+        self.old_raw = self.a_entry.read_bytes()
+        # Review r6: a switch needs the retirement success receipt, so these fixtures really retire old-v3 first.
+        src, record = self.make_entry()
+        with self.fence() as fence:
+            self.assertEqual(self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore),
+                             ('RETIRED', []))
+
+    def next_registry(self, raw, attest=True, tweak=None):
+        nxt = json.loads(json.dumps(self.registry))
+        nxt['entries']['A']['controller_sha256'] = self.m.hashlib.sha256(raw).hexdigest()
+        if tweak:
+            tweak(nxt)
+        if attest:
+            self.attest_registry(nxt['entries'])
+        return nxt
 
     def test_43_switch_then_same_entry_runs_normally(self):
         """Review r3 major: switch-over inside the fence keeps the entry's mode, stores the owner-attested next registry
@@ -1059,7 +1081,7 @@ class R2SwitchAndRollback(FenceBase):
             with self.assertRaises(self.m.Refused) as cm:
                 self.m.switch_under_fence(fence, 'A', new_raw, self.next_registry(new_raw))
             self.assertEqual(cm.exception.args[0], 'PRE_SWITCH_DRIFT')
-        self.assertFalse((self.backups / m.OPERATION).exists())
+        self.assertEqual(self.op_status(), 'DONE')  # still the retirement's record: no switch operation began
 
     def test_50_switch_and_rollback_require_usable_entry(self):
         """A replaced entry that loses its execute mode is not SWITCHED; a rollback that cannot restore bytes, mode and
@@ -1109,7 +1131,7 @@ class R4BoxBoundary(OutsideBase):
     @needs_fdinfo
     def test_52_job_log_hardlinked_outside_refused(self):
         self.provision_lock()
-        hard = self.tmp / 'log-hard'
+        hard = self.aux / 'log-hard'
         os.link(self.victim, hard)
         for mode in ('global', 'legacy'):
             with self.subTest(mode):
@@ -1170,11 +1192,11 @@ class R4CopyScan(RetirementBase):
         rec = {**record, 'copy_roots': [str(self.staging), str(self.tmp / 'root-link')]}
         self.attest_record(rec)
         dst = self.retire(src)
-        ok, findings = self.m.verify_retirement(rec, dst, restore_dir=self.restore)
+        ok, findings = self.verify(rec, dst, restore_dir=self.restore)
         self.assertFalse(ok)
         self.assertEqual(sorted(findings), sorted([
             'COPY_SCAN_LINK_UNVERIFIED ' + str(self.staging / 'link'),
-            'COPY_SCAN_CONTAINER_UNVERIFIED ' + str(self.staging / 'bundle.tar.gz'),
+            'COPY_SCAN_UNVERIFIED ' + str(self.staging / 'bundle.tar.gz'),
             'COPY_ROOT_UNREADABLE ' + str(self.tmp / 'root-link')]))
 
     @unittest.skipIf(os.geteuid() == 0, 'root ignores directory modes')
@@ -1185,11 +1207,11 @@ class R4CopyScan(RetirementBase):
         os.chmod(locked, 0)
         try:
             dst = self.retire(src)
-            ok, findings = self.m.verify_retirement(record, dst, restore_dir=self.restore)
+            ok, findings = self.verify(record, dst, restore_dir=self.restore)
             self.assertEqual((ok, findings), (False, ['COPY_SCAN_UNREADABLE ' + str(locked)]))
             sub = dst / 'controller'
             os.chmod(sub, 0)
-            ok, findings = self.m.verify_retirement(record, dst)
+            ok, findings = self.verify(record, dst)
             self.assertIn('ARCHIVE_UNLISTABLE ' + str(sub), findings)
             os.chmod(sub, 0o755)
         finally:
@@ -1251,21 +1273,34 @@ class R5DescriptorBox(OutsideBase):
 
 class R5Containers(RetirementBase):
     """Review r5 major: anything the SHA scan cannot prove it inspected stays unverified (zip anywhere, binaries)."""
-    def test_60_zipapp_with_shebang_and_binary_files_unverified(self):
+    def test_60_only_owner_listed_files_are_cleared(self):
+        """Review r6: no format guessing. A non-controller file is cleared only by the owner's attested copy_files entry
+        with the same SHA; any other file stays unverified whatever it looks like (zipapp, binary, UTF-8 archive)."""
         import zipfile, io
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, 'w') as z:
             z.writestr('__main__.py', 'print("legacy controller")\n')
         (self.staging / 'tool.pyz').write_bytes(b'#!/usr/bin/env python3\n' + buf.getvalue())
         (self.staging / 'blob.bin').write_bytes(b'abc\x00def')
-        (self.staging / 'latin.txt').write_bytes(b'caf\xe9')
-        (self.staging / 'notes.txt').write_text('plain text is inspected by the SHA comparison\n')
-        src, record = self.make_entry()
+        (self.staging / 'archive.shar').write_text('#!/bin/sh\n# self-extracting text archive, valid UTF-8\n')
+        notes, changed = self.staging / 'notes.txt', self.staging / 'changed.txt'
+        notes.write_text('inspected and listed by the owner\n')
+        changed.write_text('listed, then changed\n')
+        src, record = self.make_entry(attest=False)
+        h = lambda f: self.m.hashlib.sha256(f.read_bytes()).hexdigest()
+        record['copy_files'] = {str(notes): h(notes), str(changed): h(changed)}
+        self.attest_record(record)
+        changed.write_text('listed, then changed - drift\n')
         dst = self.retire(src)
-        ok, findings = self.m.verify_retirement(record, dst, restore_dir=self.restore)
+        ok, findings = self.verify(record, dst, restore_dir=self.restore)
         self.assertFalse(ok)
-        self.assertEqual(sorted(findings), sorted('COPY_SCAN_CONTAINER_UNVERIFIED ' + str(self.staging / n)
-                                                  for n in ('tool.pyz', 'blob.bin', 'latin.txt')))
+        self.assertEqual(sorted(findings), sorted(
+            ['COPY_SCAN_UNVERIFIED ' + str(self.staging / n) for n in ('tool.pyz', 'blob.bin', 'archive.shar')]
+            + ['COPY_SCAN_DRIFT ' + str(changed)]))
+        for n in ('tool.pyz', 'blob.bin', 'archive.shar', 'changed.txt'):
+            (self.staging / n).unlink()
+        (self.tmp / 'restore2').mkdir()
+        self.assertEqual(self.verify(record, dst, restore_dir=self.tmp / 'restore2'), (True, []))  # listed file cleared
 
 
 @needs_fdinfo
@@ -1320,6 +1355,117 @@ class R5SameFixtureHandover(FenceBase):
         if out_path:
             with open(out_path, 'w') as f:
                 json.dump([list(t) for t in trail], f, indent=1, default=str)
+
+
+@needs_fdinfo
+class R6ReceiptsAndControlFiles(FenceBase):
+    """Review r6: a switch needs the retirement success receipt of the same root, registry and entry; work and
+    auxiliary writes can never reach control files."""
+    def setUp(self):
+        super().setUp()
+        self.a_entry = self.install_entry(self.tmp / 'pkg' / 'A' / 'entry.py')
+        self.fence_registry(extra={'A': {'class': 'RETAINED_GLOBAL_LOCK', 'entry_path': str(self.a_entry)},
+                                   'B': 'RETAINED_GLOBAL_LOCK'})
+        self.new_raw = self.a_entry.read_bytes() + b'\n# v2\n'
+        self.nxt = json.loads(json.dumps(self.registry))
+        self.nxt['entries']['A']['controller_sha256'] = self.m.hashlib.sha256(self.new_raw).hexdigest()
+        self.attest_registry(self.nxt['entries'])
+
+    def switch_refusal(self):
+        with self.fence() as fence:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.switch_under_fence(fence, 'A', self.new_raw, self.nxt)
+        self.assertFalse((self.backups / m.OPERATION).exists() and self.op_status() == 'STARTED')
+        return cm.exception.args[0]
+
+    def test_62_absent_path_is_not_retirement(self):
+        receipt = self.backups / (m.RECEIPT % 'old-v3')
+        self.assertFalse((self.backups / 'old-v3').exists())  # path absent, nothing retired
+        self.assertEqual(self.switch_refusal(), 'SWITCH_RETIREMENT_UNPROVEN old-v3')
+        # Forged / foreign receipts (negative fixtures only) are refused: other registry, other root, altered record.
+        src, record = self.make_entry()
+        self.retire(src)  # moved by hand, outside the fenced operation
+        self.attest_record(record)
+        base = {'status': 'RETIRED', 'entry': 'old-v3', 'root_identity': list(self.m.Box(self.tmp).identity),
+                'registry_sha256': m.digest(self.registry['entries']), 'record': record,
+                'record_sha256': m.digest(record), 'archive': str(self.tmp / 'retired' / 'old-v3')}
+        for change, suffix in (({'registry_sha256': 'f' * 64}, ' other registry'),
+                               ({'root_identity': [0, 0]}, ' other root'),
+                               ({'record': {**record, 'copy_files': {'x': 'y'}}}, ' record'),
+                               ({'status': 'ROLLED_BACK'}, '')):
+            with self.subTest(suffix=suffix, change=list(change)):
+                receipt.write_text(json.dumps({**base, **change}))
+                self.assertEqual(self.switch_refusal(), 'SWITCH_RETIREMENT_UNPROVEN old-v3' + suffix)
+        receipt.unlink()
+        self.assertEqual(json.loads(self.registry_path.read_text()), self.registry)
+
+    def test_63_work_and_aux_writes_cannot_touch_control_files(self):
+        reg_before = self.registry_path.read_bytes()
+        with self.glock('B') as held:
+            held.begin()
+            for target in (self.backups / 'A' / 'state.json', self.backups / (m.RECEIPT % 'old-v3'),
+                           self.backups / 'x.json', self.registry_path):
+                with self.subTest(work=str(target)):
+                    with self.assertRaises(self.m.Refused) as cm:
+                        self.m.guarded_write(held, target, b'{}')
+                    self.assertTrue(cm.exception.args[0].startswith('WORK_PATH_RESERVED'))
+            for target in (self.registry_path, self.trust / 'x.json', self.backups / m.LOCK_NAME,
+                           self.backups / m.OPERATION, self.backups / 'B' / 'state.json', self.tmp / 'top.log'):
+                with self.subTest(aux=str(target)):
+                    with self.assertRaises(self.m.Refused) as cm:
+                        self.m.guarded_aux(held, target, b'x', append=True)
+                    self.assertTrue(cm.exception.args[0].startswith('AUX_PATH_RESERVED'))
+            with self.assertRaises(self.m.Refused) as cm:
+                held.control_write('registry.json', b'{}')
+            self.assertEqual(cm.exception.args[0], 'CONTROL_NAME registry.json')
+            held.finish('DONE')
+        p = subprocess.run(self.job_args('A', entry=self.a_entry, log=self.registry_path), capture_output=True,
+                           text=True, timeout=30)
+        self.assertEqual(json.loads(p.stdout)['reason'], 'AUX_PATH_RESERVED ' + str(self.registry_path))
+        self.assertEqual(self.registry_path.read_bytes(), reg_before)
+        self.assertEqual(self.run_job('B'), (0, {'status': 'DONE', 'job': 'B'}))  # next job reads a valid registry
+
+
+class R6RootIdentity(Fixture):
+    """Review r6 blocker: identity comes from the opened root; verification reuses that root."""
+    def test_64_opened_root_is_the_identity(self):
+        box = self.m.Box(self.tmp)
+        st = os.stat(self.tmp)
+        self.assertEqual(box.identity, (st.st_dev, st.st_ino))
+        inner = self.tmp / 'inner'
+        inner.mkdir()
+        fd = os.open(inner, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.Box._verify_root(fd)  # no marker in the opened directory itself
+            self.assertEqual(cm.exception.args[0], 'NOT_A_FIXTURE opened root has no marker')
+            (inner / m.FIXTURE_MARKER).write_text('x')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.Box._verify_root(fd)  # marker here AND above: nested, found through '..' from the descriptor
+            self.assertEqual(cm.exception.args[0], 'NESTED_FIXTURE above opened root')
+        finally:
+            os.close(fd)
+        lock = self.m.GlobalDeployLock(self.backups, 'A', box=box)
+        self.assertIs(lock.box, box)
+        seen = []
+        def capture(b, record, archive, restore_dir=None):
+            seen.append(b)
+            return False, ['FIXTURE']
+        if FDINFO:
+            self.provision_lock()
+            self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK',
+                               'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': None}})
+            self.attest('legacy-old-v3-%s.json' % m.digest(self.registry['entries']),
+                        {'entry': 'old-v3', 'registry_sha256': m.digest(self.registry['entries']),
+                         'start_control': True, 'in_flight_exited': True})
+            src = self.backups / 'old-v3'
+            src.mkdir()
+            (self.tmp / 'box2').mkdir(mode=0o700)
+            record = {'original': str(src), 'manifest': self.m.manifest(box, src)}
+            with self.m.Fence(self.backups, 'retire-op', box=box) as fence:
+                self.m.retire_under_fence(fence, record, self.tmp / 'box2', None, fault={'verify': capture})
+            self.assertEqual(len(seen), 1)
+            self.assertIs(seen[0], box)  # the fence's verified root, not a Box re-opened from the archive path
 
 
 class StaticIOBoundary(unittest.TestCase):

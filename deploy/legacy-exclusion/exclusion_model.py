@@ -16,6 +16,10 @@ mode changes are fchmod on directory descriptors only; temp files are O_EXCL; wa
 links, entries acted on through the walk's directory descriptor; trees are copied through these same calls.
 One fixture root = one registry (<root>/registry.json) = one backups directory (<root>/deploy-backups) = one lock and
 one operation record.
+Fixture identity is the opened root descriptor (marker inside it, no marker above it through '..', (dev, ino)); one
+flow shares one Box. Work writes stay in the holder's own entry directory, auxiliary output under <root>/aux, control
+files (registry, trust anchor, lock, operation record, retirement receipts) are written only by the lock holder's
+operation itself.
 
 Normal flow (one path for every caller): the current registry lives at <fixture root>/registry.json and is read only
 after the global lock is taken; it must be attested by the owner (trust anchor, by digest); the running entry file is
@@ -38,6 +42,10 @@ TRUST_DIR = 'trusted'
 LOCK_NAME = '.jcv-deploy-global.lock'
 # One fixture root = one current registry = one backups directory = one lock and one operation record.
 BACKUPS_NAME = 'deploy-backups'
+# Job auxiliary output (event log, ready file) lives only under <root>/aux, apart from every control file.
+AUX_DIR = 'aux'
+# Retirement success receipt, a control file written by retire_under_fence inside its operation (never by a job).
+RECEIPT = '.retired-%s.json'
 # Host-level operation record: the first write of every lock holder, the last write before release.
 OPERATION = '.jcv-deploy-operation.json'
 # States after which nothing is still in flight. DRAINED / ROLLBACK_FAILED / INSTALLING / STARTED are not.
@@ -93,16 +101,47 @@ class Box:
     changes go through fchmod on a directory descriptor, walks use os.fwalk without following links."""
 
     def __init__(self, anchor, trusted_uid=None):
-        self.root = fixture_root(anchor)
+        self.root = fixture_root(anchor)  # the NAME used for lexical paths; identity comes from the opened descriptor
         self.trusted_uid = os.geteuid() if trusted_uid is None else trusted_uid
         fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            st = os.stat(FIXTURE_MARKER, dir_fd=fd, follow_symlinks=False)
-            need(stat.S_ISREG(st.st_mode), 'NOT_A_FIXTURE ' + str(self.root))
+            self._verify_root(fd)
         except BaseException:
             os.close(fd)
             raise
         self.root_fd = fd
+        st = os.fstat(fd)
+        self.identity = (st.st_dev, st.st_ino)
+
+    @staticmethod
+    def _verify_root(fd):
+        """Fixture identity from the opened root itself: the marker is a regular file inside THIS directory, and no
+        ancestor reached through '..' from this descriptor carries a marker (no nesting), up to the filesystem root."""
+        try:
+            st = os.stat(FIXTURE_MARKER, dir_fd=fd, follow_symlinks=False)
+        except OSError:
+            raise Refused('NOT_A_FIXTURE opened root has no marker')
+        need(stat.S_ISREG(st.st_mode), 'NOT_A_FIXTURE opened root marker type')
+        cur = os.open('..', os.O_RDONLY | os.O_DIRECTORY, dir_fd=fd)
+        prev = os.fstat(fd)
+        try:
+            while True:
+                here = os.fstat(cur)
+                if (here.st_dev, here.st_ino) == (prev.st_dev, prev.st_ino):
+                    return  # '/' reached
+                try:
+                    os.stat(FIXTURE_MARKER, dir_fd=cur, follow_symlinks=False)
+                    raise Refused('NESTED_FIXTURE above opened root')
+                except FileNotFoundError:
+                    pass
+                nxt = os.open('..', os.O_RDONLY | os.O_DIRECTORY, dir_fd=cur)
+                os.close(cur)
+                cur, prev = nxt, here
+        finally:
+            os.close(cur)
+
+    def same(self, other):
+        return isinstance(other, Box) and other.identity == self.identity and other.root == self.root
 
     def __del__(self):
         fd = getattr(self, 'root_fd', None)
@@ -537,8 +576,9 @@ class GlobalDeployLock:
       record is the first write and its final status the last; after it nothing else is accepted.
     """
 
-    def __init__(self, backups, owner, allow_legacy=False, entry=None, trusted_uid=None):
-        self.box = Box(backups, trusted_uid)
+    def __init__(self, backups, owner, allow_legacy=False, entry=None, trusted_uid=None, box=None):
+        # One verified root per flow: callers that already opened the fixture pass their Box.
+        self.box = box if box is not None else Box(backups, trusted_uid)
         self.backups = self.box.at(backups)
         # The registry lives at <root>/registry.json, so its lock and operation record live at <root>/deploy-backups.
         need(self.backups == self.box.root / BACKUPS_NAME, 'BACKUPS_NOT_CANONICAL ' + str(self.backups))
@@ -574,8 +614,10 @@ class GlobalDeployLock:
         registry = self.registry if registry is None else registry
         allow_legacy = self.allow_legacy if allow_legacy is None else allow_legacy
         b, ents = self.backups, registry['entries']
-        legacy_locks = {r['lock'] for r in ents.values() if r['class'] == 'LEGACY_PENDING_RETIREMENT' and r.get('lock')}
-        known = set(ents) | legacy_locks | {LOCK_NAME, FIXTURE_MARKER, OPERATION}
+        legacy = [n for n, r in ents.items() if r['class'] == 'LEGACY_PENDING_RETIREMENT']
+        legacy_locks = {ents[n]['lock'] for n in legacy if ents[n].get('lock')}
+        receipts = {RECEIPT % n for n in legacy}
+        known = set(ents) | legacy_locks | receipts | {LOCK_NAME, FIXTURE_MARKER, OPERATION}
         unknown = sorted(n for n in self.box.listdir(b) if n not in known)
         need(not unknown, 'UNKNOWN_ENTRY ' + ' '.join(unknown))
         if self.box.lexists(b / OPERATION) and not own_operation:
@@ -608,6 +650,13 @@ class GlobalDeployLock:
         self.box.write_new(self.backups / OPERATION,
                            json.dumps({'owner': self.owner, 'status': status, **extra}).encode())
 
+    def control_write(self, name, raw):
+        """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
+        the lock holder, at reserved dot-names that no work write can reach."""
+        self.active()
+        need(name.startswith('.retired-'), 'CONTROL_NAME ' + name)
+        self.box.write_new(self.backups / name, raw)
+
     def begin(self):
         need(self.phase == 'IDLE', 'PHASE ' + self.phase)
         self._record('STARTED')
@@ -639,32 +688,43 @@ class GlobalDeployLock:
         self.close()
 
 
+def _own_area(lock, path):
+    """Work writes of a holder stay inside its own entry directory <backups>/<owner>: never the registry, trust anchor,
+    lock, operation record, receipts or another entry."""
+    own = lock.backups / plain_name(lock.owner, 'PATH_NAME')
+    p = lock.box.at(path)
+    need(p == own or own in p.parents, 'WORK_PATH_RESERVED ' + str(p))
+    plain_name(p.name, 'PATH_NAME')
+    return p
+
+
 def guarded_write(lock, path, raw, mode=0o600):
     lock.active()
-    p = lock.box.within(lock.backups, path)
-    plain_name(p.name, 'PATH_NAME')
-    lock.box.write_new(p, raw, mode)
+    lock.box.write_new(_own_area(lock, path), raw, mode)
 
 
 def guarded_mkdir(lock, path):
     lock.active()
-    p = lock.box.within(lock.backups, path)
-    plain_name(p.name, 'PATH_NAME')
+    p = _own_area(lock, path)
     if not lock.box.lexists(p):
         lock.box.mkdir(p)
     need(lock.box.is_dir(p), 'ENTRY_TYPE ' + p.name)
 
 
 def guarded_aux(lock, path, raw, append=False):
-    """Harness writes (event log, ready file) of a lock holder: same gate, fixture-bounded, no final link."""
+    """Auxiliary output (event log, ready file) of a lock holder: same gate, and only under <root>/aux, apart from the
+    registry, trust anchor, lock, operation record and entry state."""
     lock.active()
-    (lock.box.append if append else lock.box.create)(path, raw)
+    p = lock.box.at(path)
+    aux = lock.box.root / AUX_DIR
+    need(aux in p.parents, 'AUX_PATH_RESERVED ' + str(p))
+    (lock.box.append if append else lock.box.create)(p, raw)
 
 
-def legacy_attempt_lock(backups, attempt):
+def legacy_attempt_lock(backups, attempt, box=None):
     """The current command.lock family (v3/v5/v9 and #196): one lock per attempt name, created on open.
     Kept only to show that two different attempts never exclude each other. Opened through Box (no link follow)."""
-    box = Box(backups)
+    box = box if box is not None else Box(backups)
     path = box.at(backups) / (plain_name(attempt, 'PATH_NAME') + '.command.lock')
     fd = box.open_lock(path, create=True, code='LEGACY_LOCK_PATH')
     try:
@@ -684,8 +744,8 @@ class Fence:
     trusted/legacy-<entry>-<registry digest>.json with start_control and in_flight_exited true. Nothing the caller
     passes counts; without that file the fence refuses."""
 
-    def __init__(self, backups, owner, entry=None, trusted_uid=None):
-        self.lock = GlobalDeployLock(backups, owner, allow_legacy=True, entry=entry, trusted_uid=trusted_uid)
+    def __init__(self, backups, owner, entry=None, trusted_uid=None, box=None):
+        self.lock = GlobalDeployLock(backups, owner, allow_legacy=True, entry=entry, trusted_uid=trusted_uid, box=box)
         self.fds = {}
 
     @property
@@ -740,9 +800,13 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     verification fails or raises. ROLLED_BACK only when the restored tree equals the pre-move manifest (paths, types,
     modes, owners, SHAs); otherwise ROLLBACK_FAILED (non-terminal). `fault`: fixture-only test hooks."""
     fault = fault or {}
-    box = fence.lock.box
+    box = fence.lock.box  # the root the fence verified; verification below uses the same Box, not the archive path
     src = box.at(record['original'])
     dst = box.at(container) / src.name
+    name = plain_name(src.name, 'PATH_NAME')
+    row = fence.registry['entries'].get(name)
+    need(isinstance(row, dict) and row['class'] == 'LEGACY_PENDING_RETIREMENT' and src.parent == fence.lock.backups,
+         'RETIRE_NOT_LEGACY ' + name)
     fence.check()
     errors = []
     need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
@@ -751,11 +815,16 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     box.rename(src, dst)
     try:
         fence.active()
-        ok, findings = (fault.get('verify') or verify_retirement)(record, dst, restore_dir=restore_dir)
+        ok, findings = (fault.get('verify') or verify_retirement)(box, record, dst, restore_dir=restore_dir)
     except Exception as e:
         ok, findings = False, ['VERIFY_ERROR ' + err(e)]
     if ok:
         fence.active()
+        # Success evidence for the switch: same root, same registry, this entry, this attested record.
+        fence.lock.control_write(RECEIPT % name, json.dumps({
+            'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
+            'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
+            'archive': str(dst)}, sort_keys=True).encode())
         fence.lock.finish('DONE')
         return 'RETIRED', findings
     try:
@@ -772,6 +841,26 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
         return fence.lock.fail_closed(findings + ['ROLLBACK_' + x for x in back])
     fence.lock.finish('ROLLED_BACK')
     return 'ROLLED_BACK', findings
+
+
+def check_retirement_receipt(box, backups, name, registry_digest):
+    """Receipt written by retire_under_fence: RETIRED, this entry, this root (descriptor identity), this registry, and
+    a record whose digest matches and is still owner-attested; its archive must exist and the original must be gone."""
+    code = 'SWITCH_RETIREMENT_UNPROVEN ' + name
+    try:
+        rec = json.loads(box.read(backups / (RECEIPT % name), code))
+    except ValueError:
+        raise Refused(code)
+    need(isinstance(rec, dict) and rec.get('status') == 'RETIRED' and rec.get('entry') == name, code)
+    need(rec.get('root_identity') == list(box.identity), code + ' other root')
+    need(rec.get('registry_sha256') == registry_digest, code + ' other registry')
+    record = rec.get('record')
+    need(isinstance(record, dict) and digest(record) == rec.get('record_sha256'), code + ' record')
+    att = box.trusted('retirement-' + rec['record_sha256'] + '.json')
+    need(isinstance(att, dict) and att.get('record_sha256') == rec['record_sha256']
+         and att.get('copy_inventory_complete') is True, code + ' record not attested')
+    need(box.at(record.get('original', '/')) == backups / name and not box.lexists(backups / name), code + ' original')
+    need(box.is_dir(rec.get('archive', '/')), code + ' archive')
 
 
 def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
@@ -805,9 +894,11 @@ def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
     need(next_registry == expected, 'SWITCH_SCOPE')  # the whole registry: only this entry's SHA may change
     # The handover must be usable: the next plain job refuses while any legacy entry is still in place, so does the
     # switch (retire first, then switch).
-    present = sorted(n for n, r in old_reg['entries'].items()
-                     if r['class'] == 'LEGACY_PENDING_RETIREMENT' and box.lexists(fence.lock.backups / n))
+    legacy = sorted(n for n, r in old_reg['entries'].items() if r['class'] == 'LEGACY_PENDING_RETIREMENT')
+    present = [n for n in legacy if box.lexists(fence.lock.backups / n)]
     need(not present, 'SWITCH_LEGACY_PRESENT ' + ' '.join(present))
+    for n in legacy:  # an absent path is not retirement: each legacy entry needs its success receipt
+        check_retirement_receipt(box, fence.lock.backups, n, old_d)
     fence.lock.begin()
     findings = []
     try:
@@ -894,26 +985,6 @@ def gap(e):
     return str(getattr(e, 'filename', None) or e)
 
 
-PACKAGE_MAGIC = (b'\x1f\x8b', b'BZh', b'\xfd7zXZ\x00', b"7z\xbc\xaf'\x1c", b'\x28\xb5\x2f\xfd', b'\x7fELF',
-                 b'hsqs', b'070701', b'070707', b'\xca\xfe\xba\xbe', b'\xcf\xfa\xed\xfe')
-ZIP_MARKS = (b'PK\x03\x04', b'PK\x01\x02', b'PK\x05\x06')
-
-
-def opaque(raw):
-    """True when the SHA scan cannot prove what the file contains: a known container/executable signature at the
-    start, ZIP structures ANYWHERE (shebang + zip apps, self-extracting files), a tar header, or any non-text content
-    (NUL byte or not UTF-8). Only plain text files are considered inspected by the SHA comparison."""
-    if raw.startswith(PACKAGE_MAGIC) or raw[257:262] == b'ustar' or any(m in raw for m in ZIP_MARKS):
-        return True
-    if b'\x00' in raw:
-        return True
-    try:
-        raw.decode('utf-8')
-    except UnicodeDecodeError:
-        return True
-    return False
-
-
 def diff(want, got):
     out = []
     for k in sorted(set(want) | set(got)):
@@ -928,12 +999,16 @@ def diff(want, got):
     return out
 
 
-def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
-    """record = {'original', 'manifest' (taken BEFORE the move), 'controller_paths', 'controllers', 'container_uid',
-    'copy_roots'}; the owner attests the whole record (trusted/retirement-<digest>.json with copy_inventory_complete),
-    so the copy inventory scanned is exactly the attested one: no caller-supplied or partial list. Every attested copy
-    root must exist and be scanned; an archive root proves nothing. Missing evidence is a finding, never a pass."""
-    box = Box(archive, trusted_uid)
+def verify_retirement(box, record, archive, restore_dir=None):
+    """`box` is the already verified fixture root (the fence's Box in retire_under_fence); nothing here opens a new
+    root from the archive path. record = {'original', 'manifest' (taken BEFORE the move), 'controller_paths',
+    'controllers', 'container_uid', 'copy_roots', 'copy_files'}; the owner attests the whole record
+    (trusted/retirement-<digest>.json with copy_inventory_complete), so the copy inventory is exactly the attested one.
+    Every attested copy root must be a real directory and be walked. Conclusions are drawn only from explicit evidence:
+    a file whose SHA is a known controller is a remaining copy; a file is cleared only when the owner listed it in
+    copy_files with the same SHA. Everything else (unlisted files whatever their format, links, other types, unlistable
+    subtrees) stays unverified - no format guessing. Missing evidence is a finding, never a pass."""
+    need(isinstance(box, Box), 'VERIFY_NEEDS_VERIFIED_ROOT')
     findings = []
     archive = box.at(archive)
     d = digest(record)
@@ -960,6 +1035,7 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
     elif None in from_manifest or from_manifest != wanted:
         findings.append('CONTROLLER_IDENTITY_MISMATCH')
     roots = record.get('copy_roots') or []
+    cleared = record.get('copy_files') or {}
     if not roots:
         findings.append('COPY_INVENTORY_MISSING')
     for top in roots:
@@ -983,11 +1059,13 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
                     elif not stat.S_ISREG(st.st_mode):
                         findings.append('COPY_SCAN_TYPE_UNVERIFIED ' + str(p))
                     else:
-                        raw = box.read_at(dfd, name, 'COPY_SCAN_READ')
-                        if hashlib.sha256(raw).hexdigest() in wanted:
+                        h = hashlib.sha256(box.read_at(dfd, name, 'COPY_SCAN_READ')).hexdigest()
+                        if h in wanted:
                             findings.append('KNOWN_COPY_REMAINS ' + str(p))
-                        elif opaque(raw):
-                            findings.append('COPY_SCAN_CONTAINER_UNVERIFIED ' + str(p))
+                        elif str(p) not in cleared:
+                            findings.append('COPY_SCAN_UNVERIFIED ' + str(p))  # no owner evidence for this file
+                        elif cleared[str(p)] != h:
+                            findings.append('COPY_SCAN_DRIFT ' + str(p))  # changed since the owner listed it
                 except (OSError, Refused):
                     findings.append('COPY_SCAN_UNREADABLE ' + str(p))
         findings += ['COPY_SCAN_UNREADABLE ' + gap(e) for e in errors]
@@ -1075,15 +1153,18 @@ def classify(inventory, anchor=None, trusted_uid=None):
 
 def job(a):
     # Every path is bound to the fixture root of --backups before the first read or write of any of them.
-    box = Box(a.backups)
+    box = Box(a.backups)  # the one verified root of this job: lock, registry and all writes go through it
     backups = box.at(a.backups)
     log = box.at(a.log)
     ready = box.at(a.ready) if a.ready else None
+    aux = box.root / AUX_DIR
+    for x in (log, ready):  # auxiliary output only under <root>/aux, apart from every control file
+        need(x is None or aux in x.parents, 'AUX_PATH_RESERVED ' + str(x))
     name = plain_name(a.name, 'PATH_NAME')
     event = lambda e: (json.dumps({'job': name, 'event': e, 't': time.monotonic_ns()}) + '\n').encode()
     if a.mode == 'legacy':
         # Model of the legacy defect: its own per-attempt lock only, unguarded writes (still through Box).
-        fd = legacy_attempt_lock(backups, name)
+        fd = legacy_attempt_lock(backups, name, box=box)
         try:
             entry = box.within(backups, backups / name)
             if not box.lexists(entry):
@@ -1098,7 +1179,7 @@ def job(a):
         finally:
             os.close(fd)
         return
-    lock = GlobalDeployLock(backups, name).__enter__()  # reads the current registry itself, under the lock
+    lock = GlobalDeployLock(backups, name, box=box).__enter__()  # reads the current registry itself, under the lock
     try:
         lock.begin()  # first write: the host operation record
         if a.crash == 'started':
