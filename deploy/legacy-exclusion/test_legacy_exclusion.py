@@ -921,9 +921,9 @@ class R2Ownership(Fixture):
         finally:
             for k, v in orig.items():
                 setattr(Box, k, v)
-        self.assertEqual(calls, [('write_new', m.OPERATION), ('append', 'events.jsonl'), ('mkdir', 'A'),
-                                 ('write_new', 'state.json'), ('create', 'r'), ('write_new', 'state.json'),
-                                 ('append', 'events.jsonl'), ('write_new', m.OPERATION)])
+        self.assertEqual(calls, [('write_new', m.OPERATION), ('append', m.HISTORY), ('append', 'events.jsonl'),
+                                 ('mkdir', 'A'), ('write_new', 'state.json'), ('create', 'r'), ('write_new', 'state.json'),
+                                 ('append', 'events.jsonl'), ('write_new', m.OPERATION), ('append', m.HISTORY)])
         self.assertEqual(self.op_status(), 'DONE')
         with self.glock('B') as held:
             held.begin()
@@ -997,6 +997,42 @@ class R2RetireRollback(FenceBase):
         self.assertEqual(out, ('ROLLED_BACK', ['VERIFY_ERROR OSError']))
         self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(src), src)), [])
         self.assertEqual(self.op_status(), 'ROLLED_BACK')
+
+    def test_69_failed_retirement_removes_its_own_restore_copy(self):
+        """Review r8 major: the restore check's copy is part of the rollback; ROLLED_BACK only once it is gone and the
+        restore directory is empty again. Pre-existing content is never touched (refused before the operation)."""
+        src, record = self.make_entry()
+        shutil.copy2(src / 'controller' / 'controller.py', self.staging / 'left.py')  # makes verification fail
+        with self.fence() as fence:
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertEqual(out, ('ROLLED_BACK', ['KNOWN_COPY_REMAINS ' + str(self.staging / 'left.py')]))
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])  # the restored copy was removed
+        self.assertTrue(src.is_dir())
+        (self.staging / 'left.py').unlink()
+
+        def leave(path):  # fault: something remains in the restore directory after the rollback
+            (self.restore / 'stray').write_text('x')
+        with self.fence() as fence:
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                            fault={'verify': lambda *a, **kw: (False, ['FIXTURE_FAIL']),
+                                                   'after_rollback': leave})
+        self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_RESTORE_LEFT ' + str(self.restore)]))
+        self.assertTrue((self.restore / 'stray').exists())  # reported, not deleted
+        (self.restore / 'stray').unlink()
+        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')  # owner review of the failed operation
+        (self.restore / 'pre-existing').write_text('owner file')
+        with self.fence() as fence:
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertEqual(cm.exception.args[0], 'RESTORE_DIR_NOT_EMPTY')
+        self.assertEqual((self.restore / 'pre-existing').read_text(), 'owner file')
+        (self.restore / 'pre-existing').unlink()
+        os.chmod(self.tmp / 'retired-box', 0o755)  # open container: no restore copy is ever made
+        with self.fence() as fence:
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertEqual(out[0], 'ROLLED_BACK')
+        self.assertIn('RESTORE_SKIPPED_CONTAINER_UNPROTECTED', out[1])
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])
 
     def test_42_rollback_mismatch_is_not_terminal(self):
         def tamper(path):
@@ -1109,6 +1145,43 @@ class R2SwitchAndRollback(FenceBase):
                          % os.getuid())
         os.chmod(self.tmp / 'retired-box', 0o700)
         self.assertEqual(self.op_status(), 'DONE')  # still the retirement's record: no switch began
+        with self.fence() as fence:
+            self.assertEqual(self.m.switch_under_fence(fence, 'A', new_raw, nxt), ('SWITCHED', []))
+
+    def test_70_receipt_must_match_the_completion_of_that_operation(self):
+        """Review r8 major: the switch reads the receipt's operation_id and requires the history's STARTED ... DONE
+        lines of that fenced retirement, naming this receipt with this exact SHA."""
+        new_raw = self.old_raw + b'\n# v2\n'
+        nxt = self.next_registry(new_raw)
+        receipt, history = self.backups / (m.RECEIPT % 'old-v3'), self.backups / m.HISTORY
+        r_raw, h_raw = receipt.read_bytes(), history.read_bytes()
+        lines = [json.loads(x) for x in h_raw.decode().splitlines()]
+        done = [x for x in lines if x.get('kind') == 'retire']
+        self.assertEqual(len(done), 1)
+        self.assertEqual((done[0]['status'], done[0]['fenced'], done[0]['receipt_sha256']),
+                         ('DONE', True, self.m.hashlib.sha256(r_raw).hexdigest()))
+        self.assertEqual(json.loads(r_raw)['operation_id'], done[0]['operation_id'])
+
+        def refusal():
+            with self.fence() as fence:
+                with self.assertRaises(self.m.Refused) as cm:
+                    self.m.switch_under_fence(fence, 'A', new_raw, nxt)
+            return cm.exception.args[0]
+        without_done = b''.join(l + b'\n' for l in h_raw.splitlines() if b'"kind": "retire"' not in l)
+        cases = (
+            ('history without the completion', None, without_done),
+            ('receipt re-written (same content, other bytes)', json.dumps(json.loads(r_raw), indent=1).encode(), None),
+            ('receipt of another operation',
+             json.dumps({**json.loads(r_raw), 'operation_id': 'f' * 16}, sort_keys=True).encode(), None))
+        for label, r_new, h_new in cases:
+            with self.subTest(label):
+                if r_new is not None:
+                    receipt.write_bytes(r_new)
+                if h_new is not None:
+                    history.write_bytes(h_new)
+                self.assertEqual(refusal(), 'SWITCH_RETIREMENT_UNPROVEN old-v3 no completion')
+                receipt.write_bytes(r_raw)
+                history.write_bytes(h_raw)
         with self.fence() as fence:
             self.assertEqual(self.m.switch_under_fence(fence, 'A', new_raw, nxt), ('SWITCHED', []))
 
@@ -1288,7 +1361,7 @@ class R5DescriptorBox(OutsideBase):
         (inner / m.FIXTURE_MARKER).write_text('nested\n')
         with self.assertRaises(self.m.Refused) as cm:
             self.m.Box(inner)
-        self.assertEqual(cm.exception.args[0], 'NESTED_FIXTURE ' + str(self.tmp))
+        self.assertEqual(cm.exception.args[0], 'NESTED_FIXTURE ' + str(inner))
         other = self.tmp / 'other-backups'
         other.mkdir()
         with self.assertRaises(self.m.Refused) as cm:
@@ -1440,7 +1513,8 @@ class R6ReceiptsAndControlFiles(FenceBase):
                         self.m.guarded_write(held, target, b'{}')
                     self.assertTrue(cm.exception.args[0].startswith('WORK_PATH_RESERVED'))
             for target in (self.registry_path, self.trust / 'x.json', self.backups / m.LOCK_NAME,
-                           self.backups / m.OPERATION, self.backups / 'B' / 'state.json', self.tmp / 'top.log'):
+                           self.backups / m.OPERATION, self.backups / m.HISTORY, self.backups / 'B' / 'state.json',
+                           self.tmp / 'top.log'):
                 with self.subTest(aux=str(target)):
                     with self.assertRaises(self.m.Refused) as cm:
                         self.m.guarded_aux(held, target, b'x', append=True)
@@ -1499,27 +1573,25 @@ class R6RootIdentity(Fixture):
 
 
 class R7RootContinuity(Fixture):
-    """Review r7 blocker: the opened root must be the very directory (and marker) that was located."""
-    def test_65_root_swapped_between_locate_and_open_is_refused(self):
-        moved = self.tmp.with_name(self.tmp.name + '-moved')
-        def swap(root):  # fault injection on the fixture itself: another equally valid fixture takes the place
-            os.rename(root, moved)
-            root.mkdir()
-            (root / m.FIXTURE_MARKER).write_text('other fixture\n')
-        try:
-            with self.assertRaises(self.m.Refused) as cm:
-                self.m.Box(self.tmp / 'deploy-backups', _after_locate=swap)
-            self.assertEqual(cm.exception.args[0], 'ROOT_IDENTITY_CHANGED ' + str(self.tmp))
-        finally:
-            shutil.rmtree(self.tmp)
-            os.rename(moved, self.tmp)
-        def new_marker(root):  # same directory, a different marker inode (created before the old one is replaced)
-            (root / 'marker.new').write_text('fixture\n')
-            os.replace(root / 'marker.new', root / m.FIXTURE_MARKER)
+    """Review r7/r8 blocker: the root is found and kept in ONE descriptor walk - the marker is checked through the very
+    descriptor that becomes the root; there is no separate path lookup, sampling or re-open."""
+    def test_65_root_found_and_kept_in_one_descriptor_walk(self):
+        from unittest import mock
+        def forbidden(*a, **kw):
+            raise AssertionError('path-based lookup during root location')
+        with mock.patch.object(os, 'lstat', forbidden), mock.patch.object(os.path, 'realpath', forbidden), \
+                mock.patch.object(pathlib.Path, 'resolve', forbidden), mock.patch.object(pathlib.Path, 'is_file', forbidden), \
+                mock.patch.object(pathlib.Path, 'exists', forbidden):
+            box = self.m.Box(self.backups)  # works with every path-based lookup disabled
+        st = os.stat(self.tmp)
+        self.assertEqual((box.root, box.identity), (self.tmp, (st.st_dev, st.st_ino)))
+        self.assertEqual(os.fstat(box.root_fd).st_ino, st.st_ino)
+        self.assertNotIn('fixture_root', MODEL.read_text())  # the old two-step locator is gone
+        (self.tmp / 'sub').mkdir()
+        (self.tmp / 'dirlink').symlink_to(self.tmp / 'sub')
         with self.assertRaises(self.m.Refused) as cm:
-            self.m.Box(self.tmp, _after_locate=new_marker)
-        self.assertEqual(cm.exception.args[0], 'ROOT_IDENTITY_CHANGED ' + str(self.tmp))
-        self.assertEqual(self.m.Box(self.tmp).identity, (os.stat(self.tmp).st_dev, os.stat(self.tmp).st_ino))
+            self.m.Box(self.tmp / 'dirlink' / 'x')  # a link anywhere on the path is never followed
+        self.assertEqual(cm.exception.args[0], 'NOT_A_FIXTURE link on path ' + str(self.tmp / 'dirlink'))
 
 
 @needs_fdinfo
@@ -1572,7 +1644,7 @@ class StaticIOBoundary(unittest.TestCase):
              'islink', 'isdir', 'isfile', 'glob', 'readlink', 'resolve', 'fsync', 'link', 'symlink', 'fwalk',
              'utime', 'truncate'}  # fd-only calls (fstat, dup, flock) act on descriptors the Box opened
     OS_FD = {'read', 'write'}
-    ALLOWED = {'Box', 'fixture_root', '_open_chain', '_fdinfo'}
+    ALLOWED = {'Box', '_fdinfo'}
 
     @staticmethod
     def via_box(value):

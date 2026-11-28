@@ -9,8 +9,9 @@ offline against isolated fixtures:
   * classify           - turns an evidence inventory into GO / NO-GO with the exact missing items.
 
 I/O boundary (one layer, no side paths, descriptor-relative): every file-system access of this module goes through
-`Box`. Box opens the fixture root once (O_DIRECTORY|O_NOFOLLOW, marker checked through that descriptor, nested markers
-refused) and reaches every path below it with openat(..., O_NOFOLLOW) one component at a time, so no link anywhere on a
+`Box`. Box finds and opens the fixture root in ONE descriptor walk from '/' (openat O_DIRECTORY|O_NOFOLLOW per
+component, marker checked through each opened descriptor, the one carrying it kept as the root descriptor, nested
+markers refused) and reaches every path below it with openat(..., O_NOFOLLOW) one component at a time, so no link anywhere on a
 path is followed and nothing is re-resolved after a check. Content opens must give ONE regular file with a single link;
 mode changes are fchmod on directory descriptors only; temp files are O_EXCL; walks are os.fwalk without following
 links, entries acted on through the walk's directory descriptor; trees are copied through these same calls.
@@ -46,6 +47,9 @@ BACKUPS_NAME = 'deploy-backups'
 AUX_DIR = 'aux'
 # Retirement success receipt, a control file written by retire_under_fence inside its operation (never by a job).
 RECEIPT = '.retired-%s.json'
+# Append-only completion history of lock-holder operations (control file): every operation record is also appended
+# here, so a later switch can find the DONE line of the exact retirement operation that wrote a receipt.
+HISTORY = '.jcv-deploy-history.jsonl'
 # Host-level operation record: the first write of every lock holder, the last write before release.
 OPERATION = '.jcv-deploy-operation.json'
 # States after which nothing is still in flight. DRAINED / ROLLBACK_FAILED / INSTALLING / STARTED are not.
@@ -79,39 +83,6 @@ def err(e):
 
 # ---------------------------------------------------------------- the only I/O layer
 
-def fixture_root(path):
-    """Nearest ancestor carrying FIXTURE_MARKER; a second marker further up (nested fixture) is refused.
-    Returns the root path and the identities observed while locating it: (dev, ino) of the directory and of the marker."""
-    p = P(os.path.abspath(path)).resolve()
-    found = None
-    for d in (p, *p.parents):
-        m = d / FIXTURE_MARKER
-        if m.is_file() and not m.is_symlink():
-            need(found is None, 'NESTED_FIXTURE ' + str(d))
-            ds, ms = os.lstat(d), os.lstat(m)
-            found = (d, (ds.st_dev, ds.st_ino), (ms.st_dev, ms.st_ino))
-    need(found is not None, 'NOT_A_FIXTURE ' + str(p))
-    return found
-
-
-def _open_chain(path):
-    """Open a resolved absolute directory path from '/' one component at a time with O_NOFOLLOW (O_PATH for the
-    intermediate steps where available), so no link on the way is followed."""
-    step = os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, 'O_PATH', os.O_RDONLY)
-    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        parts = P(path).parts[1:]
-        for i, name in enumerate(parts):
-            flags = (os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW) if i == len(parts) - 1 else step
-            nxt = os.open(name, flags, dir_fd=fd)
-            os.close(fd)
-            fd = nxt
-    except BaseException:
-        os.close(fd)
-        raise
-    return fd
-
-
 class Box:
     """All file I/O of the model, descriptor-relative. The fixture root is opened once (O_DIRECTORY|O_NOFOLLOW) and its
     marker checked through that descriptor; every later path is split lexically into components below the root and
@@ -120,30 +91,61 @@ class Box:
     directory descriptor (or its own descriptor): content opens must give ONE regular file with a single link, mode
     changes go through fchmod on a directory descriptor, walks use os.fwalk without following links."""
 
-    def __init__(self, anchor, trusted_uid=None, _after_locate=None):
-        # Locate (path, dir identity, marker identity), then open along the same path without following links and
-        # require the opened directory and its marker to be the very inodes that were located: no gap in which another
-        # equally valid fixture could take the place of the located one. `_after_locate` is a fixture-only test hook.
-        self.root, dir_id, marker_id = fixture_root(anchor)  # path is only the NAME for lexical paths
+    def __init__(self, anchor, trusted_uid=None):
         self.trusted_uid = os.geteuid() if trusted_uid is None else trusted_uid
-        if _after_locate:
-            _after_locate(self.root)
+        self.root, fd = self._locate(anchor)  # self.root is only the NAME used for lexical paths
         try:
-            fd = _open_chain(self.root)
-        except OSError:
-            raise Refused('ROOT_IDENTITY_CHANGED ' + str(self.root))
-        try:
-            st = os.fstat(fd)
-            need((st.st_dev, st.st_ino) == dir_id, 'ROOT_IDENTITY_CHANGED ' + str(self.root))
             self._verify_root(fd)
-            ms = os.stat(FIXTURE_MARKER, dir_fd=fd, follow_symlinks=False)
-            need((ms.st_dev, ms.st_ino) == marker_id, 'ROOT_IDENTITY_CHANGED ' + str(self.root))
         except BaseException:
             os.close(fd)
             raise
         self.root_fd = fd
         st = os.fstat(fd)
         self.identity = (st.st_dev, st.st_ino)
+
+    @staticmethod
+    def _locate(anchor):
+        """ONE descriptor walk: open '/' and each component of the anchor path with openat(O_DIRECTORY|O_NOFOLLOW);
+        at every opened directory check the marker through THAT descriptor; the directory carrying the marker is kept
+        as the root descriptor itself (dup of the very fd the marker was found in). No path is looked up twice, no
+        link on the way is followed, a second marker on the chain is a nested fixture."""
+        p = P(os.path.abspath(anchor))
+        cur = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
+        root = root_path = None
+        here = P('/')
+        try:
+            for name in ('',) + p.parts[1:]:
+                if name:
+                    try:
+                        nxt = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=cur)
+                    except (FileNotFoundError, NotADirectoryError):
+                        st = None
+                        try:
+                            st = os.stat(name, dir_fd=cur, follow_symlinks=False)
+                        except FileNotFoundError:
+                            pass
+                        need(st is None or not stat.S_ISLNK(st.st_mode), 'NOT_A_FIXTURE link on path ' + str(here / name))
+                        break  # anchor (or its tail) is a file or does not exist yet
+                    except OSError:
+                        raise Refused('NOT_A_FIXTURE link on path ' + str(here / name))
+                    os.close(cur)
+                    cur, here = nxt, here / name
+                try:
+                    ms = os.stat(FIXTURE_MARKER, dir_fd=cur, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                if not stat.S_ISREG(ms.st_mode):
+                    continue
+                need(root is None, 'NESTED_FIXTURE ' + str(here))
+                root, root_path = os.dup(cur), here
+            need(root is not None, 'NOT_A_FIXTURE ' + str(p))
+            return root_path, root
+        except BaseException:
+            if root is not None:
+                os.close(root)
+            raise
+        finally:
+            os.close(cur)
 
     @staticmethod
     def _verify_root(fd):
@@ -417,6 +419,25 @@ class Box:
         finally:
             os.close(base_fd)
 
+    def rmtree(self, path):
+        """Remove a tree this operation created, bottom-up through directory descriptors (os.fwalk, no link followed;
+        links are unlinked, never traversed)."""
+        t = self.at(path)
+        need(stat.S_ISDIR(self.lstat(t).st_mode), 'RMTREE_NOT_A_DIRECTORY ' + str(t))
+        pfd, name = self._parent(t)
+        try:
+            for _, dirnames, filenames, dfd in os.fwalk(name, topdown=False, follow_symlinks=False, dir_fd=pfd):
+                for n in filenames:
+                    os.unlink(n, dir_fd=dfd)
+                for n in dirnames:
+                    if stat.S_ISLNK(os.stat(n, dir_fd=dfd, follow_symlinks=False).st_mode):
+                        os.unlink(n, dir_fd=dfd)
+                    else:
+                        os.rmdir(n, dir_fd=dfd)
+            os.rmdir(name, dir_fd=pfd)
+        finally:
+            os.close(pfd)
+
     def copytree(self, src, dst, errors):
         """Copy through this Box only (descriptor-relative reads, O_EXCL writes), keeping modes and link targets."""
         s, d = self.at(src), self.at(dst)
@@ -655,7 +676,7 @@ class GlobalDeployLock:
         legacy = [n for n, r in ents.items() if r['class'] == 'LEGACY_PENDING_RETIREMENT']
         legacy_locks = {ents[n]['lock'] for n in legacy if ents[n].get('lock')}
         receipts = {RECEIPT % n for n in legacy}
-        known = set(ents) | legacy_locks | receipts | {LOCK_NAME, FIXTURE_MARKER, OPERATION}
+        known = set(ents) | legacy_locks | receipts | {LOCK_NAME, FIXTURE_MARKER, OPERATION, HISTORY}
         unknown = sorted(n for n in self.box.listdir(b) if n not in known)
         need(not unknown, 'UNKNOWN_ENTRY ' + ' '.join(unknown))
         if self.box.lexists(b / OPERATION) and not own_operation:
@@ -685,8 +706,10 @@ class GlobalDeployLock:
 
     def _record(self, status, **extra):
         self.check()
-        self.box.write_new(self.backups / OPERATION, json.dumps({
-            'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None), **extra}).encode())
+        line = {'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None),
+                'fenced': self.allow_legacy, 'registry_sha256': self.registry_digest, **extra}
+        self.box.write_new(self.backups / OPERATION, json.dumps(line).encode())
+        self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode())
 
     def control_write(self, name, raw):
         """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
@@ -701,9 +724,9 @@ class GlobalDeployLock:
         self._record('STARTED')
         self.phase = 'ACTIVE'
 
-    def finish(self, status='DONE'):
+    def finish(self, status='DONE', **extra):
         need(self.phase == 'ACTIVE' and status in TERMINAL, 'FINISH_INVALID')
-        self._record(status)
+        self._record(status, **extra)
         self.phase = 'CLOSED'
 
     def fail_closed(self, findings):
@@ -851,6 +874,7 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     fence.check()
     errors = []
     need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
+    need(restore_dir is None or (box.is_dir(restore_dir) and not box.listdir(restore_dir)), 'RESTORE_DIR_NOT_EMPTY')
     fence.lock.begin()
     fence.active()
     box.rename(src, dst)
@@ -861,22 +885,31 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
         ok, findings = False, ['VERIFY_ERROR ' + err(e)]
     if ok:
         fence.active()
-        # Success evidence for the switch: same root, same registry, this entry, this attested record.
-        fence.lock.control_write(RECEIPT % name, json.dumps({
+        # Success evidence for the switch: same root, same registry, this entry, this attested record, this operation.
+        raw = json.dumps({
             'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
             'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
             'archive': str(dst), 'restored': str(box.at(restore_dir) / 'restored') if restore_dir else None,
-            'operation_id': fence.lock.operation_id}, sort_keys=True).encode())
-        fence.lock.finish('DONE')
+            'operation_id': fence.lock.operation_id}, sort_keys=True).encode()
+        fence.lock.control_write(RECEIPT % name, raw)
+        # The completion line of THIS operation names the receipt and its SHA (history keeps it after later ops).
+        fence.lock.finish('DONE', kind='retire', entry=name, receipt=RECEIPT % name,
+                          receipt_sha256=hashlib.sha256(raw).hexdigest())
         return 'RETIRED', findings
     try:
         fence.active()
         box.rename(dst, src)
+        # Products of THIS operation's restore check are part of the rollback: restore_dir was required empty, so the
+        # whole 'restored' tree was created here and is removed; nothing pre-existing is touched.
+        if restore_dir is not None and box.lexists(box.at(restore_dir) / 'restored'):
+            box.rmtree(box.at(restore_dir) / 'restored')
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
         errors = []
         back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
+        if restore_dir is not None and box.listdir(restore_dir):
+            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # rollback did not return to the empty state
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
@@ -889,8 +922,9 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     """Receipt written by retire_under_fence: RETIRED, this entry, this root (descriptor identity), this registry, and
     a record whose digest matches and is still owner-attested; its archive must exist and the original must be gone."""
     code = 'SWITCH_RETIREMENT_UNPROVEN ' + name
+    raw = box.read(backups / (RECEIPT % name), code)
     try:
-        rec = json.loads(box.read(backups / (RECEIPT % name), code))
+        rec = json.loads(raw)
     except ValueError:
         raise Refused(code)
     need(isinstance(rec, dict) and rec.get('status') == 'RETIRED' and rec.get('entry') == name, code)
@@ -903,6 +937,18 @@ def check_retirement_receipt(box, backups, name, registry_digest):
          and att.get('copy_inventory_complete') is True, code + ' record not attested')
     need(box.at(record.get('original', '/')) == backups / name and not box.lexists(backups / name), code + ' original')
     need(isinstance(rec.get('archive'), str) and isinstance(rec.get('restored'), str), code + ' archive')
+    # Completion of THAT retirement: the append-only history must hold, for the receipt's operation_id, a STARTED and
+    # then a DONE line written under a fence for this registry, naming this receipt with this exact SHA.
+    try:
+        lines = [json.loads(x) for x in box.read(backups / HISTORY, code + ' no completion').splitlines() if x.strip()]
+    except ValueError:
+        raise Refused(code + ' no completion')
+    mine = [x for x in lines if isinstance(x, dict) and x.get('operation_id') == rec.get('operation_id')]
+    done = [x for x in mine if x.get('status') == 'DONE' and x.get('kind') == 'retire' and x.get('entry') == name
+            and x.get('fenced') is True and x.get('registry_sha256') == registry_digest
+            and x.get('receipt') == RECEIPT % name and x.get('receipt_sha256') == hashlib.sha256(raw).hexdigest()]
+    need(rec.get('operation_id') and len(done) == 1 and mine and mine[0].get('status') == 'STARTED'
+         and mine[-1] is done[0], code + ' no completion')
     # The receipt is not taken on trust: the retirement is re-verified NOW, on the same root, exactly as at retirement
     # (archive identical to the pre-move manifest, container protected, original absent, attested copy inventory with
     # no unchecked file, restored tree identical). Any finding refuses the switch.
@@ -1072,7 +1118,8 @@ def verify_retirement(box, record, archive, restore_dir=None, restored=None):
         findings.append('ORIGINAL_STILL_PRESENT ' + str(original))
     # The archive keeps the entry's own modes (faithful restore), so the container must be what stops execution.
     cst = box.lstat(archive.parent)
-    if stat.S_IMODE(cst.st_mode) & 0o077 or cst.st_uid != record.get('container_uid'):
+    protected = not (stat.S_IMODE(cst.st_mode) & 0o077 or cst.st_uid != record.get('container_uid'))
+    if not protected:
         findings.append('CONTAINER_ACCESSIBLE mode=%o uid=%d' % (stat.S_IMODE(cst.st_mode), cst.st_uid))
     errors = []
     findings += ['ARCHIVE_' + x for x in diff(record['manifest'], manifest(box, archive, errors))]
@@ -1101,6 +1148,8 @@ def verify_retirement(box, record, archive, restore_dir=None, restored=None):
         r = box.at(restore_dir)
         if not in_container(r):
             findings.append('RESTORE_OUTSIDE_CONTAINER ' + str(r))
+        elif not protected:
+            findings.append('RESTORE_SKIPPED_CONTAINER_UNPROTECTED')  # never create a copy in an open container
         else:
             need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
             errors = []
