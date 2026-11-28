@@ -114,3 +114,12 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 3. 主機上所有控制器包位置（含 `deploy-staging`）的清單。
 
 上述有結論後，才能把確認過的項目封進 `PRIOR_ATTEMPTS`（每項都要有 seal 與終態）並重封；新版正式耗時也仍未實測。
+
+## 8. 第 2 輪窄修（#196 `10530bc1`，本人准 2 blocker／2 major；minor 不修）
+
+| 審查項 | 修正 | 驗證 |
+|---|---|---|
+| B1 回退把未知入口當歷史漂移 | `peer_check()` 不再吞 `peer_attempts()` 的拒絕：未知目錄、`.controller-lock`、未封入鎖、雜項檔在任何階段都拒絕。回退時唯一可放行的差異是「封入的舊 attempt 內容」，且該 attempt 的鎖仍由本程序持有（同 inode）；鎖被換掉也拒絕 | `test_66`：四種未知入口＋舊鎖換 inode，rollback 都 `ROLLBACK_FAILED`、沒寫任何檔、不記 `peer_drift`；`test_61` 舊內容變動仍可回退 |
+| B2 封包身分未證明使用同一把鎖 | `sealed_packages()` 要求每份控制器包（`~/.local/share/*/controller`、`deploy-backups/*`）的 `seal.json` 與 `controller.py` 都和本包或封入舊包**逐 byte 相同**（舊包封入 `controller_sha256 7eea225a…`，即離線實測會被同一把 `p3-120da3cd-v9.command.lock` 擋住的那支）。每次 CAS（含前進階段）重取鎖、重掃程序與封包 | `test_67`：backup 後出現改過的副本，quiesce 在停表前拒絕；deploy-backups 內被改的副本拒絕。模擬：真舊包放進 `~/.local/share` 被接受、改一個 byte 被拒（d10） |
+| M3 停表時間門太早 | `quiesce()` 跑完 CAS 雜湊後、送出 stop 前，再核一次期限、回退預留、tick、jobs、忙碌（session 傳入 gate） | `test_68`：四種情況在 CAS 期間發生，都停在 `BACKED_UP`、沒 stop |
+| M4 `session:install` 不相容 | `resume-unchanged` 的 install 錯誤條件只多收精確字串 `session:install`；其他資格（寫入中失敗旗標、未啟過 timer、全部 BASE 證明）不變 | `test_69`：session 內 install 首寫失敗、回退也失敗 → `resume-unchanged` 允許並成功；session 的 verify 失敗不符資格 |
