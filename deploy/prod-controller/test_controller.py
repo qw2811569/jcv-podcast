@@ -1298,7 +1298,7 @@ class Scenarios(unittest.TestCase):
         spec=lambda p:{'path':str(p),'type':'file','sha256':c.digest(p),'mode':format(p.stat().st_mode&0o7777,'04o'),'uid':p.stat().st_uid}
         reg={'schema':'jp107-shared-deploy-lock-registry/v2','synthetic':True,'runtime_root':os.path.realpath(b.root),'lock_owner_uid':os.getuid(),
              'production_lock_module_sha256':c.digest(b.root/'podcast/tools/lib/production-lock.mjs'),'package_dir':os.path.realpath(c.HERE),
-             'python':os.path.realpath(sys.executable),
+             'python':os.path.realpath(sys.executable),'node':os.path.realpath(node),
              'retained':[{'id':c.CONTROLLER_ENTRY,'argv':[os.path.realpath(sys.executable),'-B',str(driver)],'cwd':os.path.realpath(c.HERE),
                           'files':[spec(driver)],'dependencies':[],'allowed_args':[[str(state),*a] for a in actions]}],
              'retire_batches':[],'preserved':[],'timers':[]}
@@ -1342,12 +1342,19 @@ class Scenarios(unittest.TestCase):
         rc,result=raw_cli(b,'status');self.assertEqual((rc,result['reason']),(2,'NO_ATTEMPT'))
         self.assertEqual(before,sorted(str(p) for p in parent.rglob('*')) if parent.exists() else None)
         self.assertFalse((parent/(c.ATTEMPT+'.command.lock')).exists())
-        b,obj=prepared('jp107-status-hint');obj.quiesce()
-        (b.backup.parent/(c.ATTEMPT+'.command.lock')).touch(mode=0o600)  # what any earlier locked command leaves
-        before=tree(b.backup.parent)
-        told=cli(b,'status');cmd=told['resume_unchanged'].get('command','')
+        # A state where resume-unchanged is allowed (install failed before any write), judged by the read-only
+        # status without the shared lock (ABSENT): the hint is present and points at the wrapper-protected entry.
+        b=Fixture('jp107-status-hint');inactive='jcv-podcast-biaotai-preview.timer';b.rows[inactive].update(ActiveState='inactive',NextElapseUSecRealtime='n/a')
+        pre=cli(b,'preflight');receipt=b.home/'preflight.json';receipt.write_bytes(c.raw_json(pre));cli(b,'backup','--arg',receipt);cli(b,'quiesce');cli(b,'observe')
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);cli(b,'install',expected=2)
+        b.lock_status='ABSENT';before=tree(b.backup.parent)
+        told=cli(b,'status')['resume_unchanged']
         self.assertEqual(before,tree(b.backup.parent))
-        if cmd:self.assertIn('deploy-staged.mjs',cmd);self.assertIn('--entry '+c.CONTROLLER_ENTRY,cmd)
+        self.assertTrue(told['allowed'],told);self.assertIn('deploy-staged.mjs',told['command']);self.assertIn('--entry '+c.CONTROLLER_ENTRY,told['command'])
+        self.assertTrue(told['command'].endswith(' -- resume-unchanged'))
+        b.lock_status='LIVE';self.assertFalse(cli(b,'status')['resume_unchanged']['allowed'],'someone else holds the lock: busy')
+        b.lock_status='SELF_HELD';self.assertEqual(cli(b,'resume-unchanged')['status'],'RESUMED_UNCHANGED')
     def receipt(self,b):
         pre=cli(b,'preflight');p=b.home/('pre-'+str(time.time_ns())+'.json');p.write_bytes(c.raw_json(pre));return p
 

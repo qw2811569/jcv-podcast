@@ -106,6 +106,7 @@ export function loadRegistry(file) {
   need(path.isAbsolute(String(reg.runtime_root ?? '')), 'REGISTRY_ROOT')
   need(path.isAbsolute(String(reg.package_dir ?? '')), 'REGISTRY_PACKAGE')
   need(path.isAbsolute(String(reg.python ?? '')), 'REGISTRY_PYTHON')
+  need(path.isAbsolute(String(reg.node ?? '')), 'REGISTRY_NODE')
   need(Number.isSafeInteger(reg.lock_owner_uid), 'REGISTRY_OWNER')
   need(HEX64.test(String(reg.production_lock_module_sha256)), 'REGISTRY_LOCK_MODULE')
   need(Array.isArray(reg.retained), 'REGISTRY_RETAINED')
@@ -160,6 +161,8 @@ export async function loadLockModule(reg) {
 
 export function preflight(reg, entryId, { uid = process.getuid?.() } = {}) {
   need(fs.realpathSync(reg.runtime_root) === reg.runtime_root, 'ROOT_NOT_PHYSICAL', { root: reg.runtime_root })
+  // The interpreter running this wrapper is the anchored one (children check the same /proc exe).
+  need(fs.realpathSync(process.execPath) === reg.node, 'NODE_NOT_REGISTERED', { exe: process.execPath })
   need(uid === reg.lock_owner_uid, 'LOCK_OWNER_MISMATCH', { want: reg.lock_owner_uid, got: uid })
   const entry = reg.retained.find(e => e?.id === entryId)
   need(entry, 'ENTRY_NOT_RETAINED', { entry: entryId })
@@ -266,7 +269,10 @@ export async function main(argv = process.argv.slice(2)) {
   }
   status({ status: 'LOCK_HELD', entry: entry.id, lock: lockPath, pid: process.pid, inode: held.ino, registry_sha256: digest,
     controller_seal_sha256: anchor.controller_seal_sha256, elapsed_ms: ms() })
-  let keepLock = false
+  // Until the child is started the lock may be released (nothing ran).  From
+  // spawn on it is kept unless the whole chain is proven ended: any failure,
+  // exception or missing proof leaves it in place.
+  let releaseAllowed = true
   try {
     try { checkEntry(reg, entry); checkPath({ path: pkg.reaper, type: 'file', sha256: pkg.reaperSha }) } catch (error) {
       status({ status: 'REFUSED_UNDER_LOCK', code: error.code ?? 'CHECK_ERROR', detail: error.detail ?? { error: error.message }, elapsed_ms: ms() })
@@ -275,6 +281,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (early) { status({ status: 'SIGNALLED_BEFORE_SPAWN', signal: early, elapsed_ms: ms() }); return 128 + SIGNO[early] }
     // fd 3 is a private report channel of the reaper (it is made
     // non-inheritable there, so no descendant can write the report).
+    releaseAllowed = false
     const child = spawn(reg.python, ['-B', pkg.reaper, ...entry.argv, ...args.passthrough], {
       cwd: entry.cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
       // Set here (caller values overwritten); they only locate the registry.
@@ -297,33 +304,43 @@ export async function main(argv = process.argv.slice(2)) {
     const [exitCode, signal] = await new Promise((resolve, reject) => {
       child.once('error', reject)
       child.once('close', (c, s) => resolve([c, s]))
-    }).catch(error => { status({ status: 'SPAWN_FAILED', error: error.message }); return [null, null] })
+    }).catch(error => {
+      status({ status: 'SPAWN_FAILED', error: error.message, started: Boolean(child.pid) })
+      if (!child.pid) releaseAllowed = true  // no process was created at all
+      return [null, null]
+    })
+    if (!child.pid) return EXIT.REFUSED
     status({ status: 'CHILD_CLOSED', exit_code: exitCode, signal, elapsed_ms: ms() })
     // Proof of the whole chain: the reaper's own report, exactly once, with
     // the exit status it is about to return.
     const m = /^REAPED_ALL (-?\d+)\n$/u.exec(report)
     const proven = Boolean(m) && signal === null && Number(m[1]) === exitCode
     let last = 0
+    let groupEmpty = false
     for (;;) {
-      if (!pgid) break
-      const members = groupMembers(pgid)
-      if (members && members.length === 0) break
-      if (members === null) { keepLock = true; break }
+      const members = groupMembers(pgid)  // throws -> finally keeps the lock
+      if (members === null) break         // no /proc: unprovable
+      if (members.length === 0) { groupEmpty = true; break }
       if (ms() - last > 30_000) { last = ms(); status({ status: 'CHAIN_STILL_RUNNING', pgid, members, elapsed_ms: ms() }) }
       await delay(100)
     }
     for (const [s, h] of Object.entries(handlers)) process.off(s, h)
-    if (!proven || keepLock) {
-      keepLock = true
-      status({ status: 'CHAIN_DRAIN_UNPROVEN_LOCK_LEFT', exit_code: exitCode, signal, report_seen: Boolean(m), lock: lockPath, elapsed_ms: ms() })
+    if (!proven || !groupEmpty) {
+      status({ status: 'CHAIN_DRAIN_UNPROVEN', exit_code: exitCode, signal, report_seen: Boolean(m), group_empty: groupEmpty, elapsed_ms: ms() })
       return EXIT.CHAIN_UNPROVEN
     }
+    releaseAllowed = true
     status({ status: 'CHAIN_DRAINED', exit_code: exitCode, elapsed_ms: ms() })
     return exitCode
+  } catch (error) {
+    status({ status: 'WRAPPER_ERROR', error: String(error?.message ?? error), release_allowed: releaseAllowed, elapsed_ms: ms() })
+    return releaseAllowed ? EXIT.REFUSED : EXIT.CHAIN_UNPROVEN
   } finally {
     for (const [s, h] of Object.entries(earlyHandlers)) process.off(s, h)
-    if (keepLock) {
+    if (!releaseAllowed) {
       try { fs.closeSync(held.fd) } catch {}
+      status({ status: 'CHAIN_DRAIN_UNPROVEN_LOCK_LEFT', lock: lockPath, elapsed_ms: ms() })
+      process.exitCode = EXIT.CHAIN_UNPROVEN
     } else {
       const own = release(lockPath, held)
       status({ status: own ? 'LOCK_RELEASED' : 'LOCK_IDENTITY_CHANGED_LEFT_IN_PLACE', lock: lockPath, elapsed_ms: ms() })

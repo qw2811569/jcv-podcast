@@ -69,6 +69,12 @@ class Pure(unittest.TestCase):
             other.kill()
             other.wait()
 
+    def test_wrapper_operation_parse_is_exact(self):
+        argv = ['node', '/p/deploy-staged.mjs', '--registry', 'r.json', '--entry', 'e', '--', 'a', 'b']
+        self.assertEqual(lockcheck._wrapper_operation(argv, '/w'), ('/w/r.json', 'e', ['a', 'b']))
+        for bad in (argv[:4], argv[:2] + ['--entry', 'e', '--entry', 'f', '--registry', 'r'], argv[:2] + ['--x', 'y'] + argv[2:]):
+            self.assertIsNone(lockcheck._wrapper_operation(bad, '/w'))
+
     def test_reaper_waits_for_session_leaver_and_reports_only_on_its_private_fd(self):
         code = 'import os,time\nif os.fork()==0:\n    os.setsid();time.sleep(1.2);os._exit(0)\nimport sys;sys.exit(3)\n'
         r, w = os.pipe()
@@ -200,14 +206,14 @@ class WithWrapper(unittest.TestCase):
         self.assertEqual((r['rc'], r['status'][0]['code']), (65, 'LOCK_MODULE_MISMATCH'))
         self.assertFalse(self.fx.lock.exists())
 
-    def test_rollback_precheck_keeps_every_fence_when_a_fenced_dir_was_altered(self):
+    def test_rollback_live_identity_check_keeps_every_fence_when_a_fenced_dir_was_altered(self):
         s = str(self.fx.fstate)
-        self.assertEqual(self.fx.fence('apply', '--batch', '2', '--state-dir', s, '--operation-id', 'op-b2')['rc'], 0)
+        self.assertTrue(drill.applied(self.fx.fence('apply', '--batch', '2', '--state-dir', s, '--operation-id', 'op-b2')))
         v3 = self.fx.entries['v3-2ce3ba0c'][0]
         os.chmod(v3, 0o500)
         try:
             r = self.fx.fence('rollback', '--state-dir', s, '--operation-id', 'op-b2')
-            self.assertEqual(r['stdout'][0]['reason'], 'PRECHECK_FAILED_FENCES_KEPT')
+            self.assertEqual(r['stdout'][0]['reason'], 'LIVE_IDENTITY_FENCES_KEPT')
             self.assertEqual(os.stat(self.fx.entries['jp58-v5'][0]).st_mode & 0o7777, 0)
         finally:
             os.chmod(v3, 0)

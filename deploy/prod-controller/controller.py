@@ -288,23 +288,62 @@ def sealed_lockcheck():
     need(sha(data)==seal['artifacts'][rel],'PACKAGE_DRIFT '+rel)
     mod=type(sys)('jp107_lockcheck');exec(compile(data,str(HERE/rel),'exec'),mod.__dict__);return mod
 
+ANCHOR_DIR='/etc/jcv-podcast/jp107-anchor.d'
+
+def anchor_approves(registry_sha,seal_sha):
+    """JP-107 r3: the root-written trust anchor, checked by this file's own code before any other package file runs:
+    every path component and the anchor file root-owned and not group/other writable, regular single link, read
+    without following links; it must name exactly this registry digest and this seal.json digest."""
+    path=P('/')
+    for part in P(ANCHOR_DIR).parts[1:]:
+        path=path/part;st=os.lstat(path)
+        need(stat.S_ISDIR(st.st_mode) and st.st_uid==0 and not st.st_mode&0o022,'ANCHOR_DIR_NOT_ROOT_OWNED '+str(path))
+    need(re.fullmatch('[0-9a-f]{64}',registry_sha) is not None,'REGISTRY_DIGEST_INVALID')
+    f=P(ANCHOR_DIR)/(registry_sha+'.json')
+    try:st=os.lstat(f)
+    except FileNotFoundError:raise RuntimeError('REGISTRY_NOT_ANCHORED')
+    need(stat.S_ISREG(st.st_mode) and st.st_uid==0 and not st.st_mode&0o022 and st.st_nlink==1,'ANCHOR_FILE_NOT_ROOT_OWNED')
+    fd=os.open(f,os.O_RDONLY|os.O_NOFOLLOW)
+    try:
+        need((os.fstat(fd).st_dev,os.fstat(fd).st_ino)==(st.st_dev,st.st_ino),'ANCHOR_CHANGED');data=json.loads(os.read(fd,1<<16))
+    finally:os.close(fd)
+    need(data.get('schema')=='jp107-trust-anchor/v1' and data.get('registry_sha256')==registry_sha,'ANCHOR_CONTENT')
+    need(data.get('controller_seal_sha256')==seal_sha,'ANCHOR_SEAL_MISMATCH')
+    return data
+
+def anchored_registry(env=os.environ):
+    """(realpath, digest, parsed) of the registry the wrapper ran, approved by the anchor for this package's seal."""
+    registry=env.get('JCV_SHARED_DEPLOY_REGISTRY')
+    need(bool(registry) and P(registry).is_absolute(),'REGISTRY_LOCATION_REQUIRED')
+    real=os.path.realpath(registry);fd=os.open(real,os.O_RDONLY|os.O_NOFOLLOW)
+    try:data=b''.join(iter(lambda:os.read(fd,1<<16),b''))
+    finally:os.close(fd)
+    anchor_approves(sha(data),digest(HERE/'seal.json'))
+    return real,sha(data),json.loads(data)
+
 def authorize(env=os.environ):
-    """JP-107: before any write, the whole sealed package is intact and a root-written trust anchor approves exactly
-    the registry the wrapper ran (located by the wrapper-set path, digest computed here) together with this package's
-    seal.json.  Returns the anchor."""
+    """JP-107: before any write and before any other package file runs: (1) the root-written anchor approves the
+    registry the wrapper ran together with this package's seal.json (checked by controller.py itself), (2) every
+    sealed artifact matches, (3) only then lockcheck.py may run (from its verified bytes)."""
+    real,registry_sha,_=anchored_registry(env)
     seal=load(HERE/'seal.json')
     for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
-    mod=sealed_lockcheck();registry=env.get('JCV_SHARED_DEPLOY_REGISTRY')
-    need(registry and P(registry).is_absolute(),'REGISTRY_LOCATION_REQUIRED')
-    try:return mod.verify_anchor(registry_sha256=digest(safe(P(registry))),seal_sha256=digest(HERE/'seal.json'))
-    except mod.AnchorRefused as e:raise RuntimeError('TRUST_ANCHOR_REFUSED '+e.code)
+    return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json')}
 
 def shared_lock(root):
     """JP-107: (proof, chain).  proof is lockcheck.held_by_ancestor for the sealed deploy-staged.mjs; chain is the
     set of our ancestors from the parent up to and including that holder (wrapper and reaper), empty otherwise.
     Only this verified chain is ever excluded from the process checks below."""
+    # The holder must be the sealed wrapper running exactly this operation: anchored node, the anchored registry,
+    # this controller's entry and this process's own arguments (JP-107 r3).  Without an anchored registry nothing
+    # can be bound, so a present lock is never accepted as ours.
+    # lockcheck.py itself only runs after the anchor approved this package's seal.
+    try:real,_,reg=anchored_registry()
+    except (RuntimeError,OSError,ValueError) as e:return {'status':'UNPROVEN','reason':'NOT_ANCHORED '+str(e)},frozenset()
+    need(isinstance(reg.get('node'),str) and P(reg['node']).is_absolute(),'REGISTRY_NODE_REQUIRED')
     mod=sealed_lockcheck()
-    proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'))
+    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:]}
+    proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'),expect)
     if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
     up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
 
@@ -515,7 +554,8 @@ class Controller:
         cfg=load(self.b.root/'.podcast-local.json');need(cfg.get('recordingNotionWriter')=='claude-app','WRITER_CONFIG')
         snap=self.b.snapshot()
         # JP-107: every command runs under the shared deploy lock, so the only valid baseline is our own hold.
-        need(self.b.lock()['status']=='SELF_HELD','SHARED_DEPLOY_LOCK_NOT_SELF_HELD')
+        # (the read-only status judges with no lock held: ABSENT; the locked command re-checks SELF_HELD)
+        need(self.b.lock()['status'] in (('ABSENT','SELF_HELD') if getattr(self,'readonly',False) else ('SELF_HELD',)),'SHARED_DEPLOY_LOCK_NOT_SELF_HELD')
         self.b.effective(expected)
         # Capture all effective unit files too; never overwrite these on install.
         paths=self.unit_files()
@@ -720,8 +760,11 @@ class Controller:
             if n.endswith('.service') and not v.get('template'):
                 if v.get('ActiveState') in ('active','activating','deactivating','reloading') or any(int(v.get(k,'0')) for k in ('MainPID','ControlPID')):busy.append(n)
         # JP-107: ABSENT now means our lock disappeared -> stop; idle only while we hold it ourselves.
-        lock=self.b.lock();need(lock['status'] in ('SELF_HELD','LIVE'),'UNKNOWN_OR_DEAD_LOCK_STOP')
-        holders=self.b.holders();return {'idle':not busy and not holders and lock['status']=='SELF_HELD','services':busy,'holders':holders,'lock':lock}
+        # JP-107 r3: the read-only status (no wrapper, writes nothing) judges idleness with the lock ABSENT; the
+        # resume-unchanged it points to re-checks everything under the wrapper's SELF_HELD before any write.
+        idle_lock=('ABSENT','SELF_HELD') if getattr(self,'readonly',False) else ('SELF_HELD',)
+        lock=self.b.lock();need(lock['status'] in idle_lock+('LIVE',),'UNKNOWN_OR_DEAD_LOCK_STOP')
+        holders=self.b.holders();return {'idle':not busy and not holders and lock['status'] in idle_lock,'services':busy,'holders':holders,'lock':lock}
     @contextlib.contextmanager
     def advisory(self):
         files=[]
@@ -885,12 +928,12 @@ class Controller:
         need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
         return proof
     def status(self):
-        self.recovery=True
+        self.recovery=True;self.readonly=True
         result=self.public();result['install_started']=self.s['install_started']
         if self.s['status']=='DRAINING' and self.s.get('stop_intent') and not self.s.get('stop_sent'):result['stop_unconfirmed']=True
         try:
             with self.advisory():proof=self.unchanged()
-            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['node',str(SHARED/'deploy-staged.mjs'),'--registry',os.environ.get('JCV_SHARED_DEPLOY_REGISTRY','<owner-anchored registry>'),'--entry',CONTROLLER_ENTRY,'--','resume-unchanged'])}
+            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['node',str(SHARED/'deploy-staged.mjs'),'--registry',os.environ.get('JCV_SHARED_DEPLOY_REGISTRY','<owner-anchored registry>'),'--entry',CONTROLLER_ENTRY,'--','resume-unchanged']),'judged':'read-only, without the shared lock; resume-unchanged re-checks under the wrapper before any write'}
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):

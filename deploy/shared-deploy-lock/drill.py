@@ -22,6 +22,8 @@ Flow of one sample (one fixture, each step uses what the previous left):
   lifting (fences put back) -> final readback -> BASE recovery takes over ->
   controller preflight + session under the real wrapper (sealed test_76).
 """
+import sys
+sys.dont_write_bytecode = True
 import argparse
 import hashlib
 import json
@@ -43,6 +45,7 @@ BASE_LOCK_MODULE_SHA256 = 'a3b86f1af6de28b590808ab89f2b0c118919568bd65e43c69047b
 DEPS = ('config/jcv-development', 'state/deploy-backups/prod-data-recovery-20261104-edcfbbea',
         'state/deploy-backups/sat-2f7dde62-r7')
 TIMERS = ('release', 'postclose', 'recording-preflight', 'drive-receive', 'biaotai-preview', 'mainline-deadline')
+CONTROLLER_ENTRY = 'jcv-podcast-v9r2-controller'
 # (id, batch, lock family, flags) after the 15:44 batches; synthetic content.
 LEGACY = [
     ('codex43-80bcd244', 1, 'none', {'requires_root': True}),
@@ -104,10 +107,10 @@ ROLLBACK_SH = '#!/bin/bash\nset -euo pipefail\ncd "$(dirname "$0")"\ntimeout 150
 LANE = r'''import path from 'node:path'
 import fs from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
-import { withProductionLock } from './lib/production-lock.mjs'
+const { withProductionLock } = await import(process.env.JP107_LOCK_MODULE)
 const { busyLockReport } = await import(process.env.JP107_REAL_TICK)
 const hold = Number(process.argv[2] || 0)
-const podcast = path.resolve(import.meta.dirname, '..')
+const podcast = process.env.JP107_PODCAST
 const locked = await withProductionLock(podcast, async () => {
   fs.writeFileSync(path.join(process.env.JP107_MARKERS, `lane-${process.pid}.json`), JSON.stringify({ t: process.hrtime.bigint().toString() }))
   if (hold) { fs.writeFileSync(path.join(process.env.JP107_MARKERS, 'lane-holding'), String(process.pid)); await delay(hold) }
@@ -124,14 +127,14 @@ sys.path.insert(0, pkg)
 import fence
 kind, op, state = sys.argv[1], sys.argv[2], sys.argv[3]
 reg = fence.load_registry(os.environ['JCV_SHARED_DEPLOY_REGISTRY'])
-args = type('A', (), {'state_dir': state, 'operation_id': op})()
+args = type('A', (), {'state_dir': state, 'operation_id': op, 'registry': os.environ['JCV_SHARED_DEPLOY_REGISTRY']})()
 real_verify, real_chmod = fence.verify_all, fence.chmod_fd
 calls = {'verify': 0, 'chmod': 0}
 def verify(reg_, fenced=()):
     calls['verify'] += 1
     out = real_verify(reg_, fenced)
     # benign readback failure: the check after lifting reports a mismatch
-    if kind == 'readback' and calls['verify'] == 2:
+    if kind in ('readback', 'refence-fail') and calls['verify'] == 2:
         out = dict(out, ok=False, injected='READBACK_MISMATCH')
     return out
 def chmod(fd, mode):
@@ -139,8 +142,21 @@ def chmod(fd, mode):
     # benign storage failure: the second lift fails with EIO
     if kind == 'restore' and mode != 0 and calls['chmod'] == 2:
         raise OSError(5, 'Input/output error (injected)')
-    return real_chmod(fd, mode)
-with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod):
+    # put-back itself fails for the first directory (after a readback mismatch)
+    if kind == 'refence-fail' and mode == 0 and calls['chmod'] == 3:
+        raise OSError(5, 'Input/output error (injected)')
+    out = real_chmod(fd, mode)
+    # abrupt end right after the first lift (as SIGKILL would): no cleanup runs
+    if kind == 'interrupt' and mode != 0:
+        os._exit(9)
+    return out
+real_append = fence.Journal.append
+def append(self, **row):
+    # the journal cannot persist the outcome line of the first lift
+    if kind == 'journal' and row.get('event') == 'RESTORED':
+        raise OSError(28, 'No space left on device (injected)')
+    return real_append(self, **row)
+with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
     out = fence.cmd_rollback(reg, args)
 print(json.dumps(out, default=str))
 '''
@@ -198,27 +214,55 @@ class Fixture:
         self.package = Path(os.path.realpath(package))
         self.repo = Path(os.path.realpath(repo))
         self.pkg = self.package / 'shared-deploy-lock'
-        self.root = self.w / 'root'
         self.markers = self.w / 'markers'
         self.fstate = self.w / 'fence-state'
-        self.lock = self.root / 'podcast/data/.production-tick.lock'
         self.inflight = []
         self.anchors = []
         self.seal_sha = verify_package(self.package)
+        self.host = None
+
+    def p(self, rel):
+        """Synthetic host paths, all inside the sealed controller's own fixture home (one environment):
+        state/ -> ~/.local/state/jcv-podcast (deploy-backups is the controller's), config/ -> ~/.config."""
+        if rel.startswith('state/'):
+            return self.home / '.local/state/jcv-podcast' / rel[len('state/'):]
+        if rel.startswith('config/'):
+            return self.home / '.config' / rel[len('config/'):]
+        raise ValueError(rel)
+
+    def make_host(self):
+        """The controller fixture from the sealed package (real lock/anchor/process checks, synthetic systemd)."""
+        os.environ.setdefault('JP8_FIXTURE_RUN', f'jp107drill{os.getpid()}')
+        # controller/test_controller must be the sealed package's (a repo copy may already be imported).
+        for m in ('controller', 'test_controller'):
+            mod = sys.modules.get(m)
+            if mod is not None and Path(mod.__file__).resolve().parent != self.package:
+                del sys.modules[m]
+        if sys.path[0] != str(self.package):
+            sys.path.insert(0, str(self.package))
+        import importlib
+        test_controller = importlib.import_module('test_controller')
+        assert Path(test_controller.c.__file__).resolve().parent == self.package
+        self.tc = test_controller
+        self.host = test_controller.RealLockFixture(f'jp107-same-env-{time.time_ns()}')
+        self.home, self.root = self.host.home, Path(os.path.realpath(self.host.root))
+        self.lock = self.root / 'podcast/data/.production-tick.lock'
+        self.timer_paths = [self.host.units / f'jcv-podcast-{t}.timer' for t in TIMERS]
 
     def build(self):
         self.w.mkdir(parents=True)
-        for d in (self.root / 'podcast/data', self.root / 'podcast/tools/lib', self.markers, self.fstate):
+        for d in (self.markers, self.fstate):
             d.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(self.repo / 'podcast/tools/lib/production-lock.mjs', self.root / 'podcast/tools/lib/production-lock.mjs')
-        write(self.root / 'podcast/tools/run-podcast-production-tick.mjs', LANE, 0o644)
+        self.make_host()
+        # The lane stand-in lives outside the runtime (BASE files stay untouched) and uses the BASE lock module.
+        self.lane_script = write(self.w / 'lanes/run-podcast-production-tick.mjs', LANE, 0o644)
         for d in DEPS:
-            (self.w / d).mkdir(parents=True, exist_ok=True)
-            os.chmod(self.w / d, 0o700)
-        write(self.w / 'config/jcv-development/state.json', '{"synthetic":true}\n', 0o600)
+            self.p(d).mkdir(parents=True, exist_ok=True)
+            os.chmod(self.p(d), 0o700)
+        write(self.p('config/jcv-development/state.json'), '{"synthetic":true}\n', 0o600)
         entries = {}
         for ident, batch, family, flags in LEGACY:
-            base = self.w / ('state/deploy-staging/' + ident.split(':', 1)[1] if ident.startswith('staging:') else 'state/deploy-backups/' + ident)
+            base = self.p('state/deploy-staging/' + ident.split(':', 1)[1] if ident.startswith('staging:') else 'state/deploy-backups/' + ident)
             base.mkdir(parents=True, exist_ok=True)
             launch = 'controller.py' if family in ('attempt', 'controller') else 'rollback.py'
             write(base / launch, LEGACY_SRC[family], 0o700)
@@ -226,12 +270,11 @@ class Fixture:
             os.chmod(base, 0o700)
             entries[ident] = (base, launch, batch, flags)
         self.entries = entries
-        write(self.w / 'state/deploy-backups/jp58-v4/command.lock', '4242\n', 0o600)
+        write(self.p('state/deploy-backups/jp58-v4/command.lock'), '4242\n', 0o600)
         for name, text, mode in (('metadata.json', '{"pid_exists":false}\n', 0o644), ('original.bytes', '4242\n', 0o600), ('retired.lock', '4242\n', 0o600)):
-            write(self.w / 'state/lock-recovery/codex47-2727450' / name, text, mode)
-        for t in TIMERS:
-            write(self.w / f'systemd/user/jcv-podcast-{t}.timer', f'[Timer]\n# synthetic {t}\nOnCalendar=*:0/5\n', 0o644)
-        r = self.w / 'state/deploy-backups/sat-2f7dde62-r7-recover'
+            write(self.p('state/lock-recovery/codex47-2727450') / name, text, mode)
+        # the six timer unit files are the controller fixture's own (~/.config/systemd/user)
+        r = self.p('state/deploy-backups/sat-2f7dde62-r7-recover')
         r.mkdir(parents=True)
         write(r / 'contract.json', json.dumps({'root': str(self.root), 'pkg': str(self.pkg), 'wrapper': str(self.pkg / 'deploy-staged.mjs'),
                                                'markers': str(self.markers), 'node': NODE}) + '\n', 0o600)
@@ -241,22 +284,37 @@ class Fixture:
         os.chmod(r, 0o700)
         self.recover_dir = r
         self.fault = write(self.w / 'drill-only/fence_fault.py', FAULT, 0o600)
+        self.driver = write(self.w / 'drill-only/controller_driver.py', self.tc.DRIVER, 0o600)
+        self.state_file = self.w / 'host.pickle'
         self.write_registry()
+        self.save_host()
+
+    def save_host(self):
+        import pickle
+        with open(self.state_file, 'wb') as f:
+            pickle.dump(self.host, f)
+
+    def load_host(self):
+        import pickle
+        with open(self.state_file, 'rb') as f:
+            self.host = pickle.load(f)
 
     def write_registry(self):
-        deps = [spec(self.w / d, 'dir') for d in DEPS] + [spec(self.w / 'config/jcv-development/state.json')]
+        deps = [spec(self.p(d), 'dir') for d in DEPS] + [spec(self.p('config/jcv-development/state.json'))]
         S = str(self.fstate)
         ops = [['apply', '--batch', str(b), '--state-dir', S, '--operation-id', f'op-b{b}'] for b in (1, 2, 3)]
         ops += [['apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5'],
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
-        ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre', 'op-rbf', 'op-rsf')]
-        ops += [['rollback', '--state-dir', S, '--operation-id', o] for o in ('op-b1', 'op-b2', 'op-b3', 'op-fail', 'op-pre', 'op-rbf', 'op-rsf')]
+        faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff')
+        ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
+        ops += [['rollback', '--state-dir', S, '--operation-id', o] for o in ('op-b1', 'op-b2', 'op-b3', 'op-fail', 'op-pre') + faults]
         reg = {
             'schema': 'jp107-shared-deploy-lock-registry/v2',
             'synthetic': True,
             'runtime_root': str(self.root),
             'package_dir': str(self.package),
             'python': PY,
+            'node': os.path.realpath(NODE),
             'lock_owner_uid': os.getuid(),
             'lock_owner_name': 'synthetic-for-chenkuichen',
             'production_lock_module_sha256': sha(self.root / 'podcast/tools/lib/production-lock.mjs'),
@@ -269,12 +327,16 @@ class Fixture:
                 # drill only: the same rollback with one benign injected failure (readback mismatch / EIO while lifting)
                 {'id': 'drill-fence-fault', 'argv': [PY, '-B', str(self.fault)], 'cwd': str(self.pkg),
                  'files': [spec(self.fault), spec(self.pkg / 'fence.py'), spec(self.pkg / 'lockcheck.py')], 'dependencies': deps,
-                 'allowed_args': [['readback', 'op-rbf', S], ['restore', 'op-rsf', S]]},
+                 'allowed_args': [['readback', 'op-rbf', S], ['restore', 'op-rsf', S], ['journal', 'op-jnl', S],
+                                  ['interrupt', 'op-int', S], ['refence-fail', 'op-rff', S]]},
+                # the sealed v9 controller (via the sealed test driver: synthetic systemd, real lock/anchor/process checks)
+                {'id': CONTROLLER_ENTRY, 'argv': [PY, '-B', str(self.driver)], 'cwd': str(self.package),
+                 'files': [spec(self.driver)], 'dependencies': deps, 'allowed_args': [[str(self.state_file), 'preflight']]},
             ],
             'retire_batches': [],
-            'preserved': [spec(self.w / 'state/deploy-backups/jp58-v4/command.lock')]
-            + [spec(self.w / 'state/lock-recovery/codex47-2727450' / n) for n in ('metadata.json', 'original.bytes', 'retired.lock')],
-            'timers': [spec(self.w / f'systemd/user/jcv-podcast-{t}.timer') for t in TIMERS],
+            'preserved': [spec(self.p('state/deploy-backups/jp58-v4/command.lock'))]
+            + [spec(self.p('state/lock-recovery/codex47-2727450') / n) for n in ('metadata.json', 'original.bytes', 'retired.lock')],
+            'timers': [spec(t) for t in self.timer_paths],
         }
         for b in (1, 2, 3):
             rows = []
@@ -296,6 +358,7 @@ class Fixture:
 
     def env(self):
         return {**os.environ, 'JP107_REAL_TICK': str(self.repo / 'podcast/tools/run-podcast-production-tick.mjs'), 'JP107_MARKERS': str(self.markers),
+                'JP107_LOCK_MODULE': str(self.root / 'podcast/tools/lib/production-lock.mjs'), 'JP107_PODCAST': str(self.root / 'podcast'),
                 'JP107_PKG': str(self.pkg), 'JCV_SHARED_DEPLOY_REGISTRY': str(self.w / 'registry.json')}
 
     def wrapper(self, entry, *args, registry=None, wait=True):
@@ -322,7 +385,7 @@ class Fixture:
         return self.wrapper('jp107-fence', *args)
 
     def lane(self, hold_ms=0, wait=True):
-        cmd = [NODE, str(self.root / 'podcast/tools/run-podcast-production-tick.mjs'), str(hold_ms)]
+        cmd = [NODE, str(self.lane_script), str(hold_ms)]
         if not wait:
             return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=self.env())
         p = subprocess.run(cmd, capture_output=True, text=True, env=self.env(), timeout=120)
@@ -343,16 +406,23 @@ class Fixture:
         base, launch, *_ = self.entries[ident]
         return os.access(base / launch, os.R_OK)
 
+    KNOWN_WRITES = ()  # set per run: files the same-environment controller attempt is expected to create
+
     def snapshot(self):
+        """Identity of the whole synthetic host: runtime root (minus the short-lived common lock), state,
+        ~/.config/jcv-development and the unit files, plus every file of the sealed package."""
         rows = {}
-        for top in ('state', 'config', 'systemd'):
-            for dirpath, dirnames, filenames in os.walk(self.w / top):
+        tops = [self.root, self.home / '.local/state', self.home / '.config/jcv-development', self.host.units]
+        for top in tops:
+            for dirpath, dirnames, filenames in os.walk(top):
                 for n in dirnames + filenames:
                     p = Path(dirpath, n)
+                    if p == self.lock:
+                        continue
                     st = os.lstat(p)
-                    rows[str(p.relative_to(self.w))] = (stat.S_IFMT(st.st_mode), stat.S_IMODE(st.st_mode), st.st_uid, st.st_ino, st.st_nlink,
-                                                        st.st_size, st.st_mtime_ns if not stat.S_ISDIR(st.st_mode) else None)
-        files = {k: sha(self.w / k) for k, v in rows.items() if stat.S_ISREG(v[0])}
+                    rows[str(p)] = (stat.S_IFMT(st.st_mode), stat.S_IMODE(st.st_mode), st.st_uid, st.st_ino, st.st_nlink,
+                                    st.st_size, st.st_mtime_ns if not stat.S_ISDIR(st.st_mode) else None)
+        files = {k: sha(k) for k, v in rows.items() if stat.S_ISREG(v[0])}
         pkg = {str(p.relative_to(self.package)): sha(p) for p in self.package.rglob('*') if p.is_file()}
         return {'meta': rows, 'sha': files, 'package': pkg}
 
@@ -375,6 +445,8 @@ class Fixture:
                 pass
         for a in self.anchors:
             remove_anchor(a)
+        if self.host is not None:
+            shutil.rmtree(self.home.parent, ignore_errors=True)
 
 
 def env_info(work, package, repo):
@@ -405,6 +477,18 @@ class Check:
         self.log({'check': name, 'ok': bool(ok), **detail})
         if not ok:
             self.failures.append(name)
+
+
+def applied(r):
+    """An apply that fenced everything and drained everything visible: APPLIED (drain proven), or
+    FENCED_DRAIN_INCOMPLETE (exit 4, not a success) when the only processes that could not be inspected belong to
+    root or are this account's non-dumpable processes (cwd/fd unreadable without root; a root-level drain proof is
+    outside this ticket).  Both keep every fence."""
+    out = r['stdout'][0] if r['stdout'] else {}
+    if r['rc'] == 0 and out.get('status') == 'APPLIED':
+        return True
+    return (r['rc'] == 4 and out.get('status') == 'FENCED_DRAIN_INCOMPLETE' and out.get('drain') == 'NOT_PROVEN'
+            and set(out.get('uncovered_uids', [None])) <= {0, os.getuid()})
 
 
 def journal_events(fx, op):
@@ -466,16 +550,16 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             r = fx.parse(proc.returncode, out, err)
             ev = journal_events(fx, 'op-b1')
             res = {x['id']: x for x in r['stdout'][0]['results']} if r['stdout'] else {}
-            chk(r['rc'] == 0 and refused_while_draining and launched.returncode != 0 and not (fx.markers / 'legacy45').exists()
-                and ev.index('DRAINED') > max(i for i, e in enumerate(ev) if e == 'FENCED')
+            chk(applied(r) and refused_while_draining and launched.returncode != 0 and not (fx.markers / 'legacy45').exists()
+                and next(i for i, e in enumerate(ev) if e in ('DRAINED', 'DRAIN_INCOMPLETE')) > max(i for i, e in enumerate(ev) if e == 'FENCED')
                 and res.get('codex43-80bcd244', {}).get('status') == 'NOT_FENCED_REQUIRES_ROOT', 'batch1_fenced_before_inflight_drained', events=ev)
         with phase('batch2'):
             r = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-b2')
-            chk(r['rc'] == 0 and all(x['status'] == 'FENCED_NONROOT' for x in r['stdout'][0]['results']), 'batch2_fenced', result=r['stdout'])
+            chk(applied(r) and all(x['status'] == 'FENCED_NONROOT' for x in r['stdout'][0]['results']), 'batch2_fenced', result=r['stdout'])
         with phase('batch3'):
             r = fx.fence('apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-b3')
             res = {x['id']: x['status'] for x in r['stdout'][0]['results']} if r['stdout'] else {}
-            chk(r['rc'] == 0 and res.get('prod-data-recovery-20261104-edcfbbea') == 'NOT_FENCED_RECOVERY_DEPENDENCY'
+            chk(applied(r) and res.get('prod-data-recovery-20261104-edcfbbea') == 'NOT_FENCED_RECOVERY_DEPENDENCY'
                 and res.get('sat-2f7dde62-r7') == 'NOT_FENCED_RECOVERY_DEPENDENCY' and res.get('codex76-5ab3e9ff') == 'NOT_FENCED_REQUIRES_ROOT'
                 and res.get('staging:sat-2f7dde62-r7') == 'FENCED_NONROOT', 'batch3_fenced_dependencies_kept', result=res)
         with phase('verify_batches'):
@@ -497,6 +581,22 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 and (fx.markers / 'recovery.json').exists(), 'recover_chain_held_lock_nested_reacquire_busy')
             chk(gc['lock_present'] and gc['holder'] == f"{st[0]['pid']}\n" and any(x['status'] == 'CHAIN_DRAINED' for x in st)
                 and st[-1]['status'] == 'LOCK_RELEASED' and not fx.lock.exists(), 'lock_held_until_detached_grandchild_ended')
+        with phase('switch_controller_same_env'):
+            # Same host, same registry/anchor/lock: the sealed controller run as the switched-to entry.  Its
+            # peer/package gate must refuse the legacy entries kept in place in deploy-backups (fail closed,
+            # not relaxed) -- the owner-decision blocker -- and the shared lock must still be held and released.
+            fx.save_host()
+            r = fx.wrapper(CONTROLLER_ENTRY, str(fx.state_file), 'preflight')
+            fx.load_host()
+            out = next((x for x in r['stdout'] if 'rc' in x and 'result' in x), {})
+            text = json.dumps(out.get('result', {}))
+            held_ok = any(x['status'] == 'LOCK_HELD' for x in r['status']) and r['status'][-1]['status'] == 'LOCK_RELEASED'
+            emit({'sample': sample, 'controller_same_env': out, 'wrapper_status': [x['status'] for x in r['status']]})
+            chk(r['rc'] == 0 and held_ok and out.get('rc') == 2 and out['result'].get('status') in ('PREFLIGHT_BLOCKED', 'STOPPED')
+                and any(ident.split(':')[-1] in text for ident, *_ in LEGACY) and not fx.lock.exists(),
+                'controller_switch_refused_by_peer_gate_with_legacy_kept_in_place',
+                reason=out.get('result', {}).get('reason'))
+            fx.KNOWN_WRITES = (str(fx.host.backup.parent / 'p3-120da3cd-v9r2.command.lock'),)
         with phase('handover'):
             lane = fx.lane()
             chk(lane['rc'] == 0 and lane['out'][0]['status'] == 'LANE_RAN', 'lane_takes_over_after_release')
@@ -519,7 +619,7 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             (fx.markers / 'lane-holding').unlink()
             chk(r['rc'] == 75 and not (fx.fstate / 'op-busy').exists(), 'fence_refused_lock_busy_no_journal')
         with phase('recover_dependency_mismatch'):
-            dep = fx.w / DEPS[0]
+            dep = fx.p(DEPS[0])
             os.chmod(dep, 0o755)
             r = fx.wrapper('sat-2f7dde62-r7-recover')
             r2 = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-b3')
@@ -546,10 +646,10 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             original = timer.read_bytes()
             timer.write_bytes(original + b'# drift\n')
             rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-pre')
-            chk(r['rc'] == 0 and rb['rc'] == 3 and rb['stdout'][0]['reason'] == 'PRECHECK_FAILED_FENCES_KEPT'
+            chk(applied(r) and rb['rc'] == 3 and rb['stdout'][0]['reason'] == 'PRECHECK_FAILED_FENCES_KEPT'
                 and not fx.startable('codex45-2931452a'), 'precheck_failure_keeps_fences', result=rb['stdout'])
             timer.write_bytes(original)
-            os.utime(timer, ns=(base['meta'][str(timer.relative_to(fx.w))][6],) * 2)
+            os.utime(timer, ns=(base['meta'][str(timer)][6],) * 2)
             rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-pre')
             chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'precheck_failure_then_rollback_after_repair')
         for kind, op in (('readback', 'op-rbf'), ('restore', 'op-rsf')):
@@ -558,16 +658,50 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 f = fx.wrapper('drill-fence-fault', kind, op, S)
                 out = f['stdout'][0] if f['stdout'] else {}
                 ev = journal_events(fx, op)
-                chk(r['rc'] == 0 and f['rc'] == 0 and out.get('status') == 'ROLLBACK_FAILED' and out.get('reason', '').endswith('_REFENCED')
+                chk(applied(r) and f['rc'] == 0 and out.get('status') == 'ROLLBACK_FAILED' and out.get('reason', '').endswith('_REFENCED')
                     and fx.mode('codex45-2931452a') == '0000' and fx.mode('codex46-2931452a') == '0000'
                     and not fx.startable('codex45-2931452a') and not fx.startable('codex46-2931452a')
                     and 'REFENCED' in ev and ev[-1] == 'ROLLBACK_FAILED', f'{kind}_failure_puts_fences_back', result=out, events=ev)
                 rb = fx.fence('rollback', '--state-dir', S, '--operation-id', op)
                 chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', f'{kind}_failure_then_rollback')
+        with phase('recover_journal_failure_refenced'):
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-jnl')
+            f = fx.wrapper('drill-fence-fault', 'journal', 'op-jnl', S)
+            out = f['stdout'][0] if f['stdout'] else {}
+            chk(applied(r) and out.get('reason') == 'RESTORE_FAILED_REFENCED' and not fx.startable('codex45-2931452a')
+                and not fx.startable('codex46-2931452a'), 'journal_write_failure_puts_fences_back', result=out)
+            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-jnl')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'journal_failure_then_rollback')
+        with phase('recover_interrupted_rollback'):
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-int')
+            f = fx.wrapper('drill-fence-fault', 'interrupt', 'op-int', S)
+            lifted_open = fx.startable('codex46-2931452a') or fx.startable('codex45-2931452a')
+            v = verify_cli('--state-dir', S)
+            again = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-b2')
+            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-int')
+            out = rb['stdout'][0] if rb['stdout'] else {}
+            chk(applied(r) and f['rc'] == 9 and lifted_open and v['status'] == 'VERIFY_FAILED' and v['interrupted_rollbacks'] == ['op-int']
+                and again['stdout'][0].get('code') == 'INTERRUPTED_ROLLBACK_PRESENT'
+                and out.get('reason') == 'INTERRUPTED_ROLLBACK_REFENCED' and not fx.startable('codex45-2931452a')
+                and not fx.startable('codex46-2931452a'), 'interrupted_rollback_detected_refenced_apply_refused', result=out, verify=v.get('interrupted_rollbacks'))
+            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-int')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'interrupted_rollback_then_rollback')
+        with phase('recover_refence_failure_reported'):
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-rff')
+            f = fx.wrapper('drill-fence-fault', 'refence-fail', 'op-rff', S)
+            out = f['stdout'][0] if f['stdout'] else {}
+            chk(applied(r) and out.get('reason') == 'READBACK_FAILED_REFENCE_INCOMPLETE'
+                and [x['status'] for x in out.get('refenced', [])].count('REFENCE_FAILED') == 1, 'refence_failure_reported_not_success', result=out)
+            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-rff')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'refence_failure_then_rollback')
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))
-            chk(not diff and base['package'] == after['package'] and not fx.lock.exists(), 'final_inventory_and_package_identical_lock_absent', diff=diff[:20])
+            known = [k for k in diff if k in fx.KNOWN_WRITES]
+            diff = [k for k in diff if k not in fx.KNOWN_WRITES]
+            # the deploy-backups dir mtime/nlink changes with that one known file; directories carry no mtime here
+            chk(not diff and base['package'] == after['package'] and not fx.lock.exists(), 'final_inventory_and_package_identical_lock_absent',
+                diff=diff[:20], known_controller_writes=known)
         with phase('base_recovery_takes_over'):
             for f in ('restore.json', 'recovery.json', 'grandchild.json'):
                 if (fx.markers / f).exists():

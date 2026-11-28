@@ -123,7 +123,32 @@ def _lock_identity(lock):
     return (st.st_dev, st.st_ino, raw)
 
 
-def held_by_ancestor(runtime_root, wrapper_path):
+def _start_epoch(pid):
+    """Process start time (seconds since the epoch) from /proc: stat field 22 plus boot time."""
+    text = Path(f'/proc/{pid}/stat').read_text()
+    ticks = int(text[text.rindex(')') + 2:].split()[19])
+    btime = next(int(l.split()[1]) for l in Path('/proc/stat').read_text().splitlines() if l.startswith('btime '))
+    return btime + ticks / os.sysconf('SC_CLK_TCK')
+
+
+def _wrapper_operation(argv, cwd):
+    """(registry realpath, entry, passthrough) from a deploy-staged.mjs command line, or None."""
+    opts, rest, i = {}, None, 2
+    while i < len(argv):
+        if argv[i] == '--':
+            rest = argv[i + 1:]
+            break
+        if argv[i] in ('--registry', '--entry') and i + 1 < len(argv) and argv[i][2:] not in opts:
+            opts[argv[i][2:]] = argv[i + 1]
+            i += 2
+            continue
+        return None
+    if set(opts) != {'registry', 'entry'}:
+        return None
+    return os.path.realpath(os.path.join(cwd, opts['registry'])), opts['entry'], rest or []
+
+
+def held_by_ancestor(runtime_root, wrapper_path, expect=None):
     lock = os.path.join(runtime_root, LOCK_REL)
     if not os.path.isdir('/proc/self/fd'):
         return {'status': 'UNPROVEN', 'reason': 'NO_PROC'}
@@ -160,6 +185,23 @@ def held_by_ancestor(runtime_root, wrapper_path):
         return {'status': 'UNPROVEN', 'reason': 'HOLDER_UNREADABLE', 'holder_pid': holder, 'lock': lock}
     if not exe_ok or script != wrapper_path:
         return {'status': 'UNPROVEN', 'reason': 'HOLDER_NOT_REGISTERED_WRAPPER', 'holder_pid': holder, 'lock': lock}
+    if expect is not None:
+        # Bind the holder to this very operation: the anchored interpreter, the
+        # same registry, one of the expected entries and exactly our arguments,
+        # started before it created the lock (no pid reuse).
+        try:
+            exe = os.path.realpath(os.readlink(f'/proc/{holder}/exe'))
+            op = _wrapper_operation(argv, os.readlink(f'/proc/{holder}/cwd'))
+            started = _start_epoch(holder)
+            lock_mtime = os.lstat(lock).st_mtime
+        except (OSError, ValueError, StopIteration):
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_OPERATION_UNREADABLE', 'holder_pid': holder, 'lock': lock}
+        if exe != expect['node']:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_NODE_NOT_ANCHORED', 'holder_pid': holder, 'lock': lock}
+        if op is None or op[0] != expect['registry'] or op[1] not in expect['entries'] or op[2] != list(expect['args']):
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_OPERATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
+        if started > lock_mtime + 1:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_STARTED_AFTER_LOCK', 'holder_pid': holder, 'lock': lock}
     if not open_inode:
         return {'status': 'UNPROVEN', 'reason': 'HOLDER_DOES_NOT_HOLD_INODE', 'holder_pid': holder, 'lock': lock}
     try:
@@ -168,7 +210,10 @@ def held_by_ancestor(runtime_root, wrapper_path):
         again = None
     if again != first:
         return {'status': 'UNPROVEN', 'reason': 'LOCK_CHANGED_DURING_CHECK', 'lock': lock}
-    return {'status': 'HELD_BY_ANCESTOR', 'holder_pid': holder, 'inode': first[1], 'lock': lock}
+    out = {'status': 'HELD_BY_ANCESTOR', 'holder_pid': holder, 'inode': first[1], 'lock': lock}
+    if expect is not None:
+        out['operation'] = {'registry': op[0], 'entry': op[1], 'args': op[2]}
+    return out
 
 
 if __name__ == '__main__':

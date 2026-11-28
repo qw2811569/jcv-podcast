@@ -68,6 +68,16 @@
 - **`status` 真唯讀（M3）。** 不建目錄、不建 command lock，也不寫 state 或錯誤紀錄。恢復提示指向 wrapper 加控制器 entry。
 - **從已驗封包演練（M4）。** 演練工具一律取自 seal 已驗的封包。`INSTALL-MANIFEST.json` 列出來源 Git mode、archive mode、預期安裝 mode／owner。原始證據列在 `EVIDENCE-SHA256SUMS`，再由 `FINAL-SHA256SUMS` 綁定。
 
+### #199 第 2 輪退修（第 3 輪 head）
+
+- **B2 收尾掃描失敗仍會放鎖。** 子程序一啟動，wrapper 就預設保鎖；要同時收到 reaper 回報、確認 process group 已空，才放鎖。過程中只要有例外或掃描失敗，鎖都保留，exit 72。
+- **B3 解封後失敗可能留下已解封的入口。** 每個目錄在改權限之前，先寫 `LIFT_INTENT` 並排入放回清單。解封途中出錯、收到訊號、最終讀回拋錯或判定不符、終態紀錄寫不進去，都會先把權限設回去，再補寫紀錄。補封有任何一個失敗就回 `_REFENCE_INCOMPLETE`，不寫成功。若程序被直接殺掉，下一次 `rollback` 會偵測到中斷，先補封再結束為失敗；`apply` 會拒絕；`verify` 會報出來。
+- **B4 首筆寫入前授權不完整。** 控制器先用 `controller.py` 自己的程式碼驗 root 寫入的錨點（綁定 registry 與 seal），再核所有 seal artifacts，之後 `lockcheck.py` 才能執行。持鎖證明另外綁定本次操作：持有者必須是錨點指定的 node、跑同一份 registry、同一個 entry、參數與本程序完全一致，而且在建鎖之前就已啟動。
+- **M1 排空證據不完整仍報成功。** 看得見的在途程序清空後，若還有可能接觸入口、但讀不到 cwd／fd 的程序（root，或本帳號的不可傾印程序），一律回 `FENCED_DRAIN_INCOMPLETE`（exit 4），不回 `APPLIED`。
+- **M2 回退範圍綁定不足。** journal 每行帶 `operation_id`。封鎖歸屬只依本操作的 `FENCED` 紀錄判定。動第一個目錄之前，先核過整批目錄的 dev／inode 與預期權限。另一個未回退的操作若已封住同一入口，新的 `apply` 會拒絕。
+- **M3 唯讀狀態擋掉恢復提示。** `status` 在不持鎖（ABSENT）時也能判斷 `resume-unchanged` 是否可用，提示指向 wrapper 加控制器 entry；真正執行時，會在 wrapper 底下重新以 `SELF_HELD` 檢查。
+- **同環境接手。** 演練改在控制器 fixture 的同一個 home 裡進行：同一個 deploy-backups、同一份 registry 與錨點、同一把鎖、同一組 timer 單元檔。在這個環境裡依序做三批管制、r7-recover 共鎖、切到控制器、lane 接手、各種回復。切到控制器時，peer／封包門拒絕原地保留的舊入口（fail closed，沒有放寬），所以這一步記為阻點，需要 owner 決定。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. 由 owner 從正式盤點產出 registry v2（入口全集、保留入口的 argv／檔案／相依／確切操作參數、退役批次、`requires_root`／`dependency_of`、六個 timer 單元檔、`package_dir`、`python`、BASE 鎖模組 SHA）。
@@ -77,7 +87,7 @@
 5. 依批次執行 `node <package>/shared-deploy-lock/deploy-staged.mjs --registry R --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封鎖整批，再等在途程序收尾。逾時則封鎖全部保留，回報 `DRAIN_TIMEOUT`。每批之後跑 `verify`。
 6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。控制器的 entry 是 `jcv-podcast-v9r2-controller`，`status` 提示的 `resume-unchanged` 也指向這個受鎖保護的入口。
 7. 回退：`... --entry jp107-fence -- rollback --state-dir S --operation-id op-bN`，順序是第三批、第二批、第一批。動手前先證明整份 journal 是同一個 registry、同一批次，且與切換前快照一致。解封途中失敗或最終讀回失敗時，本次解開的封鎖全部放回，回 `ROLLBACK_FAILED`。
-8. 停止條件：沒有錨點、封包不符、鎖忙、相依不符、排空逾時、在途、讀回不符、程序鏈收尾無法證明（wrapper exit 72，鎖保留）。任一出現就停在原狀態，管制不解除。
+8. 停止條件：沒有錨點、封包不符、鎖忙、相依不符、排空逾時、在途、排空無法證明（exit 4）、讀回不符、程序鏈收尾無法證明（wrapper exit 72，鎖保留）、有未收尾的回退。任一出現就停在原狀態，管制不解除。
 
 ## 6. 預算建議的算法
 

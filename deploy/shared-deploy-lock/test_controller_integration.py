@@ -68,7 +68,9 @@ class ControllerUnderSharedLock(unittest.TestCase):
         self.probe = drill.write(probe_dir / 'controller.py', PROBE.format(
             package=str(self.package), root=str(self.fx.root), node=drill.NODE, marker=str(self.marker)), 0o600)
         reg = self.fx.reg
-        reg['retained'].append({'id': 'controller-probe', 'argv': [drill.PY, '-B', str(self.probe)], 'cwd': str(probe_dir),
+        # The probe takes the controller's entry id (the lock proof binds to that entry and these exact arguments).
+        reg['retained'] = [e for e in reg['retained'] if e['id'] != drill.CONTROLLER_ENTRY]
+        reg['retained'].append({'id': drill.CONTROLLER_ENTRY, 'argv': [drill.PY, '-B', str(self.probe)], 'cwd': str(probe_dir),
                                 'files': [drill.spec(self.probe)], 'dependencies': [], 'allowed_args': [[]]})
         self.fx.rewrite(reg)
         self.others = []
@@ -90,7 +92,7 @@ class ControllerUnderSharedLock(unittest.TestCase):
 
     def test_under_wrapper_anchored_self_held_and_only_own_chain_excluded(self):
         lane_pid, other_pid = self.lookalikes()
-        r = self.fx.wrapper('controller-probe')
+        r = self.fx.wrapper(drill.CONTROLLER_ENTRY)
         self.assertEqual(r['rc'], 0, r)
         out = json.loads(self.marker.read_text())
         wrapper_pid = r['status'][0]['pid']
@@ -104,12 +106,12 @@ class ControllerUnderSharedLock(unittest.TestCase):
         self.assertEqual(out['controllers'], [other_pid], 'reaper excluded, the other controller.py still counts')
         self.assertFalse(self.fx.lock.exists())
 
-    def test_without_wrapper_nothing_is_self_held_and_no_registry_no_authorization(self):
+    def test_without_wrapper_no_anchor_nothing_is_self_held_and_no_authorization(self):
         env = {k: v for k, v in self.fx.env().items() if k != 'JCV_SHARED_DEPLOY_REGISTRY'}
         p = subprocess.run([drill.PY, '-B', str(self.probe)], capture_output=True, text=True, env=env)
         self.assertEqual(p.returncode, 0, p.stderr)
         out = json.loads(self.marker.read_text())
-        self.assertEqual((out['shared'], out['lock'], out['chain']), ('ABSENT', 'ABSENT', []))
+        self.assertEqual((out['shared'], out['lock'], out['chain']), ('UNPROVEN', 'ABSENT', []))
         self.assertIn('REGISTRY_LOCATION_REQUIRED', out['anchor_error'])
 
 
