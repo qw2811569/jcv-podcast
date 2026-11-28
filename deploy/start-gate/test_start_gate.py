@@ -126,6 +126,9 @@ class Fixture(unittest.TestCase):
         self.digest = sha(data)
         wr(os.path.join(r, 'trusted', 'registry-%s.anchor' % self.digest), self.digest + '\n')
         self.originals = self.snapshot()
+        evidence(test=self.id(), step='originals-at-start', registry_sha256=self.digest,
+                 package_sha256_registered=self.reg['package']['sha256'], package_sha256_measured=self.package_measured(),
+                 originals=self.originals)
 
     def tearDown(self):
         # no work stand-in may outlive its test: release every hold, then end whatever is still running
@@ -165,9 +168,10 @@ class Fixture(unittest.TestCase):
         for tag, p, log, faults in self.bg_logs:
             evidence(test=self.id(), step='background-' + tag, pid=p.pid, exit=p.returncode, faults=faults, raw=lines(rd(log)))
         now = self.snapshot()
-        evidence(test=self.id(), step='originals-at-end', registry_sha256=self.digest,
-                 package_sha256=self.reg['package']['sha256'], originals_unchanged=now == self.originals,
-                 changed=sorted(k for k in now if now[k] != self.originals.get(k)), originals=now)
+        evidence(test=self.id(), step='originals-at-end', registry_sha256_at_start=self.digest,
+                 registry_sha256_measured=now['registry.json'], package_sha256_measured=self.package_measured(),
+                 originals_unchanged=now == self.originals, changed=sorted(k for k in now if now[k] != self.originals.get(k)),
+                 originals_at_start=self.originals, originals=now)
         for dp, dn, fn in os.walk(self.root):
             for d in dn:
                 try:
@@ -196,6 +200,9 @@ class Fixture(unittest.TestCase):
 
     def rdir(self):
         return os.path.join(self.root, 'gate', 'receipts', str(os.getuid()))
+
+    def package_measured(self):
+        return sha(rd(os.path.join(self.root, 'package.bin'), True))
 
     def snapshot(self):
         out = {}
@@ -533,15 +540,20 @@ class NormalFlow(Fixture):
             self.assert_runs(i, 'controlled-takeover-b1')
         # scheduled trigger: the timer's own ExecStart goes through the same shim and the same rule
         t1 = rd(os.path.join(self.root, 'timers', 't1.service')).split('ExecStart=')[1].split()
+        before = len(self.biz('b1-a'))
         p = subprocess.run(t1, capture_output=True, text=True)
+        new = self.biz('b1-a')[before:]
         evidence(test=self.id(), step='scheduled-b1', role='scheduler', exec=t1, exit=p.returncode, raw=lines(p.stdout),
-                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'])
+                 business_writes=len(new), business=new, registry_sha256=self.digest, package_sha256_measured=self.package_measured())
         self.assertEqual(p.returncode, 0)
+        self.assertEqual([x['ev'] for x in new], ['start', 'done'])
         t2 = rd(os.path.join(self.root, 'timers', 't2.service')).split('ExecStart=')[1].split()
+        before = len(self.biz('b2-a'))
         p = subprocess.run(t2, capture_output=True, text=True)
+        new = self.biz('b2-a')[before:]
         evidence(test=self.id(), step='scheduled-b2-denied', role='scheduler', exec=t2, exit=p.returncode, raw=lines(p.stdout),
-                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'])
-        self.assertEqual(p.returncode, g.EXIT['DENIED'])
+                 business_writes=len(new), business=new, registry_sha256=self.digest, package_sha256_measured=self.package_measured())
+        self.assertEqual((p.returncode, new), (g.EXIT['DENIED'], []))
         for b in (2, 3):
             for i in BATCHES[b]:
                 self.assert_denied(i, 'still-retired-b%d' % b, 'BATCH_NOT_CONFIRMED')
@@ -819,6 +831,7 @@ class IOFaults(Fixture):
         self.assertEqual(out['gate']['code'], code, out)
         evidence(test=self.id(), step='visible', supervisor_faults=faults, code=out['gate']['code'],
                  confirmation_bytes=os.path.getsize(conf) if os.path.exists(conf) else 0,
+                 confirmations_visible=[(x.get('attempt'), x.get('closure_hash')) for x in lines(rd(conf))] if os.path.exists(conf) else [],
                  pending=lines(rd(os.path.join(self.root, 'gate', 'pending.jsonl'))) if os.path.exists(os.path.join(self.root, 'gate', 'pending.jsonl')) else [])
         for i in BATCHES[1]:
             self.assert_denied(i, 'after-fault')
@@ -851,7 +864,12 @@ class IOFaults(Fixture):
         self.supervisor_fault({'write:confirmation': 'ENOSPC'}, 'CONFIRMATION_NOT_DURABLE', True)
 
     def test_35_confirmation_sync_eio(self):
-        self.supervisor_fault({'fsync:confirmation': 'EIO'}, 'CONFIRMATION_NOT_DURABLE', False)
+        """B6: the confirmation record's own fsync fails: it is cut back (not visible), its pending stays unresolved,
+        so even a restarted supervisor requires recover."""
+        self.supervisor_fault({'fsync:confirmation': 'EIO'}, 'CONFIRMATION_NOT_DURABLE', True)
+
+    def test_35b_confirmation_directory_sync_eio(self):
+        self.supervisor_fault({'fsync:confirmation-dir': 'EIO'}, 'CONFIRMATION_NOT_DURABLE', True)
 
     def test_36_full_readback_eio(self):
         self.supervisor_fault({'read:readback': 'EIO'}, 'READBACK_FAILED', False)
@@ -999,6 +1017,64 @@ class Round2(Fixture):
     def test_63d_supervisor_cannot_sync_the_reported_receipt(self):
         adm = self.receipt_fault(None, done_visible=True, sup_faults={'fsync:finish-receipt-dir': 'EIO'})
         self.assert_unfinished_holds(adm, 'supervisor-finish-sync-failed')
+
+    def finished_fault(self, fault):
+        adm = self.receipt_fault(None, done_visible=True, sup_faults={fault: 'EIO' if 'fsync' in fault else 'SHORT'})
+        fp = os.path.join(self.root, 'gate', 'finished.jsonl')
+        visible = lines(rd(fp)) if os.path.exists(fp) else []
+        evidence(test=self.id(), step='finished-visible', fault=fault, finished=visible,
+                 bytes=os.path.getsize(fp) if os.path.exists(fp) else 0)
+        self.assertNotIn(adm, [x['admission'] for x in visible], 'a FINISHED that failed to be durable is cut back')
+        self.assert_unfinished_holds(adm, 'finished-' + fault)
+
+    def test_63f_finished_record_sync_eio(self):
+        """B2: the supervisor's own FINISHED record fails its fsync: not visible, not counted."""
+        self.finished_fault('fsync:finished')
+
+    def test_63g_finished_record_directory_sync_eio(self):
+        self.finished_fault('fsync:finished-dir')
+
+    def test_63h_finished_record_short_write(self):
+        self.finished_fault('write:finished')
+
+    def test_63i_only_the_starting_shim_can_report_the_end(self):
+        """M2: the end is reported by the very shim process that got GO (peer pid + pidfd), and only once its work
+        chain has no living process; a report from any other process of the caller account is refused."""
+        wr(os.path.join(self.root, 'ctl', 'hold-b1-a'), '')
+        p, log = self.bg_run('b1-a')
+        while not self.biz('b1-a'):
+            time.sleep(0.05)
+        adm = self.grants()[-1]['admission']
+        out = g.ask(self.root, {'cmd': 'finish', 'admission': adm, 'receipt_sha256': '0' * 64})
+        evidence(test=self.id(), step='finish-from-other-process', status=out['status'], code=out.get('code'))
+        self.assertEqual((out['status'], out['code']), ('NOT_FINISHED', 'NOT_THE_STARTING_SHIM'))
+        wr(os.path.join(self.root, 'ctl', 'release-b1-a'), '')
+        p.wait(timeout=30)
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(lines(rd(log))[-1]['finish']['status'], 'FINISHED')
+
+    def test_63j_no_provisioned_receipt_dir_no_start(self):
+        """M2: the caller's receipt directory is provisioned, never created by the shim; without it nothing starts."""
+        os.rmdir(self.rdir())
+        rc, out, new = self.run_entry('b1-a', step='receipt-dir-missing')
+        self.assertEqual(((out.get('gate') or {}).get('code'), (out.get('gate') or {}).get('phase'), new),
+                         ('RECEIPT_DIR_NOT_PROVISIONED', 'start', []))
+        self.assertEqual(self.grants(), [])
+
+    def test_63k_late_report_after_supervisor_restart_stays_unfinished(self):
+        """M2/B2: the supervisor that pinned the shim is gone; the shim's report to the new one is refused."""
+        wr(os.path.join(self.root, 'ctl', 'hold-b1-a'), '')
+        p, log = self.bg_run('b1-a')
+        while not self.biz('b1-a'):
+            time.sleep(0.05)
+        adm = self.grants()[-1]['admission']
+        self.start_sup()
+        wr(os.path.join(self.root, 'ctl', 'release-b1-a'), '')
+        p.wait(timeout=60)
+        out = lines(rd(log))[-1]
+        evidence(test=self.id(), step='late-finish', exit=p.returncode, raw=out)
+        self.assertEqual((p.returncode, out['finish']['code']), (g.EXIT['CHAIN_UNPROVEN'], 'SHIM_NOT_PINNED_BY_THIS_SUPERVISOR'))
+        self.assert_unfinished_holds(adm, 'late-finish')
 
     def test_63e_recover_refused_while_supervisor_unreachable(self):
         """B3: without the supervisor nobody can show the work finished: recover changes nothing either."""

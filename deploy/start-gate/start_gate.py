@@ -125,11 +125,17 @@ def complete_lines(data):
     return [x for x in data.split(b'\n')[:-1] if x]
 
 
-def append_line(io, path, row, site, crash_site=None):
+def append_line(io, path, row, site, crash_site=None, rollback=False):
     """Append one JSON line: cut a torn tail, write the whole line, fsync the file, fsync the directory.  Any error
-    raises; the caller decides from what is visible afterwards."""
+    raises; the caller decides from what is visible afterwards.
+
+    rollback=True is for POSITIVE records (FINISHED, confirmation) that must never count unless this call fully
+    succeeded: on any write or sync error the file is cut back to its size before this append, so the record is not
+    visible to any reader.  The raised error carries `rolled_back` (False if the cut itself failed; callers then
+    keep the record refused in memory).  Pessimistic records (grant, pending, suspect) keep their visible line."""
     data = (json.dumps(row, ensure_ascii=False, sort_keys=True) + '\n').encode()
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    keep = None
     try:
         whole = b''
         while True:
@@ -145,13 +151,26 @@ def append_line(io, path, row, site, crash_site=None):
         if crash_site:
             io.crash_point(crash_site)
         io.fsync(fd, 'fsync:' + site)
+        dfd = os.open(os.path.dirname(path), os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            io.fsync(dfd, 'fsync:' + site + '-dir')
+        finally:
+            os.close(dfd)
+    except OSError as error:
+        error.rolled_back = False
+        if rollback and keep is not None:
+            try:
+                os.ftruncate(fd, keep)
+                error.rolled_back = os.fstat(fd).st_size == keep
+                try:
+                    os.fsync(fd)
+                except OSError:
+                    pass  # visibility is what readers decide on; the cut is already in effect
+            except OSError:
+                pass
+        raise
     finally:
         os.close(fd)
-    dfd = os.open(os.path.dirname(path), os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        io.fsync(dfd, 'fsync:' + site + '-dir')
-    finally:
-        os.close(dfd)
     return data[:-1]
 
 
@@ -304,6 +323,14 @@ def run_lock_path(root, batch):
 def receipt_dir(root, uid):
     """Receipts of one caller account live in a directory that account owns (it must open it to fsync it)."""
     return os.path.join(root, 'gate', 'receipts', str(uid))
+
+
+def rd_children(pid, tid):
+    try:
+        with open('/proc/%d/task/%s/children' % (pid, tid)) as f:
+            return [int(x) for x in f.read().split()]
+    except FileNotFoundError:
+        return []
 
 
 def exited(pidfd):
@@ -569,12 +596,15 @@ class Supervisor:
         self.open = {}        # batch -> confirmation record (this process only)
         self.pending = {}     # admission -> grant, admitted but not yet started (this process only)
         self.suspect = set()  # (operation, closure hash) whose durability could not be confirmed
+        self.not_durable = set()  # admissions / attempts whose positive record failed (kept refused even if visible)
+        self.shims = {}  # admission -> pidfd of the shim that started it (this process only)
         self.gate = os.path.join(root, 'gate')
         os.makedirs(os.path.join(self.gate, 'receipts'), exist_ok=True)
         # role layout (design §5): the supervisor runs as the owner account; caller accounts only traverse gate/ and
         # keep their receipts in gate/receipts/<uid>/, a directory they own
         os.chmod(self.gate, 0o711)
         os.chmod(os.path.join(self.gate, 'receipts'), 0o711)
+        self.uid = os.getuid()
 
     # durable gate records --------------------------------------------------
     def _records(self, name):
@@ -609,18 +639,31 @@ class Supervisor:
         the receipt it names is no longer there unchanged.  FINISHED is written only after the shim reported that its
         receipt file AND its directory entry were synced, and the supervisor synced both again itself.  A visible
         .done whose directory sync failed, or whose shim died before reporting, never counts."""
-        finished = {r['admission']: r['receipt_sha256'] for r in self._records('finished.jsonl')}
+        finished = {r['admission']: r['receipt_sha256'] for r in self._records('finished.jsonl')
+                    if r['admission'] not in self.not_durable}
         return [g for g in self._records('grants.jsonl') if g['batch'] == batch and
                 (g['admission'] not in finished or self._receipt_file(reg, g) != finished[g['admission']])]
 
     def finish(self, req, pid, uid):
-        """The shim reports a receipt it has fully written, synced, renamed and whose directory it synced."""
+        """The shim reports a receipt it has fully written, synced, renamed and whose directory it synced.
+
+        Who may report: only the very shim process that received GO from THIS supervisor (kernel peer pid equal to the
+        recorded one, and the pidfd taken at start still refers to a live process).  The work runs as the same uid but
+        is a child of the shim; it cannot take the shim's peer credentials.  The end of the chain is checked from OS
+        facts, not from the report: the shim is a child subreaper, so every still-living descendant of the work is a
+        child of the shim; the shim must have no child left.  After a supervisor restart no shim is pinned, so a late
+        report is refused and the start stays unfinished (HOLD)."""
         try:
             reg = load_registry(self.io, self.root)
             need(uid == reg['caller_uid'], 'CALLER_UID', uid=uid)
             adm = str(req.get('admission'))
             grant = next((g for g in self._records('grants.jsonl') if g['admission'] == adm), None)
             need(grant is not None, 'NOT_A_STARTED_ADMISSION')
+            shim = self.shims.get(adm)
+            need(shim is not None and grant['boot'] == self.boot, 'SHIM_NOT_PINNED_BY_THIS_SUPERVISOR')
+            need(pid == grant['pid'] and not exited(shim), 'NOT_THE_STARTING_SHIM')
+            kids = [c for t in os.listdir('/proc/%d/task' % pid) for c in rd_children(pid, t)]
+            need(not kids, 'WORK_CHAIN_STILL_RUNNING', children=kids)
             digest = self._receipt_file(reg, grant)
             need(digest is not None and digest == req.get('receipt_sha256'), 'RECEIPT_INVALID')
             d = receipt_dir(self.root, reg['caller_uid'])
@@ -631,8 +674,14 @@ class Supervisor:
                     self.io.fsync(fd, site)
                 finally:
                     os.close(fd)
-            append_line(self.io, os.path.join(self.gate, 'finished.jsonl'),
-                        {'admission': adm, 'receipt_sha256': digest, 'boot': self.boot, 'at': time.time()}, 'finished')
+            try:
+                append_line(self.io, os.path.join(self.gate, 'finished.jsonl'),
+                            {'admission': adm, 'receipt_sha256': digest, 'boot': self.boot, 'at': time.time()}, 'finished',
+                            rollback=True)
+            except OSError as error:
+                self.not_durable.add(adm)  # refused even if the cut-back failed and the line is still visible
+                raise Refused('FINISH_NOT_DURABLE', error=repr(error), rolled_back=getattr(error, 'rolled_back', False))
+            os.close(self.shims.pop(adm))
             return {'status': 'FINISHED', 'admission': adm, 'receipt_sha256': digest}
         except Refused as r:
             return {'status': 'NOT_FINISHED', 'code': r.code, 'detail': r.detail}
@@ -643,7 +692,7 @@ class Supervisor:
         """Closures that must not be confirmed before recover: marked suspect (memory or file), or with a durable
         CONFIRM_PENDING attempt (written before the sync) that no confirmation record names.  Attempts are matched by
         their own id, so an earlier confirmation of the same closure never resolves a later failed attempt."""
-        confirmed = {r.get('attempt') for r in self._records('confirmations.jsonl')}
+        confirmed = {r.get('attempt') for r in self._records('confirmations.jsonl')} - self.not_durable
         unresolved = {(r['operation_id'], r['closure_hash']) for r in self._records('pending.jsonl')
                       if r.get('attempt') not in confirmed}
         marked = {(r['operation_id'], r['closure_hash']) for r in self._records('suspect.jsonl')}
@@ -729,13 +778,25 @@ class Supervisor:
             need(pid == grant['pid'], 'ADMISSION_PEER_CHANGED')
             conf = self.open.get(grant['batch'])
             need(conf is not None and conf['confirmation'] == grant['confirmation'], 'BATCH_CLOSED_SINCE_ADMISSION')
+            reg = load_registry(self.io, self.root)
+            try:
+                rst = os.lstat(receipt_dir(self.root, reg['caller_uid']))
+            except FileNotFoundError:
+                rst = None
+            need(rst is not None and stat.S_ISDIR(rst.st_mode) and rst.st_uid == reg['caller_uid'] and not rst.st_mode & 0o022,
+                 'RECEIPT_DIR_NOT_PROVISIONED')  # without it the start could never be finished: do not start
+            shim = os.pidfd_open(pid)  # the shim itself, pinned: only this very process may report the end
             try:
                 append_line(self.io, os.path.join(self.gate, 'grants.jsonl'), grant, 'grant')
             except OSError as error:
+                os.close(shim)
                 raise Refused('GRANT_NOT_DURABLE', error=repr(error))
+            self.shims[grant['admission']] = shim
             return {'status': 'GO', 'admission': grant['admission'], 'boot': self.boot}
         except Refused as r:
             return {'status': 'DENIED', 'code': r.code, 'detail': r.detail, 'boot': self.boot}
+        except (OSError, ValueError, KeyError) as error:
+            return {'status': 'DENIED', 'code': 'CHECK_ERROR', 'detail': repr(error), 'boot': self.boot}
 
     def confirm(self, req, pid, uid):
         """Open one batch, only from evidence this process collects itself, in this order.  Any confirm request first
@@ -813,9 +874,10 @@ class Supervisor:
                       'requester': pid, 'sync': synced, 'at': time.time()}
             path = os.path.join(self.gate, 'confirmations.jsonl')
             try:
-                line = append_line(self.io, path, record, 'confirmation')
+                line = append_line(self.io, path, record, 'confirmation', rollback=True)
             except OSError as error:
-                raise Refused('CONFIRMATION_NOT_DURABLE', error=repr(error),
+                self.not_durable.add(attempt)  # its pending stays unresolved: recover first, also across restarts
+                raise Refused('CONFIRMATION_NOT_DURABLE', error=repr(error), rolled_back=getattr(error, 'rolled_back', False),
                               visible_bytes=os.path.getsize(path) if os.path.exists(path) else 0)
             need(line in read_lines(self.io, path), 'CONFIRMATION_NOT_VISIBLE')
             self.io.crash_point('slow:confirm-before-open')
@@ -855,6 +917,9 @@ class Supervisor:
         if os.path.lexists(path):
             os.unlink(path)  # the exited supervisor's socket name in the fixture gate dir (never a lock)
         reg = load_registry(self.io, self.root)
+        d = receipt_dir(self.root, reg['caller_uid'])
+        if not os.path.lexists(d) and reg['caller_uid'] == os.getuid():
+            os.mkdir(d, 0o755)  # single-account fixture only; with a separate caller account it is provisioned (§5)
         for b in sorted({e['batch'] for e in reg['entries']}):
             os.close(os.open(run_lock_path(self.root, b), os.O_RDONLY | os.O_CREAT | os.O_NOFOLLOW, 0o644))
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -887,8 +952,7 @@ class Supervisor:
 def write_receipt(io, root, grant, code):
     """Receipt: temp name, full write, fsync, rename to <admission>.done, fsync the directory.  Any failure raises
     before the supervisor is told, so it never records FINISHED for it.  Returns the receipt's SHA-256."""
-    d = receipt_dir(root, os.getuid())
-    os.makedirs(d, mode=0o755, exist_ok=True)
+    d = receipt_dir(root, os.getuid())  # provisioned for this caller account (design §5); never created here
     tmp = os.path.join(d, '.%s.tmp' % grant['admission'])
     data = json.dumps({'admission': grant['admission'], 'boot': grant['boot'], 'entry': grant['entry'],
                        'batch': grant['batch'], 'exit': code, 'chain': 'ECHILD'}, sort_keys=True).encode() + b'\n'
