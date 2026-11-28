@@ -1118,7 +1118,7 @@ def main(argv=None, *, backend=None):
         # registry and this seal, and the common production lock held by the sealed deploy-staged.mjs ancestor;
         # refused before any directory, lock file or state is written.
         b.authorize()
-        proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR','SHARED_DEPLOY_LOCK_NOT_HELD '+proof['status'])
+        proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR',' '.join(['SHARED_DEPLOY_LOCK_NOT_HELD',proof['status'],*([proof['reason']] if proof.get('reason') else [])]))
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:

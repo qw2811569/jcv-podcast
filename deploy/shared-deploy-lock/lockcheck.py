@@ -223,7 +223,9 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
         # root-owned, non-writable install (no non-root swap possible) and its inode
         # has not changed since before the holder started (ctime <= start).
         try:
-            sealed_ok = root_owned_chain(wrapper_path) and os.lstat(wrapper_path).st_ctime <= started
+            # started comes from btime (whole seconds) + ticks, so it can read up to 1 s early: same 1 s
+            # tolerance as production-lock.mjs's lstart check.  The root-owned chain is the primary guard.
+            sealed_ok = root_owned_chain(wrapper_path) and os.lstat(wrapper_path).st_ctime <= started + 1
         except OSError:
             sealed_ok = False
         if not sealed_ok:
