@@ -47,6 +47,7 @@ Commands (plan section 2):
 * `verify` is read only.
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -239,8 +240,30 @@ def inflight(entry, exclude=frozenset()):
     return hits, uncovered
 
 
+def _complete_lines(data):
+    """Only newline-terminated lines exist: a torn trailing fragment (a write that did not finish) is not a line.
+    Writer and every reader use this same rule."""
+    parts = data.split(b'\n')
+    return [line for line in parts[:-1] if line]
+
+
 class Journal:
-    """Append-only operation journal outside every entry; durable per line."""
+    """Append-only operation journal outside every entry.
+
+    Persistence and recovery contract (JP-107 r8):
+    * A line exists for every reader iff it is newline-terminated in the file (a torn tail is ignored).
+    * An operation is closed iff its closing line is followed by a COMMIT line naming that line's hash.  The
+      COMMIT is always the last thing written for a closure.
+    * The process decides from what is visible, never from whether a write call raised: after a failed append it
+      re-reads the journal.  A closing line that failed is never committed (NOT_CLOSED).  A COMMIT that raised but
+      is visible counts as CLOSED (durability unconfirmed); a COMMIT that is not visible is NOT_CLOSED.  So the
+      command's result and replay always agree on what is visible now.
+    * Durability loss can only drop trailing lines (a crash after a failed sync).  Dropping the COMMIT turns a
+      closed operation back into an open one -- the side that keeps start control -- and recover is idempotent.
+      A journal whose middle is lost is unreadable and every command refuses (fail closed, owner inspects).
+    * The closure itself runs with SIGTERM/SIGINT/SIGHUP blocked; a signal arriving then is delivered only after
+      the decision, with the original disposition, so it can never send a closed operation down a put-back path.
+    """
 
     def __init__(self, state_dir, operation_id, create):
         need(operation_id.replace('-', '').isalnum(), 'OPERATION_ID')
@@ -250,19 +273,37 @@ class Journal:
             os.mkdir(self.dir, 0o700)  # exclusive: an operation id is used once
         self.path = os.path.join(self.dir, 'journal.jsonl')
 
-    def last_hash(self):
+    def _lines(self):
         if not os.path.exists(self.path):
-            return ''
+            return []
         with open(self.path, 'rb') as f:
-            lines = [line for line in f.read().split(b'\n') if line]
+            return _complete_lines(f.read())
+
+    def last_hash(self):
+        lines = self._lines()
         return hashlib.sha256(lines[-1]).hexdigest() if lines else ''
 
     def append(self, **row):
         row = {'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'mono_ns': time.monotonic_ns(), 'prev': self.last_hash(),
                'operation_id': self.op, **row}
-        fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        data = (json.dumps(row, ensure_ascii=False) + '\n').encode()
+        # A torn tail from an earlier failed write is cut first so this line starts on a line boundary.
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
-            data = (json.dumps(row, ensure_ascii=False) + '\n').encode()
+            size = os.fstat(fd).st_size
+            if size:
+                os.lseek(fd, 0, os.SEEK_SET)
+                whole = b''
+                while True:
+                    chunk = os.read(fd, 1 << 20)
+                    if not chunk:
+                        break
+                    whole += chunk
+                keep = whole.rfind(b'\n') + 1
+                if keep != len(whole):
+                    os.ftruncate(fd, keep)
+                size = keep
+            os.lseek(fd, size, os.SEEK_SET)
             need(os.write(fd, data) == len(data), 'JOURNAL_SHORT_WRITE')
             os.fsync(fd)
         finally:
@@ -279,10 +320,8 @@ class Journal:
         previous line); a broken or reordered journal refuses."""
         st = os.lstat(self.path)
         need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and stat.S_IMODE(st.st_mode) == 0o600, 'JOURNAL_IDENTITY')
-        with open(self.path, 'rb') as f:
-            lines = [line for line in f.read().split(b'\n') if line]
         rows, prev = [], ''
-        for line in lines:
+        for line in self._lines():
             row = json.loads(line)
             need(row.get('prev') == prev, 'JOURNAL_CHAIN_BROKEN')
             need(row.get('operation_id') == self.op, 'JOURNAL_OPERATION_MISMATCH')
@@ -291,27 +330,38 @@ class Journal:
             rows.append(row)
         return rows
 
-    def append_terminal(self, **row):
-        """A closing line counts only once it is durable: the line is appended and synced, then a COMMIT line
-        naming its hash is appended and synced.  Replay ignores a closing line without that COMMIT, so a line
-        that became visible while its sync failed can never be taken as closed.  Raises like append():
-        'terminal' failed means not closed; 'commit' failed means the outcome may or may not count."""
+    def close(self, **row):
+        """Close the operation: closing line, then COMMIT naming it.  Returns CLOSED, CLOSED_UNCONFIRMED (COMMIT
+        visible although its sync raised) or NOT_CLOSED (no visible COMMIT).  Decided from what is visible."""
         try:
             written = self.append(**row)
-        except Exception as error:
-            raise TerminalNotDurable('terminal', error)
-        line = (json.dumps(written, ensure_ascii=False)).encode()
+        except Exception:  # noqa: BLE001 - a closing line that failed is never committed
+            return 'NOT_CLOSED'
+        terminal = hashlib.sha256(json.dumps(written, ensure_ascii=False).encode()).hexdigest()
         try:
-            self.append(event='COMMIT', of=hashlib.sha256(line).hexdigest(), commits=row.get('event'))
-        except Exception as error:
-            raise TerminalNotDurable('commit', error)
-        return written
+            self.append(event='COMMIT', of=terminal, commits=row.get('event'))
+            return 'CLOSED'
+        except Exception:  # noqa: BLE001 - decide from what is visible
+            pass
+        try:
+            rows = self.rows()
+        except Exception:  # noqa: BLE001 - unreadable: every command refuses; nothing is closed
+            return 'NOT_CLOSED'
+        if any(r['event'] == 'COMMIT' and r.get('of') == terminal for r in rows):
+            return 'CLOSED_UNCONFIRMED'
+        return 'NOT_CLOSED'
 
 
-class TerminalNotDurable(Exception):
-    def __init__(self, stage, error):
-        super().__init__(f'{stage}: {error!r}')
-        self.stage = stage
+@contextlib.contextmanager
+def signals_deferred():
+    """Block SIGTERM/SIGINT/SIGHUP for the closure; afterwards restore the original dispositions, then unblock, so a
+    signal that arrived meanwhile is handled only after the decision is visible in the journal."""
+    sigs = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP}
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, sigs)
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
 
 
 OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_UNCONTAINED')
@@ -625,17 +675,19 @@ def cmd_recover(reg, args):
     except Exception as error:  # noqa: BLE001
         readback = {'ok': False, 'error': repr(error)}
     ok = complete and readback['ok']
-    journal = 'DURABLE'
-    try:
-        # Only a complete put-back with a passing readback closes the operation, and only once durable.
-        if ok:
-            j.append_terminal(event='RECOVERED', refenced=back, readback_ok=True)
-        else:
+    journal = None
+    if ok:
+        # Only a complete put-back with a passing readback may close; closed only with a visible COMMIT.
+        with signals_deferred():
+            journal = j.close(event='RECOVERED', refenced=back, readback_ok=True)
+        ok = journal != 'NOT_CLOSED'
+    else:
+        try:
             j.append(event='RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
-    except Exception:  # noqa: BLE001 - not durably closed: stays open (fences are back either way)
-        ok, journal = False, 'NOT_DURABLE'
-    status = 'RECOVERED_FENCES_KEPT' if ok else ('RECOVER_JOURNAL_NOT_DURABLE' if complete and readback['ok'] else
-                                                 'RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED')
+        except Exception:  # noqa: BLE001 - stays open either way
+            journal = 'UNCONTAINED_LINE_NOT_WRITTEN'
+    status = ('RECOVERED_FENCES_KEPT' if ok else 'RECOVER_NOT_CLOSED' if complete and readback['ok'] else
+              'RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED')
     return {'status': status, 'journal': journal, 'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
 
 
@@ -694,26 +746,18 @@ def cmd_unfence(reg, args):
         readback = verify_all(reg, others | (owned_ids - set(lifting)))
         if not readback['ok']:
             failure = {'stage': 'READBACK'}
-        else:
-            stage = 'FINALIZE'
-            j.append_terminal(event='UNFENCED', restored=lifting)
-    except TerminalNotDurable as error:
-        if error.stage == 'terminal':
-            # the UNFENCED line may be visible but is not durable and has no COMMIT: not closed -> put back
-            failure = {'stage': 'FINALIZE', 'error': str(error)}
-        else:
-            # UNFENCED is durable; only its COMMIT may be missing.  The lift is complete and read back, so nothing
-            # is put back; without a visible COMMIT the operation stays open until recover.
-            for s_, h in old.items():
-                signal.signal(s_, h)
-            return {'status': 'UNFENCED_COMMIT_NOT_DURABLE', 'restored': lifting, 'readback': readback, 'error': str(error)}
     except (Exception, Interrupted) as error:  # noqa: BLE001 - any failure puts the fences back
         failure = {'stage': stage, 'error': getattr(error, 'code', None) or repr(error)}
     finally:
         for s_, h in old.items():
             signal.signal(s_, h)
     if failure is None:
-        return {'status': 'UNFENCED', 'restored': lifting, 'readback': readback}
+        # Closure: decided from what is visible (Journal.close), with signals deferred past the decision.
+        with signals_deferred():
+            outcome = j.close(event='UNFENCED', restored=lifting)
+        if outcome != 'NOT_CLOSED':
+            return {'status': 'UNFENCED', 'journal': outcome, 'restored': lifting, 'readback': readback}
+        failure = {'stage': 'FINALIZE', 'error': 'UNFENCED_NOT_COMMITTED'}
     back = refence(j, lifting, intents)
     complete = all(x['status'] == 'REFENCED' for x in back)
     # Closing needs the whole registered world back as it was before this unfence: every lifted fence put back
@@ -726,16 +770,19 @@ def cmd_unfence(reg, args):
             after = {'ok': False, 'error': repr(error)}
     closed = complete and after is not None and after['ok']
     reason = failure['stage'] + '_FAILED' + ('_REFENCED' if complete else '_REFENCE_INCOMPLETE') + ('' if closed or not complete else '_READBACK_AFTER_REFENCE_FAILED')
-    try:
-        # Not closed: the operation stays open; apply refuses, verify fails, recover retries.  Closed only durably.
-        if closed:
-            j.append_terminal(event='UNFENCE_FAILED', reason=reason, failure=failure, refenced=back, readback_after_refence_ok=True)
-        else:
+    # Not closed: the operation stays open; apply refuses, verify fails, recover retries.
+    if closed:
+        with signals_deferred():
+            outcome = j.close(event='UNFENCE_FAILED', reason=reason, failure=failure, refenced=back, readback_after_refence_ok=True)
+        if outcome == 'NOT_CLOSED':
+            closed = False
+            reason += '_JOURNAL_NOT_COMMITTED'
+    else:
+        try:
             j.append(event='UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back,
                      readback_after_refence_ok=None if after is None else after['ok'])
-    except Exception:  # noqa: BLE001
-        reason += '_JOURNAL_NOT_DURABLE'
-        closed = False
+        except Exception:  # noqa: BLE001 - stays open either way
+            reason += '_JOURNAL_NOT_WRITTEN'
     return {'status': 'UNFENCE_FAILED' if closed else 'UNFENCE_UNCONTAINED', 'reason': reason, 'failure': failure,
             'refenced': back, 'readback': readback, 'readback_after_refence': after}
 

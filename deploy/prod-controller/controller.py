@@ -311,6 +311,13 @@ def anchor_approves(registry_sha,seal_sha):
     need(data.get('controller_seal_sha256')==seal_sha,'ANCHOR_SEAL_MISMATCH')
     return data
 
+def js_safe_integer(v):
+    """Number.isSafeInteger() of the value JSON.parse would give the wrapper: bool is not a number; an integral
+    float (1000.0) is; only |v| <= 2**53-1 is safe (JSON.parse turns larger integers into unsafe floats)."""
+    if isinstance(v,bool) or not isinstance(v,(int,float)):return False
+    if isinstance(v,float) and not v.is_integer():return False
+    return abs(v)<=2**53-1
+
 def root_owned_chain(path):
     cur=P('/')
     parts=P(os.path.realpath(path)).parts[1:]
@@ -960,7 +967,7 @@ class Controller:
         absok=lambda v:isinstance(v,str) and P(v).is_absolute()
         required={'schema':reg.get('schema')=='jp107-shared-deploy-lock-registry/v2','runtime_root':absok(reg.get('runtime_root')),
                   'package_dir':absok(reg.get('package_dir')),'python':absok(reg.get('python')),'node':absok(reg.get('node')),
-                  'node_sha256':hexok(reg.get('node_sha256')),'lock_owner_uid':type(reg.get('lock_owner_uid')) is int,
+                  'node_sha256':hexok(reg.get('node_sha256')),'lock_owner_uid':js_safe_integer(reg.get('lock_owner_uid')),
                   'production_lock_module_sha256':hexok(reg.get('production_lock_module_sha256')),'retained':isinstance(reg.get('retained'),list)}
         missing=sorted(k for k,ok in required.items() if not ok)
         if missing:return None,'REGISTRY_INCOMPLETE_FOR_WRAPPER '+','.join(missing)

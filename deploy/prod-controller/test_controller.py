@@ -1412,6 +1412,16 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(incomplete['allowed'],False);self.assertIn('REGISTRY_INCOMPLETE_FOR_WRAPPER node_sha256',incomplete['reason'])
         r0=run(argv=[told['argv'][0],told['argv'][1],'--registry',str(reg4),'--entry',c.CONTROLLER_ENTRY,'--',*told['argv'][7:]])
         self.assertEqual((r0['wrapper_rc'],r0['status'][0].get('code')),(65,'REGISTRY_NODE_SHA256'),'the wrapper indeed refuses it')
+        # lock_owner_uid beyond JavaScript's safe integers (Number.isSafeInteger false in the wrapper): same verdict.
+        huge=json.loads(registry.read_bytes());huge['lock_owner_uid']=2**53+1
+        data=json.dumps(huge,sort_keys=True).encode();reg5=b.home/'registry-huge-uid.json';reg5.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        big=cli(b,'status','--arg',reg5)['resume_unchanged']
+        self.assertEqual(big['allowed'],False);self.assertIn('REGISTRY_INCOMPLETE_FOR_WRAPPER lock_owner_uid',big['reason'])
+        r5=run(argv=[told['argv'][0],told['argv'][1],'--registry',str(reg5),'--entry',c.CONTROLLER_ENTRY,'--',*told['argv'][7:]])
+        self.assertEqual((r5['wrapper_rc'],r5['status'][0].get('code')),(65,'REGISTRY_OWNER'),'the wrapper indeed refuses it')
+        for v,ok in ((1000,True),(1000.0,True),(True,False),(1000.5,False),(2**53-1,True),(2**53,False),('1000',False)):
+            self.assertEqual(c.js_safe_integer(v),ok,v)
         self.assertEqual(told['argv'][1],str(P(os.path.realpath(c.HERE))/'shared-deploy-lock/deploy-staged.mjs'))
         r=run(argv=told['argv'])
         self.assertEqual((r['wrapper_rc'],r['out'][0]['result']['status']),(0,'RESUMED_UNCHANGED'),r['stderr_tail'])

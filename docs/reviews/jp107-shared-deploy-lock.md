@@ -128,6 +128,29 @@
 - **唯讀提示套用 wrapper 載入 registry 的全部必填條件。** 必填欄位包括：schema v2、`runtime_root`、`package_dir`、`python`、`node`、`node_sha256`、`lock_owner_uid`、`production_lock_module_sha256`、`retained`。缺任一項，就回 `allowed: false`（`REGISTRY_INCOMPLETE_FOR_WRAPPER …`）。`test_78` 另外錨定一份缺 `node_sha256` 的 registry：提示不放行，直接執行 wrapper 也確實在取鎖前回 `REGISTRY_NODE_SHA256`。
 - **保留不變**：root 安裝前提與實體路徑檢查。**仍是缺口**：wrapper 實際執行內容的獨立證明、SAT 的可信來源。兩者都沒有改信任邊界，也沒有新增特權入口。
 
+### #199 第 7 輪退修（第 8 輪 head）：持久化與恢復契約
+
+這輪不再疊加「先寫後同步」的標記，改把契約講清楚，寫在 `fence.Journal` 的 docstring：
+
+1. **什麼算一行**：只有以換行結尾的內容才算一行。寫到一半的殘尾不算；下一次寫入前會先把殘尾截掉。
+2. **什麼算結案**：結案行後面要接著一行 `COMMIT`，`COMMIT` 內記有結案行的雜湊。`COMMIT` 一定是結案時最後寫下的一行。
+3. **依可見內容判斷**：程序看的是寫入後實際讀得到什麼，而不是寫入有沒有拋例外。
+   - 結案行本身寫失敗：一律不補 `COMMIT`，判定為 `NOT_CLOSED`。
+   - `COMMIT` 拋了例外、但讀得到：判定為 `CLOSED_UNCONFIRMED`，視同結案，不走補封。
+   - `COMMIT` 讀不到：判定為 `NOT_CLOSED`。
+   - 所以命令回報的結果，與重播看到的狀態，永遠一致。
+4. **同步失敗後當機**：只可能丟掉尾端幾行。丟掉的若是 `COMMIT`，操作會從「已結案」退回「開啟」，也就是保留啟動管制的那一邊；`recover` 可重複執行。若連中段都丟了，journal 就讀不出來，所有命令一律拒絕（fail closed，交由 owner 檢查）。
+5. **結案期間的訊號**：結案過程中暫擋 SIGTERM／SIGINT／SIGHUP。期間收到的訊號，等判定寫進 journal 之後，才依原本的處置方式送達；因此不會把已結案的操作導進補封分支。
+
+**演練（合成 fixture、良性儲存故障）**
+
+- `COMMIT` 可見但同步失敗：`unfence` 回 `UNFENCED`／`CLOSED_UNCONFIRMED`，沒有補封，`verify` 判定已結案；`recover` 同理。
+- `COMMIT` 寫入後立刻收到 SIGTERM：訊號延到判定之後才送達，程序以 143 結束；結案結果成立，沒有補封。
+- `COMMIT` 寫到一半：殘尾不算一行，操作未結案，封鎖補回；之後以 `UNFENCE_FAILED` 加 `COMMIT` 正常結案。
+- 沿用的情境：`UNFENCED` 未同步、`COMMIT` 寫不進去，兩者都維持開啟，直到 `recover`。
+
+**唯讀提示的 `lock_owner_uid`**：檢查規則與 wrapper 的 `Number.isSafeInteger` 一致。bool 不算；整數值的浮點數（例如 `1000.0`）算；只接受 |v| ≤ 2^53−1。`test_78` 補驗：`2**53+1` 時提示不放行，wrapper 也在取鎖前回 `REGISTRY_OWNER`。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。
