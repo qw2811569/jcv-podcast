@@ -149,3 +149,11 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 | M 時間檢查通過後，`phase('DRAINING')` 的狀態檔與目錄 `fsync` 仍可能吃掉期限或回退預留才送 stop | `quiesce()` 在 `DRAINING` 落盤後、送出 stop 前，只看時鐘再判一次 `quiesce_by` 與回退預留。過了就把停表意圖以落盤方式撤回 `BACKED_UP`（移除 `drain_started`、記 `quiesce_withdrawn`），不送 stop；session 依 `drain_started` 判斷不進回退，與落盤前被拒相同 | `test_72`：落盤耗時跨過期限或吃掉預留，都回 `BACKED_UP`、沒 stop、timer 全在、`status` 可讀、CAS 仍過；預算內的正常路徑照常 `DEPLOYED_VERIFIED` |
 
 復原契約不變：`DRAINING` 仍在 stop 之前落盤（中途當掉時狀態不會落後於 timer）；其他階段、`resume-unchanged` 資格與回退流程未改。
+
+## 12. 第 5 輪窄修（#196 `55255cce`，1 major）
+
+| 審查項 | 修正 | 驗證 |
+|---|---|---|
+| M 停表意圖落盤失敗或停表前中斷，可能被當成已停表、由自動回退送 stop | 意圖與事實分開：`DRAINING`＋`stop_intent` 只是意圖；`stop_sent` 只在 stop 呼叫返回且 timer 讀回 inactive 後記錄。`DRAINING` 寫入失敗（寫不進或 fsync 失敗）或落盤後時間不足 → 不送 stop，盡力撤回 `BACKED_UP` 並留 `quiesce_withdrawn`。session 只在 `stop_sent` 時自動回退；有意圖無確認（寫入後一切再寫都失敗、程序中斷、stop 呼叫失敗）保留 `DRAINING` 並由 `status`／session 回報 `stop_unconfirmed`，不自動回退、不誤記成功 | `test_73`：寫入失敗與 fsync 失敗都回 `BACKED_UP`、沒 stop、timer 全在；落盤後所有寫入失敗、程序在 stop 前中斷、stop 呼叫失敗都留可辨識的 `stop_unconfirmed`、沒有自動回退；真正停表後 verify 失敗仍在同一 session 回退成 `ROLLED_BACK` |
+
+真正停表後的復原契約（rollback／restore／resume-unchanged 條件）不變；人工 rollback 仍依原規則由 owner 決定。

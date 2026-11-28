@@ -688,17 +688,26 @@ class Controller:
         need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');self.cas()
         # JP-105 r2: deadline, rollback reserve, ticks, jobs and idle again after the CAS hashing, right before the stop.
         if gate:self.s['quiesce_gate']=gate()
-        self.s['drain_started']=time.time();self.phase('DRAINING')
-        # JP-105 r4: DRAINING is made durable (fsync) before any stop, so the clock is judged once more after that write.
-        # Too late: nothing was stopped, so the intent is withdrawn durably back to BACKED_UP (with the evidence) and the
-        # caller stops without a rollback, exactly like a refusal before the write.
+        # JP-105 r5: DRAINING with stop_intent is only the intent; stop_sent is recorded after the stop call returned and the
+        # timers read back inactive. Only stop_sent means "timers really stopped" (the session's automatic rollback needs it).
+        def withdraw(e):
+            # Nothing was stopped: take the intent back to BACKED_UP, best effort; if even that write fails the disk keeps
+            # DRAINING + stop_intent without stop_sent, which status reports as stop_unconfirmed and nothing acts on.
+            self.s.pop('drain_started',None);self.s.pop('stop_intent',None)
+            self.s['quiesce_withdrawn']={'reason':str(e),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+            self.s['status']='BACKED_UP'
+            try:self.save()
+            except Exception as e2:self.s['quiesce_withdrawn']['write_error']=str(e2)
+        self.s['drain_started']=time.time();self.s['stop_intent']=True;self.s.pop('stop_sent',None)
+        try:self.phase('DRAINING')
+        except Exception as e:withdraw(e);raise  # the intent write failed or was not confirmed: never stop on it
+        # JP-105 r4: DRAINING is durable before any stop, so the clock is judged once more after that write.
         if clock_gate:
             try:self.s['quiesce_clock_after_write']=clock_gate()
-            except RuntimeError as e:
-                self.s.pop('drain_started',None);self.s['quiesce_withdrawn']={'reason':str(e),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-                self.phase('BACKED_UP');raise
+            except RuntimeError as e:withdraw(e);raise
         if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
-        self.stopped();return self.public()
+        self.stopped();self.s['stop_sent']=True;self.save()
+        return self.public()
     def observe(self):
         need(self.s['status'] in ('DRAINING','ROLLBACK_DRAINING'),'PHASE_OBSERVE');self.stopped();obs=self.observation();self.s['observation']=obs
         if obs['idle']:self.phase('ROLLBACK_READY' if self.s['status']=='ROLLBACK_DRAINING' else 'DRAINED')
@@ -828,6 +837,7 @@ class Controller:
     def status(self):
         self.recovery=True
         result=self.public();result['install_started']=self.s['install_started']
+        if self.s['status']=='DRAINING' and self.s.get('stop_intent') and not self.s.get('stop_sent'):result['stop_unconfirmed']=True
         try:
             with self.advisory():proof=self.unchanged()
             result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
@@ -950,7 +960,10 @@ class Controller:
             step='resume';before('resume_by','RESUME');run('resume',self.resume)
         except Exception as e:
             self.record_error(step,e,began,label='session:'+str(step))
-            if not self.s.get('drain_started'):return {**self.public(),'steps':steps}  # no timer touched: stop here
+            # JP-105 r5: automatic rollback only after this process stopped the timers and read them back (stop_sent).
+            # Intent without confirmation (write failed, stop call failed) is left as is for the owner: no rollback can
+            # spend the stop budget on its behalf.
+            if not self.s.get('stop_sent'):return {**self.public(),'steps':steps,**({'stop_unconfirmed':True} if self.s.get('stop_intent') else {})}
             try:
                 run('rollback',self.rollback)
                 while self.s['status']=='ROLLBACK_DRAINING' and self.seconds_to(gates['window_end'])>0:self.b.sleep(2);run('observe',self.observe)

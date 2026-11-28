@@ -1158,6 +1158,66 @@ class Scenarios(unittest.TestCase):
         # unchanged normal path: a write within budget still stops and deploys
         b=Fixture('jp105r4-fsync-ok');self.nine(b);r=self.session(b)
         self.assertEqual(r['status'],'DEPLOYED_VERIFIED');self.assertIn('seconds_to_window_end',controller(b).s['quiesce_clock_after_write'])
+    # JP-105 r5
+    def test_73_stop_intent_write_failure_or_interruption_never_counts_as_stopped(self):
+        class Killed(BaseException):pass  # stands in for the process dying at that point: nothing after it runs
+        no_stop=lambda b:self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+        on_disk=lambda b:c.load(b.backup/'state.json')
+        real_phase=c.Controller.phase;real_save=c.Controller.save
+        # (1) the DRAINING write fails before it lands, or lands and its fsync then fails, after eating the budget
+        for name,lands in [('write-fails',False),('fsync-fails',True)]:
+            with self.subTest(case=name):
+                b=Fixture('jp105r5-'+name)
+                def phase(obj,ph,b=b,lands=lands):
+                    if ph=='DRAINING':
+                        b.clock0-=700
+                        if lands:real_phase(obj,ph)
+                        raise OSError(5,'Input/output error')
+                    return real_phase(obj,ph)
+                with patch.object(c.Controller,'phase',phase):r=self.session(b,expected=2)
+                no_stop(b);self.assertEqual((r['status'],r['steps'][-1]['step']),('BACKED_UP','backup'));self.assertNotIn('stop_unconfirmed',r)
+                st=on_disk(b);self.assertEqual(st['status'],'BACKED_UP');self.assertNotIn('drain_started',st);self.assertNotIn('stop_intent',st)
+                self.assertIn('Input/output error',st['quiesce_withdrawn']['reason']);self.assertEqual([x['action'] for x in st['error_history']],['session:quiesce'])
+                self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in st['active_timers']))
+        # (2) DRAINING lands, then every later write fails too: the disk keeps the intent, flagged, and nothing acts on it
+        b=Fixture('jp105r5-all-writes-fail');broken=[]
+        def phase(obj,ph):
+            out=real_phase(obj,ph)
+            if ph=='DRAINING':broken.append(1);raise OSError(28,'No space left on device')
+            return out
+        def save(obj):
+            if broken:raise OSError(28,'No space left on device')
+            return real_save(obj)
+        with patch.object(c.Controller,'phase',phase),patch.object(c.Controller,'save',save):cli(b,'session','--arg',self.receipt(b),*self.gates(b),expected=2)
+        no_stop(b);st=on_disk(b);self.assertEqual((st['status'],st.get('stop_intent'),st.get('stop_sent')),('DRAINING',True,None))
+        told=cli(b,'status');self.assertEqual((told['status'],told.get('stop_unconfirmed')),('DRAINING',True))
+        # (3) the process dies after DRAINING is durable, before the stop: same identifiable state, nothing sent
+        b=Fixture('jp105r5-killed-before-stop')
+        def die(obj,ph):
+            out=real_phase(obj,ph)
+            if ph=='DRAINING':raise Killed()
+            return out
+        with patch.object(c.Controller,'phase',die),self.assertRaises(Killed):cli(b,'session','--arg',self.receipt(b),*self.gates(b))
+        no_stop(b);told=cli(b,'status');self.assertEqual((told['status'],told.get('stop_unconfirmed')),('DRAINING',True))
+        # (4) the stop call itself fails (sent or not unknown): no automatic rollback, flagged for the owner
+        b=Fixture('jp105r5-stop-call-fails');real_ctl=b.ctl
+        def ctl(*args):
+            if args[0]=='stop':raise RuntimeError('COMMAND_FAILED systemctl exit=1')
+            return real_ctl(*args)
+        b.ctl=ctl;r=self.session(b,expected=2)
+        self.assertEqual((r['status'],r.get('stop_unconfirmed'),[x['step'] for x in r['steps']]),('DRAINING',True,['backup']))
+        st=on_disk(b);self.assertNotIn('stop_sent',st);self.assertNotIn('rollback',[x['action'] for x in st['error_history']])
+        self.assertEqual(cli(b,'status').get('stop_unconfirmed'),True)
+        # (5) the real-stop contract is unchanged: stop_sent recorded, a later failure still rolls back in the same session
+        b=Fixture('jp105r5-real-stop');self.nine(b);calls=[];real_verify=b.verify
+        def flaky(expected):
+            calls.append(1)
+            if len(calls)==1:raise RuntimeError('SYNTHETIC_VERIFY_FAILURE')
+            return real_verify(expected)
+        b.verify=flaky;r=self.session(b,expected=2)
+        self.assertEqual((r['status'],r['steps'][-1]['step']),('ROLLED_BACK','rollback'));self.assertTrue(controller(b).s['stop_sent'])
+    def receipt(self,b):
+        pre=cli(b,'preflight');p=b.home/('pre-'+str(time.time_ns())+'.json');p.write_bytes(c.raw_json(pre));return p
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
