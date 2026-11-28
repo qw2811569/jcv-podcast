@@ -105,6 +105,9 @@ jobs:
       - name: JP-106 legacy deploy-entry exclusion design (fixture only)
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
+      - name: JP-108 interruption-safe start gate (synthetic fixture only)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 deploy/start-gate/test_start_gate.py
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
