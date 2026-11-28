@@ -87,6 +87,7 @@ class Fixture(unittest.TestCase):
         self.root = os.path.realpath(tempfile.mkdtemp(prefix='j108-', dir=base))
         self.sup = None
         self.bg = []
+        self.bg_logs = []
         r = self.root
         for d in ('trusted', 'runtime/podcast/data', 'legacy', 'sat', 'preserved', 'timers', 'biz', 'ctl', 'state', 'logs'):
             os.makedirs(os.path.join(r, d))
@@ -148,15 +149,25 @@ class Fixture(unittest.TestCase):
         self.stop_sup()
         gp = os.path.join(self.root, 'gate', 'grants.jsonl')
         grants = lines(rd(gp)) if os.path.exists(gp) else []
-        rdir = os.path.join(self.root, 'gate', 'receipts')
+        rdir = self.rdir()
+        fp = os.path.join(self.root, 'gate', 'finished.jsonl')
+        finished = {r['admission']: r for r in lines(rd(fp))} if os.path.exists(fp) else {}
         mapping = []
         for gr in grants:
             rp = os.path.join(rdir, gr['admission'] + '.done')
             rec = lines(rd(rp)) if os.path.exists(rp) else []
             mapping.append({'admission': gr['admission'], 'boot': gr['boot'], 'entry': gr['entry'], 'batch': gr['batch'],
-                            'confirmation': gr['confirmation'], 'receipt': rec[0] if rec else None})
+                            'pid': gr['pid'], 'confirmation': gr['confirmation'], 'receipt': rec[0] if rec else None,
+                            'receipt_sha256': sha(rd(rp, True)) if os.path.exists(rp) else None,
+                            'finished': finished.get(gr['admission'])})
         evidence(test=self.id(), step='admissions-vs-receipts', grants=len(grants), mapping=mapping,
                  temp_receipts=sorted(x for x in os.listdir(rdir) if x.endswith('.tmp')) if os.path.isdir(rdir) else [])
+        for tag, p, log, faults in self.bg_logs:
+            evidence(test=self.id(), step='background-' + tag, pid=p.pid, exit=p.returncode, faults=faults, raw=lines(rd(log)))
+        now = self.snapshot()
+        evidence(test=self.id(), step='originals-at-end', registry_sha256=self.digest,
+                 package_sha256=self.reg['package']['sha256'], originals_unchanged=now == self.originals,
+                 changed=sorted(k for k in now if now[k] != self.originals.get(k)), originals=now)
         for dp, dn, fn in os.walk(self.root):
             for d in dn:
                 try:
@@ -166,6 +177,26 @@ class Fixture(unittest.TestCase):
         subprocess.run(['rm', '-rf', self.root])
 
     # ------------------------------------------------------------- helpers
+    def bg_proc(self, argv, tag, faults=None):
+        """Background process whose stdout is kept in the fixture; tearDown writes its raw lines as evidence."""
+        env = dict(os.environ)
+        env.pop('JP108_FIXTURE_FAULTS', None)
+        if faults:
+            env['JP108_FIXTURE_FAULTS'] = json.dumps(faults)
+        log = os.path.join(self.root, 'logs', '%s-%d.log' % (tag, time.monotonic_ns()))
+        f = open(log, 'w')
+        p = subprocess.Popen(argv, stdout=f, env=env)
+        f.close()
+        self.bg.append(p)
+        self.bg_logs.append((tag, p, log, faults))
+        return p, log
+
+    def bg_run(self, ident, faults=None):
+        return self.bg_proc([PY, '-B', GATE, 'run', '--root', self.root, '--entry', ident, '--', '--tick'], 'run-' + ident, faults)
+
+    def rdir(self):
+        return os.path.join(self.root, 'gate', 'receipts', str(os.getuid()))
+
     def snapshot(self):
         out = {}
         for k in ('sat', 'preserved', 'timers'):
@@ -246,7 +277,8 @@ class Fixture(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertEqual([x['ev'] for x in new], ['start', 'done'])
         self.assertEqual(new[0]['admission'], out['admission'])
-        self.assertTrue(os.path.exists(os.path.join(self.root, 'gate', 'receipts', out['admission'] + '.done')))
+        self.assertTrue(os.path.exists(os.path.join(self.rdir(), out['admission'] + '.done')))
+        self.assertEqual(out['finish']['status'], 'FINISHED')
         return out
 
     def op(self, action, op, batch, faults=None, timeout=60, drain=10.0, step=None):
@@ -502,11 +534,13 @@ class NormalFlow(Fixture):
         # scheduled trigger: the timer's own ExecStart goes through the same shim and the same rule
         t1 = rd(os.path.join(self.root, 'timers', 't1.service')).split('ExecStart=')[1].split()
         p = subprocess.run(t1, capture_output=True, text=True)
-        evidence(test=self.id(), step='scheduled-b1', exit=p.returncode)
+        evidence(test=self.id(), step='scheduled-b1', role='scheduler', exec=t1, exit=p.returncode, raw=lines(p.stdout),
+                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'])
         self.assertEqual(p.returncode, 0)
         t2 = rd(os.path.join(self.root, 'timers', 't2.service')).split('ExecStart=')[1].split()
         p = subprocess.run(t2, capture_output=True, text=True)
-        evidence(test=self.id(), step='scheduled-b2-denied', exit=p.returncode, out=lines(p.stdout)[-1])
+        evidence(test=self.id(), step='scheduled-b2-denied', role='scheduler', exec=t2, exit=p.returncode, raw=lines(p.stdout),
+                 registry_sha256=self.digest, package_sha256=self.reg['package']['sha256'])
         self.assertEqual(p.returncode, g.EXIT['DENIED'])
         for b in (2, 3):
             for i in BATCHES[b]:
@@ -519,8 +553,7 @@ class NormalFlow(Fixture):
         self.open_batch(1)
         wr(os.path.join(self.root, 'ctl', 'hold-b1-a'), '')
         wr(os.path.join(self.root, 'ctl', 'grandchild-b1-a'), '')
-        job = subprocess.Popen([PY, '-B', GATE, 'run', '--root', self.root, '--entry', 'b1-a', '--', '--tick'], stdout=subprocess.DEVNULL)
-        self.bg.append(job)
+        job, _ = self.bg_run('b1-a')
         for _ in range(200):
             if len(self.biz('b1-a')) >= 1:
                 break
@@ -693,15 +726,13 @@ class Interruption(Fixture):
         rc, out, _ = self.op('unfence', 'op-b1', 1)
         self.assertEqual(out['status'], 'UNFENCED_CONFIRMED')
         wr(os.path.join(self.root, 'ctl', 'hold-b1-a'), '')
-        job = subprocess.Popen([PY, '-B', GATE, 'run', '--root', self.root, '--entry', 'b1-a', '--', '--tick'], stdout=subprocess.DEVNULL)
-        self.bg.append(job)
+        job, _ = self.bg_run('b1-a')
         while not self.biz('b1-a'):
             time.sleep(0.05)
         self.approve('op-b1-r2', 'apply', 1)
-        holder = subprocess.Popen([PY, '-B', GATE, 'hold', '--root', self.root, '--', PY, '-B', GATE, 'op', '--root', self.root,
-                                   '--action', 'apply', '--operation-id', 'op-b1-r2', '--batch', '1', '--drain-timeout-s', '30'],
-                                  stdout=subprocess.DEVNULL)
-        self.bg.append(holder)
+        holder, _ = self.bg_proc([PY, '-B', GATE, 'hold', '--root', self.root, '--', PY, '-B', GATE, 'op', '--root', self.root,
+                                  '--action', 'apply', '--operation-id', 'op-b1-r2', '--batch', '1', '--drain-timeout-s', '30'],
+                                 'hold-apply')
         for _ in range(200):
             if self.lock_state():
                 break
@@ -750,8 +781,7 @@ class Interruption(Fixture):
     def test_26_unfinished_admission_after_supervisor_loss_keeps_deny(self):
         rc, out, _ = self.op('unfence', 'op-b1', 1)
         wr(os.path.join(self.root, 'ctl', 'hold-b1-a'), '')
-        job = subprocess.Popen([PY, '-B', GATE, 'run', '--root', self.root, '--entry', 'b1-a', '--', '--tick'], stdout=subprocess.DEVNULL)
-        self.bg.append(job)
+        job, _ = self.bg_run('b1-a')
         while not self.biz('b1-a'):
             time.sleep(0.05)
         self.stop_sup()
@@ -890,18 +920,6 @@ class Round2(Fixture):
         self.start_sup()
         self.open_batch(1)
 
-    def bg_run(self, ident, faults=None):
-        env = dict(os.environ)
-        env.pop('JP108_FIXTURE_FAULTS', None)
-        if faults:
-            env['JP108_FIXTURE_FAULTS'] = json.dumps(faults)
-        log = os.path.join(self.root, 'logs', 'run-%d.log' % time.monotonic_ns())
-        f = open(log, 'w')
-        p = subprocess.Popen([PY, '-B', GATE, 'run', '--root', self.root, '--entry', ident, '--', '--tick'], stdout=f, env=env)
-        f.close()
-        self.bg.append(p)
-        return p, log
-
     def grants(self):
         gp = os.path.join(self.root, 'gate', 'grants.jsonl')
         return lines(rd(gp)) if os.path.exists(gp) else []
@@ -924,15 +942,20 @@ class Round2(Fixture):
         self.assertEqual(raw['code'], 'LOCK_NOT_HELD')
         self.assert_denied('b1-a', 'after-refused-confirm', 'BATCH_NOT_CONFIRMED')
 
-    def receipt_fault(self, faults):
-        rc, out, new = None, None, None
+    def receipt_fault(self, faults, done_visible=False, sup_faults=None):
+        if sup_faults:
+            self.start_sup(faults=sup_faults)
+            self.assertEqual(self.confirm_clean('op-b1', 1)['status'], 'CONFIRMED')
         p, log = self.bg_run('b1-a', faults)
-        p.wait(timeout=30)
-        evidence(test=self.id(), step='shim-receipt-fault', faults=faults, exit=p.returncode, business=len(self.biz('b1-a')))
+        p.wait(timeout=60)
+        evidence(test=self.id(), step='shim-receipt-fault', faults=faults, supervisor_faults=sup_faults, exit=p.returncode,
+                 shim_pid=p.pid, business=self.biz('b1-a'), raw=lines(rd(log)))
         self.assertNotEqual(p.returncode, 0)
         self.assertEqual([x['ev'] for x in self.biz('b1-a')], ['start', 'done'], 'the work ran; only its receipt failed')
         adm = self.grants()[-1]['admission']
-        self.assertFalse(os.path.exists(os.path.join(self.root, 'gate', 'receipts', adm + '.done')))
+        self.assertEqual(os.path.exists(os.path.join(self.rdir(), adm + '.done')), done_visible)
+        if sup_faults:
+            self.start_sup()
         return adm
 
     def assert_unfinished_holds(self, adm, step):
@@ -940,13 +963,18 @@ class Round2(Fixture):
         rc, out, _ = self.op('apply', 'op-b1-r2', 1, step=step + '-apply')
         self.assertEqual((out.get('code'), out['detail']['inflight']), ('UNFINISHED_ADMISSIONS', [adm]), out)
         self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-r2')), 'no write before the receipts')
+        jp = os.path.join(self.root, 'state', 'op-b1', 'journal.jsonl')
+        before, modes = rd(jp, True), self.modes(1)
+        rc, out, _ = self.op('recover', 'op-b1', 1, step=step + '-recover')
+        self.assertEqual(out.get('code'), 'UNFINISHED_ADMISSIONS', out)  # B3: recover is a change too
+        self.assertEqual((rd(jp, True), self.modes(1)), (before, modes))
         self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'UNFINISHED_ADMISSIONS')
         self.assert_denied('b1-a', step + '-denied')
 
     def test_61_short_receipt_never_counts(self):
         """B2: a torn receipt (short write) stays a temp file without the .done name."""
         adm = self.receipt_fault({'write:receipt': 'SHORT'})
-        self.assertTrue(os.path.exists(os.path.join(self.root, 'gate', 'receipts', '.%s.tmp' % adm)))
+        self.assertTrue(os.path.exists(os.path.join(self.rdir(), '.%s.tmp' % adm)))
         self.assert_unfinished_holds(adm, 'short-receipt')
 
     def test_62_unsynced_receipt_never_counts(self):
@@ -956,8 +984,30 @@ class Round2(Fixture):
     def test_63_empty_done_leftover_is_not_a_receipt(self):
         """B2: the .done name with no complete matching content (e.g. an empty leftover) proves nothing."""
         adm = self.receipt_fault({'write:receipt': 'ENOSPC'})
-        wr(os.path.join(self.root, 'gate', 'receipts', adm + '.done'), b'')
+        wr(os.path.join(self.rdir(), adm + '.done'), b'')
         self.assert_unfinished_holds(adm, 'empty-done')
+
+    def test_63b_done_visible_but_directory_sync_failed(self):
+        """B2: renamed to .done, then the directory fsync fails: a complete .done is visible, yet it never counts."""
+        adm = self.receipt_fault({'fsync:receipt-dir': 'EIO'}, done_visible=True)
+        self.assert_unfinished_holds(adm, 'dir-sync-failed')
+
+    def test_63c_shim_killed_between_rename_and_directory_sync(self):
+        adm = self.receipt_fault({'crash:receipt-renamed': 'CRASH'}, done_visible=True)
+        self.assert_unfinished_holds(adm, 'killed-after-rename')
+
+    def test_63d_supervisor_cannot_sync_the_reported_receipt(self):
+        adm = self.receipt_fault(None, done_visible=True, sup_faults={'fsync:finish-receipt-dir': 'EIO'})
+        self.assert_unfinished_holds(adm, 'supervisor-finish-sync-failed')
+
+    def test_63e_recover_refused_while_supervisor_unreachable(self):
+        """B3: without the supervisor nobody can show the work finished: recover changes nothing either."""
+        self.stop_sup()
+        jp = os.path.join(self.root, 'state', 'op-b1', 'journal.jsonl')
+        before = rd(jp, True)
+        rc, out, _ = self.op('recover', 'op-b1', 1, step='recover-supervisor-down')
+        self.assertEqual(out.get('code'), 'GATE_CLOSE_NOT_CONFIRMED', out)
+        self.assertEqual(rd(jp, True), before)
 
     def test_64_flock_free_but_chain_alive_blocks_first_write(self):
         """B3: the shim dies, its work drops the inherited run lock and keeps running: the exclusive flock succeeds,
@@ -977,6 +1027,11 @@ class Round2(Fixture):
         self.assertEqual((out.get('code'), out['detail']['inflight']), ('UNFINISHED_ADMISSIONS', [adm]), out)
         self.assertFalse(os.path.exists(os.path.join(self.root, 'state', 'op-b1-r2')))
         self.assertEqual(self.modes(1), {'b1-a': '0o755', 'b1-b': '0o755'})
+        rc, out, _ = self.op('recover', 'op-b1', 1, drain=2.0, step='recover-chain-alive')
+        self.assertEqual(out.get('code'), 'UNFINISHED_ADMISSIONS', out)
+        self.assertEqual(self.modes(1), {'b1-a': '0o755', 'b1-b': '0o755'})
+        evidence(test=self.id(), step='chain-alive', shim_pid=p.pid, work_pids=work_alive,
+                 work_alive=[os.path.exists('/proc/%d' % q) for q in work_alive], admission=adm)
         wr(os.path.join(self.root, 'ctl', 'release-b1-a'), '')
 
     def test_65_single_supervisor(self):
@@ -1031,7 +1086,8 @@ class Round2(Fixture):
         time.sleep(3)
         log = lines(rd(self.sup_log))
         handled = [x for x in log if x.get('cmd') == 'confirm'][-1]
-        evidence(test=self.id(), step='open-after-lock-release', supervisor=handled, lock_after=self.lock_state())
+        evidence(test=self.id(), step='open-after-lock-release', supervisor=handled, lock_after=self.lock_state(),
+                 holder_pid=h.pid, op_pid=kids[0], holder_raw=out)
         self.assertEqual(handled['status'], 'CONFIRM_REFUSED')
         self.assertIn(handled['code'], ('REQUESTER_GONE', 'LOCK_NOT_HELD'))
         self.assert_denied('b1-a', 'not-opened', 'BATCH_NOT_CONFIRMED')
@@ -1050,6 +1106,54 @@ class Round2(Fixture):
         self.assertEqual(rd(jp, True), before, 'refused before any write')
         self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'BATCH_HELD_BY_ANOTHER_OPERATION')
         self.assert_denied('b1-a', 'held-by-newer')
+
+
+@linux_only
+class Round3(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.start_sup()
+        self.open_batch(1)
+
+    def test_80_failed_reconfirmation_of_a_confirmed_closure_survives_restart(self):
+        """B6: the closure was confirmed once; a later re-confirmation of the SAME closure fails its sync and cannot
+        write the suspect record.  After a restart the earlier confirmation must not resolve the new attempt."""
+        self.assert_runs('b1-a', 'first-confirmation')
+        self.start_sup(faults={'syncfs': 'EIO', 'write:suspect': 'ENOSPC'})
+        out = self.confirm_clean('op-b1', 1)
+        self.assertEqual(out['code'], 'SYNC_FAILED')
+        pend = lines(rd(os.path.join(self.root, 'gate', 'pending.jsonl')))
+        conf = lines(rd(os.path.join(self.root, 'gate', 'confirmations.jsonl')))
+        evidence(test=self.id(), step='attempts', pending=[(x['attempt'], x['closure_hash']) for x in pend],
+                 confirmed=[(x['attempt'], x['closure_hash']) for x in conf])
+        self.assertEqual(len({x['closure_hash'] for x in pend}), 1, 'same closure, two attempts')
+        self.start_sup()
+        self.assert_denied('b1-a', 'restarted')
+        self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'SUSPECT_CLOSURE_RECOVER_FIRST')
+        self.assertEqual(self.op('recover', 'op-b1', 1)[1]['status'], 'RECOVERED_GATE_STAYS_DENIED')
+        self.assertEqual(self.op('unfence', 'op-b1', 1)[1]['status'], 'UNFENCED_CONFIRMED')
+        self.assert_runs('b1-b', 'after-recover')
+
+    def test_81_newer_operation_released_the_batch_older_one_never_acts(self):
+        """M1: op-b1-r2 (newer) took batch 1 and released it again (UNFENCED).  op-b1's own journal still ends in
+        RESTORED, but ownership in event order belongs to op-b1-r2: op-b1's confirm and recover are refused."""
+        for a in ('apply', 'recover', 'unfence'):
+            self.approve('op-b1-r2', a, 1)
+        self.assertEqual(self.op('apply', 'op-b1-r2', 1)[1]['status'], 'APPLIED')
+        self.assertEqual(self.op('unfence', 'op-b1-r2', 1)[1]['status'], 'UNFENCED_CONFIRMED')
+        jp = os.path.join(self.root, 'state', 'op-b1', 'journal.jsonl')
+        before = rd(jp, True)
+        self.assertEqual(self.confirm_clean('op-b1', 1)['code'], 'SUPERSEDED_BY_NEWER_OPERATION')
+        self.assert_denied('b1-a', 'old-confirm-withdrew')
+        rc, out, _ = self.op('recover', 'op-b1', 1, step='old-recover')
+        self.assertEqual(out['code'], 'SUPERSEDED_BY_NEWER_OPERATION', out)
+        self.assertEqual(self.op('unfence', 'op-b1', 1, step='old-unfence')[1]['code'], 'SUPERSEDED_BY_NEWER_OPERATION')
+        self.assertEqual(rd(jp, True), before)
+        self.assertEqual(self.confirm_clean('op-b1-r2', 1)['status'], 'CONFIRMED')
+        self.assert_runs('b1-a', 'newer-owner')
+        seqs = {o: lines(rd(os.path.join(self.root, 'state', o, 'journal.jsonl')))[0]['seq'] for o in ('op-b1', 'op-b1-r2')}
+        evidence(test=self.id(), step='ownership-seq', seqs=seqs)
+        self.assertLess(seqs['op-b1'], seqs['op-b1-r2'])
 
 
 @linux_only

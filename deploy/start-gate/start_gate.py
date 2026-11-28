@@ -26,7 +26,7 @@ Nothing here reads credentials, touches a production path or a timer, clears a l
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, ctypes, errno, fcntl, hashlib, json, os, secrets, signal, socket, stat, struct, subprocess, time
+import argparse, ctypes, errno, fcntl, hashlib, json, os, secrets, select, signal, socket, stat, struct, subprocess, time
 
 SCHEMA = 'jp108-start-gate-fixture/v1'
 MARKER = '.jp108-fixture'
@@ -301,6 +301,18 @@ def run_lock_path(root, batch):
     return os.path.join(root, 'gate', 'run-%d.lock' % batch)
 
 
+def receipt_dir(root, uid):
+    """Receipts of one caller account live in a directory that account owns (it must open it to fsync it)."""
+    return os.path.join(root, 'gate', 'receipts', str(uid))
+
+
+def exited(pidfd):
+    """A pidfd becomes readable once its process has exited (Linux >= 5.3); the pid can never be reused under it."""
+    p = select.poll()
+    p.register(pidfd, select.POLLIN)
+    return bool(p.poll(0))
+
+
 # ---------------------------------------------------------------- operation journal (same contract as JP-107 Journal)
 
 class Journal:
@@ -395,6 +407,7 @@ def journal_state(rows):
             'closure_hash': closure['_hash'] if closure else None, 'fenced': fenced, 'maybe_lifted': maybe, 'released': released,
             'ambiguous': ambiguous, 'intents': intents, 'batch': rows[0].get('batch') if rows else None,
             'registry_sha256': rows[0].get('registry_sha256') if rows else None,
+            'seq': rows[0].get('seq') if rows else None,
             'first': rows[0]['event'] if rows else None}
 
 
@@ -405,6 +418,22 @@ def all_ops(io, root, owner_uid=None):
         if os.path.isfile(os.path.join(sd, op, 'journal.jsonl')):
             out[op] = journal_state(Journal(io, root, op, owner_uid=owner_uid).rows())
     return out
+
+
+def superseded(ops, op, ids):
+    """Entries among ids that a NEWER operation (higher ownership sequence, allocated under the common lock) has ever
+    taken an intent on.  Ownership is decided in event order across operations: once a newer operation took an entry,
+    an older operation never acts on it again (neither recover, unfence nor confirm), whatever its own journal says."""
+    mine = ops[op]['seq'] if op in ops else None
+    need(isinstance(mine, int), 'OPERATION_SEQ_MISSING', operation=op)
+    return sorted({i for o, s in ops.items() if o != op and isinstance(s['seq'], int) and s['seq'] > mine
+                   for i in set(s['intents']) & set(ids)})
+
+
+def next_seq(ops):
+    seqs = [s['seq'] for s in ops.values()]
+    need(all(isinstance(x, int) for x in seqs) and len(set(seqs)) == len(seqs), 'OPERATION_SEQ_INCONSISTENT')
+    return max(seqs, default=0) + 1
 
 
 def held_by_others(ops, op, ids):
@@ -542,45 +571,83 @@ class Supervisor:
         self.suspect = set()  # (operation, closure hash) whose durability could not be confirmed
         self.gate = os.path.join(root, 'gate')
         os.makedirs(os.path.join(self.gate, 'receipts'), exist_ok=True)
-        os.chmod(self.gate, 0o700)
-        self.reg_owner = None
+        # role layout (design §5): the supervisor runs as the owner account; caller accounts only traverse gate/ and
+        # keep their receipts in gate/receipts/<uid>/, a directory they own
+        os.chmod(self.gate, 0o711)
+        os.chmod(os.path.join(self.gate, 'receipts'), 0o711)
 
     # durable gate records --------------------------------------------------
     def _records(self, name):
         return [json.loads(x) for x in read_lines(self.io, os.path.join(self.gate, name), 'read:gate')]
 
-    def _receipt_ok(self, reg, grant):
-        """A receipt counts only if it is the shim's complete, synced and renamed record of exactly this admission:
-        a regular file of the caller uid holding one complete JSON line that matches the grant and says the whole
-        chain ended (ECHILD).  The name alone proves nothing."""
-        p = os.path.join(self.gate, 'receipts', grant['admission'] + '.done')
+    def _receipt_file(self, reg, grant):
+        """The shim's receipt of exactly this admission, or None: a regular file in the caller's own receipt dir, both
+        owned by the caller uid and not group/other writable, holding one complete JSON line that matches the grant
+        and says the whole chain ended (ECHILD).  Returns its SHA-256."""
+        d = receipt_dir(self.root, reg['caller_uid'])
+        p = os.path.join(d, grant['admission'] + '.done')
         try:
-            st = os.lstat(p)
-            if not stat.S_ISREG(st.st_mode) or st.st_uid != reg['caller_uid'] or st.st_mode & 0o022:
-                return False
+            dst, st = os.lstat(d), os.lstat(p)
+            for x in (dst, st):
+                if x.st_uid != reg['caller_uid'] or x.st_mode & 0o022:
+                    return None
+            if not stat.S_ISDIR(dst.st_mode) or not stat.S_ISREG(st.st_mode):
+                return None
             data = self.io.read_file(p, 'read:receipt')
             lines_ = complete_lines(data)
             if len(lines_) != 1 or not data.endswith(b'\n'):
-                return False
+                return None
             r = json.loads(lines_[0])
         except (OSError, ValueError, Refused):
-            return False
-        return all(r.get(k) == grant[k] for k in ('admission', 'boot', 'entry', 'batch')) \
+            return None
+        ok = all(r.get(k) == grant[k] for k in ('admission', 'boot', 'entry', 'batch')) \
             and r.get('chain') == 'ECHILD' and isinstance(r.get('exit'), int)
+        return sha256(data) if ok else None
 
     def _unfinished(self, reg, batch):
-        """Started admissions of this batch (any supervisor boot) without a valid receipt: possibly still running or
-        ended unseen.  Their outcome is unclear, so nothing may change the batch or confirm it while any exists."""
-        return [g for g in self._records('grants.jsonl') if g['batch'] == batch and not self._receipt_ok(reg, g)]
+        """Started admissions of this batch (any supervisor boot) not FINISHED: no FINISHED record of the supervisor, or
+        the receipt it names is no longer there unchanged.  FINISHED is written only after the shim reported that its
+        receipt file AND its directory entry were synced, and the supervisor synced both again itself.  A visible
+        .done whose directory sync failed, or whose shim died before reporting, never counts."""
+        finished = {r['admission']: r['receipt_sha256'] for r in self._records('finished.jsonl')}
+        return [g for g in self._records('grants.jsonl') if g['batch'] == batch and
+                (g['admission'] not in finished or self._receipt_file(reg, g) != finished[g['admission']])]
+
+    def finish(self, req, pid, uid):
+        """The shim reports a receipt it has fully written, synced, renamed and whose directory it synced."""
+        try:
+            reg = load_registry(self.io, self.root)
+            need(uid == reg['caller_uid'], 'CALLER_UID', uid=uid)
+            adm = str(req.get('admission'))
+            grant = next((g for g in self._records('grants.jsonl') if g['admission'] == adm), None)
+            need(grant is not None, 'NOT_A_STARTED_ADMISSION')
+            digest = self._receipt_file(reg, grant)
+            need(digest is not None and digest == req.get('receipt_sha256'), 'RECEIPT_INVALID')
+            d = receipt_dir(self.root, reg['caller_uid'])
+            for path, flags, site in ((os.path.join(d, adm + '.done'), os.O_RDONLY, 'fsync:finish-receipt'),
+                                      (d, os.O_RDONLY | os.O_DIRECTORY, 'fsync:finish-receipt-dir')):
+                fd = os.open(path, flags | os.O_NOFOLLOW)
+                try:
+                    self.io.fsync(fd, site)
+                finally:
+                    os.close(fd)
+            append_line(self.io, os.path.join(self.gate, 'finished.jsonl'),
+                        {'admission': adm, 'receipt_sha256': digest, 'boot': self.boot, 'at': time.time()}, 'finished')
+            return {'status': 'FINISHED', 'admission': adm, 'receipt_sha256': digest}
+        except Refused as r:
+            return {'status': 'NOT_FINISHED', 'code': r.code, 'detail': r.detail}
+        except OSError as error:
+            return {'status': 'NOT_FINISHED', 'code': 'FINISH_NOT_DURABLE', 'detail': repr(error)}
 
     def _suspects(self):
         """Closures that must not be confirmed before recover: marked suspect (memory or file), or with a durable
-        CONFIRM_PENDING (written before the sync) and no confirmation record (the sync never proved success, e.g.
-        it failed, the suspect record could not be written, or the supervisor died mid-way)."""
-        confirmed = {(r['operation_id'], r['closure_hash']) for r in self._records('confirmations.jsonl')}
-        pending = {(r['operation_id'], r['closure_hash']) for r in self._records('pending.jsonl')}
+        CONFIRM_PENDING attempt (written before the sync) that no confirmation record names.  Attempts are matched by
+        their own id, so an earlier confirmation of the same closure never resolves a later failed attempt."""
+        confirmed = {r.get('attempt') for r in self._records('confirmations.jsonl')}
+        unresolved = {(r['operation_id'], r['closure_hash']) for r in self._records('pending.jsonl')
+                      if r.get('attempt') not in confirmed}
         marked = {(r['operation_id'], r['closure_hash']) for r in self._records('suspect.jsonl')}
-        return sorted(self.suspect | marked | (pending - confirmed))
+        return sorted(self.suspect | marked | unresolved)
 
     def _close(self, batch):
         self.open.pop(batch, None)
@@ -620,6 +687,8 @@ class Supervisor:
             return self.admit(req, pid, uid)
         if cmd == 'start':
             return self.start(req, pid, uid)
+        if cmd == 'finish':
+            return self.finish(req, pid, uid)
         if cmd == 'confirm':
             return self.confirm(req, pid, uid)
         return {'status': 'DENIED', 'code': 'UNKNOWN_COMMAND'}
@@ -674,11 +743,15 @@ class Supervisor:
         batch, op = int(req['batch']), req['operation_id']
         self._close(batch)
         evidence = {'boot': self.boot, 'batch': batch, 'operation_id': op, 'requester': pid}
-        runfd = None
+        runfd = pfd_req = pfd_hold = None
         try:
             reg = load_registry(self.io, self.root)
             need(uid == reg['owner_uid'], 'OWNER_UID', uid=uid)
+            # B5: pin the requester and its holder by pidfd (no pid reuse under them) for the whole confirm
+            pfd_req = os.pidfd_open(pid)
             holder = ppid_of(pid)
+            pfd_hold = os.pidfd_open(holder)
+            need(not exited(pfd_req) and ppid_of(pid) == holder and not exited(pfd_hold), 'REQUESTER_GONE')
             lock = evidence['lock'] = lock_held_by(self.io, self.root, reg, holder)
             approval(self.io, self.root, reg, op, 'unfence', batch)
             ops = all_ops(self.io, self.root, reg['owner_uid'])
@@ -694,6 +767,8 @@ class Supervisor:
             ids = {e['id'] for e in entries(reg, batch)}
             conflict = held_by_others(ops, op, ids)
             need(not conflict, 'BATCH_HELD_BY_ANOTHER_OPERATION', held=conflict)
+            newer = superseded(ops, op, ids)
+            need(not newer, 'SUPERSEDED_BY_NEWER_OPERATION', entries=newer)
             # current ownership, per entry, in event order: every entry of the batch was released by THIS operation in
             # its last unfence, and its directory is the inode this operation recorded
             need(st['released'] == ids, 'BATCH_NOT_RELEASED_BY_THIS_OPERATION', released=sorted(st['released']), batch=sorted(ids))
@@ -710,9 +785,11 @@ class Supervisor:
             need(not unfinished, 'UNFINISHED_ADMISSIONS', admissions=[g['admission'] for g in unfinished])
             # B6: what this confirm is about to learn survives a restart: CONFIRM_PENDING is durable before the sync
             # and only a later confirmation record (written after a fully successful sync) resolves it
+            attempt = evidence['attempt'] = secrets.token_hex(16)
             try:
                 append_line(self.io, os.path.join(self.gate, 'pending.jsonl'),
-                            {'operation_id': op, 'closure_hash': st['closure_hash'], 'boot': self.boot, 'at': time.time()}, 'pending')
+                            {'attempt': attempt, 'operation_id': op, 'closure_hash': st['closure_hash'], 'boot': self.boot,
+                             'at': time.time()}, 'pending')
             except OSError as error:
                 raise Refused('CONFIRM_PENDING_NOT_DURABLE', error=repr(error))
             j = Journal(self.io, self.root, op, owner_uid=reg['owner_uid'])
@@ -730,7 +807,7 @@ class Supervisor:
                     pass  # the durable CONFIRM_PENDING without a confirmation keeps it suspect across restarts
                 raise Refused('SYNC_FAILED', failures=failures)
             self.io.crash_point('crash:confirm-after-sync')
-            record = {'confirmation': secrets.token_hex(16), 'boot': self.boot, 'batch': batch, 'operation_id': op,
+            record = {'confirmation': secrets.token_hex(16), 'attempt': attempt, 'boot': self.boot, 'batch': batch, 'operation_id': op,
                       'registry_sha256': reg['_digest'], 'package_sha256': reg['_package'], 'closure_hash': st['closure_hash'],
                       'readback_sha256': sha256(json.dumps(rb, sort_keys=True).encode()), 'lock': lock,
                       'requester': pid, 'sync': synced, 'at': time.time()}
@@ -743,20 +820,28 @@ class Supervisor:
             need(line in read_lines(self.io, path), 'CONFIRMATION_NOT_VISIBLE')
             self.io.crash_point('slow:confirm-before-open')
             self.io.crash_point('crash:confirm-before-open')
-            # B5: the common lock must still be held by the same holder, with the requesting op alive as its child,
-            # right before opening (no I/O between this check and the assignment below)
-            need(os.path.exists('/proc/%d' % pid) and ppid_of(pid) == holder, 'REQUESTER_GONE')
-            final = lock_held_by(self.io, self.root, reg, holder)
-            need((final['dev'], final['ino']) == (lock['dev'], lock['ino']), 'LOCK_CHANGED_DURING_CONFIRM')
+            # B5: open first, then verify, inside this single-threaded handler (no admit can be handled in between).
+            # The holder releases only after its whole child chain ended; the requester is in that chain.  So if, AFTER
+            # the assignment, the pidfd-pinned requester is still alive and still the holder's child, and the lock is
+            # still the same inode named by the same pinned holder, the lock was held without a gap from the first
+            # check to a point after the batch became open.  Otherwise the opening is withdrawn before any admit.
             self.open[batch] = record
+            try:
+                need(not exited(pfd_req) and not exited(pfd_hold) and ppid_of(pid) == holder, 'REQUESTER_GONE')
+                final = lock_held_by(self.io, self.root, reg, holder)
+                need((final['dev'], final['ino']) == (lock['dev'], lock['ino']), 'LOCK_CHANGED_DURING_CONFIRM')
+            except BaseException:
+                self.open.pop(batch, None)
+                raise
             return {'status': 'CONFIRMED', **record}
         except Refused as r:
             return {'status': 'CONFIRM_REFUSED', 'code': r.code, 'detail': r.detail, **evidence}
         except (OSError, ValueError, KeyError) as error:
             return {'status': 'CONFIRM_REFUSED', 'code': 'CHECK_ERROR', 'detail': repr(error), **evidence}
         finally:
-            if runfd is not None:
-                os.close(runfd)
+            for fd in (runfd, pfd_req, pfd_hold):
+                if fd is not None:
+                    os.close(fd)
 
     def serve(self):
         # B4: exactly one supervisor: the exclusive flock is held for this process's whole life and released by the
@@ -774,7 +859,7 @@ class Supervisor:
             os.close(os.open(run_lock_path(self.root, b), os.O_RDONLY | os.O_CREAT | os.O_NOFOLLOW, 0o644))
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(path)
-        os.chmod(path, 0o600)
+        os.chmod(path, int(reg.get('layout', {}).get('socket_mode', '0600'), 8))  # role layout: 0660 + gate-clients group
         srv.listen(64)
         emit(status='SERVING', boot=self.boot, pid=os.getpid(), open=[])
         while True:
@@ -800,9 +885,10 @@ class Supervisor:
 # ---------------------------------------------------------------- start shim (manual and scheduled entries)
 
 def write_receipt(io, root, grant, code):
-    """Receipt: written to an unnamed-by-convention temp name, fully written and synced, then renamed to
-    <admission>.done and the directory synced.  A torn or unsynced write never carries the .done name."""
-    d = os.path.join(root, 'gate', 'receipts')
+    """Receipt: temp name, full write, fsync, rename to <admission>.done, fsync the directory.  Any failure raises
+    before the supervisor is told, so it never records FINISHED for it.  Returns the receipt's SHA-256."""
+    d = receipt_dir(root, os.getuid())
+    os.makedirs(d, mode=0o755, exist_ok=True)
     tmp = os.path.join(d, '.%s.tmp' % grant['admission'])
     data = json.dumps({'admission': grant['admission'], 'boot': grant['boot'], 'entry': grant['entry'],
                        'batch': grant['batch'], 'exit': code, 'chain': 'ECHILD'}, sort_keys=True).encode() + b'\n'
@@ -813,11 +899,24 @@ def write_receipt(io, root, grant, code):
     finally:
         os.close(fd)
     os.rename(tmp, os.path.join(d, grant['admission'] + '.done'))
+    io.crash_point('crash:receipt-renamed')
     dfd = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
     try:
         io.fsync(dfd, 'fsync:receipt-dir')
     finally:
         os.close(dfd)
+    return sha256(data)
+
+
+def report_finished(root, grant, digest, tries=50):
+    """Tell the supervisor (retrying while it is unreachable, ~10 s); without its FINISHED the start stays unclear."""
+    out = {}
+    for _ in range(tries):
+        out = ask(root, {'cmd': 'finish', 'admission': grant['admission'], 'receipt_sha256': digest})
+        if out.get('status') != 'UNAVAILABLE':
+            return out
+        time.sleep(0.2)
+    return out
 
 
 def cmd_run(root, ident, argv):
@@ -849,9 +948,11 @@ def cmd_run(root, ident, argv):
     child = subprocess.Popen([sys.executable, '-B', os.path.join(d, e['run']), *argv], cwd=root, pass_fds=(lfd,),
                              start_new_session=True, env={**os.environ, 'JP108_ADMISSION': out['admission']})
     code = wait_whole_chain(child)
-    write_receipt(io, root, out, code)
-    emit(status='RAN', entry=ident, admission=out['admission'], boot=out['boot'], exit=code, pid=os.getpid(), work_pid=child.pid)
-    return code
+    digest = write_receipt(io, root, out, code)
+    fin = report_finished(root, out, digest)
+    emit(status='RAN' if fin.get('status') == 'FINISHED' else 'RAN_NOT_FINISHED', entry=ident, admission=out['admission'],
+         boot=out['boot'], exit=code, pid=os.getpid(), work_pid=child.pid, receipt_sha256=digest, finish=fin)
+    return code if fin.get('status') == 'FINISHED' else EXIT['CHAIN_UNPROVEN']
 
 
 # ---------------------------------------------------------------- lock holder stand-in
@@ -940,20 +1041,18 @@ def cmd_op(root, action, operation_id, batch, drain_timeout):
         out = ask(root, {'cmd': 'confirm', 'batch': batch, 'operation_id': operation_id}, timeout=None)
         return {'status': out.get('status'), 'gate': out, 'chain': chain}
     gate = ask(root, {'cmd': 'close', 'batch': batch})
-    if gate.get('status') != 'CLOSED' and action != 'recover':
-        raise Refused('GATE_CLOSE_NOT_CONFIRMED', gate=gate)
+    need(gate.get('status') == 'CLOSED', 'GATE_CLOSE_NOT_CONFIRMED', gate=gate)  # every change, recover included
     io.crash_point('crash:%s-after-close' % action)
     runfd = drain(root, batch, drain_timeout)
     if runfd is None:
         return {'status': 'DRAIN_INCOMPLETE', 'gate': gate, 'writes': 0, 'chain': chain}
     lock = lock_held_by(io, root, reg, os.getppid())  # still the holder's child right before the first write
-    # B3: after the drain, ask again (closing is idempotent): every started admission of the batch must have its
-    # complete receipt.  An exclusive flock alone does not prove a work chain ended (a descendant may have dropped
-    # the inherited fd after its shim died).  recover only adds fences, so it goes on and records what it saw.
+    # B3: after the drain, ask again (closing is idempotent): every started admission of the batch must be FINISHED.
+    # An exclusive flock alone does not prove a work chain ended (a descendant may have dropped the inherited fd
+    # after its shim died).  This holds for every change, recover included: unclear work means no change (HOLD).
     after = ask(root, {'cmd': 'close', 'batch': batch})
     unfinished = after.get('inflight') if after.get('status') == 'CLOSED' else None
-    if action != 'recover':
-        need(unfinished == [], 'UNFINISHED_ADMISSIONS', inflight=unfinished, gate=after)
+    need(unfinished == [], 'UNFINISHED_ADMISSIONS', inflight=unfinished, gate=after)
     ids = [e['id'] for e in entries(reg, batch)]
     suspects = {tuple(x) for x in after.get('suspects') or []}
     ops = all_ops(io, root, reg['owner_uid'])
@@ -962,10 +1061,14 @@ def cmd_op(root, action, operation_id, batch, drain_timeout):
         need(not held, 'SUSPECT_CLOSURE_RECOVER_FIRST', operations=held)
     conflict = held_by_others(ops, operation_id, ids)
     need(not conflict, 'BATCH_HELD_BY_ANOTHER_OPERATION', held=conflict)  # current ownership, before any write
+    if action != 'apply':
+        newer = superseded(ops, operation_id, ids) if operation_id in ops else []
+        need(not newer, 'SUPERSEDED_BY_NEWER_OPERATION', entries=newer)
     if action == 'apply':
         need(not [o for o, s in ops.items() if s['open']], 'OPEN_RUN_RECOVER_FIRST')
+        seq = next_seq(ops)  # ownership order across operations, allocated under the common lock
         j = Journal(io, root, operation_id, create=True)
-        j.append(event='APPLY_START', batch=batch, registry_sha256=reg['_digest'], package_sha256=reg['_package'],
+        j.append(event='APPLY_START', batch=batch, seq=seq, registry_sha256=reg['_digest'], package_sha256=reg['_package'],
                  lock=lock, chain=chain, gate_close=after, entries=ids)
         for n, e in enumerate(entries(reg, batch)):
             d = under(root, e['dir'])

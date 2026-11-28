@@ -49,14 +49,14 @@
 2. 送 `start` 的必須是同一個 pid，且該批仍以同一份確認開放。
 3. 准入寫入 `gate/grants.jsonl` 並 fsync 檔案與目錄，才回 `GO`。從此它算「已啟動」，需要收據。
 
-**收據**：shim 等整條鏈結束（ECHILD）後，把 `{admission, boot, entry, batch, exit, chain: ECHILD}` 寫進暫存檔、fsync，再改名為 `<admission>.done` 並 fsync 目錄。監督程序只認：一般檔、屬 caller uid、不可被 group/other 寫、內容剛好一行完整 JSON 且欄位與准入相符。只有檔名不算。
+**收據與 FINISHED**：shim 等整條鏈結束（ECHILD）後，在自己帳號擁有的 `gate/receipts/<caller uid>/` 裡，把 `{admission, boot, entry, batch, exit, chain: ECHILD}` 寫進暫存檔、fsync，改名為 `<admission>.done`，再 fsync 目錄；**全部成功後**才向監督程序送 `finish`。監督程序核對：該准入已記為已啟動；收據檔與目錄都屬 caller uid、不可被 group/other 寫；內容剛好一行完整 JSON 且與准入相符。再自己 fsync 收據檔與目錄，最後把 `FINISHED {admission, 收據 SHA}` 寫入 `gate/finished.jsonl` 並落盤。只有 `FINISHED` 且收據檔仍是同一內容才算收尾。所以檔名、可見的 `.done`、目錄同步失敗後留下的 `.done`、改名後 shim 被殺留下的 `.done`、監督程序自己同步失敗的收據都不算（`test_61`–`63d`）。shim 送不到 `finish`（監督程序不在）時重試約 10 秒，仍不行就以 exit 72 結束，該准入維持未收尾。
 
 **變更（apply／recover／unfence）**，順序固定：
 1. 驗持鎖（鎖檔內容是父程序 pid、父程序確實開著該 inode）、uid、錨點、封包、owner 授權（`trusted/approve-<op>-<action>.json`，綁 operation、批次、registry、封包）。
-2. 請監督程序 `close` 該批（`apply`／`unfence` 要拿到 `CLOSED`；`recover` 在失聯時仍可續作，因為只加管制）。
+2. 請監督程序 `close` 該批，必須拿到 `CLOSED`。`recover` 也一樣：監督程序失聯時沒有人能證明工作已收尾，所以不改任何狀態（`test_63e`）。
 3. 以排他 flock 排空該批 run lock；逾時回 `DRAIN_INCOMPLETE`（exit 4），零寫入。
-4. 排空後、首筆寫入前：再驗一次仍是持鎖者的子程序；再 `close` 一次取最新清單，**每個已啟動准入都要有合格收據**，否則 `UNFINISHED_ADMISSIONS`、零寫入（排他 flock 成功不代表工作鏈已結束：子孫可能已丟掉繼承的 fd）。`recover` 只加管制，照常續作並把看到的清單記進 journal。
-5. 當前歸屬：本批任何入口若正由別的 operation 持有（已封、可能已解、意圖未定），一律 `BATCH_HELD_BY_ANOTHER_OPERATION`、零寫入。apply 與 recover 都守這條，所以同一入口同時最多一個持有者。
+4. 排空後、首筆寫入前：再驗一次仍是持鎖者的子程序；再 `close` 一次取最新清單，**每個已啟動准入都要已 `FINISHED`**，否則 `UNFINISHED_ADMISSIONS`、零寫入（排他 flock 成功不代表工作鏈已結束：子孫可能已丟掉繼承的 fd）。apply、unfence、recover 一律適用（`test_64` 與各收據負件都驗 recover 零寫入）。
+5. 當前歸屬（跨 operation 的事件順序）：每個 operation 的 `APPLY_START` 帶一個在共同鎖下配發的遞增序號。某入口一旦被序號較新的 operation 取得意圖，序號較舊的 operation 對它永久失去處置權：recover、unfence、confirm 都回 `SUPERSEDED_BY_NEWER_OPERATION`，即使較新的 operation 已經解封釋出（`test_81`）。此外本批任何入口若正由別的 operation 持有（已封、可能已解、意圖未定），一律 `BATCH_HELD_BY_ANOTHER_OPERATION`（`test_69`）。兩條都在首筆寫入前檢查。
 6. `recover` 把**整批**收回本 operation：有記錄的入口要符合記下的 inode；沒來得及記的入口（例如在第一筆意圖後就被殺）補寫意圖再封。從不解封。
 7. `unfence` 要求本 operation 正封著整批，逐一記 `LIFT_INTENT`／`RESTORED`。
 8. 沿用 JP-107 journal 契約：只算換行結尾的行；結案行後接 `COMMIT` 才算結案；寫入失敗時依可見內容判定，並補 `CLOSE_UNCONFIRMED`（開啟事件，需先 recover）。補不上時請監督程序把該結案列為可疑。
@@ -68,13 +68,15 @@
 3. operation journal 鏈完整、為本批、未開啟、最後結案是已 `COMMIT` 的 `UNFENCED`；其他 operation 都未開啟；該結案不在可疑清單（見步驟 6）。
 4. 當前歸屬：本批入口沒有別的持有者，且**每個**入口在本 operation 最後一次 unfence 之後的最後事件都是 `RESTORED`。
 5. 全量讀回：本批每個目錄的 (dev, ino) 等於 journal 記下的身分、mode 與檔案 SHA 等於登錄；其他入口依各 journal 應為 0000 或登錄值；SAT 與三項相依、保留原件、六個 timer 的 SHA 不變。
-6. 自取該批 run lock 的排他 flock，且每個已啟動准入都有合格收據。
-7. 先把 `CONFIRM_PENDING {operation, 結案 hash}` 寫入 `gate/pending.jsonl` 並落盤（寫不進就拒絕，此時還沒做任何同步）。
+6. 自取該批 run lock 的排他 flock，且每個已啟動准入都已 `FINISHED`。
+7. 產生本次確認的 attempt ID，把 `CONFIRM_PENDING {attempt, operation, 結案 hash}` 寫入 `gate/pending.jsonl` 並落盤（寫不進就拒絕，此時還沒做任何同步）。
 8. fsync journal 檔、journal 目錄、本批入口目錄與其上層，再對涵蓋這些路徑的每個檔案系統各做一次 `syncfs`。任一失敗即標為可疑（記憶體＋`gate/suspect.jsonl`）。
-9. 確認紀錄寫入 `gate/confirmations.jsonl` 並 fsync，讀回可見。只有這筆紀錄能化解步驟 7 的 pending。
-10. 開放前最後一刻：請求的 op 仍存活且仍是同一持鎖者的子程序，共同鎖仍是同一 inode、同一持有者。之後不再做 I/O，直接設為開放。
+9. 確認紀錄（帶同一 attempt ID）寫入 `gate/confirmations.jsonl` 並 fsync，讀回可見。只有帶**同一 attempt ID** 的確認紀錄能化解該筆 pending。
+10. 開放：先設為開放，再在同一個單執行緒處理內重驗：請求者與持鎖者自確認開始就以 pidfd 釘住（pid 不會被重用），請求者仍存活且仍是持鎖者的子程序，共同鎖仍是同一 inode、同一持有者。任一不符就撤回開放再回錯。這段期間不會處理任何 admit。
 
-可疑清單 = 記憶體標記 ∪ `suspect.jsonl` ∪（有 pending 卻沒有確認紀錄的結案）。所以同步失敗時就算連可疑紀錄也寫不進、監督程序又重啟，先前落盤的 pending 仍讓該結案在 recover 前被拒（`test_38`）。監督程序在同步中途死亡也一樣（`test_23`）。
+**為何持鎖不中斷**：持鎖者（`hold`）只在整條子程序鏈結束（ECHILD）後才釋鎖，而請求者就在那條鏈裡。開放設定之後若請求者仍活著，持鎖者就還沒走到釋鎖那一步；加上鎖檔在確認開始與結束時是同一 inode、同一 pidfd 釘住的持有者，從第一次驗鎖到開放生效之後，共同鎖沒有空檔。這個推論依賴 `hold` 替身的釋鎖規則；真 `deploy-staged.mjs` 的同等性未驗。
+
+可疑清單 = 記憶體標記 ∪ `suspect.jsonl` ∪（沒有任何確認紀錄引用其 attempt ID 的 pending）。所以：同步失敗時就算連可疑紀錄也寫不進、監督程序又重啟，先前落盤的 pending 仍讓該結案在 recover 前被拒（`test_38`）；監督程序在同步中途死亡也一樣（`test_23`）；同一結案先前確認過，之後的重新確認失敗，舊確認也不會抵銷新的 pending（`test_80`）。
 
 ## 4. 中斷與接手
 
@@ -90,26 +92,32 @@
 | 確認中途請求的 op 被殺、持鎖者釋鎖 | 最後一刻的持鎖檢查失敗，不開放 | 新持鎖程序 `confirm` |
 | 持鎖者本身被殺 | 鎖留在原地（內容、inode 不變）；孤兒 op 首筆寫入前拒絕；下一個持鎖者 `LOCK_BUSY` | **HOLD**，不清鎖；需 owner 處理 |
 | 已啟動後 shim 被殺、工作仍在 | 沒有收據：apply／unfence 首筆寫入前拒絕，confirm 拒絕（工作若仍持 run lock 則先是 `BATCH_NOT_DRAINED`） | **HOLD**：結果有疑義，不重送、不自動清；本票不提供清除入口（避免新增特權入口），處置交 owner 另定 |
-| 收據短寫、同步失敗或只剩空的 `.done` | 同上 | 同上 |
+| 收據短寫、同步失敗、只剩空的 `.done`、改名後目錄同步失敗或 shim 被殺、監督程序無法同步該收據 | 未 `FINISHED`，同上；recover 也零寫入 | 同上 |
+| 監督程序失聯時要 recover | `GATE_CLOSE_NOT_CONFIRMED`，零寫入 | 監督程序恢復後再 recover |
+| 較新的 operation 已取得同批入口（無論是否已釋出） | 舊 operation 的 recover／unfence／confirm 一律拒絕 | 由較新的 operation 處置 |
 
 程序重啟的驗收只涵蓋程序中斷。斷電後的持久性需要隔離儲存的重開機證據，本票沒有。
 
 ## 5. 角色與權限配置（設計，未驗）
 
-fixture 只有一個帳號（沒有 root 無法建帳號），owner、caller、trusted、監督程序都是同一個 uid。分帳號後預定的配置如下，**全部未在 fixture 驗證**：
+fixture 只有一個帳號（沒有 root 無法建帳號），owner、caller、trusted、監督程序都是同一個 uid。分帳號後預定的配置如下：**監督程序與 owner（持鎖、執行變更）同一個帳號，呼叫入口的 caller 是另一個帳號，trusted 是第三個（正式應為 root 或 owner 指定的帳號）。** 程式已照此寫（目錄模式、收據目錄位置與擁有者檢查、socket 模式可由 registry `layout.socket_mode` 設定），但**跨 uid 全部未在 fixture 驗證**。
 
-| 物件 | 擁有者／模式 | 誰要用 |
+| 物件 | 擁有者／模式（程式實際設定） | 誰用、怎麼用 |
 |---|---|---|
-| `gate/`（目錄） | 監督程序帳號，0711 | 呼叫端與 owner 只需經過 |
-| `gate/s.sock` | 監督程序帳號，群組 `gate-clients`，0660 | caller 與 owner 帳號加入 `gate-clients` |
-| `gate/run-<batch>.lock` | 監督程序帳號，0644 | caller 開唯讀取共享 flock；owner 的 op 與監督程序取排他 flock（flock 不需寫入權） |
-| `gate/receipts/` | 監督程序帳號，群組 caller，1730（sticky、群組可寫不可讀列） | shim 以 caller 帳號寫自己的收據；監督程序驗檔案屬 caller uid |
-| `gate/grants|pending|confirmations|suspect.jsonl`、`supervisor.lock` | 監督程序帳號，0600 | 只有監督程序 |
-| `state/<op>/journal.jsonl` | owner 帳號，0640，群組含監督程序帳號 | 監督程序以 `owner_uid` 驗擁有者後唯讀；程式接受 0600／0640 |
-| `trusted/`（錨點、授權） | trusted 帳號（正式應為 root 或 owner 指定），不可被 group/other 寫 | 全部角色唯讀 |
-| 共同鎖 | owner 帳號，0600（production-lock.mjs 契約） | 只有持鎖者 |
+| `gate/`、`gate/receipts/` | 監督程序（=owner）帳號，0711（`serve` 每次啟動設定） | caller 只需經過 |
+| `gate/s.sock` | 監督程序帳號；模式取 `layout.socket_mode`（fixture 預設 0600，分帳號時 0660＋群組 `gate-clients`） | caller 加入 `gate-clients`。設定群組要在部署時由有權限者做，本票不做 |
+| `gate/run-<batch>.lock` | 監督程序帳號，0644 | caller 以唯讀開啟取共享 flock；op 與監督程序取排他 flock（flock 不需寫入權） |
+| `gate/receipts/<caller uid>/` | caller 帳號自建，0755；收據檔 0644 | caller 能開目錄 fsync；監督程序（他帳號）可讀、可對唯讀 fd fsync，並驗目錄與檔案都屬 caller uid、不可被 group/other 寫 |
+| `gate/grants|finished|pending|confirmations|suspect.jsonl`、`supervisor.lock` | 監督程序帳號，0600 | 只有監督程序 |
+| `state/<op>/journal.jsonl` | owner 帳號，0600 | op 寫；監督程序同帳號讀 |
+| 共同鎖 | owner 帳號，0600（production-lock.mjs 契約） | 持鎖者；監督程序同帳號讀內容 |
+| `/proc/<holder>/fd`、pidfd | — | 監督程序與持鎖者同帳號，不需額外權限 |
+| `trusted/`（錨點、授權） | trusted 帳號，不可被 group/other 寫 | 全部角色唯讀；owner 帳號不能改，所以無法自己核准 |
 
-這個配置有一個已知缺口：監督程序要用 `/proc/<holder>/fd` 證明持鎖者開著鎖檔 inode，跨 uid 讀 `/proc/<pid>/fd` 需要 ptrace 權限。替代作法（例如持鎖者經 `SCM_RIGHTS` 把鎖檔 fd 交給監督程序比對 inode）會改信任邊界，留待裁定，本票不做。
+這樣每個合法呼叫都只用到自己帳號已有的權限，不需要 ptrace、sudo 或新的特權入口。代價與限制：
+- owner 帳號同時是監督程序帳號。owner 帳號若被取得，可以停掉監督程序、自行執行原件；本設計只防 caller 帳號與中斷，不防 owner 帳號本身。授權檔仍由 trusted 帳號寫，owner 不能自行核准。
+- caller 帳號能寫自己的收據目錄，所以能寫出假收據檔；但 `FINISHED` 只由監督程序在 shim 回報後寫，且 shim 是受管入口的唯一啟動路徑。同帳號直接偽造回報屬於「同帳號可改管制資料」的未管制範圍。
+- socket 群組、caller 帳號建立、目錄擁有者設定都要在部署時處理，本票只交設計。
 
 ## 6. 管制覆蓋與限制
 
@@ -143,26 +151,27 @@ fixture 只有一個帳號（沒有 root 無法建帳號），owner、caller、t
 | 良性 I/O 失敗（監督程序） | `test_30` journal 檔 fsync EIO、`test_31` 目錄 fsync EIO、`test_32` `syncfs` EIO、`test_33` 確認紀錄短寫、`test_34` ENOSPC、`test_35` 確認紀錄 fsync EIO、`test_36` 全量讀回 EIO、`test_37` pending 寫不進、`test_38` `syncfs` EIO 且可疑紀錄寫不進；故障後與新監督程序下皆拒絕，同步結果不明者需 recover 後再確認 |
 | 良性 I/O 失敗（operation journal） | `test_40` 結案行短寫、`test_41` ENOSPC、`test_42` `COMMIT` fsync EIO、`test_43` `COMMIT` 目錄 fsync EIO、`test_44` `COMMIT` fsync EIO 且 journal 再也寫不進（改由監督程序記可疑）；recover 前，新程序試正常入口、apply、unfence、confirm 都被拒 |
 | B1 確認失敗撤回舊准入 | `test_60`：已開放的批次，經授權的重新確認因原件漂移讀回失敗 → 立即拒絕；非持鎖者的確認請求同樣撤回 |
-| B2 收據 | `test_61` 短寫、`test_62` fsync EIO、`test_63` 空的 `.done`：都不算收據，apply 首筆寫入前拒絕、confirm 拒絕 |
-| B3 排空後仍有未結案准入 | `test_64`：shim 死亡、工作丟掉 run lock 仍在跑；排他 flock 成功，但 apply 因無收據在首筆寫入前拒絕 |
+| B2 收據 | `test_61` 短寫、`test_62` fsync EIO、`test_63` 空的 `.done`、`test_63b` 改名後目錄 fsync EIO（`.done` 可見）、`test_63c` 改名後 shim 被殺、`test_63d` 監督程序同步回報的收據失敗：都不是 `FINISHED`，apply 與 recover 首筆寫入前拒絕、confirm 拒絕 |
+| B3 任何變更都先確認收尾 | `test_64`：shim 死亡、工作丟掉 run lock 仍在跑；排他 flock 成功，但 apply 與 recover 都因未 `FINISHED` 零寫入；`test_63e` 監督程序失聯時 recover 零寫入 |
 | B4 唯一監督者與啟動邊界 | `test_65` 第二個監督程序拒絕、不動 socket；`test_66` `GRANTED` 後監督程序重啟，`start` 被拒、零業務寫入、零已啟動紀錄；`test_67` `GRANTED` 後關閘，`start` 被拒 |
-| B5 開閘時仍持鎖 | `test_68`：確認寫完紀錄後、開放前，請求的 op 被殺、持鎖者釋鎖 → 不開放 |
-| B6 同步失敗跨重啟 | `test_38`、`test_23` |
-| M1 當前歸屬 | `test_69`：較新的 operation 已接管該批，舊 operation 的 recover 與 confirm 都在寫入前拒絕；`test_70` recover 收回整批 |
+| B5 開閘時仍持鎖 | `test_68`：確認寫完紀錄後、開放前，請求的 op 被殺、持鎖者釋鎖 → 不開放。開放後再驗的順序（§3 步驟 10）沒有可重現的時間點可測，以設計推論說明 |
+| B6 同步失敗跨重啟 | `test_38`、`test_23`、`test_80`（同一結案已確認過，重新確認同步失敗且可疑紀錄寫不進，重啟後舊確認不抵銷新 pending） |
+| M1 當前歸屬 | `test_69`：較新的 operation 仍持有時舊 operation 的 recover／confirm 拒絕；`test_81`：較新的 operation 已解封釋出，舊 operation 的 confirm／recover／unfence 仍拒絕，較新者可確認；`test_70` recover 收回整批 |
 | 同步範圍 | `test_u3`（注入裝置號）、`test_u4`（同步故障在該次同步回錯） |
 | 覆蓋盤點 | `test_50`：timer 直接啟動退役入口時回 `COVERAGE_GAPS` |
 
-原始證據：`JP108_EVIDENCE=<檔案>` 時每個步驟寫一行 JSON：角色、入口、退出碼、閘門代碼與階段、業務寫入數、registry／封包 SHA、程序鏈（holder／op pid、shim／work pid）、鎖 inode／持有者、確認 ID、成功的 fsync／syncfs 清單或失敗清單、可見 bytes、原件前後 SHA；每組結束時再寫一行「准入 ↔ 收據」對照（含殘留暫存收據）。CI 的 JP-108 步驟把這份證據印在 job log 裡。
+原始證據：`JP108_EVIDENCE=<檔案>` 時每個步驟寫一行 JSON：角色、入口、退出碼、閘門代碼與階段、業務寫入數、registry／封包 SHA、程序鏈（holder／op pid、shim／work pid）、鎖 inode／持有者、確認 ID、成功的 fsync／syncfs 清單或失敗清單、可見 bytes、原件前後 SHA。**每一組**結束時再寫：「准入 ↔ 收據 ↔ FINISHED」對照（含殘留暫存收據）、每個背景程序（shim、持鎖者）的 pid、退出碼與原始輸出、原件與 registry 的 SHA 比對（故意改動原件的組會在 `changed` 列出）。排程觸發記下 ExecStart 與原始輸出。CI 的 JP-108 步驟把這份證據印在 job log 裡。
 
 ## 8. 未驗與待核依賴
 
 - owner 核簽的實機入口與角色全集
 - `deploy-staged.mjs` 實際執行內容的獨立證明；真 wrapper 與本閘門的整合
 - SAT 的獨立可信原件、同環境控制器接手
-- 跨 uid 角色隔離（§5 配置）與其持鎖證明方式
+- 跨 uid 角色隔離（§5 配置：監督程序＝owner 帳號、caller 另一帳號）實際執行；socket 群組與帳號建立
+- `hold` 釋鎖規則與真 wrapper 的同等性（§3「為何持鎖不中斷」的前提）
 - root／sudo 管制、`requires_root` 入口
 - 隔離 systemd 的 timer 讀回
 - 斷電持久性、真實裝置 I/O 故障、不同掛載檔案系統的實際 `syncfs`
-- 未完成准入（無合格收據）的 owner 處置流程
+- 未完成准入（未 `FINISHED`）的 owner 處置流程
 
 以上補齊前，本設計不能當作正式機已管制的證明。
