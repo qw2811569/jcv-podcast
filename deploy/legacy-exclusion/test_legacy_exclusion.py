@@ -15,7 +15,7 @@ MODEL = str(HERE / 'exclusion_model.py')
 
 class Fixture(unittest.TestCase):
     def setUp(self):
-        self.tmp = P(tempfile.mkdtemp(prefix='jp106-'))
+        self.tmp = P(tempfile.mkdtemp(prefix='jp106-')).resolve()
         (self.tmp / m.FIXTURE_MARKER).write_text('fixture\n')
         self.backups = self.tmp / 'deploy-backups'
         self.backups.mkdir()
@@ -28,7 +28,8 @@ class Fixture(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def set_registry(self, entries):
-        self.registry = {'entries': {k: {'class': v} for k, v in entries.items()}}
+        self.registry = {'entry_set_closed_source': 'fixture attestation',
+                         'entries': {k: (v if isinstance(v, dict) else {'class': v}) for k, v in entries.items()}}
         self.registry_path.write_text(json.dumps(self.registry))
 
     def provision_lock(self):
@@ -123,10 +124,10 @@ class GlobalLock(Fixture):
         refusals = 0
         while a.poll() is None:
             with self.assertRaises(m.Refused) as cm:
-                with m.GlobalDeployLock(self.backups, self.registry, 'probe'):
-                    if a.poll() is not None:
-                        raise m.Refused('LOCK_BUSY')  # A finished between poll and acquire: allowed
-                    self.fail('acquired while A still running')
+                with m.GlobalDeployLock(self.backups, self.registry, 'B'):
+                    # Only allowed once A has made its last write (A may still be exiting after release).
+                    self.assertIn('last_write', self.intervals().get('A', {}), 'acquired before A last write')
+                    raise m.Refused('LOCK_BUSY')
             self.assertEqual(cm.exception.args[0], 'LOCK_BUSY')
             refusals += 1
             time.sleep(0.05)
@@ -177,13 +178,15 @@ class GlobalLock(Fixture):
         never reached a terminal state."""
         self.provision_lock()
         ready = self.tmp / 'a.ready'
-        a = self.spawn('A', '--hold', '0.2', '--ready', str(ready), '--crash')
+        a = self.spawn('A', '--hold', '0.2', '--ready', str(ready), '--crash', 'installing')
         a.communicate(timeout=30)
         self.assertEqual(a.returncode, -9)
         code, out = self.run_job('B')
-        self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE A INSTALLING'))
+        self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE operation STARTED'))
         self.assertFalse(self.files_written_by('B'))
-        # Owner review (not this job) records the outcome; only then the next job may proceed.
+        # Owner review (not this job) records the outcome of the host operation; A's own state still blocks.
+        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')
+        self.assertEqual(self.run_job('B')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE A INSTALLING')
         (self.backups / 'A' / 'state.json').write_text('{"status":"ROLLED_BACK"}')
         self.assertEqual(self.run_job('B')[0], 0)
 
@@ -204,7 +207,8 @@ class GlobalLock(Fixture):
         job could lock the new inode. The holder detects it at its next write and stops; hence 'never clear the lock'."""
         lock = self.provision_lock()
         with m.GlobalDeployLock(self.backups, self.registry, 'A') as held:
-            (self.backups / 'A').mkdir()
+            held.begin()
+            m.guarded_mkdir(held, self.backups / 'A')
             m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"INSTALLING"}')
             lock.unlink()
             lock.touch()
@@ -215,14 +219,14 @@ class GlobalLock(Fixture):
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             finally:
                 os.close(fd)
-            # Second line of defence: B still refuses because A's state is in flight.
+            # Second line of defence: B still refuses because A's operation record is in flight.
             with self.assertRaises(m.Refused) as cm:
                 with m.GlobalDeployLock(self.backups, self.registry, 'B'):
                     self.fail('B acquired during A')
-            self.assertEqual(cm.exception.args[0], 'PRIOR_OPERATION_INCOMPLETE A INSTALLING')
+            self.assertEqual(cm.exception.args[0], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
             with self.assertRaises(m.Refused) as cm:
                 m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"DONE"}')
-            self.assertEqual(cm.exception.args[0], 'LOCK_REPLACED')
+            self.assertEqual(cm.exception.args[0], 'LOCK_REPLACED ' + m.LOCK_NAME)
         self.assertEqual(json.loads((self.backups / 'A' / 'state.json').read_text())['status'], 'INSTALLING')
 
     def test_10_retired_entry_must_be_gone_from_backups(self):
@@ -253,7 +257,7 @@ class GlobalLock(Fixture):
             shutil.rmtree(outside)
 
 
-class Retirement(Fixture):
+class RetirementBase(Fixture):
     def make_entry(self):
         src = self.backups / 'old-v3'
         (src / 'controller').mkdir(parents=True)
@@ -275,12 +279,15 @@ class Retirement(Fixture):
         os.rename(src, dst)  # same filesystem: preserves inode, mode, owner, mtime
         return dst
 
+
+class Retirement(RetirementBase):
     def test_12_preserved_and_restorable(self):
         src, record = self.make_entry()
         dst = self.retire(src)
         restore = self.tmp / 'restore'
         restore.mkdir()
-        ok, findings = m.verify_retirement(record, dst, copy_roots=[], restore_dir=restore)
+        (self.tmp / 'deploy-staging').mkdir()
+        ok, findings = m.verify_retirement(record, dst, copy_roots=[self.tmp / 'deploy-staging'], restore_dir=restore)
         self.assertTrue(ok, findings)
 
     def test_13_sha_mode_or_missing_file_is_reported(self):
@@ -294,19 +301,22 @@ class Retirement(Fixture):
         self.assertIn('ARCHIVE_MISMATCH state.json sha256', findings)
         self.assertIn('ARCHIVE_MISMATCH restore.tar.gz mode', findings)
         self.assertIn('ARCHIVE_MISSING seal-link', findings)
+        self.assertIn('COPY_INVENTORY_MISSING', findings)
+        self.assertIn('RESTORE_NOT_VERIFIED', findings)
 
     def test_14_original_or_executable_copy_still_runnable(self):
         src, record = self.make_entry()
         staging = self.tmp / 'deploy-staging' / 'old-v3'
         (staging / 'controller').mkdir(parents=True)
         shutil.copy2(src / 'controller' / 'controller.py', staging / 'controller' / 'controller.py')
+        os.chmod(staging / 'controller' / 'controller.py', 0o644)  # no execute bit: `python3 controller.py` still runs it
         archive = self.tmp / 'retired' / 'old-v3'
         shutil.copytree(src, archive, symlinks=True)  # copy without removing the original = not retired
         os.chmod(archive.parent, 0o755)  # container traversable by the operator
         ok, findings = m.verify_retirement(record, archive, copy_roots=[self.tmp / 'deploy-staging'])
         self.assertFalse(ok)
         self.assertIn('ORIGINAL_STILL_PRESENT ' + str(src), findings)
-        self.assertIn('EXECUTABLE_COPY_REMAINS ' + str(staging / 'controller' / 'controller.py'), findings)
+        self.assertIn('KNOWN_COPY_REMAINS ' + str(staging / 'controller' / 'controller.py'), findings)
         self.assertIn('CONTAINER_ACCESSIBLE mode=755 uid=%d' % os.getuid(), findings)
 
 
@@ -343,7 +353,8 @@ class Classifier(unittest.TestCase):
     def test_16_non_evidence_never_clears(self):
         row = {'decision': 'retire', 'readable': True, 'schedule_refs': 0, 'process_snapshot': 0,
                'file_owner': 'chenkuichen', 'status': 'DRAINED'}
-        self.assertEqual(m.classify_entry(row), ['DEPENDENCY_UNKNOWN', 'RETIREMENT_NOT_VERIFIED',
+        self.assertEqual(m.classify_entry(row), ['DEPENDENCY_UNKNOWN', 'START_CONTROL_UNPROVEN', 'IN_FLIGHT_UNPROVEN',
+                                                 'RETIREMENT_NOT_VERIFIED',
                                                  'EXECUTABLE_PATH_NOT_EXCLUDED', 'OPERATOR_AUTHORITY_NOT_REVOKED'])
         keep = {'decision': 'retain', 'readable': True, 'lock_contract': 'command.lock', 'status': 'DRAINED'}
         self.assertEqual(m.classify_entry(keep), ['NOT_UNDER_GLOBAL_LOCK lock=command.lock',
@@ -351,17 +362,245 @@ class Classifier(unittest.TestCase):
 
     def test_17_sat_dependency_blocks_retirement(self):
         row = {'decision': 'retire', 'readable': True, 'current_service_dependency': True, 'retirement_verified': True,
+               'start_control': True, 'in_flight_exited': True,
                'executable_paths_remaining': False, 'operator_authority': 'revoked'}
         self.assertEqual(m.classify_entry(row), ['CURRENT_SERVICE_DEPENDS'])
 
     def test_18_fully_evidenced_set_is_only_a_candidate(self):
         inv = {'entry_set_closed_source': 'owner-attested receipt (fixture)', 'entries': {
             'old': {'decision': 'retire', 'readable': True, 'current_service_dependency': False,
+                    'start_control': True, 'in_flight_exited': True,
                     'retirement_verified': True, 'executable_paths_remaining': False, 'operator_authority': 'revoked'},
             'new': {'decision': 'retain', 'readable': True, 'global_lock_verified': True,
                     'operator_authority': 'known', 'status': 'DEPLOYED_VERIFIED'}}}
         v = m.classify(inv)
         self.assertEqual(v, {'verdict': 'GO-CANDIDATE', 'retained': ['new'], 'blockers': {}})
+
+
+class R1Boundary(Fixture):
+    """Review r1 item 1: every path of the model is fixture-bounded, checked before any I/O."""
+    def test_19_job_registry_ready_log_outside_fixture_refused_without_io(self):
+        self.provision_lock()
+        outside = P(tempfile.mkdtemp(prefix='jp106-nofixture-')).resolve()
+        try:
+            (outside / 'registry.json').write_text(self.registry_path.read_text())
+            cases = {'registry': ['--registry', str(outside / 'registry.json')],
+                     'ready': ['--ready', str(outside / 'ready')],
+                     'log': ['--log', str(outside / 'log')],
+                     'backups': ['--backups', str(outside)]}
+            for label, override in cases.items():
+                with self.subTest(label):
+                    args = {'--backups': str(self.backups), '--registry': str(self.registry_path),
+                            '--name': 'A', '--log': str(self.log)}
+                    args.update({override[0]: override[1]})
+                    flat = [x for kv in args.items() for x in kv]
+                    p = subprocess.run([sys.executable, MODEL, 'job', *flat], capture_output=True, text=True, timeout=30)
+                    self.assertEqual(p.returncode, 3, p.stderr)
+                    self.assertTrue(json.loads(p.stdout)['reason'].startswith('NOT_A_FIXTURE'))
+                    self.assertFalse(self.files_written_by('A'))
+                    self.assertFalse((self.backups / m.OPERATION).exists())
+                    self.assertEqual(sorted(x.name for x in outside.iterdir()), ['registry.json'])
+            for fn in (lambda: m.load_registry(outside / 'registry.json'), lambda: m.manifest(outside),
+                       lambda: m.sha256(outside / 'registry.json'), lambda: m.legacy_attempt_lock(outside, 'x'),
+                       lambda: m.verify_retirement({'original': str(outside / 'o'), 'manifest': {}, 'container_uid': 0},
+                                                   self.tmp)):
+                with self.assertRaises(m.Refused) as cm:
+                    fn()
+                self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
+            self.assertEqual(sorted(x.name for x in outside.iterdir()), ['registry.json'])
+        finally:
+            shutil.rmtree(outside)
+
+
+class R1Caller(Fixture):
+    """Review r1 item 2: only a registered retained entry of a closed entry set may take the lock."""
+    def test_20_unregistered_caller_or_open_entry_set_refused_before_lock(self):
+        self.provision_lock()
+        code, out = self.run_job('Z')
+        self.assertEqual(out['reason'], 'CALLER_NOT_RETAINED Z')
+        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'old': 'KEPT_ARTIFACT', 'leg': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': None}})
+        for name in ('old', 'leg'):
+            self.assertEqual(self.run_job(name)[1]['reason'], 'CALLER_NOT_RETAINED ' + name)
+        self.registry['entry_set_closed_source'] = None
+        self.registry_path.write_text(json.dumps(self.registry))
+        self.assertEqual(self.run_job('A')[1]['reason'], 'ENTRY_SET_NOT_CLOSED')
+        self.registry_path.write_text('{"entry_set_closed_source": "x"}')
+        self.assertEqual(self.run_job('A')[1]['reason'], 'REGISTRY_INVALID')
+        for name in ('A', 'Z', 'old', 'leg'):
+            self.assertFalse(self.files_written_by(name))
+        self.assertFalse((self.backups / m.OPERATION).exists())
+        # The lock was never taken by any refused caller.
+        with m.GlobalDeployLock(self.backups, {'entry_set_closed_source': 'x', 'entries': {'A': {'class': 'RETAINED_GLOBAL_LOCK'}}}, 'A'):
+            pass
+
+    def test_21_legacy_entry_present_blocks_plain_holder(self):
+        self.provision_lock()
+        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK',
+                           'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'old-v3.command.lock'}})
+        (self.backups / 'old-v3').mkdir()
+        (self.backups / 'old-v3.command.lock').touch()
+        code, out = self.run_job('A')
+        self.assertEqual(out['reason'], 'LEGACY_ENTRY_PRESENT old-v3')
+        self.assertFalse(self.files_written_by('A'))
+
+
+class R1HeldAndRecorded(Fixture):
+    """Review r1 item 3: the lock is really held at every write, and the operation is recorded before any work write."""
+    def test_22_lost_lock_stops_before_write(self):
+        self.provision_lock()
+        import fcntl
+        with m.GlobalDeployLock(self.backups, self.registry, 'A') as held:
+            held.begin()
+            fcntl.flock(held.fd, fcntl.LOCK_UN)  # fault injection: the holder lost its lock
+            with self.assertRaises(m.Refused) as cm:
+                m.guarded_mkdir(held, self.backups / 'A')
+            self.assertEqual(cm.exception.args[0], 'LOCK_NOT_HELD free ' + m.LOCK_NAME)
+            held.close()
+            with self.assertRaises(m.Refused) as cm:
+                m.guarded_write(held, self.backups / 'A.x', b'x')
+            self.assertEqual(cm.exception.args[0], 'LOCK_NOT_HELD closed ' + m.LOCK_NAME)
+        self.assertFalse(self.files_written_by('A'))
+        self.assertFalse((self.backups / 'A.x').exists())
+
+    def test_23_work_write_before_operation_record_refused(self):
+        self.provision_lock()
+        with m.GlobalDeployLock(self.backups, self.registry, 'A') as held:
+            for fn in (lambda: m.guarded_mkdir(held, self.backups / 'A'),
+                       lambda: m.guarded_write(held, self.backups / 'A.x', b'x')):
+                with self.assertRaises(m.Refused) as cm:
+                    fn()
+                self.assertEqual(cm.exception.args[0], 'OPERATION_NOT_RECORDED')
+        self.assertEqual(sorted(x.name for x in self.backups.iterdir()), [m.LOCK_NAME])
+
+    def test_24_crash_after_record_before_entry_state_blocks_next(self):
+        self.provision_lock()
+        a = self.spawn('A', '--crash', 'started')
+        a.communicate(timeout=30)
+        self.assertEqual(a.returncode, -9)
+        self.assertFalse(self.files_written_by('A'), 'crash point is before the entry directory')
+        code, out = self.run_job('B')
+        self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE operation STARTED'))
+        self.assertFalse(self.files_written_by('B'))
+
+    def test_25_entry_directory_without_state_is_started_not_new(self):
+        self.provision_lock()
+        (self.backups / 'A').mkdir()
+        self.assertEqual(self.run_job('B')[1]['reason'], 'STATE_MISSING A')
+        self.assertFalse(self.files_written_by('B'))
+
+
+class R1RetirementEvidence(RetirementBase):
+    """Review r1 item 4: missing copy inventory or restore evidence stays unverified."""
+    def test_26_missing_evidence_is_never_a_pass(self):
+        src, record = self.make_entry()
+        dst = self.retire(src)
+        ok, findings = m.verify_retirement(record, dst)
+        self.assertFalse(ok)
+        self.assertEqual(sorted(findings), ['COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED'])
+        ok, findings = m.verify_retirement({**record, 'controllers': []}, dst, copy_roots=[self.tmp / 'nope'])
+        self.assertFalse(ok)
+        self.assertIn('CONTROLLER_IDENTITY_MISSING', findings)
+        self.assertIn('COPY_ROOT_UNREADABLE ' + str(self.tmp / 'nope'), findings)
+
+
+class R1Fence(RetirementBase):
+    """Review r1 item 5: archive, switch-over and rollback run inside one fence that stops new starts (global and every
+    known legacy lock) and requires in-flight work to have exited."""
+    def fence_registry(self, lock='old-v3.command.lock'):
+        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', 'A': 'RETAINED_GLOBAL_LOCK',
+                           'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': lock}})
+
+    def test_27_running_legacy_holder_makes_fence_refuse_before_move(self):
+        self.provision_lock()
+        src, record = self.make_entry()
+        self.fence_registry()
+        ready = self.tmp / 'legacy.ready'
+        leg = self.spawn('old-v3', '--mode', 'legacy', '--hold', '0.6', '--ready', str(ready))
+        self.wait_ready(ready, leg)
+        with self.assertRaises(m.Refused) as cm:
+            with m.Fence(self.backups, self.registry, 'retire-op', {}):
+                self.fail('fence acquired while a legacy holder runs')
+        self.assertEqual(cm.exception.args[0], 'LEGACY_LOCK_BUSY old-v3.command.lock')
+        leg.communicate(timeout=30)
+        self.assertTrue(src.is_dir())
+        self.assertFalse((self.backups / m.OPERATION).exists())
+
+    def test_28_fence_blocks_new_starts_and_retires_with_kept_lock(self):
+        self.provision_lock()
+        src, record = self.make_entry()
+        self.fence_registry()
+        kept = self.backups / 'old-v3.command.lock'
+        kept.touch()
+        before = os.lstat(kept)
+        (self.tmp / 'deploy-staging').mkdir()
+        (self.tmp / 'restore').mkdir()
+        with m.Fence(self.backups, self.registry, 'retire-op', {}) as fence:
+            self.assertEqual(self.run_job('old-v3', '--mode', 'legacy')[1]['reason'], 'ATTEMPT_LOCK_BUSY old-v3')
+            self.assertEqual(self.run_job('A')[1]['reason'], 'LOCK_BUSY')
+            status, findings = m.retire_under_fence(fence, record, self.tmp / 'retired-box',
+                                                    [self.tmp / 'deploy-staging'], self.tmp / 'restore')
+        self.assertEqual((status, findings), ('RETIRED', []))
+        self.assertFalse(os.path.lexists(src))
+        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'DONE')
+        after = os.lstat(kept)
+        self.assertEqual((before.st_ino, before.st_size, before.st_mode, before.st_mtime_ns),
+                         (after.st_ino, after.st_size, after.st_mode, after.st_mtime_ns))
+
+    def make_box(self):
+        box = self.tmp / 'retired-box'
+        box.mkdir(mode=0o700)
+        os.chmod(box, 0o700)
+        return box
+
+    def setUp(self):
+        super().setUp()
+        self.make_box()
+
+    def test_29_failed_verification_rolls_back_inside_fence(self):
+        self.provision_lock()
+        src, record = self.make_entry()
+        self.fence_registry()
+        (self.backups / 'old-v3.command.lock').touch()
+        staging = self.tmp / 'deploy-staging'
+        staging.mkdir()
+        shutil.copy2(src / 'controller' / 'controller.py', staging / 'copy.py')
+        (self.tmp / 'restore').mkdir()
+        with m.Fence(self.backups, self.registry, 'retire-op', {}) as fence:
+            status, findings = m.retire_under_fence(fence, record, self.tmp / 'retired-box', [staging], self.tmp / 'restore')
+            self.assertEqual(self.run_job('old-v3', '--mode', 'legacy')[1]['reason'], 'ATTEMPT_LOCK_BUSY old-v3')
+        self.assertEqual(status, 'ROLLED_BACK')
+        self.assertEqual(findings, ['KNOWN_COPY_REMAINS ' + str(staging / 'copy.py')])
+        self.assertEqual(m.diff(record['manifest'], m.manifest(src)), [])
+        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'ROLLED_BACK')
+
+    def test_30_unknown_lock_legacy_needs_start_control_and_in_flight_evidence(self):
+        self.provision_lock()
+        self.make_entry()
+        self.fence_registry(lock=None)
+        for ev, code in (({}, 'START_CONTROL_UNPROVEN old-v3'),
+                         ({'old-v3': {'start_control': True}}, 'IN_FLIGHT_UNPROVEN old-v3')):
+            with self.subTest(code):
+                with self.assertRaises(m.Refused) as cm:
+                    with m.Fence(self.backups, self.registry, 'retire-op', ev):
+                        self.fail('fence without evidence')
+                self.assertEqual(cm.exception.args[0], code)
+        # Evidence present: the fence opens, and the global lock is held (a retained job is refused).
+        with m.Fence(self.backups, self.registry, 'retire-op', {'old-v3': {'start_control': True, 'in_flight_exited': True}}):
+            self.assertEqual(self.run_job('A')[1]['reason'], 'LOCK_BUSY')
+        self.assertFalse((self.backups / m.OPERATION).exists())
+
+    def test_31_crash_mid_retirement_blocks_everything_until_reviewed(self):
+        self.provision_lock()
+        src, record = self.make_entry()
+        self.fence_registry()
+        (self.backups / 'old-v3.command.lock').touch()
+        with m.Fence(self.backups, self.registry, 'retire-op', {}) as fence:
+            fence.lock.begin()  # interrupted right after the record, before or during the move
+        with self.assertRaises(m.Refused) as cm:
+            with m.Fence(self.backups, self.registry, 'retire-op', {}):
+                pass
+        self.assertEqual(cm.exception.args[0], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
+        self.assertTrue(src.is_dir())
 
 
 if __name__ == '__main__':
