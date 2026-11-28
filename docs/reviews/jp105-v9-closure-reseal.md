@@ -72,3 +72,22 @@ verify 的實機明細已被 rollback 覆蓋，沒有獨立證據。上表 TARGE
 ## 5. 缺的實機證據
 
 見封包 `EVIDENCE-GAPS.md`。最關鍵三項：九檔 `lstat`、`deploy-backups` 清單（新 preflight 遇到不明項目會擋）、可引用的完整 BASE 驗證收據。補齊前 NO-GO。
+
+## 6. 第 1 輪退修（#196 `6f78e9aa`，2 blocker／4 major）
+
+| 審查項 | 修正 | 驗證 |
+|---|---|---|
+| B1 停表後歷史 attempt 變動卡死回退 | `peer_check()` 分兩類：前進階段（quiesce／install／verify／resume）照舊拒絕；回 BASE 路徑（restore、resume-unchanged、status）先重新證明互斥（重取所有 command lock、無其他 `controller.py`、無未封入的控制器包），把變動記進 `peer_drift` 再繼續。檔案樹、單元、protected 資料的 CAS 不變，照樣擋 | `test_61`：install 後、quiesce 後兩種歷史變動都 `ROLLED_BACK` 並留 `peer_drift`；同時有其他控制器程序時 restore 拒絕；歷史變動加樹漂移仍 `ROLLBACK_FAILED`。模擬 c3 |
+| B2 互斥只涵蓋掃描當下的鎖 | 新增 `session`：backup→quiesce→install→verify→resume（或失敗後唯一一次 rollback）在**同一個程序**完成，自己的鎖和所有舊 attempt 鎖從頭持有到尾；錯誤與狀態寫入都在鎖內（`main` 改成鎖內記錄）。正式後端（`session_only`）拒絕單步前進命令（`SESSION_REQUIRED`），單步只留給回復（status／rollback／ROLLBACK_DRAINING 的 observe／restore／resume-unchanged）。`deploy-backups` 只收封入的舊 attempt（每個都要有鎖檔），`~/.local/share/*/controller` 與 `deploy-backups/*/seal.json` 的每份控制器包都必須屬於本 attempt 或封入的舊 attempt，否則拒絕 | `test_62`：session 期間每次存檔與 verify 時，舊鎖都拿不到；`test_59` 未封入 attempt／鎖／包都拒絕。模擬 b：session 中途**真的執行舊控制器** `status`／`rollback`／`resume-unchanged`，三個都在自己的 flock 失敗，舊 state SHA 不變 |
+| M1 九檔先被讀才驗型態 | `read_inventory` 一開始（protected 掃描、closure resolver 之前）就跑 `lstat` 型態門；九檔不進一般可讀性探測（不開檔、不跟隨），closure 結束後再 `lstat` 一次要相同 | `test_64`：symlink 收據與其目標都沒被 `readable()` 碰到；普通檔收據也不被探測 |
+| M2 VERIFIED→resume 空窗 | `resume()` 啟表前重跑 closure＋九檔型態（記成 `resume` 觀察）；`resume-unchanged` 未經 restore 時也跑 | `test_63`：verify 後換成 symlink 或多一個未知執行期檔，resume 都拒絕、timer 不啟動 |
+| M3 backup 完成到停表 | session 在停表前硬擋：`quiesce_by` 已過、離 `window_end` 少於 `rollback_reserve`、任一 timer 的 `LastTriggerUSec`／NEXT 與 preflight 收據不同（含 backup 寫備份那段）、有 jcv-podcast job、有工作在跑。這些都在停表前，狀態留 `BACKED_UP` | `test_62`、模擬 d5b／d5c／d8 |
+| M4 目的端未核清單 SHA | 操作卡先比對核准的 `PACKAGE-SHA256SUMS` 完整 SHA（由正式請求提供），再 `sha256sum -c` | 操作卡第 3 節 |
+
+### 互斥的邊界
+
+session 期間能證明排除：所有封入 attempt 的控制器（它們用同一把 `<attempt>.command.lock`，實測舊 v9 控制器被擋）、任何正在跑的 `controller.py`、`~/.local/share` 與 `deploy-backups` 內未封入的控制器包。**證明不了**的是放在上述位置以外、從沒執行過的控制器包：它沒有鎖檔可持有。這要靠實機清單（`EVIDENCE-GAPS.md`），沒清單前正式互斥不成立，維持 NO-GO。
+
+### 時間
+
+正式機只有舊回執：preflight 91–101 秒、backup 58–72 秒（成功那輪 preflight 起算到 backup 完成 163 秒）。新版 session 的 backup 會重跑 preflight，並多算舊 attempt 目錄（約 60 MB tar＋34 MB state＋files）的 SHA。release 每 300 秒一跳，跳了就在停表前被擋，所以時間不足會安全失敗，但會浪費窗口。新版正式耗時沒有實測，不定窗口。Linux fixture：preflight 1.94 秒、session 7.91 秒（backup 4.77、install 0.58、verify 1.38、resume 0.99），不能拿來校準正式機。
