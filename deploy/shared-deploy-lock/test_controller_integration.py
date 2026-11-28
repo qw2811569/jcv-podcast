@@ -50,15 +50,17 @@ class ControllerUnderSharedLock(unittest.TestCase):
     def setUpClass(cls):
         import build_package
         cls.tmp = tempfile.mkdtemp(prefix='jp107c-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
-        cls.package = Path(cls.tmp) / 'controller'
-        build_package.build(cls.package)
+        build_package.build(Path(cls.tmp) / 'controller')
+        cls.base = drill.install_root_owned(Path(cls.tmp) / 'controller')  # root:root 0444/0555 as the manifest requires
+        cls.package = cls.base / 'controller'
 
     @classmethod
     def tearDownClass(cls):
+        drill.uninstall(cls.base)
         subprocess.run(['rm', '-rf', cls.tmp])
 
     def setUp(self):
-        self.work = tempfile.mkdtemp(prefix='w-', dir=self.tmp)
+        self.work = tempfile.mkdtemp(prefix='w-', dir=self.tmp)  # user-owned temp (the package itself is root-owned)
         self.fx = drill.Fixture(os.path.join(self.work, 'fx'), self.package, REPO)
         self.fx.build()
         probe_dir = Path(self.work) / 'probe'

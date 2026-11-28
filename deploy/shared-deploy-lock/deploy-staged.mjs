@@ -113,6 +113,19 @@ export function loadRegistry(file) {
   return { reg, digest, anchor }
 }
 
+// Every component from / to file root-owned, not group/other writable; the
+// file a regular single link.  A non-root account cannot have replaced it.
+export function rootOwnedChain(file) {
+  let cur = '/'
+  const parts = fs.realpathSync(file).split('/').filter(Boolean)
+  return parts.every((part, i) => {
+    cur = path.join(cur, part)
+    const st = fs.lstatSync(cur)
+    const last = i === parts.length - 1
+    return (last ? st.isFile() && st.nlink === 1 : st.isDirectory()) && st.uid === 0 && (st.mode & 0o022) === 0
+  })
+}
+
 // The sealed package named by the anchor: seal.json digest, then this file and
 // reaper.py against the seal's artifacts.
 export function verifyPackage(reg, anchor, self) {
@@ -122,6 +135,10 @@ export function verifyPackage(reg, anchor, self) {
   const artifacts = JSON.parse(seal.toString('utf8')).artifacts ?? {}
   const wrapper = path.join(reg.package_dir, SELF_ARTIFACT)
   need(fs.realpathSync(self) === wrapper, 'WRAPPER_NOT_FROM_PACKAGE', { self })
+  // Installed as the manifest says (root:root, 0444/0555): seal, wrapper and reaper.
+  for (const rel of ['seal.json', SELF_ARTIFACT, REAPER_ARTIFACT]) {
+    need(rootOwnedChain(path.join(reg.package_dir, rel)), 'PACKAGE_NOT_ROOT_OWNED_INSTALL', { rel })
+  }
   for (const rel of [SELF_ARTIFACT, REAPER_ARTIFACT]) {
     need(HEX64.test(String(artifacts[rel])), 'PACKAGE_ARTIFACT_MISSING', { rel })
     need(sha256(readNoFollow(path.join(reg.package_dir, rel)).bytes) === artifacts[rel], 'PACKAGE_DRIFT', { rel })

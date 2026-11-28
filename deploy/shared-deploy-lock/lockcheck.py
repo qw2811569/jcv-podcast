@@ -148,6 +148,23 @@ def _wrapper_operation(argv, cwd):
     return os.path.realpath(os.path.join(cwd, opts['registry'])), opts['entry'], rest or []
 
 
+def root_owned_chain(path):
+    """True when every component from / to path is root-owned and not group/other
+    writable, and path is a regular single-link file: no non-root account can
+    have replaced it (or any directory above it)."""
+    import stat as S
+    cur = '/'
+    parts = [p for p in os.path.realpath(path).split('/') if p]
+    for i, part in enumerate(parts):
+        cur = os.path.join(cur, part)
+        st = os.lstat(cur)
+        last = i == len(parts) - 1
+        ok = (S.S_ISREG(st.st_mode) and st.st_nlink == 1) if last else S.S_ISDIR(st.st_mode)
+        if not ok or st.st_uid != 0 or st.st_mode & 0o022:
+            return False
+    return True
+
+
 def held_by_ancestor(runtime_root, wrapper_path, expect=None):
     lock = os.path.join(runtime_root, LOCK_REL)
     if not os.path.isdir('/proc/self/fd'):
@@ -202,6 +219,18 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_OPERATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
         if started > lock_mtime + 1:
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_STARTED_AFTER_LOCK', 'holder_pid': holder, 'lock': lock}
+        # The running instance executed the sealed wrapper bytes: the script is in a
+        # root-owned, non-writable install (no non-root swap possible) and its inode
+        # has not changed since before the holder started (ctime <= start).
+        try:
+            sealed_ok = root_owned_chain(wrapper_path) and os.lstat(wrapper_path).st_ctime <= started
+        except OSError:
+            sealed_ok = False
+        if not sealed_ok:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_WRAPPER_NOT_SEALED_INSTALL', 'holder_pid': holder, 'lock': lock}
+        # This operation is one the anchored registry allows for the entry.
+        if list(expect['args']) not in [list(v) for v in expect.get('allowed_args', [])]:
+            return {'status': 'UNPROVEN', 'reason': 'OPERATION_NOT_ALLOWED', 'holder_pid': holder, 'lock': lock}
     if not open_inode:
         return {'status': 'UNPROVEN', 'reason': 'HOLDER_DOES_NOT_HOLD_INODE', 'holder_pid': holder, 'lock': lock}
     try:

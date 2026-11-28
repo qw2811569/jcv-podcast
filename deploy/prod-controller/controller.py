@@ -311,6 +311,15 @@ def anchor_approves(registry_sha,seal_sha):
     need(data.get('controller_seal_sha256')==seal_sha,'ANCHOR_SEAL_MISMATCH')
     return data
 
+def root_owned_chain(path):
+    cur=P('/')
+    parts=P(os.path.realpath(path)).parts[1:]
+    for i,part in enumerate(parts):
+        cur=cur/part;st=os.lstat(cur);last=i==len(parts)-1
+        ok=(stat.S_ISREG(st.st_mode) and st.st_nlink==1) if last else stat.S_ISDIR(st.st_mode)
+        if not ok or st.st_uid!=0 or st.st_mode&0o022:return False
+    return True
+
 def anchored_registry(env=os.environ):
     """(realpath, digest, parsed) of the registry the wrapper ran, approved by the anchor for this package's seal."""
     registry=env.get('JCV_SHARED_DEPLOY_REGISTRY')
@@ -328,6 +337,8 @@ def authorize(env=os.environ):
     real,registry_sha,_=anchored_registry(env)
     seal=load(HERE/'seal.json')
     for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
+    # installed as the manifest requires (root:root, not writable): no non-root account can swap a sealed file
+    for rel in ['seal.json',*seal['artifacts']]:need(root_owned_chain(HERE/rel),'PACKAGE_NOT_ROOT_OWNED_INSTALL '+rel)
     return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json')}
 
 def shared_lock(root):
@@ -342,7 +353,9 @@ def shared_lock(root):
     except (RuntimeError,OSError,ValueError) as e:return {'status':'UNPROVEN','reason':'NOT_ANCHORED '+str(e)},frozenset()
     need(isinstance(reg.get('node'),str) and P(reg['node']).is_absolute(),'REGISTRY_NODE_REQUIRED')
     mod=sealed_lockcheck()
-    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:]}
+    entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
+    if entry is None:return {'status':'UNPROVEN','reason':'CONTROLLER_ENTRY_NOT_IN_REGISTRY'},frozenset()
+    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],'allowed_args':entry.get('allowed_args',[[]])}
     proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'),expect)
     if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
     up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
@@ -927,13 +940,28 @@ class Controller:
         timers=[n for n,v in self.s['before']['units'].items() if n.endswith('.timer') and v.get('ActiveState')=='active']
         need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
         return proof
-    def status(self):
+    def resume_command(self,registry):
+        """JP-107 r4: a runnable resume-unchanged command, only from an anchored registry whose controller entry
+        allows a vector ending in resume-unchanged (the exact vector the wrapper will accept); else None + reason."""
+        if registry is None:return None,'NO_REGISTRY_GIVEN (status --arg <owner-anchored registry>)'
+        try:real,_,reg=anchored_registry({'JCV_SHARED_DEPLOY_REGISTRY':str(registry)})
+        except (RuntimeError,OSError,ValueError) as e:return None,'REGISTRY_NOT_ANCHORED '+str(e)
+        entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
+        vec=next((v for v in (entry or {}).get('allowed_args',[]) if v and v[-1]=='resume-unchanged'),None)
+        if not (entry and vec and isinstance(reg.get('node'),str)):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
+        return [reg['node'],str(SHARED/'deploy-staged.mjs'),'--registry',real,'--entry',CONTROLLER_ENTRY,'--',*vec],None
+    def status(self,registry=None):
         self.recovery=True;self.readonly=True
         result=self.public();result['install_started']=self.s['install_started']
         if self.s['status']=='DRAINING' and self.s.get('stop_intent') and not self.s.get('stop_sent'):result['stop_unconfirmed']=True
         try:
             with self.advisory():proof=self.unchanged()
-            result['resume_unchanged']={'allowed':True,**({'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}),'command':shlex.join(['node',str(SHARED/'deploy-staged.mjs'),'--registry',os.environ.get('JCV_SHARED_DEPLOY_REGISTRY','<owner-anchored registry>'),'--entry',CONTROLLER_ENTRY,'--','resume-unchanged']),'judged':'read-only, without the shared lock; resume-unchanged re-checks under the wrapper before any write'}
+            cmd,why=self.resume_command(registry)
+            extra={'proof':proof,'verify_first':bool(self.s.get('restore_wrote'))} if proof else {}
+            # Conditions met is not enough: allowed only with a runnable, anchored, lock-protected command.
+            result['resume_unchanged']=({'allowed':True,**extra,'command':shlex.join(cmd),'argv':cmd,
+                'judged':'read-only, without the shared lock; resume-unchanged re-checks under the wrapper before any write'}
+                if cmd else {'allowed':False,'conditions_met':True,**extra,'reason':why})
         except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
         return result
     def resume_unchanged(self):
@@ -1083,7 +1111,7 @@ def main(argv=None, *, backend=None):
                 fd=os.open(lockfile,os.O_RDONLY|os.O_NOFOLLOW)
                 try:
                     fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-                    c=Controller(b);c.peers=peers;need(c.s is not None,'NO_ATTEMPT');result=c.status()
+                    c=Controller(b);c.peers=peers;need(c.s is not None,'NO_ATTEMPT');result=c.status(a.arg)
                 finally:os.close(fd)
             print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         # JP-107: every other command runs only with the sealed package intact, a root-written trust anchor for the

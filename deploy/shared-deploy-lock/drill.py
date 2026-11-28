@@ -157,7 +157,7 @@ def append(self, **row):
         raise OSError(28, 'No space left on device (injected)')
     return real_append(self, **row)
 with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
-    out = fence.cmd_rollback(reg, args)
+    out = fence.cmd_unfence(reg, args)
 print(json.dumps(out, default=str))
 '''
 
@@ -206,6 +206,29 @@ def write_anchor(registry_bytes, seal_sha):
 
 def remove_anchor(path):
     subprocess.run(['sudo', '-n', 'rm', '-f', path], check=False)
+
+
+def install_root_owned(src):
+    """Install a sealed controller package as INSTALL-MANIFEST says (root:root, files 0444, dirs 0555) under a
+    root-owned /opt path, plus a user-owned fixtures/receipts dir beside it (test_controller's fixture home).
+    Returns the install base; remove with uninstall().  Isolated VM / CI runner only."""
+    base = Path('/opt/jcv-podcast-jp107') / f'{os.getpid()}-{time.time_ns()}'
+    sh = lambda *a: subprocess.run(['sudo', '-n', *a], check=True)  # noqa: E731
+    sh('install', '-d', '-o', 'root', '-g', 'root', '-m', '0755', '/opt/jcv-podcast-jp107', str(base))
+    sh('cp', '-R', str(src), str(base / 'controller'))
+    sh('chown', '-R', 'root:root', str(base / 'controller'))
+    sh('find', str(base / 'controller'), '-type', 'd', '-exec', 'chmod', '0555', '{}', '+')
+    sh('find', str(base / 'controller'), '-type', 'f', '-exec', 'chmod', '0444', '{}', '+')
+    sh('install', '-d', '-o', str(os.getuid()), '-g', str(os.getgid()), '-m', '0700', str(base / 'fixtures'), str(base / 'receipts'))
+    src_files = {str(p.relative_to(src)): sha(p) for p in Path(src).rglob('*') if p.is_file()}
+    dst_files = {str(p.relative_to(base / 'controller')): sha(p) for p in (base / 'controller').rglob('*') if p.is_file()}
+    if src_files != dst_files:
+        raise SystemExit('INSTALL_COPY_MISMATCH')
+    return base
+
+
+def uninstall(base):
+    subprocess.run(['sudo', '-n', 'rm', '-rf', str(base)], check=False)
 
 
 class Fixture:
@@ -307,7 +330,9 @@ class Fixture:
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
         faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff')
         ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
-        ops += [['rollback', '--state-dir', S, '--operation-id', o] for o in ('op-b1', 'op-b2', 'op-b3', 'op-fail', 'op-pre') + faults]
+        ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open']]  # must be refused while an operation is open
+        for cmd in ('recover', 'unfence'):
+            ops += [[cmd, '--state-dir', S, '--operation-id', o] for o in ('op-b1', 'op-b2', 'op-b3', 'op-fail', 'op-pre') + faults]
         reg = {
             'schema': 'jp107-shared-deploy-lock-registry/v2',
             'synthetic': True,
@@ -324,7 +349,7 @@ class Fixture:
                  + [spec(self.pkg / 'lockcheck.py')], 'dependencies': deps, 'allowed_args': [[]]},
                 {'id': 'jp107-fence', 'argv': [PY, '-B', str(self.pkg / 'fence.py')], 'cwd': str(self.pkg),
                  'files': [spec(self.pkg / 'fence.py'), spec(self.pkg / 'lockcheck.py')], 'dependencies': deps, 'allowed_args': ops},
-                # drill only: the same rollback with one benign injected failure (readback mismatch / EIO while lifting)
+                # drill only: the same unfence with one benign injected failure (readback mismatch / EIO while lifting)
                 {'id': 'drill-fence-fault', 'argv': [PY, '-B', str(self.fault)], 'cwd': str(self.pkg),
                  'files': [spec(self.fault), spec(self.pkg / 'fence.py'), spec(self.pkg / 'lockcheck.py')], 'dependencies': deps,
                  'allowed_args': [['readback', 'op-rbf', S], ['restore', 'op-rsf', S], ['journal', 'op-jnl', S],
@@ -597,6 +622,12 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 'controller_switch_refused_by_peer_gate_with_legacy_kept_in_place',
                 reason=out.get('result', {}).get('reason'))
             fx.KNOWN_WRITES = (str(fx.host.backup.parent / 'p3-120da3cd-v9r2.command.lock'),)
+        with phase('recover_after_blocked_switch_fences_kept'):
+            # Failure recovery never lifts a fence: start control stays on for the whole recovery.
+            rs = [fx.fence('recover', '--state-dir', S, '--operation-id', o) for o in ('op-b1', 'op-b2', 'op-b3')]
+            fenced_ids = [e['id'] for b_ in fx.reg['retire_batches'] for e in b_['entries'] if not e.get('dependency_of') and not e.get('requires_root')]
+            chk(all(x['rc'] == 0 and x['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' for x in rs)
+                and not any(fx.startable(i) for i in fenced_ids), 'recover_keeps_every_fence', result=[x['stdout'] for x in rs])
         with phase('handover'):
             lane = fx.lane()
             chk(lane['rc'] == 0 and lane['out'][0]['status'] == 'LANE_RAN', 'lane_takes_over_after_release')
@@ -622,13 +653,14 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             dep = fx.p(DEPS[0])
             os.chmod(dep, 0o755)
             r = fx.wrapper('sat-2f7dde62-r7-recover')
-            r2 = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-b3')
+            r2 = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-b3')
             os.chmod(dep, 0o700)
             chk(r['rc'] == 65 and r['status'][0]['code'] == 'DEPENDENCY_MODE_MISMATCH' and r2['rc'] == 65 and not fx.lock.exists(),
                 'dependency_mode_mismatch_refused_before_lock')
-        with phase('rollback_b3_b2_b1'):
-            rs = [fx.fence('rollback', '--state-dir', S, '--operation-id', o) for o in ('op-b3', 'op-b2', 'op-b1')]
-            chk(all(x['rc'] == 0 and x['stdout'][0]['status'] == 'ROLLED_BACK' for x in rs), 'rollback_three_batches', result=[x['stdout'] for x in rs])
+        with phase('unfence_b3_b2_b1'):
+            # owner-approved removal of start control (not a recovery step), so the next scenarios start clean
+            rs = [fx.fence('unfence', '--state-dir', S, '--operation-id', o) for o in ('op-b3', 'op-b2', 'op-b1')]
+            chk(all(x['rc'] == 0 and x['stdout'][0]['status'] == 'UNFENCED' for x in rs), 'unfence_three_batches', result=[x['stdout'] for x in rs])
         with phase('recover_midway_failure'):
             fx.start_inflight('codex69-b31af620', 60)
             r = fx.fence('apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5')
@@ -636,64 +668,65 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             want = [e['id'] for e in fx.reg['retire_batches'][2]['entries'] if not e.get('dependency_of') and not e.get('requires_root')]
             chk(r['rc'] == 3 and r['stdout'][0]['code'] == 'DRAIN_TIMEOUT' and fenced == want
                 and not fx.startable('codex48-2931452a') and not fx.startable('codex69-b31af620'), 'drain_timeout_keeps_every_fence', fenced=fenced)
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-fail')
+            chk(rc['rc'] == 0 and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and not any(fx.startable(i) for i in want),
+                'midway_failure_recovered_fences_kept')
             fx.inflight[-1].kill()
             fx.inflight[-1].wait()
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-fail')
-            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'midway_failure_rolled_back')
-        with phase('recover_precheck_failure'):
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-fail')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'midway_failure_then_owner_unfence')
+        with phase('unfence_precheck_failure'):
             r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-pre')
             timer = Path(fx.reg['timers'][0]['path'])
             original = timer.read_bytes()
             timer.write_bytes(original + b'# drift\n')
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-pre')
-            chk(applied(r) and rb['rc'] == 3 and rb['stdout'][0]['reason'] == 'PRECHECK_FAILED_FENCES_KEPT'
-                and not fx.startable('codex45-2931452a'), 'precheck_failure_keeps_fences', result=rb['stdout'])
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-pre')
+            chk(applied(r) and rb['rc'] == 3 and rb['stdout'][0].get('code') == 'PRECHECK_FAILED'
+                and not fx.startable('codex45-2931452a'), 'unfence_precheck_failure_keeps_fences', result=rb['stdout'])
             timer.write_bytes(original)
             os.utime(timer, ns=(base['meta'][str(timer)][6],) * 2)
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-pre')
-            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'precheck_failure_then_rollback_after_repair')
-        for kind, op in (('readback', 'op-rbf'), ('restore', 'op-rsf')):
-            with phase(f'recover_{kind}_failure_refenced'):
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-pre')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'precheck_failure_then_unfence_after_repair')
+        both_fenced = lambda: (fx.mode('codex45-2931452a'), fx.mode('codex46-2931452a')) == ('0000', '0000') \
+            and not fx.startable('codex45-2931452a') and not fx.startable('codex46-2931452a')  # noqa: E731
+        for kind, op, reason in (('readback', 'op-rbf', 'READBACK_FAILED_REFENCED'), ('restore', 'op-rsf', 'LIFT_FAILED_REFENCED'),
+                                 ('journal', 'op-jnl', 'LIFT_FAILED_REFENCED')):
+            with phase(f'unfence_{kind}_failure_refenced'):
                 r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', op)
                 f = fx.wrapper('drill-fence-fault', kind, op, S)
                 out = f['stdout'][0] if f['stdout'] else {}
                 ev = journal_events(fx, op)
-                chk(applied(r) and f['rc'] == 0 and out.get('status') == 'ROLLBACK_FAILED' and out.get('reason', '').endswith('_REFENCED')
-                    and fx.mode('codex45-2931452a') == '0000' and fx.mode('codex46-2931452a') == '0000'
-                    and not fx.startable('codex45-2931452a') and not fx.startable('codex46-2931452a')
-                    and 'REFENCED' in ev and ev[-1] == 'ROLLBACK_FAILED', f'{kind}_failure_puts_fences_back', result=out, events=ev)
-                rb = fx.fence('rollback', '--state-dir', S, '--operation-id', op)
-                chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', f'{kind}_failure_then_rollback')
-        with phase('recover_journal_failure_refenced'):
-            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-jnl')
-            f = fx.wrapper('drill-fence-fault', 'journal', 'op-jnl', S)
-            out = f['stdout'][0] if f['stdout'] else {}
-            chk(applied(r) and out.get('reason') == 'RESTORE_FAILED_REFENCED' and not fx.startable('codex45-2931452a')
-                and not fx.startable('codex46-2931452a'), 'journal_write_failure_puts_fences_back', result=out)
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-jnl')
-            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'journal_failure_then_rollback')
-        with phase('recover_interrupted_rollback'):
+                chk(applied(r) and f['rc'] == 0 and out.get('status') == 'UNFENCE_FAILED' and out.get('reason') == reason
+                    and both_fenced() and 'REFENCED' in ev and ev[-1] == 'UNFENCE_FAILED', f'unfence_{kind}_failure_puts_fences_back', result=out, events=ev)
+                rb = fx.fence('unfence', '--state-dir', S, '--operation-id', op)
+                chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', f'unfence_{kind}_failure_then_unfence')
+        with phase('unfence_interrupted_then_recover'):
+            # An unfence (owner removal of control) killed mid-run: the operation stays open; nothing proceeds
+            # on it (apply refuses, verify fails, unfence refuses) until recover has put every fence back.
             r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-int')
             f = fx.wrapper('drill-fence-fault', 'interrupt', 'op-int', S)
-            lifted_open = fx.startable('codex46-2931452a') or fx.startable('codex45-2931452a')
             v = verify_cli('--state-dir', S)
-            again = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-b2')
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-int')
-            out = rb['stdout'][0] if rb['stdout'] else {}
-            chk(applied(r) and f['rc'] == 9 and lifted_open and v['status'] == 'VERIFY_FAILED' and v['interrupted_rollbacks'] == ['op-int']
-                and again['stdout'][0].get('code') == 'INTERRUPTED_ROLLBACK_PRESENT'
-                and out.get('reason') == 'INTERRUPTED_ROLLBACK_REFENCED' and not fx.startable('codex45-2931452a')
-                and not fx.startable('codex46-2931452a'), 'interrupted_rollback_detected_refenced_apply_refused', result=out, verify=v.get('interrupted_rollbacks'))
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-int')
-            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'interrupted_rollback_then_rollback')
-        with phase('recover_refence_failure_reported'):
+            again = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open')
+            un = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-int')
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-int')
+            chk(applied(r) and f['rc'] == 9 and v['status'] == 'VERIFY_FAILED' and v['open_operations'] == ['op-int']
+                and again['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT' and not (fx.fstate / 'op-open').exists()
+                and un['stdout'][0].get('code') == 'OPEN_RUN_RECOVER_FIRST'
+                and rc['rc'] == 0 and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and both_fenced(),
+                'interrupted_unfence_kept_open_until_recover_put_fences_back', recover=rc['stdout'], verify=v.get('open_operations'))
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-int')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'interrupted_unfence_then_unfence')
+        with phase('unfence_refence_failure_uncontained'):
             r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-rff')
             f = fx.wrapper('drill-fence-fault', 'refence-fail', 'op-rff', S)
             out = f['stdout'][0] if f['stdout'] else {}
-            chk(applied(r) and out.get('reason') == 'READBACK_FAILED_REFENCE_INCOMPLETE'
-                and [x['status'] for x in out.get('refenced', [])].count('REFENCE_FAILED') == 1, 'refence_failure_reported_not_success', result=out)
-            rb = fx.fence('rollback', '--state-dir', S, '--operation-id', 'op-rff')
-            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'ROLLED_BACK', 'refence_failure_then_rollback')
+            v = verify_cli('--state-dir', S)
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-rff')
+            chk(applied(r) and out.get('status') == 'UNFENCE_UNCONTAINED' and out.get('reason') == 'READBACK_FAILED_REFENCE_INCOMPLETE'
+                and [x['status'] for x in out.get('refenced', [])].count('REFENCE_FAILED') == 1 and v['open_operations'] == ['op-rff']
+                and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and both_fenced(), 'uncontained_stays_open_until_recover', result=out)
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-rff')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'uncontained_then_unfence')
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))
@@ -707,15 +740,16 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 if (fx.markers / f).exists():
                     (fx.markers / f).unlink()
             r = fx.wrapper('sat-2f7dde62-r7-recover')
-            chk(r['rc'] == 0 and (fx.markers / 'recovery.json').exists() and not fx.lock.exists(), 'base_recovery_entry_usable_after_rollback')
+            chk(r['rc'] == 0 and (fx.markers / 'recovery.json').exists() and not fx.lock.exists(), 'base_recovery_entry_usable_after_unfence')
         if controller_session:
-            with phase('controller_real_wrapper_preflight_session'):
+            with phase('controller_separate_fixture_session_not_handover_evidence'):
                 env = {**os.environ, 'JP8_FIXTURE_RUN': f'jp107drill{sample}{os.getpid()}'}
-                p = subprocess.run([PY, '-m', 'unittest', '-v', 'test_controller.Scenarios.test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery'],
+                env['PYTHONDONTWRITEBYTECODE'] = '1'
+                p = subprocess.run([PY, '-B', '-m', 'unittest', '-v', 'test_controller.Scenarios.test_76_jp107_real_wrapper_preflight_then_session_and_failure_recovery'],
                                    cwd=fx.package, env=env, capture_output=True, text=True, timeout=1200)
-                runs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"jp107_real_wrapper"')]
+                runs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"jp107_real_wrapper_run"')]
                 emit({'sample': sample, 'controller_session_raw': runs, 'unittest_tail': p.stderr[-800:]})
-                chk(p.returncode == 0 and 'OK' in p.stderr and 'skipped' not in p.stderr and len(runs) == 2, 'controller_preflight_session_and_rollback_under_real_wrapper')
+                chk(p.returncode == 0 and 'OK' in p.stderr and 'skipped' not in p.stderr and len(runs) == 4, 'controller_separate_fixture_preflight_session_and_rollback')
     finally:
         fx.cleanup()
     return phases, chk.failures
@@ -742,15 +776,24 @@ def main(argv=None):
             log.write(line + '\n')
             log.flush()
 
-    emit({'environment': env_info(work, args.package, args.repo), 'synthetic': True, 'not_production_timing': True})
+    src = Path(os.path.realpath(args.package))
+    src_seal = verify_package(src)
+    base = install_root_owned(src)
+    package = base / 'controller'
+    emit({'environment': env_info(work, package, args.repo), 'synthetic': True, 'not_production_timing': True,
+          'install': {'from': str(src), 'to': str(package), 'seal_sha256': src_seal, 'owner': 'root:root', 'file_mode': '0444', 'dir_mode': '0555',
+                      'copy_identical': True}})
     samples, failures = [], []
-    for i in range(args.samples):
-        phases, failed = run_sample(work / f'sample-{i}', i, emit, args.package, args.repo)
-        samples.append(phases)
-        failures += [f'{i}:{f}' for f in failed]
+    try:
+        for i in range(args.samples):
+            phases, failed = run_sample(work / f'sample-{i}', i, emit, package, args.repo)
+            samples.append(phases)
+            failures += [f'{i}:{f}' for f in failed]
+    finally:
+        uninstall(base)
     keys = list(samples[0]) if samples else []
     stats = {k: {'ms': [s.get(k) for s in samples], 'max': max(s.get(k, 0) for s in samples)} for k in keys}
-    full_rollback = [s.get('rollback_b3_b2_b1', 0) for s in samples]
+    full_rollback = [s.get('unfence_b3_b2_b1', 0) for s in samples]
     final = [s.get('final_readback', 0) for s in samples]
     spread = max((max(v['ms']) - min(v['ms'])) for k, v in stats.items() if None not in v['ms'] and k != 'controller_real_wrapper_preflight_session') if samples else 0
     emit({'summary': {'samples': len(samples), 'phases': stats, 'failures': failures,

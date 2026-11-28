@@ -78,16 +78,32 @@
 - **M3 唯讀狀態擋掉恢復提示。** `status` 在不持鎖（ABSENT）時也能判斷 `resume-unchanged` 是否可用，提示指向 wrapper 加控制器 entry；真正執行時，會在 wrapper 底下重新以 `SELF_HELD` 檢查。
 - **同環境接手。** 演練改在控制器 fixture 的同一個 home 裡進行：同一個 deploy-backups、同一份 registry 與錨點、同一把鎖、同一組 timer 單元檔。在這個環境裡依序做三批管制、r7-recover 共鎖、切到控制器、lane 接手、各種回復。切到控制器時，peer／封包門拒絕原地保留的舊入口（fail closed，沒有放寬），所以這一步記為阻點，需要 owner 決定。
 
+### #199 第 3 輪退修（第 4 輪 head）
+
+- **回退期間管制要一直在。** 拆成兩個命令。
+  - `recover` 是失敗回復，**從不解封**：把本操作曾設的封鎖全部放回，再全量讀回。整段過程啟動管制都有效。
+  - `unfence` 是 owner 核准的「撤銷退役」，不屬於回復。它在動手前先拒絕所有不明狀況：未收尾或未封住的執行、沒有 `FENCED` 的 intent、整批快照的即時身分或權限不符、registry 讀回不符。補封不完整、或執行中被殺，該操作都保持開啟（`UNFENCE_UNCONTAINED` 或未收尾），此時 apply 拒絕、verify 失敗、unfence 拒絕，要等 `recover` 成功後才能繼續。
+  - 演練裡，切換被擋之後先跑 `recover`，三批封鎖全部保留，再由 lane 和 BASE 恢復入口接手。
+- **首筆寫入前要證明是封版執行實例、而且是核准的操作。**
+  - 封包必須照 manifest 裝成 root 擁有（檔案 `0444`、目錄 `0555`）；wrapper、控制器都檢查從 `/` 到檔案每一層都是 root 擁有、不可被他人寫入。
+  - 持鎖證明另外要求：wrapper 檔案的 ctime 早於持有者啟動時間（啟動後沒被換過），而且本程序的參數在錨點 registry 裡該 entry 的 `allowed_args` 之內。
+  - 控制器的 `authorize` 也檢查 root 擁有的安裝。
+- **排空不能證明就不放行。** cwd、fd 或 cmdline 在檢查途中消失、但程序還在，記為「未涵蓋」，會重掃到逾時；直接指向入口目錄本身的 fd 也算在途；查不完整一律回 `FENCED_DRAIN_INCOMPLETE`。
+- **回退要核整批身分和歸屬。** 沒有 `FENCED` 的 intent 不會只因權限是 `0000` 就算成本操作的，`unfence` 會拒絕。即時檢查涵蓋批次快照裡的**所有**目錄，不只 intent。
+- **唯讀恢復提示要能真的接手。** `status --arg <錨點 registry>` 只在 registry 有錨點、控制器 entry 有以 `resume-unchanged` 結尾的允許參數時，才回 `allowed: true`，並給完整的 argv（錨點指定的 node、封包內的 wrapper、確切參數）。沒有 registry 時回 `allowed: false, conditions_met: true`。`test_78` 照提示原樣執行 argv，經真 wrapper 得到 `RESUMED_UNCHANGED`。
+- **同一隔離環境的接手（阻點）。** 同一個環境走完管制、切換、`recover`、接手。切到控制器時，peer／封包門在保留的 `sat-2f7dde62-r7` 回 `CONTROLLER_PACKAGE_IDENTITY`；要讓控制器在這裡正常接手，得有可信的 SAT 原件身分，或改變信任邊界。依指示不放寬 peer 門、不搬原件、不拿另一個 fixture 代替，**列為阻點**。另一個 fixture 的 `test_76`／`test_78` 只算單元流程，不算接手證據。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
-1. 由 owner 從正式盤點產出 registry v2（入口全集、保留入口的 argv／檔案／相依／確切操作參數、退役批次、`requires_root`／`dependency_of`、六個 timer 單元檔、`package_dir`、`python`、BASE 鎖模組 SHA）。
-2. 由 root（操作帳號以外的角色）寫信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`，內容綁定 registry digest 與控制器封包的 `seal.json` digest。目錄和檔案都要 root 擁有、不可群組或其他人寫入。操作者不輸入任何 digest。
-3. 安裝封包前，先驗 `PACKAGE-SHA256SUMS`，再依 `INSTALL-MANIFEST.json` 驗逐檔 SHA、預期 mode（檔案 `0444`、目錄 `0555`）和 owner `root:root`。
+1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。
+2. root 寫信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`，綁定 registry 和控制器 `seal.json`。
+3. root 把封包裝到 **root 擁有的路徑**：從 `/` 起每一層都是 root 擁有，檔案 `0444`、目錄 `0555`。目前正式機的 v9 封包放在使用者家目錄，不符合這個條件，**這點要 owner 決定**。
 4. `fence.py verify`（唯讀）。
-5. 依批次執行 `node <package>/shared-deploy-lock/deploy-staged.mjs --registry R --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封鎖整批，再等在途程序收尾。逾時則封鎖全部保留，回報 `DRAIN_TIMEOUT`。每批之後跑 `verify`。
-6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。控制器的 entry 是 `jcv-podcast-v9r2-controller`，`status` 提示的 `resume-unchanged` 也指向這個受鎖保護的入口。
-7. 回退：`... --entry jp107-fence -- rollback --state-dir S --operation-id op-bN`，順序是第三批、第二批、第一批。動手前先證明整份 journal 是同一個 registry、同一批次，且與切換前快照一致。解封途中失敗或最終讀回失敗時，本次解開的封鎖全部放回，回 `ROLLBACK_FAILED`。
-8. 停止條件：沒有錨點、封包不符、鎖忙、相依不符、排空逾時、在途、排空無法證明（exit 4）、讀回不符、程序鏈收尾無法證明（wrapper exit 72，鎖保留）、有未收尾的回退。任一出現就停在原狀態，管制不解除。
+5. 每一批跑一次 `... --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封，再等在途程序收尾。結果是 `APPLIED`，或 `FENCED_DRAIN_INCOMPLETE`（exit 4，不算成功，封鎖保留）。
+6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。
+7. **失敗回復**：`... -- recover --state-dir S --operation-id op-bN`，從不解封。
+8. **撤銷退役**（owner 另外核准，不屬於回復）：`... -- unfence ...`。
+9. **停止條件**：缺錨點、封包不符或不是 root 擁有的安裝、鎖忙、相依不符、排空逾時或無法證明、讀回不符、程序鏈收尾無法證明（exit 72）、有未收尾的操作。任一出現就停在原狀態，管制不解除。
 
 ## 6. 預算建議的算法
 

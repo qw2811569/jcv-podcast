@@ -33,17 +33,26 @@ PACKAGE = None
 TMP = None
 
 
+BASE = None
+
+
 def setUpModule():
-    global PACKAGE, TMP
+    """Sealed package built from Git, then installed root-owned (as INSTALL-MANIFEST requires) when sudo exists."""
+    global PACKAGE, TMP, BASE
     if not LINUX:
         return
     import build_package
     TMP = tempfile.mkdtemp(prefix='jp107p-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
     PACKAGE = Path(TMP) / 'controller'
     build_package.build(PACKAGE)
+    if SUDO:
+        BASE = drill.install_root_owned(PACKAGE)
+        PACKAGE = BASE / 'controller'
 
 
 def tearDownModule():
+    if BASE:
+        drill.uninstall(BASE)
     if TMP:
         subprocess.run(['rm', '-rf', TMP])
 
@@ -90,13 +99,13 @@ class Pure(unittest.TestCase):
         self.assertGreaterEqual(time.monotonic() - t, 1.1)
         self.assertEqual(report, b'REAPED_ALL 3\n')
 
-    def test_rollback_scope_is_bound_to_registry_batch_and_snapshot(self):
+    def test_scope_is_bound_to_registry_batch_and_snapshot(self):
         reg = {'_digest': 'a' * 64, 'retire_batches': [{'batch': 1, 'entries': [
             {'id': 'x', 'dir': '/d/x', 'dir_mode': '0700'}, {'id': 'y', 'dir': '/d/y', 'dir_mode': '0700', 'requires_root': True}]}]}
         snap = [{'id': 'x', 'dir': '/d/x', 'dev': 1, 'ino': 2, 'mode': '0700'}, {'id': 'y', 'dir': '/d/y', 'dev': 1, 'ino': 3, 'mode': '0700'}]
         start = {'event': 'APPLY_START', 'registry_sha256': 'a' * 64, 'batch': 1, 'snapshot': snap}
         good = {'event': 'FENCE_INTENT', 'id': 'x', 'dir': '/d/x', 'dev': 1, 'ino': 2, 'before_mode': '0700'}
-        self.assertEqual(len(fence.bound_intents(reg, [start, good])), 1)
+        self.assertEqual(len(fence.bound_intents(reg, [start, good])[0]), 1)
         cases = {
             'JOURNAL_REGISTRY_MISMATCH': [dict(start, registry_sha256='b' * 64), good],
             'JOURNAL_SNAPSHOT_SCOPE': [dict(start, snapshot=snap[:1]), good],
@@ -206,19 +215,19 @@ class WithWrapper(unittest.TestCase):
         self.assertEqual((r['rc'], r['status'][0]['code']), (65, 'LOCK_MODULE_MISMATCH'))
         self.assertFalse(self.fx.lock.exists())
 
-    def test_rollback_live_identity_check_keeps_every_fence_when_a_fenced_dir_was_altered(self):
+    def test_unfence_live_identity_check_keeps_every_fence_when_a_fenced_dir_was_altered(self):
         s = str(self.fx.fstate)
         self.assertTrue(drill.applied(self.fx.fence('apply', '--batch', '2', '--state-dir', s, '--operation-id', 'op-b2')))
         v3 = self.fx.entries['v3-2ce3ba0c'][0]
         os.chmod(v3, 0o500)
         try:
-            r = self.fx.fence('rollback', '--state-dir', s, '--operation-id', 'op-b2')
-            self.assertEqual(r['stdout'][0]['reason'], 'LIVE_IDENTITY_FENCES_KEPT')
+            r = self.fx.fence('unfence', '--state-dir', s, '--operation-id', 'op-b2')
+            self.assertEqual((r['stdout'][0]['status'], r['stdout'][0]['code']), ('UNFENCE_REFUSED', 'LIVE_MODE_UNEXPECTED'), r)
             self.assertEqual(os.stat(self.fx.entries['jp58-v5'][0]).st_mode & 0o7777, 0)
         finally:
             os.chmod(v3, 0)
-        r = self.fx.fence('rollback', '--state-dir', s, '--operation-id', 'op-b2')
-        self.assertEqual(r['stdout'][0]['status'], 'ROLLED_BACK', r)
+        r = self.fx.fence('unfence', '--state-dir', s, '--operation-id', 'op-b2')
+        self.assertEqual(r['stdout'][0]['status'], 'UNFENCED', r)
 
 
 def _ppid(pid):

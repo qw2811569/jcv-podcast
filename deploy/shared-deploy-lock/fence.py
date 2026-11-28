@@ -6,7 +6,7 @@ change, no lock clearing, no state/journal edits, no timer change.  The only
 change is the permission bits of a retired entry's own top directory, set to
 0000 so that a non-root account can no longer open the entry's files (and so
 can no longer start it).  The previous bits are journalled before the change
-and restored by `rollback` of the same operation only.
+and restored only by an owner-approved `unfence` of the same operation.
 
 Limits stated by design, not hidden (an entry is never reported "retired"):
 * the fence controls non-root starts only (status FENCED_NONROOT,
@@ -20,31 +20,31 @@ Limits stated by design, not hidden (an entry is never reported "retired"):
   (the retained recovery entry must still read them) and reported
   NOT_FENCED_RECOVERY_DEPENDENCY, i.e. not retired.
 
-`apply` and `rollback` write, so they refuse unless the common production lock
-is held by the sealed deploy-staged.mjs ancestor (lockcheck).  `verify` is
+`apply`, `recover` and `unfence` write, so they refuse unless the common
+production lock is held by the sealed deploy-staged.mjs ancestor for exactly
+this operation (lockcheck).  `verify` is
 read only.  Every command first requires the root-written trust anchor for the
 registry's SHA-256 (lockcheck.verify_anchor; the caller supplies no digest) and
 the registered identity of every file.
 
-Order (plan section 2): `apply` first fences every fenceable entry of the batch
-(new starts refused), then waits for in-flight work to end.  A drain timeout
-keeps all fences; a drain that cannot be proven (a process that could use an
-entry cannot be inspected, e.g. root's cwd/fd as non-root) ends
-FENCED_DRAIN_INCOMPLETE (exit 4), never APPLIED.  An entry fenced by another
-open operation, or an interrupted rollback, refuses a new apply.
-
-`rollback` first proves the whole journal (hash chain, operation id in every
-row, registry digest, batch, pre-switch snapshot, approved entries), derives
-ownership from its own FENCED lines, checks every live directory's identity
-and expected bits, then the registered world; only then lifts.  Each lift is
-journalled (LIFT_INTENT) and added to the put-back list before its bits
-change; any failure or signal while lifting, a failed or raising final
-readback, or a failed terminal journal line puts back every fence of that run
-(bits first, journal best effort) and ends ROLLBACK_FAILED, reporting
-_REFENCE_INCOMPLETE when any put-back failed.  A rollback interrupted beyond
-that (SIGKILL) is found by the next rollback/apply/verify of the state dir:
-rollback re-fences what it may have lifted and closes it as failed; apply
-refuses; verify reports it.
+Commands (plan section 2):
+* `apply` fences every fenceable entry of the batch first (new starts
+  refused), then waits for in-flight work.  A drain timeout keeps all fences;
+  a drain that cannot be proven (a process that could use an entry cannot be
+  inspected, or vanished mid-check) ends FENCED_DRAIN_INCOMPLETE (exit 4),
+  never APPLIED.  An entry fenced by another operation, or any open operation
+  (unclosed/uncontained unfence, intent without outcome), refuses.
+* `recover` is the failure recovery and never lifts a fence: it puts back
+  every fence the operation owns or may have lifted and reads everything back.
+  Start control is on for its whole run.
+* `unfence` is the owner-approved removal of start control (not recovery).
+  It refuses while anything is unclear (open run, an intent without FENCED,
+  any live identity/bits of the whole batch snapshot unexpected, registered
+  world not as expected); journals each lift before its bits change; on any
+  failure, signal or interruption puts every lifted fence back.  An incomplete
+  put-back, or a SIGKILL mid-run, leaves the operation open: apply refuses,
+  verify fails, `recover` must succeed first.
+* `verify` is read only.
 """
 import argparse
 import hashlib
@@ -179,6 +179,8 @@ def inflight(entry):
         try:
             uid = _uid(base)
         except (FileNotFoundError, ProcessLookupError):
+            if os.path.exists(base):
+                uncovered.append({'pid': int(name), 'uid': None, 'what': 'status-changed-during-check'})
             continue
         except (OSError, ValueError):
             uncovered.append({'pid': int(name), 'uid': None, 'what': 'status'})
@@ -187,6 +189,8 @@ def inflight(entry):
         try:
             args = [a.decode(errors='replace') for a in Path(base, 'cmdline').read_bytes().split(b'\0') if a]
         except (FileNotFoundError, ProcessLookupError):
+            if os.path.exists(base) and relevant:
+                uncovered.append({'pid': int(name), 'uid': uid, 'what': 'cmdline-changed-during-check'})
             continue
         except OSError:
             if relevant:
@@ -195,20 +199,28 @@ def inflight(entry):
         if any(a == dir_path or a.startswith(prefix) for a in args):
             hits.append({'pid': int(name), 'via': 'argv'})
             continue
+        inside = lambda t: t == dir_path or t.startswith(prefix)  # noqa: E731 - the dir itself counts too
         try:
-            cwd = os.readlink(base + '/cwd')
-            if cwd == dir_path or cwd.startswith(prefix):
+            if inside(os.readlink(base + '/cwd')):
                 hits.append({'pid': int(name), 'via': 'cwd'})
                 continue
+            vanished = False
             for fd in os.listdir(base + '/fd'):
                 try:
                     t = os.readlink(f'{base}/fd/{fd}')
                 except FileNotFoundError:
+                    vanished = True  # fd closed mid-check: counted below unless the process is gone
                     continue
-                if t.startswith(prefix):
+                if inside(t):
                     hits.append({'pid': int(name), 'via': 'fd'})
                     break
+            else:
+                if vanished and os.path.exists(base):
+                    uncovered.append({'pid': int(name), 'uid': uid, 'what': 'fd-changed-during-check'})
         except (FileNotFoundError, ProcessLookupError):
+            # cwd or fd dir gone: only fine if the whole process is gone
+            if os.path.exists(base) and relevant:
+                uncovered.append({'pid': int(name), 'uid': uid, 'what': 'changed-during-check'})
             continue
         except OSError:
             if relevant:
@@ -268,59 +280,65 @@ class Journal:
         return rows
 
 
+OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_UNCONTAINED')
+CLOSE_EVENTS = ('UNFENCED', 'UNFENCE_FAILED', 'RECOVERED', 'UNFENCE_REFUSED')
+
+
 def replay(rows):
-    """Fence state per entry from one journal: FENCED/REFENCED on, RESTORED off.
-    An intent without an outcome line is reported separately (ambiguous)."""
-    state, ambiguous = {}, set()
+    """Fence state per entry from one journal: FENCED/REFENCED on, RESTORED
+    off.  LIFT_INTENT without RESTORED: the bits may already be lifted
+    (`maybe_lifted`).  An intent without FENCED is `ambiguous` and is never
+    attributed to this operation from the live bits alone."""
+    state, ambiguous, maybe_lifted = {}, set(), set()
     for r in rows:
-        if r['event'] == 'FENCE_INTENT':
+        e = r['event']
+        if e == 'FENCE_INTENT':
             ambiguous.add(r['id'])
-        elif r['event'] in ('FENCED', 'REFENCED'):
+        elif e in ('FENCED', 'REFENCED'):
             state[r['id']] = True
             ambiguous.discard(r['id'])
-        elif r['event'] in ('RESTORED', 'LIFT_INTENT'):
-            # LIFT_INTENT without RESTORED: the bits may already be lifted.
-            state[r['id']] = False if r['event'] == 'RESTORED' else state.get(r['id'], True)
-    return state, ambiguous
+            maybe_lifted.discard(r['id'])
+        elif e == 'LIFT_INTENT':
+            maybe_lifted.add(r['id'])
+        elif e == 'RESTORED':
+            state[r['id']] = False
+            maybe_lifted.discard(r['id'])
+    return state, ambiguous, maybe_lifted
 
 
-def rollback_open(rows):
-    """A rollback started (ROLLBACK_START) and not followed by a terminal line."""
+def unfence_open(rows):
+    """An unfence started and not closed, or left uncontained: start control is
+    not proven for this operation until `recover` puts every fence back."""
     last = None
     for r in rows:
-        if r['event'] == 'ROLLBACK_START':
+        if r['event'] in OPEN_EVENTS:
             last = 'open'
-        elif r['event'] in ('ROLLED_BACK', 'ROLLBACK_FAILED'):
+        elif r['event'] in CLOSE_EVENTS:
             last = None
     return last == 'open'
 
 
 def scan_ops(state_dir, registry_digest, exclude=None):
-    """(fenced ids, ops with an interrupted rollback) over the state dir.
-    A journal of another registry, or one whose chain/operation id is broken,
-    refuses."""
-    ids, interrupted = set(), []
+    """(fenced ids, open operations) over the state dir.  A journal of another
+    registry, or one whose chain/operation id is broken, refuses.  An
+    ambiguous intent (no FENCED line) counts as fenced for the expectation of
+    every other operation (0000 expected), never as owned."""
+    ids, opened = set(), []
     if not state_dir or not os.path.isdir(state_dir):
-        return ids, interrupted
+        return ids, opened
     for op in sorted(os.listdir(state_dir)):
         if op == exclude or not os.path.isfile(os.path.join(state_dir, op, 'journal.jsonl')):
             continue
         rows = Journal(state_dir, op, create=False).rows()
         need(rows and rows[0].get('event') == 'APPLY_START' and rows[0].get('registry_sha256') == registry_digest,
              'FOREIGN_JOURNAL_IN_STATE_DIR', operation=op)
-        if rollback_open(rows):
-            interrupted.append(op)
-        if any(r['event'] == 'ROLLED_BACK' for r in rows):
+        if unfence_open(rows) or any(r['event'] == 'FENCE_INTENT' for r in rows) and replay(rows)[1]:
+            opened.append(op)
+        if any(r['event'] == 'UNFENCED' for r in rows):
             continue
-        state, ambiguous = replay(rows)
-        for ident in ambiguous:
-            entry_dir = next(r['dir'] for r in rows if r['event'] == 'FENCE_INTENT' and r['id'] == ident)
-            try:
-                state[ident] = octal(os.lstat(entry_dir).st_mode) == '0000'
-            except OSError:
-                state[ident] = False
-        ids |= {k for k, v in state.items() if v}
-    return ids, interrupted
+        state, ambiguous, maybe = replay(rows)
+        ids |= {k for k, v in state.items() if v} | ambiguous | maybe
+    return ids, opened
 
 
 def active_fences(state_dir, registry_digest, exclude=None):
@@ -348,8 +366,9 @@ def require_lock(reg, registry_path):
     anchored node, this registry, a retained entry whose script is this
     process's script, and exactly this process's arguments."""
     me = os.path.realpath(sys.argv[0])
-    entries = {e['id'] for e in reg.get('retained', []) if e.get('argv') and os.path.realpath(e['argv'][-1]) == me}
-    expect = {'node': reg.get('node'), 'registry': os.path.realpath(registry_path), 'entries': entries, 'args': sys.argv[1:]}
+    mine = [e for e in reg.get('retained', []) if e.get('argv') and os.path.realpath(e['argv'][-1]) == me]
+    expect = {'node': os.path.realpath(reg.get('node') or ''), 'registry': os.path.realpath(registry_path), 'entries': {e['id'] for e in mine},
+              'args': sys.argv[1:], 'allowed_args': [v for e in mine for v in e.get('allowed_args', [[]])]}
     held = lockcheck.held_by_ancestor(reg['runtime_root'], wrapper_path(reg), expect)
     need(held['status'] == 'HELD_BY_ANCESTOR', 'LOCK_NOT_HELD', lock=held)
     return held
@@ -383,7 +402,7 @@ def cmd_apply(reg, args):
     # One owner per fence: no other operation of this registry may hold a
     # fence on any entry of this batch, and no rollback may be left open.
     others, interrupted = scan_ops(args.state_dir, reg['_digest'])
-    need(not interrupted, 'INTERRUPTED_ROLLBACK_PRESENT', operations=interrupted)
+    need(not interrupted, 'OPEN_OPERATION_PRESENT', operations=interrupted)
     overlap = sorted(others & {e['id'] for e in entries if fenceable(e)})
     need(not overlap, 'ALREADY_FENCED_BY_OTHER_OPERATION', entries=overlap)
     # Preflight every entry of the batch before the first write.
@@ -429,11 +448,14 @@ def cmd_apply(reg, args):
                 busy[e['id']] = hits
             if unseen:
                 uncovered[e['id']] = unseen
-        if not busy:
+        transient = any(x['what'].endswith('during-check') for v in uncovered.values() for x in v)
+        if not busy and not transient:
             break
         if time.monotonic() >= deadline:
-            j.append(event='DRAIN_TIMEOUT', inflight=busy, uncovered=uncovered)
-            raise Refused('DRAIN_TIMEOUT', inflight=busy, fenced=[e['id'] for e in fenced])
+            if busy:
+                j.append(event='DRAIN_TIMEOUT', inflight=busy, uncovered=uncovered)
+                raise Refused('DRAIN_TIMEOUT', inflight=busy, fenced=[e['id'] for e in fenced])
+            break  # only transient gaps left: reported as incomplete below
         time.sleep(0.1)
     if uncovered:
         # Nothing visible is left, but some processes that could use an entry
@@ -449,10 +471,10 @@ def cmd_apply(reg, args):
 
 
 def bound_intents(reg, rows):
-    """The whole rollback scope, proven before the first change: same registry
-    digest, a registered batch, the pre-switch snapshot equal to the registry,
-    and every intent one of that batch's fenceable entries at its snapshot
-    identity and registered mode."""
+    """The whole scope, proven before the first change: same registry digest, a
+    registered batch, the pre-switch snapshot equal to the registry, and every
+    intent one of that batch's fenceable entries at its snapshot identity and
+    registered mode.  Returns (intents, snapshot)."""
     start = rows[0]
     need(start.get('event') == 'APPLY_START', 'NOT_AN_APPLY_OPERATION')
     need(start.get('registry_sha256') == reg['_digest'], 'JOURNAL_REGISTRY_MISMATCH')
@@ -470,7 +492,7 @@ def bound_intents(reg, rows):
         x = snap[r['id']]
         need((r['dir'], r['dev'], r['ino'], r['before_mode']) == (x['dir'], x['dev'], x['ino'], x['mode']), 'JOURNAL_INTENT_MISMATCH', id=r['id'])
         seen.add(r['id'])
-    return intents
+    return intents, list(snap.values())
 
 
 class Interrupted(BaseException):
@@ -482,9 +504,9 @@ def _raise_interrupted(signum, _frame):
 
 
 def refence(j, ids, intents):
-    """Put back the fence on every directory in ids (lifted or possibly
-    lifted in this run).  The bits are changed first; the journal line is
-    best effort, so a journal failure never leaves a directory open."""
+    """Put back the fence on every directory in ids.  The bits are changed
+    first; the journal line is best effort, so a journal failure never leaves
+    a directory open."""
     by_id = {r['id']: r for r in intents}
     out = []
     for ident in ids:
@@ -503,82 +525,103 @@ def refence(j, ids, intents):
         except (OSError, Refused) as error:
             out.append({'id': ident, 'status': 'REFENCE_FAILED', 'error': getattr(error, 'code', None) or str(error)})
         try:
-            j.append(event='REFENCED' if out[-1]['status'] == 'REFENCED' else 'REFENCE_FAILED', id=ident, after_restore=True,
-                     error=out[-1].get('error'))
+            j.append(event='REFENCED' if out[-1]['status'] == 'REFENCED' else 'REFENCE_FAILED', id=ident, error=out[-1].get('error'))
         except Exception:  # noqa: BLE001 - journal is evidence, the bits come first
             out[-1]['journal'] = 'NOT_WRITTEN'
     return out
 
 
-def owned_intents(rows, intents):
-    """This operation's fences from its own journal.  An intent without an
-    outcome line counts when the directory is 0000 now: apply refuses an
-    entry fenced by any other operation, so no one else can own that bit."""
-    state, ambiguous = replay(rows)
-    owned = []
-    for r in intents:
-        if state.get(r['id']):
-            owned.append(r)
-        elif r['id'] in ambiguous:
-            try:
-                if octal(os.lstat(r['dir']).st_mode) == '0000':
-                    owned.append(r)
-            except OSError:
-                pass
-    return owned
+def live_identity(snapshot, intents, owned_ids, lifted_ok=()):
+    """Every directory of the batch snapshot (not only intents) before any
+    change: same dev/ino, no link, and the bits expected for it -- 0000 where
+    this operation owns the fence, the registered bits elsewhere (ids in
+    lifted_ok may be either)."""
+    intent_ids = {r['id'] for r in intents}
+    for x in snapshot:
+        st = os.lstat(x['dir'])
+        need(stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode) and (st.st_dev, st.st_ino) == (x['dev'], x['ino']),
+             'LIVE_IDENTITY_CHANGED', id=x['id'])
+        got = octal(st.st_mode)
+        if x['id'] in lifted_ok:
+            need(got in ('0000', x['mode']), 'LIVE_MODE_UNEXPECTED', id=x['id'], got=got)
+            continue
+        want = '0000' if x['id'] in owned_ids else x['mode']
+        need(got == want or (x['id'] not in intent_ids and got == x['mode']), 'LIVE_MODE_UNEXPECTED', id=x['id'], want=want, got=got)
 
 
-def live_identity(intents, owned_ids):
-    """Every intent's live directory before the first change: same dev/ino as
-    the snapshot, and 0000 exactly where this operation owns the fence."""
-    for r in intents:
-        st = os.lstat(r['dir'])
-        need(stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode) and (st.st_dev, st.st_ino) == (r['dev'], r['ino']),
-             'LIVE_IDENTITY_CHANGED', id=r['id'])
-        want = '0000' if r['id'] in owned_ids else r['before_mode']
-        need(octal(st.st_mode) == want, 'LIVE_MODE_UNEXPECTED', id=r['id'], want=want, got=octal(st.st_mode))
+def cmd_recover(reg, args):
+    """Failure recovery: never lifts a fence.  Puts back every fence this
+    operation owns or may have lifted (an open or uncontained unfence), then
+    reads everything back.  Start control stays on for the whole run."""
+    held = require_lock(reg, args.registry)
+    j = Journal(args.state_dir, args.operation_id, create=False)
+    rows = j.rows()
+    try:
+        intents, snapshot = bound_intents(reg, rows)
+    except Refused as r:
+        return {'status': 'RECOVER_REFUSED', 'code': r.code, 'detail': r.detail, 'fences': 'UNCHANGED'}
+    state, ambiguous, maybe = replay(rows)
+    # Every fence this operation ever set (FENCED), whatever an unfinished unfence did since.
+    targets = sorted({r['id'] for r in rows if r['event'] == 'FENCED'} - ambiguous)
+    live_identity(snapshot, intents, set(targets), lifted_ok=set(targets) | ambiguous)
+    j.append(event='RECOVER_START', lock=held, targets=targets, ambiguous=sorted(ambiguous))
+    back = refence(j, targets, intents)
+    complete = all(x['status'] == 'REFENCED' for x in back)
+    others = active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id)
+    try:
+        readback = verify_all(reg, others | set(targets) | {a for a in ambiguous if octal(os.lstat(next(r['dir'] for r in intents if r['id'] == a)).st_mode) == '0000'})
+    except Exception as error:  # noqa: BLE001
+        readback = {'ok': False, 'error': repr(error)}
+    ok = complete and readback['ok']
+    try:
+        j.append(event='RECOVERED' if complete else 'RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
+    except Exception:  # noqa: BLE001
+        ok = False
+    return {'status': 'RECOVERED_FENCES_KEPT' if ok else ('RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED'),
+            'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
 
 
-def cmd_rollback(reg, args):
+def cmd_unfence(reg, args):
+    """Owner-approved removal of start control (the reverse of apply).  Not a
+    recovery step.  Refuses while anything about this operation is unclear
+    (open/uncontained run, intent without outcome, live identity), journals
+    each lift before its bits change, and on any failure, signal or
+    interruption puts every lifted fence back; if that is incomplete the
+    operation stays open (UNFENCE_UNCONTAINED) until `recover` succeeds."""
     held = require_lock(reg, args.registry)
     j = Journal(args.state_dir, args.operation_id, create=False)
     rows = j.rows()
     need(rows, 'NOT_AN_APPLY_OPERATION')
-    need(not any(r['event'] == 'ROLLED_BACK' for r in rows), 'ALREADY_ROLLED_BACK')
+    need(not any(r['event'] == 'UNFENCED' for r in rows), 'ALREADY_UNFENCED')
+    def refuse(code, **detail):
+        j.append(event='UNFENCE_REFUSED', code=code)
+        return {'status': 'UNFENCE_REFUSED', 'code': code, 'detail': detail, 'fences': 'KEPT'}
+    if unfence_open(rows):
+        return refuse('OPEN_RUN_RECOVER_FIRST')
     try:
-        intents = bound_intents(reg, rows)
+        intents, snapshot = bound_intents(reg, rows)
     except Refused as r:
-        j.append(event='ROLLBACK_FAILED', reason='JOURNAL_NOT_BOUND', code=r.code)
-        return {'status': 'ROLLBACK_FAILED', 'reason': 'JOURNAL_NOT_BOUND', 'code': r.code, 'detail': r.detail}
-    if rollback_open(rows):
-        # An earlier rollback of this operation was interrupted: put back every
-        # fence it may have lifted, close it as failed, and stop here.
-        lifted = sorted({r['id'] for r in rows if r['event'] == 'LIFT_INTENT'})
-        back = refence(j, lifted, intents)
-        ok = all(x['status'] == 'REFENCED' for x in back)
-        j.append(event='ROLLBACK_FAILED', reason='INTERRUPTED_ROLLBACK_REFENCED' if ok else 'INTERRUPTED_REFENCE_INCOMPLETE', refenced=back)
-        return {'status': 'ROLLBACK_FAILED', 'reason': 'INTERRUPTED_ROLLBACK_REFENCED' if ok else 'INTERRUPTED_REFENCE_INCOMPLETE',
-                'refenced': back, 'next': 'run rollback again'}
-    owned = owned_intents(rows, intents)
+        return refuse(r.code, **r.detail)
+    state, ambiguous, _maybe = replay(rows)
+    if ambiguous:
+        return refuse('INTENT_WITHOUT_OUTCOME', ids=sorted(ambiguous))
+    owned = [r for r in intents if state.get(r['id'])]
     owned_ids = {r['id'] for r in owned}
     try:
-        live_identity(intents, owned_ids)
+        live_identity(snapshot, intents, owned_ids)
     except (Refused, OSError) as error:
-        code = getattr(error, 'code', None) or str(error)
-        j.append(event='ROLLBACK_FAILED', reason='LIVE_IDENTITY', code=code)
-        return {'status': 'ROLLBACK_FAILED', 'reason': 'LIVE_IDENTITY_FENCES_KEPT', 'code': code}
+        return refuse(getattr(error, 'code', None) or str(error))
     others = active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id)
     pre = verify_all(reg, others | owned_ids)
     if not pre['ok']:
-        j.append(event='ROLLBACK_FAILED', reason='PRECHECK', kept_fenced=sorted(owned_ids))
-        return {'status': 'ROLLBACK_FAILED', 'reason': 'PRECHECK_FAILED_FENCES_KEPT', 'kept_fenced': sorted(owned_ids), 'precheck': pre}
-    j.append(event='ROLLBACK_START', lock=held, owned=sorted(owned_ids))
-    lifting, failure, readback, stage = [], None, None, 'RESTORE'
+        return refuse('PRECHECK_FAILED', precheck=pre)
+    j.append(event='UNFENCE_START', lock=held, owned=sorted(owned_ids))
+    lifting, failure, readback, stage = [], None, None, 'LIFT'
     old = {s_: signal.signal(s_, _raise_interrupted) for s_ in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
     try:
         for r in reversed(owned):
             j.append(event='LIFT_INTENT', id=r['id'])
-            lifting.append(r['id'])  # pending put-back before the bits change
+            lifting.append(r['id'])
             fd = open_dir(r['dir'])
             try:
                 st = os.fstat(fd)
@@ -595,22 +638,24 @@ def cmd_rollback(reg, args):
             failure = {'stage': 'READBACK'}
         else:
             stage = 'FINALIZE'
-            j.append(event='ROLLED_BACK', restored=lifting)
-    except (Exception, Interrupted) as error:  # noqa: BLE001 - any failure keeps start control
+            j.append(event='UNFENCED', restored=lifting)
+    except (Exception, Interrupted) as error:  # noqa: BLE001 - any failure puts the fences back
         failure = {'stage': stage, 'error': getattr(error, 'code', None) or repr(error)}
     finally:
         for s_, h in old.items():
             signal.signal(s_, h)
     if failure is None:
-        return {'status': 'ROLLED_BACK', 'restored': lifting, 'readback': readback}
+        return {'status': 'UNFENCED', 'restored': lifting, 'readback': readback}
     back = refence(j, lifting, intents)
     complete = all(x['status'] == 'REFENCED' for x in back)
     reason = failure['stage'] + '_FAILED' + ('_REFENCED' if complete else '_REFENCE_INCOMPLETE')
     try:
-        j.append(event='ROLLBACK_FAILED', reason=reason, failure=failure, refenced=back)
+        # Incomplete put-back keeps the operation open: apply refuses, verify fails, recover retries.
+        j.append(event='UNFENCE_FAILED' if complete else 'UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back)
     except Exception:  # noqa: BLE001
         reason += '_JOURNAL_NOT_WRITTEN'
-    return {'status': 'ROLLBACK_FAILED', 'reason': reason, 'failure': failure, 'refenced': back, 'readback': readback}
+    return {'status': 'UNFENCE_FAILED' if complete else 'UNFENCE_UNCONTAINED', 'reason': reason, 'failure': failure,
+            'refenced': back, 'readback': readback}
 
 
 def verify_all(reg, fenced_ids=()):
@@ -657,7 +702,7 @@ def verify_all(reg, fenced_ids=()):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('command', choices=['apply', 'rollback', 'verify'])
+    ap.add_argument('command', choices=['apply', 'recover', 'unfence', 'verify'])
     ap.add_argument('--registry', default=os.environ.get('JCV_SHARED_DEPLOY_REGISTRY'))
     ap.add_argument('--batch', type=int)
     ap.add_argument('--state-dir')
@@ -674,7 +719,7 @@ def main(argv=None):
         if args.command == 'verify':
             fenced, interrupted = scan_ops(args.state_dir, reg['_digest'])
             out = verify_all(reg, set(filter(None, args.fenced.split(','))) | fenced)
-            out['interrupted_rollbacks'] = interrupted
+            out['open_operations'] = interrupted
             out['ok'] = out['ok'] and not interrupted
             out['status'] = 'VERIFIED' if out['ok'] else 'VERIFY_FAILED'
         else:
@@ -682,8 +727,10 @@ def main(argv=None):
             if args.command == 'apply':
                 need(args.batch is not None, 'USAGE')
                 out = cmd_apply(reg, args)
+            elif args.command == 'recover':
+                out = cmd_recover(reg, args)
             else:
-                out = cmd_rollback(reg, args)
+                out = cmd_unfence(reg, args)
     except Refused as r:
         out = {'status': 'REFUSED', 'code': r.code, 'detail': r.detail}
     except OSError as error:
@@ -692,7 +739,7 @@ def main(argv=None):
     print(json.dumps(out, ensure_ascii=False, default=str))
     if out['status'] == 'FENCED_DRAIN_INCOMPLETE':
         return 4  # fences in place, drain not proven: not a success
-    return 0 if out['status'] in ('APPLIED', 'ROLLED_BACK', 'VERIFIED') else 3
+    return 0 if out['status'] in ('APPLIED', 'RECOVERED_FENCES_KEPT', 'UNFENCED', 'VERIFIED') else 3
 
 
 if __name__ == '__main__':
