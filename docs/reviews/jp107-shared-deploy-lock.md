@@ -151,6 +151,35 @@
 
 **唯讀提示的 `lock_owner_uid`**：檢查規則與 wrapper 的 `Number.isSafeInteger` 一致。bool 不算；整數值的浮點數（例如 `1000.0`）算；只接受 |v| ≤ 2^53−1。`test_78` 補驗：`2**53+1` 時提示不放行，wrapper 也在取鎖前回 `REGISTRY_OWNER`。
 
+### #199 第 9 輪窄修（僅 `recover`；不是完整 `unfence` 修復）
+
+依 `plans/jcv-podcast-JP-107-journal-r9-plan.md` 第 1、2 項，只修 `recover`。`unfence` 的契約、journal 格式、信任邊界都沒改，也沒有新增標記。
+
+1. **補封依據**：`recover` 只依同一操作自己的可信紀錄補封，也就是它的 `FENCED` 行，加上 `FENCE_INTENT` 記下的目錄身分。journal 這時就算寫不進去（例如 `RECOVER_START`、`REFENCED`），也照樣先改權限位元，寫不進去的行記在 `journal_problems`。
+2. **結案前依序確認四件事**，任何一項未過都不結案：
+   - 整批實際受管制：目錄身分相符、權限是 `0000`、非 root 帳號無法開啟啟動檔；
+   - journal 與各受封目錄所在的檔案系統，`syncfs(2)` 全部沒有錯誤；
+   - 全量讀回通過；
+   - `RECOVERED` 與 `COMMIT` 都寫入並同步，過程沒有任何錯誤。
+   未全部確認時，依情況回 `RECOVER_UNCONTAINED`（列出未受管制的入口）、`RECOVER_SYNC_FAILED`、`RECOVER_READBACK_FAILED` 或 `RECOVER_NOT_CONFIRMED`，exit code 都是 3。操作維持開啟，或交由下一個持鎖程序重新確認。
+3. **結案的接受條件**：
+   - **重播**：`RECOVERED` 結案只有在「現場仍顯示本操作的封鎖全部在位」時才成立；現場不符就回到開啟。
+   - **持鎖命令**：`apply` 與 `unfence` 依賴 `RECOVERED` 之前，會自己重新確認一次（受控狀態加 syncfs），不符就拒絕，回 `RECOVERED_NOT_RECONFIRMED`。
+   - **唯讀 `verify`**：只回報當下可以證明的狀態。
+
+**新程序接手驗收**（合成 fixture、隔離 Linux 下的良性 I/O 失敗；同步失敗是真的沒有同步就回報 EIO，不是同步完才拋錯）：
+
+| 情境 | `recover` 結果 | 接手程序看到的狀態 |
+|---|---|---|
+| `COMMIT` 的 fsync 失敗 | `RECOVER_NOT_CONFIRMED`（`CLOSED_UNCONFIRMED`） | 封鎖在位，重播依現場判定 |
+| `RECOVERED` 的 fsync 失敗 | `RECOVER_NOT_CONFIRMED` | 操作開啟 |
+| syncfs 回錯 | `RECOVER_SYNC_FAILED` | 操作開啟 |
+| `REFENCED` 等行寫不進去 | `RECOVER_NOT_CONFIRMED`（權限位元已補回） | 操作開啟 |
+
+以上四種情境，新程序的 `recover` 都會重新確認並結案，之後才能 `unfence`。另驗一種情況：`RECOVERED` 結案後現場遺失一個封鎖位元（模擬當機丟掉 mode 變更）。此時操作回到開啟，`verify` 失敗，`apply` 被拒，新程序 `recover` 補回並結案。
+
+**仍 HOLD**：完整 `unfence` 需要一套能跨中斷維持啟動管制的方案；`unfence` 的 `CLOSED_UNCONFIRMED` 這輪未處理。wrapper 實際執行內容、SAT 獨立來源也都還沒驗。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。

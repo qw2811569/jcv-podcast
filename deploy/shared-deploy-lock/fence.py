@@ -402,17 +402,52 @@ def is_unfenced(rows):
     return any(r['event'] == 'UNFENCED' for r in committed(rows))
 
 
+def fenced_live(rows):
+    """JP-107 r9: the live state of this operation's fences, from its own trusted record (FENCE_INTENT identity of
+    every id it ever FENCED): returns the entries that are NOT under control now (wrong dir identity or bits not
+    0000).  Read only; no probe (that needs the registry and is done by locked commands, see reconfirm_recovered)."""
+    intents = {r['id']: r for r in rows if r['event'] == 'FENCE_INTENT'}
+    out = []
+    for ident in sorted({r['id'] for r in rows if r['event'] == 'FENCED'}):
+        r = intents.get(ident)
+        try:
+            st = os.lstat(r['dir'])
+            if not stat.S_ISDIR(st.st_mode) or (st.st_dev, st.st_ino) != (r['dev'], r['ino']):
+                out.append({'id': ident, 'reason': 'IDENTITY'})
+            elif octal(st.st_mode) != '0000':
+                out.append({'id': ident, 'reason': 'NOT_FENCED', 'mode': octal(st.st_mode)})
+        except (OSError, TypeError, KeyError):
+            out.append({'id': ident, 'reason': 'UNREADABLE'})
+    return out
+
+
+def last_closure(rows):
+    closing = {r['_hash'] for r in committed(rows)}
+    last = None
+    for r in rows:
+        if r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
+            last = r['event']
+        elif r['event'] in OPEN_EVENTS:
+            last = None
+    return last
+
+
 def unfence_open(rows):
     """An unfence started and not durably closed, or left uncontained: start
     control is not proven for this operation until `recover` puts every fence
-    back.  A closing line without its COMMIT does not close."""
+    back.  A closing line without its COMMIT does not close.  JP-107 r9: a
+    RECOVERED closure only stands while the live state still shows every fence
+    of the operation in place; otherwise the operation is open again (e.g. the
+    mode change was lost, or the closure line was visible but never synced)."""
     closing = {r['_hash'] for r in committed(rows)}
     last = None
     for r in rows:
         if r['event'] in OPEN_EVENTS:
             last = 'open'
         elif r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
-            last = None
+            last = r['event']
+    if last == 'RECOVERED' and fenced_live(rows):
+        return True
     return last == 'open'
 
 
@@ -503,6 +538,8 @@ def cmd_apply(reg, args):
     # fence on any entry of this batch, and no rollback may be left open.
     others, interrupted = scan_ops(args.state_dir, reg['_digest'])
     need(not interrupted, 'OPEN_OPERATION_PRESENT', operations=interrupted)
+    unconfirmed = reconfirm_recovered(reg, args.state_dir)
+    need(not unconfirmed, 'RECOVERED_NOT_RECONFIRMED', operations=unconfirmed)
     overlap = sorted(others & {e['id'] for e in entries if fenceable(e)})
     need(not overlap, 'ALREADY_FENCED_BY_OTHER_OPERATION', entries=overlap)
     # Preflight every entry of the batch before the first write.
@@ -651,10 +688,53 @@ def live_identity(snapshot, intents, owned_ids, lifted_ok=()):
         need(got == want or (x['id'] not in intent_ids and got == x['mode']), 'LIVE_MODE_UNEXPECTED', id=x['id'], want=want, got=got)
 
 
+def syncfs_paths(paths):
+    """Flush the filesystems holding paths (journal dir and the parents of the fenced dirs): syncfs(2) persists the
+    journal lines, directory entries and the inode mode changes, and reports writeback errors (Linux >= 5.8).
+    Returns the failures; any failure means the recovery is not confirmed."""
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    done, failures = set(), []
+    for p in paths:
+        try:
+            st = os.stat(p)
+            if st.st_dev in done:
+                continue
+            fd = os.open(p, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                if libc.syncfs(fd) != 0:
+                    failures.append({'path': p, 'errno': ctypes.get_errno()})
+                else:
+                    done.add(st.st_dev)
+            finally:
+                os.close(fd)
+        except OSError as error:
+            failures.append({'path': p, 'errno': error.errno})
+    return failures
+
+
+def controlled_now(reg, rows):
+    """Every fence of this operation, checked now from its own record: dir identity, bits 0000 and (non-root) a
+    refused open of the entry's launch file.  Returns the entries not under control."""
+    entries = {e['id']: e for e in all_entries(reg)}
+    out = fenced_live(rows)
+    bad = {x['id'] for x in out}
+    for ident in sorted({r['id'] for r in rows if r['event'] == 'FENCED'} - bad):
+        if os.geteuid() != 0 and probe_refused(entries[ident]) != 'START_REFUSED_EACCES':
+            out.append({'id': ident, 'reason': 'START_POSSIBLE'})
+    return out
+
+
 def cmd_recover(reg, args):
-    """Failure recovery: never lifts a fence.  Puts back every fence this
-    operation owns or may have lifted (an open or uncontained unfence), then
-    reads everything back.  Start control stays on for the whole run."""
+    """Failure recovery: never lifts a fence.  From the operation's own trusted record (its FENCED lines and their
+    FENCE_INTENT identities) it puts every fence back, then confirms, in this order, before it may close:
+      1. every fence actually in control now (identity, 0000, non-root start refused);
+      2. the filesystems holding the journal and the fenced dirs synced without error (syncfs);
+      3. the full registered readback passes;
+      4. the RECOVERED line and its COMMIT are written AND synced without any error.
+    Anything short of that is a non-success that leaves the operation open, listing what is not under control.
+    A RECOVERED closure is further only accepted while the live state still holds (unfence_open), and locked
+    commands re-confirm it themselves (reconfirm_recovered) before they rely on it."""
     held = require_lock(reg, args.registry)
     j = Journal(args.state_dir, args.operation_id, create=False)
     rows = j.rows()
@@ -666,29 +746,66 @@ def cmd_recover(reg, args):
     # Every fence this operation ever set (FENCED), whatever an unfinished unfence did since.
     targets = sorted({r['id'] for r in rows if r['event'] == 'FENCED'} - ambiguous)
     live_identity(snapshot, intents, set(targets), lifted_ok=set(targets) | ambiguous)
-    j.append(event='RECOVER_START', lock=held, targets=targets, ambiguous=sorted(ambiguous))
+    journal_problems = []
+    try:
+        j.append(event='RECOVER_START', lock=held, targets=targets, ambiguous=sorted(ambiguous))
+    except Exception as error:  # noqa: BLE001 - the bits come first; closing below needs a working journal anyway
+        journal_problems.append({'line': 'RECOVER_START', 'error': repr(error)})
     back = refence(j, targets, intents)
-    complete = all(x['status'] == 'REFENCED' for x in back)
+    journal_problems += [{'line': 'REFENCED', 'id': x['id']} for x in back if x.get('journal') == 'NOT_WRITTEN']
+    uncontrolled = controlled_now(reg, rows)
+    sync_failures = syncfs_paths([j.dir] + sorted({os.path.dirname(r['dir']) for r in intents if r['id'] in targets}))
     others = active_fences(args.state_dir, reg['_digest'], exclude=args.operation_id)
     try:
         readback = verify_all(reg, others | set(targets) | {a for a in ambiguous if octal(os.lstat(next(r['dir'] for r in intents if r['id'] == a)).st_mode) == '0000'})
     except Exception as error:  # noqa: BLE001
         readback = {'ok': False, 'error': repr(error)}
-    ok = complete and readback['ok']
+    confirmed = not uncontrolled and not sync_failures and readback['ok']
     journal = None
-    if ok:
-        # Only a complete put-back with a passing readback may close; closed only with a visible COMMIT.
+    if confirmed:
         with signals_deferred():
             journal = j.close(event='RECOVERED', refenced=back, readback_ok=True)
-        ok = journal != 'NOT_CLOSED'
+        # Only a fully written and synced closure (no error at all) confirms the recovery in this run.
+        confirmed = journal == 'CLOSED'
     else:
         try:
-            j.append(event='RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
-        except Exception:  # noqa: BLE001 - stays open either way
-            journal = 'UNCONTAINED_LINE_NOT_WRITTEN'
-    status = ('RECOVERED_FENCES_KEPT' if ok else 'RECOVER_NOT_CLOSED' if complete and readback['ok'] else
-              'RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED')
-    return {'status': status, 'journal': journal, 'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
+            j.append(event='RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'], uncontrolled=uncontrolled,
+                     sync_failures=sync_failures)
+        except Exception as error:  # noqa: BLE001 - stays open either way
+            journal_problems.append({'line': 'RECOVER_UNCONTAINED', 'error': repr(error)})
+    if confirmed:
+        status = 'RECOVERED_FENCES_KEPT'
+    elif uncontrolled:
+        status = 'RECOVER_UNCONTAINED'
+    elif sync_failures:
+        status = 'RECOVER_SYNC_FAILED'
+    elif not readback['ok']:
+        status = 'RECOVER_READBACK_FAILED'
+    else:
+        status = 'RECOVER_NOT_CONFIRMED'  # closure not written+synced without error: the next locked run re-confirms
+    return {'status': status, 'journal': journal, 'uncontrolled': uncontrolled, 'sync_failures': sync_failures,
+            'journal_problems': journal_problems, 'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
+
+
+def reconfirm_recovered(reg, state_dir, include=None):
+    """Locked commands accept an operation closed by RECOVERED only after re-confirming it themselves: every fence
+    in control now (identity, 0000, non-root start refused) and the filesystems synced.  Returns the operations
+    that do not re-confirm (to be treated as open)."""
+    failed = []
+    if not state_dir or not os.path.isdir(state_dir):
+        return failed
+    for op in sorted(os.listdir(state_dir)):
+        if not os.path.isfile(os.path.join(state_dir, op, 'journal.jsonl')):
+            continue
+        rows = Journal(state_dir, op, create=False).rows()
+        if last_closure(rows) != 'RECOVERED':
+            continue
+        intents = [r for r in rows if r['event'] == 'FENCE_INTENT']
+        bad = controlled_now(reg, rows)
+        sync = syncfs_paths([os.path.join(state_dir, op)] + sorted({os.path.dirname(r['dir']) for r in intents}))
+        if bad or sync:
+            failed.append({'operation': op, 'uncontrolled': bad, 'sync_failures': sync})
+    return failed
 
 
 def cmd_unfence(reg, args):
@@ -708,6 +825,9 @@ def cmd_unfence(reg, args):
         return {'status': 'UNFENCE_REFUSED', 'code': code, 'detail': detail, 'fences': 'KEPT'}
     if unfence_open(rows):
         return refuse('OPEN_RUN_RECOVER_FIRST')
+    unconfirmed = reconfirm_recovered(reg, args.state_dir)
+    if unconfirmed:
+        return refuse('RECOVERED_NOT_RECONFIRMED', operations=unconfirmed)
     try:
         intents, snapshot = bound_intents(reg, rows)
     except Refused as r:
@@ -868,7 +988,7 @@ def main(argv=None):
     print(json.dumps(out, ensure_ascii=False, default=str))
     if out['status'] == 'FENCED_DRAIN_INCOMPLETE':
         return 4  # fences in place, drain not proven: not a success
-    return 0 if out['status'] in ('APPLIED', 'RECOVERED_FENCES_KEPT', 'UNFENCED', 'VERIFIED') else 3
+    return 0 if out['status'] in ('APPLIED', 'RECOVERED_FENCES_KEPT', 'UNFENCED', 'VERIFIED') else 3  # RECOVER_* other: 3
 
 
 if __name__ == '__main__':
