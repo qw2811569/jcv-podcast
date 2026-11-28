@@ -277,6 +277,16 @@ def main(out):
         if not fired: fired.append(1); b.rows['jcv-podcast-postclose.timer'].update(NextElapseUSecRealtime='Tue 2026-12-08 18:30:00 CST')
     b.on_timer_start = once; _, res = d.new_flow('d7-calendar-next', b, want='ROLLED_BACK', want_rc=2)
     neg['calendar_next_changed_at_resume'] = {'status': res['status'], 'error': res.get('error'), 'session_steps': [x['step'] for x in res['steps']], 'timers_equal_before_end': all(b.rows[x]['ActiveState'] == 'active' for x in SIX)}
+    # 08:15 READ_ONLY followup: the real deploy-backups also holds unsealed attempts (one DRAINED, one more ROLLBACK_FAILED),
+    # unreadable dirs and a different lock naming. Names/kinds only; contents synthetic. The new package must refuse before anything.
+    b, before = fresh('d9-real-deploy-backups'); dd = b.backup.parent
+    for x in [*('codex%02d-synthetic' % i for i in (43, 50, 55, 58, 60, 62, 64, 66, 70, 73, 76)), 'prod-data-recovery-20261104-edcfbbea', 'sat-2f7dde62-r7', 'sat-2f7dde62-r7-recover']: (dd/x).mkdir()
+    for x, st in [('jp58-d561f472-v5', 'ROLLBACK_FAILED'), ('preflight-narrow-20261112-2ce3ba0c-v3', 'DRAINED')]:
+        (dd/x).mkdir(); (dd/x/'state.json').write_bytes(new_c.raw_json({'attempt': x, 'status': st, 'synthetic': True}))
+    for x in ['jp58-d561f472-v4.command.lock', 'jp58-d561f472-v5.command.lock', 'preflight-narrow-20261112-2ce3ba0c-v3.command.lock', 'sat-2f7dde62-r7.controller-lock']: (dd/x).touch()
+    r = d.step('d9-real-deploy-backups', new_c, b, 'preflight', want_rc=2, want='PREFLIGHT_BLOCKED')
+    neg['real_deploy_backups_shape'] = {'refused': r['reason'].split(' | '), 'untouched': untouched(b, before) and not b.backup.exists()}
+    assert r['reason'].startswith('PEER_ENTRIES_REFUSED ') and len(neg['real_deploy_backups_shape']['refused']) == 20, r['reason']
     assert all(v.get('untouched', True) for v in neg.values() if v), neg
     summary['refusals'] = neg
     summary['steps'] = d.log

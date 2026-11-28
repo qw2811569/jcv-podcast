@@ -418,24 +418,30 @@ class Controller:
         return paths
     def protected(self):return {str(p):record(p) for p in sorted(self.protected_paths())}
     def peer_attempts(self):
-        """JP-105: everything else in deploy-backups. Sealed prior attempts: exact terminal state, seal and whole tree;
-        other attempts: terminal state; any other entry stops. Read only; compared again at every CAS."""
-        d=self.b.backup.parent;out={}
+        """JP-105: everything else in deploy-backups. Only sealed prior attempts (exact terminal state, seal, whole tree)
+        and their command locks; every other entry - unknown attempt, other lock naming, unreadable state, stray file -
+        stops. All refusals are listed together so the owner sees the whole set. Read only; compared again at every CAS."""
+        d=self.b.backup.parent;out={};problems=[]
         for name in sorted(os.listdir(d)):
             if name in (ATTEMPT,ATTEMPT+'.command.lock') or name.startswith('.'+ATTEMPT+'.'):continue
-            p=d/name;st=p.lstat()
-            if name.endswith('.command.lock'):
-                need(name[:-len('.command.lock')] in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_LOCK '+name)
-                need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
-                out[name]={'kind':'lock','ino':st.st_ino,'size':st.st_size,'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid};continue
-            need(stat.S_ISDIR(st.st_mode),'UNKNOWN_DEPLOY_BACKUP_ENTRY '+name)
-            # JP-105 r1: only sealed prior attempts; an unknown attempt has no proven lock discipline.
-            need(name in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_PRESENT '+name)
-            statefile=p/'state.json';need(statefile.is_file() and not statefile.is_symlink(),'PEER_STATE_MISSING '+name)
-            s=load(statefile);want=PRIOR_ATTEMPTS[name]
-            need(s.get('attempt')==name and s.get('status')==want['status'] and s.get('seal_sha256')==want['seal_sha256'],'PRIOR_ATTEMPT_STATE '+name)
-            out[name]={'kind':'prior','status':s['status'],'tree':tree_fingerprint(p)}
-        for prior in PRIOR_ATTEMPTS:need(out.get(prior,{}).get('kind')=='prior','PRIOR_ATTEMPT_MISSING '+prior)
+            try:
+                p=d/name;st=p.lstat()
+                if name.endswith('.command.lock'):
+                    need(name[:-len('.command.lock')] in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_LOCK '+name)
+                    need(stat.S_ISREG(st.st_mode),'PEER_LOCK_TYPE '+name)
+                    out[name]={'kind':'lock','ino':st.st_ino,'size':st.st_size,'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid};continue
+                need(stat.S_ISDIR(st.st_mode),'UNKNOWN_DEPLOY_BACKUP_ENTRY '+name)
+                # JP-105 r1: only sealed prior attempts; an unknown attempt has no proven lock discipline.
+                need(name in PRIOR_ATTEMPTS,'UNSEALED_ATTEMPT_PRESENT '+name)
+                statefile=p/'state.json';need(statefile.is_file() and not statefile.is_symlink(),'PEER_STATE_MISSING '+name)
+                s=load(statefile);want=PRIOR_ATTEMPTS[name]
+                need(s.get('attempt')==name and s.get('status')==want['status'] and s.get('seal_sha256')==want['seal_sha256'],'PRIOR_ATTEMPT_STATE '+name)
+                out[name]={'kind':'prior','status':s['status'],'tree':tree_fingerprint(p)}
+            except RuntimeError as e:problems.append(str(e))
+            except OSError as e:problems.append('PEER_ENTRY_UNREADABLE '+name+' '+(e.strerror or str(e)))
+        for prior in PRIOR_ATTEMPTS:
+            if out.get(prior,{}).get('kind')!='prior' and not any(x.endswith(' '+prior) for x in problems):problems.append('PRIOR_ATTEMPT_MISSING '+prior)
+        need(not problems,problems[0] if len(problems)==1 else 'PEER_ENTRIES_REFUSED '+' | '.join(problems))
         return out
     def baseline(self):
         prerequisites=self.b.guard();m=checked_manifest(self.b.root,BASE_MANIFEST)

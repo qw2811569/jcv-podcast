@@ -1032,6 +1032,25 @@ class Scenarios(unittest.TestCase):
         p.unlink();p.write_text('{}');touched.clear()
         with patch.object(c,'readable',spy):self.assertEqual(cli(b,'preflight')['status'],'PREFLIGHT_READY')
         self.assertFalse(set(touched)&{str(b.root/x) for x in c.load(c.HERE/c.POLICY)['runtime_state']['paths']})
+    def test_65_real_deploy_backups_shape_2026_11_28_is_refused_whole(self):
+        """Names and kinds from done-jcv-podcast-jp105-v9-readonly-followup.md (08:15): every unsealed entry is named, nothing starts."""
+        b=Fixture('jp105r1-real-backups');self.nine(b);prior=self.prior_tree(b);d=b.backup.parent
+        dirs=['codex43-a','codex76-z','prod-data-recovery-20261104-edcfbbea','sat-2f7dde62-r7','sat-2f7dde62-r7-recover']
+        for x in dirs:(d/x).mkdir()
+        (d/'codex76-z').chmod(0)  # state not readable, as reported
+        for x,status in [('jp58-d561f472-v5','ROLLBACK_FAILED'),('preflight-narrow-20261112-2ce3ba0c-v3','DRAINED')]:
+            (d/x).mkdir();(d/x/'state.json').write_bytes(c.raw_json({'attempt':x,'status':status}))
+        for x in ['jp58-d561f472-v4.command.lock','jp58-d561f472-v5.command.lock','preflight-narrow-20261112-2ce3ba0c-v3.command.lock','sat-2f7dde62-r7.controller-lock']:(d/x).touch()
+        try:
+            rc,result=raw_cli(b,'preflight');reason=result['reason']
+        finally:(d/'codex76-z').chmod(0o755)
+        self.assertEqual(rc,2);self.assertTrue(reason.startswith('PEER_ENTRIES_REFUSED '),reason)
+        want={'UNSEALED_ATTEMPT_PRESENT '+x for x in dirs+['jp58-d561f472-v5','preflight-narrow-20261112-2ce3ba0c-v3']}|{'UNSEALED_ATTEMPT_LOCK '+x for x in ['jp58-d561f472-v4.command.lock','jp58-d561f472-v5.command.lock','preflight-narrow-20261112-2ce3ba0c-v3.command.lock']}|{'UNKNOWN_DEPLOY_BACKUP_ENTRY sat-2f7dde62-r7.controller-lock'}
+        self.assertEqual(set(reason[len('PEER_ENTRIES_REFUSED '):].split(' | ')),want)
+        self.no_attempt(b,prior)
+        # held by a running old controller of another attempt: refused even earlier, at the lock
+        with (d/'preflight-narrow-20261112-2ce3ba0c-v3.command.lock').open('a') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);self.assertEqual(raw_cli(b,'preflight')[1]['reason'],'PEER_ATTEMPT_LOCK_HELD preflight-narrow-20261112-2ce3ba0c-v3.command.lock')
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
