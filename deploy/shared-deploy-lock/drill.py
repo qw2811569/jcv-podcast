@@ -500,6 +500,10 @@ class Fixture:
                 out.append(json.loads(line))
             except ValueError:
                 pass
+        if not out and status:
+            # the wrapper refused or stopped before the entry printed anything: surface its own last status line
+            last = status[-1]
+            out = [{'status': 'WRAPPER_' + str(last.get('status')), 'code': last.get('code') or last.get('status'), 'wrapper': last}]
         return {'rc': rc, 'status': status, 'stdout': out, 'stderr_tail': stderr[-400:]}
 
     def fence(self, *args):
@@ -1080,7 +1084,8 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 'confirmed_closure_is_the_replay_baseline', codex46=rows46, events=ev)
             rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-bl')
             un = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-bl')
-            chk(rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and un['rc'] == 0, 'baseline_case_then_recover_and_unfence')
+            chk(rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and un['rc'] == 0, 'baseline_case_then_recover_and_unfence',
+                recover=rc['stdout'], recover_rc=rc['rc'], recover_stderr=rc['stderr_tail'], unfence=un['stdout'][:1])
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))
