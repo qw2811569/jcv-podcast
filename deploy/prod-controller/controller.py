@@ -9,7 +9,7 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
-ATTEMPT = 'p3-120da3cd-v9'
+ATTEMPT = 'p3-120da3cd-v9m1'
 BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
 BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
 BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'

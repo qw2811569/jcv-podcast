@@ -29,6 +29,15 @@
     "podcast/產業地圖/data/overview.json",
     "podcast/產業地圖/data/valuation.json",
     "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md",
+    "podcast/.cache/official/tpex_master.json",
+    "podcast/.tmp/post-close/cowork-handoff-latest.json",
+    "podcast/.tmp/post-close/latest.json",
+    "podcast/.tmp/weekly-scorecard/last-attempt.json",
+    "podcast/data/author-jobs/ep64/latest.json",
+    "podcast/data/card-jobs/ep64/latest.json",
+    "podcast/data/industry-map/latest.json",
+    "podcast/data/notion-sync-state.json",
+    "podcast/data/vm-runtime/postclose/latest.json",
     ".podcast-local.json"
   ],
   "generated_code_exceptions": {
