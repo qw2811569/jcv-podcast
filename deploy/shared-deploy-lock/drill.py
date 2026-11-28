@@ -622,6 +622,14 @@ def applied(r):
             and set(out.get('uncovered_uids', [None])) <= {0, os.getuid()})
 
 
+def code_of(r):
+    """The refusal/outcome code of a wrapper run: the fence's own JSON if it ran, else the wrapper's status line."""
+    if r.get('stdout'):
+        return r['stdout'][0].get('code') or r['stdout'][0].get('status')
+    st = r.get('status') or [{}]
+    return st[-1].get('code') or st[-1].get('status')
+
+
 def journal_events(fx, op):
     path = fx.fstate / op / 'journal.jsonl'
     if not path.exists():
@@ -1048,10 +1056,11 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-ri')
             nx = fx.fence('apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-nx3')
             chk(applied(other) and applied(r) and f['rc'] == 9 and v['open_operations'] == ['op-ri'], 'recover_interrupted_after_start_is_open')
-            chk(a['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT' and u['stdout'][0].get('code') == 'OPEN_RUN_RECOVER_FIRST'
-                and uo['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT' and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT'
+            chk(code_of(a) == 'OPEN_OPERATION_PRESENT' and code_of(u) == 'OPEN_RUN_RECOVER_FIRST'
+                and code_of(uo) == 'OPEN_OPERATION_PRESENT' and code_of(rc) == 'RECOVERED_FENCES_KEPT'
                 and applied(nx) and both_fenced(), 'recover_start_suspends_every_release_until_confirmed',
-                apply=a['stdout'], unfence_same=u['stdout'], unfence_other=uo['stdout'], recover=rc['stdout'])
+                apply=[code_of(a), a['status'][-1:]], unfence_same=code_of(u), unfence_other=code_of(uo), recover=code_of(rc),
+                next_apply=[code_of(nx), nx['status'][-1:]], fault_rc=f['rc'], fault_status=f['status'][-2:])
             for o in ('op-nx3', 'op-nx2', 'op-ri'):
                 fx.fence('unfence', '--state-dir', S, '--operation-id', o)
         with phase('superseded_history_not_revived_after_confirmed_recovery'):
