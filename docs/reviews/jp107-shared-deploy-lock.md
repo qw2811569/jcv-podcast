@@ -119,6 +119,15 @@
   - **仍未涵蓋**：控制器與 fence 用的 Python 直譯器，本身不在這套證明之內（它們自行驗證自己）；也沒有核心層級的程式碼量測。正式安裝位置 `/usr/local/lib/jcv-podcast/shared-deploy-lock/releases/<package-sha256>/` 及其寫入授權尚未核准，隔離演練用的是 `/opt`。
 - **唯讀提示和 wrapper 用同一套實體路徑規則。** registry 的 `package_dir` 原值必須本身就是實體路徑，而且就是本封包，否則回 `allowed: false`（`REGISTRY_PACKAGE_DIR_NOT_PHYSICAL`／`..._IS_NOT_THIS_PACKAGE`）。`test_78` 另外錨定一份經由符號連結別名指向本封包的 registry，結果不放行。
 
+### #199 第 6 輪退修（第 7 輪 head）
+
+- **同步失敗而未確認的終態，不算結案。** 結案行（`UNFENCED`、`UNFENCE_FAILED`、`RECOVERED`）先寫入並 fsync，接著補一行 `COMMIT`，內容記錄結案行的雜湊，同樣 fsync。重播時，只有後面跟著對應 `COMMIT` 的結案行才算數。
+  - **結案行寫入失敗**：例如內容已經看得到，但同步失敗。視為沒有結案，`unfence` 會補封；之後的未結案行就算寫不進去，重播仍判定為開啟。
+  - **只有 `COMMIT` 寫入失敗**：`unfence` 已解封並讀回，回 `UNFENCED_COMMIT_NOT_DURABLE`，不再補封。`COMMIT` 看不到的期間，操作維持開啟，直到 `recover`。`recover` 本身則回 `RECOVER_JOURNAL_NOT_DURABLE`，同樣維持開啟。
+  - **演練涵蓋**：用合成 fixture 模擬良性儲存故障，跑兩種情境——`UNFENCED` 看得到但未同步、加上補封後讀回失敗、加上未結案行寫不進去；以及 `RECOVERED` 的 `COMMIT` 寫不進去。兩種情境都驗證操作仍開啟，再次 `recover` 才關閉。
+- **唯讀提示套用 wrapper 載入 registry 的全部必填條件。** 必填欄位包括：schema v2、`runtime_root`、`package_dir`、`python`、`node`、`node_sha256`、`lock_owner_uid`、`production_lock_module_sha256`、`retained`。缺任一項，就回 `allowed: false`（`REGISTRY_INCOMPLETE_FOR_WRAPPER …`）。`test_78` 另外錨定一份缺 `node_sha256` 的 registry：提示不放行，直接執行 wrapper 也確實在取鎖前回 `REGISTRY_NODE_SHA256`。
+- **保留不變**：root 安裝前提與實體路徑檢查。**仍是缺口**：wrapper 實際執行內容的獨立證明、SAT 的可信來源。兩者都沒有改信任邊界，也沒有新增特權入口。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。

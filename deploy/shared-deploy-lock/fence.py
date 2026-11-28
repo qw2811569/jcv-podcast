@@ -287,8 +287,31 @@ class Journal:
             need(row.get('prev') == prev, 'JOURNAL_CHAIN_BROKEN')
             need(row.get('operation_id') == self.op, 'JOURNAL_OPERATION_MISMATCH')
             prev = hashlib.sha256(line).hexdigest()
+            row['_hash'] = prev
             rows.append(row)
         return rows
+
+    def append_terminal(self, **row):
+        """A closing line counts only once it is durable: the line is appended and synced, then a COMMIT line
+        naming its hash is appended and synced.  Replay ignores a closing line without that COMMIT, so a line
+        that became visible while its sync failed can never be taken as closed.  Raises like append():
+        'terminal' failed means not closed; 'commit' failed means the outcome may or may not count."""
+        try:
+            written = self.append(**row)
+        except Exception as error:
+            raise TerminalNotDurable('terminal', error)
+        line = (json.dumps(written, ensure_ascii=False)).encode()
+        try:
+            self.append(event='COMMIT', of=hashlib.sha256(line).hexdigest(), commits=row.get('event'))
+        except Exception as error:
+            raise TerminalNotDurable('commit', error)
+        return written
+
+
+class TerminalNotDurable(Exception):
+    def __init__(self, stage, error):
+        super().__init__(f'{stage}: {error!r}')
+        self.stage = stage
 
 
 OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_UNCONTAINED')
@@ -319,14 +342,26 @@ def replay(rows):
     return state, ambiguous, maybe_lifted
 
 
+def committed(rows):
+    """Closing lines that are durable: followed by a COMMIT naming their hash."""
+    of = {r.get('of') for r in rows if r['event'] == 'COMMIT'}
+    return [r for r in rows if r['event'] in CLOSE_EVENTS and r['_hash'] in of]
+
+
+def is_unfenced(rows):
+    return any(r['event'] == 'UNFENCED' for r in committed(rows))
+
+
 def unfence_open(rows):
-    """An unfence started and not closed, or left uncontained: start control is
-    not proven for this operation until `recover` puts every fence back."""
+    """An unfence started and not durably closed, or left uncontained: start
+    control is not proven for this operation until `recover` puts every fence
+    back.  A closing line without its COMMIT does not close."""
+    closing = {r['_hash'] for r in committed(rows)}
     last = None
     for r in rows:
         if r['event'] in OPEN_EVENTS:
             last = 'open'
-        elif r['event'] in CLOSE_EVENTS:
+        elif r['event'] in CLOSE_EVENTS and r['_hash'] in closing:
             last = None
     return last == 'open'
 
@@ -347,7 +382,7 @@ def scan_ops(state_dir, registry_digest, exclude=None):
              'FOREIGN_JOURNAL_IN_STATE_DIR', operation=op)
         if unfence_open(rows) or any(r['event'] == 'FENCE_INTENT' for r in rows) and replay(rows)[1]:
             opened.append(op)
-        if any(r['event'] == 'UNFENCED' for r in rows):
+        if is_unfenced(rows):
             continue
         state, ambiguous, maybe = replay(rows)
         ids |= {k for k, v in state.items() if v} | ambiguous | maybe
@@ -590,13 +625,18 @@ def cmd_recover(reg, args):
     except Exception as error:  # noqa: BLE001
         readback = {'ok': False, 'error': repr(error)}
     ok = complete and readback['ok']
+    journal = 'DURABLE'
     try:
-        # Only a complete put-back with a passing readback closes the operation; anything else keeps it open.
-        j.append(event='RECOVERED' if ok else 'RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
-    except Exception:  # noqa: BLE001
-        ok = False
-    return {'status': 'RECOVERED_FENCES_KEPT' if ok else ('RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED'),
-            'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
+        # Only a complete put-back with a passing readback closes the operation, and only once durable.
+        if ok:
+            j.append_terminal(event='RECOVERED', refenced=back, readback_ok=True)
+        else:
+            j.append(event='RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
+    except Exception:  # noqa: BLE001 - not durably closed: stays open (fences are back either way)
+        ok, journal = False, 'NOT_DURABLE'
+    status = 'RECOVERED_FENCES_KEPT' if ok else ('RECOVER_JOURNAL_NOT_DURABLE' if complete and readback['ok'] else
+                                                 'RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED')
+    return {'status': status, 'journal': journal, 'refenced': back, 'ambiguous_intents': sorted(ambiguous), 'readback': readback}
 
 
 def cmd_unfence(reg, args):
@@ -610,7 +650,7 @@ def cmd_unfence(reg, args):
     j = Journal(args.state_dir, args.operation_id, create=False)
     rows = j.rows()
     need(rows, 'NOT_AN_APPLY_OPERATION')
-    need(not any(r['event'] == 'UNFENCED' for r in rows), 'ALREADY_UNFENCED')
+    need(not is_unfenced(rows), 'ALREADY_UNFENCED')
     def refuse(code, **detail):
         j.append(event='UNFENCE_REFUSED', code=code)
         return {'status': 'UNFENCE_REFUSED', 'code': code, 'detail': detail, 'fences': 'KEPT'}
@@ -656,7 +696,17 @@ def cmd_unfence(reg, args):
             failure = {'stage': 'READBACK'}
         else:
             stage = 'FINALIZE'
-            j.append(event='UNFENCED', restored=lifting)
+            j.append_terminal(event='UNFENCED', restored=lifting)
+    except TerminalNotDurable as error:
+        if error.stage == 'terminal':
+            # the UNFENCED line may be visible but is not durable and has no COMMIT: not closed -> put back
+            failure = {'stage': 'FINALIZE', 'error': str(error)}
+        else:
+            # UNFENCED is durable; only its COMMIT may be missing.  The lift is complete and read back, so nothing
+            # is put back; without a visible COMMIT the operation stays open until recover.
+            for s_, h in old.items():
+                signal.signal(s_, h)
+            return {'status': 'UNFENCED_COMMIT_NOT_DURABLE', 'restored': lifting, 'readback': readback, 'error': str(error)}
     except (Exception, Interrupted) as error:  # noqa: BLE001 - any failure puts the fences back
         failure = {'stage': stage, 'error': getattr(error, 'code', None) or repr(error)}
     finally:
@@ -677,11 +727,15 @@ def cmd_unfence(reg, args):
     closed = complete and after is not None and after['ok']
     reason = failure['stage'] + '_FAILED' + ('_REFENCED' if complete else '_REFENCE_INCOMPLETE') + ('' if closed or not complete else '_READBACK_AFTER_REFENCE_FAILED')
     try:
-        # Not closed: the operation stays open; apply refuses, verify fails, recover retries.
-        j.append(event='UNFENCE_FAILED' if closed else 'UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back,
-                 readback_after_refence_ok=None if after is None else after['ok'])
+        # Not closed: the operation stays open; apply refuses, verify fails, recover retries.  Closed only durably.
+        if closed:
+            j.append_terminal(event='UNFENCE_FAILED', reason=reason, failure=failure, refenced=back, readback_after_refence_ok=True)
+        else:
+            j.append(event='UNFENCE_UNCONTAINED', reason=reason, failure=failure, refenced=back,
+                     readback_after_refence_ok=None if after is None else after['ok'])
     except Exception:  # noqa: BLE001
-        reason += '_JOURNAL_NOT_WRITTEN'
+        reason += '_JOURNAL_NOT_DURABLE'
+        closed = False
     return {'status': 'UNFENCE_FAILED' if closed else 'UNFENCE_UNCONTAINED', 'reason': reason, 'failure': failure,
             'refenced': back, 'readback': readback, 'readback_after_refence': after}
 

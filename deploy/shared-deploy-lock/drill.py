@@ -134,6 +134,8 @@ def verify(reg_, fenced=()):
     calls['verify'] += 1
     out = real_verify(reg_, fenced)
     # benign readback failure: the check after lifting reports a mismatch
+    if kind == 'unfenced-not-durable' and calls['verify'] == 3:
+        out = dict(out, ok=False, injected='READBACK_MISMATCH')
     if kind in ('readback', 'refence-fail', 'readback-twice') and calls['verify'] == 2:
         out = dict(out, ok=False, injected='READBACK_MISMATCH')
     # the fresh full readback after the put-back fails too
@@ -161,9 +163,19 @@ def append(self, **row):
     # the journal cannot persist the outcome line of the first lift
     if kind == 'journal' and row.get('event') == 'RESTORED':
         raise OSError(28, 'No space left on device (injected)')
+    # UNFENCED becomes visible but its sync fails; the later closing/unclosed lines cannot be written at all
+    if kind == 'unfenced-not-durable':
+        if row.get('event') == 'UNFENCED':
+            real_append(self, **row)
+            raise OSError(5, 'fsync failed (injected)')
+        if row.get('event') in ('UNFENCE_FAILED', 'UNFENCE_UNCONTAINED'):
+            raise OSError(28, 'No space left on device (injected)')
+    # recover: the COMMIT of RECOVERED cannot be written
+    if kind == 'recover-commit-fail' and row.get('event') == 'COMMIT':
+        raise OSError(28, 'No space left on device (injected)')
     return real_append(self, **row)
 with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
-    out = fence.cmd_recover(reg, args) if kind == 'recover-readback' else fence.cmd_unfence(reg, args)
+    out = fence.cmd_recover(reg, args) if kind in ('recover-readback', 'recover-commit-fail') else fence.cmd_unfence(reg, args)
 print(json.dumps(out, default=str))
 '''
 
@@ -334,7 +346,7 @@ class Fixture:
         ops = [['apply', '--batch', str(b), '--state-dir', S, '--operation-id', f'op-b{b}'] for b in (1, 2, 3)]
         ops += [['apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5'],
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
-        faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff', 'op-rrf', 'op-rb2')
+        faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff', 'op-rrf', 'op-rb2', 'op-und', 'op-rcf')
         ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
         ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open']]  # must be refused while an operation is open
         for cmd in ('recover', 'unfence'):
@@ -361,7 +373,8 @@ class Fixture:
                  'files': [spec(self.fault), spec(self.pkg / 'fence.py'), spec(self.pkg / 'lockcheck.py')], 'dependencies': deps,
                  'allowed_args': [['readback', 'op-rbf', S], ['restore', 'op-rsf', S], ['journal', 'op-jnl', S],
                                   ['interrupt', 'op-int', S], ['refence-fail', 'op-rff', S],
-                                  ['interrupt', 'op-rrf', S], ['recover-readback', 'op-rrf', S], ['readback-twice', 'op-rb2', S]]},
+                                  ['interrupt', 'op-rrf', S], ['recover-readback', 'op-rrf', S], ['readback-twice', 'op-rb2', S],
+                                  ['unfenced-not-durable', 'op-und', S], ['interrupt', 'op-rcf', S], ['recover-commit-fail', 'op-rcf', S]]},
                 # the sealed v9 controller (via the sealed test driver: synthetic systemd, real lock/anchor/process checks)
                 {'id': CONTROLLER_ENTRY, 'argv': [PY, '-B', str(self.driver)], 'cwd': str(self.package),
                  'files': [spec(self.driver)], 'dependencies': deps, 'allowed_args': [[str(self.state_file), 'preflight']]},
@@ -705,7 +718,7 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 out = f['stdout'][0] if f['stdout'] else {}
                 ev = journal_events(fx, op)
                 chk(applied(r) and f['rc'] == 0 and out.get('status') == 'UNFENCE_FAILED' and out.get('reason') == reason
-                    and both_fenced() and 'REFENCED' in ev and ev[-1] == 'UNFENCE_FAILED', f'unfence_{kind}_failure_puts_fences_back', result=out, events=ev)
+                    and both_fenced() and 'REFENCED' in ev and ev[-2:] == ['UNFENCE_FAILED', 'COMMIT'], f'unfence_{kind}_failure_puts_fences_back', result=out, events=ev)
                 rb = fx.fence('unfence', '--state-dir', S, '--operation-id', op)
                 chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', f'unfence_{kind}_failure_then_unfence')
         with phase('unfence_interrupted_then_recover'):
@@ -763,6 +776,38 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 and v2['open_operations'] == [], 'unfence_closes_only_after_put_back_and_fresh_readback', result=out)
             rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-rb2')
             chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'readback_after_refence_failure_then_unfence')
+        with phase('unfenced_line_not_durable_never_counts_as_closed'):
+            # UNFENCED visible but not synced, put-back done, readback after put-back fails, and the unclosed line
+            # cannot be written: replay must still see the operation open (no COMMIT for UNFENCED).
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-und')
+            f = fx.wrapper('drill-fence-fault', 'unfenced-not-durable', 'op-und', S)
+            out = f['stdout'][0] if f['stdout'] else {}
+            ev = journal_events(fx, 'op-und')
+            v = verify_cli('--state-dir', S)
+            again = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-und')
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-und')
+            v2 = verify_cli('--state-dir', S)
+            chk(applied(r) and out.get('status') == 'UNFENCE_UNCONTAINED' and 'JOURNAL_NOT_DURABLE' in out.get('reason', '')
+                and 'UNFENCED' in ev and 'COMMIT' not in ev and v['open_operations'] == ['op-und'] and both_fenced()
+                and again['stdout'][0].get('code') == 'OPEN_RUN_RECOVER_FIRST'
+                and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and v2['open_operations'] == [],
+                'visible_unsynced_unfenced_is_not_closed', result=out, events=ev)
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-und')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED' and journal_events(fx, 'op-und')[-1] == 'COMMIT',
+                'not_durable_then_unfence_committed')
+        with phase('recover_commit_not_durable_stays_open'):
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-rcf')
+            f1 = fx.wrapper('drill-fence-fault', 'interrupt', 'op-rcf', S)
+            f2 = fx.wrapper('drill-fence-fault', 'recover-commit-fail', 'op-rcf', S)
+            out = f2['stdout'][0] if f2['stdout'] else {}
+            v = verify_cli('--state-dir', S)
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-rcf')
+            v2 = verify_cli('--state-dir', S)
+            chk(applied(r) and f1['rc'] == 9 and out.get('status') == 'RECOVER_JOURNAL_NOT_DURABLE' and v['open_operations'] == ['op-rcf']
+                and both_fenced() and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and v2['open_operations'] == [],
+                'recovered_without_commit_stays_open', result=out)
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-rcf')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'recover_commit_failure_then_unfence')
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))

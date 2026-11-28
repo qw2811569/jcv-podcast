@@ -953,7 +953,17 @@ class Controller:
         except (RuntimeError,OSError,ValueError) as e:return None,'REGISTRY_NOT_ANCHORED '+str(e)
         entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
         vec=next((v for v in (entry or {}).get('allowed_args',[]) if v and v[-1]=='resume-unchanged'),None)
-        if not (entry and vec and isinstance(reg.get('node'),str)):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
+        if not (entry and vec):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
+        # Every field the wrapper requires when it loads the registry (deploy-staged.mjs loadRegistry): a missing
+        # one means the wrapper refuses before the lock, so the hint is not runnable.
+        hexok=lambda v:re.fullmatch('[0-9a-f]{64}',str(v or '')) is not None
+        absok=lambda v:isinstance(v,str) and P(v).is_absolute()
+        required={'schema':reg.get('schema')=='jp107-shared-deploy-lock-registry/v2','runtime_root':absok(reg.get('runtime_root')),
+                  'package_dir':absok(reg.get('package_dir')),'python':absok(reg.get('python')),'node':absok(reg.get('node')),
+                  'node_sha256':hexok(reg.get('node_sha256')),'lock_owner_uid':type(reg.get('lock_owner_uid')) is int,
+                  'production_lock_module_sha256':hexok(reg.get('production_lock_module_sha256')),'retained':isinstance(reg.get('retained'),list)}
+        missing=sorted(k for k,ok in required.items() if not ok)
+        if missing:return None,'REGISTRY_INCOMPLETE_FOR_WRAPPER '+','.join(missing)
         # The wrapper only runs from the registry's package_dir: the hint is runnable only when that is this package.
         # Same rule as the wrapper: the registry's own value must already be the physical path, and be this package.
         pdir=reg.get('package_dir')

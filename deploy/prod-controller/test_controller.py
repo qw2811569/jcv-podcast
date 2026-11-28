@@ -1404,6 +1404,14 @@ class Scenarios(unittest.TestCase):
         self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
         aliased=cli(b,'status','--arg',reg3)['resume_unchanged']
         self.assertEqual(aliased['allowed'],False);self.assertIn('REGISTRY_PACKAGE_DIR_NOT_PHYSICAL',aliased['reason'])
+        # An anchored registry without node_sha256 (required by the wrapper's registry load): not runnable, not allowed.
+        bare=json.loads(registry.read_bytes());del bare['node_sha256']
+        data=json.dumps(bare,sort_keys=True).encode();reg4=b.home/'registry-no-node-sha.json';reg4.write_bytes(data)
+        self.addCleanup(remove_anchor,write_anchor(data,c.digest(c.HERE/'seal.json')))
+        incomplete=cli(b,'status','--arg',reg4)['resume_unchanged']
+        self.assertEqual(incomplete['allowed'],False);self.assertIn('REGISTRY_INCOMPLETE_FOR_WRAPPER node_sha256',incomplete['reason'])
+        r0=run(argv=[told['argv'][0],told['argv'][1],'--registry',str(reg4),'--entry',c.CONTROLLER_ENTRY,'--',*told['argv'][7:]])
+        self.assertEqual((r0['wrapper_rc'],r0['status'][0].get('code')),(65,'REGISTRY_NODE_SHA256'),'the wrapper indeed refuses it')
         self.assertEqual(told['argv'][1],str(P(os.path.realpath(c.HERE))/'shared-deploy-lock/deploy-staged.mjs'))
         r=run(argv=told['argv'])
         self.assertEqual((r['wrapper_rc'],r['out'][0]['result']['status']),(0,'RESUMED_UNCHANGED'),r['stderr_tail'])
