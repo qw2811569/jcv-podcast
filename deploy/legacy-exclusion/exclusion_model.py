@@ -13,8 +13,9 @@ I/O boundary (one layer, no side paths, descriptor-relative): every file-system 
 component, marker checked through each opened descriptor, the one carrying it kept as the root descriptor, nested
 markers refused) and reaches every path below it with openat(..., O_NOFOLLOW) one component at a time, so no link anywhere on a
 path is followed and nothing is re-resolved after a check. Content opens must give ONE regular file with a single link;
-mode changes are fchmod on directory descriptors only; temp files are O_EXCL; walks are os.fwalk without following
-links, entries acted on through the walk's directory descriptor; trees are copied through these same calls.
+mode changes are fchmod on directory descriptors only; new content is staged in UNNAMED files (O_TMPFILE) and only
+gets a name when published (linkat, or rename of a uniquely named link); walks are os.fwalk without following links,
+entries acted on through the walk's directory descriptor. The model never deletes anything (no unlink / rmdir).
 One fixture root = one registry (<root>/registry.json) = one backups directory (<root>/deploy-backups) = one lock and
 one operation record.
 Fixture identity is the opened root descriptor (marker inside it, no marker above it through '..', (dev, ino)); one
@@ -319,46 +320,44 @@ class Box:
                 raise OSError(5, 'short write')
             view = view[n:]
 
-    def write_new(self, path, raw, mode=0o600, on_identity=None):
-        """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW in the same directory descriptor:
-        complete write, fsync, replace, fsync of the directory. `on_identity` receives the (dev, ino) of the temp file
-        right after it is created - the same inode that becomes the published file - so a caller can later remove
-        exactly its own product. On any failure the temp file is removed here if it is still that inode; if even that
-        fails the caller still knows the identity. Returns the published identity."""
+    @staticmethod
+    def anonymous_supported():
+        """Unnamed files (O_TMPFILE) that can be published with linkat through /proc (Linux, the deploy target)."""
+        return hasattr(os, 'O_TMPFILE') and os.path.isdir('/proc/self/fd')
+
+    def stage(self, path, raw, mode=0o600):
+        """Write `raw` completely into an UNNAMED file in the target's directory (O_TMPFILE): until published it has no
+        name, so a failure leaves nothing anyone has to delete. Returns a Staged handle (publish_new / publish_replace /
+        close). Without O_TMPFILE (non-Linux) a uniquely named temp file is used and is never deleted by the model."""
         pfd, name = self._parent(path)
         try:
-            tmp = '.' + name + '.tmp'
+            if self.anonymous_supported():
+                fd = os.open('.', os.O_TMPFILE | os.O_RDWR, 0o600, dir_fd=pfd)
+                tmpname = None
+            else:
+                tmpname = '.%s.%s.tmp' % (name, os.urandom(4).hex())
+                fd = os.open(tmpname, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=pfd)
             try:
-                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=pfd)
-            except FileExistsError:
-                raise Refused('TMP_EXISTS ' + tmp)
-            st = os.fstat(fd)
-            ident = (st.st_dev, st.st_ino)
-            if on_identity is not None:
-                on_identity(ident)
-            published = False
-            try:
-                try:
-                    os.fchmod(fd, mode)
-                    self._write_all(fd, raw)
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
-                os.replace(tmp, name, src_dir_fd=pfd, dst_dir_fd=pfd)
-                published = True
-                os.fsync(pfd)
+                os.fchmod(fd, mode)
+                self._write_all(fd, raw)
+                os.fsync(fd)
             except BaseException:
-                if not published:
-                    try:
-                        cur = os.stat(tmp, dir_fd=pfd, follow_symlinks=False)
-                        if (cur.st_dev, cur.st_ino) == ident:
-                            os.unlink(tmp, dir_fd=pfd)
-                    except OSError:
-                        pass  # left for the caller, which knows `ident`
+                os.close(fd)
                 raise
-            return ident
-        finally:
+        except BaseException:
             os.close(pfd)
+            raise
+        return Staged(self, pfd, name, fd, tmpname)
+
+    def write_new(self, path, raw, mode=0o600):
+        """Atomic replace: staged unnamed file -> linked under a unique temp name -> rename over the target -> fsync of
+        the directory. A failure before the link leaves nothing; a failure after it leaves the uniquely named temp file
+        in place (never deleted here; an unknown name then blocks later holders until the owner reviews)."""
+        st = self.stage(path, raw, mode)
+        try:
+            return st.publish_replace()
+        finally:
+            st.close()
 
     def append(self, path, raw, durable=False):
         """Append the whole record (no short write). durable=True (control history, single writer under the lock):
@@ -477,68 +476,24 @@ class Box:
         st = self.lstat(path)
         return (st.st_dev, st.st_ino)
 
-    def unlink(self, path, expect):
-        """Remove one regular file only if it is still the inode `expect` (the one this operation wrote)."""
-        pfd, name = self._parent(path)
+    def restore_check(self, directory, raw, mode):
+        """Restore proof without a named product: write the archived bytes into an unnamed file in `directory` with
+        the archived mode, fsync, read them back and compare; closing the descriptor frees it. None = unsupported."""
+        if not self.anonymous_supported():
+            return None
+        dfd = self._dir(self.parts(directory))
         try:
-            st = os.stat(name, dir_fd=pfd, follow_symlinks=False)
-            need(stat.S_ISREG(st.st_mode) and (st.st_dev, st.st_ino) == expect, 'UNLINK_NOT_OWNED ' + str(path))
-            os.unlink(name, dir_fd=pfd)
-        finally:
-            os.close(pfd)
-
-    def rmtree(self, path, expect):
-        """Remove a tree this operation created: the directory is opened (O_DIRECTORY|O_NOFOLLOW) from its parent
-        descriptor and must BE the inode `expect`; everything below is removed through that very descriptor (os.fwalk
-        on '.', no link followed, links unlinked); finally the name is removed only if it still names `expect`."""
-        t = self.at(path)
-        pfd, name = self._parent(t)
-        try:
-            dfd0 = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=pfd)
+            fd = os.open('.', os.O_TMPFILE | os.O_RDWR, 0o600, dir_fd=dfd)
             try:
-                st = os.fstat(dfd0)
-                need((st.st_dev, st.st_ino) == expect, 'RMTREE_NOT_OWNED ' + str(t))
-                for _, dirnames, filenames, dfd in os.fwalk('.', topdown=False, follow_symlinks=False, dir_fd=dfd0):
-                    for n in filenames:
-                        os.unlink(n, dir_fd=dfd)
-                    for n in dirnames:
-                        if stat.S_ISLNK(os.stat(n, dir_fd=dfd, follow_symlinks=False).st_mode):
-                            os.unlink(n, dir_fd=dfd)
-                        else:
-                            os.rmdir(n, dir_fd=dfd)
+                os.fchmod(fd, mode)
+                self._write_all(fd, raw)
+                os.fsync(fd)
+                back = os.pread(fd, len(raw) + 1, 0)
+                return back == raw and stat.S_IMODE(os.fstat(fd).st_mode) == mode
             finally:
-                os.close(dfd0)
-            cur = os.stat(name, dir_fd=pfd, follow_symlinks=False)
-            need((cur.st_dev, cur.st_ino) == expect, 'RMTREE_NOT_OWNED ' + str(t))
-            os.rmdir(name, dir_fd=pfd)
+                os.close(fd)
         finally:
-            os.close(pfd)
-
-    def copytree(self, src, dst, errors, created=None):
-        """Copy through this Box only (descriptor-relative reads, O_EXCL writes), keeping modes and link targets.
-        `created` receives (path, (dev, ino)) of the top directory once THIS call has created it (mkdir succeeded)."""
-        s, d = self.at(src), self.at(dst)
-        self.mkdir(d)  # fails if anything already exists there: never copies into a tree it did not create
-        if created is not None:
-            st = self.lstat(d)
-            created.append((d, (st.st_dev, st.st_ino)))
-        modes = [(d, stat.S_IMODE(self.lstat(s).st_mode))]
-        for cur, dirnames, filenames, dfd in self.walk(s, errors=errors):
-            out = d / cur.relative_to(s)
-            for name in dirnames + filenames:
-                q = out / name
-                st = self.lstat_at(dfd, name)
-                if stat.S_ISLNK(st.st_mode):
-                    self.symlink(self.readlink_at(dfd, name), q)
-                elif stat.S_ISDIR(st.st_mode):
-                    self.mkdir(q)
-                    modes.append((q, stat.S_IMODE(st.st_mode)))
-                elif stat.S_ISREG(st.st_mode):
-                    self.write_new(q, self.read_at(dfd, name, 'RESTORE_READ'), stat.S_IMODE(st.st_mode))
-                else:
-                    errors.append(OSError('unsupported type: ' + str(cur / name)))
-        for q, mode in reversed(modes):
-            self.chmod(q, mode)
+            os.close(dfd)
 
     def trusted(self, name):
         """Owner attestation by name under <root>/trusted, through descriptors: the anchor directory and the file must
@@ -577,6 +532,44 @@ class Box:
             return json.loads(raw)
         except ValueError:
             raise Refused('TRUST_ANCHOR_UNREADABLE')
+
+
+class Staged:
+    """A completely written, fsynced file not yet published (unnamed on Linux). Only publishing gives it a name."""
+
+    def __init__(self, box, pfd, name, fd, tmpname):
+        self.box, self.pfd, self.name, self.fd, self.tmpname = box, pfd, name, fd, tmpname
+        st = os.fstat(fd)
+        self.identity = (st.st_dev, st.st_ino)
+
+    def _link(self, dst):
+        if self.tmpname is None:
+            os.link('/proc/self/fd/%d' % self.fd, dst, dst_dir_fd=self.pfd, follow_symlinks=True)
+        else:
+            os.link(self.tmpname, dst, src_dir_fd=self.pfd, dst_dir_fd=self.pfd, follow_symlinks=False)
+
+    def publish_new(self):
+        """Give the file its final name only if that name does not exist yet (linkat never overwrites)."""
+        try:
+            self._link(self.name)
+        except FileExistsError:
+            raise Refused('PUBLISH_TARGET_EXISTS ' + self.name)
+        os.fsync(self.pfd)
+        return self.identity
+
+    def publish_replace(self):
+        tmp = '.%s.%s.tmp' % (self.name, os.urandom(4).hex()) if self.tmpname is None else self.tmpname
+        if self.tmpname is None:
+            self._link(tmp)
+        os.replace(tmp, self.name, src_dir_fd=self.pfd, dst_dir_fd=self.pfd)
+        os.fsync(self.pfd)
+        return self.identity
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            os.close(self.pfd)
+            self.fd = None
 
 
 def _fdinfo(fd):
@@ -728,7 +721,6 @@ class GlobalDeployLock:
         self.allow_legacy = allow_legacy
         self.fd = self.ino = None
         self.phase = 'IDLE'
-        self._op_tmps = []  # inodes of operation-record temp files this holder created
 
     def __enter__(self):
         need(os.path.abspath(self.entry) == running_entry(), 'CALLER_NOT_RUNNING_ENTRY')
@@ -789,44 +781,46 @@ class GlobalDeployLock:
         except (ValueError, KeyError, TypeError):
             raise Refused(code)
 
-    def _record(self, status, findings=None, evidence=None):
-        """History FIRST (complete, fsynced, read back), then the current state: if the history append fails or is
-        short, the current record keeps its previous non-terminal status, so no DONE is ever published without its
-        complete history line. `evidence` is only ever built by _commit_fence_completion() below."""
-        self.check()
+    def _record(self, status, findings=None):
+        """Ordinary operation record (STARTED / terminal / ROLLBACK_FAILED). It has no way to carry completion evidence:
+        that only exists on the Fence commit path below."""
         line = {'owner': self.owner, 'status': status, 'operation_id': getattr(self, 'operation_id', None),
                 'registry_sha256': self.registry_digest}
         if findings is not None:
             line['findings'] = findings
-        if evidence is not None:
-            line['fence_evidence'] = evidence
-        self.clear_own_tmp()
-        self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode(), durable=True)
-        self.box.write_new(self.backups / OPERATION, json.dumps(line, sort_keys=True).encode(),
-                           on_identity=self._op_tmps.append)
-
-    def clear_own_tmp(self):
-        """Remove a temp file of the operation record left by an earlier failed write of THIS holder (same inode)."""
-        tmp = self.backups / ('.' + OPERATION + '.tmp')
-        if self.box.lexists(tmp):
-            ident = self.box.identity_of(tmp)
-            need(ident in self._op_tmps, 'TMP_EXISTS ' + tmp.name)
-            self.box.unlink(tmp, ident)
+        self.__publish(line)
 
     def _commit_fence_completion(self, fence, kind, **facts):
-        """Completion evidence can only come from the Fence that holds THIS lock: the fence object is required, it
-        must wrap this very lock, and the evidence is computed here from its live check() - never passed in."""
+        """The dedicated completion path: the Fence wrapping THIS lock must prove, right now, that it holds the global
+        lock and every known legacy lock through its own descriptors (fence.evidence() runs fence.check()); the
+        evidence is computed here from that proof and is never accepted from a caller."""
         need(isinstance(fence, Fence) and fence.lock is self and self.phase == 'ACTIVE', 'FENCE_COMPLETION_INVALID')
-        ev = dict(fence.evidence(), kind=kind, **facts)
-        self._record('DONE', evidence=ev)
+        line = {'owner': self.owner, 'status': 'DONE', 'operation_id': self.operation_id,
+                'registry_sha256': self.registry_digest, 'fence_evidence': dict(fence.evidence(), kind=kind, **facts)}
+        fence.check()  # still held at the moment of publishing
+        self.__publish(line)
         self.phase = 'CLOSED'
 
-    def control_write(self, name, raw, on_identity=None):
-        """Control files other than the operation record (retirement receipts): only inside the ACTIVE operation of
-        the lock holder, at reserved dot-names that no work write can reach."""
+    def __publish(self, line):
+        """History FIRST (complete, fsynced, read back, cut back on failure), then the current state: no record is
+        visible as current without its complete history line."""
+        self.check()
+        self.box.append(self.backups / HISTORY, (json.dumps(line, sort_keys=True) + '\n').encode(), durable=True)
+        self.box.write_new(self.backups / OPERATION, json.dumps(line, sort_keys=True).encode())
+
+    def control_stage(self, name, raw):
+        """A control file (retirement receipt) staged unnamed inside the ACTIVE operation; publish_new() later gives it
+        its reserved dot-name, which no work write can reach and which is never overwritten."""
         self.active()
         need(name.startswith('.retired-'), 'CONTROL_NAME ' + name)
-        return self.box.write_new(self.backups / name, raw, on_identity=on_identity)
+        return self.box.stage(self.backups / name, raw)
+
+    def control_write(self, name, raw):
+        st = self.control_stage(name, raw)
+        try:
+            return st.publish_new()
+        finally:
+            st.close()
 
     def begin(self):
         need(self.phase == 'IDLE', 'PHASE ' + self.phase)
@@ -982,13 +976,13 @@ class Fence:
 
 
 def retire_under_fence(fence, record, container, restore_dir, fault=None):
-    """Move one entry into the retirement container inside a held fence, verify, write the receipt and the fence's
-    completion. ANY failure after the move - verification, receipt write, completion write - goes to the same rollback
-    under the same fence. The rollback removes only products THIS operation created and still identifies: the
-    'restored' tree whose (dev, ino) was recorded when this operation's mkdir succeeded, and the receipt inode this
-    operation wrote. Anything else is reported, never deleted. ROLLED_BACK only when the original equals the pre-move
-    manifest and the restore directory and receipt are back to their pre-operation state; otherwise ROLLBACK_FAILED
-    (non-terminal). `fault`: fixture-only test hooks."""
+    """Move one entry into the retirement container inside a held fence, verify, then complete. Nothing this operation
+    produces before its completion has a name: the restore proof writes unnamed files only, and the receipt is staged
+    unnamed and published (linkat, never overwriting) only AFTER the fence's completion line is in place. So the
+    rollback never has to delete anything: it renames the original back and checks that the original equals the
+    pre-move manifest and that the restore directory, the receipt name and the backups temp names are exactly as before
+    the operation. Anything it cannot prove unchanged is kept and reported, and the result is ROLLBACK_FAILED
+    (non-terminal), never ROLLED_BACK. `fault`: fixture-only test hooks."""
     fault = fault or {}
     box = fence.lock.box  # the root the fence verified; verification below uses the same Box, not the archive path
     src = box.at(record['original'])
@@ -1001,72 +995,70 @@ def retire_under_fence(fence, record, container, restore_dir, fault=None):
     fence.check()
     errors = []
     need(diff(record['manifest'], manifest(box, src, errors)) == [] and not errors, 'PRE_MOVE_MANIFEST_DRIFT')
-    need(restore_dir is None or (box.is_dir(restore_dir) and not box.listdir(restore_dir)), 'RESTORE_DIR_NOT_EMPTY')
     need(not box.lexists(receipt), 'RECEIPT_ALREADY_PRESENT ' + name)
-    restore_id = box.identity_of(restore_dir) if restore_dir is not None else None
-    created, written = [], []  # products of THIS operation: [(path, identity)]
+    before = _rollback_baseline(box, fence, restore_dir)
     fence.lock.begin()
     fence.active()
     box.rename(src, dst)
-    findings = []
+    findings, staged = [], None
     stage = 'VERIFY_ERROR'
     try:
         if fault.get('before_verify'):
             fault['before_verify'](box.at(restore_dir) if restore_dir else None)
         fence.active()
-        ok, findings = (fault.get('verify') or verify_retirement)(box, record, dst, restore_dir=restore_dir,
-                                                                  created=created)
+        ok, findings = (fault.get('verify') or verify_retirement)(box, record, dst, restore_dir=restore_dir)
         if ok:
             stage = 'COMPLETION_ERROR'
             fence.active()
-            # Success evidence for the switch: same root, same registry, this entry, this record, this operation.
             raw = json.dumps({
                 'status': 'RETIRED', 'entry': name, 'root_identity': list(box.identity),
                 'registry_sha256': fence.lock.registry_digest, 'record': record, 'record_sha256': digest(record),
-                'archive': str(dst), 'restored': str(box.at(restore_dir) / 'restored') if restore_dir else None,
+                'archive': str(dst), 'restore_dir': str(box.at(restore_dir)) if restore_dir else None,
                 'operation_id': fence.lock.operation_id}, sort_keys=True).encode()
             if fault.get('receipt'):
                 fault['receipt']()
-            # The receipt's inode is recorded the moment its temp file exists, so a failure at any later point
-            # (write, fsync, replace, directory fsync) still lets the rollback remove exactly this product.
-            fence.lock.control_write(RECEIPT % name, raw, on_identity=lambda ident: written.append(ident))
+            staged = fence.lock.control_stage(RECEIPT % name, raw)  # unnamed until after the completion
             if fault.get('completion'):
                 fault['completion']()
             fence.finish_retirement(name, RECEIPT % name, hashlib.sha256(raw).hexdigest())
+            stage = 'PUBLISH'
+            # The operation is DONE now. If publishing the receipt fails, the retirement stays without a receipt and
+            # every switch refuses (SWITCH_RETIREMENT_UNPROVEN) until the owner reviews; nothing is deleted.
+            staged.publish_new()
             return 'RETIRED', findings
     except Exception as e:
-        ok, findings = False, findings + [stage + ' ' + err(e)]
-    return _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, created, written, findings, fault)
+        if stage == 'PUBLISH':
+            raise Refused('RECEIPT_PUBLISH_FAILED ' + name + ' ' + err(e))
+        findings = findings + [stage + ' ' + err(e)]
+    finally:
+        if staged is not None:
+            staged.close()  # an unpublished receipt simply disappears with its descriptor
+    return _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault)
 
 
-def _retire_rollback(fence, box, record, src, dst, restore_dir, restore_id, created, written, findings, fault):
+def _rollback_baseline(box, fence, restore_dir):
+    """State the rollback must find again: restore directory identity and listing, and the backups names."""
+    r = None
+    if restore_dir is not None:
+        r = (box.identity_of(restore_dir), sorted(box.listdir(restore_dir)))
+    return {'restore': r, 'backups': sorted(box.listdir(fence.lock.backups))}
+
+
+def _retire_rollback(fence, box, record, src, dst, restore_dir, before, findings, fault):
     try:
         fence.active()
-        back = []
-        receipt = fence.lock.backups / (RECEIPT % src.name)
-        tmp = receipt.with_name('.' + receipt.name + '.tmp')
-        for ident in written:  # the receipt this operation wrote - published or still a temp file - same inode only
-            for path in (receipt, tmp):
-                if box.lexists(path) and box.identity_of(path) == ident:
-                    box.unlink(path, ident)
-        box.rename(dst, src)
-        if restore_dir is not None:
-            r = box.at(restore_dir)
-            if box.identity_of(r) != restore_id:
-                back.append('RESTORE_DIR_REPLACED ' + str(r))
-            for path, ident in created:  # only the tree this operation's mkdir created, deleted through that inode
-                if box.lexists(path) and box.identity_of(path) == ident:
-                    box.rmtree(path, ident)
+        box.rename(dst, src)  # the only change undone; verified below against the pre-move manifest
         if fault.get('after_rollback'):
             fault['after_rollback'](src)
         fence.active()
         errors = []
-        back += diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
-        if restore_dir is not None and box.listdir(restore_dir):
-            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # something not created by us stays: reported
-        for path in (receipt, tmp):
-            if box.lexists(path):
-                back.append('RECEIPT_LEFT ' + path.name)
+        back = diff(record['manifest'], manifest(box, src, errors)) + ['UNLISTABLE ' + err(e) for e in errors]
+        if restore_dir is not None and (box.identity_of(restore_dir), sorted(box.listdir(restore_dir))) != before['restore']:
+            back.append('RESTORE_LEFT ' + str(box.at(restore_dir)))  # changed: kept and reported, never deleted
+        now = sorted(box.listdir(fence.lock.backups))
+        extra = sorted(set(now) - set(before['backups']) - {OPERATION, HISTORY})
+        if extra:
+            back.append('LEFT ' + ' '.join(extra))  # e.g. a named temp file of a failed publish: kept, reported
     except Exception as e:
         return fence.lock.fail_closed(findings + ['ROLLBACK_ERROR ' + err(e)])
     if back:
@@ -1108,7 +1100,7 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     need(isinstance(att, dict) and att.get('record_sha256') == rec['record_sha256']
          and att.get('copy_inventory_complete') is True, code + ' record not attested')
     need(box.at(record.get('original', '/')) == backups / name and not box.lexists(backups / name), code + ' original')
-    need(isinstance(rec.get('archive'), str) and isinstance(rec.get('restored'), str), code + ' archive')
+    need(isinstance(rec.get('archive'), str) and isinstance(rec.get('restore_dir'), str), code + ' archive')
     # Completion of THAT retirement: the append-only history must hold, for the receipt's operation_id, a STARTED and
     # then a DONE line written under a fence for this registry, naming this receipt with this exact SHA.
     try:
@@ -1135,8 +1127,8 @@ def check_retirement_receipt(box, backups, name, registry_digest):
     need(set(held) == want and all(box.identity_of(backups / n)[1] == held[n] for n in want), code + ' fence evidence')
     # The receipt is not taken on trust: the retirement is re-verified NOW, on the same root, exactly as at retirement
     # (archive identical to the pre-move manifest, container protected, original absent, attested copy inventory with
-    # no unchecked file, restored tree identical). Any finding refuses the switch.
-    ok, findings = verify_retirement(box, record, rec['archive'], restored=rec['restored'])
+    # no unchecked file, restore proof passes again). Any finding refuses the switch.
+    ok, findings = verify_retirement(box, record, rec['archive'], restore_dir=rec['restore_dir'])
     need(ok, code + ' now: ' + ' | '.join(findings))
 
 
@@ -1276,7 +1268,7 @@ def diff(want, got):
     return out
 
 
-def verify_retirement(box, record, archive, restore_dir=None, restored=None, created=None):
+def verify_retirement(box, record, archive, restore_dir=None):
     """`box` is the already verified fixture root (the fence's Box in retire_under_fence); nothing here opens a new
     root from the archive path. record = {'original', 'manifest' (taken BEFORE the move), 'controller_paths',
     'controllers', 'container_uid', 'copy_roots', 'copy_files'}; the owner attests the whole record
@@ -1285,9 +1277,9 @@ def verify_retirement(box, record, archive, restore_dir=None, restored=None, cre
     a file whose SHA is a known controller is a remaining copy; a file is cleared only when the owner listed it in
     copy_files with the same SHA. Everything else (unlisted files whatever their format, links, other types, unlistable
     subtrees) stays unverified - no format guessing. Missing evidence is a finding, never a pass.
-    Restore runs BEFORE the copy scan and only inside the retirement container (next to the archive, same protection),
-    so the restored copy is never left in an already-scanned area. `restored` re-checks an existing restored tree in the
-    container instead of creating one (used by the switch to re-verify the current state)."""
+    The restore proof runs only inside the retirement container (next to the archive, same protection) and writes
+    UNNAMED files only (O_TMPFILE), read back and compared: no restored copy with a name ever exists, so nothing has to
+    be cleaned up and no copy can sit unchecked in a scanned area."""
     need(isinstance(box, Box), 'VERIFY_NEEDS_VERIFIED_ROOT')
     findings = []
     archive = box.at(archive)
@@ -1317,34 +1309,35 @@ def verify_retirement(box, record, archive, restore_dir=None, restored=None, cre
         findings.append('CONTROLLER_IDENTITY_MISMATCH')
     container = archive.parent
     in_container = lambda x: container in x.parents and x != archive and archive not in x.parents
-    need(restore_dir is None or restored is None, 'RESTORE_MODE')
-    if restored is not None:
-        rt = box.at(restored)
-        if not in_container(rt):
-            findings.append('RESTORE_OUTSIDE_CONTAINER ' + str(rt))
-        else:
-            errors = []
-            findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, rt, errors))]
-            findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
-    elif restore_dir is None:
+    if restore_dir is None:
         findings.append('RESTORE_NOT_VERIFIED')
     else:
         r = box.at(restore_dir)
-        if not in_container(r):
+        if not in_container(r) or not box.is_dir(r):
             findings.append('RESTORE_OUTSIDE_CONTAINER ' + str(r))
         elif not protected:
-            findings.append('RESTORE_SKIPPED_CONTAINER_UNPROTECTED')  # never create a copy in an open container
+            findings.append('RESTORE_SKIPPED_CONTAINER_UNPROTECTED')
+        elif not box.anonymous_supported():
+            findings.append('RESTORE_NOT_VERIFIED_PLATFORM')  # no unnamed files: no restore proof without products
         else:
-            need(box.is_dir(r) and not box.listdir(r), 'RESTORE_DIR_NOT_EMPTY')
+            # Every archived regular file is rewritten into an UNNAMED file next to the archive (same protection),
+            # read back and compared: the restore is proven and no copy with a name ever exists.
             errors = []
-            try:
-                box.copytree(archive, r / 'restored', errors, created)
-                box.chmod(r / 'restored', record['manifest']['.']['mode'])
-                findings += ['RESTORE_' + x for x in diff(record['manifest'], manifest(box, r / 'restored', errors))]
-            except (OSError, Refused) as e:
-                findings.append('RESTORE_FAILED ' + err(e))
+            for d, dirnames, filenames, dfd in box.walk(archive, errors=errors):
+                for fname in filenames:
+                    st = box.lstat_at(dfd, fname)
+                    if not stat.S_ISREG(st.st_mode):
+                        continue
+                    rel = (d / fname).relative_to(archive).as_posix()
+                    try:
+                        ok_ = box.restore_check(r, box.read_at(dfd, fname, 'RESTORE_READ'), stat.S_IMODE(st.st_mode))
+                    except (OSError, Refused) as e:
+                        ok_ = False
+                        findings.append('RESTORE_FAILED ' + rel + ' ' + err(e))
+                        continue
+                    if not ok_:
+                        findings.append('RESTORE_MISMATCH ' + rel)
             findings += ['RESTORE_UNLISTABLE ' + gap(e) for e in errors]
-    # Copy scan after any restore: a copy created above cannot sit unchecked in a scanned area.
     roots = record.get('copy_roots') or []
     cleared = record.get('copy_files') or {}
     if not roots:

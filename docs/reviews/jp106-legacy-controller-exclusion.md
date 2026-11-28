@@ -114,7 +114,7 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 - 改 mode 只允許目錄，而且透過該目錄自己的描述元執行 `fchmod`，不會改到 fixture 外共用 inode 的檔案（`CHMOD_NOT_A_DIRECTORY`，`test_58`）。檔案的 mode 只在暫存檔建立時以 `fchmod` 設定。
 - 走訪改用 `os.fwalk`，不跟隨 link。目錄內的項目只透過走訪提供的目錄描述元讀取與 stat。
 - 每次開檔讀寫，包括讀檔、log 追加、ready、鎖檔、還原複製，開啟後都用 fstat 確認是一般檔，且 nlink 為 1。有 hardlink 就拒絕（`… LINKED`），因為同一個 inode 可能也在 fixture 外（`test_51`、`test_52`）。
-- 暫存檔以 `O_EXCL` 建立。
+- 新內容先寫成沒有名稱的檔案（`O_TMPFILE`），發布時才給名稱。
 - 走訪只從真正的目錄開始。起點是 link 時記為錯誤，不會走進它指向的地方（`test_51`）。
 - 還原複製也經由 `Box` 逐一開檔，不用 `shutil`。
 - 根目錄的路徑只當作字面名稱使用；身分與所有操作都以描述元為準。
@@ -130,7 +130,7 @@ deploy-backups 一層的每個名稱，以及 owner 確認的每個其他部署�
 fixture 邊界分兩層：
 - **直接傳入的路徑**：backups、登錄檔、回執、控制器、log、ready 檔、封存、副本根目錄、還原目錄、manifest，都要在開始任何讀寫前通過 fixture 邊界，路徑上沒有 `.jp106-fixture` 就拒絕（`test_11`、`test_19`、`test_36`）。
 - **衍生的路徑**：由登錄或 backups 推出的路徑，包括入口目錄、`state.json`、操作紀錄、暫存檔、舊鎖。這些必須是 backups 內的單層名稱，而且解析後仍落在 backups 內，否則報 `PATH_ESCAPES`。讀取目標必須是一般檔：symlink 不跟隨，直接拒絕（`test_32`、`test_33`、`test_35`）。
-- 暫存檔一律以 `O_CREAT|O_EXCL|O_NOFOLLOW` 建立。已有同名檔或 link 時拒絕（`TMP_EXISTS`，`test_34`）。log 與 ready 檔用 `O_NOFOLLOW` 寫入，最後一層是 link 就拒絕（`HARNESS_PATH`，`test_44`）。
+- 新內容一律先寫進沒有名稱的檔案（`O_TMPFILE`），發布時才有名稱。舊式暫存名稱上的既有 link 不會被寫穿，也不會被刪除（`test_34`）。log 與 ready 檔用 `O_NOFOLLOW` 寫入，最後一層是 link 就拒絕（`HARNESS_PATH`，`test_44`）。
 
 1. **固定路徑，事先佈建。** 鎖檔是一般檔，nlink 1，由佈建一次建立。各入口只用 `O_RDONLY|O_NOFOLLOW` 開啟，不建立、不寫、不 chmod、不 unlink。鎖不存在、是目錄、是 symlink、有 hardlink 或讀不到，都在寫入前拒絕，而且不會順手建立鎖檔（`test_05`）。
 2. **`flock(LOCK_EX|LOCK_NB)`。** 鎖忙就拒絕（`LOCK_BUSY`），不排隊後自行繼續（`test_03`）。
@@ -181,28 +181,26 @@ fixture 邊界分兩層：
    - 封存內容與搬動前的 manifest 逐項相同
    - 副本位置清單寫在退役紀錄裡，由 owner 對整份紀錄做回執：信任錨點下的 `retirement-<紀錄 digest>.json`，內含 `copy_inventory_complete: true`。模型只掃這份經回執的清單，不接受呼叫者另給的清單；`verify_retirement` 已沒有這個參數。清單被刪短，digest 就對不上，報 `RETIREMENT_NOT_ATTESTED`。回執沒宣告完整，報 `RETIREMENT_ATTESTATION_INCOMPLETE`（`test_48`）。
    - 清單裡每個位置都必須是真正的目錄，且實際掃過，其中沒有任何與已知控制器同 SHA 的一般檔。不看執行位元，因為 `python3 controller.py` 不需要執行位元也能跑。
-   - 還原檢查先做，而且只能在退役容器裡、封存旁邊進行（受同樣的保護）；容器沒有受保護時不做還原複製（`RESTORE_SKIPPED_CONTAINER_UNPROTECTED`）。在其他位置，例如已掃描的副本位置，一律拒絕，也不會在那裡產生複本（`RESTORE_OUTSIDE_CONTAINER`）。副本掃描在還原之後才跑；若某個副本位置涵蓋了容器，還原出的複本也會被掃到（`test_67`）。
-   - 退役失敗時，還原檢查產生的複本也屬於回退範圍。只清本次操作建立、而且仍能辨認的產物：
-     - 還原目錄在操作開始前必須是空的，收據也必須不存在，否則在寫任何東西前拒絕（`RESTORE_DIR_NOT_EMPTY`、`RECEIPT_ALREADY_PRESENT`）。
-     - `copytree` 只有在自己的 `mkdir` 成功時，才回報建立的目錄與其 `(dev, ino)`。
-     - 收據的 inode 在暫存檔建立的當下就記下（`write_new(on_identity=…)`），所以之後不論在寫入、fsync、replace 或目錄 fsync 的哪一步失敗，回退都能刪除這次的產物，不論它已發布還是仍是暫存檔。
-     - `write_new` 失敗時會先自行移除自己的暫存檔（以 inode 比對）；若連這一步都失敗，就交由呼叫端依記下的 inode 處理。
+   - **還原證明不產生具名產物。** 還原證明只能在退役容器裡、封存旁邊進行（受同樣的保護），其他位置一律拒絕（`RESTORE_OUTSIDE_CONTAINER`）；容器沒有受保護時也不做（`RESTORE_SKIPPED_CONTAINER_UNPROTECTED`）。做法如下：
+     - 封存裡的每個一般檔，都以封存的 mode 寫進一個**沒有名稱**的檔案（`O_TMPFILE`），fsync 後讀回比對。
+     - 關閉描述元後，檔案就消失。
+     - 沒有 `O_TMPFILE` 的平台不做這項證明，記為 `RESTORE_NOT_VERIFIED_PLATFORM`（`test_67`）。
+   - **回退不刪除任何東西。** 模型裡沒有 `unlink`／`rmdir`，也移除了 `rmtree`、`copytree`。這是因為「先核身分、再依名稱刪除」在 POSIX 下永遠有空窗。回退的做法如下：
+     - 收據先寫成沒有名稱的檔案，等 fence 的完成紀錄寫好之後，才以 `linkat`（不覆寫）發布。在那之前失敗，不會留下任何具名產物。
+     - 目前狀態檔同樣先寫成沒有名稱的檔案，再連到唯一的暫存名稱並 rename 覆蓋。rename 失敗時，這個唯一名稱會被保留，不刪除。
      - 寫入一律寫完全部 bytes：短寫會接著寫，寫入 0 byte 視為錯誤。
-     - 驗證失敗、寫收據失敗、寫完成紀錄失敗，都走同一個回退（分別報 `VERIFY_ERROR`、`COMPLETION_ERROR`）。
-     - 回退只移除 inode 仍相符的這兩樣產物：
-       - 還原樹：從上層描述元以 `O_NOFOLLOW` 打開該目錄，確認就是記下的 inode，再透過這個描述元由下而上移除；最後確認名稱仍指向同一個 inode，才刪除目錄本身（`RMTREE_NOT_OWNED`）。
-       - 收據：已發布的檔案或暫存檔，都要 inode 相符才刪除。其他東西一律只回報、不刪除（`ROLLBACK_RESTORE_LEFT`、`RECEIPT_LEFT`、`RESTORE_DIR_REPLACED`）。
-     - 要同時確認以下幾件事，才寫 `ROLLED_BACK`；否則寫入非終態：
-       - 原件已依 manifest 回到原狀
-       - 還原目錄回到空的狀態
-       - 收據不存在
+     - 驗證失敗、寫收據失敗、寫完成紀錄失敗，都走同一個回退（`VERIFY_ERROR`、`COMPLETION_ERROR`）。回退唯一會做的變更，是把原件 rename 回原位，之後依搬動前的 manifest 驗證。
+     - 要同時確認以下幾件事，才寫 `ROLLED_BACK`；任何一項不成立，就保留現場、回報、寫入非終態 `ROLLBACK_FAILED`：
+       - 原件與 manifest 相同
+       - 還原目錄的身分與內容和操作前一樣（`ROLLBACK_RESTORE_LEFT`）
+       - backups 裡沒有操作前不存在的名稱，例如保留下來的暫存名稱（`ROLLBACK_LEFT`）
+     - 收據要在 `DONE` 之後才發布。若發布失敗，操作已經是 `DONE`、但沒有收據，報 `RECEIPT_PUBLISH_FAILED`；之後每次切換都會被拒，直到 owner 處理。
 
      驗收：
-     - `test_69`
-     - `test_71`：收據或完成紀錄寫入失敗
-     - `test_72`：不是本次建立的 `restored` 樹，只回報、不刪除
-     - `test_75`：收據寫入的儲存故障，包括 0 byte 短寫、寫一半出錯、暫存檔 fsync、replace、發布後目錄 fsync、暫存檔清理也失敗
-     - `test_79`：名稱下的樹被換掉時不刪除
+     - `test_69`、`test_71`
+     - `test_72`：還原目錄裡的外來內容不受影響
+     - `test_75`：收據暫存時 0 byte 短寫、寫一半出錯、fsync 失敗，都會乾淨回退；發布失敗時沒有收據，切換被拒
+     - `test_79`：回退不刪除任何東西，出現的新內容保留並回報 `ROLLBACK_FAILED`；模型原始碼裡沒有 `os.unlink(`／`os.rmdir(`
    - 結論只來自明確證據，不再用簽章推測格式：
      - SHA 等於已知控制器，代表副本還在（`KNOWN_COPY_REMAINS`）。
      - 其他檔案，只有在 owner 回執過的退役紀錄 `copy_files` 列出、且 SHA 相同時，才算已檢查。
@@ -297,19 +295,19 @@ fixture 邊界分兩層：
     - 同一個根（描述元身分）
     - 同一份目前登錄 digest
     - 收據內的退役紀錄 digest 相符，且仍有 owner 回執
-    - 收據裡要有封存位置與還原出的目錄
-    - 收據本身不直接採信。切換時在同一個根上重跑一次退役驗證，條件與退役時相同：封存與搬動前的 manifest 相同、容器受保護、原路徑不存在、經回執的副本清單內沒有未核檔案、還原出的目錄與 manifest 相同。有任何 finding 就拒絕，報 `SWITCH_RETIREMENT_UNPROVEN … now: <finding>`（`test_68`：封存內容被改、容器權限被放寬，都會擋下切換；恢復原狀後才能切換）
+    - 收據裡要有封存位置與還原證明所用的目錄
+    - 收據本身不直接採信。切換時在同一個根上重跑一次退役驗證，條件與退役時相同：封存與搬動前的 manifest 相同、容器受保護、原路徑不存在、經回執的副本清單內沒有未核檔案、還原證明再次通過。有任何 finding 就拒絕，報 `SWITCH_RETIREMENT_UNPROVEN … now: <finding>`（`test_68`：封存內容被改、容器權限被放寬，都會擋下切換；恢復原狀後才能切換）
     - 收據必須對得上該次退役的完成紀錄。每筆操作紀錄都**先**完整附加到只增不改的歷史檔 `.jcv-deploy-history.jsonl`（控制檔，工作與輔助寫入都碰不到），**再**寫入目前狀態檔。附加的步驟如下：
       - 寫完全部 bytes，fsync 後讀回檔尾，必須正好是這一行。
       - 失敗時把檔案截回寫入前的長度，歷史永遠是一行一行完整的紀錄。
       - 失敗時目前狀態維持原本的非終態，不會出現沒有完整歷史行的 `DONE`（`test_73`、`test_76`、`test_77`）。
     - 下一筆持鎖者只接受「目前狀態檔與歷史最後一行完全相同」的終態（`OPERATION_HISTORY_MISMATCH`）。歷史不是以換行結尾或有壞行，一律拒絕（`OPERATION_HISTORY_CORRUPT`，`test_77`）。
-    - 目前狀態檔的暫存檔若因先前失敗而留下，只有本持鎖者自己建立的（inode 相符）才會清掉；其他一律拒絕（`TMP_EXISTS`）。
-    - 退役的完成紀錄只能經由 `GlobalDeployLock._commit_fence_completion(fence, …)` 寫入，由 `Fence.finish_retirement()` 呼叫，規則如下：
+    - 目前狀態檔 rename 失敗時留下的唯一暫存名稱，一律保留、不刪除。它會讓之後的持鎖者以 `UNKNOWN_ENTRY` 停下，直到 owner 處理；本次回退也只會報 `ROLLBACK_FAILED`（`test_76`）。
+    - 一般紀錄介面 `_record(status, findings)` 沒有可以帶入完成證據的參數，`finish()` 也不接受額外欄位（`test_73`）。完成證據只會由專用路徑 `GlobalDeployLock._commit_fence_completion(fence, …)` 產生，由 `Fence.finish_retirement()` 呼叫：
       - 必須傳入包住這把鎖的那個 `Fence` 物件，否則報 `FENCE_COMPLETION_INVALID`。
-      - 證據在這裡由該 fence 的 `check()` 當下計算：全域鎖與每把已知舊鎖都由自己的描述元持有，才記下鎖名與 inode、根身分。呼叫端無法自行傳入證據。
+      - 證據在這裡由該 fence 的 `check()` 當下計算：全域鎖與每把已知舊鎖都由自己的描述元持有，才記下鎖名與 inode、根身分。發布前再 `check()` 一次。
+      - 兩條路徑共用的寫入函式是 name-mangled 的私有方法，只負責先寫歷史、再寫目前狀態。
       - fence 一旦失去任何一把鎖，就沒有證據可寫（`test_78`）。
-      - 一般持鎖者的 `finish()` 不接受任何額外欄位（`test_73`）。
     - 切換時，依收據的 `operation_id` 在歷史中找該次操作，條件如下（`test_70`、`test_74`）：
       - 第一行是 `STARTED`
       - 最後一行是帶 `fence_evidence` 的 `DONE`：`by=Fence`、`kind=retire`、入口相符、同一個根、同一份登錄 digest，且指名這份收據、SHA 與目前收據的 bytes 完全相同（否則報 `… no completion`）
@@ -365,7 +363,7 @@ fixture 邊界分兩層：
 
 ## 8. 本票驗證
 
-- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：79 項。Linux 全數 PASS。macOS 24 項 PASS，55 項略過，因為會取全域鎖的測試需要 fdinfo。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
+- `python3 deploy/legacy-exclusion/test_legacy_exclusion.py`：79 項。Linux 全數 PASS。macOS 14 項 PASS，65 項略過，因為持鎖證明（fdinfo）與無名還原證明（`O_TMPFILE`）只在 Linux 上有。儲存故障是在 fixture 內攔截 `os.write`／`fsync`／`replace`／`unlink`，每個規則只對一個指名的目標觸發一次，而且測試會確認每個規則都真的觸發過。
 - 第 1 輪退修（`b47293c0`，1 blocker、4 major）的對應：
   - fixture 邊界：§3.2 開頭，`test_11`、`19`
   - 呼叫者與封閉集合：§3.1，`test_20`、`21`
@@ -415,6 +413,10 @@ fixture 邊界分兩層：
   - 回退只清本次建立、inode 相符的還原樹與收據；寫收據或完成紀錄失敗也走同一個回退：§3.3 第 4 項，`test_69`、`71`、`72`
   - 完成證據只由實際持鎖的 Fence 產生；歷史先寫，失敗時不會留下可放行的 `DONE`：§6，`test_70`、`73`、`74`
   - 根身分與正常接手（`test_61`、`65`）保留，沒有修改。
+- 第 11 輪（`1892374d`，0 blocker、2 major）的對應：
+  - 回退只做能證實的事：完成前不產生具名產物（無名還原證明、無名收據在 `DONE` 後才發布），模型完全不刪除；無法證明回到原狀時保留現場、不報 `ROLLED_BACK`：§3.3 第 4 項，`test_69`、`71`、`72`、`75`、`76`、`79`
+  - 一般紀錄介面不接收完成證據；只有包住這把鎖的 Fence 經專用路徑、在當下驗鎖後產生：§6，`test_73`、`74`、`78`
+  - 歷史完整寫入與正常接手（`test_61`、`77`）保留不動。
 - 第 10 輪（`04e41c99`，0 blocker、2 major）的對應：
   - 寫入、同步、發布失敗後，只清本次的暫存與還原產物，清理綁定已驗的 inode：§3.3 第 4 項，`test_75`、`79`
   - 完成證據只由包住這把鎖的 Fence 當下計算；歷史完整寫入並讀回後才發布 `DONE`；短寫或寫入失敗會擋住下一筆：§6，`test_76`～`78`

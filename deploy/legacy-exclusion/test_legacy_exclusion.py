@@ -17,7 +17,8 @@ MODEL = HERE / 'exclusion_model.py'
 FDINFO = os.path.isdir('/proc/self/fdinfo')
 # The model refuses any holder whose ownership it cannot prove (no fdinfo -> LOCK_OWNERSHIP_UNPROVEN), so every test
 # that takes the global lock runs on Linux only (CI and linux-test); test_53 checks that refusal on every platform.
-needs_fdinfo = unittest.skipUnless(FDINFO, 'lock ownership proof needs /proc/self/fdinfo (Linux, the deploy target)')
+needs_fdinfo = unittest.skipUnless(FDINFO and hasattr(os, 'O_TMPFILE'),
+                                   'lock ownership proof (/proc/self/fdinfo) and unnamed restore proof (O_TMPFILE) need Linux, the deploy target')
 _n = [0]
 
 
@@ -365,6 +366,7 @@ class RetirementBase(Fixture):
         return dst
 
 
+@needs_fdinfo
 class Retirement(RetirementBase):
     def test_12_preserved_and_restorable(self):
         src, record = self.make_entry()
@@ -579,6 +581,7 @@ class R1HeldAndRecorded(Fixture):
         self.assertFalse(self.files_written_by('B'))
 
 
+@needs_fdinfo
 class R1RetirementEvidence(RetirementBase):
     def test_26_missing_evidence_is_never_a_pass(self):
         src, record = self.make_entry(copy_roots=[], attest=False)
@@ -728,16 +731,17 @@ class R2DerivedPaths(OutsideBase):
         self.assertFalse(self.files_written_by('A'))
         self.assert_outside_untouched()
 
-    def test_34_preexisting_temp_link_refused_before_write(self):
+    def test_34_preexisting_temp_link_never_followed_or_removed(self):
+        """Writes stage unnamed files (O_TMPFILE): a pre-existing link at an old temp-style name is neither written
+        through nor removed; the job's own state is published normally."""
         self.provision_lock()
         (self.backups / 'A').mkdir()
         (self.backups / 'A' / 'state.json').write_text('{"status":"DONE"}')
         (self.backups / 'A' / '.state.json.tmp').symlink_to(self.victim)
-        code, out = self.run_job('A')
-        self.assertEqual((code, out['reason']), (3, 'TMP_EXISTS .state.json.tmp'))
-        self.assertEqual((self.backups / 'A' / 'state.json').read_text(), '{"status":"DONE"}')
+        self.assertEqual(self.run_job('A'), (0, {'status': 'DONE', 'job': 'A'}))
+        self.assertTrue((self.backups / 'A' / '.state.json.tmp').is_symlink())  # kept: never ours
+        self.assertEqual(json.loads((self.backups / 'A' / 'state.json').read_text())['status'], 'DONE')
         self.assert_outside_untouched()
-        self.assertEqual(self.op_status(), 'STARTED', 'interrupted after the record: stays in flight for review')
 
     def test_35_registry_names_and_legacy_lock_bounded(self):
         self.provision_lock()
@@ -947,6 +951,7 @@ class R2Ownership(Fixture):
         self.assertEqual(self.op_status(), 'DONE')
 
 
+@needs_fdinfo
 class R2RetirementScan(RetirementBase):
     def test_40_archive_as_copy_root_and_identity_mismatch(self):
         src, record = self.make_entry(attest=False)
@@ -1005,41 +1010,38 @@ class R2RetireRollback(FenceBase):
         self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(src), src)), [])
         self.assertEqual(self.op_status(), 'ROLLED_BACK')
 
-    def test_69_failed_retirement_removes_its_own_restore_copy(self):
-        """Review r8 major: the restore check's copy is part of the rollback; ROLLED_BACK only once it is gone and the
-        restore directory is empty again. Pre-existing content is never touched (refused before the operation)."""
+    def test_69_failed_retirement_leaves_nothing_named(self):
+        """Review r11: the restore proof writes unnamed files only, so a failed retirement has nothing to delete; the
+        rollback only proves the restore directory is exactly as before. A change there is kept and reported."""
+        (self.restore / 'owner-file').write_text('pre-existing, never touched')
         src, record = self.make_entry()
         shutil.copy2(src / 'controller' / 'controller.py', self.staging / 'left.py')  # makes verification fail
         with self.fence() as fence:
             out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
         self.assertEqual(out, ('ROLLED_BACK', ['KNOWN_COPY_REMAINS ' + str(self.staging / 'left.py')]))
-        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])  # the restored copy was removed
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), ['owner-file'])
         self.assertTrue(src.is_dir())
         (self.staging / 'left.py').unlink()
 
-        def leave(path):  # fault: something remains in the restore directory after the rollback
+        def leave(path):  # fault: something appears in the restore directory during the operation
             (self.restore / 'stray').write_text('x')
         with self.fence() as fence:
             out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
                                             fault={'verify': lambda *a, **kw: (False, ['FIXTURE_FAIL']),
                                                    'after_rollback': leave})
         self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_RESTORE_LEFT ' + str(self.restore)]))
-        self.assertTrue((self.restore / 'stray').exists())  # reported, not deleted
-        (self.restore / 'stray').unlink()
-        self.owner_review()  # owner review of the failed operation
-        (self.restore / 'pre-existing').write_text('owner file')
-        with self.fence() as fence:
-            with self.assertRaises(self.m.Refused) as cm:
-                self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
-        self.assertEqual(cm.exception.args[0], 'RESTORE_DIR_NOT_EMPTY')
-        self.assertEqual((self.restore / 'pre-existing').read_text(), 'owner file')
-        (self.restore / 'pre-existing').unlink()
-        os.chmod(self.tmp / 'retired-box', 0o755)  # open container: no restore copy is ever made
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), ['owner-file', 'stray'])  # kept
+        self.owner_review()
+        os.chmod(self.tmp / 'retired-box', 0o755)  # open container: no restore proof is attempted
         with self.fence() as fence:
             out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
         self.assertEqual(out[0], 'ROLLED_BACK')
         self.assertIn('RESTORE_SKIPPED_CONTAINER_UNPROTECTED', out[1])
-        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), [])
+        os.chmod(self.tmp / 'retired-box', 0o700)
+        with self.fence() as fence:  # normal retirement with pre-existing owner content: untouched
+            self.assertEqual(self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore),
+                             ('RETIRED', []))
+        self.assertEqual(sorted(x.name for x in self.restore.iterdir()), ['owner-file', 'stray'])
 
     def test_71_receipt_or_completion_failure_rolls_back_this_operation(self):
         """Review r9 major: a failure while writing the receipt or the fence completion goes through the same rollback;
@@ -1062,25 +1064,18 @@ class R2RetireRollback(FenceBase):
                 self.assertFalse(any('fence_evidence' in x for x in hist))  # no completion was ever recorded
                 shutil.rmtree(src)
 
-    def test_72_foreign_restore_tree_is_reported_not_deleted(self):
-        """Review r9 major: a 'restored' tree that this operation did not create (its mkdir failed) is never removed."""
+    def test_72_foreign_content_in_restore_dir_is_never_touched(self):
         src, record = self.make_entry()
 
-        def foreign(restore):  # appears after the emptiness check, before verification (fixture fault)
+        def foreign(restore):  # appears before verification (fixture fault)
             (restore / 'restored').mkdir()
             (restore / 'restored' / 'owner-file').write_text('not ours')
         with self.fence() as fence:
-            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
-                                                         fault={'before_verify': foreign})
-        self.assertEqual(status, 'ROLLBACK_FAILED')
-        self.assertIn('VERIFY_ERROR RESTORE_DIR_NOT_EMPTY', findings)  # refused before any copy of ours
-        self.assertIn('ROLLBACK_RESTORE_LEFT ' + str(self.restore), findings)
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
+                                            fault={'before_verify': foreign})
+        self.assertEqual(out, ('RETIRED', []))  # the proof uses unnamed files; foreign content is irrelevant to it
         self.assertEqual((self.restore / 'restored' / 'owner-file').read_text(), 'not ours')
-        self.assertTrue(src.is_dir())
-        created = []  # copytree reports a tree only when ITS mkdir created it
-        with self.assertRaises(FileExistsError):
-            self.m.Box(self.tmp).copytree(src, self.restore / 'restored', [], created)
-        self.assertEqual(created, [])
+        self.assertFalse(any(hasattr(self.m.Box, n) for n in ('unlink', 'rmtree', 'copytree')))
 
     def test_73_history_failure_leaves_no_visible_done(self):
         """Review r9 major: history is appended before the current state; if it fails, no DONE becomes visible."""
@@ -1212,7 +1207,7 @@ class R2SwitchAndRollback(FenceBase):
             with self.assertRaises(self.m.Refused) as cm:
                 self.m.switch_under_fence(fence, 'A', new_raw, nxt)
         self.assertEqual(cm.exception.args[0], 'SWITCH_RETIREMENT_UNPROVEN old-v3 now: CONTAINER_ACCESSIBLE mode=755 uid=%d'
-                         % os.getuid())
+                         ' | RESTORE_SKIPPED_CONTAINER_UNPROTECTED' % os.getuid())
         os.chmod(self.tmp / 'retired-box', 0o700)
         self.assertEqual(self.op_status(), 'DONE')  # still the retirement's record: no switch began
         with self.fence() as fence:
@@ -1390,6 +1385,7 @@ class R4Ownership(Fixture):
         self.assertFalse((self.backups / m.OPERATION).exists())
 
 
+@needs_fdinfo
 class R4CopyScan(RetirementBase):
     """Review r4 major: links, packaged files and unlistable subtrees keep the retirement unverified."""
     def test_55_links_packages_and_unlistable_subtrees_unverified(self):
@@ -1480,6 +1476,7 @@ class R5DescriptorBox(OutsideBase):
         self.assertEqual(sorted(x.name for x in other.iterdir()), [])
 
 
+@needs_fdinfo
 class R5Containers(RetirementBase):
     """Review r5 major: anything the SHA scan cannot prove it inspected stays unverified (zip anywhere, binaries)."""
     def test_60_only_owner_listed_files_are_cleared(self):
@@ -1721,27 +1718,20 @@ class R7EntryApartFromAux(Fixture):
         self.assertEqual(self.m.hashlib.sha256(self.entry.read_bytes()).hexdigest(), self.entry_sha)
 
 
+@needs_fdinfo
 class R7RestoreOrder(RetirementBase):
     """Review r7 major: the restore check never leaves an unchecked copy in a scanned area."""
-    def test_67_restore_only_in_container_and_before_the_scan(self):
+    def test_67_restore_proof_only_in_container_and_without_named_products(self):
         src, record = self.make_entry()
         dst = self.retire(src)
         inside_scan = self.staging / 'restore-here'
         inside_scan.mkdir()
         ok, findings = self.verify(record, dst, restore_dir=inside_scan)
         self.assertEqual((ok, findings), (False, ['RESTORE_OUTSIDE_CONTAINER ' + str(inside_scan)]))
-        self.assertEqual(sorted(x.name for x in inside_scan.iterdir()), [], 'no copy made in the scanned area')
-        # A copy root that covers the container sees the restored copy, because the scan runs after the restore.
-        rec = {**record, 'copy_roots': [str(self.staging), str(self.tmp / 'retired' / 'restore')]}
-        self.attest_record(rec)
-        ok, findings = self.verify(rec, dst, restore_dir=self.restore)
-        self.assertFalse(ok)
-        self.assertIn('KNOWN_COPY_REMAINS ' + str(self.restore / 'restored' / 'controller' / 'controller.py'), findings)
-        # Re-check of an existing restored tree in the container (used by the switch).
-        self.assertEqual(self.verify(record, dst, restored=self.restore / 'restored'), (True, []))
-        with self.assertRaises(self.m.Refused):
-            self.verify(record, dst, restore_dir=self.restore, restored=self.restore / 'restored')
-
+        before = sorted(p.name for p in (self.tmp / 'retired').rglob('*'))
+        self.assertEqual(self.verify(record, dst, restore_dir=self.restore), (True, []))
+        self.assertEqual(sorted(p.name for p in (self.tmp / 'retired').rglob('*')), before, 'no named product')
+        self.assertEqual(sorted(x.name for x in inside_scan.iterdir()), [])
 
 def _fd_name(fd):
     try:
@@ -1753,7 +1743,7 @@ def _fd_name(fd):
 class _Faults:
     """Fixture storage faults on the real OS primitives, each firing once for one named target (Linux /proc names)."""
     def __init__(self):
-        self.real = {k: getattr(os, k) for k in ('write', 'fsync', 'replace', 'unlink')}
+        self.real = {k: getattr(os, k) for k in ('write', 'fsync', 'replace', 'unlink', 'link')}
         self.rules = []
         self.fired = []
         self.seen = set()
@@ -1796,7 +1786,11 @@ class _Faults:
             if self._hit('unlink', str(path)):
                 raise OSError(5, 'fixture fault: unlink')
             return real['unlink'](path, **kw)
-        for k, v in (('write', write), ('fsync', fsync), ('replace', replace), ('unlink', unlink)):
+        def link(src, dst, **kw):
+            if self._hit('link', str(dst)):
+                raise OSError(5, 'fixture fault: link')
+            return real['link'](src, dst, **kw)
+        for k, v in (('write', write), ('fsync', fsync), ('replace', replace), ('unlink', unlink), ('link', link)):
             setattr(os, k, v)
         return self
 
@@ -1832,42 +1826,67 @@ class R10StorageFaults(FenceBase):
         self.assertTrue(faults.fired, 'fault did not fire')
         return src, out
 
-    def test_75_receipt_write_faults(self):
-        rt = '.' + m.RECEIPT % 'old-v3' + '.tmp'  # Box temp name: '.' + target name + '.tmp'
+    def test_75_receipt_staging_and_publish_faults(self):
+        """Review r11: the receipt is staged unnamed; a staging fault leaves nothing named (clean ROLLED_BACK). It is
+        published only after the fence's DONE; a publish fault leaves the operation DONE without a receipt, so every
+        switch refuses until the owner reviews - nothing is deleted."""
+        unnamed = lambda n: '(deleted)' in n or '/#' in n  # O_TMPFILE descriptors
         cases = {
-            'short write (zero bytes)': lambda f: f.add('write', lambda n: n.endswith(rt), 'zero'),
-            'partial write then error': lambda f: f.add('write', lambda n: n.endswith(rt), 'half-raise'),
-            'fsync of the temp file': lambda f: f.add('fsync', lambda n: n.endswith(rt), True),
-            'replace (publish)': lambda f: f.add('replace', lambda n: n == rt, True),
-            'directory fsync after publish': lambda f: f.add(
-                'fsync', lambda n: n.endswith('/deploy-backups') and rt in f.seen, True),
-            'temp cleanup also fails': lambda f: (
-                f.add('write', lambda n: n.endswith(rt), 'half-raise'),
-                f.add('unlink', lambda n: n == rt, True)),
-        }
-        for label, setup in cases.items():
-            with self.subTest(label):
-                src, out = self.run_retire(setup)
-                self.assertIn('COMPLETION_ERROR', ' '.join(out[1]), label)
-                self.assert_clean_rollback(src, out, label)
-                shutil.rmtree(src)
-
-    def test_76_completion_and_history_faults(self):
-        hist, op_tmp = m.HISTORY, '.' + m.OPERATION + '.tmp'
-        cases = {
-            'history short write': lambda f: f.add('write', lambda n: n.endswith(hist), 'zero'),
-            'history partial write then error': lambda f: f.add('write', lambda n: n.endswith(hist), 'half-raise'),
-            'history fsync': lambda f: f.add('fsync', lambda n: n.endswith(hist), True),
-            'current record publish fails after history': lambda f: f.add('replace', lambda n: n == op_tmp, True),
-            'current record temp left behind after history': lambda f: (
-                f.add('write', lambda n: n.endswith(op_tmp), 'half-raise'),
-                f.add('unlink', lambda n: n == op_tmp, True)),
+            'short write (zero bytes)': lambda f: f.add('write', unnamed, 'zero'),
+            'partial write then error': lambda f: f.add('write', unnamed, 'half-raise'),
+            'fsync of the staged file': lambda f: f.add('fsync', unnamed, True),
         }
         for label, setup in cases.items():
             with self.subTest(label):
                 src, record = self.make_entry()
                 with self.fence() as fence:
-                    # faults only for the completion: armed right before the fence writes it
+                    real_stage = fence.lock.control_stage
+
+                    def armed(*a, **kw):
+                        with _Faults() as f:
+                            setup(f)
+                            try:
+                                return real_stage(*a, **kw)
+                            finally:
+                                self.assertTrue(f.fired, label)
+                    fence.lock.control_stage = armed
+                    out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+                self.assertIn('COMPLETION_ERROR', ' '.join(out[1]), label)
+                self.assert_clean_rollback(src, out, label)
+                shutil.rmtree(src)
+        src, record = self.make_entry()
+        with self.fence() as fence, _Faults() as f:
+            f.add('link', lambda n: n.endswith(m.RECEIPT % 'old-v3'), True)
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
+        self.assertTrue(f.fired)
+        self.assertTrue(cm.exception.args[0].startswith('RECEIPT_PUBLISH_FAILED old-v3'))
+        self.assertEqual(self.op_status(), 'DONE')
+        self.assertFalse((self.backups / (m.RECEIPT % 'old-v3')).exists())
+        self.assertEqual(sorted(x.name for x in self.backups.iterdir() if x.name.endswith('.tmp')), [])
+        box = self.m.Box(self.tmp)
+        with self.assertRaises(self.m.Refused) as cm:
+            self.m.check_retirement_receipt(box, self.backups, 'old-v3', m.digest(self.registry['entries']))
+        self.assertTrue(cm.exception.args[0].startswith('SWITCH_RETIREMENT_UNPROVEN old-v3'))
+
+    def test_76_completion_and_history_faults(self):
+        hist = m.HISTORY
+        unnamed = lambda n: '(deleted)' in n or '/#' in n
+        op_tmp = lambda n: n.startswith('.' + m.OPERATION + '.') and n.endswith('.tmp')
+        cases = {
+            'history short write': (lambda f: f.add('write', lambda n: n.endswith(hist), 'zero'), 'clean'),
+            'history partial write then error': (lambda f: f.add('write', lambda n: n.endswith(hist), 'half-raise'),
+                                                 'clean'),
+            'history fsync': (lambda f: f.add('fsync', lambda n: n.endswith(hist), True), 'clean'),
+            'current record staging fails after history': (lambda f: f.add('write', unnamed, 'half-raise'),
+                                                           'done-then-rolled-back'),
+            'current record rename fails after history (named temp kept)': (
+                lambda f: f.add('replace', op_tmp, True), 'kept'),
+        }
+        for label, (setup, expect) in cases.items():
+            with self.subTest(label):
+                src, record = self.make_entry()
+                with self.fence() as fence:
                     real_finish = fence.finish_retirement
 
                     def armed(*a, **kw):
@@ -1879,17 +1898,26 @@ class R10StorageFaults(FenceBase):
                                 self.assertTrue(f.fired, label)
                     fence.finish_retirement = armed
                     out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
-                if 'after history' in label:
-                    # the DONE line exists in history but was never published; the operation ends ROLLED_BACK
-                    hist_lines = self.m.read_history(self.m.Box(self.tmp), self.backups)
-                    self.assertEqual([x['status'] for x in hist_lines[-2:]], ['DONE', 'ROLLED_BACK'])
-                    self.assertEqual(out[0], 'ROLLED_BACK')
-                    self.assertTrue(src.is_dir())
-                    self.assertFalse((self.backups / (m.RECEIPT % 'old-v3')).exists())
-                    self.assertEqual(sorted(x.name for x in self.backups.iterdir() if x.name.endswith('.tmp')), [])
-                    self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), hist_lines[-1])
-                else:
+                hist_lines = self.m.read_history(self.m.Box(self.tmp), self.backups)
+                self.assertFalse((self.backups / (m.RECEIPT % 'old-v3')).exists(), label)  # never published
+                if expect == 'clean':
                     self.assert_clean_rollback(src, out, label)
+                elif expect == 'done-then-rolled-back':
+                    # the DONE line exists in history but was never current; the operation ends ROLLED_BACK
+                    self.assertEqual([x['status'] for x in hist_lines[-2:]], ['DONE', 'ROLLED_BACK'], label)
+                    self.assertEqual(out[0], 'ROLLED_BACK', label)
+                    self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), hist_lines[-1], label)
+                else:
+                    # a named temp file of the failed rename is kept, never deleted -> not ROLLED_BACK
+                    left = [x.name for x in self.backups.iterdir() if op_tmp(x.name)]
+                    self.assertEqual(len(left), 1, label)
+                    self.assertEqual(out[0], 'ROLLBACK_FAILED', label)
+                    self.assertIn('ROLLBACK_LEFT ' + left[0], out[1], label)
+                    self.assertEqual(json.loads((self.backups / m.OPERATION).read_text()), hist_lines[-1], label)
+                    self.assertTrue(self.run_job('A')[1]['reason'].startswith('UNKNOWN_ENTRY'))  # kept temp blocks
+                    (self.backups / left[0]).unlink()  # owner cleanup + review (test side)
+                    self.owner_review()
+                self.assertTrue(src.is_dir(), label)
                 shutil.rmtree(src)
                 self.assertEqual(self.run_job('A')[0], 0, label)  # consistent state: the next job starts normally
                 shutil.rmtree(self.backups / 'A')
@@ -1939,27 +1967,25 @@ class R10StorageFaults(FenceBase):
             fence.lock.fail_closed(['fixture'])
         self.assertNotIn('fence_evidence', (self.backups / m.HISTORY).read_text())
 
-    def test_79_rmtree_bound_to_the_created_inode(self):
+    def test_79_rollback_never_deletes(self):
+        """Review r11: the rollback deletes nothing at all. Anything new in the restore directory or the backups
+        directory is kept and reported, and the result is ROLLBACK_FAILED, never ROLLED_BACK."""
         src, record = self.make_entry()
 
-        def swap_then_fail():
-            ours = self.restore / 'restored'
-            os.rename(ours, self.restore / 'moved-away')  # fixture fault: the tree at the name is no longer ours
-            ours.mkdir()
-            (ours / 'owner-file').write_text('not ours')
+        def appear():
+            (self.restore / 'appeared').write_text('not provably ours')
+            (self.backups / '.stray.tmp').write_text('not provably ours')
             raise OSError(5, 'fixture fault: completion')
         with self.fence() as fence:
             status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore,
-                                                         fault={'completion': swap_then_fail})
+                                                         fault={'completion': appear})
         self.assertEqual(status, 'ROLLBACK_FAILED')
         self.assertIn('ROLLBACK_RESTORE_LEFT ' + str(self.restore), findings)
-        self.assertEqual((self.restore / 'restored' / 'owner-file').read_text(), 'not ours')
-        box = self.m.Box(self.tmp)
-        with self.assertRaises(self.m.Refused) as cm:
-            box.rmtree(self.restore / 'restored', (0, 0))
-        self.assertTrue(cm.exception.args[0].startswith('RMTREE_NOT_OWNED'))
-        self.assertTrue((self.restore / 'restored' / 'owner-file').exists())
-
+        self.assertIn('ROLLBACK_LEFT .stray.tmp', findings)
+        self.assertTrue((self.restore / 'appeared').exists() and (self.backups / '.stray.tmp').exists())
+        src_text = MODEL.read_text()
+        self.assertNotIn('os.unlink(', src_text)
+        self.assertNotIn('os.rmdir(', src_text)
 
 class mock_write_chunks:
     """os.write that accepts at most 3 bytes per call (a legitimate short write)."""
@@ -1982,7 +2008,7 @@ class StaticIOBoundary(unittest.TestCase):
              'islink', 'isdir', 'isfile', 'glob', 'readlink', 'resolve', 'fsync', 'link', 'symlink', 'fwalk',
              'utime', 'truncate'}  # fd-only calls (fstat, dup, flock) act on descriptors the Box opened
     OS_FD = {'read', 'write'}
-    ALLOWED = {'Box', '_fdinfo'}
+    ALLOWED = {'Box', 'Staged', '_fdinfo'}
 
     @staticmethod
     def via_box(value):
