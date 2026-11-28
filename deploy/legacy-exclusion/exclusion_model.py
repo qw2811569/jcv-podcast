@@ -8,11 +8,14 @@ offline against isolated fixtures:
   * verify_retirement  - preservation, attested copy inventory and restore evidence for one retired entry.
   * classify           - turns an evidence inventory into GO / NO-GO with the exact missing items.
 
-I/O boundary (one layer, no side paths): every file-system access of this module goes through `Box`, which is bound to
-one fixture root (the nearest directory carrying FIXTURE_MARKER). Box resolves the parent of every path and refuses
-anything outside the root, never follows the final component (O_NOFOLLOW / lstat), requires every opened file to be a
-regular file with ONE link (no hardlink to an inode outside), creates temp files O_EXCL, opens lock files without
-following links, walks only from a real directory (never from a link) and copies trees through these same opens.
+I/O boundary (one layer, no side paths, descriptor-relative): every file-system access of this module goes through
+`Box`. Box opens the fixture root once (O_DIRECTORY|O_NOFOLLOW, marker checked through that descriptor, nested markers
+refused) and reaches every path below it with openat(..., O_NOFOLLOW) one component at a time, so no link anywhere on a
+path is followed and nothing is re-resolved after a check. Content opens must give ONE regular file with a single link;
+mode changes are fchmod on directory descriptors only; temp files are O_EXCL; walks are os.fwalk without following
+links, entries acted on through the walk's directory descriptor; trees are copied through these same calls.
+One fixture root = one registry (<root>/registry.json) = one backups directory (<root>/deploy-backups) = one lock and
+one operation record.
 
 Normal flow (one path for every caller): the current registry lives at <fixture root>/registry.json and is read only
 after the global lock is taken; it must be attested by the owner (trust anchor, by digest); the running entry file is
@@ -33,6 +36,8 @@ P = pathlib.Path
 FIXTURE_MARKER = '.jp106-fixture'
 TRUST_DIR = 'trusted'
 LOCK_NAME = '.jcv-deploy-global.lock'
+# One fixture root = one current registry = one backups directory = one lock and one operation record.
+BACKUPS_NAME = 'deploy-backups'
 # Host-level operation record: the first write of every lock holder, the last write before release.
 OPERATION = '.jcv-deploy-operation.json'
 # States after which nothing is still in flight. DRAINED / ROLLBACK_FAILED / INSTALLING / STARTED are not.
@@ -67,62 +72,138 @@ def err(e):
 # ---------------------------------------------------------------- the only I/O layer
 
 def fixture_root(path):
+    """Nearest ancestor carrying FIXTURE_MARKER; a second marker further up (nested fixture) is refused."""
     p = P(os.path.abspath(path)).resolve()
+    found = None
     for d in (p, *p.parents):
         m = d / FIXTURE_MARKER
         if m.is_file() and not m.is_symlink():
-            return d
-    raise Refused('NOT_A_FIXTURE ' + str(p))
+            need(found is None, 'NESTED_FIXTURE ' + str(d))
+            found = d
+    need(found is not None, 'NOT_A_FIXTURE ' + str(p))
+    return found
 
 
 class Box:
-    """All file I/O of the model. Paths: parent resolved and required inside the root; final component never followed."""
+    """All file I/O of the model, descriptor-relative. The fixture root is opened once (O_DIRECTORY|O_NOFOLLOW) and its
+    marker checked through that descriptor; every later path is split lexically into components below the root and
+    reached with openat(..., O_NOFOLLOW) one directory at a time from the root descriptor, so no symlink anywhere in the
+    path is ever followed and nothing is re-resolved after a check. The final object is acted on through the parent
+    directory descriptor (or its own descriptor): content opens must give ONE regular file with a single link, mode
+    changes go through fchmod on a directory descriptor, walks use os.fwalk without following links."""
 
     def __init__(self, anchor, trusted_uid=None):
         self.root = fixture_root(anchor)
         self.trusted_uid = os.geteuid() if trusted_uid is None else trusted_uid
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            st = os.stat(FIXTURE_MARKER, dir_fd=fd, follow_symlinks=False)
+            need(stat.S_ISREG(st.st_mode), 'NOT_A_FIXTURE ' + str(self.root))
+        except BaseException:
+            os.close(fd)
+            raise
+        self.root_fd = fd
 
+    def __del__(self):
+        fd = getattr(self, 'root_fd', None)
+        if fd is not None:
+            os.close(fd)
+            self.root_fd = None
+
+    # -- path handling: lexical only, never resolved after the root
     def at(self, path):
         p = P(os.path.abspath(path))
-        parent = p.parent.resolve()
-        q = parent / p.name if p.name else parent
-        need(q == self.root or self.root in q.parents, 'NOT_A_FIXTURE ' + str(p))
-        return q
+        need(p == self.root or self.root in p.parents, 'NOT_A_FIXTURE ' + str(p))
+        return p
+
+    def parts(self, path):
+        return self.at(path).relative_to(self.root).parts
 
     def within(self, base, path):
-        """Path must lie inside base (both inside the root); base itself resolved."""
         b, q = self.at(base), self.at(path)
-        b = b.resolve() if not os.path.islink(b) else b
         need(q == b or b in q.parents, 'PATH_ESCAPES ' + str(path))
         return q
 
+    def _dir(self, parts):
+        """Descriptor of the directory reached by `parts` from the root, never following a link."""
+        fd = os.dup(self.root_fd)
+        try:
+            for name in parts:
+                nxt = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                os.close(fd)
+                fd = nxt
+        except BaseException:
+            os.close(fd)
+            raise
+        return fd
+
+    def _parent(self, path):
+        parts = self.parts(path)
+        need(len(parts) > 0, 'ROOT_NOT_A_TARGET')
+        return self._dir(parts[:-1]), parts[-1]
+
+    # -- metadata
     def lstat(self, path):
-        return os.lstat(self.at(path))
+        parts = self.parts(path)
+        if not parts:
+            return os.fstat(self.root_fd)
+        pfd, name = self._parent(path)
+        try:
+            return os.stat(name, dir_fd=pfd, follow_symlinks=False)
+        finally:
+            os.close(pfd)
 
     def lexists(self, path):
-        return os.path.lexists(self.at(path))
+        """False only when the object is certainly absent; a link or non-directory on the way counts as present
+        (every caller treats presence as the stricter outcome)."""
+        try:
+            self.lstat(path)
+            return True
+        except FileNotFoundError:
+            return False
+        except OSError:
+            return True
 
     def is_dir(self, path):
         try:
             return stat.S_ISDIR(self.lstat(path).st_mode)
-        except FileNotFoundError:
+        except OSError:
             return False
 
-    def _open(self, path, flags, code, perm=0o600):
-        """Every content open: final component not followed, result must be ONE regular file with a single link (a
-        hardlink would make the same inode reachable outside the fixture)."""
+    def is_link(self, path):
         try:
-            fd = os.open(self.at(path), flags | os.O_NOFOLLOW, perm)
+            return stat.S_ISLNK(self.lstat(path).st_mode)
         except OSError:
-            raise Refused(code)
+            return False
+
+    # -- content
+    @staticmethod
+    def _checked(fd, code):
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
             os.close(fd)
             raise Refused(code + (' LINKED' if stat.S_ISREG(st.st_mode) else ' TYPE'))
         return fd
 
-    def read(self, path, code='READ_REFUSED'):
-        fd = self._open(path, os.O_RDONLY, code)
+    def _open_at(self, dfd, name, flags, code, perm=0o600):
+        try:
+            fd = os.open(name, flags | os.O_NOFOLLOW, perm, dir_fd=dfd)
+        except OSError:
+            raise Refused(code)
+        return self._checked(fd, code)
+
+    def _open(self, path, flags, code, perm=0o600):
+        try:
+            pfd, name = self._parent(path)
+        except OSError:
+            raise Refused(code)
+        try:
+            return self._open_at(pfd, name, flags, code, perm)
+        finally:
+            os.close(pfd)
+
+    @staticmethod
+    def _slurp(fd):
         try:
             chunks = []
             while True:
@@ -133,31 +214,46 @@ class Box:
         finally:
             os.close(fd)
 
+    def read(self, path, code='READ_REFUSED'):
+        return self._slurp(self._open(path, os.O_RDONLY, code))
+
+    def read_at(self, dfd, name, code='READ_REFUSED'):
+        return self._slurp(self._open_at(dfd, name, os.O_RDONLY, code))
+
     def sha256(self, path, code='READ_REFUSED'):
         return hashlib.sha256(self.read(path, code)).hexdigest()
 
+    def lstat_at(self, dfd, name):
+        return os.stat(name, dir_fd=dfd, follow_symlinks=False)
+
+    def readlink_at(self, dfd, name):
+        return os.readlink(name, dir_fd=dfd)
+
     def listdir(self, path):
-        need(self.is_dir(path), 'NOT_A_DIRECTORY ' + str(path))
-        return os.listdir(self.at(path))
-
-    def readlink(self, path):
-        return os.readlink(self.at(path))
-
-    def write_new(self, path, raw, mode=0o600):
-        """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW, given mode set on the descriptor."""
-        p = self.at(path)
-        tmp = p.with_name('.' + p.name + '.tmp')
+        fd = self._dir(self.parts(path))
         try:
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        except FileExistsError:
-            raise Refused('TMP_EXISTS ' + tmp.name)
-        try:
-            os.fchmod(fd, mode)
-            os.write(fd, raw)
-            os.fsync(fd)
+            return os.listdir(fd)
         finally:
             os.close(fd)
-        os.replace(tmp, p)
+
+    def write_new(self, path, raw, mode=0o600):
+        """Atomic replace through a temp file created O_EXCL|O_NOFOLLOW in the same directory descriptor."""
+        pfd, name = self._parent(path)
+        try:
+            tmp = '.' + name + '.tmp'
+            try:
+                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=pfd)
+            except FileExistsError:
+                raise Refused('TMP_EXISTS ' + tmp)
+            try:
+                os.fchmod(fd, mode)
+                os.write(fd, raw)
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.replace(tmp, name, src_dir_fd=pfd, dst_dir_fd=pfd)
+        finally:
+            os.close(pfd)
 
     def append(self, path, raw):
         self._write(path, raw, os.O_APPEND)
@@ -173,82 +269,140 @@ class Box:
             os.close(fd)
 
     def mkdir(self, path, mode=0o700):
-        os.mkdir(self.at(path), mode)
+        pfd, name = self._parent(path)
+        try:
+            os.mkdir(name, mode, dir_fd=pfd)
+        finally:
+            os.close(pfd)
 
     def symlink(self, target, path):
-        os.symlink(target, self.at(path))
+        pfd, name = self._parent(path)
+        try:
+            os.symlink(target, name, dir_fd=pfd)
+        finally:
+            os.close(pfd)
 
     def rename(self, src, dst):
-        os.rename(self.at(src), self.at(dst))
+        sfd, sname = self._parent(src)
+        try:
+            dfd, dname = self._parent(dst)
+            try:
+                os.rename(sname, dname, src_dir_fd=sfd, dst_dir_fd=dfd)
+            finally:
+                os.close(dfd)
+        finally:
+            os.close(sfd)
 
     def chmod(self, path, mode):
-        need(not os.path.islink(self.at(path)), 'CHMOD_LINK ' + str(path))
-        os.chmod(self.at(path), mode)
+        """Directories only, through their own descriptor (fchmod): no link followed, no shared inode possible."""
+        try:
+            fd = self._dir(self.parts(path))
+        except OSError:
+            raise Refused('CHMOD_NOT_A_DIRECTORY ' + str(path))
+        try:
+            os.fchmod(fd, mode)
+        finally:
+            os.close(fd)
 
     def open_lock(self, path, create=False, code='LOCK_UNAVAILABLE'):
         return self._open(path, os.O_RDONLY | (os.O_CREAT if create else 0), code, 0o644)
 
     def walk(self, top, skip=None, errors=None):
-        """os.walk without following links, starting only from a real directory (a symlinked start is an error, not a
-        walk into wherever it points). Yields (dir, dirnames, filenames); unreadable dirs go to `errors`."""
+        """os.fwalk from a real directory (a link start is an error), never following links. Yields
+        (dirpath, dirnames, filenames, dir_fd); act on entries only through dir_fd (lstat_at / read_at / readlink_at)."""
         errors = errors if errors is not None else []
         t = self.at(top)
         try:
-            st = os.lstat(t)
+            st = self.lstat(t)
         except OSError as e:
             errors.append(e)
             return
         if not stat.S_ISDIR(st.st_mode):
             errors.append(OSError('not a real directory: ' + str(t)))
             return
-        for dirpath, dirnames, filenames in os.walk(t, followlinks=False, onerror=errors.append):
-            d = P(dirpath)
-            if skip is not None and (d == skip or skip in d.parents):
-                dirnames[:] = []
-                continue
-            yield d, sorted(dirnames), sorted(filenames)
-
-    def is_link(self, path):
+        if t == self.root:
+            base_fd, name, base = os.dup(self.root_fd), '.', self.root
+        else:
+            base_fd, name = self._parent(t)
+            base = t.parent
         try:
-            return stat.S_ISLNK(self.lstat(path).st_mode)
-        except FileNotFoundError:
-            return False
+            def sink(e):  # fwalk reports names relative to base_fd: record the fixture path
+                errors.append(OSError(e.errno, e.strerror, os.path.normpath(str(base / e.filename)))
+                              if isinstance(e.filename, str) else e)
+            for dirpath, dirnames, filenames, dfd in os.fwalk(name, follow_symlinks=False, onerror=sink,
+                                                              dir_fd=base_fd):
+                d = P(os.path.normpath(base / dirpath))
+                if skip is not None and (d == skip or skip in d.parents):
+                    dirnames[:] = []
+                    continue
+                for sub in list(dirnames):  # an unlistable subdirectory is recorded with its full fixture path here
+                    try:
+                        os.close(os.open(sub, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dfd))
+                    except OSError as e:
+                        errors.append(OSError(e.errno, e.strerror, str(d / sub)))
+                        dirnames.remove(sub)
+                dirnames.sort()
+                yield d, list(dirnames), sorted(filenames), dfd
+        finally:
+            os.close(base_fd)
 
     def copytree(self, src, dst, errors):
-        """Copy through this Box only (same open checks for every file), keeping modes and symlink targets."""
+        """Copy through this Box only (descriptor-relative reads, O_EXCL writes), keeping modes and link targets."""
         s, d = self.at(src), self.at(dst)
         self.mkdir(d)
         modes = [(d, stat.S_IMODE(self.lstat(s).st_mode))]
-        for cur, dirnames, filenames in self.walk(s, errors=errors):
+        for cur, dirnames, filenames, dfd in self.walk(s, errors=errors):
             out = d / cur.relative_to(s)
             for name in dirnames + filenames:
-                p, q = cur / name, out / name
-                st = self.lstat(p)
+                q = out / name
+                st = self.lstat_at(dfd, name)
                 if stat.S_ISLNK(st.st_mode):
-                    self.symlink(self.readlink(p), q)
+                    self.symlink(self.readlink_at(dfd, name), q)
                 elif stat.S_ISDIR(st.st_mode):
                     self.mkdir(q)
                     modes.append((q, stat.S_IMODE(st.st_mode)))
                 elif stat.S_ISREG(st.st_mode):
-                    self.write_new(q, self.read(p, 'RESTORE_READ'), stat.S_IMODE(st.st_mode))
+                    self.write_new(q, self.read_at(dfd, name, 'RESTORE_READ'), stat.S_IMODE(st.st_mode))
                 else:
-                    errors.append(OSError('unsupported type: ' + str(p)))
-        for q, mode in reversed(modes):  # directory modes last, deepest first, so writes above never hit 0500 dirs
+                    errors.append(OSError('unsupported type: ' + str(cur / name)))
+        for q, mode in reversed(modes):
             self.chmod(q, mode)
 
     def trusted(self, name):
-        """Owner attestation by name under <root>/trusted; not writable by group/other, owned by the trusted uid."""
-        d = self.root / TRUST_DIR
-        f = d / plain_name(name, 'TRUST_NAME')
-        for x, kind in ((d, stat.S_ISDIR), (f, stat.S_ISREG)):
+        """Owner attestation by name under <root>/trusted, through descriptors: the anchor directory and the file must
+        be a real directory / single-link regular file, not group- or other-writable, owned by the trusted uid."""
+        plain_name(name, 'TRUST_NAME')
+        try:
+            st = os.stat(TRUST_DIR, dir_fd=self.root_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        need(stat.S_ISDIR(st.st_mode), 'TRUST_ANCHOR_TYPE ' + TRUST_DIR)
+        try:
+            dfd = self._dir([TRUST_DIR])
+        except OSError:
+            raise Refused('TRUST_ANCHOR_TYPE ' + TRUST_DIR)
+        try:
+            for x, label in ((dfd, TRUST_DIR),):
+                st = os.fstat(x)
+                need(not st.st_mode & 0o022 and st.st_uid == self.trusted_uid, 'TRUST_ANCHOR_UNTRUSTED ' + label)
             try:
-                st = os.lstat(x)
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)
             except FileNotFoundError:
                 return None
-            need(kind(st.st_mode), 'TRUST_ANCHOR_TYPE ' + x.name)
-            need(not st.st_mode & 0o022 and st.st_uid == self.trusted_uid, 'TRUST_ANCHOR_UNTRUSTED ' + x.name)
+            except OSError:
+                raise Refused('TRUST_ANCHOR_TYPE ' + name)
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+                os.close(fd)
+                raise Refused('TRUST_ANCHOR_TYPE ' + name)
+            if st.st_mode & 0o022 or st.st_uid != self.trusted_uid:
+                os.close(fd)
+                raise Refused('TRUST_ANCHOR_UNTRUSTED ' + name)
+            raw = self._slurp(fd)
+        finally:
+            os.close(dfd)
         try:
-            return json.loads(self.read(f, 'TRUST_ANCHOR_UNREADABLE'))
+            return json.loads(raw)
         except ValueError:
             raise Refused('TRUST_ANCHOR_UNREADABLE')
 
@@ -386,6 +540,8 @@ class GlobalDeployLock:
     def __init__(self, backups, owner, allow_legacy=False, entry=None, trusted_uid=None):
         self.box = Box(backups, trusted_uid)
         self.backups = self.box.at(backups)
+        # The registry lives at <root>/registry.json, so its lock and operation record live at <root>/deploy-backups.
+        need(self.backups == self.box.root / BACKUPS_NAME, 'BACKUPS_NOT_CANONICAL ' + str(self.backups))
         self.path = self.backups / LOCK_NAME
         self.registry = self.registry_digest = None
         self.owner = owner
@@ -412,13 +568,17 @@ class GlobalDeployLock:
     def check(self):
         _still_held(self.box, self.path, self.fd, self.ino)
 
-    def preconditions(self):
-        b, ents = self.backups, self.registry['entries']
+    def preconditions(self, registry=None, allow_legacy=None, own_operation=False):
+        """Start rules for the next holder. switch_under_fence() calls this with the handed-over registry, as a plain
+        holder (allow_legacy=False), only skipping its own still-ACTIVE operation record."""
+        registry = self.registry if registry is None else registry
+        allow_legacy = self.allow_legacy if allow_legacy is None else allow_legacy
+        b, ents = self.backups, registry['entries']
         legacy_locks = {r['lock'] for r in ents.values() if r['class'] == 'LEGACY_PENDING_RETIREMENT' and r.get('lock')}
         known = set(ents) | legacy_locks | {LOCK_NAME, FIXTURE_MARKER, OPERATION}
         unknown = sorted(n for n in self.box.listdir(b) if n not in known)
         need(not unknown, 'UNKNOWN_ENTRY ' + ' '.join(unknown))
-        if self.box.lexists(b / OPERATION):
+        if self.box.lexists(b / OPERATION) and not own_operation:
             status = self.read_status(b / OPERATION, 'OPERATION_RECORD_UNREADABLE')
             need(status in TERMINAL, 'PRIOR_OPERATION_INCOMPLETE operation ' + str(status))
         for name, row in sorted(ents.items()):
@@ -427,7 +587,7 @@ class GlobalDeployLock:
             if cls == 'RETIRED':
                 need(not self.box.lexists(p), 'RETIRED_ENTRY_PRESENT ' + name)
             elif cls == 'LEGACY_PENDING_RETIREMENT':
-                need(self.allow_legacy or not self.box.lexists(p), 'LEGACY_ENTRY_PRESENT ' + name)
+                need(allow_legacy or not self.box.lexists(p), 'LEGACY_ENTRY_PRESENT ' + name)
             elif cls == 'KEPT_ARTIFACT':
                 need(not self.box.lexists(p) or stat.S_ISREG(self.box.lstat(p).st_mode), 'KEPT_ARTIFACT_TYPE ' + name)
             elif self.box.lexists(p):
@@ -520,11 +680,12 @@ def legacy_attempt_lock(backups, attempt):
 class Fence:
     """Held across every archive, switch-over and rollback step (design §6): the global lock AND the lock of every
     LEGACY_PENDING_RETIREMENT entry whose lock contract is known (read-only, no create, no link follow). A legacy entry
-    without a known lock needs owner evidence: start_control and in_flight_exited; without both the fence refuses."""
+    without a known lock needs OWNER evidence from the trust anchor, bound to that entry and to the current registry:
+    trusted/legacy-<entry>-<registry digest>.json with start_control and in_flight_exited true. Nothing the caller
+    passes counts; without that file the fence refuses."""
 
-    def __init__(self, backups, owner, evidence, entry=None, trusted_uid=None):
+    def __init__(self, backups, owner, entry=None, trusted_uid=None):
         self.lock = GlobalDeployLock(backups, owner, allow_legacy=True, entry=entry, trusted_uid=trusted_uid)
-        self.evidence = evidence
         self.fds = {}
 
     @property
@@ -537,8 +698,9 @@ class Fence:
             legacy = {n: r for n, r in sorted(self.registry['entries'].items()) if r['class'] == 'LEGACY_PENDING_RETIREMENT'}
             for name, row in legacy.items():
                 if not row.get('lock'):
-                    ev = self.evidence.get(name, {})
-                    need(ev.get('start_control') is True, 'START_CONTROL_UNPROVEN ' + name)
+                    ev = self.lock.box.trusted('legacy-%s-%s.json' % (name, self.lock.registry_digest)) or {}
+                    bound = ev.get('entry') == name and ev.get('registry_sha256') == self.lock.registry_digest
+                    need(bound and ev.get('start_control') is True, 'START_CONTROL_UNPROVEN ' + name)
                     need(ev.get('in_flight_exited') is True, 'IN_FLIGHT_UNPROVEN ' + name)
             for name, row in legacy.items():
                 if row.get('lock'):
@@ -641,6 +803,11 @@ def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
     need(nrow.get('controller_sha256') == hashlib.sha256(new_raw).hexdigest(), 'SWITCH_REGISTRY_MISMATCH')
     expected = {'entries': {**old_reg['entries'], owner: {**row, 'controller_sha256': nrow.get('controller_sha256')}}}
     need(next_registry == expected, 'SWITCH_SCOPE')  # the whole registry: only this entry's SHA may change
+    # The handover must be usable: the next plain job refuses while any legacy entry is still in place, so does the
+    # switch (retire first, then switch).
+    present = sorted(n for n, r in old_reg['entries'].items()
+                     if r['class'] == 'LEGACY_PENDING_RETIREMENT' and box.lexists(fence.lock.backups / n))
+    need(not present, 'SWITCH_LEGACY_PRESENT ' + ' '.join(present))
     fence.lock.begin()
     findings = []
     try:
@@ -650,9 +817,10 @@ def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
         if fault.get('after_write'):
             fault['after_write'](target)
         fence.active()
-        now, now_d = load_current_registry(box)  # the same call the next GlobalDeployLock makes
+        now, now_d = load_current_registry(box)  # the same calls the next GlobalDeployLock makes ...
         need(now_d == next_d and now == next_registry, 'SWITCH_REGISTRY_NOT_CURRENT')
         check_identity(box, now, owner, target)
+        fence.lock.preconditions(now, allow_legacy=False, own_operation=True)  # ... including its start rules
         need(stat.S_IMODE(box.lstat(target).st_mode) == old_mode, 'SWITCH_MODE_CHANGED')
         ok = True
     except Exception as e:
@@ -689,26 +857,27 @@ def switch_under_fence(fence, owner, new_raw, next_registry, fault=None):
 # ---------------------------------------------------------------- retirement evidence
 
 def manifest(box, root, errors=None):
-    """Path, type, mode, uid, gid, size and SHA256 (files) / target (symlinks) for a tree, no link following.
-    Unlistable directories and unreadable files go to `errors` (and an unreadable file gets type 'unreadable'), so an
-    empty directory and a subtree that could not be listed are never the same. Without an `errors` list any such gap
-    raises MANIFEST_INCOMPLETE."""
+    """Path, type, mode, uid, gid, size and SHA256 (files) / target (symlinks) for a tree, descriptor-relative, no link
+    following. Unlistable directories and unreadable files go to `errors` (an unreadable file gets type 'unreadable'),
+    so an empty directory and a subtree that could not be listed are never the same. Without an `errors` list any such
+    gap raises MANIFEST_INCOMPLETE."""
     strict = errors is None
     errors = [] if strict else errors
     root = box.at(root)
     rows = {}
-    for d, dirnames, filenames in box.walk(root, errors=errors):
+    for d, dirnames, filenames, dfd in box.walk(root, errors=errors):
         for name in dirnames + filenames:
             p = d / name
-            st = box.lstat(p)
+            st = box.lstat_at(dfd, name)
             row = {'mode': stat.S_IMODE(st.st_mode), 'uid': st.st_uid, 'gid': st.st_gid}
             if stat.S_ISLNK(st.st_mode):
-                row.update(type='symlink', target=box.readlink(p))
+                row.update(type='symlink', target=box.readlink_at(dfd, name))
             elif stat.S_ISDIR(st.st_mode):
                 row.update(type='dir')
             elif stat.S_ISREG(st.st_mode):
                 try:
-                    row.update(type='file', size=st.st_size, sha256=box.sha256(p, 'MANIFEST_READ'))
+                    row.update(type='file', size=st.st_size,
+                               sha256=hashlib.sha256(box.read_at(dfd, name, 'MANIFEST_READ')).hexdigest())
                 except Refused as e:
                     row.update(type='unreadable')
                     errors.append(OSError(err(e) + ' ' + str(p)))
@@ -725,12 +894,24 @@ def gap(e):
     return str(getattr(e, 'filename', None) or e)
 
 
-PACKAGE_MAGIC = (b'\x1f\x8b', b'PK\x03\x04', b'BZh', b'\xfd7zXZ\x00', b"7z\xbc\xaf'\x1c", b'\x28\xb5\x2f\xfd')
+PACKAGE_MAGIC = (b'\x1f\x8b', b'BZh', b'\xfd7zXZ\x00', b"7z\xbc\xaf'\x1c", b'\x28\xb5\x2f\xfd', b'\x7fELF',
+                 b'hsqs', b'070701', b'070707', b'\xca\xfe\xba\xbe', b'\xcf\xfa\xed\xfe')
+ZIP_MARKS = (b'PK\x03\x04', b'PK\x01\x02', b'PK\x05\x06')
 
 
-def packaged(raw):
-    """A compressed / archived file may contain a controller the SHA scan cannot see."""
-    return raw.startswith(PACKAGE_MAGIC) or raw[257:262] == b'ustar'
+def opaque(raw):
+    """True when the SHA scan cannot prove what the file contains: a known container/executable signature at the
+    start, ZIP structures ANYWHERE (shebang + zip apps, self-extracting files), a tar header, or any non-text content
+    (NUL byte or not UTF-8). Only plain text files are considered inspected by the SHA comparison."""
+    if raw.startswith(PACKAGE_MAGIC) or raw[257:262] == b'ustar' or any(m in raw for m in ZIP_MARKS):
+        return True
+    if b'\x00' in raw:
+        return True
+    try:
+        raw.decode('utf-8')
+    except UnicodeDecodeError:
+        return True
+    return False
 
 
 def diff(want, got):
@@ -790,11 +971,11 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
             findings.append('COPY_ROOT_UNREADABLE ' + str(top))
             continue
         errors = []
-        for dpath, dirnames, filenames in box.walk(top, skip=archive, errors=errors):
+        for dpath, dirnames, filenames, dfd in box.walk(top, skip=archive, errors=errors):
             for name in dirnames + filenames:
                 p = dpath / name
                 try:
-                    st = box.lstat(p)
+                    st = box.lstat_at(dfd, name)
                     if stat.S_ISDIR(st.st_mode):
                         continue  # walked itself
                     if stat.S_ISLNK(st.st_mode):
@@ -802,11 +983,11 @@ def verify_retirement(record, archive, restore_dir=None, trusted_uid=None):
                     elif not stat.S_ISREG(st.st_mode):
                         findings.append('COPY_SCAN_TYPE_UNVERIFIED ' + str(p))
                     else:
-                        raw = box.read(p, 'COPY_SCAN_READ')
+                        raw = box.read_at(dfd, name, 'COPY_SCAN_READ')
                         if hashlib.sha256(raw).hexdigest() in wanted:
                             findings.append('KNOWN_COPY_REMAINS ' + str(p))
-                        elif packaged(raw):
-                            findings.append('COPY_SCAN_PACKAGE_UNVERIFIED ' + str(p))
+                        elif opaque(raw):
+                            findings.append('COPY_SCAN_CONTAINER_UNVERIFIED ' + str(p))
                 except (OSError, Refused):
                     findings.append('COPY_SCAN_UNREADABLE ' + str(p))
         findings += ['COPY_SCAN_UNREADABLE ' + gap(e) for e in errors]
