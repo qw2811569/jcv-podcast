@@ -29,6 +29,8 @@ LINUX = sys.platform.startswith('linux') and os.path.isdir('/proc/self/fd')
 SUDO = LINUX and drill.sudo_ok()
 PROBE = r'''import json, os, pathlib, sys
 sys.dont_write_bytecode = True
+if sys.argv[1:] == ['close-attestation']:
+    os.close(4)  # the holder's attestation is no longer reachable from this process
 sys.path.insert(0, {package!r})
 import controller as c
 b = c.Native.__new__(c.Native)
@@ -39,7 +41,8 @@ try:
 except Exception as e:
     out['anchor_error'] = str(e)
 proof, chain = b.shared_lock()
-out.update(shared=proof['status'], chain=sorted(chain), lock=b.lock()['status'], holders=b.holders(), controllers=b.controllers(), pid=os.getpid())
+out.update(shared=proof['status'], reason=proof.get('reason'), attested=proof.get('attested'), install_root_owned=proof.get('install_root_owned'),
+           chain=sorted(chain), lock=b.lock()['status'], holders=b.holders(), controllers=b.controllers(), pid=os.getpid())
 pathlib.Path({marker!r}).write_text(json.dumps(out))
 '''
 
@@ -50,13 +53,11 @@ class ControllerUnderSharedLock(unittest.TestCase):
     def setUpClass(cls):
         import build_package
         cls.tmp = tempfile.mkdtemp(prefix='jp107c-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
-        build_package.build(Path(cls.tmp) / 'controller')
-        cls.base = drill.install_root_owned(Path(cls.tmp) / 'controller')  # root:root 0444/0555 as the manifest requires
-        cls.package = cls.base / 'controller'
+        cls.package = Path(cls.tmp) / 'controller'
+        build_package.build(cls.package)
 
     @classmethod
     def tearDownClass(cls):
-        drill.uninstall(cls.base)
         subprocess.run(['rm', '-rf', cls.tmp])
 
     def setUp(self):
@@ -73,7 +74,7 @@ class ControllerUnderSharedLock(unittest.TestCase):
         # The probe takes the controller's entry id (the lock proof binds to that entry and these exact arguments).
         reg['retained'] = [e for e in reg['retained'] if e['id'] != drill.CONTROLLER_ENTRY]
         reg['retained'].append({'id': drill.CONTROLLER_ENTRY, 'argv': [drill.PY, '-B', str(self.probe)], 'cwd': str(probe_dir),
-                                'files': [drill.spec(self.probe)], 'dependencies': [], 'allowed_args': [[]]})
+                                'files': [drill.spec(self.probe)], 'dependencies': [], 'allowed_args': [[], ['close-attestation']]})
         self.fx.rewrite(reg)
         self.others = []
 
@@ -100,13 +101,22 @@ class ControllerUnderSharedLock(unittest.TestCase):
         wrapper_pid = r['status'][0]['pid']
         self.assertEqual(out['shared_dir'], str(self.package / 'shared-deploy-lock'))
         self.assertNotIn('anchor_error', out, out)
-        self.assertEqual((out['shared'], out['lock']), ('HELD_BY_ANCESTOR', 'SELF_HELD'))
+        self.assertEqual((out['shared'], out['lock']), ('HELD_BY_ANCESTOR', 'SELF_HELD'), out)
+        self.assertEqual(out['attested']['entry'], drill.CONTROLLER_ENTRY)
+        self.assertEqual(out['attested']['registry_sha256'], self.fx.digest)
         self.assertIn(wrapper_pid, out['chain'])
         self.assertEqual(len(out['chain']), 2, 'wrapper and reaper only')
         self.assertNotIn(wrapper_pid, out['holders'])
         self.assertIn(lane_pid, out['holders'], 'a real lane look-alike still counts')
         self.assertEqual(out['controllers'], [other_pid], 'reaper excluded, the other controller.py still counts')
         self.assertFalse(self.fx.lock.exists())
+
+    def test_without_the_holder_attestation_the_lock_is_not_ours(self):
+        r = self.fx.wrapper(drill.CONTROLLER_ENTRY, 'close-attestation')
+        self.assertEqual(r['rc'], 0, r)
+        out = json.loads(self.marker.read_text())
+        self.assertEqual(out['shared'], 'UNPROVEN')
+        self.assertNotEqual(out['lock'], 'SELF_HELD')
 
     def test_without_wrapper_no_anchor_nothing_is_self_held_and_no_authorization(self):
         env = {k: v for k, v in self.fx.env().items() if k != 'JCV_SHARED_DEPLOY_REGISTRY'}

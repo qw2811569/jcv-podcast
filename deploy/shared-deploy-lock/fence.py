@@ -292,7 +292,9 @@ class Journal:
 
 
 OPEN_EVENTS = ('UNFENCE_START', 'UNFENCE_UNCONTAINED', 'RECOVER_UNCONTAINED')
-CLOSE_EVENTS = ('UNFENCED', 'UNFENCE_FAILED', 'RECOVERED', 'UNFENCE_REFUSED')
+# A refusal changes nothing, so it neither opens nor closes; RECOVERED is only written when every fence is back
+# and the full readback passed.
+CLOSE_EVENTS = ('UNFENCED', 'UNFENCE_FAILED', 'RECOVERED')
 
 
 def replay(rows):
@@ -379,7 +381,8 @@ def require_lock(reg, registry_path):
     me = os.path.realpath(sys.argv[0])
     mine = [e for e in reg.get('retained', []) if e.get('argv') and os.path.realpath(e['argv'][-1]) == me]
     expect = {'node': os.path.realpath(reg.get('node') or ''), 'registry': os.path.realpath(registry_path), 'entries': {e['id'] for e in mine},
-              'args': sys.argv[1:], 'allowed_args': [v for e in mine for v in e.get('allowed_args', [[]])]}
+              'args': sys.argv[1:], 'allowed_args': [v for e in mine for v in e.get('allowed_args', [[]])],
+              'registry_sha256': reg['_digest']}
     held = lockcheck.held_by_ancestor(reg['runtime_root'], wrapper_path(reg), expect)
     need(held['status'] == 'HELD_BY_ANCESTOR', 'LOCK_NOT_HELD', lock=held)
     return held
@@ -587,7 +590,8 @@ def cmd_recover(reg, args):
         readback = {'ok': False, 'error': repr(error)}
     ok = complete and readback['ok']
     try:
-        j.append(event='RECOVERED' if complete else 'RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
+        # Only a complete put-back with a passing readback closes the operation; anything else keeps it open.
+        j.append(event='RECOVERED' if ok else 'RECOVER_UNCONTAINED', refenced=back, readback_ok=readback['ok'])
     except Exception:  # noqa: BLE001
         ok = False
     return {'status': 'RECOVERED_FENCES_KEPT' if ok else ('RECOVER_READBACK_FAILED' if complete else 'RECOVER_UNCONTAINED'),

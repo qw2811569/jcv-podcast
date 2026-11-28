@@ -93,11 +93,25 @@
 - **唯讀恢復提示要能真的接手。** `status --arg <錨點 registry>` 只在 registry 有錨點、控制器 entry 有以 `resume-unchanged` 結尾的允許參數時，才回 `allowed: true`，並給完整的 argv（錨點指定的 node、封包內的 wrapper、確切參數）。沒有 registry 時回 `allowed: false, conditions_met: true`。`test_78` 照提示原樣執行 argv，經真 wrapper 得到 `RESUMED_UNCHANGED`。
 - **同一隔離環境的接手（阻點）。** 同一個環境走完管制、切換、`recover`、接手。切到控制器時，peer／封包門在保留的 `sat-2f7dde62-r7` 回 `CONTROLLER_PACKAGE_IDENTITY`；要讓控制器在這裡正常接手，得有可信的 SAT 原件身分，或改變信任邊界。依指示不放寬 peer 門、不搬原件、不拿另一個 fixture 代替，**列為阻點**。另一個 fixture 的 `test_76`／`test_78` 只算單元流程，不算接手證據。
 
+### #199 第 4 輪退修（第 5 輪 head）
+
+- **未完成的操作不會被關閉。** `UNFENCE_REFUSED` 只代表拒絕，不改變任何狀態，不算關閉。`recover` 要等全部補封成功、全量讀回也通過，才寫 `RECOVERED`；補封或讀回只要有一項失敗，就寫 `RECOVER_UNCONTAINED`，操作維持開啟。演練有覆核中間狀態：解封中斷後再下 `unfence` 會被拒，此時 `verify` 仍列出這筆開啟中的操作；`recover` 讀回失敗後，也仍是開啟。
+- **在既有信任邊界內，把首筆寫入綁到這次的執行實例與核准操作。**
+  - 持鎖的 wrapper 實例會寫一份 attestation：一個已刪除名稱的檔案，只經由繼承的 fd 4 以唯讀方式傳給子程序，wrapper 自己全程持有。內容記錄：
+    - 這個實例啟動時讀到的自身 bytes（必須等於 seal）
+    - 授權用的 registry digest 與 realpath
+    - entry
+    - 通過 `allowed_args` 的確切參數
+    - 所持有鎖的 dev/inode
+  - 控制器與 fence 寫入前，確認這個 fd 的 inode 確實在持鎖者自己開著的 fd 之中，再逐項比對上列內容與錨點 registry 一致。少了 attestation（`test_without_the_holder_attestation_the_lock_is_not_ours`）時，鎖不算本次操作持有。
+  - **仍無法證明**：同一帳號下另一個程序實際執行的是哪份程式碼，要靠更強的信任邊界（例如 root 擁有的安裝）。這會新增正式前提，依指示列為阻點。第 4 輪加上的 root 擁有強制檢查已撤回，只回報 `install_root_owned`，不當作門檻。
+- **唯讀提示要對上 registry 的封包位置。** registry 的 `package_dir` 不是本封包時，回 `allowed: false`（`REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE`）。提示裡的 wrapper 路徑取自 registry 的 `package_dir`。`test_78` 另外錨定一份 seal 相同、但指向另一個副本的 registry，驗證提示不放行。
+
 ## 5. 操作與回退草稿（未核准、無時段，不執行）
 
 1. owner 從正式盤點產出 registry v2：入口全集；保留入口的 argv、檔案、相依和確切允許參數（控制器 entry 含 `resume-unchanged`）；退役批次；`requires_root`／`dependency_of`；六個 timer 單元檔；`package_dir`、`python`、`node`；BASE 鎖模組 SHA。
 2. root 寫信任錨點 `/etc/jcv-podcast/jp107-anchor.d/<registry SHA-256>.json`，綁定 registry 和控制器 `seal.json`。
-3. root 把封包裝到 **root 擁有的路徑**：從 `/` 起每一層都是 root 擁有，檔案 `0444`、目錄 `0555`。目前正式機的 v9 封包放在使用者家目錄，不符合這個條件，**這點要 owner 決定**。
+3. 照 `INSTALL-MANIFEST.json` 安裝封包。root 擁有的安裝路徑**不是**本票的前提（第 5 輪已撤回強制檢查）。要不要用它來證明執行內容，屬於信任邊界的變更，**由 owner 決定**。
 4. `fence.py verify`（唯讀）。
 5. 每一批跑一次 `... --entry jp107-fence -- apply --batch N --state-dir S --operation-id op-bN`：先封，再等在途程序收尾。結果是 `APPLIED`，或 `FENCED_DRAIN_INCOMPLETE`（exit 4，不算成功，封鎖保留）。
 6. 保留入口一律經 `deploy-staged.mjs --entry <id>` 啟動。

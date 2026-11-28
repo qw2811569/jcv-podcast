@@ -136,6 +136,9 @@ def verify(reg_, fenced=()):
     # benign readback failure: the check after lifting reports a mismatch
     if kind in ('readback', 'refence-fail') and calls['verify'] == 2:
         out = dict(out, ok=False, injected='READBACK_MISMATCH')
+    # recover's own final readback fails once
+    if kind == 'recover-readback' and calls['verify'] == 1:
+        out = dict(out, ok=False, injected='READBACK_MISMATCH')
     return out
 def chmod(fd, mode):
     calls['chmod'] += 1
@@ -157,7 +160,7 @@ def append(self, **row):
         raise OSError(28, 'No space left on device (injected)')
     return real_append(self, **row)
 with mock.patch.object(fence, 'verify_all', verify), mock.patch.object(fence, 'chmod_fd', chmod), mock.patch.object(fence.Journal, 'append', append):
-    out = fence.cmd_unfence(reg, args)
+    out = fence.cmd_recover(reg, args) if kind == 'recover-readback' else fence.cmd_unfence(reg, args)
 print(json.dumps(out, default=str))
 '''
 
@@ -206,29 +209,6 @@ def write_anchor(registry_bytes, seal_sha):
 
 def remove_anchor(path):
     subprocess.run(['sudo', '-n', 'rm', '-f', path], check=False)
-
-
-def install_root_owned(src):
-    """Install a sealed controller package as INSTALL-MANIFEST says (root:root, files 0444, dirs 0555) under a
-    root-owned /opt path, plus a user-owned fixtures/receipts dir beside it (test_controller's fixture home).
-    Returns the install base; remove with uninstall().  Isolated VM / CI runner only."""
-    base = Path('/opt/jcv-podcast-jp107') / f'{os.getpid()}-{time.time_ns()}'
-    sh = lambda *a: subprocess.run(['sudo', '-n', *a], check=True)  # noqa: E731
-    sh('install', '-d', '-o', 'root', '-g', 'root', '-m', '0755', '/opt/jcv-podcast-jp107', str(base))
-    sh('cp', '-R', str(src), str(base / 'controller'))
-    sh('chown', '-R', 'root:root', str(base / 'controller'))
-    sh('find', str(base / 'controller'), '-type', 'd', '-exec', 'chmod', '0555', '{}', '+')
-    sh('find', str(base / 'controller'), '-type', 'f', '-exec', 'chmod', '0444', '{}', '+')
-    sh('install', '-d', '-o', str(os.getuid()), '-g', str(os.getgid()), '-m', '0700', str(base / 'fixtures'), str(base / 'receipts'))
-    src_files = {str(p.relative_to(src)): sha(p) for p in Path(src).rglob('*') if p.is_file()}
-    dst_files = {str(p.relative_to(base / 'controller')): sha(p) for p in (base / 'controller').rglob('*') if p.is_file()}
-    if src_files != dst_files:
-        raise SystemExit('INSTALL_COPY_MISMATCH')
-    return base
-
-
-def uninstall(base):
-    subprocess.run(['sudo', '-n', 'rm', '-rf', str(base)], check=False)
 
 
 class Fixture:
@@ -328,7 +308,7 @@ class Fixture:
         ops = [['apply', '--batch', str(b), '--state-dir', S, '--operation-id', f'op-b{b}'] for b in (1, 2, 3)]
         ops += [['apply', '--batch', '3', '--state-dir', S, '--operation-id', 'op-fail', '--drain-timeout-s', '0.5'],
                 ['apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-busy']]
-        faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff')
+        faults = ('op-rbf', 'op-rsf', 'op-jnl', 'op-int', 'op-rff', 'op-rrf')
         ops += [['apply', '--batch', '1', '--state-dir', S, '--operation-id', o] for o in ('op-pre',) + faults]
         ops += [['apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open']]  # must be refused while an operation is open
         for cmd in ('recover', 'unfence'):
@@ -353,7 +333,8 @@ class Fixture:
                 {'id': 'drill-fence-fault', 'argv': [PY, '-B', str(self.fault)], 'cwd': str(self.pkg),
                  'files': [spec(self.fault), spec(self.pkg / 'fence.py'), spec(self.pkg / 'lockcheck.py')], 'dependencies': deps,
                  'allowed_args': [['readback', 'op-rbf', S], ['restore', 'op-rsf', S], ['journal', 'op-jnl', S],
-                                  ['interrupt', 'op-int', S], ['refence-fail', 'op-rff', S]]},
+                                  ['interrupt', 'op-int', S], ['refence-fail', 'op-rff', S],
+                                  ['interrupt', 'op-rrf', S], ['recover-readback', 'op-rrf', S]]},
                 # the sealed v9 controller (via the sealed test driver: synthetic systemd, real lock/anchor/process checks)
                 {'id': CONTROLLER_ENTRY, 'argv': [PY, '-B', str(self.driver)], 'cwd': str(self.package),
                  'files': [spec(self.driver)], 'dependencies': deps, 'allowed_args': [[str(self.state_file), 'preflight']]},
@@ -708,10 +689,13 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
             v = verify_cli('--state-dir', S)
             again = fx.fence('apply', '--batch', '2', '--state-dir', S, '--operation-id', 'op-open')
             un = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-int')
+            v2 = verify_cli('--state-dir', S)  # the refusal must not have closed it
             rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-int')
+            v3 = verify_cli('--state-dir', S)
             chk(applied(r) and f['rc'] == 9 and v['status'] == 'VERIFY_FAILED' and v['open_operations'] == ['op-int']
                 and again['stdout'][0].get('code') == 'OPEN_OPERATION_PRESENT' and not (fx.fstate / 'op-open').exists()
                 and un['stdout'][0].get('code') == 'OPEN_RUN_RECOVER_FIRST'
+                and v2['open_operations'] == ['op-int'] and v3['open_operations'] == [] and v3['status'] == 'VERIFIED'
                 and rc['rc'] == 0 and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and both_fenced(),
                 'interrupted_unfence_kept_open_until_recover_put_fences_back', recover=rc['stdout'], verify=v.get('open_operations'))
             rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-int')
@@ -727,6 +711,19 @@ def run_sample(work, sample, emit, package, repo, controller_session=True):
                 and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and both_fenced(), 'uncontained_stays_open_until_recover', result=out)
             rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-rff')
             chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'uncontained_then_unfence')
+        with phase('recover_readback_failure_stays_open'):
+            r = fx.fence('apply', '--batch', '1', '--state-dir', S, '--operation-id', 'op-rrf')
+            f1 = fx.wrapper('drill-fence-fault', 'interrupt', 'op-rrf', S)
+            f2 = fx.wrapper('drill-fence-fault', 'recover-readback', 'op-rrf', S)
+            out = f2['stdout'][0] if f2['stdout'] else {}
+            v = verify_cli('--state-dir', S)
+            rc = fx.fence('recover', '--state-dir', S, '--operation-id', 'op-rrf')
+            v2 = verify_cli('--state-dir', S)
+            chk(applied(r) and f1['rc'] == 9 and out.get('status') == 'RECOVER_READBACK_FAILED' and v['open_operations'] == ['op-rrf']
+                and both_fenced() and rc['stdout'][0]['status'] == 'RECOVERED_FENCES_KEPT' and v2['open_operations'] == [],
+                'recover_with_failed_readback_keeps_operation_open', result=out, events=journal_events(fx, 'op-rrf'))
+            rb = fx.fence('unfence', '--state-dir', S, '--operation-id', 'op-rrf')
+            chk(rb['rc'] == 0 and rb['stdout'][0]['status'] == 'UNFENCED', 'recover_readback_failure_then_unfence')
         with phase('final_readback'):
             after = fx.snapshot()
             diff = sorted(k for k in set(base['meta']) | set(after['meta']) if base['meta'].get(k) != after['meta'].get(k) or base['sha'].get(k) != after['sha'].get(k))
@@ -776,21 +773,15 @@ def main(argv=None):
             log.write(line + '\n')
             log.flush()
 
-    src = Path(os.path.realpath(args.package))
-    src_seal = verify_package(src)
-    base = install_root_owned(src)
-    package = base / 'controller'
+    package = Path(os.path.realpath(args.package))
     emit({'environment': env_info(work, package, args.repo), 'synthetic': True, 'not_production_timing': True,
-          'install': {'from': str(src), 'to': str(package), 'seal_sha256': src_seal, 'owner': 'root:root', 'file_mode': '0444', 'dir_mode': '0555',
-                      'copy_identical': True}})
+          'package': {'path': str(package), 'seal_sha256': verify_package(package),
+                      'note': 'run in place from the verified candidate copy (no root-owned install required: JP-107 r5)'}})
     samples, failures = [], []
-    try:
-        for i in range(args.samples):
-            phases, failed = run_sample(work / f'sample-{i}', i, emit, package, args.repo)
-            samples.append(phases)
-            failures += [f'{i}:{f}' for f in failed]
-    finally:
-        uninstall(base)
+    for i in range(args.samples):
+        phases, failed = run_sample(work / f'sample-{i}', i, emit, package, args.repo)
+        samples.append(phases)
+        failures += [f'{i}:{f}' for f in failed]
     keys = list(samples[0]) if samples else []
     stats = {k: {'ms': [s.get(k) for s in samples], 'max': max(s.get(k, 0) for s in samples)} for k in keys}
     full_rollback = [s.get('unfence_b3_b2_b1', 0) for s in samples]

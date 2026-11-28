@@ -37,7 +37,7 @@ BASE = None
 
 
 def setUpModule():
-    """Sealed package built from Git, then installed root-owned (as INSTALL-MANIFEST requires) when sudo exists."""
+    """Sealed package built from Git into a temp dir (no root-owned install is required: JP-107 r5)."""
     global PACKAGE, TMP, BASE
     if not LINUX:
         return
@@ -45,14 +45,9 @@ def setUpModule():
     TMP = tempfile.mkdtemp(prefix='jp107p-', dir=os.environ.get('JP107_TMP') or tempfile.gettempdir())
     PACKAGE = Path(TMP) / 'controller'
     build_package.build(PACKAGE)
-    if SUDO:
-        BASE = drill.install_root_owned(PACKAGE)
-        PACKAGE = BASE / 'controller'
 
 
 def tearDownModule():
-    if BASE:
-        drill.uninstall(BASE)
     if TMP:
         subprocess.run(['rm', '-rf', TMP])
 

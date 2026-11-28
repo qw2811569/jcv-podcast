@@ -337,9 +337,9 @@ def authorize(env=os.environ):
     real,registry_sha,_=anchored_registry(env)
     seal=load(HERE/'seal.json')
     for rel,h in seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
-    # installed as the manifest requires (root:root, not writable): no non-root account can swap a sealed file
-    for rel in ['seal.json',*seal['artifacts']]:need(root_owned_chain(HERE/rel),'PACKAGE_NOT_ROOT_OWNED_INSTALL '+rel)
-    return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json')}
+    # JP-107 r5: a root-owned install would be a new formal premise (owner decision): reported, not required.
+    return {'registry':real,'registry_sha256':registry_sha,'controller_seal_sha256':digest(HERE/'seal.json'),
+            'install_root_owned':all(root_owned_chain(HERE/rel) for rel in ['seal.json',*seal['artifacts']])}
 
 def shared_lock(root):
     """JP-107: (proof, chain).  proof is lockcheck.held_by_ancestor for the sealed deploy-staged.mjs; chain is the
@@ -349,13 +349,13 @@ def shared_lock(root):
     # this controller's entry and this process's own arguments (JP-107 r3).  Without an anchored registry nothing
     # can be bound, so a present lock is never accepted as ours.
     # lockcheck.py itself only runs after the anchor approved this package's seal.
-    try:real,_,reg=anchored_registry()
+    try:real,registry_sha,reg=anchored_registry()
     except (RuntimeError,OSError,ValueError) as e:return {'status':'UNPROVEN','reason':'NOT_ANCHORED '+str(e)},frozenset()
     need(isinstance(reg.get('node'),str) and P(reg['node']).is_absolute(),'REGISTRY_NODE_REQUIRED')
     mod=sealed_lockcheck()
     entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
     if entry is None:return {'status':'UNPROVEN','reason':'CONTROLLER_ENTRY_NOT_IN_REGISTRY'},frozenset()
-    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],'allowed_args':entry.get('allowed_args',[[]])}
+    expect={'node':os.path.realpath(reg['node']),'registry':real,'entries':{CONTROLLER_ENTRY},'args':sys.argv[1:],'allowed_args':entry.get('allowed_args',[[]]),'registry_sha256':registry_sha}
     proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'),expect)
     if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
     up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
@@ -949,7 +949,10 @@ class Controller:
         entry=next((e for e in reg.get('retained',[]) if e.get('id')==CONTROLLER_ENTRY),None)
         vec=next((v for v in (entry or {}).get('allowed_args',[]) if v and v[-1]=='resume-unchanged'),None)
         if not (entry and vec and isinstance(reg.get('node'),str)):return None,'NO_ALLOWED_RESUME_UNCHANGED_FOR_'+CONTROLLER_ENTRY
-        return [reg['node'],str(SHARED/'deploy-staged.mjs'),'--registry',real,'--entry',CONTROLLER_ENTRY,'--',*vec],None
+        # The wrapper only runs from the registry's package_dir: the hint is runnable only when that is this package.
+        if not isinstance(reg.get('package_dir'),str) or os.path.realpath(reg['package_dir'])!=os.path.realpath(HERE):
+            return None,'REGISTRY_PACKAGE_DIR_IS_NOT_THIS_PACKAGE '+str(reg.get('package_dir'))
+        return [reg['node'],str(P(reg['package_dir'])/'shared-deploy-lock/deploy-staged.mjs'),'--registry',real,'--entry',CONTROLLER_ENTRY,'--',*vec],None
     def status(self,registry=None):
         self.recovery=True;self.readonly=True
         result=self.public();result['install_started']=self.s['install_started']

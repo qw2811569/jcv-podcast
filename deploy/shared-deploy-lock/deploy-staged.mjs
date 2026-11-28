@@ -30,6 +30,7 @@
 // process created with its own PID inside.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -135,15 +136,15 @@ export function verifyPackage(reg, anchor, self) {
   const artifacts = JSON.parse(seal.toString('utf8')).artifacts ?? {}
   const wrapper = path.join(reg.package_dir, SELF_ARTIFACT)
   need(fs.realpathSync(self) === wrapper, 'WRAPPER_NOT_FROM_PACKAGE', { self })
-  // Installed as the manifest says (root:root, 0444/0555): seal, wrapper and reaper.
-  for (const rel of ['seal.json', SELF_ARTIFACT, REAPER_ARTIFACT]) {
-    need(rootOwnedChain(path.join(reg.package_dir, rel)), 'PACKAGE_NOT_ROOT_OWNED_INSTALL', { rel })
-  }
+  // JP-107 r5: a root-owned install would be a new formal premise (owner decision, listed as a blocker); it is
+  // reported (install_root_owned), not required.
   for (const rel of [SELF_ARTIFACT, REAPER_ARTIFACT]) {
     need(HEX64.test(String(artifacts[rel])), 'PACKAGE_ARTIFACT_MISSING', { rel })
     need(sha256(readNoFollow(path.join(reg.package_dir, rel)).bytes) === artifacts[rel], 'PACKAGE_DRIFT', { rel })
   }
-  return { wrapper, reaper: path.join(reg.package_dir, REAPER_ARTIFACT), reaperSha: artifacts[REAPER_ARTIFACT] }
+  const installRootOwned = ['seal.json', SELF_ARTIFACT, REAPER_ARTIFACT].every(rel => rootOwnedChain(path.join(reg.package_dir, rel)))
+  return { wrapper, reaper: path.join(reg.package_dir, REAPER_ARTIFACT), reaperSha: artifacts[REAPER_ARTIFACT],
+    selfSha: artifacts[SELF_ARTIFACT], installRootOwned }
 }
 
 // No-follow identity check of one registered path.  Any difference refuses.
@@ -249,14 +250,43 @@ export function groupMembers(pgid) {
 const status = line => process.stderr.write(`${JSON.stringify({ tool: 'jp107-deploy-staged', at: new Date().toISOString(), ...line })}\n`)
 const SIGNO = { SIGHUP: 1, SIGINT: 2, SIGKILL: 9, SIGTERM: 15 }
 
+// JP-107 r5: this instance's attestation for its children.  An unlinked file
+// (only reachable through the inherited fd 4, which this process keeps open
+// until it exits) naming exactly what this instance checked: its own bytes as
+// read at start, the anchored registry digest it authorised against, the
+// entry, the allowed arguments it accepted, the lock inode it holds.  A child
+// proves the attestation comes from the lock holder by finding the same inode
+// among the holder's open fds (lockcheck.py).  It is the holder's statement;
+// it cannot prove which code a same-account process executes (listed blocker).
+export function attestation(fields) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp107-att-'))
+  const file = path.join(dir, 'attestation.json')
+  const wfd = fs.openSync(file, 'wx', 0o600)
+  let rfd
+  try {
+    fs.writeFileSync(wfd, JSON.stringify({ schema: 'jp107-holder-attestation/v1', ...fields }))
+    fs.fsyncSync(wfd)
+    rfd = fs.openSync(file, 'r')  // children receive a read-only descriptor of the same inode
+  } finally {
+    fs.closeSync(wfd)
+    fs.unlinkSync(file)
+    fs.rmdirSync(dir)
+  }
+  return rfd
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const t0 = process.hrtime.bigint()
+  // the bytes this instance was started from (sealed-artifact check below compares the same file)
+  let selfAtStart = null
+  try { selfAtStart = sha256(readNoFollow(process.argv[1]).bytes) } catch {}
   const ms = () => Number(process.hrtime.bigint() - t0) / 1e6
   let args, reg, digest, anchor, pkg, entry, lockMod
   try {
     args = parseArgs(argv)
     ;({ reg, digest, anchor } = loadRegistry(args.registry))
     pkg = verifyPackage(reg, anchor, process.argv[1])
+    need(selfAtStart === pkg.selfSha, 'WRAPPER_BYTES_AT_START_NOT_SEALED')
     ;({ entry } = preflight(reg, args.entry))
     checkArgs(entry, args.passthrough)
     lockMod = await loadLockModule(reg)
@@ -298,14 +328,18 @@ export async function main(argv = process.argv.slice(2)) {
     if (early) { status({ status: 'SIGNALLED_BEFORE_SPAWN', signal: early, elapsed_ms: ms() }); return 128 + SIGNO[early] }
     // fd 3 is a private report channel of the reaper (it is made
     // non-inheritable there, so no descendant can write the report).
+    const attFd = attestation({ holder_pid: process.pid, lock_dev: held.dev, lock_ino: held.ino,
+      registry_realpath: fs.realpathSync(args.registry), registry_sha256: digest, controller_seal_sha256: anchor.controller_seal_sha256,
+      wrapper_sha256_at_start: selfAtStart, entry: entry.id, args: args.passthrough, args_allowed_by_registry: true,
+      install_root_owned: pkg.installRootOwned })
     releaseAllowed = false
     const child = spawn(reg.python, ['-B', pkg.reaper, ...entry.argv, ...args.passthrough], {
-      cwd: entry.cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe', 'pipe'],
+      cwd: entry.cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe', 'pipe', attFd],
       // Set here (caller values overwritten); they only locate the registry.
       // Children re-check the anchor and prove the lock from OS facts.
       // PYTHONDONTWRITEBYTECODE: no __pycache__ in retained/package dirs.
       env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', JCV_SHARED_DEPLOY_LOCK: lockPath,
-        JCV_SHARED_DEPLOY_REGISTRY: path.resolve(args.registry) } })
+        JCV_SHARED_DEPLOY_REGISTRY: path.resolve(args.registry), JCV_SHARED_DEPLOY_ATTEST_FD: '4' } })
     const pgid = child.pid
     let report = ''
     child.stdio[3]?.on('data', chunk => { report += chunk })

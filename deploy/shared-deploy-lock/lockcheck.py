@@ -165,6 +165,35 @@ def root_owned_chain(path):
     return True
 
 
+def _attestation(holder, lock_id):
+    """The attestation on our fd (JCV_SHARED_DEPLOY_ATTEST_FD, default 4), accepted only when it is an unlinked
+    regular file of ours that the holder itself keeps open (same dev/ino among /proc/<holder>/fd)."""
+    import json
+    import stat as S
+    try:
+        fd = int(os.environ.get('JCV_SHARED_DEPLOY_ATTEST_FD', '4'))
+        st = os.fstat(fd)
+        import fcntl
+        if not S.S_ISREG(st.st_mode) or st.st_nlink != 0 or st.st_uid != os.getuid():
+            return None
+        if fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY:
+            return None  # the holder hands out a read-only descriptor only
+        held = False
+        for name in os.listdir(f'/proc/{holder}/fd'):
+            try:
+                hs = os.stat(f'/proc/{holder}/fd/{name}')
+            except OSError:
+                continue
+            if (hs.st_dev, hs.st_ino) == (st.st_dev, st.st_ino):
+                held = True
+                break
+        if not held:
+            return None
+        return json.loads(os.pread(fd, 1 << 16, 0))
+    except (OSError, ValueError):
+        return None
+
+
 def held_by_ancestor(runtime_root, wrapper_path, expect=None):
     lock = os.path.join(runtime_root, LOCK_REL)
     if not os.path.isdir('/proc/self/fd'):
@@ -219,17 +248,27 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_OPERATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
         if started > lock_mtime + 1:
             return {'status': 'UNPROVEN', 'reason': 'HOLDER_STARTED_AFTER_LOCK', 'holder_pid': holder, 'lock': lock}
-        # The running instance executed the sealed wrapper bytes: the script is in a
-        # root-owned, non-writable install (no non-root swap possible) and its inode
-        # has not changed since before the holder started (ctime <= start).
+        # The script inode has not changed since before the holder started (ctime <= start; started is read
+        # from btime in whole seconds + ticks, so up to 1 s early: same tolerance as production-lock's lstart).
+        # Proving which bytes a same-account process actually executes needs a trust boundary this ticket may
+        # not add (root-owned install): reported (install_root_owned), listed as a blocker, not required.
         try:
-            # started comes from btime (whole seconds) + ticks, so it can read up to 1 s early: same 1 s
-            # tolerance as production-lock.mjs's lstart check.  The root-owned chain is the primary guard.
-            sealed_ok = root_owned_chain(wrapper_path) and os.lstat(wrapper_path).st_ctime <= started + 1
+            unchanged = os.lstat(wrapper_path).st_ctime <= started + 1
+            install_root_owned = root_owned_chain(wrapper_path)
         except OSError:
-            sealed_ok = False
-        if not sealed_ok:
-            return {'status': 'UNPROVEN', 'reason': 'HOLDER_WRAPPER_NOT_SEALED_INSTALL', 'holder_pid': holder, 'lock': lock}
+            unchanged, install_root_owned = False, False
+        if not unchanged:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_WRAPPER_CHANGED_SINCE_START', 'holder_pid': holder, 'lock': lock}
+        # The holder instance's own attestation (inherited fd, unlinked file it keeps open): it authorised exactly
+        # this registry digest, entry and arguments, holding exactly this lock inode.
+        att = _attestation(holder, first[:2])
+        if att is None:
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_ATTESTATION_MISSING', 'holder_pid': holder, 'lock': lock}
+        if (att.get('holder_pid') != holder or (att.get('lock_dev'), att.get('lock_ino')) != first[:2]
+                or att.get('registry_sha256') != expect.get('registry_sha256') or att.get('registry_realpath') != expect['registry']
+                or att.get('entry') not in expect['entries'] or att.get('args') != list(expect['args'])
+                or att.get('args_allowed_by_registry') is not True):
+            return {'status': 'UNPROVEN', 'reason': 'HOLDER_ATTESTATION_MISMATCH', 'holder_pid': holder, 'lock': lock}
         # This operation is one the anchored registry allows for the entry.
         if list(expect['args']) not in [list(v) for v in expect.get('allowed_args', [])]:
             return {'status': 'UNPROVEN', 'reason': 'OPERATION_NOT_ALLOWED', 'holder_pid': holder, 'lock': lock}
@@ -244,6 +283,8 @@ def held_by_ancestor(runtime_root, wrapper_path, expect=None):
     out = {'status': 'HELD_BY_ANCESTOR', 'holder_pid': holder, 'inode': first[1], 'lock': lock}
     if expect is not None:
         out['operation'] = {'registry': op[0], 'entry': op[1], 'args': op[2]}
+        out['install_root_owned'] = install_root_owned
+        out['attested'] = {k: att.get(k) for k in ('registry_sha256', 'controller_seal_sha256', 'wrapper_sha256_at_start', 'entry', 'args')}
     return out
 
 
