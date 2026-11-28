@@ -10,6 +10,9 @@ import argparse, contextlib, datetime, errno, fcntl, hashlib, importlib.util, io
 import grp, pathlib, pwd, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
 P = pathlib.Path
 HERE = P(__file__).resolve().parent
+# JP-107: the shared deploy lock tools are sealed inside the package (shared-deploy-lock/); in the repo they live beside it.
+SHARED = HERE/'shared-deploy-lock' if (HERE/'shared-deploy-lock').is_dir() else HERE.parent/'shared-deploy-lock'
+SHARED_FILES = ('deploy-staged.mjs', 'reaper.py', 'lockcheck.py', 'fence.py')
 ATTEMPT = 'p3-120da3cd-v9r2'
 # JP-105: earlier attempts stay as history in deploy-backups. Never written, moved, unlocked or resumed here;
 # each must still be in exactly this terminal state, its command lock is held (no create, no write) for every
@@ -271,18 +274,30 @@ def peer_locks(b):
     try:holder.acquire();yield holder
     finally:holder.close()
 
-def controller_processes():
-    """JP-105: every other python process running a controller.py (any package, any attempt)."""
+def shared_lock(root):
+    """JP-107: (proof, chain).  proof is lockcheck.held_by_ancestor for the sealed deploy-staged.mjs; chain is the
+    set of our ancestors from the parent up to and including that holder (wrapper and reaper), empty otherwise.
+    Only this verified chain is ever excluded from the process checks below."""
+    spec=importlib.util.spec_from_file_location('jp107_lockcheck',SHARED/'lockcheck.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+    proof=mod.held_by_ancestor(str(root),os.path.realpath(SHARED/'deploy-staged.mjs'))
+    if proof['status']!='HELD_BY_ANCESTOR':return proof,frozenset()
+    up=mod.ancestors();return proof,frozenset(up[:up.index(proof['holder_pid'])+1])
+
+def controller_processes(exclude=frozenset()):
+    """JP-105: every other python process running a controller.py (any package, any attempt).
+    JP-107: except our own verified lock-holder chain (the reaper's argv names this controller.py)."""
     found=[]
     for p in P('/proc').iterdir():
-        if not p.name.isdecimal() or int(p.name)==os.getpid():continue
+        if not p.name.isdecimal() or int(p.name)==os.getpid() or int(p.name) in exclude:continue
         try:args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
         except (FileNotFoundError,ProcessLookupError):continue
         except PermissionError:raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
         if args and P(args[0]).name.startswith('python') and any(P(v).name=='controller.py' for v in args[1:]):found.append(int(p.name))
     return sorted(found)
 
-def holder_processes():
+def holder_processes(exclude=frozenset()):
+    # JP-107: our own verified lock-holder chain (deploy-staged.mjs matches the pattern) is not a holder;
+    # its other descendants are only counted when they match on their own.
     rows={};anchors=set()
     pattern=r'(?:run-temporary-vm-lane\.mjs|podcast-recording-preflight\.mjs|podcast-biaotai-preview\.mjs|run-podcast-[\w-]+\.mjs|run-research-mainline[\w-]*\.mjs|(?:run-(?:postrecord-transcript|drive-receive-tick)|receive-drive-drafts|discover-drive-deliveries|voice-lexicon-candidates)\.py|(?:sync-(?:transcript-to-notion|staged-recording-notion)|postrecord-boundary|deploy-staged|build-transcript[\w-]*)\.mjs|transcribe\.py|post-close-trigger\.sh|podcast-[\w-]+-trigger\.sh)'
     for p in P('/proc').iterdir():
@@ -290,11 +305,11 @@ def holder_processes():
         try:
             args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
             text=(p/'stat').read_text();parent=int(text[text.rindex(')')+2:].split()[1]);rows[int(p.name)]=parent
-            if args and P(args[0]).name in ('node','python','python3','python3.12','bash','sh') and any(not re.search(r'\s',v) and re.fullmatch(pattern,P(v).name) for v in args[1:]):anchors.add(int(p.name))
+            if int(p.name) not in exclude and args and P(args[0]).name in ('node','python','python3','python3.12','bash','sh') and any(not re.search(r'\s',v) and re.fullmatch(pattern,P(v).name) for v in args[1:]):anchors.add(int(p.name))
         except (FileNotFoundError,ProcessLookupError): continue
         except PermissionError: raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
     while True:
-        children={pid for pid,parent in rows.items() if parent in anchors}
+        children={pid for pid,parent in rows.items() if parent in anchors and pid not in exclude}
         if children<=anchors: return sorted(anchors)
         anchors|=children
 
@@ -351,6 +366,7 @@ class Native:
         value=self.ctl('show','jcv-podcast-drive-receive.service','--property=EnvironmentFiles','--value').strip()
         need(value==str(self.conf/'drive-receive-pins.env')+' (ignore_errors=no)','RECEIVER_ENV_FILE_CHANGED')
         return {'status':'PASS','lanes':LANES,'receiver_environment_file':'checked'}
+    def shared_lock(self): return shared_lock(self.root)
     def lock(self):
         p=self.root/'podcast/data/.production-tick.lock'
         if not p.exists() and not p.is_symlink():return {'status':'ABSENT'}
@@ -358,12 +374,17 @@ class Native:
         if raw.startswith('{'):
             v=json.loads(raw);need(set(v)=={'pid'} and type(v['pid']) is int,'LOCK_PID_INVALID');raw=str(v['pid'])
         need(re.fullmatch('[1-9][0-9]*',raw),'LOCK_PID_INVALID')
+        # JP-107: held for this command by our sealed deploy-staged.mjs ancestor (same pid and inode, proven from /proc).
+        proof,_=self.shared_lock()
+        if proof['status']=='HELD_BY_ANCESTOR' and proof['holder_pid']==int(raw) and proof['inode']==st.st_ino:
+            need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
+            return {'status':'SELF_HELD','pid':int(raw),'inode':st.st_ino}
         code="import {lockHolderAlive} from "+json.dumps(str(self.root/'podcast/tools/lib/production-lock.mjs'))+";console.log(JSON.stringify({alive:lockHolderAlive("+json.dumps(raw)+",{lockMtimeMs:"+str(st.st_mtime_ns/1e6)+"})}))"
         alive=json.loads(self.run([self.node,'--input-type=module','-e',code]))['alive']
         need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
         return {'status':'LIVE' if alive else 'DEAD_OR_REUSED','pid':int(raw),'inode':st.st_ino}
-    def holders(self): return holder_processes()
-    def controllers(self): return controller_processes()
+    def holders(self): return holder_processes(self.shared_lock()[1])
+    def controllers(self): return controller_processes(self.shared_lock()[1])
     def package_roots(self): return [self.home/'.local/share']
     def jobs(self):return [x for x in self.ctl('list-jobs','--no-legend','--plain','--no-pager').splitlines() if 'jcv-podcast' in x]
     def now(self):
@@ -465,7 +486,8 @@ class Controller:
         for p in self.pin_paths():need(pins(safe(p).read_text())==expected,'BEFORE_PINS_DRIFT')
         cfg=load(self.b.root/'.podcast-local.json');need(cfg.get('recordingNotionWriter')=='claude-app','WRITER_CONFIG')
         snap=self.b.snapshot()
-        need(self.b.lock()['status'] in ('ABSENT','LIVE'),'DEAD_LOCK_REQUIRES_OWNER_RECOVERY')
+        # JP-107: every command runs under the shared deploy lock, so the only valid baseline is our own hold.
+        need(self.b.lock()['status']=='SELF_HELD','SHARED_DEPLOY_LOCK_NOT_SELF_HELD')
         self.b.effective(expected)
         # Capture all effective unit files too; never overwrite these on install.
         paths=self.unit_files()
@@ -670,8 +692,9 @@ class Controller:
         for n,v in snap.items():
             if n.endswith('.service') and not v.get('template'):
                 if v.get('ActiveState') in ('active','activating','deactivating','reloading') or any(int(v.get(k,'0')) for k in ('MainPID','ControlPID')):busy.append(n)
-        lock=self.b.lock();need(lock['status'] in ('ABSENT','LIVE'),'UNKNOWN_OR_DEAD_LOCK_STOP')
-        holders=self.b.holders();return {'idle':not busy and not holders and lock['status']=='ABSENT','services':busy,'holders':holders,'lock':lock}
+        # JP-107: ABSENT now means our lock disappeared -> stop; idle only while we hold it ourselves.
+        lock=self.b.lock();need(lock['status'] in ('SELF_HELD','LIVE'),'UNKNOWN_OR_DEAD_LOCK_STOP')
+        holders=self.b.holders();return {'idle':not busy and not holders and lock['status']=='SELF_HELD','services':busy,'holders':holders,'lock':lock}
     @contextlib.contextmanager
     def advisory(self):
         files=[]
@@ -980,6 +1003,10 @@ def main(argv=None, *, backend=None):
     b=backend if backend is not None else Native();c=began=None;result=None
     try:
         b.guard()
+        # JP-107: every command except the read-only status runs only while the common production lock is held
+        # by the sealed deploy-staged.mjs ancestor; refused before any directory, lock file or state is written.
+        if a.action!='status':
+            proof=b.shared_lock()[0];need(proof['status']=='HELD_BY_ANCESTOR','SHARED_DEPLOY_LOCK_NOT_HELD '+proof['status'])
         # One command at a time without creating a lock inside business data.
         b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:

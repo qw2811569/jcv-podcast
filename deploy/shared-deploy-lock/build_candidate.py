@@ -30,6 +30,7 @@ ROLES = {
     'drill.py': ('isolated synthetic drill; not deployed', 'verification-only', None),
     'test_shared_deploy_lock.py': ('isolated regressions; not deployed', 'verification-only', None),
     'build_candidate.py': ('this builder; not deployed', 'verification-only', None),
+    'test_controller_integration.py': ('JP-107 x #196 controller lock checks under the wrapper; not deployed', 'verification-only', None),
 }
 ALLOWED_WRITES = [
     {'path': '<runtime_root>/podcast/data/.production-tick.lock', 'by': 'deploy-staged.mjs',

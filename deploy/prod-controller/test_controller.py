@@ -4,7 +4,7 @@ In the repo: python3 deploy/prod-controller/test_controller.py (builds a throwaw
 In a package: python3 -m unittest -v test_controller"""
 import sys
 sys.dont_write_bytecode=True
-import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, time, unittest
+import contextlib, copy, fcntl, hashlib, importlib.util, io, json, os, pathlib, shutil, socket, subprocess, tarfile, tempfile, time, unittest
 from unittest.mock import patch
 import controller as c
 P=pathlib.Path
@@ -59,7 +59,7 @@ class Fixture(c.Native):
             self.rows[service]={'Id':service,'LoadState':'loaded','ActiveState':'inactive','SubState':'dead','UnitFileState':'static','FragmentPath':str(self.units/fragment),'DropInPaths':str(pin) if lane!='drive-receive' else '', 'MainPID':'0','ControlPID':'0','Triggers':'','NextElapseUSecRealtime':'','TimersCalendar':'','TimersMonotonic':''}
         for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
             p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.touch(mode=0o600)
-        self.events=[];self.live=[];self.lock_status='ABSENT';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[];self.controllers_live=[]
+        self.events=[];self.live=[];self.lock_status='SELF_HELD';self.shared_status='HELD_BY_ANCESTOR';self.fail_receiver=False;self.on_timer_start=None;self.cli_trace=[];self.controllers_live=[]
         self.jobs_live=[];self.clock0=time.time()
         if prior:make_prior(self)
     def guard(self):
@@ -90,6 +90,7 @@ class Fixture(c.Native):
         raise RuntimeError('UNEXPECTED_FIXTURE_SYSTEMCTL')
     def snapshot(self):return c.Native.snapshot(self)
     def lock(self):return {'status':self.lock_status}
+    def shared_lock(self):return {'status':self.shared_status},frozenset()
     def holders(self):return self.live[:]
     def controllers(self):return self.controllers_live[:]
     def jobs(self):return self.jobs_live[:]
@@ -222,7 +223,7 @@ class Scenarios(unittest.TestCase):
         starts=[i for i,e in enumerate(b.events) if e.get('systemctl',[''])[0]=='start'];receiver=[i for i,e in enumerate(b.events) if e.get('verified')=='receiver'];self.assertLess(receiver[-1],starts[0]);save_receipt('normal',b,obj,{'verify_before_resume':True,'unchanged_runtime_entries':len(obj.package())-len([x for x in obj.s['planned'] if P(x).is_relative_to(b.root)])})
     def test_02_drain_wait(self):
         b,obj=prepared('drain');b.rows['jcv-podcast@postclose.service'].update(ActiveState='active',MainPID='12345');b.live=[12345];b.lock_status='LIVE';obj.quiesce();obj.observe();self.assertEqual(obj.s['status'],'DRAINING');self.assertFalse(obj.s['install_started']);self.assertFalse(any(e.get('systemctl',[''])[0]=='start' for e in b.events))
-        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='SELF_HELD';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
         fd=(b.root/'podcast/data/drive-receive.lock').open('r+');fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         with self.assertRaises(BlockingIOError):obj.install()
         fd.close();self.assertFalse(obj.s['install_started']);obj.install();obj.verify();obj.resume();save_receipt('drain',b,obj,{'waited_without_kill':True,'real_flock_contention_blocked_install':True})
@@ -278,7 +279,7 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(b.rows['jcv-podcast@postclose.service']['ActiveState'],'active')
         self.assertEqual(cli(b,'rollback')['status'],'ROLLBACK_DRAINING')
         self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_DRAINING')
-        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='ABSENT'
+        b.rows['jcv-podcast@postclose.service'].update(ActiveState='inactive',MainPID='0');b.live=[];b.lock_status='SELF_HELD'
         self.assertEqual(cli(b,'observe')['status'],'ROLLBACK_READY')
         self.assertEqual(cli(b,'restore')['status'],'ROLLED_BACK')
         obj=controller(b);self.assertEqual(obj.s['error_history'][0]['action'],'resume')
@@ -1216,6 +1217,32 @@ class Scenarios(unittest.TestCase):
             return real_verify(expected)
         b.verify=flaky;r=self.session(b,expected=2)
         self.assertEqual((r['status'],r['steps'][-1]['step']),('ROLLED_BACK','rollback'));self.assertTrue(controller(b).s['stop_sent'])
+    def test_74_jp107_every_writing_command_needs_the_shared_deploy_lock_from_its_sealed_wrapper(self):
+        # Without the proven ancestor hold nothing is created: no command lock, no state, no backup dir content.
+        b=Fixture('jp107-no-shared-lock');b.shared_status='UNPROVEN'
+        before=sorted(str(x) for x in b.backup.parent.rglob('*')) if b.backup.parent.exists() else []
+        for action in ('preflight','session','rollback','restore','observe'):
+            rc,result=raw_cli(b,action);self.assertEqual(rc,2);self.assertEqual(result['reason'],'SHARED_DEPLOY_LOCK_NOT_HELD UNPROVEN',action)
+        after=sorted(str(x) for x in b.backup.parent.rglob('*')) if b.backup.parent.exists() else []
+        self.assertEqual(before,after);self.assertFalse((b.backup.parent/(c.ATTEMPT+'.command.lock')).exists())
+        # Under the hold, an ABSENT lock means it vanished: observation stops, a baseline is never taken.
+        b,obj=prepared('jp107-lock-vanished');obj.quiesce();b.lock_status='ABSENT'
+        with self.assertRaisesRegex(RuntimeError,'UNKNOWN_OR_DEAD_LOCK_STOP'):controller(b).observe()
+        b.lock_status='SELF_HELD';obj=controller(b);obj.observe();self.assertEqual(obj.s['status'],'DRAINED')
+    def test_75_jp107_sealed_shared_lock_tools_and_narrow_process_exclusion(self):
+        seal=c.load(c.HERE/'seal.json')
+        for name in c.SHARED_FILES:self.assertEqual(seal['artifacts']['shared-deploy-lock/'+name],c.digest(c.HERE/'shared-deploy-lock'/name))
+        self.assertEqual(c.SHARED,c.HERE/'shared-deploy-lock')
+        # Only the exact excluded pids leave the process checks; a look-alike holder elsewhere still counts.
+        d=P(tempfile.mkdtemp());script=d/'deploy-staged.mjs';script.write_text('setTimeout(()=>{},20000)\n')
+        node=shutil.which('node')
+        if not node:self.skipTest('node required')
+        proc=subprocess.Popen([node,str(script)])
+        try:
+            deadline=time.time()+5
+            while proc.pid not in c.holder_processes() and time.time()<deadline:time.sleep(0.05)
+            self.assertIn(proc.pid,c.holder_processes());self.assertNotIn(proc.pid,c.holder_processes(frozenset({proc.pid})))
+        finally:proc.kill();proc.wait()
     def receipt(self,b):
         pre=cli(b,'preflight');p=b.home/('pre-'+str(time.time_ns())+'.json');p.write_bytes(c.raw_json(pre));return p
 

@@ -50,6 +50,9 @@ def archive(commit, manifest_sha):
 def build(out):
     out = P(out); out.mkdir(parents=True)  # a package directory is never reused
     for name in SOURCES: shutil.copyfile(c.HERE/name, out/name)
+    # JP-107: the shared deploy lock tools travel sealed with the controller (same commit, listed in artifacts).
+    (out/'shared-deploy-lock').mkdir()
+    for name in c.SHARED_FILES: shutil.copyfile(c.SHARED/name, out/'shared-deploy-lock'/name)
     paths = {}
     for name, source in ARCHIVES.items():
         data, paths[name] = archive(*source); (out/name).write_bytes(data)
@@ -60,7 +63,8 @@ def build(out):
             'before': {'release': c.BASE, 'manifest_sha256': c.BASE_MANIFEST, 'config_sha256': c.BASE_CONFIG},
             'runtime_entries': c.MANIFEST_COUNTS[c.TARGET_MANIFEST], 'new_files': list(c.NEW_FILES), 'archive_entries': c.ARCHIVE_ENTRIES,
             'artifacts': {name: hashlib.sha256((out/name).read_bytes()).hexdigest() for name in
-                          ('controller.py', 'closure.py', 'runtime-external-inputs.json', 'runtime.tar.gz', 'test_controller.py', 'baseline-runtime.tar.gz')}}
+                          ('controller.py', 'closure.py', 'runtime-external-inputs.json', 'runtime.tar.gz', 'test_controller.py', 'baseline-runtime.tar.gz',
+                           *('shared-deploy-lock/'+n for n in c.SHARED_FILES))}}
     (out/'seal.json').write_text(json.dumps(seal, ensure_ascii=False, indent=2)+'\n')
     return c.digest(out/'seal.json')
 
@@ -70,4 +74,6 @@ if __name__ == '__main__':
     prefix = git('rev-parse', '--show-prefix').decode().strip()  # a real package comes from a commit; the test run may use edits
     committed = blobs('HEAD', [prefix+name for name in SOURCES])
     for name in SOURCES: c.need(committed[prefix+name] == (c.HERE/name).read_bytes(), 'UNCOMMITTED_SOURCE '+name)
+    shared = blobs('HEAD', ['deploy/shared-deploy-lock/'+name for name in c.SHARED_FILES])
+    for name in c.SHARED_FILES: c.need(shared['deploy/shared-deploy-lock/'+name] == (c.SHARED/name).read_bytes(), 'UNCOMMITTED_SOURCE shared-deploy-lock/'+name)
     print('commit', git('rev-parse', 'HEAD').decode().strip()); print('seal.json', build(sys.argv[1]))

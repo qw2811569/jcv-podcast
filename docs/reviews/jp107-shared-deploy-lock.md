@@ -1,6 +1,6 @@
 # JP-107 共同部署鎖接線與退役演練（候選，NO-GO）
 
-**只交可獨立審查的接線和隔離驗收。這不是最終封包，正式變更維持 HOLD。** #196 目前沒有已過審的 exact head（第 4 輪 `c2fd47e8` 是 0 blocker、1 major；`55255cce` 正在第 5 輪）。所以本 PR 不接 #196，也不改它的分支。最終整合、封包、演練和回退都要等 #196 過審後，綁定它的 exact head 重做。本票沒碰正式機、沒讀憑證，也沒建索引。
+**候選，NO-GO，正式變更維持 HOLD。** 獨立部分在 PR #198（base `release/p3-drive-flow-v3`）。與已過審 #196 `5e45ded1` 的整合在 `task/jp107-integration-196`，疊在 #196 上（見第 3 節）。整合 head 要另做 L3 複審，也還沒有實機驗收。#196 分支沒有修改。本票沒碰正式機、沒讀憑證，也沒建索引。
 
 依據：`/Volumes/JCV-Projects/tools/briefs/jcv-podcast-JP-107.md`、`plans/jcv-podcast-JP-107-plan.md`、`prod-requests/jcv-podcast-jp106-mutual-exclusion-deploy.md`（17:2x 核簽）、15:44／10:44 唯讀回執。
 
@@ -30,13 +30,16 @@
 
 **結論：** 共同鎖沒有排除 release、postclose、recording-preflight、biaotai-preview、mainline-deadline 在鎖外的寫入。照計畫第 1 節，只要有重疊寫入在六個 timer 照常運作時排除不了，切換就維持 HOLD。所以保留入口（r7-recover、#196）仍要靠自己的停表和排空處理這些 lane；共同鎖只負責入口之間互斥，以及與持鎖 lane 互斥。
 
-## 3. #196 整合契約（這次沒做，等 #196 過審後一起做）
+## 3. #196 整合（整合分支 `task/jp107-integration-196`，疊在已過審的 #196 `5e45ded1` 上）
 
-1. 控制器要當成 registry 裡的保留入口，經 `deploy-staged.mjs` 啟動，第一筆狀態寫入前呼叫 `lockcheck.held_by_ancestor`。
-2. `observation()` 目前用 `lock['status']=='ABSENT'` 判定 idle，必須改成接受 `HELD_BY_ANCESTOR`，也就是本次操作自己持有的鎖。其他持有者仍判定忙碌，殘鎖仍停止。
-3. `holder_processes()` 的 pattern 本來就涵蓋 `deploy-staged.mjs`，會把自己的祖先鏈算成持有程序，要排除自己的祖先鏈。
-4. 原地保留、沒有封入的舊入口會被 peer／封包門拒絕。銜接要靠 registry 的身分（SHA／mode／uid）和 `fence.py verify` 收據，不能放寬未知入口的拒絕。
-5. 正式機的 r7-recover 原件拿不到（root 600），演練用的是合成模型。原件如果同樣要求 `ABSENT`，在 wrapper 底下會拒絕（fail closed，安全但不能用）。所以照計畫另立「受審的恢復入口」，原目錄不動。
+#196 第 6 輪 `5e45ded1` 是 0 blocker、0 major。整合分支以它為父提交，先 cherry-pick 本票的獨立部分，再修改控制器。這些修改屬於新 head，**要另做 L3 複審**，#196 的過審結論不能直接套用。#196 的分支本身沒有修改。
+
+1. **共同鎖閘門。** `main()` 除了唯讀的 `status`，其他命令在 `guard()` 之後、建立目錄／command lock／state 之前，都要求 `shared_lock()` 回 `HELD_BY_ANCESTOR`；否則回 `SHARED_DEPLOY_LOCK_NOT_HELD`，什麼都不寫（`test_74`）。
+2. **自持鎖。** `Native.lock()` 在鎖的 PID 與 inode 都等於 lockcheck 證明的祖先持有者時，回 `SELF_HELD`。`observation()` 只在 `SELF_HELD` 時判定 idle；`ABSENT` 代表鎖不見了，直接停止。`baseline()` 只接受 `SELF_HELD`。
+3. **程序排除只限已證明的鏈。** `holder_processes()`、`controller_processes()` 只排除從父程序到持有者這一段（wrapper 與 reaper）。reaper 的 argv 會出現 `controller.py`，所以也必須排除。其他名字相近的 lane 或 controller.py 程序照算（`test_75`、`test_controller_integration.py`）。
+4. **封包。** `build_package.py` 把 `deploy-staged.mjs`、`reaper.py`、`lockcheck.py`、`fence.py` 封進 `controller/shared-deploy-lock/`，並列進 seal 的 `artifacts`；控制器在套件內從 `HERE/shared-deploy-lock` 載入它們。
+5. **沒做：銜接原地留下的舊入口。** #196 的 peer／封包門遇到 deploy-backups 裡沒封入的舊入口仍會拒絕（fail closed）。這道拒絕沒有放寬，所以舊入口原地留存時，v9 仍會被這道門擋下。要銜接得靠 registry 身分加 fence 收據另外設計，還要 owner 決定。
+6. **正式機 r7-recover 原件拿不到。** 原件如果同樣要求 `ABSENT`，在 wrapper 底下會拒絕。照計畫另立受審的恢復入口，原目錄不動。
 
 ## 4. 隔離演練
 
@@ -71,7 +74,7 @@
 
 - **root 啟動沒有管制。** 目錄權限擋不住 root。chenkuichen 在正式機能用 sudo，照計畫「有權限角色仍可沿未受控路徑啟動 → 維持未退役」，所以**沒有任何入口可以宣稱已退役**。`requires_root` 的入口（codex43、codex76）不封；恢復相依（prod-data-recovery、原 r7）也不封，各自標成未退役。root 層管制（例如 mount 或 sudoers）要 owner 另外決定。
 - 入口全集、有效 BASE mode／指紋、正式 registry、SAT 原件與三項相依的完整清單都還沒有。
-- #196 整合未做。真實 systemd timer 觸發與 LAST／NEXT 推進只用單元檔 SHA 合成核對，沒有在真 systemd 跑過。
+- 整合 head 還沒複審。JP-105 的 Linux 全 session 模擬（`DEPLOYED_VERIFIED`／`ROLLED_BACK`）沒在真 wrapper 底下重跑，只由 fixture 的 75 項與 Native 層整合測試涵蓋。真實 systemd timer 觸發與 LAST／NEXT 推進只用單元檔 SHA 合成核對，沒有在真 systemd 跑過。
 - 在途掃描讀不到其他帳號的 cwd／fd，只能看 argv，收據會記 `inflight_partial_visibility`。
 - 不是 #197 fixture 工具，也不沿用它的搬移模型。
 - **剩餘風險（已知、未消除）：**

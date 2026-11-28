@@ -29,6 +29,7 @@ const requiredFast = [
   'python3 podcast/tools/runtime-manifest.test.py',
   'python3 deploy/prod-controller/test_controller.py',
   'python3 -B deploy/shared-deploy-lock/test_shared_deploy_lock.py',
+  'python3 -B deploy/shared-deploy-lock/test_controller_integration.py',
   'python3 podcast/tools/postrecord-drive.test.py',
   'podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs',
   'python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py',
