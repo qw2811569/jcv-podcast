@@ -161,7 +161,7 @@ def _uid(base):
     raise ValueError('no Uid')
 
 
-def inflight(entry):
+def inflight(entry, exclude=frozenset()):
     """Processes using an entry: argv naming it, cwd or an open fd inside it.
     Returns (hits, uncovered).  A process that could reach the directory
     (root, the directory owner, or anyone if the registered mode grants
@@ -170,12 +170,23 @@ def inflight(entry):
     dir_path = entry['dir']
     prefix = dir_path.rstrip('/') + '/'
     wide = bool(int(entry['dir_mode'], 8) & 0o011)
-    me = os.getpid()
+    # This process and its verified chain up to the lock-holding wrapper of this very operation (exclude) are the
+    # operation itself, not in-flight users (the wrapper's own /proc polling would look like fd churn).  Ancestors
+    # above the holder (shells, sshd) are scanned like everyone else.
+    me = {os.getpid(), *exclude}
     hits, uncovered = [], []
     for name in os.listdir('/proc'):
-        if not name.isdecimal() or int(name) == me:
+        if not name.isdecimal() or int(name) in me:
             continue
         base = f'/proc/{name}'
+        try:
+            stat_text = Path(base, 'stat').read_text()
+            if stat_text[stat_text.rindex(')') + 2:].split()[0] in ('Z', 'X'):
+                continue  # exited, not yet reaped: holds no cwd and no fds any more
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        except (OSError, ValueError):
+            pass
         try:
             uid = _uid(base)
         except (FileNotFoundError, ProcessLookupError):
@@ -439,11 +450,13 @@ def cmd_apply(reg, args):
     # 2) then let in-flight work end.  A timeout keeps every fence.  Work that
     # still needs a new path lookup inside a fenced directory gets EACCES.
     fenced = [e for e in entries if fenceable(e)]
+    up = lockcheck.ancestors()
+    own_chain = frozenset(up[:up.index(held['holder_pid']) + 1])
     deadline = time.monotonic() + args.drain_timeout_s
     while True:
         busy, uncovered = {}, {}
         for e in fenced:
-            hits, unseen = inflight(e)
+            hits, unseen = inflight(e, own_chain)
             if hits:
                 busy[e['id']] = hits
             if unseen:
