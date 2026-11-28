@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
 """JP-106 offline acceptance for the legacy deploy-entry exclusion design. Isolated temp fixtures only:
-no production path, no credential, no timer, no network. Run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py"""
+no production path, no credential, no timer, no network. Run: python3 deploy/legacy-exclusion/test_legacy_exclusion.py
+
+Each fixture runs a COPY of exclusion_model.py placed inside the fixture (pkg/entry.py), both in-process (imported from
+that copy) and as subprocess jobs, because the model binds the caller's identity to the file actually executing."""
 import sys
 sys.dont_write_bytecode = True
-import json, os, pathlib, shutil, stat, subprocess, tempfile, time, unittest
+import ast, fcntl, importlib.util, json, os, pathlib, shutil, stat, subprocess, tempfile, time, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import exclusion_model as m
+import exclusion_model as m  # repo copy: classifier and static checks only (no fixture identity)
 
 P = pathlib.Path
-MODEL = str(HERE / 'exclusion_model.py')
+MODEL = HERE / 'exclusion_model.py'
+FDINFO = os.path.isdir('/proc/self/fdinfo')
+_n = [0]
+
+
+def load_copy(path):
+    _n[0] += 1
+    spec = importlib.util.spec_from_file_location('jp106_entry_%d' % _n[0], path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 class Fixture(unittest.TestCase):
@@ -21,46 +34,70 @@ class Fixture(unittest.TestCase):
         self.backups.mkdir()
         self.log = self.tmp / 'events.jsonl'
         self.log.touch()
+        self.trust = self.tmp / m.TRUST_DIR
+        self.trust.mkdir()
+        os.chmod(self.trust, 0o755)
+        self.entry = self.install_entry(self.tmp / 'pkg' / 'entry.py')
+        self.m = load_copy(self.entry)
+        self.entry_sha = self.m.Box(self.tmp).sha256(self.entry)
         self.registry_path = self.tmp / 'registry.json'
-        self.attestation = self.tmp / 'attestation.json'
-        self.controller = self.tmp / 'controller.py'
-        self.controller.write_text('# fixture controller identity\n')
-        self.controller_sha = m.sha256(self.controller)
         self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'B': 'RETAINED_GLOBAL_LOCK'})
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def set_registry(self, entries, attest=True):
+    def install_entry(self, path, raw=None):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw if raw is not None else MODEL.read_bytes())
+        os.chmod(path, 0o755)
+        return path
+
+    def attest(self, name, body):
+        f = self.trust / name
+        f.write_text(json.dumps(body))
+        os.chmod(f, 0o644)
+        return f
+
+    def rows(self, entries):
         rows = {k: dict(v) if isinstance(v, dict) else {'class': v} for k, v in entries.items()}
         for row in rows.values():
             if row['class'] == 'RETAINED_GLOBAL_LOCK':
-                row.setdefault('controller_sha256', self.controller_sha)
-        self.registry = {'attestation': str(self.attestation), 'entries': rows}
+                row.setdefault('controller_sha256', self.entry_sha)
+                row.setdefault('entry_path', str(self.entry))
+        return rows
+
+    def attest_registry(self, rows, closed=True):
+        d = m.digest(rows)
+        return self.attest('registry-%s.json' % d, {'entry_set_closed': closed, 'registry_sha256': d})
+
+    def set_registry(self, entries, attest=True):
+        rows = self.rows(entries)
+        self.registry = {'entries': rows}
         if attest:
-            self.attestation.write_text(json.dumps({'entry_set_closed': True,
-                                                    'registry_sha256': m.registry_digest(rows)}))
+            self.attest_registry(rows)
         self.registry_path.write_text(json.dumps(self.registry))
 
     def glock(self, owner, **kw):
-        return m.GlobalDeployLock(self.backups, self.registry, owner, self.controller, **kw)
+        return self.m.GlobalDeployLock(self.backups, self.registry, owner, **kw)
 
     def fence(self, evidence):
-        return m.Fence(self.backups, self.registry, 'retire-op', self.controller, evidence)
+        return self.m.Fence(self.backups, self.registry, 'retire-op', evidence)
 
     def provision_lock(self):
         lock = self.backups / m.LOCK_NAME
         lock.touch(mode=0o644)
         return lock
 
-    def spawn(self, name, *extra):
-        return subprocess.Popen([sys.executable, MODEL, 'job', '--backups', str(self.backups), '--registry',
-                                 str(self.registry_path), '--name', name, '--log', str(self.log),
-                                 '--controller', str(self.controller), *extra],
+    def job_args(self, name, *extra, entry=None, log=None):
+        return [sys.executable, str(entry or self.entry), 'job', '--backups', str(self.backups), '--registry',
+                str(self.registry_path), '--name', name, '--log', str(log or self.log), *extra]
+
+    def spawn(self, name, *extra, entry=None):
+        return subprocess.Popen(self.job_args(name, *extra, entry=entry),
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
-    def run_job(self, name, *extra):
-        p = self.spawn(name, *extra)
+    def run_job(self, name, *extra, entry=None):
+        p = self.spawn(name, *extra, entry=entry)
         out, err = p.communicate(timeout=30)
         return p.returncode, (json.loads(out) if out.strip() else {'stderr': err})
 
@@ -84,6 +121,9 @@ class Fixture(unittest.TestCase):
 
     def files_written_by(self, name):
         return (self.backups / name).exists()
+
+    def op_status(self):
+        return json.loads((self.backups / m.OPERATION).read_text())['status']
 
 
 class LegacyPerAttemptLocks(Fixture):
@@ -109,9 +149,8 @@ class LegacyPerAttemptLocks(Fixture):
         self.assertEqual(code, 0, out)
         s = self.intervals()
         self.assertLess(s['B']['first_write'], s['A']['last_write'])
-        # The classifier therefore never clears a retained entry whose lock is not the verified global lock.
-        v = m.classify({'entry_set_closed_source': 'fixture', 'entries': {
-            'B': {'decision': 'retain', 'readable': True, 'lock_contract': 'command.lock', 'operator_authority': 'known'}}})
+        entries = {'B': {'decision': 'retain', 'readable': True, 'lock_contract': 'command.lock', 'operator_authority': 'known'}}
+        v = m.classify({'entries': entries}, {'entry_set_closed': True, 'inventory_sha256': m.digest(entries)})
         self.assertEqual(v['verdict'], 'NO-GO')
         self.assertIn('NOT_UNDER_GLOBAL_LOCK lock=command.lock', v['blockers']['B'])
 
@@ -140,11 +179,10 @@ class GlobalLock(Fixture):
         self.wait_ready(ready, a)
         refusals = 0
         while a.poll() is None:
-            with self.assertRaises(m.Refused) as cm:
+            with self.assertRaises(self.m.Refused) as cm:
                 with self.glock('B'):
-                    # Only allowed once A has made its last write (A may still be exiting after release).
                     self.assertIn('last_write', self.intervals().get('A', {}), 'acquired before A last write')
-                    raise m.Refused('LOCK_BUSY')
+                    raise self.m.Refused('LOCK_BUSY')
             self.assertEqual(cm.exception.args[0], 'LOCK_BUSY')
             refusals += 1
             time.sleep(0.05)
@@ -191,8 +229,6 @@ class GlobalLock(Fixture):
         self.assertFalse(self.files_written_by('A'))
 
     def test_07_interrupted_holder_blocks_next_until_reviewed(self):
-        """Kernel releases flock when the holder dies; the next job must still refuse because the previous operation
-        never reached a terminal state."""
         self.provision_lock()
         ready = self.tmp / 'a.ready'
         a = self.spawn('A', '--hold', '0.2', '--ready', str(ready), '--crash', 'installing')
@@ -201,8 +237,7 @@ class GlobalLock(Fixture):
         code, out = self.run_job('B')
         self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE operation STARTED'))
         self.assertFalse(self.files_written_by('B'))
-        # Owner review (not this job) records the outcome of the host operation; A's own state still blocks.
-        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')
+        (self.backups / m.OPERATION).write_text('{"status":"ROLLED_BACK"}')  # owner review
         self.assertEqual(self.run_job('B')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE A INSTALLING')
         (self.backups / 'A' / 'state.json').write_text('{"status":"ROLLED_BACK"}')
         self.assertEqual(self.run_job('B')[0], 0)
@@ -220,29 +255,25 @@ class GlobalLock(Fixture):
         self.assertEqual(self.run_job('B')[1]['reason'], 'STATE_UNREADABLE A')
 
     def test_09_lock_file_replaced_while_held_stops_before_next_write(self):
-        """Fault injection (accidental cleanup, not an exploit): if the lock path is unlinked and recreated, a second
-        job could lock the new inode. The holder detects it at its next write and stops; hence 'never clear the lock'."""
+        """Fault injection (accidental cleanup, not an exploit): the holder detects a replaced lock at its next write."""
         lock = self.provision_lock()
         with self.glock('A') as held:
             held.begin()
-            m.guarded_mkdir(held, self.backups / 'A')
-            m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"INSTALLING"}')
+            self.m.guarded_mkdir(held, self.backups / 'A')
+            self.m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"INSTALLING"}')
             lock.unlink()
             lock.touch()
-            # The flock itself no longer excludes: the new inode is free (split brain the contract forbids).
             fd = os.open(lock, os.O_RDONLY)
             try:
-                import fcntl
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # the new inode is free: split brain the contract forbids
             finally:
                 os.close(fd)
-            # Second line of defence: B still refuses because A's operation record is in flight.
-            with self.assertRaises(m.Refused) as cm:
+            with self.assertRaises(self.m.Refused) as cm:
                 with self.glock('B'):
                     self.fail('B acquired during A')
             self.assertEqual(cm.exception.args[0], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
-            with self.assertRaises(m.Refused) as cm:
-                m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"DONE"}')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.guarded_write(held, self.backups / 'A' / 'state.json', b'{"status":"DONE"}')
             self.assertEqual(cm.exception.args[0], 'LOCK_REPLACED ' + m.LOCK_NAME)
         self.assertEqual(json.loads((self.backups / 'A' / 'state.json').read_text())['status'], 'INSTALLING')
 
@@ -253,7 +284,6 @@ class GlobalLock(Fixture):
         code, out = self.run_job('A')
         self.assertEqual(out['reason'], 'RETIRED_ENTRY_PRESENT old-v3')
         self.assertFalse(self.files_written_by('A'))
-        # Retired directory gone, its lock kept in place and registered: allowed, and never opened by the job.
         (self.backups / 'old-v3').rmdir()
         self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'old-v3': 'RETIRED', 'old-v3.command.lock': 'KEPT_ARTIFACT'})
         kept = self.backups / 'old-v3.command.lock'
@@ -267,15 +297,22 @@ class GlobalLock(Fixture):
     def test_11_refuses_non_fixture_paths(self):
         outside = P(tempfile.mkdtemp(prefix='jp106-nofixture-'))
         try:
-            with self.assertRaises(m.Refused) as cm:
-                m.GlobalDeployLock(outside, self.registry, 'A')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.GlobalDeployLock(outside, self.registry, 'A')
             self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
         finally:
             shutil.rmtree(outside)
 
 
 class RetirementBase(Fixture):
-    def make_entry(self):
+    def setUp(self):
+        super().setUp()
+        self.staging = self.tmp / 'deploy-staging'
+        self.staging.mkdir()
+        self.restore = self.tmp / 'restore'
+        self.restore.mkdir()
+
+    def make_entry(self, copy_roots=None, attest=True):
         src = self.backups / 'old-v3'
         (src / 'controller').mkdir(parents=True)
         (src / 'controller' / 'controller.py').write_text('print("legacy")\n')
@@ -284,17 +321,25 @@ class RetirementBase(Fixture):
         (src / 'restore.tar.gz').write_bytes(b'\x1f\x8b fixture')
         (src / 'seal-link').symlink_to('state.json')
         os.chmod(src, 0o700)
-        record = {'original': str(src), 'manifest': m.manifest(src), 'container_uid': os.getuid(),
+        box = self.m.Box(src)
+        record = {'original': str(src), 'manifest': self.m.manifest(box, src), 'container_uid': os.getuid(),
                   'controller_paths': ['controller/controller.py'],
-                  'controllers': [m.sha256(src / 'controller' / 'controller.py')]}
+                  'controllers': [box.sha256(src / 'controller' / 'controller.py')],
+                  'copy_roots': [str(x) for x in (copy_roots if copy_roots is not None else [self.staging])]}
+        if attest:
+            self.attest_record(record)
         return src, record
+
+    def attest_record(self, record, complete=True):
+        d = m.digest(record)
+        return self.attest('retirement-%s.json' % d, {'record_sha256': d, 'copy_inventory_complete': complete})
 
     def retire(self, src):
         retired = self.tmp / 'retired'
         retired.mkdir(exist_ok=True)
         os.chmod(retired, 0o700)
         dst = retired / src.name
-        os.rename(src, dst)  # same filesystem: preserves inode, mode, owner, mtime
+        os.rename(src, dst)
         return dst
 
 
@@ -302,45 +347,39 @@ class Retirement(RetirementBase):
     def test_12_preserved_and_restorable(self):
         src, record = self.make_entry()
         dst = self.retire(src)
-        restore = self.tmp / 'restore'
-        restore.mkdir()
-        (self.tmp / 'deploy-staging').mkdir()
-        ok, findings = m.verify_retirement(record, dst, copy_roots=[self.tmp / 'deploy-staging'], restore_dir=restore)
+        ok, findings = self.m.verify_retirement(record, dst, restore_dir=self.restore)
         self.assertTrue(ok, findings)
 
     def test_13_sha_mode_or_missing_file_is_reported(self):
-        src, record = self.make_entry()
+        src, record = self.make_entry(copy_roots=[], attest=False)
         dst = self.retire(src)
         (dst / 'state.json').write_text('{"status":"ROLLED_BACK"}')
         os.chmod(dst / 'restore.tar.gz', 0o666)
         (dst / 'seal-link').unlink()
-        ok, findings = m.verify_retirement(record, dst)
+        ok, findings = self.m.verify_retirement(record, dst)
         self.assertFalse(ok)
-        self.assertIn('ARCHIVE_MISMATCH state.json sha256', findings)
-        self.assertIn('ARCHIVE_MISMATCH restore.tar.gz mode', findings)
-        self.assertIn('ARCHIVE_MISSING seal-link', findings)
-        self.assertIn('COPY_INVENTORY_MISSING', findings)
-        self.assertIn('RESTORE_NOT_VERIFIED', findings)
+        for f in ('ARCHIVE_MISMATCH state.json sha256', 'ARCHIVE_MISMATCH restore.tar.gz mode', 'ARCHIVE_MISSING seal-link',
+                  'COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED', 'RETIREMENT_NOT_ATTESTED'):
+            self.assertIn(f, findings)
 
     def test_14_original_or_executable_copy_still_runnable(self):
         src, record = self.make_entry()
-        staging = self.tmp / 'deploy-staging' / 'old-v3'
-        (staging / 'controller').mkdir(parents=True)
-        shutil.copy2(src / 'controller' / 'controller.py', staging / 'controller' / 'controller.py')
-        os.chmod(staging / 'controller' / 'controller.py', 0o644)  # no execute bit: `python3 controller.py` still runs it
+        staged = self.staging / 'old-v3' / 'controller'
+        staged.mkdir(parents=True)
+        shutil.copy2(src / 'controller' / 'controller.py', staged / 'controller.py')
+        os.chmod(staged / 'controller.py', 0o644)  # no execute bit: `python3 controller.py` still runs it
         archive = self.tmp / 'retired' / 'old-v3'
-        shutil.copytree(src, archive, symlinks=True)  # copy without removing the original = not retired
-        os.chmod(archive.parent, 0o755)  # container traversable by the operator
-        ok, findings = m.verify_retirement(record, archive, copy_roots=[self.tmp / 'deploy-staging'])
+        shutil.copytree(src, archive, symlinks=True)
+        os.chmod(archive.parent, 0o755)
+        ok, findings = self.m.verify_retirement(record, archive)
         self.assertFalse(ok)
         self.assertIn('ORIGINAL_STILL_PRESENT ' + str(src), findings)
-        self.assertIn('KNOWN_COPY_REMAINS ' + str(staging / 'controller' / 'controller.py'), findings)
+        self.assertIn('KNOWN_COPY_REMAINS ' + str(staged / 'controller.py'), findings)
         self.assertIn('CONTAINER_ACCESSIBLE mode=755 uid=%d' % os.getuid(), findings)
 
 
 def jp105_inventory():
-    """09:14 READ_ONLY receipt (done-jcv-podcast-jp105-legacy-attempt-inventory.md) as evidence rows. Nothing is
-    decided yet, so every entry is unclassified; schedule_refs 0 / process_snapshot 0 are carried as non-evidence."""
+    """09:14 READ_ONLY receipt as evidence rows; nothing decided; schedule_refs / process_snapshot are non-evidence."""
     base = {'schedule_refs': 0, 'process_snapshot': 0}
     rows = {
         'preflight-narrow-20261112-2ce3ba0c-v3': {'readable': True, 'lock_contract': 'command.lock', 'status': 'DRAINED', 'file_owner': 'chenkuichen'},
@@ -356,7 +395,7 @@ def jp105_inventory():
     }
     for n in ('45', '46', '48', '49', '60', '68', '68r4', '68r5', '69'):
         rows['codex' + n] = {'readable': False, 'note': 'rollback.py root 700'}
-    return {'entry_set_closed_source': None, 'entries': {k: {**base, **v} for k, v in rows.items()}}
+    return {'entries': {k: {**base, **v} for k, v in rows.items()}}
 
 
 class Classifier(unittest.TestCase):
@@ -372,8 +411,8 @@ class Classifier(unittest.TestCase):
         row = {'decision': 'retire', 'readable': True, 'schedule_refs': 0, 'process_snapshot': 0,
                'file_owner': 'chenkuichen', 'status': 'DRAINED'}
         self.assertEqual(m.classify_entry(row), ['DEPENDENCY_UNKNOWN', 'START_CONTROL_UNPROVEN', 'IN_FLIGHT_UNPROVEN',
-                                                 'RETIREMENT_NOT_VERIFIED',
-                                                 'EXECUTABLE_PATH_NOT_EXCLUDED', 'OPERATOR_AUTHORITY_NOT_REVOKED'])
+                                                 'RETIREMENT_NOT_VERIFIED', 'EXECUTABLE_PATH_NOT_EXCLUDED',
+                                                 'OPERATOR_AUTHORITY_NOT_REVOKED'])
         keep = {'decision': 'retain', 'readable': True, 'lock_contract': 'command.lock', 'status': 'DRAINED'}
         self.assertEqual(m.classify_entry(keep), ['NOT_UNDER_GLOBAL_LOCK lock=command.lock',
                                                   'OPERATOR_AUTHORITY_UNKNOWN', 'NON_TERMINAL_STATE DRAINED'])
@@ -385,18 +424,18 @@ class Classifier(unittest.TestCase):
         self.assertEqual(m.classify_entry(row), ['CURRENT_SERVICE_DEPENDS'])
 
     def test_18_fully_evidenced_set_is_only_a_candidate(self):
-        inv = {'entry_set_closed_source': 'owner-attested receipt (fixture)', 'entries': {
+        entries = {
             'old': {'decision': 'retire', 'readable': True, 'current_service_dependency': False,
                     'start_control': True, 'in_flight_exited': True,
                     'retirement_verified': True, 'executable_paths_remaining': False, 'operator_authority': 'revoked'},
             'new': {'decision': 'retain', 'readable': True, 'global_lock_verified': True,
-                    'operator_authority': 'known', 'status': 'DEPLOYED_VERIFIED'}}}
-        v = m.classify(inv)
-        self.assertEqual(v, {'verdict': 'GO-CANDIDATE', 'retained': ['new'], 'blockers': {}})
+                    'operator_authority': 'known', 'status': 'DEPLOYED_VERIFIED'}}
+        att = {'entry_set_closed': True, 'inventory_sha256': m.digest(entries)}
+        self.assertEqual(m.classify({'entries': entries}, att),
+                         {'verdict': 'GO-CANDIDATE', 'retained': ['new'], 'blockers': {}})
 
 
 class R1Boundary(Fixture):
-    """Review r1 item 1: every path of the model is fixture-bounded, checked before any I/O."""
     def test_19_job_registry_ready_log_outside_fixture_refused_without_io(self):
         self.provision_lock()
         outside = P(tempfile.mkdtemp(prefix='jp106-nofixture-')).resolve()
@@ -412,17 +451,17 @@ class R1Boundary(Fixture):
                             '--name': 'A', '--log': str(self.log)}
                     args.update({override[0]: override[1]})
                     flat = [x for kv in args.items() for x in kv]
-                    p = subprocess.run([sys.executable, MODEL, 'job', *flat], capture_output=True, text=True, timeout=30)
+                    p = subprocess.run([sys.executable, str(self.entry), 'job', *flat], capture_output=True, text=True, timeout=30)
                     self.assertEqual(p.returncode, 3, p.stderr)
                     self.assertTrue(json.loads(p.stdout)['reason'].startswith('NOT_A_FIXTURE'))
                     self.assertFalse(self.files_written_by('A'))
                     self.assertFalse((self.backups / m.OPERATION).exists())
                     self.assertEqual(sorted(x.name for x in outside.iterdir()), ['registry.json'])
-            for fn in (lambda: m.load_registry(outside / 'registry.json'), lambda: m.manifest(outside),
-                       lambda: m.sha256(outside / 'registry.json'), lambda: m.legacy_attempt_lock(outside, 'x'),
-                       lambda: m.verify_retirement({'original': str(outside / 'o'), 'manifest': {}, 'container_uid': 0},
-                                                   self.tmp)):
-                with self.assertRaises(m.Refused) as cm:
+            for fn in (lambda: self.m.Box(outside), lambda: self.m.legacy_attempt_lock(outside, 'x'),
+                       lambda: self.m.Box(self.tmp).read(outside / 'registry.json'),
+                       lambda: self.m.manifest(self.m.Box(self.tmp), outside),
+                       lambda: self.m.verify_retirement({'original': str(outside / 'o'), 'manifest': {}}, outside)):
+                with self.assertRaises(self.m.Refused) as cm:
                     fn()
                 self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
             self.assertEqual(sorted(x.name for x in outside.iterdir()), ['registry.json'])
@@ -431,27 +470,23 @@ class R1Boundary(Fixture):
 
 
 class R1Caller(Fixture):
-    """Review r1 item 2: only a registered retained entry of a closed entry set may take the lock."""
-    def test_20_unregistered_caller_or_open_entry_set_refused_before_lock(self):
+    def test_20_unregistered_caller_or_unattested_set_refused_before_lock(self):
         self.provision_lock()
-        code, out = self.run_job('Z')
-        self.assertEqual(out['reason'], 'CALLER_NOT_RETAINED Z')
+        self.assertEqual(self.run_job('Z')[1]['reason'], 'CALLER_NOT_RETAINED Z')
         self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'old': 'KEPT_ARTIFACT', 'leg': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': None}})
         for name in ('old', 'leg'):
             self.assertEqual(self.run_job(name)[1]['reason'], 'CALLER_NOT_RETAINED ' + name)
-        self.attestation.unlink()
-        self.assertEqual(self.run_job('A')[1]['reason'], 'ATTESTATION_UNREADABLE')
-        self.registry_path.write_text(json.dumps({'entries': self.registry['entries']}))
-        self.assertEqual(self.run_job('A')[1]['reason'], 'ENTRY_SET_NOT_CLOSED')
+        for f in self.trust.iterdir():
+            f.unlink()
+        self.assertEqual(self.run_job('A')[1]['reason'], 'ENTRY_SET_NOT_ATTESTED')
         self.registry_path.write_text('{"attestation": "x"}')
         self.assertEqual(self.run_job('A')[1]['reason'], 'REGISTRY_INVALID')
         for name in ('A', 'Z', 'old', 'leg'):
             self.assertFalse(self.files_written_by(name))
         self.assertFalse((self.backups / m.OPERATION).exists())
-        # The lock was never taken by any refused caller.
         self.set_registry({'A': 'RETAINED_GLOBAL_LOCK'})
         with self.glock('A'):
-            pass
+            pass  # the lock was never taken by any refused caller
 
     def test_21_legacy_entry_present_blocks_plain_holder(self):
         self.provision_lock()
@@ -459,25 +494,22 @@ class R1Caller(Fixture):
                            'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'old-v3.command.lock'}})
         (self.backups / 'old-v3').mkdir()
         (self.backups / 'old-v3.command.lock').touch()
-        code, out = self.run_job('A')
-        self.assertEqual(out['reason'], 'LEGACY_ENTRY_PRESENT old-v3')
+        self.assertEqual(self.run_job('A')[1]['reason'], 'LEGACY_ENTRY_PRESENT old-v3')
         self.assertFalse(self.files_written_by('A'))
 
 
 class R1HeldAndRecorded(Fixture):
-    """Review r1 item 3: the lock is really held at every write, and the operation is recorded before any work write."""
     def test_22_lost_lock_stops_before_write(self):
         self.provision_lock()
-        import fcntl
         with self.glock('A') as held:
             held.begin()
             fcntl.flock(held.fd, fcntl.LOCK_UN)  # fault injection: the holder lost its lock
-            with self.assertRaises(m.Refused) as cm:
-                m.guarded_mkdir(held, self.backups / 'A')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.guarded_mkdir(held, self.backups / 'A')
             self.assertEqual(cm.exception.args[0], 'LOCK_NOT_HELD free ' + m.LOCK_NAME)
             held.close()
-            with self.assertRaises(m.Refused) as cm:
-                m.guarded_write(held, self.backups / 'A.x', b'x')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.guarded_write(held, self.backups / 'A.x', b'x')
             self.assertEqual(cm.exception.args[0], 'LOCK_NOT_HELD closed ' + m.LOCK_NAME)
         self.assertFalse(self.files_written_by('A'))
         self.assertFalse((self.backups / 'A.x').exists())
@@ -485,21 +517,23 @@ class R1HeldAndRecorded(Fixture):
     def test_23_work_write_before_operation_record_refused(self):
         self.provision_lock()
         with self.glock('A') as held:
-            for fn in (lambda: m.guarded_mkdir(held, self.backups / 'A'),
-                       lambda: m.guarded_write(held, self.backups / 'A.x', b'x')):
-                with self.assertRaises(m.Refused) as cm:
+            for fn in (lambda: self.m.guarded_mkdir(held, self.backups / 'A'),
+                       lambda: self.m.guarded_write(held, self.backups / 'A.x', b'x'),
+                       lambda: self.m.guarded_aux(held, self.tmp / 'r', b'x')):
+                with self.assertRaises(self.m.Refused) as cm:
                     fn()
-                self.assertEqual(cm.exception.args[0], 'OPERATION_NOT_RECORDED')
+                self.assertEqual(cm.exception.args[0], 'OPERATION_NOT_ACTIVE IDLE')
         self.assertEqual(sorted(x.name for x in self.backups.iterdir()), [m.LOCK_NAME])
+        self.assertFalse((self.tmp / 'r').exists())
 
     def test_24_crash_after_record_before_entry_state_blocks_next(self):
         self.provision_lock()
         a = self.spawn('A', '--crash', 'started')
         a.communicate(timeout=30)
         self.assertEqual(a.returncode, -9)
-        self.assertFalse(self.files_written_by('A'), 'crash point is before the entry directory')
-        code, out = self.run_job('B')
-        self.assertEqual((code, out['reason']), (3, 'PRIOR_OPERATION_INCOMPLETE operation STARTED'))
+        self.assertFalse(self.files_written_by('A'))
+        self.assertEqual(self.run_job('B'), (3, {'status': 'REFUSED', 'job': 'B',
+                                                 'reason': 'PRIOR_OPERATION_INCOMPLETE operation STARTED'}))
         self.assertFalse(self.files_written_by('B'))
 
     def test_25_entry_directory_without_state_is_started_not_new(self):
@@ -510,34 +544,41 @@ class R1HeldAndRecorded(Fixture):
 
 
 class R1RetirementEvidence(RetirementBase):
-    """Review r1 item 4: missing copy inventory or restore evidence stays unverified."""
     def test_26_missing_evidence_is_never_a_pass(self):
-        src, record = self.make_entry()
+        src, record = self.make_entry(copy_roots=[], attest=False)
         dst = self.retire(src)
-        ok, findings = m.verify_retirement(record, dst)
+        ok, findings = self.m.verify_retirement(record, dst)
         self.assertFalse(ok)
-        self.assertEqual(sorted(findings), ['COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED'])
-        ok, findings = m.verify_retirement({**record, 'controllers': []}, dst, copy_roots=[self.tmp / 'nope'])
-        self.assertFalse(ok)
-        self.assertIn('CONTROLLER_IDENTITY_MISSING', findings)
-        self.assertIn('COPY_ROOT_UNREADABLE ' + str(self.tmp / 'nope'), findings)
+        self.assertEqual(sorted(findings), ['COPY_INVENTORY_MISSING', 'RESTORE_NOT_VERIFIED', 'RETIREMENT_NOT_ATTESTED'])
+        bad = {**record, 'controllers': [], 'copy_roots': [str(self.tmp / 'nope')]}
+        self.attest_record(bad)
+        ok, findings = self.m.verify_retirement(bad, dst, restore_dir=self.restore)
+        self.assertEqual(findings, ['CONTROLLER_IDENTITY_MISSING', 'COPY_ROOT_UNREADABLE ' + str(self.tmp / 'nope')])
 
 
-class R1Fence(RetirementBase):
-    """Review r1 item 5: archive, switch-over and rollback run inside one fence that stops new starts (global and every
-    known legacy lock) and requires in-flight work to have exited."""
-    def fence_registry(self, lock='old-v3.command.lock'):
-        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', 'A': 'RETAINED_GLOBAL_LOCK',
-                           'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': lock}})
-
-    def test_27_running_legacy_holder_makes_fence_refuse_before_move(self):
+class FenceBase(RetirementBase):
+    def setUp(self):
+        super().setUp()
+        box = self.tmp / 'retired-box'
+        box.mkdir()
+        os.chmod(box, 0o700)
         self.provision_lock()
+
+    def fence_registry(self, lock='old-v3.command.lock', extra=None):
+        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', 'A': 'RETAINED_GLOBAL_LOCK',
+                           'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': lock}, **(extra or {})})
+        if lock:
+            (self.backups / lock).touch()
+
+
+class R1Fence(FenceBase):
+    def test_27_running_legacy_holder_makes_fence_refuse_before_move(self):
         src, record = self.make_entry()
         self.fence_registry()
         ready = self.tmp / 'legacy.ready'
         leg = self.spawn('old-v3', '--mode', 'legacy', '--hold', '0.6', '--ready', str(ready))
         self.wait_ready(ready, leg)
-        with self.assertRaises(m.Refused) as cm:
+        with self.assertRaises(self.m.Refused) as cm:
             with self.fence({}):
                 self.fail('fence acquired while a legacy holder runs')
         self.assertEqual(cm.exception.args[0], 'LEGACY_LOCK_BUSY old-v3.command.lock')
@@ -546,84 +587,59 @@ class R1Fence(RetirementBase):
         self.assertFalse((self.backups / m.OPERATION).exists())
 
     def test_28_fence_blocks_new_starts_and_retires_with_kept_lock(self):
-        self.provision_lock()
         src, record = self.make_entry()
         self.fence_registry()
         kept = self.backups / 'old-v3.command.lock'
-        kept.touch()
         before = os.lstat(kept)
-        (self.tmp / 'deploy-staging').mkdir()
-        (self.tmp / 'restore').mkdir()
         with self.fence({}) as fence:
             self.assertEqual(self.run_job('old-v3', '--mode', 'legacy')[1]['reason'], 'ATTEMPT_LOCK_BUSY old-v3')
             self.assertEqual(self.run_job('A')[1]['reason'], 'LOCK_BUSY')
-            status, findings = m.retire_under_fence(fence, record, self.tmp / 'retired-box',
-                                                    [self.tmp / 'deploy-staging'], self.tmp / 'restore')
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
         self.assertEqual((status, findings), ('RETIRED', []))
         self.assertFalse(os.path.lexists(src))
-        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'DONE')
+        self.assertEqual(self.op_status(), 'DONE')
         after = os.lstat(kept)
         self.assertEqual((before.st_ino, before.st_size, before.st_mode, before.st_mtime_ns),
                          (after.st_ino, after.st_size, after.st_mode, after.st_mtime_ns))
 
-    def make_box(self):
-        box = self.tmp / 'retired-box'
-        box.mkdir(mode=0o700)
-        os.chmod(box, 0o700)
-        return box
-
-    def setUp(self):
-        super().setUp()
-        self.make_box()
-
     def test_29_failed_verification_rolls_back_inside_fence(self):
-        self.provision_lock()
         src, record = self.make_entry()
         self.fence_registry()
-        (self.backups / 'old-v3.command.lock').touch()
-        staging = self.tmp / 'deploy-staging'
-        staging.mkdir()
-        shutil.copy2(src / 'controller' / 'controller.py', staging / 'copy.py')
-        (self.tmp / 'restore').mkdir()
+        shutil.copy2(src / 'controller' / 'controller.py', self.staging / 'copy.py')
         with self.fence({}) as fence:
-            status, findings = m.retire_under_fence(fence, record, self.tmp / 'retired-box', [staging], self.tmp / 'restore')
+            status, findings = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore)
             self.assertEqual(self.run_job('old-v3', '--mode', 'legacy')[1]['reason'], 'ATTEMPT_LOCK_BUSY old-v3')
-        self.assertEqual(status, 'ROLLED_BACK')
-        self.assertEqual(findings, ['KNOWN_COPY_REMAINS ' + str(staging / 'copy.py')])
-        self.assertEqual(m.diff(record['manifest'], m.manifest(src)), [])
-        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'ROLLED_BACK')
+        self.assertEqual((status, findings), ('ROLLED_BACK', ['KNOWN_COPY_REMAINS ' + str(self.staging / 'copy.py')]))
+        self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(src), src)), [])
+        self.assertEqual(self.op_status(), 'ROLLED_BACK')
 
     def test_30_unknown_lock_legacy_needs_start_control_and_in_flight_evidence(self):
-        self.provision_lock()
         self.make_entry()
         self.fence_registry(lock=None)
         for ev, code in (({}, 'START_CONTROL_UNPROVEN old-v3'),
                          ({'old-v3': {'start_control': True}}, 'IN_FLIGHT_UNPROVEN old-v3')):
             with self.subTest(code):
-                with self.assertRaises(m.Refused) as cm:
+                with self.assertRaises(self.m.Refused) as cm:
                     with self.fence(ev):
                         self.fail('fence without evidence')
                 self.assertEqual(cm.exception.args[0], code)
-        # Evidence present: the fence opens, and the global lock is held (a retained job is refused).
         with self.fence({'old-v3': {'start_control': True, 'in_flight_exited': True}}):
             self.assertEqual(self.run_job('A')[1]['reason'], 'LOCK_BUSY')
         self.assertFalse((self.backups / m.OPERATION).exists())
 
     def test_31_crash_mid_retirement_blocks_everything_until_reviewed(self):
-        self.provision_lock()
         src, record = self.make_entry()
         self.fence_registry()
-        (self.backups / 'old-v3.command.lock').touch()
         with self.fence({}) as fence:
-            fence.lock.begin()  # interrupted right after the record, before or during the move
-        with self.assertRaises(m.Refused) as cm:
+            fence.lock.begin()  # interrupted right after the record
+        with self.assertRaises(self.m.Refused) as cm:
             with self.fence({}):
                 pass
         self.assertEqual(cm.exception.args[0], 'PRIOR_OPERATION_INCOMPLETE operation STARTED')
         self.assertTrue(src.is_dir())
 
 
-class R2Outside(Fixture):
+class OutsideBase(Fixture):
     def setUp(self):
         super().setUp()
         self.outside = P(tempfile.mkdtemp(prefix='jp106-nofixture-')).resolve()
@@ -640,9 +656,7 @@ class R2Outside(Fixture):
         self.assertEqual((self.victim.read_bytes(), os.lstat(self.victim).st_mtime_ns), self.victim_before)
 
 
-class R2DerivedPaths(R2Outside):
-    """Review r2 blocker: state, operation record, temp files and legacy locks derived from the registry or backups
-    stay inside the fixture backups directory; links are refused, never followed."""
+class R2DerivedPaths(OutsideBase):
     def test_32_state_or_entry_link_refused(self):
         self.provision_lock()
         (self.backups / 'A').mkdir()
@@ -670,8 +684,7 @@ class R2DerivedPaths(R2Outside):
         self.assertEqual((code, out['reason']), (3, 'TMP_EXISTS .state.json.tmp'))
         self.assertEqual((self.backups / 'A' / 'state.json').read_text(), '{"status":"DONE"}')
         self.assert_outside_untouched()
-        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'STARTED',
-                         'interrupted after the record: stays in flight for owner review')
+        self.assertEqual(self.op_status(), 'STARTED', 'interrupted after the record: stays in flight for review')
 
     def test_35_registry_names_and_legacy_lock_bounded(self):
         self.provision_lock()
@@ -681,39 +694,65 @@ class R2DerivedPaths(R2Outside):
             with self.subTest(code):
                 self.set_registry(entries)
                 self.assertEqual(self.run_job('A')[1]['reason'], code)
-        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK',
-                           'L': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'L.command.lock'}})
-        (self.backups / 'L.command.lock').symlink_to(self.victim)
-        with self.assertRaises(m.Refused) as cm:
-            with self.fence({}):
-                self.fail('fence through a lock link')
-        self.assertEqual(cm.exception.args[0], 'PATH_ESCAPES ' + str(self.backups / 'L.command.lock'))
-        (self.backups / 'L.command.lock').unlink()
-        (self.backups / 'inner').write_text('')
-        (self.backups / 'L.command.lock').symlink_to(self.backups / 'inner')
-        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', 'inner': 'KEPT_ARTIFACT',
-                           'L': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'L.command.lock'}})
-        with self.assertRaises(m.Refused) as cm:
-            with self.fence({}):
-                self.fail('fence through a lock link')
-        self.assertEqual(cm.exception.args[0], 'LOCK_UNAVAILABLE type L.command.lock')
+        for target, extra in ((self.victim, {}), (self.backups / 'inner', {'inner': 'KEPT_ARTIFACT'})):
+            with self.subTest(str(target)):
+                lock = self.backups / 'L.command.lock'
+                if os.path.lexists(lock):
+                    lock.unlink()
+                if target.parent == self.backups:
+                    target.write_text('')
+                lock.symlink_to(target)
+                self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', **extra,
+                                   'L': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'L.command.lock'}})
+                with self.assertRaises(self.m.Refused) as cm:
+                    with self.fence({}):
+                        self.fail('fence through a lock link')
+                self.assertEqual(cm.exception.args[0], 'PATH_ESCAPES ' + str(lock))
         self.assertFalse((self.backups / m.OPERATION).exists())
         self.assert_outside_untouched()
 
-    def test_36_attestation_and_controller_outside_fixture(self):
+    def test_36_attestation_only_from_trust_anchor_and_entry_inside_fixture(self):
         self.provision_lock()
-        (self.outside / 'att.json').write_text(self.attestation.read_text())
-        self.registry['attestation'] = str(self.outside / 'att.json')
-        with self.assertRaises(m.Refused) as cm:
+        rows = self.registry['entries']
+        for f in self.trust.iterdir():
+            f.unlink()
+        d = m.digest(rows)
+        # A correct-looking attestation outside the trust anchor (even one the registry points at) is ignored.
+        (self.tmp / 'forged.json').write_text(json.dumps({'entry_set_closed': True, 'registry_sha256': d}))
+        (self.outside / 'forged.json').write_text(json.dumps({'entry_set_closed': True, 'registry_sha256': d}))
+        self.registry['attestation'] = str(self.outside / 'forged.json')
+        for _ in (0,):
+            with self.assertRaises(self.m.Refused) as cm:
+                with self.glock('A'):
+                    pass
+            self.assertEqual(cm.exception.args[0], 'ENTRY_SET_NOT_ATTESTED')
+        (self.outside / 'forged.json').unlink()
+        att = self.attest_registry(rows)
+        os.chmod(att, 0o666)  # writable by others: not a trust anchor
+        with self.assertRaises(self.m.Refused) as cm:
             with self.glock('A'):
                 pass
-        self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
-        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK'})
+        self.assertEqual(cm.exception.args[0], 'TRUST_ANCHOR_UNTRUSTED ' + att.name)
+        os.chmod(att, 0o644)
+        with self.assertRaises(self.m.Refused) as cm:
+            with self.m.GlobalDeployLock(self.backups, self.registry, 'A', trusted_uid=os.getuid() + 1):
+                pass
+        self.assertEqual(cm.exception.args[0], 'TRUST_ANCHOR_UNTRUSTED ' + m.TRUST_DIR)
+        shutil.rmtree(self.trust)
+        self.trust.symlink_to(self.outside)
+        with self.assertRaises(self.m.Refused) as cm:
+            with self.glock('A'):
+                pass
+        self.assertEqual(cm.exception.args[0], 'TRUST_ANCHOR_TYPE ' + m.TRUST_DIR)
+        self.trust.unlink()
+        self.trust.mkdir()
+        os.chmod(self.trust, 0o755)  # independent of the umask (Linux VM uses 002)
+        self.attest_registry(rows)
+        # The repo copy of the model is not inside the fixture: its running entry can never be a fixture caller.
         with self.assertRaises(m.Refused) as cm:
-            with m.GlobalDeployLock(self.backups, self.registry, 'A', self.victim):
+            with m.GlobalDeployLock(self.backups, self.registry, 'A'):
                 pass
         self.assertTrue(cm.exception.args[0].startswith('NOT_A_FIXTURE'))
-        (self.outside / 'att.json').unlink()
         self.assert_outside_untouched()
 
     def test_44_harness_log_or_ready_link_refused(self):
@@ -722,58 +761,69 @@ class R2DerivedPaths(R2Outside):
         link.symlink_to(self.victim)
         for mode in ('global', 'legacy'):
             with self.subTest(mode):
-                p = subprocess.run([sys.executable, MODEL, 'job', '--backups', str(self.backups), '--registry',
-                                    str(self.registry_path), '--name', 'A', '--log', str(link), '--controller',
-                                    str(self.controller), '--mode', mode], capture_output=True, text=True, timeout=30)
+                p = subprocess.run(self.job_args('A', '--mode', mode, log=link), capture_output=True, text=True, timeout=30)
                 self.assertEqual(p.returncode, 3, p.stderr)
                 self.assertTrue(json.loads(p.stdout)['reason'].startswith('HARNESS_PATH'))
                 self.assert_outside_untouched()
-                if mode == 'global':  # refused after the record: stays in flight; nothing else was written
+                if mode == 'global':
                     self.assertFalse(self.files_written_by('A'))
                     (self.backups / m.OPERATION).unlink()
 
+    def test_47_legacy_lock_link_refused_before_open(self):
+        """Review r3 blocker: the legacy path opens its derived lock through the same Box (no link follow)."""
+        (self.backups / 'A.command.lock').symlink_to(self.victim)
+        code, out = self.run_job('A', '--mode', 'legacy')
+        self.assertEqual((code, out['reason']), (3, 'LEGACY_LOCK_PATH OSError'))
+        self.assertFalse(self.files_written_by('A'))
+        self.assert_outside_untouched()
+        with self.assertRaises(self.m.Refused) as cm:
+            self.m.legacy_attempt_lock(self.backups, '../x')
+        self.assertEqual(cm.exception.args[0], "PATH_NAME '../x'")
+
 
 class R2Identity(Fixture):
-    """Review r2 major 1: the attestation is bound to this exact registry, and the caller to its registered SHA."""
-    def test_37_attestation_bound_and_caller_identity(self):
+    def test_37_attestation_bound_and_caller_is_the_running_entry(self):
         self.provision_lock()
-        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK', 'B': 'RETAINED_GLOBAL_LOCK'})
         changed = json.loads(self.registry_path.read_text())
         changed['entries']['C'] = {'class': 'KEPT_ARTIFACT'}  # edited after the owner attested
         self.registry_path.write_text(json.dumps(changed))
-        self.assertEqual(self.run_job('A')[1]['reason'], 'ATTESTATION_MISMATCH')
-        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK'})
-        self.attestation.write_text(json.dumps({'entry_set_closed': False,
-                                                'registry_sha256': m.registry_digest(self.registry['entries'])}))
+        self.assertEqual(self.run_job('A')[1]['reason'], 'ENTRY_SET_NOT_ATTESTED')
+        self.set_registry({'A': 'RETAINED_GLOBAL_LOCK'}, attest=False)
+        self.attest_registry(self.registry['entries'], closed=False)
         self.assertEqual(self.run_job('A')[1]['reason'], 'ENTRY_SET_NOT_CLOSED')
         self.set_registry({'A': {'class': 'RETAINED_GLOBAL_LOCK', 'controller_sha256': '0' * 64}})
         self.assertEqual(self.run_job('A')[1]['reason'], 'CALLER_IDENTITY_MISMATCH A')
         self.set_registry({'A': {'class': 'RETAINED_GLOBAL_LOCK', 'controller_sha256': None}})
         self.assertEqual(self.run_job('A')[1]['reason'], 'CALLER_IDENTITY_MISSING A')
+        # Same bytes at another path: identity is the running file, not its content alone.
+        twin = self.install_entry(self.tmp / 'pkg2' / 'entry.py')
         self.set_registry({'A': 'RETAINED_GLOBAL_LOCK'})
-        p = subprocess.run([sys.executable, MODEL, 'job', '--backups', str(self.backups), '--registry',
-                            str(self.registry_path), '--name', 'A', '--log', str(self.log)],
-                           capture_output=True, text=True, timeout=30)
-        self.assertEqual(json.loads(p.stdout)['reason'], 'CALLER_IDENTITY_MISSING A')
+        self.assertEqual(self.run_job('A', entry=twin)[1]['reason'], 'CALLER_ENTRY_MISMATCH A')
+        os.chmod(self.entry, 0o644)  # registered entry no longer directly executable
+        self.assertEqual(self.run_job('A')[1]['reason'], 'CALLER_ENTRY_UNUSABLE A')
+        os.chmod(self.entry, 0o755)
+        with self.assertRaises(self.m.Refused) as cm:
+            with self.glock('A', entry=str(twin)):
+                pass
+        self.assertEqual(cm.exception.args[0], 'CALLER_NOT_RUNNING_ENTRY')
         self.assertFalse(self.files_written_by('A'))
         self.assertFalse((self.backups / m.OPERATION).exists())
         self.assertEqual(self.run_job('A')[0], 0)
 
 
 class R2Ownership(Fixture):
-    """Review r2 major 2: held by OUR description, and the operation record is the first and the last write."""
+    @unittest.skipUnless(FDINFO, 'descriptor-precise ownership needs /proc/self/fdinfo (Linux, the deploy target)')
     def test_38_lock_held_by_someone_else_is_not_ours(self):
         self.provision_lock()
-        import fcntl
         with self.glock('A') as held:
             held.begin()
-            fcntl.flock(held.fd, fcntl.LOCK_UN)            # fault injection: A lost its lock ...
+            fcntl.flock(held.fd, fcntl.LOCK_UN)
             other = os.open(self.backups / m.LOCK_NAME, os.O_RDONLY)
-            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)  # ... and another description took it
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
             try:
-                for fn in (lambda: m.guarded_mkdir(held, self.backups / 'A'),
-                           lambda: m.guarded_aux(held, self.log, b'x', append=True)):
-                    with self.assertRaises(m.Refused) as cm:
+                for fn in (lambda: self.m.guarded_mkdir(held, self.backups / 'A'),
+                           lambda: self.m.guarded_aux(held, self.log, b'x', append=True)):
+                    with self.assertRaises(self.m.Refused) as cm:
                         fn()
                     self.assertEqual(cm.exception.args[0], 'LOCK_NOT_HELD other ' + m.LOCK_NAME)
             finally:
@@ -781,128 +831,235 @@ class R2Ownership(Fixture):
         self.assertFalse(self.files_written_by('A'))
         self.assertEqual(self.log.read_text(), '')
 
-    def test_39_operation_record_first_and_last_and_harness_writes_guarded(self):
+    @unittest.skipUnless(FDINFO, 'descriptor-precise ownership needs /proc/self/fdinfo (Linux, the deploy target)')
+    def test_46_ownership_check_never_reacquires(self):
+        """Review r3 major: the check must not take the lock back. Lost and free -> refused, and still free after."""
+        self.provision_lock()
+        with self.glock('A') as held:
+            held.begin()
+            fcntl.flock(held.fd, fcntl.LOCK_UN)
+            for _ in range(3):
+                with self.assertRaises(self.m.Refused):
+                    held.check()
+            self.assertNotIn('FLOCK', self.m._fdinfo(held.fd))
+            probe = os.open(self.backups / m.LOCK_NAME, os.O_RDONLY)
+            try:
+                fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)  # free: nobody (not even A) re-took it
+            finally:
+                os.close(probe)
+
+    def test_39_record_first_and_last_and_no_write_after_finish(self):
         self.provision_lock()
         calls = []
-        orig = {k: getattr(m, k) for k in ('guarded_write', 'guarded_mkdir', 'guarded_aux')}
+        Box = self.m.Box
+        orig = {k: getattr(Box, k) for k in ('write_new', 'append', 'create', 'mkdir', 'rename')}
         def rec(kind):
-            def f(lock, path, *a, **kw):
-                calls.append((kind, P(path).name, kw.get('record', False)))
-                return orig[kind](lock, path, *a, **kw)
+            def f(box, path, *a, **kw):
+                calls.append((kind, P(path).name))
+                return orig[kind](box, path, *a, **kw)
             return f
+        import argparse
         try:
             for k in orig:
-                setattr(m, k, rec(k))
-            import argparse
-            m.job(argparse.Namespace(backups=str(self.backups), registry=str(self.registry_path), name='A',
-                                     log=str(self.log), controller=str(self.controller), ready=str(self.tmp / 'r'),
-                                     mode='global', hold=0.0, crash=None))
+                setattr(Box, k, rec(k))
+            self.m.job(argparse.Namespace(backups=str(self.backups), registry=str(self.registry_path), name='A',
+                                          log=str(self.log), ready=str(self.tmp / 'r'), mode='global', hold=0.0,
+                                          crash=None))
         finally:
             for k, v in orig.items():
-                setattr(m, k, v)
-        self.assertEqual(calls[0], ('guarded_write', m.OPERATION, False))
-        self.assertEqual(calls[-1], ('guarded_write', m.OPERATION, True))
-        self.assertEqual([c[0] for c in calls[1:-1]],
-                         ['guarded_aux', 'guarded_mkdir', 'guarded_write', 'guarded_aux', 'guarded_write', 'guarded_aux'])
-        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'DONE')
+                setattr(Box, k, v)
+        self.assertEqual(calls, [('write_new', m.OPERATION), ('append', 'events.jsonl'), ('mkdir', 'A'),
+                                 ('write_new', 'state.json'), ('create', 'r'), ('write_new', 'state.json'),
+                                 ('append', 'events.jsonl'), ('write_new', m.OPERATION)])
+        self.assertEqual(self.op_status(), 'DONE')
         with self.glock('B') as held:
-            with self.assertRaises(m.Refused) as cm:
-                m.guarded_aux(held, self.tmp / 'r2', b'x')
-            self.assertEqual(cm.exception.args[0], 'OPERATION_NOT_RECORDED')
+            held.begin()
+            held.finish('DONE')
+            for fn in (lambda: self.m.guarded_write(held, self.backups / 'B.x', b'x'),
+                       lambda: self.m.guarded_mkdir(held, self.backups / 'B'),
+                       lambda: self.m.guarded_aux(held, self.tmp / 'r2', b'x'),
+                       lambda: held.begin(), lambda: held.fail_closed([])):
+                with self.assertRaises(self.m.Refused) as cm:
+                    fn()
+                self.assertIn(cm.exception.args[0], ('OPERATION_NOT_ACTIVE CLOSED', 'PHASE CLOSED'))
         self.assertFalse((self.tmp / 'r2').exists())
+        self.assertFalse(self.files_written_by('B'))
+        self.assertEqual(self.op_status(), 'DONE')
 
 
 class R2RetirementScan(RetirementBase):
-    """Review r2 major 3: an inventory that only names the archive, or a controller identity not taken from the
-    pre-move manifest, is not a pass."""
     def test_40_archive_as_copy_root_and_identity_mismatch(self):
-        src, record = self.make_entry()
+        src, record = self.make_entry(attest=False)
         dst = self.retire(src)
-        restore = self.tmp / 'restore'
-        restore.mkdir()
         for roots in ([dst], [dst / 'controller']):
-            ok, findings = m.verify_retirement(record, dst, copy_roots=roots)
+            rec = {**record, 'copy_roots': [str(x) for x in roots]}
+            self.attest_record(rec)
+            ok, findings = self.m.verify_retirement(rec, dst)
             self.assertFalse(ok)
             self.assertIn('COPY_ROOT_IS_ARCHIVE ' + str(roots[0]), findings)
-            self.assertIn('COPY_INVENTORY_NOT_SCANNED', findings)
-        (self.tmp / 'deploy-staging').mkdir()
-        ok, findings = m.verify_retirement({**record, 'controllers': ['f' * 64]}, dst,
-                                           copy_roots=[self.tmp / 'deploy-staging'], restore_dir=restore)
-        self.assertEqual((ok, findings), (False, ['CONTROLLER_IDENTITY_MISMATCH']))
-        ok, findings = m.verify_retirement({**record, 'controller_paths': ['state.json']}, dst,
-                                           copy_roots=[self.tmp / 'deploy-staging'])
-        self.assertIn('CONTROLLER_IDENTITY_MISMATCH', findings)
+        rec = {**record, 'controllers': ['f' * 64]}
+        self.attest_record(rec)
+        self.assertEqual(self.m.verify_retirement(rec, dst, restore_dir=self.restore),
+                         (False, ['CONTROLLER_IDENTITY_MISMATCH']))
+
+    def test_48_copy_inventory_bound_to_attested_record(self):
+        """Review r3 major: the scanned inventory is exactly the owner-attested one; a shortened list is unattested."""
+        staging2 = self.tmp / 'deploy-staging-2'
+        staging2.mkdir()
+        src, record = self.make_entry(copy_roots=[self.staging, staging2])
+        shutil.copy2(src / 'controller' / 'controller.py', staging2 / 'left.py')
+        dst = self.retire(src)
+        partial = {**record, 'copy_roots': [str(self.staging)]}  # the location holding the copy left out
+        ok, findings = self.m.verify_retirement(partial, dst, restore_dir=self.restore)
+        self.assertEqual((ok, findings), (False, ['RETIREMENT_NOT_ATTESTED']))
+        ok, findings = self.m.verify_retirement(record, dst)
+        self.assertIn('KNOWN_COPY_REMAINS ' + str(staging2 / 'left.py'), findings)
+        incomplete = {**record, 'note': 'x'}
+        self.attest_record(incomplete, complete=False)
+        self.assertIn('RETIREMENT_ATTESTATION_INCOMPLETE', self.m.verify_retirement(incomplete, dst)[1])
+        with self.assertRaises(TypeError):
+            self.m.verify_retirement(record, dst, copy_roots=[self.staging])  # no caller-supplied inventory
 
 
-class R2SwitchAndRollback(RetirementBase):
-    """Review r2 major 4: switch-over is fenced too; a verification error still rolls back; ROLLED_BACK is written
-    only when the original state is proven back, else a non-terminal ROLLBACK_FAILED blocks everyone."""
+class R2SwitchAndRollback(FenceBase):
     def setUp(self):
         super().setUp()
-        box = self.tmp / 'retired-box'
-        box.mkdir()
-        os.chmod(box, 0o700)
-        (self.tmp / 'deploy-staging').mkdir()
-        (self.tmp / 'restore').mkdir()
-        self.provision_lock()
-        self.set_registry({'retire-op': 'RETAINED_GLOBAL_LOCK', 'A': 'RETAINED_GLOBAL_LOCK',
-                           'old-v3': {'class': 'LEGACY_PENDING_RETIREMENT', 'lock': 'old-v3.command.lock'}})
-        (self.backups / 'old-v3.command.lock').touch()
+        self.a_entry = self.install_entry(self.tmp / 'pkg' / 'A' / 'entry.py')
+        self.fence_registry(extra={'A': {'class': 'RETAINED_GLOBAL_LOCK', 'entry_path': str(self.a_entry)},
+                                   'B': 'RETAINED_GLOBAL_LOCK'})
+        self.old_raw = self.a_entry.read_bytes()
 
-    def retire(self, fault):
+    def next_registry(self, raw, attest=True, tweak=None):
+        nxt = json.loads(json.dumps(self.registry))
+        nxt['entries']['A']['controller_sha256'] = self.m.hashlib.sha256(raw).hexdigest()
+        if tweak:
+            tweak(nxt)
+        if attest:
+            self.attest_registry(nxt['entries'])
+        return nxt
+
+    def retire_with(self, fault):
         src, record = self.make_entry()
         with self.fence({}) as fence:
-            out = m.retire_under_fence(fence, record, self.tmp / 'retired-box', [self.tmp / 'deploy-staging'],
-                                       self.tmp / 'restore', fault=fault)
+            out = self.m.retire_under_fence(fence, record, self.tmp / 'retired-box', self.restore, fault=fault)
         return src, record, out
 
     def test_41_verification_error_still_rolls_back(self):
         def boom(*a, **kw):
             raise OSError('fixture fault')
-        src, record, (status, findings) = self.retire({'verify': boom})
-        self.assertEqual((status, findings), ('ROLLED_BACK', ['VERIFY_ERROR OSError']))
-        self.assertEqual(m.diff(record['manifest'], m.manifest(src)), [])
-        self.assertEqual(json.loads((self.backups / m.OPERATION).read_text())['status'], 'ROLLED_BACK')
+        src, record, out = self.retire_with({'verify': boom})
+        self.assertEqual(out, ('ROLLED_BACK', ['VERIFY_ERROR OSError']))
+        self.assertEqual(self.m.diff(record['manifest'], self.m.manifest(self.m.Box(src), src)), [])
+        self.assertEqual(self.op_status(), 'ROLLED_BACK')
 
     def test_42_rollback_mismatch_is_not_terminal(self):
         def tamper(path):
             (path / 'state.json').write_text('{"status":"CHANGED"}')
-        src, record, (status, findings) = self.retire({'verify': lambda *a, **kw: (False, ['FIXTURE_FAIL']),
-                                                       'after_rollback': tamper})
-        self.assertEqual(status, 'ROLLBACK_FAILED')
-        self.assertEqual(findings, ['FIXTURE_FAIL', 'ROLLBACK_MISMATCH state.json sha256'])
-        rec = json.loads((self.backups / m.OPERATION).read_text())
-        self.assertEqual(rec['status'], 'ROLLBACK_FAILED')
-        self.assertEqual(self.run_job('A')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE operation ROLLBACK_FAILED')
-        with self.assertRaises(m.Refused):
+        src, record, out = self.retire_with({'verify': lambda *a, **kw: (False, ['FIXTURE_FAIL']), 'after_rollback': tamper})
+        self.assertEqual(out, ('ROLLBACK_FAILED', ['FIXTURE_FAIL', 'ROLLBACK_MISMATCH state.json sha256']))
+        self.assertEqual(self.op_status(), 'ROLLBACK_FAILED')
+        self.assertEqual(self.run_job('A', entry=self.a_entry)[1]['reason'],
+                         'PRIOR_OPERATION_INCOMPLETE operation ROLLBACK_FAILED')
+        with self.assertRaises(self.m.Refused):
             with self.fence({}):
                 pass
 
-    def test_43_switch_over_inside_fence(self):
-        target = self.tmp / 'packages' / 'A' / 'controller.py'
-        target.parent.mkdir(parents=True)
-        target.write_bytes(b'old controller\n')
-        old = m.sha256(target)
+    def test_43_switch_then_same_entry_runs_normally(self):
+        """Review r3 major: switch-over inside the fence keeps the entry's mode, stores the owner-attested next registry
+        and proves the SAME entry usable under it; afterwards that entry runs the normal job flow."""
+        new_raw = self.old_raw + b'\n# switched v2\n'
+        nxt = self.next_registry(new_raw)
         with self.fence({}) as fence:
             self.assertEqual(self.run_job('old-v3', '--mode', 'legacy')[1]['reason'], 'ATTEMPT_LOCK_BUSY old-v3')
-            self.assertEqual(self.run_job('A')[1]['reason'], 'LOCK_BUSY')
-            with self.assertRaises(m.Refused) as cm:
-                m.switch_under_fence(fence, target, b'new\n', 'e' * 64)
-            self.assertEqual(cm.exception.args[0], 'PRE_SWITCH_DRIFT')
-            self.assertFalse((self.backups / m.OPERATION).exists())
-            self.assertEqual(m.switch_under_fence(fence, target, b'new controller\n', old), ('SWITCHED', []))
-        self.assertEqual(target.read_bytes(), b'new controller\n')
-        new = m.sha256(target)
-        with self.fence({}) as fence:
-            self.assertEqual(m.switch_under_fence(fence, target, b'third\n', new, fault={'verify': lambda: False}),
-                             ('ROLLED_BACK', ['SWITCH_VERIFY_FAILED']))
-        self.assertEqual(m.sha256(target), new)
-        with self.fence({}) as fence:
-            out = m.switch_under_fence(fence, target, b'third\n', new, fault={
-                'verify': lambda: False, 'after_rollback': lambda t: t.write_bytes(b'drift\n')})
-        self.assertEqual(out, ('ROLLBACK_FAILED', ['SWITCH_VERIFY_FAILED', 'ROLLBACK_SHA_MISMATCH']))
-        self.assertEqual(self.run_job('A')[1]['reason'], 'PRIOR_OPERATION_INCOMPLETE operation ROLLBACK_FAILED')
+            self.assertEqual(self.run_job('A', entry=self.a_entry)[1]['reason'], 'LOCK_BUSY')
+            out = self.m.switch_under_fence(fence, 'A', new_raw, nxt, self.registry_path)
+        self.assertEqual(out, ('SWITCHED', []))
+        self.assertEqual(self.op_status(), 'DONE')
+        self.assertEqual((self.a_entry.read_bytes(), stat.S_IMODE(os.lstat(self.a_entry).st_mode)), (new_raw, 0o755))
+        self.assertEqual(json.loads(self.registry_path.read_text()), nxt)
+        (self.backups / 'old-v3.command.lock').unlink()  # the plain job refuses while a legacy entry exists
+        self.set_registry({k: v for k, v in nxt['entries'].items() if k != 'old-v3'})
+        self.assertEqual(self.run_job('A', entry=self.a_entry), (0, {'status': 'DONE', 'job': 'A'}))
+        self.assertEqual(self.run_job('B', entry=self.a_entry)[1]['reason'], 'CALLER_ENTRY_MISMATCH B')
 
+    def test_49_switch_refusals_before_any_write(self):
+        new_raw = self.old_raw + b'\n# v2\n'
+        cases = [
+            (self.next_registry(new_raw, attest=False), 'ENTRY_SET_NOT_ATTESTED'),
+            (self.next_registry(b'other bytes'), 'SWITCH_REGISTRY_MISMATCH'),
+            (self.next_registry(new_raw, tweak=lambda n: n['entries']['B'].update(controller_sha256='a' * 64)), 'SWITCH_SCOPE'),
+        ]
+        with self.fence({}) as fence:
+            for nxt, code in cases:
+                with self.subTest(code):
+                    with self.assertRaises(self.m.Refused) as cm:
+                        self.m.switch_under_fence(fence, 'A', new_raw, nxt, self.registry_path)
+                    self.assertEqual(cm.exception.args[0], code)
+            self.a_entry.write_bytes(self.old_raw + b'#drift')
+            with self.assertRaises(self.m.Refused) as cm:
+                self.m.switch_under_fence(fence, 'A', new_raw, self.next_registry(new_raw), self.registry_path)
+            self.assertEqual(cm.exception.args[0], 'PRE_SWITCH_DRIFT')
+        self.assertFalse((self.backups / m.OPERATION).exists())
+
+    def test_50_switch_and_rollback_require_usable_entry(self):
+        """A replaced entry that loses its execute mode is not SWITCHED; a rollback that cannot restore bytes, mode and
+        registry is not ROLLED_BACK."""
+        new_raw = self.old_raw + b'\n# v2\n'
+        with self.fence({}) as fence:
+            out = self.m.switch_under_fence(fence, 'A', new_raw, self.next_registry(new_raw), self.registry_path,
+                                            fault={'after_write': lambda t: os.chmod(t, 0o644)})
+        self.assertEqual(out, ('ROLLED_BACK', ['SWITCH_VERIFY_FAILED CALLER_ENTRY_UNUSABLE A']))
+        self.assertEqual((self.a_entry.read_bytes(), stat.S_IMODE(os.lstat(self.a_entry).st_mode)), (self.old_raw, 0o755))
+        self.assertEqual(json.loads(self.registry_path.read_text()), self.registry)
+        with self.fence({}) as fence:
+            out = self.m.switch_under_fence(fence, 'A', new_raw, self.next_registry(new_raw), self.registry_path,
+                                            fault={'after_write': lambda t: os.chmod(t, 0o644),
+                                                   'after_rollback': lambda t: os.chmod(t, 0o600)})
+        self.assertEqual(out, ('ROLLBACK_FAILED', ['SWITCH_VERIFY_FAILED CALLER_ENTRY_UNUSABLE A', 'ROLLBACK_MODE_MISMATCH']))
+        self.assertEqual(self.op_status(), 'ROLLBACK_FAILED')
+        self.assertEqual(self.run_job('A', entry=self.a_entry)[1]['reason'], 'CALLER_ENTRY_UNUSABLE A')
+
+
+class StaticIOBoundary(unittest.TestCase):
+    """Review r3: one I/O layer, no side paths. Any file-system call outside Box / fixture_root / _fdinfo fails."""
+    ATTRS = {'open', 'read_bytes', 'write_bytes', 'read_text', 'write_text', 'mkdir', 'makedirs', 'rename', 'replace',
+             'unlink', 'remove', 'rmdir', 'chmod', 'fchmod', 'touch', 'symlink_to', 'iterdir', 'listdir', 'scandir',
+             'walk', 'copytree', 'copy2', 'copyfile', 'lstat', 'stat', 'is_dir', 'is_file', 'exists', 'lexists',
+             'islink', 'isdir', 'isfile', 'glob', 'readlink', 'resolve', 'fsync', 'link', 'symlink'}
+    OS_FD = {'read', 'write'}
+    ALLOWED = {'Box', 'fixture_root', '_fdinfo'}
+
+    @staticmethod
+    def via_box(value):
+        """`box.x(...)`, `self.box.x(...)`, `lock.box.x(...)`: a call on a Box instance is the boundary itself."""
+        return (isinstance(value, ast.Name) and value.id == 'box') or (isinstance(value, ast.Attribute) and value.attr == 'box')
+
+    def scan(self, source):
+        bad = []
+
+        def visit(node, scope):
+            for child in ast.iter_child_nodes(node):
+                s = scope
+                if isinstance(child, (ast.FunctionDef, ast.ClassDef)) and scope is None and child.name in self.ALLOWED:
+                    s = child.name
+                if isinstance(child, ast.Call) and s is None:
+                    f = child.func
+                    if isinstance(f, ast.Name) and f.id == 'open':
+                        bad.append((child.lineno, 'open'))
+                    elif isinstance(f, ast.Attribute) and not self.via_box(f.value) and (f.attr in self.ATTRS or (
+                            f.attr in self.OS_FD and isinstance(f.value, ast.Name) and f.value.id == 'os')):
+                        bad.append((child.lineno, f.attr))
+                visit(child, s)
+        visit(ast.parse(source), None)
+        return bad
+
+    def test_45_no_file_io_outside_the_box(self):
+        # Negative controls: the scanner does see side paths.
+        self.assertEqual(self.scan("def f(p):\n    open(p)\n    P(p).open('a')\n    os.write(1, b'')\n"
+                                   "    p.resolve()\n    os.path.islink(p)\n"),
+                         [(2, 'open'), (3, 'open'), (4, 'write'), (5, 'resolve'), (6, 'islink')])
+        self.assertEqual(self.scan("def g(box, lock):\n    box.read(1)\n    lock.box.lstat(2)\n"), [])
+        self.assertEqual(self.scan(MODEL.read_text()), [])
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
