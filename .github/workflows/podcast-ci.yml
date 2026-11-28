@@ -102,6 +102,9 @@ jobs:
       - name: Production deploy controller on a package built from Git
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/prod-controller/test_controller.py
+      - name: JP-107 shared deploy lock wiring and isolated drill (synthetic only)
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 -B deploy/shared-deploy-lock/test_shared_deploy_lock.py
       - name: Daily postrecord Drive offline contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/postrecord-drive.test.py
