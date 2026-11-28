@@ -141,3 +141,11 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 | M 最後一輪查詢可能耗盡時限或回退預留 | 停表 gate 改成先跑 systemd／程序查詢，再判定 `quiesce_by` 與回退預留，判定完到送出 stop 之間只剩寫入 `DRAINING` | `test_71`：gate 內查詢耗時跨過期限或吃掉預留，都停在 `BACKED_UP`、沒 stop |
 
 已過審的封入 v9 身分／鎖契約與 `session:install` 復原資格未改。
+
+## 11. 第 4 輪窄修（#196 `c2fd47e8`，1 major）
+
+| 審查項 | 修正 | 驗證 |
+|---|---|---|
+| M 時間檢查通過後，`phase('DRAINING')` 的狀態檔與目錄 `fsync` 仍可能吃掉期限或回退預留才送 stop | `quiesce()` 在 `DRAINING` 落盤後、送出 stop 前，只看時鐘再判一次 `quiesce_by` 與回退預留。過了就把停表意圖以落盤方式撤回 `BACKED_UP`（移除 `drain_started`、記 `quiesce_withdrawn`），不送 stop；session 依 `drain_started` 判斷不進回退，與落盤前被拒相同 | `test_72`：落盤耗時跨過期限或吃掉預留，都回 `BACKED_UP`、沒 stop、timer 全在、`status` 可讀、CAS 仍過；預算內的正常路徑照常 `DEPLOYED_VERIFIED` |
+
+復原契約不變：`DRAINING` 仍在 stop 之前落盤（中途當掉時狀態不會落後於 timer）；其他階段、`resume-unchanged` 資格與回退流程未改。

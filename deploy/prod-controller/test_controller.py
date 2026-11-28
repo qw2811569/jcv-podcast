@@ -1138,6 +1138,26 @@ class Scenarios(unittest.TestCase):
                 with patch.object(c.Controller,'pre_quiesce',slow):r=self.session(b,expected=2,gates=self.gates(b,**g))
                 self.assertEqual((r['status'],r['error'],len(calls)),('BACKED_UP',want,2))
                 self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+    # JP-105 r4
+    def test_72_slow_durable_write_before_stop_withdraws_without_stopping(self):
+        for name,g,shift,want in [('deadline',{},700,'QUIESCE_DEADLINE_PASSED'),('reserve',dict(q=1450,i=1460,r=1470,end=1500,reserve=120),1400,'ROLLBACK_RESERVE_SHORT')]:
+            with self.subTest(case=name):
+                b=Fixture('jp105r4-fsync-'+name);real=c.Controller.phase
+                def slow(obj,phase,b=b,shift=shift):
+                    out=real(obj,phase)
+                    if phase=='DRAINING':b.clock0-=shift  # the state file and directory fsync took this long
+                    return out
+                with patch.object(c.Controller,'phase',slow):r=self.session(b,expected=2,gates=self.gates(b,**g))
+                obj=controller(b)
+                self.assertEqual((r['status'],r['error']),('BACKED_UP',want));self.assertEqual([x['step'] for x in r['steps']],['backup'])
+                self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop']);self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in obj.s['active_timers']))
+                self.assertNotIn('drain_started',obj.s);self.assertEqual(obj.s['quiesce_withdrawn']['reason'],want)
+                self.assertEqual([x['action'] for x in obj.s['error_history']],['session:quiesce'])
+                # the recovery view still reads: status works, nothing qualifies for resume-unchanged, the backup still CAS-checks
+                told=cli(b,'status');self.assertEqual((told['status'],told['resume_unchanged']['allowed']),('BACKED_UP',False));obj.cas()
+        # unchanged normal path: a write within budget still stops and deploys
+        b=Fixture('jp105r4-fsync-ok');self.nine(b);r=self.session(b)
+        self.assertEqual(r['status'],'DEPLOYED_VERIFIED');self.assertIn('seconds_to_window_end',controller(b).s['quiesce_clock_after_write'])
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""

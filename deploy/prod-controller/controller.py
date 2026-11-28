@@ -684,11 +684,19 @@ class Controller:
             for f in files:need(P(f.name).stat().st_ino==os.fstat(f.fileno()).st_ino,'ADVISORY_INODE_CHANGED')
         finally:
             for f in files:f.close()
-    def quiesce(self,gate=None):
+    def quiesce(self,gate=None,clock_gate=None):
         need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');self.cas()
         # JP-105 r2: deadline, rollback reserve, ticks, jobs and idle again after the CAS hashing, right before the stop.
         if gate:self.s['quiesce_gate']=gate()
         self.s['drain_started']=time.time();self.phase('DRAINING')
+        # JP-105 r4: DRAINING is made durable (fsync) before any stop, so the clock is judged once more after that write.
+        # Too late: nothing was stopped, so the intent is withdrawn durably back to BACKED_UP (with the evidence) and the
+        # caller stops without a rollback, exactly like a refusal before the write.
+        if clock_gate:
+            try:self.s['quiesce_clock_after_write']=clock_gate()
+            except RuntimeError as e:
+                self.s.pop('drain_started',None);self.s['quiesce_withdrawn']={'reason':str(e),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+                self.phase('BACKED_UP');raise
         if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
         self.stopped();return self.public()
     def observe(self):
@@ -927,12 +935,13 @@ class Controller:
         try:
             step='pre_quiesce';before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
             self.s['session']['pre_quiesce']=self.pre_quiesce()
-            def gate():
-                # JP-105 r3: the systemd/process queries first, the clock last: nothing else runs between this and the stop.
-                checks=self.pre_quiesce()
+            def clock_gate():
                 before('quiesce_by','QUIESCE');left=self.seconds_to(gates['window_end']);need(left>=reserve,'ROLLBACK_RESERVE_SHORT')
-                return {**checks,'seconds_to_window_end':round(left,1)}
-            run('quiesce',lambda:self.quiesce(gate))
+                return {'seconds_to_window_end':round(left,1)}
+            def gate():
+                # JP-105 r3: the systemd/process queries first, the clock last.
+                checks=self.pre_quiesce();return {**checks,**clock_gate()}
+            run('quiesce',lambda:self.quiesce(gate,clock_gate))
             while self.s['status']=='DRAINING':
                 before('install_by','DRAIN');self.b.sleep(2);run('observe',self.observe)
             need(self.s['status']=='DRAINED','DRAIN_STATE '+self.s['status'])
