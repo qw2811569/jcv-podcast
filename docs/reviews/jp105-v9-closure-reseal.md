@@ -132,3 +132,12 @@ session 期間能證明排除：所有封入 attempt 的控制器（它們用同
 - 沒有排程引用不代表入口不能被人執行；v3 `DRAINED` 只是狀態值，不證明能 install（它停在 `Permission denied`）。`deploy-staging`、`lock-recovery` 不在新控制器的封包掃描範圍內，本輪依指示不擴大範圍。
 
 新控制器對這個現場的反應是 preflight 一次列出 20 項並拒絕（`test_65`、模擬 d9 改用盤點的實際名稱、root 目錄設成不可讀，並模擬有人持有 SAT `.controller-lock`），不建 attempt、不停表。**共用鎖契約在正式機不成立，維持 NO-GO。** 要往下走需 owner 決定：另設一把全主機共用的部署鎖（新設計、需另審），或依正式請求把舊入口保留原件退役（例如搬到 retired/ 並記 SHA），並由有權限者唯讀檢查 root 項目。本票不做這些變更。
+
+## 10. 第 3 輪窄修（#196 `4eedd5ee`，1 blocker／1 major）
+
+| 審查項 | 修正 | 驗證 |
+|---|---|---|
+| B 從 `BACKED_UP` 走 rollback 會先停表才拒絕未知入口 | `rollback()` 在切換 `ROLLBACK_DRAINING`、停任何 timer 之前，先重新證明互斥並跑 `peer_check()`；未知目錄、`.controller-lock`、未封入鎖、雜項檔都在這裡拒絕，狀態不變。封入舊 attempt 的內容變動照舊記錄後繼續 | `test_70`：`BACKED_UP` 下四種未知入口，rollback 拒絕、仍 `BACKED_UP`、沒 stop、timer 全在；`test_66` 已安裝的情況也改成在換階段前拒絕 |
+| M 最後一輪查詢可能耗盡時限或回退預留 | 停表 gate 改成先跑 systemd／程序查詢，再判定 `quiesce_by` 與回退預留，判定完到送出 stop 之間只剩寫入 `DRAINING` | `test_71`：gate 內查詢耗時跨過期限或吃掉預留，都停在 `BACKED_UP`、沒 stop |
+
+已過審的封入 v9 身分／鎖契約與 `session:install` 復原資格未改。

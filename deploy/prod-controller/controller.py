@@ -848,6 +848,8 @@ class Controller:
         self.safe_resume();return self.public()
     def rollback(self):
         need(self.s['status'] in {'BACKED_UP','DRAINING','DRAINED','INSTALLING','INSTALLED','VERIFIED','RESUMING','DEPLOYED_VERIFIED','STOPPED'},'PHASE_ROLLBACK_STOP')
+        # JP-105 r3: unknown entries and exclusion are judged before the phase changes or any timer stops.
+        self.recovery=True;self.exclusion();self.peer_check()
         self.s['drain_started']=time.time();self.phase('ROLLBACK_DRAINING')
         snap=self.b.snapshot();active=[n for n,v in snap.items() if n.endswith('.timer') and v.get('ActiveState')=='active']
         need(set(active)<=set(self.s['active_timers']),'UNEXPECTED_ACTIVE_TIMER')
@@ -926,8 +928,10 @@ class Controller:
             step='pre_quiesce';before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
             self.s['session']['pre_quiesce']=self.pre_quiesce()
             def gate():
-                before('quiesce_by','QUIESCE');need(self.seconds_to(gates['window_end'])>=reserve,'ROLLBACK_RESERVE_SHORT')
-                return {**self.pre_quiesce(),'seconds_to_window_end':round(self.seconds_to(gates['window_end']),1)}
+                # JP-105 r3: the systemd/process queries first, the clock last: nothing else runs between this and the stop.
+                checks=self.pre_quiesce()
+                before('quiesce_by','QUIESCE');left=self.seconds_to(gates['window_end']);need(left>=reserve,'ROLLBACK_RESERVE_SHORT')
+                return {**checks,'seconds_to_window_end':round(left,1)}
             run('quiesce',lambda:self.quiesce(gate))
             while self.s['status']=='DRAINING':
                 before('install_by','DRAIN');self.b.sleep(2);run('observe',self.observe)

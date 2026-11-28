@@ -1073,7 +1073,8 @@ class Scenarios(unittest.TestCase):
                 b=cli_installed('jp105r2-unknown-'+name.replace(' ','-'),self.nine);self.blob_change(b);make(b.backup.parent)
                 self.assertNotEqual(cli(b,'verify',expected=2)['reason'],'PEER_ATTEMPT_DRIFT')
                 r=cli(b,'rollback',expected=2);obj=controller(b)
-                self.assertEqual(obj.s['status'],'ROLLBACK_FAILED');self.assertFalse(obj.s.get('peer_drift'));self.assertFalse(obj.s.get('restore_wrote'))
+                # JP-105 r3: refused before the rollback even changes phase; nothing restored, no history recorded
+                self.assertEqual(obj.s['status'],'INSTALLED');self.assertFalse(obj.s.get('peer_drift'));self.assertFalse(obj.s.get('restore_wrote'))
                 self.assertTrue(any(k in r['reason'] for k in ('UNSEALED','UNKNOWN_DEPLOY_BACKUP_ENTRY')),r['reason'])
         # the prior attempt's lock replaced (new inode) is not "content": refused too
         b=cli_installed('jp105r2-lock-replaced',self.nine);lock=b.backup.parent/'p3-120da3cd-v9.command.lock';lock.unlink();lock.touch()
@@ -1111,6 +1112,32 @@ class Scenarios(unittest.TestCase):
         # exact label only: a session verify failure never qualifies
         b=Fixture('jp105r2-session-verify-only');self.nine(b);b.fail_receiver=True;r=self.session(b,expected=2)
         self.assertEqual(r['status'],'ROLLBACK_FAILED');self.assertIn('UNCHANGED_',cli(b,'status')['resume_unchanged']['reason'])
+    # JP-105 r3
+    def test_70_rollback_from_backed_up_refuses_unknown_entries_before_any_stop(self):
+        for name,make in [('unsealed dir',lambda d:(d/'codex99').mkdir()),('other lock naming',lambda d:(d/'sat-x.controller-lock').touch()),
+                          ('unsealed lock',lambda d:(d/'sat-y.command.lock').touch()),('stray file',lambda d:(d/'notes.txt').write_text('x'))]:
+            with self.subTest(case=name):
+                b=Fixture('jp105r3-backed-'+name.replace(' ','-'));self.nine(b);pre=cli(b,'preflight');receipt=b.home/'p.json';receipt.write_bytes(c.raw_json(pre))
+                self.assertEqual(cli(b,'backup','--arg',receipt)['status'],'BACKED_UP');make(b.backup.parent)
+                r=cli(b,'rollback',expected=2);obj=controller(b)
+                self.assertTrue(any(k in r['reason'] for k in ('UNSEALED','UNKNOWN_DEPLOY_BACKUP_ENTRY')),r['reason'])
+                self.assertEqual(obj.s['status'],'BACKED_UP');self.assertNotIn('drain_started',obj.s)
+                self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
+                self.assertTrue(all(b.rows[n]['ActiveState']=='active' for n in obj.s['active_timers']))
+        # sealed prior content changed at BACKED_UP: recorded, rollback proceeds as before
+        b=Fixture('jp105r3-backed-prior');self.nine(b);pre=cli(b,'preflight');receipt=b.home/'p.json';receipt.write_bytes(c.raw_json(pre))
+        cli(b,'backup','--arg',receipt);self.blob_change(b);r=cli(b,'rollback');self.assertEqual((r['status'],r['peer_drift']),('ROLLED_BACK',1))
+    def test_71_last_queries_eating_the_deadline_or_reserve_never_reach_the_stop(self):
+        for name,g,shift,want in [('deadline',{},700,'QUIESCE_DEADLINE_PASSED'),('reserve',dict(q=1450,i=1460,r=1470,end=1500,reserve=120),1400,'ROLLBACK_RESERVE_SHORT')]:
+            with self.subTest(case=name):
+                b=Fixture('jp105r3-gate-'+name);real=c.Controller.pre_quiesce;calls=[]
+                def slow(obj,b=b,shift=shift):
+                    out=real(obj);calls.append(1)
+                    if len(calls)==2:b.clock0-=shift  # the in-gate queries take this long
+                    return out
+                with patch.object(c.Controller,'pre_quiesce',slow):r=self.session(b,expected=2,gates=self.gates(b,**g))
+                self.assertEqual((r['status'],r['error'],len(calls)),('BACKED_UP',want,2))
+                self.assertFalse([e for e in b.events if e.get('systemctl',[''])[0]=='stop'])
 
 def run_from_repo():
     """The repo holds sources only: build the sealed package from Git in a temp dir, then run every test there, each in its own process."""
